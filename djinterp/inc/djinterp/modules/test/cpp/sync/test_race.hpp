@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_race.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -264,16 +264,16 @@ public:
     {}
 
     DRaceProbe(
-        const DRaceProbe&
+        const DRaceProbe& _other
     ) = delete;
     DRaceProbe& operator=(
-        const DRaceProbe&
+        const DRaceProbe& _other
     ) = delete;
     DRaceProbe(
-        DRaceProbe&&
+        DRaceProbe&& _other
     ) = default;
     DRaceProbe& operator=(
-        DRaceProbe&&
+        DRaceProbe&& _other
     ) = default;
 
     /**
@@ -680,10 +680,10 @@ public:
     {}
 
     DAtomicityObserver(
-        const DAtomicityObserver&
+        const DAtomicityObserver& _other
     ) = delete;
     DAtomicityObserver& operator=(
-        const DAtomicityObserver&
+        const DAtomicityObserver& _other
     ) = delete;
 
     /**
@@ -962,10 +962,10 @@ public:
     }
 
     DLinearizationLog(
-        const DLinearizationLog&
+        const DLinearizationLog& _other
     ) = delete;
     DLinearizationLog& operator=(
-        const DLinearizationLog&
+        const DLinearizationLog& _other
     ) = delete;
 
     /**

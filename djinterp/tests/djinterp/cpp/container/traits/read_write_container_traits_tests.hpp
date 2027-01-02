@@ -35,68 +35,64 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests.hpp
-*                                       read_write_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Read-surface fixtures
-      ---------------------
-
-III.  Write-surface fixtures
-      ----------------------
-
-IV.   Capability-tag fixtures
-      -----------------------
-
-V.    Capability-corner fixtures
-      --------------------------
-
-VI.   Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VII.  Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Read-surface fixtures
+    ---------------------
+3.  Write-surface fixtures
+    ----------------------
+4.  Capability-tag fixtures
+    -----------------------
+5.  Capability-corner fixtures
+    --------------------------
+6.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+7.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_READ_WRITE_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_READ_WRITE_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <deque>  // std::deque
-#include <forward_list>  // std::forward_list
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
-#include <type_traits>
+#include <array>          // std::array
+#include <cstddef>        // std::size_t
+#include <cstdio>         // std::printf
+#include <cstring>        // std::strcmp
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set
+#include <string>         // std::string
 #include <unordered_map>  // std::unordered_map
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>        // std::pair
+#include <vector>         // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/read_write_container_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -107,20 +103,24 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // rw_check_failed
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = rw_check_failed(...)` on the failing path only.
 inline
-bool rw_check_failed(
+bool
+rw_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -146,7 +146,7 @@ bool rw_check_failed(
 //   macro: compile-time assertion, for properties a run-time read cannot
 // witness - constant-expression usability and type identity.
 #define D_RW_STATIC_CHECK(...)                                                \
-    static_assert((__VA_ARGS__), #__VA_ARGS__)
+    D_STATIC_ASSERT((__VA_ARGS__), #__VA_ARGS__)
 
 // D_RW_CV_REF_AGREE
 //   macro: every trait in this header writes clean_t before asking its
@@ -174,7 +174,8 @@ static const int rw_capability_count = 4;
 //   function: the _i-th DAccessCapability, in declaration order.  Out-of-range
 // indices clamp to none so a loop bug cannot read past the enum.
 inline
-DAccessCapability rw_capability_at(
+DAccessCapability
+rw_capability_at(
     int _i
 )
 {
@@ -193,17 +194,19 @@ DAccessCapability rw_capability_at(
 // The header returns a const char*, so pointer identity is not the question -
 // the characters are.
 inline
-bool rw_name_is(
+bool
+rw_name_is(
     DAccessCapability _capability,
     const char*       _expected
 )
 {
-    return ( std::strcmp(access_capability_name(_capability), _expected)
+    return ( std::strcmp(access_capability_name(_capability),
+                         _expected)
                  == 0 );
 }
 
 // ===========================================================================
-// II.  READ-SURFACE FIXTURES
+// 2.  READ-SURFACE FIXTURES
 // ===========================================================================
 //   A read surface is a VALUE observer reachable on a const instance.  Each
 // fixture below isolates one of the four probes, or one way of missing them.
@@ -268,8 +271,11 @@ struct DRwReadNonconstOnly
     int& operator[](
         std::size_t _i
     );
+
     int& front();
+
     int* data();
+
     int* begin();
 };
 
@@ -308,11 +314,12 @@ struct DRwMetadataOnly
     using value_type = int;
 
     std::size_t size() const;
+
     bool empty() const;
 };
 
 // ===========================================================================
-// III. WRITE-SURFACE FIXTURES
+// 3.  WRITE-SURFACE FIXTURES
 // ===========================================================================
 //   A write surface is a mutator reachable on a non-const instance.  Note that
 // the three append probes name `typename clean_t<T>::value_type` while the
@@ -371,6 +378,7 @@ struct DRwWriteAssignableIndex
     int& operator[](
         std::size_t _i
     );
+
     const int& operator[](
         std::size_t _i
     ) const;
@@ -387,6 +395,7 @@ struct DRwWriteConstIndex
     const int& operator[](
         std::size_t _i
     );
+
     const int& operator[](
         std::size_t _i
     ) const;
@@ -405,12 +414,14 @@ struct DRwWriteProxyIndex
         proxy& operator=(
             int _value
         );
+
         operator int() const;
     };
 
     proxy operator[](
         std::size_t _i
     );
+
     int operator[](
         std::size_t _i
     ) const;
@@ -444,6 +455,7 @@ struct DRwWriteConstClear
     using value_type = int;
 
     const int* begin() const;
+
     void clear() const;
 };
 
@@ -460,7 +472,7 @@ private:
 };
 
 // ===========================================================================
-// IV.  CAPABILITY-TAG FIXTURES
+// 4.  CAPABILITY-TAG FIXTURES
 // ===========================================================================
 //   The opt-in signal.  Only a `capability` naming a TYPE that carries both
 // bits is trusted; anything else falls back to the structural surface.  Each
@@ -475,6 +487,7 @@ struct DRwTagReadOnly
     using capability = DReadOnly;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -484,6 +497,7 @@ struct DRwTagWriteOnly
     using capability = DWriteOnly;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -493,6 +507,7 @@ struct DRwTagReadWrite
     using capability = DReadWrite;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -508,12 +523,15 @@ struct DRwTagOverrides
     const int& operator[](
         std::size_t _i
     ) const;
+
     int& operator[](
         std::size_t _i
     );
+
     void push_back(
         int _value
     );
+
     void clear();
 };
 
@@ -534,6 +552,7 @@ struct DRwTagNoneBits
     using capability = denied;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -548,6 +567,7 @@ struct DRwTagFunctions
     {
         static
         bool can_read();
+
         static
         bool can_write();
     };
@@ -593,6 +613,7 @@ struct DRwTagPartial
     using capability = half;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -607,6 +628,7 @@ struct DRwTagPartialWrite
     using capability = DOtherHalf;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -618,6 +640,7 @@ struct DRwTagAliasNoBits
     using capability = int;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -631,6 +654,7 @@ struct DRwTagDataMember
     static constexpr int capability = 0;
 
     const int* begin() const;
+
     void clear();
 };
 
@@ -641,6 +665,7 @@ struct DRwTagPrivate
     using value_type = int;
 
     const int* begin() const;
+
     void clear();
 
 private:
@@ -648,7 +673,7 @@ private:
 };
 
 // ===========================================================================
-// V.   CAPABILITY-CORNER FIXTURES
+// 5.  CAPABILITY-CORNER FIXTURES
 // ===========================================================================
 //   One structurally-classified carrier per capability, for tests that need a
 // representative of each rather than a probe of one signal.
@@ -664,7 +689,9 @@ struct DRwSink
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -677,7 +704,9 @@ struct DRwObserver
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 };
 
@@ -688,6 +717,7 @@ struct DRwBoth
     using value_type = int;
 
     const int* begin() const;
+
     void push_back(
         int _value
     );
@@ -701,7 +731,7 @@ struct DRwInert
 };
 
 // ===========================================================================
-// VI.  STANDARD-LIBRARY CARRIERS
+// 6.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   Every one of these reads read_write, so the standard library alone
 // exercises exactly one of the four capabilities; the other three need the
@@ -723,63 +753,139 @@ using DRwPair        = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VII. TEST DECLARATIONS
+// 7.  TEST DECLARATIONS
 // ===========================================================================
 
 // I-a. The read surface           (..._tests_read_surface.cpp)
-bool tests_has_const_index_helper();
-bool tests_has_const_front_helper();
-bool tests_has_const_data_helper();
-bool tests_has_const_begin_helper();
-bool tests_has_read_surface();
-bool tests_read_surface_excludes_metadata();
-bool tests_read_surface_std_types();
+bool
+tests_has_const_index_helper();
+
+bool
+tests_has_const_front_helper();
+
+bool
+tests_has_const_data_helper();
+
+bool
+tests_has_const_begin_helper();
+
+bool
+tests_has_read_surface();
+
+bool
+tests_read_surface_excludes_metadata();
+
+bool
+tests_read_surface_std_types();
 
 // I-b. The write surface          (..._tests_write_surface.cpp)
-bool tests_has_push_back_helper();
-bool tests_has_emplace_back_helper();
-bool tests_has_push_front_helper();
-bool tests_has_clear_helper();
-bool tests_has_assignable_index_helper();
-bool tests_has_write_surface();
-bool tests_write_surface_value_type_asymmetry();
-bool tests_write_surface_std_types();
+bool
+tests_has_push_back_helper();
+
+bool
+tests_has_emplace_back_helper();
+
+bool
+tests_has_push_front_helper();
+
+bool
+tests_has_clear_helper();
+
+bool
+tests_has_assignable_index_helper();
+
+bool
+tests_has_write_surface();
+
+bool
+tests_write_surface_value_type_asymmetry();
+
+bool
+tests_write_surface_std_types();
 
 // I-c. The capability tag and bits resolution
 //                                 (..._tests_capability_bits.cpp)
-bool tests_has_capability_bits_helper();
-bool tests_capability_tag_shapes();
-bool tests_access_bits_structural();
-bool tests_access_bits_tagged();
-bool tests_access_bits_precedence();
-bool tests_capability_bits_cv_ref();
+bool
+tests_has_capability_bits_helper();
 
-// II.  Capability classification  (..._tests_classification.cpp)
-bool tests_access_capability_enum();
-bool tests_access_capability_name();
-bool tests_access_capability_name_total();
-bool tests_access_capability_from_bits();
-bool tests_access_capability_of();
-bool tests_access_capability_of_members();
-bool tests_access_capability_cv_ref();
-bool tests_access_capability_companions();
+bool
+tests_capability_tag_shapes();
 
-// III. Predicate and tag re-emission
+bool
+tests_access_bits_structural();
+
+bool
+tests_access_bits_tagged();
+
+bool
+tests_access_bits_precedence();
+
+bool
+tests_capability_bits_cv_ref();
+
+// 2.  Capability classification  (..._tests_classification.cpp)
+bool
+tests_access_capability_enum();
+
+bool
+tests_access_capability_name();
+
+bool
+tests_access_capability_name_total();
+
+bool
+tests_access_capability_from_bits();
+
+bool
+tests_access_capability_of();
+
+bool
+tests_access_capability_of_members();
+
+bool
+tests_access_capability_cv_ref();
+
+bool
+tests_access_capability_companions();
+
+// 3.  Predicate and tag re-emission
 //                                 (..._tests_predicate_and_tag.cpp)
-bool tests_is_read_write_container();
-bool tests_is_read_write_std_types();
-bool tests_access_tag_of();
-bool tests_access_tag_of_none_is_void();
-bool tests_access_tag_round_trip();
-bool tests_predicate_cv_ref();
-bool tests_predicate_companions();
+bool
+tests_is_read_write_container();
 
-// IV.  Aggregate snapshot         (..._tests_class.cpp)
-bool tests_access_container_class_bits();
-bool tests_access_container_class_kind();
-bool tests_access_container_class_predicates();
-bool tests_access_container_class_agreement();
-bool tests_access_container_class_cv_ref();
+bool
+tests_is_read_write_std_types();
+
+bool
+tests_access_tag_of();
+
+bool
+tests_access_tag_of_none_is_void();
+
+bool
+tests_access_tag_round_trip();
+
+bool
+tests_predicate_cv_ref();
+
+bool
+tests_predicate_companions();
+
+// 4.  Aggregate snapshot         (..._tests_class.cpp)
+bool
+tests_access_container_class_bits();
+
+bool
+tests_access_container_class_kind();
+
+bool
+tests_access_container_class_predicates();
+
+bool
+tests_access_container_class_agreement();
+
+bool
+tests_access_container_class_cv_ref();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

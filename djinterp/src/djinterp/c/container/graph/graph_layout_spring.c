@@ -20,15 +20,15 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_spring.c
 * link(s):   https://arxiv.org/abs/1710.04626
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./graph_layout_internal.h"  // corresponding header
 // std
 #include <math.h>     // atan2, cos, exp, fabs, fmax, fmin, log, sin, sqrt
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t, NULL
+#include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"      // framework root
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // dj_arena
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
@@ -374,8 +374,10 @@ d_internal_layout_few_pairs(
         _nearest[node] = HUGE_VAL;
     }
 
-    for (uint32_t each = 0u; ( (each < PIVOTS) &&
-                               (each < nodes) ); ++each)
+    for (uint32_t each = 0u;
+         ( (each < PIVOTS) &&
+           (each < nodes) );
+         ++each)
     {
         uint32_t farthest = pivot;
 
@@ -643,8 +645,10 @@ d_internal_layout_apart_all(
                            _part->depth[node]);
     }
 
-    for (uint32_t pass = 0u; ( (pushed) &&
-                               (pass < APART_PASSES) ); ++pass)
+    for (uint32_t pass = 0u;
+         ( (pushed) &&
+           (pass < APART_PASSES) );
+         ++pass)
     {
         pushed = false;
         (void)d_graph_internal_layout_sort(order,
@@ -658,10 +662,11 @@ d_internal_layout_apart_all(
             const double   reach =
                 ((_part->depth[node] + widest) / 2.0) + _part->options->gap;
 
-            for (uint32_t next = at + 1u; ( (next < _part->node_count) &&
-                                            ((_part->along[order[next]] -
-                                              _part->along[node]) <
-                                             reach) ); ++next)
+            for (uint32_t next = at + 1u;
+                 ( (next < _part->node_count) &&
+                   ((_part->along[order[next]] - _part->along[node]) <
+                    reach) );
+                 ++next)
             {
                 pushed = ( (d_internal_layout_push(_part,
                                                    node,
@@ -695,14 +700,14 @@ d_graph_internal_layout_spring(
         ? (((size_t)nodes * (nodes - 1u)) / 2u)
         : (_part->link_count + ((size_t)nodes * PIVOTS));
     struct dj_internal_layout_reach reach;  // filled before it is read
-    struct dj_internal_layout_term* terms   = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-        _part->arena,
-        struct dj_internal_layout_term,
-        room);
-    double*                         nearest = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                                  _part->arena,
-                                                  double,
-                                                  nodes);
+    struct dj_internal_layout_term* terms   =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_part->arena,
+                                      struct dj_internal_layout_term,
+                                      room);
+    double*                         nearest =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_part->arena,
+                                      double,
+                                      nodes);
 
     // one node is where it is
     if (nodes == 1u)
@@ -812,21 +817,25 @@ d_internal_layout_ring_cost(
     const uint32_t from  = _ring->place[_past];
     int64_t        cost  = 0;
 
-    for (uint32_t a = 0u; d_internal_layout_ring_other(_ring,
-                                                       _node,
-                                                       a) !=
-         D_INTERNAL_GRAPH_LAYOUT_NIL; ++a)
+    for (uint32_t a = 0u;
+         d_internal_layout_ring_other(_ring,
+                                      _node,
+                                      a) !=
+         D_INTERNAL_GRAPH_LAYOUT_NIL;
+         ++a)
     {
         const uint32_t x    = d_internal_layout_ring_other(_ring,
                                                            _node,
                                                            a);
         const uint32_t x_at = (_ring->place[x] + count - from) % count;
 
-        for (uint32_t b = 0u; ( (x != _past) &&
-                                (d_internal_layout_ring_other(_ring,
-                                                              _past,
-                                                              b) !=
-                                 D_INTERNAL_GRAPH_LAYOUT_NIL) ); ++b)
+        for (uint32_t b = 0u;
+             ( (x != _past) &&
+               (d_internal_layout_ring_other(_ring,
+                                             _past,
+                                             b) !=
+                D_INTERNAL_GRAPH_LAYOUT_NIL) );
+             ++b)
         {
             const uint32_t y    = d_internal_layout_ring_other(_ring,
                                                                _past,
@@ -868,10 +877,10 @@ d_internal_layout_ring_sift(
     // past each of the others in turn
     for (uint32_t passed = 1u; passed < count; ++passed)
     {
-        cost += d_internal_layout_ring_cost(
-                    _ring,
-                    _node,
-                    _ring->order[(start + passed) % count]);
+        cost +=
+            d_internal_layout_ring_cost(_ring,
+                                        _node,
+                                        _ring->order[(start + passed) % count]);
 
         if (cost < least)
         {
@@ -937,10 +946,12 @@ d_internal_layout_ring_first(
         _ring->place[node]     = filled;
         _ring->order[filled++] = node;
 
-        for (uint32_t at = 0u; d_internal_layout_ring_other(_ring,
-                                                            node,
-                                                            at) !=
-             D_INTERNAL_GRAPH_LAYOUT_NIL; ++at)
+        for (uint32_t at = 0u;
+             d_internal_layout_ring_other(_ring,
+                                          node,
+                                          at) !=
+             D_INTERNAL_GRAPH_LAYOUT_NIL;
+             ++at)
         {
             _stack[depth] = d_internal_layout_ring_other(_ring,
                                                          node,
@@ -1070,10 +1081,10 @@ d_internal_layout_ring_order(
     struct dj_arena* arena = _part->arena;
     const uint32_t   count = _part->node_count;
     const size_t     links = _part->link_count;
-    uint32_t*        items = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                 arena,
-                                 uint32_t,
-                                 (2u * links) + count + 1u);
+    uint32_t*        items =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
+                                      uint32_t,
+                                      (2u * links) + count + 1u);
     double*          keys  = D_INTERNAL_GRAPH_LAYOUT_ARRAY(arena,
                                                            double,
                                                            2u * links);
@@ -1115,8 +1126,10 @@ d_internal_layout_ring_order(
     bool moved = ( (links <= SIFT_MOST) &&
                    (count > 3u) );
 
-    for (uint32_t round = 0u; ( (moved) &&
-                                (round < _part->options->sweeps) ); ++round)
+    for (uint32_t round = 0u;
+         ( (moved) &&
+           (round < _part->options->sweeps) );
+         ++round)
     {
         moved = false;
 
@@ -1148,10 +1161,10 @@ d_graph_internal_layout_circle(
 {
     const uint32_t                 count  = _part->node_count;
     struct dj_internal_layout_ring ring   = { 0 };
-    double*                        half   = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                                _part->arena,
-                                                double,
-                                                count);
+    double*                        half   =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_part->arena,
+                                      double,
+                                      count);
     double                         around = 0.0;
     double                         radius = 0.0;
 

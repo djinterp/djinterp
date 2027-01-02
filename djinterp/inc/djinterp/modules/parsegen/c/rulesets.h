@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/rulesets.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../parse/c/diagnostic.h"  // the channel computation reports through
 #include "./grammar.h"            // the grammar the sets describe
-#include "./termset.h"            // dj_parsegen_termset, the sets themselves
+#include "./termset.h"  // dj_parsegen_termset, the sets themselves
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t, int32_t
 

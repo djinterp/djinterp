@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/util/document/document_renderer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -524,7 +524,6 @@ struct dj_doc_plain_renderer
 
 // 3.2    Its functions
 //------------------------------------------------------------------------------
-
 /**
  * @brief Sets up a plain renderer, empty, and fills a table over it.
  *

@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/producer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -95,10 +95,8 @@ TABLE OF CONTENTS
 #include "./function_traits.hpp"   // function_traits
 #include "./functor.hpp"           // functor_traits
 #include "./foldable.hpp"          // fold_left, foldable_traits
-#include "../meta/carrier.hpp"     // val_t / type_t leaves for the compile-time
-                                   // unfold
-#include "../meta/value_list.hpp"  // materialization target of the compile-time
-                                   // unfold
+#include "../meta/carrier.hpp"     // val_t / type_t (the unfold's leaves)
+#include "../meta/value_list.hpp"  // the unfold's materialization target
 
 
 NS_DJINTERP
@@ -122,24 +120,24 @@ struct DProducerStep
 
     D_CONSTEXPR
     DProducerStep()
-        : has_value(false)
-        , value()
+        : has_value(false),
+          value()
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DProducerStep(
         const Type& _value
     )
-        : has_value(true)
-        , value(_value)
+        : has_value(true),
+          value(_value)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DProducerStep(
         Type&& _value
     )
-        : has_value(true)
-        , value(std::move(_value))
+        : has_value(true),
+          value(std::move(_value))
     {}
 };
 
@@ -155,7 +153,7 @@ make_step(
 )
 {
     return DProducerStep<typename std::decay<Type>::type>(
-        std::forward<Type>(_value));
+               std::forward<Type>(_value));
 }
 
 // no_step
@@ -175,14 +173,14 @@ no_step()
 //==============================================================================
 
 NS_INTERNAL
+
     // DProducerBase
-    //   CRTP mixin giving every producer helper a uniform collect()
-    //   terminal. Previously collect() was defined only on a few helpers
-    //   (take_n / drop_n / single), so range(...).collect(),
-    //   transform(...).collect(), etc. did not compile despite the
-    //   documented `.collect()` usage. Deriving every helper from this
-    //   base provides collect() once, in terms of the derived operator().
-    //   (added 2026-05-30)
+    //   CRTP mixin giving every producer helper a uniform collect() terminal.
+    // Previously collect() was defined only on a few helpers (take_n / drop_n /
+    // single), so range(...).collect(), transform(...).collect(), etc. did not
+    // compile despite the documented `.collect()` usage. Deriving every helper
+    // from this base provides collect() once, in terms of the derived
+    // operator(). (added 2026-05-30)
     template<typename Derived>
     class DProducerBase
     {
@@ -232,9 +230,9 @@ NS_INTERNAL
             SeedFwd&& _seed,
             StepFwd&& _step
         )
-            : m_current(std::forward<SeedFwd>(_seed))
-            , m_step(std::forward<StepFwd>(_step))
-            , m_first(true)
+            : m_current(std::forward<SeedFwd>(_seed)),
+              m_step(std::forward<StepFwd>(_step)),
+              m_first(true)
         {}
 
         step_type operator()() const
@@ -279,9 +277,9 @@ NS_INTERNAL
             StateFwd&& _state,
             StepFwd&&  _step
         )
-            : m_state(std::forward<StateFwd>(_state))
-            , m_step(std::forward<StepFwd>(_step))
-            , m_done(false)
+            : m_state(std::forward<StateFwd>(_state)),
+              m_step(std::forward<StepFwd>(_step)),
+              m_done(false)
         {}
 
         step_type operator()() const
@@ -319,10 +317,10 @@ NS_INTERNAL
     template<typename Int>
     D_CONSTEXPR Int
     range_after(
-        Int _current,
-        Int _end,
-        Int _step,
-        std::true_type
+        Int            _current,
+        Int            _end,
+        Int            _step,
+        std::true_type /*_tag*/
     )
     {
         using size_type = typename std::make_unsigned<Int>::type;
@@ -344,10 +342,10 @@ NS_INTERNAL
     template<typename Number>
     D_CONSTEXPR Number
     range_after(
-        Number _current,
+        Number          _current,
         Number,
-        Number _step,
-        std::false_type
+        Number          _step,
+        std::false_type /*_tag*/
     )
     {
         return static_cast<Number>(_current + _step);
@@ -371,18 +369,20 @@ NS_INTERNAL
             Int _end,
             Int _step
         )
-            : m_current(_start)
-            , m_end(_end)
-            , m_step(_step)
+            : m_current(_start),
+              m_end(_end),
+              m_step(_step)
         {}
 
         step_type operator()() const
         {
             // exhausted if step is zero, or if direction would not
             // close the gap
-            if ( (m_step == Int(0))                             ||
-                 ( (m_step > Int(0)) && (m_current >= m_end) )  ||
-                 ( (m_step < Int(0)) && (m_current <= m_end) ) )
+            if ( (m_step == Int(0))        ||
+                 ( (m_step > Int(0)) &&
+                   (m_current >= m_end) )  ||
+                 ( (m_step < Int(0)) &&
+                   (m_current <= m_end) ) )
             {
                 return no_step<Int>();
             }
@@ -443,11 +443,11 @@ NS_INTERNAL
         template<typename ValueFwd>
         D_CONSTEXPR
         DRepeatNHelper(
-            ValueFwd&& _value,
+            ValueFwd&&  _value,
             std::size_t _n
         )
-            : m_value(std::forward<ValueFwd>(_value))
-            , m_remaining(_n)
+            : m_value(std::forward<ValueFwd>(_value)),
+              m_remaining(_n)
         {}
 
         step_type operator()() const
@@ -485,8 +485,8 @@ NS_INTERNAL
         DCycleHelper(
             ContainerFwd&& _container
         )
-            : m_container(std::forward<ContainerFwd>(_container))
-            , m_it(std::begin(m_container))
+            : m_container(std::forward<ContainerFwd>(_container)),
+              m_it(std::begin(m_container))
         {}
 
         step_type operator()() const
@@ -573,8 +573,8 @@ NS_INTERNAL
         DSingleHelper(
             ValueFwd&& _value
         )
-            : m_value(std::forward<ValueFwd>(_value))
-            , m_done(false)
+            : m_value(std::forward<ValueFwd>(_value)),
+              m_done(false)
         {}
 
         step_type operator()() const
@@ -610,10 +610,10 @@ NS_INTERNAL
         D_CONSTEXPR
         DTakeNHelper(
             ProducerFwd&& _producer,
-            std::size_t    _n
+            std::size_t   _n
         )
-            : m_producer(std::forward<ProducerFwd>(_producer))
-            , m_remaining(_n)
+            : m_producer(std::forward<ProducerFwd>(_producer)),
+              m_remaining(_n)
         {}
 
         step_type operator()() const
@@ -682,10 +682,10 @@ NS_INTERNAL
         D_CONSTEXPR
         DDropNHelper(
             ProducerFwd&& _producer,
-            std::size_t    _n
+            std::size_t   _n
         )
-            : m_producer(std::forward<ProducerFwd>(_producer))
-            , m_to_drop(_n)
+            : m_producer(std::forward<ProducerFwd>(_producer)),
+              m_to_drop(_n)
         {}
 
         step_type operator()() const
@@ -731,9 +731,9 @@ NS_INTERNAL
             FirstFwd&&  _first,
             SecondFwd&& _second
         )
-            : m_first(std::forward<FirstFwd>(_first))
-            , m_second(std::forward<SecondFwd>(_second))
-            , m_first_done(false)
+            : m_first(std::forward<FirstFwd>(_first)),
+              m_second(std::forward<SecondFwd>(_second)),
+              m_first_done(false)
         {}
 
         step_type operator()() const
@@ -779,9 +779,9 @@ NS_INTERNAL
             FirstFwd&&  _first,
             SecondFwd&& _second
         )
-            : m_first(std::forward<FirstFwd>(_first))
-            , m_second(std::forward<SecondFwd>(_second))
-            , m_turn(false)
+            : m_first(std::forward<FirstFwd>(_first)),
+              m_second(std::forward<SecondFwd>(_second)),
+              m_turn(false)
         {}
 
         step_type operator()() const
@@ -821,8 +821,8 @@ NS_INTERNAL
             ProducerFwd&& _producer,
             FunctionFwd&& _function
         )
-            : m_producer(std::forward<ProducerFwd>(_producer))
-            , m_function(std::forward<FunctionFwd>(_function))
+            : m_producer(std::forward<ProducerFwd>(_producer)),
+              m_function(std::forward<FunctionFwd>(_function))
         {}
 
         step_type operator()() const
@@ -862,8 +862,8 @@ NS_INTERNAL
             ProducerFwd&&  _producer,
             PredicateFwd&& _predicate
         )
-            : m_producer(std::forward<ProducerFwd>(_producer))
-            , m_predicate(std::forward<PredicateFwd>(_predicate))
+            : m_producer(std::forward<ProducerFwd>(_producer)),
+              m_predicate(std::forward<PredicateFwd>(_predicate))
         {}
 
         step_type operator()() const
@@ -917,9 +917,8 @@ NS_END  // internal
     {
         return internal::DIterateHelper<
             typename std::decay<Seed>::type,
-            typename std::decay<Step>::type>(
-                std::forward<Seed>(_seed),
-                std::forward<Step>(_step));
+            typename std::decay<Step>::type>(std::forward<Seed>(_seed),
+                                             std::forward<Step>(_step));
     }
 
     // unfold
@@ -943,9 +942,8 @@ NS_END  // internal
         return internal::DUnfoldHelper<
             typename std::decay<State>::type,
             typename std::decay<Step>::type,
-            Value>(
-                std::forward<State>(_state),
-                std::forward<Step>(_step));
+            Value>(std::forward<State>(_state),
+                   std::forward<Step>(_step));
     }
 
     // range
@@ -961,7 +959,9 @@ NS_END  // internal
         Int _step
     )
     {
-        return internal::DRangeHelper<Int>(_start, _end, _step);
+        return internal::DRangeHelper<Int>(_start,
+                                           _end,
+                                           _step);
     }
 
     // range (default step)
@@ -974,7 +974,9 @@ NS_END  // internal
         Int _end
     )
     {
-        return internal::DRangeHelper<Int>(_start, _end, Int(1));
+        return internal::DRangeHelper<Int>(_start,
+                                           _end,
+                                           Int(1));
     }
 
     // iota
@@ -988,7 +990,9 @@ NS_END  // internal
         Int _end
     )
     {
-        return internal::DRangeHelper<Int>(_start, _end, Int(1));
+        return internal::DRangeHelper<Int>(_start,
+                                           _end,
+                                           Int(1));
     }
 
     // repeat
@@ -1002,7 +1006,7 @@ NS_END  // internal
     )
     {
         return internal::DRepeatHelper<typename std::decay<Value>::type>(
-            std::forward<Value>(_value));
+                   std::forward<Value>(_value));
     }
 
     // repeat_n
@@ -1016,7 +1020,8 @@ NS_END  // internal
     )
     {
         return internal::DRepeatNHelper<typename std::decay<Value>::type>(
-            std::forward<Value>(_value), _n);
+                   std::forward<Value>(_value),
+                   _n);
     }
 
     // cycle
@@ -1032,7 +1037,7 @@ NS_END  // internal
     {
         return internal::DCycleHelper<
             typename std::decay<Container>::type>(
-                std::forward<Container>(_container));
+                   std::forward<Container>(_container));
     }
 
     // generate
@@ -1047,7 +1052,7 @@ NS_END  // internal
     {
         return internal::DGenerateHelper<
             typename std::decay<Function>::type>(
-                std::forward<Function>(_function));
+                   std::forward<Function>(_function));
     }
 
     // empty
@@ -1071,7 +1076,7 @@ NS_END  // internal
     )
     {
         return internal::DSingleHelper<typename std::decay<Value>::type>(
-            std::forward<Value>(_value));
+                   std::forward<Value>(_value));
     }
 
     // take_n
@@ -1088,7 +1093,8 @@ NS_END  // internal
     {
         return internal::DTakeNHelper<
             typename std::decay<Producer>::type>(
-                std::forward<Producer>(_producer), _n);
+                   std::forward<Producer>(_producer),
+                   _n);
     }
 
     // drop_n
@@ -1104,7 +1110,8 @@ NS_END  // internal
     {
         return internal::DDropNHelper<
             typename std::decay<Producer>::type>(
-                std::forward<Producer>(_producer), _n);
+                   std::forward<Producer>(_producer),
+                   _n);
     }
 
     // concat
@@ -1122,9 +1129,8 @@ NS_END  // internal
     {
         return internal::DConcatHelper<
             typename std::decay<First>::type,
-            typename std::decay<Second>::type>(
-                std::forward<First>(_first),
-                std::forward<Second>(_second));
+            typename std::decay<Second>::type>(std::forward<First>(_first),
+                                               std::forward<Second>(_second));
     }
 
     // interleave
@@ -1142,9 +1148,8 @@ NS_END  // internal
     {
         return internal::DInterleaveHelper<
             typename std::decay<First>::type,
-            typename std::decay<Second>::type>(
-                std::forward<First>(_first),
-                std::forward<Second>(_second));
+            typename std::decay<Second>::type>(std::forward<First>(_first),
+                                               std::forward<Second>(_second));
     }
 
     // transform
@@ -1163,8 +1168,8 @@ NS_END  // internal
         return internal::DTransformHelper<
             typename std::decay<Producer>::type,
             typename std::decay<Function>::type>(
-                std::forward<Producer>(_producer),
-                std::forward<Function>(_function));
+                   std::forward<Producer>(_producer),
+                   std::forward<Function>(_function));
     }
 
     // filter
@@ -1184,8 +1189,8 @@ NS_END  // internal
         return internal::DFilterHelper<
             typename std::decay<Producer>::type,
             typename std::decay<Predicate>::type>(
-                std::forward<Producer>(_producer),
-                std::forward<Predicate>(_predicate));
+                   std::forward<Producer>(_producer),
+                   std::forward<Predicate>(_predicate));
     }
 
     // from_container
@@ -1207,9 +1212,9 @@ NS_END  // internal
         DFromContainerProducer(
             ContainerFwd&& _container
         )
-            : m_container(std::forward<ContainerFwd>(_container))
-            , m_it(std::begin(m_container))
-            , m_end(std::end(m_container))
+            : m_container(std::forward<ContainerFwd>(_container)),
+              m_it(std::begin(m_container)),
+              m_end(std::end(m_container))
         {}
 
         step_type operator()() const
@@ -1241,7 +1246,7 @@ NS_END  // internal
     {
         return DFromContainerProducer<
             typename std::decay<Container>::type>(
-                std::forward<Container>(_container));
+                   std::forward<Container>(_container));
     }
 
 
@@ -1325,7 +1330,8 @@ fold(
             break;
         }
 
-        _init = _step(static_cast<const Acc&>(_init), step.value);
+        _init = _step(static_cast<const Acc&>(_init),
+                      step.value);
     }
 
     return _init;
@@ -1529,8 +1535,8 @@ NS_INTERNAL
              typename Next>
     struct unfold_ct_helper<Step, Acc, some_t<Value, Next>>
     {
-        using grown =
-            decltype(append(std::declval<Acc>(), std::declval<Value>()));
+        using grown = decltype(append(std::declval<Acc>(),
+                                      std::declval<Value>()));
 
         using type = typename unfold_ct_helper<
             Step,
@@ -1591,9 +1597,8 @@ struct functor_traits<
         ::djinterp::transform(std::forward<ProducerArg>(_producer),
                               std::forward<Function>(_function)))
     {
-        return ::djinterp::transform(
-            std::forward<ProducerArg>(_producer),
-            std::forward<Function>(_function));
+        return ::djinterp::transform(std::forward<ProducerArg>(_producer),
+                                     std::forward<Function>(_function));
     }
 };
 
@@ -1644,7 +1649,8 @@ struct foldable_traits<
                 break;
             }
 
-            _init = _function(std::move(_init), _step.value);
+            _init = _function(std::move(_init),
+                              _step.value);
         }
 
         return _init;

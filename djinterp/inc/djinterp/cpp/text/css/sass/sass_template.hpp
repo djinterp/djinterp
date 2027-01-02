@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -172,8 +172,7 @@ NS_SASS
 // at-keyword string - no extra storage required for the
 // default backend.
 template<typename Backend>
-class DSassRule
-:   public ::djinterp::css::DCssRule<Backend>
+class DSassRule : public ::djinterp::css::DCssRule<Backend>
 {
 public:
     // base_type
@@ -191,7 +190,7 @@ public:
      * @brief Constructs an empty facade, over no rule.
      */
     DSassRule()
-    :   base_type()
+        : base_type()
     {}
 
     /**
@@ -203,7 +202,7 @@ public:
     DSassRule(
         node_type* _node
     )
-    :   base_type(_node)
+        : base_type(_node)
     {}
 
     /**
@@ -215,7 +214,7 @@ public:
     DSassRule(
         const base_type& _css
     )
-    :   base_type(_css)
+        : base_type(_css)
     {}
 
     /// Sass kind dispatch
@@ -717,15 +716,16 @@ public:
 
         // a quoted URL whole, its escapes undone; otherwise up to the
         // first whitespace, before an `as` or a `with`
-        const DSassString&      pre = this->prelude();
-        std::size_t             a   = 0;
-        std::size_t             end = 0;
+        const DSassString& pre = this->prelude();
+        std::size_t        a   = 0;
+
         while ( (a < pre.size()) &&
                 ( (pre[a] == ' ') ||
                   (pre[a] == '\t') ) )
         {
             ++a;
         }
+
         if ( (a < pre.size()) &&
              ( (pre[a] == '\'') ||
                (pre[a] == '"') ) )
@@ -734,12 +734,14 @@ public:
                                                              a);
         }
 
-        for (end = a;
-             ( (end < pre.size())  &&
-               (pre[end] != ' ')   &&
-               (pre[end] != '\t') );
-             ++end)
-        {}
+        std::size_t end = a;
+
+        while ( (end < pre.size())  &&
+                (pre[end] != ' ')   &&
+                (pre[end] != '\t') )
+        {
+            ++end;
+        }
 
         return pre.substr(a,
                           end - a);
@@ -953,6 +955,7 @@ NS_INTERNAL
                                                _depth + 1);
                 }
             }
+
             sass_emit_indent_helper(_out,
                                     _depth);
             _out << "}\n";
@@ -1102,8 +1105,7 @@ NS_SASS
 // `syntax_mode` field already covers SCSS / Sass; this facade
 // surfaces them under the Sass-specific enums).
 template<typename Backend>
-class DSassStylesheet
-:   public ::djinterp::css::DCssStylesheet<Backend>
+class DSassStylesheet : public ::djinterp::css::DCssStylesheet<Backend>
 {
 public:
     using base_type       = ::djinterp::css::DCssStylesheet<Backend>;
@@ -1117,7 +1119,7 @@ public:
      * @brief Constructs an empty Sass stylesheet, in SCSS syntax.
      */
     DSassStylesheet()
-    :   base_type()
+        : base_type()
     {
         this->set_syntax_mode(::djinterp::css::DCssSyntaxMode::scss);
     }
@@ -1131,7 +1133,7 @@ public:
     DSassStylesheet(
         ::djinterp::sass::DSassSyntax _syntax
     )
-    :   base_type()
+        : base_type()
     {
         this->set_sass_syntax(_syntax);
     }
@@ -1322,8 +1324,8 @@ public:
             prelude += ')';
         }
 
-        return this->add_sass_at_rule_(at_keywords::mixin,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::mixin,
+                                        prelude);
     }
 
     /**
@@ -1346,8 +1348,8 @@ public:
             prelude += ')';
         }
 
-        return this->add_sass_at_rule_(at_keywords::include,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::include,
+                                        prelude);
     }
 
     /**
@@ -1370,8 +1372,8 @@ public:
             prelude += ')';
         }
 
-        return this->add_sass_at_rule_(at_keywords::function,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::function,
+                                        prelude);
     }
 
     /**
@@ -1392,8 +1394,8 @@ public:
             prelude += " !optional";
         }
 
-        return this->add_sass_at_rule_(at_keywords::extend,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::extend,
+                                        prelude);
     }
 
     /**
@@ -1415,8 +1417,8 @@ public:
             prelude += _namespace;
         }
 
-        return this->add_sass_at_rule_(at_keywords::use,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::use,
+                                        prelude);
     }
 
     /**
@@ -1432,8 +1434,8 @@ public:
         const DSassString prelude =
             ::djinterp::internal::css_quoted_helper(_url);
 
-        return this->add_sass_at_rule_(at_keywords::forward,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::forward,
+                                        prelude);
     }
 
     /**
@@ -1446,8 +1448,8 @@ public:
         const DSassString& _condition
     )
     {
-        return this->add_sass_at_rule_(at_keywords::if_,
-                                       _condition);
+        return this->m_add_sass_at_rule(at_keywords::if_,
+                                        _condition);
     }
 
     /**
@@ -1468,8 +1470,8 @@ public:
         prelude.append(" in ");
         prelude.append(_iterable);
 
-        return this->add_sass_at_rule_(at_keywords::each,
-                                       prelude);
+        return this->m_add_sass_at_rule(at_keywords::each,
+                                        prelude);
     }
 
     /**
@@ -1605,7 +1607,7 @@ private:
      * @param[in] _prelude  the prelude.
      * @return a facade over it.
      */
-    rule_facade add_sass_at_rule_(
+    rule_facade m_add_sass_at_rule(
         const DSassString& _keyword,
         const DSassString& _prelude
     )

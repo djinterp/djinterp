@@ -9,13 +9,15 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_spring.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
 // std
 #include <math.h>    // fabs, sqrt
 #include <stdlib.h>  // calloc, free
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
 /**
@@ -52,8 +54,8 @@ d_tests_layout_spring_path
 bool
 d_tests_layout_spring_path(void)
 {
-    struct dj_graph_layout_node    nodes[10];  // filled before they are read
-    struct dj_graph_layout_link    links[9];   // filled before they are read
+    struct dj_graph_layout_node    nodes[10];  // filled before it is read
+    struct dj_graph_layout_link    links[9];   // filled before it is read
     struct dj_graph_layout_options options;    // filled before it is read
     struct dj_graph_layout*        layout = NULL;
 
@@ -309,10 +311,10 @@ d_tests_layout_circle_ring(void)
 
     const struct dj_graph_layout_point extent = d_graph_layout_extent(layout);
     const double                       radius = (extent.y - 20.0) / 2.0;
-    const double                       chord  = d_internal_layout_between(
-                                                    layout,
-                                                    0u,
-                                                    5u);
+    const double                       chord  =
+        d_internal_layout_between(layout,
+                                  0u,
+                                  5u);
 
     D_TEST_EXPECT(d_graph_layout_crossings(layout) == 0u);
     D_TEST_EXPECT(d_graph_layout_position(layout,
@@ -460,7 +462,7 @@ d_tests_layout_grid_rows
 bool
 d_tests_layout_grid_rows(void)
 {
-    struct dj_graph_layout_node    nodes[12];  // filled before they are read
+    struct dj_graph_layout_node    nodes[12];  // filled before it is read
     struct dj_graph_layout_options options;    // filled before it is read
     struct dj_graph_layout*        layout = NULL;
 

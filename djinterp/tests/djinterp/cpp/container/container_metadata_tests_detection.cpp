@@ -10,8 +10,12 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <map>     // std::map
+#include <string>  // std::string
+// djinterp
 #include "container_metadata_tests.hpp"  // corresponding header
 
 
@@ -30,7 +34,8 @@ tests_container_metadata_detection
     scalar, and a type that carries metadata
   - the _v companion agrees, where the language has inline variables
 */
-bool tests_container_metadata_detection()
+bool
+tests_container_metadata_detection()
 {
     D_CM_CHECK(is_container_metadata<DCmStrings>::value);
     D_CM_CHECK(is_container_metadata<DCmNumbers>::value);
@@ -67,7 +72,8 @@ tests_container_metadata_equality
     size makes them unequal
   - != is the negation of == in every case
 */
-bool tests_container_metadata_equality()
+bool
+tests_container_metadata_equality()
 {
     const DCmStrings empty_a;
     const DCmStrings empty_b;

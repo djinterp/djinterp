@@ -1,20 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                       unexpected_compare.hpp
 *
-* unexpected comparison header:
-*   Provides operator== for two unexpected<E1> / unexpected<E2> wrappers.
-* C++20 standard synthesises operator!= from this; re_std ships it
-* explicitly on every tier so C++11–C++17 code can rely on it.
-*
-*   ELEMENT-TYPE REQUIREMENT:
-*   E1 and E2 must be equality-comparable; the comparison defers
-* directly to their operator==. Heterogeneous error types compare via
-* whatever cross-type op== they expose.
+* == and != for unexpected:
+*   By the errors.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <expected> at once: it
-* includes each header of its folder, expected/.
+*   Include this header for re_std::unexpected's comparisons, part of re_std's
+* <expected>. != is written out below C++20 alone: from there the compiler makes
+* it of ==.
 *
 * OPTIONS
 * -------
@@ -29,18 +23,9 @@
 * requires:  C++98 <--> C++26
 * path:      /inc/re_std/cpp/expected/unexpected_compare.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
+*                                                            revised: 2026.12.26
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  OPERATOR==
-    ----------
-2.  OPERATOR!=  (C++11-C++17 only; synthesised in std from C++20)
-    -------------------------------------------------------------
-*/
 
 #ifndef RE_STD_EXPECTED_UNEXPECTED_COMPARE_HPP
 #define RE_STD_EXPECTED_UNEXPECTED_COMPARE_HPP 1
@@ -48,64 +33,55 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#include "./unexpected.hpp"  // unexpected
+// re_std
+#include "../utility/as_bool.hpp"  // as_bool
+#include "./unexpected.hpp"        // unexpected
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  OPERATOR==
-//==============================================================================
-
 /**
- * @brief Tests two unexpecteds for equality, by their errors.
+ * @brief Compares two unexpecteds.
  *
- * @param[in] _lhs  the left one.
- * @param[in] _rhs  the right one.
- * @return _lhs.error() == _rhs.error().
+ * @param[in] _a  the left one.
+ * @param[in] _b  the right one.
+ * @return true if their errors are equal.
  */
-template<typename E1,
-         typename E2>
-RE_STD_CONSTEXPR_CPP20
+template<typename Error1,
+         typename Error2>
+RE_STD_CONSTEXPR
 bool
 operator==(
-    unexpected<E1> const& _lhs,
-    unexpected<E2> const& _rhs
+    const unexpected<Error1>& _a,
+    const unexpected<Error2>& _b
 )
 {
-    return _lhs.error() == _rhs.error();
+    return internal::as_bool(_a.error() == _b.error());
 }
-
-
-//==============================================================================
-// 2.  OPERATOR!=  (C++11-C++17 only; synthesised in std from C++20)
-//==============================================================================
 
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 /**
- * @brief Tests two unexpecteds for inequality.
+ * @brief Compares two unexpecteds.
  *
- * @param[in] _lhs  the left one.
- * @param[in] _rhs  the right one.
- * @return !(_lhs == _rhs).
+ * @param[in] _a  the left one.
+ * @param[in] _b  the right one.
+ * @return true if their errors are not equal.
  */
-template<typename E1,
-         typename E2>
-RE_STD_CONSTEXPR_CPP20
+template<typename Error1,
+         typename Error2>
+RE_STD_CONSTEXPR
 bool
 operator!=(
-    unexpected<E1> const& _lhs,
-    unexpected<E2> const& _rhs
+    const unexpected<Error1>& _a,
+    const unexpected<Error2>& _b
 )
 {
-    return !(_lhs == _rhs);
+    return !(_a == _b);
 }
 
-#endif  // !C++20
-
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 }  // re_std
 

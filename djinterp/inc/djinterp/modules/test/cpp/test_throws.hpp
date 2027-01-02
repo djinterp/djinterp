@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_throws.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -583,6 +583,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
               __FILE__,                                                       \
               __LINE__) )
 
+    // the same eight in a build without exceptions, where nothing is checked
+
+    // D_TEST_EXPECT_THROWS
+    //   macro: as above.
     #define D_TEST_EXPECT_THROWS(...)                                         \
         D_INTERNAL_TEST_THROWS_UNCHECKED(any,                                 \
                                          true,                                \
@@ -591,6 +595,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          #__VA_ARGS__,                        \
                                          nullptr)
 
+    // D_TEST_EXPECT_THROWS_AS
+    //   macro: as above.
     #define D_TEST_EXPECT_THROWS_AS(_expr, ...)                               \
         D_INTERNAL_TEST_THROWS_UNCHECKED(as,                                  \
                                          true,                                \
@@ -599,6 +605,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          #_expr,                              \
                                          #__VA_ARGS__)
 
+    // D_TEST_EXPECT_THROWS_WITH
+    //   macro: as above.
     #define D_TEST_EXPECT_THROWS_WITH(_expr, _text)                           \
         D_INTERNAL_TEST_THROWS_UNCHECKED(with,                                \
                                          true,                                \
@@ -607,6 +615,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          #_expr,                              \
                                          #_text)
 
+    // D_TEST_EXPECT_NOTHROW
+    //   macro: as above.
     #define D_TEST_EXPECT_NOTHROW(...)                                        \
         D_INTERNAL_TEST_THROWS_UNCHECKED(nothing,                             \
                                          true,                                \
@@ -615,6 +625,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          #__VA_ARGS__,                        \
                                          nullptr)
 
+    // D_TEST_CHECK_THROWS
+    //   macro: as above.
     #define D_TEST_CHECK_THROWS(_suite, ...)                                  \
         D_INTERNAL_TEST_THROWS_UNCHECKED(any,                                 \
                                          false,                               \
@@ -623,6 +635,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          #__VA_ARGS__,                        \
                                          nullptr)
 
+    // D_TEST_CHECK_THROWS_AS
+    //   macro: as above.
     #define D_TEST_CHECK_THROWS_AS(_suite, _expr, ...)                        \
         D_INTERNAL_TEST_THROWS_UNCHECKED(as,                                  \
                                          false,                               \
@@ -631,6 +645,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          #_expr,                              \
                                          #__VA_ARGS__)
 
+    // D_TEST_CHECK_THROWS_WITH
+    //   macro: as above.
     #define D_TEST_CHECK_THROWS_WITH(_suite, _expr, _text)                    \
         D_INTERNAL_TEST_THROWS_UNCHECKED(with,                                \
                                          false,                               \
@@ -639,6 +655,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                          #_expr,                              \
                                          #_text)
 
+    // D_TEST_CHECK_NOTHROW
+    //   macro: as above.
     #define D_TEST_CHECK_NOTHROW(_suite, ...)                                 \
         D_INTERNAL_TEST_THROWS_UNCHECKED(nothing,                             \
                                          false,                               \

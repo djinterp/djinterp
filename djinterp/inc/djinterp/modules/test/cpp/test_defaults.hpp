@@ -91,8 +91,10 @@
 * default_test_options(). run_module and run_suite take one, and the console
 * and PDF reports follow it: colour, timing and its unit, stopping early, the
 * filter, the results table, repeating and the update mode run as the C
-* face's do. parse_command_line reads the C face's flags into one, and the
-* argv overloads of run_module and run_suite are whole runners.
+* face's do, and so do a line of marks, the slowest tests and focus
+* (c/test_suite.h, 3.17). parse_command_line reads the C face's flags into
+* one, and the argv overloads of run_module and run_suite are whole runners,
+* which keep a watch where the flags ask for one (--watch).
 *
 * CONFIGURATION
 * -------------
@@ -104,7 +106,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -180,13 +182,17 @@ TABLE OF CONTENTS
 #include <algorithm>   // std::lower_bound, std::binary_search, std::max,
                        // std::stable_partition
 #include <atomic>      // std::atomic, std::atomic_flag
+#include <csignal>     // SIGABRT, std::signal
 #include <cstddef>     // std::size_t, std::ptrdiff_t
 #include <cstdio>      // std::printf, std::snprintf, std::FILE
-#include <cstdlib>     // std::free
+#include <cstdlib>     // std::free, std::_Exit
 #include <cstring>     // std::strcmp
+#include <deque>       // std::deque
 #include <functional>  // std::function
+#include <initializer_list>  // std::initializer_list, the tags' parts
 #include <memory>      // std::shared_ptr
 #include <string>      // std::string, std::to_string
+#include <utility>     // std::pair
 #include <vector>      // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"        // framework root
@@ -206,16 +212,35 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"     // the knobs
 #include "./output/test_report.hpp"         // DTestReport
 // posix (where test_suite.h finds fork)
-#if D_TEST_SUITE_HAS_ISOLATE
+#if ( ( D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS ) &&               \
+      !defined(_WIN32) )
     #include <cerrno>      // errno, EINTR
     #include <poll.h>      // poll
-    #include <signal.h>    // kill, SIGKILL
+    #include <signal.h>    // kill, SIGKILL, sigaction, SIGPIPE
     #include <sys/wait.h>  // waitpid, WIFSIGNALED
     #include <unistd.h>    // fork, pipe, read, write, close, _exit
-#endif  // D_TEST_SUITE_HAS_ISOLATE
+#endif  // D_TEST_SUITE_HAS_ISOLATE || D_TEST_SUITE_HAS_JOBS
+// windows (worker processes, the program run again, read and write their
+// pipes through the runtime's descriptors)
+#if ( D_TEST_SUITE_HAS_JOBS &&                                                \
+      defined(_WIN32) )
+    #include <io.h>        // _read, _write, _close
+#endif  // D_TEST_SUITE_HAS_JOBS and _WIN32
+// std (where test_suite.h builds worker threads)
+#if D_TEST_SUITE_HAS_JOB_THREADS
+    #include <condition_variable>  // std::condition_variable
+    #include <mutex>               // std::mutex, std::unique_lock
+    #include <new>                 // std::nothrow
+    #include <thread>              // std::thread
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // the fixed widths
 
+// D_INTERNAL_TEST_JOBS_ANY
+//   constant: 1 when a run's jobs are built at all: worker processes, worker
+// threads, or both (c/test_jobs.h).
+#define D_INTERNAL_TEST_JOBS_ANY                                               \
+    ( D_TEST_SUITE_HAS_JOBS || D_TEST_SUITE_HAS_JOB_THREADS )
 
 NS_DJINTERP
 NS_TEST
@@ -236,7 +261,6 @@ using test_metadata_type = std::vector<std::string>;
 
 // 1.2    The tag helpers
 //------------------------------------------------------------------------------
-
 /**
  * @brief Inserts `_tag` into the sorted `_meta` at its sorted place; a tag
  *        already there is left alone.
@@ -389,7 +413,6 @@ D_STATIC_CONSTEXPR DTestTypeId test_kind_module = test_kind_test_module;
 
 // 2.2    The default kind set
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the framework's default kind set: six records, ranked lowest
  *        to highest.
@@ -473,7 +496,6 @@ make_enriched_tree()
 
 // 3.1    A node's name and descriptor
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes the "name" and the "descriptor" metadata entries onto
  *        `_node`, each when it is given.
@@ -912,13 +934,20 @@ using DTestHook = std::function<bool()>;
 // Lowered to a unit_test node wrapping a test_fn leaf. In all three specs the
 // names default to "" and DTestSpec's fn to nullptr, so a spec declared
 // without braces is empty rather than indeterminate. The C face's
-// D_TEST_CASE and D_TEST_CASE_TIMEOUT make its rows too.
+// D_TEST_CASE and D_TEST_CASE_TIMEOUT make its rows too, its place, the file
+// and line it is written at, with them (c/test_suite.h, 2.3.2).
 struct DTestSpec
 {
-    const char*   name       = "";       // its name
-    const char*   descriptor = "";       // what it verifies
-    DTestFnPtr    fn         = nullptr;  // the test
-    unsigned long timeout_ms = 0;        // its own time limit; 0 for the run's
+    const char*         name       = "";       // its name
+    const char*         descriptor = "";       // what it verifies
+    DTestFnPtr          fn         = nullptr;  // the test
+    unsigned long       timeout_ms = 0;        // its own limit; 0 the run's
+    const char*         tags       = nullptr;  // its tags (c/test_marks.h)
+    const dj_test_each* each       = nullptr;  // its cases (c/test_each.h)
+    const char*         file       = nullptr;  // the file it is written in
+    unsigned long       line       = 0;        // its line there; 0 not known
+    std::size_t         each_index =           // the case a test a case
+        static_cast<std::size_t>(-1);          // runs; -1 for every case
 };
 
 // DBlockSpec
@@ -934,6 +963,7 @@ struct DBlockSpec
     DTestHook              teardown;         // as it closes
     DTestHook              before_each;      // before each test
     DTestHook              after_each;       // after each test
+    const char*            tags = nullptr;   // its tests' tags
 };
 
 // DModuleSpec
@@ -946,13 +976,16 @@ struct DModuleSpec
     std::vector<DBlockSpec> blocks;           // its blocks, in order
     DTestHook               setup;            // as it opens
     DTestHook               teardown;         // as it closes
+    const char*             tags = nullptr;   // its tests' tags
 };
 
 // 4.2    A run's records
 //------------------------------------------------------------------------------
 // DTestRun
 //   struct: what one run of a test function gave: its status (passed, failed
-// or skipped), the checks it made, counted as the C face counts them, how
+// or skipped, or what a mark, a retry, a quarantine or a fixture made of it:
+// xfail, xpass, flaky, quarantined or unresolved, in the C face's verdict
+// order), the checks it made, counted as the C face counts them, how
 // many of those failed, and what it said, in order (each failed check as
 // "FAIL file:line: text", a skip's reason, its notes). run_test makes one,
 // and every view of a run is built from these, so a test runs once. A timed
@@ -965,12 +998,13 @@ struct DTestRun
     /**
      * @brief Says whether the test passed.
      *
-     * @return `true` when its status is passed.
+     * @return `true` when its status is passed, or xpass or flaky, which the
+     *         run let through as passes.
      */
     D_NODISCARD
     bool passed() const D_NOEXCEPT
     {
-        return (status == DTestStatus::passed);
+        return test_status_passes(status);
     }
 
     DTestStatus              status         = DTestStatus::pending;
@@ -983,6 +1017,8 @@ struct DTestRun
     bool                     selected       = true;   // the filter chose it
     std::size_t              checks_updated = 0;      // texts rewritten
     std::string              skip_reason;             // a skip's reason
+    int                      outcome        = 0;      // D_TEST_OUTCOME_*
+    std::size_t              attempts       = 0;      // runs past its first
 };
 
 // DModuleRun
@@ -1264,13 +1300,25 @@ private:
 
 // 4.4    DTestRunControl
 //------------------------------------------------------------------------------
+// DTestArranged
+//   struct: where a run's arranged copy of a module came from: the written
+// module's place, each block's in it, and each test's in its block, so a
+// worker run again finds a test in the program's written specs.
+struct DTestArranged
+{
+    std::size_t                           module = 0;  // the written module's
+    std::vector<std::size_t>              blocks;      // each block's
+    std::vector<std::vector<std::size_t>> tests;       // each test's
+};
+
 // DTestRunControl
 //   struct: what carries from one test of a run to the next, across every
 // module the run holds: the tests failed so far; whether the run has stopped,
 // by the options' stop_on_failure or max_failures, a setup's failure under
 // hook_failure stop, or a test's d_test_suite_stop; the listeners the run
-// tells, and whether the run is quiet; and the nodes' ids, so each node's
-// events share one.
+// tells, and whether the run is quiet; the nodes' ids, so each node's events
+// share one; its line of marks and focus (c/test_suite.h, 3.17); and its
+// shard of a split run (3.18).
 struct DTestRunControl
 {
     std::size_t           failures  = 0;        // tests failed so far
@@ -1280,9 +1328,35 @@ struct DTestRunControl
     std::size_t           leak_mark = 0;        // and its leak mark
     const DTestListeners* listeners = nullptr;  // whom the run tells
     bool                  quiet     = false;    // the listeners off
+    bool                  xpass_fails = (D_INTERNAL_TEST_SUITE_XPASS_FAILS !=
+                                         0);     // an unexpected pass fails
+    DTestHookFailure      hook_failure = DTestHookFailure::skip;  // what an
+                                                 // unresolved test is
+    int                   mock_calls = D_INTERNAL_TEST_SUITE_MOCK_CALLS;
+                                                 // what an uninteresting
+                                                 // call to a mock does
     const dj_test_state*  rerun     = nullptr;  // a rerun's failures, or
                                                 // none for every test
     std::size_t           next_id   = 0;        // the next node's id
+    int                   jobs_fd   = -1;       // a jobs worker's pipe to its
+                                                // parent; -1 for none
+    void*                 jobs_mail = nullptr;  // a worker thread's mailbox
+                                                // to its parent; none
+    std::size_t           jobs_task = 0;        // the task it runs
+    dj_test_progress*     progress  = nullptr;  // its line of marks, or none
+    bool                  focus     = false;    // only its tests tagged focus
+                                                // run
+    std::size_t           unfocused = 0;        // the tests focus left out
+    dj_test_shard*        shard     = nullptr;  // its share, or the whole run
+    std::size_t           other_shards = 0;     // the tests left to the other
+                                                // shards
+    const std::vector<const DModuleSpec*>*
+                          written   = nullptr;  // the run's specs as written
+    const std::vector<const DModuleSpec*>*
+                          ordered   = nullptr;  // and in its order
+    const std::vector<DTestArranged>*
+                          arranged  = nullptr;  // where each came from, or
+                                                // none where it is written
 #if D_TEST_SUITE_HAS_WATCHDOG
     std::shared_ptr<dj_test_watchdog> watchdog;  // started at its first test
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
@@ -1292,19 +1366,42 @@ struct DTestRunControl
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
+    /**
+     * @brief The platform's monotonic clock, past any test's clock
+     *        (c/test_clock.h): what this face's limits and timings read.
+     *
+     * @return nanoseconds from a fixed origin.
+     */
+    inline
+    uint64_t
+    test_ns()
+    {
+        return static_cast<uint64_t>(d_test_clock_real_ns());
+    }
+
     // DTestRunRecord
     //   struct: one thing a test said, kept in order by a test run in a child
     // process (isolation), to be told again in the parent: a failed check
     // (kind 0), a skip (1) or a note (2).
     struct DTestRunRecord
     {
-        int         kind;         // 0 a failed check, 1 a skip, 2 a note
+        int         kind;         // 0 a failed check, 1 a skip, 2 a note,
+                                  // 3 a plan, its count the line, 4 a
+                                  // mark, D_TEST_MARK_* the line
         std::string text;         // the check's text, the reason or the note
         std::string message;      // the check's message
         std::string file;         // the check's file
         int         line;         // the check's line
         bool        has_message;  // whether it had a message
         bool        has_file;     // whether it had a file
+        bool        has_values;   // whether the check kept its values
+        int         op;           // their D_TEST_OP_*
+        int         value_kind;   // their D_TEST_VALUE_*
+        std::string left_text;    // the left side, as written
+        std::string right_text;   // the right, as written
+        std::string left;         // the left's value
+        std::string right;        // the right's
+        bool        has_right;    // whether there is a right side
     };
 
     // DTestRunTally
@@ -1328,7 +1425,18 @@ NS_INTERNAL
               said(),
               control(nullptr),
               view(nullptr),
-              records(nullptr)
+              records(nullptr),
+              planned(false),
+              plan(0),
+              xfail(false),
+              xfail_reason(),
+              unsupported(false),
+              outcome(0),
+              snapshots(0),
+              attempts(0),
+              after_each_done(false),
+              first(),
+              unresolved(false)
         {
             lock.clear();
         }
@@ -1404,6 +1512,19 @@ NS_INTERNAL
         const DTestRunControl*       control;  // the run, for its listeners
         dj_test_suite_event_node*    view;     // the test's node
         std::vector<DTestRunRecord>* records;  // a child's records, or null
+        bool                         planned;  // whether it has a plan
+        std::size_t                  plan;     // the checks it is to make
+        bool                         xfail;    // marked expected to fail
+        std::string                  xfail_reason;  // why
+        bool                         unsupported;   // marked not applying
+        int                          outcome;  // D_TEST_OUTCOME_*, settled
+        std::size_t                  snapshots;  // unnamed snapshots checked
+        std::size_t                  attempts;   // runs past its first
+        bool                         after_each_done;  // ran between them
+        std::string                  first;  // the attempt's first failed
+                                             // check, "TEXT at FILE:LINE"
+        bool                         unresolved;  // a fixture could not be
+                                                  // up (c/test_fixture.h)
     };
 
     /**
@@ -1418,17 +1539,39 @@ NS_INTERNAL
      * @param[in]     _message  its message, or `nullptr`.
      * @param[in]     _file     its file, or `nullptr`.
      * @param[in]     _line     its line.
+     * @param[in]     _values   its values, or `nullptr`; each shown side a
+     *                          line of its own, after the check's.
      */
     inline
     void
     test_run_fail(
-        DTestRunTally& _tally,
-        const char*    _text,
-        const char*    _message,
-        const char*    _file,
-        int            _line
+        DTestRunTally&              _tally,
+        const char*                 _text,
+        const char*                 _message,
+        const char*                 _file,
+        int                         _line,
+        const dj_test_check_values* _values = nullptr
     )
     {
+        char              label[D_TEST_EACH_LABEL_MAX] = {0};
+        const std::string labelled =
+            (d_test_each_label(label,
+                               sizeof(label)) == 0u)
+                ? std::string()
+            : (_message != nullptr)
+                ? std::string(label) + ": " + _message
+                : std::string(label);
+        char* const       shown    = (_values != nullptr)
+                                         ? d_test_values_lines(_values,
+                                                               "     ")
+                                         : nullptr;
+
+        // a check made in a labelled case says which (c/test_each.h)
+        if (!labelled.empty())
+        {
+            _message = labelled.c_str();
+        }
+
         std::string line("FAIL ");
 
         // where, when it is known
@@ -1456,6 +1599,38 @@ NS_INTERNAL
                                 std::memory_order_relaxed);
         _tally.said.push_back(static_cast<std::string&&>(line));
 
+        // the attempt's first failure, for a flaky test's note
+        if (_tally.first.empty())
+        {
+            _tally.first = (_text != nullptr) ? _text : "";
+
+            if (_file != nullptr)
+            {
+                _tally.first += " at ";
+                _tally.first += _file;
+                _tally.first += ':';
+                _tally.first += std::to_string(_line);
+            }
+        }
+
+        // its values, a line each beneath it
+        if (shown != nullptr)
+        {
+            const char* start = shown;
+
+            for (const char* at = shown; *at != '\0'; ++at)
+            {
+                if (*at == '\n')
+                {
+                    _tally.said.push_back(std::string(start,
+                                                      at));
+                    start = at + 1;
+                }
+            }
+
+            std::free(shown);
+        }
+
         // a child keeps it for its parent
         if (_tally.records != nullptr)
         {
@@ -1468,6 +1643,24 @@ NS_INTERNAL
             one.line        = _line;
             one.has_message = (_message != nullptr);
             one.has_file    = (_file != nullptr);
+            one.has_values  = (_values != nullptr);
+
+            // its values, each text kept
+            if (_values != nullptr)
+            {
+                one.op         = _values->op;
+                one.value_kind = _values->kind;
+                one.left_text  = (_values->left_text != nullptr)
+                                     ? _values->left_text : "";
+                one.right_text = (_values->right_text != nullptr)
+                                     ? _values->right_text : "";
+                one.left       = (_values->left != nullptr)
+                                     ? _values->left : "";
+                one.right      = (_values->right != nullptr)
+                                     ? _values->right : "";
+                one.has_right  = (_values->right != nullptr);
+            }
+
             _tally.records->push_back(static_cast<DTestRunRecord&&>(one));
         }
 
@@ -1487,6 +1680,7 @@ NS_INTERNAL
             check.message = _message;
             check.file    = _file;
             check.line    = _line;
+            check.values  = _values;
             _tally.control->listeners->fire(D_TEST_EVENT_CHECK_FAILED,
                                             &check,
                                             _tally.control->quiet);
@@ -1537,6 +1731,214 @@ NS_INTERNAL
                       _message,
                       _file,
                       _line);
+
+        return;
+    }
+
+    /**
+     * @brief The check sink's check with values: as test_run_check, a
+     *        failed one's values shown beneath it and told.
+     *
+     * @warning Allocates, for a failed check.
+     *
+     * @param[in] _context  the test's DTestRunTally.
+     * @param[in] _result   whether the check passed.
+     * @param[in] _text     its text, or `nullptr`.
+     * @param[in] _values   its values, cut to the run's value_width.
+     * @param[in] _file     its file, or `nullptr`.
+     * @param[in] _line     its line.
+     */
+    inline
+    void
+    test_run_check_values(
+        void*                       _context,
+        bool                        _result,
+        const char*                 _text,
+        const dj_test_check_values* _values,
+        const char*                 _file,
+        int                         _line
+    )
+    {
+        DTestRunTally* const tally = static_cast<DTestRunTally*>(_context);
+
+        // a passed check is only counted
+        if (_result)
+        {
+            tally->checks.fetch_add(1,
+                                    std::memory_order_relaxed);
+
+            return;
+        }
+
+        test_run_fail(*tally,
+                      _text,
+                      nullptr,
+                      _file,
+                      _line,
+                      _values);
+
+        return;
+    }
+
+    /**
+     * @brief The check sink's plan: the test is to make `_count` checks (a
+     *        record in a child), held to when it finishes.
+     *
+     * @param[in] _context  the test's DTestRunTally.
+     * @param[in] _count    the checks it is to make.
+     */
+    inline
+    void
+    test_run_plan(
+        void*       _context,
+        std::size_t _count
+    )
+    {
+        DTestRunTally* const tally = static_cast<DTestRunTally*>(_context);
+
+        tally->hold();
+        tally->planned = true;
+        tally->plan    = _count;
+
+        // a child keeps it for its parent
+        if (tally->records != nullptr)
+        {
+            DTestRunRecord one{};
+
+            one.kind = 3;
+            one.line = static_cast<int>(_count);
+            tally->records->push_back(static_cast<DTestRunRecord&&>(one));
+        }
+
+        tally->release();
+
+        return;
+    }
+
+    /**
+     * @brief Marks a test unresolved (c/test_fixture.h), as the C face's
+     *        suite does: skipped, its reason the fixture's, or failed,
+     *        stopping the run with stop, as the run's hook_failure says; the
+     *        first reason holds. In a child, nothing: its parent marks it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally  the test's tally.
+     * @param[in]     _text   "unresolved: " and why.
+     */
+    inline
+    void
+    test_run_unresolve(
+        DTestRunTally&     _tally,
+        const std::string& _text
+    )
+    {
+        const DTestHookFailure how = (_tally.control != nullptr)
+                                         ? _tally.control->hook_failure
+                                         : DTestHookFailure::skip;
+
+        // the first reason holds; a child's parent marks its own tally
+        if ( (_tally.unresolved) ||
+             (_tally.records != nullptr) )
+        {
+            return;
+        }
+
+        _tally.hold();
+        _tally.unresolved = true;
+        _tally.release();
+
+        // skipped, naming the fixture
+        if (how == DTestHookFailure::skip)
+        {
+            _tally.say("skipped: " + _text,
+                       true,
+                       _text);
+
+            return;
+        }
+
+        test_run_fail(_tally,
+                      _text.c_str(),
+                      nullptr,
+                      nullptr,
+                      0);
+
+        // with stop, the run ends, as a test that asks for it does
+        if (how == DTestHookFailure::stop)
+        {
+            d_test_suite_stop(nullptr);
+        }
+
+        return;
+    }
+
+    /**
+     * @brief The check sink's mark (c/test_marks.h): expected to fail,
+     *        settled as the test finishes; not applying here, a skip whose
+     *        reason says so; or unresolved. A record in a child.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _context  the test's DTestRunTally.
+     * @param[in] _mark     D_TEST_MARK_*.
+     * @param[in] _reason   why, or `nullptr`.
+     */
+    inline
+    void
+    test_run_mark(
+        void*       _context,
+        int         _mark,
+        const char* _reason
+    )
+    {
+        DTestRunTally* const tally  = static_cast<DTestRunTally*>(_context);
+        const std::string    reason = (_reason != nullptr)
+                                          ? _reason
+                                          : "no reason given";
+
+        // a child keeps it for its parent, which marks its own tally
+        if (tally->records != nullptr)
+        {
+            DTestRunRecord one{};
+
+            one.kind = 4;
+            one.line = _mark;
+            one.text = reason;
+            tally->hold();
+            tally->records->push_back(static_cast<DTestRunRecord&&>(one));
+            tally->release();
+        }
+
+        // unresolved: a fixture could not be up (c/test_fixture.h); a
+        // child's parent marks it, from the record, so the child's checks
+        // carry no second failure
+        if (_mark == D_TEST_MARK_UNRESOLVED)
+        {
+            test_run_unresolve(*tally,
+                               "unresolved: " + reason);
+
+            return;
+        }
+
+        // expected to fail: settled when the test finishes
+        if (_mark == D_TEST_MARK_XFAIL)
+        {
+            tally->hold();
+            tally->xfail        = true;
+            tally->xfail_reason = reason;
+            tally->release();
+
+            return;
+        }
+
+        // not applying here: a skip, counted apart
+        tally->hold();
+        tally->unsupported = true;
+        tally->release();
+        tally->say("skipped: unsupported: " + reason,
+                   true,
+                   "unsupported: " + reason);
 
         return;
     }
@@ -1693,15 +2095,44 @@ NS_INTERNAL
         }
 
         DTestRunSinkGuard(
-            const DTestRunSinkGuard&
+            const DTestRunSinkGuard& _other
         ) = delete;
         DTestRunSinkGuard& operator=(
-            const DTestRunSinkGuard&
+            const DTestRunSinkGuard& _other
         ) = delete;
 
     private:
         const dj_test_check_sink* m_previous;  // the sink it replaced
     };
+
+    /**
+     * @brief The check sink's snapshot (c/test_snapshot.h): the test's node,
+     *        and the number of the unnamed snapshot about to be checked.
+     *
+     * @param[in]  _context  the test's DTestRunTally.
+     * @param[out] _number   receives the number, from 1, counted; `nullptr`
+     *                       for a named snapshot, not counted.
+     * @return the node, or `nullptr` for a run with none.
+     */
+    inline
+    const dj_test_suite_event_node*
+    test_run_snapshot(
+        void*        _context,
+        std::size_t* _number
+    )
+    {
+        DTestRunTally* const tally = static_cast<DTestRunTally*>(_context);
+
+        // an unnamed snapshot: its number in the test
+        if (_number != nullptr)
+        {
+            tally->hold();
+            *_number = ++tally->snapshots;
+            tally->release();
+        }
+
+        return tally->view;
+    }
 
     /**
      * @brief Gives the check sink over `_tally`.
@@ -1718,7 +2149,11 @@ NS_INTERNAL
         const dj_test_check_sink sink = { &test_run_check,
                                           &test_run_skip,
                                           &test_run_note,
-                                          &_tally };
+                                          &_tally,
+                                          &test_run_check_values,
+                                          &test_run_plan,
+                                          &test_run_mark,
+                                          &test_run_snapshot };
 
         return sink;
     }
@@ -1801,6 +2236,170 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Closes a cursor however its scope is left, an exception too, so
+     *        the case found is entered again.
+     */
+    struct DTestEachCloser
+    {
+        dj_test_each_cursor* cursor;
+
+        ~DTestEachCloser()
+        {
+            d_test_each_close(cursor);
+        }
+    };
+
+    /**
+     * @brief Calls a test's function for its cases, as the C face's spec
+     *        runner does (c/test_each.h): once, for a test with no table;
+     *        for its one case, a test a case; for every case in turn, each
+     *        case's checks labelled with it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _test   the test.
+     * @param[in,out] _tally  its tally.
+     * @return what the function returned; for every case in turn, `true`, a
+     *         case that returned false having failed with a check of its own.
+     *
+     * A table with no case skips the test.
+     */
+    inline
+    bool
+    test_call(
+        const DTestSpec& _test,
+        DTestRunTally&   _tally
+    )
+    {
+        const std::size_t   every  = static_cast<std::size_t>(-1);
+        dj_test_each_cursor cursor = d_test_each_cursor(
+                                         _test.each,
+                                         (_test.each_index == every));
+        DTestEachCloser     closer = { &cursor };
+
+        // a test run once, or one case of its table's
+        if ( (_test.each == nullptr) ||
+             (_test.each_index != every) )
+        {
+            return ( (_test.each == nullptr) ||
+                     (d_test_each_seek(&cursor,
+                                       _test.each_index)) ) ? _test.fn()
+                                                            : false;
+        }
+
+        // a table with no case
+        if (cursor.count == 0u)
+        {
+            test_run_skip(&_tally,
+                          "no cases");
+
+            return true;
+        }
+
+        // every case in turn, each labelled
+        while (d_test_each_next(&cursor))
+        {
+            const std::size_t failed =
+                _tally.failed.load(std::memory_order_relaxed);
+            const bool        held   = _test.fn();
+
+            d_test_each_resume(&cursor);
+
+            // a case that returned false, with no failed check to say so
+            if ( (!held) &&
+                 (_tally.failed.load(std::memory_order_relaxed) == failed) )
+            {
+                test_run_fail(_tally,
+                              "the case returned false",
+                              nullptr,
+                              nullptr,
+                              0);
+            }
+        }
+
+        (void)closer;
+
+        return true;
+    }
+
+    /**
+     * @brief Settles a test's marks once it has ended, as a C suite does: not
+     *        applying here is unsupported; expected to fail and failing, an
+     *        expected failure, told as skipped; expected to fail and
+     *        passing, an unexpected pass, which fails it as the run says.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally  the test's tally, finished (test_run_finish)
+     *                        and held to its limit, as a C suite holds it
+     *                        before it settles the marks.
+     */
+    inline
+    void
+    test_run_settle(
+        DTestRunTally& _tally
+    )
+    {
+        const bool failed =
+            ( (_tally.failed.load(std::memory_order_relaxed) != 0) ||
+              (_tally.checks.load(std::memory_order_relaxed) == 0) );
+
+        // unresolved: skipped or failed already
+        if (_tally.unresolved)
+        {
+            _tally.outcome = D_TEST_OUTCOME_UNRESOLVED;
+
+            return;
+        }
+
+        // not applying here
+        if (_tally.unsupported)
+        {
+            _tally.outcome = D_TEST_OUTCOME_UNSUPPORTED;
+
+            return;
+        }
+
+        // no mark, or a skip, which the mark does not turn
+        if ( (!_tally.xfail) ||
+             (_tally.skipped) )
+        {
+            return;
+        }
+
+        // a failure, as expected
+        if (failed)
+        {
+            _tally.outcome = D_TEST_OUTCOME_XFAIL;
+            _tally.say("skipped: expected failure: " + _tally.xfail_reason,
+                       true,
+                       "expected failure: " + _tally.xfail_reason);
+
+            return;
+        }
+
+        // a pass, which was not expected
+        _tally.outcome = D_TEST_OUTCOME_XPASS;
+
+        if ( (_tally.control == nullptr) ||
+             (_tally.control->xpass_fails) )
+        {
+            test_run_fail(_tally,
+                          "the test passed, but was expected to fail",
+                          _tally.xfail_reason.c_str(),
+                          nullptr,
+                          0);
+        }
+        else
+        {
+            _tally.say("an unexpected pass: " + _tally.xfail_reason,
+                       false);
+        }
+
+        return;
+    }
+
+    /**
      * @brief Settles a test's checks once it has ended, as a C suite does.
      *
      * @warning Allocates, when it fails the test.
@@ -1809,8 +2408,9 @@ NS_INTERNAL
      * @param[in]     _returned  what the test returned.
      *
      * Returning false fails the test unless a check already did; a test that
-     * made no check, and was not skipped, is one check of its return; a skip
-     * is neither passed nor failed.
+     * planned its checks (test_kit.h) and made another number fails for it;
+     * a test that made no check, and was not skipped, is one check of its
+     * return; a skip is neither passed nor failed.
      */
     inline
     void
@@ -1819,6 +2419,8 @@ NS_INTERNAL
         bool           _returned
     )
     {
+        const std::size_t made = _tally.checks.load(std::memory_order_relaxed);
+
         // false with no failed check: the return is the failure
         if ( (!_returned) &&
              (_tally.failed.load(std::memory_order_relaxed) == 0) )
@@ -1826,6 +2428,23 @@ NS_INTERNAL
             test_run_fail(_tally,
                           "the test returned false",
                           nullptr,
+                          nullptr,
+                          0);
+        }
+
+        // a plan broken
+        if ( (_tally.planned)   &&
+             (!_tally.skipped)  &&
+             (made != _tally.plan) )
+        {
+            const std::string text = "the test planned " +
+                                     std::to_string(_tally.plan) +
+                                     " checks";
+            const std::string made_text = "it made " + std::to_string(made);
+
+            test_run_fail(_tally,
+                          text.c_str(),
+                          made_text.c_str(),
                           nullptr,
                           0);
         }
@@ -1842,8 +2461,84 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Gives the status a test's skip, failed checks and outcome make,
+     *        in the order of the C face's verdict: a skip first, told by its
+     *        outcome; then a failed check; then a pass, told by its outcome.
+     *
+     * @param[in] _skipped        whether the test was skipped.
+     * @param[in] _checks_failed  how many of its checks failed.
+     * @param[in] _outcome        its outcome, a D_TEST_OUTCOME_*.
+     * @return xfail, quarantined or unresolved for a skip with that outcome,
+     *         else skipped; failed for a failed check, whatever the outcome
+     *         (an unexpected pass or a flaky test the run does not let
+     *         through has failed one); xpass or flaky for a pass with that
+     *         outcome, else passed. Not applying here is told as skipped.
+     */
+    D_NODISCARD
+    inline
+    DTestStatus
+    test_run_status(
+        bool        _skipped,
+        std::size_t _checks_failed,
+        int         _outcome
+    ) D_NOEXCEPT
+    {
+        // a skip, as its outcome tells it
+        if (_skipped)
+        {
+            switch (_outcome)
+            {
+                case D_TEST_OUTCOME_XFAIL:
+                {
+                    return DTestStatus::xfail;
+                }
+
+                case D_TEST_OUTCOME_QUARANTINED:
+                {
+                    return DTestStatus::quarantined;
+                }
+
+                case D_TEST_OUTCOME_UNRESOLVED:
+                {
+                    return DTestStatus::unresolved;
+                }
+
+                default:
+                {
+                    return DTestStatus::skipped;
+                }
+            }
+        }
+
+        // a failed check fails the test, whatever its outcome
+        if (_checks_failed != 0)
+        {
+            return DTestStatus::failed;
+        }
+
+        // a pass, as its outcome tells it
+        switch (_outcome)
+        {
+            case D_TEST_OUTCOME_XPASS:
+            {
+                return DTestStatus::xpass;
+            }
+
+            case D_TEST_OUTCOME_FLAKY:
+            {
+                return DTestStatus::flaky;
+            }
+
+            default:
+            {
+                return DTestStatus::passed;
+            }
+        }
+    }
+
+    /**
      * @brief Moves a tally's counts, lines and skip into `_run`, and gives it
-     *        the status they make.
+     *        the status they make (test_run_status).
      *
      * @param[in,out] _run    the run.
      * @param[in,out] _tally  the tally; its lines are moved out.
@@ -1867,17 +2562,18 @@ NS_INTERNAL
             _run.skip_reason = _tally.reason;
         }
 
-        _run.status = (_tally.skipped)          ? DTestStatus::skipped
-                    : (_run.checks_failed != 0) ? DTestStatus::failed
-                                                : DTestStatus::passed;
+        _run.status   = test_run_status(_tally.skipped,
+                                        _run.checks_failed,
+                                        _tally.outcome);
+        _run.outcome  = _tally.outcome;
+        _run.attempts = _tally.attempts;
 
         return;
     }
 
-#if D_TEST_SUITE_HAS_ISOLATE
-#if !defined(_WIN32)
-    // isolation is fork's, so never Windows': D_TEST_SUITE_HAS_ISOLATE says
-    // so, and this says it again where check_crt_calls reads it
+#if ( D_TEST_SUITE_HAS_ISOLATE || D_INTERNAL_TEST_JOBS_ANY )
+    // a child's message, a worker process's and a worker thread's: built and
+    // read the same way, on every system
 
     /**
      * @brief Appends `_value` to a child's message, as eight bytes, the least
@@ -2004,6 +2700,10 @@ NS_INTERNAL
 
         return true;
     }
+#endif  // D_TEST_SUITE_HAS_ISOLATE || D_INTERNAL_TEST_JOBS_ANY
+
+#if D_TEST_SUITE_HAS_ISOLATE
+    // isolation: the child's side and its message, on every system
 
     // D_INTERNAL_TEST_CHILD_MAGIC
     //   macro: the first eight bytes of a child's message: "DTSTCPP1".
@@ -2015,17 +2715,22 @@ NS_INTERNAL
      *
      * @warning Allocates.
      *
-     * @param[in] _fn  the test.
-     * @param[in] _fd  the pipe's end to write to.
+     * @param[in] _test     the test.
+     * @param[in] _tell     the pipe's end to write to: a descriptor, or a
+     *                      HANDLE on Windows.
+     * @param[in] _control  the run's control.
+     * @param[in] _view     the test's node, the parent's, which a snapshot
+     *                      is named from.
      *
      * It never returns: it leaves by _exit, without the parent's destructors.
      */
     [[noreturn]] inline
     void
     test_child_run(
-        DTestFnPtr             _fn,
-        int                    _fd,
-        const DTestRunControl& _control
+        const DTestSpec&          _test,
+        intptr_t                  _tell,
+        const DTestRunControl&    _control,
+        dj_test_suite_event_node* _view
     )
     {
         DTestRunTally               tally{};
@@ -2035,19 +2740,24 @@ NS_INTERNAL
         const std::size_t           updated  = d_test_suite_updated_count();
         const bool                  paused   = d_test_suite_paused(nullptr);
         const std::size_t           changes  = d_test_scope_changes();
+        dj_test_fixture* const      top      = d_test_fixtures_top();
 
         tally.records = &records;
+        tally.view    = _view;
 
         {
             const dj_test_check_sink sink = test_run_sink(tally);
             DTestRunSinkGuard        guard(&sink);
 
-            returned = _fn();
+            returned = test_call(_test,
+                                 tally);
         }
 
-        // its own changes undone, its cleanups run, and what it leaked
-        // judged here, where it was leaked; its directory is left for the
-        // parent, which notes a run with no checker
+        // the fixtures it set up, as nothing outlives it; its own changes
+        // undone, its cleanups run, and what it leaked judged here, where it
+        // was leaked; its directory is left for the parent, which notes a
+        // run with no checker
+        d_test_fixtures_unwind(top);
         d_test_scope_unwind(changes);
 
         if ( (_control.leaking) &&
@@ -2097,37 +2807,35 @@ NS_INTERNAL
             test_child_put(out,
                            static_cast<uint64_t>(
                                static_cast<int64_t>(records[i].line)));
+            test_child_put(out,
+                           records[i].has_values ? 1u : 0u);
+
+            // its values: the operator, the kind, the four texts
+            if (records[i].has_values)
+            {
+                test_child_put(out,
+                               static_cast<uint64_t>(records[i].op));
+                test_child_put(out,
+                               static_cast<uint64_t>(records[i].value_kind));
+                test_child_put(out,
+                               records[i].has_right ? 1u : 0u);
+                test_child_put_text(out,
+                                    records[i].left_text);
+                test_child_put_text(out,
+                                    records[i].right_text);
+                test_child_put_text(out,
+                                    records[i].left);
+                test_child_put_text(out,
+                                    records[i].right);
+            }
         }
 
         std::fflush(nullptr);
 
         // the message, whole, then out without the parent's destructors
-        std::size_t sent = 0;
-
-        // until all of it is written, or the pipe refuses
-        while (sent < out.size())
-        {
-            const ssize_t wrote = ::write(_fd,
-                                          out.data() + sent,
-                                          out.size() - sent);
-
-            // a signal interrupted it: again
-            if ( (wrote < 0) &&
-                 (errno == EINTR) )
-            {
-                continue;
-            }
-
-            // the pipe refused
-            if (wrote <= 0)
-            {
-                break;
-            }
-
-            sent += static_cast<std::size_t>(wrote);
-        }
-
-        ::close(_fd);
+        (void)d_test_child_send(_tell,
+                                out.data(),
+                                out.size());
         ::_exit(0);
     }
 
@@ -2257,6 +2965,52 @@ NS_INTERNAL
                 return false;
             }
 
+            // whether it kept its values, and they
+            if (!test_child_get(_in,
+                                _at,
+                                has))
+            {
+                return false;
+            }
+
+            one.has_values = (has != 0);
+
+            if (one.has_values)
+            {
+                uint64_t op         = 0;
+                uint64_t value_kind = 0;
+                uint64_t has_right  = 0;
+
+                if ( (!test_child_get(_in,
+                                      _at,
+                                      op))                   ||
+                     (!test_child_get(_in,
+                                      _at,
+                                      value_kind))           ||
+                     (!test_child_get(_in,
+                                      _at,
+                                      has_right))            ||
+                     (!test_child_get_text(_in,
+                                           _at,
+                                           one.left_text))   ||
+                     (!test_child_get_text(_in,
+                                           _at,
+                                           one.right_text))  ||
+                     (!test_child_get_text(_in,
+                                           _at,
+                                           one.left))        ||
+                     (!test_child_get_text(_in,
+                                           _at,
+                                           one.right)) )
+                {
+                    return false;
+                }
+
+                one.op         = static_cast<int>(op);
+                one.value_kind = static_cast<int>(value_kind);
+                one.has_right  = (has_right != 0);
+            }
+
             one.kind = static_cast<int>(kind);
             one.line = static_cast<int>(static_cast<int64_t>(line));
             _records.push_back(static_cast<DTestRunRecord&&>(one));
@@ -2316,17 +3070,39 @@ NS_INTERNAL
             // a failed check, a skip or a note
             if (one.kind == 0)
             {
+                const dj_test_check_values values =
+                {
+                    one.op,
+                    one.value_kind,
+                    one.left_text.c_str(),
+                    (one.has_right) ? one.right_text.c_str() : nullptr,
+                    one.left.c_str(),
+                    (one.has_right) ? one.right.c_str() : nullptr
+                };
+
                 ++failed;
                 test_run_fail(_tally,
                               one.text.c_str(),
                               (one.has_message) ? one.message.c_str()
                                                 : nullptr,
                               (one.has_file) ? one.file.c_str() : nullptr,
-                              one.line);
+                              one.line,
+                              (one.has_values) ? &values : nullptr);
             }
             else if (one.kind == 1)
             {
                 test_run_skip(&_tally,
+                              one.text.c_str());
+            }
+            else if (one.kind == 3)
+            {
+                test_run_plan(&_tally,
+                              static_cast<std::size_t>(one.line));
+            }
+            else if (one.kind == 4)
+            {
+                test_run_mark(&_tally,
+                              one.line,
                               one.text.c_str());
             }
             else
@@ -2367,6 +3143,170 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Fails a test for how its child ended, a crash, its limit or a
+     *        lost message, and notes it so for a child run again after it
+     *        (c/test_child.h).
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _text      the failure.
+     * @param[in,out] _tally     the test's tally.
+     * @param[out]    _returned  `true`, the failure counted.
+     */
+    inline
+    void
+    test_child_lost(
+        const char*    _text,
+        DTestRunTally& _tally,
+        bool&          _returned
+    )
+    {
+        test_run_fail(_tally,
+                      _text,
+                      nullptr,
+                      nullptr,
+                      0);
+        d_test_child_isolate_note(false,
+                                  true,
+                                  _text,
+                                  nullptr,
+                                  0u);
+        _returned = true;
+
+        return;
+    }
+
+    /**
+     * @brief Takes a child's message, which ended in time and did not crash:
+     *        applied, or the test failed for its loss; noted either way.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _in        its message.
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned.
+     */
+    inline
+    void
+    test_child_taken(
+        const std::string& _in,
+        DTestRunTally&     _tally,
+        DTestRun&          _run,
+        DTestRunControl&   _control,
+        bool&              _returned
+    )
+    {
+        // a message lost on the way fails the test
+        if (!test_child_apply(_in,
+                              _tally,
+                              _run,
+                              _control,
+                              _returned))
+        {
+            test_child_lost("the test's child process ended without its "
+                            "results",
+                            _tally,
+                            _returned);
+
+            return;
+        }
+
+        d_test_child_isolate_note(false,
+                                  _returned,
+                                  nullptr,
+                                  _in.data(),
+                                  _in.size());
+
+        return;
+    }
+
+    /**
+     * @brief An isolated test run here, where no child can be had: noted
+     *        first, so a child run again from inside it runs it here too.
+     *
+     * @return `false`, for the caller to run it here.
+     */
+    inline
+    bool
+    test_isolate_here()
+    {
+        d_test_child_isolate_note(true,
+                                  true,
+                                  nullptr,
+                                  nullptr,
+                                  0u);
+
+        return false;
+    }
+
+    /**
+     * @brief Passes an isolated test by, in the program run again for an
+     *        event after it, as the parent had it: here, where the parent's
+     *        child ran it; else its failure or its child's message; noted
+     *        again for a child this process starts in turn.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned.
+     * @return `false` when the caller runs it here.
+     */
+    inline
+    bool
+    test_isolate_skipped(
+        DTestRunTally&   _tally,
+        DTestRun&        _run,
+        DTestRunControl& _control,
+        bool&            _returned
+    )
+    {
+        bool        here     = true;
+        bool        returned = true;
+        const char* failure  = nullptr;
+        const void* message  = nullptr;
+        std::size_t length   = 0u;
+
+        (void)d_test_child_isolate_given(&here,
+                                         &returned,
+                                         &failure,
+                                         &message,
+                                         &length);
+
+        // run here, as the parent's child ran it
+        if (here)
+        {
+            return test_isolate_here();
+        }
+
+        // its failure, as the parent counted it
+        if (failure != nullptr)
+        {
+            test_child_lost(failure,
+                            _tally,
+                            _returned);
+
+            return true;
+        }
+
+        // its message, as the parent applied it
+        test_child_taken(std::string(static_cast<const char*>(message),
+                                     length),
+                         _tally,
+                         _run,
+                         _control,
+                         _returned);
+
+        return true;
+    }
+
+#if !defined(_WIN32)
+    // POSIX's waits, and its fork
+
+    /**
      * @brief Reads a child's message from its pipe until the child closes
      *        its end or its time is up.
      *
@@ -2390,8 +3330,8 @@ NS_INTERNAL
         // until the child closes its end or its time is up
         for (;;)
         {
-            char          buffer[4096];  // filled by read before it is read
-            struct pollfd wait_for{};
+            char          buffer[4096];  // filled before it is read: by read
+            struct pollfd wait_for = {};
             int           wait_ms = -1;
 
             wait_for.fd      = _fd;
@@ -2401,7 +3341,7 @@ NS_INTERNAL
             // a limit bounds the wait
             if (_limit_ms != 0)
             {
-                const uint64_t spent = (d_clock_ns() - _started) / 1000000u;
+                const uint64_t spent = (test_ns() - _started) / 1000000u;
 
                 // its time is up
                 if (spent >= static_cast<uint64_t>(_limit_ms))
@@ -2499,12 +3439,9 @@ NS_INTERNAL
                                 sizeof(text),
                                 "timed out: killed at its %lu ms limit",
                                 _limit_ms);
-            test_run_fail(_tally,
-                          text,
-                          nullptr,
-                          nullptr,
-                          0);
-            _returned = true;
+            test_child_lost(text,
+                            _tally,
+                            _returned);
 
             return;
         }
@@ -2527,43 +3464,30 @@ NS_INTERNAL
                                 sizeof(text),
                                 "crashed: signal %d",
                                 WTERMSIG(status));
-            test_run_fail(_tally,
-                          text,
-                          nullptr,
-                          nullptr,
-                          0);
-            _returned = true;
+            test_child_lost(text,
+                            _tally,
+                            _returned);
 
             return;
         }
 
-        // a message lost on the way fails the test
-        if (!test_child_apply(_in,
-                              _tally,
-                              _run,
-                              _control,
-                              _returned))
-        {
-            test_run_fail(_tally,
-                          "the test's child process ended without its "
-                          "results",
-                          nullptr,
-                          nullptr,
-                          0);
-            _returned = true;
-        }
+        test_child_taken(_in,
+                         _tally,
+                         _run,
+                         _control,
+                         _returned);
 
         return;
     }
 
     /**
-     * @brief Runs a test in a child process held to `_limit_ms`: its checks
-     *        come back through the tally; past its limit it is killed and
-     *        fails, timed out; a crash fails it; the run goes on.
+     * @brief Runs a test in a forked child process held to `_limit_ms`: its
+     *        checks come back through the tally; past its limit it is killed
+     *        and fails, timed out; a crash fails it; the run goes on.
      *
      * @warning Allocates.
      *
-     * @param[in]     _fn        the test.
+     * @param[in]     _test      the test.
      * @param[in]     _limit_ms  its limit in milliseconds; 0 for none.
      * @param[in,out] _tally     the test's tally.
      * @param[in,out] _run       the test's run.
@@ -2575,8 +3499,8 @@ NS_INTERNAL
      */
     inline
     bool
-    test_isolated(
-        DTestFnPtr       _fn,
+    test_isolated_fork(
+        const DTestSpec& _test,
         unsigned long    _limit_ms,
         DTestRunTally&   _tally,
         DTestRun&        _run,
@@ -2586,7 +3510,7 @@ NS_INTERNAL
     {
         int            fds[2]  = { -1, -1 };
         std::string    in{};
-        const uint64_t started = d_clock_ns();
+        const uint64_t started = internal::test_ns();
 
         // the run's directory first, so a directory the child makes is one
         // this process finds and removes (test_scope.h)
@@ -2596,7 +3520,7 @@ NS_INTERNAL
         // no pipe, no child
         if (::pipe(fds) != 0)
         {
-            return false;
+            return test_isolate_here();
         }
 
         const pid_t child = ::fork();
@@ -2607,16 +3531,22 @@ NS_INTERNAL
             ::close(fds[0]);
             ::close(fds[1]);
 
-            return false;
+            return test_isolate_here();
         }
 
         // the child runs the test, and never comes back
         if (child == 0)
         {
             ::close(fds[0]);
-            test_child_run(_fn,
-                           fds[1],
-                           _control);
+            d_test_child_isolate_note(true,
+                                      true,
+                                      nullptr,
+                                      nullptr,
+                                      0u);
+            test_child_run(_test,
+                           static_cast<intptr_t>(fds[1]),
+                           _control,
+                           _tally.view);
         }
 
         ::close(fds[1]);
@@ -2638,8 +3568,905 @@ NS_INTERNAL
 
         return true;
     }
+
 #endif  // !defined(_WIN32)
+
+#if defined(_WIN32)
+    /**
+     * @brief Ends a child on Windows: killed and failed at its limit when its
+     *        time was up; failed by its structured exception's name when it
+     *        crashed; otherwise its message taken.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _process   the child.
+     * @param[in]     _job       its job.
+     * @param[in]     _timeout   whether its time was up.
+     * @param[in]     _limit_ms  its limit in milliseconds.
+     * @param[in]     _in        its message.
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned.
+     */
+    inline
+    void
+    test_child_reap_code(
+        intptr_t           _process,
+        intptr_t           _job,
+        bool               _timeout,
+        unsigned long      _limit_ms,
+        const std::string& _in,
+        DTestRunTally&     _tally,
+        DTestRun&          _run,
+        DTestRunControl&   _control,
+        bool&              _returned
+    )
+    {
+        char text[128] = {0};
+
+        // past its limit: ended with its children, and failed as timed out
+        if (_timeout)
+        {
+            d_test_child_kill(_process,
+                              _job);
+            (void)d_test_child_wait(_process,
+                                    _job);
+            (void)std::snprintf(text,
+                                sizeof(text),
+                                "timed out: killed at its %lu ms limit",
+                                _limit_ms);
+            test_child_lost(text,
+                            _tally,
+                            _returned);
+
+            return;
+        }
+
+        const unsigned long code = d_test_child_wait(_process,
+                                                     _job);
+        const char* const   name = d_test_exception_name(code);
+
+        // an abort its child told: SIGABRT, as POSIX has it
+        if ( (code == 3ul) &&
+             (_in == std::string(D_INTERNAL_TEST_CHILD_ABORTED)) )
+        {
+            (void)std::snprintf(text,
+                                sizeof(text),
+                                "crashed: signal %d (abort)",
+                                SIGABRT);
+            test_child_lost(text,
+                            _tally,
+                            _returned);
+
+            return;
+        }
+
+        // a crash fails the test; the run goes on
+        if ( (name != nullptr) ||
+             (code >= 0xC0000000ul) )
+        {
+            (void)std::snprintf(text,
+                                sizeof(text),
+                                "crashed: %s (exception 0x%08lX)",
+                                (name != nullptr) ? name : "an exception",
+                                code);
+            test_child_lost(text,
+                            _tally,
+                            _returned);
+
+            return;
+        }
+
+        test_child_taken(_in,
+                         _tally,
+                         _run,
+                         _control,
+                         _returned);
+
+        return;
+    }
+#endif  // _WIN32
+
+    /**
+     * @brief Runs a test in the program run again for it (c/test_child.h),
+     *        held to `_limit_ms`, as a fork's child would run it: Windows'
+     *        only way, and POSIX's by --child=exec.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _limit_ms  its limit in milliseconds; 0 for none.
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned.
+     * @return `false` when it could not be started, for the caller to run
+     *         it here.
+     */
+    inline
+    bool
+    test_isolated_exec(
+        unsigned long    _limit_ms,
+        DTestRunTally&   _tally,
+        DTestRun&        _run,
+        DTestRunControl& _control,
+        bool&            _returned
+    )
+    {
+        std::string    in{};
+        const uint64_t started = internal::test_ns();
+        intptr_t       process = -1;
+        intptr_t       job     = -1;
+        intptr_t       said    = -1;
+
+        // the run's directory first, as for a fork (test_scope.h)
+        (void)d_test_scope_before_fork();
+        std::fflush(nullptr);
+
+        // not started: here
+        if (!d_test_child_isolate_start(&process,
+                                        &job,
+                                        &said))
+        {
+            return test_isolate_here();
+        }
+
+#if defined(_WIN32)
+        char*       bytes   = nullptr;
+        std::size_t length  = 0u;
+        const bool  timeout = d_test_child_collect(said,
+                                                   _limit_ms,
+                                                   started,
+                                                   &bytes,
+                                                   &length);
+
+        // its message, whatever it sent
+        if (bytes != nullptr)
+        {
+            in.assign(bytes,
+                      length);
+            std::free(bytes);
+        }
+
+        test_child_reap_code(process,
+                             job,
+                             timeout,
+                             _limit_ms,
+                             in,
+                             _tally,
+                             _run,
+                             _control,
+                             _returned);
+#else
+        const bool timeout = test_child_read(static_cast<int>(said),
+                                             _limit_ms,
+                                             started,
+                                             in);
+
+        ::close(static_cast<int>(said));
+        (void)job;
+        test_child_reap(static_cast<pid_t>(process),
+                        timeout,
+                        _limit_ms,
+                        in,
+                        _tally,
+                        _run,
+                        _control,
+                        _returned);
+#endif  // _WIN32
+
+        return true;
+    }
+
+    /**
+     * @brief Runs a test in a child process of its own held to `_limit_ms`
+     *        (c/test_child.h): a fork, or the program run again for it; in
+     *        the program run again for a later event, passed by as the
+     *        parent had it, or run there as the child it was run for.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _test      the test.
+     * @param[in]     _limit_ms  its limit in milliseconds; 0 for none.
+     * @param[in,out] _tally     the test's tally.
+     * @param[in,out] _run       the test's run.
+     * @param[in,out] _control   the run's control.
+     * @param[out]    _returned  what the test returned; `true` when it was
+     *                           killed or crashed, its failure counted.
+     * @return `false` when the caller runs it here.
+     */
+    inline
+    bool
+    test_isolated(
+        const DTestSpec& _test,
+        unsigned long    _limit_ms,
+        DTestRunTally&   _tally,
+        DTestRun&        _run,
+        DTestRunControl& _control,
+        bool&            _returned
+    )
+    {
+        const int turn = d_test_child_isolate_turn();
+
+        // the program run again: an isolated test before its own
+        if (turn == D_TEST_CHILD_TURN_SKIP)
+        {
+            return test_isolate_skipped(_tally,
+                                        _run,
+                                        _control,
+                                        _returned);
+        }
+
+        // the program run again for this one: it runs it, sends its
+        // message, and ends
+        if (turn == D_TEST_CHILD_TURN_MINE)
+        {
+            d_test_child_isolate_mine();
+            test_child_run(_test,
+                           d_test_child_tell(),
+                           _control,
+                           _tally.view);
+        }
+
+#if !defined(_WIN32)
+        // a fork
+        if (turn == D_TEST_CHILD_TURN_FORK)
+        {
+            return test_isolated_fork(_test,
+                                      _limit_ms,
+                                      _tally,
+                                      _run,
+                                      _control,
+                                      _returned);
+        }
+#endif  // !defined(_WIN32)
+
+        // the program run again for it, or here where it cannot be found
+        return (turn == D_TEST_CHILD_TURN_EXEC)
+                   ? test_isolated_exec(_limit_ms,
+                                        _tally,
+                                        _run,
+                                        _control,
+                                        _returned)
+                   : test_isolate_here();
+    }
 #endif  // D_TEST_SUITE_HAS_ISOLATE
+
+    // 4.6.3  A run's jobs (c/test_jobs.h)
+    //--------------------------------------------------------------------------
+    /**
+     * @brief How many tests at a time a run's options take, as the C face's
+     *        d_test_jobs says, and why one when they ask for more.
+     *
+     * @warning Allocates, for a reason.
+     *
+     * @param[in]  _opts  the options.
+     * @param[out] _mode  the mode the jobs run in.
+     * @param[out] _why   why one, or empty.
+     * @return how many; 1 for one at a time.
+     */
+    inline
+    std::size_t
+    test_jobs_count(
+        const DTestOptionSet& _opts,
+        DTestJobsMode&        _mode,
+        std::string&          _why
+    )
+    {
+        dj_test_suite_options c{};
+        int                   mode     = 0;
+        char                  why[160] = {0};
+
+        d_test_suite_options_init(&c);
+        c.jobs         = run_jobs(_opts);
+        c.jobs_mode    = static_cast<int>(run_jobs_mode(_opts));
+        c.list         = run_list(_opts);
+        c.list_probes  = run_list_probes(_opts);
+        c.break_on     = static_cast<int>(run_break(_opts));
+        c.leak_check   = run_leak_check(_opts);
+        c.timeout_mode = static_cast<int>(run_timeout_mode(_opts));
+
+        const std::size_t jobs = d_test_jobs(&c,
+                                             &mode,
+                                             why,
+                                             sizeof(why));
+
+        _mode = static_cast<DTestJobsMode>(mode);
+        _why  = why;
+
+        return jobs;
+    }
+
+#if D_INTERNAL_TEST_JOBS_ANY
+    // worker processes are fork's, or the program run again (always so on
+    // Windows); POSIX's calls sit in branches of their own, which say so
+    // again where check_crt_calls reads it; worker threads are
+    // std::thread's, on every system
+
+    // DTestJobKind
+    //   enum: a jobs run's messages: a task handed out, the end of the tasks,
+    // a test's function begun (with its limit) and returned, a test's
+    // result, what a teardown added to the last test a worker ran, and an
+    // abort in a worker run again on Windows, whose exit code an exit's
+    // could be.
+    enum class DTestJobKind
+    {
+        task    = 1,
+        end     = 2,
+        begun   = 3,
+        ended   = 4,
+        result  = 5,
+        late    = 6,
+        aborted = 7
+    };
+
+    // DTestJobState
+    //   enum: where a task is: not handed out, out, its result in (more may
+    // come from a teardown), final, or told.
+    enum class DTestJobState
+    {
+        waiting = 0,
+        out     = 1,
+        ended   = 2,
+        final   = 3,
+        told    = 4
+    };
+
+    // DTestJobTask
+    //   struct: one test of a jobs run: where it is, its node's id as a run
+    // one at a time gives it, and what came of it.
+    struct DTestJobTask
+    {
+        std::size_t   block    = 0;      // its block's place
+        std::size_t   test     = 0;      // its place in the block
+        std::size_t   id       = 0;      // its node's id
+        bool          serial   = false;  // tagged to run alone
+        double        last_ns  = 0.0;    // its last time; 0 for none
+        DTestJobState state    = DTestJobState::waiting;
+        DTestRun      run{};             // its run, from its worker
+        std::string   events;            // what it told there, encoded
+        std::string   lost;              // a failure the run made of it
+        std::string   kept;              // a lost one's directory, kept
+        bool          stopped  = false;  // its worker's run stopped
+    };
+
+    // DTestJobMail
+    //   struct: a worker thread's mailbox (below).
+    struct DTestJobMail;
+
+    // DTestJobLine
+    //   struct: one way between a jobs run's parent and a worker: a pipe's
+    // end, for a worker process; or a worker thread's mailbox, both ways of
+    // which the run's lock guards.
+    struct DTestJobLine
+    {
+        int           fd   = -1;       // a pipe's end; -1 for a thread's
+        DTestJobMail* mail = nullptr;  // a thread's; none for a pipe
+        bool          up   = false;    // the worker's way to its parent
+    };
+
+    // DTestJobSlot
+    //   struct: a worker as the parent keeps it: a process or a thread.
+    struct DTestJobSlot
+    {
+        bool          alive    = false;  // a worker is in the slot
+        long          pid      = 0;      // a process's; 0 for a thread's
+        intptr_t      process  = -1;     // its pid, or a HANDLE
+        intptr_t      job      = -1;     // its job (Windows), or -1
+        DTestJobLine  to{};              // its tasks' line
+        int           results  = -1;     // a process's results' pipe end
+        DTestJobMail* mail     = nullptr;  // a thread's mailbox, owned
+        std::size_t   task     = static_cast<std::size_t>(-1);  // its test
+        std::size_t   last     = static_cast<std::size_t>(-1);  // owes late
+        bool          ending   = false;  // told there are no more tasks
+        bool          aborted  = false;  // told its test aborts
+        bool          begun    = false;  // its test's function runs
+        uint64_t      begun_ns = 0;      // since then
+        unsigned long limit_ms = 0;      // that function's limit; 0 none
+        std::string   in;                // what it sent, not yet taken
+    };
+
+    // D_INTERNAL_TEST_JOB_NONE
+    //   constant: no task.
+    #define D_INTERNAL_TEST_JOB_NONE  (static_cast<std::size_t>(-1))
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+    // DTestJobMail
+    //   struct: a worker thread's messages, both ways; its wake; its end;
+    // and what it starts from: its own copy of the run's tasks, as a fork
+    // copies them, which it writes its runs into.
+    struct DTestJobMail
+    {
+        std::mutex*               lock        = nullptr;  // the run's
+        std::condition_variable*  parent_wake = nullptr;  // the run's
+        std::condition_variable   wake;                   // the worker's
+        std::string               down;                   // to the worker
+        std::size_t               taken       = 0;        // of down, taken
+        std::string               up;                     // to the parent
+        bool                      left        = false;    // it has ended
+        std::thread               thread;
+        std::vector<DTestJobTask> tasks;                  // its own copy
+        std::string               run_dir;                // the run's
+        long                      number      = 0;        // its own, t1 on
+    };
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+#if D_TEST_SUITE_HAS_JOBS
+#if defined(_WIN32)
+    /**
+     * @brief Writes all of a message to a pipe, the runtime's descriptor over
+     *        its handle.
+     *
+     * @param[in] _fd     the pipe.
+     * @param[in] _bytes  the message.
+     * @return `true` when all of it was written.
+     */
+    inline
+    bool
+    test_job_write(
+        int                _fd,
+        const std::string& _bytes
+    )
+    {
+        std::size_t sent = 0;
+
+        // until all of it is written, or the pipe refuses
+        while (sent < _bytes.size())
+        {
+            const std::size_t left  = _bytes.size() - sent;
+            const int         wrote = ::_write(
+                                          _fd,
+                                          _bytes.data() + sent,
+                                          static_cast<unsigned int>(
+                                              (left > 0x10000000u)
+                                                  ? 0x10000000u
+                                                  : left));
+
+            if (wrote <= 0)
+            {
+                return false;
+            }
+
+            sent += static_cast<std::size_t>(wrote);
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief Reads all of a buffer from a pipe, the runtime's descriptor over
+     *        its handle.
+     *
+     * @param[in]  _fd      the pipe.
+     * @param[out] _bytes   the buffer.
+     * @param[in]  _length  how many.
+     * @return `true` when all were read; `false` at its end or on an error.
+     */
+    inline
+    bool
+    test_job_read(
+        int         _fd,
+        char*       _bytes,
+        std::size_t _length
+    )
+    {
+        // until every byte is read, or the pipe ends or fails
+        while (_length != 0)
+        {
+            const int got = ::_read(_fd,
+                                    _bytes,
+                                    static_cast<unsigned int>(
+                                        (_length > 0x10000000u)
+                                            ? 0x10000000u
+                                            : _length));
+
+            if (got <= 0)
+            {
+                return false;
+            }
+
+            _bytes  += got;
+            _length -= static_cast<std::size_t>(got);
+        }
+
+        return true;
+    }
+#else
+    /**
+     * @brief Writes all of a message to a pipe, again where a signal cut it
+     *        short.
+     *
+     * @param[in] _fd     the pipe.
+     * @param[in] _bytes  the message.
+     * @return `true` when all of it was written.
+     */
+    inline
+    bool
+    test_job_write(
+        int                _fd,
+        const std::string& _bytes
+    )
+    {
+        std::size_t sent = 0;
+
+        // until all of it is written, or the pipe refuses
+        while (sent < _bytes.size())
+        {
+            const ssize_t wrote = ::write(_fd,
+                                          _bytes.data() + sent,
+                                          _bytes.size() - sent);
+
+            if ( (wrote < 0) &&
+                 (errno == EINTR) )
+            {
+                continue;
+            }
+
+            if (wrote <= 0)
+            {
+                return false;
+            }
+
+            sent += static_cast<std::size_t>(wrote);
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief Reads all of a buffer from a pipe.
+     *
+     * @param[in]  _fd      the pipe.
+     * @param[out] _bytes   the buffer.
+     * @param[in]  _length  how many.
+     * @return `true` when all were read; `false` at its end or on an error.
+     */
+    inline
+    bool
+    test_job_read(
+        int         _fd,
+        char*       _bytes,
+        std::size_t _length
+    )
+    {
+        // until every byte is read, or the pipe ends or fails
+        while (_length != 0)
+        {
+            const ssize_t got = ::read(_fd,
+                                       _bytes,
+                                       _length);
+
+            if ( (got < 0) &&
+                 (errno == EINTR) )
+            {
+                continue;
+            }
+
+            if (got <= 0)
+            {
+                return false;
+            }
+
+            _bytes  += got;
+            _length -= static_cast<std::size_t>(got);
+        }
+
+        return true;
+    }
+
+#endif  // _WIN32
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+    /**
+     * @brief Sends one message of a jobs run down a line: its kind, its task
+     *        and its length, then its bytes; to a pipe, or into a worker
+     *        thread's mailbox, its reader woken.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _line   the line.
+     * @param[in] _kind   its kind.
+     * @param[in] _task   the task it is about.
+     * @param[in] _bytes  its bytes.
+     * @return `true` when it was sent whole.
+     */
+    inline
+    bool
+    test_job_send(
+        const DTestJobLine& _line,
+        DTestJobKind        _kind,
+        std::size_t         _task,
+        const std::string&  _bytes
+    )
+    {
+        std::string out{};
+
+        test_child_put(out,
+                       static_cast<uint64_t>(_kind));
+        test_child_put(out,
+                       static_cast<uint64_t>(_task));
+        test_child_put(out,
+                       static_cast<uint64_t>(_bytes.size()));
+        out += _bytes;
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+        // a thread's: put whole, under the run's lock
+        if (_line.mail)
+        {
+            const std::lock_guard<std::mutex> hold(*_line.mail->lock);
+
+            if (_line.up)
+            {
+                _line.mail->up += out;
+                _line.mail->parent_wake->notify_one();
+            }
+            else
+            {
+                _line.mail->down += out;
+                _line.mail->wake.notify_one();
+            }
+
+            return true;
+        }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+#if D_TEST_SUITE_HAS_JOBS
+        return test_job_write(_line.fd,
+                              out);
+#else
+        return false;
+#endif  // D_TEST_SUITE_HAS_JOBS
+    }
+
+    /**
+     * @brief Reads a message's header off a line: from a pipe, or from a
+     *        worker thread's mailbox, waiting until it is in.
+     *
+     * @param[in]  _line  the line from the parent.
+     * @param[out] _head  the header's bytes.
+     * @return `false` when the parent's end closed.
+     */
+    inline
+    bool
+    test_job_head(
+        const DTestJobLine& _line,
+        char                (&_head)[24]
+    )
+    {
+#if D_TEST_SUITE_HAS_JOB_THREADS
+        // a thread's: once it is in, under the run's lock
+        if (_line.mail)
+        {
+            DTestJobMail&                mail = *_line.mail;
+            std::unique_lock<std::mutex> hold(*mail.lock);
+
+            // a header's 24 bytes
+            mail.wake.wait(hold,
+                           [&mail]()
+                           {
+                               return ( (mail.down.size() - mail.taken) >=
+                                        24u );
+                           });
+            std::memcpy(_head,
+                        mail.down.data() + mail.taken,
+                        sizeof(_head));
+            mail.taken += sizeof(_head);
+
+            // all taken: the box starts again
+            if (mail.taken == mail.down.size())
+            {
+                mail.down.clear();
+                mail.taken = 0;
+            }
+
+            return true;
+        }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+#if D_TEST_SUITE_HAS_JOBS
+        return test_job_read(_line.fd,
+                             _head,
+                             sizeof(_head));
+#else
+        (void)_head;
+
+        return false;
+#endif  // D_TEST_SUITE_HAS_JOBS
+    }
+
+    /**
+     * @brief Reads a message's bytes off a line, after its header: from a
+     *        pipe, or from a worker thread's mailbox, where they came with it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]  _line    the line from the parent.
+     * @param[in]  _length  how many.
+     * @param[out] _bytes   receives them.
+     * @return `false` when the parent's end closed first.
+     */
+    inline
+    bool
+    test_job_body(
+        const DTestJobLine& _line,
+        std::size_t         _length,
+        std::string&        _bytes
+    )
+    {
+        _bytes.assign(_length,
+                      '\0');
+
+        if (_length == 0u)
+        {
+            return true;
+        }
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+        // a thread's: put whole with its header, under the run's lock
+        if (_line.mail)
+        {
+            DTestJobMail&                     mail = *_line.mail;
+            const std::lock_guard<std::mutex> hold(*mail.lock);
+
+            if ( (mail.down.size() - mail.taken) < _length )
+            {
+                return false;
+            }
+
+            std::memcpy(&_bytes[0],
+                        mail.down.data() + mail.taken,
+                        _length);
+            mail.taken += _length;
+
+            // all taken: the box starts again
+            if (mail.taken == mail.down.size())
+            {
+                mail.down.clear();
+                mail.taken = 0;
+            }
+
+            return true;
+        }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+#if D_TEST_SUITE_HAS_JOBS
+        return test_job_read(_line.fd,
+                             &_bytes[0],
+                             _length);
+#else
+        return false;
+#endif  // D_TEST_SUITE_HAS_JOBS
+    }
+
+    /**
+     * @brief A worker takes its next message: a task, or the end. A task
+     *        comes with where its test was written, its node's id and
+     *        whether it runs alone, which a worker run again, which has no
+     *        copy of the run's tasks, takes as its own.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _line  the line from the parent.
+     * @param[out]    _kind  its kind.
+     * @param[out]    _task  its task.
+     * @param[in,out] _fill  the worker's tasks, which the task's description
+     *                       fills; `nullptr` for a copy the worker has.
+     * @return `false` when the parent's end closed.
+     */
+    inline
+    bool
+    test_job_take(
+        const DTestJobLine&        _line,
+        DTestJobKind&              _kind,
+        std::size_t&               _task,
+        std::vector<DTestJobTask>* _fill = nullptr
+    )
+    {
+        char        head[24] = {0};
+        std::string in{};
+        std::string body{};
+        std::size_t at       = 0;
+        uint64_t    kind     = 0;
+        uint64_t    task     = 0;
+        uint64_t    length   = 0;
+        uint64_t    place[4] = { 0, 0, 0, 0 };
+
+        if (!test_job_head(_line,
+                           head))
+        {
+            return false;
+        }
+
+        in.assign(head,
+                  sizeof(head));
+        (void)test_child_get(in,
+                             at,
+                             kind);
+        (void)test_child_get(in,
+                             at,
+                             task);
+        (void)test_child_get(in,
+                             at,
+                             length);
+        _kind = static_cast<DTestJobKind>(kind);
+        _task = static_cast<std::size_t>(task);
+
+        // its description: the written block's place, the test's, its
+        // node's id, and whether it runs alone
+        if (!test_job_body(_line,
+                           static_cast<std::size_t>(length),
+                           body))
+        {
+            return false;
+        }
+
+        at = 0;
+
+        if ( (_fill != nullptr)                    &&
+             (_kind == DTestJobKind::task)         &&
+             (test_child_get(body, at, place[0]))  &&
+             (test_child_get(body, at, place[1]))  &&
+             (test_child_get(body, at, place[2]))  &&
+             (test_child_get(body, at, place[3])) )
+        {
+            if (_task >= _fill->size())
+            {
+                _fill->resize(_task + 1u);
+            }
+
+            DTestJobTask& filled = (*_fill)[_task];
+
+            filled.block  = static_cast<std::size_t>(place[0]);
+            filled.test   = static_cast<std::size_t>(place[1]);
+            filled.id     = static_cast<std::size_t>(place[2]);
+            filled.serial = (place[3] != 0u);
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief Says, in a worker, that its test's function begins with its
+     *        limit, or has returned, so the parent holds it to its limit.
+     *
+     * @param[in] _control  the worker's control.
+     * @param[in] _begun    `true` as it begins, `false` as it returns.
+     * @param[in] _limit    its limit in milliseconds; 0 for none.
+     */
+    inline
+    void
+    test_job_said(
+        const DTestRunControl& _control,
+        bool                   _begun,
+        unsigned long          _limit
+    )
+    {
+        std::string  limit{};
+        DTestJobLine line{};
+
+        // only a worker's: a thread's mailbox, or a process's pipe
+        line.fd   = _control.jobs_fd;
+        line.mail = static_cast<DTestJobMail*>(_control.jobs_mail);
+        line.up   = true;
+
+        if ( (!line.mail) &&
+             (line.fd < 0) )
+        {
+            return;
+        }
+
+        test_child_put(limit,
+                       static_cast<uint64_t>(_limit));
+        (void)test_job_send(line,
+                            (_begun) ? DTestJobKind::begun
+                                     : DTestJobKind::ended,
+                            _control.jobs_task,
+                            limit);
+
+        return;
+    }
+
+#endif  // D_INTERNAL_TEST_JOBS_ANY
 
 NS_END  // internal
 
@@ -2685,24 +4512,37 @@ run_test(
         return run;
     }
 
-    internal::DTestRunTally tally{};
+    internal::DTestRunTally  tally{};
+    dj_test_suite_event_node view{};
 
-    bool           returned = false;
+    // the test's node, which a snapshot is named from; no listener is told
+    view.kind       = D_TEST_SUITE_NODE_TEST;
+    view.name       = (_test.name != nullptr) ? _test.name : "";
+    view.descriptor = _test.descriptor;
+    tally.view      = &view;
+
+    bool returned = false;
+
+    // every fake as new (c/test_fake.h), before the test's scope opens
+    d_test_fakes_reset_for_test();
+
     const size_t   updated  = d_test_suite_updated_count();
     const size_t   scope    = d_test_scope_open();
     const bool     clocked  = ( (_timed) ||
                                 (_test.timeout_ms != 0) );
-    const uint64_t started  = (clocked) ? d_clock_ns() : 0u;
+    const uint64_t started  = (clocked) ? internal::test_ns() : 0u;
     uint64_t       elapsed  = 0;
 
     {
         const dj_test_check_sink    sink = internal::test_run_sink(tally);
         internal::DTestRunSinkGuard guard(&sink);
 
-        returned = _test.fn();
+        returned = internal::test_call(_test,
+                                       tally);
     }
 
-    // its scope ends with it
+    // its fixtures and its scope end with it (c/test_fixture.h)
+    d_test_fixtures_end(D_TEST_FIXTURE_TEST);
     (void)d_test_scope_close(scope,
                              false,
                              D_TEST_SUITE_KEEP_TEMP_NEVER);
@@ -2710,7 +4550,7 @@ run_test(
     // the test's time, and the expected texts it rewrote
     if (clocked)
     {
-        const uint64_t ended = d_clock_ns();
+        const uint64_t ended = internal::test_ns();
 
         elapsed = (ended >= started) ? (ended - started) : 0u;
     }
@@ -2744,6 +4584,8 @@ run_test(
                                 0);
     }
 
+    // a test that ran as its marks say (c/test_marks.h)
+    internal::test_run_settle(tally);
     internal::test_run_take(run,
                             tally);
 
@@ -2767,6 +4609,8 @@ NS_INTERNAL
      * @param[in] _test    its name, or `nullptr`.
      * @param[in] _rerun   a rerun's state, whose failures alone run;
      *                     `nullptr` for no rerun.
+     * @param[in] _tags    the test's tags, its block's and module's with
+     *                     them, for the filter's tag:NAME; may be `nullptr`.
      * @return `true` when the filter picks the path.
      */
     inline
@@ -2776,12 +4620,17 @@ NS_INTERNAL
         const char*          _module,
         const char*          _block,
         const char*          _test,
-        const dj_test_state* _rerun = nullptr
+        const dj_test_state* _rerun = nullptr,
+        const char*          _tags  = nullptr
     )
     {
-        // no filter and no rerun selects everything
-        if ( (_filter.empty()) &&
-             (_rerun == nullptr) )
+        const char* const again = d_test_child_target();
+
+        // no filter and no rerun selects everything, but in the program run
+        // again for one test (c/test_child.h)
+        if ( (_filter.empty())    &&
+             (_rerun == nullptr)  &&
+             (again == nullptr) )
         {
             return true;
         }
@@ -2791,11 +4640,51 @@ NS_INTERNAL
                                  "/" + ((_block != nullptr) ? _block : "") +
                                  "/" + ((_test != nullptr) ? _test : "");
 
-        return ( (d_test_selects(_filter.c_str(),
-                                 path.c_str())) &&
+        // the program run again keeps to the test it was run for
+        if (again != nullptr)
+        {
+            return (path == again);
+        }
+
+        return ( (d_test_selects_tagged(_filter.c_str(),
+                                        path.c_str(),
+                                        _tags)) &&
                  ( (_rerun == nullptr) ||
                    (d_test_state_failed_at(_rerun,
                                            path.c_str())) ) );
+    }
+
+    /**
+     * @brief A test's tags, its block's and module's with them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _module  the module's tags, or `nullptr`.
+     * @param[in] _block   the block's, or `nullptr`.
+     * @param[in] _test    the test's, or `nullptr`.
+     * @return the tags, a space after each spec's; empty for none.
+     */
+    inline
+    std::string
+    test_tags(
+        const char* _module,
+        const char* _block,
+        const char* _test
+    )
+    {
+        std::string tags;
+
+        // each spec's, a space after it
+        for (const char* part : { _module, _block, _test })
+        {
+            if (part != nullptr)
+            {
+                tags += part;
+                tags += ' ';
+            }
+        }
+
+        return tags;
     }
 
     /**
@@ -2895,7 +4784,8 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Tells the run's listeners of an event, when it has any.
+     * @brief Tells the run's listeners of an event, when it has any; a test's
+     *        end makes its mark, when the run keeps a line of them.
      *
      * @param[in] _control  the run's control.
      * @param[in] _kind     the event's kind.
@@ -2917,8 +4807,29 @@ NS_INTERNAL
                                      _control.quiet);
         }
 
+        // a test's end, marked (c/test_suite.h, 3.17)
+        if ( (_kind == D_TEST_EVENT_TEST_END) &&
+             (_control.progress != nullptr) )
+        {
+            d_test_progress_mark(
+                _control.progress,
+                d_test_progress_mark_of(
+                    static_cast<const dj_test_suite_event_node*>(_context)),
+                true);
+        }
+
         return;
     }
+
+    // a test's path, module/block/test, defined with the shards below: the
+    // run's own test begins its children's count by it (c/test_child.h)
+    inline
+    std::string
+    test_path_of(
+        const DModuleSpec& _module,
+        const DBlockSpec&  _block,
+        const DTestSpec&   _test
+    );
 
     // DTestScope
     //   struct: where a test runs: its module and block, whose hooks are
@@ -2986,12 +4897,31 @@ NS_INTERNAL
         (void)_control;
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
 
+#if D_INTERNAL_TEST_JOBS_ANY
+        // a worker's test tells its parent, which holds it to its limit
+        test_job_said(_control,
+                      true,
+                      _limit);
+#endif  // D_INTERNAL_TEST_JOBS_ANY
+
         {
             const dj_test_check_sink sink = test_run_sink(_tally);
             DTestRunSinkGuard        guard(&sink);
+            // the test's own frame of mocks (c/test_mock.h), checked into
+            // its tally as it returns
+            const std::size_t        frame =
+                d_test_mocks_open(_control.mock_calls);
 
-            returned = _test.fn();
+            returned = test_call(_test,
+                                 _tally);
+            (void)d_test_mocks_close(frame);
         }
+
+#if D_INTERNAL_TEST_JOBS_ANY
+        test_job_said(_control,
+                      false,
+                      0);
+#endif  // D_INTERNAL_TEST_JOBS_ANY
 
 #if D_TEST_SUITE_HAS_WATCHDOG
         // disarmed as it returns
@@ -3002,6 +4932,115 @@ NS_INTERNAL
 #endif  // D_TEST_SUITE_HAS_WATCHDOG
 
         return returned;
+    }
+
+    /**
+     * @brief Runs one attempt of a test past its before_each: the test under
+     *        its time limit (after, the watchdog's, or in a child process),
+     *        its clock, and its checks settled.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _test     the test's row.
+     * @param[in]     _scope    where it runs.
+     * @param[in,out] _control  the run's control.
+     * @param[in]     _limit    its time limit in milliseconds; 0 for none.
+     * @param[in]     _mode     the run's time limit mode.
+     * @param[in,out] _tally    the test's tally.
+     * @param[in,out] _run      the test's run.
+     * @param[out]    _elapsed  its time in nanoseconds, when it was clocked.
+     */
+    inline
+    void
+    test_run_attempt(
+        const DTestSpec&      _test,
+        const DTestScope&     _scope,
+        DTestRunControl&      _control,
+        unsigned long         _limit,
+        DTestTimeoutMode      _mode,
+        DTestRunTally&        _tally,
+        DTestRun&             _run,
+        uint64_t&             _elapsed
+    )
+    {
+        const std::size_t updated  = d_test_suite_updated_count();
+        const bool        clocked  = ( (_run.timed) ||
+                                       (_limit != 0) );
+        const uint64_t    started  = (clocked) ? internal::test_ns() : 0u;
+        bool              alone    = false;
+        bool              returned = true;
+        // the run's own test begins its children's count (c/test_child.h)
+        const bool        top      =
+            ( (_scope.module != nullptr) &&
+              (_scope.block != nullptr) )
+                ? d_test_child_top_begin(test_path_of(*_scope.module,
+                                                      *_scope.block,
+                                                      _test).c_str())
+                : d_test_child_top_begin(nullptr);
+
+#if D_TEST_SUITE_HAS_ISOLATE
+        // a child process of its own, held to its limit (c/test_child.h
+        // says which)
+        if (_mode == DTestTimeoutMode::isolate)
+        {
+            alone = test_isolated(_test,
+                                  _limit,
+                                  _tally,
+                                  _run,
+                                  _control,
+                                  returned);
+
+            // a child's unresolved test, marked here, stops the run with stop
+            if ( (_tally.unresolved) &&
+                 (_control.hook_failure == DTestHookFailure::stop) )
+            {
+                _control.stopped = true;
+            }
+        }
+#endif  // D_TEST_SUITE_HAS_ISOLATE
+
+        // here, unless a child ran it
+        if (!alone)
+        {
+            returned = test_run_called(_test,
+                                       _scope,
+                                       _mode,
+                                       _limit,
+                                       _control,
+                                       _tally);
+            _run.checks_updated = d_test_suite_updated_count() - updated;
+        }
+
+        // its clock stops first, so the hooks after it are not its
+        if (clocked)
+        {
+            const uint64_t ended = internal::test_ns();
+
+            _elapsed = (ended >= started) ? (ended - started) : 0u;
+        }
+
+        // a timed run keeps it
+        if (_run.timed)
+        {
+            _run.elapsed_ns = static_cast<double>(_elapsed);
+        }
+
+        test_run_finish(_tally,
+                        returned);
+
+        // a stop the test asked for
+        if (d_test_suite_take_stop())
+        {
+            _control.stopped = true;
+        }
+
+        // its children's count ends with it
+        if (top)
+        {
+            d_test_child_top_end();
+        }
+
+        return;
     }
 
     /**
@@ -3070,60 +5109,14 @@ NS_INTERNAL
             return false;
         }
 
-        const std::size_t updated  = d_test_suite_updated_count();
-        const bool        clocked  = ( (_run.timed) ||
-                                       (_limit != 0) );
-        const uint64_t    started  = (clocked) ? d_clock_ns() : 0u;
-        bool              alone    = false;
-        bool              returned = true;
-
-#if D_TEST_SUITE_HAS_ISOLATE
-        // a child process of its own, held to its limit
-        if (_mode == DTestTimeoutMode::isolate)
-        {
-            alone = test_isolated(_test.fn,
-                                  _limit,
-                                  _tally,
-                                  _run,
-                                  _control,
-                                  returned);
-        }
-#endif  // D_TEST_SUITE_HAS_ISOLATE
-
-        // here, unless a child ran it
-        if (!alone)
-        {
-            returned = test_run_called(_test,
-                                       _scope,
-                                       _mode,
-                                       _limit,
-                                       _control,
-                                       _tally);
-            _run.checks_updated = d_test_suite_updated_count() - updated;
-        }
-
-        // its clock stops first, so the hooks after it are not its
-        if (clocked)
-        {
-            const uint64_t ended = d_clock_ns();
-
-            _elapsed = (ended >= started) ? (ended - started) : 0u;
-        }
-
-        // a timed run keeps it
-        if (_run.timed)
-        {
-            _run.elapsed_ns = static_cast<double>(_elapsed);
-        }
-
-        test_run_finish(_tally,
-                        returned);
-
-        // a stop the test asked for
-        if (d_test_suite_take_stop())
-        {
-            _control.stopped = true;
-        }
+        test_run_attempt(_test,
+                         _scope,
+                         _control,
+                         _limit,
+                         _mode,
+                         _tally,
+                         _run,
+                         _elapsed);
 
         return true;
     }
@@ -3174,13 +5167,15 @@ NS_INTERNAL
         // how it ended, told
         _view.checks        = _run.checks;
         _view.checks_failed = _run.checks_failed;
-        _view.skipped       = ( (_run.status == DTestStatus::skipped) ||
+        _view.skipped       = ( (test_status_skips(_run.status)) ||
                                 (_run.not_run) );
         _view.skip_reason   = (_run.not_run)            ? "not run"
                             : (_run.skip_reason.empty()) ? nullptr
                             : _run.skip_reason.c_str();
         _view.elapsed_ns    = static_cast<double>(_elapsed);
         _view.not_run       = _run.not_run;
+        _view.outcome       = _run.outcome;
+        _view.attempts      = _run.attempts;
 
         const int verdict = (_view.skipped)
                                 ? D_TEST_EVENT_TEST_SKIPPED
@@ -3196,6 +5191,166 @@ NS_INTERNAL
                   &_view);
 
         return;
+    }
+
+    /**
+     * @brief Sets how the calling thread's tests make their clocks
+     *        (c/test_clock.h), as the options say.
+     *
+     * @param[in] _opts  the options.
+     * @return the thread's settings before.
+     */
+    inline
+    dj_test_clock_settings
+    test_clock_configured(
+        const DTestOptionSet& _opts
+    )
+    {
+        const dj_test_clock_settings now = { run_clock_step(_opts),
+                                             run_clock_rate(_opts),
+                                             run_clock_scope(_opts) };
+        dj_test_clock_settings       was = { 0u, 0u, D_TEST_CLOCK_THREAD };
+
+        d_test_clock_configure(&now,
+                               &was);
+
+        return was;
+    }
+
+    /**
+     * @brief Starts a test with its clock on where its tags ask
+     *        (c/test_clock.h): clock:process the process's, clock the run's
+     *        scope.
+     *
+     * @param[in] _tags  the test's tags, its block's and its module's.
+     * @param[in] _opts  the options.
+     * @return `false` where the process's clock was asked for beside other
+     *         tests in threads, which the caller fails the test for.
+     */
+    inline
+    bool
+    test_clock_open(
+        const std::string&    _tags,
+        const DTestOptionSet& _opts
+    )
+    {
+        int scope = -1;
+
+        // the process's, asked by name; or the run's scope
+        if (d_test_has_tag(_tags.c_str(),
+                           D_TEST_CLOCK_PROCESS_TAG,
+                           sizeof(D_TEST_CLOCK_PROCESS_TAG) - 1u))
+        {
+            scope = D_TEST_CLOCK_PROCESS;
+        }
+        else if (d_test_has_tag(_tags.c_str(),
+                                D_TEST_CLOCK_TAG,
+                                sizeof(D_TEST_CLOCK_TAG) - 1u))
+        {
+            scope = run_clock_scope(_opts);
+        }
+
+        // none asked for, or the process's beside others
+        if (scope < 0)
+        {
+            return true;
+        }
+
+        if ( (scope == D_TEST_CLOCK_PROCESS) &&
+             (d_test_jobs_thread() == D_TEST_JOBS_BESIDE) )
+        {
+            return false;
+        }
+
+        (void)d_test_clock_begin_in(scope);
+
+        return true;
+    }
+
+    /**
+     * @brief Gives a test's faults to the whole process where its tags ask
+     *        (c/test_fault.h): faults:process.
+     *
+     * @param[in] _tags  the test's tags, its block's and its module's.
+     * @return `false` where they were asked for beside other tests in
+     *         threads, which the caller fails the test for.
+     */
+    inline
+    bool
+    test_faults_open(
+        const std::string& _tags
+    )
+    {
+        // not asked for
+        if (!d_test_has_tag(_tags.c_str(),
+                            D_TEST_FAULT_PROCESS_TAG,
+                            sizeof(D_TEST_FAULT_PROCESS_TAG) - 1u))
+        {
+            return true;
+        }
+
+        // beside other tests in threads
+        if (d_test_jobs_thread() == D_TEST_JOBS_BESIDE)
+        {
+            return false;
+        }
+
+        (void)d_test_faults_scope(D_TEST_FAULT_PROCESS);
+
+        return true;
+    }
+
+    /**
+     * @brief Ends a test's faults as its body ends, before its after_each:
+     *        a note for each, and every one disarmed (c/test_fault.h).
+     *
+     * @param[in,out] _tally  the test's tally, which takes the notes.
+     */
+    inline
+    void
+    test_faults_close(
+        DTestRunTally& _tally
+    )
+    {
+        (void)d_test_faults_close(&test_run_note,
+                                  &_tally);
+
+        return;
+    }
+
+    /**
+     * @brief Whether a test's tags, its block's and module's with them, ask
+     *        only for probes that hold (c/test_probe.h).
+     *
+     * @warning Allocates.
+     *
+     * @param[in]  _test   the test's row.
+     * @param[in]  _scope  where it runs.
+     * @param[out] _why    receives, when one does not, its reason.
+     * @param[in]  _size   the room at `_why`.
+     * @param[out] _fails  receives whether the test is to fail rather than
+     *                     be unsupported: a name no probe has, where the run
+     *                     says so.
+     * @return `true` when every one holds, or the tags ask for none.
+     */
+    inline
+    bool
+    test_probes_met(
+        const DTestSpec&  _test,
+        const DTestScope& _scope,
+        char*             _why,
+        std::size_t       _size,
+        bool&             _fails
+    )
+    {
+        const std::string tags = test_tags(_scope.module->tags,
+                                           _scope.block->tags,
+                                           _test.tags);
+
+        return d_test_probes_met(tags.c_str(),
+                                 _why,
+                                 _size,
+                                 &_fails);
     }
 
     /**
@@ -3234,6 +5389,9 @@ NS_INTERNAL
         uint64_t&                 _elapsed
     )
     {
+        char why[D_TEST_PROBE_WHY_SIZE + 96] = {0};
+        bool fails                           = false;
+
         // a paused run: left out, or skipped "paused"; no clock runs
         if (d_test_suite_paused(nullptr))
         {
@@ -3283,6 +5441,35 @@ NS_INTERNAL
                               0);
             }
         }
+        // a test a probe its tags ask for does not hold for: unsupported,
+        // or failed, before its hooks run (c/test_probe.h)
+        else if (!test_probes_met(_test,
+                                  _scope,
+                                  why,
+                                  sizeof(why),
+                                  fails))
+        {
+            test_tell(_control,
+                      D_TEST_EVENT_TEST_START,
+                      &_view);
+
+            // failed, a name no probe has where the run says so; else
+            // unsupported, its reason the probe's
+            if (fails)
+            {
+                test_run_fail(_tally,
+                              why,
+                              nullptr,
+                              nullptr,
+                              0);
+            }
+            else
+            {
+                test_run_mark(&_tally,
+                              D_TEST_MARK_UNSUPPORTED,
+                              why);
+            }
+        }
         // a row with no function fails its test
         else if (_test.fn == nullptr)
         {
@@ -3314,6 +5501,412 @@ NS_INTERNAL
         }
 
         return false;
+    }
+
+    // DTestAttempt
+    //   struct: where a test stood before its first attempt, so that each
+    // retry starts from there (c/test_marks.h): the lines it had said, which
+    // an attempt's follow; and its first failure, which a flaky test's note
+    // names.
+    struct DTestAttempt
+    {
+        std::size_t said = 0;  // its lines: an attempt's come after them
+        std::string first;     // its first failure, "TEXT at FILE:LINE"
+    };
+
+    /**
+     * @brief Whether a test's attempt failed: a failed check, or a return
+     *        past its time limit; a skip is no failure.
+     *
+     * @param[in] _tally    the test's tally.
+     * @param[in] _limit    its time limit in milliseconds; 0 for none.
+     * @param[in] _mode     the run's time limit mode.
+     * @param[in] _elapsed  the attempt's time in nanoseconds.
+     * @return `true` when the attempt failed.
+     */
+    inline
+    bool
+    test_attempt_failed(
+        const DTestRunTally& _tally,
+        unsigned long        _limit,
+        DTestTimeoutMode     _mode,
+        uint64_t             _elapsed
+    )
+    {
+        return ( (!_tally.skipped) &&
+                 ( (_tally.failed.load(std::memory_order_relaxed) != 0) ||
+                   ( (_limit != 0)                         &&
+                     (_mode != DTestTimeoutMode::isolate)  &&
+                     (_elapsed > static_cast<uint64_t>(_limit) *
+                                 1000000u) ) ) );
+    }
+
+    /**
+     * @brief Notes a hook that failed between a test's attempts: the retries
+     *        end there, and its last attempt's failure stands.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally    the test's tally.
+     * @param[in]     _scope    where it runs.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control.
+     * @param[in]     _what     "after_each" or "before_each".
+     */
+    inline
+    void
+    test_retry_hook_failed(
+        DTestRunTally&        _tally,
+        const DTestScope&     _scope,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control,
+        const char*           _what
+    )
+    {
+        const std::string text = test_hook_text(_what,
+                                                "block",
+                                                _scope.block->name);
+
+        // its after_each has run, and is not run again as the test ends
+        _tally.after_each_done = true;
+
+        // a failed after_each is a failed check of the test's; a failed
+        // before_each, a note, as no attempt followed it
+        if (std::strcmp(_what,
+                        "after_each") == 0)
+        {
+            test_run_fail(_tally,
+                          text.c_str(),
+                          nullptr,
+                          nullptr,
+                          0);
+
+            return;
+        }
+
+        _tally.say(text + " before attempt " +
+                       std::to_string(_tally.attempts + 2u) +
+                       ": the test's failure stands",
+                   false);
+
+        // with stop, the run ends
+        if (run_hook_failure(_opts) == DTestHookFailure::stop)
+        {
+            _control.stopped = true;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief After a test's attempt, whether it runs again, as the C face's
+     *        suite does (c/test_marks.h): a failure with retries left, not a
+     *        skip, an expected failure, or a stopped run; then runs it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _test     the test's row.
+     * @param[in]     _scope    where it runs.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control.
+     * @param[in]     _limit    its time limit in milliseconds; 0 for none.
+     * @param[in]     _mode     the run's time limit mode.
+     * @param[in,out] _tally    the test's tally.
+     * @param[in,out] _run      the test's run.
+     * @param[in,out] _at       where it stood; its first failure is kept.
+     * @param[in,out] _depth    its scope, ended and opened again.
+     * @param[in,out] _leaks    its leak mark, taken again.
+     * @param[in,out] _elapsed  the attempt's time in nanoseconds.
+     * @return `true` when it ran again.
+     *
+     * Between a failed attempt and the next: the failed one's after_each,
+     * its scope ended, its directory kept as a failure's, and the next one's
+     * opened with a new leak mark, the next one's before_each; only then is
+     * the test put back as it stood, the hook's own checks kept, so a hook
+     * that fails leaves the last attempt's failure standing.
+     */
+    inline
+    bool
+    test_run_retry(
+        const DTestSpec&      _test,
+        const DTestScope&     _scope,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control,
+        unsigned long         _limit,
+        DTestTimeoutMode      _mode,
+        DTestRunTally&        _tally,
+        DTestRun&             _run,
+        DTestAttempt&         _at,
+        std::size_t&          _depth,
+        std::size_t&          _leaks,
+        uint64_t&             _elapsed
+    )
+    {
+        // a pass, a skip, an expected failure, no retry left, or a run that
+        // has stopped
+        if ( (!test_attempt_failed(_tally,
+                                   _limit,
+                                   _mode,
+                                   _elapsed))         ||
+             (_tally.xfail)                           ||
+             (_tally.attempts >= run_retries(_opts))  ||
+             (_control.stopped) )
+        {
+            return false;
+        }
+
+        // the first failure, for a flaky test's note
+        if (_at.first.empty())
+        {
+            _at.first = (_tally.first.empty()) ? "its time limit"
+                                               : _tally.first;
+        }
+
+        // the failed attempt's faults, then its after_each
+        test_faults_close(_tally);
+
+        if (!test_hook_held(_scope.block->after_each,
+                            _tally))
+        {
+            test_retry_hook_failed(_tally,
+                                   _scope,
+                                   _opts,
+                                   _control,
+                                   "after_each");
+
+            return false;
+        }
+
+        // its fixtures, its clock and its scope end, and the next one's
+        // open, with every fake as new and a new leak mark
+        d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+        d_test_clock_end();
+
+        const char* const dir  = d_test_scope_close(
+                                     _depth,
+                                     true,
+                                     static_cast<int>(run_keep_temp(_opts)));
+        const std::string kept = (dir != nullptr) ? dir : "";
+
+        d_test_fakes_reset_for_test();
+        _leaks             = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
+        _control.leak_mark = _leaks;
+        _depth             = d_test_scope_open();
+
+        const std::string again_tags = test_tags(_scope.module->tags,
+                                                 _scope.block->tags,
+                                                 _test.tags);
+
+        if (!test_clock_open(again_tags,
+                             _opts))
+        {
+            test_run_fail(_tally,
+                          D_INTERNAL_TEST_CLOCK_REFUSED,
+                          nullptr,
+                          nullptr,
+                          0);
+        }
+
+        if (!test_faults_open(again_tags))
+        {
+            test_run_fail(_tally,
+                          D_INTERNAL_TEST_FAULT_REFUSED,
+                          nullptr,
+                          nullptr,
+                          0);
+        }
+
+        const std::size_t said   = _tally.said.size();
+        const std::size_t checks = _tally.checks.load();
+        const std::size_t failed = _tally.failed.load();
+
+        // the next attempt's before_each
+        if (!test_hook_held(_scope.block->before_each,
+                            _tally))
+        {
+            test_retry_hook_failed(_tally,
+                                   _scope,
+                                   _opts,
+                                   _control,
+                                   "before_each");
+
+            // the directory kept, named
+            if (!kept.empty())
+            {
+                _tally.say("kept its temporary directory: " + kept,
+                           false);
+            }
+
+            return false;
+        }
+
+        // the test as it stood before its first attempt, with what the hook
+        // has said and checked
+        _tally.said.erase(_tally.said.begin() +
+                              static_cast<std::ptrdiff_t>(_at.said),
+                          _tally.said.begin() +
+                              static_cast<std::ptrdiff_t>(said));
+        _tally.checks.store(_tally.checks.load() - checks);
+        _tally.failed.store(_tally.failed.load() - failed);
+        _tally.snapshots = 0;
+        _tally.planned   = false;
+        _tally.plan      = 0;
+        _tally.first.clear();
+        ++_tally.attempts;
+
+        // the failed attempt's directory, named in a line the next retries
+        // keep
+        if (!kept.empty())
+        {
+            _tally.said.insert(_tally.said.begin() +
+                                   static_cast<std::ptrdiff_t>(_at.said),
+                               "attempt " +
+                                   std::to_string(_tally.attempts) +
+                                   " kept its temporary directory: " + kept);
+            ++_at.said;
+        }
+
+        test_run_attempt(_test,
+                         _scope,
+                         _control,
+                         _limit,
+                         _mode,
+                         _tally,
+                         _run,
+                         _elapsed);
+
+        return true;
+    }
+
+    /**
+     * @brief Settles a test that ran more than once, as the C face's suite
+     *        does: one that passes at last is flaky, failed with a check of
+     *        its own as the options' flaky_fails says, or passed with a note
+     *        naming its first failure; one that failed each time says so in
+     *        a note.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally    the test's tally.
+     * @param[in]     _at       where it stood, and its first failure.
+     * @param[in]     _opts     the options.
+     * @param[in]     _limit    its time limit in milliseconds; 0 for none.
+     * @param[in]     _mode     the run's time limit mode.
+     * @param[in]     _elapsed  its last attempt's time in nanoseconds.
+     */
+    inline
+    void
+    test_run_settle_flaky(
+        DTestRunTally&        _tally,
+        const DTestAttempt&   _at,
+        const DTestOptionSet& _opts,
+        unsigned long         _limit,
+        DTestTimeoutMode      _mode,
+        uint64_t              _elapsed
+    )
+    {
+        const std::string first = (_at.first.empty())
+                                      ? std::string("its first attempt")
+                                      : _at.first;
+
+        // run once, or skipped
+        if ( (_tally.attempts == 0) ||
+             (_tally.skipped) )
+        {
+            return;
+        }
+
+        // failing still: each attempt failed
+        if (test_attempt_failed(_tally,
+                                _limit,
+                                _mode,
+                                _elapsed))
+        {
+            _tally.say("failed on each of its " +
+                           std::to_string(_tally.attempts + 1u) +
+                           " attempts; its first failure: " + first,
+                       false);
+
+            return;
+        }
+
+        const std::string text = "the test failed, then passed on attempt " +
+                                 std::to_string(_tally.attempts + 1u) +
+                                 " of " +
+                                 std::to_string(run_retries(_opts) + 1u);
+
+        _tally.outcome = D_TEST_OUTCOME_FLAKY;
+
+        // a flaky test fails the run, when the options say
+        if (run_flaky_fails(_opts))
+        {
+            test_run_fail(_tally,
+                          text.c_str(),
+                          (_at.first.empty()) ? nullptr : _at.first.c_str(),
+                          nullptr,
+                          0);
+
+            return;
+        }
+
+        _tally.say("flaky: " + text + "; its first failure: " + first,
+                   false);
+
+        return;
+    }
+
+    /**
+     * @brief Settles a failure in quarantine, as the C face's suite does
+     *        (c/test_marks.h): told as skipped, "quarantined:" and its first
+     *        failed check, its lines kept.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _tally  the test's tally.
+     * @param[in]     _test   the test's row.
+     * @param[in]     _scope  where it runs.
+     * @param[in]     _opts   the options.
+     * @param[in]     _tags   its tags, its block's and module's with them.
+     */
+    inline
+    void
+    test_run_quarantine(
+        DTestRunTally&        _tally,
+        const DTestSpec&      _test,
+        const DTestScope&     _scope,
+        const DTestOptionSet& _opts,
+        const std::string&    _tags
+    )
+    {
+        // no quarantine, a skip, a pass, or a test not in it
+        if ( (run_quarantine(_opts).empty())                           ||
+             (_tally.skipped)                                          ||
+             ( (_tally.failed.load(std::memory_order_relaxed) == 0) &&
+               (_tally.checks.load(std::memory_order_relaxed) != 0) )  ||
+             (!test_selected(run_quarantine(_opts),
+                             _scope.module->name,
+                             _scope.block->name,
+                             _test.name,
+                             nullptr,
+                             (_tags.empty()) ? nullptr : _tags.c_str())) )
+        {
+            return;
+        }
+
+        const std::string reason =
+            "quarantined: " +
+            ( (_tally.checks.load(std::memory_order_relaxed) == 0)
+                  ? std::string("the test made no check")
+              : (_tally.first.empty())
+                  ? std::string("its time limit")
+                  : _tally.first );
+
+        _tally.outcome = D_TEST_OUTCOME_QUARANTINED;
+        _tally.say("skipped: " + reason,
+                   true,
+                   reason);
+
+        return;
     }
 
     /**
@@ -3350,6 +5943,9 @@ NS_INTERNAL
                                                        _test.descriptor,
                                                        _scope.module->name,
                                                        _scope.block->name);
+        const std::string        tags = test_tags(_scope.module->tags,
+                                                  _scope.block->tags,
+                                                  _test.tags);
         uint64_t                 elapsed = 0;
         const unsigned long      limit   = (_test.timeout_ms != 0)
                                                ? _test.timeout_ms
@@ -3359,15 +5955,42 @@ NS_INTERNAL
         run.timed     = show_timing(_opts);
         tally.control = &_control;
         tally.view    = &view;
+        view.tags     = (tags.empty()) ? nullptr : tags.c_str();
 
-        // the leak mark, then the test's scope, before its hook, so what
-        // the hook changes and leaks is the test's (test_scope.h)
-        const std::size_t leaks = (run_leak_check(_opts)) ? d_test_leak_mark()
-                                                          : 0u;
-        const std::size_t scope = d_test_scope_open();
+        // every fake as new (c/test_fake.h); then the leak mark, then the
+        // test's scope, before its hook, so what the hook sets, changes and
+        // leaks is the test's (test_scope.h)
+        d_test_fakes_reset_for_test();
 
-        _control.leaking   = run_leak_check(_opts);
-        _control.leak_mark = leaks;
+        std::size_t leaks = (run_leak_check(_opts)) ? d_test_leak_mark() : 0u;
+        std::size_t scope = d_test_scope_open();
+
+        // its clock, where its tags ask, before its hook reads it
+        // (c/test_clock.h), and its faults' scope (c/test_fault.h); the
+        // process's, beside others in threads, fails it
+        if (!test_clock_open(tags,
+                             _opts))
+        {
+            test_run_fail(tally,
+                          D_INTERNAL_TEST_CLOCK_REFUSED,
+                          nullptr,
+                          nullptr,
+                          0);
+        }
+
+        if (!test_faults_open(tags))
+        {
+            test_run_fail(tally,
+                          D_INTERNAL_TEST_FAULT_REFUSED,
+                          nullptr,
+                          nullptr,
+                          0);
+        }
+
+        _control.leaking      = run_leak_check(_opts);
+        _control.leak_mark    = leaks;
+        _control.hook_failure = run_hook_failure(_opts);
+        _control.mock_calls   = run_mock_calls(_opts);
 
         const bool        ran   = test_run_started(_test,
                                                    _scope,
@@ -3383,6 +6006,9 @@ NS_INTERNAL
         // a paused run left it out
         if (!run.selected)
         {
+            (void)d_test_faults_close(nullptr,
+                                      nullptr);
+            d_test_clock_end();
             (void)d_test_scope_close(scope,
                                      false,
                                      D_TEST_SUITE_KEEP_TEMP_NEVER);
@@ -3390,8 +6016,46 @@ NS_INTERNAL
             return run;
         }
 
-        // the block's after_each, for a test that ran
-        if ( (ran) &&
+        DTestAttempt at;
+        bool         again = ran;
+
+        // a failing test, run again while retries are left (c/test_marks.h)
+        while (again)
+        {
+            again = test_run_retry(_test,
+                                   _scope,
+                                   _opts,
+                                   _control,
+                                   limit,
+                                   mode,
+                                   tally,
+                                   run,
+                                   at,
+                                   scope,
+                                   leaks,
+                                   elapsed);
+        }
+
+        // a pass after a failure is flaky
+        if (ran)
+        {
+            test_run_settle_flaky(tally,
+                                  at,
+                                  _opts,
+                                  limit,
+                                  mode,
+                                  elapsed);
+        }
+
+        // its faults end with its body, so its after_each meets none, each
+        // reported in a note (c/test_fault.h)
+        test_faults_close(tally);
+
+        // the block's after_each, for a test that ran, unless it ran between
+        // the test's attempts and failed there; then its fixtures, before
+        // its scope and leaks are judged (c/test_fixture.h)
+        if ( (ran)                     &&
+             (!tally.after_each_done)  &&
              (!test_hook_held(_scope.block->after_each,
                               tally)) )
         {
@@ -3405,6 +6069,9 @@ NS_INTERNAL
                           nullptr,
                           0);
         }
+
+        d_test_fixtures_end(D_TEST_FIXTURE_TEST);
+        d_test_clock_end();
 
         // a test that returned past its limit fails; isolation holds its own
         if ( (ran)                                &&
@@ -3426,6 +6093,14 @@ NS_INTERNAL
                           nullptr,
                           nullptr,
                           0);
+        }
+
+        // a test that ran as its marks say (c/test_marks.h), and one a
+        // probe kept from running, unsupported (c/test_probe.h)
+        if ( (ran) ||
+             (tally.unsupported) )
+        {
+            test_run_settle(tally);
         }
 
         // its scope ends, the last change first; a directory kept is named
@@ -3451,6 +6126,16 @@ NS_INTERNAL
             test_run_leaks(tally,
                            leaks,
                            _control);
+        }
+
+        // a failure in quarantine is told as skipped, and fails nothing
+        if (ran)
+        {
+            test_run_quarantine(tally,
+                                _test,
+                                _scope,
+                                _opts,
+                                tags);
         }
 
         test_run_take(run,
@@ -3487,19 +6172,25 @@ NS_INTERNAL
         DTestRunControl&                _control
     )
     {
-        const bool               passed = (_run.status ==
-                                           DTestStatus::passed);
+        const bool               passed = _run.passed();
         dj_test_suite_event_node view   = _view;
 
         ++_run.checks;
         ++_run.checks_failed;
         _run.said.push_back("FAIL " + _text);
 
-        // a test that had passed fails now
+        // a test that had passed fails now, with an 'F' of its own
         if (passed)
         {
             _run.status = DTestStatus::failed;
             ++_control.failures;
+
+            if (_control.progress != nullptr)
+            {
+                d_test_progress_mark(_control.progress,
+                                     'F',
+                                     false);
+            }
 
             // a stop on the first failure, or at the cap
             if ( (stop_on_failure(_opts)) ||
@@ -3625,17 +6316,336 @@ NS_INTERNAL
             // each test, by its path
             for (ti = 0; ti < b.tests.size(); ++ti)
             {
+                const std::string tags = test_tags(_module.tags,
+                                                   b.tags,
+                                                   b.tests[ti].tags);
+
                 _run.blocks[bi][ti].selected = test_selected(run_filter(_opts),
                                                              _module.name,
                                                              b.name,
                                                              b.tests[ti].name,
-                                                             _rerun);
+                                                             _rerun,
+                                                             tags.c_str());
                 any = ( (any) ||
                         (_run.blocks[bi][ti].selected) );
             }
         }
 
         return any;
+    }
+
+    /**
+     * @brief Whether a test's tags, its block's and module's with them, hold
+     *        the focus tag (c/test_suite.h, 3.17).
+     *
+     * @param[in] _tags  the tags.
+     * @return `true` when they do.
+     */
+    inline
+    bool
+    test_focused(
+        const std::string& _tags
+    )
+    {
+        return d_test_has_tag(_tags.c_str(),
+                              D_TEST_SUITE_FOCUS_TAG,
+                              sizeof(D_TEST_SUITE_FOCUS_TAG) - 1u);
+    }
+
+    /**
+     * @brief How many of the tests a run picks are tagged focus, by its
+     *        filter and a rerun, as the C face counts them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _modules  the run's modules.
+     * @param[in] _opts     the options.
+     * @param[in] _rerun    a rerun's state, or `nullptr`.
+     * @return how many.
+     */
+    inline
+    std::size_t
+    test_focus_count(
+        const std::vector<const DModuleSpec*>& _modules,
+        const DTestOptionSet&                  _opts,
+        const dj_test_state*                   _rerun
+    )
+    {
+        std::size_t found = 0;
+
+        // each module's blocks' tests
+        for (const DModuleSpec* const module : _modules)
+        {
+            for (const DBlockSpec& block : module->blocks)
+            {
+                for (const DTestSpec& test : block.tests)
+                {
+                    const std::string tags = test_tags(module->tags,
+                                                       block.tags,
+                                                       test.tags);
+
+                    found += ( (test_focused(tags)) &&
+                               (test_selected(run_filter(_opts),
+                                              module->name,
+                                              block.name,
+                                              test.name,
+                                              _rerun,
+                                              tags.c_str())) ) ? 1u : 0u;
+                }
+            }
+        }
+
+        return found;
+    }
+
+    /**
+     * @brief Leaves out of a focused run's module the selected tests focus
+     *        does not tag, and counts them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, its tests selected.
+     * @param[in]     _module   the module.
+     * @param[in,out] _control  the run's control.
+     * @return `true` when any test is still selected.
+     */
+    inline
+    bool
+    test_focus(
+        DModuleRun&        _run,
+        const DModuleSpec& _module,
+        DTestRunControl&   _control
+    )
+    {
+        bool        any = false;
+        std::size_t bi  = 0;
+
+        // each block's tests
+        for (bi = 0; bi < _module.blocks.size(); ++bi)
+        {
+            const DBlockSpec& b  = _module.blocks[bi];
+            std::size_t       ti = 0;
+
+            for (ti = 0; ti < b.tests.size(); ++ti)
+            {
+                DTestRun& run = _run.blocks[bi][ti];
+
+                // a test focus does not tag, in a focused run
+                if ( (run.selected)    &&
+                     (_control.focus)  &&
+                     (!test_focused(test_tags(_module.tags,
+                                              b.tags,
+                                              b.tests[ti].tags))) )
+                {
+                    run.selected = false;
+                    ++_control.unfocused;
+                }
+
+                any = ( (any) ||
+                        (run.selected) );
+            }
+        }
+
+        return any;
+    }
+
+    /**
+     * @brief A test's path, module/block/test.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _module  the module.
+     * @param[in] _block   the block.
+     * @param[in] _test    the test.
+     * @return the path.
+     */
+    inline
+    std::string
+    test_path_of(
+        const DModuleSpec& _module,
+        const DBlockSpec&  _block,
+        const DTestSpec&   _test
+    )
+    {
+        return std::string((_module.name != nullptr) ? _module.name : "") +
+               "/" + ((_block.name != nullptr) ? _block.name : "") + "/" +
+               ((_test.name != nullptr) ? _test.name : "");
+    }
+
+    /**
+     * @brief Readies a run's shard, as the C face readies one (c/test_suite.h,
+     *        3.18): its options' shard, or Bazel's; by order or by time,
+     *        planned over the tests the run picks, by its filter, a rerun and
+     *        focus, in the order they are written.
+     *
+     * @warning Allocates: the caller frees the shard (d_test_shard_free).
+     *
+     * @param[out] _shard    receives the shard, or `nullptr` for the whole
+     *                       run.
+     * @param[in]  _modules  the specs, as written.
+     * @param[in]  _opts     the options.
+     * @param[in]  _rerun    a rerun's state, or `nullptr`.
+     * @param[in]  _focus    whether the run is focused.
+     * @param[in]  _state    the state's times, for a shard by time, or
+     *                       `nullptr`.
+     * @return `false` when the shard was refused, which is said, or memory
+     *         ran out: the run ends with an error.
+     */
+    inline
+    bool
+    test_shard_plan(
+        dj_test_shard*&                        _shard,
+        const std::vector<const DModuleSpec*>& _modules,
+        const DTestOptionSet&                  _opts,
+        const dj_test_state*                   _rerun,
+        bool                                   _focus,
+        const dj_test_state*                   _state
+    )
+    {
+        dj_test_suite_options c{};
+        bool                  kept = true;
+
+        d_test_suite_options_init(&c);
+        c.shard     = (run_shard(_opts).empty()) ? nullptr
+                                                 : run_shard(_opts).c_str();
+        c.shard_by  = run_shard_by(_opts);
+        c.shard_env = run_shard_env(_opts);
+
+        // refused, or the whole run
+        if (d_test_shard_begin(&_shard,
+                               &c) != 0)
+        {
+            return false;
+        }
+
+        if (_shard == nullptr)
+        {
+            return true;
+        }
+
+        // each test the run picks, as written
+        for (const DModuleSpec* const module : _modules)
+        {
+            for (const DBlockSpec& block : module->blocks)
+            {
+                for (const DTestSpec& test : block.tests)
+                {
+                    const std::string tags = test_tags(module->tags,
+                                                       block.tags,
+                                                       test.tags);
+
+                    if ( (test_selected(run_filter(_opts),
+                                        module->name,
+                                        block.name,
+                                        test.name,
+                                        _rerun,
+                                        tags.c_str())) &&
+                         ( (!_focus) ||
+                           (test_focused(tags)) ) )
+                    {
+                        kept = ( (kept) &&
+                                 (d_test_shard_add(_shard,
+                                                   test_path_of(*module,
+                                                                block,
+                                                                test)
+                                                       .c_str())) );
+                    }
+                }
+            }
+        }
+
+        return ( (kept) &&
+                 (d_test_shard_plan(_shard,
+                                    _state)) );
+    }
+
+    /**
+     * @brief Leaves out of a shard's module the selected tests the other
+     *        shards take, and counts them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, its tests picked.
+     * @param[in]     _module   the module.
+     * @param[in,out] _control  the run's control: its shard, and the tests
+     *                          left to the other shards.
+     * @return `true` when any test is still selected.
+     */
+    inline
+    bool
+    test_shard(
+        DModuleRun&        _run,
+        const DModuleSpec& _module,
+        DTestRunControl&   _control
+    )
+    {
+        bool        any = false;
+        std::size_t bi  = 0;
+
+        // each block's tests
+        for (bi = 0; bi < _module.blocks.size(); ++bi)
+        {
+            const DBlockSpec& b  = _module.blocks[bi];
+            std::size_t       ti = 0;
+
+            for (ti = 0; ti < b.tests.size(); ++ti)
+            {
+                DTestRun& run = _run.blocks[bi][ti];
+
+                // a test another shard takes
+                if ( (run.selected)               &&
+                     (_control.shard != nullptr)  &&
+                     (!d_test_shard_takes(_control.shard,
+                                          test_path_of(_module,
+                                                       b,
+                                                       b.tests[ti])
+                                              .c_str())) )
+                {
+                    run.selected = false;
+                    ++_control.other_shards;
+                }
+
+                any = ( (any) ||
+                        (run.selected) );
+            }
+        }
+
+        return any;
+    }
+
+    /**
+     * @brief Marks which of a module's tests a run picks: those its filter
+     *        and a rerun select (test_select), and of them, in a focused run,
+     *        those focus tags (test_focus).
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, sized here.
+     * @param[in]     _module   the module.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control: its rerun, focus and the
+     *                          tests focus left out.
+     * @return `true` when any test is picked.
+     */
+    inline
+    bool
+    test_picked(
+        DModuleRun&           _run,
+        const DModuleSpec&    _module,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control
+    )
+    {
+        return ( (test_select(_run,
+                              _module,
+                              _opts,
+                              _control.rerun))  &&
+                 (test_focus(_run,
+                             _module,
+                             _control))         &&
+                 (test_shard(_run,
+                             _module,
+                             _control)) );
     }
 
     /**
@@ -3782,7 +6792,10 @@ NS_INTERNAL
                              block_last,
                              _module_last);
 
-        // its teardown, when its setup ran and held and a test of it ended
+        // its fixtures, then its teardown, when its setup ran and held and a
+        // test of it ended
+        d_test_fixtures_end(D_TEST_FIXTURE_BLOCK);
+
         if ( (block_owed)      &&
              (block_last.any)  &&
              (!test_hook_held(b.teardown)) )
@@ -3803,11 +6816,53 @@ NS_INTERNAL
         return;
     }
 
+    // DTestTypeNames
+    //   class: how a typed test's cases are named (c/test_each.h), set for a
+    // run's length, its lists and shard plans included, and given back as it
+    // ends.
+    class DTestTypeNames
+    {
+    public:
+        /**
+         * @brief Sets the calling thread's, keeping the one it replaced.
+         *
+         * @param[in] _named  `true` for their types' names.
+         */
+        explicit
+        DTestTypeNames(
+            bool _named
+        )
+            : m_was(d_test_each_set_type_names(_named))
+        {
+        }
+
+        DTestTypeNames(
+            const DTestTypeNames& _other
+        ) = delete;
+
+        DTestTypeNames& operator=(
+            const DTestTypeNames& _other
+        ) = delete;
+
+        /**
+         * @brief Gives back the one it replaced.
+         */
+        ~DTestTypeNames()
+        {
+            (void)d_test_each_set_type_names(m_was);
+        }
+
+    private:
+        bool m_was;  // the setting it replaced
+    };
+
     // DTestRunSettings
     //   class: what a run sets for its length and gives back as it ends: the
     // update mode, the arrays-equal check's count and the debugger stop of the
-    // checks made with no suite, as its tests make them, and the run's scope
-    // (test_scope.h), which a setup's changes last for.
+    // checks made with no suite, as its tests make them, how a typed test's
+    // cases are named (c/test_each.h), how its tests make their clocks
+    // (c/test_clock.h), and the run's scope (test_scope.h), which a setup's
+    // changes last for.
     class DTestRunSettings
     {
     public:
@@ -3824,18 +6879,34 @@ NS_INTERNAL
             : m_update(d_test_suite_set_update_default(run_update(_opts))),
               m_diffs(
                   d_test_suite_set_array_diffs_default(run_array_diffs(_opts))),
+              m_width(
+                  d_test_suite_set_value_width_default(run_value_width(_opts))),
               m_break(d_test_suite_set_break_default(
                   static_cast<int>(run_break(_opts)))),
               m_keep(static_cast<int>(run_keep_temp(_opts))),
-              m_scope(d_test_scope_open())
-        {}
+              m_scope(d_test_scope_open()),
+              m_snapshot(d_test_suite_snapshot_default()),
+              m_snapshot_path(d_test_suite_snapshot_path_default()),
+              m_snapshot_redact(d_test_suite_snapshot_redact_default()),
+              m_type_names(d_test_each_set_type_names(run_type_names(_opts))),
+              m_clock(test_clock_configured(_opts)),
+              m_transcript_shell(d_test_suite_set_transcript_shell_default(
+                  run_transcript_shell(_opts).c_str()))
+        {
+            d_test_suite_set_snapshot_default(
+                run_snapshot(_opts),
+                (run_snapshot_path(_opts).empty())
+                    ? nullptr
+                    : run_snapshot_path(_opts).c_str(),
+                run_snapshot_redact(_opts).c_str());
+        }
 
         DTestRunSettings(
-            const DTestRunSettings&
+            const DTestRunSettings& _other
         ) = delete;
 
         DTestRunSettings& operator=(
-            const DTestRunSettings&
+            const DTestRunSettings& _other
         ) = delete;
 
         /**
@@ -3847,17 +6918,2823 @@ NS_INTERNAL
                                      false,
                                      m_keep);
             (void)d_test_suite_set_break_default(m_break);
+            (void)d_test_suite_set_value_width_default(m_width);
             (void)d_test_suite_set_array_diffs_default(m_diffs);
             (void)d_test_suite_set_update_default(m_update);
+            d_test_suite_set_snapshot_default(m_snapshot,
+                                              m_snapshot_path,
+                                              m_snapshot_redact);
+            (void)d_test_each_set_type_names(m_type_names);
+            d_test_clock_configure(&m_clock,
+                                   nullptr);
+            (void)d_test_suite_set_transcript_shell_default(
+                m_transcript_shell);
         }
 
     private:
         bool        m_update;  // the update mode it replaced
         std::size_t m_diffs;   // the count it replaced
+        std::size_t m_width;   // the value width it replaced
         int         m_break;   // the debugger stop it replaced
         int         m_keep;    // the run's keep_temp
         std::size_t m_scope;   // the run's scope's depth
+        int         m_snapshot;         // the snapshot mode it replaced
+        const char* m_snapshot_path;    // the template it replaced
+        const char* m_snapshot_redact;  // the rules it replaced
+        bool        m_type_names;       // the type names it replaced
+        dj_test_clock_settings m_clock;  // the clock's settings it replaced
+        const char* m_transcript_shell;  // a transcript's shell it replaced
     };
+
+#if D_INTERNAL_TEST_JOBS_ANY
+    // worker processes are fork's, or the program run again (always so on
+    // Windows); POSIX's calls sit in branches of their own, which say so
+    // again where check_crt_calls reads it; worker threads are
+    // std::thread's, on every system
+
+    // 4.6.4  A jobs run's messages
+    //--------------------------------------------------------------------------
+    /**
+     * @brief Appends a text that may be absent: whether it is there, then
+     *        the text.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _out   the message.
+     * @param[in]     _text  the text, or `nullptr`.
+     */
+    inline
+    void
+    test_job_put_maybe(
+        std::string& _out,
+        const char*  _text
+    )
+    {
+        test_child_put(_out,
+                       (_text != nullptr) ? 1u : 0u);
+        test_child_put_text(_out,
+                            (_text != nullptr) ? std::string(_text)
+                                               : std::string());
+
+        return;
+    }
+
+    /**
+     * @brief Appends a double's bits.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _out    the message.
+     * @param[in]     _value  the number.
+     */
+    inline
+    void
+    test_job_put_double(
+        std::string& _out,
+        double       _value
+    )
+    {
+        uint64_t bits = 0;
+
+        D_STATIC_ASSERT(sizeof(bits) == sizeof(_value),
+                        "a double is eight bytes");
+        std::memcpy(&bits,
+                    &_value,
+                    sizeof(bits));
+        test_child_put(_out,
+                       bits);
+
+        return;
+    }
+
+    /**
+     * @brief Appends a node, as an event tells it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _out   the message.
+     * @param[in]     _node  the node.
+     */
+    inline
+    void
+    test_job_put_node(
+        std::string&                    _out,
+        const dj_test_suite_event_node& _node
+    )
+    {
+        test_child_put(_out,
+                       static_cast<uint64_t>(
+                           static_cast<int64_t>(_node.kind)));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_node.id));
+        test_job_put_maybe(_out,
+                           _node.name);
+        test_job_put_maybe(_out,
+                           _node.descriptor);
+        test_job_put_maybe(_out,
+                           _node.module);
+        test_job_put_maybe(_out,
+                           _node.block);
+        test_child_put(_out,
+                       static_cast<uint64_t>(_node.checks));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_node.checks_failed));
+        test_child_put(_out,
+                       (_node.skipped) ? 1u : 0u);
+        test_job_put_maybe(_out,
+                           _node.skip_reason);
+        test_job_put_double(_out,
+                            _node.elapsed_ns);
+        test_child_put(_out,
+                       (_node.not_run) ? 1u : 0u);
+        test_child_put(_out,
+                       static_cast<uint64_t>(
+                           static_cast<int64_t>(_node.outcome)));
+        test_job_put_maybe(_out,
+                           _node.tags);
+        test_child_put(_out,
+                       static_cast<uint64_t>(_node.attempts));
+
+        return;
+    }
+
+    /**
+     * @brief Records an event a worker's test told, to be told again in the
+     *        parent: a node's, or a failed check's with its node and values.
+     *
+     * @param[in] _context  the record, a std::string.
+     * @param[in] _payload  the event.
+     * @return D_TEST_VERDICT_PASS.
+     */
+    inline
+    int
+    test_job_record(
+        void*                        _context,
+        const dj_test_event_payload* _payload
+    )
+    {
+        std::string& out = *static_cast<std::string*>(_context);
+
+        // a failed check: its node, its texts, its line and its values
+        if (_payload->kind == D_TEST_EVENT_CHECK_FAILED)
+        {
+            const dj_test_suite_event_check* const check =
+                static_cast<const dj_test_suite_event_check*>(
+                    _payload->context);
+
+            if ( (check == nullptr) ||
+                 (check->node == nullptr) )
+            {
+                return D_TEST_VERDICT_PASS;
+            }
+
+            test_child_put(out,
+                           static_cast<uint64_t>(_payload->kind));
+            test_job_put_node(out,
+                              *check->node);
+            test_job_put_maybe(out,
+                               check->text);
+            test_job_put_maybe(out,
+                               check->message);
+            test_job_put_maybe(out,
+                               check->file);
+            test_child_put(out,
+                           static_cast<uint64_t>(
+                               static_cast<int64_t>(check->line)));
+            test_child_put(out,
+                           (check->values != nullptr) ? 1u : 0u);
+
+            if (check->values != nullptr)
+            {
+                test_child_put(out,
+                               static_cast<uint64_t>(
+                                   static_cast<int64_t>(check->values->op)));
+                test_child_put(out,
+                               static_cast<uint64_t>(
+                                   static_cast<int64_t>(
+                                       check->values->kind)));
+                test_job_put_maybe(out,
+                                   check->values->left_text);
+                test_job_put_maybe(out,
+                                   check->values->right_text);
+                test_job_put_maybe(out,
+                                   check->values->left);
+                test_job_put_maybe(out,
+                                   check->values->right);
+            }
+
+            return D_TEST_VERDICT_PASS;
+        }
+
+        // a node's event
+        if (_payload->context != nullptr)
+        {
+            test_child_put(out,
+                           static_cast<uint64_t>(_payload->kind));
+            test_job_put_node(out,
+                              *static_cast<const dj_test_suite_event_node*>(
+                                  _payload->context));
+        }
+
+        return D_TEST_VERDICT_PASS;
+    }
+
+    // DTestJobText
+    //   struct: a text a message held, and whether it was there.
+    struct DTestJobText
+    {
+        bool        there = false;
+        std::string text;
+
+        const char* get() const
+        {
+            return (there) ? text.c_str() : nullptr;
+        }
+    };
+
+    // DTestJobNode
+    //   struct: a node read back from a message, owning its texts.
+    struct DTestJobNode
+    {
+        dj_test_suite_event_node node{};
+        DTestJobText             name;
+        DTestJobText             descriptor;
+        DTestJobText             module;
+        DTestJobText             block;
+        DTestJobText             skip_reason;
+        DTestJobText             tags;
+
+        /**
+         * @brief Points the node at the texts it owns.
+         */
+        void bind()
+        {
+            node.name        = (name.there) ? name.text.c_str() : "";
+            node.descriptor  = descriptor.get();
+            node.module      = module.get();
+            node.block       = block.get();
+            node.skip_reason = skip_reason.get();
+            node.tags        = tags.get();
+
+            return;
+        }
+    };
+
+    // DTestJobReader
+    //   struct: a message read in order; once a read comes short, every
+    // read after it does too, so a message is judged whole once, at its end.
+    struct DTestJobReader
+    {
+        const std::string& in;          // the message
+        std::size_t        at;          // where the next read starts
+        bool               ok;          // whether every read so far held
+
+        /**
+         * @brief Reads a number.
+         *
+         * @return the number; 0 once a read came short.
+         */
+        uint64_t number()
+        {
+            uint64_t value = 0;
+
+            ok = ( (ok) &&
+                   (test_child_get(in,
+                                   at,
+                                   value)) );
+
+            return value;
+        }
+
+        /**
+         * @brief Reads a signed number.
+         *
+         * @return the number.
+         */
+        int whole()
+        {
+            return static_cast<int>(static_cast<int64_t>(number()));
+        }
+
+        /**
+         * @brief Reads a double's bits.
+         *
+         * @return the number.
+         */
+        double real()
+        {
+            const uint64_t bits  = number();
+            double         value = 0.0;
+
+            std::memcpy(&value,
+                        &bits,
+                        sizeof(value));
+
+            return value;
+        }
+
+        /**
+         * @brief Reads a text.
+         *
+         * @warning Allocates.
+         *
+         * @param[out] _text  the text.
+         */
+        void text(
+            std::string& _text
+        )
+        {
+            ok = ( (ok) &&
+                   (test_child_get_text(in,
+                                        at,
+                                        _text)) );
+
+            return;
+        }
+
+        /**
+         * @brief Reads a text that may be absent.
+         *
+         * @warning Allocates.
+         *
+         * @param[out] _text  the text.
+         */
+        void maybe(
+            DTestJobText& _text
+        )
+        {
+            _text.there = (number() != 0u);
+            text(_text.text);
+
+            return;
+        }
+
+        /**
+         * @brief Reads a node test_job_put_node wrote, its texts bound.
+         *
+         * @warning Allocates.
+         *
+         * @param[out] _node  the node.
+         */
+        void node(
+            DTestJobNode& _node
+        )
+        {
+            _node.node.kind = whole();
+            _node.node.id   = static_cast<std::size_t>(number());
+            maybe(_node.name);
+            maybe(_node.descriptor);
+            maybe(_node.module);
+            maybe(_node.block);
+            _node.node.checks        = static_cast<std::size_t>(number());
+            _node.node.checks_failed = static_cast<std::size_t>(number());
+            _node.node.skipped       = (number() != 0u);
+            maybe(_node.skip_reason);
+            _node.node.elapsed_ns = real();
+            _node.node.not_run    = (number() != 0u);
+            _node.node.outcome    = whole();
+            maybe(_node.tags);
+            _node.node.attempts = static_cast<std::size_t>(number());
+            _node.bind();
+
+            return;
+        }
+    };
+
+    /**
+     * @brief Tells the parent's listeners again what a worker's test told,
+     *        in the order it told it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _events   the events, encoded.
+     * @param[in,out] _control  the parent's control.
+     * @return `false` when the record came cut short.
+     */
+    inline
+    bool
+    test_job_tell_events(
+        const std::string&     _events,
+        const DTestRunControl& _control
+    )
+    {
+        DTestJobReader read{_events, 0, true};
+
+        // each event, read whole before it is told
+        while ( (read.ok) &&
+                (read.at < _events.size()) )
+        {
+            const uint64_t kind = read.number();
+            DTestJobNode   node;
+
+            read.node(node);
+
+            // a node's event
+            if ( (read.ok) &&
+                 (kind != static_cast<uint64_t>(D_TEST_EVENT_CHECK_FAILED)) )
+            {
+                test_tell(_control,
+                          static_cast<int>(kind),
+                          &node.node);
+
+                continue;
+            }
+
+            // a failed check, with its values when it kept them
+            DTestJobText              text;
+            DTestJobText              message;
+            DTestJobText              file;
+            DTestJobText              sides[4];
+            dj_test_suite_event_check check{};
+            dj_test_check_values      values{};
+
+            read.maybe(text);
+            read.maybe(message);
+            read.maybe(file);
+            check.line = read.whole();
+
+            const bool kept = (read.number() != 0u);
+
+            if (kept)
+            {
+                values.op   = read.whole();
+                values.kind = read.whole();
+                read.maybe(sides[0]);
+                read.maybe(sides[1]);
+                read.maybe(sides[2]);
+                read.maybe(sides[3]);
+                values.left_text  = sides[0].get();
+                values.right_text = sides[1].get();
+                values.left       = sides[2].get();
+                values.right      = sides[3].get();
+            }
+
+            if (!read.ok)
+            {
+                break;
+            }
+
+            check.node    = &node.node;
+            check.text    = (text.there) ? text.text.c_str() : "";
+            check.message = message.get();
+            check.file    = file.get();
+            check.values  = (kept) ? &values : nullptr;
+            test_tell(_control,
+                      D_TEST_EVENT_CHECK_FAILED,
+                      &check);
+        }
+
+        return read.ok;
+    }
+
+    /**
+     * @brief Appends a test's run.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _out  the message.
+     * @param[in]     _run  the run.
+     */
+    inline
+    void
+    test_job_put_run(
+        std::string&    _out,
+        const DTestRun& _run
+    )
+    {
+        std::size_t i = 0;
+
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.status));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.checks));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.checks_failed));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.said.size()));
+
+        for (i = 0; i < _run.said.size(); ++i)
+        {
+            test_child_put_text(_out,
+                                _run.said[i]);
+        }
+
+        test_child_put(_out,
+                       (_run.timed) ? 1u : 0u);
+        test_job_put_double(_out,
+                            _run.elapsed_ns);
+        test_child_put(_out,
+                       (_run.not_run) ? 1u : 0u);
+        test_child_put(_out,
+                       (_run.selected) ? 1u : 0u);
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.checks_updated));
+        test_child_put_text(_out,
+                            _run.skip_reason);
+        test_child_put(_out,
+                       static_cast<uint64_t>(
+                           static_cast<int64_t>(_run.outcome)));
+        test_child_put(_out,
+                       static_cast<uint64_t>(_run.attempts));
+
+        return;
+    }
+
+    /**
+     * @brief Reads a run test_job_put_run wrote.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _read  the message.
+     * @param[out]    _run   the run.
+     */
+    inline
+    void
+    test_job_get_run(
+        DTestJobReader& _read,
+        DTestRun&       _run
+    )
+    {
+        _run.status        = static_cast<DTestStatus>(_read.number());
+        _run.checks        = static_cast<std::size_t>(_read.number());
+        _run.checks_failed = static_cast<std::size_t>(_read.number());
+        _run.said.clear();
+
+        const uint64_t said = _read.number();
+        uint64_t       i    = 0;
+
+        // what it said, a line at a time
+        for (i = 0; ( (_read.ok) && (i < said) ); ++i)
+        {
+            std::string line{};
+
+            _read.text(line);
+            _run.said.push_back(static_cast<std::string&&>(line));
+        }
+
+        _run.timed          = (_read.number() != 0u);
+        _run.elapsed_ns     = _read.real();
+        _run.not_run        = (_read.number() != 0u);
+        _run.selected       = (_read.number() != 0u);
+        _run.checks_updated = static_cast<std::size_t>(_read.number());
+        _read.text(_run.skip_reason);
+        _run.outcome  = _read.whole();
+        _run.attempts = static_cast<std::size_t>(_read.number());
+
+        return;
+    }
+
+    // 4.6.5  A worker
+    //--------------------------------------------------------------------------
+    // DTestJobWorker
+    //   struct: a worker's place in its module: the block it is in, its
+    // hooks' state, and the last test it ran there and in the module.
+    struct DTestJobWorker
+    {
+        const DModuleSpec*         module      = nullptr;
+        std::vector<DTestJobTask>* tasks       = nullptr;
+        const DTestOptionSet*      opts        = nullptr;
+        DTestRunControl*           control     = nullptr;
+        std::string*               events      = nullptr;  // the record
+        DTestJobLine               out{};                   // to the parent
+        bool                       module_open = false;
+        bool                       module_owed = false;
+        std::string                module_guard;
+        std::size_t                block       = D_INTERNAL_TEST_JOB_NONE;
+        DTestScope                 scope{};
+        bool                       block_owed  = false;
+        DTestLastRan               block_last  = {};
+        DTestLastRan               module_last = {};
+        std::size_t                last        = D_INTERNAL_TEST_JOB_NONE;
+    };
+
+    /**
+     * @brief A worker leaves its block, and at its end its module too: their
+     *        fixtures end and their teardowns run, a failure put on the last
+     *        test it ran there, which goes to the parent again with what was
+     *        told of it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _w      the worker.
+     * @param[in]     _whole  whether it leaves the module too.
+     */
+    inline
+    void
+    test_job_leave(
+        DTestJobWorker& _w,
+        bool            _whole
+    )
+    {
+        const DBlockSpec& b    = _w.module->blocks[_w.block];
+        DTestRun&         last = (*_w.tasks)[_w.last].run;
+
+        _w.events->clear();
+        d_test_fixtures_end(D_TEST_FIXTURE_BLOCK);
+
+        if ( (_w.block_owed)      &&
+             (_w.block_last.any)  &&
+             (!test_hook_held(b.teardown)) )
+        {
+            test_fail_after(last,
+                            _w.block_last.view,
+                            test_hook_text("teardown",
+                                           "block",
+                                           b.name),
+                            *_w.opts,
+                            *_w.control);
+        }
+
+        if (_whole)
+        {
+            d_test_fixtures_end(D_TEST_FIXTURE_MODULE);
+
+            if ( (_w.module_owed)      &&
+                 (_w.module_last.any)  &&
+                 (!test_hook_held(_w.module->teardown)) )
+            {
+                test_fail_after(last,
+                                _w.module_last.view,
+                                test_hook_text("teardown",
+                                               "module",
+                                               _w.module->name),
+                                *_w.opts,
+                                *_w.control);
+            }
+        }
+
+        std::string out{};
+
+        test_job_put_run(out,
+                         last);
+        test_child_put_text(out,
+                            *_w.events);
+        (void)test_job_send(_w.out,
+                            DTestJobKind::late,
+                            _w.last,
+                            out);
+        _w.block = D_INTERNAL_TEST_JOB_NONE;
+
+        return;
+    }
+
+    /**
+     * @brief A worker runs one task: its module's setup the first time, its
+     *        block's as it enters it, then the test as a run one at a time
+     *        runs it, and sends the parent its run and what it told.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _w     the worker.
+     * @param[in]     _task  the task.
+     */
+    inline
+    void
+    test_job_run(
+        DTestJobWorker& _w,
+        std::size_t     _task
+    )
+    {
+        DTestJobTask&     task = (*_w.tasks)[_task];
+        const DBlockSpec& b    = _w.module->blocks[task.block];
+
+        _w.events->clear();
+
+        // the module's setup, before its first test here
+        if (!_w.module_open)
+        {
+            _w.module_open = true;
+            _w.module_owed = test_setup(_w.module->setup,
+                                        "module",
+                                        _w.module->name,
+                                        *_w.opts,
+                                        *_w.control,
+                                        _w.module_guard);
+        }
+
+        // the block's, as the worker enters it
+        if (_w.block != task.block)
+        {
+            _w.block        = task.block;
+            _w.block_last   = DTestLastRan{};
+            _w.scope.module = _w.module;
+            _w.scope.block  = &b;
+            _w.scope.guard  = _w.module_guard;
+            _w.block_owed   = (_w.module_guard.empty())
+                                  ? test_setup(b.setup,
+                                               "block",
+                                               b.name,
+                                               *_w.opts,
+                                               *_w.control,
+                                               _w.scope.guard)
+                                  : false;
+        }
+
+        _w.control->jobs_task = _task;
+        task.run              = test_run_one(b.tests[task.test],
+                                             _w.scope,
+                                             *_w.opts,
+                                             *_w.control,
+                                             task.id);
+
+        // the last test a teardown answers to: one that was reached
+        if ( (task.run.selected) &&
+             (!task.run.not_run) )
+        {
+            DTestLastRan last = {};
+
+            last.any       = true;
+            last.block     = task.block;
+            last.test      = task.test;
+            last.view      = test_node_view(D_TEST_SUITE_NODE_TEST,
+                                            task.id,
+                                            b.tests[task.test].name,
+                                            b.tests[task.test].descriptor,
+                                            _w.module->name,
+                                            b.name);
+            _w.block_last  = last;
+            _w.module_last = last;
+        }
+
+        _w.last = _task;
+
+        std::string out{};
+
+        test_job_put_run(out,
+                         task.run);
+        test_child_put_text(out,
+                            *_w.events);
+        test_child_put(out,
+                       (_w.control->stopped) ? 1u : 0u);
+        (void)test_job_send(_w.out,
+                            DTestJobKind::result,
+                            _task,
+                            out);
+
+        return;
+    }
+
+    /**
+     * @brief A worker's work: a control whose listeners record what its
+     *        tests tell, each task as the parent hands it, and its block's and
+     *        module's teardowns as it leaves them; at its end the run's
+     *        fixtures it set up end with it (c/test_fixture.h). A worker
+     *        thread knows, for each task, whether its test runs alone.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _module     the module.
+     * @param[in,out] _tasks      the run's tasks, the worker's own copy.
+     * @param[in]     _opts       the options.
+     * @param[in]     _parent     the parent's control.
+     * @param[in]     _in         the line it takes its tasks from.
+     * @param[in]     _out        the line it sends its results down.
+     * @param[in]     _described  whether a task's message describes it, for a
+     *                            worker run again, which has no copy of the
+     *                            run's tasks.
+     */
+    inline
+    void
+    test_job_work(
+        const DModuleSpec&         _module,
+        std::vector<DTestJobTask>& _tasks,
+        const DTestOptionSet&      _opts,
+        const DTestRunControl&     _parent,
+        const DTestJobLine&        _in,
+        const DTestJobLine&        _out,
+        bool                       _described = false
+    )
+    {
+        DTestOptionSet  opts = _opts;
+        std::string     events{};
+        DTestListeners  recorder{};
+        DTestRunControl control{};
+        DTestJobWorker  w{};
+        int             kind = D_TEST_EVENT_MODULE_START;
+
+        // the parent stops the run, and holds a process's tests to their
+        // limits; a thread's, which no one can kill, fail past it as they
+        // return, or end the run there where the run keeps a watchdog
+        opts.stop_on_failure = false;
+        opts.max_failures    = 0;
+        opts.timeout_mode    = ( (_out.mail) &&
+                                 (run_timeout_mode(_opts) ==
+                                  DTestTimeoutMode::watchdog) )
+                                   ? DTestTimeoutMode::watchdog
+                                   : DTestTimeoutMode::after;
+
+        // every node's event and failed check's, recorded, a quiet run's
+        // too: the kinds a run tells, each with its node as the context, or
+        // a failed check (c/test_event.h, 2)
+        for (kind = D_TEST_EVENT_MODULE_START;
+             kind < D_TEST_EVENT_KIND_COUNT;
+             ++kind)
+        {
+            if ( (kind <= D_TEST_EVENT_TEST_SKIPPED) ||
+                 (kind == D_TEST_EVENT_CHECK_FAILED) )
+            {
+                (void)recorder.own(kind,
+                                   &test_job_record,
+                                   &events);
+            }
+        }
+
+        control.listeners    = &recorder;
+        control.quiet        = _parent.quiet;
+        control.xpass_fails  = _parent.xpass_fails;
+        control.hook_failure = _parent.hook_failure;
+        control.mock_calls   = _parent.mock_calls;
+        control.rerun        = _parent.rerun;
+        control.jobs_fd      = _out.fd;
+        control.jobs_mail    = _out.mail;
+        w.module             = &_module;
+        w.tasks              = &_tasks;
+        w.opts               = &opts;
+        w.control            = &control;
+        w.events             = &events;
+        w.out                = _out;
+
+        // each task, until the parent says there are no more
+        for (;;)
+        {
+            DTestJobKind got  = DTestJobKind::end;
+            std::size_t  task = D_INTERNAL_TEST_JOB_NONE;
+            const bool   done = ( (!test_job_take(_in,
+                                                  got,
+                                                  task,
+                                                  (_described)
+                                                      ? &_tasks
+                                                      : nullptr))  ||
+                                  (got != DTestJobKind::task)      ||
+                                  (task >= _tasks.size()) );
+
+            // a block left, before a test of another, or at the end
+            if ( (w.block != D_INTERNAL_TEST_JOB_NONE) &&
+                 ( (done) ||
+                   (_tasks[task].block != w.block) ) )
+            {
+                test_job_leave(w,
+                               done);
+            }
+
+            if (done)
+            {
+                break;
+            }
+
+            // a worker thread's test alone, or beside others
+            // (c/test_jobs.h)
+            if (d_test_jobs_thread() != D_TEST_JOBS_NO_THREAD)
+            {
+                (void)d_test_jobs_thread_set((_tasks[task].serial)
+                                                 ? D_TEST_JOBS_ALONE
+                                                 : D_TEST_JOBS_BESIDE);
+            }
+
+            test_job_run(w,
+                         task);
+        }
+
+        // the run's fixtures it set up end with it (c/test_fixture.h)
+        d_test_fixtures_end(D_TEST_FIXTURE_RUN);
+
+        return;
+    }
+
+#if D_TEST_SUITE_HAS_JOBS
+#if !defined(_WIN32)
+    /**
+     * @brief A forked worker process's life: its own directory in the run's,
+     *        the worker's work, then its directory gone, unless it kept one in
+     *        it (c/test_scope.h).
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _module  the module.
+     * @param[in] _tasks   the run's tasks, as the fork copied them.
+     * @param[in] _opts    the options.
+     * @param[in] _parent  the parent's control.
+     * @param[in] _in      the pipe it takes its tasks from.
+     * @param[in] _out     the pipe it sends its results down.
+     *
+     * It never returns: it leaves by _exit, without the parent's destructors.
+     */
+    [[noreturn]] inline
+    void
+    test_job_worker(
+        const DModuleSpec&         _module,
+        std::vector<DTestJobTask>& _tasks,
+        const DTestOptionSet&      _opts,
+        const DTestRunControl&     _parent,
+        int                        _in,
+        int                        _out
+    )
+    {
+        DTestJobLine in{};
+        DTestJobLine out{};
+
+        in.fd  = _in;
+        out.fd = _out;
+        out.up = true;
+        (void)d_test_scope_worker_begin(static_cast<long>(::getpid()));
+        test_job_work(_module,
+                      _tasks,
+                      _opts,
+                      _parent,
+                      in,
+                      out);
+        d_test_scope_worker_end();
+        std::fflush(nullptr);
+        ::_exit(0);
+    }
+#endif  // !defined(_WIN32)
+
+#if defined(_WIN32)
+    /**
+     * @brief A worker run again's abort message, made before its first test:
+     *        an abort is told on its pipe, since abort's exit code an exit's
+     *        could be.
+     *
+     * @return the message's bytes and the pipe, the worker's own.
+     */
+    inline
+    std::pair<std::string, int>&
+    test_job_abort_told()
+    {
+        static std::pair<std::string, int> told{std::string(), -1};
+
+        return told;
+    }
+
+    /**
+     * @brief An abort in a worker run again on Windows: told to the parent;
+     *        abort then ends the process.
+     *
+     * @param[in] _signal  SIGABRT.
+     */
+    inline
+    void
+    test_job_aborted(
+        int _signal
+    )
+    {
+        const std::pair<std::string, int>& told = test_job_abort_told();
+
+        (void)_signal;
+
+        if (told.second >= 0)
+        {
+            (void)::_write(told.second,
+                           told.first.data(),
+                           static_cast<unsigned int>(told.first.size()));
+        }
+
+        return;
+    }
+#endif  // _WIN32
+
+    /**
+     * @brief The program run again as a jobs run's worker: its lines and its
+     *        own directory in the run's (c/test_child.h), the module it works
+     *        on among the program's written specs, the worker's work with no
+     *        copy of the run's tasks, each task's description its own; then
+     *        its directory gone, unless it kept one in it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _modules  the program's written specs, made as its parent's
+     *                      were.
+     * @param[in] _part     the module's place among them.
+     * @param[in] _opts     the options, from the same arguments.
+     *
+     * It never returns: it leaves by _Exit, without the parent's destructors.
+     */
+    [[noreturn]] inline
+    void
+    test_job_worker_exec(
+        const std::vector<const DModuleSpec*>& _modules,
+        unsigned                               _part,
+        const DTestOptionSet&                  _opts
+    )
+    {
+        std::vector<DTestJobTask> tasks{};
+        DTestRunControl           parent{};
+        DTestJobLine              in{};
+        DTestJobLine              out{};
+        unsigned                  run  = 0u;
+        unsigned                  part = 0u;
+
+        // its lines, and its own directory; a module the parent's run had
+        if ( (!d_test_child_worker(&run,
+                                   &part,
+                                   &in.fd,
+                                   &out.fd))  ||
+             (_part >= _modules.size())       ||
+             (_modules[_part] == nullptr) )
+        {
+            std::fflush(nullptr);
+            std::_Exit(3);
+        }
+
+        out.up              = true;
+        parent.quiet        = !run_listeners(_opts);
+        parent.xpass_fails  = run_xpass_fails(_opts);
+        parent.hook_failure = run_hook_failure(_opts);
+        parent.mock_calls   = run_mock_calls(_opts);
+
+#if defined(_WIN32)
+        // an abort told on its pipe first
+        test_child_put(test_job_abort_told().first,
+                       static_cast<uint64_t>(DTestJobKind::aborted));
+        test_child_put(test_job_abort_told().first,
+                       static_cast<uint64_t>(D_INTERNAL_TEST_JOB_NONE));
+        test_child_put(test_job_abort_told().first,
+                       static_cast<uint64_t>(0u));
+        test_job_abort_told().second = out.fd;
+        (void)std::signal(SIGABRT,
+                          &test_job_aborted);
+#endif  // _WIN32
+        test_job_work(*_modules[_part],
+                      tasks,
+                      _opts,
+                      parent,
+                      in,
+                      out,
+                      true);
+        d_test_scope_worker_end();
+        std::fflush(nullptr);
+        std::_Exit(0);
+    }
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+    /**
+     * @brief A worker thread's life: a worker thread, its own directory in
+     *        the run's and a scope for its hooks (c/test_scope.h), the
+     *        worker's work over its own copy of the tasks, then its
+     *        directory gone, unless it kept one in it; its end told to the
+     *        parent, which joins it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _mail    its mailbox.
+     * @param[in] _module  the module.
+     * @param[in] _opts    the options.
+     * @param[in] _parent  the parent's control, copied as the thread starts.
+     */
+    inline
+    void
+    test_job_thread(
+        DTestJobMail*         _mail,
+        const DModuleSpec*    _module,
+        const DTestOptionSet* _opts,
+        DTestRunControl       _parent
+    )
+    {
+        DTestJobLine in{};
+        DTestJobLine out{};
+
+        in.mail  = _mail;
+        out.mail = _mail;
+        out.up   = true;
+        (void)d_test_jobs_thread_set(D_TEST_JOBS_BESIDE);
+        (void)d_test_each_set_type_names(run_type_names(*_opts));
+        (void)test_clock_configured(*_opts);
+        (void)d_test_scope_thread_begin((_mail->run_dir.empty())
+                                            ? nullptr
+                                            : _mail->run_dir.c_str(),
+                                        _mail->number);
+
+        const std::size_t scope = d_test_scope_open();
+
+        test_job_work(*_module,
+                      _mail->tasks,
+                      *_opts,
+                      _parent,
+                      in,
+                      out);
+        (void)d_test_scope_close(scope,
+                                 false,
+                                 static_cast<int>(run_keep_temp(*_opts)));
+        d_test_scope_thread_end();
+        (void)d_test_jobs_thread_set(D_TEST_JOBS_NO_THREAD);
+
+        // its end, for the parent to join
+        const std::lock_guard<std::mutex> hold(*_mail->lock);
+
+        _mail->left = true;
+        _mail->parent_wake->notify_one();
+
+        return;
+    }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+    // 4.6.6  The parent
+    //--------------------------------------------------------------------------
+    // DTestJobRun
+    //   struct: a module's jobs run in the parent: its tasks, its workers, and
+    // how far the hand-out and the telling have come.
+    struct DTestJobRun
+    {
+        DModuleRun*                 run      = nullptr;
+        const DModuleSpec*          module   = nullptr;
+        const DTestOptionSet*       opts     = nullptr;
+        DTestRunControl*            control  = nullptr;
+        DTestJobsMode               mode     = DTestJobsMode::pool;
+        std::vector<DTestJobTask>   tasks;
+        std::vector<std::size_t>    order;     // the hand-out order
+        std::vector<std::size_t>    block_ids; // each block's node id
+        std::vector<DTestJobSlot>   workers;
+        std::size_t                 next     = 0;  // in order
+        std::size_t                 told     = 0;  // in the run's order
+        std::size_t                 serial   = D_INTERNAL_TEST_JOB_NONE;
+        bool                        stopping = false;
+        std::size_t                 block    = D_INTERNAL_TEST_JOB_NONE;
+                                               // the block told open
+        std::size_t                 part     = 0;  // its module's written
+                                                   // place
+        const DTestArranged*        arranged = nullptr;  // where its copy
+                                                         // came from
+#if D_TEST_SUITE_HAS_JOB_THREADS
+        std::mutex                  lock;      // worker threads' mailboxes'
+        std::condition_variable     wake;      // the parent waits on it
+        std::size_t                 started  = 0;  // threads started
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+    };
+
+    /**
+     * @brief Says whether a test's run failed, for the run's stop.
+     *
+     * @param[in] _run  the run.
+     * @return `true` when it failed.
+     */
+    inline
+    bool
+    test_job_failed(
+        const DTestRun& _run
+    )
+    {
+        return ( (_run.selected)                    &&
+                 (!_run.not_run)                    &&
+                 (!test_status_skips(_run.status))  &&
+                 (!_run.passed()) );
+    }
+
+    /**
+     * @brief Counts a failure toward the run's stop, as a run one at a time
+     *        counts it.
+     *
+     * @param[in,out] _jr  the run.
+     */
+    inline
+    void
+    test_job_count_failure(
+        DTestJobRun& _jr
+    )
+    {
+        const DTestOptionSet& opts = *_jr.opts;
+
+        ++_jr.control->failures;
+        _jr.stopping = ( (_jr.stopping)           ||
+                         (stop_on_failure(opts))  ||
+                         ( (max_failures(opts) != 0u) &&
+                           (_jr.control->failures >=
+                            max_failures(opts)) ) );
+
+        return;
+    }
+
+#if D_TEST_SUITE_HAS_JOBS
+    /**
+     * @brief Starts a worker process in a slot: the program run again where
+     *        the run asks it, and always on Windows (c/test_child.h); else two
+     *        pipes and a fork.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _slot  the slot, with no worker.
+     * @return `true` when the worker started.
+     */
+    inline
+    bool
+    test_job_start(
+        DTestJobRun& _jr,
+        std::size_t  _slot
+    )
+    {
+        // the run's directory first, so each worker's own is in it
+        // (c/test_scope.h)
+        (void)d_test_scope_before_fork();
+        std::fflush(nullptr);
+
+        intptr_t process = -1;
+        intptr_t job     = -1;
+        long     id      = 0;
+        int      to      = -1;
+        int      from    = -1;
+
+        // the program run again, where the run asks it, and on Windows, for
+        // a run whose specs it can find again; a run inside a test, which
+        // the program run again would not find, forks where it can
+        if ( (d_test_child_how() == D_TEST_CHILD_EXEC)  &&
+             (_jr.control->ordered != nullptr)          &&
+             (d_test_child_worker_start(static_cast<unsigned>(_jr.part),
+                                        &process,
+                                        &job,
+                                        &id,
+                                        &to,
+                                        &from)) )
+        {
+            _jr.workers[_slot]         = DTestJobSlot{};
+            _jr.workers[_slot].alive   = true;
+            _jr.workers[_slot].pid     = id;
+            _jr.workers[_slot].process = process;
+            _jr.workers[_slot].job     = job;
+            _jr.workers[_slot].to.fd   = to;
+            _jr.workers[_slot].results = from;
+
+            return true;
+        }
+
+#if defined(_WIN32)
+        return false;
+#else
+        int tasks[2]   = { -1, -1 };
+        int results[2] = { -1, -1 };
+
+        if (::pipe(tasks) != 0)
+        {
+            return false;
+        }
+
+        if (::pipe(results) != 0)
+        {
+            ::close(tasks[0]);
+            ::close(tasks[1]);
+
+            return false;
+        }
+
+        const pid_t pid = ::fork();
+
+        if (pid < 0)
+        {
+            ::close(tasks[0]);
+            ::close(tasks[1]);
+            ::close(results[0]);
+            ::close(results[1]);
+
+            return false;
+        }
+
+        // the worker: none of the other workers' pipes, then its life
+        if (pid == 0)
+        {
+            std::size_t i = 0;
+
+            for (i = 0; i < _jr.workers.size(); ++i)
+            {
+                if (_jr.workers[i].pid != 0)
+                {
+                    ::close(_jr.workers[i].to.fd);
+                    ::close(_jr.workers[i].results);
+                }
+            }
+
+            ::close(tasks[1]);
+            ::close(results[0]);
+            test_job_worker(*_jr.module,
+                            _jr.tasks,
+                            *_jr.opts,
+                            *_jr.control,
+                            tasks[0],
+                            results[1]);
+        }
+
+        ::close(tasks[0]);
+        ::close(results[1]);
+        _jr.workers[_slot]         = DTestJobSlot{};
+        _jr.workers[_slot].alive   = true;
+        _jr.workers[_slot].pid     = static_cast<long>(pid);
+        _jr.workers[_slot].process = static_cast<intptr_t>(pid);
+        _jr.workers[_slot].to.fd   = tasks[1];
+        _jr.workers[_slot].results = results[0];
+
+        return true;
+#endif  // _WIN32
+    }
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+    /**
+     * @brief Starts a worker thread in a slot: a mailbox holding its own copy
+     *        of the run's tasks, and a thread, which takes its own directory
+     *        in the run's (c/test_scope.h).
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _slot  the slot, with no worker.
+     * @return `true` when the thread started.
+     */
+    inline
+    bool
+    test_job_thread_start(
+        DTestJobRun& _jr,
+        std::size_t  _slot
+    )
+    {
+        DTestJobMail* const mail = new (std::nothrow) DTestJobMail{};
+
+        // no mailbox
+        if (!mail)
+        {
+            return false;
+        }
+
+        // the run's directory first, so each thread's own is in it
+        mail->lock        = &_jr.lock;
+        mail->parent_wake = &_jr.wake;
+        mail->tasks       = _jr.tasks;
+        mail->number      = static_cast<long>(++_jr.started);
+
+        if ( (d_test_scope_before_fork()) &&
+             (d_test_scope_run_dir() != nullptr) )
+        {
+            mail->run_dir = d_test_scope_run_dir();
+        }
+
+        // the thread, or none: the slot stays empty
+        try
+        {
+            mail->thread = std::thread(&test_job_thread,
+                                       mail,
+                                       _jr.module,
+                                       _jr.opts,
+                                       *_jr.control);
+        }
+        catch (...)
+        {
+            delete mail;
+
+            return false;
+        }
+
+        _jr.workers[_slot]         = DTestJobSlot{};
+        _jr.workers[_slot].alive   = true;
+        _jr.workers[_slot].to.mail = mail;
+        _jr.workers[_slot].mail    = mail;
+
+        return true;
+    }
+
+    /**
+     * @brief Ends a worker thread's slot: the thread joined, once it has told
+     *        its end, and its mailbox freed.
+     *
+     * @param[in,out] _slot  the slot.
+     */
+    inline
+    void
+    test_job_thread_end(
+        DTestJobSlot& _slot
+    )
+    {
+        if (_slot.mail)
+        {
+            if (_slot.mail->thread.joinable())
+            {
+                _slot.mail->thread.join();
+            }
+
+            delete _slot.mail;
+        }
+
+        _slot = DTestJobSlot{};
+
+        return;
+    }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+    /**
+     * @brief Starts a worker in a slot, as the run's mode makes them: a
+     *        thread, or a process.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _slot  the slot, with no worker.
+     * @return `true` when the worker started.
+     */
+    inline
+    bool
+    test_job_slot_start(
+        DTestJobRun& _jr,
+        std::size_t  _slot
+    )
+    {
+#if D_TEST_SUITE_HAS_JOB_THREADS
+        if (_jr.mode == DTestJobsMode::thread)
+        {
+            return test_job_thread_start(_jr,
+                                         _slot);
+        }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+#if D_TEST_SUITE_HAS_JOBS
+        return test_job_start(_jr,
+                              _slot);
+#else
+        (void)_jr;
+        (void)_slot;
+
+        return false;
+#endif  // D_TEST_SUITE_HAS_JOBS
+    }
+
+    /**
+     * @brief A worker's tests when it is gone: the one it ran fails as lost,
+     *        saying how, with the directory it kept; the one whose late bytes
+     *        it owed is final as it is.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _task  the task it ran, or NONE.
+     * @param[in]     _last  the task whose late bytes it owed, or NONE.
+     * @param[in]     _how   how it was lost.
+     * @param[in]     _kept  its kept directory; may be `nullptr`.
+     */
+    inline
+    void
+    test_job_lose(
+        DTestJobRun&       _jr,
+        std::size_t        _task,
+        std::size_t        _last,
+        const std::string& _how,
+        const char*        _kept
+    )
+    {
+        // the test it ran fails: past its limit, a crash, or no result
+        if (_task != D_INTERNAL_TEST_JOB_NONE)
+        {
+            DTestJobTask& one = _jr.tasks[_task];
+
+            one.lost  = _how;
+            one.state = DTestJobState::final;
+
+            // its worker's directory, kept with it (c/test_scope.h)
+            if (_kept != nullptr)
+            {
+                one.kept = _kept;
+            }
+
+            test_job_count_failure(_jr);
+
+            if (_jr.serial == _task)
+            {
+                _jr.serial = D_INTERNAL_TEST_JOB_NONE;
+            }
+        }
+
+        // a test whose teardowns did not get to say more is final as it is
+        if ( (_last != D_INTERNAL_TEST_JOB_NONE) &&
+             (_jr.tasks[_last].state != DTestJobState::told) )
+        {
+            _jr.tasks[_last].state = DTestJobState::final;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief A worker gone: a process by a crash, a kill or its end, its
+     *        directory kept or removed as the run keeps them; or a thread by
+     *        its end. What it ran is lost, said as it was.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr       the run.
+     * @param[in]     _slot     the worker's slot.
+     * @param[in]     _timeout  whether it is killed at its test's limit.
+     */
+    inline
+    void
+    test_job_gone(
+        DTestJobRun& _jr,
+        std::size_t  _slot,
+        bool         _timeout
+    )
+    {
+        DTestJobSlot&     slot = _jr.workers[_slot];
+        const std::size_t task = slot.task;
+        const std::size_t last = slot.last;
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+        // a thread: joined; it ends only once it has told what it ran
+        if (slot.mail)
+        {
+            test_job_thread_end(slot);
+            test_job_lose(_jr,
+                          task,
+                          last,
+                          "its worker ended without its result",
+                          nullptr);
+
+            return;
+        }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+#if D_TEST_SUITE_HAS_JOBS
+        const unsigned long limit    = slot.limit_ms;
+        const long          pid      = slot.pid;
+        const bool          abort    = slot.aborted;
+        char                how[96]  = {0};
+
+#if defined(_WIN32)
+        (void)::_close(slot.to.fd);
+        (void)::_close(slot.results);
+#else
+        ::close(slot.to.fd);
+        ::close(slot.results);
+#endif  // _WIN32
+
+        // killed first at its limit; reaped (c/test_child.h)
+        const int status = d_test_child_worker_end(slot.process,
+                                                   slot.job,
+                                                   _timeout);
+
+        slot = DTestJobSlot{};
+
+        const bool  keep = (run_keep_temp(*_jr.opts) != DTestKeepTemp::never);
+        char* const kept = d_test_scope_worker_lost(pid,
+                                                    keep);
+
+        if (_timeout)
+        {
+            (void)std::snprintf(how,
+                                sizeof(how),
+                                "timed out: killed at its %lu ms limit",
+                                limit);
+        }
+        else if (abort)
+        {
+            (void)std::snprintf(how,
+                                sizeof(how),
+                                "crashed: signal %d (abort)",
+                                SIGABRT);
+        }
+        else
+        {
+            d_test_child_worker_ended(status,
+                                      how,
+                                      sizeof(how));
+        }
+
+        test_job_lose(_jr,
+                      task,
+                      last,
+                      how,
+                      kept);
+        std::free(kept);
+#else
+        (void)_timeout;
+        slot = DTestJobSlot{};
+        test_job_lose(_jr,
+                      task,
+                      last,
+                      "its worker ended without its result",
+                      nullptr);
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+        return;
+    }
+
+    /**
+     * @brief Takes a worker's result for a task: its run and what it told;
+     *        the task it ran before in that block is final now.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr     the run.
+     * @param[in]     _slot   the worker's slot.
+     * @param[in]     _task   the task.
+     * @param[in]     _bytes  the result.
+     */
+    inline
+    void
+    test_job_result(
+        DTestJobRun&       _jr,
+        std::size_t        _slot,
+        std::size_t        _task,
+        const std::string& _bytes
+    )
+    {
+        DTestJobSlot&  slot = _jr.workers[_slot];
+        DTestJobTask&  one  = _jr.tasks[_task];
+        DTestJobReader read{_bytes, 0, true};
+
+        test_job_get_run(read,
+                         one.run);
+        read.text(one.events);
+        one.stopped = (read.number() != 0u);
+
+        // a result cut short is a lost test
+        if (!read.ok)
+        {
+            one.lost   = "its worker's result came cut short";
+            one.events.clear();
+        }
+
+        // the one before it in this block is final; this one owes a
+        // teardown's word when the worker leaves the block
+        if ( (slot.last != D_INTERNAL_TEST_JOB_NONE)                &&
+             (_jr.tasks[slot.last].state == DTestJobState::ended) )
+        {
+            _jr.tasks[slot.last].state = DTestJobState::final;
+        }
+
+        one.state  = DTestJobState::ended;
+        slot.last  = _task;
+        slot.task  = D_INTERNAL_TEST_JOB_NONE;
+        slot.begun = false;
+
+        if ( (test_job_failed(one.run)) ||
+             (!one.lost.empty()) )
+        {
+            test_job_count_failure(_jr);
+        }
+
+        _jr.stopping = ( (_jr.stopping) ||
+                         (one.stopped) );
+
+        if (_jr.serial == _task)
+        {
+            _jr.serial = D_INTERNAL_TEST_JOB_NONE;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Takes what a teardown added to the last test a worker ran: its
+     *        run again, and what was told of it then; it is final now.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr     the run.
+     * @param[in]     _slot   the worker's slot.
+     * @param[in]     _task   the task.
+     * @param[in]     _bytes  the message.
+     */
+    inline
+    void
+    test_job_late(
+        DTestJobRun&       _jr,
+        std::size_t        _slot,
+        std::size_t        _task,
+        const std::string& _bytes
+    )
+    {
+        DTestJobTask&  one    = _jr.tasks[_task];
+        DTestJobReader read{_bytes, 0, true};
+        DTestRun       run{};
+        std::string    events{};
+        const bool     passed = !test_job_failed(one.run);
+
+        test_job_get_run(read,
+                         run);
+        read.text(events);
+
+        // a teardown's failure, whole: the test's run as it now is
+        if ( (read.ok) &&
+             (one.lost.empty()) )
+        {
+            one.run     = run;
+            one.events += events;
+
+            if ( (passed) &&
+                 (test_job_failed(one.run)) )
+            {
+                test_job_count_failure(_jr);
+            }
+        }
+
+        one.state = DTestJobState::final;
+
+        if (_jr.workers[_slot].last == _task)
+        {
+            _jr.workers[_slot].last = D_INTERNAL_TEST_JOB_NONE;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Takes every message a worker sent whose bytes are all in.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _slot  the worker's slot.
+     */
+    inline
+    void
+    test_job_take_all(
+        DTestJobRun& _jr,
+        std::size_t  _slot
+    )
+    {
+        std::size_t taken = 0;
+
+        // each message whose bytes are all in
+        for (;;)
+        {
+            const std::string& in = _jr.workers[_slot].in;
+            DTestJobReader     read{in, taken, true};
+            const uint64_t     kind   = read.number();
+            const uint64_t     task   = read.number();
+            const uint64_t     length = read.number();
+
+            if ( (!read.ok) ||
+                 (in.size() - read.at < length) )
+            {
+                break;
+            }
+
+            const std::string bytes = in.substr(read.at,
+                                                static_cast<std::size_t>(
+                                                    length));
+            const bool        ours  = (task < _jr.tasks.size());
+
+            taken = read.at + static_cast<std::size_t>(length);
+
+            // the test's function began, with its limit, or returned
+            if (kind == static_cast<uint64_t>(DTestJobKind::begun))
+            {
+                DTestJobReader limit{bytes, 0, true};
+
+                _jr.workers[_slot].begun    = true;
+                _jr.workers[_slot].begun_ns = internal::test_ns();
+                _jr.workers[_slot].limit_ms =
+                    static_cast<unsigned long>(limit.number());
+            }
+            else if (kind == static_cast<uint64_t>(DTestJobKind::ended))
+            {
+                _jr.workers[_slot].begun = false;
+            }
+            else if (kind == static_cast<uint64_t>(DTestJobKind::aborted))
+            {
+                _jr.workers[_slot].aborted = true;
+            }
+            else if ( (kind == static_cast<uint64_t>(DTestJobKind::result)) &&
+                      (ours) )
+            {
+                test_job_result(_jr,
+                                _slot,
+                                static_cast<std::size_t>(task),
+                                bytes);
+            }
+            else if ( (kind == static_cast<uint64_t>(DTestJobKind::late)) &&
+                      (ours) )
+            {
+                test_job_late(_jr,
+                              _slot,
+                              static_cast<std::size_t>(task),
+                              bytes);
+            }
+        }
+
+        // what was taken leaves the buffer
+        _jr.workers[_slot].in.erase(0,
+                                    taken);
+
+        return;
+    }
+
+    /**
+     * @brief Says whether any worker runs a test.
+     *
+     * @param[in] _jr  the run.
+     * @return `true` when one does.
+     */
+    inline
+    bool
+    test_job_busy(
+        const DTestJobRun& _jr
+    )
+    {
+        std::size_t i = 0;
+
+        for (i = 0; i < _jr.workers.size(); ++i)
+        {
+            if ( (_jr.workers[i].alive) &&
+                 (_jr.workers[i].task != D_INTERNAL_TEST_JOB_NONE) )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @brief A task's description, which a worker run again takes as its
+     *        own: where its test was written (its block's place in the
+     *        module, its place in the block, as the run's arrangement
+     *        remembers them), its node's id, and whether it runs alone.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _jr    the run.
+     * @param[in] _task  the task.
+     * @return its description.
+     */
+    inline
+    std::string
+    test_job_about(
+        const DTestJobRun& _jr,
+        std::size_t        _task
+    )
+    {
+        const DTestJobTask& task  = _jr.tasks[_task];
+        std::string         about{};
+        std::size_t         block = task.block;
+        std::size_t         test  = task.test;
+
+        if ( (_jr.arranged != nullptr)                   &&
+             (task.block < _jr.arranged->blocks.size())  &&
+             (task.test < _jr.arranged->tests[task.block].size()) )
+        {
+            block = _jr.arranged->blocks[task.block];
+            test  = _jr.arranged->tests[task.block][task.test];
+        }
+
+        test_child_put(about,
+                       static_cast<uint64_t>(block));
+        test_child_put(about,
+                       static_cast<uint64_t>(test));
+        test_child_put(about,
+                       static_cast<uint64_t>(task.id));
+        test_child_put(about,
+                       static_cast<uint64_t>((task.serial) ? 1u : 0u));
+
+        return about;
+    }
+
+    /**
+     * @brief Hands out what can go now: to each idle worker the next task,
+     *        a serial one only to a run with nothing else out, and nothing
+     *        beside a serial one; starts a worker where a slot has none; and
+     *        tells the workers when there is no more.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     */
+    inline
+    void
+    test_job_hand(
+        DTestJobRun& _jr
+    )
+    {
+        std::size_t i = 0;
+
+        for (i = 0; i < _jr.workers.size(); ++i)
+        {
+            const bool more = ( (!_jr.stopping) &&
+                                (_jr.next < _jr.order.size()) );
+
+            // a slot with no worker gets one while tasks are left
+            if ( (!_jr.workers[i].alive)  &&
+                 (more)                   &&
+                 (!test_job_slot_start(_jr,
+                                       i)) )
+            {
+                continue;
+            }
+
+            DTestJobSlot& slot = _jr.workers[i];
+
+            if ( (!slot.alive)  ||
+                 (slot.ending)  ||
+                 (slot.task != D_INTERNAL_TEST_JOB_NONE) )
+            {
+                continue;
+            }
+
+            // no more for this worker: told so, to leave
+            if ( (!more) ||
+                 ( (_jr.mode == DTestJobsMode::child) &&
+                   (slot.last != D_INTERNAL_TEST_JOB_NONE) ) )
+            {
+                slot.ending = true;
+                (void)test_job_send(slot.to,
+                                    DTestJobKind::end,
+                                    D_INTERNAL_TEST_JOB_NONE,
+                                    std::string());
+
+                continue;
+            }
+
+            const std::size_t task = _jr.order[_jr.next];
+
+            // a serial task waits for every other to end; nothing goes
+            // beside it
+            if ( (_jr.serial != D_INTERNAL_TEST_JOB_NONE) ||
+                 ( (_jr.tasks[task].serial) &&
+                   (test_job_busy(_jr)) ) )
+            {
+                return;
+            }
+
+            ++_jr.next;
+            _jr.tasks[task].state = DTestJobState::out;
+            slot.task             = task;
+            slot.begun            = false;
+
+            if (_jr.tasks[task].serial)
+            {
+                _jr.serial = task;
+            }
+
+            // a task the line would not take is lost with its worker
+            if (!test_job_send(slot.to,
+                               DTestJobKind::task,
+                               task,
+                               test_job_about(_jr,
+                                              task)))
+            {
+                test_job_gone(_jr,
+                              i,
+                              false);
+            }
+        }
+
+        return;
+    }
+
+#if D_TEST_SUITE_HAS_JOBS
+#if defined(_WIN32)
+    /**
+     * @brief Waits for the worker processes on Windows, which waits on no
+     *        anonymous pipe: each pipe is looked at every few milliseconds
+     *        for what it holds, a broken one being its worker's end; a test
+     *        at its limit is killed with its worker, its job and all.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     * @return `false` when no worker is left to wait for.
+     */
+    inline
+    bool
+    test_job_wait_pipes(
+        DTestJobRun& _jr
+    )
+    {
+        const uint64_t now   = internal::test_ns();
+        std::size_t    live  = 0;
+        bool           moved = false;
+        std::size_t    i     = 0;
+
+        for (i = 0; i < _jr.workers.size(); ++i)
+        {
+            DTestJobSlot& slot = _jr.workers[i];
+
+            if (!slot.alive)
+            {
+                continue;
+            }
+
+            // a test at its limit: killed with its worker
+            if ( (slot.begun)          &&
+                 (slot.limit_ms != 0)  &&
+                 ( ((now - slot.begun_ns) / 1000000u) >=
+                   static_cast<uint64_t>(slot.limit_ms) ) )
+            {
+                test_job_gone(_jr,
+                              i,
+                              true);
+                moved = true;
+
+                continue;
+            }
+
+            ++live;
+
+            // what it holds; a pipe that fails has lost its worker
+            const long held = d_test_child_held(slot.results);
+
+            if (held == 0)
+            {
+                continue;
+            }
+
+            char      buffer[65536];  // filled before it is read
+            const int got = (held < 0)
+                                ? 0
+                                : ::_read(slot.results,
+                                          buffer,
+                                          static_cast<unsigned int>(
+                                              (static_cast<unsigned long>(
+                                                   held) < sizeof(buffer))
+                                                  ? static_cast<unsigned long>(
+                                                        held)
+                                                  : sizeof(buffer)));
+
+            moved = true;
+
+            // its end: gone, or left
+            if (got <= 0)
+            {
+                test_job_gone(_jr,
+                              i,
+                              false);
+
+                continue;
+            }
+
+            slot.in.append(buffer,
+                           static_cast<std::size_t>(got));
+            test_job_take_all(_jr,
+                              i);
+        }
+
+        // nothing came: a short sleep before the next look
+        if ( (live != 0u) &&
+             (!moved) )
+        {
+            d_test_child_nap();
+        }
+
+        return (live != 0u);
+    }
+#else
+    /**
+     * @brief Waits for the worker processes: what they send, a worker gone,
+     *        or a test at its limit, then takes what came.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     * @return `false` when no worker is left to wait for.
+     */
+    inline
+    bool
+    test_job_wait_processes(
+        DTestJobRun& _jr
+    )
+    {
+        std::vector<pollfd>      waits{};
+        std::vector<std::size_t> slots{};
+        int                      wait_ms = -1;
+        const uint64_t           now     = internal::test_ns();
+        std::size_t              i       = 0;
+
+        // each live worker; the nearest limit bounds the wait
+        for (i = 0; i < _jr.workers.size(); ++i)
+        {
+            DTestJobSlot& slot = _jr.workers[i];
+
+            if (!slot.alive)
+            {
+                continue;
+            }
+
+            // a test at its limit: killed with its worker
+            if ( (slot.begun) &&
+                 (slot.limit_ms != 0) )
+            {
+                const uint64_t spent = (now - slot.begun_ns) / 1000000u;
+
+                if (spent >= static_cast<uint64_t>(slot.limit_ms))
+                {
+                    test_job_gone(_jr,
+                                  i,
+                                  true);
+
+                    continue;
+                }
+
+                const int left = static_cast<int>(
+                                     static_cast<uint64_t>(slot.limit_ms) -
+                                     spent);
+
+                wait_ms = ( (wait_ms < 0) ||
+                            (left < wait_ms) ) ? left : wait_ms;
+            }
+
+            struct pollfd one = {};
+
+            one.fd     = slot.results;
+            one.events = POLLIN;
+            waits.push_back(one);
+            slots.push_back(i);
+        }
+
+        // no worker left
+        if (waits.empty())
+        {
+            return false;
+        }
+
+        const int ready = ::poll(waits.data(),
+                                 static_cast<nfds_t>(waits.size()),
+                                 wait_ms);
+
+        // interrupted, or a limit reached: the next wait sees to it
+        if (ready <= 0)
+        {
+            return true;
+        }
+
+        // what each worker sent, or its end
+        for (i = 0; i < waits.size(); ++i)
+        {
+            if (waits[i].revents == 0)
+            {
+                continue;
+            }
+
+            char          buffer[65536];  // filled before it is read
+            const ssize_t got = ::read(waits[i].fd,
+                                       buffer,
+                                       sizeof(buffer));
+
+            // interrupted: read again next time
+            if ( (got < 0) &&
+                 (errno == EINTR) )
+            {
+                continue;
+            }
+
+            // its end: gone, or left
+            if (got <= 0)
+            {
+                test_job_gone(_jr,
+                              slots[i],
+                              false);
+
+                continue;
+            }
+
+            _jr.workers[slots[i]].in.append(buffer,
+                                            static_cast<std::size_t>(got));
+            test_job_take_all(_jr,
+                              slots[i]);
+        }
+
+        return true;
+    }
+#endif  // _WIN32
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+#if D_TEST_SUITE_HAS_JOB_THREADS
+    /**
+     * @brief Waits for the worker threads: what they put in their mailboxes,
+     *        or their ends, then takes what came. No one can kill a thread,
+     *        so no limit bounds the wait.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     * @return `false` when no worker is left to wait for.
+     */
+    inline
+    bool
+    test_job_wait_threads(
+        DTestJobRun& _jr
+    )
+    {
+        std::vector<bool> left(_jr.workers.size(),
+                               false);
+        bool              live = false;
+
+        {
+            std::unique_lock<std::mutex> hold(_jr.lock);
+
+            // until a live worker has said something, or ended
+            for (;;)
+            {
+                bool        came = false;
+                std::size_t i    = 0;
+
+                live = false;
+
+                for (i = 0; i < _jr.workers.size(); ++i)
+                {
+                    DTestJobSlot& slot = _jr.workers[i];
+
+                    if (!slot.alive)
+                    {
+                        continue;
+                    }
+
+                    live = true;
+
+                    // what it said, moved to the slot to be taken outside
+                    // the lock
+                    if (!slot.mail->up.empty())
+                    {
+                        slot.in += slot.mail->up;
+                        slot.mail->up.clear();
+                        came = true;
+                    }
+
+                    if (slot.mail->left)
+                    {
+                        left[i] = true;
+                        came    = true;
+                    }
+                }
+
+                if ( (!live) ||
+                     (came) )
+                {
+                    break;
+                }
+
+                _jr.wake.wait(hold);
+            }
+        }
+
+        // no worker left
+        if (!live)
+        {
+            return false;
+        }
+
+        std::size_t i = 0;
+
+        // what each said, then each end
+        for (i = 0; i < _jr.workers.size(); ++i)
+        {
+            if ( (_jr.workers[i].alive) &&
+                 (!_jr.workers[i].in.empty()) )
+            {
+                test_job_take_all(_jr,
+                                  i);
+            }
+
+            if (left[i])
+            {
+                test_job_gone(_jr,
+                              i,
+                              false);
+            }
+        }
+
+        return true;
+    }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+    /**
+     * @brief Waits for the workers, as the run's mode makes them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     * @return `false` when no worker is left to wait for.
+     */
+    inline
+    bool
+    test_job_wait(
+        DTestJobRun& _jr
+    )
+    {
+#if D_TEST_SUITE_HAS_JOB_THREADS
+        if (_jr.mode == DTestJobsMode::thread)
+        {
+            return test_job_wait_threads(_jr);
+        }
+#endif  // D_TEST_SUITE_HAS_JOB_THREADS
+
+#if D_TEST_SUITE_HAS_JOBS
+#if defined(_WIN32)
+        return test_job_wait_pipes(_jr);
+#else
+        return test_job_wait_processes(_jr);
+#endif  // _WIN32
+#else
+        (void)_jr;
+
+        return false;
+#endif  // D_TEST_SUITE_HAS_JOBS
+    }
+
+    /**
+     * @brief Tells a block's start or end in the parent, as a run one at a
+     *        time tells it.
+     *
+     * @param[in,out] _jr     the run.
+     * @param[in]     _block  the block.
+     * @param[in]     _kind   D_TEST_EVENT_MODULE_START or _END.
+     */
+    inline
+    void
+    test_job_tell_block(
+        DTestJobRun& _jr,
+        std::size_t  _block,
+        int          _kind
+    )
+    {
+        const DBlockSpec&        b    = _jr.module->blocks[_block];
+        dj_test_suite_event_node view =
+            test_node_view(D_TEST_SUITE_NODE_BLOCK,
+                           _jr.block_ids[_block],
+                           b.name,
+                           b.descriptor,
+                           _jr.module->name,
+                           b.name);
+
+        test_tell(*_jr.control,
+                  _kind,
+                  &view);
+
+        return;
+    }
+
+    /**
+     * @brief Tells one task in the parent: its block's start as it changes,
+     *        then what its worker's test told; a lost test as a failed
+     *        check; a test the run did not reach as not run.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr    the run.
+     * @param[in]     _task  the task.
+     */
+    inline
+    void
+    test_job_tell(
+        DTestJobRun& _jr,
+        std::size_t  _task
+    )
+    {
+        DTestJobTask&     task = _jr.tasks[_task];
+        const DBlockSpec& b    = _jr.module->blocks[task.block];
+
+        // a block opens here as the tests told change to it
+        if (_jr.block != task.block)
+        {
+            if (_jr.block != D_INTERNAL_TEST_JOB_NONE)
+            {
+                test_job_tell_block(_jr,
+                                    _jr.block,
+                                    D_TEST_EVENT_MODULE_END);
+            }
+
+            _jr.block = task.block;
+            test_job_tell_block(_jr,
+                                _jr.block,
+                                D_TEST_EVENT_MODULE_START);
+        }
+
+        // a test the run did not reach: not run, as a stopped run tells it
+        if (task.state == DTestJobState::waiting)
+        {
+            DTestScope  scope{};
+            const bool  stopped = _jr.control->stopped;
+
+            scope.module          = _jr.module;
+            scope.block           = &b;
+            _jr.control->stopped  = true;
+            task.run              = test_run_one(b.tests[task.test],
+                                                 scope,
+                                                 *_jr.opts,
+                                                 *_jr.control,
+                                                 task.id);
+            _jr.control->stopped  = stopped;
+        }
+        else if (!task.lost.empty())
+        {
+            // lost: one failed check, saying how
+            const std::string        tags = test_tags(_jr.module->tags,
+                                                      b.tags,
+                                                      b.tests[task.test].tags);
+            dj_test_suite_event_node view =
+                test_node_view(D_TEST_SUITE_NODE_TEST,
+                               task.id,
+                               b.tests[task.test].name,
+                               b.tests[task.test].descriptor,
+                               _jr.module->name,
+                               b.name);
+            dj_test_suite_event_check check{};
+
+            view.tags = (tags.empty()) ? nullptr : tags.c_str();
+            test_tell(*_jr.control,
+                      D_TEST_EVENT_TEST_START,
+                      &view);
+            view.checks        = 1;
+            view.checks_failed = 1;
+            check.node         = &view;
+            check.text         = task.lost.c_str();
+            test_tell(*_jr.control,
+                      D_TEST_EVENT_CHECK_FAILED,
+                      &check);
+            test_tell(*_jr.control,
+                      D_TEST_EVENT_TEST_FAILED,
+                      &view);
+            test_tell(*_jr.control,
+                      D_TEST_EVENT_TEST_END,
+                      &view);
+            task.run               = DTestRun{};
+            task.run.status        = DTestStatus::failed;
+            task.run.checks        = 1;
+            task.run.checks_failed = 1;
+            task.run.said.push_back("FAIL " + task.lost);
+
+            if (!task.kept.empty())
+            {
+                task.run.said.push_back("kept its temporary directory: " +
+                                        task.kept);
+            }
+        }
+        else if (!test_job_tell_events(task.events,
+                                       *_jr.control))
+        {
+            task.run.said.push_back("what its worker told came cut short");
+        }
+
+        _jr.run->blocks[task.block][task.test] = task.run;
+        task.state                              = DTestJobState::told;
+
+        return;
+    }
+
+    /**
+     * @brief Tells what is ready: in the run's order, each task once those
+     *        before it are told; or each as it becomes final. A task never
+     *        handed out is told once the run will hand out no more.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr   the run.
+     * @param[in]     _all  whether every task is told now, the run being
+     *                      over.
+     */
+    inline
+    void
+    test_job_report(
+        DTestJobRun& _jr,
+        bool         _all
+    )
+    {
+        const bool ended = (run_jobs_report(*_jr.opts) ==
+                            DTestJobsReport::ended);
+
+        // as each ends, apart from the run's order
+        if ( (ended) &&
+             (!_all) )
+        {
+            std::size_t i = 0;
+
+            for (i = 0; i < _jr.tasks.size(); ++i)
+            {
+                if (_jr.tasks[i].state == DTestJobState::final)
+                {
+                    test_job_tell(_jr,
+                                  i);
+                }
+            }
+
+            return;
+        }
+
+        // in the run's order
+        while (_jr.told < _jr.tasks.size())
+        {
+            DTestJobTask& task  = _jr.tasks[_jr.told];
+            const bool    ready = ( (task.state == DTestJobState::final)  ||
+                                    (task.state == DTestJobState::told)   ||
+                                    ( (task.state ==
+                                       DTestJobState::waiting) &&
+                                      (_jr.stopping) )                    ||
+                                    (_all) );
+
+            if (!ready)
+            {
+                return;
+            }
+
+            if (task.state != DTestJobState::told)
+            {
+                test_job_tell(_jr,
+                              _jr.told);
+            }
+
+            ++_jr.told;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief The hand-out order: a block at a time, in the run's order; in
+     *        a block the longest first by the state file's last times, where
+     *        the options ask and the run keeps them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run.
+     */
+    inline
+    void
+    test_job_order(
+        DTestJobRun& _jr
+    )
+    {
+        const bool  longest = (run_jobs_order(*_jr.opts) ==
+                               DTestJobsOrder::longest);
+        std::size_t i       = 0;
+
+        _jr.order.resize(_jr.tasks.size());
+
+        for (i = 0; i < _jr.tasks.size(); ++i)
+        {
+            _jr.order[i] = i;
+        }
+
+        if (!longest)
+        {
+            return;
+        }
+
+        // within each block, longest first; one with no time keeps its place
+        // after those with one, a stable insertion sort
+        for (i = 1; i < _jr.order.size(); ++i)
+        {
+            const std::size_t one = _jr.order[i];
+            std::size_t       j   = i;
+
+            while ( (j > 0)                 &&
+                    (_jr.tasks[_jr.order[j - 1]].block ==
+                     _jr.tasks[one].block)  &&
+                    (_jr.tasks[_jr.order[j - 1]].last_ns <
+                     _jr.tasks[one].last_ns) )
+            {
+                _jr.order[j] = _jr.order[j - 1];
+                --j;
+            }
+
+            _jr.order[j] = one;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Plans a module's jobs run: each selected test a task, with the
+     *        id a run one at a time gives it, its block's id before its
+     *        block's tests', and whether it is tagged to run alone.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _jr  the run, its module's id taken.
+     */
+    inline
+    void
+    test_job_plan(
+        DTestJobRun& _jr
+    )
+    {
+        const DModuleSpec& module = *_jr.module;
+        std::size_t        bi     = 0;
+
+        _jr.block_ids.assign(module.blocks.size(),
+                             D_INTERNAL_TEST_JOB_NONE);
+
+        for (bi = 0; bi < module.blocks.size(); ++bi)
+        {
+            const DBlockSpec& b  = module.blocks[bi];
+            std::size_t       ti = 0;
+
+            if (!block_selected(*_jr.run,
+                                bi))
+            {
+                continue;
+            }
+
+            _jr.block_ids[bi] = _jr.control->next_id++;
+
+            for (ti = 0; ti < b.tests.size(); ++ti)
+            {
+                if (!_jr.run->blocks[bi][ti].selected)
+                {
+                    continue;
+                }
+
+                DTestJobTask      task{};
+                const std::string tags = test_tags(module.tags,
+                                                   b.tags,
+                                                   b.tests[ti].tags);
+
+                task.block  = bi;
+                task.test   = ti;
+                task.id     = _jr.control->next_id++;
+                task.serial = (d_test_has_tag(tags.c_str(),
+                                              D_TEST_JOBS_SERIAL,
+                                              sizeof(D_TEST_JOBS_SERIAL) -
+                                                  1u) != 0);
+                _jr.tasks.push_back(task);
+            }
+        }
+
+        return;
+    }
+
+    /**
+     * @brief A module's tests run side by side (c/test_jobs.h): planned with
+     *        the ids a run one at a time gives, handed to worker processes a
+     *        block at a time, and told in the run's order or as they end;
+     *        the module's start and end told here, its hooks run in the
+     *        workers.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, its selection made.
+     * @param[in]     _module   the module.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control.
+     * @param[in]     _jobs     how many at a time.
+     * @param[in]     _mode     pool or child.
+     */
+    inline
+    void
+    test_jobs_module(
+        DModuleRun&           _run,
+        const DModuleSpec&    _module,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control,
+        std::size_t           _jobs,
+        DTestJobsMode         _mode
+    )
+    {
+        DTestJobRun       jr{};
+        const std::size_t module_id = _control.next_id++;
+
+        jr.run     = &_run;
+        jr.module  = &_module;
+        jr.opts    = &_opts;
+        jr.control = &_control;
+        jr.mode    = _mode;
+        test_job_plan(jr);
+
+        // where its module was written, and its copy's arrangement, for a
+        // worker run again
+        if (_control.ordered != nullptr)
+        {
+            for (std::size_t m = 0; m < _control.ordered->size(); ++m)
+            {
+                if ((*_control.ordered)[m] != &_module)
+                {
+                    continue;
+                }
+
+                jr.arranged = ( (_control.arranged != nullptr) &&
+                                (m < _control.arranged->size()) )
+                                  ? &(*_control.arranged)[m]
+                                  : nullptr;
+                jr.part     = (jr.arranged != nullptr) ? jr.arranged->module
+                                                       : m;
+
+                break;
+            }
+        }
+
+        dj_test_suite_event_node module_view =
+            test_node_view(D_TEST_SUITE_NODE_MODULE,
+                           module_id,
+                           _module.name,
+                           _module.descriptor,
+                           _module.name,
+                           nullptr);
+
+        test_tell(_control,
+                  D_TEST_EVENT_MODULE_START,
+                  &module_view);
+        test_job_order(jr);
+        jr.workers.resize((_jobs < jr.tasks.size()) ? _jobs
+                                                    : jr.tasks.size());
+
+#if D_TEST_SUITE_HAS_JOBS
+#if !defined(_WIN32)
+        struct sigaction quiet = {};
+        struct sigaction before = {};
+
+        // a worker process's end is read, not a signal that ends the run
+        quiet.sa_handler = SIG_IGN;
+        sigemptyset(&quiet.sa_mask);
+        (void)::sigaction(SIGPIPE,
+                          &quiet,
+                          &before);
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+        // hand out, wait, tell, until no worker is left
+        do
+        {
+            test_job_hand(jr);
+            test_job_report(jr,
+                            false);
+        }
+        while (test_job_wait(jr));
+
+        // a test no worker could be started for fails as lost
+        for (DTestJobTask& task : jr.tasks)
+        {
+            if ( (task.state == DTestJobState::waiting) &&
+                 (!jr.stopping) )
+            {
+                task.lost  = "no worker could be started for it";
+                task.state = DTestJobState::final;
+                test_job_count_failure(jr);
+            }
+        }
+
+        test_job_report(jr,
+                        true);
+#if D_TEST_SUITE_HAS_JOBS
+#if !defined(_WIN32)
+        (void)::sigaction(SIGPIPE,
+                          &before,
+                          nullptr);
+#endif  // !defined(_WIN32)
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+        // the last block told ends, then the module
+        if (jr.block != D_INTERNAL_TEST_JOB_NONE)
+        {
+            test_job_tell_block(jr,
+                                jr.block,
+                                D_TEST_EVENT_MODULE_END);
+        }
+
+        test_tell(_control,
+                  D_TEST_EVENT_MODULE_END,
+                  &module_view);
+        _control.stopped = ( (_control.stopped) ||
+                             (jr.stopping) );
+
+        // what the workers kept stays after the run (c/test_scope.h)
+        d_test_scope_workers_ended();
+
+        return;
+    }
+
+    /**
+     * @brief Runs a module's tests side by side, when the options ask for
+     *        more than one job and the run has not stopped.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _run      the module's run, its selection made.
+     * @param[in]     _module   the module.
+     * @param[in]     _opts     the options.
+     * @param[in,out] _control  the run's control.
+     * @return `true` when it ran them; `false` for a run one at a time.
+     */
+    inline
+    bool
+    test_jobs_took(
+        DModuleRun&           _run,
+        const DModuleSpec&    _module,
+        const DTestOptionSet& _opts,
+        DTestRunControl&      _control
+    )
+    {
+        DTestJobsMode     mode = DTestJobsMode::pool;
+        std::string       why{};
+        const std::size_t jobs = test_jobs_count(_opts,
+                                                 mode,
+                                                 why);
+
+        if ( (jobs <= 1u) ||
+             (_control.stopped) )
+        {
+            return false;
+        }
+
+#if ( D_TEST_SUITE_HAS_JOBS &&                                                \
+      defined(_WIN32) )
+        // Windows' workers are the program run again, which finds a module
+        // only in a run the face's runners made
+        if ( (mode != DTestJobsMode::thread) &&
+             (_control.ordered == nullptr) )
+        {
+            return false;
+        }
+#endif  // D_TEST_SUITE_HAS_JOBS and _WIN32
+
+        test_jobs_module(_run,
+                         _module,
+                         _opts,
+                         _control,
+                         jobs,
+                         mode);
+
+        return true;
+    }
+
+#endif  // D_INTERNAL_TEST_JOBS_ANY
 
 NS_END  // internal
 
@@ -3901,14 +9778,31 @@ run_module_tests(
     // a stop left from before is not this run's
     (void)d_test_suite_take_stop();
 
-    // which tests the filter selects; with none, nothing to open
-    if (!internal::test_select(run,
+    // the probes' forced answers, as the options give them; the same lists
+    // keep the answers (c/test_probe.h)
+    (void)d_test_probes_configure(run_assume(_opts).c_str(),
+                                  run_deny(_opts).c_str(),
+                                  run_unknown_probe_fails(_opts));
+
+    // which tests the filter selects and focus leaves; none, nothing to open
+    if (!internal::test_picked(run,
                                _module,
                                _opts,
-                               _control.rerun))
+                               _control))
     {
         return run;
     }
+
+#if D_INTERNAL_TEST_JOBS_ANY
+    // a jobs run: its tests side by side in workers (c/test_jobs.h)
+    if (internal::test_jobs_took(run,
+                                 _module,
+                                 _opts,
+                                 _control))
+    {
+        return run;
+    }
+#endif  // D_INTERNAL_TEST_JOBS_ANY
 
     const std::size_t        module_id = _control.next_id++;
     dj_test_suite_event_node module_view =
@@ -3951,7 +9845,9 @@ run_module_tests(
                                  module_last);
     }
 
-    // the module's teardown, likewise
+    // its fixtures, then the module's teardown, likewise
+    d_test_fixtures_end(D_TEST_FIXTURE_MODULE);
+
     if ( (module_owed)      &&
          (module_last.any)  &&
          (!internal::test_hook_held(_module.teardown)) )
@@ -3997,7 +9893,6 @@ run_module_tests(
 
 // 4.7    Lowering to the tree
 //------------------------------------------------------------------------------
-
 /**
  * @brief Lowers a module's run into `_tree` beneath `_parent`: test_module >
  *        test_block > unit_test > test_fn nodes, each with its name and
@@ -4239,7 +10134,6 @@ build_enriched_tree(
 
 // 5.1    The assertions
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the status a boolean result makes.
  *
@@ -4948,7 +10842,6 @@ private:
 
 // 9.1    status_word
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives a node's status as a short word, for the tree's dump.
  *
@@ -4992,7 +10885,6 @@ status_word(
 
 // 9.2    describe_tree and tree_summary
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes every named node of the forest, indented by its kind's rank
  *        (the suite outermost, the leaves deepest), with its kind's name and
@@ -5424,6 +11316,71 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Gives a run's verdict word, as the C face's report and table
+     *        print a test's.
+     *
+     * @param[in] _run  the run.
+     * @return "NOT RUN" for a test the run stopped before; for a skip,
+     *         "XFAIL", "QUARANTINED", "UNRESOLVED" or "SKIP"; for a pass,
+     *         "XPASS", "FLAKY" or "PASS"; and "FAIL" for the rest.
+     */
+    inline
+    const char*
+    run_verdict_word_helper(
+        const DTestRun& _run
+    ) D_NOEXCEPT
+    {
+        // a test the run did not reach has no verdict of its own
+        if (_run.not_run)
+        {
+            return "NOT RUN";
+        }
+
+        switch (_run.status)
+        {
+            case DTestStatus::skipped:
+            {
+                return "SKIP";
+            }
+
+            case DTestStatus::xfail:
+            {
+                return "XFAIL";
+            }
+
+            case DTestStatus::quarantined:
+            {
+                return "QUARANTINED";
+            }
+
+            case DTestStatus::unresolved:
+            {
+                return "UNRESOLVED";
+            }
+
+            case DTestStatus::passed:
+            {
+                return "PASS";
+            }
+
+            case DTestStatus::xpass:
+            {
+                return "XPASS";
+            }
+
+            case DTestStatus::flaky:
+            {
+                return "FLAKY";
+            }
+
+            default:
+            {
+                return "FAIL";
+            }
+        }
+    }
+
+    /**
      * @brief Gives a module run's table rows: for each test the filter
      *        selected, its result, its number, its name, its descriptor and
      *        its time.
@@ -5478,10 +11435,7 @@ NS_INTERNAL
                 _timed = ( (_timed) ||
                            (r.timed) );
                 rows.push_back(std::vector<std::string>{
-                    (r.not_run)                         ? "NOT RUN"
-                    : (r.status == DTestStatus::skipped) ? "SKIP"
-                    : r.passed()                         ? "PASS"
-                                                         : "FAIL",
+                    run_verdict_word_helper(r),
                     std::to_string(n),
                     pipe_escape(report_text(t.name)),
                     pipe_escape(report_text(t.descriptor)),
@@ -5551,8 +11505,9 @@ NS_INTERNAL
      * @brief Gives a report status as the table's word.
      *
      * @param[in] _s  the status.
-     * @return "PASS", "FAIL", "SKIP", "ERROR" or, for pending and the rest,
-     *         "PENDING".
+     * @return "PASS", "FAIL", "SKIP", "ERROR", an outcome's word as the C face
+     *         prints it ("XFAIL", "XPASS", "FLAKY", "QUARANTINED",
+     *         "UNRESOLVED") or, for pending and the rest, "PENDING".
      */
     inline
     const char*
@@ -5580,6 +11535,31 @@ NS_INTERNAL
             case DTestStatus::error:
             {
                 return "ERROR";
+            }
+
+            case DTestStatus::xfail:
+            {
+                return "XFAIL";
+            }
+
+            case DTestStatus::xpass:
+            {
+                return "XPASS";
+            }
+
+            case DTestStatus::flaky:
+            {
+                return "FLAKY";
+            }
+
+            case DTestStatus::quarantined:
+            {
+                return "QUARANTINED";
+            }
+
+            case DTestStatus::unresolved:
+            {
+                return "UNRESOLVED";
             }
 
             default:
@@ -5872,9 +11852,9 @@ NS_INTERNAL
 
     /**
      * @brief Adds a module run's counts to a C face summary, as the C face
-     *        counts its own: the tests the filter selected, by verdict, their
-     *        checks, the checks that rewrote their expected text, and their
-     *        time.
+     *        counts its own: the tests the filter selected, by verdict and
+     *        by outcome (test_marks.h), their checks, the checks that
+     *        rewrote their expected text, and their time.
      *
      * @param[in]     _run      the module's run.
      * @param[in,out] _summary  the summary.
@@ -5912,19 +11892,35 @@ NS_INTERNAL
                 _summary.checks_updated += r.checks_updated;
                 _summary.elapsed_ns     += r.elapsed_ns;
 
-                // by verdict
+                // by verdict; a skip of any kind is a skip, its outcome
+                // counted with it
                 if (r.not_run)
                 {
                     ++_summary.tests_not_run;
                 }
-                else if (r.status == DTestStatus::skipped)
+                else if (test_status_skips(r.status))
                 {
                     ++_summary.tests_skipped;
+                    _summary.tests_xfail +=
+                        (r.outcome == D_TEST_OUTCOME_XFAIL) ? 1u : 0u;
+                    _summary.tests_unsup +=
+                        (r.outcome == D_TEST_OUTCOME_UNSUPPORTED) ? 1u : 0u;
+                    _summary.tests_quarantined +=
+                        (r.outcome == D_TEST_OUTCOME_QUARANTINED) ? 1u : 0u;
                 }
                 else if (r.status == DTestStatus::failed)
                 {
                     ++_summary.tests_failed;
                 }
+
+                // an unexpected pass, a flaky test, failed or let through,
+                // and an unresolved one, skipped or failed
+                _summary.tests_xpass +=
+                    (r.outcome == D_TEST_OUTCOME_XPASS) ? 1u : 0u;
+                _summary.tests_flaky +=
+                    (r.outcome == D_TEST_OUTCOME_FLAKY) ? 1u : 0u;
+                _summary.tests_unresolved +=
+                    (r.outcome == D_TEST_OUTCOME_UNRESOLVED) ? 1u : 0u;
             }
         }
 
@@ -5932,7 +11928,8 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Adds one run's summary to the runs' total.
+     * @brief Adds one run's summary to the runs' total, its outcomes'
+     *        counts with the rest.
      *
      * @param[in,out] _total    the total.
      * @param[in]     _summary  the run's summary.
@@ -5953,6 +11950,14 @@ NS_INTERNAL
         _total.checks_failed  += _summary.checks_failed;
         _total.checks_updated += _summary.checks_updated;
         _total.elapsed_ns     += _summary.elapsed_ns;
+        _total.tests_xfail    += _summary.tests_xfail;
+        _total.tests_xpass    += _summary.tests_xpass;
+        _total.tests_unsup    += _summary.tests_unsup;
+        _total.tests_flaky    += _summary.tests_flaky;
+        _total.tests_quarantined += _summary.tests_quarantined;
+        _total.tests_unresolved  += _summary.tests_unresolved;
+        _total.tests_unfocused   += _summary.tests_unfocused;
+        _total.tests_focus_forbidden += _summary.tests_focus_forbidden;
 
         return;
     }
@@ -5998,11 +12003,18 @@ NS_INTERNAL
             return;
         }
 
+#if defined(_WIN32)
+        write_reportf(_opts,
+                      stdout,
+                      "  leaks:   not checked: no leak checker (build with "
+                      "MSVC's debug runtime,\n           /MDd or /MTd)\n");
+#else
         write_reportf(_opts,
                       stdout,
                       "  leaks:   not checked: no leak checker (run under "
                       "valgrind, or build\n           with -fsanitize="
                       "address or leak)\n");
+#endif  // _WIN32
 
         return;
     }
@@ -6034,6 +12046,216 @@ NS_INTERNAL
                       static_cast<unsigned long>(_updated),
                       (_updated == 1) ? "text" : "texts",
                       (_updated == 1) ? "it" : "them");
+
+        return;
+    }
+
+    /**
+     * @brief Readies a run's line of marks where its console report goes, as
+     *        the C face readies its own (c/test_suite.h, 3.17).
+     *
+     * @param[out] _progress  the line.
+     * @param[in]  _opts      the options.
+     */
+    inline
+    void
+    progress_begin(
+        dj_test_progress&     _progress,
+        const DTestOptionSet& _opts
+    )
+    {
+        dj_test_suite_options c{};
+        const bool            console =
+            ( (static_cast<unsigned>(_opts.sinks) &
+               static_cast<unsigned>(DTestSink::console)) != 0u );
+
+        d_test_suite_options_init(&c);
+        c.progress = run_progress(_opts);
+        c.color    = static_cast<int>(color(_opts));
+        c.ostream  = report_ostream(_opts);
+        c.stream   = (report_console(_opts) != nullptr) ? report_console(_opts)
+                                                        : stdout;
+        c.output   = (console) ? nullptr : D_TEST_SUITE_OUTPUT_NONE;
+        d_test_progress_begin(&_progress,
+                              &c);
+
+        return;
+    }
+
+    /**
+     * @brief Lists a run's slowest tests, slowest first, the run's order
+     *        breaking ties, as the C face lists them: as many as the options
+     *        ask, of those it timed.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _opts  the options.
+     * @param[in] _each  the run's modules' runs.
+     */
+    inline
+    void
+    note_slowest(
+        const DTestOptionSet&          _opts,
+        const std::vector<DModuleRun>& _each
+    )
+    {
+        // DTestSlow
+        //   struct: a timed test: its time and its path.
+        struct DTestSlow
+        {
+            double      ns;
+            std::string path;
+        };
+
+        std::vector<DTestSlow> slow{};
+
+        // none asked
+        if (run_durations(_opts) == 0u)
+        {
+            return;
+        }
+
+        // each timed test, in the run's order
+        for (const DModuleRun& run : _each)
+        {
+            std::size_t bi = 0;
+
+            for (bi = 0; bi < run.blocks.size(); ++bi)
+            {
+                const DBlockSpec& b  = run.module->blocks[bi];
+                std::size_t       ti = 0;
+
+                for (ti = 0; ti < run.blocks[bi].size(); ++ti)
+                {
+                    const DTestRun& test = run.blocks[bi][ti];
+
+                    if ( (test.selected)  &&
+                         (test.timed)     &&
+                         (!test.not_run) )
+                    {
+                        slow.push_back({ test.elapsed_ns,
+                                         std::string(run.module->name) +
+                                             "/" + b.name + "/" +
+                                             b.tests[ti].name });
+                    }
+                }
+            }
+        }
+
+        std::stable_sort(slow.begin(),
+                         slow.end(),
+                         [](const DTestSlow& _a,
+                            const DTestSlow& _b)
+                         {
+                             return (_a.ns > _b.ns);
+                         });
+
+        const std::size_t listed = (slow.size() < run_durations(_opts))
+                                       ? slow.size()
+                                       : run_durations(_opts);
+        std::size_t       i      = 0;
+
+        write_reportf(_opts,
+                      stdout,
+                      "\n-- slowest %lu --\n",
+                      static_cast<unsigned long>(listed));
+
+        // each, its time in a column
+        for (i = 0; i < listed; ++i)
+        {
+            char time[48] = {0};
+
+            (void)d_test_suite_format_time(slow[i].ns,
+                                           static_cast<int>(time_unit(_opts)),
+                                           time,
+                                           sizeof(time));
+            write_reportf(_opts,
+                          stdout,
+                          "  %12s  %s\n",
+                          time,
+                          slow[i].path.c_str());
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Writes focus's notes, as the C face's summary says them: the
+     *        tests it left out, and the tests tagged focus in a run that
+     *        forbids it.
+     *
+     * @param[in] _opts     the options.
+     * @param[in] _summary  the run's counts.
+     */
+    inline
+    void
+    note_focus(
+        const DTestOptionSet&  _opts,
+        const dj_test_summary& _summary
+    )
+    {
+        // the tests it left out
+        if (_summary.tests_unfocused != 0u)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "  focus:   %lu %s left out: only the tests tagged "
+                          "focus ran\n",
+                          static_cast<unsigned long>(_summary.tests_unfocused),
+                          (_summary.tests_unfocused == 1u) ? "test"
+                                                           : "tests");
+        }
+
+        // focus where it is forbidden
+        if (_summary.tests_focus_forbidden != 0u)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "  focus:   %lu %s tagged focus, which this run "
+                          "forbids: it fails\n",
+                          static_cast<unsigned long>(
+                              _summary.tests_focus_forbidden),
+                          (_summary.tests_focus_forbidden == 1u) ? "test"
+                                                                 : "tests");
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Writes a shard's note, as the C face's summary says it: which
+     *        shard the run was, and the tests left to the others.
+     *
+     * @param[in] _opts     the options.
+     * @param[in] _shard    the shard, or `nullptr` for the whole run.
+     * @param[in] _summary  the run's counts.
+     */
+    inline
+    void
+    note_shard(
+        const DTestOptionSet&  _opts,
+        const dj_test_shard*   _shard,
+        const dj_test_summary& _summary
+    )
+    {
+        char how[128] = {0};
+
+        // the whole run
+        if (_shard == nullptr)
+        {
+            return;
+        }
+
+        (void)d_test_shard_describe(_shard,
+                                    how,
+                                    sizeof(how));
+        write_reportf(_opts,
+                      stdout,
+                      "  shard:   %s: %lu %s the other shards'\n",
+                      how,
+                      static_cast<unsigned long>(_summary.tests_other_shards),
+                      (_summary.tests_other_shards == 1u) ? "test is"
+                                                          : "tests are");
 
         return;
     }
@@ -6133,10 +12355,10 @@ NS_INTERNAL
                 {
                     const DTestRun& r = _runs[m].blocks[bi][ti];
 
-                    // neither passed nor failed
+                    // neither passed nor failed: a skip of any kind
                     if ( (!r.selected)  ||
                          (r.not_run)    ||
-                         (r.status == DTestStatus::skipped) )
+                         (test_status_skips(r.status)) )
                     {
                         continue;
                     }
@@ -6460,6 +12682,8 @@ NS_INTERNAL
      *                       `nullptr`.
      * @param[out] _store    receives the copies, which the result points
      *                       into, so it must outlive the result.
+     * @param[out] _places   receives where each copy came from, or
+     *                       `nullptr`.
      * @return a pointer to each copy, in the run's order.
      */
     inline
@@ -6468,7 +12692,8 @@ NS_INTERNAL
         const std::vector<const DModuleSpec*>& _modules,
         re_std::uint32_t                       _seed,
         const dj_test_state*                   _first,
-        std::vector<DModuleSpec>&              _store
+        std::vector<DModuleSpec>&              _store,
+        std::vector<DTestArranged>*            _places = nullptr
     )
     {
         std::vector<std::size_t>        modules(_modules.size());
@@ -6488,6 +12713,12 @@ NS_INTERNAL
                        });
         _store.clear();
         _store.reserve(_modules.size());
+
+        if (_places != nullptr)
+        {
+            _places->assign(_modules.size(),
+                            DTestArranged{});
+        }
 
         // each module, its blocks and their tests in their own orders
         for (m = 0; m < _modules.size(); ++m)
@@ -6534,6 +12765,17 @@ NS_INTERNAL
                 {
                     copy.blocks[b].tests[i] = block.tests[tests[i]];
                 }
+
+                if (_places != nullptr)
+                {
+                    (*_places)[m].blocks.push_back(blocks[b]);
+                    (*_places)[m].tests.push_back(tests);
+                }
+            }
+
+            if (_places != nullptr)
+            {
+                (*_places)[m].module = modules[m];
             }
 
             _store.push_back(copy);
@@ -6675,8 +12917,74 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Names the tests a run would run, a path a line, in its first
-     *        run's order, where the report goes, and runs none; a seed the
+     * @brief Names one test of a list: its path, or its JSON object, a comma
+     *        before each but the first (c/test_suite.h, 3.18).
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _opts    the options: the list's format, and where the
+     *                         report goes.
+     * @param[in]     _module  the module.
+     * @param[in]     _block   the block.
+     * @param[in]     _test    the test.
+     * @param[in]     _tags    its tags, its block's and module's with them.
+     * @param[in,out] _named   the tests named so far.
+     * @return `false` when memory ran out for its object.
+     */
+    inline
+    bool
+    list_name(
+        const DTestOptionSet& _opts,
+        const DModuleSpec&    _module,
+        const DBlockSpec&     _block,
+        const DTestSpec&      _test,
+        const std::string&    _tags,
+        std::size_t&          _named
+    )
+    {
+        // a path a line
+        if (run_list_format(_opts) != D_TEST_SUITE_LIST_JSON)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "%s\n",
+                          test_path_of(_module,
+                                       _block,
+                                       _test).c_str());
+
+            return true;
+        }
+
+        char* const json = d_test_list_json(_module.name,
+                                            _block.name,
+                                            _test.name,
+                                            _test.descriptor,
+                                            _tags.c_str(),
+                                            _test.timeout_ms,
+                                            _test.file,
+                                            _test.line);
+
+        // no memory for its object
+        if (json == nullptr)
+        {
+            return false;
+        }
+
+        write_reportf(_opts,
+                      stdout,
+                      "%s%s",
+                      (_named != 0u) ? ",\n" : "",
+                      json);
+        ++_named;
+        std::free(json);
+
+        return true;
+    }
+
+    /**
+     * @brief Names the tests a run would run, in its first run's order,
+     *        where the report goes, a path a line or as a JSON document, and
+     *        runs none; a shard's list names its own tests only; a seed the
      *        clock chose goes to stderr, so the list stays paths, as the C
      *        face lists them.
      *
@@ -6688,9 +12996,11 @@ NS_INTERNAL
      *                      changes, and where the report goes.
      * @param[in] _state    the results remembered between runs, or
      *                      `nullptr`.
+     * @return 0, or D_TEST_SUITE_EXIT_ERROR when the shard was refused or
+     *         memory ran out.
      */
     inline
-    void
+    int
     list_specs(
         const std::vector<const DModuleSpec*>& _modules,
         re_std::uint32_t                       _seed,
@@ -6712,9 +13022,41 @@ NS_INTERNAL
                                                       first,
                                                       store)
                                    : _modules;
+        const bool                            focus =
+            ( (!run_focus_fails(_opts)) &&
+              (test_focus_count(_modules,
+                                _opts,
+                                rerun) != 0u) );
         std::size_t                           m     = 0;
+        std::size_t                           named = 0;
+        bool                                  kept  = true;
+        dj_test_shard*                        shard = nullptr;
 
-        // each module, block and test the filter picks
+        // a shard's share, planned over the tests as written
+        if (!test_shard_plan(shard,
+                             _modules,
+                             _opts,
+                             rerun,
+                             focus,
+                             _state))
+        {
+            d_test_shard_free(shard);
+            flush_report(_opts);
+
+            return D_TEST_SUITE_EXIT_ERROR;
+        }
+
+        // a JSON list's first line
+        if (run_list_format(_opts) == D_TEST_SUITE_LIST_JSON)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "%s\n",
+                          D_TEST_SUITE_LIST_JSON_HEAD);
+        }
+
+        // each module, block and test the filter picks, focus leaves, and
+        // the shard takes
         for (m = 0; m < order.size(); ++m)
         {
             const DModuleSpec& module = *order[m];
@@ -6727,23 +13069,47 @@ NS_INTERNAL
 
                 for (i = 0; i < block.tests.size(); ++i)
                 {
-                    if (test_selected(run_filter(_opts),
-                                      module.name,
-                                      block.name,
-                                      block.tests[i].name,
-                                      rerun))
+                    const std::string tags = test_tags(module.tags,
+                                                       block.tags,
+                                                       block.tests[i].tags);
+
+                    if ( (test_selected(run_filter(_opts),
+                                        module.name,
+                                        block.name,
+                                        block.tests[i].name,
+                                        rerun,
+                                        tags.c_str()))  &&
+                         ( (!focus) ||
+                           (test_focused(tags)) )       &&
+                         (d_test_shard_takes(shard,
+                                             test_path_of(module,
+                                                          block,
+                                                          block.tests[i])
+                                                 .c_str())) )
                     {
-                        write_reportf(_opts,
-                                      stdout,
-                                      "%s/%s/%s\n",
-                                      module.name,
-                                      block.name,
-                                      block.tests[i].name);
+                        kept = ( (list_name(_opts,
+                                            module,
+                                            block,
+                                            block.tests[i],
+                                            tags,
+                                            named)) &&
+                                 (kept) );
                     }
                 }
             }
         }
 
+        // a JSON list's last line
+        if (run_list_format(_opts) == D_TEST_SUITE_LIST_JSON)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "%s%s\n",
+                          (named != 0u) ? "\n" : "",
+                          D_TEST_SUITE_LIST_JSON_TAIL);
+        }
+
+        d_test_shard_free(shard);
         flush_report(_opts);
 
         // a seed the clock chose, said where the list is not
@@ -6757,6 +13123,109 @@ NS_INTERNAL
                          static_cast<unsigned long>(_seed));
         }
 
+        return (kept) ? 0 : D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    /**
+     * @brief Prints the names a run's list holds that no probe has, as
+     *        list_probes gives them.
+     *
+     * @param[in] _opts    the options: where the report goes.
+     * @param[in] _list    the list.
+     * @param[in] _answer  "assumed" or "denied".
+     * @param[in] _skip    a list whose names are printed already.
+     */
+    inline
+    void
+    list_probes_named(
+        const DTestOptionSet& _opts,
+        const std::string&    _list,
+        const char*           _answer,
+        const std::string&    _skip
+    )
+    {
+        std::size_t at = 0;
+
+        // each word of the list
+        while (at < _list.size())
+        {
+            const std::size_t end  = _list.find_first_of(" ,",
+                                                         at);
+            const std::string name = _list.substr(at,
+                                                  (end == std::string::npos)
+                                                      ? std::string::npos
+                                                      : end - at);
+
+            // a name, no probe's, not printed already
+            if ( (!name.empty())                               &&
+                 (d_test_probe_find(name.c_str()) == nullptr)  &&
+                 (!d_test_has_tag(_skip.c_str(),
+                                  name.c_str(),
+                                  name.size())) )
+            {
+                write_reportf(_opts,
+                              stdout,
+                              "%-18s %-8s %s\n",
+                              name.c_str(),
+                              _answer,
+                              "no probe of that name");
+            }
+
+            at = (end == std::string::npos) ? _list.size() : end + 1;
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Prints every probe's answer and why, a probe a line, where the
+     *        report goes, and runs no test, as the C face's --list-probes
+     *        does (c/test_probe.h): DTest's own first, then those the run
+     *        holds, then the names the run's lists hold that no probe has.
+     *
+     * @param[in] _opts  the options: the lists, and where the report goes.
+     */
+    inline
+    void
+    list_probes(
+        const DTestOptionSet& _opts
+    )
+    {
+        dj_test_probe* one = d_test_probe_next(nullptr);
+
+        write_reportf(_opts,
+                      stdout,
+                      "== probes ==\n");
+
+        // each probe, asked as a test asking it would ask it
+        for (; one != nullptr; one = d_test_probe_next(one))
+        {
+            const char* why    = nullptr;
+            const int   answer = d_test_probe_answer(one->name,
+                                                     &why);
+
+            write_reportf(_opts,
+                          stdout,
+                          "%-18s %-8s %s\n",
+                          one->name,
+                          (one->source == D_TEST_PROBE_DENIED)    ? "denied"
+                          : (one->source == D_TEST_PROBE_ASSUMED) ? "assumed"
+                          : (answer == D_TEST_PROBE_YES)          ? "yes"
+                                                                  : "no",
+                          (why != nullptr) ? why : "");
+        }
+
+        // the lists' names no probe has, the deny list's over the other's
+        list_probes_named(_opts,
+                          run_deny(_opts),
+                          "denied",
+                          std::string());
+        list_probes_named(_opts,
+                          run_assume(_opts),
+                          "assumed",
+                          run_deny(_opts));
+        flush_report(_opts);
+
         return;
     }
 
@@ -6766,7 +13235,7 @@ NS_INTERNAL
      *
      * @warning Allocates.
      *
-     * @param[in]     _modules           the modules.
+     * @param[in]     _modules_written   the modules, as written.
      * @param[in]     _one               whether it is one module's run.
      * @param[in]     _suite_name        a suite's name.
      * @param[in]     _suite_descriptor  a suite's descriptor.
@@ -6814,15 +13283,47 @@ NS_INTERNAL
         const dj_test_state* const            first = run_first_of(_opts,
                                                                    _state);
         std::vector<DModuleSpec>              store{};
+        std::vector<DTestArranged>            places{};
+        const bool                            moved = ( (_seed != 0u) ||
+                                                        (first != nullptr) );
         const std::vector<const DModuleSpec*> _modules =
-            ( (_seed != 0u) ||
-              (first != nullptr) ) ? arranged_modules(_modules_written,
-                                                      _seed,
-                                                      first,
-                                                      store)
-                                   : _modules_written;
+            (moved) ? arranged_modules(_modules_written,
+                                       _seed,
+                                       first,
+                                       store,
+                                       &places)
+                    : _modules_written;
         std::vector<DModuleRun> each{};
         DTestRunControl         control{};
+
+        // where each test was written, for a worker run again (4.6.3)
+        control.written  = &_modules_written;
+        control.ordered  = &_modules;
+        control.arranged = (moved) ? &places : nullptr;
+
+        // a run that picks a test tagged focus runs only such tests, unless
+        // it forbids focus (c/test_suite.h, 3.17); and a shard of a split
+        // run takes its share, or, refused, ends the run (3.18)
+        control.rerun = run_rerun_of(_opts,
+                                     _state);
+        control.focus = ( (!run_focus_fails(_opts)) &&
+                          (test_focus_count(_modules,
+                                            _opts,
+                                            control.rerun) != 0u) );
+
+        if (!test_shard_plan(control.shard,
+                             _modules_written,
+                             _opts,
+                             control.rerun,
+                             control.focus,
+                             _state))
+        {
+            d_test_shard_free(control.shard);
+            _unreported = true;
+
+            return D_TEST_SUITE_EXIT_ERROR;
+        }
+
         DTestListeners          told  = (_listeners != nullptr)
                                             ? *_listeners
                                             : DTestListeners();
@@ -6841,8 +13342,7 @@ NS_INTERNAL
 
         control.listeners = &told;
         control.quiet     = !run_listeners(_opts);
-        control.rerun     = run_rerun_of(_opts,
-                                         _state);
+        control.xpass_fails = run_xpass_fails(_opts);
 
         // the state, which keeps each test's result; the caller saves it
         if ( (_state != nullptr) &&
@@ -6882,6 +13382,32 @@ NS_INTERNAL
                           static_cast<unsigned long>(_seed));
         }
 
+        // a run that asked for jobs and takes one says why, as the C face
+        // says it, and so does one that asked for threads and takes worker
+        // processes (c/test_jobs.h)
+        {
+            DTestJobsMode     mode = DTestJobsMode::pool;
+            std::string       why{};
+            const std::size_t jobs = test_jobs_count(_opts,
+                                                     mode,
+                                                     why);
+
+            if (!why.empty())
+            {
+                write_reportf(_opts,
+                              stdout,
+                              (jobs > 1u) ? "jobs:    in worker processes: %s\n"
+                                          : "jobs:    one at a time: %s\n",
+                              why.c_str());
+            }
+        }
+
+        // the line of marks, a mark as each test ends
+        dj_test_progress progress{};
+
+        progress_begin(progress,
+                       _opts);
+        control.progress = &progress;
         each.reserve(_modules.size());
         test_tell(control,
                   D_TEST_EVENT_SESSION_START,
@@ -6899,7 +13425,10 @@ NS_INTERNAL
                       _summary);
         }
 
-        // the session's end, and the JUnit report written with it
+        // the run's fixtures end (c/test_fixture.h); then the session's,
+        // and the JUnit report written with it
+        d_test_fixtures_end(D_TEST_FIXTURE_RUN);
+
         {
             const dj_test_suite_event_session counts = session_counts(each);
 
@@ -6913,6 +13442,17 @@ NS_INTERNAL
         d_test_stream_free(tap);
         d_test_stream_free(json);
 
+        // the line of marks ends before the report; focus's counts
+        d_test_progress_end(&progress);
+        control.progress                = nullptr;
+        _summary.tests_unfocused        = control.unfocused;
+        _summary.tests_other_shards     = control.other_shards;
+        _summary.tests_focus_forbidden  =
+            (run_focus_fails(_opts)) ? test_focus_count(_modules,
+                                                        _opts,
+                                                        control.rerun)
+                                     : 0u;
+
         const int code = run_views(each,
                                    _modules,
                                    _one,
@@ -6923,12 +13463,24 @@ NS_INTERNAL
                                    _pdf,
                                    _opts);
 
+        note_slowest(_opts,
+                     each);
         note_updates(_opts,
                      _summary.checks_updated);
         note_leaks(_opts,
                    control.unleaked);
+        note_focus(_opts,
+                   _summary);
+        note_shard(_opts,
+                   control.shard,
+                   _summary);
+        d_test_shard_free(control.shard);
 
-        return code;
+        // focus where it is forbidden fails a run that passed
+        return ( (code == 0) &&
+                 (_summary.tests_focus_forbidden != 0u) )
+                   ? D_TEST_SUITE_EXIT_FAILED
+                   : code;
     }
 
     /**
@@ -6958,10 +13510,12 @@ NS_INTERNAL
      * heading, then writes the runs' totals. A state file is read once,
      * before the first run, and written once, after the last; one that
      * cannot be read ends the run before any test, and is left as it was.
+     * The modules are as run_specs gives them, each case of a table a test
+     * of its own where the run says so.
      */
     inline
     int
-    run_specs(
+    run_specs_made(
         const std::vector<const DModuleSpec*>& _modules,
         bool                                   _one,
         const char*                            _suite_name,
@@ -6973,6 +13527,7 @@ NS_INTERNAL
         const DTestListeners*                  _listeners = nullptr
     )
     {
+        const DTestTypeNames   named(run_type_names(_opts));
         const std::size_t      runs       = (run_repeat(_opts) != 0)
                                                 ? run_repeat(_opts)
                                                 : 1;
@@ -6989,6 +13544,29 @@ NS_INTERNAL
                                        : d_test_state_load(
                                              run_state(_opts).c_str());
 
+        // a run that lists its slowest tests times them, as the C face's
+        // does, and so does a run shared out by time, for its state file
+        if ( ( (run_durations(_opts) != 0u) ||
+               ( (run_shard_by(_opts) == D_TEST_SUITE_SHARD_BY_TIME) &&
+                 (!run_state(_opts).empty()) ) ) &&
+             (!show_timing(_opts)) )
+        {
+            DTestOptionSet timed = _opts;
+
+            timed.show_timing = true;
+            d_test_state_free(state);
+
+            return run_specs_made(_modules,
+                                  _one,
+                                  _suite_name,
+                                  _suite_descriptor,
+                                  _title,
+                                  _subtitle,
+                                  _pdf,
+                                  timed,
+                                  _listeners);
+        }
+
         // a state file that cannot be read is left alone, and ends the run
         if ( (!run_state(_opts).empty()) &&
              (state == nullptr) )
@@ -7001,16 +13579,31 @@ NS_INTERNAL
             return D_TEST_SUITE_EXIT_ERROR;
         }
 
-        // a list names the tests, in the first run's order, and runs none
-        if (run_list(_opts))
+        // the probes' forced answers, as the run gives them
+        // (c/test_probe.h); a listing of them runs no test
+        (void)d_test_probes_configure(run_assume(_opts).c_str(),
+                                      run_deny(_opts).c_str(),
+                                      run_unknown_probe_fails(_opts));
+
+        if (run_list_probes(_opts))
         {
-            list_specs(_modules,
-                       first,
-                       _opts,
-                       state);
+            list_probes(_opts);
             d_test_state_free(state);
 
             return 0;
+        }
+
+        // a list names the tests, in the first run's order, and runs none
+        if (run_list(_opts))
+        {
+            const int code = list_specs(_modules,
+                                        first,
+                                        _opts,
+                                        state);
+
+            d_test_state_free(state);
+
+            return code;
         }
 
         // a paused run is the last run's own
@@ -7086,6 +13679,279 @@ NS_INTERNAL
     }
 
     /**
+     * @brief The modules a run runs, each case of a table a test of its own
+     *        where the run says so: the copies, their tests' names, and the
+     *        modules, each its copy or itself.
+     */
+    struct DTestMade
+    {
+        std::vector<DModuleSpec>        copies;   // modules with a table
+        std::deque<std::string>         names;    // their cases' tests' names
+        std::vector<const DModuleSpec*> modules;  // the run's modules
+    };
+
+    /**
+     * @brief A test's name for a case of its table's, name[case], as the C
+     *        face names it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _test   the test.
+     * @param[in] _index  the case.
+     * @return the name.
+     */
+    inline
+    std::string
+    test_case_name(
+        const DTestSpec& _test,
+        std::size_t      _index
+    )
+    {
+        dj_test_each_cursor cursor = d_test_each_cursor(_test.each,
+                                                        false);
+        std::string         name   = (_test.name != nullptr) ? _test.name
+                                                             : "";
+
+        // the case's name, or its index where the source has not the case
+        name += '[';
+        name += (d_test_each_seek(&cursor,
+                                  _index)) ? std::string(cursor.name)
+                                           : std::to_string(_index);
+        name += ']';
+        d_test_each_close(&cursor);
+
+        return name;
+    }
+
+    /**
+     * @brief Whether a module has a test that runs for a table's cases.
+     *
+     * @param[in] _module  the module.
+     * @return `true` when one of its tests has a table.
+     */
+    inline
+    bool
+    test_has_each(
+        const DModuleSpec& _module
+    )
+    {
+        // each block's tests
+        for (const DBlockSpec& block : _module.blocks)
+        {
+            for (const DTestSpec& test : block.tests)
+            {
+                if (test.each != nullptr)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @brief Makes a run's modules: in a run of a test a case, each module
+     *        with a table copied, each test with a table a test for each of
+     *        its cases, name[case]; any other module as it is.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]  _modules  the modules.
+     * @param[in]  _each     whether each case is a test of its own.
+     * @param[out] _made     receives them.
+     *
+     * A table with no case stays one test, which is skipped.
+     */
+    inline
+    void
+    test_make_modules(
+        const std::vector<const DModuleSpec*>& _modules,
+        bool                                   _each,
+        DTestMade&                             _made
+    )
+    {
+        _made.copies.reserve(_modules.size());
+
+        // each module: as it is, or copied with its cases made tests
+        for (const DModuleSpec* const module : _modules)
+        {
+            if ( (!_each)             ||
+                 (module == nullptr)  ||
+                 (!test_has_each(*module)) )
+            {
+                _made.modules.push_back(module);
+
+                continue;
+            }
+
+            _made.copies.push_back(*module);
+
+            // each block's tests, a table's a test a case
+            for (DBlockSpec& block : _made.copies.back().blocks)
+            {
+                std::vector<DTestSpec> tests{};
+
+                for (const DTestSpec& test : block.tests)
+                {
+                    const std::size_t cases =
+                        (test.each != nullptr) ? d_test_each_count(test.each)
+                                               : 0u;
+
+                    tests.push_back(test);
+
+                    // each case a test of its own, in the row's place
+                    for (std::size_t i = 0; i < cases; ++i)
+                    {
+                        _made.names.push_back(test_case_name(test,
+                                                             i));
+                        tests.back().name       = _made.names.back().c_str();
+                        tests.back().each_index = i;
+
+                        if ((i + 1u) < cases)
+                        {
+                            tests.push_back(test);
+                        }
+                    }
+                }
+
+                block.tests = static_cast<std::vector<DTestSpec>&&>(tests);
+            }
+
+            _made.modules.push_back(&_made.copies.back());
+        }
+
+        return;
+    }
+
+    // the C face's options from a set, and back (12.1): the program run
+    // again for one test makes a run begun outside it a child's
+    inline
+    dj_test_suite_options
+    c_options_from(
+        const DTestOptionSet& _opts
+    );
+
+    inline
+    void
+    take_c_options(
+        const dj_test_suite_options& _c,
+        DTestOptionSet&              _opts,
+        std::string*                 _output,
+        bool                         _show
+    );
+
+    /**
+     * @brief The one flow every entry point runs (run_specs_made), with each
+     *        case of a table a test of its own where the run's each says so
+     *        (c/test_each.h); in the program run again for one test, a run
+     *        begun outside it as a child's (c/test_child.h).
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _modules           the modules.
+     * @param[in] _one               whether it is one module's run.
+     * @param[in] _suite_name        a suite's name.
+     * @param[in] _suite_descriptor  a suite's descriptor.
+     * @param[in] _title             the report's title.
+     * @param[in] _subtitle          its subtitle, or `nullptr`.
+     * @param[in] _pdf               the PDF's path, or `nullptr`.
+     * @param[in] _opts              the options.
+     * @param[in] _listeners         the caller's listeners, or `nullptr`.
+     * @return as run_specs_made.
+     */
+    inline
+    int
+    run_specs(
+        const std::vector<const DModuleSpec*>& _modules,
+        bool                                   _one,
+        const char*                            _suite_name,
+        const char*                            _suite_descriptor,
+        const char*                            _title,
+        const char*                            _subtitle,
+        const char*                            _pdf,
+        const DTestOptionSet&                  _opts,
+        const DTestListeners*                  _listeners = nullptr
+    )
+    {
+        // its ordinal, by which a worker run again knows its run
+        // (c/test_child.h)
+        const unsigned ordinal = d_test_child_run_begins();
+        DTestOptionSet opts(_opts);
+
+        // the program run again, outside its test: a child's run, whose
+        // parent reports
+        if (d_test_child_again())
+        {
+            dj_test_suite_options c = c_options_from(_opts);
+
+            if (d_test_child_prepare(0,
+                                     nullptr,
+                                     &c))
+            {
+                take_c_options(c,
+                               opts,
+                               nullptr,
+                               false);
+
+                // and what a set alone holds: no sink, document, route,
+                // report or state file of its own
+                opts.sinks    = DTestSink::none;
+                opts.document = test_doc_type::text;
+                opts.output_path.clear();
+                opts.routes.clear();
+                opts.report_junit.clear();
+                opts.report_tap.clear();
+                opts.report_json.clear();
+                opts.state.clear();
+                _pdf = nullptr;
+            }
+        }
+
+        // a typed test's cases named as the run asks, as they are made
+        const DTestTypeNames named(run_type_names(opts));
+        DTestMade            made{};
+
+        test_make_modules(_modules,
+                          (run_each(opts) == D_TEST_EACH_TESTS),
+                          made);
+
+#if D_TEST_SUITE_HAS_JOBS
+        // a jobs run's worker run again: a run before its own passes by; its
+        // own module it works on, and ends there (4.6.3)
+        {
+            unsigned run  = 0u;
+            unsigned part = 0u;
+
+            if (d_test_child_worker_for(&run,
+                                        &part))
+            {
+                if (run == ordinal)
+                {
+                    test_job_worker_exec(made.modules,
+                                         part,
+                                         opts);
+                }
+
+                return D_TEST_SUITE_EXIT_PASSED;
+            }
+        }
+#else
+        (void)ordinal;
+#endif  // D_TEST_SUITE_HAS_JOBS
+
+        return run_specs_made(made.modules,
+                              _one,
+                              _suite_name,
+                              _suite_descriptor,
+                              _title,
+                              _subtitle,
+                              _pdf,
+                              opts,
+                              _listeners);
+    }
+
+    /**
      * @brief Gives a suite's modules as run_specs takes them.
      *
      * @warning Allocates.
@@ -7117,7 +13983,6 @@ NS_END  // internal
 
 // 11.2   run_module and run_suite
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs one module, as the framework's defaults (the build's knobs)
  *        say: each test once a run, then the tree, the report and the table.
@@ -7404,6 +14269,47 @@ NS_INTERNAL
         c.state           = nullptr;
         c.rerun_failed    = run_rerun_failed(_opts);
         c.failed_first    = run_failed_first(_opts);
+        c.value_width     = run_value_width(_opts);
+        c.value_format    = nullptr;
+        c.value_context   = nullptr;
+        c.xpass_fails     = run_xpass_fails(_opts);
+        c.each            = run_each(_opts);
+        c.snapshot        = run_snapshot(_opts);
+        c.snapshot_path   = (run_snapshot_path(_opts).empty())
+                                ? nullptr
+                                : run_snapshot_path(_opts).c_str();
+        c.snapshot_redact = run_snapshot_redact(_opts).c_str();
+        c.retries         = run_retries(_opts);
+        c.flaky_fails     = run_flaky_fails(_opts);
+        c.quarantine      = run_quarantine(_opts).c_str();
+        c.assume          = run_assume(_opts).c_str();
+        c.deny            = run_deny(_opts).c_str();
+        c.list_probes     = run_list_probes(_opts);
+        c.unknown_probe_fails = run_unknown_probe_fails(_opts);
+        c.jobs            = run_jobs(_opts);
+        c.jobs_mode       = static_cast<int>(run_jobs_mode(_opts));
+        c.jobs_report     = static_cast<int>(run_jobs_report(_opts));
+        c.jobs_order      = static_cast<int>(run_jobs_order(_opts));
+        c.progress        = run_progress(_opts);
+        c.durations       = run_durations(_opts);
+        c.focus_fails     = run_focus_fails(_opts);
+        c.watch           = run_watch(_opts);
+        c.watch_paths     = run_watch_paths(_opts).c_str();
+        c.watch_run       = run_watch_run(_opts).c_str();
+        c.watch_interval_ms = run_watch_interval(_opts);
+        c.shard           = (run_shard(_opts).empty())
+                                ? nullptr
+                                : run_shard(_opts).c_str();
+        c.shard_by        = run_shard_by(_opts);
+        c.shard_env       = run_shard_env(_opts);
+        c.list_format     = run_list_format(_opts);
+        c.type_names      = run_type_names(_opts);
+        c.clock_step_us   = run_clock_step(_opts);
+        c.clock_rate      = run_clock_rate(_opts);
+        c.clock_scope     = run_clock_scope(_opts);
+        c.child           = run_child(_opts);
+        c.mock_calls      = run_mock_calls(_opts);
+        c.transcript_shell = run_transcript_shell(_opts).c_str();
 
         return c;
     }
@@ -7468,6 +14374,85 @@ NS_INTERNAL
         _opts.seed            = _c.seed;
         _opts.rerun_failed    = _c.rerun_failed;
         _opts.failed_first    = _c.failed_first;
+        _opts.value_width     = _c.value_width;
+        _opts.xpass_fails     = _c.xpass_fails;
+        _opts.each            = _c.each;
+        _opts.snapshot        = _c.snapshot;
+
+        // a snapshot's template and rules, where the C options have them
+        if (_c.snapshot_path != nullptr)
+        {
+            _opts.snapshot_path = _c.snapshot_path;
+        }
+
+        if (_c.snapshot_redact != nullptr)
+        {
+            _opts.snapshot_redact = _c.snapshot_redact;
+        }
+
+        // the retries, a flaky test's verdict, and the quarantine
+        _opts.retries     = _c.retries;
+        _opts.flaky_fails = _c.flaky_fails;
+
+        if (_c.quarantine != nullptr)
+        {
+            _opts.quarantine = _c.quarantine;
+        }
+
+        // the probes' forced answers, an unknown one's verdict, the listing
+        if (_c.assume != nullptr)
+        {
+            _opts.assume = _c.assume;
+        }
+
+        if (_c.deny != nullptr)
+        {
+            _opts.deny = _c.deny;
+        }
+
+        _opts.unknown_probe_fails = _c.unknown_probe_fails;
+        _opts.list_probes         = _c.list_probes;
+
+        // the jobs: how many, how they run, how they are told, the order
+        _opts.jobs        = _c.jobs;
+        _opts.jobs_mode   = static_cast<DTestJobsMode>(_c.jobs_mode);
+        _opts.jobs_report = static_cast<DTestJobsReport>(_c.jobs_report);
+        _opts.jobs_order  = static_cast<DTestJobsOrder>(_c.jobs_order);
+
+        // the developer loop: marks, the slowest, focus, a watch
+        _opts.progress       = _c.progress;
+        _opts.durations      = _c.durations;
+        _opts.focus_fails    = _c.focus_fails;
+        _opts.watch          = _c.watch;
+        _opts.watch_interval = _c.watch_interval_ms;
+
+        if (_c.watch_paths != nullptr)
+        {
+            _opts.watch_paths = _c.watch_paths;
+        }
+
+        if (_c.watch_run != nullptr)
+        {
+            _opts.watch_run = _c.watch_run;
+        }
+
+        // a shard of a split run, and a list's format
+        _opts.shard       = (_c.shard != nullptr) ? _c.shard : "";
+        _opts.shard_by    = _c.shard_by;
+        _opts.shard_env   = _c.shard_env;
+        _opts.list_format = _c.list_format;
+        _opts.type_names  = _c.type_names;
+        _opts.clock_step  = _c.clock_step_us;
+        _opts.clock_rate  = _c.clock_rate;
+        _opts.clock_scope = _c.clock_scope;
+        _opts.child       = _c.child;
+        _opts.mock_calls  = _c.mock_calls;
+
+        // a transcript's shell, where the C options name one
+        if (_c.transcript_shell != nullptr)
+        {
+            _opts.transcript_shell = _c.transcript_shell;
+        }
 
         // the filter, copied
         if (_c.filter != nullptr)
@@ -7655,6 +14640,18 @@ NS_INTERNAL
                                 : D_TEST_SUITE_EXIT_ERROR;
         }
 
+        // the program's arguments for a child run again; and a child's run
+        // made one (c/test_child.h)
+        (void)d_test_child_prepare(_argc,
+                                   _argv,
+                                   &c);
+
+        // a watch sees what it watches as the run starts, and may give the
+        // run a state file and its failures first (c/test_suite.h, 3.17)
+        dj_test_watch* const watch = d_test_watch_begin(_argc,
+                                                        _argv,
+                                                        &c);
+
         take_c_options(c,
                        opts,
                        &path,
@@ -7685,6 +14682,7 @@ NS_INTERNAL
                              "error: could not open the report's output "
                              "'%s'\n",
                              path.c_str());
+                d_test_watch_free(watch);
 
                 return D_TEST_SUITE_EXIT_ERROR;
             }
@@ -7708,7 +14706,9 @@ NS_INTERNAL
             std::fclose(file);
         }
 
-        return code;
+        // a watch waits for a change, then runs the program again
+        return d_test_watch_end(watch,
+                                code);
     }
 
 NS_END  // internal
@@ -7862,6 +14862,63 @@ run_suite(
 
 // 12.3   Registered tests
 //------------------------------------------------------------------------------
+/**
+ * @brief A contract's instance as this face's block (c/test_contract.h):
+ *        named contract[implementation], its tests the contract's rows, its
+ *        setup and teardown the instance's block's, which make its
+ *        implementation the current one and none.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _instance  the instance, D_TEST_CONTRACT_INSTANCE's.
+ * @param[in] _tags      the block's tests' tags; may be `nullptr`.
+ * @return the block.
+ */
+inline
+DBlockSpec
+contract_block(
+    const dj_test_contract_instance& _instance,
+    const char*                      _tags = nullptr
+)
+{
+    DBlockSpec block{};
+
+    block.name       = (_instance.block != nullptr) ? _instance.block : "";
+    block.descriptor = (_instance.descriptor != nullptr)
+                           ? _instance.descriptor
+                           : block.name;
+    block.tags       = _tags;
+
+    // the hooks, where the instance has them
+    if (_instance.enter != nullptr)
+    {
+        block.setup = _instance.enter;
+    }
+
+    if (_instance.leave != nullptr)
+    {
+        block.teardown = _instance.leave;
+    }
+
+    // each of the contract's rows a test
+    for (std::size_t i = 0; i < _instance.count; i++)
+    {
+        const dj_test_case_spec& row  = _instance.tests[i];
+        DTestSpec                test{};
+
+        test.name       = (row.name != nullptr) ? row.name : "";
+        test.descriptor = (row.descriptor != nullptr) ? row.descriptor : "";
+        test.fn         = row.fn;
+        test.timeout_ms = row.timeout_ms;
+        test.tags       = row.tags;
+        test.each       = row.each;
+        test.file       = row.file;
+        test.line       = row.line;
+        block.tests.push_back(test);
+    }
+
+    return block;
+}
 
 /**
  * @brief The whole runner for every registered test (test_register.h), as
@@ -7938,7 +14995,17 @@ run_registered(
             modules.push_back(spec);
         }
 
-        if ( (modules.back().blocks.empty()) ||
+        // a contract's instance, a block of its own
+        if (r->contract != nullptr)
+        {
+            modules.back().blocks.push_back(contract_block(*r->contract,
+                                                           r->tags));
+
+            continue;
+        }
+
+        if ( (modules.back().blocks.empty())                          ||
+             (static_cast<bool>(modules.back().blocks.back().setup))  ||
              (std::strcmp(modules.back().blocks.back().name,
                           r->block) != 0) )
         {
@@ -7953,6 +15020,11 @@ run_registered(
         test.descriptor = r->descriptor;
         test.fn         = r->fn;
         test.timeout_ms = r->timeout_ms;
+        test.tags       = r->tags;
+        test.each       = r->each;
+        test.file       = r->file;
+        test.line       = (r->line > 0) ? static_cast<unsigned long>(r->line)
+                                        : 0u;
         modules.back().blocks.back().tests.push_back(test);
     }
 

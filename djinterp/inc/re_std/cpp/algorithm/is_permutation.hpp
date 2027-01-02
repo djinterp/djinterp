@@ -47,14 +47,12 @@
 * path:      /inc/re_std/cpp/algorithm/is_permutation.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  COMPATIBILITY MACROS
-    --------------------
 1.  IS_PERMUTATION (3-ARG, PREDICATE)
     ---------------------------------
 2.  IS_PERMUTATION (3-ARG, operator==)
@@ -72,11 +70,8 @@ TABLE OF CONTENTS
 #include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
+#include "./equal.hpp"       // lengths_differ, is_random_access_pair
 
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
 
 namespace re_std
 {
@@ -225,9 +220,7 @@ is_permutation(
         return true;
     }
 
-    // walk out the second range's end rather than calling distance /
-    // advance: keeps this header free of iterator_traits, so it holds at
-    // the C++98 floor and needs only forward iterators.
+    // walk out the second range's end, which it has to have
     ForwardIt2 last2 = _first2;
     for (ForwardIt1 walk = _first1; walk != _last1; ++walk)
     {
@@ -297,31 +290,46 @@ is_permutation(
     Pred       _pred
 )
 {
+    // two lengths that can be compared in one step are, before any element
+    if (internal::lengths_differ(
+            _first1,
+            _last1,
+            _first2,
+            _last2,
+            integral_constant<
+                bool,
+                internal::is_random_access_pair<ForwardIt1,
+                                                ForwardIt2>::value>()))
     {
-        // lengths must match; walk in lockstep rather than calling
-        // distance twice.
-        ForwardIt1 w1 = _first1;
-        ForwardIt2 w2 = _first2;
-        for (; (w1 != _last1) && (w2 != _last2); ++w1, (void)++w2)
-        {
-            // empty
-        }
-        if ((w1 != _last1) || (w2 != _last2))
-        {
-            return false;
-        }
+        return false;
     }
 
-    for (; _first1 != _last1; ++_first1, (void)++_first2)
+    // strip the common prefix
+    for (; (_first1 != _last1) && (_first2 != _last2);
+         ++_first1, (void)++_first2)
     {
         if (!_pred(*_first1, *_first2))
         {
             break;
         }
     }
-    if (_first1 == _last1)
+    if ( (_first1 == _last1) || (_first2 == _last2) )
     {
-        return true;
+        return ( (_first1 == _last1) && (_first2 == _last2) );
+    }
+
+    // as many of the one have to be left as of the other
+    {
+        ForwardIt1 rest1 = _first1;
+        ForwardIt2 rest2 = _first2;
+        for (; (rest1 != _last1) && (rest2 != _last2); ++rest1, (void)++rest2)
+        {
+            // empty
+        }
+        if ( (rest1 != _last1) || (rest2 != _last2) )
+        {
+            return false;
+        }
     }
 
     return internal::is_permutation_tail(_first1, _last1,

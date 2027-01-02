@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_notation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -102,7 +102,7 @@ bool past_default_limit(
                                    reader,
                                    peg_ops());
 
-    return ( (!read)                         &&
+    return ( (!read) &&
              (limited.m_error == "step limit") );
 }
 
@@ -113,7 +113,7 @@ bool past_default_limit(
 // text -> ruleset -> generator pipeline agrees with the oracle.
 bool tests_notation_anchor()
 {
-    bool        ok = false;
+    bool         ok = false;
     vp::DRuleset g  = vp::notation::parse_grammar("S = [0-9]+ ;", &ok);
     if (!ok) { return false; }
 
@@ -126,7 +126,7 @@ bool tests_notation_anchor()
 // either alternative and nothing mixed.
 bool tests_notation_alternation()
 {
-    bool        ok = false;
+    bool         ok = false;
     vp::DRuleset g  = vp::notation::parse_grammar("S = [0-9]+ | [a-z]+ ;", &ok);
     if (!ok) { return false; }
 
@@ -143,7 +143,7 @@ bool tests_notation_alternation()
 // to a working (right-recursive) recognizer.
 bool tests_notation_plus_literal()
 {
-    bool        ok = false;
+    bool         ok = false;
     vp::DRuleset g  = vp::notation::parse_grammar(
         "Expr = Term '+' Expr | Term ;\n"
         "Term = [0-9]+ ;", &ok);
@@ -182,11 +182,11 @@ bool tests_notation_large_grammar()
     bool junk_read   = true;
 
     const vp::DRuleset chained = vp::notation::parse_grammar(chain,
-                                                            &chain_read);
+                                                             &chain_read);
     const vp::DRuleset chosen  = vp::notation::parse_grammar(choices,
-                                                            &choice_read);
+                                                             &choice_read);
     const vp::DRuleset junk    = vp::notation::parse_grammar(chain + "x",
-                                                            &junk_read);
+                                                             &junk_read);
 
     // each text is past the default limit, and the grammars are read whole
     if ( (!past_default_limit(chain))                 ||

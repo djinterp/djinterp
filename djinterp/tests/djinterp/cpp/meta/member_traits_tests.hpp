@@ -51,14 +51,14 @@
 *   deprecated but still supported).
 *
 * CONTENTS
-*   I.    FORWARDING   (member_traits_tests_forwarding.cpp)
+*   1.  FORWARDING   (member_traits_tests_forwarding.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/member_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TRAITS_TESTS_
@@ -66,20 +66,23 @@
 
 // std
 #include <cstdio>  // std::printf
-#include <type_traits>
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/member_traits.hpp"                    // the deprecated shim under test
-#endif
+#include "../../../../inc/djinterp/cpp/meta/member_traits.hpp"  // the deprecated shim under test
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
-#endif
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -91,7 +94,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_DT_CHECK evaluation.  Prints the failing expression
 // and its location and hands the condition back.  Self-contained (<cstdio>).
 inline
-bool member_traits_check(
+bool
+member_traits_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -100,7 +104,10 @@ bool member_traits_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -124,9 +131,10 @@ bool member_traits_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   PROBE TYPES                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PROBE TYPES
+//==============================================================================
 
 // has_flavor
 //   struct: exposes a nested `flavor_type` typedef (the member the invoked
@@ -149,9 +157,10 @@ struct DFlavorValueShaped
     static constexpr int flavor_type = 0;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   TRAITS BUILT VIA THE DEPRECATED SPELLINGS             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TRAITS BUILT VIA THE DEPRECATED SPELLINGS
+//==============================================================================
 //   These invocations are the crux of the suite: they exercise the shim's two
 // forwarded macro spellings.  If the forwards were broken, this region would
 // not compile.
@@ -165,35 +174,54 @@ D_DEFINE_HAS_MEMBER_TYPE(flavor_type)
 // shim_extract_flavor
 //   trait: emitted by the OLD spelling D_DEFINE_MEMBER_TYPE_OR, extracting
 // ::flavor_type or falling back to void.
-D_DEFINE_MEMBER_TYPE_OR(shim_extract_flavor, flavor_type, void)
+D_DEFINE_MEMBER_TYPE_OR(shim_extract_flavor,
+                        flavor_type,
+                        void)
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   TWIN TRAITS BUILT VIA THE CANONICAL MACROS            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TWIN TRAITS BUILT VIA THE CANONICAL MACROS
+//==============================================================================
 //   The differential baseline: the same two traits built through the canonical
 // macros the shim forwards to.  The tests prove the shim-built traits agree
 // with these pointwise.
 
 // canon_has_flavor_type
 //   trait: emitted directly by the canonical D_TYPE_TRAIT_HAS_TYPE.
-D_TYPE_TRAIT_HAS_TYPE(canon_has_flavor_type, flavor_type)
+D_TYPE_TRAIT_HAS_TYPE(canon_has_flavor_type,
+                      flavor_type)
 
 // canon_extract_flavor
 //   trait: emitted directly by the canonical D_TYPE_TRAIT_MEMBER_TYPE_OR.
-D_TYPE_TRAIT_MEMBER_TYPE_OR(canon_extract_flavor, flavor_type, void)
+D_TYPE_TRAIT_MEMBER_TYPE_OR(canon_extract_flavor,
+                            flavor_type,
+                            void)
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   FORWARDING   (member_traits_tests_forwarding.cpp)
-bool tests_forwarding_has_member_type_detects();
-bool tests_forwarding_has_member_type_name_is_derived();
-bool tests_forwarding_has_member_type_matches_canonical();
-bool tests_forwarding_member_type_or_extracts();
-bool tests_forwarding_member_type_or_falls_back();
-bool tests_forwarding_member_type_or_matches_canonical();
-bool tests_forwarding_shim_reexports_new_detectors();
+// 1.  FORWARDING   (member_traits_tests_forwarding.cpp)
+bool
+tests_forwarding_has_member_type_detects();
+
+bool
+tests_forwarding_has_member_type_name_is_derived();
+
+bool
+tests_forwarding_has_member_type_matches_canonical();
+
+bool
+tests_forwarding_member_type_or_extracts();
+
+bool
+tests_forwarding_member_type_or_falls_back();
+
+bool
+tests_forwarding_member_type_or_matches_canonical();
+
+bool
+tests_forwarding_shim_reexports_new_detectors();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -202,7 +230,8 @@ bool tests_forwarding_shim_reexports_new_detectors();
 //   function: the authoritative description of this suite - one block, one row
 // per tests_* body, every node named and described.
 inline
-dt::DModuleSpec member_traits_spec()
+dt::DModuleSpec
+member_traits_spec()
 {
     return dt::DModuleSpec{
         "member_traits",

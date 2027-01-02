@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -97,6 +97,7 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../djinterp.hpp"  // framework root
+#include "./xml_escape.hpp"    // xml_escape_append
 #include "./xml.hpp"           // DXmlString, DXmlSize, DXmlNodeKind,
                                // DXmlStandalone, the backend tags
 
@@ -135,7 +136,8 @@ struct DXmlAttribute
      */
     D_CONSTEXPR
     DXmlAttribute()
-        : name(), value()
+        : name(),
+          value()
     {}
 
     /**
@@ -175,47 +177,36 @@ struct DXmlAttribute
 NS_INTERNAL
 
     /**
-     * @brief Appends text with XML's markup characters escaped: &, < and >
-     *        always, and the double quote in a value written in double quotes.
+     * @brief Whether an encoding's name is UTF-8's, in letters of either case.
      *
-     * @param[in,out] _out        the string.
-     * @param[in]     _in         the text.
-     * @param[in]     _attribute  true for an attribute's value.
+     * @param[in] _name  the name, as a prolog has it.
+     * @return whether it is.
      */
     inline
-    void
-    xml_escape_append_helper(
-        DXmlString&       _out,
-        const DXmlString& _in,
-        bool              _attribute
+    bool
+    xml_encoding_is_utf8(
+        const DXmlString& _name
     )
     {
-        for (const char c : _in)
+        static const char lower[] = "utf-8";
+        static const char upper[] = "UTF-8";
+
+        // no other name is as long and as near
+        if (_name.size() != (sizeof(lower) - 1))
         {
-            if (c == '&')
+            return false;
+        }
+
+        for (std::size_t at = 0; at < _name.size(); ++at)
+        {
+            if ( (_name[at] != lower[at]) &&
+                 (_name[at] != upper[at]) )
             {
-                _out += "&amp;";
-            }
-            else if (c == '<')
-            {
-                _out += "&lt;";
-            }
-            else if (c == '>')
-            {
-                _out += "&gt;";
-            }
-            else if ( (_attribute) &&
-                      (c == '"') )
-            {
-                _out += "&quot;";
-            }
-            else
-            {
-                _out += c;
+                return false;
             }
         }
 
-        return;
+        return true;
     }
 
     // DDefaultNode
@@ -824,8 +815,13 @@ public:
 
     /**
      * @brief Serialises the document to a string: a minimal well-formed
-     *        document, its text and values escaped so any text round-trips.
+     *        document, whose text and values a parser gives back as they are
+     *        here.
      *
+     * @note U+FFFD stands for what XML cannot hold: a control character but for
+     *       a tab and a line's ends, U+FFFE, U+FFFF, and a byte that is not
+     *       UTF-8. In a document whose encoding is another, a byte past ASCII
+     *       is that encoding's, and is written as it is.
      * @note Names are written as they are; checking them is the caller's or a
      *       dialect's job. An adapter's specialisation defers to its library.
      *
@@ -833,17 +829,21 @@ public:
      */
     DXmlString write() const
     {
+        const unsigned past_ascii =
+            (internal::xml_encoding_is_utf8(m_doc.encoding))
+                ? 0u
+                : internal::xml_escape_bytes;
         DXmlString out;
         out.reserve(256);
 
         out += "<?xml version=\"";
-        internal::xml_escape_append_helper(out,
-                                           m_doc.version,
-                                           true);
+        internal::xml_escape_append(out,
+                                    m_doc.version,
+                                    internal::xml_escape_value);
         out += "\" encoding=\"";
-        internal::xml_escape_append_helper(out,
-                                           m_doc.encoding,
-                                           true);
+        internal::xml_escape_append(out,
+                                    m_doc.encoding,
+                                    internal::xml_escape_value);
         out += "\"";
 
         if (m_doc.standalone == DXmlStandalone::yes)
@@ -859,9 +859,10 @@ public:
 
         if (m_doc.root)
         {
-            write_node_recursive(out,
-                                 *m_doc.root,
-                                 0);
+            m_write_node_recursive(out,
+                                   *m_doc.root,
+                                   0,
+                                   past_ascii);
         }
 
         return out;
@@ -891,15 +892,18 @@ private:
      *        elements indented by depth; an element with no children or text
      *        self-closes.
      *
-     * @param[in,out] _out    the string.
-     * @param[in]     _n      the node.
-     * @param[in]     _depth  its depth.
+     * @param[in,out] _out         the string.
+     * @param[in]     _n           the node.
+     * @param[in]     _depth       its depth.
+     * @param[in]     _past_ascii  xml_escape_bytes where a byte past ASCII is
+     *                             written as it is, else 0.
      */
     static
-    void write_node_recursive(
+    void m_write_node_recursive(
         DXmlString&      _out,
         const node_type& _n,
-        int              _depth
+        int              _depth,
+        unsigned         _past_ascii
     )
     {
         // indent
@@ -917,9 +921,10 @@ private:
             _out += " ";
             _out += a.name;
             _out += "=\"";
-            internal::xml_escape_append_helper(_out,
-                                               a.value,
-                                               true);
+            internal::xml_escape_append(_out,
+                                        a.value,
+                                        internal::xml_escape_value |
+                                            _past_ascii);
             _out += "\"";
         }
 
@@ -936,9 +941,10 @@ private:
 
         if (!_n.text.empty())
         {
-            internal::xml_escape_append_helper(_out,
-                                               _n.text,
-                                               false);
+            internal::xml_escape_append(_out,
+                                        _n.text,
+                                        internal::xml_escape_text |
+                                            _past_ascii);
         }
 
         if (!_n.children.empty())
@@ -947,9 +953,10 @@ private:
 
             for (const std::unique_ptr<node_type>& c : _n.children)
             {
-                write_node_recursive(_out,
-                                     *c,
-                                     _depth + 1);
+                m_write_node_recursive(_out,
+                                       *c,
+                                       _depth + 1,
+                                       _past_ascii);
             }
 
             for (int i = 0; i < _depth; ++i)

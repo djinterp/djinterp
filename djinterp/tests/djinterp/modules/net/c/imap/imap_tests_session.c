@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -25,6 +25,9 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
 #include "../../../../../../inc/djinterp/modules/net/c/net_memory.h"  // memory streams
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // uint64_t
 
 
 // dj_tests_imap_session
@@ -380,11 +383,11 @@ d_tests_imap_client_close(
                                  D_IMAP_COMMAND_CREATE))        &&
              (d_tests_imap_put(_sink,
                                " "))                            &&
-             (d_imap_mailbox_write(_sink,
-                                   d_pack_text_from_cstr(
-                                       "\xe5\x8f\xb0\xe5\x8c\x97"),
-                                   0u,
-                                   NULL) == D_IMAP_OK)          &&
+             (d_imap_mailbox_write(
+                  _sink,
+                  d_pack_text_from_cstr("\xe5\x8f\xb0\xe5\x8c\x97"),
+                  0u,
+                  NULL) == D_IMAP_OK)                           &&
              (d_tests_imap_put(_sink,
                                "\r\n"))                         &&
              (d_tests_imap_begin(_sink,
@@ -425,12 +428,13 @@ d_tests_imap_session_client(
           (d_tests_imap_client_close(sink,
                                      &tagger)) );
 
-    return D_TESTS_NET_ASSERT( (written) &&
-                               (d_tests_imap_capture_is(&capture,
-                                                        dj_internal_commands)),
-                               "d_imap_astring_write",
-                               "a session's commands, octet for octet",
-                               _suite);
+    return D_TESTS_NET_ASSERT(
+               ( (written) &&
+                 (d_tests_imap_capture_is(&capture,
+                                          dj_internal_commands)) ),
+               "d_imap_astring_write",
+               "a session's commands, octet for octet",
+               _suite);
 }
 
 /**
@@ -928,11 +932,11 @@ d_tests_imap_on_data(
     }
 
     return ( ( (d_tests_imap_span_is(keyword,
-                                     "FETCH"))  &&
+                                     "FETCH")) &&
                (d_tests_imap_on_fetch(_session,
                                       rest)) )  ||
              ( (d_tests_imap_span_is(keyword,
-                                     "LIST"))   &&
+                                     "LIST")) &&
                (d_tests_imap_on_list(_session,
                                      rest)) )   ||
              ( (d_tests_imap_span_is(keyword,

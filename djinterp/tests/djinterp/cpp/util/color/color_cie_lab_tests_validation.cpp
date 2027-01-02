@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_cie_lab_tests_validation.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_cie_lab_tests.hpp"  // corresponding header
 // std
@@ -215,8 +215,7 @@ tests_color_cie_xyz_is_valid_agrees_with_kernel()
                 channel_t(1)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const dj_color_xyz pod = probes[i];
         D_CE_CHECK(probes[i].is_valid() == d_color_xyz_is_valid(pod));
@@ -410,12 +409,12 @@ tests_color_cie_lab_is_valid_is_constexpr()
     D_CONSTEXPR bool bad_v  = bad.is_valid();
     D_CONSTEXPR bool wild_v = wild.is_valid();
 
-    static_assert(good_v,
-                  "is_valid true case must be constexpr");
-    static_assert(!bad_v,
-                  "is_valid false case must be constexpr");
-    static_assert(wild_v,
-                  "chroma is not inspected, even at compile time");
+    D_STATIC_ASSERT(good_v,
+                    "is_valid true case must be constexpr");
+    D_STATIC_ASSERT(!bad_v,
+                    "is_valid false case must be constexpr");
+    D_STATIC_ASSERT(wild_v,
+                    "chroma is not inspected, even at compile time");
 
     D_CE_CHECK(good_v);
     D_CE_CHECK(!bad_v);
@@ -467,8 +466,7 @@ tests_color_cie_lab_is_valid_agrees_with_kernel()
                 channel_t(0)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const dj_color_lab pod = probes[i];
         D_CE_CHECK(probes[i].is_valid() == d_color_lab_is_valid(pod));

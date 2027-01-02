@@ -12,11 +12,17 @@
 *
 *   Both faces' runners open and close the scopes: a C suite's tests, the C++
 * face's run_module and run_test, and a test isolated in a child process,
-* whose directory the parent removes even when the child crashed. Outside a
-* run there is no scope, and the calls do nothing and answer so.
+* whose directory the parent removes even when the child crashed. A jobs
+* run's workers (test_jobs.h) each make their tests' directories in one of
+* their own, inside the run's: a worker process's named w and its process's
+* number, a worker thread's t and its own. Outside a run there is no scope,
+* and the calls do nothing and answer so.
 *
 *   Not thread-safe, as a suite is not: one test runs at a time in a
-* process, and its threads leave these calls to it.
+* thread, and its own threads leave these calls to it. Where worker threads
+* are built (D_TEST_SUITE_HAS_JOB_THREADS), each thread's scopes are its own;
+* the working directory and the environment are the process's still, and a
+* test beside others in a worker thread is refused them (test_jobs.h).
 *
 * HOW TO USE
 * ----------
@@ -52,7 +58,7 @@
 * path:      /inc/djinterp/modules/test/c/test_scope.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -97,7 +103,6 @@ typedef void (*fn_test_cleanup)(void* _context);
 
 // 2.1    What a test changes
 //------------------------------------------------------------------------------
-
 /**
  * @brief Hands a cleanup to the scope open, to be called as it ends: after
  *        any handed over later, before any handed over earlier.
@@ -163,7 +168,6 @@ d_test_chdir(
 
 // 2.2    For a runner
 //------------------------------------------------------------------------------
-
 /**
  * @brief Opens a scope, inside any open: what is changed from now is undone
  *        when it closes.
@@ -228,6 +232,84 @@ d_test_scope_unwind(
  */
 bool
 d_test_scope_before_fork(void);
+
+/**
+ * @brief A jobs run's worker, just forked or run again, takes a directory
+ *        of its own in the run's, named for its process (w and its number),
+ *        so its tests' directories and those of the tests beside it, in
+ *        other workers, keep apart; it has kept nothing yet (test_jobs.h).
+ *
+ * @param[in] _pid  the worker's process.
+ * @return `true` when it has its own directory in the run's; else it makes
+ *         a run's directory of its own when a test first asks for one.
+ */
+bool
+d_test_scope_worker_begin(
+    long _pid
+);
+
+/**
+ * @brief A worker at its end: its directory goes, unless it kept one in it.
+ */
+void
+d_test_scope_worker_end(void);
+
+/**
+ * @brief A worker's directory once the worker is gone, in the parent: where
+ *        the run keeps no directory, removed with whatever a lost worker
+ *        left; else kept, since a worker that ended may have kept a
+ *        failure's in it, and a lost one's holds its lost test's.
+ *
+ * @param[in] _pid   the worker's process.
+ * @param[in] _keep  whether the run keeps any directory (--keep-temp).
+ * @return the kept directory's path, the caller's to free; or `NULL`.
+ */
+char*
+d_test_scope_worker_lost(
+    long _pid,
+    bool _keep
+);
+
+/**
+ * @brief The parent, its workers ended: what they kept stays, and the run's
+ *        directory with it; an empty one goes now.
+ */
+void
+d_test_scope_workers_ended(void);
+
+/**
+ * @brief The run's directory, as the calling thread knows it: the one
+ *        d_test_scope_before_fork made, for a runner to give its worker
+ *        threads; `NULL` while there is none.
+ *
+ * @return the path, the scope's own; or `NULL`.
+ */
+const char*
+d_test_scope_run_dir(void);
+
+/**
+ * @brief A jobs run's worker thread, just started, takes a directory of its
+ *        own in the run's, named t and its number, so its tests'
+ *        directories keep apart from those of the threads beside it.
+ *
+ * @param[in] _run_dir  the run's directory, as its parent gave it; may be
+ *                      `NULL`.
+ * @param[in] _number   the thread's number in the run, from 1.
+ * @return `true` when it has its own directory; else it makes a run's
+ *         directory of its own when a test first asks for one.
+ */
+bool
+d_test_scope_thread_begin(
+    const char* _run_dir,
+    long        _number
+);
+
+/**
+ * @brief A worker thread at its end: its scopes closed, its directory gone
+ *        unless it kept one in it, and what the thread held freed.
+ */
+void
+d_test_scope_thread_end(void);
 
 D_EXTERN_C_END
 

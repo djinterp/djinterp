@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/db/env/mysql/env_mysql.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -213,7 +213,8 @@ TABLE OF CONTENTS
 // 2.2    Detected version
 //------------------------------------------------------------------------------
 // 2.2.1
-// D_ENV_MYSQL_DETECTED / D_ENV_MYSQL_VERSION_*
+// D_ENV_MYSQL_DETECTED
+// D_ENV_MYSQL_VERSION_*
 //   detection: D_ENV_MYSQL_DETECTED is 1 when an Oracle MySQL version is
 // known, and D_ENV_MYSQL_VERSION_ID, _MAJOR, _MINOR, _PATCH and _STRING then
 // describe it. Automatic mode needs the MySQL header in scope
@@ -441,7 +442,8 @@ TABLE OF CONTENTS
 // 3.3    Release model
 //------------------------------------------------------------------------------
     // 3.3.1
-    // D_ENV_MYSQL_IS_LTS / D_ENV_MYSQL_IS_INNOVATION
+    // D_ENV_MYSQL_IS_LTS
+    // D_ENV_MYSQL_IS_INNOVATION
     //   macro: D_ENV_MYSQL_IS_LTS is 1 for the long-term-support series, 8.4
     // and 9.7, and D_ENV_MYSQL_IS_INNOVATION for the innovation releases, 8.1
     // to 8.3 and 9.0 to 9.6; both are 0 for what follows 9.7, which this

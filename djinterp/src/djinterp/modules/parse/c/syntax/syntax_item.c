@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/parse/c/syntax/syntax_item.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // corresponding header
 // std
@@ -127,7 +127,7 @@ struct dj_internal_scratch
     uint16_t fn_seen;        // children through the candidate's group
     uint8_t  state;
     uint8_t  saw_typedef;
-    uint8_t  linkage;
+    uint8_t  linkage;        // 1 for a namespace, 2 for an `extern "C"`
     uint8_t  struct_body;
     uint8_t  macro_head;
     uint8_t  else_seen;
@@ -497,6 +497,52 @@ d_internal_spelled(
     }
 
     return false;
+}
+
+/**
+ * @brief Reports whether an identifier is spelled as a macro's name is: in
+ *        capitals, with an underscore among them.
+ *
+ * @param[in] _b   the recognition in progress.
+ * @param[in] _at  the token's index.
+ * @return true for `D_TRY` and `D_FORMAT_PRINTF`; false for a name with a
+ *         small letter, for one without an underscore, as `T` and `BOOL` are,
+ *         and for what is no identifier.
+ *
+ * Tokens can't tell a macro's call from a function's head, and a macro's
+ * name, by the convention that everyone keeps, can.
+ */
+static bool
+d_internal_in_capitals(
+    const struct dj_internal_build* _b,
+    uint32_t                        _at
+)
+{
+    const struct dj_token* const token  = &_b->tokens[_at];
+    const char* const            text   = _b->text + token->span.offset;
+    bool                         joined = false;
+
+    // only a name has capitals
+    if (token->kind != D_TOKEN_IDENTIFIER)
+    {
+        return false;
+    }
+
+    for (uint32_t at = 0u; at < token->span.length; ++at)
+    {
+        // one small letter, and it is no macro's
+        if ( (text[at] >= 'a') &&
+             (text[at] <= 'z') )
+        {
+            return false;
+        }
+
+        joined = ( (joined) ||
+                   ( (at > 0u) &&
+                     (text[at] == '_') ) );
+    }
+
+    return joined;
 }
 
 /**
@@ -878,17 +924,19 @@ d_internal_declarator(
 }
 
 /**
- * @brief Names a function pointer parameter from its `(*name)`.
+ * @brief Names a parameter from the parenthesis its name stands in: a
+ *        function pointer's `(*name)`, or an array's or a function's by
+ *        reference, `(&name)[N]`.
  *
  * @param[in]     _b      the recognition in progress.
  * @param[in,out] _item   the parameter; named, or marked unnamed, when it is
  *                        one.
  * @param[in]     _paren  the parenthesis's index.
- * @retval true   when the parenthesis declares a function pointer.
+ * @retval true   when the parenthesis holds the parameter's declarator.
  * @retval false  when it does not.
  */
 static bool
-d_internal_param_fn_pointer(
+d_internal_param_in_parens(
     const struct dj_internal_build* _b,
     struct dj_syntax_item*          _item,
     uint32_t                        _paren
@@ -897,16 +945,30 @@ d_internal_param_fn_pointer(
     const uint32_t inner = d_internal_first_inner(_b,
                                                   _paren);
 
-    // a parenthesis that does not open with `*`
-    if ( (inner == D_SYNTAX_NONE) ||
-         (_b->tokens[inner].kind != D_TOKEN_STAR) )
+    // an empty parenthesis declares nothing
+    if (inner == D_SYNTAX_NONE)
     {
         return false;
     }
 
-    _item->name   = d_internal_inner_identifier(_b,
-                                                _paren);
-    _item->flags |= D_SYNTAX_ITEM_FLAG_FN_POINTER;
+    const int kind = _b->tokens[inner].kind;
+
+    // a parenthesis that opens with neither `*`, `&` nor `&&`
+    if ( (kind != D_TOKEN_STAR)  &&
+         (kind != D_TOKEN_AMP)   &&
+         (kind != D_TOKEN_AND) )
+    {
+        return false;
+    }
+
+    _item->name = d_internal_inner_identifier(_b,
+                                              _paren);
+
+    // a reference to an array or a function is no pointer
+    if (kind == D_TOKEN_STAR)
+    {
+        _item->flags |= D_SYNTAX_ITEM_FLAG_FN_POINTER;
+    }
 
     // `(*)` names nothing
     if (_item->name == D_SYNTAX_NONE)
@@ -923,10 +985,11 @@ d_internal_param_fn_pointer(
  * @param[in,out] _b  the recognition in progress.
  * @param[in]     _k  the item's index.
  *
- * `(void)` and `...` declare nothing; `void (*_fn)(int)` is named inside its
- * parenthesis; an array parameter is named before its brackets; and a last
- * identifier is a name only when a type is named before it, which is what tells
- * `T _x` from `const T`.
+ * `(void)` and `...` declare nothing; `void (*_fn)(int)` and `T (&_x)[N]` are
+ * named inside their parentheses; an array parameter is named before its
+ * brackets; and a last identifier is a name only when a type is named before
+ * it, which is what tells `T _x` from `const T`. The last part of a qualified
+ * name, `std::true_type`, is a type's, and names no parameter.
  */
 static void
 d_internal_classify_param(
@@ -976,11 +1039,11 @@ d_internal_classify_param(
 
         ++count;
 
-        // `(*name)` names a function pointer parameter
+        // `(*name)` and `(&name)` name the parameter inside
         if ( (token->kind == D_TOKEN_PAREN_OPEN) &&
-             (d_internal_param_fn_pointer(_b,
-                                          item,
-                                          at)) )
+             (d_internal_param_in_parens(_b,
+                                         item,
+                                         at)) )
         {
             return;
         }
@@ -1020,10 +1083,12 @@ d_internal_classify_param(
         return;
     }
 
-    // a named parameter: an identifier, not a tag, with a type before it
+    // a named parameter: an identifier, neither a tag nor the last part of a
+    // qualified name, with a type before it
     if ( (candidate != D_SYNTAX_NONE)                        &&
          (_b->tokens[candidate].kind == D_TOKEN_IDENTIFIER)  &&
          (!d_internal_is_tag_keyword(cand_prev))             &&
+         (cand_prev != D_TOKEN_SCOPE)                        &&
          (cand_specs >= 1u) )
     {
         item->name = candidate;
@@ -1045,7 +1110,9 @@ d_internal_classify_param(
  * @return `true` if the function returns `void` and not a pointer, `false`
  *         otherwise.
  *
- * A `void` among template arguments, `d_result<void> run()`, is none.
+ * A `void` among template arguments, `d_result<void> run()`, is none, and a
+ * macro's call that the head holds says nothing of the return
+ * (d_internal_head_call).
  */
 static bool
 d_internal_returns_void(
@@ -1063,6 +1130,7 @@ d_internal_returns_void(
     }
 
     const uint32_t scope = item->scope;
+    const uint32_t head  = _b->scratch[_k].head_name;
     bool           seen  = false;
     int            prev  = D_TOKEN_END;
     uint8_t        angle = 0u;
@@ -1080,6 +1148,18 @@ d_internal_returns_void(
         // trivia is passed over
         if (d_internal_is_trivia(&_b->tokens[at]))
         {
+            continue;
+        }
+
+        // a macro's call of the head's: on to its group, which the step
+        // passes
+        if (at == head)
+        {
+            at = d_internal_to_group(_b,
+                                     at,
+                                     scope,
+                                     end);
+
             continue;
         }
 
@@ -1109,6 +1189,145 @@ d_internal_returns_void(
     }
 
     return seen;
+}
+
+/**
+ * @brief Reports whether a token begins a value, where it begins a part of
+ *        what a parenthesis after a name holds.
+ *
+ * @param[in] _b      the recognition in progress.
+ * @param[in] _at     the token's index.
+ * @param[in] _close  the parenthesis's closing token index.
+ * @return `true` if no parameter can begin there, `false` if one can, a name
+ *         included, which may be a type's.
+ *
+ * Some tokens begin a value or a parameter by what follows. A bracket opens a
+ * lambda, unless a second opens an attribute. `this` names the object, unless
+ * a type after it declares one. `*`, `&` or a parenthesis begins a value,
+ * unless the whole is a declarator, as in `static Type (*table)(int)`, which a
+ * parenthesis or a bracket follows.
+ */
+static bool
+d_internal_begins_value(
+    const struct dj_internal_build* _b,
+    uint32_t                        _at,
+    uint32_t                        _close
+)
+{
+    const int next  = _b->tokens[_at + 1u].kind;
+    const int after = ((_close + 1u) < _b->count)
+                      ? _b->tokens[_close + 1u].kind
+                      : D_TOKEN_END;
+
+    // by the token, and by what follows where it begins either
+    switch (_b->tokens[_at].kind)
+    {
+        case D_TOKEN_NUMBER:         case D_TOKEN_CHARACTER:
+        case D_TOKEN_STRING:         case D_TOKEN_PLUS:
+        case D_TOKEN_MINUS:          case D_TOKEN_NOT:
+        case D_TOKEN_TILDE:          case D_TOKEN_INCREMENT:
+        case D_TOKEN_DECREMENT:      case D_TOKEN_BRACE_OPEN:
+        case D_TOKEN_KW_TRUE:        case D_TOKEN_KW_FALSE:
+        case D_TOKEN_KW_NULLPTR:     case D_TOKEN_KW_SIZEOF:
+        case D_TOKEN_KW_ALIGNOF:     case D_TOKEN_KW_NEW:
+        case D_TOKEN_KW_TYPEID:      case D_TOKEN_KW_NOEXCEPT:
+        case D_TOKEN_KW_STATIC_CAST: case D_TOKEN_KW_DYNAMIC_CAST:
+        case D_TOKEN_KW_CONST_CAST:  case D_TOKEN_KW_REINTERPRET_CAST:
+            return true;
+
+        case D_TOKEN_BRACKET_OPEN:
+            return (next != D_TOKEN_BRACKET_OPEN);
+
+        case D_TOKEN_KW_THIS:
+            return ( (next == D_TOKEN_PAREN_CLOSE)  ||
+                     (next == D_TOKEN_COMMA)        ||
+                     (next == D_TOKEN_ARROW) );
+
+        case D_TOKEN_STAR:
+        case D_TOKEN_AMP:
+        case D_TOKEN_PAREN_OPEN:
+            return ( (after != D_TOKEN_PAREN_OPEN) &&
+                     (after != D_TOKEN_BRACKET_OPEN) );
+
+        default:
+            return false;
+    }
+}
+
+/**
+ * @brief Reports whether a parenthesis after a name holds a value, so that
+ *        the name is an object's, built from it, and no function's.
+ *
+ * @param[in] _b      the recognition in progress.
+ * @param[in] _paren  the parenthesis's index.
+ * @return `true` when a value begins one of the parenthesis's parts, as in
+ *         `DEvent event(9, "x")` and `DEvent event(-1)`: a parameter begins
+ *         with its type. `false` otherwise, and for `DEvent event(x)`, which
+ *         reads as either.
+ *
+ * A comma among template arguments parts nothing: `std::array<int, 4> _a` is
+ * one parameter. A `<` that nothing closes opened no arguments but compared,
+ * and then what follows its commas counts after all.
+ */
+static bool
+d_internal_holds_value(
+    const struct dj_internal_build* _b,
+    uint32_t                        _paren
+)
+{
+    const uint32_t end       = _b->groups->match[_paren];
+    bool           fresh     = true;
+    bool           among     = false;
+    int            prev_kind = D_TOKEN_END;
+    uint8_t        angle     = 0u;
+
+    // a parenthesis that never closed holds nothing to read
+    if (end == D_SYNTAX_NONE)
+    {
+        return false;
+    }
+
+    // each part's first token
+    for (uint32_t at = _paren + 1u;
+         at < end;
+         at = d_internal_next_child(_b,
+                                    at,
+                                    _paren,
+                                    end))
+    {
+        const int kind = _b->tokens[at].kind;
+
+        // a comment or a directive begins no part
+        if (d_internal_is_trivia(&_b->tokens[at]))
+        {
+            continue;
+        }
+
+        const bool value = ( (fresh) &&
+                             (d_internal_begins_value(_b,
+                                                      at,
+                                                      end)) );
+
+        fresh = (kind == D_TOKEN_COMMA);
+
+        // among template arguments, or what reads as them so far
+        if (d_internal_angle_step(kind,
+                                  prev_kind,
+                                  &angle))
+        {
+            among = ( (among) ||
+                      (value) );
+        }
+        else if (value)
+        {
+            return true;
+        }
+
+        prev_kind = kind;
+    }
+
+    return ( (among) &&
+             (angle > 0u) );
 }
 
 /**
@@ -1240,6 +1459,18 @@ d_internal_classify(
         {
             item->flags |= D_SYNTAX_ITEM_FLAG_HIDES_TAG;
         }
+
+        return;
+    }
+
+    // an object built from values, `DEvent event(9, "x")`
+    if ( (scratch->fn_params != D_SYNTAX_NONE)  &&
+         (!scratch->macro_head)                 &&
+         (d_internal_holds_value(_b,
+                                 scratch->fn_params)) )
+    {
+        item->kind = D_SYNTAX_ITEM_DECLARATION;
+        item->name = scratch->fn_name;
 
         return;
     }
@@ -1770,7 +2001,8 @@ d_internal_note_head(
 }
 
 /**
- * @brief Passes over a macro's call that belongs to a template head.
+ * @brief Passes over a macro's call that belongs to a head: a template's, or
+ *        a function's own.
  *
  * @param[in,out] _b   the recognition in progress.
  * @param[in]     _k   the item's index.
@@ -1784,6 +2016,10 @@ d_internal_note_head(
  * The candidate is then dropped, so that the child is read as if the call
  * were not there. A name whose parentheses something else follows
  * directly, a templated constructor's `D_NOEXCEPT_IF(x)`, keeps them.
+ *   A name in capitals, wherever it stands before the function's, is taken so
+ * too: an attribute's macro, `D_FORMAT_PRINTF(2, 3) int d_run(int _a)`. A
+ * second name in capitals does not take its place, since a function that a
+ * macro names, `int D_NAME(run)(int _a)`, may have such an attribute after it.
  */
 static void
 d_internal_head_call(
@@ -1794,9 +2030,14 @@ d_internal_head_call(
 {
     struct dj_internal_scratch* const scratch = &_b->scratch[_k];
 
-    if ( (!scratch->head_call)                  ||
-         (scratch->fn_params == D_SYNTAX_NONE)  ||
-         (scratch->prev == D_SYNTAX_NONE) )
+    // no call to pass over
+    if ( (scratch->fn_params == D_SYNTAX_NONE)  ||
+         (scratch->prev == D_SYNTAX_NONE)       ||
+         ( (!scratch->head_call) &&
+           ( (!d_internal_in_capitals(_b,
+                                      scratch->fn_name)) ||
+             (d_internal_in_capitals(_b,
+                                     scratch->prev)) ) ) )
     {
         return;
     }
@@ -1828,6 +2069,52 @@ d_internal_head_call(
 }
 
 /**
+ * @brief Finds the parameter list of a function named in parentheses, as
+ *        `(min)()` is where `min` may be a macro.
+ *
+ * @param[in] _b        the recognition in progress.
+ * @param[in] _s        the scope being walked.
+ * @param[in] _scratch  the item's scratch.
+ * @param[in] _at       the first parenthesis's token index.
+ * @return the second parenthesis's token index, when the first holds one name
+ *         alone and the item is a declaration; D_SYNTAX_NONE otherwise. A
+ *         macro's call that names a function, `D_NAME(run)(int _a)`, is no
+ *         such name.
+ */
+static uint32_t
+d_internal_name_in_parens(
+    const struct dj_internal_build*   _b,
+    const struct dj_internal_scope*   _s,
+    const struct dj_internal_scratch* _scratch,
+    uint32_t                          _at
+)
+{
+    const uint32_t inner = d_internal_first_inner(_b,
+                                                  _at);
+    const uint32_t next  = d_internal_next_child(_b,
+                                                 _at,
+                                                 _s->opener,
+                                                 _s->end);
+
+    // a declaration's own scope, and one name between the parentheses
+    if ( ( (_s->mode != D_INTERNAL_MODE_FILE) &&
+           (_s->mode != D_INTERNAL_MODE_MEMBERS) )       ||
+         (_scratch->operator_at != D_SYNTAX_NONE)        ||
+         (inner == D_SYNTAX_NONE)                        ||
+         (_b->tokens[inner].kind != D_TOKEN_IDENTIFIER)  ||
+         (inner + 1u != _b->groups->match[_at])          ||
+         (d_internal_in_capitals(_b,
+                                 _scratch->prev)) )
+    {
+        return D_SYNTAX_NONE;
+    }
+
+    return ( (next < _s->end) &&
+             (_b->tokens[next].kind == D_TOKEN_PAREN_OPEN) ) ? next
+                                                             : D_SYNTAX_NONE;
+}
+
+/**
  * @brief Notes a parenthesis that may be a function's parameter list.
  *
  * @param[in]     _b        the recognition in progress.
@@ -1846,6 +2133,13 @@ d_internal_note_params(
 {
     const int prev_kind = _b->tokens[_scratch->prev].kind;
 
+    // `(min)()`: a function named in parentheses, so that no macro of its
+    // name is called
+    const uint32_t named = d_internal_name_in_parens(_b,
+                                                     _s,
+                                                     _scratch,
+                                                     _at);
+
     // after `operator`: its parameters, unless they are its name
     if (_scratch->operator_at != D_SYNTAX_NONE)
     {
@@ -1861,10 +2155,18 @@ d_internal_note_params(
             _scratch->fn_name   = _scratch->operator_at;
         }
     }
+    else if (named != D_SYNTAX_NONE)
+    {
+        _scratch->fn_params = named;
+        _scratch->fn_name   = d_internal_first_inner(_b,
+                                                     _at);
+        _scratch->fn_seen   = (uint16_t)(_scratch->seen + 2u);
+    }
     else if (prev_kind == D_TOKEN_IDENTIFIER)
     {
         // a name with nothing before it heads a macro invocation, except
-        // in a class, where it heads a constructor
+        // in a class, where it heads a constructor, unless it is spelled as
+        // a macro is
         _scratch->fn_params  = _at;
         _scratch->fn_name    = _scratch->prev;
         _scratch->fn_seen    = (uint16_t)(_scratch->seen + 1u);
@@ -1873,7 +2175,9 @@ d_internal_note_params(
               (_scratch->seen == _scratch->head_seen + 1u) ) ? 1u : 0u;
         _scratch->macro_head =
             ( (_scratch->seen == 1u) &&
-              (_s->mode != D_INTERNAL_MODE_MEMBERS) ) ? 1u : 0u;
+              ( (_s->mode != D_INTERNAL_MODE_MEMBERS) ||
+                (d_internal_in_capitals(_b,
+                                        _scratch->prev)) ) ) ? 1u : 0u;
     }
 
     return;
@@ -1955,7 +2259,7 @@ d_internal_note(
          (scratch->seen == 1u)     &&
          (_b->tokens[_b->out->items[_k].first].kind == D_TOKEN_KW_EXTERN) )
     {
-        scratch->linkage = 1u;
+        scratch->linkage = 2u;
     }
 
     // an operator's name begins here
@@ -2049,9 +2353,13 @@ d_internal_brace(
     const bool                        block   =
         (_s->mode == D_INTERNAL_MODE_BLOCK);
 
-    // an `extern "C"` block or a namespace, whose contents are at its level
+    // an `extern "C"` block or a namespace, whose contents are at its level;
+    // the brace of `extern "C" int d_run(void) { }` is its function's
     if ( (!block) &&
-         (scratch->linkage) )
+         ( (scratch->linkage == 1u) ||
+           ( (scratch->linkage == 2u)               &&
+             (scratch->fn_params == D_SYNTAX_NONE)  &&
+             (scratch->struct_at == D_SYNTAX_NONE) ) ) )
     {
         item->kind = D_SYNTAX_ITEM_BLOCK;
         item->body = _at;
@@ -2113,10 +2421,14 @@ d_internal_brace(
         return;
     }
 
-    // `D_FOREACH(x) { }`: a macro invocation with a braced body
-    if ( (block)                &&
-         (scratch->macro_head)  &&
-         (scratch->prev == scratch->fn_params) )
+    // `D_FOREACH(x) { }`: a macro invocation with a braced body; and
+    // `D_TRY { }`, a macro that takes no arguments
+    if ( (block) &&
+         ( ( (scratch->macro_head) &&
+             (scratch->prev == scratch->fn_params) ) ||
+           ( (scratch->seen == 1u) &&
+             (d_internal_in_capitals(_b,
+                                     scratch->prev)) ) ) )
     {
         item->statement = D_SYNTAX_STMT_MACRO;
         item->body      = _at;

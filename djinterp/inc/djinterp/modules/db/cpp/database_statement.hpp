@@ -27,7 +27,9 @@
 *                       statement_face::statement_connection() returns it
 *     utc_offset        what follows a point in time bound as text: "+00:00"
 *                       where the database reads an offset, "" where it reads
-*                       a UTC date and time as it is
+*                       a UTC date and time as it is; not read where the
+*                       statement's class binds one itself, by a member
+*                       bind_time_point, as Neo4j's does
 *     connection_lost   static, noexcept: whether a result means the database
 *                       dropped the connection
 *     fail              static: the failure for a failed call, given the
@@ -84,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_statement.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -107,7 +109,7 @@ TABLE OF CONTENTS
     2.  Definitions
     3.  Streams' definitions
     4.  Operations that do not block
-         1.  internal::statement_steps
+         1.  statement_steps
 */
 
 #ifndef DJINTERP_DB_DATABASE_STATEMENT_HPP
@@ -119,6 +121,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <chrono>       // std::chrono::system_clock
 #include <cstddef>      // std::size_t
 #include <memory>       // std::shared_ptr, std::unique_ptr
 #include <optional>     // std::optional
@@ -171,10 +174,11 @@ NS_INTERNAL
         session() noexcept;
 
         session(
-            const session&
+            const session& _other
         ) = delete;
+
         session& operator=(
-            const session&
+            const session& _other
         ) = delete;
 
         /**
@@ -196,6 +200,7 @@ NS_INTERNAL
         void withdraw(
             void* _statement
         ) noexcept;
+
         void close_all() noexcept;
 
         // state - the rows the latest statement changed, as each run
@@ -204,9 +209,13 @@ NS_INTERNAL
         void record(
             re_std::int64_t _changes
         ) noexcept;
+
         re_std::int64_t changes() const noexcept;
+
         void mark_lost() noexcept;
+
         bool lost() const noexcept;
+
         void renew() noexcept;
 
         // holding - hold names the stream whose run holds the connection,
@@ -218,10 +227,13 @@ NS_INTERNAL
             const void* _stream,
             int         _busy_code
         ) noexcept;
+
         void release(
             const void* _stream
         ) noexcept;
+
         const void* holder() const noexcept;
+
         int busy_code() const noexcept;
 
     private:
@@ -274,6 +286,7 @@ class DBufferedResultSet : public DResultSet<DBufferedResultSet>
 public:
     // construction - empty, or holding the rows a layer filled
     DBufferedResultSet() noexcept;
+
     explicit
     DBufferedResultSet(
         face::DRows&& _rows
@@ -284,15 +297,20 @@ public:
     DBufferedResultSet(
         DBufferedResultSet&& _other
     ) noexcept;
+
     DBufferedResultSet& operator=(
         DBufferedResultSet&& _other
     ) noexcept;
 
     // navigation - each moves the cursor and answers whether it is on a row
     bool next() noexcept;
+
     bool previous() noexcept;
+
     bool first() noexcept;
+
     bool last() noexcept;
+
     bool absolute(
         re_std::int64_t _row
     ) noexcept;
@@ -301,40 +319,52 @@ public:
     // column that is not there; column_index finds a name exactly, or
     // failing that without ASCII case, or answers D_DB_NOT_FOUND
     std::size_t column_count() const noexcept;
+
     std::string column_name(
         std::size_t _index
     ) const;
+
     DFieldType column_type(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::size_t> column_index(
         const std::string& _name
     ) const;
+
     re_std::int64_t row_count() const noexcept;
+
     re_std::int64_t current_row() const noexcept;
 
     // values by column index - the current row's, as the class describes
     DValue get_value(
         std::size_t _index
     ) const;
+
     bool is_null(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<bool>> get_bool(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<double>> get_double(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<std::string>> get_string(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         std::size_t _index
     ) const;
@@ -343,24 +373,31 @@ public:
     DValue get_value(
         const std::string& _name
     ) const;
+
     bool is_null(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<bool>> get_bool(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<double>> get_double(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<std::string>> get_string(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         const std::string& _name
     ) const;
@@ -404,10 +441,12 @@ private:
     void m_require_row(
         const char* _caller
     ) const;
+
     const struct dj_db_value& m_value(
         std::size_t _index,
         const char* _caller
     ) const;
+
     std::size_t m_index(
         const std::string& _name,
         const char*        _caller
@@ -481,25 +520,32 @@ public:
     ~DStreamingResultSet();
 
     DStreamingResultSet(
-        const DStreamingResultSet&
+        const DStreamingResultSet& _other
     ) = delete;
+
     DStreamingResultSet& operator=(
-        const DStreamingResultSet&
+        const DStreamingResultSet& _other
     ) = delete;
+
     DStreamingResultSet(
-        DStreamingResultSet&&
+        DStreamingResultSet&& _other
     ) = delete;
+
     DStreamingResultSet& operator=(
-        DStreamingResultSet&&
+        DStreamingResultSet&& _other
     ) = delete;
 
     // navigation - each answers whether the cursor is on a row; false, its
     // failure in last_failure(), on a closed stream, and as the class
     // describes for a move backward or a page that fails
     bool next();
+
     bool previous();
+
     bool first();
+
     bool last();
+
     bool absolute(
         re_std::int64_t _row
     );
@@ -509,16 +555,21 @@ public:
     // from 0 across pages, -1 before the first row and row_count() after the
     // last
     std::size_t column_count() const noexcept;
+
     std::string column_name(
         std::size_t _index
     ) const;
+
     DFieldType column_type(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::size_t> column_index(
         const std::string& _name
     ) const;
+
     re_std::int64_t row_count() const noexcept;
+
     re_std::int64_t current_row() const noexcept;
 
     // values by column index and by name - the current row's, as
@@ -526,48 +577,63 @@ public:
     DValue get_value(
         std::size_t _index
     ) const;
+
     bool is_null(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<bool>> get_bool(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<double>> get_double(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<std::string>> get_string(
         std::size_t _index
     ) const;
+
     D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         std::size_t _index
     ) const;
+
     DValue get_value(
         const std::string& _name
     ) const;
+
     bool is_null(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<bool>> get_bool(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<re_std::int32_t>> get_int(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<re_std::int64_t>> get_long(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<double>> get_double(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<std::string>> get_string(
         const std::string& _name
     ) const;
+
     D_NODISCARD DResult<std::optional<std::vector<re_std::uint8_t>>> get_binary(
         const std::string& _name
     ) const;
@@ -576,6 +642,7 @@ public:
     // every row after the cursor, read to the run's end, the cursor after
     // the last
     DRow get_current_row() const;
+
     D_NODISCARD DResult<DResultRows> get_all_rows();
 
     /**
@@ -592,8 +659,11 @@ public:
     // failed; the page held, for reading values exactly as the layer holds
     // them
     bool is_open() const noexcept;
+
     bool is_ended() const noexcept;
+
     const std::optional<DFailure>& last_failure() const noexcept;
+
     const DBufferedResultSet& page() const noexcept;
 
 private:
@@ -624,9 +694,11 @@ private:
     bool m_begin_move(
         const char* _operation
     );
+
     bool m_backward(
         const char* _operation
     );
+
     bool m_failed(
         DFailure _failure
     ) noexcept;
@@ -690,16 +762,19 @@ public:
     ~DPreparedStatement();
 
     DPreparedStatement(
-        const DPreparedStatement&
+        const DPreparedStatement& _other
     ) = delete;
+
     DPreparedStatement& operator=(
-        const DPreparedStatement&
+        const DPreparedStatement& _other
     ) = delete;
+
     DPreparedStatement(
-        DPreparedStatement&&
+        DPreparedStatement&& _other
     ) = delete;
+
     DPreparedStatement& operator=(
-        DPreparedStatement&&
+        DPreparedStatement&& _other
     ) = delete;
 
     // binding by index - each returns a query failure for a parameter the
@@ -709,26 +784,32 @@ public:
     D_NODISCARD DResult<void> bind_null(
         std::size_t _index
     );
+
     D_NODISCARD DResult<void> bind_bool(
         std::size_t _index,
         bool        _value
     );
+
     D_NODISCARD DResult<void> bind_int(
         std::size_t     _index,
         re_std::int32_t _value
     );
+
     D_NODISCARD DResult<void> bind_long(
         std::size_t     _index,
         re_std::int64_t _value
     );
+
     D_NODISCARD DResult<void> bind_double(
         std::size_t _index,
         double      _value
     );
+
     D_NODISCARD DResult<void> bind_string(
         std::size_t        _index,
         const std::string& _value
     );
+
     D_NODISCARD DResult<void> bind_binary(
         std::size_t                         _index,
         const std::vector<re_std::uint8_t>& _value
@@ -736,11 +817,12 @@ public:
 
     /**
      * @brief Binds a value of any of value's types: NULL, a boolean, an
-     *        integer, a double, text, bytes, or a point in time, as text.
+     *        integer, a double, text, bytes, or a point in time.
      *
      * @note A point in time is bound as value_to_string writes it, its UTC
      *       date and time, followed by the layer's utc_offset: "+00:00" for
-     *       PostgreSQL, nothing for SQLite, MariaDB and MySQL. A MySQL or
+     *       PostgreSQL, nothing for SQLite, MariaDB and MySQL. Neo4j's
+     *       statement binds it as one, a ZONED DATETIME in UTC. A MySQL or
      *       MariaDB TIMESTAMP column reads it in the session's time zone, so
      *       a program that stores points in time there sets time_zone to
      *       '+00:00' first.
@@ -760,8 +842,8 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<std::size_t> parameter_index(
         const std::string& _name
     ) const;
@@ -769,8 +851,8 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<void> bind_null(
         const std::string& _name
     );
@@ -778,8 +860,8 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<void> bind_bool(
         const std::string& _name,
         bool               _value
@@ -788,8 +870,8 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<void> bind_int(
         const std::string& _name,
         re_std::int32_t    _value
@@ -798,8 +880,8 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<void> bind_long(
         const std::string& _name,
         re_std::int64_t    _value
@@ -808,8 +890,8 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<void> bind_double(
         const std::string& _name,
         double             _value
@@ -818,8 +900,8 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<void> bind_string(
         const std::string& _name,
         const std::string& _value
@@ -828,8 +910,8 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<void> bind_binary(
         const std::string&                  _name,
         const std::vector<re_std::uint8_t>& _value
@@ -838,11 +920,11 @@ public:
     template<typename Face = statement_face,
              typename      = decltype(std::declval<const Face&>().
                                  parameter_index(
-                                     std::declval<face::DStringArg>(),
-                                     std::declval<std::size_t&>()))>
+                                          std::declval<face::DStringArg>(),
+                                          std::declval<std::size_t&>()))>
     D_NODISCARD DResult<void> bind_value(
-        const std::string&  _name,
-        const DValue&       _value
+        const std::string& _name,
+        const DValue&      _value
     );
 
     /**
@@ -891,6 +973,7 @@ public:
     // as execute_query_async runs it: operations whose result() is the
     // count, and nothing
     DAsyncOperation<re_std::int64_t> execute_update_async();
+
     DAsyncOperation<void> execute_async();
 
     /**
@@ -913,8 +996,8 @@ public:
      *         fails; a connection failure when the database dropped the
      *         connection.
      */
-    D_NODISCARD DResult<std::unique_ptr<DStreamingResultSet<Layer>>>
-    execute_stream(
+    D_NODISCARD
+    DResult<std::unique_ptr<DStreamingResultSet<Layer>>> execute_stream(
         std::size_t _page_size = stream_page_size
     );
 
@@ -942,6 +1025,7 @@ public:
     // again, and fails as binding does; reset does nothing, every run
     // starting from the beginning and leaving the statement ready
     D_NODISCARD DResult<void> clear_parameters();
+
     void reset() noexcept;
 
     /**
@@ -954,6 +1038,7 @@ public:
     // state and handle - whether the statement is still open, and the
     // layer's own statement, for its calls, NULL once closed
     bool is_open() const noexcept;
+
     auto get_native_handle() const noexcept;
 
 private:
@@ -978,9 +1063,11 @@ private:
     DResult<void> m_require_free(
         const char* _operation
     ) const;
+
     DResult<void> m_require_unstreamed(
         const char* _operation
     ) const;
+
     DResult<void> m_require_bindable(
         const char* _operation
     ) const;
@@ -1010,6 +1097,18 @@ private:
 
 // 3.2    Definitions
 //------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // bind_time_point_t
+    //   type: the call by which a statement's class binds a point in time as
+    // one, where it can, rather than as text.
+    template<typename Face>
+    using bind_time_point_t = decltype(std::declval<Face&>().bind_time_point(
+        std::declval<std::size_t>(),
+        std::declval<std::chrono::system_clock::time_point>()));
+
+NS_END  // internal
+
 // DPreparedStatement's members, which every vendor instantiates for its
 // layer; each vendor's source instantiates its own explicitly, and its
 // header declares that instantiation extern.
@@ -1029,7 +1128,8 @@ DPreparedStatement<Layer>::DPreparedStatement(
       m_stream(nullptr),
       m_operation(nullptr)
 {
-    m_session->enroll(this, &DPreparedStatement::m_close_from_session);
+    m_session->enroll(this,
+                      &DPreparedStatement::m_close_from_session);
 }
 
 /*
@@ -1039,14 +1139,16 @@ can reach it while the member finalizes it; its stream, if it has one, ends
 before the statement it reads goes.
 */
 template<typename Layer>
-DPreparedStatement<Layer>::~DPreparedStatement()
+DPreparedStatement<Layer>::
+~DPreparedStatement()
 {
     m_session->withdraw(this);
     m_end_stream();
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::bind_null(
+DResult<void>
+DPreparedStatement<Layer>::bind_null(
     std::size_t _index
 )
 {
@@ -1058,11 +1160,13 @@ DResult<void> DPreparedStatement<Layer>::bind_null(
         return ready;
     }
 
-    return m_check(m_statement.bind_null(_index), "bind_null");
+    return m_check(m_statement.bind_null(_index),
+                   "bind_null");
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::bind_bool(
+DResult<void>
+DPreparedStatement<Layer>::bind_bool(
     std::size_t _index,
     bool        _value
 )
@@ -1075,11 +1179,14 @@ DResult<void> DPreparedStatement<Layer>::bind_bool(
         return ready;
     }
 
-    return m_check(m_statement.bind_bool(_index, _value), "bind_bool");
+    return m_check(m_statement.bind_bool(_index,
+                                         _value),
+                   "bind_bool");
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::bind_int(
+DResult<void>
+DPreparedStatement<Layer>::bind_int(
     std::size_t     _index,
     re_std::int32_t _value
 )
@@ -1092,11 +1199,14 @@ DResult<void> DPreparedStatement<Layer>::bind_int(
         return ready;
     }
 
-    return m_check(m_statement.bind_int64(_index, _value), "bind_int");
+    return m_check(m_statement.bind_int64(_index,
+                                          _value),
+                   "bind_int");
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::bind_long(
+DResult<void>
+DPreparedStatement<Layer>::bind_long(
     std::size_t     _index,
     re_std::int64_t _value
 )
@@ -1109,11 +1219,14 @@ DResult<void> DPreparedStatement<Layer>::bind_long(
         return ready;
     }
 
-    return m_check(m_statement.bind_int64(_index, _value), "bind_long");
+    return m_check(m_statement.bind_int64(_index,
+                                          _value),
+                   "bind_long");
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::bind_double(
+DResult<void>
+DPreparedStatement<Layer>::bind_double(
     std::size_t _index,
     double      _value
 )
@@ -1126,7 +1239,9 @@ DResult<void> DPreparedStatement<Layer>::bind_double(
         return ready;
     }
 
-    return m_check(m_statement.bind_double(_index, _value), "bind_double");
+    return m_check(m_statement.bind_double(_index,
+                                           _value),
+                   "bind_double");
 }
 
 /*
@@ -1136,7 +1251,8 @@ bind less than the caller gave; the text is refused instead, the way to bind
 such bytes named in the message.
 */
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::bind_string(
+DResult<void>
+DPreparedStatement<Layer>::bind_string(
     std::size_t        _index,
     const std::string& _value
 )
@@ -1158,7 +1274,8 @@ DResult<void> DPreparedStatement<Layer>::bind_string(
                               "which only bind_binary can bind");
     }
 
-    return m_check(m_statement.bind_text(_index, _value.c_str()),
+    return m_check(m_statement.bind_text(_index,
+                                         _value.c_str()),
                    "bind_string");
 }
 
@@ -1168,7 +1285,8 @@ DPreparedStatement::bind_binary
 an empty BLOB needs a pointer to no bytes, so one is supplied.
 */
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::bind_binary(
+DResult<void>
+DPreparedStatement<Layer>::bind_binary(
     std::size_t                         _index,
     const std::vector<re_std::uint8_t>& _value
 )
@@ -1196,13 +1314,14 @@ DPreparedStatement::bind_value
 so that what is bound is what the utilities write and read back.
 */
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::bind_value(
+DResult<void>
+DPreparedStatement<Layer>::bind_value(
     std::size_t   _index,
     const DValue& _value
 )
 {
     return std::visit(
-        [this, _index, &_value](const auto& _held) -> DResult<void>
+        [this, _index](const auto& _held) -> DResult<void>
         {
             using held_type = std::decay_t<decltype(_held)>;
 
@@ -1213,33 +1332,54 @@ DResult<void> DPreparedStatement<Layer>::bind_value(
             }
             else if constexpr (std::is_same_v<held_type, bool>)
             {
-                return bind_bool(_index, _held);
+                return bind_bool(_index,
+                                 _held);
             }
             else if constexpr (std::is_same_v<held_type, re_std::int32_t>)
             {
-                return bind_int(_index, _held);
+                return bind_int(_index,
+                                _held);
             }
             else if constexpr (std::is_same_v<held_type, re_std::int64_t>)
             {
-                return bind_long(_index, _held);
+                return bind_long(_index,
+                                 _held);
             }
             else if constexpr (std::is_same_v<held_type, double>)
             {
-                return bind_double(_index, _held);
+                return bind_double(_index,
+                                   _held);
             }
             else if constexpr (std::is_same_v<held_type, std::string>)
             {
-                return bind_string(_index, _held);
+                return bind_string(_index,
+                                   _held);
             }
             else if constexpr (std::is_same_v<held_type,
                                               std::vector<re_std::uint8_t>>)
             {
-                return bind_binary(_index, _held);
+                return bind_binary(_index,
+                                   _held);
+            }
+            else if constexpr (is_detected_v<internal::bind_time_point_t,
+                                             statement_face>)
+            {
+                DResult<void> ready = m_require_bindable("bind_value");
+
+                // an open statement, whose stream is not being read
+                if (!ready)
+                {
+                    return ready;
+                }
+
+                return m_check(m_statement.bind_time_point(_index,
+                                                           _held),
+                               "bind_value");
             }
             else
             {
                 return bind_string(_index,
-                                   value_to_string(_value) +
+                                   value_to_string(DValue(_held)) +
                                        Layer::utc_offset);
             }
         },
@@ -1249,7 +1389,8 @@ DResult<void> DPreparedStatement<Layer>::bind_value(
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<std::size_t> DPreparedStatement<Layer>::parameter_index(
+DResult<std::size_t>
+DPreparedStatement<Layer>::parameter_index(
     const std::string& _name
 ) const
 {
@@ -1262,7 +1403,8 @@ DResult<std::size_t> DPreparedStatement<Layer>::parameter_index(
         return internal::fail(std::move(opened.error()));
     }
 
-    const int result = m_statement.parameter_index(_name.c_str(), index);
+    const int result = m_statement.parameter_index(_name.c_str(),
+                                                   index);
 
     // a name no parameter has is the caller's to hear of by name
     if (result == D_DB_NOT_FOUND)
@@ -1273,7 +1415,8 @@ DResult<std::size_t> DPreparedStatement<Layer>::parameter_index(
                               "parameter named " + _name);
     }
 
-    DResult<void> checked = m_check(result, "parameter_index");
+    DResult<void> checked = m_check(result,
+                                    "parameter_index");
 
     // any other result is the layer's failure
     if (!checked)
@@ -1287,7 +1430,8 @@ DResult<std::size_t> DPreparedStatement<Layer>::parameter_index(
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<void> DPreparedStatement<Layer>::bind_null(
+DResult<void>
+DPreparedStatement<Layer>::bind_null(
     const std::string& _name
 )
 {
@@ -1305,7 +1449,8 @@ DResult<void> DPreparedStatement<Layer>::bind_null(
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<void> DPreparedStatement<Layer>::bind_bool(
+DResult<void>
+DPreparedStatement<Layer>::bind_bool(
     const std::string& _name,
     bool               _value
 )
@@ -1318,13 +1463,15 @@ DResult<void> DPreparedStatement<Layer>::bind_bool(
         return internal::fail(std::move(index.error()));
     }
 
-    return bind_bool(*index, _value);
+    return bind_bool(*index,
+                     _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<void> DPreparedStatement<Layer>::bind_int(
+DResult<void>
+DPreparedStatement<Layer>::bind_int(
     const std::string& _name,
     re_std::int32_t    _value
 )
@@ -1337,13 +1484,15 @@ DResult<void> DPreparedStatement<Layer>::bind_int(
         return internal::fail(std::move(index.error()));
     }
 
-    return bind_int(*index, _value);
+    return bind_int(*index,
+                    _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<void> DPreparedStatement<Layer>::bind_long(
+DResult<void>
+DPreparedStatement<Layer>::bind_long(
     const std::string& _name,
     re_std::int64_t    _value
 )
@@ -1356,13 +1505,15 @@ DResult<void> DPreparedStatement<Layer>::bind_long(
         return internal::fail(std::move(index.error()));
     }
 
-    return bind_long(*index, _value);
+    return bind_long(*index,
+                     _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<void> DPreparedStatement<Layer>::bind_double(
+DResult<void>
+DPreparedStatement<Layer>::bind_double(
     const std::string& _name,
     double             _value
 )
@@ -1375,13 +1526,15 @@ DResult<void> DPreparedStatement<Layer>::bind_double(
         return internal::fail(std::move(index.error()));
     }
 
-    return bind_double(*index, _value);
+    return bind_double(*index,
+                       _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<void> DPreparedStatement<Layer>::bind_string(
+DResult<void>
+DPreparedStatement<Layer>::bind_string(
     const std::string& _name,
     const std::string& _value
 )
@@ -1394,13 +1547,15 @@ DResult<void> DPreparedStatement<Layer>::bind_string(
         return internal::fail(std::move(index.error()));
     }
 
-    return bind_string(*index, _value);
+    return bind_string(*index,
+                       _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<void> DPreparedStatement<Layer>::bind_binary(
+DResult<void>
+DPreparedStatement<Layer>::bind_binary(
     const std::string&                  _name,
     const std::vector<re_std::uint8_t>& _value
 )
@@ -1413,15 +1568,17 @@ DResult<void> DPreparedStatement<Layer>::bind_binary(
         return internal::fail(std::move(index.error()));
     }
 
-    return bind_binary(*index, _value);
+    return bind_binary(*index,
+                       _value);
 }
 
 template<typename Layer>
 template<typename Face,
          typename>
-DResult<void> DPreparedStatement<Layer>::bind_value(
-    const std::string&  _name,
-    const DValue&       _value
+DResult<void>
+DPreparedStatement<Layer>::bind_value(
+    const std::string& _name,
+    const DValue&      _value
 )
 {
     DResult<std::size_t> index = parameter_index(_name);
@@ -1432,7 +1589,8 @@ DResult<void> DPreparedStatement<Layer>::bind_value(
         return internal::fail(std::move(index.error()));
     }
 
-    return bind_value(*index, _value);
+    return bind_value(*index,
+                      _value);
 }
 
 /*
@@ -1441,7 +1599,8 @@ DPreparedStatement::execute_query
 other's; the rows are read whole.
 */
 template<typename Layer>
-DResult<DBufferedResultSet> DPreparedStatement<Layer>::execute_query()
+DResult<DBufferedResultSet>
+DPreparedStatement<Layer>::execute_query()
 {
     face::DRows     found;
     DResult<void> ready = m_require_open("execute_query");
@@ -1461,7 +1620,8 @@ DResult<DBufferedResultSet> DPreparedStatement<Layer>::execute_query()
         return internal::fail(std::move(ready.error()));
     }
 
-    ready = m_check(m_statement.execute_query(found), "execute_query");
+    ready = m_check(m_statement.execute_query(found),
+                    "execute_query");
 
     // the run failed
     if (!ready)
@@ -1479,7 +1639,8 @@ get_affected_rows() answers for the latest statement run on it, however it
 ran.
 */
 template<typename Layer>
-DResult<re_std::int64_t> DPreparedStatement<Layer>::execute_update()
+DResult<re_std::int64_t>
+DPreparedStatement<Layer>::execute_update()
 {
     re_std::int64_t changes = 0;
     DResult<void>   ready   = m_require_open("execute_update");
@@ -1499,7 +1660,8 @@ DResult<re_std::int64_t> DPreparedStatement<Layer>::execute_update()
         return internal::fail(std::move(ready.error()));
     }
 
-    ready = m_check(m_statement.execute_update(changes), "execute_update");
+    ready = m_check(m_statement.execute_update(changes),
+                    "execute_update");
 
     // the run failed
     if (!ready)
@@ -1513,7 +1675,8 @@ DResult<re_std::int64_t> DPreparedStatement<Layer>::execute_update()
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::execute()
+DResult<void>
+DPreparedStatement<Layer>::execute()
 {
     re_std::int64_t changes = 0;
     DResult<void>   ready   = m_require_open("execute");
@@ -1533,7 +1696,8 @@ DResult<void> DPreparedStatement<Layer>::execute()
         return ready;
     }
 
-    ready = m_check(m_statement.execute_update(changes), "execute");
+    ready = m_check(m_statement.execute_update(changes),
+                    "execute");
 
     // the run, counted where it ran
     if (ready)
@@ -1582,7 +1746,8 @@ DPreparedStatement<Layer>::execute_stream(
         return internal::fail(std::move(ready.error()));
     }
 
-    ready = m_check(m_statement.open_cursor(), "execute_stream");
+    ready = m_check(m_statement.open_cursor(),
+                    "execute_stream");
 
     // the run could not begin
     if (!ready)
@@ -1591,14 +1756,16 @@ DPreparedStatement<Layer>::execute_stream(
     }
 
     std::unique_ptr<DStreamingResultSet<Layer>> made(
-        new DStreamingResultSet<Layer>(*this, _page_size));
+        new DStreamingResultSet<Layer>(*this,
+                                       _page_size));
 
     m_stream = made.get();
 
     // the run holds the connection, where the layer's runs do
     if constexpr (Layer::holds_connection)
     {
-        m_session->hold(m_stream, Layer::busy_code);
+        m_session->hold(m_stream,
+                        Layer::busy_code);
     }
 
     DResult<DBufferedResultSet> first = made->m_fetch("execute_stream");
@@ -1639,7 +1806,8 @@ DPreparedStatement<Layer>::stream(
 }
 
 template<typename Layer>
-DResult<std::size_t> DPreparedStatement<Layer>::parameter_count() const
+DResult<std::size_t>
+DPreparedStatement<Layer>::parameter_count() const
 {
     DResult<void> opened = m_require_open("parameter_count");
 
@@ -1653,7 +1821,8 @@ DResult<std::size_t> DPreparedStatement<Layer>::parameter_count() const
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::clear_parameters()
+DResult<void>
+DPreparedStatement<Layer>::clear_parameters()
 {
     DResult<void> ready = m_require_bindable("clear_parameters");
 
@@ -1663,17 +1832,20 @@ DResult<void> DPreparedStatement<Layer>::clear_parameters()
         return ready;
     }
 
-    return m_check(m_statement.clear_bindings(), "clear_parameters");
+    return m_check(m_statement.clear_bindings(),
+                   "clear_parameters");
 }
 
 template<typename Layer>
-void DPreparedStatement<Layer>::reset() noexcept
+void
+DPreparedStatement<Layer>::reset() noexcept
 {
     return;
 }
 
 template<typename Layer>
-void DPreparedStatement<Layer>::close() noexcept
+void
+DPreparedStatement<Layer>::close() noexcept
 {
     m_session->withdraw(this);
     m_end_stream();
@@ -1683,19 +1855,22 @@ void DPreparedStatement<Layer>::close() noexcept
 }
 
 template<typename Layer>
-bool DPreparedStatement<Layer>::is_open() const noexcept
+bool
+DPreparedStatement<Layer>::is_open() const noexcept
 {
     return m_statement.is_prepared();
 }
 
 template<typename Layer>
-auto DPreparedStatement<Layer>::get_native_handle() const noexcept
+auto
+DPreparedStatement<Layer>::get_native_handle() const noexcept
 {
     return m_statement.handle();
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::m_require_open(
+DResult<void>
+DPreparedStatement<Layer>::m_require_open(
     const char* _operation
 ) const
 {
@@ -1722,7 +1897,8 @@ statement's failure the layer calls a connection's is only ever a lost
 connection.
 */
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::m_check(
+DResult<void>
+DPreparedStatement<Layer>::m_check(
     int         _result,
     const char* _operation
 ) const
@@ -1734,9 +1910,9 @@ DResult<void> DPreparedStatement<Layer>::m_check(
     }
 
     DFailure failed = Layer::fail(m_statement.statement_connection(),
-                                 DFailureKind::query,
-                                 _operation,
-                                 _result);
+                                  DFailureKind::query,
+                                  _operation,
+                                  _result);
 
     // a dropped connection is the connection's to hear of too
     if ( (Layer::connection_lost(_result)) ||
@@ -1754,7 +1930,8 @@ DPreparedStatement::m_require_free
 own was ended before this is asked.
 */
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::m_require_free(
+DResult<void>
+DPreparedStatement<Layer>::m_require_free(
     const char* _operation
 ) const
 {
@@ -1773,7 +1950,8 @@ DResult<void> DPreparedStatement<Layer>::m_require_free(
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::m_require_unstreamed(
+DResult<void>
+DPreparedStatement<Layer>::m_require_unstreamed(
     const char* _operation
 ) const
 {
@@ -1806,7 +1984,8 @@ DResult<void> DPreparedStatement<Layer>::m_require_unstreamed(
 }
 
 template<typename Layer>
-DResult<void> DPreparedStatement<Layer>::m_require_bindable(
+DResult<void>
+DPreparedStatement<Layer>::m_require_bindable(
     const char* _operation
 ) const
 {
@@ -1828,7 +2007,8 @@ back to end what is already ending; the layer reads the rest of the run
 away, whatever it held.
 */
 template<typename Layer>
-void DPreparedStatement<Layer>::m_end_stream() noexcept
+void
+DPreparedStatement<Layer>::m_end_stream() noexcept
 {
     // no stream to end
     if (m_stream == nullptr)
@@ -1847,7 +2027,8 @@ void DPreparedStatement<Layer>::m_end_stream() noexcept
 }
 
 template<typename Layer>
-void DPreparedStatement<Layer>::m_close_from_session(
+void
+DPreparedStatement<Layer>::m_close_from_session(
     void* _self
 ) noexcept
 {
@@ -1883,7 +2064,8 @@ DStreamingResultSet::~DStreamingResultSet
   The run ends before the statement a stream_query stream owns goes with it.
 */
 template<typename Layer>
-DStreamingResultSet<Layer>::~DStreamingResultSet()
+DStreamingResultSet<Layer>::
+~DStreamingResultSet()
 {
     close();
 }
@@ -1894,7 +2076,8 @@ DStreamingResultSet::next
 after the page's. An empty last page is held all the same, for its columns.
 */
 template<typename Layer>
-bool DStreamingResultSet<Layer>::next()
+bool
+DStreamingResultSet<Layer>::next()
 {
     // a closed stream moves nowhere
     if (!m_begin_move("next"))
@@ -1924,7 +2107,8 @@ bool DStreamingResultSet<Layer>::next()
 }
 
 template<typename Layer>
-bool DStreamingResultSet<Layer>::previous()
+bool
+DStreamingResultSet<Layer>::previous()
 {
     // a closed stream moves nowhere
     if (!m_begin_move("previous"))
@@ -1940,7 +2124,8 @@ DStreamingResultSet::first
   The first page still held is the one place the first row can be found.
 */
 template<typename Layer>
-bool DStreamingResultSet<Layer>::first()
+bool
+DStreamingResultSet<Layer>::first()
 {
     // a closed stream moves nowhere
     if (!m_begin_move("first"))
@@ -1963,7 +2148,8 @@ DStreamingResultSet::last
 run is over, leaves the page before it held, whose last row is the run's.
 */
 template<typename Layer>
-bool DStreamingResultSet<Layer>::last()
+bool
+DStreamingResultSet<Layer>::last()
 {
     // a closed stream moves nowhere
     if (!m_begin_move("last"))
@@ -2000,7 +2186,8 @@ row ahead is reached a page at a time; a row behind, or beyond the last
 page held, is out of reach.
 */
 template<typename Layer>
-bool DStreamingResultSet<Layer>::absolute(
+bool
+DStreamingResultSet<Layer>::absolute(
     re_std::int64_t _row
 )
 {
@@ -2063,13 +2250,15 @@ bool DStreamingResultSet<Layer>::absolute(
 }
 
 template<typename Layer>
-std::size_t DStreamingResultSet<Layer>::column_count() const noexcept
+std::size_t
+DStreamingResultSet<Layer>::column_count() const noexcept
 {
     return m_page.column_count();
 }
 
 template<typename Layer>
-std::string DStreamingResultSet<Layer>::column_name(
+std::string
+DStreamingResultSet<Layer>::column_name(
     std::size_t _index
 ) const
 {
@@ -2077,7 +2266,8 @@ std::string DStreamingResultSet<Layer>::column_name(
 }
 
 template<typename Layer>
-DFieldType DStreamingResultSet<Layer>::column_type(
+DFieldType
+DStreamingResultSet<Layer>::column_type(
     std::size_t _index
 ) const
 {
@@ -2085,7 +2275,8 @@ DFieldType DStreamingResultSet<Layer>::column_type(
 }
 
 template<typename Layer>
-DResult<std::size_t> DStreamingResultSet<Layer>::column_index(
+DResult<std::size_t>
+DStreamingResultSet<Layer>::column_index(
     const std::string& _name
 ) const
 {
@@ -2093,7 +2284,8 @@ DResult<std::size_t> DStreamingResultSet<Layer>::column_index(
 }
 
 template<typename Layer>
-re_std::int64_t DStreamingResultSet<Layer>::row_count() const noexcept
+re_std::int64_t
+DStreamingResultSet<Layer>::row_count() const noexcept
 {
     return (m_ended) ? (m_base + m_page.row_count())
                      : -1;
@@ -2105,13 +2297,15 @@ DStreamingResultSet::current_row
 only the first page is ever held.
 */
 template<typename Layer>
-re_std::int64_t DStreamingResultSet<Layer>::current_row() const noexcept
+re_std::int64_t
+DStreamingResultSet<Layer>::current_row() const noexcept
 {
     return m_base + m_page.current_row();
 }
 
 template<typename Layer>
-DValue DStreamingResultSet<Layer>::get_value(
+DValue
+DStreamingResultSet<Layer>::get_value(
     std::size_t _index
 ) const
 {
@@ -2119,7 +2313,8 @@ DValue DStreamingResultSet<Layer>::get_value(
 }
 
 template<typename Layer>
-bool DStreamingResultSet<Layer>::is_null(
+bool
+DStreamingResultSet<Layer>::is_null(
     std::size_t _index
 ) const
 {
@@ -2127,7 +2322,8 @@ bool DStreamingResultSet<Layer>::is_null(
 }
 
 template<typename Layer>
-DResult<std::optional<bool>> DStreamingResultSet<Layer>::get_bool(
+DResult<std::optional<bool>>
+DStreamingResultSet<Layer>::get_bool(
     std::size_t _index
 ) const
 {
@@ -2153,7 +2349,8 @@ DStreamingResultSet<Layer>::get_long(
 }
 
 template<typename Layer>
-DResult<std::optional<double>> DStreamingResultSet<Layer>::get_double(
+DResult<std::optional<double>>
+DStreamingResultSet<Layer>::get_double(
     std::size_t _index
 ) const
 {
@@ -2179,7 +2376,8 @@ DStreamingResultSet<Layer>::get_binary(
 }
 
 template<typename Layer>
-DValue DStreamingResultSet<Layer>::get_value(
+DValue
+DStreamingResultSet<Layer>::get_value(
     const std::string& _name
 ) const
 {
@@ -2187,7 +2385,8 @@ DValue DStreamingResultSet<Layer>::get_value(
 }
 
 template<typename Layer>
-bool DStreamingResultSet<Layer>::is_null(
+bool
+DStreamingResultSet<Layer>::is_null(
     const std::string& _name
 ) const
 {
@@ -2195,7 +2394,8 @@ bool DStreamingResultSet<Layer>::is_null(
 }
 
 template<typename Layer>
-DResult<std::optional<bool>> DStreamingResultSet<Layer>::get_bool(
+DResult<std::optional<bool>>
+DStreamingResultSet<Layer>::get_bool(
     const std::string& _name
 ) const
 {
@@ -2221,7 +2421,8 @@ DStreamingResultSet<Layer>::get_long(
 }
 
 template<typename Layer>
-DResult<std::optional<double>> DStreamingResultSet<Layer>::get_double(
+DResult<std::optional<double>>
+DStreamingResultSet<Layer>::get_double(
     const std::string& _name
 ) const
 {
@@ -2247,7 +2448,8 @@ DStreamingResultSet<Layer>::get_binary(
 }
 
 template<typename Layer>
-DRow DStreamingResultSet<Layer>::get_current_row() const
+DRow
+DStreamingResultSet<Layer>::get_current_row() const
 {
     return m_page.get_current_row();
 }
@@ -2257,7 +2459,8 @@ DStreamingResultSet::get_all_rows
   The rows read before a page fails are not handed over: the failure is.
 */
 template<typename Layer>
-DResult<DResultRows> DStreamingResultSet<Layer>::get_all_rows()
+DResult<DResultRows>
+DStreamingResultSet<Layer>::get_all_rows()
 {
     DResultRows all;
 
@@ -2282,7 +2485,8 @@ DStreamingResultSet::close
 its statement already ended has nothing more to end.
 */
 template<typename Layer>
-void DStreamingResultSet<Layer>::close() noexcept
+void
+DStreamingResultSet<Layer>::close() noexcept
 {
     // the run, ended by the statement that reads it
     if (m_statement != nullptr)
@@ -2296,13 +2500,15 @@ void DStreamingResultSet<Layer>::close() noexcept
 }
 
 template<typename Layer>
-bool DStreamingResultSet<Layer>::is_open() const noexcept
+bool
+DStreamingResultSet<Layer>::is_open() const noexcept
 {
     return m_open;
 }
 
 template<typename Layer>
-bool DStreamingResultSet<Layer>::is_ended() const noexcept
+bool
+DStreamingResultSet<Layer>::is_ended() const noexcept
 {
     return m_ended;
 }
@@ -2315,7 +2521,8 @@ DStreamingResultSet<Layer>::last_failure() const noexcept
 }
 
 template<typename Layer>
-const DBufferedResultSet& DStreamingResultSet<Layer>::page() const noexcept
+const DBufferedResultSet&
+DStreamingResultSet<Layer>::page() const noexcept
 {
     return m_page;
 }
@@ -2327,7 +2534,8 @@ connection is freed before the failure is returned, so that the program's
 next operation runs.
 */
 template<typename Layer>
-DResult<DBufferedResultSet> DStreamingResultSet<Layer>::m_fetch(
+DResult<DBufferedResultSet>
+DStreamingResultSet<Layer>::m_fetch(
     const char* _operation
 )
 {
@@ -2340,7 +2548,8 @@ DResult<DBufferedResultSet> DStreamingResultSet<Layer>::m_fetch(
     {
         m_end_run();
 
-        DResult<void> checked = m_statement->m_check(result, _operation);
+        DResult<void> checked = m_statement->m_check(result,
+                                                     _operation);
 
         return internal::fail(std::move(checked.error()));
     }
@@ -2357,7 +2566,8 @@ DResult<DBufferedResultSet> DStreamingResultSet<Layer>::m_fetch(
 }
 
 template<typename Layer>
-void DStreamingResultSet<Layer>::m_end_run() noexcept
+void
+DStreamingResultSet<Layer>::m_end_run() noexcept
 {
     m_ended = true;
 
@@ -2371,7 +2581,8 @@ void DStreamingResultSet<Layer>::m_end_run() noexcept
 }
 
 template<typename Layer>
-void DStreamingResultSet<Layer>::m_detach() noexcept
+void
+DStreamingResultSet<Layer>::m_detach() noexcept
 {
     m_statement = nullptr;
     m_ended     = true;
@@ -2382,7 +2593,8 @@ void DStreamingResultSet<Layer>::m_detach() noexcept
 }
 
 template<typename Layer>
-bool DStreamingResultSet<Layer>::m_begin_move(
+bool
+DStreamingResultSet<Layer>::m_begin_move(
     const char* _operation
 )
 {
@@ -2401,7 +2613,8 @@ bool DStreamingResultSet<Layer>::m_begin_move(
 }
 
 template<typename Layer>
-bool DStreamingResultSet<Layer>::m_backward(
+bool
+DStreamingResultSet<Layer>::m_backward(
     const char* _operation
 )
 {
@@ -2413,7 +2626,8 @@ bool DStreamingResultSet<Layer>::m_backward(
 }
 
 template<typename Layer>
-bool DStreamingResultSet<Layer>::m_failed(
+bool
+DStreamingResultSet<Layer>::m_failed(
     DFailure _failure
 ) noexcept
 {
@@ -2430,7 +2644,7 @@ NS_INTERNAL
     // call; its absence makes the operation done as it starts
     template<typename Face>
     using execute_start_t = decltype(std::declval<Face&>().execute_start(
-                                std::declval<dj_db_pending&>()));
+                                         std::declval<dj_db_pending&>()));
 
     // 3.4.1
     // statement_steps
@@ -2460,13 +2674,18 @@ NS_INTERNAL
         D_NODISCARD DResult<bool> begin(
             dj_db_pending& _pending
         ) override;
+
         D_NODISCARD DResult<bool> advance(
             unsigned       _events,
             dj_db_pending& _pending
         ) override;
+
         D_NODISCARD DResult<Result> take() override;
+
         void ended() noexcept override;
+
         D_NODISCARD DResult<void> cancel() override;
+
         void abandon() noexcept override;
 
     private:
@@ -2490,7 +2709,8 @@ NS_INTERNAL
     */
     template<typename Layer,
              typename Result>
-    DResult<bool> statement_steps<Layer, Result>::begin(
+    DResult<bool>
+    statement_steps<Layer, Result>::begin(
         dj_db_pending& _pending
     )
     {
@@ -2512,7 +2732,8 @@ NS_INTERNAL
             return internal::fail(std::move(ready.error()));
         }
 
-        statement.m_session->hold(this, Layer::busy_code);
+        statement.m_session->hold(this,
+                                  Layer::busy_code);
         statement.m_operation = this;
 
         const int started = statement.m_statement.execute_start(_pending);
@@ -2523,7 +2744,8 @@ NS_INTERNAL
             return false;
         }
 
-        ready = statement.m_check(started, m_operation);
+        ready = statement.m_check(started,
+                                  m_operation);
 
         // nothing was sent
         if (!ready)
@@ -2531,12 +2753,14 @@ NS_INTERNAL
             return internal::fail(std::move(ready.error()));
         }
 
-        return advance(0u, _pending);
+        return advance(0u,
+                       _pending);
     }
 
     template<typename Layer,
              typename Result>
-    DResult<bool> statement_steps<Layer, Result>::advance(
+    DResult<bool>
+    statement_steps<Layer, Result>::advance(
         unsigned       _events,
         dj_db_pending& _pending
     )
@@ -2564,7 +2788,8 @@ NS_INTERNAL
     */
     template<typename Layer,
              typename Result>
-    DResult<Result> statement_steps<Layer, Result>::take()
+    DResult<Result>
+    statement_steps<Layer, Result>::take()
     {
         // the rows, or the count, or nothing
         if constexpr (std::is_same_v<Result, DBufferedResultSet>)
@@ -2588,7 +2813,8 @@ NS_INTERNAL
 
     template<typename Layer,
              typename Result>
-    void statement_steps<Layer, Result>::ended() noexcept
+    void
+    statement_steps<Layer, Result>::ended() noexcept
     {
         m_statement->m_session->release(this);
         m_statement->m_operation = nullptr;
@@ -2598,7 +2824,8 @@ NS_INTERNAL
 
     template<typename Layer,
              typename Result>
-    DResult<void> statement_steps<Layer, Result>::cancel()
+    DResult<void>
+    statement_steps<Layer, Result>::cancel()
     {
         return Layer::cancel(m_statement->m_statement.statement_connection());
     }
@@ -2610,7 +2837,8 @@ NS_INTERNAL
     */
     template<typename Layer,
              typename Result>
-    void statement_steps<Layer, Result>::abandon() noexcept
+    void
+    statement_steps<Layer, Result>::abandon() noexcept
     {
         m_statement->m_session->release(this);
         m_statement->m_session->mark_lost();
@@ -2621,7 +2849,8 @@ NS_INTERNAL
 
     template<typename Layer,
              typename Result>
-    DResult<bool> statement_steps<Layer, Result>::m_answer(
+    DResult<bool>
+    statement_steps<Layer, Result>::m_answer(
         int _result
     )
     {
@@ -2631,7 +2860,8 @@ NS_INTERNAL
             return false;
         }
 
-        DResult<void> checked = m_statement->m_check(_result, m_operation);
+        DResult<void> checked = m_statement->m_check(_result,
+                                                     m_operation);
 
         // read, or failed
         if (!checked)
@@ -2662,11 +2892,11 @@ DPreparedStatement<Layer>::execute_query_async()
     else
     {
         return DAsyncOperation<result_type>(
-            std::make_unique<internal::at_once_steps<result_type>>(
-                [this]() -> DResult<result_type>
-                {
-                    return execute_query();
-                }));
+                   std::make_unique<internal::at_once_steps<result_type>>(
+                       [this]() -> DResult<result_type>
+                       {
+                           return execute_query();
+                       }));
     }
 }
 
@@ -2678,41 +2908,42 @@ DPreparedStatement<Layer>::execute_update_async()
     if constexpr (is_detected_v<internal::execute_start_t, statement_face>)
     {
         return DAsyncOperation<re_std::int64_t>(
-            std::make_unique<internal::statement_steps<Layer,
-                                                       re_std::int64_t>>(
-                *this,
-                "execute_update"));
+                   std::make_unique<internal::statement_steps<Layer,
+                                                              re_std::int64_t>>(
+                       *this,
+                       "execute_update"));
     }
     else
     {
         return DAsyncOperation<re_std::int64_t>(
-            std::make_unique<internal::at_once_steps<re_std::int64_t>>(
-                [this]() -> DResult<re_std::int64_t>
-                {
-                    return execute_update();
-                }));
+                   std::make_unique<internal::at_once_steps<re_std::int64_t>>(
+                       [this]() -> DResult<re_std::int64_t>
+                       {
+                           return execute_update();
+                       }));
     }
 }
 
 template<typename Layer>
-DAsyncOperation<void> DPreparedStatement<Layer>::execute_async()
+DAsyncOperation<void>
+DPreparedStatement<Layer>::execute_async()
 {
     // the face's run without waiting, or the run made as it starts
     if constexpr (is_detected_v<internal::execute_start_t, statement_face>)
     {
         return DAsyncOperation<void>(
-            std::make_unique<internal::statement_steps<Layer, void>>(
-                *this,
-                "execute"));
+                   std::make_unique<internal::statement_steps<Layer, void>>(
+                       *this,
+                       "execute"));
     }
     else
     {
         return DAsyncOperation<void>(
-            std::make_unique<internal::at_once_steps<void>>(
-                [this]() -> DResult<void>
-                {
-                    return execute();
-                }));
+                   std::make_unique<internal::at_once_steps<void>>(
+                       [this]() -> DResult<void>
+                       {
+                           return execute();
+                       }));
     }
 }
 

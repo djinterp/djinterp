@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/dlex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"  // corresponding header
 // std
@@ -307,7 +307,7 @@ d_internal_scan_string(
 
         // an unterminated literal is an error: one the text ended inside
         // more text could close, and one a newline ended nothing can
-        if ( (byte < 0)     ||
+        if ( (byte < 0) ||
              (byte == '\n') )
         {
             d_internal_fail(_lexer,
@@ -408,7 +408,7 @@ d_internal_scan_ere(
                                          0);
 
         // an unterminated literal is an error, as a string's is
-        if ( (byte < 0)     ||
+        if ( (byte < 0) ||
              (byte == '\n') )
         {
             d_internal_fail(_lexer,
@@ -421,14 +421,8 @@ d_internal_scan_ere(
 
         (void)d_internal_advance(_lexer);
 
-        // a slash outside a bracket expression ends the literal
-        if ( (byte == '/') &&
-             (!in_bracket) )
-        {
-            break;
-        }
-
-        // report the failure rather than truncating the literal
+        // report the failure rather than truncating the literal; the closing
+        // slash asks too, as an empty literal's terminator needs its place
         if (!d_internal_reserve(_lexer,
                                 used + 2u))
         {
@@ -438,6 +432,13 @@ d_internal_scan_ere(
                             "out of memory");
 
             return false;
+        }
+
+        // a slash outside a bracket expression ends the literal
+        if ( (byte == '/') &&
+             (!in_bracket) )
+        {
+            break;
         }
 
         // a bracket expression suspends the closing-slash test
@@ -470,18 +471,6 @@ d_internal_scan_ere(
 
             _lexer->scratch[used++] = (char)next;
         }
-    }
-
-    // an empty literal reserved nothing on its way, and is as good as any
-    if (!d_internal_reserve(_lexer,
-                            used))
-    {
-        d_internal_fail(_lexer,
-                        D_AWK_LEX_MEMORY,
-                        false,
-                        "out of memory");
-
-        return false;
     }
 
     _lexer->scratch[used] = '\0';
@@ -718,7 +707,7 @@ d_awk_lexer_new(
 )
 {
     // parameter validation first
-    if ( (!_source)    &&
+    if ( (!_source) &&
          (_length > 0) )
     {
         return NULL;
@@ -831,7 +820,7 @@ d_awk_lexer_next(
         }
 
         // a newline the grammar cannot accept is swallowed here
-        if ( (byte == '\n')        &&
+        if ( (byte == '\n') &&
              (_lexer->suppress_nl) )
         {
             (void)d_internal_advance(_lexer);
@@ -880,7 +869,7 @@ d_awk_lexer_next(
                                   _out_token);
     }
     else if ( ( (byte >= '0') &&
-                (byte <= '9') )               ||
+                (byte <= '9') ) ||
               ( (byte == '.')                &&
                 (d_internal_peek(_lexer,
                                  1) >= '0')  &&
@@ -890,7 +879,7 @@ d_awk_lexer_next(
         ok = d_internal_scan_number(_lexer,
                                     _out_token);
     }
-    else if ( (byte == '/')           &&
+    else if ( (byte == '/') &&
               (!_lexer->operand_ends) )
     {
         // the slash rule: an operand cannot follow an operand, so a slash
@@ -1006,9 +995,9 @@ d_awk_lexer_next(
         // after, or after a carriage return, may yet continue a line
         if (_out_token->kind == D_AWK_TOK_EOF)
         {
-            const bool trailing    = ( (byte == '\\')                   &&
-                                       ( (next < 0)                   ||
-                                         ( (next == '\r')           &&
+            const bool trailing    = ( (byte == '\\') &&
+                                       ( (next < 0) ||
+                                         ( (next == '\r') &&
                                            (d_internal_peek(_lexer,
                                                             1) < 0) ) ) );
             char       message[64] = {0};
@@ -1110,7 +1099,7 @@ d_awk_lexer_error(
 )
 {
     // parameter validation first
-    if ( (!_lexer)                  ||
+    if ( (!_lexer) ||
          (_lexer->error[0] == '\0') )
     {
         return NULL;
@@ -1134,7 +1123,7 @@ d_awk_lexer_fault(
 
     if (_out_incomplete)
     {
-        *_out_incomplete = ( (failed)                   &&
+        *_out_incomplete = ( (failed) &&
                              (_lexer->error_incomplete) );
     }
 
@@ -1152,7 +1141,7 @@ d_awk_lexer_line(
 )
 {
     // the position of the diagnostic, when there is one, not the cursor
-    if ( (_lexer)                   &&
+    if ( (_lexer) &&
          (_lexer->error[0] != '\0') )
     {
         return _lexer->error_line;
@@ -1171,7 +1160,7 @@ d_awk_lexer_column(
 )
 {
     // the position of the diagnostic, when there is one, not the cursor
-    if ( (_lexer)                   &&
+    if ( (_lexer) &&
          (_lexer->error[0] != '\0') )
     {
         return _lexer->error_column;
@@ -1260,7 +1249,7 @@ d_awk_unescape(
     {
         // a byte that is not a backslash, or a backslash ending the text, is
         // copied as it stands
-        if ( (_text[at] != '\\')      ||
+        if ( (_text[at] != '\\') ||
              ((at + 1u) >= _length) )
         {
             _out[used++] = _text[at];

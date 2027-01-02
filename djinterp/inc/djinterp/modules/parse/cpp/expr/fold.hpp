@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/fold.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -137,7 +137,7 @@ fold(
             continue;
         }
 
-        const ::dj_parse_expr_node& node = term->nodes[i];
+        const ::dj_parse_expr_node& node  = term->nodes[i];
         const re_std::uint32_t      count =
             (node.kind == D_PARSE_EXPR_NODE_APPLY) ? node.count : 0u;
 

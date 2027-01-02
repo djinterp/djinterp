@@ -13,10 +13,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/foldable_tests_protocol.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -26,9 +30,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                DETECTION:  is_foldable                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// DETECTION: is_foldable
+//==============================================================================
 
 /*
 tests_is_foldable_vector_true
@@ -36,7 +41,8 @@ tests_is_foldable_vector_true
   - is_foldable is true for the header's own std::vector instance.
 */
 static
-bool tests_is_foldable_vector_true()
+bool
+tests_is_foldable_vector_true()
 {
     return ( ::djinterp::is_foldable< std::vector<int> >::value &&
              ::djinterp::is_foldable< std::vector<std::string> >::value );
@@ -49,7 +55,8 @@ tests_is_foldable_seq_true
     on the foldable_traits specialization, not on std::vector specifically.
 */
 static
-bool tests_is_foldable_seq_true()
+bool
+tests_is_foldable_seq_true()
 {
     return ( ::djinterp::is_foldable< seq<int> >::value &&
              ::djinterp::is_foldable< seq<char> >::value );
@@ -61,7 +68,8 @@ tests_is_foldable_int_false
   - is_foldable is false for a scalar with no foldable_traits specialization.
 */
 static
-bool tests_is_foldable_int_false()
+bool
+tests_is_foldable_int_false()
 {
     return (!::djinterp::is_foldable<int>::value);
 }
@@ -74,7 +82,8 @@ tests_is_foldable_string_false
     foldable here.
 */
 static
-bool tests_is_foldable_string_false()
+bool
+tests_is_foldable_string_false()
 {
     return (!::djinterp::is_foldable<std::string>::value);
 }
@@ -86,22 +95,28 @@ tests_is_foldable_cvref_decays
     reference / rvalue / volatile forms of a foldable are still foldable.
 */
 static
-bool tests_is_foldable_cvref_decays()
+bool
+tests_is_foldable_cvref_decays()
 {
-    const bool as_const_ref  = ::djinterp::is_foldable< const std::vector<int>& >::value;
-    const bool as_rvalue_ref = ::djinterp::is_foldable< std::vector<int>&& >::value;
-    const bool as_volatile   = ::djinterp::is_foldable< volatile std::vector<int> >::value;
-    const bool seq_const_ref = ::djinterp::is_foldable< const seq<char>& >::value;
+    const bool as_const_ref  =
+        ::djinterp::is_foldable< const std::vector<int>& >::value;
+    const bool as_rvalue_ref =
+        ::djinterp::is_foldable< std::vector<int>&& >::value;
+    const bool as_volatile   =
+        ::djinterp::is_foldable< volatile std::vector<int> >::value;
+    const bool seq_const_ref =
+        ::djinterp::is_foldable< const seq<char>& >::value;
 
-    return ( as_const_ref   &&
-             as_rvalue_ref  &&
-             as_volatile    &&
-             seq_const_ref );
+    return ( (as_const_ref)   &&
+             (as_rvalue_ref)  &&
+             (as_volatile)    &&
+             (seq_const_ref) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                INNER TYPE:  foldable_value_type / has_value_type         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// INNER TYPE: foldable_value_type / has_value_type
+//==============================================================================
 
 /*
 tests_value_type_vector
@@ -110,17 +125,20 @@ tests_value_type_vector
     class element types.
 */
 static
-bool tests_value_type_vector()
+bool
+tests_value_type_vector()
 {
     const bool int_elem =
         std::is_same< ::djinterp::foldable_value_type_t< std::vector<int> >,
                       int >::value;
 
     const bool str_elem =
-        std::is_same< ::djinterp::foldable_value_type_t< std::vector<std::string> >,
+        std::is_same< ::djinterp::foldable_value_type_t<
+                          std::vector<std::string> >,
                       std::string >::value;
 
-    return (int_elem && str_elem);
+    return ( (int_elem) &&
+             (str_elem) );
 }
 
 /*
@@ -130,7 +148,8 @@ tests_value_type_seq
     fixture, confirming extraction is generic over the protocol.
 */
 static
-bool tests_value_type_seq()
+bool
+tests_value_type_seq()
 {
     return std::is_same< ::djinterp::foldable_value_type_t< seq<char> >,
                          char >::value;
@@ -143,7 +162,8 @@ tests_value_type_decays
     foldable yields the same element type as the bare form.
 */
 static
-bool tests_value_type_decays()
+bool
+tests_value_type_decays()
 {
     return std::is_same<
         ::djinterp::foldable_value_type_t< const std::vector<double>& >,
@@ -159,22 +179,25 @@ tests_value_type_present_absent
     unconditionally-declared foldable_value_type<T>::type).
 */
 static
-bool tests_value_type_present_absent()
+bool
+tests_value_type_present_absent()
 {
-    const bool present_vector = has_traits_value_type< std::vector<int> >::value;
+    const bool present_vector =
+        has_traits_value_type< std::vector<int> >::value;
     const bool present_seq    = has_traits_value_type< seq<int> >::value;
     const bool absent_int     = has_traits_value_type< int >::value;
     const bool absent_string  = has_traits_value_type< std::string >::value;
 
-    return ( present_vector  &&
-             present_seq     &&
-             (!absent_int)   &&
+    return ( (present_vector)  &&
+             (present_seq)     &&
+             (!absent_int)     &&
              (!absent_string) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                THE std::vector INSTANCE                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// THE std::vector INSTANCE
+//==============================================================================
 
 /*
 tests_vector_traits_markers
@@ -183,7 +206,8 @@ tests_vector_traits_markers
   - and value_type == the element type.
 */
 static
-bool tests_vector_traits_markers()
+bool
+tests_vector_traits_markers()
 {
     const bool specialized =
         ::djinterp::foldable_traits< std::vector<int> >::is_specialized::value;
@@ -193,7 +217,8 @@ bool tests_vector_traits_markers()
             ::djinterp::foldable_traits< std::vector<int> >::value_type,
             int >::value;
 
-    return (specialized && value_is_int);
+    return ( (specialized) &&
+             (value_is_int) );
 }
 
 /*
@@ -204,22 +229,22 @@ tests_vector_traits_fold_left_direct
     so the delegation target is verified in isolation.
 */
 static
-bool tests_vector_traits_fold_left_direct()
+bool
+tests_vector_traits_fold_left_direct()
 {
     std::vector<int> xs;
-    int              sum;
 
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(5);
 
-    sum = ::djinterp::foldable_traits< std::vector<int> >::fold_left(
-        xs,
-        0,
-        [](int _acc, int _x) -> int
-        {
-            return _acc + _x;
-        });
+    int sum = ::djinterp::foldable_traits< std::vector<int> >::fold_left(
+                  xs,
+                  0,
+                  [](int _acc, int _x) -> int
+                  {
+                      return _acc + _x;
+                  });
 
     return (sum == 10);
 }
@@ -233,10 +258,11 @@ tests_is_foldable_v
     foldable and a non-foldable.  (C++14+.)
 */
 static
-bool tests_is_foldable_v()
+bool
+tests_is_foldable_v()
 {
-    return ( ::djinterp::is_foldable_v< std::vector<int> >  &&
-             ::djinterp::is_foldable_v< seq<int> >          &&
+    return ( (::djinterp::is_foldable_v< std::vector<int> >)  &&
+             (::djinterp::is_foldable_v< seq<int> >)          &&
              (!::djinterp::is_foldable_v<int>) );
 }
 
@@ -251,24 +277,31 @@ tests_concept_foldable
   - and is NOT satisfied by a non-foldable scalar.  (C++20.)
 */
 static
-bool tests_concept_foldable()
+bool
+tests_concept_foldable()
 {
     const bool vector_ok = ::djinterp::Foldable< std::vector<int> >;
     const bool seq_ok    = ::djinterp::Foldable< seq<int> >;
     const bool int_no    = ::djinterp::Foldable< int >;
 
-    return ( vector_ok  &&
-             seq_ok     &&
+    return ( (vector_ok)  &&
+             (seq_ok)     &&
              (!int_no) );
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec foldable_protocol_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+foldable_protocol_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+foldable_protocol_block()
 {
     dt::DBlockSpec block;
 

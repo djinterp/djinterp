@@ -20,7 +20,7 @@
 # path:      /scripts/ci/check_umbrellas.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.26
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 import argparse
 import os
@@ -51,21 +51,31 @@ LEFT_OUT = {
     # asked for
     'format':  {'format_locale.hpp'},
     # what the containers ask of an allocator and do with their elements, and
-    # what the container adaptors share, which is theirs to include; and a
-    # pointer for several threads, <chrono>'s and <memory_resource>'s
+    # what the container adaptors share, which is theirs to include; a pointer
+    # for several threads, <chrono>'s and <memory_resource>'s; and an older name
+    # of what iterator_traits says
     'memory':  {'atomic_pointer.hpp', 'container_adaptor.hpp', 'container_elements.hpp',
                 'container_handle.hpp', 'container_memory.hpp',
                 'container_nodes.hpp', 'container_ordered.hpp',
-                'container_pairs.hpp', 'container_tree.hpp'},
+                'container_pairs.hpp', 'container_tree.hpp',
+                'iter_value.hpp'},
+    # the iterator of the containers whose elements are in one piece, which is
+    # theirs to include
+    'iterator': {'pointer_iterator.hpp'},
     # those that take a std::ostream, which bring <locale> in too
     'print':   {'print_ostream.hpp'},
-    # two traits of std's <iterator>, and one that needs what is not here yet
+    # older paths of what is <iterator>'s, or in a header of another name: they
+    # forward to it
     'ranges':  {'basic_const_iterator.hpp', 'iter_move.hpp',
-                'range_common_reference.hpp'},
-    # span as a view: it brings all of <ranges> in, so it is asked for
+                'range_common_reference.hpp', 'unreachable_sentinel_t.hpp'},
+    # older paths of what says that span is a view, which ranges knows by itself
     'span':    {'span_range_opt_in.hpp', 'span_range_traits.hpp'},
-    # an older path of intcmp.hpp, which it forwards to
-    'utility': {'cmp.hpp'},
+    # what the holders of a value or an error ask of a type: theirs to include
+    'type_traits': {'binds_temporary.hpp', 'converts_from_any.hpp'},
+    # an older path of intcmp.hpp, which it forwards to; and what those holders
+    # are made of, or the algorithms move with
+    'utility': {'as_bool.hpp', 'cmp.hpp', 'made_by_call.hpp', 'moved.hpp',
+                'special_members.hpp'},
 }
 
 # what std has in a header, and re_std in the folder of another one

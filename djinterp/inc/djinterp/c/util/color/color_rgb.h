@@ -13,8 +13,8 @@
 * have it: sRGB-encoded, each channel in [0, 1], which is its byte over 255. So
 * (0.2, 0.4, 0.6) is #336699. What is defined on light (luminance, contrast,
 * gray, and XYZ in color_convert.h) goes to linear light by itself. Routines
-* that touch only arithmetic are constexpr (D_COLOR_FN); routines that call
-* <math.h> transcendentals are runtime-only (D_COLOR_FN_RT).
+* that touch only arithmetic are constexpr in C++14 (D_CONSTEXPR_CPP14_INLINE);
+* routines that call <math.h> transcendentals are runtime-only (D_INLINE).
 *
 * HOW TO USE
 * ----------
@@ -32,10 +32,7 @@
 *
 * CONFIGURATION
 * -------------
-*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
-* that includes the module and the color_*.c files are not needed; undefined
-* (the default), the functions are inline and each .c emits the one external
-* definition C linking needs.
+*   None: no knob of its own changes it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -43,7 +40,7 @@
 * path:      /inc/djinterp/c/util/color/color_rgb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -75,7 +72,7 @@ TABLE OF CONTENTS
 #include <string.h>  // strlen
 // djinterp
 #include "../../djinterp.h"  // framework root
-#include "./color_common.h"  // D_COLOR_FN
+#include "./color_common.h"  // D_CONSTEXPR_CPP14_INLINE, d_color_clamp_01
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 
@@ -157,7 +154,7 @@ typedef uint32_t dj_color_rgba_hex;
  * @param[in] _b  blue channel.
  * @return a dj_color_rgb with the given channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_make(
     float _r,
@@ -179,7 +176,7 @@ d_color_rgb_make(
  * @param[in] _a  alpha channel.
  * @return a dj_color_rgba with the given channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba
 d_color_rgba_make(
     float _r,
@@ -202,7 +199,7 @@ d_color_rgba_make(
  * @param[in] _a  alpha channel.
  * @return a dj_color_rgba_premul with the given channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba_premul
 d_color_rgba_premul_make(
     float _r,
@@ -224,7 +221,7 @@ d_color_rgba_premul_make(
  * @param[in] _b  blue channel [0, 255].
  * @return a dj_color_rgb_u8 with the given channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb_u8
 d_color_rgb_u8_make(
     uint8_t _r,
@@ -246,7 +243,7 @@ d_color_rgb_u8_make(
  * @param[in] _a  alpha channel [0, 255].
  * @return a dj_color_rgba_u8 with the given channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba_u8
 d_color_rgba_u8_make(
     uint8_t _r,
@@ -271,7 +268,7 @@ d_color_rgba_u8_make(
  * @param[in] _rgb  color to test.
  * @return true if every channel is in range, false otherwise.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 bool
 d_color_rgb_is_valid(
     struct dj_color_rgb _rgb
@@ -291,7 +288,7 @@ d_color_rgb_is_valid(
  * @param[in] _rgba  color to test.
  * @return true if every channel is in range, false otherwise.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 bool
 d_color_rgba_is_valid(
     struct dj_color_rgba _rgba
@@ -313,7 +310,7 @@ d_color_rgba_is_valid(
  * @param[in] _rgb  color to clamp.
  * @return a dj_color_rgb with channels constrained to [0, 1].
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_clamp(
     struct dj_color_rgb _rgb
@@ -330,7 +327,7 @@ d_color_rgb_clamp(
  * @param[in] _rgba  color to clamp.
  * @return a dj_color_rgba with channels constrained to [0, 1].
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba
 d_color_rgba_clamp(
     struct dj_color_rgba _rgba
@@ -353,7 +350,7 @@ d_color_rgba_clamp(
  * @param[in] _component  sRGB component in [0, 1].
  * @return the corresponding linear component in [0, 1].
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_srgb_to_linear_component(
     float _component
@@ -374,7 +371,7 @@ d_color_srgb_to_linear_component(
  * @param[in] _component  linear component in [0, 1].
  * @return the corresponding sRGB component in [0, 1].
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_linear_to_srgb_component(
     float _component
@@ -398,7 +395,7 @@ d_color_linear_to_srgb_component(
  * The result is for arithmetic on light. Nothing else in the module takes it
  * for a color but d_color_rgb_to_srgb, which brings it back.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_rgb
 d_color_rgb_from_srgb(
     struct dj_color_rgb _srgb
@@ -415,7 +412,7 @@ d_color_rgb_from_srgb(
  * @param[in] _linear  red, green and blue light, each in [0, 1].
  * @return the color.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_rgb
 d_color_rgb_to_srgb(
     struct dj_color_rgb _linear
@@ -438,7 +435,7 @@ d_color_rgb_to_srgb(
  * @param[in] _alpha  alpha value in [0, 1].
  * @return a dj_color_rgba combining _rgb and _alpha.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba
 d_color_rgba_from_rgb(
     struct dj_color_rgb _rgb,
@@ -457,7 +454,7 @@ d_color_rgba_from_rgb(
  * @param[in] _rgba  source color.
  * @return a dj_color_rgb with _rgba's color channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_from_rgba(
     struct dj_color_rgba _rgba
@@ -474,7 +471,7 @@ d_color_rgb_from_rgba(
  * @param[in] _rgba  straight-alpha color.
  * @return a dj_color_rgba_premul with color channels scaled by alpha.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba_premul
 d_color_rgba_premultiply(
     struct dj_color_rgba _rgba
@@ -494,7 +491,7 @@ d_color_rgba_premultiply(
  *
  * Returns fully transparent black when alpha is (near) zero.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba
 d_color_rgba_unpremultiply(
     struct dj_color_rgba_premul _premul
@@ -522,7 +519,7 @@ d_color_rgba_unpremultiply(
  * @param[in] _dst  destination color (premultiplied).
  * @return the composited dj_color_rgba_premul.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba_premul
 d_color_rgba_blend_over(
     struct dj_color_rgba_premul _src,
@@ -544,7 +541,7 @@ d_color_rgba_blend_over(
  * @param[in] _dst  destination color (straight alpha).
  * @return the composited straight-alpha dj_color_rgba.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba
 d_color_rgba_blend_over_straight(
     struct dj_color_rgba _src,
@@ -573,7 +570,7 @@ d_color_rgba_blend_over_straight(
  * @return the byte; 0 for NaN, which clamping lets through and no byte can
  *         hold.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 uint8_t
 d_internal_color_unit_to_u8(
     float _value
@@ -594,7 +591,7 @@ d_internal_color_unit_to_u8(
  * @param[in] _u8  the 8-bit color.
  * @return the color.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_from_u8(
     struct dj_color_rgb_u8 _u8
@@ -612,7 +609,7 @@ d_color_rgb_from_u8(
  * @param[in] _rgb  source color.
  * @return the 8-bit color.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb_u8
 d_color_rgb_to_u8(
     struct dj_color_rgb _rgb
@@ -630,7 +627,7 @@ d_color_rgb_to_u8(
  * @param[in] _u8  the 8-bit color.
  * @return the color.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba
 d_color_rgba_from_u8(
     struct dj_color_rgba_u8 _u8
@@ -651,7 +648,7 @@ d_color_rgba_from_u8(
  * @param[in] _rgba  source color.
  * @return the 8-bit color.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba_u8
 d_color_rgba_to_u8(
     struct dj_color_rgba _rgba
@@ -680,7 +677,7 @@ d_color_rgba_to_u8(
  * @param[in] _hex  the packed color.
  * @return the color.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_from_hex(
     dj_color_rgb_hex _hex
@@ -700,7 +697,7 @@ d_color_rgb_from_hex(
  * @param[in] _rgb  source color.
  * @return the packed color.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 dj_color_rgb_hex
 d_color_rgb_to_hex(
     struct dj_color_rgb _rgb
@@ -719,7 +716,7 @@ d_color_rgb_to_hex(
  * @param[in] _hex  the packed color.
  * @return the color.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba
 d_color_rgba_from_hex(
     dj_color_rgba_hex _hex
@@ -740,7 +737,7 @@ d_color_rgba_from_hex(
  * @param[in] _rgba  source color.
  * @return the packed color.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 dj_color_rgba_hex
 d_color_rgba_to_hex(
     struct dj_color_rgba _rgba
@@ -761,7 +758,7 @@ d_color_rgba_to_hex(
  * @param[out] _out_rgb  destination color (written only on success).
  * @return true on a valid "#RRGGBB" string, false otherwise.
  */
-D_COLOR_FN_RT
+D_INLINE
 bool
 d_color_rgb_from_hex_string(
     const char*          _str,
@@ -769,7 +766,6 @@ d_color_rgb_from_hex_string(
 )
 {
     dj_color_rgb_hex hex = 0;
-    int              i   = 0;
 
     if ( (_str == NULL) ||
          (_out_rgb == NULL) )
@@ -787,7 +783,7 @@ d_color_rgb_from_hex_string(
         return false;
     }
 
-    for (i = 1; i < 7; ++i)
+    for (int i = 1; i < 7; ++i)
     {
         char c     = _str[i];
         int  digit = 0;
@@ -827,7 +823,7 @@ d_color_rgb_from_hex_string(
  * @param[out] _out_rgba  destination color (written only on success).
  * @return true on a valid "#RRGGBBAA" string, false otherwise.
  */
-D_COLOR_FN_RT
+D_INLINE
 bool
 d_color_rgba_from_hex_string(
     const char*           _str,
@@ -835,7 +831,6 @@ d_color_rgba_from_hex_string(
 )
 {
     dj_color_rgba_hex hex = 0;
-    int               i   = 0;
 
     if ( (_str == NULL) ||
          (_out_rgba == NULL) )
@@ -853,7 +848,7 @@ d_color_rgba_from_hex_string(
         return false;
     }
 
-    for (i = 1; i < 9; ++i)
+    for (int i = 1; i < 9; ++i)
     {
         char c     = _str[i];
         int  digit = 0;
@@ -893,7 +888,7 @@ d_color_rgba_from_hex_string(
  * @param[in] _str  NUL-terminated candidate string.
  * @return the packed color, or 0 if the string is invalid.
  */
-D_COLOR_FN_RT
+D_INLINE
 dj_color_rgb_hex
 d_color_rgb_hex_from_string(
     const char* _str
@@ -924,7 +919,7 @@ d_color_rgb_hex_from_string(
  * @param[in] _rgb  source color.
  * @return luminance in [0, 1].
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_rgb_luminance(
     struct dj_color_rgb _rgb
@@ -943,7 +938,7 @@ d_color_rgb_luminance(
  * @param[in] _rgba  source color.
  * @return luminance in [0, 1].
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_rgba_luminance(
     struct dj_color_rgba _rgba
@@ -959,7 +954,7 @@ d_color_rgba_luminance(
  * @param[in] _b  second color.
  * @return contrast ratio in [1, 21].
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_rgb_contrast_ratio(
     struct dj_color_rgb _a,
@@ -978,7 +973,7 @@ d_color_rgb_contrast_ratio(
  * @param[in] _rgb  source color.
  * @return the gray.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_rgb
 d_color_rgb_to_grayscale(
     struct dj_color_rgb _rgb
@@ -997,7 +992,7 @@ d_color_rgb_to_grayscale(
  * @param[in] _rgb  source color.
  * @return the inverted dj_color_rgb.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_invert(
     struct dj_color_rgb _rgb
@@ -1016,7 +1011,7 @@ d_color_rgb_invert(
  * @param[in] _t  interpolation factor.
  * @return the interpolated dj_color_rgb.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_rgb_lerp(
     struct dj_color_rgb _a,
@@ -1039,7 +1034,7 @@ d_color_rgb_lerp(
  * @param[in] _t  interpolation factor.
  * @return the interpolated dj_color_rgba.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgba
 d_color_rgba_lerp(
     struct dj_color_rgba _a,
@@ -1062,7 +1057,7 @@ d_color_rgba_lerp(
  * @param[in] _kelvin  color temperature in kelvin (roughly 1000-40000).
  * @return the approximate dj_color_rgb.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_rgb
 d_color_rgb_from_temperature(
     float _kelvin

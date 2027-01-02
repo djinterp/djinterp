@@ -59,7 +59,7 @@
 * path:      /tests/ui/bitwisedom/ui_smoke.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <cmath>   // std::fabs
@@ -71,15 +71,15 @@
 #include <imgui_internal.h>   // GImGui, the ID clash record
 #include <imgui_impl_null.h>  // the headless backend
 // bitwisedom
-#include "../../../inc/ui/bitwisedom/app.hpp"  // DApp
-#include "../../../inc/ui/bitwisedom/elements.hpp"  // grid_spot
-#include "../../../inc/ui/bitwisedom/settings.hpp"  // settings
+#include "../../../inc/ui/bitwisedom/app.hpp"                   // DApp
+#include "../../../inc/ui/bitwisedom/elements.hpp"              // grid_spot
+#include "../../../inc/ui/bitwisedom/settings.hpp"              // settings
 #include "../../../inc/ui/bitwisedom/shell.hpp"  // DTool, tool_window_key
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // ink_on, legible,
                                                  // mono_font
 #include "../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_names
-#include "../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // read_file,
-                                                               // write_file
+#include "../../../inc/djinterp/tools/bitwisedom/persist.hpp"   // read_file,
+                                                                // write_file
 // the attachment
 #include "../../djinterp/tools/bitwisedom/attachment.inc"  // ATTACHMENT
 
@@ -88,6 +88,7 @@ namespace
 {
 
 using bitwisedom::gui::DApp;
+using uxoxo::option_value;
 
 // clashes
 //   how many frames have had an ID clash.
@@ -266,10 +267,10 @@ frames(
  */
 void
 post(
-    DApp&                           _window,
-    const std::string&              _kind,
-    const ::djinterp::DOptionValue& _value,
-    const ::djinterp::DOptionValue& _target = ::djinterp::DOptionValue(0L)
+    DApp&               _window,
+    const std::string&  _kind,
+    const option_value& _value,
+    const option_value& _target = option_value(0L)
 )
 {
     uxoxo::event made;
@@ -2352,9 +2353,9 @@ a_thousand_rows(
         uxoxo::event made;
         made.kind = "toggle_open";
         made.payload.set("value",
-                         ::djinterp::DOptionValue(group));
+                         option_value(group));
         made.payload.set("open",
-                         ::djinterp::DOptionValue(true));
+                         option_value(true));
         _window.post(made);
         frames(_window,
                1);
@@ -2410,9 +2411,9 @@ a_thousand_rows(
         uxoxo::event made;
         made.kind = "toggle_open";
         made.payload.set("value",
-                         ::djinterp::DOptionValue(group));
+                         option_value(group));
         made.payload.set("open",
-                         ::djinterp::DOptionValue(false));
+                         option_value(false));
         _window.post(made);
     }
 

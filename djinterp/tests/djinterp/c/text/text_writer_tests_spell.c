@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/text_writer_tests_spell.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./text_writer_tests.h"  // corresponding header
 
@@ -18,15 +18,15 @@
 #include <string.h>   // memcpy, strcmp
 
 
-// TEXT_MOST
+// D_TESTS_TEXT_WRITER_MOST
 //   constant: the most a text below holds.
-#define TEXT_MOST 4096u
+#define D_TESTS_TEXT_WRITER_MOST 4096u
 
 // dj_internal_text_writer_spelled
 //   struct: a text a sink fills.
 struct dj_internal_text_writer_spelled
 {
-    char   text[TEXT_MOST + 1u];
+    char   text[D_TESTS_TEXT_WRITER_MOST + 1u];
     size_t size;
 };
 
@@ -49,7 +49,7 @@ d_internal_text_writer_spelled_take(
     struct dj_internal_text_writer_spelled* text =
         (struct dj_internal_text_writer_spelled*)_context;
 
-    if (_size > (TEXT_MOST - text->size))
+    if (_size > (D_TESTS_TEXT_WRITER_MOST - text->size))
     {
         return 0u;
     }
@@ -88,8 +88,9 @@ d_internal_text_writer_spells(
 )
 {
     static struct dj_internal_text_writer_spelled text;
-    // filled before they are read
+    // filled before it is read
     struct dj_pack_sink                           sink;
+    // filled before it is read
     struct dj_text_writer                         out;
 
     text.size    = 0u;
@@ -112,6 +113,11 @@ d_tests_text_writer_xml
   - the four characters that mean something there are named, wherever they are
   - what is not one of them is as it was, in UTF-8 as well
   - a text ends at its length, and not at its first zero byte
+  - what XML cannot hold is U+FFFD: a control character but for a tab and the
+    ends of a line, a byte that is no letter, the start of one cut off, and the
+    two last numbers of the first plane
+  - a tab and the ends of a line go by their numbers, without which they would
+    be read back as spaces in an attribute, and a carriage return as a newline
 */
 bool
 d_tests_text_writer_xml(void)
@@ -137,6 +143,20 @@ d_tests_text_writer_xml(void)
                                                 "",
                                                 0u,
                                                 ""));
+    D_TEST_EXPECT(d_internal_text_writer_spells(&d_text_writer_put_xml,
+                                                "a\x01\tb\r\n\x1F",
+                                                7u,
+                                                "a\xEF\xBF\xBD&#9;b"
+                                                "&#13;&#10;\xEF\xBF\xBD"));
+    D_TEST_EXPECT(d_internal_text_writer_spells(&d_text_writer_put_xml,
+                                                "Caf\xE9 & \xE2\x82",
+                                                9u,
+                                                "Caf\xEF\xBF\xBD &amp; "
+                                                "\xEF\xBF\xBD"));
+    D_TEST_EXPECT(d_internal_text_writer_spells(&d_text_writer_put_xml,
+                                                "\xEF\xBF\xBE\xEF\xBF\xBF",
+                                                6u,
+                                                "\xEF\xBF\xBD\xEF\xBF\xBD"));
 
     return true;
 }

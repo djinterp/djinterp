@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/util/sort/sort_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // corresponding header
 // std
@@ -106,19 +106,17 @@ d_sort_is_sorted(
         return true;
     }
 
-    size_t      index   = 1;
-    const void* earlier = NULL;
-    const void* later   = NULL;
+    size_t index = 1;
 
     // walk the adjacent pairs, looking for one that is out of order
     for (; index < _count; ++index)
     {
-        earlier = d_sort_at_const(_base,
-                                  index - 1,
-                                  _elem_size);
-        later   = d_sort_at_const(_base,
-                                  index,
-                                  _elem_size);
+        const void* earlier = d_sort_at_const(_base,
+                                              index - 1,
+                                              _elem_size);
+        const void* later   = d_sort_at_const(_base,
+                                              index,
+                                              _elem_size);
 
         if (d_sort_precedes(_comparator,
                             _order,

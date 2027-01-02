@@ -7,10 +7,16 @@ S     cmd.call    : {=call.base} {OBJ} {NAMED}         => (command (clause call 
 S     cmd.name    : {=name.base} {OBJ} {NAMED}         => (command (clause call (obj $1) (as $2)))
 CL    cl.called   : {SUBJ} {=call.past} {OBJ} {NAMED}  => (clause call (subj $1) (obj $2) (as $3) (tense past))
 CL    cl.named    : {SUBJ} {=name.past} {OBJ} {NAMED}  => (clause call (subj $1) (obj $2) (as $3) (tense past))
+# what it is called, a word not in quotes (DS217 A): "it is named todo"
+CL    cl.is.called : {SUBJ} {=be.pres@1} called {NAMED} => (clause call (obj $1) (voice passive) (as $2))
+CL    cl.is.named read : {SUBJ} {=be.pres@1} named {NAMED} => (clause call (obj $1) (voice passive) (as $2))
 NAMED named       : {name.new}                         => $1
 ITEM  i.name      : {name}                             => $1
 # a name's possessive (DS91 A): "todo's size"
 POSS  poss.name   : {name} 's                          => (poss $1)
+# and the subject of a clause about a thing with no "that" (DS217 A): "every
+# macro djinterp defines"
+RSUBJ rsubj.name  : {name}                             => $1
 
 # a name begins an item (i.name), as a noun or a number may, so the conflicts
 # the core grammar declares on a word that begins a thing are on a name too
@@ -20,18 +26,23 @@ expect relp.past.intr shift on {name} # ends at its verb, or an object
 expect relp.verb.intr shift on {name} # ends at its verb, or an object
 expect rels.past.intr shift on {name} # ends at its verb, or an object
 expect rels.verb.intr shift on {name} # ends at its verb, or an object
+expect np shift on {name} # a clause about it, or the next thing
+expect whnp.which shift on {name} # the same
+expect {many PP} shift on {name} # its verb's object, or the next thing
 
 # the stack's facts, each said as its one sentence (DS137 C, DS138 C): a fact
 # said another way folds into it, as read and as written. None empty is "the
 # stack is empty"; how many it holds, "the stack holds three numbers". A
 # style may leave a fold out (dj_desc_style's unfold), so that
 # "container.stack:holds.there" left out says "There are three numbers on the
-# stack.", and the empty stack is still "The stack is empty."
-fold empty.there : (clause exist (subj (np number (det no) (plural))) (on $1)) => (clause be (subj $1) (comp (adj empty)))
-fold empty.holds : (clause hold (subj $1) (obj (np number (det no) (plural)))) => (clause be (subj $1) (comp (adj empty)))
-fold empty.has : (clause have (subj $1) (obj (np number (det no) (plural)))) => (clause be (subj $1) (comp (adj empty)))
-fold empty.nothing : (clause hold (subj $1) (obj (pronoun nothing))) => (clause be (subj $1) (comp (adj empty)))
-fold holds.one : (clause exist (subj (np number (det a) (apposition $2))) (on $1)) => (clause hold (subj $1) (obj $2))
-fold holds.there : (clause exist (subj (np number $2...)) (on $1)) => (clause hold (subj $1) (obj (np number $2...)))
-fold holds.has : (clause have (subj $1) (obj (np number $2...))) => (clause hold (subj $1) (obj (np number $2...)))
-fold holds.contains : (clause contain (subj $1) (obj (np number $2...))) => (clause hold (subj $1) (obj (np number $2...)))
+# stack.", and the empty stack is still "The stack is empty." A fact's other
+# parts fold with it, its tense, a modal, not and the rest (DS212 A): "there
+# was not a number on the stack" is "the stack did not hold a number"
+fold empty.there : (clause exist (subj (np number (det no) (plural))) (on $1) $2...) => (clause be (subj $1) (comp (adj empty)) $2...)
+fold empty.holds : (clause hold (subj $1) (obj (np number (det no) (plural))) $2...) => (clause be (subj $1) (comp (adj empty)) $2...)
+fold empty.has : (clause have (subj $1) (obj (np number (det no) (plural))) $2...) => (clause be (subj $1) (comp (adj empty)) $2...)
+fold empty.nothing : (clause hold (subj $1) (obj (pronoun nothing)) $2...) => (clause be (subj $1) (comp (adj empty)) $2...)
+fold holds.one : (clause exist (subj (np number (det a) (apposition $2))) (on $1) $3...) => (clause hold (subj $1) (obj $2) $3...)
+fold holds.there : (clause exist (subj (np number $2...)) (on $1) $3...) => (clause hold (subj $1) (obj (np number $2...)) $3...)
+fold holds.has : (clause have (subj $1) (obj (np number $2...)) $3...) => (clause hold (subj $1) (obj (np number $2...)) $3...)
+fold holds.contains : (clause contain (subj $1) (obj (np number $2...)) $3...) => (clause hold (subj $1) (obj (np number $2...)) $3...)

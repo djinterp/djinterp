@@ -17,18 +17,27 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_numeric.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <climits>  // SIZE_MAX
+#include <cstddef>  // std::size_t
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // SIZE_MAX
 
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_numeric()
+
+/*
+concepts_tests_numeric
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
+bool
+concepts_tests_numeric()
 {
     bool verdict = true;
 
@@ -39,55 +48,59 @@ bool concepts_tests_numeric()
     // valid_size_type - unsigned AND arithmetic
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (valid_size_type<unsigned int>);
-    DT_CONCEPT    (valid_size_type<unsigned long>);
-    DT_CONCEPT    (valid_size_type<unsigned long long>);
-    DT_CONCEPT    (valid_size_type<unsigned short>);
-    DT_CONCEPT    (valid_size_type<unsigned char>);
-    DT_CONCEPT    (valid_size_type<std::size_t>);
-    DT_CONCEPT    (valid_size_type<bool>);                 // bool is "unsigned arithmetic"
+    D_CHECK_IS    (valid_size_type<unsigned int>);
+    D_CHECK_IS    (valid_size_type<unsigned long>);
+    D_CHECK_IS    (valid_size_type<unsigned long long>);
+    D_CHECK_IS    (valid_size_type<unsigned short>);
+    D_CHECK_IS    (valid_size_type<unsigned char>);
+    D_CHECK_IS    (valid_size_type<std::size_t>);
+    // bool is "unsigned arithmetic"
+    D_CHECK_IS    (valid_size_type<bool>);
 
     //   signed types fail
-    DT_NOT_CONCEPT(valid_size_type<int>);
-    DT_NOT_CONCEPT(valid_size_type<long>);
-    DT_NOT_CONCEPT(valid_size_type<signed char>);
+    D_CHECK_IS_NOT(valid_size_type<int>);
+    D_CHECK_IS_NOT(valid_size_type<long>);
+    D_CHECK_IS_NOT(valid_size_type<signed char>);
 
     //   non-arithmetic fails
-    DT_NOT_CONCEPT(valid_size_type<void>);
-    DT_NOT_CONCEPT(valid_size_type<int*>);
-    DT_NOT_CONCEPT(valid_size_type<trivial_class>);
-    DT_NOT_CONCEPT(valid_size_type<unscoped_enum_t>);      // enum is NOT arithmetic
+    D_CHECK_IS_NOT(valid_size_type<void>);
+    D_CHECK_IS_NOT(valid_size_type<int*>);
+    D_CHECK_IS_NOT(valid_size_type<trivial_class>);
+    // enum is NOT arithmetic
+    D_CHECK_IS_NOT(valid_size_type<unscoped_enum_t>);
 
     //   floating-point fails (signed)
-    DT_NOT_CONCEPT(valid_size_type<float>);
-    DT_NOT_CONCEPT(valid_size_type<double>);
+    D_CHECK_IS_NOT(valid_size_type<float>);
+    D_CHECK_IS_NOT(valid_size_type<double>);
 
     // -------------------------------------------------------------------
     // nonzero_size - _N != 0
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (nonzero_size<1>);
-    DT_CONCEPT    (nonzero_size<2>);
-    DT_CONCEPT    (nonzero_size<42>);
-    DT_CONCEPT    (nonzero_size<SIZE_MAX>);
-    DT_NOT_CONCEPT(nonzero_size<0>);
+    D_CHECK_IS    (nonzero_size<1>);
+    D_CHECK_IS    (nonzero_size<2>);
+    D_CHECK_IS    (nonzero_size<42>);
+    D_CHECK_IS    (nonzero_size<SIZE_MAX>);
+    D_CHECK_IS_NOT(nonzero_size<0>);
 
     // -------------------------------------------------------------------
     // zero_size - _N == 0
     // -------------------------------------------------------------------
 
-    DT_CONCEPT    (zero_size<0>);
-    DT_NOT_CONCEPT(zero_size<1>);
-    DT_NOT_CONCEPT(zero_size<42>);
-    DT_NOT_CONCEPT(zero_size<SIZE_MAX>);
+    D_CHECK_IS    (zero_size<0>);
+    D_CHECK_IS_NOT(zero_size<1>);
+    D_CHECK_IS_NOT(zero_size<42>);
+    D_CHECK_IS_NOT(zero_size<SIZE_MAX>);
 
     //   structural invariant: nonzero_size and zero_size partition
     // std::size_t.  For any N exactly one of them is satisfied.
-    DT_CONCEPT(zero_size<0>     != nonzero_size<0>);
-    DT_CONCEPT(zero_size<1>     != nonzero_size<1>);
-    DT_CONCEPT(zero_size<100>   != nonzero_size<100>);
-    DT_CONCEPT(zero_size<0>      || nonzero_size<0>);
-    DT_CONCEPT(zero_size<7>      || nonzero_size<7>);
+    D_CHECK_IS(zero_size<0>     != nonzero_size<0>);
+    D_CHECK_IS(zero_size<1>     != nonzero_size<1>);
+    D_CHECK_IS(zero_size<100>   != nonzero_size<100>);
+    D_CHECK_IS( zero_size<0> ||
+                nonzero_size<0> );
+    D_CHECK_IS( zero_size<7> ||
+                nonzero_size<7> );
 
     return verdict;
 }

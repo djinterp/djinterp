@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_constructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_new, d_tests_vector_new_default
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/vector.h"  // dj_vector
 
 
 /*
@@ -88,12 +91,12 @@ d_tests_vector_new(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_zero_capacity_values",
-                      ( (vec->capacity == 0) &&
-                        (vec->count == 0) ),
-                      "Zero capacity should have count=0, capacity=0");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "new_zero_capacity_values",
+                             ( (vec->capacity == 0) &&
+                               (vec->count == 0) ),
+                             "Zero capacity should have count=0, capacity=0");
 
         d_vector_free(vec);
     }
@@ -109,20 +112,20 @@ d_tests_vector_new(
         (void)d_vector_new(sizeof(struct dj_test_large_struct),
                            5,
                            &vec);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_large_struct_success",
-                      vec != NULL,
-                      "d_vector_new with large struct should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "new_large_struct_success",
+                             vec != NULL,
+                             "d_vector_new with large struct should succeed");
 
         if (vec)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_large_struct_element_size",
-                          vec->element_size ==
-                          sizeof(struct dj_test_large_struct),
-                          "element_size should match large struct size");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_large_struct_element_size",
+                                 vec->element_size ==
+                                 sizeof(struct dj_test_large_struct),
+                                 "element_size should match large struct size");
 
             d_vector_free(vec);
         }
@@ -169,11 +172,11 @@ d_tests_vector_new_default(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_default_capacity",
-                      vec->capacity == D_VECTOR_DEFAULT_CAPACITY,
-                      "capacity should be D_VECTOR_DEFAULT_CAPACITY");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "new_default_capacity",
+                             vec->capacity == D_VECTOR_DEFAULT_CAPACITY,
+                             "capacity should be D_VECTOR_DEFAULT_CAPACITY");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "new_default_count",
@@ -225,11 +228,11 @@ d_tests_vector_new_from_array(
                                   NULL,
                                   5,
                                   &vec);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "new_from_array_null_source",
-                  vec == NULL,
-                  "NULL source with non-zero count should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_from_array_null_source",
+                         vec == NULL,
+                         "NULL source with non-zero count should return NULL");
 
     // test 3: NULL source with zero count should succeed
     (void)d_vector_new_from_array(sizeof(int),
@@ -289,11 +292,11 @@ d_tests_vector_new_from_array(
                 }
             }
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_from_array_elements_copied",
-                          all_match,
-                          "All elements should be correctly copied");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_from_array_elements_copied",
+                                 all_match,
+                                 "All elements should be correctly copied");
         }
 
         d_vector_free(vec);
@@ -360,11 +363,11 @@ d_tests_vector_new_from_args(
                                  100,
                                  200,
                                  300);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "new_from_args_int_success",
-                  vec != NULL,
-                  "d_vector_new_from_args with ints should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_from_args_int_success",
+                         vec != NULL,
+                         "d_vector_new_from_args with ints should succeed");
 
     if (vec)
     {
@@ -446,11 +449,11 @@ d_tests_vector_new_copy(
                                        copy->count == original->count,
                                        "copy count should match original");
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_copy_element_size_match",
-                          copy->element_size == original->element_size,
-                          "copy element_size should match original");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_copy_element_size_match",
+                                 copy->element_size == original->element_size,
+                                 "copy element_size should match original");
 
             result &= D_TEST_CHECK_MSG(
                           _suite,
@@ -462,9 +465,9 @@ d_tests_vector_new_copy(
             {
                 int* orig_arr = (int*)original->elements;
                 int* copy_arr = (int*)copy->elements;
-                bool match    = (copy_arr[0] == orig_arr[0])  &&
-                                (copy_arr[1] == orig_arr[1])  &&
-                                (copy_arr[2] == orig_arr[2]);
+                bool match    = ( (copy_arr[0] == orig_arr[0])  &&
+                                  (copy_arr[1] == orig_arr[1])  &&
+                                  (copy_arr[2] == orig_arr[2]) );
 
                 result &= D_TEST_CHECK_MSG(
                               _suite,
@@ -495,11 +498,11 @@ d_tests_vector_new_copy(
 
         if (copy)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_copy_empty_count",
-                          copy->count == 0,
-                          "Copy of empty vector should have count 0");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_copy_empty_count",
+                                 copy->count == 0,
+                                 "Copy of empty vector should have count 0");
 
             d_vector_free(copy);
         }
@@ -581,11 +584,11 @@ d_tests_vector_new_fill(
                             5,
                             &fill_value,
                             &vec);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "new_fill_valid_success",
-                  vec != NULL,
-                  "d_vector_new_fill with valid params should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_fill_valid_success",
+                         vec != NULL,
+                         "d_vector_new_fill with valid params should succeed");
 
     if (vec)
     {
@@ -609,11 +612,11 @@ d_tests_vector_new_fill(
                 }
             }
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_fill_all_elements_match",
-                          all_match,
-                          "All elements should match fill value (777)");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_fill_all_elements_match",
+                                 all_match,
+                                 "All elements should match fill value (777)");
         }
 
         d_vector_free(vec);

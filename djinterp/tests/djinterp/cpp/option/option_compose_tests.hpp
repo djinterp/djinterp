@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/option/option_compose_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -64,8 +64,8 @@ III.  BLOCK PROVIDERS        (one DBlockSpec per section)
 // djinterp
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DTest's specs and runners
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER && D_ENV_CPP_FEATURE_LANG_CONCEPTS
-#  include "djinterp/cpp/option/option_compose.hpp" // defopt, with_option(s),
-                                                    // compose_options
+#  include "djinterp/cpp/option/option_compose.hpp"  // defopt, with_option(s),
+                                                     // compose_options
 #endif
 
 

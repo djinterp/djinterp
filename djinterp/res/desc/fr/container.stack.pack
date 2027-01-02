@@ -6,7 +6,7 @@ pack container.stack
 version 1
 language fr
 ir 0
-checked 4a92a9502d94b817
+checked 83973d39fd87e6a7
 receiver container.stack
 extends S CL ITEM
 defines NAMED
@@ -14,3 +14,4 @@ lexicon container.stack.lex
 grammar container.stack.gram
 messages container.stack.msg
 corpus container.stack.corpus
+logic container.stack.logic

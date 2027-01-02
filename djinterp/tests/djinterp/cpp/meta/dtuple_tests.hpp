@@ -31,20 +31,18 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    INCLUDES
-      --------
-
-II.   SHARED HELPER TYPES
-      -------------------
-
-III.  PER-SECTION WORKER DECLARATIONS
-      -------------------------------
+1.  INCLUDES
+    --------
+2.  SHARED HELPER TYPES
+    -------------------
+3.  PER-SECTION WORKER DECLARATIONS
+    -------------------------------
 */
 
 #ifndef DJINTERP_DTUPLE_TESTS_
@@ -52,24 +50,24 @@ III.  PER-SECTION WORKER DECLARATIONS
 
 // std
 #include <cstdio>  // std::printf
-#include <array>  // std::array
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <array>   // std::array
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/meta/dtuple.hpp>
-#endif
+#include <djinterp/cpp/meta/dtuple.hpp>  // the header under test
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -84,7 +82,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -92,7 +91,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -103,7 +103,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -135,7 +136,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -150,7 +152,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -167,9 +170,10 @@ void run_unit_test(
 // (see test_options.hpp).  record_assertion is reached via ADL on
 // _test_handler inside each section's .cpp, so it does not need a using.
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SHARED HELPER TYPES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SHARED HELPER TYPES
+//==============================================================================
 
 // dtuple_test_types
 //   namespace: tag types and small metafunction helpers shared across
@@ -182,10 +186,17 @@ namespace dtuple_test_types
 // alpha / bravo / charlie / delta
 //   types: empty tag types used as test inputs whose only purpose is
 // to be distinct from every standard library type and from each other.
-struct alpha   {};
-struct bravo   {};
-struct charlie {};
-struct delta   {};
+struct alpha
+{};
+
+struct bravo
+{};
+
+struct charlie
+{};
+
+struct delta
+{};
 
 // identity
 //   trait: minimal unary alias template that returns its argument
@@ -221,27 +232,51 @@ struct identity_st
 } // namespace dtuple_test_types
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. PER-SECTION WORKER DECLARATIONS                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PER-SECTION WORKER DECLARATIONS
+//==============================================================================
 //   Each `dtuple_tests_*_all` symbol is the entry point implemented in
 // the corresponding .cpp file.  Signature matches the function-pointer
 // parameter of `dtuple_tests_runner.cpp::run_module`, which is
 // `void(*)(DTestHandler&)`.  Sections that need test-option awareness
 // should consume options through fields on the handler rather than
 // widening this signature, so the runner-side contract stays stable.
-bool dtuple_tests_pack_all();
-bool dtuple_tests_construction_all();
-bool dtuple_tests_modifiers_all();
-bool dtuple_tests_transformation_all();
-bool dtuple_tests_access_all();
-bool dtuple_tests_counting_all();
-bool dtuple_tests_splitting_all();
-bool dtuple_tests_utilities_all();
-bool dtuple_tests_selection_all();
-bool dtuple_tests_homogeneity_all();
-bool dtuple_tests_2d_all();
-bool dtuple_tests_relations_all();
+bool
+dtuple_tests_pack_all();
+
+bool
+dtuple_tests_construction_all();
+
+bool
+dtuple_tests_modifiers_all();
+
+bool
+dtuple_tests_transformation_all();
+
+bool
+dtuple_tests_access_all();
+
+bool
+dtuple_tests_counting_all();
+
+bool
+dtuple_tests_splitting_all();
+
+bool
+dtuple_tests_utilities_all();
+
+bool
+dtuple_tests_selection_all();
+
+bool
+dtuple_tests_homogeneity_all();
+
+bool
+dtuple_tests_2d_all();
+
+bool
+dtuple_tests_relations_all();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

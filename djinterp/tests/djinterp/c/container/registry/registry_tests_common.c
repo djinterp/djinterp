@@ -6,17 +6,22 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 
 //==============================================================================
-// 1.  SECTION XI: REGISTRY_COMMON FUNCTION TESTS
+// 1.  SECTION 11: REGISTRY_COMMON FUNCTION TESTS
 //==============================================================================
 
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_strcmp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/registry/registry_common.h"  // d_registry_strcmp
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 
 
 /**

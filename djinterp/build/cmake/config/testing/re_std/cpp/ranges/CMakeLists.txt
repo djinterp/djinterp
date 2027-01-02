@@ -4,13 +4,14 @@
 # Test leaf for re_std's ranges, header-only, in DTest's C face: against plain
 # loops at each level the views have code for, C++11 to C++23, as
 # re_std_ranges_tests_cxx<level>, and against std's views at the two levels that
-# have them, as re_std_ranges_std_tests_cxx<level>. ranges::to has a suite of
-# its own, re_std_ranges_to_tests_cxx<level>. MSVC has no mode below C++14.
+# have them, as re_std_ranges_std_tests_cxx<level>, and one on another, as
+# re_std_ranges_std_pairs_tests_cxx<level>. ranges::to has a suite of its own,
+# re_std_ranges_to_tests_cxx<level>. MSVC has no mode below C++14.
 #
 # path:      /build/cmake/config/testing/re_std/cpp/ranges/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.25
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 
 set(_levels 14 17 20 23)
@@ -26,7 +27,9 @@ foreach(_level IN LISTS _levels)
 endforeach()
 list(APPEND _tests
     "ranges_std_tests|ranges_tests_std|20"
-    "ranges_std_tests|ranges_tests_std|23")
+    "ranges_std_tests|ranges_tests_std|23"
+    "ranges_std_pairs_tests|ranges_tests_std_pairs|20"
+    "ranges_std_pairs_tests|ranges_tests_std_pairs|23")
 
 foreach(_test IN LISTS _tests)
     string(REPLACE "|" ";" _parts "${_test}")

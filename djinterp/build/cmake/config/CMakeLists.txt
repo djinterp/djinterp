@@ -151,6 +151,9 @@ include("${DJINTERP_LIBRARY_ROOT}/render.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/chart.cmake")
 # desc's describers link desc's units, which the core holds, so after it
 include("${DJINTERP_LIBRARY_ROOT}/desc_of.cmake")
+# math's expression language, where DJINTERP_MATH_LIBRARY asks for it; its djin
+# links the interpreter, so after that
+include("${DJINTERP_LIBRARY_ROOT}/math.cmake")
 
 # -----------------------------------------------------------------------------
 # 3a. the nested modules: their manifests, and their own libraries

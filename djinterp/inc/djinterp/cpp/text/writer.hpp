@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/cpp/text/writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -174,11 +174,11 @@ public:
     }
 
     DStringSink(
-        DStringSink&&
+        DStringSink&& _other
     ) = default;
 
     DStringSink& operator=(
-        DStringSink&&
+        DStringSink&& _other
     ) = default;
 
     /**
@@ -250,11 +250,11 @@ public:
     }
 
     DStreamSink(
-        DStreamSink&&
+        DStreamSink&& _other
     ) = default;
 
     DStreamSink& operator=(
-        DStreamSink&&
+        DStreamSink&& _other
     ) = default;
 
     /**
@@ -551,8 +551,7 @@ NS_INTERNAL
     template<typename Sink>
     struct sink_has_ok<Sink,
                        decltype(static_cast<void>(
-                           std::declval<const Sink&>().ok()))>
-        : std::true_type
+                           std::declval<const Sink&>().ok()))> : std::true_type
     {};
 
     /**
@@ -620,8 +619,8 @@ public:
     DWriter(
         Sink _sink
     )
-        : m_sink(static_cast<Sink&&>(_sink))
-        , m_printer()
+        : m_sink(static_cast<Sink&&>(_sink)),
+          m_printer()
     {}
 
     /**
@@ -635,8 +634,8 @@ public:
         Sink    _sink,
         Printer _printer
     )
-        : m_sink(static_cast<Sink&&>(_sink))
-        , m_printer(static_cast<Printer&&>(_printer))
+        : m_sink(static_cast<Sink&&>(_sink)),
+          m_printer(static_cast<Printer&&>(_printer))
     {}
 
     /**
@@ -651,9 +650,9 @@ public:
         const In& _value
     )
     {
-        const auto& _fragment = m_printer(_value);
-        m_sink(_fragment.data(),
-               _fragment.size());
+        const auto& fragment = m_printer(_value);
+        m_sink(fragment.data(),
+               fragment.size());
 
         return *this;
     }
@@ -776,8 +775,8 @@ public:
      *        printer.
      */
     DStringWriter()
-        : m_buffer()
-        , m_printer()
+        : m_buffer(),
+          m_printer()
     {}
 
     /**
@@ -790,8 +789,8 @@ public:
     DStringWriter(
         Printer _printer
     )
-        : m_buffer()
-        , m_printer(static_cast<Printer&&>(_printer))
+        : m_buffer(),
+          m_printer(static_cast<Printer&&>(_printer))
     {}
 
     /**
@@ -806,9 +805,9 @@ public:
         const In& _value
     )
     {
-        const auto& _fragment = m_printer(_value);
-        m_buffer.append(_fragment.data(),
-                        _fragment.size());
+        const auto& fragment = m_printer(_value);
+        m_buffer.append(fragment.data(),
+                        fragment.size());
 
         return *this;
     }

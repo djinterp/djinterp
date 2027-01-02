@@ -10,15 +10,15 @@
 * path:      /tests/djinterp/c/text/symbol/emoji/emoji_tests_utf8.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./emoji_tests.h"  // corresponding header
 
 // std
 #include <string.h>  // memcmp, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"    // d_text_emoji_utf8_encode
-#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"    // d_test_suite_require
+#include "../../../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"  // d_text_emoji_utf8_encode
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_require
 #include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL_AVAILABLE
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // UINT32_MAX

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_subscription.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_subscription.cpp
 //   The subscription handles (section 3). The crux here is the revocation
@@ -27,9 +27,10 @@
 
 // std
 #include <type_traits>  // std::is_copy_constructible
-#include <utility>  // std::move
-#include <vector>   // std::vector
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
 
 
@@ -42,7 +43,8 @@ namespace
     //   helper: performs a move assignment through two references. Calling it
     // with the same object twice exercises DScopedSubscription's run-time
     // self-move guard without the aliasing being visible at the call site.
-    void move_assign(
+    void
+    move_assign(
         DScopedSubscription& _lhs,
         DScopedSubscription& _rhs
     )
@@ -59,14 +61,17 @@ tests_subscription_default
   Tests the following:
   - it is inactive and carries the null token
 */
-bool tests_subscription_default()
+bool
+tests_subscription_default()
 {
     DSubscription s;
 
     bool ok = true;
 
-    ok = ok && (!s.active());
-    ok = ok && (!s.token().valid());
+    ok = ( (ok) &&
+           (!s.active()) );
+    ok = ( (ok) &&
+           (!s.token().valid()) );
 
     return ok;
 }
@@ -77,12 +82,14 @@ tests_subscription_active
   Tests the following:
   - the fresh handle reports active
 */
-bool tests_subscription_active()
+bool
+tests_subscription_active()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription s = b.subscribe("t", recorder(&log));
+    DSubscription s = b.subscribe("t",
+                                  recorder(&log));
 
     return s.active();
 }
@@ -94,16 +101,19 @@ tests_subscription_token_accessor
   - the handle's token is valid
   - the broker can revoke by that token, proving it identifies the registration
 */
-bool tests_subscription_token_accessor()
+bool
+tests_subscription_token_accessor()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription s = b.subscribe("t", recorder(&log));
+    DSubscription s = b.subscribe("t",
+                                  recorder(&log));
 
     bool ok = (s.token().valid());
 
-    ok = ok && (b.unsubscribe(s.token()));   // the token really names the entry
+    ok = ( (ok) &&
+           (b.unsubscribe(s.token())) );  // the token really names the entry
 
     return ok;
 }
@@ -115,20 +125,25 @@ tests_subscription_unsubscribe
   - the handle reports inactive afterwards
   - the broker no longer counts the subscriber as live
 */
-bool tests_subscription_unsubscribe()
+bool
+tests_subscription_unsubscribe()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription s = b.subscribe("t", recorder(&log));
+    DSubscription s = b.subscribe("t",
+                                  recorder(&log));
 
     s.unsubscribe();
 
     bool ok = true;
 
-    ok = ok && (!s.active());
-    ok = ok && (b.subscriber_count() == 0);
-    ok = ok && (b.subscriber_count("t") == 0);
+    ok = ( (ok) &&
+           (!s.active()) );
+    ok = ( (ok) &&
+           (b.subscriber_count() == 0) );
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 0) );
 
     return ok;
 }
@@ -139,12 +154,14 @@ tests_subscription_unsubscribe_idempotent
   Tests the following:
   - calling unsubscribe twice leaves the handle inactive and does not throw
 */
-bool tests_subscription_unsubscribe_idempotent()
+bool
+tests_subscription_unsubscribe_idempotent()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription s = b.subscribe("t", recorder(&log));
+    DSubscription s = b.subscribe("t",
+                                  recorder(&log));
 
     s.unsubscribe();
     s.unsubscribe();      // must be a safe no-op
@@ -158,7 +175,8 @@ tests_subscription_default_unsubscribe_safe
   Tests the following:
   - unsubscribe and release on a default handle neither crash nor activate it
 */
-bool tests_subscription_default_unsubscribe_safe()
+bool
+tests_subscription_default_unsubscribe_safe()
 {
     DSubscription s;
 
@@ -177,25 +195,33 @@ tests_subscription_release
   - the handle's token is retained (only the flag is dropped)
   - the registration stays live and still receives publishes
 */
-bool tests_subscription_release()
+bool
+tests_subscription_release()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription       s   = b.subscribe("t", recorder(&log));
+    DSubscription       s   = b.subscribe("t",
+                                          recorder(&log));
     DSubscriptionToken tok = s.token();
 
     s.release();
 
     bool ok = true;
 
-    ok = ok && (!s.active());              // this handle no longer observes it
-    ok = ok && (s.token() == tok);         // but the token is kept
-    ok = ok && (b.subscriber_count("t") == 1);   // the registration lives on
+    ok = ( (ok) &&
+           (!s.active()) );  // this handle no longer observes it
+    ok = ( (ok) &&
+           (s.token() == tok) );  // but the token is kept
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 1) );     // the registration lives on
 
-    b.publish("t", 7);
+    b.publish("t",
+              7);
     // and still receives
-    ok = ok && (log.size() == 1 && log[0].m_payload == 7);
+    ok = ( (ok) &&
+           ( (log.size() == 1) &&
+             (log[0].m_payload == 7) ) );
 
     return ok;
 }
@@ -207,21 +233,27 @@ tests_subscription_copies_share_flag
   - both copies start active
   - revoking through either copy deactivates both
 */
-bool tests_subscription_copies_share_flag()
+bool
+tests_subscription_copies_share_flag()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription original = b.subscribe("t", recorder(&log));
+    DSubscription original = b.subscribe("t",
+                                         recorder(&log));
     DSubscription copy     = original;
 
-    bool ok = (original.active() && copy.active());
+    bool ok = ( (original.active()) &&
+                (copy.active()) );
 
     copy.unsubscribe();                    // revoke via the copy
 
-    ok = ok && (!original.active());       // the original sees it too
-    ok = ok && (!copy.active());
-    ok = ok && (b.subscriber_count() == 0);
+    ok = ( (ok) &&
+           (!original.active()) );  // the original sees it too
+    ok = ( (ok) &&
+           (!copy.active()) );
+    ok = ( (ok) &&
+           (b.subscriber_count() == 0) );
 
     return ok;
 }
@@ -238,7 +270,8 @@ tests_subscription_outlives_broker
   - revoking it afterwards is safe and leaves it inactive
   - revoking twice remains safe
 */
-bool tests_subscription_outlives_broker()
+bool
+tests_subscription_outlives_broker()
 {
     DSubscription s;
 
@@ -246,9 +279,13 @@ bool tests_subscription_outlives_broker()
         string_bus            b;
         std::vector<delivery> log;
 
-        s = b.subscribe("t", recorder(&log));
+        s = b.subscribe("t",
+                        recorder(&log));
 
-        if (!s.active()) { return false; }
+        if (!s.active())
+        {
+            return false;
+        }
     }   // broker (and its registry) destroyed; s still holds the shared flag
 
     // both operations must be safe on a handle whose broker is gone
@@ -267,7 +304,8 @@ tests_scoped_subscription_default
   Tests the following:
   - it reports inactive and destructs without effect
 */
-bool tests_scoped_subscription_default()
+bool
+tests_scoped_subscription_default()
 {
     DScopedSubscription g;
 
@@ -282,7 +320,8 @@ tests_scoped_subscription_raii
   - leaving the scope revokes it
   - an unguarded sibling registration survives
 */
-bool tests_scoped_subscription_raii()
+bool
+tests_scoped_subscription_raii()
 {
     string_bus            b;
     std::vector<delivery> log;
@@ -290,17 +329,24 @@ bool tests_scoped_subscription_raii()
     DSubscription unguarded;
 
     {
-        DScopedSubscription g =
-            b.subscribe("t", recorder(&log)); // implicit adopt
-        unguarded = b.subscribe("t", recorder(&log));
+        DScopedSubscription g = b.subscribe("t",
+                                            recorder(&log));  // implicit adopt
+        unguarded = b.subscribe("t",
+                                recorder(&log));
 
-        if (b.subscriber_count("t") != 2 || !g.active()) { return false; }
+        if ( (b.subscriber_count("t") != 2) ||
+             (!g.active()) )
+        {
+            return false;
+        }
     }   // g revokes its registration
 
     bool ok = true;
 
-    ok = ok && (b.subscriber_count("t") == 1);
-    ok = ok && (unguarded.active());
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 1) );
+    ok = ( (ok) &&
+           (unguarded.active()) );
 
     return ok;
 }
@@ -313,23 +359,31 @@ tests_scoped_subscription_move_ctor
   - destroying the moved-to guard revokes it
   - the moved-from guard is inert (it does not double-revoke)
 */
-bool tests_scoped_subscription_move_ctor()
+bool
+tests_scoped_subscription_move_ctor()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DScopedSubscription source = b.subscribe("t", recorder(&log));
+    DScopedSubscription source = b.subscribe("t",
+                                             recorder(&log));
 
     {
         DScopedSubscription sink = std::move(source);
 
-        if (b.subscriber_count("t") != 1 || !sink.active()) { return false; }
+        if ( (b.subscriber_count("t") != 1) ||
+             (!sink.active()) )
+        {
+            return false;
+        }
     }   // sink revokes
 
     bool ok = true;
 
-    ok = ok && (b.subscriber_count("t") == 0);
-    ok = ok && (!source.active());        // moved-from guard holds nothing
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 0) );
+    ok = ( (ok) &&
+           (!source.active()) );  // moved-from guard holds nothing
 
     return ok;
 }
@@ -341,22 +395,28 @@ tests_scoped_subscription_move_assign
   - the previously held registration is revoked on assignment
   - the newly adopted registration stays live
 */
-bool tests_scoped_subscription_move_assign()
+bool
+tests_scoped_subscription_move_assign()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription first  = b.subscribe("a", recorder(&log));
-    DSubscription second = b.subscribe("b", recorder(&log));
+    DSubscription first  = b.subscribe("a",
+                                       recorder(&log));
+    DSubscription second = b.subscribe("b",
+                                       recorder(&log));
 
     DScopedSubscription g{ first };
     g = DScopedSubscription{ second };    // must revoke `first`
 
     bool ok = true;
 
-    ok = ok && (!first.active());
-    ok = ok && (second.active());
-    ok = ok && (g.active());
+    ok = ( (ok) &&
+           (!first.active()) );
+    ok = ( (ok) &&
+           (second.active()) );
+    ok = ( (ok) &&
+           (g.active()) );
 
     return ok;
 }
@@ -370,19 +430,24 @@ tests_scoped_subscription_self_move
   Tests the following:
   - self-move-assigning leaves the registration live (it is not revoked)
 */
-bool tests_scoped_subscription_self_move()
+bool
+tests_scoped_subscription_self_move()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DScopedSubscription g = b.subscribe("t", recorder(&log));
+    DScopedSubscription g = b.subscribe("t",
+                                        recorder(&log));
 
-    move_assign(g, g);                    // guarded self-move
+    move_assign(g,
+                g);  // guarded self-move
 
     bool ok = true;
 
-    ok = ok && (g.active());
-    ok = ok && (b.subscriber_count("t") == 1);
+    ok = ( (ok) &&
+           (g.active()) );
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 1) );
 
     return ok;
 }
@@ -394,7 +459,8 @@ tests_scoped_subscription_release
   - the returned subscription is still live
   - destroying the released guard does not revoke the registration
 */
-bool tests_scoped_subscription_release()
+bool
+tests_scoped_subscription_release()
 {
     string_bus            b;
     std::vector<delivery> log;
@@ -402,16 +468,22 @@ bool tests_scoped_subscription_release()
     DSubscription kept;
 
     {
-        DScopedSubscription g = b.subscribe("t", recorder(&log));
+        DScopedSubscription g = b.subscribe("t",
+                                            recorder(&log));
         kept = g.release();
 
-        if (!kept.active()) { return false; }
+        if (!kept.active())
+        {
+            return false;
+        }
     }   // g destructs, but it released -> no revoke
 
     bool ok = true;
 
-    ok = ok && (kept.active());
-    ok = ok && (b.subscriber_count("t") == 1);
+    ok = ( (ok) &&
+           (kept.active()) );
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 1) );
 
     return ok;
 }
@@ -422,19 +494,23 @@ tests_scoped_subscription_unsubscribe
   Tests the following:
   - unsubscribe revokes the held registration before the guard dies
 */
-bool tests_scoped_subscription_unsubscribe()
+bool
+tests_scoped_subscription_unsubscribe()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DScopedSubscription g = b.subscribe("t", recorder(&log));
+    DScopedSubscription g = b.subscribe("t",
+                                        recorder(&log));
 
     g.unsubscribe();
 
     bool ok = true;
 
-    ok = ok && (!g.active());
-    ok = ok && (b.subscriber_count("t") == 0);
+    ok = ( (ok) &&
+           (!g.active()) );
+    ok = ( (ok) &&
+           (b.subscriber_count("t") == 0) );
 
     return ok;
 }
@@ -447,24 +523,28 @@ tests_scoped_subscription_move_only
   - it is neither copy-constructible nor copy-assignable
   - a plain subscription, by contrast, is copyable by design
 */
-bool tests_scoped_subscription_move_only()
+bool
+tests_scoped_subscription_move_only()
 {
-    static_assert(std::is_move_constructible<DScopedSubscription>::value,
-                  "movable");
-    static_assert(std::is_move_assignable<DScopedSubscription>::value,
-                  "move-assignable");
-    static_assert(!std::is_copy_constructible<DScopedSubscription>::value,
-                  "not copyable");
-    static_assert(!std::is_copy_assignable<DScopedSubscription>::value,
-                  "not copy-assignable");
-    static_assert(std::is_copy_constructible<DSubscription>::value,
-                  "subscription copies");
+    D_STATIC_ASSERT(std::is_move_constructible<DScopedSubscription>::value,
+                    "movable");
+    D_STATIC_ASSERT(std::is_move_assignable<DScopedSubscription>::value,
+                    "move-assignable");
+    D_STATIC_ASSERT(!std::is_copy_constructible<DScopedSubscription>::value,
+                    "not copyable");
+    D_STATIC_ASSERT(!std::is_copy_assignable<DScopedSubscription>::value,
+                    "not copy-assignable");
+    D_STATIC_ASSERT(std::is_copy_constructible<DSubscription>::value,
+                    "subscription copies");
 
     bool ok = true;
 
-    ok = ok && ( std::is_move_constructible<DScopedSubscription>::value);
-    ok = ok && (!std::is_copy_constructible<DScopedSubscription>::value);
-    ok = ok && ( std::is_copy_constructible<DSubscription>::value);
+    ok = ( (ok) &&
+           ( std::is_move_constructible<DScopedSubscription>::value) );
+    ok = ( (ok) &&
+           (!std::is_copy_constructible<DScopedSubscription>::value) );
+    ok = ( (ok) &&
+           ( std::is_copy_constructible<DSubscription>::value) );
 
     return ok;
 }
@@ -475,11 +555,13 @@ tests_scoped_subscriptions_default
   Tests the following:
   - it is empty with size zero
 */
-bool tests_scoped_subscriptions_default()
+bool
+tests_scoped_subscriptions_default()
 {
     DScopedSubscriptions g;
 
-    return (g.empty() && g.size() == 0);
+    return ( (g.empty()) &&
+             (g.size() == 0) );
 }
 
 /*
@@ -488,20 +570,26 @@ tests_scoped_subscriptions_add
   Tests the following:
   - add grows the collection and leaves the registration live
 */
-bool tests_scoped_subscriptions_add()
+bool
+tests_scoped_subscriptions_add()
 {
     string_bus            b;
     std::vector<delivery> log;
 
     DScopedSubscriptions g;
-    g.add(b.subscribe("a", recorder(&log)));
-    g.add(b.subscribe("b", recorder(&log)));
+    g.add(b.subscribe("a",
+                      recorder(&log)));
+    g.add(b.subscribe("b",
+                      recorder(&log)));
 
     bool ok = true;
 
-    ok = ok && (g.size() == 2);
-    ok = ok && (!g.empty());
-    ok = ok && (b.subscriber_count() == 2);
+    ok = ( (ok) &&
+           (g.size() == 2) );
+    ok = ( (ok) &&
+           (!g.empty()) );
+    ok = ( (ok) &&
+           (b.subscriber_count() == 2) );
 
     return ok;
 }
@@ -512,19 +600,24 @@ tests_scoped_subscriptions_plus_equals
   Tests the following:
   - += grows the collection like add
 */
-bool tests_scoped_subscriptions_plus_equals()
+bool
+tests_scoped_subscriptions_plus_equals()
 {
     string_bus            b;
     std::vector<delivery> log;
 
     DScopedSubscriptions g;
-    g += b.subscribe("a", recorder(&log));
-    g += b.subscribe("a", recorder(&log));
+    g += b.subscribe("a",
+                     recorder(&log));
+    g += b.subscribe("a",
+                     recorder(&log));
 
     bool ok = true;
 
-    ok = ok && (g.size() == 2);
-    ok = ok && (b.subscriber_count("a") == 2);
+    ok = ( (ok) &&
+           (g.size() == 2) );
+    ok = ( (ok) &&
+           (b.subscriber_count("a") == 2) );
 
     return ok;
 }
@@ -537,26 +630,36 @@ tests_scoped_subscriptions_raii
   - destroying the collection revokes them all
   - an untracked registration survives
 */
-bool tests_scoped_subscriptions_raii()
+bool
+tests_scoped_subscriptions_raii()
 {
     string_bus            b;
     std::vector<delivery> log;
 
-    DSubscription untracked = b.subscribe("keep", recorder(&log));
+    DSubscription untracked = b.subscribe("keep",
+                                          recorder(&log));
 
     {
         DScopedSubscriptions g;
-        g.add(b.subscribe("a", recorder(&log)));
-        g.add(b.subscribe("a", recorder(&log)));
-        g.add(b.subscribe("b", recorder(&log)));
+        g.add(b.subscribe("a",
+                          recorder(&log)));
+        g.add(b.subscribe("a",
+                          recorder(&log)));
+        g.add(b.subscribe("b",
+                          recorder(&log)));
 
-        if (b.subscriber_count() != 4) { return false; }
+        if (b.subscriber_count() != 4)
+        {
+            return false;
+        }
     }   // g revokes its three
 
     bool ok = true;
 
-    ok = ok && (b.subscriber_count() == 1);
-    ok = ok && (untracked.active());
+    ok = ( (ok) &&
+           (b.subscriber_count() == 1) );
+    ok = ( (ok) &&
+           (untracked.active()) );
 
     return ok;
 }
@@ -568,21 +671,27 @@ tests_scoped_subscriptions_unsubscribe_all
   - unsubscribe_all revokes every held registration
   - the collection is emptied
 */
-bool tests_scoped_subscriptions_unsubscribe_all()
+bool
+tests_scoped_subscriptions_unsubscribe_all()
 {
     string_bus            b;
     std::vector<delivery> log;
 
     DScopedSubscriptions g;
-    g.add(b.subscribe("a", recorder(&log)));
-    g.add(b.subscribe("b", recorder(&log)));
+    g.add(b.subscribe("a",
+                      recorder(&log)));
+    g.add(b.subscribe("b",
+                      recorder(&log)));
 
     g.unsubscribe_all();
 
     bool ok = true;
 
-    ok = ok && (g.empty() && g.size() == 0);
-    ok = ok && (b.subscriber_count() == 0);
+    ok = ( (ok) &&
+           ( (g.empty()) &&
+             (g.size() == 0) ) );
+    ok = ( (ok) &&
+           (b.subscriber_count() == 0) );
 
     return ok;
 }

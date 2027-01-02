@@ -1,26 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                     dynamic_pointer_cast.hpp
 *
-* dynamic_pointer_cast function header:
-* shared_ptr cast that uses dynamic_cast on the underlying pointer.
-* When the cast fails, the result is an empty shared_ptr.
-*
-* rvalue overload semantics ([util.smartptr.shared.cast]):
-*   On success, ownership is transferred from `r` to the result. On
-*   failure, `r` is LEFT UNCHANGED — only successful casts consume the
-*   rvalue. This means we must check the cast first, then call the
-*   rvalue aliasing ctor only if it succeeded.
-*
-*
-* requires:
-*   The pointee type must be polymorphic (have at least one virtual
-*   function) for dynamic_cast to work. This is a runtime requirement
-*   inherited from C++ itself, not specific to re_std.
+* dynamic_pointer_cast:
+*   dynamic_cast for shared_ptr: asks an object whether it is of a derived
+* class, and owns it with the others where it is. It is not there without
+* RTTI.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <memory> at once: it
-* includes each header of its folder, memory/.
+*   if (shared_ptr<derived> d = dynamic_pointer_cast<derived>(b)) *d is there.
 *
 * OPTIONS
 * -------
@@ -35,8 +23,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/dynamic_pointer_cast.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.03
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_DYNAMIC_POINTER_CAST_HPP
@@ -47,67 +35,63 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./shared_ptr.hpp"     // shared_ptr
-    #include "../utility/move.hpp"  // move
+// re_std
+#include "../utility/move.hpp"  // move
+#include "./shared_ptr.hpp"     // shared_ptr
 
 
 namespace re_std
 {
 
+#if RE_STD_HAS_RTTI
 /**
- * @brief Makes a shared_ptr<T> sharing _r's ownership, its pointer dynamic_cast
- *        from _r's.
+ * @brief Owns the same as a pointer to a derived class, where the object is
+ *        one.
  *
- * @param[in] _r  the shared_ptr to cast.
- * @return the new shared_ptr; empty when the cast fails.
+ * @param[in] _other  the other one.
+ * @return one that owns the same, or nothing.
  */
-template<typename T,
-         typename U>
-shared_ptr<T>
+template<typename Type,
+         typename Given>
+shared_ptr<Type>
 dynamic_pointer_cast(
-    const shared_ptr<U>& _r
+    const shared_ptr<Given>& _other
 ) RE_STD_NOEXCEPT
 {
-    typedef typename shared_ptr<T>::element_type element_type;
-    if (element_type* p = dynamic_cast<element_type*>(_r.get()))
-    {
-        return shared_ptr<T>(_r,
-                             p);
-    }
+    typedef typename shared_ptr<Type>::element_type element_type;
 
-    return shared_ptr<T>();
+    element_type* const pointer = dynamic_cast<element_type*>(_other.get());
+
+    return (pointer != nullptr) ? shared_ptr<Type>(_other, pointer)
+                                : shared_ptr<Type>();
 }
 
-#if RE_STD_LANG_HAS_RVALUE_REFERENCES
+/**
+ * @brief The same, and takes the place of the other; where the object is no
+ *        such one, that owns it still.
+ *
+ * @param[in,out] _other  the other one, which has nothing after that.
+ * @return one that owns what that did, or nothing.
+ */
+template<typename Type,
+         typename Given>
+shared_ptr<Type>
+dynamic_pointer_cast(
+    shared_ptr<Given>&& _other
+) RE_STD_NOEXCEPT
+{
+    typedef typename shared_ptr<Type>::element_type element_type;
 
-    /**
-     * @brief Makes a shared_ptr<T> taking _r's ownership when the dynamic_cast
-     *        succeeds (C++20's rvalue form).
-     *
-     * @param[in] _r  the shared_ptr to cast, moved from.
-     * @return the new shared_ptr; empty, and _r untouched, when the cast fails.
-     */
-    template<typename T,
-             typename U>
-    shared_ptr<T>
-    dynamic_pointer_cast(
-        shared_ptr<U>&& _r
-    ) RE_STD_NOEXCEPT
-    {
-        typedef typename shared_ptr<T>::element_type element_type;
-        if (element_type* p = dynamic_cast<element_type*>(_r.get()))
-        {
-            return shared_ptr<T>(re_std::move(_r),
-                                 p);
-        }
+    element_type* const pointer = dynamic_cast<element_type*>(_other.get());
 
-        // failure: leave _r untouched, return empty.
-        return shared_ptr<T>();
-    }
-
-#endif
+    return (pointer != nullptr)
+           ? shared_ptr<Type>(re_std::move(_other), pointer)
+           : shared_ptr<Type>();
+}
+#endif  // RE_STD_HAS_RTTI
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

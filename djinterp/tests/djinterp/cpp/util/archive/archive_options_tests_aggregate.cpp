@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_options_tests.hpp"  // corresponding header
@@ -100,8 +100,8 @@ tests_archive_options_stub_superset()
     // a call site written against the stub still compiles and runs: the
     // facade's defaulted parameter default-constructs this very type
     {
-        entry_list items = sample_entries();
-        byte_blob  blob;
+        DEntryList items = sample_entries();
+        DByteBlob  blob;
 
         D_AO_CHECK_STATUS(try_archive<tar>(items,
                                            blob),

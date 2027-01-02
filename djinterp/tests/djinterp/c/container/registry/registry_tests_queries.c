@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_queries.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <string.h>  // strlen
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_contains, dj_test_row
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcmp_n
 
 
 /*
@@ -52,21 +55,20 @@ d_tests_registry_contains(
     if (reg)
     {
         // test 2: NULL key
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_null_key",
-                                   d_container_code(d_registry_contains(
-                                                        reg,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL key should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "contains_null_key",
+                             d_container_code(d_registry_contains(reg,
+                                                                  NULL)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL key should return false");
 
         // test 3: empty
         result &= D_TEST_CHECK_MSG(_suite,
                                    "contains_empty",
-                                   d_container_code(
-                                       d_registry_contains(
-                                           reg,
-                                           "alpha")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_registry_contains(
+                                       reg,
+                                       "alpha")) == D_CONTAINER_STATUS_NO,
                                    "Empty registry should return false");
 
         row.key = "alpha";  row.value = 1;
@@ -74,20 +76,19 @@ d_tests_registry_contains(
                        &row);
 
         // test 4: found
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "contains_found",
-                                   d_container_yes(d_registry_contains(
-                                                       reg,
-                                                       "alpha")),
-                                   "'alpha' should be found");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "contains_found",
+                             d_container_yes(d_registry_contains(reg,
+                                                                 "alpha")),
+                             "'alpha' should be found");
 
         // test 5: not found
         result &= D_TEST_CHECK_MSG(_suite,
                                    "contains_not_found",
-                                   d_container_code(
-                                       d_registry_contains(
-                                           reg,
-                                           "beta")) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_registry_contains(
+                                       reg,
+                                       "beta")) == D_CONTAINER_STATUS_NO,
                                    "'beta' should not be found");
 
         // test 6: via alias
@@ -201,14 +202,14 @@ d_tests_registry_index_of(
         idx = d_container_yes(d_registry_index_of(reg,
                                                   "b",
                                                   &at)) ? (ssize_t)at : -1;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "indexof_alias",
-                      ( (d_container_yes(d_registry_index_of(reg,
-                                                             "beta",
-                                                             &at))) &&
-                        (idx == (ssize_t)at) ),
-                      "Alias 'b' should return same index as 'beta'");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "indexof_alias",
+                             ( (d_container_yes(d_registry_index_of(reg,
+                                                                    "beta",
+                                                                    &at))) &&
+                               (idx == (ssize_t)at) ),
+                             "Alias 'b' should return same index as 'beta'");
 
         d_registry_free(reg);
     }
@@ -257,14 +258,14 @@ d_tests_registry_at(
     if (reg)
     {
         // test 2: out of range on empty
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "at_empty",
-                      d_container_code(d_registry_at(reg,
-                                                     0,
-                                                     &got)) ==
-                      D_CONTAINER_STATUS_INDEX_RANGE,
-                      "Index 0 on empty registry should return NULL");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "at_empty",
+                             d_container_code(d_registry_at(reg,
+                                                            0,
+                                                            &got)) ==
+                             D_CONTAINER_STATUS_INDEX_RANGE,
+                             "Index 0 on empty registry should return NULL");
 
         row.key = "alpha";  row.value = 10;
         d_registry_add(reg,
@@ -421,11 +422,11 @@ d_tests_registry_capacity_fn(
                                    "Capacity should be >= 64");
 
         // test 3: capacity >= count invariant
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "cap_ge_count",
-                                   d_registry_capacity(
-                                       reg) >= d_registry_count(reg),
-                                   "Capacity should always be >= count");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "cap_ge_count",
+                             d_registry_capacity(reg) >= d_registry_count(reg),
+                             "Capacity should always be >= count");
 
         d_registry_free(reg);
     }

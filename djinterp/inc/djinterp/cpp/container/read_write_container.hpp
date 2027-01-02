@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/container/read_write_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_READ_WRITE_CONTAINER_HPP
@@ -118,13 +118,17 @@ public:
     D_CONSTEXPR
     auto size() const
         -> decltype(std::declval<const C&>().size())
-    { return m_container.size(); }
+    {
+        return m_container.size();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto empty() const
         -> decltype(std::declval<const C&>().empty())
-    { return m_container.empty(); }
+    {
+        return m_container.empty();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
@@ -132,49 +136,65 @@ public:
         std::size_t _i
     ) const
         -> decltype(std::declval<const C&>()[_i])
-    { return m_container[_i]; }
+    {
+        return m_container[_i];
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto front() const
         -> decltype(std::declval<const C&>().front())
-    { return m_container.front(); }
+    {
+        return m_container.front();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto back() const
         -> decltype(std::declval<const C&>().back())
-    { return m_container.back(); }
+    {
+        return m_container.back();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto data() const
         -> decltype(std::declval<const C&>().data())
-    { return m_container.data(); }
+    {
+        return m_container.data();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto begin() const
         -> decltype(std::declval<const C&>().begin())
-    { return m_container.begin(); }
+    {
+        return m_container.begin();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto end() const
         -> decltype(std::declval<const C&>().end())
-    { return m_container.end(); }
+    {
+        return m_container.end();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto cbegin() const
         -> decltype(std::declval<const C&>().cbegin())
-    { return m_container.cbegin(); }
+    {
+        return m_container.cbegin();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto cend() const
         -> decltype(std::declval<const C&>().cend())
-    { return m_container.cend(); }
+    {
+        return m_container.cend();
+    }
 
     // --- non-const element access (the write side of read_write) ---
 
@@ -183,32 +203,44 @@ public:
         std::size_t _i
     )
         -> decltype(std::declval<C&>()[_i])
-    { return m_container[_i]; }
+    {
+        return m_container[_i];
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto front()
         -> decltype(std::declval<C&>().front())
-    { return m_container.front(); }
+    {
+        return m_container.front();
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto back()
         -> decltype(std::declval<C&>().back())
-    { return m_container.back(); }
+    {
+        return m_container.back();
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto data()
         -> decltype(std::declval<C&>().data())
-    { return m_container.data(); }
+    {
+        return m_container.data();
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto begin()
         -> decltype(std::declval<C&>().begin())
-    { return m_container.begin(); }
+    {
+        return m_container.begin();
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto end()
         -> decltype(std::declval<C&>().end())
-    { return m_container.end(); }
+    {
+        return m_container.end();
+    }
 
     // --- mutating surface (forwarded with perfect argument forwarding) ---
 
@@ -218,7 +250,9 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().push_back(std::declval<Args>()...))
-    { return m_container.push_back(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.push_back(static_cast<Args&&>(_args)...);
+    }
 
     template<typename    C    = Container,
              typename... Args>
@@ -226,7 +260,9 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().push_front(std::declval<Args>()...))
-    { return m_container.push_front(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.push_front(static_cast<Args&&>(_args)...);
+    }
 
     template<typename    C    = Container,
              typename... Args>
@@ -234,17 +270,23 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().emplace_back(std::declval<Args>()...))
-    { return m_container.emplace_back(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.emplace_back(static_cast<Args&&>(_args)...);
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto pop_back()
         -> decltype(std::declval<C&>().pop_back())
-    { return m_container.pop_back(); }
+    {
+        return m_container.pop_back();
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto pop_front()
         -> decltype(std::declval<C&>().pop_front())
-    { return m_container.pop_front(); }
+    {
+        return m_container.pop_front();
+    }
 
     template<typename    C    = Container,
              typename... Args>
@@ -252,7 +294,9 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().insert(std::declval<Args>()...))
-    { return m_container.insert(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.insert(static_cast<Args&&>(_args)...);
+    }
 
     template<typename    C    = Container,
              typename... Args>
@@ -260,12 +304,16 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().erase(std::declval<Args>()...))
-    { return m_container.erase(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.erase(static_cast<Args&&>(_args)...);
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto clear()
         -> decltype(std::declval<C&>().clear())
-    { return m_container.clear(); }
+    {
+        return m_container.clear();
+    }
 
     template<typename    C    = Container,
              typename... Args>
@@ -273,7 +321,9 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().resize(std::declval<Args>()...))
-    { return m_container.resize(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.resize(static_cast<Args&&>(_args)...);
+    }
 
     template<typename    C    = Container,
              typename... Args>
@@ -281,7 +331,9 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().reserve(std::declval<Args>()...))
-    { return m_container.reserve(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.reserve(static_cast<Args&&>(_args)...);
+    }
 
 private:
     Container m_container;
@@ -298,7 +350,7 @@ make_read_write(
 )
 {
     return DReadWriteContainer<clean_t<Container>>(
-        static_cast<Container&&>(_c));
+               static_cast<Container&&>(_c));
 }
 
 NS_END  // djinterp

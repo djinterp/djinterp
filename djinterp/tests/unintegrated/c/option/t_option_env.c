@@ -23,7 +23,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <locale.h>   // setlocale, LC_NUMERIC
@@ -757,7 +757,7 @@ d_internal_option_env_text_more(
                                                "entry=\"\\q\"").is_ok);
     D_TESTS_OPTION_ENV_CHECK(d_option_env_put(
                                  _env,
-                                 "entry=\"\\\\\\'\\r|\\0hidden\"").is_ok);
+                                 "entry=\"\\\\\\'\\r|\"").is_ok);
     D_TESTS_OPTION_ENV_CHECK(strcmp(d_option_env_text(_env,
                                                       0u,
                                                       D_TESTS_ENTRY),
@@ -3390,6 +3390,263 @@ d_tests_option_env_suggestions(void)
 }
 
 /*
+d_tests_option_env_parts
+  The parts that the calls above stand on, each by itself.
+  Tests the following:
+  - a name, counted, to its variable and scope; a name or a scope that no
+    frame has is KEY_ABSENT
+  - the distance suggestions are made by: case ignored, a swap one, a counted
+    text, 63 characters measured and 64 not, and nothing at all far away
+  - a scope is bound where any frame of the chain binds something in it
+  - an assignment and a counted statement, each from its source; -name takes
+    away its source's binding alone
+  - where a statement ends: at ';', a line break or '#', none of them inside
+    quotes, past an escaped quote, and at the text's end
+  - an id's depth and place
+*/
+static
+void
+d_tests_option_env_parts(void)
+{
+    static const char             script[] =
+        "a=\"x;y\\\";#\" ;b=1#c\nd=\"open;";
+    struct dj_tests_root_storage  storage   = D_OPTION_ENV_STORAGE_INIT;
+    struct dj_tests_child_storage below     = D_OPTION_ENV_STORAGE_INIT;
+    struct dj_option_env          env       = { 0 };
+    struct dj_option_env          child     = { 0 };
+    struct dj_option_env_value    value     = { 0 };
+    uint32_t                      scope     = 9u;
+    char                          name[65]  = { 0 };
+
+    printf("  the parts\n");
+
+    d_internal_option_env_root(&env,
+                               &storage);
+    (void)D_OPTION_ENV_VIEW(&child,
+                            below);
+    (void)d_option_env_set_parent(&child,
+                                  &env);
+
+    // names
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_resolve(&env,
+                                                    "titles",
+                                                    5u,
+                                                    &scope).payload.value ==
+                               D_TESTS_TITLE) &&
+                              (scope == D_OPTION_ENV_GLOBAL) );
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_resolve(&child,
+                                                    "compiler.style",
+                                                    14u,
+                                                    &scope).payload.value ==
+                               D_TESTS_STYLE) &&
+                              (scope == 2u) );
+    D_TESTS_OPTION_ENV_CHECK( (D_TESTS_OPTION_ENV_STATUS(
+                                   d_option_env_resolve(&env,
+                                                        "compiler.nope",
+                                                        13u,
+                                                        &scope)) ==
+                               (int32_t)D_OPTION_STATUS_KEY_ABSENT)  &&
+                              (D_TESTS_OPTION_ENV_STATUS(
+                                   d_option_env_resolve(&env,
+                                                        "nope.style",
+                                                        10u,
+                                                        &scope)) ==
+                               (int32_t)D_OPTION_STATUS_KEY_ABSENT)  &&
+                              (D_TESTS_OPTION_ENV_STATUS(
+                                   d_option_env_resolve(&env,
+                                                        "",
+                                                        0u,
+                                                        &scope)) ==
+                               (int32_t)D_OPTION_STATUS_KEY_ABSENT) );
+
+    // distances
+    memset(name,
+           'n',
+           64u);
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_distance("style", "STLYE",
+                                                     5u) == 1u)  &&
+                              (d_option_env_distance("abc", "abcxyz",
+                                                     3u) == 0u)  &&
+                              (d_option_env_distance("abc", "ab",
+                                                     2u) == 1u)  &&
+                              (d_option_env_distance("", "",
+                                                     0u) == 0u) );
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_distance(name, "n",
+                                                     1u) == 9u)   &&
+                              (d_option_env_distance(name + 1, name,
+                                                     63u) == 0u)  &&
+                              (d_option_env_distance(name + 1, name,
+                                                     64u) == 9u)  &&
+                              (d_option_env_distance(NULL, "n",
+                                                     1u) == 9u) );
+
+    // a scope with something in it
+    D_TESTS_OPTION_ENV_CHECK( (!d_option_env_scope_is_bound(&env, 1u)) &&
+                              (!d_option_env_scope_is_bound(&child, 1u)) );
+    D_TESTS_OPTION_ENV_CHECK(d_option_env_assign(&env,
+                                                 "language.style!",
+                                                 14u,
+                                                 "jsonx",
+                                                 4u).is_ok);
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_scope_is_bound(&env, 1u))    &&
+                              (d_option_env_scope_is_bound(&child, 1u))  &&
+                              (!d_option_env_scope_is_bound(&child, 2u)) );
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_get(&env,
+                                                1u,
+                                                D_TESTS_STYLE,
+                                                &value).is_ok)  &&
+                              (value.integer == 1)              &&
+                              (value.source ==
+                               (int32_t)D_OPTION_ENV_SOURCE_PROGRAM) );
+    D_TESTS_OPTION_ENV_CHECK( (!d_option_env_assign(&env,
+                                                    "language.style",
+                                                    14u,
+                                                    "bogus",
+                                                    5u).is_ok) &&
+                              (d_internal_option_env_text_is(&env,
+                                                             1u,
+                                                             D_TESTS_STYLE,
+                                                             "json")) );
+
+    // a counted statement, from two sources
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_put_n_from(
+                                   &env,
+                                   "key_width = 77;key_width=1",
+                                   14u,
+                                   D_OPTION_ENV_SOURCE_FILE).is_ok) &&
+                              (d_option_env_put_n_from(
+                                   &env,
+                                   "key_width=88",
+                                   12u,
+                                   D_OPTION_ENV_SOURCE_PROGRAM).is_ok) );
+    (void)d_option_env_get(&env,
+                           0u,
+                           D_TESTS_KEY_WIDTH,
+                           &value);
+    D_TESTS_OPTION_ENV_CHECK( (value.integer == 77) &&
+                              (value.source ==
+                               (int32_t)D_OPTION_ENV_SOURCE_FILE) );
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_put_n_from(
+                                   &env,
+                                   "-key_width",
+                                   10u,
+                                   D_OPTION_ENV_SOURCE_FILE).is_ok) &&
+                              (d_option_env_int(&env,
+                                                0u,
+                                                D_TESTS_KEY_WIDTH) == 88) );
+
+    // where each statement of the script ends
+    D_TESTS_OPTION_ENV_CHECK( (d_option_env_statement_end(script,
+                                                          0u) == 12u)   &&
+                              (script[12] == ';')                       &&
+                              (d_option_env_statement_end(script,
+                                                          13u) == 16u)  &&
+                              (script[16] == '#')                       &&
+                              (d_option_env_statement_end(script,
+                                                          17u) == 18u)  &&
+                              (script[18] == '\n')                      &&
+                              (d_option_env_statement_end(script,
+                                                          19u) ==
+                               (sizeof(script) - 1u))                   &&
+                              (d_option_env_statement_end(script,
+                                                          12u) == 12u) );
+
+    // an id, there and back
+    D_TESTS_OPTION_ENV_CHECK( (D_OPTION_ENV_ID_DEPTH(
+                                   D_OPTION_ENV_ID(255u,
+                                                   5u)) == 255u)  &&
+                              (D_OPTION_ENV_ID_INDEX(
+                                   D_OPTION_ENV_ID(255u,
+                                                   5u)) == 5u)    &&
+                              (D_OPTION_ENV_ID_INDEX(
+                                   D_OPTION_ENV_ID(0u,
+                                                   0xFFFFFu)) ==
+                               0xFFFFFu)                          &&
+                              (D_OPTION_ENV_ID(0u,
+                                               3u) == 3u) );
+
+    return;
+}
+
+/*
+d_tests_option_env_knob_rows
+  Rows whose defaults are knobs, of the kinds with a range or names.
+  Tests the following:
+  - an int in a range, a choice and flags each read their knob's value, name
+    the knob, and hold what is bound to the row's range or names
+*/
+static
+void
+d_tests_option_env_knob_rows(void)
+{
+// D_TESTS_KNOB_DEPTH, D_TESTS_KNOB_STYLE, D_TESTS_KNOB_PARTS
+//   constant: knobs the rows below take their defaults from.
+#define D_TESTS_KNOB_DEPTH 4
+#define D_TESTS_KNOB_STYLE 2
+#define D_TESTS_KNOB_PARTS 0x03
+    static const struct dj_option_env_var rows[] =
+    {
+        D_OPTION_ENV_INT_RANGE_KNOB("depth",
+                                    D_TESTS_KNOB_DEPTH,
+                                    1,
+                                    9,
+                                    "between 1 and 9"),
+        D_OPTION_ENV_CHOICE_KNOB("style",
+                                 dj_internal_styles,
+                                 D_TESTS_KNOB_STYLE,
+                                 "the style"),
+        D_OPTION_ENV_FLAGS_KNOB("sections",
+                                dj_internal_parts,
+                                D_TESTS_KNOB_PARTS,
+                                "sections shown")
+    };
+#undef D_TESTS_KNOB_DEPTH
+#undef D_TESTS_KNOB_STYLE
+#undef D_TESTS_KNOB_PARTS
+    struct dj_tests_root_storage storage = D_OPTION_ENV_STORAGE_INIT;
+    struct dj_option_env         env     = { 0 };
+
+    printf("  rows with knobs\n");
+
+    (void)D_OPTION_ENV_VIEW(&env,
+                            storage);
+    (void)d_option_env_declare_all(&env,
+                                   rows,
+                                   3u);
+    D_TESTS_OPTION_ENV_CHECK( (strcmp(rows[0].knob,
+                                      "D_TESTS_KNOB_DEPTH") == 0)  &&
+                              (strcmp(rows[1].knob,
+                                      "D_TESTS_KNOB_STYLE") == 0)  &&
+                              (strcmp(rows[2].knob,
+                                      "D_TESTS_KNOB_PARTS") == 0) );
+    D_TESTS_OPTION_ENV_CHECK( (d_internal_option_env_text_is(&env,
+                                                             0u,
+                                                             0u,
+                                                             "4"))         &&
+                              (d_internal_option_env_text_is(&env,
+                                                             0u,
+                                                             1u,
+                                                             "markdown"))  &&
+                              (d_internal_option_env_text_is(
+                                   &env,
+                                   0u,
+                                   2u,
+                                   "language|compiler")) );
+    D_TESTS_OPTION_ENV_CHECK( (!d_option_env_put(&env, "depth=10").is_ok)  &&
+                              (d_option_env_put(&env, "depth=9").is_ok)    &&
+                              (!d_option_env_put(&env,
+                                                 "style=yaml").is_ok)      &&
+                              (d_option_env_put(&env,
+                                                "style=json").is_ok)       &&
+                              (!d_option_env_put(&env,
+                                                 "sections=me").is_ok)     &&
+                              (d_option_env_put(&env,
+                                                "sections=os").is_ok) );
+
+    return;
+}
+
+/*
 d_tests_option_env_hot_path
   The read cache and the generation.
   Tests the following:
@@ -5055,7 +5312,7 @@ d_tests_option_env_reasons(void)
 #define D_TESTS_DJIN_ODD(X, m)                                                 \
     X(m, odd,                                                                  \
       D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_BOOL, "odd", NULL, 0u,                \
-                       d_option_env_true, 1u, NULL, 1, INT64_MIN, INT64_MAX,   \
+                       dj_option_env_true, 1u, NULL, 1, INT64_MIN, INT64_MAX,  \
                        0.0, NULL, NULL, "true by default, true not built"))
 
 D_OPTION_ENV_DJIN_DECLARE(tdjin,
@@ -5357,6 +5614,8 @@ main(void)
     d_tests_option_env_checking();
     d_tests_option_env_reasons();
     d_tests_option_env_suggestions();
+    d_tests_option_env_parts();
+    d_tests_option_env_knob_rows();
     d_tests_option_env_hot_path();
     d_tests_option_env_djins();
     d_tests_option_env_random();

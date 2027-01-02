@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_factories.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -24,6 +24,7 @@
 #include <string>       // std::string
 #include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "sequence_tests.hpp"  // the suite's declarations
 
 
@@ -37,17 +38,25 @@ tests_make_sequence_variadic
   - the element type is the one named explicitly, not deduced from the arguments
   - the elements are stored in order
 */
-bool tests_make_sequence_variadic()
+bool
+tests_make_sequence_variadic()
 {
-    auto s = make_sequence<int>(1, 2, 3, 4, 5);
+    auto s = make_sequence<int>(1,
+                                2,
+                                3,
+                                4,
+                                5);
 
-    static_assert(std::is_same<decltype(s), DIntSequence>::value,
-                  "the element type is the explicit template argument");
+    D_STATIC_ASSERT((std::is_same<decltype(s), DIntSequence>::value),
+                    "the element type is the explicit template argument");
 
     bool ok = true;
 
-    ok = ok && (s.size() == 5);
-    ok = ok && (matches(s, { 1, 2, 3, 4, 5 }));
+    ok = ( (ok) &&
+           (s.size() == 5) );
+    ok = ( (ok) &&
+           (matches(s,
+                    { 1, 2, 3, 4, 5 })) );
 
     return ok;
 }
@@ -61,18 +70,27 @@ tests_make_sequence_variadic_two
   - (1, 2) yields the two elements 1 and 2, not a one-element {2}
   - (3, 5) yields the two elements 3 and 5, not three copies of 5
 */
-bool tests_make_sequence_variadic_two()
+bool
+tests_make_sequence_variadic_two()
 {
-    auto a = make_sequence<int>(1, 2);
-    auto b = make_sequence<int>(3, 5);
+    auto a = make_sequence<int>(1,
+                                2);
+    auto b = make_sequence<int>(3,
+                                5);
 
     bool ok = true;
 
-    ok = ok && (a.size() == 2);
-    ok = ok && (matches(a, { 1, 2 }));      // NOT {2}
+    ok = ( (ok) &&
+           (a.size() == 2) );
+    ok = ( (ok) &&
+           (matches(a,
+                    { 1, 2 })) );  // NOT {2}
 
-    ok = ok && (b.size() == 2);
-    ok = ok && (matches(b, { 3, 5 }));      // NOT {5, 5, 5}
+    ok = ( (ok) &&
+           (b.size() == 2) );
+    ok = ( (ok) &&
+           (matches(b,
+                    { 3, 5 })) );  // NOT {5, 5, 5}
 
     return ok;
 }
@@ -83,14 +101,18 @@ tests_make_sequence_variadic_single
   Tests the following:
   - a single element is stored
 */
-bool tests_make_sequence_variadic_single()
+bool
+tests_make_sequence_variadic_single()
 {
     auto s = make_sequence<int>(7);
 
     bool ok = true;
 
-    ok = ok && (s.size() == 1);
-    ok = ok && (matches(s, { 7 }));
+    ok = ( (ok) &&
+           (s.size() == 1) );
+    ok = ( (ok) &&
+           (matches(s,
+                    { 7 })) );
 
     return ok;
 }
@@ -103,22 +125,29 @@ tests_make_sequence_variadic_class_type
   - two string elements are stored in order
   - three string elements are stored in order
 */
-bool tests_make_sequence_variadic_class_type()
+bool
+tests_make_sequence_variadic_class_type()
 {
-    auto two = make_sequence<std::string>(std::string("a"), std::string("b"));
+    auto two = make_sequence<std::string>(std::string("a"),
+                                          std::string("b"));
     auto three = make_sequence<std::string>(std::string("x"),
                                             std::string("y"),
                                             std::string("z"));
 
     bool ok = true;
 
-    ok = ok && (two.size() == 2);
-    ok = ok && (matches(two, { std::string("a"), std::string("b") }));
+    ok = ( (ok) &&
+           (two.size() == 2) );
+    ok = ( (ok) &&
+           (matches(two,
+                    { std::string("a"), std::string("b") })) );
 
-    ok = ok && (three.size() == 3);
-    ok = ok &&
-         (matches(three,
-                  { std::string("x"), std::string("y"), std::string("z") }));
+    ok = ( (ok) &&
+           (three.size() == 3) );
+    ok =
+        ( (ok) &&
+          (matches(three,
+                   { std::string("x"), std::string("y"), std::string("z") })) );
 
     return ok;
 }
@@ -131,19 +160,28 @@ tests_make_sequence_pointer_count
   - a partial prefix of the source array is honoured
   - a count of zero yields an empty sequence
 */
-bool tests_make_sequence_pointer_count()
+bool
+tests_make_sequence_pointer_count()
 {
     const int src[] = { 1, 2, 3, 4, 5 };
 
-    auto all    = make_sequence<int>(src, std::size_t(5));
-    auto prefix = make_sequence<int>(src, std::size_t(3));
-    auto none   = make_sequence<int>(src, std::size_t(0));
+    auto all    = make_sequence<int>(src,
+                                     std::size_t(5));
+    auto prefix = make_sequence<int>(src,
+                                     std::size_t(3));
+    auto none   = make_sequence<int>(src,
+                                     std::size_t(0));
 
     bool ok = true;
 
-    ok = ok && (matches(all, { 1, 2, 3, 4, 5 }));
-    ok = ok && (matches(prefix, { 1, 2, 3 }));
-    ok = ok && (none.empty());
+    ok = ( (ok) &&
+           (matches(all,
+                    { 1, 2, 3, 4, 5 })) );
+    ok = ( (ok) &&
+           (matches(prefix,
+                    { 1, 2, 3 })) );
+    ok = ( (ok) &&
+           (none.empty()) );
 
     return ok;
 }
@@ -155,7 +193,8 @@ tests_make_sequence_c_array
   - every element of the array is copied, in order, with no count supplied
   - a single-element array works too
 */
-bool tests_make_sequence_c_array()
+bool
+tests_make_sequence_c_array()
 {
     const int  src[] = { 1, 2, 3, 4 };
     const int  one[] = { 9 };
@@ -165,11 +204,17 @@ bool tests_make_sequence_c_array()
 
     bool ok = true;
 
-    ok = ok && (s.size() == 4);             // the extent was deduced
-    ok = ok && (matches(s, { 1, 2, 3, 4 }));
+    ok = ( (ok) &&
+           (s.size() == 4) );  // the extent was deduced
+    ok = ( (ok) &&
+           (matches(s,
+                    { 1, 2, 3, 4 })) );
 
-    ok = ok && (single.size() == 1);
-    ok = ok && (matches(single, { 9 }));
+    ok = ( (ok) &&
+           (single.size() == 1) );
+    ok = ( (ok) &&
+           (matches(single,
+                    { 9 })) );
 
     return ok;
 }

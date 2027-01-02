@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/functional/curry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -114,6 +114,7 @@ NS_DJINTERP
 //==============================================================================
 
 NS_INTERNAL
+
     // index_seq
     //   helper: C++11 stand-in for re_std::index_sequence (C++14).
     template<std::size_t... Is>
@@ -174,24 +175,17 @@ NS_INTERNAL
         Fn&&    _fn,
         Tuple&& _tuple
     )
-    -> decltype(apply_tuple_helper(
-           std::forward<Fn>(_fn),
-           std::forward<Tuple>(_tuple),
-           make_index_seq<std::tuple_size<
+    -> decltype(apply_tuple_helper(std::forward<Fn>(_fn),
+                                   std::forward<Tuple>(_tuple),
+                                   make_index_seq<std::tuple_size<
                typename std::decay<Tuple>::type>::value>{}))
     {
-        return apply_tuple_helper(
-            std::forward<Fn>(_fn),
-            std::forward<Tuple>(_tuple),
-            make_index_seq<std::tuple_size<
+        return apply_tuple_helper(std::forward<Fn>(_fn),
+                                  std::forward<Tuple>(_tuple),
+                                  make_index_seq<std::tuple_size<
                 typename std::decay<Tuple>::type>::value>{});
     }
 
-NS_END  // internal
-
-///////////////////////////////////////////////////////////////////////////////
-
-NS_INTERNAL
     // DCurryHelper
     //   helper: stores a callable and a tuple of accumulated arguments.
     // On each invocation, dispatches via SFINAE: if the function is
@@ -211,8 +205,8 @@ NS_INTERNAL
             FnFwd&&    _fn,
             TupleFwd&& _args
         )
-            : m_fn(std::forward<FnFwd>(_fn))
-            , m_args(std::forward<TupleFwd>(_args))
+            : m_fn(std::forward<FnFwd>(_fn)),
+              m_args(std::forward<TupleFwd>(_args))
         {}
 
         // Return-type metafunctions for operator(). std::conditional is
@@ -226,9 +220,8 @@ NS_INTERNAL
         {
             using type = decltype(internal::apply_tuple(
                 std::declval<const Fn&>(),
-                std::tuple_cat(
-                    std::declval<const std::tuple<Args...>&>(),
-                    std::forward_as_tuple(std::declval<New>()...))));
+                std::tuple_cat(std::declval<const std::tuple<Args...>&>(),
+                               std::forward_as_tuple(std::declval<New>()...))));
         };
 
         template<typename... New>
@@ -250,9 +243,8 @@ NS_INTERNAL
             invoke_result_of<Arg>,
             extend_result_of<Arg> >::type::type
         {
-            return m_dispatch(
-                std::forward<Arg>(_arg),
-                typename is_invocable<Fn, Args..., Arg>::type{});
+            return m_dispatch(std::forward<Arg>(_arg),
+                              typename is_invocable<Fn, Args..., Arg>::type{});
         }
 
         // operator() (no new arguments)
@@ -261,19 +253,19 @@ NS_INTERNAL
         template<typename F = Fn>
         D_CONSTEXPR
         auto operator()() const
-        -> decltype(internal:: apply_tuple(
-            std::declval<const F&>(),
-            std::declval<const std::tuple<Args...>&>()
-        ) )
+        -> decltype(internal::apply_tuple(
+                        std::declval<const F&>(),
+                        std::declval<const std::tuple<Args...>&>()) )
         {
-            return internal::apply_tuple(m_fn, m_args);
+            return internal::apply_tuple(m_fn,
+                                         m_args);
         }
 
         // operator() (multiple new arguments)
         //   extension path: appends all new args at once, then either
         // invokes (if now callable) or returns the extended helper.
-        template<typename A0,
-                 typename A1,
+        template<typename    A0,
+                 typename    A1,
                  typename... Rest>
         D_CONSTEXPR
         auto operator()(
@@ -286,12 +278,11 @@ NS_INTERNAL
             invoke_result_of<A0, A1, Rest...>,
             extend_result_of<A0, A1, Rest...> >::type::type
         {
-            return m_call_multi(
-                typename is_invocable<
+            return m_call_multi(typename is_invocable<
                     Fn, Args..., A0, A1, Rest...>::type{},
-                std::forward<A0>(_a0),
-                std::forward<A1>(_a1),
-                std::forward<Rest>(_rest)...);
+                                std::forward<A0>(_a0),
+                                std::forward<A1>(_a1),
+                                std::forward<Rest>(_rest)...);
         }
 
     private:
@@ -301,8 +292,8 @@ NS_INTERNAL
         template<typename Arg>
         D_CONSTEXPR
         auto m_dispatch(
-            Arg&& _arg,
-            std::true_type
+            Arg&&          _arg,
+            std::true_type  /*_tag*/
         ) const
         -> decltype(
             internal::apply_tuple(
@@ -312,9 +303,8 @@ NS_INTERNAL
         {
             return internal::apply_tuple(
                 m_fn,
-                std::tuple_cat(
-                    m_args,
-                    std::make_tuple(std::forward<Arg>(_arg))));
+                std::tuple_cat(m_args,
+                               std::make_tuple(std::forward<Arg>(_arg))));
         }
 
         // dispatch (false_type)
@@ -323,16 +313,16 @@ NS_INTERNAL
         template<typename Arg>
         D_CONSTEXPR
         DCurryHelper<Fn, Args..., typename std::decay<Arg>::type> m_dispatch(
-            Arg&& _arg,
-            std::false_type
+            Arg&&           _arg,
+            std::false_type /*_tag*/
         ) const
         {
             return DCurryHelper<Fn, Args...,
                                 typename std::decay<Arg>::type>(
-                m_fn,
-                std::tuple_cat(
-                    m_args,
-                    std::make_tuple(std::forward<Arg>(_arg))));
+                       m_fn,
+                       std::tuple_cat(
+                           m_args,
+                           std::make_tuple(std::forward<Arg>(_arg))));
         }
 
         // call_multi (true_type)
@@ -340,23 +330,22 @@ NS_INTERNAL
         template<typename... NewArgs>
         D_CONSTEXPR
         auto m_call_multi(
-            std::true_type,
-            NewArgs&&... _new_args
+            std::true_type /*_tag*/,
+            NewArgs&&...   _new_args
         ) const
         -> decltype(
             internal::apply_tuple(
                 std::declval<const Fn&>(),
-                std::tuple_cat(
-                    std::declval<const std::tuple<Args...>&>(),
-                    std::forward_as_tuple(
-                        std::forward<NewArgs>(_new_args)...))))
+                std::tuple_cat(std::declval<const std::tuple<Args...>&>(),
+                               std::forward_as_tuple(
+                                   std::forward<NewArgs>(_new_args)...))))
         {
-            return internal::apply_tuple(
-                m_fn,
-                std::tuple_cat(
-                    m_args,
-                    std::forward_as_tuple(
-                        std::forward<NewArgs>(_new_args)...)));
+            return internal::apply_tuple(m_fn,
+                                         std::tuple_cat(
+                                             m_args,
+                                             std::forward_as_tuple(
+                                                 std::forward<NewArgs>(
+                                                     _new_args)...)));
         }
 
         // call_multi (false_type)
@@ -366,18 +355,17 @@ NS_INTERNAL
         DCurryHelper<Fn,
                      Args...,
                      typename std::decay<NewArgs>::type...> m_call_multi(
-            std::false_type,
-            NewArgs&&... _new_args
+            std::false_type /*_tag*/,
+            NewArgs&&...    _new_args
         ) const
         {
             return DCurryHelper<Fn,
                                 Args...,
                                 typename std::decay<NewArgs>::type...>(
-                m_fn,
-                std::tuple_cat(
-                    m_args,
-                    std::make_tuple(
-                        std::forward<NewArgs>(_new_args)...)));
+                       m_fn,
+                       std::tuple_cat(m_args,
+                                      std::make_tuple(std::forward<NewArgs>(
+                                                          _new_args)...)));
         }
 
         Fn                   m_fn;
@@ -403,8 +391,8 @@ NS_INTERNAL
             FnFwd&&    _fn,
             TupleFwd&& _args
         )
-            : m_fn(std::forward<FnFwd>(_fn))
-            , m_args(std::forward<TupleFwd>(_args))
+            : m_fn(std::forward<FnFwd>(_fn)),
+              m_args(std::forward<TupleFwd>(_args))
         {}
 
         // operator() (one argument)
@@ -415,22 +403,23 @@ NS_INTERNAL
         curry_n_helper<Remaining - 1,
                        Fn,
                        Args...,
-                       typename std::decay<Arg>::type>
-        operator()(Arg&& _arg) const
+                       typename std::decay<Arg>::type> operator()(
+            Arg&& _arg
+        ) const
         {
             return curry_n_helper<Remaining - 1, Fn, Args...,
                                   typename std::decay<Arg>::type>(
-                m_fn,
-                std::tuple_cat(
-                    m_args,
-                    std::make_tuple(std::forward<Arg>(_arg))));
+                       m_fn,
+                       std::tuple_cat(
+                           m_args,
+                           std::make_tuple(std::forward<Arg>(_arg))));
         }
 
         // operator() (two or more arguments) - implements the documented
         // c(1, 2)(3) / c(1, 2, 3) forms the single-arg overload omitted.
         // (added 2026-05-30)
-        template<typename Arg0,
-                 typename Arg1,
+        template<typename    Arg0,
+                 typename    Arg1,
                  typename... More>
         D_CONSTEXPR
         curry_n_helper<Remaining - 2 - sizeof...(More),
@@ -438,20 +427,23 @@ NS_INTERNAL
                        Args...,
                        typename std::decay<Arg0>::type,
                        typename std::decay<Arg1>::type,
-                       typename std::decay<More>::type...>
-        operator()(Arg0&& _a0, Arg1&& _a1, More&&... _more) const
+                       typename std::decay<More>::type...> operator()(
+            Arg0&&    _a0,
+            Arg1&&    _a1,
+            More&&... _more
+        ) const
         {
             return curry_n_helper<Remaining - 2 - sizeof...(More), Fn,
                        Args...,
                        typename std::decay<Arg0>::type,
                        typename std::decay<Arg1>::type,
                        typename std::decay<More>::type...>(
-                m_fn,
-                std::tuple_cat(
-                    m_args,
-                    std::make_tuple(std::forward<Arg0>(_a0),
-                                    std::forward<Arg1>(_a1),
-                                    std::forward<More>(_more)...)));
+                       m_fn,
+                       std::tuple_cat(
+                           m_args,
+                           std::make_tuple(std::forward<Arg0>(_a0),
+                                           std::forward<Arg1>(_a1),
+                                           std::forward<More>(_more)...)));
         }
 
     private:
@@ -475,32 +467,32 @@ NS_INTERNAL
             FnFwd&&    _fn,
             TupleFwd&& _args
         )
-            : m_fn(std::forward<FnFwd>(_fn))
-            , m_args(std::forward<TupleFwd>(_args))
+            : m_fn(std::forward<FnFwd>(_fn)),
+              m_args(std::forward<TupleFwd>(_args))
         {}
 
         // operator() (no arguments)
         //   invokes the stored function with the accumulated args.
         D_CONSTEXPR
         auto operator()() const -> decltype(
-            internal:: apply_tuple(
-            std::declval<const Fn&>(),
-            std::declval<const std::tuple<Args...>&>()
-        ) )
+            internal::apply_tuple(std::declval<const Fn&>(),
+                                  std::declval<const std::tuple<Args...>&>()) )
         {
-            return internal::apply_tuple(m_fn, m_args);
+            return internal::apply_tuple(m_fn,
+                                         m_args);
         }
 
         // implicit conversion to the result type (for terminal helpers
         // that have already accumulated all args; lets users write
         // `int x = curry_n<2>(f)(1)(2);` without an explicit final ()).
         template<typename R = decltype(internal::apply_tuple(
-                     std::declval<const Fn&>(),
-                     std::declval<const std::tuple<Args...>&>()))>
+            std::declval<const Fn&>(),
+            std::declval<const std::tuple<Args...>&>()))>
         D_CONSTEXPR
         operator R() const
         {
-            return internal::apply_tuple(m_fn, m_args);
+            return internal::apply_tuple(m_fn,
+                                         m_args);
         }
 
     private:
@@ -536,7 +528,8 @@ NS_INTERNAL
             std::declval<const Fn&>()(std::forward<B>(_b),
                                       std::forward<A>(_a)))
         {
-            return m_fn(std::forward<B>(_b), std::forward<A>(_a));
+            return m_fn(std::forward<B>(_b),
+                        std::forward<A>(_a));
         }
 
         // operator() (three or more arguments)
@@ -640,8 +633,7 @@ NS_INTERNAL
                 decltype(std::declval<
                              const Fn&>()(
                                  std::forward<
-                                     A>(_a)))>(
-                                            std::declval<
+                                     A>(_a)))>(std::declval<
                                                 const Fn&>()(
                                                     std::forward<A>(_a)))(
                                                         std::forward<B>(_b),
@@ -649,8 +641,7 @@ NS_INTERNAL
                                                             Rest>(_rest)...))
         {
             return DUncurryHelper<decltype(
-                m_fn(std::forward<A>(_a)))>(
-                    m_fn(std::forward<A>(_a)))(
+                m_fn(std::forward<A>(_a)))>(m_fn(std::forward<A>(_a)))(
                         std::forward<B>(_b),
                         std::forward<Rest>(_rest)...);
         }
@@ -721,8 +712,8 @@ curry(
 )
 {
     return internal::DCurryHelper<typename std::decay<Fn>::type>(
-        std::forward<Fn>(_fn),
-        std::tuple<>{});
+               std::forward<Fn>(_fn),
+               std::tuple<>{});
 }
 
 // curry_n
@@ -738,8 +729,8 @@ curry_n(
 )
 {
     return internal::curry_n_helper<N, typename std::decay<Fn>::type>(
-        std::forward<Fn>(_fn),
-        std::tuple<>{});
+               std::forward<Fn>(_fn),
+               std::tuple<>{});
 }
 
 
@@ -760,7 +751,7 @@ uncurry(
 )
 {
     return internal::DUncurryHelper<typename std::decay<Fn>::type>(
-        std::forward<Fn>(_fn));
+               std::forward<Fn>(_fn));
 }
 
 
@@ -781,7 +772,7 @@ flip(
 )
 {
     return internal::DFlipHelper<typename std::decay<Fn>::type>(
-        std::forward<Fn>(_fn));
+               std::forward<Fn>(_fn));
 }
 
 
@@ -790,6 +781,7 @@ flip(
 //==============================================================================
 
 NS_INTERNAL
+
     // DIdentityFnHelper
     //   helper: invokable type that returns its argument unchanged,
     // preserving value category and constness.
@@ -848,7 +840,7 @@ always(
 )
 {
     return internal::DAlwaysHelper<typename std::decay<Value>::type>(
-        std::forward<Value>(_value));
+               std::forward<Value>(_value));
 }
 
 // constant

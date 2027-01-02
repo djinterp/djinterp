@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_destruction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free, malloc
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_free_data
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // d_buffer_common_free_data
 
 
 // test_free_fn
@@ -138,11 +141,11 @@ d_tests_buffer_common_free_data_deep(
         d_buffer_common_free_data_deep(3,
                                        ptrs,
                                        test_free_fn);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_data_deep_with_nulls",
-                      true,
-                      "Deep free with NULL entries should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_data_deep_with_nulls",
+                             true,
+                             "Deep free with NULL entries should succeed");
     }
 
     return result;

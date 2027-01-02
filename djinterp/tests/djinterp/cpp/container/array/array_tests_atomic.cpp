@@ -9,11 +9,11 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_atomic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <atomic>       // std::atomic, std::memory_order
+#include <atomic>       // std::atomic, std::memory_order_relaxed
 #include <cstddef>      // std::size_t
 #include <thread>       // std::thread
 #include <type_traits>  // std::is_copy_constructible
@@ -35,7 +35,8 @@ tests_atomic_construction
   - value_type and atomic_value_type
   - no copy or move, construction or assignment
 */
-bool tests_atomic_construction()
+bool
+tests_atomic_construction()
 {
     atomic4 a;
     atomic4 f(7);
@@ -46,12 +47,15 @@ bool tests_atomic_construction()
         D_AY_CHECK(f.load(i) == 7);
     }
 
-    D_AY_CHECK(atomic4::extent == 4 && a.size() == 4 && !a.empty());
+    D_AY_CHECK( (atomic4::extent == 4)  &&
+                (a.size() == 4)         &&
+                (!a.empty()) );
     D_AY_CHECK(atomic4::lifetime == DArrayLifetime::mutable_lifetime);
     D_AY_CHECK(atomic4::iterable);
 
     DAtomicArray<DArrayOptType<int>, DArrayOptExtent<0>> z;
-    D_AY_CHECK(z.empty() && z.size() == 0);
+    D_AY_CHECK( (z.empty()) &&
+                (z.size() == 0) );
     D_AY_CHECK(z.is_lock_free());
 
     D_AY_CHECK((std::is_same<atomic4::value_type, int>::value));
@@ -74,20 +78,27 @@ tests_atomic_load_store_exchange
   - exchange returns the old value and stores the new
   - the other elements are untouched
 */
-bool tests_atomic_load_store_exchange()
+bool
+tests_atomic_load_store_exchange()
 {
     atomic4 a;
 
-    a.store(1, 5);
+    a.store(1,
+            5);
     D_AY_CHECK(a.load(1) == 5);
 
-    a.store(2, 6, std::memory_order_relaxed);
-    D_AY_CHECK(a.load(2, std::memory_order_relaxed) == 6);
+    a.store(2,
+            6,
+            std::memory_order_relaxed);
+    D_AY_CHECK(a.load(2,
+                      std::memory_order_relaxed) == 6);
 
-    D_AY_CHECK(a.exchange(1, 9) == 5);
+    D_AY_CHECK(a.exchange(1,
+                          9) == 5);
     D_AY_CHECK(a.load(1) == 9);
 
-    D_AY_CHECK(a.load(0) == 0 && a.load(3) == 0);
+    D_AY_CHECK( (a.load(0) == 0) &&
+                (a.load(3) == 0) );
 
     return true;
 }
@@ -103,19 +114,27 @@ tests_atomic_fetch_operations
   - fetch_xor 3 gives 7 (4 stored)
   - the other elements are untouched
 */
-bool tests_atomic_fetch_operations()
+bool
+tests_atomic_fetch_operations()
 {
     atomic4 a;
-    a.store(0, 12);
+    a.store(0,
+            12);
 
-    D_AY_CHECK(a.fetch_add(0, 3) == 12);
-    D_AY_CHECK(a.fetch_sub(0, 5) == 15);
-    D_AY_CHECK(a.fetch_and(0, 6) == 10);
-    D_AY_CHECK(a.fetch_or(0, 5) == 2);
-    D_AY_CHECK(a.fetch_xor(0, 3) == 7);
+    D_AY_CHECK(a.fetch_add(0,
+                           3) == 12);
+    D_AY_CHECK(a.fetch_sub(0,
+                           5) == 15);
+    D_AY_CHECK(a.fetch_and(0,
+                           6) == 10);
+    D_AY_CHECK(a.fetch_or(0,
+                          5) == 2);
+    D_AY_CHECK(a.fetch_xor(0,
+                           3) == 7);
     D_AY_CHECK(a.load(0) == 4);
 
-    D_AY_CHECK(a.load(1) == 0 && a.load(3) == 0);
+    D_AY_CHECK( (a.load(1) == 0) &&
+                (a.load(3) == 0) );
 
     return true;
 }
@@ -129,21 +148,29 @@ tests_atomic_compare_exchange
     nothing stored
   - weak, retried in a loop, reaches its value
 */
-bool tests_atomic_compare_exchange()
+bool
+tests_atomic_compare_exchange()
 {
     atomic4 a;
-    a.store(2, 4);
+    a.store(2,
+            4);
 
     int expected = 4;
-    D_AY_CHECK(a.compare_exchange_strong(2, expected, 8));
+    D_AY_CHECK(a.compare_exchange_strong(2,
+                                         expected,
+                                         8));
     D_AY_CHECK(a.load(2) == 8);
 
     expected = 4;
-    D_AY_CHECK(!a.compare_exchange_strong(2, expected, 9));
+    D_AY_CHECK(!a.compare_exchange_strong(2,
+                                          expected,
+                                          9));
     D_AY_CHECK(expected == 8);
     D_AY_CHECK(a.load(2) == 8);
 
-    while (!a.compare_exchange_weak(2, expected, expected + 1))
+    while (!a.compare_exchange_weak(2,
+                                    expected,
+                                    expected + 1))
     {
     }
 
@@ -161,7 +188,8 @@ tests_atomic_fill_and_iteration
   - end - begin is the extent; data() is begin; const begin is const
   - is_lock_free() is true where std::atomic<int> is always lock-free
 */
-bool tests_atomic_fill_and_iteration()
+bool
+tests_atomic_fill_and_iteration()
 {
     atomic4 a;
     a.fill(3);
@@ -201,7 +229,8 @@ tests_atomic_concurrent_increments
   - four threads each fetch_add 1 to every element 5000 times
   - every element ends at 20000
 */
-bool tests_atomic_concurrent_increments()
+bool
+tests_atomic_concurrent_increments()
 {
     const int threads = 4;
     const int rounds  = 5000;
@@ -211,17 +240,18 @@ bool tests_atomic_concurrent_increments()
 
     for (int t = 0; t < threads; ++t)
     {
-        pool.emplace_back(
-            [&a]()
-            {
-                for (int r = 0; r < rounds; ++r)
-                {
-                    for (std::size_t i = 0; i < 4; ++i)
-                    {
-                        a.fetch_add(i, 1, std::memory_order_relaxed);
-                    }
-                }
-            });
+        pool.emplace_back([&a]()
+                          {
+                              for (int r = 0; r < rounds; ++r)
+                              {
+                                  for (std::size_t i = 0; i < 4; ++i)
+                                  {
+                                      a.fetch_add(i,
+                                                  1,
+                                                  std::memory_order_relaxed);
+                                  }
+                              }
+                          });
     }
 
     for (auto& th : pool)

@@ -2,7 +2,7 @@
 * djinterp [functional]                                      functional_common.c
 *
 * The functional core's utilities and higher-order functions.
-*   Defines what functional_common.h declares in its sections IX and X. Every
+*   Defines what functional_common.h declares in its sections 9 and 10. Every
 * higher-order function hands its callback a pointer to the element, never
 * the element itself, and treats a missing callback, or a missing array with
 * elements to visit, as a failure: false, 0, or NULL, as the return allows.
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/functional/functional_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/functional_common.h"  // corresponding header
 // std

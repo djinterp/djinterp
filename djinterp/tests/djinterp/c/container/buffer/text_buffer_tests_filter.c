@@ -10,11 +10,15 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_filter
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp
 
 
 //==============================================================================
@@ -190,14 +194,14 @@ d_internal_tests_text_buffer_filter_part1(
 
     if (chain)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_null_buf",
-                                   d_container_code(d_text_buffer_filter(
-                                                        NULL,
-                                                        chain,
-                                                        &got_buffer)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL buffer should return NULL");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_null_buf",
+                      d_container_code(d_text_buffer_filter(NULL,
+                                                            chain,
+                                                            &got_buffer)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL buffer should return NULL");
 
         d_filter_chain_free(chain);
     }
@@ -210,14 +214,14 @@ d_internal_tests_text_buffer_filter_part1(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_null_chain",
-                                   d_container_code(d_text_buffer_filter(
-                                                        buffer,
-                                                        NULL,
-                                                        &got_buffer)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL chain should return NULL");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_null_chain",
+                      d_container_code(d_text_buffer_filter(buffer,
+                                                            NULL,
+                                                            &got_buffer)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL chain should return NULL");
 
         d_text_buffer_free(buffer);
     }
@@ -270,8 +274,15 @@ d_internal_tests_text_buffer_filter_part1(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;
@@ -318,11 +329,11 @@ d_internal_tests_text_buffer_filter_part2(
         // depending on implementation, may return empty buffer or NULL
         if (filtered)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter_no_match_empty",
-                          d_text_buffer_length(filtered) == 0,
-                          "No matches should produce empty buffer");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "filter_no_match_empty",
+                                 d_text_buffer_length(filtered) == 0,
+                                 "No matches should produce empty buffer");
 
             d_text_buffer_free(filtered);
         }
@@ -339,8 +350,15 @@ d_internal_tests_text_buffer_filter_part2(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     // test 6: all characters match
@@ -362,18 +380,18 @@ d_internal_tests_text_buffer_filter_part2(
 
         if (filtered)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter_all_match_len",
-                          d_text_buffer_length(filtered) == 5,
-                          "All-match filter should return all 5 chars");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "filter_all_match_len",
+                                 d_text_buffer_length(filtered) == 5,
+                                 "All-match filter should return all 5 chars");
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter_all_match_content",
-                          d_strcasecmp(filtered->data,
-                                       "12345") == 0,
-                          "All-match filter should return '12345'");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "filter_all_match_content",
+                                 d_strcasecmp(filtered->data,
+                                              "12345") == 0,
+                                 "All-match filter should return '12345'");
 
             d_text_buffer_free(filtered);
         }
@@ -383,8 +401,15 @@ d_internal_tests_text_buffer_filter_part2(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;
@@ -442,13 +467,13 @@ d_tests_text_buffer_filter_in_place(
 
     if (chain)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_ip_null_buf",
-                                   d_container_code(
-                                       d_text_buffer_filter_in_place(NULL,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_ip_null_buf",
+                      d_container_code(d_text_buffer_filter_in_place(NULL,
                                                                      chain)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL buffer should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL buffer should return false");
 
         d_filter_chain_free(chain);
     }
@@ -461,13 +486,13 @@ d_tests_text_buffer_filter_in_place(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_ip_null_chain",
-                                   d_container_code(
-                                       d_text_buffer_filter_in_place(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_ip_null_chain",
+                      d_container_code(d_text_buffer_filter_in_place(buffer,
                                                                      NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL chain should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL chain should return false");
 
         d_text_buffer_free(buffer);
     }
@@ -480,12 +505,12 @@ d_tests_text_buffer_filter_in_place(
     if ( (buffer) &&
          (chain) )
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_ip_vowels",
-                                   d_container_ok(d_text_buffer_filter_in_place(
-                                                      buffer,
-                                                      chain)),
-                                   "In-place vowel filter should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_ip_vowels",
+                      d_container_ok(d_text_buffer_filter_in_place(buffer,
+                                                                   chain)),
+                      "In-place vowel filter should succeed");
 
         // "Hello World" vowels: e, o, o
         result &= D_TEST_CHECK_MSG(_suite,
@@ -505,8 +530,15 @@ d_tests_text_buffer_filter_in_place(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     // test 4: no matches -> buffer becomes empty
@@ -530,8 +562,15 @@ d_tests_text_buffer_filter_in_place(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;
@@ -569,15 +608,15 @@ d_internal_tests_text_buffer_filter_indices_part1(
 
     if (chain)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_idx_null_buf",
-                                   d_container_code(
-                                       d_text_buffer_filter_indices(NULL,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_idx_null_buf",
+                      d_container_code(d_text_buffer_filter_indices(NULL,
                                                                     chain,
                                                                     &indices,
                                                                     &count)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL buffer should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL buffer should return false");
 
         d_filter_chain_free(chain);
     }
@@ -590,15 +629,15 @@ d_internal_tests_text_buffer_filter_indices_part1(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_idx_null_chain",
-                                   d_container_code(
-                                       d_text_buffer_filter_indices(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_idx_null_chain",
+                      d_container_code(d_text_buffer_filter_indices(buffer,
                                                                     NULL,
                                                                     &indices,
                                                                     &count)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL chain should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL chain should return false");
 
         d_text_buffer_free(buffer);
     }
@@ -611,23 +650,30 @@ d_internal_tests_text_buffer_filter_indices_part1(
     if ( (buffer) &&
          (chain) )
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_idx_null_out",
-                                   d_container_code(
-                                       d_text_buffer_filter_indices(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_idx_null_out",
+                      d_container_code(d_text_buffer_filter_indices(buffer,
                                                                     chain,
                                                                     NULL,
                                                                     &count)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL out_indices should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL out_indices should return false");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     // test 4: NULL out_count
@@ -638,23 +684,30 @@ d_internal_tests_text_buffer_filter_indices_part1(
     if ( (buffer) &&
          (chain) )
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_idx_null_count",
-                                   d_container_code(
-                                       d_text_buffer_filter_indices(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_idx_null_count",
+                      d_container_code(d_text_buffer_filter_indices(buffer,
                                                                     chain,
                                                                     &indices,
                                                                     NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL out_count should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL out_count should return false");
 
         d_filter_chain_free(chain);
         d_text_buffer_free(buffer);
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;
@@ -695,14 +748,14 @@ d_internal_tests_text_buffer_filter_indices_part2(
     if ( (buffer) &&
          (chain) )
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_idx_success",
-                                   d_container_ok(d_text_buffer_filter_indices(
-                                                      buffer,
-                                                      chain,
-                                                      &indices,
-                                                      &count)),
-                                   "Index retrieval should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "filter_idx_success",
+                      d_container_ok(d_text_buffer_filter_indices(buffer,
+                                                                  chain,
+                                                                  &indices,
+                                                                  &count)),
+                      "Index retrieval should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "filter_idx_count",
@@ -712,17 +765,17 @@ d_internal_tests_text_buffer_filter_indices_part2(
         if ( (indices) &&
              (count == 2) )
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter_idx_first",
-                          indices[0] == 0,
-                          "First uppercase index should be 0 ('H')");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "filter_idx_first",
+                                 indices[0] == 0,
+                                 "First uppercase index should be 0 ('H')");
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter_idx_second",
-                          indices[1] == 6,
-                          "Second uppercase index should be 6 ('W')");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "filter_idx_second",
+                                 indices[1] == 6,
+                                 "Second uppercase index should be 6 ('W')");
 
             free(indices);
             indices = NULL;
@@ -733,8 +786,15 @@ d_internal_tests_text_buffer_filter_indices_part2(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     // test 6: no matches -> count = 0
@@ -767,8 +827,15 @@ d_internal_tests_text_buffer_filter_indices_part2(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;
@@ -879,8 +946,15 @@ d_internal_tests_text_buffer_count_matching_part1(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     // test 4: no matches
@@ -902,8 +976,15 @@ d_internal_tests_text_buffer_count_matching_part1(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;
@@ -952,8 +1033,15 @@ d_internal_tests_text_buffer_count_matching_part2(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     // test 6: empty buffer
@@ -974,8 +1062,15 @@ d_internal_tests_text_buffer_count_matching_part2(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;
@@ -1037,15 +1132,14 @@ d_internal_tests_text_buffer_filter_chunked_part1(
 
     if (chain)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_chunk_null_buf",
-                                   d_container_code(
-                                       d_text_buffer_filter_chunked(
-                                           NULL,
-                                           chain,
-                                           &got_buffer)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL buffer should return NULL");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "filter_chunk_null_buf",
+            d_container_code(d_text_buffer_filter_chunked(NULL,
+                                                          chain,
+                                                          &got_buffer)) ==
+            D_CONTAINER_STATUS_NULL_ARGUMENT,
+            "NULL buffer should return NULL");
 
         d_filter_chain_free(chain);
     }
@@ -1058,15 +1152,14 @@ d_internal_tests_text_buffer_filter_chunked_part1(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "filter_chunk_null_chain",
-                                   d_container_code(
-                                       d_text_buffer_filter_chunked(
-                                           buffer,
-                                           NULL,
-                                           &got_buffer)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL chain should return NULL");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "filter_chunk_null_chain",
+            d_container_code(d_text_buffer_filter_chunked(buffer,
+                                                          NULL,
+                                                          &got_buffer)) ==
+            D_CONTAINER_STATUS_NULL_ARGUMENT,
+            "NULL chain should return NULL");
 
         d_text_buffer_free(buffer);
     }
@@ -1093,11 +1186,11 @@ d_internal_tests_text_buffer_filter_chunked_part1(
         if (filtered)
         {
             // "abc123def456" digits: 1,2,3,4,5,6  -> 6 chars
-            result &= D_TEST_CHECK_MSG(_suite,
-                                       "filter_chunk_total_len",
-                                       d_text_buffer_total_length(
-                                           filtered) == 6,
-                                       "Total length should be 6 digits");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "filter_chunk_total_len",
+                                 d_text_buffer_total_length(filtered) == 6,
+                                 "Total length should be 6 digits");
 
             d_text_buffer_free(filtered);
         }
@@ -1113,8 +1206,15 @@ d_internal_tests_text_buffer_filter_chunked_part1(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;
@@ -1158,19 +1258,19 @@ d_internal_tests_text_buffer_filter_chunked_part2(
                                            chain,
                                            &filtered);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "filter_chunk_all_not_null",
-                      filtered != NULL,
-                      "All-match chunked filter should not return NULL");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "filter_chunk_all_not_null",
+                             filtered != NULL,
+                             "All-match chunked filter should not return NULL");
 
         if (filtered)
         {
-            result &= D_TEST_CHECK_MSG(_suite,
-                                       "filter_chunk_all_len",
-                                       d_text_buffer_total_length(
-                                           filtered) == 5,
-                                       "All-match total length should be 5");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "filter_chunk_all_len",
+                                 d_text_buffer_total_length(filtered) == 5,
+                                 "All-match total length should be 5");
 
             d_text_buffer_free(filtered);
         }
@@ -1180,8 +1280,15 @@ d_internal_tests_text_buffer_filter_chunked_part2(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     // test 6: no matches
@@ -1198,11 +1305,11 @@ d_internal_tests_text_buffer_filter_chunked_part2(
 
         if (filtered)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "filter_chunk_no_match",
-                          d_text_buffer_total_length(filtered) == 0,
-                          "No matches should produce total length 0");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "filter_chunk_no_match",
+                                 d_text_buffer_total_length(filtered) == 0,
+                                 "No matches should produce total length 0");
 
             d_text_buffer_free(filtered);
         }
@@ -1219,8 +1326,15 @@ d_internal_tests_text_buffer_filter_chunked_part2(
     }
     else
     {
-        if (chain) d_filter_chain_free(chain);
-        if (buffer)   d_text_buffer_free(buffer);
+        if (chain)
+        {
+            d_filter_chain_free(chain);
+        }
+
+        if (buffer)
+        {
+            d_text_buffer_free(buffer);
+        }
     }
 
     return result;

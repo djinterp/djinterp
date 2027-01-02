@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_notes.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -405,7 +405,8 @@ d_tests_test_suite_note_spec(void)
     static const struct dj_test_case_spec  rows[1] =
     {
         { "noted", "notes, then fails",
-          d_internal_tests_test_suite_note_spec_case }
+          d_internal_tests_test_suite_note_spec_case,
+          0u, NULL, NULL, __FILE__, __LINE__ }
     };
 
     static const struct dj_test_block_spec blocks[1] =

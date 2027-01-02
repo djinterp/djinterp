@@ -7,8 +7,9 @@
 * digits, all in words, in words up to a size, or as a function of the
 * caller's decides, number by number; a number that starts a sentence in
 * words; how a sum is said: whether it leans on which operator binds first;
-* and which spelling is written where a language has two: British English's
-* "-ise", or Oxford's "-ize" (DS115 C); and, where a language has several
+* and which spelling is written where a language has two: its own, British
+* English's "-ise" and French's "je paie", or its other, Oxford's "-ize"
+* (DS115 C) and French's "je paye" (DS173 A); and, where a language has several
 * ways, how a command addresses its hearer and how a question is asked
 * (DS123 B): French's vous, tu or infinitive, and "est-ce que" or inversion.
 *
@@ -42,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/desc_style.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -218,18 +219,27 @@ struct dj_desc_evidence
 
 // 1.8    Spellings
 //------------------------------------------------------------------------------
-//   which of a language's spellings is written where it has two (DS115 C);
-// a session reads both whatever its style writes.
+//   which of a language's spellings is written where it has two (DS115 C,
+// DS173 A); a session reads both whatever its style writes. A language that
+// spells a word one way writes it so whatever the style says.
 
 // D_DESC_SPELLING_OWN
 //   constant: the language's own: British English's "-ise" ("initialise"),
-// English's "-ize".
+// English's "-ize"; French's i in an -ayer verb's forms before a mute e ("je
+// paie", "ils essaient", "je paierai").
 #define D_DESC_SPELLING_OWN    0u
 
+// D_DESC_SPELLING_OTHER
+//   constant: the language's other (DS173 A): Oxford's "-ize" where British
+// English writes "-ise" ("initialize"), the pairs its orthography's ize
+// gives; French's y where it writes i ("je paye", "ils essayent", "je
+// payerai"), its rules' other spellings (d_desc_inflect_other).
+#define D_DESC_SPELLING_OTHER  1u
+
 // D_DESC_SPELLING_IZE
-//   constant: "-ize" where the language writes "-ise", as Oxford's spelling
-// has it ("initialize"): the pairs its orthography's ize gives.
-#define D_DESC_SPELLING_IZE    1u
+//   constant: D_DESC_SPELLING_OTHER, by the name British English's has
+// (DS115 C).
+#define D_DESC_SPELLING_IZE    D_DESC_SPELLING_OTHER
 
 // 1.9    Naming a receiver
 //------------------------------------------------------------------------------

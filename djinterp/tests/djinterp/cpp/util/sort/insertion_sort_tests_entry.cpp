@@ -6,16 +6,15 @@
 * path:      /tests/djinterp/cpp/util/sort/insertion_sort_tests_entry.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+#include "./insertion_sort_tests.hpp"  // corresponding header
 // std
 #include <algorithm>   // std::stable_sort
 #include <cstddef>     // std::size_t
 #include <functional>  // std::less, std::greater
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./insertion_sort_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -24,16 +23,14 @@ NS_TESTING
 bool
 tests_insertion_sort_entry_default()
 {
-    verdict          result;
-    std::vector<int> through_entry;
-    std::vector<int> through_apply;
+    verdict result;
 
     verify_battery_reference(&insertion_sort_ints,
                              std::less<int>(),
                              result);
 
-    through_entry = shape_random(64);
-    through_apply = through_entry;
+    std::vector<int> through_entry = shape_random(64);
+    std::vector<int> through_apply = through_entry;
 
     insertion_sort_ints(through_entry.begin(),
                         through_entry.end());
@@ -50,16 +47,14 @@ tests_insertion_sort_entry_default()
 bool
 tests_insertion_sort_entry_comparator()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::size_t      comparisons;
+    verdict result;
 
     verify_battery_reference(&insertion_sort_ints_descending,
                              std::greater<int>(),
                              result);
 
-    data        = shape_random(48);
-    comparisons = 0;
+    std::vector<int> data        = shape_random(48);
+    std::size_t      comparisons = 0;
 
     insertion_sort(data.begin(),
                    data.end(),
@@ -78,27 +73,23 @@ tests_insertion_sort_entry_comparator()
 bool
 tests_insertion_sort_entry_ordered()
 {
-    verdict          result;
-    std::vector<int> ascending_out;
-    std::vector<int> descending_out;
-    std::vector<int> expected_ascending;
-    std::vector<int> expected_descending;
-    bool             callable;
+    verdict result;
 
     typedef std::vector<int>::iterator iterator_type;
 
-    //   insertion_sort_ordered takes its direction as sort_order::value, the
+    //   insertion_sort_ordered takes its direction as DSortOrder::value, the
     // shape all six *_sort_ordered entry points share.  The probe asks
     // overload resolution rather than naming the call, so a signature that
     // drifted would fail this check instead of the suite's build.
-    callable = insertion_ordered_probe<iterator_type, std::less<int> >::value;
+    bool callable =
+        insertion_ordered_probe<iterator_type, std::less<int> >::value;
 
     result.check(callable);
 
-    ascending_out       = shape_random(64);
-    descending_out      = ascending_out;
-    expected_ascending  = ascending_out;
-    expected_descending = ascending_out;
+    std::vector<int> ascending_out       = shape_random(64);
+    std::vector<int> descending_out      = ascending_out;
+    std::vector<int> expected_ascending  = ascending_out;
+    std::vector<int> expected_descending = ascending_out;
 
     std::stable_sort(expected_ascending.begin(),
                      expected_ascending.end(),
@@ -110,14 +101,14 @@ tests_insertion_sort_entry_ordered()
     insertion_call_ordered(ascending_out.begin(),
                            ascending_out.end(),
                            std::less<int>(),
-                           sort_order::ascending,
+                           DSortOrder::ascending,
                            insertion_ordered_probe<iterator_type,
                            std::less<int> >());
 
     insertion_call_ordered(descending_out.begin(),
                            descending_out.end(),
                            std::less<int>(),
-                           sort_order::descending,
+                           DSortOrder::descending,
                            insertion_ordered_probe<iterator_type,
                            std::less<int> >());
 

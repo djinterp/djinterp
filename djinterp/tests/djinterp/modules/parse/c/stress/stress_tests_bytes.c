@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/stress/stress_tests_bytes.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./stress_tests.h"  // corresponding header
 
@@ -293,11 +293,11 @@ d_internal_parse_one(
                                              &sink,
                                              &result);
     bool held =
-        ( ( (*_status == D_PARSE_EXPR_OK)                    ||
-                           (*_status == D_PARSE_EXPR_ERROR)  ||
-                           (*_status == D_PARSE_EXPR_FATAL) )       &&
-                         (counted.reads <= (uint32_t)_length + 2u)  &&
-                         (d_parse_expr_term_verify(&term)) );
+        ( ( (*_status == D_PARSE_EXPR_OK)     ||
+            (*_status == D_PARSE_EXPR_ERROR)  ||
+            (*_status == D_PARSE_EXPR_FATAL) )       &&
+          (counted.reads <= (uint32_t)_length + 2u)  &&
+          (d_parse_expr_term_verify(&term)) );
 
     // every stored diagnostic's span must lie inside the text
     for (uint32_t i = 0u; ( (held)            &&
@@ -485,7 +485,7 @@ d_tests_stress_fuzz_one(
 
     static struct dj_parse_expr_signature   s      = {0};
     static struct dj_parse_expr_scan_config config = {0};
-    static bool                             built = false;
+    static bool                             built  = false;
     int                                     status = 0;
 
     // the dawk signature is built once

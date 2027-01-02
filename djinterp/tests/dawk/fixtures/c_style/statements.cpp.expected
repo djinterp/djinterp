@@ -1,9 +1,10 @@
-tests/dawk/fixtures/c_style/statements.cpp:8:5: a file-local definition carries its contract, or a comment opening with its name
-tests/dawk/fixtures/c_style/statements.cpp:11:5: a file-local definition carries its contract, or a comment opening with its name
-tests/dawk/fixtures/c_style/statements.cpp:11:5: a void function ends with an explicit return
-tests/dawk/fixtures/c_style/statements.cpp:12:13: a parameter's name begins with one underscore
-tests/dawk/fixtures/c_style/statements.cpp:15:25: an if-statement's body is braced
-tests/dawk/fixtures/c_style/statements.cpp:16:9: an if-statement is followed by an empty line
-tests/dawk/fixtures/c_style/statements.cpp:19:5: a file-local definition carries its contract, or a comment opening with its name
-tests/dawk/fixtures/c_style/statements.cpp:22:9: a return statement is preceded by an empty line
-tests/dawk/fixtures/c_style/statements.cpp:25:5: a file-local definition carries its contract, or a comment opening with its name
+tests/dawk/fixtures/c_style/statements.cpp:8:5: Each file-local definition that is in a source must have a contract or a comment that names it.
+tests/dawk/fixtures/c_style/statements.cpp:11:5: Each file-local definition that is in a source must have a contract or a comment that names it.
+tests/dawk/fixtures/c_style/statements.cpp:11:5: Each void function must end with a return.
+tests/dawk/fixtures/c_style/statements.cpp:12:13: Each parameter must start with "_".
+tests/dawk/fixtures/c_style/statements.cpp:15:25: Each if-statement must have braces.
+tests/dawk/fixtures/c_style/statements.cpp:16:9: An empty line must come after each if-statement.
+tests/dawk/fixtures/c_style/statements.cpp:19:5: Each file-local definition that is in a source must have a contract or a comment that names it.
+tests/dawk/fixtures/c_style/statements.cpp:22:9: An empty line must come before each return.
+tests/dawk/fixtures/c_style/statements.cpp:25:5: Each file-local definition that is in a source must have a contract or a comment that names it.
+tests/dawk/fixtures/c_style/statements.cpp:32:5: Each file-local definition that is in a source must have a contract or a comment that names it.

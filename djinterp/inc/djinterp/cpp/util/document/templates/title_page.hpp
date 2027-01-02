@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/title_page.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -117,15 +117,15 @@ D_CONSTEXPR_INLINE_VAR const char* title_page_style_field =
 // renderer for text / debugging.
 //
 // Usage:
-//   DTitlePage _p;
-//   _p.set_title("djinterp Test Suite")
-//     .set_subtitle("nightly build")
-//     .set_author("teer")
-//     .set_date("2026-07-11")
-//     .set_banner("PASSED", "verdict.pass")
-//     .add_field("Assertions", "412/412")
-//     .add_field("Pass rate",  "100.00%");
-//   _p.render(_renderer);
+//   DTitlePage p;
+//   p.set_title("djinterp Test Suite")
+//    .set_subtitle("nightly build")
+//    .set_author("teer")
+//    .set_date("2026-07-11")
+//    .set_banner("PASSED", "verdict.pass")
+//    .add_field("Assertions", "412/412")
+//    .add_field("Pass rate",  "100.00%");
+//   p.render(renderer);
 class DTitlePage
 {
 public:
@@ -148,7 +148,7 @@ public:
           m_banner(),
           m_banner_style(),
           m_fields(),
-          m_top_gap(k_default_top_gap),
+          m_top_gap(m_default_top_gap),
           m_page_break(true)
     {}
 
@@ -313,23 +313,23 @@ public:
         {
             _renderer.heading(size_type(1),
                               m_title,
-                              centred(title_page_style_title));
+                              m_centred(title_page_style_title));
         }
 
         if (!m_subtitle.empty())
         {
             _renderer.paragraph(m_subtitle,
-                                centred(title_page_style_subtitle));
+                                m_centred(title_page_style_subtitle));
         }
 
         // the banner sits in its own vertical band
         if (!m_banner.empty())
         {
-            _renderer.vertical_space(k_banner_gap,
+            _renderer.vertical_space(m_banner_gap,
                                      DDocAttributes());
             _renderer.paragraph(m_banner,
-                                centred(m_banner_style));
-            _renderer.vertical_space(k_banner_gap,
+                                m_centred(m_banner_style));
+            _renderer.vertical_space(m_banner_gap,
                                      DDocAttributes());
         }
 
@@ -338,23 +338,21 @@ public:
         {
             _renderer.key_value("Author",
                                 m_author,
-                                centred(title_page_style_field));
+                                m_centred(title_page_style_field));
         }
 
         if (!m_date.empty())
         {
             _renderer.key_value("Date",
                                 m_date,
-                                centred(title_page_style_field));
+                                m_centred(title_page_style_field));
         }
 
-        size_type _i = 0;
-
-        for (_i = 0; _i < m_fields.size(); ++_i)
+        for (size_type i = 0; i < m_fields.size(); ++i)
         {
-            _renderer.key_value(m_fields[_i].first,
-                                m_fields[_i].second,
-                                centred(title_page_style_field));
+            _renderer.key_value(m_fields[i].first,
+                                m_fields[i].second,
+                                m_centred(title_page_style_field));
         }
 
         if (m_page_break)
@@ -373,11 +371,11 @@ public:
     D_NODISCARD
     std::string to_string() const
     {
-        DPlainDocumentRenderer _r;
+        DPlainDocumentRenderer r;
 
-        render(_r);
+        render(r);
 
-        return _r.str();
+        return r.str();
     }
 
 private:
@@ -389,32 +387,32 @@ private:
      * @return the hints.
      */
     D_NODISCARD static
-    DDocAttributes centred(
+    DDocAttributes m_centred(
         const std::string& _style
     )
     {
-        DDocAttributes _a;
+        DDocAttributes a;
 
-        _a.set(doc_attr_align,
-               std::string("center"));
+        a.set(doc_attr_align,
+              std::string("center"));
 
         // an empty style name is left unset, so the renderer picks its own
         if (!_style.empty())
         {
-            _a.set(doc_attr_style,
-                   _style);
+            a.set(doc_attr_style,
+                  _style);
         }
 
-        return _a;
+        return a;
     }
 
-    // k_default_top_gap
+    // m_default_top_gap
     //   the blank space above the title when none is set (points).
-    static D_CONSTEXPR_VAR double k_default_top_gap = 96.0;
+    static D_CONSTEXPR_VAR double m_default_top_gap = 96.0;
 
-    // k_banner_gap
+    // m_banner_gap
     //   the blank space bracketing the banner (points).
-    static D_CONSTEXPR_VAR double k_banner_gap = 18.0;
+    static D_CONSTEXPR_VAR double m_banner_gap = 18.0;
 
     // storage
 

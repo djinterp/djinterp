@@ -12,9 +12,14 @@
 * path:      /tests/djinterp/cpp/container/ordered_container_tests_base.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
+// std
+#include <functional>        // std::greater
+#include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <vector>            // std::vector
 // djinterp
 #include "ordered_container_tests.hpp"   // normal mode
 
@@ -24,7 +29,8 @@ NS_TESTING
 
 // tests_ordered_front_back
 //   front()/back() name the ends; for one element they are the same element.
-bool tests_ordered_front_back()
+bool
+tests_ordered_front_back()
 {
     DVecSeq<int> _v{10, 20, 30, 40};
 
@@ -42,7 +48,8 @@ bool tests_ordered_front_back()
 
 // tests_ordered_nth
 //   nth(n) is an iterator to position n - first, interior, last.
-bool tests_ordered_nth()
+bool
+tests_ordered_nth()
 {
     DVecSeq<int> _v{5, 6, 7, 8, 9};
 
@@ -55,8 +62,9 @@ bool tests_ordered_nth()
 
 // tests_ordered_is_sorted_default
 //   is_sorted() over the default order: true for non-descending, empty,
-//   single.
-bool tests_ordered_is_sorted_default()
+// single.
+bool
+tests_ordered_is_sorted_default()
 {
     DVecSeq<int> _sorted{1, 2, 2, 3, 5};
 
@@ -79,7 +87,8 @@ bool tests_ordered_is_sorted_default()
 
 // tests_ordered_is_sorted_custom
 //   is_sorted(cmp) uses the supplied comparator.
-bool tests_ordered_is_sorted_custom()
+bool
+tests_ordered_is_sorted_custom()
 {
     DVecSeq<int> _descending{9, 7, 4, 4, 1};
 
@@ -94,7 +103,8 @@ bool tests_ordered_is_sorted_custom()
 
 // tests_ordered_is_palindrome
 //   every crossing case: empty, single, even/odd palindromes and non-.
-bool tests_ordered_is_palindrome()
+bool
+tests_ordered_is_palindrome()
 {
     DVecSeq<int> _empty;
 
@@ -133,78 +143,93 @@ bool tests_ordered_is_palindrome()
 
 // tests_ordered_reverse
 //   reverse() flips order; empty/single are no-ops; twice is the identity.
-bool tests_ordered_reverse()
+bool
+tests_ordered_reverse()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
 
     _v.reverse();
-    D_OR_CHECK(contents_equal(_v, {5, 4, 3, 2, 1}));
+    D_OR_CHECK(contents_equal(_v,
+                              {5, 4, 3, 2, 1}));
 
     _v.reverse();
-    D_OR_CHECK(contents_equal(_v, {1, 2, 3, 4, 5}));
+    D_OR_CHECK(contents_equal(_v,
+                              {1, 2, 3, 4, 5}));
 
     DVecSeq<int> _empty;
 
     _empty.reverse();
-    D_OR_CHECK(contents_equal(_empty, std::initializer_list<int>{}));
+    D_OR_CHECK(contents_equal(_empty,
+                              std::initializer_list<int>{}));
 
     DVecSeq<int> _single{9};
 
     _single.reverse();
-    D_OR_CHECK(contents_equal(_single, {9}));
+    D_OR_CHECK(contents_equal(_single,
+                              {9}));
 
     return true;
 }
 
 // tests_ordered_rotate_left
 //   rotate_left(n): n==0 no-op, an ordinary rotate, and n>size modulo size.
-bool tests_ordered_rotate_left()
+bool
+tests_ordered_rotate_left()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
 
     _v.rotate_left(0);
-    D_OR_CHECK(contents_equal(_v, {1, 2, 3, 4, 5}));
+    D_OR_CHECK(contents_equal(_v,
+                              {1, 2, 3, 4, 5}));
 
     _v.rotate_left(2);
-    D_OR_CHECK(contents_equal(_v, {3, 4, 5, 1, 2}));
+    D_OR_CHECK(contents_equal(_v,
+                              {3, 4, 5, 1, 2}));
 
     // 7 % 5 == 2: the same as a left rotation by two.
     DVecSeq<int> _w{1, 2, 3, 4, 5};
 
     _w.rotate_left(7);
-    D_OR_CHECK(contents_equal(_w, {3, 4, 5, 1, 2}));
+    D_OR_CHECK(contents_equal(_w,
+                              {3, 4, 5, 1, 2}));
 
     DVecSeq<int> _empty;
 
     _empty.rotate_left(3);
-    D_OR_CHECK(contents_equal(_empty, std::initializer_list<int>{}));
+    D_OR_CHECK(contents_equal(_empty,
+                              std::initializer_list<int>{}));
 
     return true;
 }
 
 // tests_ordered_rotate_right
 //   rotate_right(n): n==0 no-op, an ordinary rotate, the empty guard, n>size.
-bool tests_ordered_rotate_right()
+bool
+tests_ordered_rotate_right()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
 
     _v.rotate_right(0);
-    D_OR_CHECK(contents_equal(_v, {1, 2, 3, 4, 5}));
+    D_OR_CHECK(contents_equal(_v,
+                              {1, 2, 3, 4, 5}));
 
     _v.rotate_right(2);
-    D_OR_CHECK(contents_equal(_v, {4, 5, 1, 2, 3}));
+    D_OR_CHECK(contents_equal(_v,
+                              {4, 5, 1, 2, 3}));
 
     // the size==0 guard: nothing to rotate, no modulo by zero.
     DVecSeq<int> _empty;
 
     _empty.rotate_right(3);
-    D_OR_CHECK(contents_equal(_empty, std::initializer_list<int>{}));
+    D_OR_CHECK(contents_equal(_empty,
+                              std::initializer_list<int>{}));
 
     // 7 % 5 == 2: the same as a right rotation by two.
     DVecSeq<int> _w{1, 2, 3, 4, 5};
 
     _w.rotate_right(7);
-    D_OR_CHECK(contents_equal(_w, {4, 5, 1, 2, 3}));
+    D_OR_CHECK(contents_equal(_w,
+                              {4, 5, 1, 2, 3}));
 
     return true;
 }
@@ -213,41 +238,54 @@ bool tests_ordered_rotate_right()
 //   shift_left(n,fill): n==0 no-op, an ordinary shift filling the tail, the
 // n>=size path that clears the whole sequence to fill, and a fill that is one
 // of the elements.
-bool tests_ordered_shift_left()
+bool
+tests_ordered_shift_left()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
 
-    _v.shift_left(0, 0);
-    D_OR_CHECK(contents_equal(_v, {1, 2, 3, 4, 5}));
+    _v.shift_left(0,
+                  0);
+    D_OR_CHECK(contents_equal(_v,
+                              {1, 2, 3, 4, 5}));
 
-    _v.shift_left(2, 0);
-    D_OR_CHECK(contents_equal(_v, {3, 4, 5, 0, 0}));
+    _v.shift_left(2,
+                  0);
+    D_OR_CHECK(contents_equal(_v,
+                              {3, 4, 5, 0, 0}));
 
     // n == size: clears to fill.
     DVecSeq<int> _exact{1, 2, 3, 4, 5};
 
-    _exact.shift_left(5, -1);
-    D_OR_CHECK(contents_equal(_exact, {-1, -1, -1, -1, -1}));
+    _exact.shift_left(5,
+                      -1);
+    D_OR_CHECK(contents_equal(_exact,
+                              {-1, -1, -1, -1, -1}));
 
     // n > size: still clears to fill.
     DVecSeq<int> _over{1, 2, 3};
 
-    _over.shift_left(6, 0);
-    D_OR_CHECK(contents_equal(_over, {0, 0, 0}));
+    _over.shift_left(6,
+                     0);
+    D_OR_CHECK(contents_equal(_over,
+                              {0, 0, 0}));
 
     // filled with one of its own elements, which the shift moves
     DVecSeq<std::string> _own{"a", "b", "c"};
 
-    _own.shift_left(1, _own.front());
-    D_OR_CHECK(contents_equal(
-        _own, std::initializer_list<std::string>{"b", "c", "a"}));
+    _own.shift_left(1,
+                    _own.front());
+    D_OR_CHECK(
+        contents_equal(_own,
+                       std::initializer_list<std::string>{"b", "c", "a"}));
 
     // by nothing: no element is moved into itself
     DVecSeq<std::vector<int>> _kept{{1, 2}, {3}};
 
-    _kept.shift_left(0, std::vector<int>{});
-    D_OR_CHECK(contents_equal(
-        _kept, std::initializer_list<std::vector<int>>{{1, 2}, {3}}));
+    _kept.shift_left(0,
+                     std::vector<int>{});
+    D_OR_CHECK(
+        contents_equal(_kept,
+                       std::initializer_list<std::vector<int>>{{1, 2}, {3}}));
 
     return true;
 }
@@ -256,41 +294,54 @@ bool tests_ordered_shift_left()
 //   shift_right(n,fill): n==0 no-op, an ordinary shift filling the head, the
 // n>=size path that clears the whole sequence to fill, and a fill that is one
 // of the elements.
-bool tests_ordered_shift_right()
+bool
+tests_ordered_shift_right()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
 
-    _v.shift_right(0, 0);
-    D_OR_CHECK(contents_equal(_v, {1, 2, 3, 4, 5}));
+    _v.shift_right(0,
+                   0);
+    D_OR_CHECK(contents_equal(_v,
+                              {1, 2, 3, 4, 5}));
 
-    _v.shift_right(2, 0);
-    D_OR_CHECK(contents_equal(_v, {0, 0, 1, 2, 3}));
+    _v.shift_right(2,
+                   0);
+    D_OR_CHECK(contents_equal(_v,
+                              {0, 0, 1, 2, 3}));
 
     // n == size: clears to fill.
     DVecSeq<int> _exact{1, 2, 3, 4, 5};
 
-    _exact.shift_right(5, -1);
-    D_OR_CHECK(contents_equal(_exact, {-1, -1, -1, -1, -1}));
+    _exact.shift_right(5,
+                       -1);
+    D_OR_CHECK(contents_equal(_exact,
+                              {-1, -1, -1, -1, -1}));
 
     // n > size: still clears to fill.
     DVecSeq<int> _over{1, 2, 3};
 
-    _over.shift_right(6, 0);
-    D_OR_CHECK(contents_equal(_over, {0, 0, 0}));
+    _over.shift_right(6,
+                      0);
+    D_OR_CHECK(contents_equal(_over,
+                              {0, 0, 0}));
 
     // filled with one of its own elements, which the shift moves
     DVecSeq<std::string> _own{"a", "b", "c"};
 
-    _own.shift_right(1, _own.back());
-    D_OR_CHECK(contents_equal(
-        _own, std::initializer_list<std::string>{"c", "a", "b"}));
+    _own.shift_right(1,
+                     _own.back());
+    D_OR_CHECK(
+        contents_equal(_own,
+                       std::initializer_list<std::string>{"c", "a", "b"}));
 
     // by nothing: no element is moved into itself
     DVecSeq<std::vector<int>> _kept{{1, 2}, {3}};
 
-    _kept.shift_right(0, std::vector<int>{});
-    D_OR_CHECK(contents_equal(
-        _kept, std::initializer_list<std::vector<int>>{{1, 2}, {3}}));
+    _kept.shift_right(0,
+                      std::vector<int>{});
+    D_OR_CHECK(
+        contents_equal(_kept,
+                       std::initializer_list<std::vector<int>>{{1, 2}, {3}}));
 
     return true;
 }
@@ -298,7 +349,8 @@ bool tests_ordered_shift_right()
 // tests_ordered_storage_agnostic
 //   the operations read and write only through begin()/end()/size(), so a
 // fixed array-backed container behaves identically.
-bool tests_ordered_storage_agnostic()
+bool
+tests_ordered_storage_agnostic()
 {
     DArrSeq<int, 5> _a{1, 2, 3, 4, 5};
 
@@ -307,10 +359,12 @@ bool tests_ordered_storage_agnostic()
     D_OR_CHECK(!_a.is_palindrome());
 
     _a.reverse();
-    D_OR_CHECK(contents_equal(_a, {5, 4, 3, 2, 1}));
+    D_OR_CHECK(contents_equal(_a,
+                              {5, 4, 3, 2, 1}));
 
     _a.rotate_left(1);
-    D_OR_CHECK(contents_equal(_a, {4, 3, 2, 1, 5}));
+    D_OR_CHECK(contents_equal(_a,
+                              {4, 3, 2, 1, 5}));
 
     DArrSeq<int, 3> _pal{2, 7, 2};
 

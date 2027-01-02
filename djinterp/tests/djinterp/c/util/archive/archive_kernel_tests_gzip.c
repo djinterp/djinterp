@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_gzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -30,7 +30,8 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 #if D_INTERNAL_COMPRESS_DEFLATE
-    #include <zlib.h>  // deflate*, uInt: the byte zlib writes of its own choosing
+    #include <zlib.h>  // deflate*,
+                       // uInt: the byte zlib writes of its own choosing
 #endif
 
 
@@ -168,11 +169,10 @@ static
 void
 d_tests_ak_gzip_codec(void)
 {
-    struct dj_gzip_header header     = D_GZIP_HEADER_NONE;
-    struct dj_gzip_header read       = D_GZIP_HEADER_NONE;
-    struct dj_gzip_header bad        = D_GZIP_HEADER_NONE;
-    size_t                plain_size = 0u;
-    size_t                n          = strlen(dj_internal_tests_ak_gzip_text);
+    struct dj_gzip_header header = D_GZIP_HEADER_NONE;
+    struct dj_gzip_header read   = D_GZIP_HEADER_NONE;
+    struct dj_gzip_header bad    = D_GZIP_HEADER_NONE;
+    size_t                n      = strlen(dj_internal_tests_ak_gzip_text);
 
     d_tests_ak_open("gzip_header_codec",
                     "the gzip pair writes and reads FNAME, MTIME and OS; with "
@@ -209,7 +209,7 @@ d_tests_ak_gzip_codec(void)
                                         NULL,
                                         d_tests_ak_gzip_sink(),
                                         NULL) == D_PACK_STATUS_OK);
-    plain_size = dj_internal_tests_ak_gzip_size;
+    size_t        plain_size = dj_internal_tests_ak_gzip_size;
     unsigned char plain[512];  // filled before it is read
     memcpy(plain,
            dj_internal_tests_ak_gzip_bytes,

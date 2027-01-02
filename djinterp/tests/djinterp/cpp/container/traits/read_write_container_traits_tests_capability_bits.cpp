@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_capability_bits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
@@ -37,7 +37,8 @@ tests_has_capability_bits_helper
   - a private `capability` is not recognised, access control participating
   - an ordinary container carries no tag
 */
-bool tests_has_capability_bits_helper()
+bool
+tests_has_capability_bits_helper()
 {
     bool ok = true;
 
@@ -106,7 +107,8 @@ tests_capability_tag_shapes
   - a tag with both bits FALSE, which is a working opt-out and reaches `none`
   - the three shapes that are correctly ignored, each falling back to structure
 */
-bool tests_capability_tag_shapes()
+bool
+tests_capability_tag_shapes()
 {
     bool ok = true;
 
@@ -138,12 +140,12 @@ bool tests_capability_tag_shapes()
                    == DAccessCapability::none);
 
     // ... though the type has BOTH structural surfaces
-    D_RW_CHECK(   ( internal::has_read_surface<DRwTagNoneBits>::value
-                        == true )
-               && ( internal::has_write_surface<DRwTagNoneBits>::value
-                        == true )
-               && ( access_capability_of<DRwTagNoneBits>::value
-                        == DAccessCapability::none ));
+    D_RW_CHECK( ( internal::has_read_surface<DRwTagNoneBits>::value
+                      == true )  &&
+                ( internal::has_write_surface<DRwTagNoneBits>::value
+                      == true )  &&
+                ( access_capability_of<DRwTagNoneBits>::value
+                      == DAccessCapability::none ) );
 
     // the shapes correctly ignored all fall back to structure
     D_RW_CHECK(access_capability_of<DRwTagPartial>::value
@@ -172,7 +174,8 @@ tests_access_bits_structural
   - access_bits forwards to the impl unchanged
   - the bits are independent: all four combinations occur among the fixtures
 */
-bool tests_access_bits_structural()
+bool
+tests_access_bits_structural()
 {
     bool ok = true;
 
@@ -195,14 +198,14 @@ bool tests_access_bits_structural()
                    == internal::has_write_surface<DRwInert>::value);
 
     // all four bit combinations occur
-    D_RW_CHECK(   ( internal::access_bits<DRwInert>::can_read    == false )
-               && ( internal::access_bits<DRwInert>::can_write   == false ));
-    D_RW_CHECK(   ( internal::access_bits<DRwObserver>::can_read  == true )
-               && ( internal::access_bits<DRwObserver>::can_write == false ));
-    D_RW_CHECK(   ( internal::access_bits<DRwSink>::can_read     == false )
-               && ( internal::access_bits<DRwSink>::can_write    == true ));
-    D_RW_CHECK(   ( internal::access_bits<DRwBoth>::can_read     == true )
-               && ( internal::access_bits<DRwBoth>::can_write    == true ));
+    D_RW_CHECK( ( internal::access_bits<DRwInert>::can_read    == false ) &&
+                ( internal::access_bits<DRwInert>::can_write   == false ) );
+    D_RW_CHECK( ( internal::access_bits<DRwObserver>::can_read  == true ) &&
+                ( internal::access_bits<DRwObserver>::can_write == false ) );
+    D_RW_CHECK( ( internal::access_bits<DRwSink>::can_read     == false ) &&
+                ( internal::access_bits<DRwSink>::can_write    == true ) );
+    D_RW_CHECK( ( internal::access_bits<DRwBoth>::can_read     == true ) &&
+                ( internal::access_bits<DRwBoth>::can_write    == true ) );
 
     // and the classifier reports exactly those bits
     D_RW_CHECK(access_capability_of<DRwSink>::can_read
@@ -224,25 +227,26 @@ tests_access_bits_tagged
     whose structure would give a different answer
   - a tag with both bits false is read back as both false
 */
-bool tests_access_bits_tagged()
+bool
+tests_access_bits_tagged()
 {
     bool ok = true;
 
     // each tag read back exactly
-    D_RW_CHECK(   ( internal::access_bits<DRwTagReadOnly>::can_read  == true )
-               && ( internal::access_bits<DRwTagReadOnly>::can_write
-                        == false ));
-    D_RW_CHECK(   ( internal::access_bits<DRwTagWriteOnly>::can_read
-                        == false )
-               && ( internal::access_bits<DRwTagWriteOnly>::can_write
-                        == true ));
-    D_RW_CHECK(   ( internal::access_bits<DRwTagReadWrite>::can_read == true )
-               && ( internal::access_bits<DRwTagReadWrite>::can_write
-                        == true ));
-    D_RW_CHECK(   ( internal::access_bits<DRwTagNoneBits>::can_read
-                        == false )
-               && ( internal::access_bits<DRwTagNoneBits>::can_write
-                        == false ));
+    D_RW_CHECK( ( internal::access_bits<DRwTagReadOnly>::can_read  == true ) &&
+                ( internal::access_bits<DRwTagReadOnly>::can_write
+                      == false ) );
+    D_RW_CHECK( ( internal::access_bits<DRwTagWriteOnly>::can_read
+                      == false ) &&
+                ( internal::access_bits<DRwTagWriteOnly>::can_write
+                      == true ) );
+    D_RW_CHECK( ( internal::access_bits<DRwTagReadWrite>::can_read == true ) &&
+                ( internal::access_bits<DRwTagReadWrite>::can_write
+                      == true ) );
+    D_RW_CHECK( ( internal::access_bits<DRwTagNoneBits>::can_read
+                      == false ) &&
+                ( internal::access_bits<DRwTagNoneBits>::can_write
+                      == false ) );
 
     // the bits agree with the tag type's own members
     D_RW_CHECK(internal::access_bits<DRwTagReadOnly>::can_read
@@ -259,14 +263,14 @@ bool tests_access_bits_tagged()
                    == DReadWrite::can_write);
 
     // and NOT from the structure, which says otherwise
-    D_RW_CHECK(   ( internal::has_write_surface<DRwTagReadOnly>::value
-                        == true )
-               && ( internal::access_bits<DRwTagReadOnly>::can_write
-                        == false ));
-    D_RW_CHECK(   ( internal::has_read_surface<DRwTagWriteOnly>::value
-                        == true )
-               && ( internal::access_bits<DRwTagWriteOnly>::can_read
-                        == false ));
+    D_RW_CHECK( ( internal::has_write_surface<DRwTagReadOnly>::value
+                      == true ) &&
+                ( internal::access_bits<DRwTagReadOnly>::can_write
+                      == false ) );
+    D_RW_CHECK( ( internal::has_read_surface<DRwTagWriteOnly>::value
+                      == true ) &&
+                ( internal::access_bits<DRwTagWriteOnly>::can_read
+                      == false ) );
 
     return ok;
 }
@@ -288,17 +292,18 @@ tests_access_bits_precedence
   - an untagged carrier and a tagged one may reach the same capability by
     different routes
 */
-bool tests_access_bits_precedence()
+bool
+tests_access_bits_precedence()
 {
     bool ok = true;
 
     // the tag overrides a positive structural signal
-    D_RW_CHECK(   ( internal::has_read_surface<DRwTagOverrides>::value
-                        == true )
-               && ( internal::has_write_surface<DRwTagOverrides>::value
-                        == true )
-               && ( access_capability_of<DRwTagOverrides>::value
-                        == DAccessCapability::read_only ));
+    D_RW_CHECK( ( internal::has_read_surface<DRwTagOverrides>::value
+                      == true )  &&
+                ( internal::has_write_surface<DRwTagOverrides>::value
+                      == true )  &&
+                ( access_capability_of<DRwTagOverrides>::value
+                      == DAccessCapability::read_only ) );
     D_RW_CHECK(access_capability_of<DRwTagOverrides>::can_write == false);
 
     // ... and would have been read_write without it
@@ -313,16 +318,16 @@ bool tests_access_bits_precedence()
                               DRwTagOverrides>::value));
 
     // a tag that is no tag (function-shaped bits) overrides nothing
-    D_RW_CHECK(   ( internal::has_write_surface<DRwTagFunctions>::value
-                        == false )
-               && ( access_capability_of<DRwTagFunctions>::can_write
-                        == false ));
+    D_RW_CHECK( ( internal::has_write_surface<DRwTagFunctions>::value
+                      == false ) &&
+                ( access_capability_of<DRwTagFunctions>::can_write
+                      == false ) );
 
     // and a tag denying everything is honoured over both surfaces
-    D_RW_CHECK(   ( internal::has_read_surface<DRwTagNoneBits>::value
-                        == true )
-               && ( access_capability_of<DRwTagNoneBits>::value
-                        == DAccessCapability::none ));
+    D_RW_CHECK( ( internal::has_read_surface<DRwTagNoneBits>::value
+                      == true ) &&
+                ( access_capability_of<DRwTagNoneBits>::value
+                      == DAccessCapability::none ) );
 
     // which path was taken stays visible
     D_RW_CHECK(access_capability_of<DRwTagOverrides>::has_capability_tag
@@ -331,17 +336,17 @@ bool tests_access_bits_precedence()
                    == false);
 
     // two routes to one capability
-    D_RW_CHECK(   ( access_capability_of<DRwTagReadOnly>::value
-                        == access_capability_of<DRwObserver>::value )
-               && ( access_capability_of<DRwTagReadOnly>::has_capability_tag
-                        != access_capability_of<
-                               DRwObserver>::has_capability_tag ));
-    D_RW_CHECK(   ( access_capability_of<DRwTagNoneBits>::value
-                        == access_capability_of<DRwInert>::value )
-               && ( access_capability_of<
+    D_RW_CHECK( ( access_capability_of<DRwTagReadOnly>::value
+                      == access_capability_of<DRwObserver>::value ) &&
+                ( access_capability_of<DRwTagReadOnly>::has_capability_tag
+                      != access_capability_of<
+                               DRwObserver>::has_capability_tag ) );
+    D_RW_CHECK( ( access_capability_of<DRwTagNoneBits>::value
+                      == access_capability_of<DRwInert>::value ) &&
+                ( access_capability_of<
                         DRwTagNoneBits>::has_capability_tag
-                        != access_capability_of<
-                               DRwInert>::has_capability_tag ));
+                      != access_capability_of<
+                               DRwInert>::has_capability_tag ) );
 
     return ok;
 }
@@ -357,20 +362,33 @@ tests_capability_bits_cv_ref
   - the resolved bits likewise, on a tagged and an untagged carrier
   - the volatile spellings in particular
 */
-bool tests_capability_bits_cv_ref()
+bool
+tests_capability_bits_cv_ref()
 {
     bool ok = true;
 
     D_RW_CV_REF_AGREE(internal::has_capability_bits_helper,
-                      DRwTagReadOnly, true);
-    D_RW_CV_REF_AGREE(internal::has_capability_bits_helper, DRwVector, false);
+                      DRwTagReadOnly,
+                      true);
     D_RW_CV_REF_AGREE(internal::has_capability_bits_helper,
-                      DRwTagPartial, false);
+                      DRwVector,
+                      false);
+    D_RW_CV_REF_AGREE(internal::has_capability_bits_helper,
+                      DRwTagPartial,
+                      false);
 
-    D_RW_CV_REF_AGREE(internal::has_read_surface,  DRwVector,   true);
-    D_RW_CV_REF_AGREE(internal::has_read_surface,  DRwSink,     false);
-    D_RW_CV_REF_AGREE(internal::has_write_surface, DRwVector,   true);
-    D_RW_CV_REF_AGREE(internal::has_write_surface, DRwObserver, false);
+    D_RW_CV_REF_AGREE(internal::has_read_surface,
+                      DRwVector,
+                      true);
+    D_RW_CV_REF_AGREE(internal::has_read_surface,
+                      DRwSink,
+                      false);
+    D_RW_CV_REF_AGREE(internal::has_write_surface,
+                      DRwVector,
+                      true);
+    D_RW_CV_REF_AGREE(internal::has_write_surface,
+                      DRwObserver,
+                      false);
 
     // the resolved bits, spelled out - access_bits has two members rather than
     // a `value`, so the shared macro does not reach it

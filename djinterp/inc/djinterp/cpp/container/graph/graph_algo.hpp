@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph_algo.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
     ----------
     1.  What a partition is made from
          1.  DGraphPartitionData
-    2.  DGraphPartition
+    2.  The partition
          1.  DGraphPartition
 2.  INTERNALS
     ---------
@@ -154,7 +154,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    DGraphPartition
+// 1.2    The partition
 //------------------------------------------------------------------------------
 // 1.2.1
 // DGraphPartition

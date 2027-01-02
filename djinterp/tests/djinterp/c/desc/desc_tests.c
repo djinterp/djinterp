@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -210,19 +210,20 @@ static const struct dj_desc_machine dj_internal_tests_desc_machine =
     d_internal_tests_desc_enter_level,
     d_internal_tests_desc_leave_level,
     d_internal_tests_desc_write,
-    d_internal_tests_desc_end
+    d_internal_tests_desc_end,
+    NULL
 };
 
 // a machine with facts only, so text arrives as a fact
 static const struct dj_desc_machine dj_internal_tests_desc_facts_only =
 {
-    NULL, d_internal_tests_desc_collect, NULL, NULL, NULL, NULL
+    NULL, d_internal_tests_desc_collect, NULL, NULL, NULL, NULL, NULL
 };
 
 // a machine with no operation at all
 static const struct dj_desc_machine dj_internal_tests_desc_empty =
 {
-    NULL, NULL, NULL, NULL, NULL, NULL
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL
 };
 
 /*

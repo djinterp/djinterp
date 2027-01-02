@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_builder.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <list>  // std::list
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <list>     // std::list
+#include <vector>   // std::vector
 // djinterp
 #include "filter_tests.hpp"  // the suite's declarations
 
@@ -25,7 +26,8 @@ test_builder_take_skip
   - take_first / take_last keep the leading / trailing run
   - skip_first / skip_last drop the leading / trailing run
 */
-bool test_builder_take_skip()
+bool
+test_builder_take_skip()
 {
     std::vector<int> in = { 1, 2, 3, 4, 5 };
 
@@ -56,21 +58,26 @@ test_builder_aliases
   - head keeps the first element; tail the last
   - init drops the last; rest drops the first
 */
-bool test_builder_aliases()
+bool
+test_builder_aliases()
 {
     std::vector<int> in = { 10, 20, 30, 40 };
 
     DFilterResult<int> h = DFilterBuilder<int>::build().head().apply(in);
-    D_INTERNAL_FLT_CHECK(h.count() == 1 && h.elements()[0] == 10);
+    D_INTERNAL_FLT_CHECK( (h.count() == 1) &&
+                          (h.elements()[0] == 10) );
 
     DFilterResult<int> t = DFilterBuilder<int>::build().tail().apply(in);
-    D_INTERNAL_FLT_CHECK(t.count() == 1 && t.elements()[0] == 40);
+    D_INTERNAL_FLT_CHECK( (t.count() == 1) &&
+                          (t.elements()[0] == 40) );
 
     DFilterResult<int> i = DFilterBuilder<int>::build().init().apply(in);
-    D_INTERNAL_FLT_CHECK(i.count() == 3 && i.elements()[2] == 30);
+    D_INTERNAL_FLT_CHECK( (i.count() == 3) &&
+                          (i.elements()[2] == 30) );
 
     DFilterResult<int> r = DFilterBuilder<int>::build().rest().apply(in);
-    D_INTERNAL_FLT_CHECK(r.count() == 3 && r.elements()[0] == 20);
+    D_INTERNAL_FLT_CHECK( (r.count() == 3) &&
+                          (r.elements()[0] == 20) );
 
     return true;
 }
@@ -83,7 +90,8 @@ test_builder_nth_range_slice
   - range(1,3) keeps the half-open span
   - slice(0,5,2) keeps stepped indices
 */
-bool test_builder_nth_range_slice()
+bool
+test_builder_nth_range_slice()
 {
     std::vector<int> in = { 0, 1, 2, 3, 4 };
 
@@ -93,14 +101,15 @@ bool test_builder_nth_range_slice()
     D_INTERNAL_FLT_CHECK(nth.elements()[0] == 0);
     D_INTERNAL_FLT_CHECK(nth.elements()[2] == 4);
 
-    DFilterResult<int> rng =
-        DFilterBuilder<int>::build().range(1, 3).apply(in);
+    DFilterResult<int> rng = DFilterBuilder<int>::build().range(1,
+                                                                3).apply(in);
     D_INTERNAL_FLT_CHECK(rng.count() == 2);
     D_INTERNAL_FLT_CHECK(rng.elements()[0] == 1);
     D_INTERNAL_FLT_CHECK(rng.elements()[1] == 2);
 
-    DFilterResult<int> sl =
-        DFilterBuilder<int>::build().slice(0, 5, 2).apply(in);
+    DFilterResult<int> sl = DFilterBuilder<int>::build().slice(0,
+                                                               5,
+                                                               2).apply(in);
     D_INTERNAL_FLT_CHECK(sl.count() == 3);
     D_INTERNAL_FLT_CHECK(sl.elements()[1] == 2);
 
@@ -113,7 +122,8 @@ test_builder_where_variants
   Tests the following:
   - where(is_even) keeps evens; where_not(is_even) keeps odds
 */
-bool test_builder_where_variants()
+bool
+test_builder_where_variants()
 {
     std::vector<int> in = { 1, 2, 3, 4, 5 };
 
@@ -138,7 +148,8 @@ test_builder_at_variants
   - at(2) selects the single element at index 2
   - at_indices keeps requested in-range indices and drops out-of-range ones
 */
-bool test_builder_at_variants()
+bool
+test_builder_at_variants()
 {
     std::vector<int> in = { 5, 6, 7, 8 };
 
@@ -167,7 +178,8 @@ test_builder_distinct_reverse
   - distinct(DMod3Eq) collapses values sharing a residue class (first wins)
   - reverse flips order
 */
-bool test_builder_distinct_reverse()
+bool
+test_builder_distinct_reverse()
 {
     std::vector<int> dup = { 1, 1, 2, 3, 2 };
     DFilterResult<int> d = DFilterBuilder<int>::build().distinct().apply(dup);
@@ -199,7 +211,8 @@ test_builder_chained
   - skip_first(1).where(is_even).take_first(1) over {1,2,3,4,6}:
     after skip -> {2,3,4,6}; evens -> {2,4,6}; take 1 -> {2}
 */
-bool test_builder_chained()
+bool
+test_builder_chained()
 {
     std::vector<int> in = { 1, 2, 3, 4, 6 };
 
@@ -222,7 +235,8 @@ test_builder_apply_container
   Tests the following:
   - applying a builder to a std::list yields the same result as on a vector
 */
-bool test_builder_apply_container()
+bool
+test_builder_apply_container()
 {
     std::list<int> lst;
     lst.push_back(1);
@@ -248,7 +262,8 @@ test_builder_match_queries
   - all_match is true only when every element passes
   - count_matches reports the surviving count
 */
-bool test_builder_match_queries()
+bool
+test_builder_match_queries()
 {
     std::vector<int> mixed   = { 1, 2, 3, 4 };
     std::vector<int> alleven = { 2, 4, 6 };
@@ -266,9 +281,8 @@ bool test_builder_match_queries()
         DFilterBuilder<int>::build().where(is_even()).count_matches(mixed)
         == 2);
 
-    D_INTERNAL_FLT_CHECK(
-        DFilterBuilder<int>::build().where(gt3()).none_match(
-            std::vector<int>{ 1, 2, 3 }));
+    D_INTERNAL_FLT_CHECK(DFilterBuilder<int>::build().where(gt3()).none_match(
+                             std::vector<int>{ 1, 2, 3 }));
 
     return true;
 }
@@ -282,7 +296,8 @@ test_builder_build_chain
     correctly
   - an rvalue builder's build_chain() && yields an equivalent chain
 */
-bool test_builder_build_chain()
+bool
+test_builder_build_chain()
 {
     std::vector<int> in = { 1, 2, 3, 4 };
 
@@ -304,7 +319,8 @@ test_builder_empty_input
   - a where filter over an empty vector yields an empty result
   - all_match over an empty input is true (0 == 0), none_match is true
 */
-bool test_builder_empty_input()
+bool
+test_builder_empty_input()
 {
     std::vector<int> empty;
 
@@ -328,19 +344,20 @@ run_builder_tests
   - all take/skip/alias/nth-range-slice/where/at/distinct-reverse/chained/
     container-apply/match-query/build-chain/empty-input tests pass
 */
-bool run_builder_tests()
+bool
+run_builder_tests()
 {
-    return ( test_builder_take_skip()         &&
-             test_builder_aliases()           &&
-             test_builder_nth_range_slice()   &&
-             test_builder_where_variants()    &&
-             test_builder_at_variants()       &&
-             test_builder_distinct_reverse()  &&
-             test_builder_chained()           &&
-             test_builder_apply_container()   &&
-             test_builder_match_queries()     &&
-             test_builder_build_chain()       &&
-             test_builder_empty_input() );
+    return ( (test_builder_take_skip())         &&
+             (test_builder_aliases())           &&
+             (test_builder_nth_range_slice())   &&
+             (test_builder_where_variants())    &&
+             (test_builder_at_variants())       &&
+             (test_builder_distinct_reverse())  &&
+             (test_builder_chained())           &&
+             (test_builder_apply_container())   &&
+             (test_builder_match_queries())     &&
+             (test_builder_build_chain())       &&
+             (test_builder_empty_input()) );
 }
 
 NS_END  // testing

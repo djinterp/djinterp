@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                    cofree_tests_type.cpp
 *
-*   Section I of the cofree.hpp suite: the cofree<F, A> type itself.  Covers the
+*   Section 1 of the cofree.hpp suite: the cofree<F, A> type itself.  Covers the
 * public default constructor (needed because duplicate yields a cofree whose
 * head is itself a cofree), the make factory, the head / unwrap accessors and
 * their reference-returning signatures, the value_type / layer_type member
@@ -11,10 +11,15 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/cofree_tests_type.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <memory>       // std::make_shared, std::shared_ptr
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "cofree_tests.hpp"  // the suite's declarations
 
@@ -31,7 +36,8 @@ tests_default_ctor
     (leaf) layer.
 */
 static
-bool tests_default_ctor()
+bool
+tests_default_ctor()
 {
     ::djinterp::DCofree< opt, int > n;
 
@@ -45,11 +51,13 @@ tests_make_head
   - make sets the node's head.
 */
 static
-bool tests_make_head()
+bool
+tests_make_head()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t n = cf_t::make(5, cf_t::layer_type());
+    const cf_t n = cf_t::make(5,
+                              cf_t::layer_type());
 
     return (n.head() == 5);
 }
@@ -60,11 +68,13 @@ tests_make_empty_layer_is_leaf
   - a node made with an empty layer is a leaf (no children).
 */
 static
-bool tests_make_empty_layer_is_leaf()
+bool
+tests_make_empty_layer_is_leaf()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t n = cf_t::make(5, cf_t::layer_type());
+    const cf_t n = cf_t::make(5,
+                              cf_t::layer_type());
 
     return (!n.unwrap().m_has);
 }
@@ -76,13 +86,16 @@ tests_make_with_child
     reads back head-first as [2, 1].
 */
 static
-bool tests_make_with_child()
+bool
+tests_make_with_child()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t        leaf  = cf_t::make(1, cf_t::layer_type());
+    const cf_t        leaf  = cf_t::make(1,
+                                         cf_t::layer_type());
     cf_t::layer_type  layer(std::make_shared<cf_t>(leaf));
-    const cf_t        node  = cf_t::make(2, layer);
+    const cf_t        node  = cf_t::make(2,
+                                         layer);
 
     const std::vector<int> v = chain_to_vector(node);
 
@@ -97,7 +110,8 @@ tests_value_type
   - cofree<F,A>::value_type is A.
 */
 static
-bool tests_value_type()
+bool
+tests_value_type()
 {
     return std::is_same<
         ::djinterp::DCofree< opt, int >::value_type,
@@ -110,7 +124,8 @@ tests_layer_type
   - cofree<F,A>::layer_type is F<shared_ptr<cofree<F,A>>>.
 */
 static
-bool tests_layer_type()
+bool
+tests_layer_type()
 {
     return std::is_same<
         ::djinterp::DCofree< opt, int >::layer_type,
@@ -123,10 +138,12 @@ tests_head_returns_const_ref
   - head() returns a const reference to the stored value (not a copy).
 */
 static
-bool tests_head_returns_const_ref()
+bool
+tests_head_returns_const_ref()
 {
     return std::is_same<
-        decltype(std::declval< const ::djinterp::DCofree< opt, int >& >().head()),
+        decltype(std::declval< const ::djinterp::DCofree< opt,
+                                                          int >& >().head()),
         const int& >::value;
 }
 
@@ -136,22 +153,30 @@ tests_unwrap_returns_const_ref
   - unwrap() returns a const reference to the stored layer (not a copy).
 */
 static
-bool tests_unwrap_returns_const_ref()
+bool
+tests_unwrap_returns_const_ref()
 {
     return std::is_same<
-        decltype(std::declval< const ::djinterp::DCofree< opt, int >& >().unwrap()),
+        decltype(std::declval< const ::djinterp::DCofree< opt,
+                                                          int >& >().unwrap()),
         const ::djinterp::DCofree< opt, int >::layer_type& >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec cofree_type_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+cofree_type_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+cofree_type_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "I. the cofree type";
+    block.name       = "1. the cofree type";
     block.descriptor =
         "default ctor, make, head/unwrap accessors, member typedefs";
 

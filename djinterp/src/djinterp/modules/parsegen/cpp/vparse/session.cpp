@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/session.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -129,7 +129,7 @@ std::size_t times_defined(
  */
 std::string first_defect_in(
     const DNameCounts& _counts,
-    const DRule&        _rule
+    const DRule&       _rule
 )
 {
     // a name more than one rule carries
@@ -203,7 +203,7 @@ std::string first_defect(
 // empty, so each has a message to fall back on.
 bool compile_ebnf(
     const std::string& _text,
-    peg::DProgram&      _program,
+    peg::DProgram&     _program,
     std::string&       _error
 )
 {
@@ -231,11 +231,11 @@ bool compile_ebnf(
     bool compiled = false;
 
     _program = ebnf::compile(grammar.first,
-                                 grammar.second,
-                                 &compiled,
-                                 &_error);
+                             grammar.second,
+                             &compiled,
+                             &_error);
 
-    if ( (!compiled)      &&
+    if ( (!compiled) &&
          (_error.empty()) )
     {
         _error = "could not compile the grammar";
@@ -250,11 +250,11 @@ bool compile_ebnf(
 // not at all, so every message is this function's.
 bool compile_metacircular(
     const std::string& _text,
-    peg::DProgram&      _program,
+    peg::DProgram&     _program,
     std::string&       _error
 )
 {
-    bool              read    = false;
+    bool           read    = false;
     const DRuleset grammar = notation::parse_grammar(_text, &read);
 
     if (!read)
@@ -287,11 +287,11 @@ editing a working grammar into a broken one keeps the parser they had.
 */
 DCompileResult DSession::load(
     const std::string& _text,
-    DFrontend           _frontend
+    DFrontend          _frontend
 )
 {
-    DCompileResult   result;
-    peg::DProgram program;
+    DCompileResult result;
+    peg::DProgram  program;
 
     result.m_ok = (_frontend == DFrontend::ebnf)
                     ? compile_ebnf(_text, program, result.m_error)

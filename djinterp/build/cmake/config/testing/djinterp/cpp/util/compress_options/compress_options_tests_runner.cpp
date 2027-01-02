@@ -13,38 +13,64 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/compress_options/compress_options_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 // djinterp
-#include "compress_options_tests.hpp"
+#include "compress_options_tests.hpp"  // the suite's tests
 
 
 namespace
 {
+    // g_passed, g_failed
+    //   variable: the tests that passed and those that failed, so far.
     int g_passed = 0;
     int g_failed = 0;
 
-    void run(
+    /**
+     * @brief Runs one test, says whether it passed, and counts it.
+     *
+     * @param[in] _name  the test's name, as said.
+     * @param[in] _test  the test.
+     */
+    void
+    run(
         const char* _name,
         bool (*_test)()
     )
     {
         const bool ok = _test();
 
-        std::printf("  [%s] %s\n", ok ? "PASS" : "FAIL", _name);
+        std::printf("  [%s] %s\n",
+                    ok ? "PASS" : "FAIL",
+                    _name);
 
-        if (ok) { ++g_passed; } else { ++g_failed; }
+        if (ok)
+        {
+            ++g_passed;
+        }
+        else
+        {
+            ++g_failed;
+        }
+
+        return;
     }
 }
 
-// unique letters per suite (CO == Compress Options) so co-compiled suites never
-// collide on the macro name
-#define D_CO_RUN(_fn)   run(#_fn, &::djinterp::testing::_fn)
+// D_CO_RUN
+//   macro: runs the test _fn under its own name; the suite's own letters,
+// so suites compiled together never share the macro's name.
+#define D_CO_RUN(_fn)  run(#_fn, &::djinterp::testing::_fn)
 
-int main()
+/*
+main
+  The runner: every test of the suite in turn, then the count.
+*/
+int
+main()
 {
     std::printf("compress_options.hpp unit tests\n");
 
@@ -105,7 +131,10 @@ int main()
     D_CO_RUN(tests_compress_options_aggregate_layout);
     D_CO_RUN(tests_compress_options_aggregate_unset_sentinel);
 
-    std::printf("passed: %d   failed: %d\n", g_passed, g_failed);
+    std::printf("passed: %d   failed: %d\n",
+                g_passed,
+                g_failed);
+
     return (g_failed == 0) ? 0 : 1;
 }
 

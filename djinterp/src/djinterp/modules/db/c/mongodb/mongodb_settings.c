@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -49,13 +49,15 @@
  * @return 0, or D_MONGODB_LAYER_NO_MEMORY.
  */
 static
-int d_internal_mongodb_setting_out(
+int
+d_internal_mongodb_setting_out(
     const struct dj_mongodb* _db,
     const bson_t*            _document,
     char**                   _out
 )
 {
-    char* const text = d_internal_mongodb_json(_document, _db->format);
+    char* const text = d_internal_mongodb_json(_document,
+                                               _db->format);
 
     // room for it
     if (!text)
@@ -75,7 +77,8 @@ int d_internal_mongodb_setting_out(
  * @return the name.
  */
 static
-const char* d_internal_mongodb_mode_name(
+const char*
+d_internal_mongodb_mode_name(
     mongoc_read_mode_t _mode
 )
 {
@@ -110,7 +113,8 @@ d_mongodb_set_read_concern
   NULL, or a document with no level, is the driver's default read concern,
 which sends none.
 */
-int d_mongodb_set_read_concern(
+int
+d_mongodb_set_read_concern(
     struct dj_mongodb* _db,
     const char*        _concern
 )
@@ -130,7 +134,9 @@ int d_mongodb_set_read_concern(
                                                   &document);
 
     result = (result == 0)
-                 ? d_internal_mongodb_read_concern(_db, &document, &concern)
+                 ? d_internal_mongodb_read_concern(_db,
+                                                   &document,
+                                                   &concern)
                  : result;
 
     // the concern, or the default
@@ -141,7 +147,8 @@ int d_mongodb_set_read_concern(
             concern = mongoc_read_concern_new();
         }
 
-        mongoc_client_set_read_concern(_db->client, concern);
+        mongoc_client_set_read_concern(_db->client,
+                                       concern);
     }
 
     mongoc_read_concern_destroy(concern);
@@ -154,7 +161,8 @@ int d_mongodb_set_read_concern(
 d_mongodb_get_read_concern
   {"level": ...}, or {} for the default.
 */
-int d_mongodb_get_read_concern(
+int
+d_mongodb_get_read_concern(
     const struct dj_mongodb* _db,
     char**                   _concern
 )
@@ -175,7 +183,9 @@ int d_mongodb_get_read_concern(
     // the level, where there is one
     if (level)
     {
-        BSON_APPEND_UTF8(&document, "level", level);
+        BSON_APPEND_UTF8(&document,
+                         "level",
+                         level);
     }
 
     const int result = d_internal_mongodb_setting_out(_db,
@@ -194,7 +204,8 @@ d_mongodb_set_write_concern
   NULL, or an empty document, is the driver's default write concern, which
 sends none.
 */
-int d_mongodb_set_write_concern(
+int
+d_mongodb_set_write_concern(
     struct dj_mongodb* _db,
     const char*        _concern
 )
@@ -214,7 +225,9 @@ int d_mongodb_set_write_concern(
                                                   &document);
 
     result = (result == 0)
-                 ? d_internal_mongodb_write_concern(_db, &document, &concern)
+                 ? d_internal_mongodb_write_concern(_db,
+                                                    &document,
+                                                    &concern)
                  : result;
 
     // the concern, or the default
@@ -225,7 +238,8 @@ int d_mongodb_set_write_concern(
             concern = mongoc_write_concern_new();
         }
 
-        mongoc_client_set_write_concern(_db->client, concern);
+        mongoc_client_set_write_concern(_db->client,
+                                        concern);
     }
 
     mongoc_write_concern_destroy(concern);
@@ -239,7 +253,8 @@ d_mongodb_get_write_concern
   As the driver appends it to a command, its "writeConcern"; {} for the
 default, which it appends none of.
 */
-int d_mongodb_get_write_concern(
+int
+d_mongodb_get_write_concern(
     const struct dj_mongodb* _db,
     char**                   _concern
 )
@@ -257,11 +272,14 @@ int d_mongodb_get_write_concern(
     bson_t                        document;
 
     bson_init(&holder);
-    (void)mongoc_write_concern_append(copy, &holder);
+    (void)mongoc_write_concern_append(copy,
+                                      &holder);
     mongoc_write_concern_destroy(copy);
 
     // the concern appended, or none
-    if (!d_internal_mongodb_subdocument(&holder, "writeConcern", &document))
+    if (!d_internal_mongodb_subdocument(&holder,
+                                        "writeConcern",
+                                        &document))
     {
         bson_init(&document);
     }
@@ -282,7 +300,8 @@ int d_mongodb_get_write_concern(
 d_mongodb_set_read_preference
   NULL is the primary.
 */
-int d_mongodb_set_read_preference(
+int
+d_mongodb_set_read_preference(
     struct dj_mongodb* _db,
     const char*        _preference
 )
@@ -321,7 +340,8 @@ int d_mongodb_set_read_preference(
 
     if (result == 0)
     {
-        mongoc_client_set_read_prefs(_db->client, preference);
+        mongoc_client_set_read_prefs(_db->client,
+                                     preference);
     }
 
     mongoc_read_prefs_destroy(preference);
@@ -335,7 +355,8 @@ d_mongodb_get_read_preference
   The mode by its name, the tags where there are any, the staleness where
 there is one.
 */
-int d_mongodb_get_read_preference(
+int
+d_mongodb_get_read_preference(
     const struct dj_mongodb* _db,
     char**                   _preference
 )
@@ -356,21 +377,25 @@ int d_mongodb_get_read_preference(
     bson_t                           document;
 
     bson_init(&document);
-    BSON_APPEND_UTF8(&document,
-                     "mode",
-                     d_internal_mongodb_mode_name(
-                         mongoc_read_prefs_get_mode(preference)));
+    BSON_APPEND_UTF8(
+        &document,
+        "mode",
+        d_internal_mongodb_mode_name(mongoc_read_prefs_get_mode(preference)));
 
     // tags and staleness, where set
     if ( (tags) &&
          (!bson_empty(tags)) )
     {
-        BSON_APPEND_ARRAY(&document, "tags", tags);
+        BSON_APPEND_ARRAY(&document,
+                          "tags",
+                          tags);
     }
 
     if (staleness > 0)
     {
-        BSON_APPEND_INT64(&document, "maxStalenessSeconds", staleness);
+        BSON_APPEND_INT64(&document,
+                          "maxStalenessSeconds",
+                          staleness);
     }
 
     const int result = d_internal_mongodb_setting_out(_db,
@@ -433,7 +458,8 @@ d_mongodb_get_document_format(
 d_mongodb_set_max_time_ms
   The handle's alone, read by each read's options.
 */
-int d_mongodb_set_max_time_ms(
+int
+d_mongodb_set_max_time_ms(
     struct dj_mongodb* _db,
     int64_t            _milliseconds
 )
@@ -461,7 +487,8 @@ int d_mongodb_set_max_time_ms(
 d_mongodb_get_max_time_ms
   As set.
 */
-int64_t d_mongodb_get_max_time_ms(
+int64_t
+d_mongodb_get_max_time_ms(
     const struct dj_mongodb* _db
 )
 {
@@ -482,7 +509,8 @@ int64_t d_mongodb_get_max_time_ms(
 d_mongodb_set_read_concern
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_set_read_concern(
+int
+d_mongodb_set_read_concern(
     struct dj_mongodb* _db,
     const char*        _concern
 )
@@ -497,7 +525,8 @@ int d_mongodb_set_read_concern(
 d_mongodb_get_read_concern
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_get_read_concern(
+int
+d_mongodb_get_read_concern(
     const struct dj_mongodb* _db,
     char**                   _concern
 )
@@ -512,7 +541,8 @@ int d_mongodb_get_read_concern(
 d_mongodb_set_write_concern
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_set_write_concern(
+int
+d_mongodb_set_write_concern(
     struct dj_mongodb* _db,
     const char*        _concern
 )
@@ -527,7 +557,8 @@ int d_mongodb_set_write_concern(
 d_mongodb_get_write_concern
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_get_write_concern(
+int
+d_mongodb_get_write_concern(
     const struct dj_mongodb* _db,
     char**                   _concern
 )
@@ -542,7 +573,8 @@ int d_mongodb_get_write_concern(
 d_mongodb_set_read_preference
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_set_read_preference(
+int
+d_mongodb_set_read_preference(
     struct dj_mongodb* _db,
     const char*        _preference
 )
@@ -557,7 +589,8 @@ int d_mongodb_set_read_preference(
 d_mongodb_get_read_preference
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_get_read_preference(
+int
+d_mongodb_get_read_preference(
     const struct dj_mongodb* _db,
     char**                   _preference
 )
@@ -602,7 +635,8 @@ d_mongodb_get_document_format(
 d_mongodb_set_max_time_ms
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_set_max_time_ms(
+int
+d_mongodb_set_max_time_ms(
     struct dj_mongodb* _db,
     int64_t            _milliseconds
 )
@@ -617,7 +651,8 @@ int d_mongodb_set_max_time_ms(
 d_mongodb_get_max_time_ms
   Without the driver, 0.
 */
-int64_t d_mongodb_get_max_time_ms(
+int64_t
+d_mongodb_get_max_time_ms(
     const struct dj_mongodb* _db
 )
 {

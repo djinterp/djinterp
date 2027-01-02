@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/functional/transducer.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -98,8 +98,6 @@ TABLE OF CONTENTS
 #include "./functional_common.h"  // fn_predicate, fn_transformer
 #include "./reducer.h"            // dj_reducing_state, bool, dj_reducer
 #include "./producer.h"           // bool, dj_producer, D_STATIC_ASSERT
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/functional/monad.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -127,7 +127,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename monad_traits<T>::is_specialized{},
@@ -474,8 +474,8 @@ monad_bind(
         std::forward<Function>(_function)))
 {
     return monad_traits<typename std::decay<Monad>::type>::bind(
-        std::forward<Monad>(_monad),
-        std::forward<Function>(_function));
+               std::forward<Monad>(_monad),
+               std::forward<Function>(_function));
 }
 
 // monad_map
@@ -507,11 +507,11 @@ monad_map(
         std::declval<Function&>()(std::declval<const inner_t&>()))>::type;
     using rebound_t    = typename traits::template rebind<mapped_t>;
 
-    return monad_bind(
-        std::forward<Monad>(_monad),
-        [_function](const inner_t& _v) {
-            return monad_traits<rebound_t>::unit(_function(_v));
-        });
+    return monad_bind(std::forward<Monad>(_monad),
+                      [_function](const inner_t& _v)
+                      {
+                          return monad_traits<rebound_t>::unit(_function(_v));
+                      });
 }
 
 // monad_join
@@ -533,9 +533,11 @@ monad_join(
     using inner_monad_t = typename monad_traits<
         typename std::decay<OuterMonad>::type>::value_type;
 
-    return monad_bind(
-        std::forward<OuterMonad>(_monad),
-        [](const inner_monad_t& _inner) { return _inner; });
+    return monad_bind(std::forward<OuterMonad>(_monad),
+                      [](const inner_monad_t& _inner)
+                      {
+                          return _inner;
+                      });
 }
 
 // monad_then
@@ -563,9 +565,11 @@ monad_then(
 
     second_t second_copy = _second;
 
-    return monad_bind(
-        std::forward<Monad1>(_first),
-        [second_copy](const inner_t&) { return second_copy; });
+    return monad_bind(std::forward<Monad1>(_first),
+                      [second_copy](const inner_t&)
+                      {
+                          return second_copy;
+                      });
 }
 
 NS_INTERNAL
@@ -586,8 +590,8 @@ NS_INTERNAL
             FFwd&& _f,
             GFwd&& _g
         )
-            : m_f(std::forward<FFwd>(_f))
-            , m_g(std::forward<GFwd>(_g))
+            : m_f(std::forward<FFwd>(_f)),
+              m_g(std::forward<GFwd>(_g))
         {}
 
         template<typename Input>
@@ -596,11 +600,11 @@ NS_INTERNAL
             Input&& _input
         ) const
         -> decltype( monad_bind(
-            std::declval<const F&>()(std::forward<Input>(_input)),
-            std::declval<const G&>()
-        ) )
+                         std::declval<const F&>()(std::forward<Input>(_input)),
+                         std::declval<const G&>()) )
         {
-            return monad_bind(m_f(std::forward<Input>(_input)), m_g);
+            return monad_bind(m_f(std::forward<Input>(_input)),
+                              m_g);
         }
 
     private:
@@ -619,21 +623,18 @@ NS_END  // internal
 // the result of f into g. Both functions are captured by value.
 template<typename F,
          typename G>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::DKleisliHelper<typename std::decay<F>::type,
                          typename std::decay<G>::type>
-kleisli_compose
-(
+kleisli_compose(
     F&& _f,
     G&& _g
 )
 {
     return internal::DKleisliHelper<
         typename std::decay<F>::type,
-        typename std::decay<G>::type>(
-            std::forward<F>(_f),
-            std::forward<G>(_g));
+        typename std::decay<G>::type>(std::forward<F>(_f),
+                                      std::forward<G>(_g));
 }
 
 // lift_m2
@@ -688,12 +689,15 @@ lift_m2(
 
     return monad_bind(
         std::forward<MonadA>(_ma),
-        [mb_copy, fn_copy](const a_t& _a) {
+        [mb_copy, fn_copy](const a_t& _a)
+        {
             return monad_bind(
-                mb_copy,
-                [_a, fn_copy](const b_t& _b) {
-                    return monad_traits<rebound>::unit(fn_copy(_a, _b));
-                });
+                       mb_copy,
+                       [_a, fn_copy](const b_t& _b)
+                       {
+                           return monad_traits<rebound>::unit(fn_copy(_a,
+                                                                      _b));
+                       });
         });
 }
 
@@ -713,7 +717,7 @@ NS_INTERNAL
     {
     public:
         template<typename FnFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DBindCombinator(
             FnFwd&& _function
         )
@@ -731,8 +735,8 @@ NS_INTERNAL
             monad_bind(std::forward<Monad>(_monad),
                        std::declval<const Function&>()))
         {
-            return monad_bind(
-                std::forward<Monad>(_monad), m_function);
+            return monad_bind(std::forward<Monad>(_monad),
+                              m_function);
         }
 
     private:
@@ -748,7 +752,7 @@ NS_INTERNAL
     {
     public:
         template<typename FnFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DMapCombinator(
             FnFwd&& _function
         )
@@ -764,8 +768,8 @@ NS_INTERNAL
             monad_map(std::forward<Monad>(_monad),
                       std::declval<const Function&>()))
         {
-            return monad_map(
-                std::forward<Monad>(_monad), m_function);
+            return monad_map(std::forward<Monad>(_monad),
+                             m_function);
         }
 
     private:
@@ -780,7 +784,7 @@ NS_INTERNAL
     {
     public:
         template<typename MFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DThenCombinator(
             MFwd&& _monad
         )
@@ -796,7 +800,8 @@ NS_INTERNAL
             monad_then(std::forward<OtherMonad>(_other),
                        std::declval<const Monad&>()))
         {
-            return monad_then(std::forward<OtherMonad>(_other), m_monad);
+            return monad_then(std::forward<OtherMonad>(_other),
+                              m_monad);
         }
 
     private:
@@ -808,8 +813,8 @@ NS_INTERNAL
     template<typename Monad,
              typename Function>
     struct is_bindable_helper<
-        void_t<decltype(::djinterp::monad_bind(
-            std::declval<Monad>(), std::declval<Function>()))>,
+        void_t<decltype(::djinterp::monad_bind(std::declval<Monad>(),
+                                               std::declval<Function>()))>,
         Monad,
         Function> : std::true_type
     {};
@@ -819,8 +824,8 @@ NS_INTERNAL
     template<typename Monad,
              typename Function>
     struct is_mappable_helper<
-        void_t<decltype(::djinterp::monad_map(
-            std::declval<Monad>(), std::declval<Function>()))>,
+        void_t<decltype(::djinterp::monad_map(std::declval<Monad>(),
+                                              std::declval<Function>()))>,
         Monad,
         Function> : std::true_type
     {};
@@ -832,7 +837,7 @@ NS_INTERNAL
              typename Monad>
     struct is_monad_combinator_helper<
         void_t<decltype(std::declval<const Combinator&>().apply(
-            std::declval<Monad>()))>,
+                            std::declval<Monad>()))>,
         Combinator,
         Monad> : std::true_type
     {};
@@ -873,8 +878,7 @@ bind_with(
 )
 {
     return internal::DBindCombinator<
-        typename std::decay<Function>::type>(
-            std::forward<Function>(_function));
+        typename std::decay<Function>::type>(std::forward<Function>(_function));
 }
 
 // map_with
@@ -889,8 +893,7 @@ map_with(
 )
 {
     return internal::DMapCombinator<
-        typename std::decay<Function>::type>(
-            std::forward<Function>(_function));
+        typename std::decay<Function>::type>(std::forward<Function>(_function));
 }
 
 // then_with
@@ -905,8 +908,7 @@ then_with(
 )
 {
     return internal::DThenCombinator<
-        typename std::decay<Monad>::type>(
-            std::forward<Monad>(_other));
+        typename std::decay<Monad>::type>(std::forward<Monad>(_other));
 }
 
 
@@ -925,7 +927,7 @@ template<typename Monad,
          typename std::enable_if<is_monad<Monad>::value,
                                  int>::type = 0,
          typename = decltype(std::declval<const Combinator&>().apply(
-                             std::declval<Monad>()))>
+                                 std::declval<Monad>()))>
 D_CONSTEXPR auto
 operator|(
     Monad&&      _monad,

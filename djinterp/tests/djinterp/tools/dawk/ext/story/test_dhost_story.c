@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/story/test_dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -216,35 +216,35 @@ d_tests_make_story(
     char                 rels[1024] = {0};
     bool                 ok         = (zip != NULL);
 
-    ok = ( (ok)                             &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "[Content_Types].xml",
                              "<Types/>\n")) );
-    ok = ( (ok)                                                   &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/story.xml",
                              _scenes ? dj_internal_story_xml : "<story/>\n")) );
-    ok = ( (ok)                           &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/_rels/story.xml.rels",
                              dj_internal_story_rels)) );
-    ok = ( (ok)                          &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/themes/theme1.xml",
                              dj_internal_theme_xml)) );
-    ok = ( (ok)                                                          &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/slide1.xml",
                              "<sld name=\"Welcome\"><spTree/></sld>\n")) );
-    ok = ( (ok)                                                            &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/slide2.xml",
                              "<p:sld xmlns:p=\"x\" name=\"Summary\"/>\n")) );
-    ok = ( (ok)                                                           &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/slide3.xml",
                              "<sld name=\"Objectives &amp; Goals\"/>\n")) );
-    ok = ( (ok)                                                  &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/slide9.xml",
                              "<sld name=\"Bank question\"/>\n")) );
@@ -254,7 +254,7 @@ d_tests_make_story(
                        "/story/media/AAAA.mp3",
                        "/story/media/IMG1.png",
                        NULL);
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/_rels/slide1.xml.rels",
                              rels)) );
@@ -263,7 +263,7 @@ d_tests_make_story(
                        "../media/CCCC.mp3",
                        "/story/media/DDDD.mp3",
                        NULL);
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/_rels/slide2.xml.rels",
                              rels)) );
@@ -272,7 +272,7 @@ d_tests_make_story(
                        "/story/media/BBBB.mp3",
                        NULL,
                        NULL);
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slides/_rels/slide3.xml.rels",
                              rels)) );
@@ -281,32 +281,32 @@ d_tests_make_story(
                        "/story/media/DDDD.mp3",
                        NULL,
                        NULL);
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/slideLayouts/_rels/slideLayout1.xml.rels",
                              rels)) );
 
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/AAAA.mp3",
                              dj_internal_audio_a)) );
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/BBBB.mp3",
                              dj_internal_audio_b)) );
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/CCCC.mp3",
                              dj_internal_audio_c)) );
-    ok = ( (ok)                        &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/DDDD.mp3",
                              dj_internal_audio_d)) );
-    ok = ( (ok)                      &&
+    ok = ( (ok) &&
            (d_tests_add_text(zip,
                              "story/media/IMG1.png",
                              "PNG")) );
-    ok = ( (ok)            &&
+    ok = ( (ok) &&
            (d_zip_save(zip,
                        _path,
                        NULL,
@@ -337,7 +337,7 @@ d_tests_write_bytes(
                             "wb");
     bool        ok  = (out != NULL);
 
-    ok = ( (ok)                     &&
+    ok = ( (ok) &&
            (fwrite(_bytes,
                    1u,
                    _length,
@@ -702,15 +702,15 @@ d_tests_replace(
     char* const after  = d_tests_part(out,
                                       "story/slides/slide1.xml");
 
-    d_tests_check(( (b)                    &&
+    d_tests_check(( (b) &&
                     (strcmp(b,
                             dj_internal_new_two) == 0) ),
                   "slide 2's part holds the new bytes");
-    d_tests_check(( (c)                      &&
+    d_tests_check(( (c) &&
                     (strcmp(c,
                             dj_internal_new_three) == 0) ),
                   "slide 3's part holds the new bytes");
-    d_tests_check(( (a)                    &&
+    d_tests_check(( (a) &&
                     (strcmp(a,
                             dj_internal_audio_a) == 0) ),
                   "an unreplaced part is unchanged");
@@ -1435,7 +1435,7 @@ d_tests_write_silence(
     unsigned char* const bytes  = d_tests_silence(_frames,
                                                   _title,
                                                   &length);
-    const bool           ok     = ( (bytes)                       &&
+    const bool           ok     = ( (bytes) &&
                                     (d_tests_write_bytes(_path,
                                                          bytes,
                                                          length)) );
@@ -1660,7 +1660,7 @@ d_tests_slide_xml(
                     "<sldLayerLst>");
 
         for (unsigned k = 0;
-             ( (k < 2u)          &&
+             ( (k < 2u) &&
                (slide->layer[k]) );
              ++k)
         {
@@ -1881,7 +1881,7 @@ d_tests_make_course(
                              buffer)) );
 
     for (size_t at = 0;
-         ( (ok)                      &&
+         ( (ok) &&
            (at < D_TESTS_CLIP_COUNT) );
          ++at)
     {
@@ -1895,7 +1895,7 @@ d_tests_make_course(
                        sizeof(name),
                        "story/media/%s",
                        dj_internal_clips[at].name);
-        ok = ( (bytes)             &&
+        ok = ( (bytes) &&
                (d_zip_add(zip,
                           name,
                           bytes,
@@ -1903,7 +1903,7 @@ d_tests_make_course(
         free(bytes);
     }
 
-    ok = ( (ok)            &&
+    ok = ( (ok) &&
            (d_zip_save(zip,
                        _path,
                        NULL,
@@ -2403,6 +2403,123 @@ d_tests_placing(
 }
 
 /*
+d_tests_odd_names
+  Clips whose files' names hold what XML has no letter for, or would read back
+as another. A platform that will not make such a file passes its case over.
+  Tests the following:
+  - a control character is U+FFFD in the asset written, a tab its number, and
+    an ampersand its entity
+  - so is a byte that is not UTF-8, and a letter beside it that is stays
+  - the course written opens, and gives the clip's name as it was put
+*/
+static
+void
+d_tests_odd_names(
+    const char* _path,
+    const char* _work
+)
+{
+    // dj_internal_odd
+    //   struct: a file's name, how the story part spells it, and how it reads
+    // back.
+    struct dj_internal_odd
+    {
+        const char* name;
+        const char* written;
+        const char* label;
+    };
+
+    static const struct dj_internal_odd odd[] =
+    {
+        { "odd\x01\t&.mp3",
+          "displayName=\"odd\xEF\xBF\xBD&#9;&amp;.mp3\"",
+          "odd\xEF\xBF\xBD\t&.mp3" },
+        { "caf\xC3\xA9 \xFF.mp3",
+          "displayName=\"caf\xC3\xA9 \xEF\xBF\xBD.mp3\"",
+          "caf\xC3\xA9 \xEF\xBF\xBD.mp3" }
+    };
+    const struct dj_story_driver* const drivers[1] = { d_articulate_driver() };
+
+    printf("names XML has no letters for\n");
+
+    // each in a course of its own
+    for (size_t at = 0; at < (sizeof(odd) / sizeof(odd[0])); ++at)
+    {
+        char clip[512] = {0};
+        char out[512]  = {0};
+        char why[512]  = {0};
+
+        (void)snprintf(clip,
+                       sizeof(clip),
+                       "%s/%s",
+                       _work,
+                       odd[at].name);
+        (void)snprintf(out,
+                       sizeof(out),
+                       "%s/odd%zu.story",
+                       _work,
+                       at);
+
+        // Windows makes no file with the first name, nor macOS with the second
+        if (!d_tests_write_silence(clip,
+                                   115u,
+                                   "odd"))
+        {
+            printf("  passed over: no file of this name can be made here\n");
+
+            continue;
+        }
+
+        struct dj_story* const story = d_story_open(_path,
+                                                    drivers,
+                                                    1u,
+                                                    why,
+                                                    sizeof(why));
+
+        d_tests_check( (story)                                               &&
+                       (d_story_add_audio(story,
+                                          3,
+                                          0,
+                                          clip,
+                                          0L,
+                                          why,
+                                          sizeof(why)) == D_STORY_REPLACED)  &&
+                       (d_story_save(story,
+                                     out,
+                                     why,
+                                     sizeof(why))),
+                       "a clip so named is added, and the course saved");
+        d_story_free(story);
+
+        char* const text = d_tests_part(out,
+                                        "story/story.xml");
+
+        d_tests_check( (text) &&
+                       (strstr(text,
+                               odd[at].written) != NULL),
+                       "the asset's name is XML");
+        free(text);
+
+        struct dj_story* const back = d_story_open(out,
+                                                   drivers,
+                                                   1u,
+                                                   why,
+                                                   sizeof(why));
+
+        d_tests_check( (back) &&
+                       (strcmp(d_story_sound_label(back,
+                                                   3,
+                                                   0,
+                                                   1),
+                               odd[at].label) == 0),
+                       "and it reads back as it was put");
+        d_story_free(back);
+    }
+
+    return;
+}
+
+/*
 main
   Runs the checks in a directory of the caller's, or serves story.sh.
 */
@@ -2538,6 +2655,8 @@ main(
                         layers,
                         work);
         d_story_free(course);
+        d_tests_odd_names(layers,
+                          work);
     }
 
     printf("\n%d checks, %d failed\n",

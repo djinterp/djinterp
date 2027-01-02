@@ -10,9 +10,12 @@
 * path:      /tests/djinterp/modules/test/c/test_cvar_tests_predicates.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_cvar_tests.h"  // corresponding header
+
+// std
+#include <string.h>  // memset
 
 
 //==============================================================================
@@ -20,14 +23,12 @@
 //==============================================================================
 
 /*
-  NOTE: The predicate functions d_test_registry_is_config_row,
-  d_test_registry_is_metadata_row, and d_test_registry_is_required_row are
-  declared in test_cvar.h but defined as `static inline` in test_cvar.c,
-  giving them internal linkage. They cannot be called directly from external
-  test code. Instead we verify the command_flags field directly, which is the
-  same logic the predicates use internally. The FOREACH_CONFIG and
-  FOREACH_METADATA macros (which pass these predicates to the registry
-  iterator) are tested in section XII (table integrity).
+  The first five tests read each row's command_flags; the sixth calls the three
+predicates themselves, d_test_registry_is_config_row,
+d_test_registry_is_metadata_row and d_test_registry_is_required_row, which
+test_cvar.c defines with external linkage for the registry iterator. The
+FOREACH_CONFIG and FOREACH_METADATA macros that pass them to it are tested in
+section XII (table integrity).
 */
 
 /*
@@ -263,6 +264,87 @@ d_tests_cvar_predicate_required_false(
 }
 
 /*
+d_tests_cvar_predicate_functions
+  Tests the three predicates by calling them.
+  Tests the following:
+  - on every row of the registry, each predicate says what the row's own
+    command_flags bit says, with and without a context
+  - a row with all three bits set is all three, and one with none is none
+*/
+bool
+d_tests_cvar_predicate_functions(
+    struct dj_test_suite* _suite
+)
+{
+    d_test_suite_test(_suite,
+                      "cvar_predicate_functions");
+
+    bool   result = true;
+    bool   agree  = true;
+    size_t rows   = 0;
+
+    d_test_registry_init();
+
+    // test 1: each predicate agrees with its bit on every row
+    D_TEST_REGISTRY_FOREACH(row)
+    {
+        const bool config   =
+            ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_CONFIG) != 0);
+        const bool metadata =
+            ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_METADATA) != 0);
+        const bool required =
+            ((row->command_flags & D_TEST_REGISTRY_FLAG_IS_REQUIRED) != 0);
+
+        agree = ( agree                                                 &&
+                  (d_test_registry_is_config_row(row, NULL) == config)  &&
+                  (d_test_registry_is_metadata_row(row, NULL) ==
+                       metadata)                                        &&
+                  (d_test_registry_is_required_row(row, NULL) ==
+                       required)                                        &&
+                  (d_test_registry_is_config_row(row, &rows) == config) );
+        rows++;
+    }
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "predicate_functions_every_row",
+                              ( (rows > 0) &&
+                                agree ),
+                              "each predicate should say what its row's "
+                              "flag says") && result;
+
+    // test 2: a row with every bit, and one with none
+    struct dj_test_registry_row all;
+    struct dj_test_registry_row none;
+
+    memset(&all, 0, sizeof(all));
+    memset(&none, 0, sizeof(none));
+    all.command_flags = (uint16_t)(D_TEST_REGISTRY_FLAG_IS_CONFIG   |
+                                   D_TEST_REGISTRY_FLAG_IS_METADATA |
+                                   D_TEST_REGISTRY_FLAG_IS_REQUIRED);
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "predicate_functions_all_bits",
+                              ( d_test_registry_is_config_row(&all, NULL)    &&
+                                d_test_registry_is_metadata_row(&all, NULL)  &&
+                                d_test_registry_is_required_row(&all, NULL) ),
+                              "a row with every bit should be every kind")
+             && result;
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "predicate_functions_no_bits",
+                              ( (!d_test_registry_is_config_row(&none,
+                                                                NULL))    &&
+                                (!d_test_registry_is_metadata_row(&none,
+                                                                  NULL))  &&
+                                (!d_test_registry_is_required_row(&none,
+                                                                  NULL)) ),
+                              "a row with no bit should be no kind")
+             && result;
+
+    return result;
+}
+
+/*
 d_tests_cvar_predicate_all
   Aggregation function that runs all predicate function tests.
 */
@@ -281,6 +363,7 @@ d_tests_cvar_predicate_all(
     result = d_tests_cvar_predicate_metadata_true(_suite)  && result;
     result = d_tests_cvar_predicate_metadata_false(_suite) && result;
     result = d_tests_cvar_predicate_required_false(_suite) && result;
+    result = d_tests_cvar_predicate_functions(_suite)      && result;
 
     return result;
 }

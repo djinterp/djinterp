@@ -316,13 +316,20 @@ nested namespace is nested the same way: <code>re_std::chrono</code>,
 <code>re_std::numbers</code>, <code>re_std::views</code>,
 <code>re_std::literals</code>, <code>re_std::placeholders</code>.
 Helpers are in <code>re_std::internal</code>.</p>
-<p><code>&lt;ranges&gt;</code> does not follow this yet. Most views and
-range traits are in <code>re_std::</code> itself
-(<code>re_std::ref_view</code>, <code>re_std::subrange</code>,
-<code>re_std::enable_view</code>), while the later ones and the access
-functions are in <code>re_std::ranges::</code> (<code>zip_view</code>,
-<code>enumerate_view</code>, <code>begin</code>, <code>size</code>). std
-has all of them in <code>std::ranges</code>.</p>
+<p><code>&lt;ranges&gt;</code> is in <code>re_std::ranges::</code>, as
+std's is in <code>std::ranges</code>. Its older names were in
+<code>re_std::</code> (<code>re_std::ref_view</code>,
+<code>re_std::subrange</code>), and are there still, by a
+using-declaration beside each: a new one needs none, and new code names
+<code>re_std::ranges::</code>. Three things are in <code>re_std::</code>
+for good, since a concept or a variable template has their name in
+<code>re_std::ranges::</code>: the classes that ask a range,
+<code>re_std::range&lt;T&gt;::value</code>, and the two that a program
+specializes, <code>re_std::enable_view</code> and
+<code>re_std::enable_borrowed_range</code>. In
+<code>namespace ranges</code> itself ask
+<code>re_std::internal::is_range</code> and its kin, which are the same
+at every level.</p>
 <p>Write the namespace out:</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> re_std</span>
@@ -397,27 +404,33 @@ without <code>append_range</code>. Its formatter is
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
 <li>Invert a heavy dependency instead of adding it: <code>span</code>
-does not include <code>&lt;ranges&gt;</code>; the opt-in is a header of
-its own.</li>
+includes the checks of a range, and no view; that it is a view itself is
+said by <code>ranges/known_views.hpp</code>, which names it and does not
+include it.</li>
 <li>No cycles. <code>is_reference_wrapper.hpp</code> declares
 <code>reference_wrapper</code> rather than include it, for that
 reason.</li>
 </ul>
-<p>Nineteen includes break the rule today:
-<code>&lt;type_traits&gt;</code> in <code>gcd</code>, <code>lcm</code>,
-<code>midpoint</code> and <code>intcmp</code>, and
-<code>&lt;limits&gt;</code> in the last; <code>&lt;utility&gt;</code> in
-<code>any</code>, <code>expected</code>, <code>variant</code> and
-<code>visit</code>, and, for <code>std::tuple_size</code> and
-<code>std::tuple_element</code>, in two headers each of
-<code>&lt;array&gt;</code> and <code>&lt;tuple&gt;</code> and in
-<code>format_traits</code>; <code>&lt;iterator&gt;</code> in
-<code>iterator_traits</code>, <code>reverse_iterator</code>,
-<code>basic_string_view</code> and <code>format_sink</code>, which read
-the tags of std's iterators, ask its concepts, or know its
-<code>back_insert_iterator</code>, and in
-<code>std_iterator_tags</code>, which has those tags for the iterators
-that re_std's containers and ranges define.
+<p>Nineteen includes break the rule today, each to meet what std has
+itself: <code>&lt;iterator&gt;</code> in <code>iterator_traits</code>,
+<code>incrementable_traits</code>,
+<code>indirectly_readable_traits</code> and <code>format_sink</code>,
+which read what std's iterators say of themselves, or know its
+<code>back_insert_iterator</code>, in <code>std_iterator_tags</code>,
+which has the tags for the iterators that re_std's containers and ranges
+define, in <code>std_range_opt_ins</code>, by which std knows re_std's
+views, and in <code>construct_at</code>, since a compiler allows
+<code>std::construct_at</code> alone in a constant expression;
+<code>&lt;type_traits&gt;</code> in <code>common_type</code> and
+<code>common_reference</code>, which take what a program told std, and in
+<code>tuple_common_reference</code> and
+<code>pair_common_reference</code>, which tell it;
+<code>&lt;typeindex&gt;</code> in <code>hash</code>, which brings
+<code>std::hash</code> and little else; and <code>&lt;utility&gt;</code>,
+for <code>std::tuple_size</code> and <code>std::tuple_element</code>, in
+two headers each of <code>&lt;array&gt;</code>,
+<code>&lt;tuple&gt;</code> and <code>&lt;ranges&gt;</code> and in
+<code>format_traits</code>.
 Four headers are there to meet a <code>std::locale</code> or a stream,
 and include <code>&lt;locale&gt;</code> and what goes with it:
 <code>format_locale.hpp</code>, <code>print_ostream.hpp</code>,
@@ -579,6 +592,17 @@ to <code>config.hpp</code> if a header needs it.</p>
 <td>empty</td>
 </tr>
 <tr class="odd">
+<td><code>RE_STD_RETURNS(expression)</code></td>
+<td>a function's <code>noexcept</code>, type and body, of one expression</td>
+<td>not there</td>
+</tr>
+<tr class="even">
+<td><code>RE_STD_NO_UNIQUE_ADDRESS</code></td>
+<td><code>[[no_unique_address]]</code>, from C++11 on, so that a class is
+as long at every level</td>
+<td>empty</td>
+</tr>
+<tr class="odd">
 <td><code>RE_STD_NULLPTR</code></td>
 <td><code>nullptr</code></td>
 <td><code>0</code></td>
@@ -666,6 +690,46 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 <p>Without the builtin the trait is left out, or answers a safe value if
 one exists, and the notes say which. The fallback never stops the
 build.</p>
+<h3 id="an-algorithm">An algorithm</h3>
+<p>One of two iterators is a function template in a header of its own,
+from C++98 on. What several have in common, as the steps of a heap or of
+a sort, is in a header of internals, which each includes; there are no
+copies of it.</p>
+<p>One of ranges is an object, from C++11 on:</p>
+<ul>
+<li><p><code>algorithm/ranges_find.hpp</code> has the class
+<code>internal::ranges_find_fn</code> and the object
+<code>ranges::find</code>. The class has one call for an iterator and an
+end and one for a range, each with std's requirements, and both hand
+their functions by reference to a private <code>run</code>, so that
+these are never copied.</p></li>
+<li><p>The requirements are class templates of the same names at every
+level: <code>is_sortable</code> in
+<code>iterator/algorithm_requirements.hpp</code>, and what the
+algorithms ask of a run of elements, of a predicate or of a relation in
+<code>algorithm/ranges_requirements.hpp</code>. Several are a
+<code>conjunction</code>, never an <code>&amp;&amp;</code> of their
+values: it stops at the first that fails, as a concept does, so that the
+rest is not asked of a type that it was not made for.</p></li>
+<li><p>Move by <code>ranges::iter_move</code>, exchange by
+<code>ranges::iter_swap</code>, and call by <code>re_std::invoke</code>
+with the projection inside: <code>holds</code> and <code>relates</code> of
+<code>algorithm/ranges_asking.hpp</code> do so.</p></li>
+<li><p>In <code>namespace ranges</code> no local may be named as an
+algorithm is, as <code>count</code> or <code>find</code>: it would hide
+the object, and GCC's <code>-Wshadow</code> says so to whoever includes
+the header.</p></li>
+</ul>
+<h3 id="raw-memory">Raw memory</h3>
+<p>What makes objects in memory that holds none, one after another, has a
+guard: <code>internal::raw_memory_guard</code> ends those that were made
+where the next one throws. <code>internal::raw_make</code> makes one of
+what an iterator gives, without another object in between, and
+<code>internal::raw_default</code> one without a value; both work in
+constant expressions from C++20 on. A class that keeps an object which
+is often empty, as a deleter or an allocator, keeps it as a base, or as
+a member with <code>RE_STD_NO_UNIQUE_ADDRESS</code>, so that it takes no
+room.</p>
 <h3 id="levels">Levels</h3>
 <p>Put the most capable level first and make each branch complete. A
 branch never changes what a type is: two units of one program may see

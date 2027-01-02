@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/variant/variant_alternative.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -37,8 +37,8 @@ TABLE OF CONTENTS
 =================
 1.  VARIANT_ALTERNATIVE — primary
     -----------------------------
-2.  VARIANT<Types...> SPECIALISATION — recursive walk
-    -------------------------------------------------
+2.  VARIANT<Types...> SPECIALISATION
+    --------------------------------
 3.  CV-QUALIFIED PASSTHROUGH (LWG-style)
     ------------------------------------
 4.  VARIANT_ALTERNATIVE_T (C++14+)
@@ -54,6 +54,9 @@ TABLE OF CONTENTS
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+// re_std
+#include "../utility/numbered_types.hpp"  // internal::type_at
 
 
 namespace re_std
@@ -74,36 +77,8 @@ struct variant_alternative;
 
 
 //==============================================================================
-// 2.  VARIANT<Types...> SPECIALISATION — recursive walk
+// 2.  VARIANT<Types...> SPECIALISATION
 //==============================================================================
-
-namespace internal
-{
-
-    // type_at
-    //   trait: the I-th type of a pack: peel off the head and decrement I.
-    template<std::size_t I,
-             typename Head,
-             typename... Tail>
-    struct type_at
-    {
-        // type
-        //   type: the (I - 1)-th type of Tail....
-        typedef typename type_at<I - 1, Tail...>::type type;
-    };
-
-    // type_at<0, Head, Tail...>
-    //   trait: type 0 is Head.
-    template<typename Head,
-             typename... Tail>
-    struct type_at<0, Head, Tail...>
-    {
-        // type
-        //   type: Head.
-        typedef Head type;
-    };
-
-}  // internal
 
 // variant_alternative<I, variant<Types...> >
 //   trait: alternative I of a variant.

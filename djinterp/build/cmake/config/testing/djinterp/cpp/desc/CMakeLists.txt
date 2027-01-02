@@ -20,18 +20,22 @@
 # DTest's C face, which the sections use so that they build at every C++
 # level from C++98. The C suite's target is
 # c_desc_session_tests; this one keeps the plain name.
-#   And three standalone programs from tests/unintegrated, each exiting 0
+#   And four standalone programs from tests/unintegrated, each exiting 0
 # only when every check passes, with desc's units, option_env's and the
 # template stream:
 #     - cpp_desc_units_tests: t_desc_units.cpp, desc_units.hpp's face.
 #     - cpp_desc_of_mem_tests: t_mem_desc.cpp, mem_desc.hpp's face.
-#     - cpp_desc_of_tests: t_desc_of.cpp, the faces of filesys's and
-#       DTest's describers.
+#     - cpp_desc_of_tests: t_desc_of.cpp, the faces of filesys's, DTest's,
+#       db's, db's vendors' and net's describers, net's protocols'
+#       options' and the containers', with net's common and URL units, which
+#       it parses its URL with.
+#     - cpp_desc_registry_tests: t_desc_registry.cpp, desc_registry.hpp's
+#       face, with the name registry and desc's machines, and no describer.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.28
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/desc")
@@ -94,6 +98,9 @@ djinterp_add_test_executable(desc_session_tests
         "${_desc}/desc_calc.c"
         "${_desc}/desc_rules.c"
         "${_desc}/desc_pack.c"
+        "${_desc}/desc_logic.c"
+        "${_desc}/desc_logic_form.c"
+        "${_desc}/desc_logic_say.c"
         "${_desc}/desc_specs_data.c"
         "${_desc}/desc_en.c"
         "${_desc}/desc_en_data.c"
@@ -144,4 +151,18 @@ djinterp_add_test_executable(cpp_desc_of_tests
         "${_unintegrated}/t_desc_of.cpp"
         "${_desc}/of/filesys_desc.c"
         "${_desc}/of/test_desc.c"
+        "${_desc}/of/db_desc.c"
+        "${_desc}/of/db_vendor_desc.c"
+        "${_desc}/of/net_desc.c"
+        "${_desc}/of/net_options_desc.c"
+        "${_desc}/of/container_desc.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_common.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/net/c/net_url.c"
+        ${_units})
+
+djinterp_add_test_executable(cpp_desc_registry_tests
+    SOURCES
+        "${_unintegrated}/t_desc_registry.cpp"
+        "${_desc}/of/desc_registry.c"
+        "${_desc}/desc_machines.c"
         ${_units})

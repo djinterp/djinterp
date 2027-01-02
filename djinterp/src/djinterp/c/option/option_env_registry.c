@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/option/option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // corresponding header
 // std
@@ -330,6 +330,28 @@ d_option_env_registry_target(
 //==============================================================================
 
 /**
+ * @brief Whether a character is space, as option_env's own reader has it: a
+ *        form feed on a line of its own, which some files part their pages
+ *        with, is an empty statement here too.
+ *
+ * @param[in] _c  the character.
+ * @return true or false.
+ */
+static
+bool
+d_internal_option_env_registry_is_space(
+    char _c
+)
+{
+    return ( (_c == ' ')   ||
+             (_c == '\t')  ||
+             (_c == '\r')  ||
+             (_c == '\n')  ||
+             (_c == '\f')  ||
+             (_c == '\v') );
+}
+
+/**
  * @brief The frame a statement's name addresses: its name is what follows
  *        space and an optional '-', up to the first character a name has
  *        not.
@@ -351,8 +373,7 @@ d_internal_option_env_registry_route(
 
     // skip the blanks and dashes before the name
     while ( (at < _size) &&
-            ( (_text[at] == ' ')   ||
-              (_text[at] == '\t')  ||
+            ( (d_internal_option_env_registry_is_space(_text[at])) ||
               (_text[at] == '-') ) )
     {
         ++at;
@@ -616,9 +637,7 @@ d_option_env_registry_load(
 
         // skip the line's leading blanks
         while ( (first < at) &&
-                ( (_script[first] == ' ')   ||
-                  (_script[first] == '\t')  ||
-                  (_script[first] == '\r') ) )
+                (d_internal_option_env_registry_is_space(_script[first])) )
         {
             ++first;
         }

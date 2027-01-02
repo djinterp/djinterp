@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_write_surface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
@@ -35,7 +35,8 @@ tests_has_push_back_helper
   - a push_back on a type with no value_type alias is NOT detected, the probe
     naming value_type to build its argument
 */
-bool tests_has_push_back_helper()
+bool
+tests_has_push_back_helper()
 {
     bool ok = true;
 
@@ -73,7 +74,8 @@ tests_has_emplace_back_helper
     so the two append probes are not redundant with one another
   - value_type is required here too
 */
-bool tests_has_emplace_back_helper()
+bool
+tests_has_emplace_back_helper()
 {
     bool ok = true;
 
@@ -85,9 +87,9 @@ bool tests_has_emplace_back_helper()
     D_RW_CHECK(internal::has_emplace_back_helper<DRwList>::value   == true);
 
     // std::string has push_back but not emplace_back
-    D_RW_CHECK(   ( internal::has_push_back_helper<DRwString>::value == true )
-               && ( internal::has_emplace_back_helper<DRwString>::value
-                        == false ));
+    D_RW_CHECK( ( internal::has_push_back_helper<DRwString>::value == true ) &&
+                ( internal::has_emplace_back_helper<DRwString>::value
+                      == false ) );
 
     // absent
     D_RW_CHECK(internal::has_emplace_back_helper<DRwFlist>::value == false);
@@ -114,7 +116,8 @@ tests_has_push_front_helper
   - a vector does NOT, so this probe is not redundant with push_back
   - the associative containers do not
 */
-bool tests_has_push_front_helper()
+bool
+tests_has_push_front_helper()
 {
     bool ok = true;
 
@@ -126,10 +129,10 @@ bool tests_has_push_front_helper()
     D_RW_CHECK(internal::has_push_front_helper<DRwDeque>::value == true);
 
     // a forward_list is reached by this probe and no other append probe
-    D_RW_CHECK(   ( internal::has_push_back_helper<DRwFlist>::value == false )
-               && ( internal::has_emplace_back_helper<DRwFlist>::value
-                        == false )
-               && ( internal::has_push_front_helper<DRwFlist>::value == true ));
+    D_RW_CHECK( ( internal::has_push_back_helper<DRwFlist>::value == false )  &&
+                ( internal::has_emplace_back_helper<DRwFlist>::value
+                      == false )                                              &&
+                ( internal::has_push_front_helper<DRwFlist>::value == true ) );
 
     // absent
     D_RW_CHECK(internal::has_push_front_helper<DRwVector>::value == false);
@@ -155,7 +158,8 @@ tests_has_clear_helper
   - a private clear() is not detected
   - unlike the three append probes, this one needs no value_type
 */
-bool tests_has_clear_helper()
+bool
+tests_has_clear_helper()
 {
     bool ok = true;
 
@@ -210,7 +214,8 @@ tests_has_assignable_index_helper
     map's is non-const but takes a key, which a size_t reaches only by
     conversion
 */
-bool tests_has_assignable_index_helper()
+bool
+tests_has_assignable_index_helper()
 {
     bool ok = true;
 
@@ -227,13 +232,13 @@ bool tests_has_assignable_index_helper()
                    == true);
 
     // a fixed array is reached by this probe and no other
-    D_RW_CHECK(   ( internal::has_push_back_helper<DRwArray>::value == false )
-               && ( internal::has_emplace_back_helper<DRwArray>::value
-                        == false )
-               && ( internal::has_push_front_helper<DRwArray>::value == false )
-               && ( internal::has_clear_helper<DRwArray>::value == false )
-               && ( internal::has_assignable_index_helper<DRwArray>::value
-                        == true ));
+    D_RW_CHECK(( internal::has_push_back_helper<DRwArray>::value == false )   &&
+               ( internal::has_emplace_back_helper<DRwArray>::value
+                     == false )                                               &&
+               ( internal::has_push_front_helper<DRwArray>::value == false )  &&
+               ( internal::has_clear_helper<DRwArray>::value == false )       &&
+               ( internal::has_assignable_index_helper<DRwArray>::value
+                     == true ) );
 
     // a const-yielding operator[] is not assignable
     D_RW_CHECK(internal::has_assignable_index_helper<
@@ -269,7 +274,8 @@ tests_has_write_surface
     index term fires while every const-instance read probe misses.  Observation
     through a non-const accessor is not observation as this axis defines it
 */
-bool tests_has_write_surface()
+bool
+tests_has_write_surface()
 {
     bool ok = true;
 
@@ -296,36 +302,36 @@ bool tests_has_write_surface()
 
     // the disjunction, term by term
     D_RW_CHECK(internal::has_write_surface<DRwArray>::value
-                   == (    internal::has_push_back_helper<DRwArray>::value
-                        || internal::has_emplace_back_helper<DRwArray>::value
-                        || internal::has_push_front_helper<DRwArray>::value
-                        || internal::has_clear_helper<DRwArray>::value
-                        || internal::has_assignable_index_helper<
+                   == ( internal::has_push_back_helper<DRwArray>::value     ||
+                        internal::has_emplace_back_helper<DRwArray>::value  ||
+                        internal::has_push_front_helper<DRwArray>::value    ||
+                        internal::has_clear_helper<DRwArray>::value         ||
+                        internal::has_assignable_index_helper<
                                DRwArray>::value ));
     D_RW_CHECK(internal::has_write_surface<DRwSet>::value
-                   == (    internal::has_push_back_helper<DRwSet>::value
-                        || internal::has_emplace_back_helper<DRwSet>::value
-                        || internal::has_push_front_helper<DRwSet>::value
-                        || internal::has_clear_helper<DRwSet>::value
-                        || internal::has_assignable_index_helper<
+                   == ( internal::has_push_back_helper<DRwSet>::value     ||
+                        internal::has_emplace_back_helper<DRwSet>::value  ||
+                        internal::has_push_front_helper<DRwSet>::value    ||
+                        internal::has_clear_helper<DRwSet>::value         ||
+                        internal::has_assignable_index_helper<
                                DRwSet>::value ));
     D_RW_CHECK(internal::has_write_surface<DRwInert>::value
-                   == (    internal::has_push_back_helper<DRwInert>::value
-                        || internal::has_emplace_back_helper<DRwInert>::value
-                        || internal::has_push_front_helper<DRwInert>::value
-                        || internal::has_clear_helper<DRwInert>::value
-                        || internal::has_assignable_index_helper<
+                   == ( internal::has_push_back_helper<DRwInert>::value     ||
+                        internal::has_emplace_back_helper<DRwInert>::value  ||
+                        internal::has_push_front_helper<DRwInert>::value    ||
+                        internal::has_clear_helper<DRwInert>::value         ||
+                        internal::has_assignable_index_helper<
                                DRwInert>::value ));
 
     // non-const observers read as WRITABLE, not readable
-    D_RW_CHECK(   ( internal::has_read_surface<DRwReadNonconstOnly>::value
-                        == false )
-               && ( internal::has_assignable_index_helper<
-                        DRwReadNonconstOnly>::value == true )
-               && ( internal::has_write_surface<DRwReadNonconstOnly>::value
-                        == true )
-               && ( access_capability_of<DRwReadNonconstOnly>::value
-                        == DAccessCapability::write_only ));
+    D_RW_CHECK( ( internal::has_read_surface<DRwReadNonconstOnly>::value
+                      == false )                               &&
+                ( internal::has_assignable_index_helper<
+                        DRwReadNonconstOnly>::value == true )  &&
+                ( internal::has_write_surface<DRwReadNonconstOnly>::value
+                      == true )                                &&
+                ( access_capability_of<DRwReadNonconstOnly>::value
+                      == DAccessCapability::write_only ) );
 
     return ok;
 }
@@ -355,7 +361,8 @@ tests_write_surface_value_type_asymmetry
   - adding a value_type alias is enough to reclassify it, so the alias and not
     the mutator is what was missing
 */
-bool tests_write_surface_value_type_asymmetry()
+bool
+tests_write_surface_value_type_asymmetry()
 {
     bool ok = true;
 
@@ -384,10 +391,10 @@ bool tests_write_surface_value_type_asymmetry()
                    rw_push_back_no_value_type>::value == false);
 
     // the alias, not the mutator, is what was missing
-    D_RW_CHECK(   ( internal::has_push_back_helper<
-                        DRwWritePushBack>::value == true )
-               && ( internal::has_push_back_helper<
-                        rw_push_back_no_value_type>::value == false ));
+    D_RW_CHECK( ( internal::has_push_back_helper<
+                        DRwWritePushBack>::value == true ) &&
+                ( internal::has_push_back_helper<
+                        rw_push_back_no_value_type>::value == false ) );
 
     // the two shapes disagree though both plainly mutate
     D_RW_CHECK(access_capability_of<rw_clear_no_value_type>::value
@@ -410,44 +417,46 @@ tests_write_surface_std_types
     no assignable indexing, so dropping the clear term would make every set and
     map read read_only
 */
-bool tests_write_surface_std_types()
+bool
+tests_write_surface_std_types()
 {
     bool ok = true;
 
     // vector: all but push_front
-    D_RW_CHECK(   ( internal::has_push_back_helper<DRwVector>::value  == true )
-               && ( internal::has_push_front_helper<DRwVector>::value == false )
-               && ( internal::has_clear_helper<DRwVector>::value      == true )
-               && ( internal::has_assignable_index_helper<DRwVector>::value
-                        == true ));
+    D_RW_CHECK(
+        ( internal::has_push_back_helper<DRwVector>::value  == true )   &&
+        ( internal::has_push_front_helper<DRwVector>::value == false )  &&
+        ( internal::has_clear_helper<DRwVector>::value      == true )   &&
+        ( internal::has_assignable_index_helper<DRwVector>::value
+              == true ) );
 
     // deque: all five
-    D_RW_CHECK(   ( internal::has_push_back_helper<DRwDeque>::value  == true )
-               && ( internal::has_push_front_helper<DRwDeque>::value == true )
-               && ( internal::has_clear_helper<DRwDeque>::value      == true )
-               && ( internal::has_assignable_index_helper<DRwDeque>::value
-                        == true ));
+    D_RW_CHECK( ( internal::has_push_back_helper<DRwDeque>::value  == true )  &&
+                ( internal::has_push_front_helper<DRwDeque>::value == true )  &&
+                ( internal::has_clear_helper<DRwDeque>::value      == true )  &&
+                ( internal::has_assignable_index_helper<DRwDeque>::value
+                      == true ) );
 
     // list: no indexing
-    D_RW_CHECK(   ( internal::has_push_back_helper<DRwList>::value == true )
-               && ( internal::has_assignable_index_helper<DRwList>::value
-                        == false )
-               && ( internal::has_write_surface<DRwList>::value == true ));
+    D_RW_CHECK( ( internal::has_push_back_helper<DRwList>::value == true )  &&
+                ( internal::has_assignable_index_helper<DRwList>::value
+                      == false )                                            &&
+                ( internal::has_write_surface<DRwList>::value == true ) );
 
     // forward_list: push_front and clear only
-    D_RW_CHECK(   ( internal::has_push_front_helper<DRwFlist>::value == true )
-               && ( internal::has_clear_helper<DRwFlist>::value      == true )
-               && ( internal::has_push_back_helper<DRwFlist>::value  == false )
-               && ( internal::has_write_surface<DRwFlist>::value     == true ));
+    D_RW_CHECK(( internal::has_push_front_helper<DRwFlist>::value == true )   &&
+               ( internal::has_clear_helper<DRwFlist>::value      == true )   &&
+               ( internal::has_push_back_helper<DRwFlist>::value  == false )  &&
+               ( internal::has_write_surface<DRwFlist>::value     == true ) );
 
     // an associative container: clear() alone
-    D_RW_CHECK(   ( internal::has_push_back_helper<DRwSet>::value    == false )
-               && ( internal::has_emplace_back_helper<DRwSet>::value == false )
-               && ( internal::has_push_front_helper<DRwSet>::value   == false )
-               && ( internal::has_assignable_index_helper<DRwSet>::value
-                        == false )
-               && ( internal::has_clear_helper<DRwSet>::value        == true )
-               && ( internal::has_write_surface<DRwSet>::value       == true ));
+    D_RW_CHECK(( internal::has_push_back_helper<DRwSet>::value    == false )  &&
+               ( internal::has_emplace_back_helper<DRwSet>::value == false )  &&
+               ( internal::has_push_front_helper<DRwSet>::value   == false )  &&
+               ( internal::has_assignable_index_helper<DRwSet>::value
+                     == false )                                               &&
+               ( internal::has_clear_helper<DRwSet>::value        == true )   &&
+               ( internal::has_write_surface<DRwSet>::value       == true ) );
     D_RW_CHECK(internal::has_write_surface<DRwMap>::value  == true);
     D_RW_CHECK(internal::has_write_surface<DRwUmap>::value == true);
 

@@ -6,6 +6,8 @@ import re
 import textwrap
 import sys
 
+from .in_double import by_kernel
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
 # the folder every header is written to, from the root
@@ -142,9 +144,10 @@ def tagged(base, suffix, extra=""):
     return base + extra + "_" + FAMILY_TAG[suffix]
 
 
-def instantiate(template, suffix, ctype, prefix, prose):
+def instantiate(template, suffix, ctype, prefix, prose, work=False):
     """one family's text: the template with its placeholders filled, every
-    name in its final form."""
+    name in its final form; with work, float's and double's kernels, which it
+    names in long double, those of the working type (S833)."""
     out = template
     for key, value in (
         ("@T@", ctype),
@@ -159,11 +162,80 @@ def instantiate(template, suffix, ctype, prefix, prose):
         ("@MAX@", prefix + "_MAX"),
         ("@EPS@", prefix + "_EPSILON"),
         ("@DIG@", prefix + "_DIG"),
+        # where Dekker's products lose nothing, and a quotient's steps, as
+        # complex_number.h's d_internal_cplx_@S@_safe and _settled have them
+        ("@SAFELOW@", {"float": "4e-12f", "double": "1e-137",
+                       "long double": "1e-137L"}[ctype]),
+        ("@SAFEHIGH@", {"float": "1e12f", "double": "1e138",
+                        "long double": "1e138L"}[ctype]),
+        ("@LEAST@", {"float": "4e-30f", "double": "1e-290",
+                     "long double": "1e-290L"}[ctype]),
+        ("@LEASTSUM@", {"float": "2e-23f", "double": "1e-275",
+                        "long double": "1e-275L"}[ctype]),
+        # how small beside its terms a sum of products is taken exactly, and
+        # by how much of itself a quotient's low part may be off for that, in
+        # units of @EPS@ (S817)
+        ("@CANCEL@", {"float": "0.015625f", "double": "0.0000152587890625",
+                      "long double": "0.0000152587890625L"}[ctype]),
+        ("@DOUBT@", {"float": "2048.0f", "double": "2097152.0",
+                     "long double": "2097152.0L"}[ctype]),
         ("@PRINTF@", "L" if ctype == "long double" else ""),
         ("@SCANF@", {"float": "", "double": "l", "long double": "L"}[ctype]),
     ):
         out = out.replace(key, value)
-    return final_names(out)
+    out = final_names(out)
+
+    # what it keeps in long double, between marks: what hands on to the
+    # functions in 256 bits
+    pieces = re.split(r"@LONG\{@\n(.*?)@\}LONG@\n", out, flags=re.S)
+    if work and (ctype != "long double"):
+        pieces[::2] = [by_kernel(piece) for piece in pieces[::2]]
+    out = "".join(pieces)
+    # the same of a part of the template, between marks; and long double by
+    # name in a comment of either
+    out = re.sub(r"@WORK\{@\n(.*?)@\}WORK@\n",
+                 lambda m: (m.group(1) if ctype == "long double"
+                            else by_kernel(m.group(1))), out, flags=re.S)
+    return out.replace("long_double", "long double")
+
+
+def by_knob(specs):
+    """one family's plain names of functions that have an _exact and a _fast
+    form, as templates: each (what it returns, its name with @S@ where the
+    family goes, its parameters, each a type and a name), D_CFG_MATH_GEOMETRY
+    picking the form (2026.12.31)."""
+    out = []
+    for returns, name, params in specs:
+        wide = max(len(t) for t, _ in params) + 1
+        listed = ",\n".join("    %s%s" % (t.ljust(wide), n)
+                            for t, n in params)
+        given = ", ".join(n for _, n in params)
+        calls = []
+        for form in ("_fast", "_exact"):
+            call = "    return %s%s(" % (name, form)
+            text = call + given + ");"
+            if len(text) > 76:
+                text = "\n".join(textwrap.wrap(
+                    given + ");", 79, initial_indent=" " * 8,
+                    subsequent_indent=" " * 8))
+                text = call + "\n" + text
+            calls.append(text)
+        out.append("""// %s
+//   %s_exact, or, where D_CFG_MATH_GEOMETRY says so,
+// %s_fast.
+D_CONSTEXPR_CPP14_INLINE %s
+%s(
+%s
+)
+{
+#if (D_CFG_MATH_GEOMETRY == D_CFG_MATH_GEOMETRY_FAST)
+%s
+#else
+%s
+#endif
+}
+""" % ((name,) * 3 + (returns, name, listed) + tuple(calls)))
+    return "\n".join(out)
 
 
 # -----------------------------------------------------------------------------

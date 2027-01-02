@@ -17,22 +17,50 @@
 * link(s):   TBA
 * links(s):  TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TEST FIXTURE HELPERS
+    --------------------
+2.  ARRAY FILTER RESULT STRUCTURE TESTS
+    -----------------------------------
+    1.  aggregation function
+3.  SINGLE-OPERATION FILTER FUNCTIONS
+    ---------------------------------
+    1.  aggregation function
+4.  IN-PLACE FILTER OPERATIONS
+    --------------------------
+    1.  aggregation function
+5.  CHAIN AND COMBINATOR APPLICATION
+    --------------------------------
+    1.  aggregation function
+6.  QUERY FUNCTIONS
+    ---------------
+    1.  aggregation function
+7.  RESULT MANAGEMENT
+    -----------------
+    1.  aggregation function
+8.  CONVENIENCE MACROS
+    ------------------
+    1.  aggregation function
+9.  FLUENT BUILDER HELPERS
+    ----------------------
+    1.  aggregation function
+10. MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_TESTS_CONTIGUOUS_FILTER_
 #define DJINTERP_TESTS_CONTIGUOUS_FILTER_ 1
 
 // std
 #include <stddef.h>  // size_t
-#include <stdlib.h>  // size_t
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset (the suite's)
-#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // dj_contiguous_filter_result (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 //==============================================================================
@@ -168,7 +196,8 @@ d_tests_array_filter_result_status_enum(
     struct dj_test_suite* _suite
 );
 
-// I.   aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_array_filter_result_all(
     struct dj_test_suite* _suite
@@ -281,7 +310,8 @@ d_tests_array_filter_reverse(
     struct dj_test_suite* _suite
 );
 
-// II.  aggregation function
+// 3.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_array_filter_single_op_all(
     struct dj_test_suite* _suite
@@ -322,7 +352,8 @@ d_tests_array_filter_in_place_distinct(
     struct dj_test_suite* _suite
 );
 
-// III. aggregation function
+// 4.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_array_filter_in_place_all(
     struct dj_test_suite* _suite
@@ -357,7 +388,8 @@ d_tests_array_filter_apply_difference(
     struct dj_test_suite* _suite
 );
 
-// IV.  aggregation function
+// 5.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_array_filter_chain_all(
     struct dj_test_suite* _suite
@@ -404,7 +436,8 @@ d_tests_array_filter_find_last(
     struct dj_test_suite* _suite
 );
 
-// V.   aggregation function
+// 6.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_array_filter_query_all(
     struct dj_test_suite* _suite
@@ -445,7 +478,8 @@ d_tests_array_filter_result_free(
     struct dj_test_suite* _suite
 );
 
-// VI.  aggregation function
+// 7.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_array_filter_result_mgmt_all(
     struct dj_test_suite* _suite
@@ -504,7 +538,8 @@ d_tests_array_filter_macro_in_place(
     struct dj_test_suite* _suite
 );
 
-// VII. aggregation function
+// 8.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_array_filter_macro_all(
     struct dj_test_suite* _suite
@@ -533,7 +568,8 @@ d_tests_array_filter_builder_multi_step(
     struct dj_test_suite* _suite
 );
 
-// VIII. aggregation function
+// 9.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_array_filter_builder_all(
     struct dj_test_suite* _suite
@@ -541,7 +577,7 @@ d_tests_array_filter_builder_all(
 
 
 //==============================================================================
-// 10.  MODULE-LEVEL AGGREGATION
+// 10. MODULE-LEVEL AGGREGATION
 //==============================================================================
 
 bool

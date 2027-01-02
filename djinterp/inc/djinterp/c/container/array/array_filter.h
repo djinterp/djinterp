@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/container/array/array_filter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -145,6 +145,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_CONTAINER_ARRAY_FILTER_H
 #define DJINTERP_C_CONTAINER_ARRAY_FILTER_H 1
 
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../../djinterp.h"  // framework root
 #include "../container.h"    // the D_CFG_CONTAINER_ARRAY_FILTER cascade

@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -1891,83 +1891,85 @@ d_tests_interp_run_blocks()
 // THE SUITE
 //==============================================================================
 
-// d_tests_interp_skeleton
+// dj_tests_interp_skeleton
 //   constant: the suite's sections, in the order they run.
-static const struct dj_test_case_spec d_tests_interp_skeleton[] =
+static const struct dj_test_case_spec dj_tests_interp_skeleton[] =
 {
     { "interp_read_terms",
       "lines read as their terms: commands, ;, |, newlines, groups",
-      d_tests_interp_read_terms, 0 },
+      d_tests_interp_read_terms, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_read_words",
       "words: quotes, escapes, comments, words as written",
-      d_tests_interp_read_words, 0 },
+      d_tests_interp_read_words, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_read_refused",
       "what a line cannot be, each at its first error",
-      d_tests_interp_read_refused, 0 },
+      d_tests_interp_read_refused, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_read_logic",
       "and, or, not, the comparisons and literals, by precedence",
-      d_tests_interp_read_logic, 0 },
+      d_tests_interp_read_logic, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_read_blocks",
       "blocks: a command's arguments, read as sequences",
-      d_tests_interp_read_blocks, 0 },
+      d_tests_interp_read_blocks, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_read_incomplete",
       "a text that ended before what it opened was closed",
-      d_tests_interp_read_incomplete, 0 },
+      d_tests_interp_read_incomplete, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_raw_blocks",
       "raw blocks: text in a command's dialect, its end the command's",
-      d_tests_interp_raw_blocks, 0 },
+      d_tests_interp_raw_blocks, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_read_argv",
       "a command line a token a word, as its line reads",
-      d_tests_interp_read_argv, 0 },
+      d_tests_interp_read_argv, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_read_beside_spine",
       "the reader and the spine in one unit, each read its own way",
-      d_tests_interp_read_beside_spine, 0 },
+      d_tests_interp_read_beside_spine, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_values",
       "the value's stand-in: each tag, shown and compared",
-      d_tests_interp_values, 0 },
+      d_tests_interp_values, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_run_sequences",
       "a ; b: both run, b's outcome; a newline as ;",
-      d_tests_interp_run_sequences, 0 },
+      d_tests_interp_run_sequences, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_run_each",
       "a script a statement at a time: each outcome as it comes",
-      d_tests_interp_run_each, 0 },
+      d_tests_interp_run_each, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_run_pipelines",
       "a | b: each stage the value of the one before",
-      d_tests_interp_run_pipelines, 0 },
+      d_tests_interp_run_pipelines, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_run_trouble",
       "trouble ends a pipeline; unknown verbs, throws, bad scripts",
-      d_tests_interp_run_trouble, 0 },
+      d_tests_interp_run_trouble, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_run_logic",
       "and and or by truth, short-circuiting; not; trouble in an operand",
-      d_tests_interp_run_logic, 0 },
+      d_tests_interp_run_logic, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_run_compare",
       "comparisons by number, by text, by structure; =~ by ERE",
-      d_tests_interp_run_compare, 0 },
+      d_tests_interp_run_compare, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_run_blocks",
       "blocks run by the commands given them: on each item, or once",
-      d_tests_interp_run_blocks, 0 }
+      d_tests_interp_run_blocks, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
-// d_tests_interp_skeleton_blocks
+// dj_tests_interp_skeleton_blocks
 //   constant: the suite's one block.
-static const struct dj_test_block_spec d_tests_interp_skeleton_blocks[] =
+static const struct dj_test_block_spec dj_tests_interp_skeleton_blocks[] =
 {
     { "skeleton",
       "the interpreter's third step: sequences, pipelines, predicates, blocks",
-      d_tests_interp_skeleton,
-      sizeof(d_tests_interp_skeleton) / sizeof(d_tests_interp_skeleton[0]),
+      dj_tests_interp_skeleton,
+      sizeof(dj_tests_interp_skeleton) / sizeof(dj_tests_interp_skeleton[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
       NULL }
 };
 
-const struct dj_test_module_spec d_tests_interp_skeleton_module =
+const struct dj_test_module_spec dj_tests_interp_skeleton_module =
 {
     "interp",
     "the interpreter (language.hpp, evaluate.hpp)",
-    d_tests_interp_skeleton_blocks,
+    dj_tests_interp_skeleton_blocks,
     1u,
+    NULL,
     NULL,
     NULL
 };
@@ -1975,12 +1977,13 @@ const struct dj_test_module_spec d_tests_interp_skeleton_module =
 #else  // below C++11
 
 // below the skeleton's floor the module has no blocks
-const struct dj_test_module_spec d_tests_interp_skeleton_module =
+const struct dj_test_module_spec dj_tests_interp_skeleton_module =
 {
     "interp",
     "the interpreter: none below C++11",
     NULL,
     0u,
+    NULL,
     NULL,
     NULL
 };

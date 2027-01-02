@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -320,14 +320,15 @@ struct DReportCheck
     {}
 
     /**
-     * @brief Says whether this check resolved to passed.
+     * @brief Says whether this check resolved to passed, or to xpass or
+     *        flaky, which count as passed.
      *
      * @return `true` when it did.
      */
     D_NODISCARD
     bool passed() const D_NOEXCEPT
     {
-        return (status == DTestStatus::passed);
+        return test_status_passes(status);
     }
 
     /**
@@ -357,7 +358,7 @@ struct DReportCheck
             return (count >= count_failed) ? (count - count_failed) : 0;
         }
 
-        return (status == DTestStatus::passed) ? std::size_t(1) : 0;
+        return (test_status_passes(status)) ? std::size_t(1) : 0;
     }
 
     /**
@@ -730,6 +731,8 @@ private:
             switch (checks[i].status)
             {
                 case DTestStatus::passed:
+                case DTestStatus::xpass:
+                case DTestStatus::flaky:
                 {
                     ++passed_n;
 
@@ -744,6 +747,9 @@ private:
                 }
 
                 case DTestStatus::skipped:
+                case DTestStatus::xfail:
+                case DTestStatus::quarantined:
+                case DTestStatus::unresolved:
                 {
                     ++skipped_n;
 

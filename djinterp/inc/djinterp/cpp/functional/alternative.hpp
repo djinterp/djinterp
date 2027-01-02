@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/functional/alternative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -128,7 +128,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename alternative_traits<T>::is_specialized{},
@@ -258,8 +258,8 @@ alt(
         std::forward<AlternativeB>(_b)))
 {
     return alternative_traits<typename std::decay<AlternativeA>::type>::choice(
-        std::forward<AlternativeA>(_a),
-        std::forward<AlternativeB>(_b));
+               std::forward<AlternativeA>(_a),
+               std::forward<AlternativeB>(_b));
 }
 
 NS_INTERNAL
@@ -279,7 +279,8 @@ NS_INTERNAL
             const Alternative& _option
         ) const
         {
-            return ::djinterp::alt(_acc, _option);
+            return ::djinterp::alt(_acc,
+                                   _option);
         }
     };
 
@@ -302,9 +303,9 @@ asum(
     using alternative_t = foldable_value_type_t<Foldable>;
 
     return ::djinterp::fold_left(
-        _fa,
-        ::djinterp::aempty<alternative_t>(),
-        internal::DAlternativeChoiceHelper<alternative_t>());
+               _fa,
+               ::djinterp::aempty<alternative_t>(),
+               internal::DAlternativeChoiceHelper<alternative_t>());
 }
 
 NS_END  // djinterp

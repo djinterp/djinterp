@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/db/env/dynamodb/env_dynamodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -299,7 +299,8 @@ TABLE OF CONTENTS
 // 3.1    Detected SDK
 //------------------------------------------------------------------------------
 // 3.1.1
-// D_ENV_DDB_SDK_DETECTED / D_ENV_DDB_SDK_*
+// D_ENV_DDB_SDK_DETECTED
+// D_ENV_DDB_SDK_*
 //   detection: D_ENV_DDB_SDK_DETECTED is 1 when the AWS SDK for C++ version is
 // known, and D_ENV_DDB_SDK_VERSION_ID, _MAJOR, _MINOR and _PATCH then describe
 // it. Automatic mode reads AWS_SDK_VERSION_MAJOR, _MINOR and _PATCH; manual
@@ -364,7 +365,8 @@ TABLE OF CONTENTS
 // 4.1    SDK comparisons
 //------------------------------------------------------------------------------
     // 4.1.1
-    // D_ENV_DDB_SDK_AT_LEAST / D_ENV_DDB_SDK_BELOW
+    // D_ENV_DDB_SDK_AT_LEAST
+    // D_ENV_DDB_SDK_BELOW
     //   macro: 1 if the detected SDK is at least, or below, major.minor.patch;
     // both are 0 when no SDK version is known.
     #if D_ENV_DDB_SDK_DETECTED

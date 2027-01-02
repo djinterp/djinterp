@@ -26,10 +26,15 @@ decimal      ","
 # pousse), which avant que, jusqu'à ce que, à moins que and bien que take
 # (DS124 A); case only in its pronouns
 # (je, me); and the shape a word takes before a vowel (l', cet), which
-# reading knows it by, or a pronoun's stressed form (moi, lui). Its past is the imparfait's form; the passé composé
-# is the grammar's, avoir and the participle (DS121)
+# reading knows it by, a pronoun's stressed form (moi, lui), or its
+# reflexive, its subject's own with a verb said so (me, se: "vous vous
+# rappelez", DS170 A); and its case, nom, acc, or dat, a pronoun of one
+# given to (lui, leur: "vous lui permettez", DS168 A). Its past is the
+# imparfait's form; the passé composé is the grammar's, avoir and the
+# participle (DS121)
 features number=sg,pl person=1,2,3 tense=pres,past,fut verbform=inf,part,ger
-         mood=ind,imp,cond,subj gender=m,f case=nom,acc shape=elided,stressed
+         mood=ind,imp,cond,subj gender=m,f case=nom,acc,dat
+         shape=elided,stressed,reflexive
 
 # its forms: a category, the form's place, its name in .lex (- the lemma's,
 # which has none) and what it is (- nothing). A noun has two, its singular
@@ -41,10 +46,13 @@ features number=sg,pl person=1,2,3 tense=pres,past,fut verbform=inf,part,ger
 # feminine, their plurals and the masculine before a vowel (bel); a
 # determiner the same, its form before a vowel either gender's (l', cet); a
 # pronoun its subject's and object's forms in each gender, its stressed
-# form's (moi, lui), and its forms before a vowel (j', m', l'); and a
-# preposition, a conjunction, a particle or a question word its form before
-# a vowel (d', qu', n'), and a question word its feminine (laquelle). A form's
-# name is its person's pronoun where it has one (je, nous)
+# form's (moi, lui), its forms before a vowel (j', m', l'), its
+# reflexive's in each gender (me, se; DS170 A), which the orthography writes
+# m' and s' before a vowel, a form read so (DS190 A), and its forms of one
+# given to (lui, leur; me, m' before a vowel; DS168 A); and a preposition,
+# a conjunction, a particle or a question word its form before a vowel (d',
+# qu', n'), and a question word its feminine (laquelle). A form's name is
+# its person's pronoun where it has one (je, nous)
 form noun 0 -           sg
 form noun 1 plural      pl
 form verb 0 -           inf
@@ -143,6 +151,11 @@ form pronoun 4 disj     stressed.m
 form pronoun 5 fdisj    stressed.f
 form pronoun 6 el       nom.elided
 form pronoun 7 accel    acc.elided
+form pronoun 8 refl     reflexive.m
+form pronoun 9 frefl    reflexive.f
+form pronoun 10 dat     dat
+form pronoun 11 datel   dat.elided
+form pronoun 12 reflel  reflexive.m
 form prep 0 -           -
 form prep 1 el          elided
 form conj 0 -           -
@@ -154,7 +167,12 @@ form wh   1 el          elided
 form wh   2 f           f
 
 # the orthography: an ordinal in digits (1er, 1re, 2e), a narrow no-break
-# space before the marks that take one ("vide ?"), the forms words take
+# space before the marks that take one ("vide ?"); the t between a verb that
+# ends in a vowel and il, elle or on after its hyphen ("empile-t-il", DS189
+# A); how a question puts its subject's pronoun there (DS193 A): what stays
+# before the verb with an object's pronouns ("n'est-il pas", "y a-t-il"), what
+# a verb is written otherwise so ("puis-je"), and the form of a verb no pronoun
+# is put after ("est-ce que j'empile", not "empile-je"); the forms words take
 # before a vowel or a mute h, written so and read back, those with an
 # apostrophe glued to what follows ("l'arbre", "j'ai") and those without a
 # word of their own ("cet arbre", "mon amie", "bel arbre"); and the
@@ -183,6 +201,10 @@ elision      "son" "sa"
 elision      "bel" "beau"
 elision      "nouvel" "nouveau"
 elision      "vieil" "vieux"
+link         "-t-" il elle on
+invert       before ne n' y
+invert       form "puis" "peux" je
+invert       never pres.ind.1.sg
 fuse         "au" "à le"
 fuse         "aux" "à les"
 fuse         "du" "de le"

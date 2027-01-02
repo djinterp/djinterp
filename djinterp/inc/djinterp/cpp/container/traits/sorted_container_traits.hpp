@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/traits/sorted_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"              // framework root
 #include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_* detection macros
+#include "./interval_protocol.hpp"         // interval_static_bounds
 #include "./ordered_container_traits.hpp"  // is_ordered_container,
                                            // is_unordered_container
 
@@ -100,20 +101,11 @@ NS_INTERNAL
     // has_interval_bounds_helper
     //   helper: detects static `lower_bound` AND `upper_bound` - a
     // closed-interval carrier, whose arithmetic enumeration is monotone by
-    // construction.
-    template<typename Type,
-             typename = void>
-    struct has_interval_bounds_helper : std::false_type
-    {};
-
-    // has_interval_bounds_helper specialization
-    //   helper: the detected case - selected when the type declares the
-    // static members `lower_bound` and `upper_bound`.
+    // construction. A field of either name, or a member function, is no
+    // bound.
     template<typename Type>
-    struct has_interval_bounds_helper<Type,
-        D_VOID_T<decltype(clean_t<Type>::lower_bound),
-                 decltype(clean_t<Type>::upper_bound)>>
-        : std::true_type
+    struct has_interval_bounds_helper
+        : interval_static_bounds<clean_t<Type>>
     {};
 
     // sorted_invariant_helper
@@ -125,7 +117,8 @@ NS_INTERNAL
     // was until 2026.11.11, a function asserted sortedness: it decayed to a
     // pointer that is never null; and under GCC's sanitizers that comparison
     // is not a constant expression, so the trait did not compile.)
-    D_TYPE_TRAIT_OPT_IN(sorted_invariant_helper, sorted_invariant)
+    D_TYPE_TRAIT_OPT_IN(sorted_invariant_helper,
+                        sorted_invariant)
 
 NS_END  // internal
 
@@ -180,8 +173,8 @@ public:
                       ? DSortedness::monotone
                       : DSortedness::unordered )
       : ( is_ordered_container<clean_type>::value )
-              ? ( (    internal::has_interval_bounds_helper<clean_type>::value
-                    || internal::sorted_invariant_helper<clean_type>::value )
+              ? ( ( internal::has_interval_bounds_helper<clean_type>::value ||
+                    internal::sorted_invariant_helper<clean_type>::value )
                       ? DSortedness::sorted
                       : DSortedness::order_dependent )
       :         DSortedness::non_container;
@@ -261,8 +254,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_monotone_container)
 template<typename Type>
 struct admits_sorted_enumeration
     : std::integral_constant<bool,
-            is_sorted_container<clean_t<Type>>::value
-         || is_monotone_container<clean_t<Type>>::value>
+            ( is_sorted_container<clean_t<Type>>::value ||
+              is_monotone_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(admits_sorted_enumeration)

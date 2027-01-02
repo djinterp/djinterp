@@ -4,6 +4,7 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 
 from .common import (DATE, FAMILIES, banner, instantiate, overload_section,
                      re)
+from .in_double import (in_sections, where_narrow)
 
 
 # -----------------------------------------------------------------------------
@@ -11,7 +12,8 @@ from .common import (DATE, FAMILIES, banner, instantiate, overload_section,
 # -----------------------------------------------------------------------------
 # The sine's and cosine's kernels and the arc-tangent's, with the exact sums
 # and products that exponential.h's and tangent.h's kernels share, are written
-# once, in long double (the header's section 1); each family's square root,
+# once, in long double (the header's section 1), and in_double.py makes the
+# same in double of them for float and double (S833); each family's square root,
 # arc-sine, arc-cosine, sine and cosine follow.
 
 # 2/pi to 704 digits of 24 bits, the reduction's table: computed here, by
@@ -61,18 +63,21 @@ def two_over_pi_literal():
 
 ELEMENTARY_KERNELS = r"""
 //==============================================================================
-// 1.  THE KERNELS (long double)
+// 1.  THE KERNELS (long double and double)
 //==============================================================================
-// What every family's sine, cosine, arc-sine and arc-cosine - and
-// tangent.h's tangent and arc-tangents - are computed with, once, in long
-// double: exact sums and products (which exponential.h's kernels use too),
-// 2/pi to as many bits as the widest long double reaches, the reduction of an
-// argument by its nearest multiple of pi/2, the sine and cosine of what
-// remains, the arc-tangent of the unit interval, and the arc-sine and
-// arc-cosine on it; each result kept as an exact pair - a value and the
-// rounding error below it - so that a family rounds it once. Nothing depends
-// on long double's format beyond <float.h>: the text is the same for an x87's
-// 64 bits, for a long double that is double, and for a quad's 113 bits.
+// What every family's sine, cosine, arc-sine and arc-cosine - and tangent.h's
+// tangent and arc-tangents - are computed with: exact sums and products
+// (which exponential.h's kernels use too), 2/pi to as many bits as the widest
+// long double reaches, the reduction of an argument by its nearest multiple
+// of pi/2, the sine and cosine of what remains, the arc-tangent of the unit
+// interval, and the arc-sine and arc-cosine on it; each result kept as an
+// exact pair - a value and the rounding error below it - so that a family
+// rounds it once. Each is there in long double, for the long double family,
+// and in double, for the two others where double is evaluated in double
+// (math_common.h, section 4.3). Nothing depends on long double's format
+// beyond <float.h>: the text is the same for an x87's 64 bits, for a long
+// double that is double, for a quad's 113 bits, and, but for the names, for
+// double.
 
 // the reduction reaches a long double of at most 120 bits whose values lie
 // below 2^16384: an x87's, a quad's, and double's
@@ -82,7 +87,7 @@ ELEMENTARY_KERNELS = r"""
 #endif
 
 
-// 1.1    Exact sums and products
+// 1.1    Exact sums and products, and pairs
 //------------------------------------------------------------------------------
 
 // dj_internal_math_pair_ldbl
@@ -113,6 +118,20 @@ d_internal_math_two_sum_ldbl(
     result.low  = (_a - a_part) + (_b - b_part);
 
     return result;
+}
+
+// d_internal_math_nearest_int_ldbl
+//   the integer nearest _x, |_x| below 2^30, a half's away from 0, so that _x
+// less it is exact, by Sterbenz's lemma or as _x itself. What is added is 1/2
+// less its last place: 1/2 itself would round the value just below 1/2 up to 1.
+D_CONSTEXPR_CPP14_INLINE int
+d_internal_math_nearest_int_ldbl(
+    long double _x
+)
+{
+    const long double half = 0.5L - (LDBL_EPSILON / 4.0L);
+
+    return (int)((_x < 0.0L) ? (_x - half) : (_x + half));
 }
 
 // d_internal_math_product_exact_ldbl
@@ -152,6 +171,293 @@ d_internal_math_product_exact_ldbl(
     result.low  = ( (((a_hi * b_hi) - result.high) + (a_hi * b_lo)) +
                     (a_lo * b_hi) ) +
                   (a_lo * b_lo);
+
+    return result;
+}
+
+// The sum, the product and the quotient of two pairs are pairs again: the
+// highs' sum or product exactly, by Knuth's two-sum or Dekker's product, the
+// lows' terms added to what that left, and the whole renormalized by a two-sum
+// - off by a few units of the low part's last place, some 2^(-2P) of the value,
+// or, where a sum cancels, of its larger term.
+
+// d_internal_math_pair_of_ldbl
+//   _high + _low as a pair, _low below _high's last place.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+d_internal_math_pair_of_ldbl(
+    long double _high,
+    long double _low
+)
+{
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
+
+    result.high = _high;
+    result.low  = _low;
+
+    return result;
+}
+
+// d_internal_math_pair_sum_ldbl
+//   _a + _b, both pairs, as a pair.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+d_internal_math_pair_sum_ldbl(
+    struct dj_internal_math_pair_ldbl _a,
+    struct dj_internal_math_pair_ldbl _b
+)
+{
+    const struct dj_internal_math_pair_ldbl s =
+        d_internal_math_two_sum_ldbl(_a.high, _b.high);
+
+    return d_internal_math_two_sum_ldbl(s.high, s.low + (_a.low + _b.low));
+}
+
+// d_internal_math_pair_negated_ldbl
+//   -_p, exactly.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+d_internal_math_pair_negated_ldbl(
+    struct dj_internal_math_pair_ldbl _p
+)
+{
+    return d_internal_math_pair_of_ldbl(-_p.high, -_p.low);
+}
+
+// d_internal_math_pair_product_ldbl
+//   _a _b, both pairs, as a pair; the highs normal or zero, their product far
+// from overflow.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+d_internal_math_pair_product_ldbl(
+    struct dj_internal_math_pair_ldbl _a,
+    struct dj_internal_math_pair_ldbl _b
+)
+{
+    const struct dj_internal_math_pair_ldbl p =
+        d_internal_math_product_exact_ldbl(_a.high, _b.high);
+
+    return d_internal_math_two_sum_ldbl(p.high,
+                                      p.low + ((_a.high * _b.low) +
+                                               (_a.low * _b.high)));
+}
+
+// d_internal_math_slight_ldbl
+//   2^-(P / 2 + 1), P long double's precision: the square of what lies below it
+// is less than a quarter of a step beside 1. Written out for the precisions
+// there are, exact as written, and built for any other.
+D_CONSTEXPR_CPP14_INLINE long double
+d_internal_math_slight_ldbl(void)
+{
+#if (LDBL_MANT_DIG == 53)
+    // 2^-27
+    return 7.450580596923828125e-09L;
+#elif (LDBL_MANT_DIG == 64)
+    // 2^-33
+    return 1.16415321826934814453125e-10L;
+#elif (LDBL_MANT_DIG == 113)
+    // 2^-57
+    return 6.938893903907228377647697925567626953125e-18L;
+#else
+    return d_internal_math_pow2_ldbl(-(LDBL_MANT_DIG / 2) - 1);
+#endif
+}
+
+// d_internal_math_vast_ldbl
+//   2^((P + 32) / 2): beside the square of what lies above it, 1 is less than
+// any family's rounding sees. Written out as the one above.
+D_CONSTEXPR_CPP14_INLINE long double
+d_internal_math_vast_ldbl(void)
+{
+#if (LDBL_MANT_DIG == 53)
+    // 2^42
+    return 4398046511104.0L;
+#elif (LDBL_MANT_DIG == 64)
+    // 2^48
+    return 281474976710656.0L;
+#elif (LDBL_MANT_DIG == 113)
+    // 2^72
+    return 4722366482869645213696.0L;
+#else
+    return d_internal_math_pow2_ldbl((LDBL_MANT_DIG + 32) / 2);
+#endif
+}
+
+// d_internal_math_low_toward_ldbl
+//   _low, or, where _rest is not 0, the next value on the side of its sign: a
+// pair's low part that keeps the sign of what lies below it, so that a pair
+// whose value is a hair off a midpoint of a family's is not taken to be on it.
+// 5/8 of an epsilon of _low is from 5/8 to 5/4 of its last place, so that the
+// one rounding goes to the next value; of a _low of 0 it is _rest itself.
+D_CONSTEXPR_CPP14_INLINE long double
+d_internal_math_low_toward_ldbl(
+    long double _low,
+    long double _rest
+)
+{
+    const long double step = ((_low < 0.0L) ? -_low : _low) *
+                             (0.625L * LDBL_EPSILON);
+
+    if (_low == 0.0L)
+    {
+        return _rest;
+    }
+
+    if (_rest > 0.0L)
+    {
+        return _low + step;
+    }
+
+    return (_rest < 0.0L) ? (_low - step) : _low;
+}
+
+// d_internal_math_pair_quotient_ldbl
+//   _u / _n, both pairs, as a pair, |_u| and |_n| where Dekker's product of
+// the quotient and _n is exact: the quotient q of the high parts, and d, the
+// residual u - q n over n's, which keeps the sign of what it leaves
+// (low_toward, above). A zero is q itself, of its sign.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+d_internal_math_pair_quotient_ldbl(
+    struct dj_internal_math_pair_ldbl _u,
+    struct dj_internal_math_pair_ldbl _n
+)
+{
+    const long double q = _u.high / _n.high;
+
+    // a zero: itself, its sign kept
+    if (q == 0.0L)
+    {
+        return d_internal_math_pair_of_ldbl(q, 0.0L);
+    }
+
+    {
+        const struct dj_internal_math_pair_ldbl t =
+            d_internal_math_product_exact_ldbl(q, _n.high);
+        // u's high part less t's is exact, the two within an ulp
+        const struct dj_internal_math_pair_ldbl rest =
+            d_internal_math_two_sum_ldbl((_u.high - t.high) - t.low,
+                                       _u.low - (q * _n.low));
+        const long double d = rest.high / _n.high;
+        const struct dj_internal_math_pair_ldbl e =
+            d_internal_math_product_exact_ldbl(d, _n.high);
+        const long double left =
+            (((rest.high - e.high) - e.low) + rest.low) - (d * _n.low);
+
+        return d_internal_math_two_sum_ldbl(
+            q, d_internal_math_low_toward_ldbl(d, left));
+    }
+}
+
+// d_internal_math_pair_sum_settled_ldbl
+//   _a + _b, both pairs, as a pair whose low part keeps the sign of what the
+// sum loses (low_toward, above).
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+d_internal_math_pair_sum_settled_ldbl(
+    struct dj_internal_math_pair_ldbl _a,
+    struct dj_internal_math_pair_ldbl _b
+)
+{
+    const struct dj_internal_math_pair_ldbl s =
+        d_internal_math_two_sum_ldbl(_a.high, _b.high);
+    const struct dj_internal_math_pair_ldbl l =
+        d_internal_math_two_sum_ldbl(_a.low, _b.low);
+    const struct dj_internal_math_pair_ldbl t =
+        d_internal_math_two_sum_ldbl(s.low, l.high);
+
+    return d_internal_math_two_sum_ldbl(
+        s.high, d_internal_math_low_toward_ldbl(t.high, t.low + l.low));
+}
+
+// A sum of long doubles held exactly as an expansion: nonoverlapping parts,
+// the least first, each term added by Shewchuk's grow-expansion - the term
+// carried up through the parts by two-sums, what each leaves kept and its
+// zeros dropped. The sum's sign is its largest part's.
+
+// dj_internal_math_expansion_ldbl
+//   struct: an exact sum of up to 16 long doubles, as nonoverlapping parts,
+// the least first, and how many parts are in use.
+struct dj_internal_math_expansion_ldbl
+{
+    long double part[16];
+    int         count;
+};
+
+// d_internal_math_expansion_grow_ldbl
+//   _e + _b, exactly, as an expansion of at most one more part.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_expansion_ldbl
+d_internal_math_expansion_grow_ldbl(
+    struct dj_internal_math_expansion_ldbl _e,
+    long double                          _b
+)
+{
+    struct dj_internal_math_expansion_ldbl result = { { 0.0L }, 0 };
+    long double                          carry  = _b;
+    int                                  i      = 0;
+
+    for (i = 0; i < _e.count; ++i)
+    {
+        const struct dj_internal_math_pair_ldbl s =
+            d_internal_math_two_sum_ldbl(carry, _e.part[i]);
+
+        carry = s.high;
+
+        if (s.low != 0.0L)
+        {
+            result.part[result.count] = s.low;
+            ++result.count;
+        }
+    }
+
+    if (carry != 0.0L)
+    {
+        result.part[result.count] = carry;
+        ++result.count;
+    }
+
+    return result;
+}
+
+// d_internal_math_expansion_rounded_ldbl
+//   the expansion _e as a pair: its sum rounded once to long double, ties to
+// even, and what that leaves, rounded, which is 0 only where nothing is left. Its
+// parts are added from the largest down until a sum leaves something; that is
+// half a gap where the sum fell midway, and then the next part's sign decides, as
+// Python's fsum has it.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_math_expansion_rounded_ldbl(
+    struct dj_internal_math_expansion_ldbl _e
+)
+{
+    struct dj_internal_math_pair_ldbl result = { 0.0L, 0.0L };
+    int i = _e.count - 1;
+
+    if (i < 0)
+    {
+        return result;
+    }
+
+    result.high = _e.part[i];
+
+    while ( (i > 0) &&
+            (result.low == 0.0L) )
+    {
+        --i;
+        result = d_internal_math_two_sum_ldbl(result.high, _e.part[i]);
+    }
+
+    if ( (i > 0) &&
+         (result.low != 0.0L) )
+    {
+        const long double rest  = _e.part[i - 1];
+        const long double twice = result.low + result.low;
+        const long double next  = result.high + twice;
+
+        // midway, and more on the side away from the even one
+        if ( ((result.low > 0.0L) == (rest > 0.0L)) &&
+             ((next - result.high) == twice) )
+        {
+            result.high = next;
+            result.low  = -result.low;
+        }
+
+        result.low = result.low + rest;
+    }
 
     return result;
 }
@@ -231,10 +537,10 @@ d_internal_math_floor_small_ldbl(
                         : whole;
 }
 
-// d_internal_math_reduce_far_ldbl
+// d_internal_math_reduce_digits_ldbl
 //   _x reduced by pi/2 by Payne and Hanek's method, for |_x| >= 1 and finite.
 D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_reduced_ldbl
-d_internal_math_reduce_far_ldbl(
+d_internal_math_reduce_digits_ldbl(
     long double _x
 )
 {
@@ -277,7 +583,8 @@ d_internal_math_reduce_far_ldbl(
         for (i = 0; i < count; ++i)
         {
             sum += digits[i] *
-                   d_internal_math_two_over_pi_digit_ldbl(c + a - 1 - i);
+                   (long double)d_internal_math_two_over_pi_digit_ldbl(
+                       c + a - 1 - i);
         }
 
         columns[c] = sum;
@@ -394,7 +701,7 @@ d_internal_math_reduce_ldbl(
     if (!( (turns < 1048576.0L) &&
            (turns > -1048576.0L) ))
     {
-        return d_internal_math_reduce_far_ldbl(_x);
+        return d_internal_math_reduce_digits_ldbl(_x);
     }
 
     {
@@ -445,7 +752,7 @@ d_internal_math_reduce_ldbl(
              (result.r < tiny) &&
              (result.r > -tiny) )
         {
-            return d_internal_math_reduce_far_ldbl(_x);
+            return d_internal_math_reduce_digits_ldbl(_x);
         }
 
         return result;
@@ -454,9 +761,9 @@ d_internal_math_reduce_ldbl(
 
 // 1.4    Sine and cosine of the reduced argument
 //------------------------------------------------------------------------------
-// sin r and cos r by their Taylor series on [-pi/4, pi/4], sixteen terms past
-// a quad's precision, each summed with Kahan's compensation; r_lo enters at
-// the end, sin(r + r_lo) = sin r + r_lo cos r and cos(r + r_lo) = cos r -
+// sin r and cos r by their Taylor series on [-pi/4, pi/4], as many terms as
+// the format's precision asks, each summed with Kahan's compensation; r_lo
+// enters at the end, sin(r + r_lo) = sin r + r_lo cos r and cos(r + r_lo) = cos r -
 // r_lo sin r, and each result is kept as a pair, the compensation in its low
 // part.
 
@@ -487,16 +794,19 @@ d_internal_math_sin_cos_of_ldbl(
     long double       cos_comp = 0.0L;
     long double       sin_term = r;
     long double       cos_term = 1.0L;
+    // the last term that counts in 113 bits, 64 and 53
+    const int         last     =
+        (LDBL_MANT_DIG > 64) ? 16 : ((LDBL_MANT_DIG > 53) ? 12 : 10);
     int               k        = 1;
     struct dj_internal_math_sin_cos_ldbl result =
         { { 0.0L, 0.0L }, { 0.0L, 0.0L }, 0 };
 
-    for (k = 1; k < 17; ++k)
+    for (k = 1; k <= last; ++k)
     {
-        sin_term = -sin_term * r2sq /
-                   (long double)((2 * k) * ((2 * k) + 1));
-        cos_term = -cos_term * r2sq /
-                   (long double)(((2 * k) - 1) * (2 * k));
+        sin_term = -sin_term *
+                   (r2sq / (long double)((2 * k) * ((2 * k) + 1)));
+        cos_term = -cos_term *
+                   (r2sq / (long double)(((2 * k) - 1) * (2 * k)));
 
         {
             const long double ys = sin_term - sin_comp;
@@ -549,6 +859,185 @@ d_internal_math_trig_ldbl(
     return result;
 }
 
+// d_internal_math_sin_cos_series_ldbl
+//   sin _r and cos _r as pairs, |_r| <= pi/4 (a last place past it does no
+// harm), in the struct's sine and cosine, its quadrant 0: their Taylor series
+// in pairs, z = r^2 - sin r = r (1 + z (-1/6 + z (1/120 + ... + z (1/11! + z
+// q)))) and cos r = 1 + z (-1/2 + z (1/24 + ... + z (1/12! + z q'))), each
+// coefficient's head cut to 32 bits, exact as written, and the rest, q and q'
+// the series' remainders in long double - so that each value is good to
+// some 2^-(P + 28) of itself, past sin_cos_of's, whose terms round in long
+// double.
+D_MATH_FN_KERNEL struct dj_internal_math_sin_cos_ldbl
+d_internal_math_sin_cos_series_ldbl(
+    long double _r
+)
+{
+    // 1/3!, 1/5!, 1/7!, 1/9!, 1/11!: heads of 32 bits, exact as written
+    const struct dj_internal_math_pair_ldbl s3 = d_internal_math_pair_of_ldbl(
+        0.166666666627861559391021728515625L,
+        3.880510727564493815104166666666666666667e-11L);
+    const struct dj_internal_math_pair_ldbl s5 = d_internal_math_pair_of_ldbl(
+        0.00833333333139307796955108642578125L,
+        1.940255363782246907552083333333333333333e-12L);
+    const struct dj_internal_math_pair_ldbl s7 = d_internal_math_pair_of_ldbl(
+        0.0001984126984098111279308795928955078125L,
+        2.887284767533105517190600198412698412698e-15L);
+    const struct dj_internal_math_pair_ldbl s9 = d_internal_math_pair_of_ldbl(
+        0.0000027557319217663689414621330797672271728515625L,
+        6.322201237935988426313618924041694223986e-16L);
+    const struct dj_internal_math_pair_ldbl s11 = d_internal_math_pair_of_ldbl(
+        0.000000025052108380829718470295119914226233959197998046875L,
+        4.612000304756988471215484815854110338567e-18L);
+    // 1/4!, 1/6!, 1/8!, 1/10!, 1/12!: heads of 32 bits, exact as written
+    const struct dj_internal_math_pair_ldbl c4 = d_internal_math_pair_of_ldbl(
+        0.04166666665696538984775543212890625L,
+        9.701276818911234537760416666666666666667e-12L);
+    const struct dj_internal_math_pair_ldbl c6 = d_internal_math_pair_of_ldbl(
+        0.0013888888888686778955161571502685546875L,
+        2.021099337273173862033420138888888888889e-14L);
+    const struct dj_internal_math_pair_ldbl c8 = d_internal_math_pair_of_ldbl(
+        0.0000248015873012263909913599491119384765625L,
+        3.609105959416381896488250248015873015873e-16L);
+    const struct dj_internal_math_pair_ldbl c10 = d_internal_math_pair_of_ldbl(
+        0.00000027557319215443243365371017716825008392333984375L,
+        8.542647287186301507160882260223334848986e-17L);
+    const struct dj_internal_math_pair_ldbl c12 = d_internal_math_pair_of_ldbl(
+        0.000000002087675698113355959861792143783532083034515380859375L,
+        6.734539380592168883366111482198269845941e-19L);
+    const struct dj_internal_math_pair_ldbl r = d_internal_math_pair_of_ldbl(_r,
+                                                                         0.0L);
+    // z = r^2, exactly
+    const struct dj_internal_math_pair_ldbl z =
+        d_internal_math_product_exact_ldbl(_r, _r);
+    struct dj_internal_math_pair_ldbl    sine   = { 0.0L, 0.0L };
+    struct dj_internal_math_pair_ldbl    cosine = { 0.0L, 0.0L };
+    struct dj_internal_math_sin_cos_ldbl result =
+        { { 0.0L, 0.0L }, { 0.0L, 0.0L }, 0 };
+    const int                          last   =
+        (LDBL_MANT_DIG > 64) ? 17 : ((LDBL_MANT_DIG > 53) ? 12 : 11);
+    long double                        q      = 1.0L;
+    long double                        qc     = 1.0L;
+    int                                k      = 0;
+
+    // the remainders: sin's from -1/13!, cos's from -1/14!, each by its
+    // terms' ratios, from the last term that counts in
+    for (k = last; k >= 6; --k)
+    {
+        q = 1.0L - ((z.high / (long double)(((2 * k) + 2) * ((2 * k) + 3))) *
+                    q);
+    }
+
+    for (k = last; k >= 7; --k)
+    {
+        qc = 1.0L - ((z.high / (long double)(((2 * k) + 1) * ((2 * k) + 2))) *
+                     qc);
+    }
+
+    q  = -q / 6227020800.0L;
+    qc = -qc / 87178291200.0L;
+
+    // sin r = r (1 - z (1/3! - z (1/5! - z (1/7! - z (1/9! - z (1/11! +
+    // z q)))))), in pairs
+    sine = d_internal_math_pair_sum_ldbl(
+        s11, d_internal_math_pair_product_ldbl(
+                 z, d_internal_math_pair_of_ldbl(q, 0.0L)));
+    sine = d_internal_math_pair_sum_ldbl(
+        s9, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(sine)));
+    sine = d_internal_math_pair_sum_ldbl(
+        s7, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(sine)));
+    sine = d_internal_math_pair_sum_ldbl(
+        s5, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(sine)));
+    sine = d_internal_math_pair_sum_ldbl(
+        s3, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(sine)));
+    sine = d_internal_math_pair_product_ldbl(
+        z, d_internal_math_pair_negated_ldbl(sine));
+    sine = d_internal_math_pair_sum_ldbl(
+        r, d_internal_math_pair_product_ldbl(r, sine));
+
+    // cos r = 1 - z (1/2 - z (1/4! - z (1/6! - z (1/8! - z (1/10! - z
+    // (1/12! + z q')))))), in pairs
+    cosine = d_internal_math_pair_sum_ldbl(
+        c12, d_internal_math_pair_product_ldbl(
+                 z, d_internal_math_pair_of_ldbl(qc, 0.0L)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        c10, d_internal_math_pair_product_ldbl(
+                 z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        c8, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        c6, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        c4, d_internal_math_pair_product_ldbl(
+                z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        d_internal_math_pair_of_ldbl(0.5L, 0.0L),
+        d_internal_math_pair_product_ldbl(
+            z, d_internal_math_pair_negated_ldbl(cosine)));
+    cosine = d_internal_math_pair_sum_ldbl(
+        d_internal_math_pair_of_ldbl(1.0L, 0.0L),
+        d_internal_math_pair_product_ldbl(
+            z, d_internal_math_pair_negated_ldbl(cosine)));
+
+    result.sine   = sine;
+    result.cosine = cosine;
+
+    return result;
+}
+
+// d_internal_math_sin_cos_angle_ldbl
+//   cos and sin of _q pi/2 + _r + _r_lo as pairs, in the struct's cosine and
+// sine, its quadrant 0: _r finite, reduced by pi/2 (section 1.3) and the
+// remainder's sine and cosine taken by the series above, _q
+// quarter turns added to its quadrant, and _r_lo, below 2^-60 of 1, and the
+// reduction's own low part, to first order, their squares past the pairs'
+// precision.
+D_MATH_FN_KERNEL struct dj_internal_math_sin_cos_ldbl
+d_internal_math_sin_cos_angle_ldbl(
+    long double _r,
+    long double _r_lo,
+    int         _q
+)
+{
+    const struct dj_internal_math_reduced_ldbl reduced =
+        d_internal_math_reduce_ldbl(_r);
+    const struct dj_internal_math_sin_cos_ldbl sc =
+        d_internal_math_sin_cos_series_ldbl(reduced.r);
+    const long double low = reduced.r_lo + _r_lo;
+    const int q = (reduced.quadrant + _q) % 4;
+    // cos: c, -s, -c, s; sin: s, c, -s, -c, by quadrant
+    struct dj_internal_math_pair_ldbl c = ((q % 2) == 0) ? sc.cosine : sc.sine;
+    struct dj_internal_math_pair_ldbl s = ((q % 2) == 0) ? sc.sine : sc.cosine;
+    struct dj_internal_math_sin_cos_ldbl result =
+        { { 0.0L, 0.0L }, { 0.0L, 0.0L }, 0 };
+
+    if ( (q == 1) ||
+         (q == 2) )
+    {
+        c.high = -c.high;
+        c.low  = -c.low;
+    }
+
+    if (q >= 2)
+    {
+        s.high = -s.high;
+        s.low  = -s.low;
+    }
+
+    result.cosine = d_internal_math_two_sum_ldbl(c.high,
+                                               c.low - (low * s.high));
+    result.sine   = d_internal_math_two_sum_ldbl(s.high,
+                                               s.low + (low * c.high));
+
+    return result;
+}
+
 // 1.5    The arc-tangent of the unit interval
 //------------------------------------------------------------------------------
 // q pi/2 + atan u or q pi/2 - atan u, for u in [0, 1] given as a pair and q
@@ -558,11 +1047,14 @@ d_internal_math_trig_ldbl(
 // reduced by the nearest of 0, 1/4, 1/2, 3/4 and 1, c: atan u = atan c +
 // atan t, t = (u - c) / (1 + c u), |t| <= 1/8, carried as t + t_lo (u - c
 // exact by Sterbenz's lemma, the quotient's residual by Dekker's product).
-// atan t = t - t^3/3 + t^5/5 - ..., to its 24th term, past a quad's
-// precision; atan c and pi/2 are each held as a head of at most 32 bits,
-// exact as written, and the rest; and the heads and t are summed exactly -
-// q pi/2 + atan c is exact for each q - so that only the last addition
-// rounds, and what it rounds off is kept.
+// atan t = t - t z (1/3 - z (1/5 - z (1/7 - z (1/9 - z q)))), z = t^2, its
+// first terms in pairs, each coefficient a head of 32 bits, exact as written,
+// and the rest; q = 1/11 - z/13 + ... in long double, as z^5 puts its error
+// below 2^-33 of t's last place. atan c and pi/2 are such heads and rests too,
+// and the heads are summed exactly, so that the angle is good to some
+// 2^-(P + 30) of itself, P long double's precision: a family's value is the
+// correctly rounded one, and so the same whatever long double is, by the last
+// phase where the angle lies as near a midpoint (S811, S816).
 
 // d_internal_math_ratio_ldbl
 //   (_n_hi + _n_lo) / (_d_hi + _d_lo) as high + low, for 0 <= _n <= _d,
@@ -612,7 +1104,7 @@ d_internal_math_ratio_ldbl(
 //   _quarters pi/2 + atan(_u), or _quarters pi/2 - atan(_u) when _minus is
 // true, as high + low, for _u = _u_hi + _u_lo in [0, 1] and _quarters 0, 1
 // or 2.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_atan_reduced_ldbl(
     long double _u_hi,
     long double _u_lo,
@@ -658,45 +1150,64 @@ d_internal_math_atan_reduced_ldbl(
     }
 
     {
-        // t = (u - c) / (1 + c u): the numerator exact, the denominator as
-        // a pair, the quotient with its residual
-        const long double num  = _u_hi - c;
-        const struct dj_internal_math_pair_ldbl cu =
-            d_internal_math_product_exact_ldbl(c, _u_hi);
-        const struct dj_internal_math_pair_ldbl den =
-            d_internal_math_two_sum_ldbl(1.0L, cu.high);
-        const long double den_lo = den.low + (cu.low + (c * _u_lo));
-        const long double t_hi   = num / den.high;
-        const struct dj_internal_math_pair_ldbl td =
-            d_internal_math_product_exact_ldbl(t_hi, den.high);
-        const long double t_lo   = ( ((num - td.high) - td.low) +
-                                     (_u_lo - (t_hi * den_lo)) ) / den.high;
-        const long double z      = t_hi * t_hi;
-        long double       h      = 0.0L;
-        int               j      = 0;
+        // t = (u - c) / (1 + c u) as a pair, u - c's head exact
+        const struct dj_internal_math_pair_ldbl t =
+            d_internal_math_pair_quotient_ldbl(
+                d_internal_math_two_sum_ldbl(_u_hi - c, _u_lo),
+                d_internal_math_pair_sum_ldbl(
+                    d_internal_math_pair_of_ldbl(1.0L, 0.0L),
+                    d_internal_math_pair_product_ldbl(
+                        d_internal_math_pair_of_ldbl(c, 0.0L),
+                        d_internal_math_pair_of_ldbl(_u_hi, _u_lo))));
+        const struct dj_internal_math_pair_ldbl z =
+            d_internal_math_pair_product_ldbl(t, t);
+        // 1/3, 1/5, 1/7 and 1/9: heads of 32 bits, exact as written
+        const struct dj_internal_math_pair_ldbl a[4] = {
+            { 0.33333333325572311878204345703125L,
+              7.761021455128987630208333333333333333333e-11L },
+            { 0.19999999995343387126922607421875L,
+              4.656612873077392578125e-11L },
+            { 0.142857142840512096881866455078125L,
+              1.663076026099068777901785714285714285714e-11L },
+            { 0.11111111109494231641292572021484375L,
+              1.616879469818539089626736111111111111111e-11L } };
+        struct dj_internal_math_pair_ldbl s = { 0.0L, 0.0L };
+        long double                     q = 0.0L;
+        int                             j = 0;
 
-        // -1/3 + z/5 - z^2/7 + ..., from its 24th term in
-        for (j = 24; j >= 1; --j)
+        // 1/11 - z/13 + z^2/15 - ..., from the last term that counts in
+        for (j = (LDBL_MANT_DIG > 64) ? 22 : ((LDBL_MANT_DIG > 53) ? 14 : 13);
+             j >= 5; --j)
         {
-            h = ((((j % 2) != 0) ? -1.0L : 1.0L) /
-                 (long double)((2 * j) + 1)) +
-                (z * h);
+            q = (1.0L / (long double)((2 * j) + 1)) - (z.high * q);
         }
 
-        {
-            // atan t - t
-            const long double tail = (t_hi * z) * h;
-            // q pi/2 +- atan c is exact, and so is its sum with +-t; then
-            // the small parts below them
-            const struct dj_internal_math_pair_ldbl head =
-                d_internal_math_two_sum_ldbl(base_hi + (sign * at_hi),
-                                           sign * t_hi);
-            const long double lesser = head.low +
-                                       ( (base_lo + (sign * at_lo)) +
-                                         (sign * (t_lo + tail)) );
+        // 1/9 - z q, then 1/7 - z (...) down to 1/3, in pairs
+        s.high = -q;
 
-            return d_internal_math_two_sum_ldbl(head.high, lesser);
+        for (j = 3; j >= 0; --j)
+        {
+            s = d_internal_math_pair_sum_ldbl(
+                a[j], d_internal_math_pair_product_ldbl(z, s));
+
+            if (j > 0)
+            {
+                s.high = -s.high;
+                s.low  = -s.low;
+            }
         }
+
+        // atan t = t - t z (...), then q pi/2 +- atan c, whose heads' sum is
+        // exact, and +-atan t
+        s = d_internal_math_pair_product_ldbl(
+            d_internal_math_pair_product_ldbl(t, z), s);
+        s = d_internal_math_pair_sum_ldbl(
+            t, d_internal_math_pair_of_ldbl(-s.high, -s.low));
+
+        return d_internal_math_pair_sum_ldbl(
+            d_internal_math_two_sum_ldbl(base_hi + (sign * at_hi),
+                                       base_lo + (sign * at_lo)),
+            d_internal_math_pair_of_ldbl(sign * s.high, sign * s.low));
     }
 }
 
@@ -755,7 +1266,7 @@ d_internal_math_cathetus_ldbl(
 
 // d_internal_math_asin_of_ldbl
 //   asin(_x) as high + low, for -1 <= _x <= 1.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_asin_of_ldbl(
     long double _x
 )
@@ -792,7 +1303,7 @@ d_internal_math_asin_of_ldbl(
 
 // d_internal_math_acos_of_ldbl
 //   acos(_x) as high + low, for -1 <= _x <= 1.
-D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
 d_internal_math_acos_of_ldbl(
     long double _x
 )
@@ -825,8 +1336,8 @@ d_internal_math_acos_of_ldbl(
 }
 """
 
-# the pair each family's square root settles its last bit with; the long
-# double family's is section 1's, which the kernels use too
+# the pair each family's square root settles its last bit with; the double and
+# the long double family's are section 1's, which the kernels use too
 ELEMENTARY_PAIR = r"""// dj_internal_math_@S@_pair
 //   struct: a value as an unevaluated sum, high + low, the low part below the
 // high part's rounding.
@@ -835,6 +1346,9 @@ struct dj_internal_math_@S@_pair
     @T@ high;
     @T@ low;
 };
+"""
+
+ELEMENTARY_PAIR_D = r"""// dj_internal_math_pair_dbl is section 1's (1.7), which the kernels share.
 """
 
 ELEMENTARY_PAIR_LD = r"""// dj_internal_math_pair_ldbl is section 1's (1.1), which the kernels share.
@@ -862,6 +1376,7 @@ d_internal_math_@S@_nan(void)
 #endif
 }
 
+@WORK{@
 // d_internal_math_@S@_round_pair
 //   a kernel's _hi + _lo rounded once to the family's type: _hi is the sum
 // rounded to long double, and converting it rounds again, which is the same
@@ -869,7 +1384,7 @@ d_internal_math_@S@_nan(void)
 // first rounding having landed on the midpoint, as it does for log(1 - 2^-52)
 // and exp(2^-53) - and then _lo's sign decides. A finite _hi past the
 // type's range is an infinity, but for the midpoint above the largest finite
-// value with the sum below it, which rounds there. A long double is _hi.
+// value with the sum below it, which rounds there. As wide a value is _hi.
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_math_@S@_round_pair(
     long double _hi,
@@ -887,11 +1402,12 @@ d_internal_math_@S@_round_pair(
          (_hi <= LDBL_MAX) &&
          (_hi >= -LDBL_MAX) )
     {
-        const long double gap = (long double)@MAX@ -
-                                (long double)d_math_@S@_next_down(@MAX@);
-        const long double mid = (nearest > (@T@)0) ?
-                                    ((long double)@MAX@ + (gap / 2.0L)) :
-                                    (-(long double)@MAX@ - (gap / 2.0L));
+        const long double below =
+            (long double)d_math_@S@_next_down(@MAX@);
+        const long double gap   = (long double)@MAX@ - below;
+        const long double mid   = (nearest > (@T@)0)
+            ? ((long double)@MAX@ + (gap / 2.0L))
+            : (-(long double)@MAX@ - (gap / 2.0L));
 
         // the midpoint above it, the sum below: the largest finite value
         if ( (_hi == mid) &&
@@ -904,32 +1420,26 @@ d_internal_math_@S@_round_pair(
     }
 @}OVERFLOW@
 
-    // _hi rounded down to nearest, from the midpoint, and the sum lies above it
-    if ( (rest > 0.0L) &&
-         (_lo > 0.0L) )
+    // the sum on _hi's side away from nearest: where _hi is the midpoint, the
+    // value of the type as far on that side, exactly
+    if ( ( (rest > 0.0L) &&
+           (_lo > 0.0L) )  ||
+         ( (rest < 0.0L) &&
+           (_lo < 0.0L) ) )
     {
-        const @T@ up = d_math_@S@_next_up(nearest);
+        const long double other = _hi + rest;
 
-        if ((rest + rest) == ((long double)up - (long double)nearest))
+        if ( (other <= @MAX@)  &&
+             (other >= -@MAX@) &&
+             ((long double)(@T@)other == other) )
         {
-            return up;
-        }
-    }
-
-    // _hi rounded up to nearest, from the midpoint, and the sum lies below it
-    if ( (rest < 0.0L) &&
-         (_lo < 0.0L) )
-    {
-        const @T@ down = d_math_@S@_next_down(nearest);
-
-        if ((rest + rest) == ((long double)down - (long double)nearest))
-        {
-            return down;
+            return (@T@)other;
         }
     }
 
     return nearest;
 }
+@}WORK@
 
 // d_internal_math_@S@_abs
 //   |_x| by comparison, as the C++ headers took it (a -0 stays -0); a
@@ -1565,16 +2075,17 @@ d_math_@S@_sqrt(
     return root;
 }
 
+@WORK{@
 // @SECTION@.3    Arc-sine and arc-cosine
 //------------------------------------------------------------------------------
 // asin_c and acos_c are pure arithmetic, constant expressions from C++14: the
-// kernels' pairs (section 1.6) rounded once to the family - the correctly
-// rounded value but where the exact one lies within the kernels' error of a
-// midpoint, and so within an ulp of asin and acos, which are the C library's.
+// kernels' pairs (section 1.6) rounded once to the family, or where that leaves
+// a doubt worked out in 256 bits (S816): the correctly rounded value, and so
+// within an ulp of asin and acos, which are the C library's.
 // A value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps
 // a zero's sign, and acos(1) is +0.
 
-D_CONSTEXPR_CPP14_INLINE @T@
+D_MATH_FN_KERNEL @T@
 d_math_@S@_asin_c(
     @T@ _x
 )
@@ -1597,7 +2108,8 @@ d_math_@S@_asin_c(
         const struct dj_internal_math_pair_ldbl result =
             d_internal_math_asin_of_ldbl((long double)_x);
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        return d_internal_math_@S@_settled(result, D_INTERNAL_MATH_BIG_ASIN,
+                                           (long double)_x, 0.0L);
     }
 }
 
@@ -1613,7 +2125,7 @@ d_math_@S@_asin(
 #endif
 }
 
-D_CONSTEXPR_CPP14_INLINE @T@
+D_MATH_FN_KERNEL @T@
 d_math_@S@_acos_c(
     @T@ _x
 )
@@ -1629,7 +2141,8 @@ d_math_@S@_acos_c(
         const struct dj_internal_math_pair_ldbl result =
             d_internal_math_acos_of_ldbl((long double)_x);
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        return d_internal_math_@S@_settled(result, D_INTERNAL_MATH_BIG_ACOS,
+                                           (long double)_x, 0.0L);
     }
 }
 
@@ -1649,9 +2162,9 @@ d_math_@S@_acos(
 //------------------------------------------------------------------------------
 // sin_c and cos_c are pure arithmetic, constant expressions from C++14, at
 // every finite argument: the kernel's pair (section 1.4) - the argument
-// reduced exactly, however large - rounded once to the family: the correctly
-// rounded value but where the exact one lies within the kernel's error of a
-// midpoint, and so within an ulp of sin and cos, which are the C library's.
+// reduced exactly, however large - rounded once to the family, or where that
+// leaves a doubt worked out in 256 bits (S816): the correctly rounded value, and
+// so within an ulp of sin and cos, which are the C library's.
 // NaN and an infinity give NaN; -0 stays -0 for sin.
 
 D_CONSTEXPR_CPP14_INLINE @T@
@@ -1673,10 +2186,25 @@ d_math_@S@_sin_c(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_trig_ldbl((long double)_x, false);
+        const long double x = (long double)_x;
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (@P@ < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_trig_ldbl(x, false);
+
+            if (d_internal_math_@S@_suffices(quick, 1.0L))
+            {
+                return d_internal_math_@S@_round_pair(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_@S@_settled(
+            d_internal_math_sin_cos_angle_ldbl(x, 0.0L, 0).sine,
+            D_INTERNAL_MATH_BIG_SIN, x, 0.0L);
     }
 }
 
@@ -1693,10 +2221,25 @@ d_math_@S@_cos_c(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_trig_ldbl((long double)_x, true);
+        const long double x = (long double)_x;
 
-        return d_internal_math_@S@_round_pair(result.high, result.low);
+        // the quick kernel's, to 2^-(P + 1), nearly always enough where the
+        // family is narrower than long double, and else the accurate one's
+        if ( (@P@ < LDBL_MANT_DIG) ||
+             (D_CFG_MATH_LAST_PHASE == D_CFG_MATH_LAST_PHASE_NEVER) )
+        {
+            const struct dj_internal_math_pair_ldbl quick =
+                d_internal_math_trig_ldbl(x, true);
+
+            if (d_internal_math_@S@_suffices(quick, 1.0L))
+            {
+                return d_internal_math_@S@_round_pair(quick.high, quick.low);
+            }
+        }
+
+        return d_internal_math_@S@_settled(
+            d_internal_math_sin_cos_angle_ldbl(x, 0.0L, 0).cosine,
+            D_INTERNAL_MATH_BIG_COS, x, 0.0L);
     }
 }
 
@@ -1723,6 +2266,7 @@ d_math_@S@_cos(
     return @CCOS@(_x);
 #endif
 }
+@}WORK@
 """
 
 ELEMENTARY_D_SINCOS = r"""// 3.4    Sine and cosine
@@ -1738,14 +2282,19 @@ ELEMENTARY_HEAD = r"""
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KERNELS (long double)
-    -------------------------
-    1.  Exact sums and products
+1.  THE KERNELS (long double and double)
+    ------------------------------------
+    1.  Exact sums and products, and pairs
     2.  The digits of 2/pi
     3.  Reduction by pi/2
     4.  Sine and cosine of the reduced argument
     5.  The arc-tangent of the unit interval
     6.  Arc-sine and arc-cosine
+    7.  Exact sums and products, and pairs, in double
+    8.  Reduction by pi/2, in double
+    9.  Sine and cosine of the reduced argument, in double
+    10. The arc-tangent of the unit interval, in double
+    11. Arc-sine and arc-cosine, in double
 2.  THE FLOAT FAMILY (_f)
     ---------------------
     1.  Internal helpers
@@ -1778,6 +2327,7 @@ TABLE OF CONTENTS
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MAX_EXP, LDBL_EPSILON
 #include <math.h>            // sqrtf ... cosl, HUGE_VAL, NAN
 // djinterp
+#include "./big_functions.h" // d_internal_math_settled_*
 #include "./float_order.h"   // d_math_next_up_*,
                              // d_internal_math_binade_of_*
 #include "./math_common.h"   // D_CONSTEXPR_CPP14_INLINE
@@ -1821,27 +2371,43 @@ def elementary():
         "math_common.h's D_CFG_MATH_LIBRARY, never at run time; in C++ it is the",
         "pure one in a constant evaluation wherever the compiler can tell one.",
         "sqrt_c is correctly rounded, so the two square roots agree bit for bit.",
-        "asin_c, acos_c, sin_c and cos_c are computed once, in long double, as",
-        "exact pairs - the sine's argument reduced by pi/2 exactly, however large",
-        "- and rounded once to the family, within an ulp of the library's. The",
-        "double family's sine and cosine are circular.h's, correctly rounded in",
-        "doubles (chunk 71).",
+        "asin_c, acos_c, sin_c and cos_c are computed as exact pairs, float's and",
+        "double's of doubles and long double's of long doubles, by one text",
+        "(S833) - the sine's argument reduced by pi/2 exactly, however large -",
+        "and rounded once to the family; where a pair leaves in doubt which of",
+        "two values is the nearer, they are worked out again in 256 bits",
+        "(precision/big_functions.h): so each is the correctly rounded value, the",
+        "same bits whatever long double is, MSVC's double or a quad's 113 bits",
+        "(S811, S816), and within an ulp of the library's. The double family's",
+        "sine and cosine are circular.h's, correctly rounded in doubles (chunk",
+        "71).",
     ]
-    text = banner("elementary.h", lines, DATE, "2026.12.03")
+    text = banner("elementary.h", lines, DATE, "2026.12.25")
     text += "\n" + ELEMENTARY_HEAD
     text += ELEMENTARY_KERNELS.replace("@TWO_OVER_PI@", two_over_pi_literal()) \
                               .replace("@DIGITS@", str(TWO_OVER_PI_DIGITS)) \
                               .replace("@BITS@", "{:,}".format(24 * TWO_OVER_PI_DIGITS))
+    # the same in double, but the digits of 2/pi, which both read (S833)
+    pairs, digits, rest = [ELEMENTARY_KERNELS.index(h) for h in
+                           ("// 1.1    ", "// 1.2    ", "// 1.3    ")]
+    twice = in_sections(
+        ELEMENTARY_KERNELS[pairs:digits] + ELEMENTARY_KERNELS[rest:],
+        {1: 7, 3: 8, 4: 9, 5: 10, 6: 11})
+    # the pairs of doubles themselves serve every target
+    alone = twice.index("// 1.8    ")
+    text += "\n\n" + twice[:alone] + where_narrow(twice[alone:])
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()
         body = ELEMENTARY_TEMPLATE.replace("@SECTION@", str(i + 2)).replace("@UPPER@", upper)
-        body = body.replace("@PAIR@", ELEMENTARY_PAIR_LD if suffix == "ld" else ELEMENTARY_PAIR)
+        body = body.replace("@PAIR@", {"f": ELEMENTARY_PAIR,
+                                       "d": ELEMENTARY_PAIR_D,
+                                       "ld": ELEMENTARY_PAIR_LD}[suffix])
         # the double family's sine and cosine are circular.h's, correctly
         # rounded in doubles on its reduction (chunk 71): the section's
         # functions give way to a word on where they are
         if suffix == "d":
             cut = body.index("// 3.4    Sine and cosine")
-            body = body[:cut] + ELEMENTARY_D_SINCOS
+            body = body[:cut] + "@}WORK@\n" + ELEMENTARY_D_SINCOS
         # round_pair's overflow: a long double is _hi itself, never past its
         # range where _hi is not, so its family has no such branch
         if suffix == "ld":

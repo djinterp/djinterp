@@ -6,15 +6,14 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_monoid_tests_run.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./sort_monoid_tests.hpp"  // corresponding header
 // std
 #include <functional>   // std::less, std::greater
-#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
+#include <type_traits>  // std::is_same, std::is_convertible
 #include <vector>       // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_monoid_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -183,8 +182,7 @@ tests_sort_monoid_run_value_semantics()
                      std::less<int>(),
                      true);
     DIntRun  copy(original);
-    DIntRun  assigned;
-    DIntRun* self;
+    DIntRun assigned;
 
     //   DSortedRun is a value type - the header calls it a newtype over a
     // vector.  A copy is independent of its source, which is what makes the
@@ -216,7 +214,7 @@ tests_sort_monoid_run_value_semantics()
 
     //   Self-assignment is safe.  Routed through a pointer so the compiler
     // does not simply diagnose it and elide the case being tested.
-    self = &original;
+    DIntRun* self = &original;
 
     original = *self;
 

@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -78,7 +78,8 @@ PATCH; 0 when the text does not start with a digit, and missing parts read as
 a garbled string can neither overflow nor carry into the next part.
 */
 static
-unsigned long d_internal_mariadb_parse_version(
+unsigned long
+d_internal_mariadb_parse_version(
     const char* _text
 )
 {
@@ -118,7 +119,8 @@ that would not believe a major version past 5; libmysqlclient passes it on,
 so the string is read past it here.
 */
 static
-void d_internal_mariadb_describe(
+void
+d_internal_mariadb_describe(
     struct dj_mariadb* _db
 )
 {
@@ -134,9 +136,12 @@ void d_internal_mariadb_describe(
         return;
     }
 
-    const bool        mariadb = (strstr(info, "MariaDB") != NULL);
+    const bool        mariadb = (strstr(info,
+                                        "MariaDB") != NULL);
     const char* const text    = ( (mariadb) &&
-                                  (strncmp(info, "5.5.5-", 6u) == 0) )
+                                  (strncmp(info,
+                                           "5.5.5-",
+                                           6u) == 0) )
                                     ? (info + 6)
                                     : info;
 
@@ -154,7 +159,8 @@ has: kept for a reset, which returns the session to it. A name too long to
 keep is kept as none, which a reset reads as different from any.
 */
 static
-void d_internal_mariadb_note_charset(
+void
+d_internal_mariadb_note_charset(
     struct dj_mariadb* _db
 )
 {
@@ -164,7 +170,9 @@ void d_internal_mariadb_note_charset(
     // the name, where it fits
     if (length < sizeof(_db->charset))
     {
-        memcpy(_db->charset, (name) ? name : "", length);
+        memcpy(_db->charset,
+               (name) ? name : "",
+               length);
     }
 
     _db->charset[(length < sizeof(_db->charset)) ? length : 0u] = '\0';
@@ -178,7 +186,8 @@ d_internal_mariadb_wrap
 version, and the character set its session began with, at once.
 */
 static
-struct dj_mariadb* d_internal_mariadb_wrap(
+struct dj_mariadb*
+d_internal_mariadb_wrap(
     MYSQL* _native,
     bool   _owned
 )
@@ -219,7 +228,8 @@ terminated, one after another in one block: what the client ran once
 connected, and a reset runs again.
 */
 static
-bool d_internal_mariadb_keep_init_commands(
+bool
+d_internal_mariadb_keep_init_commands(
     struct dj_mariadb*               _db,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count
@@ -261,7 +271,8 @@ MYSQL_SET_CHARSET_NAME gives, which replaces the layer's as the client
 applies the settings after it.
 */
 static
-bool d_internal_mariadb_names_charset(
+bool
+d_internal_mariadb_names_charset(
     const struct dj_mariadb_setting* _settings,
     size_t                           _count
 )
@@ -297,7 +308,8 @@ d_internal_mariadb_named_charset
 NAMES; "" for none.
 */
 static
-const char* d_internal_mariadb_named_charset(
+const char*
+d_internal_mariadb_named_charset(
     const struct dj_mariadb* _db
 )
 {
@@ -314,7 +326,8 @@ d_internal_mariadb_refused
 error number; that is read as the unknown error.
 */
 static
-int d_internal_mariadb_refused(
+int
+d_internal_mariadb_refused(
     MYSQL* _native
 )
 {
@@ -327,7 +340,8 @@ d_internal_mariadb_configure
   An unknown character set is reported by the connect itself.
 */
 static
-int d_internal_mariadb_configure(
+int
+d_internal_mariadb_configure(
     MYSQL* _native
 )
 {
@@ -335,11 +349,27 @@ int d_internal_mariadb_configure(
     unsigned int      local_infile = 0u;
     const char* const charset      = D_INTERNAL_MARIADB_CHARSET;
 
-    // the timeout, LOAD DATA LOCAL off, and the character set if named
-    if ( (mysql_options(_native, MYSQL_OPT_CONNECT_TIMEOUT, &timeout) != 0)   ||
-         (mysql_options(_native, MYSQL_OPT_LOCAL_INFILE, &local_infile) != 0) ||
-         ( (charset[0] != '\0') &&
-           (mysql_options(_native, MYSQL_SET_CHARSET_NAME, charset) != 0) ) )
+    // the timeout
+    if (mysql_options(_native,
+                      MYSQL_OPT_CONNECT_TIMEOUT,
+                      &timeout) != 0)
+    {
+        return d_internal_mariadb_refused(_native);
+    }
+
+    // LOAD DATA LOCAL off
+    if (mysql_options(_native,
+                      MYSQL_OPT_LOCAL_INFILE,
+                      &local_infile) != 0)
+    {
+        return d_internal_mariadb_refused(_native);
+    }
+
+    // the character set, if one is named
+    if ( (charset[0] != '\0') &&
+         (mysql_options(_native,
+                        MYSQL_SET_CHARSET_NAME,
+                        charset) != 0) )
     {
         return d_internal_mariadb_refused(_native);
     }
@@ -354,7 +384,8 @@ d_internal_mariadb_ssl_mode
   libmysqlclient's own modes, one for one.
 */
 static
-int d_internal_mariadb_ssl_mode(
+int
+d_internal_mariadb_ssl_mode(
     MYSQL*        _native,
     unsigned long _mode
 )
@@ -374,7 +405,9 @@ int d_internal_mariadb_ssl_mode(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return (mysql_options(_native, MYSQL_OPT_SSL_MODE, &modes[_mode]) == 0)
+    return (mysql_options(_native,
+                          MYSQL_OPT_SSL_MODE,
+                          &modes[_mode]) == 0)
                ? 0
                : d_internal_mariadb_refused(_native);
 }
@@ -392,13 +425,16 @@ int d_internal_mariadb_ssl_mode(
  * @return 0, or the client's refusal.
  */
 static
-int d_internal_mariadb_tls_switches(
+int
+d_internal_mariadb_tls_switches(
     MYSQL*                   _native,
     dj_internal_mariadb_flag _enforce,
     dj_internal_mariadb_flag _verify
 )
 {
-    return ( (mysql_options(_native, MYSQL_OPT_SSL_ENFORCE, &_enforce) ==
+    return ( (mysql_options(_native,
+                            MYSQL_OPT_SSL_ENFORCE,
+                            &_enforce) ==
               0) &&
              (mysql_options(_native,
                             MYSQL_OPT_SSL_VERIFY_SERVER_CERT,
@@ -418,7 +454,8 @@ each means the same with either. With TLS on and the check off, either
 connects without TLS to a server that has none: the layer's PREFERRED.
 */
 static
-int d_internal_mariadb_ssl_mode(
+int
+d_internal_mariadb_ssl_mode(
     MYSQL*        _native,
     unsigned long _mode
 )
@@ -426,19 +463,27 @@ int d_internal_mariadb_ssl_mode(
     switch (_mode)
     {
         case D_MARIADB_SSL_PREFERRED:
-            return d_internal_mariadb_tls_switches(_native, 1, 0);
+            return d_internal_mariadb_tls_switches(_native,
+                                                   1,
+                                                   0);
 
         case D_MARIADB_SSL_DISABLED:
-            return d_internal_mariadb_tls_switches(_native, 0, 0);
+            return d_internal_mariadb_tls_switches(_native,
+                                                   0,
+                                                   0);
 
         case D_MARIADB_SSL_REQUIRED:
-            return d_internal_mariadb_tls_switches(_native, 1, 0);
+            return d_internal_mariadb_tls_switches(_native,
+                                                   1,
+                                                   0);
 
         case D_MARIADB_SSL_VERIFY_CA:
             return D_DB_UNSUPPORTED;
 
         case D_MARIADB_SSL_VERIFY_IDENTITY:
-            return d_internal_mariadb_tls_switches(_native, 1, 1);
+            return d_internal_mariadb_tls_switches(_native,
+                                                   1,
+                                                   1);
 
         default:
             break;
@@ -455,7 +500,8 @@ d_internal_mariadb_ssl_mode
 only its default can be had.
 */
 static
-int d_internal_mariadb_ssl_mode(
+int
+d_internal_mariadb_ssl_mode(
     MYSQL*        _native,
     unsigned long _mode
 )
@@ -482,7 +528,8 @@ d_internal_mariadb_max_packet
 client's own.
 */
 static
-int d_internal_mariadb_max_packet(
+int
+d_internal_mariadb_max_packet(
     MYSQL*        _native,
     unsigned long _bytes
 )
@@ -500,7 +547,9 @@ int d_internal_mariadb_max_packet(
 #endif  // D_INTERNAL_MARIADB_MAX_PACKET
 
 #if (D_INTERNAL_MARIADB_MAX_PACKET != 0)
-    return (mysql_options(_native, MYSQL_OPT_MAX_ALLOWED_PACKET, &bytes) == 0)
+    return (mysql_options(_native,
+                          MYSQL_OPT_MAX_ALLOWED_PACKET,
+                          &bytes) == 0)
                ? 0
                : d_internal_mariadb_refused(_native);
 #else
@@ -517,7 +566,8 @@ d_internal_mariadb_tls_text
 libmysqlclient's alone (D_INTERNAL_MARIADB_TLS_CIPHERSUITES).
 */
 static
-int d_internal_mariadb_tls_text(
+int
+d_internal_mariadb_tls_text(
     MYSQL*                           _native,
     const struct dj_mariadb_setting* _setting
 )
@@ -533,7 +583,9 @@ int d_internal_mariadb_tls_text(
     if (_setting->name == D_MARIADB_SETTING_TLS_VERSION)
     {
 #if (D_INTERNAL_MARIADB_TLS_VERSION == 1)
-        refused = mysql_options(_native, MYSQL_OPT_TLS_VERSION, _setting->text);
+        refused = mysql_options(_native,
+                                MYSQL_OPT_TLS_VERSION,
+                                _setting->text);
 #elif (D_INTERNAL_MARIADB_TLS_VERSION == 2)
         refused = mysql_options(_native,
                                 MARIADB_OPT_TLS_VERSION,
@@ -562,7 +614,8 @@ d_internal_mariadb_cleartext
 clients have nothing to switch.
 */
 static
-int d_internal_mariadb_cleartext(
+int
+d_internal_mariadb_cleartext(
     MYSQL*        _native,
     unsigned long _allowed
 )
@@ -591,7 +644,8 @@ Connector/C asks whatever it is told, so it can only be allowed to; and
 libmysqlclient before 8.0.3 never asks, so it can only be forbidden to.
 */
 static
-int d_internal_mariadb_public_key_ask(
+int
+d_internal_mariadb_public_key_ask(
     MYSQL*        _native,
     unsigned long _allowed
 )
@@ -650,7 +704,8 @@ and an option the client numbers, a text and a value: each checked as
 d_internal_mariadb_set says, then given to the client.
 */
 static
-int d_internal_mariadb_set_text(
+int
+d_internal_mariadb_set_text(
     MYSQL*                           _native,
     const struct dj_mariadb_setting* _setting,
     enum mysql_option                _option
@@ -672,7 +727,9 @@ int d_internal_mariadb_set_text(
                 return D_DB_INVALID_ARGUMENT;
             }
 
-            refused = mysql_options(_native, _option, _setting->text);
+            refused = mysql_options(_native,
+                                    _option,
+                                    _setting->text);
             break;
 
         case D_MARIADB_SETTING_CHARSET:
@@ -683,7 +740,9 @@ int d_internal_mariadb_set_text(
                 return D_DB_INVALID_ARGUMENT;
             }
 
-            refused = mysql_options(_native, _option, _setting->text);
+            refused = mysql_options(_native,
+                                    _option,
+                                    _setting->text);
             break;
 
         case D_MARIADB_SETTING_CONNECT_ATTRIBUTE:
@@ -728,7 +787,8 @@ d_mariadb_exec_script alone, and runs one statement at a time otherwise. A
 mode that insists on TLS sets `_tls`, for the check once connected.
 */
 static
-int d_internal_mariadb_set(
+int
+d_internal_mariadb_set(
     MYSQL*                           _native,
     const struct dj_mariadb_setting* _setting,
     unsigned long*                   _flags,
@@ -752,7 +812,9 @@ int d_internal_mariadb_set(
             }
 
             number  = (unsigned int)_setting->number;
-            refused = mysql_options(_native, option, &number);
+            refused = mysql_options(_native,
+                                    option,
+                                    &number);
             break;
 
         case D_MARIADB_SETTING_INIT_COMMAND:
@@ -764,23 +826,30 @@ int d_internal_mariadb_set(
         case D_MARIADB_SETTING_CHARSET:
         case D_MARIADB_SETTING_CONNECT_ATTRIBUTE:
         case D_MARIADB_SETTING_NATIVE:
-            return d_internal_mariadb_set_text(_native, _setting, option);
+            return d_internal_mariadb_set_text(_native,
+                                               _setting,
+                                               option);
 
         case D_MARIADB_SETTING_COMPRESS:
             refused = (_setting->number != 0ul)
-                          ? mysql_options(_native, MYSQL_OPT_COMPRESS, NULL)
+                          ? mysql_options(_native,
+                                          MYSQL_OPT_COMPRESS,
+                                          NULL)
                           : 0;
             break;
 
         case D_MARIADB_SETTING_LOCAL_INFILE:
             number  = (_setting->number != 0ul) ? 1u : 0u;
-            refused = mysql_options(_native, MYSQL_OPT_LOCAL_INFILE, &number);
+            refused = mysql_options(_native,
+                                    MYSQL_OPT_LOCAL_INFILE,
+                                    &number);
             break;
 
         case D_MARIADB_SETTING_SSL_MODE:
             *_tls = (_setting->number >= (unsigned long)D_MARIADB_SSL_REQUIRED);
 
-            return d_internal_mariadb_ssl_mode(_native, _setting->number);
+            return d_internal_mariadb_ssl_mode(_native,
+                                               _setting->number);
 
         case D_MARIADB_SETTING_CLIENT_FLAGS:
             // the one mode the layer keeps for itself
@@ -795,14 +864,17 @@ int d_internal_mariadb_set(
             return 0;
 
         case D_MARIADB_SETTING_MAX_PACKET:
-            return d_internal_mariadb_max_packet(_native, _setting->number);
+            return d_internal_mariadb_max_packet(_native,
+                                                 _setting->number);
 
         case D_MARIADB_SETTING_TLS_VERSION:
         case D_MARIADB_SETTING_TLS_CIPHERSUITES:
-            return d_internal_mariadb_tls_text(_native, _setting);
+            return d_internal_mariadb_tls_text(_native,
+                                               _setting);
 
         case D_MARIADB_SETTING_CLEARTEXT_PLUGIN:
-            return d_internal_mariadb_cleartext(_native, _setting->number);
+            return d_internal_mariadb_cleartext(_native,
+                                                _setting->number);
 
         case D_MARIADB_SETTING_GET_SERVER_PUBLIC_KEY:
             return d_internal_mariadb_public_key_ask(_native,
@@ -816,6 +888,47 @@ int d_internal_mariadb_set(
 }
 
 /*
+d_internal_mariadb_set_up
+  A connection not yet made, configured as the layer has every one, then each
+setting in its order. The layer's TLS mode is PREFERRED, which a setting may
+change: Connector/C would otherwise use none before 3.4, and insist on it from
+3.4. The flags and `_tls` are d_internal_mariadb_set's.
+*/
+static
+int
+d_internal_mariadb_set_up(
+    MYSQL*                           _native,
+    const struct dj_mariadb_setting* _settings,
+    size_t                           _count,
+    unsigned long*                   _flags,
+    bool*                            _tls
+)
+{
+    int result = d_internal_mariadb_configure(_native);
+
+    if (result == 0)
+    {
+        result =
+            d_internal_mariadb_ssl_mode(_native,
+                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
+    }
+
+    // the settings, in their order, over the defaults
+    for (size_t i = 0u;
+         ( (result == 0) &&
+           (i < _count) );
+         ++i)
+    {
+        result = d_internal_mariadb_set(_native,
+                                        &_settings[i],
+                                        _flags,
+                                        _tls);
+    }
+
+    return result;
+}
+
+/*
 d_internal_mariadb_loses_charset
   libmysqlclient from 8.0 names utf8mb4_0900_ai_ci in its handshake, which
 MariaDB and MySQL before 8.0 do not have: such a server keeps its own
@@ -824,7 +937,8 @@ it has the one asked for, and text in any other character set is mangled.
 With every other pairing the handshake carries it.
 */
 static
-bool d_internal_mariadb_loses_charset(
+bool
+d_internal_mariadb_loses_charset(
     const struct dj_mariadb* _db
 )
 {
@@ -840,17 +954,20 @@ d_internal_mariadb_set_names
 a query, which takes any attributes set for the next one.
 */
 static
-int d_internal_mariadb_set_names(
+int
+d_internal_mariadb_set_names(
     struct dj_mariadb* _db,
     const char*        _charset
 )
 {
-    const int result = (mysql_set_character_set(_db->native, _charset) == 0)
+    const int result = (mysql_set_character_set(_db->native,
+                                                _charset) == 0)
                            ? 0
                            : d_internal_mariadb_refused(_db->native);
 
     d_internal_mariadb_attributes_sent(_db);
-    d_internal_mariadb_replied(_db, (result == 0));
+    d_internal_mariadb_replied(_db,
+                               (result == 0));
 
     return result;
 }
@@ -862,7 +979,8 @@ connected (d_internal_mariadb_loses_charset). A change of user is a
 handshake too, and is settled the same way.
 */
 static
-int d_internal_mariadb_settle_charset(
+int
+d_internal_mariadb_settle_charset(
     struct dj_mariadb* _db,
     const char*        _charset
 )
@@ -876,7 +994,8 @@ int d_internal_mariadb_settle_charset(
         return 0;
     }
 
-    return d_internal_mariadb_set_names(_db, charset);
+    return d_internal_mariadb_set_names(_db,
+                                        charset);
 }
 
 /*
@@ -887,14 +1006,16 @@ handshake gave it unless it lost it; MySQL's returns it to the server's
 global default, whatever the handshake said (seen with 8.0.46).
 */
 static
-bool d_internal_mariadb_reset_keeps(
+bool
+d_internal_mariadb_reset_keeps(
     const struct dj_mariadb* _db,
     const char*              _name
 )
 {
     return ( (_db->flavor != D_MARIADB_FLAVOR_MYSQL)   &&
              (!d_internal_mariadb_loses_charset(_db))  &&
-             (strcmp(_name, _db->charset) == 0) );
+             (strcmp(_name,
+                     _db->charset) == 0) );
 }
 
 /*
@@ -905,7 +1026,8 @@ now, which a program may have changed since. The client's is set again
 wherever the two can differ.
 */
 static
-int d_internal_mariadb_restore_charset(
+int
+d_internal_mariadb_restore_charset(
     struct dj_mariadb* _db
 )
 {
@@ -917,15 +1039,19 @@ int d_internal_mariadb_restore_charset(
     // a character set the client can name, which the session may lack
     if ( (length == 0u)               ||
          (length >= sizeof(current))  ||
-         (d_internal_mariadb_reset_keeps(_db, name)) )
+         (d_internal_mariadb_reset_keeps(_db,
+                                         name)) )
     {
         return 0;
     }
 
     // the client's own copy, which SET NAMES replaces
-    memcpy(current, name, length + 1u);
+    memcpy(current,
+           name,
+           length + 1u);
 
-    return d_internal_mariadb_set_names(_db, current);
+    return d_internal_mariadb_set_names(_db,
+                                        current);
 }
 
 /*
@@ -937,7 +1063,8 @@ mode insisted on and did not get, the numbers the layer returns itself, a
 setting it refused; NULL when memory runs out.
 */
 static
-char* d_internal_mariadb_reason(
+char*
+d_internal_mariadb_reason(
     MYSQL* _native,
     int    _result
 )
@@ -964,7 +1091,9 @@ char* d_internal_mariadb_reason(
     // the copy, where there was memory for it
     if (copy)
     {
-        memcpy(copy, reason, size);
+        memcpy(copy,
+               reason,
+               size);
     }
 
     return copy;
@@ -977,14 +1106,16 @@ init commands its settings gave, its character set settled; on a failure no
 handle, and the connection still the caller's to close.
 */
 static
-int d_internal_mariadb_hold(
+int
+d_internal_mariadb_hold(
     MYSQL*                           _native,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count,
     struct dj_mariadb**              _db
 )
 {
-    *_db = d_internal_mariadb_wrap(_native, true);
+    *_db = d_internal_mariadb_wrap(_native,
+                                   true);
 
     // the handle's memory
     if (!*_db)
@@ -1029,12 +1160,17 @@ int d_internal_mariadb_hold(
 d_mariadb_connect
   d_mariadb_connect_with, with no settings.
 */
-int d_mariadb_connect(
+int
+d_mariadb_connect(
     const struct dj_mariadb_options* _options,
     struct dj_mariadb**              _db
 )
 {
-    return d_mariadb_connect_with(_options, NULL, 0u, _db, NULL);
+    return d_mariadb_connect_with(_options,
+                                  NULL,
+                                  0u,
+                                  _db,
+                                  NULL);
 }
 
 /*
@@ -1045,12 +1181,15 @@ when set and lets go only when set again - to NULL here. libmysqlclient
 frees its own.
 */
 static
-void d_internal_mariadb_close_native(
+void
+d_internal_mariadb_close_native(
     MYSQL* _native
 )
 {
 #if (D_ENV_MYSQL_COMMON_IS_MARIADB)
-    (void)mysql_options(_native, MYSQL_SERVER_PUBLIC_KEY, NULL);
+    (void)mysql_options(_native,
+                        MYSQL_SERVER_PUBLIC_KEY,
+                        NULL);
 #endif  // D_ENV_MYSQL_COMMON_IS_MARIADB
 
     mysql_close(_native);
@@ -1065,7 +1204,8 @@ settings in order - connected, wrapped, and its character set settled, in
 that order; a failure at any step closes what was made, after its error
 number and its reason are read, since closing would lose them.
 */
-int d_mariadb_connect_with(
+int
+d_mariadb_connect_with(
     const struct dj_mariadb_options* _options,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count,
@@ -1110,22 +1250,11 @@ int d_mariadb_connect_with(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    int result = d_internal_mariadb_configure(native);
-
-    // the layer's TLS mode, PREFERRED, which a setting may change: Connector/C
-    // would otherwise use none before 3.4, and insist on it from 3.4
-    if (result == 0)
-    {
-        result =
-            d_internal_mariadb_ssl_mode(native,
-                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
-    }
-
-    // the settings, in their order, over the defaults
-    for (size_t i = 0u; (result == 0) && (i < _count); ++i)
-    {
-        result = d_internal_mariadb_set(native, &_settings[i], &flags, &tls);
-    }
+    int result = d_internal_mariadb_set_up(native,
+                                           _settings,
+                                           _count,
+                                           &flags,
+                                           &tls);
 
     // the connection, then the layer's handle around it
     if ( (result == 0) &&
@@ -1152,7 +1281,10 @@ int d_mariadb_connect_with(
 
     if (result == 0)
     {
-        result = d_internal_mariadb_hold(native, _settings, _count, _db);
+        result = d_internal_mariadb_hold(native,
+                                         _settings,
+                                         _count,
+                                         _db);
     }
 
     // a failure leaves nothing behind but its reason, where it is wanted
@@ -1160,7 +1292,8 @@ int d_mariadb_connect_with(
     {
         if (_message)
         {
-            *_message = d_internal_mariadb_reason(native, result);
+            *_message = d_internal_mariadb_reason(native,
+                                                  result);
         }
 
         d_internal_mariadb_close_native(native);
@@ -1174,7 +1307,8 @@ d_mariadb_adopt
   The connection is wrapped as it is: none of d_mariadb_connect's set-up is
 applied, since the program chose its own.
 */
-int d_mariadb_adopt(
+int
+d_mariadb_adopt(
     void*               _native,
     bool                _owned,
     struct dj_mariadb** _db
@@ -1193,7 +1327,8 @@ int d_mariadb_adopt(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    *_db = d_internal_mariadb_wrap((MYSQL*)_native, _owned);
+    *_db = d_internal_mariadb_wrap((MYSQL*)_native,
+                                   _owned);
 
     return (*_db) ? 0 : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 }
@@ -1211,7 +1346,8 @@ after the connection, which leaves them with nothing to send; on a connection
 the handle does not own they tell the server, as finalizing would. That
 connection is told to drop the attributes, whose values it would point into.
 */
-int d_mariadb_close(
+int
+d_mariadb_close(
     struct dj_mariadb* _db
 )
 {
@@ -1259,7 +1395,8 @@ a reset returns to, and which the servers d_internal_mariadb_loses_charset
 knows of may not have, so it is settled as at connecting - the client's
 current one, which a program may have changed since.
 */
-int d_mariadb_change_user(
+int
+d_mariadb_change_user(
     struct dj_mariadb* _db,
     const char*        _user,
     const char*        _password,
@@ -1277,7 +1414,10 @@ int d_mariadb_change_user(
     // the request itself
     if (result == 0)
     {
-        if (mysql_change_user(_db->native, _user, _password, _database) != 0)
+        if (mysql_change_user(_db->native,
+                              _user,
+                              _password,
+                              _database) != 0)
         {
             result = (mysql_errno(_db->native) != 0u)
                          ? (int)mysql_errno(_db->native)
@@ -1285,7 +1425,8 @@ int d_mariadb_change_user(
         }
 
         d_internal_mariadb_attributes_sent(_db);
-        d_internal_mariadb_replied(_db, (result == 0));
+        d_internal_mariadb_replied(_db,
+                                   (result == 0));
     }
 
     if (result == 0)
@@ -1293,7 +1434,8 @@ int d_mariadb_change_user(
         d_internal_mariadb_note_charset(_db);
 
         result = d_internal_mariadb_settle_charset(
-                     _db, mysql_character_set_name(_db->native));
+                     _db,
+                     mysql_character_set_name(_db->native));
     }
 
     return result;
@@ -1312,7 +1454,8 @@ does not read the reset's reply for the server's status, which would still
 say a transaction is open, so a statement that changes nothing, DO 0, has
 the server send it again.
 */
-int d_mariadb_reset_connection(
+int
+d_mariadb_reset_connection(
     struct dj_mariadb* _db
 )
 {
@@ -1323,7 +1466,8 @@ int d_mariadb_reset_connection(
     }
 
     // a server, or a client, without the command
-    if (!d_mariadb_supports(_db, D_MARIADB_FEATURE_RESET_CONNECTION))
+    if (!d_mariadb_supports(_db,
+                            D_MARIADB_FEATURE_RESET_CONNECTION))
     {
         return D_DB_UNSUPPORTED;
     }
@@ -1355,17 +1499,26 @@ int d_mariadb_reset_connection(
     if ( (result == 0) &&
          (D_INTERNAL_MARIADB_READS_SIMPLE_OK == 0) )
     {
-        result = d_internal_mariadb_send(_db, "DO 0", 4u, NULL);
+        result = d_internal_mariadb_send(_db,
+                                         "DO 0",
+                                         4u,
+                                         NULL);
     }
 
     // the connect's init commands, each a statement of its own
     const char* command = _db->init_commands;
 
-    for (size_t i = 0u; (result == 0) && (i < _db->init_count); ++i)
+    for (size_t i = 0u;
+         ( (result == 0) &&
+           (i < _db->init_count) );
+         ++i)
     {
         const size_t length = strlen(command);
 
-        result   = d_internal_mariadb_send(_db, command, length, NULL);
+        result   = d_internal_mariadb_send(_db,
+                                           command,
+                                           length,
+                                           NULL);
         command += length + 1u;
     }
 
@@ -1387,7 +1540,8 @@ d_mariadb_ping
   The client's ping, which does not reconnect: both clients leave automatic
 reconnection off unless a program turns it on.
 */
-int d_mariadb_ping(
+int
+d_mariadb_ping(
     struct dj_mariadb* _db
 )
 {
@@ -1410,7 +1564,8 @@ int d_mariadb_ping(
                            : (int)mysql_errno(_db->native);
 
     // a ping changes nothing, whatever the client read
-    d_internal_mariadb_replied(_db, false);
+    d_internal_mariadb_replied(_db,
+                               false);
 
     return result;
 }
@@ -1419,7 +1574,8 @@ int d_mariadb_ping(
 d_mariadb_connection_id
   The id the server gave the connection when it connected.
 */
-unsigned long d_mariadb_connection_id(
+unsigned long
+d_mariadb_connection_id(
     const struct dj_mariadb* _db
 )
 {
@@ -1433,7 +1589,8 @@ copy is the caller's. For a failure both clients answer their error message
 rather than the NULL they document, so the error number decides: a command
 clears it when it starts.
 */
-int d_mariadb_server_status(
+int
+d_mariadb_server_status(
     struct dj_mariadb* _db,
     char**             _status
 )
@@ -1458,7 +1615,8 @@ int d_mariadb_server_status(
     const char* const text = mysql_stat(_db->native);
 
     // a reply of text, which carries no changes
-    d_internal_mariadb_replied(_db, false);
+    d_internal_mariadb_replied(_db,
+                               false);
 
     if ( (!text) ||
          (mysql_errno(_db->native) != 0u) )
@@ -1467,8 +1625,12 @@ int d_mariadb_server_status(
     }
 
     // the copy, terminated
-    if ( (!d_internal_db_buffer_append(&copy, text, strlen(text))) ||
-         (!d_internal_db_buffer_append(&copy, "", 1u)) )
+    if ( (!d_internal_db_buffer_append(&copy,
+                                       text,
+                                       strlen(text))) ||
+         (!d_internal_db_buffer_append(&copy,
+                                       "",
+                                       1u)) )
     {
         d_internal_db_buffer_release(&copy);
 
@@ -1486,7 +1648,8 @@ int d_mariadb_server_status(
 d_mariadb_last_insert_id
   As the server reported it with the last statement.
 */
-uint64_t d_mariadb_last_insert_id(
+uint64_t
+d_mariadb_last_insert_id(
     const struct dj_mariadb* _db
 )
 {
@@ -1498,7 +1661,8 @@ d_mariadb_changes
   mysql_affected_rows answers its all-ones value for a failure; no real count
 comes near INT64_MAX.
 */
-int64_t d_mariadb_changes(
+int64_t
+d_mariadb_changes(
     const struct dj_mariadb* _db
 )
 {
@@ -1517,7 +1681,8 @@ int64_t d_mariadb_changes(
 d_mariadb_warning_count
   As the server reported it with the last statement.
 */
-unsigned d_mariadb_warning_count(
+unsigned
+d_mariadb_warning_count(
     const struct dj_mariadb* _db
 )
 {
@@ -1536,7 +1701,8 @@ passes to either. An option a client cannot read back is its 1, which
 libmysqlclient explains with no error at all, so the layer answers on its
 own, and the connection's latest failure is Connector/C's 2054 then.
 */
-int d_mariadb_get_option(
+int
+d_mariadb_get_option(
     const struct dj_mariadb* _db,
     int                      _option,
     void*                    _value
@@ -1562,7 +1728,8 @@ int d_mariadb_get_option(
 d_mariadb_get_option
   A client before mysql_get_option reads nothing back: D_DB_UNSUPPORTED.
 */
-int d_mariadb_get_option(
+int
+d_mariadb_get_option(
     const struct dj_mariadb* _db,
     int                      _option,
     void*                    _value
@@ -1594,7 +1761,8 @@ multi-statement mode must go off is left to the operation, which turns it
 off as a step where the client can - libmysqlclient cannot, and does it
 here, waiting.
 */
-int d_internal_mariadb_tidy(
+int
+d_internal_mariadb_tidy(
     struct dj_mariadb* _db
 )
 {
@@ -1630,7 +1798,8 @@ stage `_stage` begins it, where it is on, and `_stage` + 1 reads its
 answer. Answers D_DB_WAIT, 0 once off - or never on - or the client's
 error number.
 */
-int d_internal_mariadb_mode_off(
+int
+d_internal_mariadb_mode_off(
     struct dj_mariadb*    _db,
     int                   _stage,
     struct dj_db_pending* _pending
@@ -1647,7 +1816,8 @@ int d_internal_mariadb_mode_off(
     // the answer
     if (async->stage == _stage + 1)
     {
-        d_internal_mariadb_replied(_db, false);
+        d_internal_mariadb_replied(_db,
+                                   false);
 
         if (async->ret != 0)
         {
@@ -1666,7 +1836,9 @@ int d_internal_mariadb_mode_off(
                                                 _pending);
 
     // finished at once: its answer
-    return (stepped == 0) ? d_internal_mariadb_mode_off(_db, _stage, _pending)
+    return (stepped == 0) ? d_internal_mariadb_mode_off(_db,
+                                                        _stage,
+                                                        _pending)
                           : stepped;
 }
 
@@ -1678,7 +1850,8 @@ run where the handshake lost it (d_internal_mariadb_loses_charset); 2, that
 run.
 */
 static
-int d_internal_mariadb_connect_advance(
+int
+d_internal_mariadb_connect_advance(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -1689,7 +1862,8 @@ int d_internal_mariadb_connect_advance(
     // past the connect: SET NAMES's run
     if (async->stage >= 2)
     {
-        return d_internal_mariadb_run_async(_db, _pending);
+        return d_internal_mariadb_run_async(_db,
+                                            _pending);
     }
 
     // the connect begun
@@ -1744,7 +1918,9 @@ int d_internal_mariadb_connect_advance(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    memcpy(async->text, "SET NAMES ", sizeof("SET NAMES ") - 1u);
+    memcpy(async->text,
+           "SET NAMES ",
+           sizeof("SET NAMES ") - 1u);
     memcpy(async->text + sizeof("SET NAMES ") - 1u,
            charset,
            strlen(charset) + 1u);
@@ -1752,7 +1928,8 @@ int d_internal_mariadb_connect_advance(
     async->sub    = 0;
     async->stage  = 2;
 
-    return d_internal_mariadb_run_async(_db, _pending);
+    return d_internal_mariadb_run_async(_db,
+                                        _pending);
 }
 
 /*
@@ -1762,7 +1939,8 @@ the client's connection closes, which loses it; then the handle, its record
 and its init commands freed.
 */
 static
-int d_internal_mariadb_connect_failed(
+int
+d_internal_mariadb_connect_failed(
     struct dj_mariadb* _db,
     int                _result,
     char**             _message
@@ -1770,7 +1948,8 @@ int d_internal_mariadb_connect_failed(
 {
     if (_message)
     {
-        *_message = d_internal_mariadb_reason(_db->native, _result);
+        *_message = d_internal_mariadb_reason(_db->native,
+                                              _result);
     }
 
     d_internal_mariadb_close_native(_db->native);
@@ -1790,7 +1969,8 @@ what the connect needs. 0 and the handle; a failure, nothing left behind, the
 reason where wanted.
 */
 static
-int d_internal_mariadb_connect_setup(
+int
+d_internal_mariadb_connect_setup(
     const struct dj_mariadb_options* _options,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count,
@@ -1814,22 +1994,15 @@ int d_internal_mariadb_connect_setup(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    int result = d_internal_mariadb_configure(native);
-
-    if (result == 0)
-    {
-        result =
-            d_internal_mariadb_ssl_mode(native,
-                                        (unsigned long)D_MARIADB_SSL_PREFERRED);
-    }
-
-    for (size_t i = 0u; (result == 0) && (i < _count); ++i)
-    {
-        result = d_internal_mariadb_set(native, &_settings[i], &flags, &tls);
-    }
+    int result = d_internal_mariadb_set_up(native,
+                                           _settings,
+                                           _count,
+                                           &flags,
+                                           &tls);
 
     struct dj_mariadb* const made = (result == 0)
-                                       ? d_internal_mariadb_wrap(native, true)
+                                       ? d_internal_mariadb_wrap(native,
+                                                                 true)
                                        : NULL;
 
     if ( (result == 0) &&
@@ -1842,7 +2015,8 @@ int d_internal_mariadb_connect_setup(
     {
         if (_message)
         {
-            *_message = d_internal_mariadb_reason(native, result);
+            *_message = d_internal_mariadb_reason(native,
+                                                  result);
         }
 
         d_internal_mariadb_close_native(native);
@@ -1854,20 +2028,24 @@ int d_internal_mariadb_connect_setup(
                                                            _count);
 
     struct dj_internal_mariadb_async* const async =
-        (d_internal_mariadb_keep_init_commands(made, _settings, _count))
+        (d_internal_mariadb_keep_init_commands(made,
+                                               _settings,
+                                               _count))
             ? d_internal_mariadb_async_get(made)
             : NULL;
 
     // the copies libmysqlclient reads again each call
-    if ( (!async)                                                      ||
-         (!d_internal_mariadb_keep_text(&async->host, options->host))  ||
-         (!d_internal_mariadb_keep_text(&async->user, options->user))  ||
+    if ( (!async)                                            ||
+         (!d_internal_mariadb_keep_text(&async->host,
+                                        options->host))      ||
+         (!d_internal_mariadb_keep_text(&async->user,
+                                        options->user))      ||
          (!d_internal_mariadb_keep_text(&async->password,
-                                   options->password))                 ||
+                                        options->password))  ||
          (!d_internal_mariadb_keep_text(&async->database,
-                                   options->database))                 ||
+                                        options->database))  ||
          (!d_internal_mariadb_keep_text(&async->socket,
-                                   options->unix_socket)) )
+                                        options->unix_socket)) )
     {
         return d_internal_mariadb_connect_failed(
                    made,
@@ -1885,7 +2063,9 @@ int d_internal_mariadb_connect_setup(
 
     // the connect timeout, which libmysqlclient's calls that do not block
     // leave to the layer
-    if ( (mysql_get_option(native, MYSQL_OPT_CONNECT_TIMEOUT, &timeout) ==
+    if ( (mysql_get_option(native,
+                           MYSQL_OPT_CONNECT_TIMEOUT,
+                           &timeout) ==
           0) &&
          (timeout != 0u) )
     {
@@ -1900,7 +2080,8 @@ int d_internal_mariadb_connect_setup(
 d_mariadb_connect_start
   d_mariadb_connect_with_start, with no settings.
 */
-int d_mariadb_connect_start(
+int
+d_mariadb_connect_start(
     const struct dj_mariadb_options* _options,
     struct dj_mariadb**              _db,
     struct dj_db_pending*            _pending
@@ -1921,7 +2102,8 @@ begun; a connect that fails at once leaves nothing behind. The handle is set
 up before the TLS it would ask for is judged, since only the client, given
 every setting, can say (d_internal_mariadb_tls_blocks_connect).
 */
-int d_mariadb_connect_with_start(
+int
+d_mariadb_connect_with_start(
     const struct dj_mariadb_options* _options,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count,
@@ -1977,7 +2159,9 @@ int d_mariadb_connect_with_start(
     // TLS the client could not carry, refused before the connect asks for it
     if (d_internal_mariadb_tls_blocks_connect(made->native))
     {
-        (void)d_internal_mariadb_connect_failed(made, D_DB_UNSUPPORTED, NULL);
+        (void)d_internal_mariadb_connect_failed(made,
+                                                D_DB_UNSUPPORTED,
+                                                NULL);
 
         if (_message)
         {
@@ -1997,7 +2181,9 @@ int d_mariadb_connect_with_start(
     if ( (result != 0) &&
          (result != D_DB_WAIT) )
     {
-        return d_internal_mariadb_connect_failed(made, result, _message);
+        return d_internal_mariadb_connect_failed(made,
+                                                 result,
+                                                 _message);
     }
 
     *_db = made;
@@ -2009,7 +2195,8 @@ int d_mariadb_connect_with_start(
 d_mariadb_connect_continue
   The connect driven; a failure leaves nothing behind but its reason.
 */
-int d_mariadb_connect_continue(
+int
+d_mariadb_connect_continue(
     struct dj_mariadb**   _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -2032,13 +2219,17 @@ int d_mariadb_connect_continue(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = d_internal_mariadb_drive(*_db, _events, _pending);
+    const int result = d_internal_mariadb_drive(*_db,
+                                                _events,
+                                                _pending);
 
     // a failure leaves nothing behind but its reason
     if ( (result != 0) &&
          (result != D_DB_WAIT) )
     {
-        (void)d_internal_mariadb_connect_failed(*_db, result, _message);
+        (void)d_internal_mariadb_connect_failed(*_db,
+                                                result,
+                                                _message);
         *_db = NULL;
     }
 
@@ -2051,7 +2242,8 @@ d_internal_mariadb_ping_advance
 client read.
 */
 static
-int d_internal_mariadb_ping_advance(
+int
+d_internal_mariadb_ping_advance(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -2074,7 +2266,8 @@ int d_internal_mariadb_ping_advance(
         }
     }
 
-    d_internal_mariadb_replied(_db, false);
+    d_internal_mariadb_replied(_db,
+                               false);
 
     return (async->ret == 0) ? 0 : d_internal_mariadb_refused(_db->native);
 }
@@ -2086,7 +2279,8 @@ drops the client's attributes too; 0 goes on, at stage 4, DO 0, where the
 client did not read the server's status, or else at 6, the init commands.
 */
 static
-int d_internal_mariadb_reset_answer(
+int
+d_internal_mariadb_reset_answer(
     struct dj_mariadb* _db
 )
 {
@@ -2094,7 +2288,8 @@ int d_internal_mariadb_reset_answer(
 
     if (async->ret != 0)
     {
-        d_internal_mariadb_replied(_db, false);
+        d_internal_mariadb_replied(_db,
+                                   false);
 
         return d_internal_mariadb_refused(_db->native);
     }
@@ -2114,7 +2309,8 @@ d_internal_mariadb_init_command
 its turn; or, none left, NULL, the stage then 8.
 */
 static
-const char* d_internal_mariadb_init_command(
+const char*
+d_internal_mariadb_init_command(
     struct dj_mariadb* _db
 )
 {
@@ -2145,7 +2341,8 @@ set is to be set again, the session's able to differ; its name kept for the
 step where it is.
 */
 static
-bool d_internal_mariadb_reset_charset(
+bool
+d_internal_mariadb_reset_charset(
     struct dj_mariadb* _db
 )
 {
@@ -2157,12 +2354,15 @@ bool d_internal_mariadb_reset_charset(
 
     if ( (length == 0u)                      ||
          (length >= sizeof(async->charset))  ||
-         (d_internal_mariadb_reset_keeps(_db, name)) )
+         (d_internal_mariadb_reset_keeps(_db,
+                                         name)) )
     {
         return false;
     }
 
-    memcpy(async->charset, name, length + 1u);
+    memcpy(async->charset,
+           name,
+           length + 1u);
 
     return true;
 }
@@ -2174,7 +2374,8 @@ its text kept, the stage after the current one next. False where memory ran
 out.
 */
 static
-bool d_internal_mariadb_reset_text(
+bool
+d_internal_mariadb_reset_text(
     struct dj_internal_mariadb_async* _async,
     const char*                       _run
 )
@@ -2182,7 +2383,8 @@ bool d_internal_mariadb_reset_text(
     free(_async->text);
     _async->text = NULL;
 
-    if (!d_internal_mariadb_keep_text(&_async->text, _run))
+    if (!d_internal_mariadb_keep_text(&_async->text,
+                                      _run))
     {
         return false;
     }
@@ -2200,16 +2402,41 @@ d_internal_mariadb_reset_end
 which ends the reset.
 */
 static
-int d_internal_mariadb_reset_end(
+int
+d_internal_mariadb_reset_end(
     struct dj_mariadb* _db
 )
 {
     const struct dj_internal_mariadb_async* const async = _db->async;
 
     d_internal_mariadb_attributes_sent(_db);
-    d_internal_mariadb_replied(_db, (async->ret == 0));
+    d_internal_mariadb_replied(_db,
+                               (async->ret == 0));
 
     return (async->ret == 0) ? 0 : d_internal_mariadb_refused(_db->native);
+}
+
+/*
+d_internal_mariadb_reset_run
+  A statement's run, stage 5 after DO 0 or 7 after an init command; once it is
+done, the next init command's stage, 6.
+*/
+static
+int
+d_internal_mariadb_reset_run(
+    struct dj_mariadb*    _db,
+    struct dj_db_pending* _pending
+)
+{
+    const int result = d_internal_mariadb_run_async(_db,
+                                                    _pending);
+
+    if (result == 0)
+    {
+        _db->async->stage = 6;
+    }
+
+    return result;
 }
 
 /*
@@ -2221,7 +2448,8 @@ command run (stage 7 its run), until none is left; 8, the character set set
 again where the session's can differ (stage 9 its answer).
 */
 static
-int d_internal_mariadb_reset_advance(
+int
+d_internal_mariadb_reset_advance(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -2238,16 +2466,13 @@ int d_internal_mariadb_reset_advance(
         {
             case 0:
             case 1:
-                result = d_internal_mariadb_mode_off(_db, 0, _pending);
+                result = d_internal_mariadb_mode_off(_db,
+                                                     0,
+                                                     _pending);
 
-                if (result == 0)
-                {
-                    async->stage = 2;
+                async->stage = (result == 0) ? 2 : async->stage;
 
-                    continue;
-                }
-
-                return result;
+                break;
 
             case 2:
                 step = D_INTERNAL_MARIADB_STEP_RESET;
@@ -2257,12 +2482,7 @@ int d_internal_mariadb_reset_advance(
             case 3:
                 result = d_internal_mariadb_reset_answer(_db);
 
-                if (result == 0)
-                {
-                    continue;
-                }
-
-                return result;
+                break;
 
             case 4:
                 run = "DO 0";
@@ -2271,11 +2491,6 @@ int d_internal_mariadb_reset_advance(
 
             case 6:
                 run = d_internal_mariadb_init_command(_db);
-
-                if (!run)
-                {
-                    continue;
-                }
 
                 break;
 
@@ -2295,31 +2510,36 @@ int d_internal_mariadb_reset_advance(
 
             default:
                 // a statement's run: 5 after DO 0, 7 after an init command
-                result = d_internal_mariadb_run_async(_db, _pending);
+                result = d_internal_mariadb_reset_run(_db,
+                                                      _pending);
 
-                if (result == 0)
-                {
-                    async->stage = (async->stage == 5) ? 6 : async->stage - 1;
-
-                    continue;
-                }
-
-                return result;
+                break;
         }
 
         // a statement to run, as its own stage
-        if (run)
+        if ( (run) &&
+             (!d_internal_mariadb_reset_text(async,
+                                             run)) )
         {
-            if (!d_internal_mariadb_reset_text(async, run))
-            {
-                return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
-            }
+            return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
+        }
 
+        // waiting, or a failure
+        if (result != 0)
+        {
+            return result;
+        }
+
+        // nothing to begin: on to the stage just set
+        if (step == D_INTERNAL_MARIADB_STEP_NONE)
+        {
             continue;
         }
 
         ++async->stage;
-        result = d_internal_mariadb_step(_db, step, _pending);
+        result = d_internal_mariadb_step(_db,
+                                         step,
+                                         _pending);
 
         if (result != 0)
         {
@@ -2337,7 +2557,8 @@ handshake lost it - which never happens with MariaDB's client, the only
 one that changes user without blocking.
 */
 static
-int d_internal_mariadb_user_advance(
+int
+d_internal_mariadb_user_advance(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -2346,7 +2567,9 @@ int d_internal_mariadb_user_advance(
 
     if (async->stage < 2)
     {
-        const int off = d_internal_mariadb_mode_off(_db, 0, _pending);
+        const int off = d_internal_mariadb_mode_off(_db,
+                                                    0,
+                                                    _pending);
 
         if (off != 0)
         {
@@ -2371,7 +2594,8 @@ int d_internal_mariadb_user_advance(
                            : d_internal_mariadb_refused(_db->native);
 
     d_internal_mariadb_attributes_sent(_db);
-    d_internal_mariadb_replied(_db, (result == 0));
+    d_internal_mariadb_replied(_db,
+                               (result == 0));
 
     if (result == 0)
     {
@@ -2388,11 +2612,12 @@ make the call without blocking, the connection free, and the record; then
 the operation begun.
 */
 static
-int d_internal_mariadb_start_on(
+int
+d_internal_mariadb_start_on(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending,
     bool                  _client_can,
-    int (*_advance)(struct dj_mariadb*, struct dj_db_pending*)
+    int                   (*_advance)(struct dj_mariadb*, struct dj_db_pending*)
 )
 {
     // nothing pending yet, whatever follows
@@ -2423,7 +2648,9 @@ int d_internal_mariadb_start_on(
     }
 
     return (d_internal_mariadb_async_get(_db))
-               ? d_internal_mariadb_begin(_db, _advance, _pending)
+               ? d_internal_mariadb_begin(_db,
+                                          _advance,
+                                          _pending)
                : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 }
 
@@ -2433,11 +2660,12 @@ d_internal_mariadb_continue_on
 operation under way the one it continues; then the operation driven.
 */
 static
-int d_internal_mariadb_continue_on(
+int
+d_internal_mariadb_continue_on(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
-    int (*_advance)(struct dj_mariadb*, struct dj_db_pending*)
+    int                   (*_advance)(struct dj_mariadb*, struct dj_db_pending*)
 )
 {
     // parameter validation: that operation under way
@@ -2449,14 +2677,17 @@ int d_internal_mariadb_continue_on(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_mariadb_drive(_db, _events, _pending);
+    return d_internal_mariadb_drive(_db,
+                                    _events,
+                                    _pending);
 }
 
 /*
 d_mariadb_ping_start
   MariaDB's client alone pings without blocking.
 */
-int d_mariadb_ping_start(
+int
+d_mariadb_ping_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -2471,7 +2702,8 @@ int d_mariadb_ping_start(
 d_mariadb_ping_continue
   The ping driven.
 */
-int d_mariadb_ping_continue(
+int
+d_mariadb_ping_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -2488,7 +2720,8 @@ d_mariadb_reset_connection_start
   MariaDB's client alone resets without blocking, and a server that has the
 command.
 */
-int d_mariadb_reset_connection_start(
+int
+d_mariadb_reset_connection_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -2496,26 +2729,27 @@ int d_mariadb_reset_connection_start(
     // a server without the command
     if ( (_db)       &&
          (_pending)  &&
-         (!d_mariadb_supports(_db, D_MARIADB_FEATURE_RESET_CONNECTION)) )
+         (!d_mariadb_supports(_db,
+                              D_MARIADB_FEATURE_RESET_CONNECTION)) )
     {
         d_internal_mariadb_unpend(_pending);
 
         return D_DB_UNSUPPORTED;
     }
 
-    return d_internal_mariadb_start_on(
-               _db,
-               _pending,
-               ( (D_INTERNAL_MARIADB_ASYNC == 2) &&
-                 (D_INTERNAL_MARIADB_RESET == 1) ),
-               d_internal_mariadb_reset_advance);
+    return d_internal_mariadb_start_on(_db,
+                                       _pending,
+                                       ( (D_INTERNAL_MARIADB_ASYNC == 2) &&
+                                         (D_INTERNAL_MARIADB_RESET == 1) ),
+                                       d_internal_mariadb_reset_advance);
 }
 
 /*
 d_mariadb_reset_connection_continue
   The reset and what follows it, driven.
 */
-int d_mariadb_reset_connection_continue(
+int
+d_mariadb_reset_connection_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -2532,7 +2766,8 @@ d_mariadb_change_user_start
   The user's name, password and database copied for the client, which reads
 them while it waits; MariaDB's client alone changes user without blocking.
 */
-int d_mariadb_change_user_start(
+int
+d_mariadb_change_user_start(
     struct dj_mariadb*    _db,
     const char*           _user,
     const char*           _password,
@@ -2570,10 +2805,13 @@ int d_mariadb_change_user_start(
         d_internal_mariadb_async_get(_db);
 
     // the record, and the copies
-    if ( (!async)                                                      ||
-         (!d_internal_mariadb_keep_text(&async->user, _user))          ||
-         (!d_internal_mariadb_keep_text(&async->password, _password))  ||
-         (!d_internal_mariadb_keep_text(&async->database, _database)) )
+    if ( (!async)                                    ||
+         (!d_internal_mariadb_keep_text(&async->user,
+                                        _user))      ||
+         (!d_internal_mariadb_keep_text(&async->password,
+                                        _password))  ||
+         (!d_internal_mariadb_keep_text(&async->database,
+                                        _database)) )
     {
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
@@ -2587,7 +2825,8 @@ int d_mariadb_change_user_start(
 d_mariadb_change_user_continue
   The change of user driven.
 */
-int d_mariadb_change_user_continue(
+int
+d_mariadb_change_user_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -2607,7 +2846,8 @@ d_internal_mariadb_canceller_options
 user and password, for a second connection; the database is not needed.
 */
 static
-struct dj_mariadb_options d_internal_mariadb_canceller_options(
+struct dj_mariadb_options
+d_internal_mariadb_canceller_options(
     const struct dj_mariadb* _db
 )
 {
@@ -2631,7 +2871,8 @@ d_internal_mariadb_kill_text
   KILL QUERY and the connection's id, into the record's text.
 */
 static
-bool d_internal_mariadb_kill_text(
+bool
+d_internal_mariadb_kill_text(
     struct dj_internal_mariadb_async* _async,
     unsigned long                     _id
 )
@@ -2644,7 +2885,10 @@ bool d_internal_mariadb_kill_text(
         return false;
     }
 
-    (void)snprintf(_async->text, 48u, "KILL QUERY %lu", _id);
+    (void)snprintf(_async->text,
+                   48u,
+                   "KILL QUERY %lu",
+                   _id);
     _async->length = (unsigned long)strlen(_async->text);
     _async->sub    = 0;
 
@@ -2658,7 +2902,8 @@ d_internal_mariadb_cancel_advance
 record's `command`.
 */
 static
-int d_internal_mariadb_cancel_advance(
+int
+d_internal_mariadb_cancel_advance(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -2685,14 +2930,16 @@ int d_internal_mariadb_cancel_advance(
         async->stage = 10;
     }
 
-    return d_internal_mariadb_run_async(_db, _pending);
+    return d_internal_mariadb_run_async(_db,
+                                        _pending);
 }
 
 /*
 d_mariadb_cancel
   A second connection, KILL QUERY with the first's id, closed again.
 */
-int d_mariadb_cancel(
+int
+d_mariadb_cancel(
     struct dj_mariadb* _db,
     char**             _message
 )
@@ -2730,7 +2977,8 @@ int d_mariadb_cancel(
         if ( (result != 0) &&
              (_message) )
         {
-            *_message = d_internal_mariadb_reason(canceller->native, result);
+            *_message = d_internal_mariadb_reason(canceller->native,
+                                                  result);
         }
 
         (void)d_mariadb_close(canceller);
@@ -2747,7 +2995,8 @@ client cannot carry TLS without blocking, a connection under TLS is refused,
 and the canceller of one without TLS goes without it too, as the layer's
 default would ask for it.
 */
-int d_mariadb_cancel_start(
+int
+d_mariadb_cancel_start(
     struct dj_mariadb*    _db,
     struct dj_mariadb**   _canceller,
     struct dj_db_pending* _pending,
@@ -2829,7 +3078,8 @@ int d_mariadb_cancel_start(
         if ( (result != 0) &&
              (_message) )
         {
-            *_message = d_internal_mariadb_reason(made->native, result);
+            *_message = d_internal_mariadb_reason(made->native,
+                                                  result);
         }
 
         (void)d_mariadb_close(made);
@@ -2846,7 +3096,8 @@ int d_mariadb_cancel_start(
 d_mariadb_cancel_continue
   The canceller driven; done, it is closed, whatever the outcome.
 */
-int d_mariadb_cancel_continue(
+int
+d_mariadb_cancel_continue(
     struct dj_mariadb**   _canceller,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -2906,7 +3157,8 @@ d_mariadb_connect
   Without a client there is no connection to make: D_DB_UNSUPPORTED, and the
 handle NULL, as a failure leaves it.
 */
-int d_mariadb_connect(
+int
+d_mariadb_connect(
     const struct dj_mariadb_options* _options,
     struct dj_mariadb**              _db
 )
@@ -2928,7 +3180,8 @@ d_mariadb_connect_with
 handle and the reason NULL, as a failure leaves them - this build's reason
 is the result itself.
 */
-int d_mariadb_connect_with(
+int
+d_mariadb_connect_with(
     const struct dj_mariadb_options* _options,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count,
@@ -2959,7 +3212,8 @@ d_mariadb_adopt
   Without a client there is no connection to make: D_DB_UNSUPPORTED, and the
 handle NULL, as a failure leaves it.
 */
-int d_mariadb_adopt(
+int
+d_mariadb_adopt(
     void*               _native,
     bool                _owned,
     struct dj_mariadb** _db
@@ -2982,7 +3236,8 @@ d_mariadb_close
   Without a client no handle exists: NULL closes as it always does, and
 anything else is no handle.
 */
-int d_mariadb_close(
+int
+d_mariadb_close(
     struct dj_mariadb* _db
 )
 {
@@ -2993,7 +3248,8 @@ int d_mariadb_close(
 d_mariadb_change_user
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_change_user(
+int
+d_mariadb_change_user(
     struct dj_mariadb* _db,
     const char*        _user,
     const char*        _password,
@@ -3012,7 +3268,8 @@ int d_mariadb_change_user(
 d_mariadb_reset_connection
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_reset_connection(
+int
+d_mariadb_reset_connection(
     struct dj_mariadb* _db
 )
 {
@@ -3025,7 +3282,8 @@ int d_mariadb_reset_connection(
 d_mariadb_ping
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_ping(
+int
+d_mariadb_ping(
     struct dj_mariadb* _db
 )
 {
@@ -3038,7 +3296,8 @@ int d_mariadb_ping(
 d_mariadb_connection_id
   Without a client there is nothing to count: 0.
 */
-unsigned long d_mariadb_connection_id(
+unsigned long
+d_mariadb_connection_id(
     const struct dj_mariadb* _db
 )
 {
@@ -3051,7 +3310,8 @@ unsigned long d_mariadb_connection_id(
 d_mariadb_server_status
   Without a client, D_DB_UNSUPPORTED, and nothing written.
 */
-int d_mariadb_server_status(
+int
+d_mariadb_server_status(
     struct dj_mariadb* _db,
     char**             _status
 )
@@ -3066,7 +3326,8 @@ int d_mariadb_server_status(
 d_mariadb_last_insert_id
   Without a client there are no rows: 0.
 */
-uint64_t d_mariadb_last_insert_id(
+uint64_t
+d_mariadb_last_insert_id(
     const struct dj_mariadb* _db
 )
 {
@@ -3079,7 +3340,8 @@ uint64_t d_mariadb_last_insert_id(
 d_mariadb_changes
   Without a client there are no rows: 0.
 */
-int64_t d_mariadb_changes(
+int64_t
+d_mariadb_changes(
     const struct dj_mariadb* _db
 )
 {
@@ -3092,7 +3354,8 @@ int64_t d_mariadb_changes(
 d_mariadb_warning_count
   Without a client there is nothing to count: 0.
 */
-unsigned d_mariadb_warning_count(
+unsigned
+d_mariadb_warning_count(
     const struct dj_mariadb* _db
 )
 {
@@ -3105,7 +3368,8 @@ unsigned d_mariadb_warning_count(
 d_mariadb_get_option
   Without a client there are no options: D_DB_UNSUPPORTED.
 */
-int d_mariadb_get_option(
+int
+d_mariadb_get_option(
     const struct dj_mariadb* _db,
     int                      _option,
     void*                    _value
@@ -3124,7 +3388,8 @@ d_internal_mariadb_nothing_pending
 handle, no reason. D_DB_UNSUPPORTED.
 */
 static
-int d_internal_mariadb_nothing_pending(
+int
+d_internal_mariadb_nothing_pending(
     struct dj_db_pending* _pending,
     struct dj_mariadb**   _made,
     char**                _message
@@ -3156,7 +3421,8 @@ int d_internal_mariadb_nothing_pending(
 d_mariadb_connect_start
   Without a client there is no connection to start: D_DB_UNSUPPORTED.
 */
-int d_mariadb_connect_start(
+int
+d_mariadb_connect_start(
     const struct dj_mariadb_options* _options,
     struct dj_mariadb**              _db,
     struct dj_db_pending*            _pending
@@ -3164,14 +3430,17 @@ int d_mariadb_connect_start(
 {
     (void)_options;
 
-    return d_internal_mariadb_nothing_pending(_pending, _db, NULL);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              _db,
+                                              NULL);
 }
 
 /*
 d_mariadb_connect_with_start
   Without a client there is no connection to start: D_DB_UNSUPPORTED.
 */
-int d_mariadb_connect_with_start(
+int
+d_mariadb_connect_with_start(
     const struct dj_mariadb_options* _options,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count,
@@ -3184,7 +3453,9 @@ int d_mariadb_connect_with_start(
     (void)_settings;
     (void)_count;
 
-    return d_internal_mariadb_nothing_pending(_pending, _db, _message);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              _db,
+                                              _message);
 }
 
 /*
@@ -3192,7 +3463,8 @@ d_mariadb_connect_continue
   Without a client no connection was started: D_DB_UNSUPPORTED, the handle
 left as it is.
 */
-int d_mariadb_connect_continue(
+int
+d_mariadb_connect_continue(
     struct dj_mariadb**   _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -3202,14 +3474,17 @@ int d_mariadb_connect_continue(
     (void)_db;
     (void)_events;
 
-    return d_internal_mariadb_nothing_pending(_pending, NULL, _message);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              NULL,
+                                              _message);
 }
 
 /*
 d_mariadb_change_user_start
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_change_user_start(
+int
+d_mariadb_change_user_start(
     struct dj_mariadb*    _db,
     const char*           _user,
     const char*           _password,
@@ -3222,42 +3497,51 @@ int d_mariadb_change_user_start(
     (void)_password;
     (void)_database;
 
-    return d_internal_mariadb_nothing_pending(_pending, NULL, NULL);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              NULL,
+                                              NULL);
 }
 
 /*
 d_mariadb_reset_connection_start
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_reset_connection_start(
+int
+d_mariadb_reset_connection_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
 {
     (void)_db;
 
-    return d_internal_mariadb_nothing_pending(_pending, NULL, NULL);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              NULL,
+                                              NULL);
 }
 
 /*
 d_mariadb_ping_start
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_ping_start(
+int
+d_mariadb_ping_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
 {
     (void)_db;
 
-    return d_internal_mariadb_nothing_pending(_pending, NULL, NULL);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              NULL,
+                                              NULL);
 }
 
 /*
 d_mariadb_change_user_continue
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_change_user_continue(
+int
+d_mariadb_change_user_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -3266,14 +3550,17 @@ int d_mariadb_change_user_continue(
     (void)_db;
     (void)_events;
 
-    return d_internal_mariadb_nothing_pending(_pending, NULL, NULL);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              NULL,
+                                              NULL);
 }
 
 /*
 d_mariadb_reset_connection_continue
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_reset_connection_continue(
+int
+d_mariadb_reset_connection_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -3282,14 +3569,17 @@ int d_mariadb_reset_connection_continue(
     (void)_db;
     (void)_events;
 
-    return d_internal_mariadb_nothing_pending(_pending, NULL, NULL);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              NULL,
+                                              NULL);
 }
 
 /*
 d_mariadb_ping_continue
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_ping_continue(
+int
+d_mariadb_ping_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -3298,21 +3588,26 @@ int d_mariadb_ping_continue(
     (void)_db;
     (void)_events;
 
-    return d_internal_mariadb_nothing_pending(_pending, NULL, NULL);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              NULL,
+                                              NULL);
 }
 
 /*
 d_mariadb_cancel
   Without a client there is nothing to cancel: D_DB_UNSUPPORTED.
 */
-int d_mariadb_cancel(
+int
+d_mariadb_cancel(
     struct dj_mariadb* _db,
     char**             _message
 )
 {
     (void)_db;
 
-    return d_internal_mariadb_nothing_pending(NULL, NULL, _message);
+    return d_internal_mariadb_nothing_pending(NULL,
+                                              NULL,
+                                              _message);
 }
 
 /*
@@ -3320,7 +3615,8 @@ d_mariadb_cancel_start
   Without a client there is nothing to cancel: D_DB_UNSUPPORTED, no
 request.
 */
-int d_mariadb_cancel_start(
+int
+d_mariadb_cancel_start(
     struct dj_mariadb*    _db,
     struct dj_mariadb**   _canceller,
     struct dj_db_pending* _pending,
@@ -3329,14 +3625,17 @@ int d_mariadb_cancel_start(
 {
     (void)_db;
 
-    return d_internal_mariadb_nothing_pending(_pending, _canceller, _message);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              _canceller,
+                                              _message);
 }
 
 /*
 d_mariadb_cancel_continue
   Without a client no request was started: D_DB_UNSUPPORTED.
 */
-int d_mariadb_cancel_continue(
+int
+d_mariadb_cancel_continue(
     struct dj_mariadb**   _canceller,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -3346,7 +3645,9 @@ int d_mariadb_cancel_continue(
     (void)_canceller;
     (void)_events;
 
-    return d_internal_mariadb_nothing_pending(_pending, NULL, _message);
+    return d_internal_mariadb_nothing_pending(_pending,
+                                              NULL,
+                                              _message);
 }
 
 

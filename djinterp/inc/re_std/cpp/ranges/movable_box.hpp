@@ -1,38 +1,13 @@
 /*******************************************************************************
 * djinterp [re_std]                                              movable_box.hpp
 *
-* movable_box header:
-*   Provides the C++20/23 exposition-only "movable-box" utility.
-* A movable_box<T> wraps a T and provides the operations a view's
-* member type needs (default construction, copy/move construction,
-* copy/move assignment) even when T itself is missing some of these
-* operations.
-*
-*   The classical example: a view stores a callable (lambda or
-* function object) supplied at construction. Many lambdas have no
-* user-provided assignment operator, so storing one directly makes
-* the view non-assignable, violating the view concept. movable_box
-* simulates assignment by destroying and reconstructing the held T.
-*
-*   APPLICATIONS IN RE_STD:
-*   - Future repeat_view enhancement: wrap the stored value in
-*     movable_box<T> so the view can be default-constructed even
-*     when T isn't default-constructible (the box's default state
-*     is "empty"; the user must populate before iterating).
-*   - Future transform_view / filter_view / take_while_view /
-*     drop_while_view enhancement: wrap the stored callable in
-*     movable_box for proper assignability semantics.
-*
-*   PORTABILITY:
-*   - C++11+; depends on re_std::optional (shipped).
-*   - Simplified relative to the C++23 spec: the spec uses different
-*     paths for is_copy_assignable etc. for efficiency; re_std takes
-*     the destroy-and-reconstruct path uniformly.
+* movable_box:
+*   What a view keeps a function or a value in: it can be assigned where what is
+* in it cannot, for a view has to be, and is made of nothing where that is.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::movable_box, part of re_std's <ranges>; it
-* needs C++11 or later.
+*   Internal to re_std: include re_std's <ranges> instead.
 *
 * OPTIONS
 * -------
@@ -47,16 +22,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/movable_box.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  MOVABLE_BOX
-    -----------
-*/
 
 #ifndef RE_STD_RANGES_MOVABLE_BOX_HPP
 #define RE_STD_RANGES_MOVABLE_BOX_HPP 1
@@ -66,269 +34,479 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+// re_std
+#include "../concepts/concept_traits.hpp"  // is_copyable, is_movable
+#include "../memory/addressof.hpp"         // addressof
+#include "../memory/construct_at.hpp"      // construct_at
+#include "../memory/destroy_at.hpp"        // destroy_at
+#include "../optional/in_place.hpp"        // in_place, in_place_t
 #include "../optional/optional.hpp"        // optional
-#include "../type_traits/type_traits.hpp"  // enable_if,
-                                           // is_default_constructible,
-                                           // is_nothrow_move_constructible
+#include "../type_traits/type_traits.hpp"  // conditional, enable_if, is_...
+#include "../utility/forward.hpp"          // forward
+#include "../utility/move.hpp"             // move
 
 
 namespace re_std
 {
+
 namespace internal
 {
 
+    // boxed_plainly
+    //   trait: whether a Type is kept as it is: where it is assigned as it is
+    // copied and moved, or can be ended and made again in its place without a
+    // throw.
+    template<typename Type>
+    struct boxed_plainly
+        : integral_constant<bool,
+              ( is_copy_constructible<Type>::value
+                ? ( (is_copyable<Type>::value) ||
+                    ( (is_nothrow_move_constructible<Type>::value) &&
+                      (is_nothrow_copy_constructible<Type>::value) ) )
+                : ( (is_movable<Type>::value) ||
+                    (is_nothrow_move_constructible<Type>::value) ) )>
+    {};
 
-//==============================================================================
-// 1.  MOVABLE_BOX
-//==============================================================================
-
-// movable_box<T>
-//   class: holds an optional T. Provides default ctor, copy/move
-// ctor, and copy/move assignment by destroying and reconstructing
-// the held value as needed.
-template<typename T>
-class movable_box
-{
-public:
-    // -------- ctors --------
-
-    /**
-     * @brief Constructs the box holding a value-initialized T where T is
-     *        default-constructible, and empty where it is not.
-     *
-     * @note Constexpr from C++14 only: a C++11 constexpr constructor must have
-     *       an empty body, and this one calls m_default_init().
-     */
-    RE_STD_CONSTEXPR_CPP14
-    movable_box()
-        : m_value()
+    // movable_box
+    //   class: a Type that can be moved, and copied where it can be, with the
+    // assignments that it may not have itself, as a lambda expression's has
+    // none. Here as an optional of it, which is empty where an assignment has
+    // thrown.
+    template<typename Type,
+             bool     IsPlain = boxed_plainly<Type>::value>
+    class movable_box
     {
-        m_default_init(0);
-    }
+        static_assert( ( (is_object<Type>::value) &&
+                         (is_move_constructible<Type>::value) ),
+            "re_std: what a view keeps is an object that can be moved");
 
-    /**
-     * @brief Constructs the box holding a copy of _t.
-     *
-     * @param[in] _t  the value to hold.
-     */
-    RE_STD_CONSTEXPR
-    movable_box(
-        T const& _t
-    )
-        : m_value(_t)
-    {}
+    public:
+        /**
+         * @brief Makes one of nothing.
+         */
+        template<typename Kept = Type,
+                 typename enable_if<is_default_constructible<Kept>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR
+        movable_box() noexcept(is_nothrow_default_constructible<Kept>::value)
+            : m_value(in_place)
+        {}
 
-    /**
-     * @brief Constructs the box holding _t, moved.
-     *
-     * @param[in] _t  the value to hold, moved from.
-     */
-    RE_STD_CONSTEXPR
-    movable_box(
-        T&& _t
-    )
-        : m_value(static_cast<T&&>(_t))
-    {}
+        /**
+         * @brief Makes one of a value.
+         *
+         * @param[in] _value  the value.
+         */
+        RE_STD_CONSTEXPR explicit
+        movable_box(
+            const Type& _value
+        ) noexcept(is_nothrow_copy_constructible<Type>::value)
+            : m_value(_value)
+        {}
 
-    /**
-     * @brief Constructs the box holding a copy of _other's value, or empty if
-     *        _other is.
-     *
-     * @param[in] _other  the box to copy.
-     */
-    RE_STD_CONSTEXPR
-    movable_box(
-        movable_box const& _other
-    )
-        : m_value(_other.m_value)
-    {}
+        /**
+         * @brief Makes one of a value, by moving it.
+         *
+         * @param[in] _value  the value.
+         */
+        RE_STD_CONSTEXPR explicit
+        movable_box(
+            Type&& _value
+        ) noexcept(is_nothrow_move_constructible<Type>::value)
+            : m_value(re_std::move(_value))
+        {}
 
-    /**
-     * @brief Constructs the box holding _other's value, moved, or empty if
-     *        _other is.
-     *
-     * @param[in,out] _other  the box moved from.
-     */
-    movable_box(
-        movable_box&& _other
-    ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<T>::value)
-        : m_value(static_cast<optional<T>&&>(_other.m_value))
-    {}
+        /**
+         * @brief Makes one of what a value is made of.
+         *
+         * @param[in] _args  that, forwarded.
+         */
+        template<typename... Args,
+                 typename enable_if<is_constructible<Type, Args...>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR explicit
+        movable_box(
+            in_place_t,
+            Args&&... _args
+        ) noexcept(is_nothrow_constructible<Type, Args...>::value)
+            : m_value(in_place, re_std::forward<Args>(_args)...)
+        {}
 
-    // -------- assignment via destroy + reconstruct --------
+        movable_box(
+            const movable_box&
+        ) = default;
 
-    /**
-     * @brief Replaces the value with a copy of _other's, or empties the box if
-     *        _other is.
-     *
-     * @note The new value is constructed in place, not assigned, so a T that
-     *       cannot be assigned still makes a box that can.
-     *
-     * @param[in] _other  the box to copy.
-     * @return *this.
-     */
-    movable_box& operator=(
-        movable_box const& _other
-    )
-    {
-        // self-assignment leaves the box as it is
-        if (this != &_other)
+        movable_box(
+            movable_box&&
+        ) = default;
+
+        /**
+         * @brief Copies the value of another.
+         *
+         * @param[in] _other  the other box.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        movable_box&
+        operator=(
+            const movable_box& _other
+        )
         {
-            // copy the value in, or empty the box
-            if (_other.m_value.has_value())
+            if (this != re_std::addressof(_other))
             {
-                m_value.emplace(*_other.m_value);
+                if (_other.m_value.has_value())
+                {
+                    m_value.emplace(*_other.m_value);
+                }
+                else
+                {
+                    m_value.reset();
+                }
             }
-            else
-            {
-                m_value.reset();
-            }
+
+            return *this;
         }
 
-        return *this;
-    }
-
-    /**
-     * @brief Replaces the value with _other's, moved, or empties the box if
-     *        _other is.
-     *
-     * @note As for the copy, the value is constructed in place.
-     *
-     * @param[in,out] _other  the box moved from.
-     * @return *this.
-     */
-    movable_box& operator=(
-        movable_box&& _other
-    ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<T>::value)
-    {
-        // self-assignment leaves the box as it is
-        if (this != &_other)
+        /**
+         * @brief Moves the value of another.
+         *
+         * @param[in] _other  the other box.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        movable_box&
+        operator=(
+            movable_box&& _other
+        ) noexcept(is_nothrow_move_constructible<Type>::value)
         {
-            // move the value in, or empty the box
-            if (_other.m_value.has_value())
+            if (this != re_std::addressof(_other))
             {
-                m_value.emplace(static_cast<T&&>(*_other.m_value));
+                if (_other.m_value.has_value())
+                {
+                    m_value.emplace(re_std::move(*_other.m_value));
+                }
+                else
+                {
+                    m_value.reset();
+                }
             }
-            else
-            {
-                m_value.reset();
-            }
+
+            return *this;
         }
 
-        return *this;
-    }
+        /**
+         * @brief Says whether there is a value.
+         *
+         * @return true if there is.
+         */
+        RE_STD_CONSTEXPR
+        bool
+        has_value() const RE_STD_NOEXCEPT
+        {
+            return m_value.has_value();
+        }
 
-    /**
-     * @brief Tests whether the box holds a value.
-     *
-     * @return true when it does.
-     */
-    RE_STD_CONSTEXPR
-    bool has_value() const RE_STD_NOEXCEPT
+        /**
+         * @brief Gives the value.
+         *
+         * @return a reference to it.
+         */
+        RE_STD_CONSTEXPR_CPP14
+        Type&
+        operator*() RE_STD_NOEXCEPT
+        {
+            return *m_value;
+        }
+
+        /**
+         * @brief Gives the value of a const one.
+         *
+         * @return a reference to it.
+         */
+        RE_STD_CONSTEXPR
+        const Type&
+        operator*() const RE_STD_NOEXCEPT
+        {
+            return *m_value;
+        }
+
+    private:
+        optional<Type> m_value;
+    };
+
+    // boxed_value
+    //   struct: a value that takes the room it needs, so that nothing is laid
+    // into what is left over in it: it is ended and made again in its place.
+    template<typename Type,
+             bool     IsEmpty = is_empty<Type>::value>
+    struct boxed_value
     {
-        return m_value.has_value();
-    }
+        /**
+         * @brief Makes the value where it stays.
+         *
+         * @param[in] _args  what it is made of, forwarded.
+         */
+        template<typename... Args>
+        RE_STD_CONSTEXPR explicit
+        boxed_value(
+            in_place_t,
+            Args&&... _args
+        ) noexcept(is_nothrow_constructible<Type, Args...>::value)
+            : value(re_std::forward<Args>(_args)...)
+        {}
 
-    /**
-     * @brief Returns the held value, which must be there.
-     *
-     * @return a reference to it.
-     */
-    T& operator*() RE_STD_NOEXCEPT
+        Type value;
+    };
+
+    // boxed_value<Type, true>
+    //   struct: one that has nothing in it, which takes no room.
+    template<typename Type>
+    struct boxed_value<Type, true>
     {
-        return *m_value;
-    }
+        /**
+         * @brief Makes the value where it stays.
+         *
+         * @param[in] _args  what it is made of, forwarded.
+         */
+        template<typename... Args>
+        RE_STD_CONSTEXPR explicit
+        boxed_value(
+            in_place_t,
+            Args&&... _args
+        ) noexcept(is_nothrow_constructible<Type, Args...>::value)
+            : value(re_std::forward<Args>(_args)...)
+        {}
 
-    /**
-     * @brief Returns the held value, which must be there.
-     *
-     * @return a const reference to it.
-     */
-    T const& operator*() const RE_STD_NOEXCEPT
+        RE_STD_NO_UNIQUE_ADDRESS Type value;
+    };
+
+    // movable_box<Type, true>
+    //   class: the same, as the value itself: it is there always.
+    template<typename Type>
+    class movable_box<Type, true>
     {
-        return *m_value;
-    }
+        static_assert( ( (is_object<Type>::value) &&
+                         (is_move_constructible<Type>::value) ),
+            "re_std: what a view keeps is an object that can be moved");
 
-    /**
-     * @brief Constructs the held value from _a1, replacing any it held.
-     *
-     * @param[in] _a1  the constructor argument, forwarded.
-     * @return a reference to the new value.
-     */
-    template<typename A1>
-    T& emplace(
-        A1&& _a1
-    )
-    {
-        m_value.emplace(static_cast<A1&&>(_a1));
+    public:
+        /**
+         * @brief Makes one of nothing.
+         */
+        template<typename Kept = Type,
+                 typename enable_if<is_default_constructible<Kept>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR
+        movable_box() noexcept(is_nothrow_default_constructible<Kept>::value)
+            : m_box(in_place)
+        {}
 
-        return *m_value;
-    }
+        /**
+         * @brief Makes one of a value.
+         *
+         * @param[in] _value  the value.
+         */
+        RE_STD_CONSTEXPR explicit
+        movable_box(
+            const Type& _value
+        ) noexcept(is_nothrow_copy_constructible<Type>::value)
+            : m_box(in_place, _value)
+        {}
 
-    /**
-     * @brief Value-initializes the held value, replacing any it held.
-     *
-     * @return a reference to the new value.
-     */
-    T& emplace()
-    {
-        m_value.emplace();
+        /**
+         * @brief Makes one of a value, by moving it.
+         *
+         * @param[in] _value  the value.
+         */
+        RE_STD_CONSTEXPR explicit
+        movable_box(
+            Type&& _value
+        ) noexcept(is_nothrow_move_constructible<Type>::value)
+            : m_box(in_place, re_std::move(_value))
+        {}
 
-        return *m_value;
-    }
+        /**
+         * @brief Makes one of what a value is made of.
+         *
+         * @param[in] _args  that, forwarded.
+         */
+        template<typename... Args,
+                 typename enable_if<is_constructible<Type, Args...>::value,
+                                    int>::type = 0>
+        RE_STD_CONSTEXPR explicit
+        movable_box(
+            in_place_t,
+            Args&&... _args
+        ) noexcept(is_nothrow_constructible<Type, Args...>::value)
+            : m_box(in_place, re_std::forward<Args>(_args)...)
+        {}
 
-    /**
-     * @brief Empties the box.
-     */
-    void reset() RE_STD_NOEXCEPT
-    {
-        m_value.reset();
+        movable_box(
+            const movable_box&
+        ) = default;
 
-        return;
-    }
+        movable_box(
+            movable_box&&
+        ) = default;
 
-private:
-    /**
-     * @brief Value-initializes the held T. The overload taken where U is
-     *        default-constructible.
-     *
-     * @return nothing: enable_if only chooses the overload.
-     */
-    template<typename U>
-    typename enable_if<is_default_constructible<U>::value>::type m_default_init_impl()
-    {
-        m_value.emplace();
-    }
+        /**
+         * @brief Copies the value of another.
+         *
+         * @param[in] _other  the other box.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        movable_box&
+        operator=(
+            const movable_box& _other
+        )
+        {
+            copy_by(_other, is_copyable<Type>());
 
-    /**
-     * @brief Leaves the box empty. The overload taken where U is not
-     *        default-constructible.
-     *
-     * @return nothing: enable_if only chooses the overload.
-     */
-    template<typename U>
-    typename enable_if<!is_default_constructible<U>::value>::type m_default_init_impl()
-    {
-        // leave empty
-    }
+            return *this;
+        }
 
-    /**
-     * @brief Value-initializes the held T if T is default-constructible, and
-     *        does nothing if not.
-     */
-    void m_default_init(
-        int
-    )
-    {
-        m_default_init_impl<T>();
+        /**
+         * @brief Moves the value of another.
+         *
+         * @param[in] _other  the other box.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        movable_box&
+        operator=(
+            movable_box&& _other
+        ) noexcept(is_nothrow_move_constructible<Type>::value)
+        {
+            move_by(_other, is_movable<Type>());
 
-        return;
-    }
+            return *this;
+        }
 
-    optional<T> m_value;
-};
+        /**
+         * @brief Says whether there is a value.
+         *
+         * @return true if there is.
+         */
+        RE_STD_CONSTEXPR
+        bool
+        has_value() const RE_STD_NOEXCEPT
+        {
+            return true;
+        }
+
+        /**
+         * @brief Gives the value.
+         *
+         * @return a reference to it.
+         */
+        RE_STD_CONSTEXPR_CPP14
+        Type&
+        operator*() RE_STD_NOEXCEPT
+        {
+            return m_box.value;
+        }
+
+        /**
+         * @brief Gives the value of a const one.
+         *
+         * @return a reference to it.
+         */
+        RE_STD_CONSTEXPR
+        const Type&
+        operator*() const RE_STD_NOEXCEPT
+        {
+            return m_box.value;
+        }
+
+    private:
+        /**
+         * @brief Copies by the assignment that Type has.
+         *
+         * @param[in] _other  the other box.
+         */
+        template<typename = void>
+        RE_STD_CONSTEXPR_CPP20
+        void
+        copy_by(
+            const movable_box& _other,
+            true_type
+        )
+        {
+            m_box.value = _other.m_box.value;
+
+            return;
+        }
+
+        /**
+         * @brief Copies by ending the value, and making another in its place.
+         *
+         * @param[in] _other  the other box.
+         */
+        template<typename = void>
+        RE_STD_CONSTEXPR_CPP20
+        void
+        copy_by(
+            const movable_box& _other,
+            false_type
+        )
+        {
+            if (this != re_std::addressof(_other))
+            {
+                re_std::destroy_at(re_std::addressof(m_box.value));
+                re_std::construct_at(re_std::addressof(m_box.value),
+                                     _other.m_box.value);
+            }
+
+            return;
+        }
+
+        /**
+         * @brief Moves by the assignment that Type has.
+         *
+         * @param[in,out] _other  the other box.
+         */
+        template<typename = void>
+        RE_STD_CONSTEXPR_CPP20
+        void
+        move_by(
+            movable_box& _other,
+            true_type
+        )
+        {
+            m_box.value = re_std::move(_other.m_box.value);
+
+            return;
+        }
+
+        /**
+         * @brief Moves by ending the value, and making another in its place.
+         *
+         * @param[in,out] _other  the other box.
+         */
+        template<typename = void>
+        RE_STD_CONSTEXPR_CPP20
+        void
+        move_by(
+            movable_box& _other,
+            false_type
+        )
+        {
+            if (this != re_std::addressof(_other))
+            {
+                re_std::destroy_at(re_std::addressof(m_box.value));
+                re_std::construct_at(re_std::addressof(m_box.value),
+                                     re_std::move(_other.m_box.value));
+            }
+
+            return;
+        }
+
+        RE_STD_NO_UNIQUE_ADDRESS boxed_value<Type> m_box;
+    };
 
 }  // internal
+
 }  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/db/cpp/sqlite/sqlite_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -47,7 +47,8 @@ TABLE OF CONTENTS
 =================
 1.  IDENTIFIERS
     -----------
-    1.  sqlite_quote
+    1.  Quoting
+         1.  sqlite_quote
 2.  SQLITE TABLE
     ------------
     1.  The class
@@ -82,14 +83,16 @@ NS_SQLITE
 // 1.  IDENTIFIERS
 //==============================================================================
 
-// 1.1    sqlite_quote
+// 1.1    Quoting
 //------------------------------------------------------------------------------
+// 1.1.1
 // sqlite_quote
 //   function: an identifier quoted as SQLite and the standard quote one, in
 // double quotes, each double quote inside doubled; as quote_identifier(name,
 // DDatabaseType::sqlite) quotes it, but for a NUL, which this keeps.
 inline
-std::string sqlite_quote(
+std::string
+sqlite_quote(
     const std::string& _id
 )
 {
@@ -164,49 +167,68 @@ public:
           m_strict(false)
     {}
 
-    explicit DSqliteTable(
+    explicit
+    DSqliteTable(
         DSqliteConnection& _conn,
         std::string        _table_name,
         DTableKind         _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_table_name), _kind),
+        : base_type(_conn,
+                    std::move(_table_name),
+                    _kind),
           m_without_rowid(false),
           m_strict(false)
     {}
 
-    explicit DSqliteTable(
+    explicit
+    DSqliteTable(
         DSqliteConnection& _conn,
         DTableSchema       _schema,
         DTableKind         _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_schema), _kind),
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind),
           m_without_rowid(false),
           m_strict(false)
     {}
 
-    explicit DSqliteTable(
+    explicit
+    DSqliteTable(
         DSqliteConnection& _conn,
         DTableSchema       _schema,
         DTableKind         _kind,
         const DSyncConfig& _sync
     )
-        : base_type(_conn, std::move(_schema), _kind, _sync),
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind,
+                    _sync),
           m_without_rowid(false),
           m_strict(false)
     {}
 
     ~DSqliteTable() = default;
 
-    DSqliteTable(const DSqliteTable&)            = delete;
-    DSqliteTable& operator=(const DSqliteTable&) = delete;
+    DSqliteTable(
+        const DSqliteTable& _other
+    ) = delete;
 
-    DSqliteTable(DSqliteTable&&) noexcept            = default;
-    DSqliteTable& operator=(DSqliteTable&&) noexcept = default;
+    DSqliteTable& operator=(
+        const DSqliteTable& _other
+    ) = delete;
+
+    DSqliteTable(
+        DSqliteTable&& _other
+    ) noexcept = default;
+
+    DSqliteTable& operator=(
+        DSqliteTable&& _other
+    ) noexcept = default;
 
     // attached database - the name ATTACH gave the database the table lives
     // in, "" for the one the connection opened: the table's schema
-    void
-    set_attach_alias(
+    void set_attach_alias(
         std::string _alias
     )
     {
@@ -215,15 +237,13 @@ public:
         return;
     }
 
-    const std::string&
-    get_attach_alias() const noexcept
+    const std::string& get_attach_alias() const noexcept
     {
         return this->schema_name();
     }
 
     // qualified_table_name - the table's name for SQL, as qualified_name()
-    D_NODISCARD DResult<std::string>
-    qualified_table_name() const
+    D_NODISCARD DResult<std::string> qualified_table_name() const
     {
         return this->qualified_name();
     }
@@ -231,8 +251,7 @@ public:
     // table options - for the next create_table: WITHOUT ROWID, which needs
     // a primary key, from SQLite 3.8.2; STRICT, which holds each column to
     // its declared type, from 3.37.0
-    void
-    set_without_rowid(
+    void set_without_rowid(
         bool _enabled
     ) noexcept
     {
@@ -241,14 +260,12 @@ public:
         return;
     }
 
-    bool
-    is_without_rowid() const noexcept
+    bool is_without_rowid() const noexcept
     {
         return m_without_rowid;
     }
 
-    void
-    set_strict(
+    void set_strict(
         bool _enabled
     ) noexcept
     {
@@ -257,8 +274,7 @@ public:
         return;
     }
 
-    bool
-    is_strict() const noexcept
+    bool is_strict() const noexcept
     {
         return m_strict;
     }
@@ -272,15 +288,14 @@ public:
      *         query failure, D_DB_UNSUPPORTED, for an option the library is
      *         too old for.
      */
-    D_NODISCARD DResult<void>
-    create_table(
+    D_NODISCARD DResult<void> create_table(
         bool _if_not_exists = true
     )
     {
         return this->create_table_with(
-            ((_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u) |
-            ((m_strict) ? D_SQLITE_STRICT : 0u) |
-            ((m_without_rowid) ? D_SQLITE_WITHOUT_ROWID : 0u));
+                   ((_if_not_exists) ? D_DB_IF_NOT_EXISTS : 0u) |
+                   ((m_strict) ? D_SQLITE_STRICT : 0u) |
+                   ((m_without_rowid) ? D_SQLITE_WITHOUT_ROWID : 0u));
     }
 
     // upkeep - ANALYZE of the table, for the query planner's statistics;
@@ -288,8 +303,7 @@ public:
     // run inside a transaction (the layer refuses a schema's VACUUM before
     // SQLite 3.15.0, D_DB_UNSUPPORTED); REINDEX of the table's indexes. Each
     // fails as DDatabaseTable's members do.
-    D_NODISCARD DResult<void>
-    analyze_table()
+    D_NODISCARD DResult<void> analyze_table()
     {
         DResult<std::string> name = this->m_connected_name("analyze_table");
 
@@ -302,8 +316,7 @@ public:
         return this->m_connection->execute("ANALYZE " + *name);
     }
 
-    D_NODISCARD DResult<void>
-    vacuum_database()
+    D_NODISCARD DResult<void> vacuum_database()
     {
         DResult<void> ready = this->validate_connected("vacuum_database");
 
@@ -314,15 +327,14 @@ public:
         }
 
         return this->m_connection->run_layer(
-            "vacuum",
-            [this](face::DSqlite& _db) -> int
-            {
-                return _db.vacuum(this->layer_scope());
-            });
+                   "vacuum",
+                   [this](face::DSqlite& _db) -> int
+                   {
+                       return _db.vacuum(this->layer_scope());
+                   });
     }
 
-    D_NODISCARD DResult<void>
-    reindex_table()
+    D_NODISCARD DResult<void> reindex_table()
     {
         DResult<std::string> name = this->m_connected_name("reindex_table");
 

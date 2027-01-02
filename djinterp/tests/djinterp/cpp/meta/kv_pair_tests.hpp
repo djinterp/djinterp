@@ -10,11 +10,11 @@
 *       kv_pair_spec(), the module -> block -> test description.
 *
 *   WHAT IS UNDER TEST.  DKvPair<K, V> is a small aggregate-like value type with
-* two public members (key, value), named by the key/value contract, the nested typedefs key_type / value_type,
-* four constructors (default, const-ref key+value, rvalue key+value), the three
-* comparison operators, key_eq, and the free make_kv factory.  It satisfies the
-* key/value structural contract meta/kv.hpp detects (a key and a value),
-* which section III checks.
+* two public members (key, value), named by the key/value contract, the nested
+* typedefs key_type / value_type, four constructors (default, const-ref
+* key+value, rvalue key+value), the three comparison operators, key_eq, and the
+* free make_kv factory.  It satisfies the key/value structural contract
+* meta/kv.hpp detects (a key and a value), which section 3 checks.
 *
 *   THE SEMANTICS THAT MATTER.  operator== and operator!= consult the key and
 * the value; key_eq consults the key alone, as C's d_option_key_eq does beside
@@ -33,21 +33,21 @@
 *     tracked         a move-observing value type (counts how many times it was
 *                     moved-constructed) so the rvalue constructor can be shown
 *                     to actually MOVE its operands rather than copy them.
-*     Key literals are just ints; the "same key / different value" and "different
-*     key / same value" pairs are formed inline in each body.
+*     Key literals are just ints; the "same key / different value" and
+*     "different key / same value" pairs are formed inline in each body.
 *
 *   BUILD PREREQUISITE: none.  kv_pair.hpp compiles as shipped.
 *
 * CONTENTS
-*   I.    CONSTRUCTION   (kv_pair_tests_construction.cpp)
-*   II.   COMPARISON     (kv_pair_tests_comparison.cpp)
+*   1.  CONSTRUCTION   (kv_pair_tests_construction.cpp)
+*   2.  COMPARISON     (kv_pair_tests_comparison.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_KV_PAIR_TESTS_
@@ -55,22 +55,23 @@
 
 // std
 #include <cstdio>  // std::printf
-#include <string>
-#include <type_traits>
-#include <utility>
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/kv_pair.hpp"                          // the header under test (normal)
-#endif
+#include "../../../../inc/djinterp/cpp/meta/kv_pair.hpp"  // the header under test (normal)
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
-#endif
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -82,7 +83,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_KV_CHECK evaluation.  Prints the failing expression
 // and its location and hands the condition back.  Self-contained (<cstdio>).
 inline
-bool kv_pair_check(
+bool
+kv_pair_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -91,7 +93,10 @@ bool kv_pair_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -115,18 +120,20 @@ bool kv_pair_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   SHORTHANDS                                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHORTHANDS
+//==============================================================================
 
 // ii
 //   alias: the common DKvPair<int, int>, so a body reads ii(1, 2) rather than
 // restating the type each time.
 using ii = DKvPair<int, int>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   MOVE-OBSERVING VALUE                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// MOVE-OBSERVING VALUE
+//==============================================================================
 
 // tracked
 //   struct: a value type that counts move-constructions in a member, so the
@@ -138,47 +145,110 @@ struct tracked
     int  m_moves = 0;
 
     tracked() = default;
-    explicit tracked(int _t) : m_tag(_t), m_moves(0) {}
 
-    tracked(const tracked& _o) : m_tag(_o.m_tag), m_moves(_o.m_moves) {}
-    tracked(tracked&& _o) noexcept : m_tag(_o.m_tag), m_moves(_o.m_moves + 1) {}
+    explicit
+    tracked(
+        int _t
+    )
+        : m_tag(_t),
+          m_moves(0)
+    {}
+
+    tracked(
+        const tracked& _o
+    )
+        : m_tag(_o.m_tag),
+          m_moves(_o.m_moves)
+    {}
+
+    tracked(
+        tracked&& _o
+    ) noexcept
+        : m_tag(_o.m_tag),
+          m_moves(_o.m_moves + 1)
+    {}
 
     tracked& operator=(
-        const tracked&
+        const tracked& _other
     ) = default;
+
     tracked& operator=(
-        tracked&&
+        tracked&& _other
     ) noexcept = default;
 
-    bool operator==(const tracked& _o) const { return m_tag == _o.m_tag; }
-    bool operator!=(const tracked& _o) const { return m_tag != _o.m_tag; }
-    bool operator<(const tracked& _o) const  { return m_tag < _o.m_tag; }
+    bool operator==(
+        const tracked& _o
+    ) const
+    {
+        return m_tag == _o.m_tag;
+    }
+
+    bool operator!=(
+        const tracked& _o
+    ) const
+    {
+        return m_tag != _o.m_tag;
+    }
+
+    bool operator<(
+        const tracked& _o
+    ) const
+    {
+        return m_tag < _o.m_tag;
+    }
 };
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   CONSTRUCTION   (kv_pair_tests_construction.cpp)
-bool tests_construction_member_typedefs();
-bool tests_construction_value_constructor_sets_members();
-bool tests_construction_default_constructor();
-bool tests_construction_rvalue_constructor_moves();
-bool tests_construction_make_kv_deduces_decayed_types();
-bool tests_construction_is_constexpr_constructible();
+// 1.  CONSTRUCTION   (kv_pair_tests_construction.cpp)
+bool
+tests_construction_member_typedefs();
 
-// II.  COMPARISON   (kv_pair_tests_comparison.cpp)
-bool tests_comparison_equality_is_key_and_value();
-bool tests_comparison_inequality_is_its_negation();
-bool tests_comparison_key_eq_is_key_only();
-bool tests_comparison_ordering_is_by_key();
-bool tests_comparison_value_moves_equality_not_order();
-bool tests_comparison_operators_are_constexpr();
-bool tests_comparison_with_string_keys();
+bool
+tests_construction_value_constructor_sets_members();
 
-// III. CONTRACT     (kv_pair_tests_contract.cpp)
-bool tests_contract_is_kv_pair();
-bool tests_contract_members_are_the_contracts();
+bool
+tests_construction_default_constructor();
+
+bool
+tests_construction_rvalue_constructor_moves();
+
+bool
+tests_construction_make_kv_deduces_decayed_types();
+
+bool
+tests_construction_is_constexpr_constructible();
+
+// 2.  COMPARISON   (kv_pair_tests_comparison.cpp)
+bool
+tests_comparison_equality_is_key_and_value();
+
+bool
+tests_comparison_inequality_is_its_negation();
+
+bool
+tests_comparison_key_eq_is_key_only();
+
+bool
+tests_comparison_ordering_is_by_key();
+
+bool
+tests_comparison_value_moves_equality_not_order();
+
+bool
+tests_comparison_operators_are_constexpr();
+
+bool
+tests_comparison_with_string_keys();
+
+// 3.  CONTRACT     (kv_pair_tests_contract.cpp)
+bool
+tests_contract_is_kv_pair();
+
+bool
+tests_contract_members_are_the_contracts();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -186,7 +256,8 @@ bool tests_contract_members_are_the_contracts();
 // kv_pair_spec
 //   function: the authoritative description of this suite.
 inline
-dt::DModuleSpec kv_pair_spec()
+dt::DModuleSpec
+kv_pair_spec()
 {
     return dt::DModuleSpec{
         "kv_pair",

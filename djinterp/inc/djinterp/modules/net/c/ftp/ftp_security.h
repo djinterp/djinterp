@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_security.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -45,7 +45,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_NET_FTP_SECURITY_H
 #define DJINTERP_C_NET_FTP_SECURITY_H 1
 
-// std
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 #include "./ftp_security_codes.h"    // its enums' values

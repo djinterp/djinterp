@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/text/less_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./less_tests.hpp"  // corresponding header
 
@@ -25,7 +25,7 @@ d_tests_less_all(
     dj_test_suite* _suite
 )
 {
-    static const char* const below17 = "below C++17, the Less headers' floor";
+    static const char* const BELOW17 = "below C++17, the Less headers' floor";
 
     d_tests_text_bind(_suite);
 
@@ -43,7 +43,7 @@ d_tests_less_all(
         "rule categories, at-keywords in any case, variable and mixin "
         "names, backend tags",
         D_TESTS_TEXT_AT_CPP17(d_tests_less_vocabulary),
-        below17);
+        BELOW17);
 
     (void)d_test_suite_block(_suite,
                              "css/less/less_template.hpp");
@@ -53,28 +53,28 @@ d_tests_less_all(
         "variables, mixins with parameters and guards, imports and "
         "plugins, read back through the facade",
         D_TESTS_TEXT_AT_CPP17(d_tests_less_sheet_build),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "source",
         "the Less source: declarations, guards, quoted URLs, comments, "
         "keyframes and at-rules",
         D_TESTS_TEXT_AT_CPP17(d_tests_less_sheet_render),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "factories",
         "each factory returns a handle owning what it names; an unadopted "
         "one frees it",
         D_TESTS_TEXT_AT_CPP17(d_tests_less_detached_factories),
-        below17);
+        BELOW17);
     d_tests_text_run(
         _suite,
         "adopt",
         "adopt takes a handle only, its module's or CSS's, and refuses an "
         "empty parent or handle, or a cycle",
         D_TESTS_TEXT_AT_CPP17(d_tests_less_detached_adopt),
-        below17);
+        BELOW17);
 
     d_tests_text_bind(NULL);
 

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/filesys/file_open.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_open.h"  // corresponding header
 // std
@@ -28,7 +28,16 @@
 #include <string.h>  // memcpy, strchr, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_open.h"  // D_INTERNAL_FILE_OPEN_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_WIN32
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // windows
+    #include <fcntl.h>  // _O_BINARY, _O_TEXT
+    #include <io.h>     // _setmode
+    #include <share.h>  // _SH_DENYRW, _SH_DENYWR, _SH_DENYNO, for _fsopen
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
@@ -736,6 +745,36 @@ d_internal_file_open_adopt(
 
 #endif  // D_CFG_FILE_HAS_WIN32
 
+#if D_IO_HAS_FAULTS
+
+/**
+ * @brief A stream's descriptor, for a fault hook to follow it by as well as
+ *        by the stream.
+ *
+ * @param[in] _stream  the stream; must not be `NULL`.
+ * @return the descriptor, or -1 where it has none, as on the ISO C backend.
+ */
+static
+int
+d_internal_file_open_fd(
+    FILE* _stream
+)
+{
+#if D_FILE_BACKEND_IS_STDC
+    (void)_stream;
+
+    return -1;
+#elif D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    const int fd = _fileno(_stream);
+
+    return (fd >= 0) ? fd : -1;
+#else
+    return fileno(_stream);
+#endif
+}
+
+#endif  // D_IO_HAS_FAULTS
+
 
 //==============================================================================
 // 1.  STREAMS
@@ -767,6 +806,17 @@ d_file_open_stream(
                             "mode is NULL",
                             NULL);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_OPEN,
+                          _filename,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_open_stream",
+                          NULL);
+
     char              mode_buf[D_INTERNAL_FILE_OPEN_MODE_MAX] = {0};
     const char* const mode   = d_internal_file_open_mode(_mode,
                                                          mode_buf,
@@ -786,6 +836,11 @@ d_file_open_stream(
 
         return NULL;
     }
+
+    // a fault hook follows the stream, and its descriptor, by its path
+    D_INTERNAL_IO_OPENED(_filename,
+                         d_internal_file_open_fd(result),
+                         result);
 
     return d_internal_file_open_configure(result);
 }
@@ -867,6 +922,29 @@ d_file_reopen_stream(
                             "stream is NULL",
                             NULL);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: a reopen that fails leaves the stream closed,
+    // so a failure made here closes it too (file_common.h, 6.2.6)
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_OPEN,
+                                            _filename,
+                                            NULL,
+                                            -1,
+                                            _stream,
+                                            NULL);
+
+    D_INTERNAL_IO_CLOSED(-1,
+                         _stream);
+
+    if (fault != 0)
+    {
+        (void)fclose(_stream);
+        D_INTERNAL_FILE_FAULT_FAIL(fault,
+                                   "d_file_reopen_stream",
+                                   _filename,
+                                   NULL);
+    }
+
     char              mode_buf[D_INTERNAL_FILE_OPEN_MODE_MAX] = {0};
     const char* const mode   = d_internal_file_open_mode(_mode,
                                                          mode_buf,
@@ -890,6 +968,11 @@ d_file_reopen_stream(
 
         return NULL;
     }
+
+    // a fault hook follows the stream by its new path
+    D_INTERNAL_IO_OPENED(_filename,
+                         d_internal_file_open_fd(result),
+                         result);
 
     return d_internal_file_open_configure(result);
 }
@@ -997,6 +1080,17 @@ d_file_open_stream_fd(
                             "mode is NULL",
                             NULL);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_OPEN,
+                          NULL,
+                          NULL,
+                          _fd,
+                          NULL,
+                          "d_file_open_stream_fd",
+                          NULL);
+
     char              mode_buf[D_INTERNAL_FILE_OPEN_MODE_MAX] = {0};
     const char* const mode   = d_internal_file_open_mode(_mode,
                                                          mode_buf,
@@ -1016,6 +1110,11 @@ d_file_open_stream_fd(
 
         return NULL;
     }
+
+    // a fault hook follows the stream as it does the descriptor
+    D_INTERNAL_IO_OPENED(NULL,
+                         _fd,
+                         result);
 
     return d_internal_file_open_configure(result);
 }
@@ -1041,7 +1140,30 @@ d_file_close_stream(
                             "stream is NULL",
                             EOF);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: asked first, but the stream is closed all the
+    // same, as it is when fclose fails (file_common.h, 6.2.6)
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_CLOSE,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            _stream,
+                                            NULL);
+
+    D_INTERNAL_IO_CLOSED(-1,
+                         _stream);
+
     const int result = fclose(_stream);
+
+    // closed, and failed at the fault point
+    if (result == 0)
+    {
+        D_INTERNAL_FILE_FAULT_FAIL(fault,
+                                   "d_file_close_stream",
+                                   NULL,
+                                   EOF);
+    }
 
     // a failure here means buffered data never reached the file
     if (result != 0)

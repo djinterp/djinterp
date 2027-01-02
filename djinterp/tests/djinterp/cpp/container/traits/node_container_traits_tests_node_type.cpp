@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_node_type.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. Node type extraction
-// ===========================================================================
+
+//==============================================================================
+// 3.  Node type extraction
+//==============================================================================
 //   One probe and one extractor.  The extractor is total - it answers for
 // every type - because it falls back to nonesuch rather than failing to
 // instantiate, which is what lets DNodeContainerClass name a node member for
@@ -37,7 +40,8 @@ tests_has_node_type
   - the `_v` companion agrees with the trait and is usable in a constant
     expression
 */
-bool tests_has_node_type()
+bool
+tests_has_node_type()
 {
     bool ok = true;
 
@@ -100,7 +104,8 @@ tests_node_type_of_t
   - extraction is stable across every spelling of the container, because the
     probe that gates it uses clean_t
 */
-bool tests_node_type_of_t()
+bool
+tests_node_type_of_t()
 {
     bool ok = true;
 
@@ -162,7 +167,8 @@ tests_node_type_of_t_fallback
     only has_node_type separates them.  Callers that need to distinguish the
     two must ask the probe, not compare the extracted type
 */
-bool tests_node_type_of_t_fallback()
+bool
+tests_node_type_of_t_fallback()
 {
     bool ok = true;
 
@@ -182,12 +188,10 @@ bool tests_node_type_of_t_fallback()
                                    nonesuch>::value);
 
     // the internal helper agrees with the published alias
-    D_NC_STATIC_CHECK(
-        std::is_same<internal::node_type_helper<DNctTree>::type,
-                     node_type_of_t<DNctTree>>::value);
-    D_NC_STATIC_CHECK(
-        std::is_same<internal::node_type_helper<DNctBare>::type,
-                     node_type_of_t<DNctBare>>::value);
+    D_NC_STATIC_CHECK(std::is_same<internal::node_type_helper<DNctTree>::type,
+                                   node_type_of_t<DNctTree>>::value);
+    D_NC_STATIC_CHECK(std::is_same<internal::node_type_helper<DNctBare>::type,
+                                   node_type_of_t<DNctBare>>::value);
 
     // and its two specialisations are selected on the probe's value
     D_NC_STATIC_CHECK(
@@ -198,11 +202,10 @@ bool tests_node_type_of_t_fallback()
                      nonesuch>::value);
 
     // the ambiguity: declared-as-nonesuch is indistinguishable by type alone
-    D_NC_STATIC_CHECK(
-        std::is_same<node_type_of_t<nct_nonesuch_node_type>,
-                     node_type_of_t<DNctBare>>::value);
-    D_NC_CHECK(   ( has_node_type<nct_nonesuch_node_type>::value == true )
-               && ( has_node_type<DNctBare>::value               == false ));
+    D_NC_STATIC_CHECK(std::is_same<node_type_of_t<nct_nonesuch_node_type>,
+                                   node_type_of_t<DNctBare>>::value);
+    D_NC_CHECK( ( has_node_type<nct_nonesuch_node_type>::value == true ) &&
+                ( has_node_type<DNctBare>::value               == false ) );
 
     // run-time readable forms
     D_NC_CHECK(std::is_same<node_type_of_t<DNctBare>, nonesuch>::value);
@@ -213,29 +216,42 @@ bool tests_node_type_of_t_fallback()
 
 /*
 tests_node_type_cv_ref
-  Verifies that the section III probe honours the clean_t contract.
+  Verifies that the section 3 probe honours the clean_t contract.
   Tests the following:
   - has_node_type answers identically for all seven cv- and reference-qualified
     spellings, on a positive and a negative carrier
-  - the volatile spellings in particular, which is where section II diverges -
+  - the volatile spellings in particular, which is where section 2 diverges -
     a container's node_type is still findable through a volatile handle even
     though its accessors are not
 */
-bool tests_node_type_cv_ref()
+bool
+tests_node_type_cv_ref()
 {
     bool ok = true;
 
-    D_NC_CV_REF_AGREE(has_node_type, DNctTree,      true);
-    D_NC_CV_REF_AGREE(has_node_type, DNctGraph,     true);
-    D_NC_CV_REF_AGREE(has_node_type, DNctNodeOnly, true);
-    D_NC_CV_REF_AGREE(has_node_type, DNctBare,      false);
-    D_NC_CV_REF_AGREE(has_node_type, DNctRootOnly, false);
-    D_NC_CV_REF_AGREE(has_node_type, int,           false);
+    D_NC_CV_REF_AGREE(has_node_type,
+                      DNctTree,
+                      true);
+    D_NC_CV_REF_AGREE(has_node_type,
+                      DNctGraph,
+                      true);
+    D_NC_CV_REF_AGREE(has_node_type,
+                      DNctNodeOnly,
+                      true);
+    D_NC_CV_REF_AGREE(has_node_type,
+                      DNctBare,
+                      false);
+    D_NC_CV_REF_AGREE(has_node_type,
+                      DNctRootOnly,
+                      false);
+    D_NC_CV_REF_AGREE(has_node_type,
+                      int,
+                      false);
 
     // the contrast with section 2, on one carrier: the alias survives a
     // volatile handle, the accessor does not
-    D_NC_CHECK(   ( has_node_type<volatile DNctTree>::value   == true )
-               && ( has_root_method<volatile DNctTree>::value == false ));
+    D_NC_CHECK( ( has_node_type<volatile DNctTree>::value   == true ) &&
+                ( has_root_method<volatile DNctTree>::value == false ) );
 
     return ok;
 }

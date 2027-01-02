@@ -2,10 +2,10 @@
 * djinterp [re_std]                                          aligned_storage.hpp
 *
 * aligned_storage trait:
-*   Yields `type` as a POD type suitable for use as uninitialized storage
-* for an object of size at most Len bytes and alignment at least Align.
-* When Align is omitted, the default is the platform's maximum useful
-* alignment, computed from a union of fundamental types.
+*   Yields a POD struct type suitable for use as uninitialized storage
+* for any object whose size is at most Len bytes and whose alignment
+* requirement is a divisor of Align. Align's default is the strictest that an
+* object of at most Len bytes can ask for.
 *
 *   STANDARD STATUS:
 *   Introduced in C++11. Deprecated in C++23 (P1413R3) on the grounds
@@ -20,8 +20,10 @@
 * for a one-line addition.
 *
 *   ALIGNMENT DEFAULT:
-*   The default alignment is computed from a local union of fundamental
-* types (char through long double, plus pointers and a function pointer).
+*   As the standard has it, the default is the strictest alignment that an
+* object of at most Len bytes can ask for: 1 for one byte, 4 for four to seven,
+* and so on, up to that of a local union of the fundamental types (char through
+* long double, plus pointers and a function pointer).
 * This is intentionally NOT std::max_align_t - using it would pull a
 * std-namespace name into the trait's default-argument expression, which
 * is awkward for a trait whose entire raison d'etre is to be std-free.
@@ -57,7 +59,7 @@
 * path:      /inc/re_std/cpp/type_traits/aligned_storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_ALIGNED_STORAGE_HPP
@@ -82,8 +84,8 @@ namespace re_std
         //   union: holds one member of each fundamental type whose
         //          alignment can be implementation-extreme. The
         //          alignment of this union (computed via alignof) is
-        //          the platform's effective max alignment, used as the
-        //          default for aligned_storage's Align parameter.
+        //          the platform's effective max alignment, the upper
+        //          bound of aligned_storage's default for Align.
         union max_align_helper
         {
             char        m_char;
@@ -98,6 +100,28 @@ namespace re_std
             void       (*m_func_ptr)();
         };
 
+        // storage_alignment
+        //   trait: the default for Align: the strictest alignment that an
+        // object type of at most Len bytes can ask for, short of asking for
+        // more than the platform's fundamental types do. As a type's size is a
+        // multiple of its alignment, that is the largest power of two within
+        // Len, with the fundamental types' as the upper bound.
+        template<std::size_t Len,
+                 std::size_t Align = alignof(max_align_helper),
+                 bool        Fits  = ( Align <= ((Len != 0) ? Len : 1) )>
+        struct storage_alignment
+        {
+            static const std::size_t value = Align;
+        };
+
+        // storage_alignment<Len, Align, false>
+        //   trait: where Len has no room for one so aligned: half as much.
+        template<std::size_t Len,
+                 std::size_t Align>
+        struct storage_alignment<Len, Align, false>
+            : storage_alignment<Len, (Align / 2)>
+        {};
+
     }  // internal
 
     // aligned_storage
@@ -105,7 +129,7 @@ namespace re_std
     //          uninitialized storage for an object of at most Len
     //          bytes and at least Align-byte alignment.
     template<std::size_t Len,
-             std::size_t Align = alignof(internal::max_align_helper)>
+             std::size_t Align = internal::storage_alignment<Len>::value>
     struct aligned_storage
     {
         // type
@@ -121,7 +145,7 @@ namespace re_std
     //          directly. Available wherever alias templates are.
     #if RE_STD_LANG_HAS_ALIAS_TEMPLATES
         template<std::size_t Len,
-                 std::size_t Align = alignof(internal::max_align_helper)>
+                 std::size_t Align = internal::storage_alignment<Len>::value>
         using aligned_storage_t = typename aligned_storage<Len, Align>::type;
     #endif
 

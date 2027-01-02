@@ -17,18 +17,18 @@
 *   The three nested-alias concepts must clean their argument, as their trait
 * counterparts already do:
 *     concept has_metadata_nested_type =
-*         requires { typename clean_t<_Type>::metadata; };
+*         requires { typename clean_t<Type>::metadata; };
 * and likewise for metadata_type and metadata_container_type.  As shipped
-* they name into `_Type` directly.  Cv-qualifiers are ignored inside a
+* they name into `Type` directly.  Cv-qualifiers are ignored inside a
 * nested-name-specifier, so const and volatile forms behave correctly by
 * accident, but a REFERENCE type cannot be named through at all - so
 * has_metadata_nested_type<T&> is false where the trait of the same name is
 * true.  The expression-based shapes are unaffected, since both
-* implementations bind `const _Type&` and reference collapsing absorbs the
+* implementations bind `const Type&` and reference collapsing absorbs the
 * qualifier for them; the divergence is confined to the alias shape.
 *
 *   This is reachable rather than theoretical: a forwarding-reference
-* template deduces _Type as T& for any lvalue argument, so a function
+* template deduces Type as T& for any lvalue argument, so a function
 * constrained on has_metadata would silently reject lvalues of a type that
 * declares its protocol as a nested alias, while the trait-based spelling of
 * the same constraint accepted them.  The agreement block's qualified test
@@ -76,44 +76,43 @@
 * path:      /tests/djinterp/cpp/util/metadata/metadata_concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    check plumbing        (D_MC_CHECK, D_MC_AGREES)
-      -----------------------------------------------
-
-II.   shape fixtures        (mc_*)
-      ----------------------------
-
-III.  constrained vehicles  (mc_pick, mc_accepts)
-      -------------------------------------------
-
-IV.   test declarations
-      -----------------
-
-V.    spec provider         (metadata_concepts_spec)
-      ----------------------------------------------
+1.  CHECK PLUMBING
+    --------------
+2.  SHAPE FIXTURES
+    --------------
+3.  CONSTRAINED VEHICLES
+    --------------------
+4.  TEST DECLARATIONS
+    -----------------
+    1.  Detection
+    2.  Agreement
+    3.  Constraints
+5.  SPEC PROVIDER
+    -------------
 */
 
 #ifndef DJINTERP_TESTS_METADATA_CONCEPTS_TESTS_
 #define DJINTERP_TESTS_METADATA_CONCEPTS_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <type_traits>
+#include <cstdio>       // std::printf
+#include <type_traits>  // std::false_type, std::true_type
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/metadata/metadata_concepts.hpp"            // the module under test
-#include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"              // the traits it must agree with
-#include "djinterp/modules/test/cpp/test_traits.hpp"    // hostile type zoo, quantifiers
-#endif
+#include "../../../../../inc/djinterp/cpp/util/metadata/metadata_concepts.hpp"  // the module under test
+#include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"  // the traits it must agree with
+#include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo, quantifiers
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
-#endif
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
+#endif  // DTEST_SPEC_MODE
 
 
 NS_DJINTERP
@@ -124,9 +123,10 @@ NS_TESTING
 // dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
-// ===========================================================================
-// I.   check plumbing
-// ===========================================================================
+
+//==============================================================================
+// 1.  CHECK PLUMBING
+//==============================================================================
 
 // D_MC_CHECK
 //   macro: states one claim; on failure names the expression and its
@@ -145,18 +145,18 @@ namespace dt = ::djinterp::test;
 
 // D_MC_AGREES
 //   macro: states that the concept and the trait of the SAME name give the
-// same answer for _Type.  The name is written once and read out of both
+// same answer for _type.  The name is written once and read out of both
 // namespaces, so the two sides cannot drift apart in the test itself the way
 // they could if each were spelled separately.
-#define D_MC_AGREES(_name, _Type)                                             \
+#define D_MC_AGREES(_name, _type)                                             \
     do                                                                        \
     {                                                                         \
-        if ((::djinterp::concepts::_name<_Type>)                              \
-                != (::djinterp::_name<_Type>::value))                         \
+        if ((::djinterp::concepts::_name<_type>)                              \
+                != (::djinterp::_name<_type>::value))                         \
         {                                                                     \
             std::printf("    check failed: concepts::%s<%s>"                  \
                         " == %s<%s>::value\n    at: %s:%d\n",                 \
-                        #_name, #_Type, #_name, #_Type,                       \
+                        #_name, #_type, #_name, #_type,                       \
                         __FILE__, __LINE__);                                  \
             return false;                                                     \
         }                                                                     \
@@ -164,13 +164,14 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE
 
-static_assert(D_ENV_CPP_FEATURE_LANG_CONCEPTS,
-    "metadata_concepts_tests requires language concept support; the module "
-    "under test compiles to nothing without it");
+D_STATIC_ASSERT(D_ENV_CPP_FEATURE_LANG_CONCEPTS,
+                "metadata_concepts_tests requires language concept support; "
+                "the module under test compiles to nothing without it");
 
-// ===========================================================================
-// II.  shape fixtures
-// ===========================================================================
+
+//==============================================================================
+// 2.  SHAPE FIXTURES
+//==============================================================================
 //   Re-declared rather than shared with the traits suite; see the header
 // note above.  Each carries exactly one canonical name in one shape.
 
@@ -231,7 +232,7 @@ struct DMcCallableMember
 
 // DMcNonconstMethod
 //   fixture: `metadata()` present but not const-qualified, so the
-// requires-expressions - which all bind `const _Type&` - reject it.
+// requires-expressions - which all bind `const Type&` - reject it.
 struct DMcNonconstMethod
 {
     DMcPayload metadata()
@@ -300,9 +301,10 @@ struct DMcAllNames
     DMcPayload metadata;
 };
 
-// ===========================================================================
-// III. constrained vehicles
-// ===========================================================================
+
+//==============================================================================
+// 3.  CONSTRAINED VEHICLES
+//==============================================================================
 //   Concepts are for constraining, and a concept that only ever appears
 // inside a bool context has not been exercised as a concept at all.  These
 // vehicles put them where they belong: on overloads, where the compiler must
@@ -315,19 +317,21 @@ struct DMcAllNames
 // if the atomic concept subsumes the disjunction; without subsumption both
 // candidates are viable and the call is ambiguous, so this failing to
 // compile IS the negative result.
-template<::djinterp::concepts::has_metadata _Type>
+template<::djinterp::concepts::has_metadata Type>
 constexpr
-int mc_pick(
-    const _Type&
+int
+mc_pick(
+    const Type&
 )
 {
     return 1;
 }
 
-template<::djinterp::concepts::has_metadata_data_member _Type>
+template<::djinterp::concepts::has_metadata_data_member Type>
 constexpr
-int mc_pick(
-    const _Type&
+int
+mc_pick(
+    const Type&
 )
 {
     return 2;
@@ -336,54 +340,78 @@ int mc_pick(
 // mc_accepts
 //   function: constrained on the unifying concept alone, so a fixture can be
 // checked for admissibility without the ordering question above.
-template<::djinterp::concepts::has_metadata _Type>
+template<::djinterp::concepts::has_metadata Type>
 constexpr
-int mc_accepts(
-    const _Type&
+int
+mc_accepts(
+    const Type&
 )
 {
     return 7;
 }
 
 // mc_is_admissible
-//   trait: whether mc_accepts may be called with a _Type.  States the
+//   trait: whether mc_accepts may be called with a Type.  States the
 // negative case - that a non-conforming type is REJECTED - as an assertion
 // rather than as a compile error nobody can observe.
-template<typename _Type,
+template<typename Type,
          typename = void>
 struct mc_is_admissible : std::false_type
 {};
 
-template<typename _Type>
-struct mc_is_admissible<_Type,
-    D_VOID_T<decltype(mc_accepts(std::declval<const _Type&>()))>>
+template<typename Type>
+struct mc_is_admissible<Type,
+    D_VOID_T<decltype(mc_accepts(std::declval<const Type&>()))>>
     : std::true_type
 {};
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// IV.  test declarations
-// ===========================================================================
 
-// I.   detection    (metadata_concepts_tests_detection.cpp)
-bool tests_metadata_concepts_shapes();
-bool tests_metadata_concepts_mirrors();
-bool tests_metadata_concepts_edge_shapes();
+//==============================================================================
+// 4.  TEST DECLARATIONS
+//==============================================================================
 
-// II.  agreement    (metadata_concepts_tests_agreement.cpp)
-bool tests_metadata_concepts_agreement();
-bool tests_metadata_concepts_agreement_hostile();
-bool tests_metadata_concepts_agreement_qualified();
+// 4.1  Detection
+//------------------------------------------------------------------------------
+//   the tests of metadata_concepts_tests_detection.cpp.
+bool
+tests_metadata_concepts_shapes();
 
-// III. constraints  (metadata_concepts_tests_constraints.cpp)
-bool tests_metadata_concepts_constrained_use();
-bool tests_metadata_concepts_subsumption();
-bool tests_metadata_concepts_reexports();
+bool
+tests_metadata_concepts_mirrors();
 
-// ===========================================================================
-// V.   spec provider
-// ===========================================================================
+bool
+tests_metadata_concepts_edge_shapes();
+
+// 4.2  Agreement
+//------------------------------------------------------------------------------
+//   the tests of metadata_concepts_tests_agreement.cpp.
+bool
+tests_metadata_concepts_agreement();
+
+bool
+tests_metadata_concepts_agreement_hostile();
+
+bool
+tests_metadata_concepts_agreement_qualified();
+
+// 4.3  Constraints
+//------------------------------------------------------------------------------
+//   the tests of metadata_concepts_tests_constraints.cpp.
+bool
+tests_metadata_concepts_constrained_use();
+
+bool
+tests_metadata_concepts_subsumption();
+
+bool
+tests_metadata_concepts_reexports();
+
+
+//==============================================================================
+// 5.  SPEC PROVIDER
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 
@@ -392,7 +420,8 @@ bool tests_metadata_concepts_reexports();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::DModuleSpec metadata_concepts_spec()
+dt::DModuleSpec
+metadata_concepts_spec()
 {
     return dt::DModuleSpec{
         "metadata_concepts",

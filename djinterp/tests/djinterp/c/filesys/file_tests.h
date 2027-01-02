@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_FILE_TESTS_H_
@@ -168,10 +168,20 @@ void d_fs_tests_desc(
     struct dj_test_suite* _suite
 );
 
+// III.f Appending       - open, only to append (file_desc); a block of III.
+void d_fs_tests_append(
+    struct dj_test_suite* _suite
+);
+
 // IV.   Transfer        - read / read_full / pread / write / write_full /
 //                          pwrite / fread_all* / fwrite_all / fappend_all
 //                          (file_io)
 void d_fs_tests_io(
+    struct dj_test_suite* _suite
+);
+
+// IV.i  Whole writes    - write_all_with (file_io); a block of IV.
+void d_fs_tests_write(
     struct dj_test_suite* _suite
 );
 
@@ -401,6 +411,9 @@ bool d_tests_file_pipe_all(struct dj_test_suite* _suite);
 bool d_tests_file_space_all(struct dj_test_suite* _suite);
 
 #endif
+
+// XVI.  fault points (dio's fault hook, which every module's calls ask)
+bool d_tests_file_fault_all(struct dj_test_suite* _suite);
 
 // master runner
 bool d_tests_file_run_all(struct dj_test_suite* _suite);

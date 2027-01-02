@@ -7,10 +7,10 @@
 * hands it to the framework runner.
 *
 *   Sections:
-*     0 + I.  protocol & traits ......... bifunctor_tests_protocol.cpp
-*     II.1    bimap .................... bifunctor_tests_bimap.cpp
-*     II.2-3  map_first / map_second ... bifunctor_tests_onesided.cpp
-*     III.    instances (pair, DKvPair)  bifunctor_tests_instances.cpp
+*     0 + 1.  protocol & traits ......... bifunctor_tests_protocol.cpp
+*     2.1  bimap .................... bifunctor_tests_bimap.cpp
+*     2.2-3  map_first / map_second ... bifunctor_tests_onesided.cpp
+*     3.  instances (pair, DKvPair)  bifunctor_tests_instances.cpp
 *
 *   The results are emitted as a single PDF alongside the live console report.
 * Configuration rides the shared module-report option set: document = pdf,
@@ -25,8 +25,8 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/bifunctor/bifunctor_tests_runner.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -49,10 +49,10 @@ main()
     mod.descriptor =
         "Bifunctor protocol + generic operations (bimap / map_first / map_second)";
 
-    mod.blocks.push_back(tt::bifunctor_protocol_block());    // 0 + I.
-    mod.blocks.push_back(tt::bifunctor_bimap_block());       // II.1
-    mod.blocks.push_back(tt::bifunctor_onesided_block());    // II.2-3
-    mod.blocks.push_back(tt::bifunctor_instances_block());   // III.
+    mod.blocks.push_back(tt::bifunctor_protocol_block());    // 0 + 1.
+    mod.blocks.push_back(tt::bifunctor_bimap_block());       // 2.1
+    mod.blocks.push_back(tt::bifunctor_onesided_block());    // 2.2-3
+    mod.blocks.push_back(tt::bifunctor_instances_block());   // 3.
 
     // configure the report through the option set: one PDF for the whole run,
     // written loose (the stored path needs no external library).
@@ -63,9 +63,8 @@ main()
     opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::whole_run);
     opts.set<dt::DTestOption::pack>(dt::DTestOutputPack::none);
 
-    return dt::run_module(
-        mod,
-        "djinterp bifunctor<> unit tests",
-        "protocol + bimap + map_first/second + instances",
-        opts);
+    return dt::run_module(mod,
+                          "djinterp bifunctor<> unit tests",
+                          "protocol + bimap + map_first/second + instances",
+                          opts);
 }

@@ -29,34 +29,36 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests.hpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.07.15
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_CONVERSION_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_CONVERSION_TRAITS_TESTS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>  // std::deque
+#include <array>         // std::array
+#include <cstddef>       // std::size_t
+#include <cstdio>        // std::printf
+#include <deque>         // std::deque
 #include <forward_list>  // std::forward_list
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <list>          // std::list
+#include <map>           // std::map
+#include <set>           // std::set, std::multiset
+#include <string>        // std::string
+#include <type_traits>   // std::true_type
+#include <vector>        // std::vector
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_conversion_traits.hpp"  // the header under test
 #include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // the type-testing kit
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -87,7 +89,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -106,12 +112,15 @@ namespace dt = ::djinterp::test;
 // can be checked directly (std::strcmp is not constexpr before C++23).  Single-
 // return recursive form, valid under the C++11 constexpr rules.
 constexpr
-bool ccv_cstr_eq(
+bool
+ccv_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : ccv_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : ccv_cstr_eq(_a + 1,
+                                               _b + 1)) );
 }
 
 // ===========================================================================
@@ -154,15 +163,39 @@ struct DSortedVec
     int         m_buf[8];
     std::size_t m_size;
 
-    ~DSortedVec() noexcept {}                         // non-trivial -> runtime lifetime
+    // non-trivial -> runtime lifetime
+    ~DSortedVec() noexcept
+    {}
 
-    std::size_t size() const noexcept { return m_size; }
+    std::size_t size() const noexcept
+    {
+        return m_size;
+    }
 
-    int*        begin()       noexcept { return m_buf; }
-    int*        end()         noexcept { return m_buf + m_size; }
-    const int*  begin() const noexcept { return m_buf; }
-    const int*  end()   const noexcept { return m_buf + m_size; }
-    const int*  data()  const noexcept { return m_buf; }
+    int* begin() noexcept
+    {
+        return m_buf;
+    }
+
+    int* end() noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    const int* begin() const noexcept
+    {
+        return m_buf;
+    }
+
+    const int* end() const noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    const int* data() const noexcept
+    {
+        return m_buf;
+    }
 };
 
 // ===========================================================================
@@ -239,31 +272,65 @@ struct cvt_seq
     Elem        m_buf[8] = {};
     std::size_t m_size   = 0;
 
-    ~cvt_seq() noexcept {}
+    ~cvt_seq() noexcept
+    {}
 
-    std::size_t size()  const noexcept { return m_size; }
-    Elem*       begin()       noexcept { return m_buf; }
-    Elem*       end()         noexcept { return m_buf + m_size; }
-    const Elem* begin() const noexcept { return m_buf; }
-    const Elem* end()   const noexcept { return m_buf + m_size; }
-    Elem*       data()        noexcept { return m_buf; }
-    const Elem* data()  const noexcept { return m_buf; }
+    std::size_t size() const noexcept
+    {
+        return m_size;
+    }
+
+    Elem* begin() noexcept
+    {
+        return m_buf;
+    }
+
+    Elem* end() noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    const Elem* begin() const noexcept
+    {
+        return m_buf;
+    }
+
+    const Elem* end() const noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    Elem* data() noexcept
+    {
+        return m_buf;
+    }
+
+    const Elem* data() const noexcept
+    {
+        return m_buf;
+    }
 };
 
 // cvt_from_range
 //   helper: fills a cvt_seq-shaped buffer from an iterator range (at most 8).
 template<typename Seq,
          typename It>
-void cvt_from_range(
+void
+cvt_from_range(
     Seq& _seq,
     It   _first,
     It   _last
 )
 {
-    for (; (_first != _last) && (_seq.m_size < 8); ++_first)
+    for (;
+         ( (_first != _last) &&
+           (_seq.m_size < 8) );
+         ++_first)
     {
         _seq.m_buf[_seq.m_size++] = *_first;
     }
+
+    return;
 }
 
 // view_from
@@ -280,9 +347,14 @@ struct view_to : cvt_seq<int>
     view_to() = default;
 
     template<typename It>
-    view_to(It _first, It _last)
+    view_to(
+        It _first,
+        It _last
+    )
     {
-        cvt_from_range(*this, _first, _last);
+        cvt_from_range(*this,
+                       _first,
+                       _last);
     }
 };
 
@@ -293,9 +365,14 @@ struct lever_elements : cvt_seq<long>
     lever_elements() = default;
 
     template<typename It>
-    lever_elements(It _first, It _last)
+    lever_elements(
+        It _first,
+        It _last
+    )
     {
-        cvt_from_range(*this, _first, _last);
+        cvt_from_range(*this,
+                       _first,
+                       _last);
     }
 };
 
@@ -331,17 +408,38 @@ struct lever_iterability
     lever_iterability() = default;
 
     template<typename It>
-    lever_iterability(It _first, It _last)
+    lever_iterability(
+        It _first,
+        It _last
+    )
     {
-        cvt_from_range(*this, _first, _last);
+        cvt_from_range(*this,
+                       _first,
+                       _last);
     }
 
-    ~lever_iterability() noexcept {}
+    ~lever_iterability() noexcept
+    {}
 
-    std::size_t size()  const noexcept { return m_size; }
-    const int*  begin() const noexcept { return m_buf; }
-    const int*  end()   const noexcept { return m_buf + m_size; }
-    const int*  data()  const noexcept { return m_buf; }
+    std::size_t size() const noexcept
+    {
+        return m_size;
+    }
+
+    const int* begin() const noexcept
+    {
+        return m_buf;
+    }
+
+    const int* end() const noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    const int* data() const noexcept
+    {
+        return m_buf;
+    }
 };
 
 // lever_layout
@@ -356,20 +454,28 @@ struct lever_layout
     lever_layout() = default;
 
     template<typename It>
-    lever_layout(It _first, It _last)
-        : m_items(_first, _last)
+    lever_layout(
+        It _first,
+        It _last
+    )
+        : m_items(_first,
+                  _last)
     {}
 
-    ~lever_layout() noexcept {}
+    ~lever_layout() noexcept
+    {}
 
-    std::size_t size() const noexcept { return m_items.size(); }
+    std::size_t size() const noexcept
+    {
+        return m_items.size();
+    }
 
-    std::list<int>::iterator       begin()       noexcept
+    std::list<int>::iterator begin() noexcept
     {
         return m_items.begin();
     }
 
-    std::list<int>::iterator       end()         noexcept
+    std::list<int>::iterator end() noexcept
     {
         return m_items.end();
     }
@@ -379,7 +485,7 @@ struct lever_layout
         return m_items.begin();
     }
 
-    std::list<int>::const_iterator end()   const noexcept
+    std::list<int>::const_iterator end() const noexcept
     {
         return m_items.end();
     }
@@ -393,11 +499,18 @@ struct lever_topology : cvt_seq<std::vector<int>>
     lever_topology() = default;
 
     template<typename It>
-    lever_topology(It _first, It _last)
+    lever_topology(
+        It _first,
+        It _last
+    )
     {
-        for (; (_first != _last) && (m_size < 8); ++_first)
+        for (;
+             ( (_first != _last) &&
+               (m_size < 8) );
+             ++_first)
         {
-            m_buf[m_size++] = std::vector<int>(1, *_first);
+            m_buf[m_size++] = std::vector<int>(1,
+                                               *_first);
         }
     }
 };
@@ -428,7 +541,10 @@ struct lossy_clamp : view_to
 {
     using view_to::view_to;
 
-    std::size_t capacity() const noexcept { return 8; }
+    std::size_t capacity() const noexcept
+    {
+        return 8;
+    }
 };
 
 // insert_only
@@ -439,9 +555,16 @@ struct insert_only : lever_layout
     insert_only() = default;
 
     template<typename It>
-    void insert(It _first, It _last)
+    void insert(
+        It _first,
+        It _last
+    )
     {
-        m_items.insert(m_items.end(), _first, _last);
+        m_items.insert(m_items.end(),
+                       _first,
+                       _last);
+
+        return;
     }
 };
 
@@ -454,16 +577,20 @@ struct no_path
 
     std::list<int> m_items;
 
-    ~no_path() noexcept {}
+    ~no_path() noexcept
+    {}
 
-    std::size_t size() const noexcept { return m_items.size(); }
+    std::size_t size() const noexcept
+    {
+        return m_items.size();
+    }
 
     std::list<int>::const_iterator begin() const noexcept
     {
         return m_items.begin();
     }
 
-    std::list<int>::const_iterator end()   const noexcept
+    std::list<int>::const_iterator end() const noexcept
     {
         return m_items.end();
     }
@@ -476,14 +603,16 @@ struct nc_runtime
 {
     int m_value = 0;
 
-    ~nc_runtime() noexcept {}
+    ~nc_runtime() noexcept
+    {}
 };
 
 struct nc_runtime2
 {
     int m_value = 0;
 
-    ~nc_runtime2() noexcept {}
+    ~nc_runtime2() noexcept
+    {}
 };
 
 struct nc_compile
@@ -503,66 +632,143 @@ using fn_type = int(int);
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Tier vocabulary (enum + conversion_tier_name) -
-bool tests_conversion_tier_vocabulary();
+// - 1.   Tier vocabulary (enum + conversion_tier_name) -
+bool
+tests_conversion_tier_vocabulary();
 
-// - II.  Construction-path detection -
-bool tests_range_constructible();
-bool tests_range_insertable();
-bool tests_has_constructive_path();
+// - 2.  Construction-path detection -
+bool
+tests_range_constructible();
 
-// - III. Per-concern analysis -
-bool tests_elements_compatible();
-bool tests_conversion_forgets_content();
-bool tests_conversion_clamps_capacity();
-bool tests_conversion_changes_topology();
+bool
+tests_range_insertable();
 
-// - IV.  Conversion classification -
-bool tests_conversion_tier_of_view();
-bool tests_conversion_tier_of_constructive();
-bool tests_conversion_tier_of_lossy();
-bool tests_conversion_tier_of_structural();
-bool tests_conversion_tier_of_none();
-bool tests_conversion_tier_of_cvref();
-bool tests_conversion_predicates();
+bool
+tests_has_constructive_path();
 
-// - IV.  Aggregate + variable-template companions -
-bool tests_conversion_class();
-bool tests_conversion_variable_templates();
+// - 3. Per-concern analysis -
+bool
+tests_elements_compatible();
 
-// - V.   Construction paths, in depth (container_conversion_traits_tests_paths.cpp) -
-bool tests_path_range_constructible();
-bool tests_path_range_insertable();
-bool tests_path_iterable_gate();
-bool tests_path_has_constructive_path();
+bool
+tests_conversion_forgets_content();
 
-// - VI.  The view predicate, clause by clause (..._view.cpp) -
-bool tests_view_baseline();
-bool tests_view_conjunct_elements();
-bool tests_view_conjunct_content();
-bool tests_view_conjunct_topology();
-bool tests_view_conjunct_layout();
-bool tests_view_conjunct_lifetime();
-bool tests_view_conjunct_storage();
-bool tests_view_conjunct_iterability();
-bool tests_view_conjunct_discipline();
-bool tests_view_discipline_asymmetry();
-bool tests_view_non_container();
+bool
+tests_conversion_clamps_capacity();
 
-// - VII. The standard library (..._stdlib.cpp) -
-bool tests_stdlib_identity();
-bool tests_stdlib_sequences();
-bool tests_stdlib_associative();
-bool tests_stdlib_array();
-bool tests_stdlib_array_extent();
-bool tests_stdlib_forward_list();
-bool tests_stdlib_structural();
+bool
+tests_conversion_changes_topology();
 
-// - VIII. Robustness: cv-ref, hostile and incomplete types (..._robustness.cpp) -
-bool tests_cvref();
-bool tests_hostile_types();
-bool tests_incomplete_type();
-bool tests_trait_shape();
+// - 4.  Conversion classification -
+bool
+tests_conversion_tier_of_view();
+
+bool
+tests_conversion_tier_of_constructive();
+
+bool
+tests_conversion_tier_of_lossy();
+
+bool
+tests_conversion_tier_of_structural();
+
+bool
+tests_conversion_tier_of_none();
+
+bool
+tests_conversion_tier_of_cvref();
+
+bool
+tests_conversion_predicates();
+
+// - 4.  Aggregate + variable-template companions -
+bool
+tests_conversion_class();
+
+bool
+tests_conversion_variable_templates();
+
+// - 5.   Construction paths, in depth (container_conversion_traits_tests_paths.cpp) -
+bool
+tests_path_range_constructible();
+
+bool
+tests_path_range_insertable();
+
+bool
+tests_path_iterable_gate();
+
+bool
+tests_path_has_constructive_path();
+
+// - 6.  The view predicate, clause by clause (..._view.cpp) -
+bool
+tests_view_baseline();
+
+bool
+tests_view_conjunct_elements();
+
+bool
+tests_view_conjunct_content();
+
+bool
+tests_view_conjunct_topology();
+
+bool
+tests_view_conjunct_layout();
+
+bool
+tests_view_conjunct_lifetime();
+
+bool
+tests_view_conjunct_storage();
+
+bool
+tests_view_conjunct_iterability();
+
+bool
+tests_view_conjunct_discipline();
+
+bool
+tests_view_discipline_asymmetry();
+
+bool
+tests_view_non_container();
+
+// - 7. The standard library (..._stdlib.cpp) -
+bool
+tests_stdlib_identity();
+
+bool
+tests_stdlib_sequences();
+
+bool
+tests_stdlib_associative();
+
+bool
+tests_stdlib_array();
+
+bool
+tests_stdlib_array_extent();
+
+bool
+tests_stdlib_forward_list();
+
+bool
+tests_stdlib_structural();
+
+// - 8. Robustness: cv-ref, hostile and incomplete types (..._robustness.cpp) -
+bool
+tests_cvref();
+
+bool
+tests_hostile_types();
+
+bool
+tests_incomplete_type();
+
+bool
+tests_trait_shape();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

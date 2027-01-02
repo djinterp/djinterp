@@ -4,9 +4,9 @@
 *   Unit-test declarations for core/functional/semigroup.hpp.  One declaration
 * group per section of the module under test:
 *
-*     semigroup_tests_protocol.cpp   - I.   semigroup_traits, is_semigroup,
+*     semigroup_tests_protocol.cpp   - 1.   semigroup_traits, is_semigroup,
 *                                             the Semigroup concept
-*     semigroup_tests_mappend.cpp    - II.  mappend, the associative combine
+*     semigroup_tests_mappend.cpp    - 2.  mappend, the associative combine
 *
 *   FIXTURES.  semigroup.hpp is the protocol and the operation ALONE - every
 * concrete instance (string, vector, the numeric newtypes) lives in monoid.hpp.
@@ -35,42 +35,44 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (semigroup instances, the family, negatives, generic helper)
-      ----------------------------------------------------------------------
-
-I.    PROTOCOL + DETECTION
-      --------------------
-
-II.   MAPPEND
-      -------
+0.  FIXTURES  (semigroup instances, the family, negatives, generic helper)
+    --------
+1.  PROTOCOL + DETECTION
+    --------------------
+2.  MAPPEND
+    -------
 */
 
 #ifndef DJINTERP_TEST_SEMIGROUP_TESTS_
 #define DJINTERP_TEST_SEMIGROUP_TESTS_ 1
 
 // std
-#include <string>  // std::string
-#include <type_traits>  // std::false_type, std::true_type, std::declval
-#include <utility>  // std::declval
+#include <string>       // std::string
+#include <type_traits>  // std::false_type, std::true_type, std::enable_if
+#include <utility>      // std::declval
 // djinterp
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/semigroup.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -80,9 +82,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 
 // DNotSemigroup
 //   type: no semigroup_traits specialisation exists - the plain negative case.
@@ -99,7 +102,8 @@ struct DSgString
 };
 
 inline
-bool operator==(
+bool
+operator==(
     const DSgString& _a,
     const DSgString& _b
 )
@@ -116,7 +120,8 @@ struct DSgSum
 };
 
 constexpr
-bool operator==(
+bool
+operator==(
     const DSgSum& _a,
     const DSgSum& _b
 )
@@ -133,7 +138,8 @@ struct DSgMax
 };
 
 constexpr
-bool operator==(
+bool
+operator==(
     const DSgMax& _a,
     const DSgMax& _b
 )
@@ -150,7 +156,8 @@ struct DSgFirst
 };
 
 constexpr
-bool operator==(
+bool
+operator==(
     const DSgFirst& _a,
     const DSgFirst& _b
 )
@@ -177,7 +184,8 @@ struct DZ5
 };
 
 constexpr
-bool operator==(
+bool
+operator==(
     const z3& _a,
     const z3& _b
 )
@@ -186,7 +194,8 @@ bool operator==(
 }
 
 constexpr
-bool operator==(
+bool
+operator==(
     const DZ5& _a,
     const DZ5& _b
 )
@@ -227,59 +236,103 @@ struct DSgNoMarker
 // the Semigroup protocol so it works for any instance.
 template<typename _Semigroup>
 inline
-_Semigroup thrice(
+_Semigroup
+thrice(
     const _Semigroup& _x
 )
 {
-    return mappend(_x, mappend(_x, _x));
+    return mappend(_x,
+                   mappend(_x,
+                           _x));
 }
 
 // can_mappend
 //   trait: detects whether mappend(A, B) is well-formed - used to confirm the
 // operation requires both operands to be the SAME semigroup type.
-template<typename _A, typename _B, typename = void>
+template<typename _A,
+         typename _B,
+         typename = void>
 struct can_mappend : std::false_type
 {
 };
 
-template<typename _A, typename _B>
+template<typename _A,
+         typename _B>
 struct can_mappend<
     _A, _B,
-    decltype((void)mappend(std::declval<_A>(), std::declval<_B>()))>
+    decltype((void)mappend(std::declval<_A>(),
+                           std::declval<_B>()))>
     : std::true_type
 {
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    PROTOCOL + DETECTION                                  ///
-///////////////////////////////////////////////////////////////////////////////
 
-bool tests_is_semigroup_positive();
-bool tests_is_semigroup_negative();
-bool tests_is_semigroup_cvref();
-bool tests_is_semigroup_family_sfinae();
-bool tests_is_semigroup_requires_marker();
-bool tests_semigroup_traits_members();
-bool tests_semigroup_concept();
+//==============================================================================
+// 1.  PROTOCOL + DETECTION
+//==============================================================================
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   MAPPEND                                               ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_is_semigroup_positive();
 
-bool tests_mappend_dispatch();
-bool tests_mappend_associativity();
-bool tests_mappend_order_preserved();
-bool tests_mappend_idempotent_max();
-bool tests_mappend_constexpr();
-bool tests_mappend_family_modular();
-bool tests_mappend_generic_thrice();
-bool tests_mappend_cvref_args();
-bool tests_mappend_return_type();
-bool tests_mappend_requires_same_type();
-bool tests_mappend_runtime_domain();
+bool
+tests_is_semigroup_negative();
 
-bool test_parity_c_kernel();
+bool
+tests_is_semigroup_cvref();
+
+bool
+tests_is_semigroup_family_sfinae();
+
+bool
+tests_is_semigroup_requires_marker();
+
+bool
+tests_semigroup_traits_members();
+
+bool
+tests_semigroup_concept();
+
+
+//==============================================================================
+// 2.  MAPPEND
+//==============================================================================
+
+bool
+tests_mappend_dispatch();
+
+bool
+tests_mappend_associativity();
+
+bool
+tests_mappend_order_preserved();
+
+bool
+tests_mappend_idempotent_max();
+
+bool
+tests_mappend_constexpr();
+
+bool
+tests_mappend_family_modular();
+
+bool
+tests_mappend_generic_thrice();
+
+bool
+tests_mappend_cvref_args();
+
+bool
+tests_mappend_return_type();
+
+bool
+tests_mappend_requires_same_type();
+
+bool
+tests_mappend_runtime_domain();
+
+bool
+test_parity_c_kernel();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -397,9 +450,10 @@ semigroup_spec()
 
 NS_END  // testing
 
-///////////////////////////////////////////////////////////////////////////////
-///             FIXTURE SEMIGROUP INSTANCES  (djinterp scope)               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// FIXTURE SEMIGROUP INSTANCES (djinterp scope)
+//==============================================================================
 
 // semigroup_traits<DSgString>  - concatenation
 #ifndef DTEST_SPEC_MODE  // fixture instances - normal mode only
@@ -456,9 +510,8 @@ struct semigroup_traits<testing::DSgFirst, void>
 {
     using is_specialized = std::true_type;
 
-    static
-    constexpr testing::DSgFirst
-    combine(
+    static constexpr
+    testing::DSgFirst combine(
         const testing::DSgFirst& _a,
         const testing::DSgFirst& /*_b*/
     )
@@ -493,8 +546,7 @@ template<>
 struct semigroup_traits<testing::DSgNoMarker, void>
 {
     static
-    testing::DSgNoMarker
-    combine(
+    testing::DSgNoMarker combine(
         const testing::DSgNoMarker& _a,
         const testing::DSgNoMarker& /*_b*/
     )

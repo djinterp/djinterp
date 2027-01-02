@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -964,7 +964,7 @@ d_tests_desc_french(
         "Empilez 1,5.",
         "La pile était vide.",
         "La pile contenait 5.",
-        "Je ne voulais pas un nombre.",
+        "Je ne voulais pas de nombre.",
         "Je l'aimais.",
         "Insérez 5 dans la pile.",
         "La pile sera pleine.",
@@ -1136,25 +1136,31 @@ d_tests_desc_french(
 
 /**
  * @brief Whether each sentence, read in English, has its meaning written in
- *        French as the pair's second says.
+ *        French as the pair's second says, asked as a style asks.
  *
- * @param[in,out] _en     an English session.
- * @param[in,out] _fr     a French session.
- * @param[in]     _pairs  an English sentence and its French, by twos, ended
- *                        by NULL.
+ * @param[in,out] _en      an English session.
+ * @param[in,out] _fr      a French session.
+ * @param[in]     _asking  how a question is asked, D_DESC_ASKING_*.
+ * @param[in]     _pairs   an English sentence and its French, by twos, ended
+ *                         by NULL.
  * @return 1 when every one is, else 0.
  */
 static int
-d_internal_tests_desc_french_from(
+d_internal_tests_desc_french_asked(
     struct dj_desc*          _en,
     struct dj_desc*          _fr,
+    unsigned                 _asking,
     const char* const*       _pairs
 )
 {
-    char meant[1024] = { 0 };
-    char said[256] = { 0 };
-    int  writes = ( (_fr != NULL) &&
-                    (_en != NULL) );
+    struct dj_desc_style style;  // filled before it is read
+    char                 meant[1024] = { 0 };
+    char                 said[256] = { 0 };
+    int                  writes = ( (_fr != NULL) &&
+                                    (_en != NULL) );
+
+    d_desc_style_init(&style);
+    style.asking = (uint8_t)_asking;
 
     // each pair: read in English, its meaning written in French
     for (size_t i = 0;
@@ -1175,7 +1181,7 @@ d_internal_tests_desc_french_from(
         writes = (term != NULL)                   &&
                  (d_desc_say(_fr,
                              term,
-                             NULL,
+                             &style,
                              said,
                              sizeof(said)) > 0u)  &&
                  (strcmp(said,
@@ -1183,6 +1189,71 @@ d_internal_tests_desc_french_from(
     }
 
     return writes;
+}
+
+/**
+ * @brief Whether each sentence, read in English, has its meaning written in
+ *        French as the pair's second says (d_internal_tests_desc_french_asked,
+ *        a question asked marked).
+ *
+ * @param[in,out] _en     an English session.
+ * @param[in,out] _fr     a French session.
+ * @param[in]     _pairs  an English sentence and its French, by twos, ended
+ *                        by NULL.
+ * @return 1 when every one is, else 0.
+ */
+static int
+d_internal_tests_desc_french_from(
+    struct dj_desc*    _en,
+    struct dj_desc*    _fr,
+    const char* const* _pairs
+)
+{
+    return d_internal_tests_desc_french_asked(_en,
+                                              _fr,
+                                              D_DESC_ASKING_MARKED,
+                                              _pairs);
+}
+
+/**
+ * @brief Whether each French sentence reads as its English one does: the same
+ *        meaning.
+ *
+ * @param[in,out] _fr     a French session.
+ * @param[in,out] _en     an English session.
+ * @param[in]     _pairs  a French sentence and its English, by twos, ended by
+ *                        NULL.
+ * @return 1 when every one does, else 0.
+ */
+static int
+d_internal_tests_desc_french_reads_as(
+    struct dj_desc*    _fr,
+    struct dj_desc*    _en,
+    const char* const* _pairs
+)
+{
+    char meant[1024] = { 0 };
+    int  reads = ( (_fr != NULL) &&
+                   (_en != NULL) );
+
+    // each pair: the French's meaning, then the English's against it
+    for (size_t i = 0;
+         ( (reads != 0) &&
+           (_pairs[i] != NULL) );
+         i += 2u)
+    {
+        (void)snprintf(meant,
+                       sizeof(meant),
+                       "%s",
+                       d_internal_tests_desc_meaning(_fr,
+                                                     _pairs[i]));
+        reads = (meant[0] != '\0')  &&
+                (strcmp(meant,
+                        d_internal_tests_desc_meaning(_en,
+                                                      _pairs[i + 1u])) == 0);
+    }
+
+    return reads;
 }
 
 /*
@@ -1217,7 +1288,7 @@ d_tests_desc_french_writes(
     static const char* const past[] =
     {
         "I wanted a number",                "Je voulais un nombre.",
-        "I did not want a number",          "Je ne voulais pas un nombre.",
+        "I did not want a number",          "Je ne voulais pas de nombre.",
         "I had three numbers",              "J'avais trois nombres.",
         "the stack held 5",                 "La pile tenait 5.",
         "I liked it",                       "Je l'aimais.",
@@ -1498,7 +1569,8 @@ que la boîte ?" read, "aucune boîte n'est ici" and its kin with "ne", and a
 singular after "pas de".
   Tests the following:
   - each read: where a noun or a pronoun is, what a thing is with "est-ce
-    que", none as the subject and as the object, "il n'y a pas de pile"
+    que", none as the subject and as the object, "il n'y a pas de pile", not
+    a stack (DS193 A)
   - English's where and none written in French, "ne" before the verb: "Où
     est la boîte ?", "Aucune boîte n'est ici.", "Vous ne voyez aucune
     pile.", for "you see no stacks" too, "Il n'y a aucun temps."
@@ -1525,7 +1597,7 @@ d_tests_desc_french_none(
         "(statement (clause see (subj (pronoun you)) (obj (np stack (det "
         "no)))))",
         "il n'y a pas de pile",
-        "(statement (clause exist (subj (np stack)) (not)))",
+        "(statement (clause exist (subj (np stack (det a))) (not)))",
         NULL
     };
     static const char* const written[] =
@@ -1755,16 +1827,22 @@ it (DS164 A): to=de, to=à, or none, read and written by a verb slot's .to=.
     "Essayez d'empiler 5.", "Vous essayez de le dépiler.", "Vous m'aidez à
     empiler 5.", "Vous me permettez d'empiler 5." and "Vous convenez
     d'empiler 5."; and "you are popping it", "Vous êtes en train de le
-    dépiler.", no contraction taking in an object pronoun
-  - "you allow it to push 5" and "I want you to push 2" not written: le
-    would be lui after permettre, and vouloir takes no object before its
+    dépiler.", no contraction taking in an object pronoun; "you allow it to
+    push 5", "you ask them to pop" and "you help it to push 5" in the third
+    person, "Vous lui permettez d'empiler 5.", "Vous leur demandez de
+    dépiler." and "Vous l'aidez à empiler 5.", by each verb's obj= (DS168 A)
+  - "I want you to push 2" written with que and the subjunctive, "Je veux
+    que vous empiliez 2." (DS187 A): vouloir takes no object before its
     infinitive
   - "vous essayez d'empiler 5", "vous commencez à dépiler", "vous aimez
-    empiler 5", "vous l'aidez à empiler 5", "essayez d'empiler 5" and
-    "commencez à le dépiler" read at no cost; "vous essayez empiler 5",
-    "vous aimez d'empiler 5", "je vous veux empiler 2" and "essayez
-    d'empilez 5" not read
-  - .to= on a slot that is no verb's, on a lemma's, and twice, refused
+    empiler 5", "vous l'aidez à empiler 5", "essayez d'empiler 5",
+    "commencez à le dépiler", "vous lui permettez d'empiler 5" and "vous
+    leur demandez de dépiler" read at no cost; "vous essayez empiler 5",
+    "vous aimez d'empiler 5" and "essayez d'empilez 5" not read; and "je
+    vous veux empiler 2", which French does not say, read at a cost of 2,
+    vouloir taking one wanted to do with que (DS187 A)
+  - .to= on a slot that is no verb's, on a lemma's, and twice, refused; and
+    .obj= on a slot that is no verb's, twice, and other than to or none
 */
 static void
 d_tests_desc_french_to(
@@ -1782,12 +1860,11 @@ d_tests_desc_french_to(
         "you allow me to push 5", "Vous me permettez d'empiler 5.",
         "you agree to push 5",    "Vous convenez d'empiler 5.",
         "you are popping it",     "Vous êtes en train de le dépiler.",
+        "you allow it to push 5", "Vous lui permettez d'empiler 5.",
+        "you ask them to pop",    "Vous leur demandez de dépiler.",
+        "you help it to push 5",  "Vous l'aidez à empiler 5.",
+        "I want you to push 2",   "Je veux que vous empiliez 2.",
         NULL
-    };
-    static const char* const unwritten[] =
-    {
-        "you allow it to push 5",
-        "I want you to push 2"
     };
     static const char* const free_read[] =
     {
@@ -1796,25 +1873,35 @@ d_tests_desc_french_to(
         "vous aimez empiler 5",
         "vous l'aidez à empiler 5",
         "essayez d'empiler 5",
-        "commencez à le dépiler"
+        "commencez à le dépiler",
+        "vous lui permettez d'empiler 5",
+        "vous leur demandez de dépiler"
     };
     static const char* const unread[] =
     {
         "vous essayez empiler 5",
         "vous aimez d'empiler 5",
-        "je vous veux empiler 2",
         "essayez d'empilez 5"
     };
+    // each line, then a part of why it is refused
     static const char* const refused[] =
     {
         "CL x : {SUBJ} {noun.to=de} => (x $1 $2)\n",
+        "to= is a verb slot's",
         "CL x : {SUBJ} {=vouloir.to=de@1} {verb.inf} => (x $1 $2)\n",
-        "CL x : {SUBJ} {verb.to=de.to=à@1} => (x $1 $2)\n"
+        "to= is a verb slot's",
+        "CL x : {SUBJ} {verb.to=de.to=à@1} => (x $1 $2)\n",
+        "to= is a verb slot's",
+        "CL x : {SUBJ} {noun.obj=to} => (x $1 $2)\n",
+        "obj= is a verb slot's",
+        "CL x : {SUBJ} {verb.obj=to.obj=@1} => (x $1 $2)\n",
+        "obj= is a verb slot's",
+        "CL x : {SUBJ} {verb.obj=from@1} => (x $1 $2)\n",
+        "obj= is to or none"
     };
     static struct dj_desc_report report;
     struct dj_desc* const        en        = d_desc_new(&dj_desc_en);
     struct dj_desc* const        fr        = d_desc_new(&dj_desc_fr);
-    char                         said[256] = { 0 };
     char                         why[256]  = { 0 };
     int                          none      = ( (en != NULL) &&
                                                (fr != NULL) );
@@ -1829,35 +1916,6 @@ d_tests_desc_french_to(
                  d_internal_tests_desc_french_from(en,
                                                    fr,
                                                    written));
-
-    // each meaning French has no line for: nothing written
-    for (size_t i = 0;
-         ( (none) &&
-           (i < sizeof(unwritten) / sizeof(unwritten[0])) );
-         ++i)
-    {
-        const char* const          meant =
-            d_internal_tests_desc_meaning(en,
-                                          unwritten[i]);
-        const struct dj_desc_term* term  = d_desc_term_read(fr,
-                                                            meant,
-                                                            strlen(meant));
-
-        said[0] = '\0';
-        (void)d_desc_say(fr,
-                         term,
-                         NULL,
-                         said,
-                         sizeof(said));
-        none    = ( (term != NULL) &&
-                    (said[0] == '\0') );
-    }
-
-    (void)d_test_suite_test(_suite,
-                            "an object pronoun that would be lui, and one "
-                            "before vouloir, not written");
-    D_TEST_CHECK(_suite,
-                 none);
 
     // each read at no cost
     for (size_t i = 0;
@@ -1888,16 +1946,23 @@ d_tests_desc_french_to(
 
     (void)d_test_suite_test(_suite,
                             "French's infinitive read by its verb's to=, "
-                            "and not by another's");
+                            "and not by another's; \"je vous veux empiler "
+                            "2\" at a cost (DS187 A)");
     D_TEST_CHECK(_suite,
-                 ( (no_cost) &&
-                   (not_read) ));
+                 ( (no_cost)                            &&
+                   (not_read)                           &&
+                   (d_desc_read(fr,
+                                "je vous veux empiler 2",
+                                strlen("je vous veux empiler 2"),
+                                &report) == D_DESC_OK)  &&
+                   (report.count > 0u)                  &&
+                   (report.readings[0].penalty == 2u) ));
 
-    // each grammar line refused for its .to=
+    // each grammar line refused for its .to= or .obj=
     for (size_t i = 0;
          ( (refuses) &&
            (i < sizeof(refused) / sizeof(refused[0])) );
-         ++i)
+         i += 2u)
     {
         why[0]  = '\0';
         refuses = (d_desc_grammar(fr,
@@ -1906,16 +1971,89 @@ d_tests_desc_french_to(
                                   why,
                                   sizeof(why)) == 1)  &&
                   (strstr(why,
-                          "to= is a verb slot's") != NULL);
+                          refused[i + 1u]) != NULL);
     }
 
     (void)d_test_suite_test(_suite,
                             ".to= on a slot that is no verb's, on a "
-                            "lemma's, and twice, refused");
+                            "lemma's, and twice, refused; .obj= on one "
+                            "that is no verb's, twice, and not to");
     D_TEST_CHECK(_suite,
                  refuses);
     d_desc_free(en);
     d_desc_free(fr);
+
+    return;
+}
+
+/**
+ * @brief Each meaning written in French's five ways, checked against what
+ *        each should be: formal and marked, familiar, the infinitive; formal
+ *        and inverted, familiar and inverted.
+ *
+ * @param[in,out] _suite  the suite, for each check.
+ * @param[in,out] _fr     a French session.
+ * @param[in,out] _en     an English session, whose reading of each first is
+ *                        its meaning; `NULL` where each first is a meaning.
+ * @param[in]     _ways   each meaning and its five, by sixes, ended by NULL.
+ */
+static void
+d_internal_tests_desc_french_ways_are(
+    struct dj_test_suite* _suite,
+    struct dj_desc*       _fr,
+    struct dj_desc*       _en,
+    const char* const*    _ways
+)
+{
+    char                  meant[1024] = { 0 };
+    static const unsigned styles[5][2] =
+    {
+        { D_DESC_ADDRESS_FORMAL,     D_DESC_ASKING_MARKED   },
+        { D_DESC_ADDRESS_FAMILIAR,   D_DESC_ASKING_MARKED   },
+        { D_DESC_ADDRESS_INFINITIVE, D_DESC_ASKING_MARKED   },
+        { D_DESC_ADDRESS_FORMAL,     D_DESC_ASKING_INVERTED },
+        { D_DESC_ADDRESS_FAMILIAR,   D_DESC_ASKING_INVERTED }
+    };
+    struct dj_desc_style  style = { 0 };
+    char                  said[256] = { 0 };
+
+    // each meaning, written in each way
+    for (size_t i = 0;
+         ( (_fr != NULL) &&
+           (_ways[i] != NULL) );
+         i += 6u)
+    {
+        const struct dj_desc_term* term = NULL;
+
+        (void)snprintf(meant,
+                       sizeof(meant),
+                       "%s",
+                       (_en != NULL)
+                           ? d_internal_tests_desc_meaning(_en,
+                                                           _ways[i])
+                           : _ways[i]);
+        term = d_desc_term_read(_fr,
+                                meant,
+                                strlen(meant));
+
+        // in each way
+        for (size_t k = 0; k < 5u; ++k)
+        {
+            d_desc_style_init(&style);
+            style.address = (uint8_t)styles[k][0];
+            style.asking  = (uint8_t)styles[k][1];
+            said[0]       = '\0';
+            (void)d_desc_say(_fr,
+                             term,
+                             &style,
+                             said,
+                             sizeof(said));
+            D_TEST_CHECK_TEXT(_suite,
+                              _ways[i],
+                              d_test_text_cstr(said),
+                              d_test_text_cstr(_ways[i + 1u + k]));
+        }
+    }
 
     return;
 }
@@ -1933,6 +2071,13 @@ d_tests_desc_french_ways
   - "it" with no noun before it written cela, "cela est vide", "cela
     est-il vide ?"; an unaccusative verb's past with être, its participle
     agreeing: "5 est allé sur la pile", "la pile est tombée"
+  - a command's me after its verb written moi, "aidez-moi", "aide-moi",
+    and nous as it is, "aidez-nous" (DS172 A)
+  - a word after a hyphen not elided, "empilez-le et dépilez" (DS128 A)
+  - a pronoun subject asked inverted as itself, "avez-vous 5 ?", "as-tu
+    5 ?", with a t after "a", "a-t-il 5 ?"; pouvoir's first person
+    "puis", "puis-je empiler 5 ?"; cela, "cela est-il sur la pile ?"
+    (DS123 B)
   - English written the same whatever the address and asking
 */
 static void
@@ -2017,15 +2162,49 @@ d_tests_desc_french_ways(
             "Cela est vide.",
             "Cela est vide.",
             "Cela est vide.",
+        "(command (clause help (obj (pronoun I))))",
+            "Aidez-moi.",
+            "Aide-moi.",
+            "M'aider.",
+            "Aidez-moi.",
+            "Aide-moi.",
+        "(command (clause help (obj (pronoun we))))",
+            "Aidez-nous.",
+            "Aide-nous.",
+            "Nous aider.",
+            "Aidez-nous.",
+            "Aide-nous.",
+        "(command (and (clause push (obj (pronoun it))) (clause pop)))",
+            "Empilez-le et dépilez.",
+            "Empile-le et dépile.",
+            "L'empiler et dépiler.",
+            "Empilez-le et dépilez.",
+            "Empile-le et dépile.",
+        "(question (clause have (subj (pronoun you)) (obj 5)))",
+            "Est-ce que vous avez 5 ?",
+            "Est-ce que tu as 5 ?",
+            "Est-ce que vous avez 5 ?",
+            "Avez-vous 5 ?",
+            "As-tu 5 ?",
+        "(question (clause have (subj (pronoun it)) (obj 5)))",
+            "Est-ce qu'il a 5 ?",
+            "Est-ce qu'il a 5 ?",
+            "Est-ce qu'il a 5 ?",
+            "A-t-il 5 ?",
+            "A-t-il 5 ?",
+        "(question (clause push (subj (pronoun I)) (obj 5) (modal can)))",
+            "Est-ce que je peux empiler 5 ?",
+            "Est-ce que je peux empiler 5 ?",
+            "Est-ce que je peux empiler 5 ?",
+            "Puis-je empiler 5 ?",
+            "Puis-je empiler 5 ?",
+        "(question (clause be (subj (pronoun it)) (on (np stack (det the)))))",
+            "Est-ce que cela est sur la pile ?",
+            "Est-ce que cela est sur la pile ?",
+            "Est-ce que cela est sur la pile ?",
+            "Cela est-il sur la pile ?",
+            "Cela est-il sur la pile ?",
         NULL
-    };
-    static const unsigned styles[5][2] =
-    {
-        { D_DESC_ADDRESS_FORMAL,     D_DESC_ASKING_MARKED   },
-        { D_DESC_ADDRESS_FAMILIAR,   D_DESC_ASKING_MARKED   },
-        { D_DESC_ADDRESS_INFINITIVE, D_DESC_ASKING_MARKED   },
-        { D_DESC_ADDRESS_FORMAL,     D_DESC_ASKING_INVERTED },
-        { D_DESC_ADDRESS_FAMILIAR,   D_DESC_ASKING_INVERTED }
     };
     struct dj_desc_style  style = { 0 };
     char                  said[256] = { 0 };
@@ -2038,35 +2217,10 @@ d_tests_desc_french_ways(
     D_TEST_CHECK(_suite,
                  ( (fr != NULL) &&
                    (en != NULL) ));
-
-    // each meaning, written in each way
-    for (size_t i = 0;
-         ( (fr != NULL) &&
-           (ways[i] != NULL) );
-         i += 6u)
-    {
-        const struct dj_desc_term* term = d_desc_term_read(fr,
-                                                           ways[i],
-                                                           strlen(ways[i]));
-
-        // in each way
-        for (size_t k = 0; k < 5u; ++k)
-        {
-            d_desc_style_init(&style);
-            style.address = (uint8_t)styles[k][0];
-            style.asking  = (uint8_t)styles[k][1];
-            said[0]       = '\0';
-            (void)d_desc_say(fr,
-                             term,
-                             &style,
-                             said,
-                             sizeof(said));
-            D_TEST_CHECK_TEXT(_suite,
-                              ways[i],
-                              d_test_text_cstr(said),
-                              d_test_text_cstr(ways[i + 1u + k]));
-        }
-    }
+    d_internal_tests_desc_french_ways_are(_suite,
+                                          fr,
+                                          NULL,
+                                          ways);
 
     // English the same whatever the address and asking
     const struct dj_desc_term* push = d_desc_term_read(
@@ -2178,6 +2332,2755 @@ d_internal_tests_desc_says(
                          sizeof(said)) > 0u)  &&
              (strcmp(said,
                      _want) == 0) );
+}
+
+/**
+ * @brief Whether each sentence of a list reads first with a part of its
+ *        meaning and is written back as given (DS184 A's form).
+ *
+ * @param[in] _suite    the suite: a sentence read or written wrong noted.
+ * @param[in] _session  the session.
+ * @param[in] _said     triples, NULL-ended: a sentence, a part its first
+ *                      reading's meaning holds, how the session writes it.
+ * @return 1 when each is, else 0.
+ */
+static int
+d_internal_tests_desc_said_back(
+    struct dj_test_suite* _suite,
+    struct dj_desc*       _session,
+    const char* const*    _said
+)
+{
+    int  all       = (_session != NULL);
+    char was[1024] = { 0 };
+
+    // each sentence: its first reading's part, and written back
+    for (size_t i = 0;
+         ( (_session != NULL) &&
+           (_said[i] != NULL) );
+         i += 3u)
+    {
+        int right = 0;
+
+        (void)d_strcpy_s(was,
+                         sizeof(was),
+                         d_internal_tests_desc_meaning(_session,
+                                                       _said[i]));
+        right = (strstr(was,
+                        _said[i + 1u]) != NULL) &&
+                (d_internal_tests_desc_says(_session,
+                                            was,
+                                            _said[i + 2u]));
+
+        // a sentence read or written wrong
+        if (!right)
+        {
+            (void)d_test_suite_note(_suite,
+                                    "%s: %s",
+                                    _said[i],
+                                    was);
+        }
+
+        all = all && right;
+    }
+
+    return all;
+}
+
+/*
+d_tests_desc_french_need
+  Need's infinitive in French, "avoir besoin de" (DS171 A).
+  Tests the following:
+  - English's "you need to push 5" written "Vous avez besoin d'empiler 5.",
+    and asked with it; a thing's need, "you need the stack", "I need a
+    file", "you needed the file", "do you need the stack?", written with
+    avoir besoin de too, the thing as de takes it, "Vous avez besoin de la
+    pile.", "J'ai besoin d'un fichier.", "Vous aviez besoin du fichier."
+    (DS178 A)
+  - "vous avez besoin d'empiler 5", "j'ai besoin de le dépiler" and "vous
+    nécessitez d'empiler 5" read as need's infinitive; "vous avez besoin de
+    la pile" and "vous nécessitez la pile" as a thing's need
+*/
+static void
+d_tests_desc_french_need(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "you need to push 5",
+            "Vous avez besoin d'empiler 5.",
+        "do you need to push 5?",
+            "Est-ce que vous avez besoin d'empiler 5 ?",
+        "you need the stack",
+            "Vous avez besoin de la pile.",
+        "I need a file",
+            "J'ai besoin d'un fichier.",
+        "you needed the file",
+            "Vous aviez besoin du fichier.",
+        "do you need the stack?",
+            "Est-ce que vous avez besoin de la pile ?",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "English's need to written in French with "
+                            "avoir besoin de (DS171 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    (void)d_test_suite_test(_suite,
+                            "avoir besoin de and nécessiter read as need's "
+                            "infinitive and a thing's need (DS178 A)");
+    D_TEST_CHECK(_suite,
+                 ( (fr != NULL)                                 &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "vous avez besoin d'empiler 5",
+                        "(statement (clause need (subj (pronoun you)) (to "
+                        "(clause push (obj 5)))))"))            &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "j'ai besoin de le dépiler",
+                        "(statement (clause need (subj (pronoun I)) (to "
+                        "(clause pop (obj (pronoun it))))))"))  &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "vous nécessitez d'empiler 5",
+                        "(statement (clause need (subj (pronoun you)) (to "
+                        "(clause push (obj 5)))))"))            &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "vous avez besoin de la pile",
+                        "(statement (clause need (subj (pronoun you)) (obj "
+                        "(np stack (det the)))))"))             &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "vous nécessitez la pile",
+                        "(statement (clause need (subj (pronoun you)) (obj "
+                        "(np stack (det the)))))")) ));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_to_forms
+  French's infinitive after a verb in each of its forms (DS169 A).
+  Tests the following:
+  - English's "I will try to read the file", "did you try to open the
+    file?", "can you try to stop?", "I wanted to save the file", "I do not
+    want to delete the file" and "I would like to clear the stack", of its
+    corpus, written in French: "J'essaierai de lire le fichier.", "Est-ce
+    que vous avez essayé d'ouvrir le fichier ?", "Est-ce que vous pouvez
+    essayer d'arrêter ?", a state's past in the imparfait, "Je voulais
+    sauvegarder le fichier.", "Je ne veux pas supprimer le fichier.",
+    "J'aimerais vider la pile."; a verb of moving's past with être, "Vous
+    êtes venus empiler 5."; a modal's, "Vous devez commencer à dépiler.";
+    a command's, "N'essayez pas d'empiler 5."
+  - need's with avoir besoin in each, not nécessiter: "Vous aviez besoin
+    d'empiler 5.", "Vous n'avez pas besoin d'empiler 5.", "Vous aurez
+    besoin d'empiler 5."
+  - "vous avez essayé d'empiler 5", "vous n'essayez pas d'empiler 5",
+    "essayez-vous d'empiler 5 ?", "vous essaierez d'empiler 5", "vous
+    pouvez essayer d'empiler 5", "vous êtes venus empiler 5", "aidez-moi à
+    empiler 5", "permettez-moi d'empiler 5" and "ne lui permettez pas
+    d'empiler 5" read as English's are; aller and an infinitive read first
+    as the near future, English's be going to (DS204 A), "vous allez
+    empiler 5", "vous n'allez pas empiler 5", before going to
+*/
+static void
+d_tests_desc_french_to_forms(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "I will try to read the file",
+            "J'essaierai de lire le fichier.",
+        "did you try to open the file?",
+            "Est-ce que vous avez essayé d'ouvrir le fichier ?",
+        "can you try to stop?",
+            "Est-ce que vous pouvez essayer d'arrêter ?",
+        "I wanted to save the file",
+            "Je voulais sauvegarder le fichier.",
+        "I do not want to delete the file",
+            "Je ne veux pas supprimer le fichier.",
+        "I would like to clear the stack",
+            "J'aimerais vider la pile.",
+        "you came to push 5",
+            "Vous êtes venus empiler 5.",
+        "you must begin to pop",
+            "Vous devez commencer à dépiler.",
+        "do not try to push 5",
+            "N'essayez pas d'empiler 5.",
+        "you needed to push 5",
+            "Vous aviez besoin d'empiler 5.",
+        "you do not need to push 5",
+            "Vous n'avez pas besoin d'empiler 5.",
+        "you will need to push 5",
+            "Vous aurez besoin d'empiler 5.",
+        NULL
+    };
+    static const char* const read_as[] =
+    {
+        "vous avez essayé d'empiler 5",     "you tried to push 5",
+        "vous n'essayez pas d'empiler 5",   "you do not try to push 5",
+        "essayez-vous d'empiler 5 ?",       "do you try to push 5?",
+        "vous essaierez d'empiler 5",       "you will try to push 5",
+        "vous pouvez essayer d'empiler 5",  "you can try to push 5",
+        "vous êtes venus empiler 5",        "you came to push 5",
+        "aidez-moi à empiler 5",            "help me to push 5",
+        "permettez-moi d'empiler 5",        "allow me to push 5",
+        "ne lui permettez pas d'empiler 5", "do not allow it to push 5",
+        "vous allez empiler 5",             "you are going to push 5",
+        "vous n'allez pas empiler 5",       "you are not going to push 5",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "English's infinitive after a verb in each form "
+                            "written in French (DS169 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    (void)d_test_suite_test(_suite,
+                            "French's infinitive in each form read as "
+                            "English's is");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_reads_as(fr,
+                                                       en,
+                                                       read_as));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_to_ways
+  French's commands with an infinitive and an object pronoun, and its
+  questions with an infinitive asked inverted, in each way (DS169 A).
+  Tests the following:
+  - a command's object pronoun after the hyphen, me as moi, the pronoun of
+    one given to for a verb whose line says obj=to: "Aidez-moi à
+    dépiler.", "Aide-moi à dépiler.", "M'aider à dépiler."; "Permettez-lui
+    de dépiler.", "Permets-lui de dépiler.", "Lui permettre de dépiler."
+  - negated, the pronoun before the verb: "Ne m'aidez pas à dépiler.", "Ne
+    pas m'aider à dépiler."
+  - asked inverted by the person: "Essayez-vous de dépiler ?", "Essaies-tu
+    de dépiler ?"; with a t where the verb ends in a vowel, "Essaie-t-il"
+    (DS189 A), "A-t-il essayé", "Essaiera-t-il"; "Puis-je essayer
+    d'arrêter ?"; need's with avoir besoin, "Avez-vous besoin de dépiler ?"
+*/
+static void
+d_tests_desc_french_to_ways(
+    struct dj_test_suite* _suite
+)
+{
+    // each English sentence, then its meaning as written: formal and
+    // marked, familiar, the infinitive; formal and inverted, familiar and
+    // inverted
+    static const char* const ways[] =
+    {
+        "help me to pop",
+            "Aidez-moi à dépiler.",
+            "Aide-moi à dépiler.",
+            "M'aider à dépiler.",
+            "Aidez-moi à dépiler.",
+            "Aide-moi à dépiler.",
+        "allow it to pop",
+            "Permettez-lui de dépiler.",
+            "Permets-lui de dépiler.",
+            "Lui permettre de dépiler.",
+            "Permettez-lui de dépiler.",
+            "Permets-lui de dépiler.",
+        "do not help me to pop",
+            "Ne m'aidez pas à dépiler.",
+            "Ne m'aide pas à dépiler.",
+            "Ne pas m'aider à dépiler.",
+            "Ne m'aidez pas à dépiler.",
+            "Ne m'aide pas à dépiler.",
+        "do you try to pop?",
+            "Est-ce que vous essayez de dépiler ?",
+            "Est-ce que tu essaies de dépiler ?",
+            "Est-ce que vous essayez de dépiler ?",
+            "Essayez-vous de dépiler ?",
+            "Essaies-tu de dépiler ?",
+        "does it try to pop?",
+            "Est-ce qu'il essaie de dépiler ?",
+            "Est-ce qu'il essaie de dépiler ?",
+            "Est-ce qu'il essaie de dépiler ?",
+            "Essaie-t-il de dépiler ?",
+            "Essaie-t-il de dépiler ?",
+        "did it try to pop?",
+            "Est-ce qu'il a essayé de dépiler ?",
+            "Est-ce qu'il a essayé de dépiler ?",
+            "Est-ce qu'il a essayé de dépiler ?",
+            "A-t-il essayé de dépiler ?",
+            "A-t-il essayé de dépiler ?",
+        "will it try to pop?",
+            "Est-ce qu'il essaiera de dépiler ?",
+            "Est-ce qu'il essaiera de dépiler ?",
+            "Est-ce qu'il essaiera de dépiler ?",
+            "Essaiera-t-il de dépiler ?",
+            "Essaiera-t-il de dépiler ?",
+        "can I try to stop?",
+            "Est-ce que je peux essayer d'arrêter ?",
+            "Est-ce que je peux essayer d'arrêter ?",
+            "Est-ce que je peux essayer d'arrêter ?",
+            "Puis-je essayer d'arrêter ?",
+            "Puis-je essayer d'arrêter ?",
+        "do you need to pop?",
+            "Est-ce que vous avez besoin de dépiler ?",
+            "Est-ce que tu as besoin de dépiler ?",
+            "Est-ce que vous avez besoin de dépiler ?",
+            "Avez-vous besoin de dépiler ?",
+            "As-tu besoin de dépiler ?",
+        NULL
+    };
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "French's commands with an infinitive and an "
+                            "object pronoun, and its questions asked "
+                            "inverted (DS169 A)");
+    D_TEST_CHECK(_suite,
+                 ( (fr != NULL) &&
+                   (en != NULL) ));
+    d_internal_tests_desc_french_ways_are(_suite,
+                                          fr,
+                                          en,
+                                          ways);
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/**
+ * @brief A French verb's form, by its .lex name.
+ *
+ * @param[in] _name  the name: "je", "fje", "participle".
+ * @return the form; D_DESC_FORMS where French names none so.
+ */
+static unsigned
+d_internal_tests_desc_fr_verb_form(
+    const char* _name
+)
+{
+    // each of French's forms, for the verb's of that name
+    for (const struct dj_desc_form_spec* f = dj_desc_fr.forms;
+         ( (f != NULL) &&
+           (f->category != 0u) );
+         ++f)
+    {
+        if ( (f->category == D_DESC_CATEGORY_VERB) &&
+             (strcmp(f->name,
+                     _name) == 0) )
+        {
+            return f->form;
+        }
+    }
+
+    return D_DESC_FORMS;
+}
+
+/**
+ * @brief A verb's form in each spelling, against what each should be.
+ *
+ * @param[in] _words  the lexicon.
+ * @param[in] _verb   the verb's lemma.
+ * @param[in] _form   the form's .lex name.
+ * @param[in] _own    its own spelling.
+ * @param[in] _other  its other; "" for none.
+ * @return 1 when they are, else 0.
+ */
+static int
+d_internal_tests_desc_spelled(
+    const struct dj_desc_lexicon* _words,
+    const char*                   _verb,
+    const char*                   _form,
+    const char*                   _own,
+    const char*                   _other
+)
+{
+    char                              own[64] = { 0 };
+    char                              other[64] = { 0 };
+    const int                         base = (strcmp(_form,
+                                                     "base") == 0);
+    const unsigned                    form =
+        (base) ? D_DESC_WORD_FORM_BASE
+               : d_internal_tests_desc_fr_verb_form(_form);
+    const struct dj_desc_entry* const entry =
+        d_desc_lexicon_find(_words,
+                            _verb,
+                            D_DESC_CATEGORY_VERB);
+
+    (void)d_desc_lexicon_form(_words,
+                              entry,
+                              form,
+                              own,
+                              sizeof(own));
+
+    return ( (entry != NULL)      &&
+             (strcmp(own,
+                     _own) == 0)  &&
+             (d_desc_lexicon_form_other(_words,
+                                        entry,
+                                        form,
+                                        other,
+                                        sizeof(other)) ==
+              strlen(_other))     &&
+             (strcmp(other,
+                     _other) == 0) );
+}
+
+/*
+d_tests_desc_french_spelling
+  French's -ayer verbs in both their spellings (DS173 A).
+  Tests the following:
+  - payer's forms in its own spelling, i before a mute e, and its other, y:
+    "paie" and "paye", "paient" and "payent", "paierai" and "payerai", its
+    subjunctive's "paie" and "paye"; none other where it spells a form one
+    way: its nous, its imparfait, its participle, its lemma, an -er verb's
+    je, envoyer's je that it lists; none for no lexicon, language or rules;
+    D_DESC_SPELLING_OTHER is D_DESC_SPELLING_IZE
+  - both spellings read, each to the same one meaning
+  - its own written by default, its other where a style asks for it, in
+    either address
+*/
+static void
+d_tests_desc_french_spelling(
+    struct dj_test_suite* _suite
+)
+{
+    static const char words_text[] =
+        "verb payer sense=pay\n"
+        "verb empiler sense=push\n"
+        "verb envoyer je=envoie sense=send\n";
+    // each verb's form: its own spelling, then its other ("" for none)
+    static const char* const spelled[] =
+    {
+        "payer",   "je",         "paie",     "paye",
+        "payer",   "il",         "paie",     "paye",
+        "payer",   "tu",         "paies",    "payes",
+        "payer",   "ils",        "paient",   "payent",
+        "payer",   "fje",        "paierai",  "payerai",
+        "payer",   "fnous",      "paierons", "payerons",
+        "payer",   "cil",        "paierait", "payerait",
+        "payer",   "sje",        "paie",     "paye",
+        "payer",   "imptu",      "paie",     "paye",
+        "payer",   "nous",       "payons",   "",
+        "payer",   "ije",        "payais",   "",
+        "payer",   "participle", "payé",     "",
+        "payer",   "base",       "payer",    "",
+        "empiler", "je",         "empile",   "",
+        "envoyer", "je",         "envoie",   "",
+        NULL
+    };
+    // read in each spelling; its meaning; its address; written with its own
+    // spelling and with its other
+    static const char* const said_so[] =
+    {
+        "je paie 5",                "je paye 5",
+            "(statement (clause pay (subj (pronoun I)) (obj 5)))",
+            "vous",  "Je paie 5.",                "Je paye 5.",
+        "ils essaient d'empiler 5", "ils essayent d'empiler 5",
+            "(statement (clause try (subj (pronoun they)) (to (clause push "
+            "(obj 5)))))",
+            "vous",  "Ils essaient d'empiler 5.", "Ils essayent d'empiler 5.",
+        "tu paieras 5",             "tu payeras 5",
+            "(statement (clause pay (subj (pronoun you)) (obj 5) (tense "
+            "future)))",
+            "tu",    "Tu paieras 5.",             "Tu payeras 5.",
+        "paie 5",                   "paye 5",
+            "(command (clause pay (obj 5)))",
+            "tu",    "Paie 5.",                   "Paye 5.",
+        "paie 5",                   "paye 5",
+            "(command (clause pay (obj 5)))",
+            "vous",  "Payez 5.",                  "Payez 5.",
+        "je réessaie",              "je réessaye",
+            "(statement (clause retry (subj (pronoun I))))",
+            "vous",  "Je réessaie.",              "Je réessaye.",
+        NULL
+    };
+    struct dj_desc_lexicon* const words = d_desc_lexicon_new(&dj_desc_fr,
+                                                             "spelling");
+    struct dj_desc* const         fr    = d_desc_new(&dj_desc_fr);
+    struct dj_desc_style          style;
+    struct dj_desc_report         report = { 0 };
+    struct dj_desc_entry          entry = { 0 };
+    char                          said[256] = { 0 };
+    int                           all = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "payer's forms in its own spelling and its "
+                            "other (DS173 A)");
+    D_TEST_CHECK(_suite,
+                 ( (words != NULL) &&
+                   (d_desc_lexicon_load(words,
+                                        words_text,
+                                        strlen(words_text),
+                                        NULL,
+                                        0) == 0) ));
+
+    // each verb's form, in each spelling
+    for (size_t i = 0;
+         ( (words != NULL) &&
+           (spelled[i] != NULL) );
+         i += 4u)
+    {
+        const int right = d_internal_tests_desc_spelled(words,
+                                                        spelled[i],
+                                                        spelled[i + 1u],
+                                                        spelled[i + 2u],
+                                                        spelled[i + 3u]);
+
+        // a form spelled wrong
+        if (!right)
+        {
+            (void)d_test_suite_note(_suite,
+                                    "%s %s: not %s and %s",
+                                    spelled[i],
+                                    spelled[i + 1u],
+                                    spelled[i + 2u],
+                                    spelled[i + 3u]);
+        }
+
+        all = all && right;
+    }
+
+    D_TEST_CHECK(_suite,
+                 all);
+    entry.lemma    = "payer";
+    entry.category = D_DESC_CATEGORY_VERB;
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_lexicon_form_other(NULL,
+                                              &entry,
+                                              1u,
+                                              said,
+                                              sizeof(said)) == 0u)  &&
+                   (d_desc_inflect_other(NULL,
+                                         &entry,
+                                         1u,
+                                         said,
+                                         sizeof(said)) == 0u)       &&
+                   (d_desc_rules_form_other(NULL,
+                                            &entry,
+                                            1u,
+                                            said,
+                                            sizeof(said)) == 0u)    &&
+                   (d_desc_inflect_other(&dj_desc_fr,
+                                         &entry,
+                                         d_internal_tests_desc_fr_verb_form(
+                                             "je"),
+                                         said,
+                                         sizeof(said)) == 4u)       &&
+                   (strcmp(said,
+                           "paye") == 0)                            &&
+                   (D_DESC_SPELLING_OTHER == D_DESC_SPELLING_IZE) ));
+
+    (void)d_test_suite_test(_suite,
+                            "both spellings read, each to the same one "
+                            "meaning; its own written by default, its other "
+                            "where a style asks for it");
+    all = 1;
+
+    // each sentence: read in each spelling, written in each
+    for (size_t i = 0;
+         ( (fr != NULL) &&
+           (said_so[i] != NULL) );
+         i += 6u)
+    {
+        for (int k = 0; k < 4; ++k)
+        {
+            const char* const read  = said_so[i + ((k < 2) ? 0u : 1u)];
+            const int         other = ((k % 2) == 1);
+
+            d_desc_style_init(&style);
+            style.spelling = (uint8_t)(other ? D_DESC_SPELLING_OTHER
+                                             : D_DESC_SPELLING_OWN);
+            style.address  = (uint8_t)( (strcmp(said_so[i + 3u],
+                                                "tu") == 0)
+                                            ? D_DESC_ADDRESS_FAMILIAR
+                                            : D_DESC_ADDRESS_FORMAL );
+            // its meaning first: a report lasts until the session reads
+            // again
+            const int right = (d_internal_tests_desc_reads(
+                                   fr,
+                                   read,
+                                   said_so[i + 2u]))               &&
+                              (d_desc_read(fr,
+                                           read,
+                                           strlen(read),
+                                           &report) == D_DESC_OK)  &&
+                              (report.count == 1u)                 &&
+                              (d_desc_say(fr,
+                                          report.readings[0].meaning,
+                                          &style,
+                                          said,
+                                          sizeof(said)) > 0u)      &&
+                              (strcmp(said,
+                                      said_so[i + (other ? 5u : 4u)]) ==
+                               0);
+
+            // a sentence read or written wrong
+            if (!right)
+            {
+                (void)d_test_suite_note(_suite,
+                                        "%s, %s spelling: %s",
+                                        read,
+                                        other ? "other" : "own",
+                                        said);
+            }
+
+            all = all && right;
+        }
+    }
+
+    D_TEST_CHECK(_suite,
+                 all);
+    d_desc_lexicon_free(words);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_stems
+  French's -é?er, -oyer and -uyer verbs' stems, as French's rules make them
+(DS176 A).
+  Tests the following:
+  - an é before its last syllable's consonants is è where a mute e follows,
+    in the present, the imperative and the subjunctive ("gère", "gères",
+    "gèrent", "suggère", "règlent", "protège", "pénètre"), and é where none
+    does ("gérons", "gérez", "gérais", "géré"), the future's too ("gérerai")
+  - -oyer's and -uyer's y is i there and in the future ("renvoie",
+    "renvoient", "nettoie", "nettoierai", "nettoierait", "essuie"), y where
+    no mute e follows ("renvoyons", "nettoyais"), and a future of its own
+    where the line lists one ("renverrai")
+  - the core's gérer, suggérer and renvoyer, whose lines list no forms, read
+    and written so: "je gère la pile", "il suggère 5", "je renvoie le
+    fichier"
+*/
+static void
+d_tests_desc_french_stems(
+    struct dj_test_suite* _suite
+)
+{
+    static const char words_text[] =
+        "verb gérer sense=handle\n"
+        "verb suggérer sense=suggest\n"
+        "verb régler sense=set\n"
+        "verb protéger sense=protect\n"
+        "verb pénétrer sense=enter\n"
+        "verb renvoyer fje=renverrai sense=refer\n"
+        "verb nettoyer sense=clean\n"
+        "verb essuyer sense=wipe\n";
+    // each verb's form, as the rules make it
+    static const char* const made[] =
+    {
+        "gérer",    "je",         "gère",
+        "gérer",    "tu",         "gères",
+        "gérer",    "il",         "gère",
+        "gérer",    "ils",        "gèrent",
+        "gérer",    "imptu",      "gère",
+        "gérer",    "sje",        "gère",
+        "gérer",    "sils",       "gèrent",
+        "gérer",    "nous",       "gérons",
+        "gérer",    "vous",       "gérez",
+        "gérer",    "ije",        "gérais",
+        "gérer",    "fje",        "gérerai",
+        "gérer",    "participle", "géré",
+        "suggérer", "je",         "suggère",
+        "régler",   "ils",        "règlent",
+        "protéger", "je",         "protège",
+        "protéger", "nous",       "protégeons",
+        "pénétrer", "il",         "pénètre",
+        "renvoyer", "je",         "renvoie",
+        "renvoyer", "ils",        "renvoient",
+        "renvoyer", "nous",       "renvoyons",
+        "renvoyer", "fje",        "renverrai",
+        "renvoyer", "sje",        "renvoie",
+        "nettoyer", "je",         "nettoie",
+        "nettoyer", "fje",        "nettoierai",
+        "nettoyer", "cil",        "nettoierait",
+        "nettoyer", "ije",        "nettoyais",
+        "essuyer",  "je",         "essuie",
+        NULL
+    };
+    // read, its meaning, and written back
+    static const char* const said_so[] =
+    {
+        "je gère la pile",
+            "(statement (clause handle (subj (pronoun I)) (obj (np stack "
+            "(det the)))))",
+            "Je gère la pile.",
+        "il suggère 5",
+            "(statement (clause suggest (subj (pronoun it)) (obj 5)))",
+            "Il suggère 5.",
+        "je renvoie le fichier",
+            "(statement (clause refer (subj (pronoun I)) (obj (np file (det "
+            "the)))))",
+            "Je renvoie le fichier.",
+        NULL
+    };
+    struct dj_desc_lexicon* const words = d_desc_lexicon_new(&dj_desc_fr,
+                                                             "stems");
+    struct dj_desc* const         fr    = d_desc_new(&dj_desc_fr);
+    int                           all   = 1;
+
+    (void)d_test_suite_test(_suite,
+                            "an -é?er, -oyer or -uyer verb's stem, as the "
+                            "rules make it (DS176 A)");
+    D_TEST_CHECK(_suite,
+                 ( (words != NULL) &&
+                   (d_desc_lexicon_load(words,
+                                        words_text,
+                                        strlen(words_text),
+                                        NULL,
+                                        0) == 0) ));
+
+    // each verb's form
+    for (size_t i = 0;
+         ( (words != NULL) &&
+           (made[i] != NULL) );
+         i += 3u)
+    {
+        const int right = d_internal_tests_desc_spelled(words,
+                                                        made[i],
+                                                        made[i + 1u],
+                                                        made[i + 2u],
+                                                        "");
+
+        // a form made wrong
+        if (!right)
+        {
+            (void)d_test_suite_note(_suite,
+                                    "%s %s: not %s",
+                                    made[i],
+                                    made[i + 1u],
+                                    made[i + 2u]);
+        }
+
+        all = all && right;
+    }
+
+    D_TEST_CHECK(_suite,
+                 all);
+
+    (void)d_test_suite_test(_suite,
+                            "the core's gérer, suggérer and renvoyer read "
+                            "and written so");
+    all = 1;
+
+    // each sentence: its meaning, and written back
+    for (size_t i = 0;
+         ( (fr != NULL) &&
+           (said_so[i] != NULL) );
+         i += 3u)
+    {
+        const int right = (d_internal_tests_desc_reads(fr,
+                                                       said_so[i],
+                                                       said_so[i + 1u])) &&
+                          (d_internal_tests_desc_says(fr,
+                                                      said_so[i + 1u],
+                                                      said_so[i + 2u]));
+
+        // a sentence read or written wrong
+        if (!right)
+        {
+            (void)d_test_suite_note(_suite,
+                                    "%s: not %s",
+                                    said_so[i],
+                                    said_so[i + 2u]);
+        }
+
+        all = all && right;
+    }
+
+    D_TEST_CHECK(_suite,
+                 ( (fr != NULL) &&
+                   (all) ));
+    d_desc_lexicon_free(words);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_future_not
+  French's future and conditional negated, and être's (DS177 A).
+  Tests the following:
+  - English's "you will not push 5", "you would not push 5", "you will push
+    it", "you would not clear it", "the stack will not be empty", "the
+    stack would be empty", "5 was on the stack" and "5 was not on the
+    stack" written in French: "Vous n'empilerez pas 5.", "Vous
+    n'empileriez pas 5.", "Vous l'empilerez.", "Vous ne le videriez pas.",
+    "La pile ne sera pas vide.", "La pile serait vide.", "5 était sur la
+    pile." and "5 n'était pas sur la pile."
+  - "vous ne dépilerez pas", "vous ne le viderez pas" and "5 sera sur la
+    pile" read as English's are
+*/
+static void
+d_tests_desc_french_future_not(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "you will not push 5",          "Vous n'empilerez pas 5.",
+        "you would not push 5",         "Vous n'empileriez pas 5.",
+        "you will push it",             "Vous l'empilerez.",
+        "you would not clear it",       "Vous ne le videriez pas.",
+        "the stack will not be empty",  "La pile ne sera pas vide.",
+        "the stack would be empty",     "La pile serait vide.",
+        "5 was on the stack",           "5 était sur la pile.",
+        "5 was not on the stack",       "5 n'était pas sur la pile.",
+        NULL
+    };
+    static const char* const read_as[] =
+    {
+        "vous ne dépilerez pas",          "you will not pop",
+        "vous ne le viderez pas",         "you will not clear it",
+        "5 sera sur la pile",             "5 will be on the stack",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "English's future and conditional negated "
+                            "written in French, and être's (DS177 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    (void)d_test_suite_test(_suite,
+                            "French's read as English's are");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_reads_as(fr,
+                                                       en,
+                                                       read_as));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_to_to
+  An infinitive after an infinitive, by its verb's to= (DS182 A).
+  Tests the following:
+  - English's "I want to try to push 5" written "Je veux essayer d'empiler
+    5."; "je veux essayer d'empiler 5" and "vous pouvez commencer à
+    dépiler" read as English's want and can are
+*/
+static void
+d_tests_desc_french_to_to(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "I want to try to push 5", "Je veux essayer d'empiler 5.",
+        NULL
+    };
+    static const char* const read_as[] =
+    {
+        "je veux essayer d'empiler 5",     "I want to try to push 5",
+        "vous pouvez commencer à dépiler", "you can begin to pop",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "an infinitive after an infinitive, written and "
+                            "read (DS182 A)");
+    D_TEST_CHECK(_suite,
+                 ( (d_internal_tests_desc_french_from(en,
+                                                      fr,
+                                                      written)) &&
+                   (d_internal_tests_desc_french_reads_as(fr,
+                                                          en,
+                                                          read_as)) ));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+// dj_tests_desc_french_card
+//   struct: what one ruled card has French write and read: English's sentences
+// and French's of their meanings, and French's and English's of the same.
+struct dj_tests_desc_french_card
+{
+    const char*        what;      // the card, as a test's name
+    const char* const* written;   // English, French, ..., NULL; or NULL
+    const char* const* read_as;   // French, English, ..., NULL; or NULL
+    const char* const* asked;     // English, French asked inverted, ...,
+                                  // NULL; or NULL
+};
+
+// dj_internal_tests_desc_fr_se_written
+//   constant: a verb said with its subject's own pronoun, before a vowel.
+static const char* const dj_internal_tests_desc_fr_se_written[] =
+{
+    "the program stops",              "Le programme s'arrête.",
+    "you do not want the program to stop",
+    "Vous ne voulez pas que le programme s'arrête.",
+    "the program stopped",            "Le programme s'est arrêté.",
+    "the programs did not stop",      "Les programmes ne se sont pas arrêtés.",
+    "the program will stop",          "Le programme s'arrêtera.",
+    "you stopped the program",        "Vous avez arrêté le programme.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_se_read
+//   constant: the same, read.
+static const char* const dj_internal_tests_desc_fr_se_read[] =
+{
+    "je m'arrête",                    "I stop",
+    "les programmes s'arrêtent",      "the programs stop",
+    "le programme ne s'arrêtera pas", "the program will not stop",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_he_written
+//   constant: he and she, written il and elle in each form.
+static const char* const dj_internal_tests_desc_fr_he_written[] =
+{
+    "he pops",                        "Il dépile.",
+    "she pushes 5",                   "Elle empile 5.",
+    "you see him",                    "Vous le voyez.",
+    "you see her",                    "Vous la voyez.",
+    "she is ready",                   "Elle est prête.",
+    "she stops",                      "Elle s'arrête.",
+    "you help him to push 5",         "Vous l'aidez à empiler 5.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_he_read
+//   constant: il and elle, read as it.
+static const char* const dj_internal_tests_desc_fr_he_read[] =
+{
+    "il empile 5",                    "it pushes 5",
+    "elle empile 5",                  "it pushes 5",
+    "je la vois",                     "I see it",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_de_written
+//   constant: a plural after de, with no des.
+static const char* const dj_internal_tests_desc_fr_de_written[] =
+{
+    "you need numbers",               "Vous avez besoin de nombres.",
+    "you do not need new numbers",
+    "Vous n'avez pas besoin de nouveaux nombres.",
+    "you need numbers and files",
+    "Vous avez besoin de nombres et de fichiers.",
+    "the files come from programs",   "Les fichiers viennent de programmes.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_sum_written
+//   constant: a sum's grouped part, by its operation's noun.
+static const char* const dj_internal_tests_desc_fr_sum_written[] =
+{
+    "push 2 plus 3 times 4",          "Empilez 2 plus le produit de 3 et 4.",
+    "push 10 minus 2 times 3",        "Empilez 10 moins le produit de 2 et 3.",
+    "push 2 times the sum of 3 and 4",
+    "Empilez 2 fois la somme de 3 et 4.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_that_written
+//   constant: what is said or thought, in each form.
+static const char* const dj_internal_tests_desc_fr_that_written[] =
+{
+    "you said that the stack was empty",
+    "Vous avez dit que la pile était vide.",
+    "you did not say that the stack was empty",
+    "Vous n'avez pas dit que la pile était vide.",
+    "you knew that the stack was empty",
+    "Vous saviez que la pile était vide.",
+    "you will say that the stack is empty",
+    "Vous direz que la pile est vide.",
+    "you can say that the stack is empty",
+    "Vous pouvez dire que la pile est vide.",
+    "I do not think that the stack is empty",
+    "Je ne pense pas que la pile est vide.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_that_read
+//   constant: the same, read.
+static const char* const dj_internal_tests_desc_fr_that_read[] =
+{
+    "il pensait que la pile était vide",
+    "it thought that the stack was empty",
+    "vous diriez que la pile est vide",
+    "you would say that the stack is empty",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_inverted_asked
+//   constant: a present asked inverted, its t where the verb ends in a vowel.
+static const char* const dj_internal_tests_desc_fr_inverted_asked[] =
+{
+    "does it push 5?",                "Empile-t-il 5 ?",
+    "does it hold 5?",                "Tient-il 5 ?",
+    "does the stack hold 5?",         "La pile tient-elle 5 ?",
+    "does the program push it?",      "Le programme l'empile-t-il ?",
+    "does the program begin to pop?", "Le programme commence-t-il à dépiler ?",
+    "does it help you to push 5?",    "Vous aide-t-il à empiler 5 ?",
+    "does the program help me to push 5?",
+    "Le programme m'aide-t-il à empiler 5 ?",
+    "does someone push 5?",           "Quelqu'un empile-t-il 5 ?",
+    "does everyone stop?",            "Tout le monde s'arrête-t-il ?",
+    "do you stop?",                   "Vous arrêtez-vous ?",
+    "do you remember that the stack is empty?",
+    "Vous rappelez-vous que la pile est vide ?",
+    "does it have the file?",         "A-t-il le fichier ?",
+    "what does it push?",             "Qu'empile-t-il ?",
+    "do I push 5?",                   "Est-ce que j'empile 5 ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_inverted_read
+//   constant: the same, read, the t left out or put where French has none too.
+static const char* const dj_internal_tests_desc_fr_inverted_read[] =
+{
+    "contient-t-il 5 ?",              "does it contain 5?",
+    "empile-il 5 ?",                  "does it push 5?",
+    "la pile contient-elle 5 ?",      "does the stack contain 5?",
+    "le programme commence-t-il à dépiler ?",
+    "does the program begin to pop?",
+    "vous rappelez-vous le fichier ?","do you remember the file?",
+    "y a-t-il un fichier ?",          "is there a file?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_turned_asked
+//   constant: every clause asked inverted, its pronoun after its verb.
+static const char* const dj_internal_tests_desc_fr_turned_asked[] =
+{
+    "was the stack empty?",           "La pile était-elle vide ?",
+    "will it be empty?",              "Sera-t-il vide ?",
+    "was 5 on the stack?",            "5 était-il sur la pile ?",
+    "is the stack not empty?",        "La pile n'est-elle pas vide ?",
+    "is it not empty?",               "Cela n'est-il pas vide ?",
+    "did you not see the file?",      "N'avez-vous pas vu le fichier ?",
+    "do you not see it?",             "Ne le voyez-vous pas ?",
+    "does the program not stop?",     "Le programme ne s'arrête-t-il pas ?",
+    "did the program stop?",          "Le programme s'est-il arrêté ?",
+    "was the file deleted?",          "Le fichier a-t-il été supprimé ?",
+    "do you think that the stack is empty?",
+    "Pensez-vous que la pile est vide ?",
+    "did you know that the stack was empty?",
+    "Saviez-vous que la pile était vide ?",
+    "can the stack hold 5?",          "La pile peut-elle tenir 5 ?",
+    "can you push it?",               "Pouvez-vous l'empiler ?",
+    "must the stack be empty?",       "La pile doit-elle être vide ?",
+    "can I push 5?",                  "Puis-je empiler 5 ?",
+    "can I not push it?",             "Ne puis-je pas l'empiler ?",
+    "was there a file?",              "Y avait-il un fichier ?",
+    "is there not a file?",           "N'y a-t-il pas de fichier ?",
+    "did the program try to push 5?",
+    "Le programme a-t-il essayé d'empiler 5 ?",
+    "do you not need the file?",      "N'avez-vous pas besoin du fichier ?",
+    "do you want the stack to be empty?",
+    "Voulez-vous que la pile soit vide ?",
+    "do I not push 5?",               "Est-ce que je n'empile pas 5 ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_turned_written
+//   constant: the clauses French lacked: an object pronoun with not or after a
+// modal, être after one, a passive negated or to come, and there is, each way.
+static const char* const dj_internal_tests_desc_fr_turned_written[] =
+{
+    "you do not see it",              "Vous ne le voyez pas.",
+    "you did not see it",             "Vous ne l'avez pas vu.",
+    "you can push it",                "Vous pouvez l'empiler.",
+    "you cannot push it",             "Vous ne pouvez pas l'empiler.",
+    "the stack can be empty",         "La pile peut être vide.",
+    "5 can be on the stack",          "5 peut être sur la pile.",
+    "the file is not deleted",        "Le fichier n'est pas supprimé.",
+    "the file will be deleted",       "Le fichier sera supprimé.",
+    "there is not a file",            "Il n'y a pas de fichier.",
+    "there was not a file",           "Il n'y avait pas de fichier.",
+    "there will be a file",           "Il y aura un fichier.",
+    "there can be a file",            "Il peut y avoir un fichier.",
+    "you are not reading the file",
+    "Vous n'êtes pas en train de lire le fichier.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_turned_read
+//   constant: a question asked inverted, read, with its mark or none; and a
+// command said with the same words.
+static const char* const dj_internal_tests_desc_fr_turned_read[] =
+{
+    "la pile n'était-elle pas vide ?","was the stack not empty?",
+    "5 était-il sur la pile ?",       "was 5 on the stack?",
+    "n'y avait-il pas de fichier ?",  "was there not a file?",
+    "puis-je empiler 5 ?",            "can I push 5?",
+    "le programme vous a-t-il aidé à empiler 5 ?",
+    "did the program help you to push 5?",
+    "vous voit-il ?",                 "does it see you?",
+    "la pile le contient-elle ?",     "does the stack contain it?",
+    "empile-t-il 5",                  "does it push 5?",
+    "demain, empilerez-vous 5 ?",     "will you push 5 tomorrow?",
+    "rappelez-vous le fichier",       "remember the file",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_own_written
+//   constant: a noun in a phrase of another, its gender its own.
+static const char* const dj_internal_tests_desc_fr_own_written[] =
+{
+    "the file on the stacks is empty", "Le fichier sur les piles est vide.",
+    "the program on the stacks stops", "Le programme sur les piles s'arrête.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_words_written
+//   constant: a verb written with the word of its sense whose frames take
+// what it has.
+static const char* const dj_internal_tests_desc_fr_words_written[] =
+{
+    "you start to pop",               "Vous commencez à dépiler.",
+    "start to pop",                   "Commencez à dépiler.",
+    "I started to push 5",            "J'ai commencé à empiler 5.",
+    "make me a box",                  "Fabriquez une boîte pour moi.",
+    "you start the program",          "Vous démarrez le programme.",
+    "the file was deleted by the program",
+    "Le fichier a été supprimé par le programme.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_words_read
+//   constant: a passive with who does it, which any verb takes.
+static const char* const dj_internal_tests_desc_fr_words_read[] =
+{
+    "le fichier a été supprimé par le programme",
+    "the file was deleted by the program",
+    "5 a été empilé sur la pile par le programme",
+    "5 was pushed onto the stack by the program",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_other_written
+//   constant: what one has another do, or tells it, the other a noun.
+static const char* const dj_internal_tests_desc_fr_other_written[] =
+{
+    "you help the program to push 5", "Vous aidez le programme à empiler 5.",
+    "I told the program to stop",     "J'ai dit au programme d'arrêter.",
+    "you did not allow the program to push 5",
+    "Vous n'avez pas permis au programme d'empiler 5.",
+    "you will ask the program to pop",
+    "Vous demanderez au programme de dépiler.",
+    "you can teach the program to pop",
+    "Vous pouvez enseigner au programme à dépiler.",
+    "you would not help the program to pop",
+    "Vous n'aideriez pas le programme à dépiler.",
+    "tell the program to stop",       "Dites au programme d'arrêter.",
+    "do not help the program to push 5",
+    "N'aidez pas le programme à empiler 5.",
+    "you want to help the program to push 5",
+    "Vous voulez aider le programme à empiler 5.",
+    "you want to help it to push 5",  "Vous voulez l'aider à empiler 5.",
+    "you told the program that the stack is empty",
+    "Vous avez dit au programme que la pile est vide.",
+    "do not tell it that the stack is empty",
+    "Ne lui dites pas que la pile est vide.",
+    "you tried to push 5",            "Vous avez essayé d'empiler 5.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_other_read
+//   constant: the same read, in the imparfait and inverted too.
+static const char* const dj_internal_tests_desc_fr_other_read[] =
+{
+    "vous disiez au programme d'arrêter", "you told the program to stop",
+    "ne dites pas au programme d'arrêter", "do not tell the program to stop",
+    "vous voulez dire au programme que la pile est vide",
+    "you want to tell the program that the stack is empty",
+    "l'avez-vous aidé à empiler 5 ?", "did you help it to push 5?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_other_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_other_asked[] =
+{
+    "did you help the program to push 5?",
+    "Avez-vous aidé le programme à empiler 5 ?",
+    "did you not tell the program to stop?",
+    "N'avez-vous pas dit au programme d'arrêter ?",
+    "can the program help it to push 5?",
+    "Le programme peut-il l'aider à empiler 5 ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_give_written
+//   constant: one given to, a pronoun before the verb, and the thing.
+static const char* const dj_internal_tests_desc_fr_give_written[] =
+{
+    "you show me the stack",          "Vous me montrez la pile.",
+    "you gave him 5",                 "Vous lui avez donné 5.",
+    "I gave you the file",            "Je vous ai donné le fichier.",
+    "I want to show you the stack",   "Je veux vous montrer la pile.",
+    "show me the stack",              "Montrez-moi la pile.",
+    "show them the stack",            "Montrez-leur la pile.",
+    "do not give him the file",       "Ne lui donnez pas le fichier.",
+    "show it to them",                "Montrez-le-leur.",
+    "give it to me",                  "Donnez-le-moi.",
+    "you show the program the stack", "Vous montrez la pile au programme.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_give_read
+//   constant: the same read, and after the thing.
+static const char* const dj_internal_tests_desc_fr_give_read[] =
+{
+    "vous me montrez la pile",        "you show me the stack",
+    "vous leur montrerez la pile",    "you will show the stack to them",
+    "ne me montrez pas la pile",      "do not show me the stack",
+    "montrez-eux la pile",            "show them the stack",
+    "vous lui avez donné 5",          "you gave it 5",
+    "vous montrez la pile à moi",     "you show me the stack",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_give_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_give_asked[] =
+{
+    "can you show me the stack?",     "Pouvez-vous me montrer la pile ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_make_written
+//   constant: what one makes, lets or sees another do, and what one makes,
+// leaves, keeps or finds a thing.
+static const char* const dj_internal_tests_desc_fr_make_written[] =
+{
+    "make the program stop",          "Faites arrêter le programme.",
+    "you made the program push 5",    "Vous avez fait empiler 5 au programme.",
+    "you do not make it stop",        "Vous ne le faites pas arrêter.",
+    "make it push 5",                 "Faites-lui empiler 5.",
+    "I want to make the program stop", "Je veux faire arrêter le programme.",
+    "you let the program push 5",     "Vous laissez le programme empiler 5.",
+    "do not let it pop",              "Ne le laissez pas dépiler.",
+    "you see the program push 5",     "Vous voyez le programme empiler 5.",
+    "I heard it stop",                "Je l'ai entendu arrêter.",
+    "make the stack empty",           "Rendez la pile vide.",
+    "you left it empty",              "Vous l'avez laissé vide.",
+    "keep the stack empty",           "Gardez la pile vide.",
+    "I found the stack empty",        "J'ai trouvé la pile vide.",
+    "you will not keep the stack empty", "Vous ne garderez pas la pile vide.",
+    "I want to keep the stack empty", "Je veux garder la pile vide.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_make_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_make_read[] =
+{
+    "faites empiler 5 au programme",  "make the program push 5",
+    "vous le faites arrêter",         "you make it stop",
+    "laissez la pile vide",           "leave the stack empty",
+    "vous rendez la pile vide",       "you make the stack empty",
+    "rendez la pile",                 "return the stack",
+    "vous laissez la pile",           "you leave the stack",
+    "faites-le empiler 5",            "make it push 5",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_make_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_make_asked[] =
+{
+    "did the program make it push 5?",
+    "Le programme lui a-t-il fait empiler 5 ?",
+    "did you leave the stack empty?", "Avez-vous laissé la pile vide ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_new_written
+//   constant: three words English took last, in French.
+static const char* const dj_internal_tests_desc_fr_new_written[] =
+{
+    "I am sorry",                     "Je suis désolé.",
+    "did you enjoy the test?",
+    "Est-ce que vous avez apprécié le test ?",
+    "you wonder",                     "Vous vous demandez.",
+    "I wonder about the test",        "Je m'interroge sur le test.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_new_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_new_read[] =
+{
+    "nous sommes désolés",            "we are sorry",
+    "vous appréciez le test",         "you enjoy the test",
+    "je m'interroge sur la pile",     "I wonder about the stack",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_ing_written
+//   constant: what English says with an -ing form, after the verb's word; what
+// one keeps doing, one goes on doing; and what one stops to do, apart.
+static const char* const dj_internal_tests_desc_fr_ing_written[] =
+{
+    "stop pushing 5",                 "Arrêtez d'empiler 5.",
+    "stop to push 5",                 "Arrêtez-vous pour empiler 5.",
+    "continue pushing 5",             "Continuez à empiler 5.",
+    "keep pushing 5",                 "Continuez à empiler 5.",
+    "start popping",                  "Commencez à dépiler.",
+    "you finished pushing 5",         "Vous avez fini d'empiler 5.",
+    "I like pushing 5",               "J'aime empiler 5.",
+    "I love popping",                 "J'adore dépiler.",
+    "I hate popping",                 "Je déteste dépiler.",
+    "do not stop pushing 5",          "N'arrêtez pas d'empiler 5.",
+    "it will stop pushing 5",         "Il arrêtera d'empiler 5.",
+    "I want to stop pushing 5",       "Je veux arrêter d'empiler 5.",
+    "stop trying to push 5",          "Arrêtez d'essayer d'empiler 5.",
+    "stop the program",               "Arrêtez le programme.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_ing_read
+//   constant: the same read: as English's -ing form where the verb takes that
+// alone, and as its infinitive where it takes either.
+static const char* const dj_internal_tests_desc_fr_ing_read[] =
+{
+    "arrêtez d'empiler 5",            "stop pushing 5",
+    "arrêtez-vous pour empiler 5",    "stop to push 5",
+    "vous avez arrêté d'empiler 5",   "you stopped pushing 5",
+    "finissez d'empiler 5",           "finish pushing 5",
+    "continuez à empiler 5",          "continue to push 5",
+    "j'adore dépiler",                "I love to pop",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_ing_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_ing_asked[] =
+{
+    "did you stop pushing 5?",        "Avez-vous arrêté d'empiler 5 ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_phrase_written
+//   constant: the phrases any verb may take, at a thing à and at a person
+// chez (DS221 A).
+static const char* const dj_internal_tests_desc_fr_phrase_written[] =
+{
+    "you stop at the end",            "Vous vous arrêtez à la fin.",
+    "5 is at the end",                "5 est à la fin.",
+    "the file is at the top of the list",
+    "Le fichier est au sommet de la liste.",
+    "you stop at the user",           "Vous vous arrêtez chez l'utilisateur.",
+    "you stop at me",                 "Vous vous arrêtez chez moi.",
+    "push 5 with the program",        "Empilez 5 avec le programme.",
+    "push 5 for me",                  "Empilez 5 pour moi.",
+    "wait until the test",            "Attendez jusqu'au test.",
+    "it stops near the box",          "Il s'arrête près de la boîte.",
+    "the file stops in the folder",   "Le fichier s'arrête dans le dossier.",
+    "push 5 at the end",              "Empilez 5 à la fin.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_phrase_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_phrase_read[] =
+{
+    "empilez 5 pendant le test",      "push 5 during the test",
+    "vous arrêtez à la fin",          "you stop at the end",
+    "empilez 5 sans le programme",    "push 5 without the program",
+    "attendez jusqu'aux tests",       "wait until the tests",
+    "il y a 5 à la fin",              "there is 5 at the end",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_asked_written
+//   constant: who, what, which, how many, when and where, and a clause about
+// a noun, in each form (DS222 A).
+static const char* const dj_internal_tests_desc_fr_asked_written[] =
+{
+    "who wrote the file?",            "Qui a écrit le fichier ?",
+    "what was on the stack?",         "Qu'est-ce qui était sur la pile ?",
+    "who is the owner?",              "Qui est le propriétaire ?",
+    "which test fails?",              "Quel test échoue ?",
+    "which files did you open?",
+    "Quels fichiers est-ce que vous avez ouverts ?",
+    "how many files did you open?",
+    "Combien de fichiers est-ce que vous avez ouverts ?",
+    "how many tests failed?",         "Combien de tests ont échoué ?",
+    "what had you pushed?",           "Qu'est-ce que vous aviez empilé ?",
+    "what was deleted?",              "Qu'est-ce qui a été supprimé ?",
+    "who did not push 5?",            "Qui n'a pas empilé 5 ?",
+    "what size is it?",               "De quelle taille est-elle ?",
+    "how full is the stack?", "À quel point est-ce que la pile est pleine ?",
+    "when was the file saved?",
+    "Quand est-ce que le fichier a été sauvegardé ?",
+    "why is the stack empty?",        "Pourquoi est-ce que la pile est vide ?",
+    "where was the file?",            "Où était le fichier ?",
+    "what was the top?",              "Quel était le sommet ?",
+    "whose stack is empty?",          "La pile de qui est vide ?",
+    "the files that were saved are big",
+    "Les fichiers qui ont été sauvegardés sont grands.",
+    "the boxes that do not hold 5",   "Les boîtes qui ne tiennent pas 5.",
+    "the numbers that you pushed onto the stack",
+    "Les nombres que vous avez empilés sur la pile.",
+    "the stack whose top is 5 is empty",
+    "La pile dont le sommet est 5 est vide.",
+    "the place where I pushed 5 is here", "L'endroit où j'ai empilé 5 est ici.",
+    "the number on top of the stack is 5",
+    "Le nombre au sommet de la pile est 5.",
+    "which one?",                     "Lequel ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_asked_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_asked_read[] =
+{
+    "qui a empilé 5 ?",               "who pushed 5?",
+    "qui êtes-vous ?",                "who are you?",
+    "quels fichiers avez-vous ouverts ?", "which files did you open?",
+    "combien de nombres contient la pile ?",
+    "how many numbers does the stack contain?",
+    "quelle taille a la pile ?",      "what size is the stack?",
+    "quand avez-vous empilé 5 ?",     "when did you push 5?",
+    "combien y en a-t-il ?",          "how many are there?",
+    "qu'est-ce qui n'a pas été supprimé ?", "what was not deleted?",
+    "quel est le nombre au sommet ?", "what is the number on top?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_asked_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_asked_asked[] =
+{
+    "which file did you open?",       "Quel fichier avez-vous ouvert ?",
+    "why did the test fail?",         "Pourquoi le test a-t-il échoué ?",
+    "what do you hold?",              "Que tenez-vous ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_perfect_written
+//   constant: the perfect and the progressive, in each tense and after a
+// modal (DS222 A).
+static const char* const dj_internal_tests_desc_fr_perfect_written[] =
+{
+    "you have pushed 5",              "Vous avez empilé 5.",
+    "you had not pushed 5",           "Vous n'aviez pas empilé 5.",
+    "had it stopped?",                "Est-ce qu'il s'était arrêté ?",
+    "you would have pushed 5",        "Vous auriez empilé 5.",
+    "you must have pushed 5",         "Vous devez avoir empilé 5.",
+    "if the stack had been empty, I would have pushed 5",
+    "Si la pile avait été vide, j'aurais empilé 5.",
+    "the stack has been empty",       "La pile a été vide.",
+    "5 had been pushed",              "5 avait été empilé.",
+    "5 is being pushed",              "5 est en train d'être empilé.",
+    "you were not pushing 5",         "Vous n'étiez pas en train d'empiler 5.",
+    "you will be pushing 5",          "Vous serez en train d'empiler 5.",
+    "you have been pushing 5",        "Vous avez été en train d'empiler 5.",
+    "I am trying to push 5",          "Je suis en train d'essayer d'empiler 5.",
+    "had you finished pushing 5?", "Est-ce que vous aviez fini d'empiler 5 ?",
+    "who has pushed 5?",              "Qui a empilé 5 ?",
+    "which numbers have been pushed?", "Quels nombres ont été empilés ?",
+    "the numbers that I have not pushed",
+    "Les nombres que je n'ai pas empilés.",
+    "you might pop",                  "Vous pourriez dépiler.",
+    "the stack used to be empty",     "La pile était vide.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_perfect_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_perfect_read[] =
+{
+    "j'avais empilé 5",               "I had pushed 5",
+    "la pile a été vide",             "the stack has been empty",
+    "vous étiez en train d'empiler 5", "you were pushing 5",
+    "vous l'aviez empilé",            "you had pushed it",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_perfect_asked
+//   constant: the same asked inverted.
+static const char* const dj_internal_tests_desc_fr_perfect_asked[] =
+{
+    "had you pushed 5?",              "Aviez-vous empilé 5 ?",
+    "had the stack been empty?",      "La pile avait-elle été vide ?",
+    "is 5 being pushed?",             "5 est-il en train d'être empilé ?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_when_written
+//   constant: when and how often, in its place beside the verb (DS222 A).
+static const char* const dj_internal_tests_desc_fr_when_written[] =
+{
+    "the stack is always empty",      "La pile est toujours vide.",
+    "the stack is never empty",       "La pile n'est jamais vide.",
+    "I never push 5",                 "Je n'empile jamais 5.",
+    "I have never pushed 5",          "Je n'ai jamais empilé 5.",
+    "I have already pushed 5",        "J'ai déjà empilé 5.",
+    "you have not pushed 5 yet",      "Vous n'avez pas encore empilé 5.",
+    "the stack is still empty",       "La pile est encore vide.",
+    "is the stack still empty?",      "Est-ce que la pile est encore vide ?",
+    "the file must still be saved",   "Le fichier doit encore être sauvegardé.",
+    "the test often fails",           "Le test échoue souvent.",
+    "you usually push 5",             "Vous empilez habituellement 5.",
+    "you now push 5",                 "Vous empilez maintenant 5.",
+    "you also pushed 5",              "Vous avez aussi empilé 5.",
+    "first push 5",                   "Empilez 5 d'abord.",
+    "the stack has never been empty", "La pile n'a jamais été vide.",
+    "I do not delete files",          "Je ne supprime pas de fichiers.",
+    "I never delete files",           "Je ne supprime jamais de fichiers.",
+    "do not delete a file",           "Ne supprimez pas de fichier.",
+    "it is not a file",               "Cela n'est pas un fichier.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_when_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_when_read[] =
+{
+    "la pile n'est plus vide",        "the stack is no longer empty",
+    "la pile est-elle toujours vide ?", "is the stack still empty?",
+    "la pile est-elle vide maintenant ?", "is the stack empty now?",
+    "vous avez toujours empilé 5",    "you always pushed 5",
+    "maintenant, la pile est vide",   "now the stack is empty",
+    "vous empilez toujours 5",        "you always push 5",
+    "la pile contient-elle encore 5 ?", "does the stack still contain 5?",
+    "je n'ai pas de fichier",         "I do not have a file",
+    "la pile ne tient pas de nombres", "the stack does not hold numbers",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_counts_written
+//   constant: quantities, none and all, what one has, and numbers (DS222 A).
+static const char* const dj_internal_tests_desc_fr_counts_written[] =
+{
+    "most of the numbers are 5",      "La plupart des nombres sont 5.",
+    "both files are open",            "Les deux fichiers sont ouverts.",
+    "either file is open",            "L'un ou l'autre fichier est ouvert.",
+    "neither file is open",           "Aucun des deux fichiers n'est ouvert.",
+    "none of the numbers is 5",       "Aucun des nombres n'est 5.",
+    "each of them is empty",          "Chacun d'entre eux est vide.",
+    "few numbers are on the stack",   "Peu de nombres sont sur la pile.",
+    "much memory is free",            "Beaucoup de mémoire est libre.",
+    "some user opens the file",       "Quelque utilisateur ouvre le fichier.",
+    "is any file open?",              "Est-ce qu'un fichier est ouvert ?",
+    "there are not any numbers on the stack",
+    "Il n'y a pas de nombres sur la pile.",
+    "not all files are open",
+    "Ce ne sont pas tous les fichiers qui sont ouverts.",
+    "everything is ready",            "Tout est prêt.",
+    "I saved everything",             "J'ai tout sauvegardé.",
+    "nothing is on the stack",        "Rien n'est sur la pile.",
+    "nobody pushed 5",                "Personne n'a empilé 5.",
+    "I pushed nothing",               "Je n'ai rien empilé.",
+    "I see nobody",                   "Je ne vois personne.",
+    "there isn't anything on the stack", "Il n'y a rien sur la pile.",
+    "do not push anything",           "N'empilez rien.",
+    "only a user may open the file",
+    "Seul un utilisateur peut ouvrir le fichier.",
+    "only users open the file", "Seuls des utilisateurs ouvrent le fichier.",
+    "push only 5",                    "Empilez seulement 5.",
+    "the stack's top is 5",           "Le sommet de la pile est 5.",
+    "no function's body is empty",    "Le corps d'aucune fonction n'est vide.",
+    "the top of it is 5",             "Son sommet est 5.",
+    "she pushed her number",          "Elle a empilé son nombre.",
+    "whose stack did you pop?", "La pile de qui est-ce que vous avez dépilée ?",
+    "whose stack is empty?",          "La pile de qui est vide ?",
+    "the biggest box is here",        "La boîte la plus grande est ici.",
+    "the box is the biggest of the files",
+    "La boîte est la plus grande des fichiers.",
+    "the box holds at least one number", "La boîte tient au moins un nombre.",
+    "the box holds between 3 and 5 numbers",
+    "La boîte tient entre 3 et 5 nombres.",
+    "the box holds more than 5",      "La boîte tient plus de 5.",
+    "2 copies of the file are open",  "Deux copies du fichier sont ouvertes.",
+    "names of files are short",       "Des noms de fichiers sont courts.",
+    "is there a 5 on the stack?",     "Est-ce qu'il y a un 5 sur la pile ?",
+    "is 5 one of the numbers?",       "Est-ce que 5 est l'un des nombres ?",
+    "push 5 three times",             "Empilez 5 trois fois.",
+    "pop one time",                   "Dépilez une fois.",
+    "push 1 to 5",                    "Empilez de 1 à 5.",
+    "push the top plus 1",            "Empilez le sommet plus 1.",
+    "pop the top element",            "Dépilez l'élément du sommet.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_counts_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_counts_read[] =
+{
+    "aucune des piles n'est vide",    "none of the stacks is empty",
+    "l'une des piles est vide",       "one of the stacks is empty",
+    "n'importe quel utilisateur ouvre le fichier", "any user opens the file",
+    "la boîte ne contient que des nombres", "the box contains only numbers",
+    "le plus grand nombre est 5",     "the biggest number is 5",
+    "la pile ne contient rien",       "the stack contains nothing",
+    "qui n'a rien empilé ?",          "who pushed nothing?",
+    "je n'ai empilé aucun nombre",    "I pushed no number",
+    "la ligne 5 est vide",            "the line 5 is empty",
+    "la pile de qui avez-vous dépilée ?", "whose stack did you pop?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_something_written
+//   constant: a pronoun after its verb as a noun is, something, everyone (DS222
+// A).
+static const char* const dj_internal_tests_desc_fr_something_written[] =
+{
+    "I pushed something",             "J'ai empilé quelque chose.",
+    "have you pushed anything?", "Est-ce que vous avez empilé quelque chose ?",
+    "I see someone",                  "Je vois quelqu'un.",
+    "I see everyone",                 "Je vois tout le monde.",
+    "I pushed this",                  "J'ai empilé ceci.",
+    "I did not see anyone",           "Je n'ai vu personne.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_something_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_something_read[] =
+{
+    "la pile contient-elle quelque chose ?",
+    "does the stack contain something?",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_under_written
+//   constant: a question said under a verb, in each of its words (DS222 A).
+static const char* const dj_internal_tests_desc_fr_under_written[] =
+{
+    "tell me whether the stack is empty", "Dites-moi si la pile est vide.",
+    "tell me what is on top",         "Dites-moi ce qui est au sommet.",
+    "tell me what you pushed",        "Dites-moi ce que vous avez empilé.",
+    "tell me which number you pushed",
+    "Dites-moi quel nombre vous avez empilé.",
+    "tell me how many numbers are on the stack",
+    "Dites-moi combien de nombres sont sur la pile.",
+    "tell me who opened the file",    "Dites-moi qui a ouvert le fichier.",
+    "tell me where it is",            "Dites-moi où il est.",
+    "tell me why it failed",          "Dites-moi pourquoi il a échoué.",
+    "tell me how it works",           "Dites-moi comment il travaille.",
+    "tell me how big the stack is",
+    "Dites-moi à quel point la pile est grande.",
+    "do you know what the stack holds?",
+    "Est-ce que vous savez ce que la pile tient ?",
+    "I want to know whether the stack is empty",
+    "Je veux savoir si la pile est vide.",
+    "we wondered what the stack holds",
+    "Nous nous sommes demandé ce que la pile tient.",
+    "I was told that the stack is empty", "On m'a dit que la pile est vide.",
+    "you are told to stop",           "On vous dit d'arrêter.",
+    "I want you to show me the stack",
+    "Je veux que vous me montriez la pile.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_under_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_under_read[] =
+{
+    "savez-vous ce que contient la pile ?",
+    "do you know what the stack contains?",
+    "dites-moi où est le fichier",    "tell me where the file is",
+    "je me demande ce qui est au sommet", "I wonder what is on top",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_joined_written
+//   constant: clauses and complements joined, what is called and taken as,
+// two pronouns, and a reflexive verb in each tense (DS222 A).
+static const char* const dj_internal_tests_desc_fr_joined_written[] =
+{
+    "the file is open or saved",      "Le fichier est ouvert ou sauvegardé.",
+    "the box is full but not saved",
+    "La boîte est pleine mais pas sauvegardée.",
+    "the file is neither open nor saved",
+    "Le fichier n'est ni ouvert ni sauvegardé.",
+    "it can push and pop",            "Il peut empiler et dépiler.",
+    "the box must be open or hold 9 numbers",
+    "La boîte doit être ouverte ou tenir neuf nombres.",
+    "when the stack is empty or it holds 5, pop",
+    "Quand la pile est vide ou elle tient 5, dépilez.",
+    "stop unless it is full or it holds 9 numbers",
+    "Arrêtez-vous à moins qu'il soit plein ou qu'il tienne neuf nombres.",
+    "push 6 and what is on top?", "Empilez 6 ; qu'est-ce qui est au sommet ?",
+    "is the file saved as text?",
+    "Est-ce que le fichier est sauvegardé comme texte ?",
+    "save it as a file",              "Sauvegardez-le comme un fichier.",
+    "arrange the files by name",      "Arrangez les fichiers par nom.",
+    "it was called the top",          "Il a été nommé le sommet.",
+    "the file has to be saved",       "Le fichier doit être sauvegardé.",
+    "stop being empty",               "Arrêtez d'être vide.",
+    "want the program to stop",       "Veuillez que le programme s'arrête.",
+    "get me a number",                "Obtenez un nombre pour moi.",
+    "take the top off",               "Enlevez le sommet.",
+    "put the box down",               "Posez la boîte.",
+    "I give it to you",               "Je vous le donne.",
+    "you can give it to me",          "Vous pouvez me le donner.",
+    "he shows me to them",            "Il me montre à eux.",
+    "I remembered to push 5",         "Je me suis rappelé d'empiler 5.",
+    "we prepared to push 5",          "Nous nous sommes préparés à empiler 5.",
+    "I must remember to push 5",      "Je dois me rappeler d'empiler 5.",
+    NULL
+};
+
+// dj_internal_tests_desc_fr_joined_read
+//   constant: the same read.
+static const char* const dj_internal_tests_desc_fr_joined_read[] =
+{
+    "je veux m'arrêter",              "I want to stop",
+    "vous empilez 5 depuis hier",     "you push 5 since yesterday",
+    "parlez de nombres",              "speak about numbers",
+    "s'il vous plaît, empilez 5",     "push 5",
+    "et la pile est-elle vide ?",     "is the stack empty?",
+    "vous nous les montrez",          "you show them to us",
+    "il s'appelle le sommet",         "it is called the top",
+    NULL
+};
+
+// dj_internal_tests_desc_french_cards
+//   constant: the cards, in the order they were built.
+static const struct dj_tests_desc_french_card
+    dj_internal_tests_desc_french_cards[] =
+{
+    { "French's own-subject pronoun before a vowel (DS190 A)",
+      dj_internal_tests_desc_fr_se_written,
+      dj_internal_tests_desc_fr_se_read,
+      NULL },
+    { "a plural after de, with no des (DS194 A)",
+      dj_internal_tests_desc_fr_de_written,
+      NULL,
+      NULL },
+    { "a sum's grouped part by its operation's noun (DS198 A)",
+      dj_internal_tests_desc_fr_sum_written,
+      NULL,
+      NULL },
+    { "he and she written il and elle, and read as it (DS191 A)",
+      dj_internal_tests_desc_fr_he_written,
+      dj_internal_tests_desc_fr_he_read,
+      NULL },
+    { "what is said or thought in each form (DS192 A)",
+      dj_internal_tests_desc_fr_that_written,
+      dj_internal_tests_desc_fr_that_read,
+      NULL },
+    { "each present asked inverted, its t the orthography's (DS189 A)",
+      NULL,
+      dj_internal_tests_desc_fr_inverted_read,
+      dj_internal_tests_desc_fr_inverted_asked },
+    { "every clause asked inverted, by one line (DS193 A)",
+      dj_internal_tests_desc_fr_turned_written,
+      dj_internal_tests_desc_fr_turned_read,
+      dj_internal_tests_desc_fr_turned_asked },
+    { "a noun's own gender in another's phrase",
+      dj_internal_tests_desc_fr_own_written,
+      NULL,
+      NULL },
+    { "a verb's word by what it takes (DS195 A)",
+      dj_internal_tests_desc_fr_words_written,
+      dj_internal_tests_desc_fr_words_read,
+      NULL },
+    { "what one has another do, a noun (DS196 A)",
+      dj_internal_tests_desc_fr_other_written,
+      dj_internal_tests_desc_fr_other_read,
+      dj_internal_tests_desc_fr_other_asked },
+    { "one given to as a pronoun, and the thing (DS197 A)",
+      dj_internal_tests_desc_fr_give_written,
+      dj_internal_tests_desc_fr_give_read,
+      dj_internal_tests_desc_fr_give_asked },
+    { "make, let, leave, keep and find (DS207 A)",
+      dj_internal_tests_desc_fr_make_written,
+      dj_internal_tests_desc_fr_make_read,
+      dj_internal_tests_desc_fr_make_asked },
+    { "sorry, enjoy and wonder (DS127 A)",
+      dj_internal_tests_desc_fr_new_written,
+      dj_internal_tests_desc_fr_new_read,
+      NULL },
+    { "what English says with an -ing form (DS206 A)",
+      dj_internal_tests_desc_fr_ing_written,
+      dj_internal_tests_desc_fr_ing_read,
+      dj_internal_tests_desc_fr_ing_asked },
+    { "the phrases any verb may take, at a thing à and at a person chez "
+      "(DS221 A)",
+      dj_internal_tests_desc_fr_phrase_written,
+      dj_internal_tests_desc_fr_phrase_read,
+      NULL },
+    { "who, what, which, how many, when and where, and a clause about a "
+      "noun, in each form (DS222 A)",
+      dj_internal_tests_desc_fr_asked_written,
+      dj_internal_tests_desc_fr_asked_read,
+      dj_internal_tests_desc_fr_asked_asked },
+    { "the perfect and the progressive, in each tense and after a modal "
+      "(DS222 A)",
+      dj_internal_tests_desc_fr_perfect_written,
+      dj_internal_tests_desc_fr_perfect_read,
+      dj_internal_tests_desc_fr_perfect_asked },
+    { "when and how often, in its place beside the verb (DS222 A)",
+      dj_internal_tests_desc_fr_when_written,
+      dj_internal_tests_desc_fr_when_read,
+      NULL },
+    { "quantities, none and all, what one has, and numbers (DS222 A)",
+      dj_internal_tests_desc_fr_counts_written,
+      dj_internal_tests_desc_fr_counts_read,
+      NULL },
+    { "a pronoun after its verb as a noun is, something, everyone (DS222 A)",
+      dj_internal_tests_desc_fr_something_written,
+      dj_internal_tests_desc_fr_something_read,
+      NULL },
+    { "a question said under a verb, in each of its words (DS222 A)",
+      dj_internal_tests_desc_fr_under_written,
+      dj_internal_tests_desc_fr_under_read,
+      NULL },
+    { "clauses and complements joined, what is called and taken as, two "
+      "pronouns, and a reflexive verb in each tense (DS222 A)",
+      dj_internal_tests_desc_fr_joined_written,
+      dj_internal_tests_desc_fr_joined_read,
+      NULL }
+};
+
+/*
+d_tests_desc_french_cards
+  What French writes of English's sentences, and reads, by each card.
+  Tests the following:
+  - each card's sentences written, its sentences read as English's are, and
+    its questions asked inverted
+*/
+static void
+d_tests_desc_french_cards(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    // each card
+    for (size_t i = 0;
+         i < sizeof(dj_internal_tests_desc_french_cards) /
+                 sizeof(dj_internal_tests_desc_french_cards[0]);
+         ++i)
+    {
+        const struct dj_tests_desc_french_card* const card =
+            &dj_internal_tests_desc_french_cards[i];
+
+        (void)d_test_suite_test(_suite,
+                                card->what);
+        D_TEST_CHECK(_suite,
+                     ( ( (card->written == NULL) ||
+                         (d_internal_tests_desc_french_from(
+                              en,
+                              fr,
+                              card->written)) )  &&
+                       ( (card->read_as == NULL) ||
+                         (d_internal_tests_desc_french_reads_as(
+                              fr,
+                              en,
+                              card->read_as)) )  &&
+                       ( (card->asked == NULL) ||
+                         (d_internal_tests_desc_french_asked(
+                              en,
+                              fr,
+                              D_DESC_ASKING_INVERTED,
+                              card->asked)) ) ));
+    }
+
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_led_astray
+  An infinitive said after another word than its verb's is not read, and why is
+said (DS196 A).
+  Tests the following:
+  - a verb whose word is another, or that says one and was said none, or says
+    none, and one with an object before it
+*/
+static void
+d_tests_desc_french_led_astray(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const said[] =
+    {
+        "vous essayez à empiler 5",
+        "« essayer » ne prend pas « à » ; il prend « de ».",
+        "vous avez commencé dépiler",
+        "« commencer » demande « à ».",
+        "vous aimez d'empiler 5",
+        "« aimer » ne prend pas « de ».",
+        "vous aidez le programme d'empiler 5",
+        "« aider » ne prend pas « de » ; il prend « à ».",
+        "vous finissez à empiler 5",
+        "« finir » ne prend pas « à » ; il prend « de ».",
+        NULL
+    };
+    static struct dj_desc_report report;
+    struct dj_desc* const        fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "an infinitive after another word than its "
+                            "verb's, refused, saying which (DS196 A)");
+
+    // each sentence, and its message
+    for (size_t i = 0;
+         ( (fr != NULL) &&
+           (said[i] != NULL) );
+         i += 2u)
+    {
+        (void)d_desc_read(fr,
+                          said[i],
+                          strlen(said[i]),
+                          &report);
+        D_TEST_CHECK_TEXT(_suite,
+                          said[i],
+                          d_test_text_cstr(report.message),
+                          d_test_text_cstr(said[i + 1u]));
+    }
+
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_bare_command
+  A command whose verb takes its infinitive bare, and veuillez (DS183 A).
+  Tests the following:
+  - "venez empiler 5" read as a command to come to push 5
+  - "veuillez empiler 5" and "veuillez ne pas dépiler" read as the command
+    itself, as English's please is read, first
+*/
+static void
+d_tests_desc_french_bare_command(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const read_as[] =
+    {
+        "veuillez empiler 5",      "please push 5",
+        "veuillez ne pas dépiler", "please do not pop",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "a bare infinitive's command, and veuillez "
+                            "(DS183 A)");
+    D_TEST_CHECK(_suite,
+                 ( (d_internal_tests_desc_french_reads_as(fr,
+                                                          en,
+                                                          read_as)) &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "venez empiler 5",
+                        "(command (clause come (to (clause push (obj "
+                        "5)))))")) ));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_case_cost
+  A pronoun read in a form of another case than its slot asks costs as a form
+that disagrees does (DS185 A).
+  Tests the following:
+  - "vous lui aidez à empiler 5" and "vous le permettez d'empiler 5" read,
+    each first at a cost of 2; "vous l'aidez à empiler 5" and "vous lui
+    permettez d'empiler 5" at none
+  - a reflexive pronoun agrees with its subject in person and number, not
+    in case: "je me rappelle d'empiler 5" at no cost; "ils se préparent à
+    empiler 5" read first as the verb said with its own pronoun, at no
+    cost, "se" read as its object costing 2
+  - English's pronouns at no cost where their form is their slot's: "give
+    it to me", "push it"
+*/
+static void
+d_tests_desc_french_case_cost(
+    struct dj_test_suite* _suite
+)
+{
+    static const struct
+    {
+        const char* said;
+        unsigned    penalty;
+    } read[] =
+    {
+        { "vous lui aidez à empiler 5",     2u },
+        { "vous le permettez d'empiler 5",  2u },
+        { "vous l'aidez à empiler 5",       0u },
+        { "vous lui permettez d'empiler 5", 0u },
+        { "je me rappelle d'empiler 5",     0u },
+        { "ils se préparent à empiler 5",   0u }
+    };
+    static const char* const english[] =
+    {
+        "give it to me",
+        "push it"
+    };
+    static struct dj_desc_report report;
+    struct dj_desc* const        en   = d_desc_new(&dj_desc_en);
+    struct dj_desc* const        fr   = d_desc_new(&dj_desc_fr);
+    int                          cost = ( (en != NULL) &&
+                                          (fr != NULL) );
+
+    // each sentence: its first reading's cost
+    for (size_t i = 0;
+         ( (cost) &&
+           (i < sizeof(read) / sizeof(read[0])) );
+         ++i)
+    {
+        cost = (d_desc_read(fr,
+                            read[i].said,
+                            strlen(read[i].said),
+                            &report) == D_DESC_OK)  &&
+               (report.count > 0u)                  &&
+               (report.readings[0].penalty == read[i].penalty);
+    }
+
+    // each English one at no cost
+    for (size_t i = 0;
+         ( (cost) &&
+           (i < sizeof(english) / sizeof(english[0])) );
+         ++i)
+    {
+        cost = (d_desc_read(en,
+                            english[i],
+                            strlen(english[i]),
+                            &report) == D_DESC_OK)  &&
+               (report.count > 0u)                  &&
+               (report.readings[0].penalty == 0u);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a pronoun in another case's form costs 2 "
+                            "(DS185 A)");
+    D_TEST_CHECK(_suite,
+                 ( (cost) &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "ils se préparent à empiler 5",
+                        "(statement (clause prepare (subj (pronoun they)) "
+                        "(to (clause push (obj 5)))))")) ));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_want_que
+  What one wants another to do: vouloir que and the subjunctive (DS187 A).
+  Tests the following:
+  - English's "you do not want the program to stop", "do you want the
+    program to stop?" and "I want the stack to be empty" written in French:
+    "Vous ne voulez pas que le programme s'arrête.", "Est-ce que vous
+    voulez que le programme s'arrête ?" and "Je veux que la pile soit vide."
+  - "je veux que vous empiliez 2", "je ne veux pas que vous le dépiliez"
+    and "voulez-vous que la pile soit vide ?" read as English's are
+*/
+static void
+d_tests_desc_french_want_que(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "you do not want the program to stop",
+            "Vous ne voulez pas que le programme s'arrête.",
+        "do you want the program to stop?",
+            "Est-ce que vous voulez que le programme s'arrête ?",
+        "I want the stack to be empty",
+            "Je veux que la pile soit vide.",
+        NULL
+    };
+    static const char* const read_as[] =
+    {
+        "je veux que vous empiliez 2",
+            "I want you to push 2",
+        "je ne veux pas que vous le dépiliez",
+            "I do not want you to pop it",
+        "voulez-vous que la pile soit vide ?",
+            "do you want the stack to be empty?",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "English's want with one who is to do it written "
+                            "in French with que (DS187 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    (void)d_test_suite_test(_suite,
+                            "vouloir que read as English's want is");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_reads_as(fr,
+                                                       en,
+                                                       read_as));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_inverted
+  A plain verb's question asked inverted, and what is asked of an object
+  (DS179 A).
+  Tests the following:
+  - a pronoun subject after its verb and a hyphen, in the present,
+    "Empilez-vous 5 ?", with a t where the verb ends in a vowel, "Empile-t-il
+    5 ?" (DS189 A), "a" and the future's among them,
+    "A-t-il empilé 5 ?", "Empilera-t-il 5 ?"; the conditional, an object
+    pronoun before it, être's past, a doing in progress and a modal's
+    infinitive with no object
+  - a noun subject said again as its pronoun, "Les tests échouent-ils ?",
+    "Le programme a-t-il couru ?", "Le fichier contenait-il 5 ?"
+  - what is asked of an object with "qu'est-ce que" where the style asks
+    marked, and inverted where it asks inverted: "Qu'avez-vous empilé ?",
+    "Que voulez-vous dire ?", "Qu'ai-je ?", "Que contient le fichier ?"
+  - each read as English's is, with a t, an object pronoun's participle
+    agreeing or not, and a noun's what after its verb
+*/
+static void
+d_tests_desc_french_inverted(
+    struct dj_test_suite* _suite
+)
+{
+    // each English sentence, then its meaning as written: formal and
+    // marked, familiar, the infinitive; formal and inverted, familiar and
+    // inverted
+    static const char* const ways[] =
+    {
+        "do you push 5?",
+            "Est-ce que vous empilez 5 ?",
+            "Est-ce que tu empiles 5 ?",
+            "Est-ce que vous empilez 5 ?",
+            "Empilez-vous 5 ?",
+            "Empiles-tu 5 ?",
+        "does it push 5?",
+            "Est-ce qu'il empile 5 ?",
+            "Est-ce qu'il empile 5 ?",
+            "Est-ce qu'il empile 5 ?",
+            "Empile-t-il 5 ?",
+            "Empile-t-il 5 ?",
+        "did it push 5?",
+            "Est-ce qu'il a empilé 5 ?",
+            "Est-ce qu'il a empilé 5 ?",
+            "Est-ce qu'il a empilé 5 ?",
+            "A-t-il empilé 5 ?",
+            "A-t-il empilé 5 ?",
+        "will it push 5?",
+            "Est-ce qu'il empilera 5 ?",
+            "Est-ce qu'il empilera 5 ?",
+            "Est-ce qu'il empilera 5 ?",
+            "Empilera-t-il 5 ?",
+            "Empilera-t-il 5 ?",
+        "would you push 5?",
+            "Est-ce que vous empileriez 5 ?",
+            "Est-ce que tu empilerais 5 ?",
+            "Est-ce que vous empileriez 5 ?",
+            "Empileriez-vous 5 ?",
+            "Empilerais-tu 5 ?",
+        "did you clear it?",
+            "Est-ce que vous l'avez vidé ?",
+            "Est-ce que tu l'as vidé ?",
+            "Est-ce que vous l'avez vidé ?",
+            "L'avez-vous vidé ?",
+            "L'as-tu vidé ?",
+        "did you come?",
+            "Est-ce que vous êtes venus ?",
+            "Est-ce que tu es venu ?",
+            "Est-ce que vous êtes venus ?",
+            "Êtes-vous venus ?",
+            "Es-tu venu ?",
+        "are you reading the file?",
+            "Est-ce que vous êtes en train de lire le fichier ?",
+            "Est-ce que tu es en train de lire le fichier ?",
+            "Est-ce que vous êtes en train de lire le fichier ?",
+            "Êtes-vous en train de lire le fichier ?",
+            "Es-tu en train de lire le fichier ?",
+        "could you pop?",
+            "Est-ce que vous pourriez dépiler ?",
+            "Est-ce que tu pourrais dépiler ?",
+            "Est-ce que vous pourriez dépiler ?",
+            "Pourriez-vous dépiler ?",
+            "Pourrais-tu dépiler ?",
+        "do the tests fail?",
+            "Est-ce que les tests échouent ?",
+            "Est-ce que les tests échouent ?",
+            "Est-ce que les tests échouent ?",
+            "Les tests échouent-ils ?",
+            "Les tests échouent-ils ?",
+        "did the program run?",
+            "Est-ce que le programme a couru ?",
+            "Est-ce que le programme a couru ?",
+            "Est-ce que le programme a couru ?",
+            "Le programme a-t-il couru ?",
+            "Le programme a-t-il couru ?",
+        "did the file contain 5?",
+            "Est-ce que le fichier contenait 5 ?",
+            "Est-ce que le fichier contenait 5 ?",
+            "Est-ce que le fichier contenait 5 ?",
+            "Le fichier contenait-il 5 ?",
+            "Le fichier contenait-il 5 ?",
+        "what did you push?",
+            "Qu'est-ce que vous avez empilé ?",
+            "Qu'est-ce que tu as empilé ?",
+            "Qu'est-ce que vous avez empilé ?",
+            "Qu'avez-vous empilé ?",
+            "Qu'as-tu empilé ?",
+        "what do you push?",
+            "Qu'est-ce que vous empilez ?",
+            "Qu'est-ce que tu empiles ?",
+            "Qu'est-ce que vous empilez ?",
+            "Qu'empilez-vous ?",
+            "Qu'empiles-tu ?",
+        "what do you mean?",
+            "Qu'est-ce que vous voulez dire ?",
+            "Qu'est-ce que tu veux dire ?",
+            "Qu'est-ce que vous voulez dire ?",
+            "Que voulez-vous dire ?",
+            "Que veux-tu dire ?",
+        "what do I have?",
+            "Qu'est-ce que j'ai ?",
+            "Qu'est-ce que j'ai ?",
+            "Qu'est-ce que j'ai ?",
+            "Qu'ai-je ?",
+            "Qu'ai-je ?",
+        "what does the file contain?",
+            "Qu'est-ce que le fichier contient ?",
+            "Qu'est-ce que le fichier contient ?",
+            "Qu'est-ce que le fichier contient ?",
+            "Que contient le fichier ?",
+            "Que contient le fichier ?",
+        NULL
+    };
+    static const char* const read_as[] =
+    {
+        "empile-t-il 5 ?",
+            "does it push 5?",
+        "la videz-vous ?",
+            "do you clear it?",
+        "l'avez-vous vidée ?",
+            "did you clear it?",
+        "contenait-il 5 ?",
+            "did it contain 5?",
+        "le serveur redémarrera-t-il ?",
+            "will the server restart?",
+        "qu'avez-vous ?",
+            "what do you have?",
+        "qu'empile-t-il ?",
+            "what does it push?",
+        "que voulez-vous dire ?",
+            "what do you mean?",
+        "que contient le fichier ?",
+            "what does the file contain?",
+        NULL
+    };
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "a plain verb's question asked inverted, and "
+                            "what is asked of an object (DS179 A)");
+    D_TEST_CHECK(_suite,
+                 ( (fr != NULL) &&
+                   (en != NULL) ));
+    d_internal_tests_desc_french_ways_are(_suite,
+                                          fr,
+                                          en,
+                                          ways);
+    (void)d_test_suite_test(_suite,
+                            "each read as English's is");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_reads_as(fr,
+                                                       en,
+                                                       read_as));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_object_to
+  An object pronoun before a verb with an infinitive in each tense and
+  mood (DS180 A).
+  Tests the following:
+  - the pronoun before the auxiliary in the passé composé, "Vous lui avez
+    permis d'empiler 5.", "Vous l'avez aidé à empiler 5."; before the verb
+    in the future and the conditional; around ne ... pas, "Vous ne lui
+    permettez pas d'empiler 5.", "Vous ne lui avez pas permis"; before the
+    infinitive after a modal, "Vous pouvez lui permettre d'empiler 5.",
+    "Vous ne pouvez pas l'aider"; asked inverted, "Lui avez-vous permis
+    d'empiler 5 ?", "Pouvez-vous l'aider à empiler 5 ?"
+  - each read as English's is, an object's participle agreeing or not,
+    "puis-je" too
+*/
+static void
+d_tests_desc_french_object_to(
+    struct dj_test_suite* _suite
+)
+{
+    // each English sentence, then its meaning as written in the five ways
+    static const char* const ways[] =
+    {
+        "you allowed it to push 5",
+            "Vous lui avez permis d'empiler 5.",
+            "Tu lui as permis d'empiler 5.",
+            "Vous lui avez permis d'empiler 5.",
+            "Vous lui avez permis d'empiler 5.",
+            "Tu lui as permis d'empiler 5.",
+        "you helped it to push 5",
+            "Vous l'avez aidé à empiler 5.",
+            "Tu l'as aidé à empiler 5.",
+            "Vous l'avez aidé à empiler 5.",
+            "Vous l'avez aidé à empiler 5.",
+            "Tu l'as aidé à empiler 5.",
+        "you will allow it to push 5",
+            "Vous lui permettrez d'empiler 5.",
+            "Tu lui permettras d'empiler 5.",
+            "Vous lui permettrez d'empiler 5.",
+            "Vous lui permettrez d'empiler 5.",
+            "Tu lui permettras d'empiler 5.",
+        "you would allow it to push 5",
+            "Vous lui permettriez d'empiler 5.",
+            "Tu lui permettrais d'empiler 5.",
+            "Vous lui permettriez d'empiler 5.",
+            "Vous lui permettriez d'empiler 5.",
+            "Tu lui permettrais d'empiler 5.",
+        "you do not allow it to push 5",
+            "Vous ne lui permettez pas d'empiler 5.",
+            "Tu ne lui permets pas d'empiler 5.",
+            "Vous ne lui permettez pas d'empiler 5.",
+            "Vous ne lui permettez pas d'empiler 5.",
+            "Tu ne lui permets pas d'empiler 5.",
+        "you can allow it to push 5",
+            "Vous pouvez lui permettre d'empiler 5.",
+            "Tu peux lui permettre d'empiler 5.",
+            "Vous pouvez lui permettre d'empiler 5.",
+            "Vous pouvez lui permettre d'empiler 5.",
+            "Tu peux lui permettre d'empiler 5.",
+        "did you allow it to push 5?",
+            "Est-ce que vous lui avez permis d'empiler 5 ?",
+            "Est-ce que tu lui as permis d'empiler 5 ?",
+            "Est-ce que vous lui avez permis d'empiler 5 ?",
+            "Lui avez-vous permis d'empiler 5 ?",
+            "Lui as-tu permis d'empiler 5 ?",
+        "can you help it to push 5?",
+            "Est-ce que vous pouvez l'aider à empiler 5 ?",
+            "Est-ce que tu peux l'aider à empiler 5 ?",
+            "Est-ce que vous pouvez l'aider à empiler 5 ?",
+            "Pouvez-vous l'aider à empiler 5 ?",
+            "Peux-tu l'aider à empiler 5 ?",
+        NULL
+    };
+    // each French sentence English does not read so, then the same, its
+    // meaning French's own reading
+    static const char* const own[] =
+    {
+        "vous ne lui avez pas permis d'empiler 5",
+            "Vous ne lui avez pas permis d'empiler 5.",
+            "Tu ne lui as pas permis d'empiler 5.",
+            "Vous ne lui avez pas permis d'empiler 5.",
+            "Vous ne lui avez pas permis d'empiler 5.",
+            "Tu ne lui as pas permis d'empiler 5.",
+        "vous ne pouvez pas l'aider à empiler 5",
+            "Vous ne pouvez pas l'aider à empiler 5.",
+            "Tu ne peux pas l'aider à empiler 5.",
+            "Vous ne pouvez pas l'aider à empiler 5.",
+            "Vous ne pouvez pas l'aider à empiler 5.",
+            "Tu ne peux pas l'aider à empiler 5.",
+        "lui permettrez-vous d'empiler 5 ?",
+            "Est-ce que vous lui permettrez d'empiler 5 ?",
+            "Est-ce que tu lui permettras d'empiler 5 ?",
+            "Est-ce que vous lui permettrez d'empiler 5 ?",
+            "Lui permettrez-vous d'empiler 5 ?",
+            "Lui permettras-tu d'empiler 5 ?",
+        NULL
+    };
+
+    static const char* const read_as[] =
+    {
+        "vous l'avez aidée à empiler 5",
+            "you helped it to push 5",
+        "l'avez-vous aidé à empiler 5 ?",
+            "did you help it to push 5?",
+        "lui permettez-vous d'empiler 5 ?",
+            "do you allow it to push 5?",
+        "puis-je lui permettre d'empiler 5 ?",
+            "can I allow it to push 5?",
+        NULL
+    };
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "an object pronoun before a verb with an "
+                            "infinitive in each tense and mood (DS180 A)");
+    D_TEST_CHECK(_suite,
+                 ( (fr != NULL) &&
+                   (en != NULL) ));
+    d_internal_tests_desc_french_ways_are(_suite,
+                                          fr,
+                                          en,
+                                          ways);
+    d_internal_tests_desc_french_ways_are(_suite,
+                                          fr,
+                                          fr,
+                                          own);
+    (void)d_test_suite_test(_suite,
+                            "each read as English's is");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_reads_as(fr,
+                                                       en,
+                                                       read_as));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_tell
+  Tell in French: dire, a second line of its lemma beside say's, its object
+one told (DS181 A).
+  Tests the following:
+  - a lexicon's text of two lines of one lemma and category, each of its own
+    sense, holds both, and a third of one of their senses replaces that
+    one's; an entry added of another sense under D_DESC_POLICY_KEEP is kept
+    out, as before, and under D_DESC_POLICY_SENSE added beside them, as is
+    another of that sense with another to= (DS206 A)
+  - English's "tell it to stop", "tell it that the stack is empty", "I told
+    you that the stack was empty", "you told me the answer" and "tell me the
+    size of the stack" written in French with dire, "Dites-lui d'arrêter.",
+    "Dites-lui que la pile est vide.", "Je vous ai dit que la pile était
+    vide.", "Vous m'avez dit la réponse." and "Dites-moi la taille de la
+    pile."; say's still dire's, "Vous dites que la pile est vide."
+  - "dites-lui d'arrêter", "vous lui dites que la pile est vide" and "vous
+    dites 5" read as English's tell and say are, the first a command at no
+    cost
+*/
+static void
+d_tests_desc_french_tell(
+    struct dj_test_suite* _suite
+)
+{
+    static const char words_text[] =
+        "verb dire sense=say frame=obj\n"
+        "verb dire sense=tell frame=\"obj that\" obj=to\n"
+        "verb dire sense=say frame=that\n";
+    static const char* const written[] =
+    {
+        "tell it to stop",                   "Dites-lui d'arrêter.",
+        "tell it that the stack is empty",   "Dites-lui que la pile est vide.",
+        "I told you that the stack was empty",
+            "Je vous ai dit que la pile était vide.",
+        "you told me the answer",            "Vous m'avez dit la réponse.",
+        "tell me the size of the stack",     "Dites-moi la taille de la pile.",
+        "you say that the stack is empty",   "Vous dites que la pile est vide.",
+        NULL
+    };
+    static const char* const read_as[] =
+    {
+        "dites-lui d'arrêter",                 "tell it to stop",
+        "vous lui dites que la pile est vide",
+            "you tell it that the stack is empty",
+        "vous dites 5",                        "you say 5",
+        NULL
+    };
+    static struct dj_desc_report  report;
+    struct dj_desc_lexicon* const words = d_desc_lexicon_new(&dj_desc_fr,
+                                                             "tell");
+    struct dj_desc* const         en    = d_desc_new(&dj_desc_en);
+    struct dj_desc* const         fr    = d_desc_new(&dj_desc_fr);
+    struct dj_desc_entry          entry = { 0 };
+    struct dj_desc_entry          other = { 0 };
+
+    entry.lemma    = "dire";
+    entry.category = D_DESC_CATEGORY_VERB;
+    entry.sense    = "speak";
+    other          = entry;
+    other.to       = "de";
+
+    (void)d_test_suite_test(_suite,
+                            "a word of two senses: two entries of one lemma "
+                            "and category (DS181 A)");
+    D_TEST_CHECK(_suite,
+                 ( (words != NULL)                                 &&
+                   (d_desc_lexicon_load(words,
+                                        words_text,
+                                        strlen(words_text),
+                                        NULL,
+                                        0) == 0)                   &&
+                   (d_desc_lexicon_count(words) == 2u)             &&
+                   (strcmp(d_desc_lexicon_entry(words,
+                                                0u)->sense,
+                           "tell") == 0)                           &&
+                   (strcmp(d_desc_lexicon_entry(words,
+                                                1u)->frames,
+                           "that") == 0)                           &&
+                   (d_desc_lexicon_add(words,
+                                       &entry,
+                                       D_DESC_POLICY_KEEP) == 1)   &&
+                   (d_desc_lexicon_add(words,
+                                       &entry,
+                                       D_DESC_POLICY_SENSE) == 0)  &&
+                   (d_desc_lexicon_count(words) == 3u)             &&
+                   (d_desc_lexicon_add(words,
+                                       &other,
+                                       D_DESC_POLICY_SENSE) == 0)  &&
+                   (d_desc_lexicon_count(words) == 4u)             &&
+                   (d_desc_lexicon_add(words,
+                                       &other,
+                                       D_DESC_POLICY_SENSE) == 0)  &&
+                   (d_desc_lexicon_count(words) == 4u) ));
+
+    (void)d_test_suite_test(_suite,
+                            "English's tell written in French with dire, "
+                            "and say's still");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    (void)d_test_suite_test(_suite,
+                            "dire read as English's tell and say are");
+    D_TEST_CHECK(_suite,
+                 ( (d_internal_tests_desc_french_reads_as(fr,
+                                                          en,
+                                                          read_as))  &&
+                   (d_desc_read(fr,
+                                "dites-lui d'arrêter",
+                                strlen("dites-lui d'arrêter"),
+                                &report) == D_DESC_OK)               &&
+                   (report.count > 0u)                               &&
+                   (report.readings[0].penalty == 0u) ));
+    d_desc_lexicon_free(words);
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_se
+  French's verbs said with their subject's own pronoun, as their lexicon line's
+se= says (DS170 A).
+  Tests the following:
+  - English's "you remember to push 5", "I remember the file", "it remembers
+    that the stack is empty", "you do not remember to push 5", "you prepare
+    to push 5", "you prepare" and "remember to push 5" written with the
+    pronoun, the subject's own, "Vous vous rappelez d'empiler 5." and so
+    on; "you prepare the stack" without it, préparer being se=intr
+  - in the familiar address "Tu te rappelles d'empiler 5." and "Rappelle-toi
+    d'empiler 5.", and in the infinitive "Se rappeler d'empiler 5."
+  - "nous nous rappelons d'empiler 5", "ils se préparent à empiler 5",
+    "rappelle-toi d'empiler 5" and "se préparer à empiler 5" read at no cost;
+    "vous vous préparez" read first without an object, the tie parted by rank
+  - .se= on a slot that is no verb's, one neither yes nor intr, and .self on
+    a slot that does not agree or is no pronoun's, refused
+*/
+static void
+d_tests_desc_french_se(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "you remember to push 5",
+            "Vous vous rappelez d'empiler 5.",
+        "I remember the file",
+            "Je me rappelle le fichier.",
+        "it remembers that the stack is empty",
+            "Il se rappelle que la pile est vide.",
+        "you do not remember to push 5",
+            "Vous ne vous rappelez pas d'empiler 5.",
+        "you prepare to push 5",
+            "Vous vous préparez à empiler 5.",
+        "you prepare",
+            "Vous vous préparez.",
+        "remember to push 5",
+            "Rappelez-vous d'empiler 5.",
+        "you prepare the stack",
+            "Vous préparez la pile.",
+        NULL
+    };
+    // English, then French written in the familiar address and in the
+    // infinitive
+    static const char* const ways[] =
+    {
+        "you remember to push 5", "Tu te rappelles d'empiler 5.",
+                                  "Vous vous rappelez d'empiler 5.",
+        "remember to push 5",     "Rappelle-toi d'empiler 5.",
+                                  "Se rappeler d'empiler 5.",
+        NULL
+    };
+    static const char* const free_read[] =
+    {
+        "nous nous rappelons d'empiler 5",
+        "ils se préparent à empiler 5",
+        "rappelle-toi d'empiler 5",
+        "se préparer à empiler 5"
+    };
+    static const char* const refused[] =
+    {
+        "CL x : {SUBJ} {noun.se=yes} => (x $1 $2)\n",
+        "CL x : {SUBJ} {verb.se=no@1} => (x $1 $2)\n",
+        "CL x : {SUBJ} {pronoun.self} {verb@1} => (x $1 $3)\n",
+        "CL x : {SUBJ} {noun.self@1} {verb@1} => (x $1 $3)\n"
+    };
+    static const char* const refusals[] =
+    {
+        "se= is a verb slot's",
+        "se= is yes, intr or none",
+        "self is a pronoun slot's that agrees",
+        "self is a pronoun slot's that agrees"
+    };
+    static struct dj_desc_report report;
+    struct dj_desc* const        en        = d_desc_new(&dj_desc_en);
+    struct dj_desc* const        fr        = d_desc_new(&dj_desc_fr);
+    struct dj_desc_style         style;
+    char                         said[256] = { 0 };
+    char                         why[256]  = { 0 };
+    int                          all       = ( (en != NULL) &&
+                                               (fr != NULL) );
+    int                          no_cost   = all;
+    int                          refuses   = all;
+
+    (void)d_test_suite_test(_suite,
+                            "English's remember and prepare written in "
+                            "French with the subject's own pronoun (DS170 "
+                            "A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+
+    // each in the familiar address, then in the infinitive
+    for (size_t i = 0;
+         ( (all) &&
+           (ways[i] != NULL) );
+         i += 3u)
+    {
+        for (unsigned k = 0; k < 2u; ++k)
+        {
+            const char* const          meant =
+                d_internal_tests_desc_meaning(en,
+                                              ways[i]);
+            const struct dj_desc_term* term  = d_desc_term_read(fr,
+                                                                meant,
+                                                                strlen(meant));
+
+            d_desc_style_init(&style);
+            style.address = (uint8_t)( (k == 0u)
+                                           ? D_DESC_ADDRESS_FAMILIAR
+                                           : D_DESC_ADDRESS_INFINITIVE );
+            said[0]       = '\0';
+            (void)d_desc_say(fr,
+                             term,
+                             &style,
+                             said,
+                             sizeof(said));
+
+            // a statement says no infinitive: the formal one is written
+            all = all &&
+                  (strcmp(said,
+                          ways[i + 1u + k]) == 0);
+        }
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "in the familiar address and in the infinitive");
+    D_TEST_CHECK(_suite,
+                 all);
+
+    // each read at no cost
+    for (size_t i = 0;
+         ( (no_cost) &&
+           (i < sizeof(free_read) / sizeof(free_read[0])) );
+         ++i)
+    {
+        no_cost = (d_desc_read(fr,
+                               free_read[i],
+                               strlen(free_read[i]),
+                               &report) == D_DESC_OK)  &&
+                  (report.count > 0u)                  &&
+                  (report.readings[0].penalty == 0u);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "read at no cost; \"vous vous préparez\" "
+                            "without an object first");
+    D_TEST_CHECK(_suite,
+                 ( (no_cost)         &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "vous vous préparez",
+                        "(statement (clause prepare (subj (pronoun "
+                        "you))))"))  &&
+                   (d_internal_tests_desc_reads(
+                        fr,
+                        "je me rappelle d'empiler 5",
+                        "(statement (clause remember (subj (pronoun I)) "
+                        "(to (clause push (obj 5)))))")) ));
+
+    // each grammar line refused for its .se= or .self
+    for (size_t i = 0;
+         ( (refuses) &&
+           (i < sizeof(refused) / sizeof(refused[0])) );
+         ++i)
+    {
+        why[0]  = '\0';
+        refuses = (d_desc_grammar(fr,
+                                  refused[i],
+                                  strlen(refused[i]),
+                                  why,
+                                  sizeof(why)) == 1)  &&
+                  (strstr(why,
+                          refusals[i]) != NULL);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            ".se= and .self refused where they are no "
+                            "slot's they can be");
+    D_TEST_CHECK(_suite,
+                 refuses);
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
 }
 
 // D_INTERNAL_TESTS_DESC_SIZE
@@ -2686,6 +5589,1516 @@ d_tests_desc_adverb_first(
                            "the))) (obj 5) (adv still) (on (np top))))") ==
                     0) ));
     d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_as_said
+  A word no lexicon has, read as it was written though English's rules read
+it as another's plural too, written as it was in any number (DS175 A).
+  Tests the following:
+  - "I have 5 gizmos" read two ways, five gizmo* and five gizmos*, each
+    written "I have five gizmos.", the second no longer "gizmoses"; "I have
+    3 fooies" as said, "fooies"
+  - "the gizmos is empty" written as it was, its word as said; "I have 5
+    gizmo", whose word the rules read one way, written "I have five
+    gizmos."
+*/
+static void
+d_tests_desc_as_said(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, the word of the reading tried, and how it is written
+    static const char* const said[] =
+    {
+        "I have 5 gizmos",     "gizmo*",  "I have five gizmos.",
+        "I have 5 gizmos",     "gizmos*", "I have five gizmos.",
+        "I have 3 fooies",     "fooies*", "I have three fooies.",
+        "the gizmos is empty", "gizmos*", "The gizmos is empty.",
+        "I have 5 gizmo",      "gizmo*",  "I have five gizmos.",
+        NULL
+    };
+    static struct dj_desc_report report;
+    struct dj_desc* const        session   = d_desc_new(&dj_desc_en);
+    char                         out[256]  = { 0 };
+    char                         term[512] = { 0 };
+    int                          same      = (session != NULL);
+
+    // each sentence: the reading whose word that is, written as it was
+    for (size_t i = 0;
+         ( (same) &&
+           (said[i] != NULL) );
+         i += 3u)
+    {
+        size_t k = 0u;
+
+        same = (d_desc_read(session,
+                            said[i],
+                            strlen(said[i]),
+                            &report) == D_DESC_OK);
+
+        // its readings, for the one of the word
+        for (k = 0u;
+             ( (same) &&
+               (k < report.count) );
+             ++k)
+        {
+            term[0] = '\0';
+            (void)d_desc_term_write(session,
+                                    report.readings[k].meaning,
+                                    term,
+                                    sizeof(term));
+
+            // the one whose meaning names the word
+            if (strstr(term,
+                       said[i + 1u]) != NULL)
+            {
+                break;
+            }
+        }
+
+        out[0] = '\0';
+        same   = (same)                          &&
+                 (k < report.count)              &&
+                 (d_desc_say(session,
+                             report.readings[k].meaning,
+                             NULL,
+                             out,
+                             sizeof(out)) > 0u)  &&
+                 (strcmp(out,
+                         said[i + 2u]) == 0);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a new word read as it was written, written as "
+                            "it was in any number (DS175 A)");
+    D_TEST_CHECK(_suite,
+                 same);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
+d_tests_desc_did_not_to
+  English's "did not", a modal and "cannot" negated, and "did ... not"
+asked, before an infinitive, an "as" and a that-clause (DS184 A).
+  Tests the following:
+  - "you did not try to push 5", "you didn't tell it to stop", "did you not
+    try to push 5?" and "didn't you tell it that the stack is empty?" read
+    in the past first, as "you did not push 5" is; "you will not try to push
+    5", "you cannot help it to push 5", "you mustn't say that it is empty"
+    and "you could not accept it as the top" read, as none was
+  - each written back in English as said, "that" left out where it may be,
+    and help's infinitive bare, "You cannot help it push 5." (DS207 A)
+  - four written in French: "Vous n'avez pas essayé d'empiler 5.", "Vous ne
+    lui permettrez pas d'empiler 5.", "Vous ne pouvez pas l'aider à empiler
+    5." and "Est-ce que vous ne lui avez pas dit d'arrêter ?"
+*/
+static void
+d_tests_desc_did_not_to(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "you did not try to push 5",                    "(tense past)",
+        "You did not try to push 5.",
+        "you didn't tell it to stop",                   "(tense past)",
+        "You did not tell it to stop.",
+        "did you not try to push 5?",                   "(tense past)",
+        "Did you not try to push 5?",
+        "didn't you tell it that the stack is empty?",  "(tense past)",
+        "Did you not tell it that the stack is empty?",
+        "you will not try to push 5",                   "(tense future)",
+        "You will not try to push 5.",
+        "you cannot help it to push 5",                 "(modal can)",
+        "You cannot help it push 5.",
+        "you mustn't say that it is empty",             "(modal must)",
+        "You must not say it is empty.",
+        "you could not accept it as the top",           "(modal could)",
+        "You could not accept it as the top.",
+        NULL
+    };
+    static const char* const written[] =
+    {
+        "you did not try to push 5",
+        "Vous n'avez pas essayé d'empiler 5.",
+        "you will not allow it to push 5",
+        "Vous ne lui permettrez pas d'empiler 5.",
+        "you cannot help it to push 5",
+        "Vous ne pouvez pas l'aider à empiler 5.",
+        "did you not tell it to stop?",
+        "Est-ce que vous ne lui avez pas dit d'arrêter ?",
+        NULL
+    };
+    struct dj_desc* const en        = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr        = d_desc_new(&dj_desc_fr);
+    int                   all       = (en != NULL);
+    char                  was[1024] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "did not, a modal and cannot negated, and did "
+                            "... not asked, before an infinitive (DS184 A)");
+
+    // each sentence: its first reading's part, and written back
+    for (size_t i = 0;
+         ( (en != NULL) &&
+           (said[i] != NULL) );
+         i += 3u)
+    {
+        int right = 0;
+
+        (void)d_strcpy_s(was,
+                         sizeof(was),
+                         d_internal_tests_desc_meaning(en,
+                                                       said[i]));
+        right = (strstr(was,
+                        said[i + 1u]) != NULL)  &&
+                (strstr(was,
+                        "(not)") != NULL)       &&
+                (d_internal_tests_desc_says(en,
+                                            was,
+                                            said[i + 2u]));
+
+        // a sentence read or written wrong
+        if (!right)
+        {
+            (void)d_test_suite_note(_suite,
+                                    "%s: %s",
+                                    said[i],
+                                    was);
+        }
+
+        all = all && right;
+    }
+
+    D_TEST_CHECK(_suite,
+                 all);
+
+    (void)d_test_suite_test(_suite,
+                            "written in French: the past, the future, can "
+                            "and did ... not asked");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_past_perfect_not
+  English's past perfect negated and asked, and the perfect asked
+negated (DS200 A).
+  Tests the following:
+  - "you had not pushed 5" and "had you pushed 5?" read in the past
+    perfect first, where have not's and have's lines read had as have;
+    "have you not pushed 5?", "hadn't you pushed 5?" and "it has not
+    stopped" read, as none did
+  - each written back as said, "not" after the subject
+*/
+static void
+d_tests_desc_past_perfect_not(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "you had not pushed 5",   "(tense past) (aspect perfect) (not)",
+        "You had not pushed 5.",
+        "had you pushed 5?",      "(tense past) (aspect perfect)",
+        "Had you pushed 5?",
+        "have you not pushed 5?", "(aspect perfect) (not)",
+        "Have you not pushed 5?",
+        "hadn't you pushed 5?",   "(tense past) (aspect perfect) (not)",
+        "Had you not pushed 5?",
+        "it has not stopped",     "(aspect perfect) (not)",
+        "It has not stopped.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "the past perfect negated and asked, and the "
+                            "perfect asked negated (DS200 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_be_perfect
+  English's be in the perfect, and the passive in the perfect and the
+progressive, negated and asked, and asked after a modal (DS199 A).
+  Tests the following:
+  - "the stack has been empty", "the stack had not been empty",
+    "hasn't the stack been empty?" and "has 5 been on the stack?" read,
+    (aspect perfect) on a clause of be, as none did
+  - "5 had been pushed", "is 5 being pushed?", "5 was not being
+    pushed" and "can 5 be pushed?" read, with (voice passive)
+  - each written back as said, "not" after the subject
+*/
+static void
+d_tests_desc_be_perfect(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "the stack has been empty",
+        "(comp (adj empty)) (aspect perfect)",
+        "The stack has been empty.",
+        "the stack had not been empty",
+        "(tense past) (aspect perfect) (not)",
+        "The stack had not been empty.",
+        "hasn't the stack been empty?",
+        "(aspect perfect) (not)",
+        "Has the stack not been empty?",
+        "has 5 been on the stack?",
+        "(aspect perfect) (on",
+        "Has 5 been on the stack?",
+        "5 had been pushed",
+        "(tense past) (aspect perfect) (voice passive)",
+        "5 had been pushed.",
+        "is 5 being pushed?",
+        "(aspect progressive) (voice passive)",
+        "Is 5 being pushed?",
+        "5 was not being pushed",
+        "(tense past) (aspect progressive) (voice passive) (not)",
+        "5 was not being pushed.",
+        "can 5 be pushed?",
+        "(modal can) (voice passive)",
+        "Can 5 be pushed?",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "be's perfect, and the passive's perfect and "
+                            "progressive, negated and asked (DS199 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_modal_perfect
+  English's perfect and progressive after a modal or will, negated and
+asked, and be's after them (DS201 A).
+  Tests the following:
+  - "you would have pushed 5", "you will be pushing 5", "you cannot
+    have pushed 5" and "could you have pushed 5?" read, the modal or
+    will with (aspect perfect) or (aspect progressive), as none did
+  - "the stack would have been empty" and "5 could have been pushed"
+    read, be's and the passive's
+  - each written back as said
+*/
+static void
+d_tests_desc_modal_perfect(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "you would have pushed 5",
+        "(modal would) (aspect perfect)",
+        "You would have pushed 5.",
+        "you will be pushing 5",
+        "(tense future) (aspect progressive)",
+        "You will be pushing 5.",
+        "you cannot have pushed 5",
+        "(modal can) (aspect perfect)",
+        "You cannot have pushed 5.",
+        "could you have pushed 5?",
+        "(modal could) (aspect perfect)",
+        "Could you have pushed 5?",
+        "the stack would have been empty",
+        "(modal would) (aspect perfect)",
+        "The stack would have been empty.",
+        "5 could have been pushed",
+        "(modal could) (aspect perfect) (voice passive)",
+        "5 could have been pushed.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "a modal or will before the perfect and the "
+                            "progressive, and be's after them (DS201 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_perfect_progressive
+  English's perfect progressive, its two aspects in their order
+(DS202 A).
+  Tests the following:
+  - "you have been pushing 5", "you had not been pushing 5" and "have
+    you been pushing 5?" read with (aspect perfect) (aspect
+    progressive), the perfect's first, as none did
+  - "haven't you been pushing 5?" read with not before the subject
+  - each written back as said
+*/
+static void
+d_tests_desc_perfect_progressive(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "you have been pushing 5",
+        "(aspect perfect) (aspect progressive)",
+        "You have been pushing 5.",
+        "you had not been pushing 5",
+        "(tense past) (aspect perfect) (aspect progressive) (not)",
+        "You had not been pushing 5.",
+        "have you been pushing 5?",
+        "(aspect perfect) (aspect progressive)",
+        "Have you been pushing 5?",
+        "haven't you been pushing 5?",
+        "(aspect perfect) (aspect progressive) (not)",
+        "Have you not been pushing 5?",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "the perfect progressive, two aspects in their "
+                            "order (DS202 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_asked_not
+  English's questions negated after a modal, be and do, with not after
+the subject or, as a contraction puts it, before (DS203 A).
+  Tests the following:
+  - "can't you push 5?", "won't you push 5?", "couldn't you tell it
+    to stop?", "won't the stack be empty?", "aren't you pushing 5?"
+    and "don't you want to push 5?" read, as none did
+  - each written with not after the subject: "Can you not push 5?"
+  - two written in French: "Est-ce que vous ne pouvez pas empiler
+    5 ?" and "Est-ce que vous ne voulez pas empiler 5 ?"
+*/
+static void
+d_tests_desc_asked_not(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "can't you push 5?",             "(modal can) (not)",
+        "Can you not push 5?",
+        "won't you push 5?",             "(tense future) (not)",
+        "Will you not push 5?",
+        "couldn't you tell it to stop?", "(modal could) (to",
+        "Could you not tell it to stop?",
+        "won't the stack be empty?",     "(tense future) (not)",
+        "Will the stack not be empty?",
+        "aren't you pushing 5?",         "(aspect progressive) (not)",
+        "Are you not pushing 5?",
+        "don't you want to push 5?",     "(to (clause push (obj 5))) (not)",
+        "Do you not want to push 5?",
+        NULL
+    };
+    static const char* const written[] =
+    {
+        "can't you push 5?",
+        "Est-ce que vous ne pouvez pas empiler 5 ?",
+        "don't you want to push 5?",
+        "Est-ce que vous ne voulez pas empiler 5 ?",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "questions negated after a modal, be and do, with "
+                            "not after or before the subject (DS203 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+
+    (void)d_test_suite_test(_suite,
+                            "two written in French");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    d_desc_free(fr);
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_freq_after
+  English's how often after an auxiliary (DS205 A).
+  Tests the following:
+  - "you will never push 5", "you have always pushed 5", "you are
+    always pushing 5", "the stack has never been empty", "have you
+    ever pushed 5?" and "will the stack ever be empty?" read, (freq
+    F) with the auxiliary's part, as none did
+  - each written back as said, how often after the auxiliary
+*/
+static void
+d_tests_desc_freq_after(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "you will never push 5",          "(freq never) (tense future)",
+        "You will never push 5.",
+        "you have always pushed 5",       "(freq always) (aspect perfect)",
+        "You have always pushed 5.",
+        "you are always pushing 5",       "(freq always) (aspect progressive)",
+        "You are always pushing 5.",
+        "the stack has never been empty", "(freq never) (aspect perfect)",
+        "The stack has never been empty.",
+        "have you ever pushed 5?",        "(freq ever) (aspect perfect)",
+        "Have you ever pushed 5?",
+        "will the stack ever be empty?",  "(freq ever) (tense future)",
+        "Will the stack ever be empty?",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "how often after a modal, will, have and be "
+                            "(DS205 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_there_not
+  English's there negated, and asked negated (DS212 A).
+  Tests the following:
+  - "there is not a number on the stack", "isn't there a number on
+    the stack?", "there cannot be a number on the stack" and "there
+    was not a number on the stack" read, the clause's meaning with
+    (not), as none did
+  - each written back as said where no fold fits, as in a session with
+    no stack; the stack's folds are min_stack's tests'
+*/
+static void
+d_tests_desc_there_not(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "there is not a number on the stack",    "(not)",
+        "There is not a number on the stack.",
+        "isn't there a number on the stack?",    "(not)",
+        "Is there not a number on the stack?",
+        "there cannot be a number on the stack", "(modal can)",
+        "There cannot be a number on the stack.",
+        "there was not a number on the stack",   "(tense past)",
+        "There was not a number on the stack.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "there negated, and asked negated (DS212 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_wh_forms
+  English's questions asking for a thing in the perfect, the
+progressive and negated, whose, and how big in the past (DS210 A).
+  Tests the following:
+  - "who has pushed 5?", "who did not push 5?", "what has been
+    pushed?", "what are you pushing?", "what did you not push?" and
+    "how many numbers have you pushed?" read, as none did
+  - "whose stack is empty?" read with the possessor asked, (det (poss
+    (wh who))), and "how big was the stack?" in the past
+  - each written back as said
+*/
+static void
+d_tests_desc_wh_forms(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "who has pushed 5?",
+        "(subj (wh who)) (obj 5) (aspect perfect)",
+        "Who has pushed 5?",
+        "who did not push 5?",
+        "(tense past) (not)",
+        "Who did not push 5?",
+        "what has been pushed?",
+        "(obj (wh what)) (aspect perfect) (voice passive)",
+        "What has been pushed?",
+        "what are you pushing?",
+        "(obj (wh what)) (aspect progressive)",
+        "What are you pushing?",
+        "what did you not push?",
+        "(obj (wh what)) (tense past) (not)",
+        "What did you not push?",
+        "how many numbers have you pushed?",
+        "(aspect perfect)",
+        "How many numbers have you pushed?",
+        "whose stack is empty?",
+        "(det (poss (wh who)))",
+        "Whose stack is empty?",
+        "how big was the stack?",
+        "(comp (adj big how)) (tense past)",
+        "How big was the stack?",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "questions asking for a thing in each form, "
+                            "whose, and how big in the past (DS210 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_few_most
+  English's none of, not every, few, most and nobody (DS213 A).
+  Tests the following:
+  - "few numbers are on the stack" read with (det few), and "a few
+    tests failed" with (det a-few), apart; "most numbers are 5" with
+    (det most)
+  - "none of the numbers is 5", "most of the numbers are 5" and "not
+    every number is 5" read, (det none), (det most) and every with
+    (not); "nobody pushed 5" read, a pronoun as nothing is
+  - each written back as said
+*/
+static void
+d_tests_desc_few_most(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "few numbers are on the stack", "(det few) (plural)",
+        "Few numbers are on the stack.",
+        "a few tests failed",           "(det a-few) (plural)",
+        "A few tests failed.",
+        "most numbers are 5",           "(det most) (plural)",
+        "Most numbers are 5.",
+        "none of the numbers is 5",     "(np one (det none) (of",
+        "None of the numbers is 5.",
+        "most of the numbers are 5",    "(np one (det most) (plural) (of",
+        "Most of the numbers are 5.",
+        "not every number is 5",        "(det every) (not)",
+        "Not every number is 5.",
+        "nobody pushed 5",              "(subj (pronoun nobody))",
+        "Nobody pushed 5.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "none of, not every, few, most and nobody (DS213 "
+                            "A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_first_last
+  English's first, last and next as adverbs, after a command's object
+and before its verb (DS208 A).
+  Tests the following:
+  - "push 5 first", "push 5 last", "first push 5" and "next, pop"
+    read with (adv first), (adv last) and (adv next), where "push 5
+    first" read five of a word no lexicon had
+  - each written with the adverb after: "Push 5 first."
+  - written in French: "Empilez 5 d'abord.", "Empilez 5 en
+    dernier." and "Dépilez ensuite."
+*/
+static void
+d_tests_desc_first_last(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "push 5 first", "(obj 5) (adv first)",
+        "Push 5 first.",
+        "push 5 last",  "(obj 5) (adv last)",
+        "Push 5 last.",
+        "first push 5", "(obj 5) (adv first)",
+        "Push 5 first.",
+        "next, pop",    "(clause pop (adv next))",
+        "Pop next.",
+        NULL
+    };
+    static const char* const written[] =
+    {
+        "push 5 first",
+        "Empilez 5 d'abord.",
+        "push 5 last",
+        "Empilez 5 en dernier.",
+        "next, pop",
+        "Dépilez ensuite.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "first, last and next as adverbs (DS208 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+
+    (void)d_test_suite_test(_suite,
+                            "written in French: d'abord, en dernier, ensuite");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    d_desc_free(fr);
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_going_used
+  English's near future and habitual past, their own meanings, and
+French's aller and imparfait for them (DS204 A).
+  Tests the following:
+  - "you are going to push 5", "you were not going to push 5", "is the
+    stack going to be empty?" and "aren't you going to push 5?" read
+    with (aspect prospective); "you used to push 5" and "did you use
+    to push 5?" with (tense past) (aspect habitual), as none did
+  - each written back as said
+  - written in French: "Vous allez empiler 5.", "Vous alliez empiler
+    5." and "Vous empiliez 5."; French's reading of aller and an
+    infinitive is d_tests_desc_french_to_forms's
+*/
+static void
+d_tests_desc_going_used(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "you are going to push 5",
+        "(obj 5) (aspect prospective)",
+        "You are going to push 5.",
+        "you were not going to push 5",
+        "(tense past) (aspect prospective) (not)",
+        "You were not going to push 5.",
+        "is the stack going to be empty?",
+        "(aspect prospective)",
+        "Is the stack going to be empty?",
+        "aren't you going to push 5?",
+        "(aspect prospective) (not)",
+        "Are you not going to push 5?",
+        "you used to push 5",
+        "(tense past) (aspect habitual)",
+        "You used to push 5.",
+        "did you use to push 5?",
+        "(tense past) (aspect habitual)",
+        "Did you use to push 5?",
+        NULL
+    };
+    static const char* const written[] =
+    {
+        "you are going to push 5",
+        "Vous allez empiler 5.",
+        "you were going to push 5",
+        "Vous alliez empiler 5.",
+        "you used to push 5",
+        "Vous empiliez 5.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "the near future and the habitual past, their own "
+                            "meanings (DS204 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+
+    (void)d_test_suite_test(_suite,
+                            "written in French: aller and an infinitive, and "
+                            "the imparfait");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    d_desc_free(fr);
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_bare_comp
+  English's bare infinitive after an object, for a verb whose line says
+to=bare, and an adjective after an object, for a verb whose frames take
+comp (DS207 A).
+  Tests the following:
+  - "make it stop", "let it push 5", "help me push 5", "watch it
+    stop", "you made it stop", "did you see it push 5?" and "you
+    cannot make it stop" read with (obj X) (to CLAUSE), as none did;
+    "I saw it push 5" and "I heard it stop" so, not as a that-clause
+    whose verb disagrees; "help me to push 5" read as "help me push
+    5" is
+  - "keep the stack empty", "you leave the stack empty", "I found the
+    stack empty", "can you keep the stack empty?" and "you find it
+    very empty" read with (obj X) (comp ADJ), as none did; "make the
+    stack empty" first so
+  - each written back as said, an infinitive bare after a verb whose
+    line says to=bare, "Help me push 5."
+*/
+static void
+d_tests_desc_bare_comp(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "make it stop",
+        "(obj (pronoun it)) (to (clause stop))",
+        "Make it stop.",
+        "let it push 5",
+        "(clause let (obj (pronoun it)) (to",
+        "Let it push 5.",
+        "help me push 5",
+        "(clause help (obj (pronoun I)) (to",
+        "Help me push 5.",
+        "help me to push 5",
+        "(clause help (obj (pronoun I)) (to",
+        "Help me push 5.",
+        "watch it stop",
+        "(clause watch",
+        "Watch it stop.",
+        "you made it stop",
+        "(tense past) (to (clause stop))",
+        "You made it stop.",
+        "I saw it push 5",
+        "(obj (pronoun it)) (tense past) (to",
+        "I saw it push 5.",
+        "I heard it stop",
+        "(obj (pronoun it)) (tense past) (to",
+        "I heard it stop.",
+        "did you see it push 5?",
+        "(obj (pronoun it)) (tense past) (to",
+        "Did you see it push 5?",
+        "you cannot make it stop",
+        "(modal can) (to (clause stop)) (not)",
+        "You cannot make it stop.",
+        "keep the stack empty",
+        "(comp (adj empty))",
+        "Keep the stack empty.",
+        "make the stack empty",
+        "(comp (adj empty))",
+        "Make the stack empty.",
+        "you leave the stack empty",
+        "(clause leave",
+        "You leave the stack empty.",
+        "I found the stack empty",
+        "(comp (adj empty)) (tense past)",
+        "I found the stack empty.",
+        "can you keep the stack empty?",
+        "(comp (adj empty)) (modal can)",
+        "Can you keep the stack empty?",
+        "you find it very empty",
+        "(comp (adj empty very))",
+        "You find it very empty.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "a bare infinitive or an adjective after the "
+                            "object (DS207 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_ing
+  English's -ing form after a verb whose frames take one (DS206 A).
+  Tests the following:
+  - "stop pushing 5", "start pushing 5", "keep popping", "I like pushing 5",
+    "I have finished pushing 5", "did you stop pushing 5?" and their like read
+    with (ing CLAUSE), as none did but "start pushing 5", an answer then, a
+    start that pushes 5; "stop to push 5" read with (to CLAUSE) as before
+  - what the form itself takes: an infinitive, one given to, an adjective, a
+    count of times, another -ing form
+  - each written back as said
+*/
+static void
+d_tests_desc_ing(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, a part of its first reading, and how English writes it
+    static const char* const said[] =
+    {
+        "stop pushing 5",
+        "(command (clause stop (ing (clause push (obj 5)))))",
+        "Stop pushing 5.",
+        "stop to push 5",
+        "(command (clause stop (to (clause push (obj 5)))))",
+        "Stop to push 5.",
+        "start pushing 5",
+        "(command (clause start (ing (clause push (obj 5)))))",
+        "Start pushing 5.",
+        "keep popping",
+        "(clause keep (ing (clause pop)))",
+        "Keep popping.",
+        "I like pushing 5",
+        "(clause like (subj (pronoun I)) (ing",
+        "I like pushing 5.",
+        "it stopped working",
+        "(tense past) (ing (clause work))",
+        "It stopped working.",
+        "I have finished pushing 5",
+        "(aspect perfect) (ing (clause push (obj 5)))",
+        "I have finished pushing 5.",
+        "have you stopped popping?",
+        "(aspect perfect) (ing (clause pop))",
+        "Have you stopped popping?",
+        "did you stop pushing 5?",
+        "(tense past) (ing (clause push (obj 5)))",
+        "Did you stop pushing 5?",
+        "I did not stop pushing 5",
+        "(tense past) (ing (clause push (obj 5))) (not)",
+        "I did not stop pushing 5.",
+        "you can keep popping",
+        "(modal can) (ing (clause pop))",
+        "You can keep popping.",
+        "don't start popping",
+        "(not (clause start (ing (clause pop))))",
+        "Do not start popping.",
+        "stop trying to push 5",
+        "(ing (clause try (to (clause push (obj 5)))))",
+        "Stop trying to push 5.",
+        "start giving me numbers",
+        "(ing (clause give",
+        "Start giving me numbers.",
+        "stop being empty",
+        "(ing (clause be (comp (adj empty))))",
+        "Stop being empty.",
+        "try pushing 5 three times",
+        "(ing (clause push (obj 5) (times (num 3))))",
+        "Try pushing 5 three times.",
+        "I hate that it is empty",
+        "(clause hate (subj (pronoun I)) (that",
+        "I hate it is empty.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "an -ing form after a verb (DS206 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_said_back(_suite,
+                                                 en,
+                                                 said));
+    d_desc_free(en);
+
+    return;
+}
+
+// dj_tests_desc_kind
+//   struct: a kind of English sentence: what it is, and its sentences, each
+// with a part of its first reading and how English writes it.
+struct dj_tests_desc_kind
+{
+    const char*        what;  // the kind
+    const char* const* said;  // its sentences, NULL after the last
+};
+
+// dj_internal_tests_desc_kind_own
+//   constant: the one whose thing it is, of any determiner and of more than
+// one; and own.
+static const char* const dj_internal_tests_desc_kind_own[] =
+{
+    "a program's name is empty",
+    "(det (poss (np program (det a))))",
+    "A program's name is empty.",
+    "every parameter's name is empty",
+    "(det (poss (np parameter (det every))))",
+    "Every parameter's name is empty.",
+    "no function's body is empty",
+    "(det (poss (np function (det no))))",
+    "No function's body is empty.",
+    "my program's name",
+    "(det (poss (np program (det (poss I)))))",
+    "My program's name.",
+    "the users' files are empty",
+    "(det (poss (np user (det the) (plural)))) (plural)",
+    "The users' files are empty.",
+    "the people's names",
+    "(det (poss (np person (det the) (plural)))) (plural)",
+    "The people's names.",
+    "the program's user's name",
+    "(det (poss (np user (det (poss (np program (det the)))))))",
+    "The program's user's name.",
+    "the box is on its own line",
+    "(on (np line (det (poss it)) (adj own)))",
+    "The box is on its own line.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_rel
+//   constant: a clause about a thing, with a not, a modal or the perfect.
+static const char* const dj_internal_tests_desc_kind_rel[] =
+{
+    "a box that does not hold 9 numbers is full",
+    "(rel (clause hold (subj (gap))",
+    "A box that does not hold nine numbers is full.",
+    "a box that can hold 9 numbers",
+    "(modal can)))",
+    "A box that can hold nine numbers.",
+    "a box that has held 9 numbers",
+    "(aspect perfect)))",
+    "A box that has held nine numbers.",
+    "a file that was not saved is open",
+    "(tense past) (voice passive) (not)",
+    "A file that was not saved is open.",
+    "a file that was open is empty",
+    "(comp (adj open)) (tense past)",
+    "A file that was open is empty.",
+    "the files that must be saved",
+    "(modal must) (voice passive)",
+    "The files that must be saved.",
+    "the boxes that have not been opened",
+    "(aspect perfect) (voice passive) (not)",
+    "The boxes that have not been opened.",
+    "the file that the user must save is open",
+    "(subj (np user (det the))) (obj (gap)) (modal must)",
+    "The file that the user must save is open.",
+    "the file the user saved is open",
+    "(rel (clause save (subj (np user (det the))) (obj (gap)) (tense past)))",
+    "The file that the user saved is open.",
+    "every function the program defines",
+    "(det every) (rel (clause define (subj (np program",
+    "Every function that the program defines.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_but
+//   constant: what is left out, said with but, and the one a word of order
+// says.
+static const char* const dj_internal_tests_desc_kind_but[] =
+{
+    "every box but the last is full",
+    "(except (np one (det the) (adj last)))",
+    "Every box except the last one is full.",
+    "every box, but the last, is full",
+    "(except (np one (det the) (adj last)))",
+    "Every box except the last one is full.",
+    "every box except the first is full",
+    "(except (np one (det the) (adj first)))",
+    "Every box except the first one is full.",
+    "push the first",
+    "(obj (np one (det the) (adj first)))",
+    "Push the first one.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_many
+//   constant: how many, said with a bound; some one, only and not all.
+static const char* const dj_internal_tests_desc_kind_many[] =
+{
+    "the box holds at least one number",
+    "(obj (np number (num (rel >= 1))))",
+    "The box holds at least one number.",
+    "the box holds more than one number",
+    "(num (rel > 1))",
+    "The box holds more than one number.",
+    "the box holds no more than one number",
+    "(num (rel <= 1))",
+    "The box holds at most one number.",
+    "the box holds exactly one number",
+    "(num (rel = 1))",
+    "The box holds exactly one number.",
+    "the box holds 5 or more numbers",
+    "(num (rel >= 5)) (plural)",
+    "The box holds at least 5 numbers.",
+    "the box holds 5 numbers or more",
+    "(num (rel >= 5)) (plural)",
+    "The box holds at least 5 numbers.",
+    "the box holds 5 numbers or fewer",
+    "(num (rel <= 5)) (plural)",
+    "The box holds at most 5 numbers.",
+    "the box holds no more than 5 numbers",
+    "(num (rel <= 5)) (plural)",
+    "The box holds at most 5 numbers.",
+    "the box holds no fewer than 5 numbers",
+    "(num (rel >= 5)) (plural)",
+    "The box holds at least 5 numbers.",
+    "the box holds between 3 and 5 numbers",
+    "(num (rel between 3 5))",
+    "The box holds between 3 and 5 numbers.",
+    "the box holds over 100 numbers",
+    "(num (rel > 100))",
+    "The box holds more than 100 numbers.",
+    "the box holds exactly 5 numbers",
+    "(num (rel = 5)) (plural)",
+    "The box holds exactly 5 numbers.",
+    "the box holds more than 5",
+    "(obj (np (num (rel > 5)) (plural)))",
+    "The box holds more than 5.",
+    "the box holds only numbers",
+    "(obj (only (np number (plural))))",
+    "The box holds only numbers.",
+    "push only 5",
+    "(obj (only 5))",
+    "Push only 5.",
+    "only a user may open the file",
+    "(subj (only (np user (det a))))",
+    "Only a user may open the file.",
+    "some user opens the file",
+    "(subj (np user (det some)))",
+    "Some user opens the file.",
+    "not all files are open",
+    "(np file (det all) (not) (plural))",
+    "Not all files are open.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_join
+//   constant: two clauses or complements joined, neither, and what one may not
+// be in.
+static const char* const dj_internal_tests_desc_kind_join[] =
+{
+    "if the file is open and the box is full, stop",
+    "(command (if (and (clause be",
+    "If the file is open and the box is full, stop.",
+    "stop unless it is full or it holds 9 numbers",
+    "(command (unless (or (clause be",
+    "Stop unless it is full or it holds nine numbers.",
+    "when the stack is empty or it holds 5, pop",
+    "(command (when (or (clause be",
+    "When the stack is empty or it holds 5, pop.",
+    "the file is open and the box is full",
+    "(statement (and (clause be",
+    "The file is open; the box is full.",
+    "the box is full but not saved",
+    "(comp (but (adj full) (not (part save))))",
+    "The box is full but not saved.",
+    "the file is saved and open",
+    "(comp (and (part save) (adj open)))",
+    "The file is saved and open.",
+    "the file is open or saved",
+    "(comp (or (adj open) (part save)))",
+    "The file is open or saved.",
+    "the file is neither open nor saved",
+    "(comp (or (adj open) (part save))) (not)",
+    "The file is neither open nor saved.",
+    "the file was neither open nor empty",
+    "(comp (or (adj open) (adj empty))) (tense past) (not)",
+    "The file was neither open nor empty.",
+    "the box must be open or hold 9 numbers",
+    "(same (clause hold (obj (np number (num 9))))",
+    "The box must be open or hold nine numbers.",
+    "it can push and pop",
+    "(modal can)) (same (clause pop))",
+    "It can push and pop.",
+    "a file may not be in the box",
+    "(modal may) (in (np box (det the))) (not)",
+    "A file may not be in the box.",
+    "it cannot be on the stack",
+    "(modal can) (on (np stack (det the))) (not)",
+    "It cannot be on the stack.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_as
+//   constant: what a thing is saved or read as, and what it is called.
+static const char* const dj_internal_tests_desc_kind_as[] =
+{
+    "the error is saved as a file",
+    "(voice passive) (as (np file (det a)))",
+    "The error is saved as a file.",
+    "it must be read as text",
+    "(modal must) (voice passive) (as (np text))",
+    "It must be read as text.",
+    "the file was not saved as text",
+    "(tense past) (voice passive) (as (np text)) (not)",
+    "The file was not saved as text.",
+    "is the file saved as text?",
+    "(question (clause save (obj (np file (det the))) (voice passive) (as",
+    "Is the file saved as text?",
+    "it is called \"todo\"",
+    "(clause call (obj (pronoun it)) (voice passive) (as \"todo\"))",
+    "It is called \"todo\".",
+    "it is named \"todo\"",
+    "(clause call (obj (pronoun it)) (voice passive) (as \"todo\"))",
+    "It is called \"todo\".",
+    "it was called the top",
+    "(tense past) (voice passive) (as (np top (det the)))",
+    "It was called the top.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_asked
+//   constant: a question under a verb, in each form.
+static const char* const dj_internal_tests_desc_kind_asked[] =
+{
+    "the user must say what the box holds",
+    "(modal must) (that (question (clause hold",
+    "The user must say what the box holds.",
+    "I do not know whether it is empty",
+    "(that (question (clause be (subj (pronoun it)) (comp (adj empty))))) "
+        "(not)",
+    "I do not know whether it is empty.",
+    "did you know whether it is empty?",
+    "(tense past) (that (question",
+    "Did you know whether it is empty?",
+    "tell me who opened the file",
+    "(subj (wh who)) (obj (np file (det the))) (tense past)",
+    "Tell me who opened the file.",
+    "tell me what you pushed",
+    "(obj (wh what)) (tense past)",
+    "Tell me what you pushed.",
+    "tell me what is empty",
+    "(subj (wh what)) (comp (adj empty))",
+    "Tell me what is empty.",
+    "tell me what was pushed",
+    "(obj (wh what)) (tense past) (voice passive)",
+    "Tell me what was pushed.",
+    "tell me where it is",
+    "(subj (pronoun it)) (wh where)",
+    "Tell me where it is.",
+    "tell me why it failed",
+    "(wh why) (tense past)",
+    "Tell me why it failed.",
+    "tell me how it works",
+    "(wh how)",
+    "Tell me how it works.",
+    "tell me which number you pushed",
+    "(obj (np number (det which))) (tense past)",
+    "Tell me which number you pushed.",
+    "I know what I can push",
+    "(modal can)",
+    "I know what I can push.",
+    "tell me if the stack is empty",
+    "(that (question (clause be (subj (np stack",
+    "Tell me whether the stack is empty.",
+    "can you tell me if the stack is empty?",
+    "(modal can) (that (question",
+    "Can you tell me whether the stack is empty?",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_told
+//   constant: a receiver said first, and what one has tried or is going to do.
+static const char* const dj_internal_tests_desc_kind_told[] =
+{
+    "do you show me the stack?",
+    "(to (pronoun I))",
+    "Do you show me the stack?",
+    "did you show me the stack?",
+    "(tense past) (to (pronoun I))",
+    "Did you show me the stack?",
+    "you did not send us the file",
+    "(tense past) (to (pronoun we)) (not)",
+    "You did not send us the file.",
+    "you will give them 5",
+    "(tense future) (to (pronoun they))",
+    "You will give them 5.",
+    "you have given me 5",
+    "(aspect perfect) (to (pronoun I))",
+    "You have given me 5.",
+    "I am going to give you 5",
+    "(aspect prospective) (to (pronoun you))",
+    "I am going to give you 5.",
+    "remember that it is empty",
+    "(command (clause remember (that (clause be",
+    "Remember that it is empty.",
+    "I have tried to push 5",
+    "(aspect perfect) (to (clause push",
+    "I have tried to push 5.",
+    "I am trying to push 5",
+    "(aspect progressive) (to (clause push",
+    "I am trying to push 5.",
+    "have you tried to push 5?",
+    "(aspect perfect) (to (clause push",
+    "Have you tried to push 5?",
+    "I have told you that it is empty",
+    "(aspect perfect) (that (clause be",
+    "I have told you that it is empty.",
+    "I am going to try to push 5",
+    "(aspect prospective) (to (clause push",
+    "I am going to try to push 5.",
+    "I am going to push 5",
+    "(obj 5) (aspect prospective)",
+    "I am going to push 5.",
+    "it is going to be on the stack",
+    "(aspect prospective) (on",
+    "It is going to be on the stack.",
+    "it is going to be pushed",
+    "(aspect prospective) (voice passive)",
+    "It is going to be pushed.",
+    NULL
+};
+
+// dj_internal_tests_desc_kind_words
+//   constant: still, allowed, now said otherwise, and what is to be done.
+static const char* const dj_internal_tests_desc_kind_words[] =
+{
+    "is 8 still on the stack?",
+    "(subj 8) (on (np stack (det the))) (adv still)",
+    "Is 8 still on the stack?",
+    "the file must still be saved",
+    "(modal must) (voice passive) (adv still)",
+    "The file must still be saved.",
+    "the file must also be open",
+    "(modal must) (adv also)",
+    "The file must also be open.",
+    "it is already saved",
+    "(voice passive) (adv already)",
+    "It is already saved.",
+    "I have already pushed 5",
+    "(aspect perfect) (adv already)",
+    "I have already pushed 5.",
+    "users are not allowed to stop",
+    "(modal may) (not)",
+    "Users may not stop.",
+    "users are forbidden to stop",
+    "(modal may) (not)",
+    "Users may not stop.",
+    "the file is allowed to be open",
+    "(comp (adj open)) (modal may)",
+    "The file may be open.",
+    "am I allowed to push 5?",
+    "(modal may)",
+    "May I push 5?",
+    "the file has to be saved",
+    "(to (clause save (voice passive)))",
+    "The file has to be saved.",
+    "it has to be on the stack",
+    "(to (clause be (on (np stack (det the)))))",
+    "It has to be on the stack.",
+    "you are told to stop",
+    "(voice passive) (to (clause stop))",
+    "You are told to stop.",
+    "I was told that it is empty",
+    "(tense past) (voice passive) (that",
+    "I was told that it is empty.",
+    "is the stack empty right now?",
+    "(adv now)",
+    "Is the stack empty now?",
+    "is the stack empty at the moment?",
+    "(adv now)",
+    "Is the stack empty now?",
+    "does it hold 8 at the moment?",
+    "(adv now)",
+    "Does it hold 8 now?",
+    "push the top plus 1",
+    "(calc (+ (np top (det the)) 1))",
+    "Push the top plus 1.",
+    "push 6 and what is on top?",
+    "(and (command (clause push (obj 6))) (question",
+    "Push 6 and what is on top?",
+    "push 6; what is on top?",
+    "(and (command (clause push (obj 6))) (question",
+    "Push 6 and what is on top?",
+    NULL
+};
+
+// dj_internal_tests_desc_kinds
+//   constant: the kinds of DS217 A, in the order they were built.
+static const struct dj_tests_desc_kind dj_internal_tests_desc_kinds[] =
+{
+    { "the one whose thing it is, of any determiner and of more than one",
+      dj_internal_tests_desc_kind_own },
+    { "a clause about a thing, with a not, a modal or the perfect",
+      dj_internal_tests_desc_kind_rel },
+    { "what is left out, said with but, and the one a word of order says",
+      dj_internal_tests_desc_kind_but },
+    { "how many, said with a bound; some one, only and not all",
+      dj_internal_tests_desc_kind_many },
+    { "two clauses or complements joined, neither, and what one may not be in",
+      dj_internal_tests_desc_kind_join },
+    { "what a thing is saved or read as, and what it is called",
+      dj_internal_tests_desc_kind_as },
+    { "a question under a verb, in each form",
+      dj_internal_tests_desc_kind_asked },
+    { "a receiver said first, and what one has tried or is going to do",
+      dj_internal_tests_desc_kind_told },
+    { "still, allowed, now said otherwise, and what is to be done",
+      dj_internal_tests_desc_kind_words }
+};
+
+/*
+d_tests_desc_kinds
+  English that rules and questions meet, read as none of it was (DS217 A).
+  Tests the following:
+  - each kind's sentences, a part of each one's first reading, and each
+    written back as said
+*/
+static void
+d_tests_desc_kinds(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    // each kind
+    for (size_t i = 0;
+         i < sizeof(dj_internal_tests_desc_kinds) /
+                 sizeof(dj_internal_tests_desc_kinds[0]);
+         ++i)
+    {
+        (void)d_test_suite_test(_suite,
+                                dj_internal_tests_desc_kinds[i].what);
+        D_TEST_CHECK(_suite,
+                     d_internal_tests_desc_said_back(
+                         _suite,
+                         en,
+                         dj_internal_tests_desc_kinds[i].said));
+    }
+
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_writes_only
+  A session that only writes lasts as one that reads does (DS188 A): a write
+gives back what it took from the scratch, and d_desc_scratch_clear gives back
+the rest.
+  Tests the following:
+  - one term, read once, written 1500 times by a session that reads no
+    sentence, each "Push 5.", where before the 992nd was written as none
+  - a term read and written 1500 times, the scratch given back after each,
+    each written; and d_desc_scratch_clear with no session refused
+*/
+static void
+d_tests_desc_writes_only(
+    struct dj_test_suite* _suite
+)
+{
+    static const char                text[] = "(command (clause push (obj 5)))";
+    struct dj_desc* const            en     = d_desc_new(&dj_desc_en);
+    const struct dj_desc_term* const once   =
+        (en != NULL) ? d_desc_term_read(en,
+                                        text,
+                                        sizeof(text) - 1u)
+                     : NULL;
+    char                             said[64] = { 0 };
+    int                              each     = (once != NULL);
+    int                              again    = (once != NULL);
+
+    (void)d_test_suite_test(_suite,
+                            "a session that only writes lasts as one "
+                            "that reads does (DS188 A)");
+
+    // the one term, written again and again with nothing read
+    for (size_t i = 0;
+         ( (each) &&
+           (i < 1500u) );
+         ++i)
+    {
+        each = ( (d_desc_say(en,
+                             once,
+                             NULL,
+                             said,
+                             sizeof(said)) > 0u) &&
+                 (strcmp(said,
+                         "Push 5.") == 0) );
+    }
+
+    // a term read each time, the scratch given back after its write
+    for (size_t i = 0;
+         ( (again) &&
+           (i < 1500u) );
+         ++i)
+    {
+        again = (d_internal_tests_desc_says(en,
+                                            text,
+                                            "Push 5.")) &&
+                (d_desc_scratch_clear(en) == D_DESC_OK);
+    }
+
+    D_TEST_CHECK(_suite,
+                 each);
+    D_TEST_CHECK(_suite,
+                 again);
+    D_TEST_CHECK(_suite,
+                 d_desc_scratch_clear(NULL) == D_DESC_BAD_ARGUMENT);
+    d_desc_free(en);
 
     return;
 }
@@ -4268,6 +8681,123 @@ d_tests_desc_tie_heard(
     return;
 }
 
+/**
+ * @brief How a session writes a meaning, given as text.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _meaning  the meaning's text.
+ * @return the sentence, in a static buffer the next call writes over; "" for
+ *         none.
+ */
+static const char*
+d_internal_tests_desc_tie_say(
+    struct dj_desc* _session,
+    const char*     _meaning
+)
+{
+    static char                      text[256] = { 0 };
+    const struct dj_desc_term* const term      =
+        d_desc_term_read(_session,
+                         _meaning,
+                         strlen(_meaning));
+
+    text[0] = '\0';
+    (void)d_desc_say(_session,
+                     term,
+                     NULL,
+                     text,
+                     sizeof(text));
+
+    return text;
+}
+
+/*
+d_tests_desc_tie_index
+  What a grammar's lines are found and ordered by, once the grammar changes.
+  Tests the following:
+  - a line given after a session has read and written is ranked in a tie, and
+    written, by what it says; a text refused leaves both as they were
+*/
+static void
+d_tests_desc_tie_index(
+    struct dj_test_suite*         _suite,
+    const struct dj_desc_lexicon* _words
+)
+{
+    static const char* const push  = "(command (clause push (obj 5)))";
+    static const char* const shove =
+        "S zz.shove say : shove {number} => (command (clause push (obj $1)))\n";
+    static const char* const wrong =
+        "S zz.hurl say rank=-9 : hurl {number} "
+        "=> (command (clause push (obj $1)))\n"
+        "S zz.bad : push {nosuch} => (x)\n";
+    struct dj_desc_report    report = { 0 };
+    struct dj_desc*          session = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "a line given late is ranked and written as "
+                            "one given first, and a text refused changes "
+                            "neither");
+
+    // no session, or no words
+    if ( (session == NULL) ||
+         (d_desc_use(session,
+                     _words) != 0) )
+    {
+        D_TEST_CHECK(_suite,
+                     0);
+        d_desc_free(session);
+
+        return;
+    }
+
+    D_TEST_CHECK(_suite,
+                 ( (strcmp(d_internal_tests_desc_tie_first(session,
+                                                           "rank",
+                                                           "push 5",
+                                                           &report),
+                           push) == 0) &&
+                   (strcmp(d_internal_tests_desc_tie_say(session,
+                                                         push),
+                           "Push 5.") == 0) ));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_grammar(session,
+                                   dj_internal_tests_desc_tie_grammar,
+                                   strlen(dj_internal_tests_desc_tie_grammar),
+                                   NULL,
+                                   0u) == 0)              &&
+                   (d_desc_grammar(session,
+                                   shove,
+                                   strlen(shove),
+                                   NULL,
+                                   0u) == 0)              &&
+                   (strcmp(d_internal_tests_desc_tie_first(session,
+                                                           "rank",
+                                                           "push 5",
+                                                           &report),
+                           "(statement (flat 5))") == 0)  &&
+                   (strcmp(d_internal_tests_desc_tie_say(session,
+                                                         push),
+                           "Shove 5.") == 0) ));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_grammar(session,
+                                   wrong,
+                                   strlen(wrong),
+                                   NULL,
+                                   0u) == 2)              &&
+                   (strcmp(d_internal_tests_desc_tie_first(session,
+                                                           "rank",
+                                                           "push 5",
+                                                           &report),
+                           "(statement (flat 5))") == 0)  &&
+                   (strcmp(d_internal_tests_desc_tie_say(session,
+                                                         push),
+                           "Shove 5.") == 0) ));
+    d_desc_free(session);
+
+    return;
+}
+
 /*
 d_tests_desc_ties
   The ties' section of the suite.
@@ -4276,6 +8806,7 @@ d_tests_desc_ties
   - d_tests_desc_tie_reading
   - d_tests_desc_tie_rules
   - d_tests_desc_tie_heard
+  - d_tests_desc_tie_index
 */
 static void
 d_tests_desc_ties(
@@ -4330,6 +8861,8 @@ d_tests_desc_ties(
     }
 
     d_tests_desc_tie_heard(_suite,
+                           words);
+    d_tests_desc_tie_index(_suite,
                            words);
     d_desc_lexicon_free(words);
 
@@ -4481,9 +9014,42 @@ d_tests_desc(
     d_tests_desc_french_participle(_suite);
     d_tests_desc_french_none_many(_suite);
     d_tests_desc_french_to(_suite);
+    d_tests_desc_french_need(_suite);
+    d_tests_desc_french_spelling(_suite);
+    d_tests_desc_french_stems(_suite);
+    d_tests_desc_french_future_not(_suite);
+    d_tests_desc_french_to_to(_suite);
+    d_tests_desc_french_led_astray(_suite);
+    d_tests_desc_french_bare_command(_suite);
+    d_tests_desc_french_cards(_suite);
+    d_tests_desc_french_case_cost(_suite);
+    d_tests_desc_french_want_que(_suite);
+    d_tests_desc_french_tell(_suite);
+    d_tests_desc_french_inverted(_suite);
+    d_tests_desc_french_object_to(_suite);
+    d_tests_desc_french_se(_suite);
+    d_tests_desc_french_to_forms(_suite);
+    d_tests_desc_french_to_ways(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_ways_cost(_suite);
     d_tests_desc_adverb_first(_suite);
+    d_tests_desc_as_said(_suite);
+    d_tests_desc_did_not_to(_suite);
+    d_tests_desc_past_perfect_not(_suite);
+    d_tests_desc_be_perfect(_suite);
+    d_tests_desc_modal_perfect(_suite);
+    d_tests_desc_perfect_progressive(_suite);
+    d_tests_desc_asked_not(_suite);
+    d_tests_desc_freq_after(_suite);
+    d_tests_desc_there_not(_suite);
+    d_tests_desc_wh_forms(_suite);
+    d_tests_desc_few_most(_suite);
+    d_tests_desc_first_last(_suite);
+    d_tests_desc_going_used(_suite);
+    d_tests_desc_bare_comp(_suite);
+    d_tests_desc_ing(_suite);
+    d_tests_desc_kinds(_suite);
+    d_tests_desc_writes_only(_suite);
     d_tests_desc_reader(_suite);
     d_tests_desc_fold_classes(_suite);
     d_tests_desc_number_head(_suite);

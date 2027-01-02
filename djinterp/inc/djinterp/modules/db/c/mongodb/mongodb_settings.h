@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_settings.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -91,12 +91,14 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // read concern - the handle's read concern, as {"level": "..."}, NULL or
 // "{}" for the deployment's default; read back as JSON, "{}" for the default
-int d_mongodb_set_read_concern(
+int
+d_mongodb_set_read_concern(
     struct dj_mongodb* _db,
     const char*        _concern
 ) D_NOTHROW;
 
-int d_mongodb_get_read_concern(
+int
+d_mongodb_get_read_concern(
     const struct dj_mongodb* _db,
     char**                   _concern
 ) D_NOTHROW;
@@ -108,12 +110,14 @@ int d_mongodb_get_read_concern(
 // milliseconds; NULL or "{}" for the deployment's default. A w of 0, which
 // asks for no acknowledgement, is refused, since the layer reports what
 // every write did; read back as JSON, "{}" for the default
-int d_mongodb_set_write_concern(
+int
+d_mongodb_set_write_concern(
     struct dj_mongodb* _db,
     const char*        _concern
 ) D_NOTHROW;
 
-int d_mongodb_get_write_concern(
+int
+d_mongodb_get_write_concern(
     const struct dj_mongodb* _db,
     char**                   _concern
 ) D_NOTHROW;
@@ -124,12 +128,14 @@ int d_mongodb_get_write_concern(
 // primaryPreferred, secondary, secondaryPreferred, nearest), tag sets, a
 // maxStalenessSeconds of 90 or more, which the primary mode takes neither of;
 // NULL for primary; read back as JSON
-int d_mongodb_set_read_preference(
+int
+d_mongodb_set_read_preference(
     struct dj_mongodb* _db,
     const char*        _preference
 ) D_NOTHROW;
 
-int d_mongodb_get_read_preference(
+int
+d_mongodb_get_read_preference(
     const struct dj_mongodb* _db,
     char**                   _preference
 ) D_NOTHROW;
@@ -139,12 +145,14 @@ int d_mongodb_get_read_preference(
 // document format - how the handle writes the documents it returns; a value
 // outside enum dj_mongodb_document_format is D_DB_INVALID_ARGUMENT. Read
 // back, D_MONGODB_JSON_CANONICAL for a NULL handle
-int d_mongodb_set_document_format(
+int
+d_mongodb_set_document_format(
     struct dj_mongodb*              _db,
     enum dj_mongodb_document_format _format
 ) D_NOTHROW;
 
-enum dj_mongodb_document_format d_mongodb_get_document_format(
+enum dj_mongodb_document_format
+d_mongodb_get_document_format(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
@@ -155,12 +163,14 @@ enum dj_mongodb_document_format d_mongodb_get_document_format(
 // whose options name none, 0 for none; a negative one is
 // D_DB_INVALID_ARGUMENT. A read that runs past it fails with the server's 50,
 // MaxTimeMSExpired. Read back, 0 for a NULL handle
-int d_mongodb_set_max_time_ms(
+int
+d_mongodb_set_max_time_ms(
     struct dj_mongodb* _db,
     int64_t            _milliseconds
 ) D_NOTHROW;
 
-int64_t d_mongodb_get_max_time_ms(
+int64_t
+d_mongodb_get_max_time_ms(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 #endif  // defined(INT64_MAX)

@@ -7,7 +7,9 @@
 * twice; clear and clear_key, with each state_free hook run once; bind and
 * unbind, with a full fixed arena refused; the three-way mask; access by
 * index, a free slot and an index out of range among them; the counts; the
-* walks, which count the entry they stop at; merge, which borrows state,
+* walks, which count the entry they stop at, their order at either setting of
+* D_CFG_EVENT_TABLE_ORDERED_ITERATION, and what a visitor's own edits do to
+* them; merge, which borrows state,
 * keeps the other table as it was, and reports how far a partial merge got;
 * the statistics and the load factor of a zeroed table; rehash and reserve,
 * refused on a fixed table, and reserve refused past the index range; and
@@ -20,7 +22,7 @@
 * path:      /tests/djinterp/c/event/event_table_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./event_table_contracts_tests.h"  // corresponding header
 
@@ -88,6 +90,54 @@ d_internal_etc_two(
     ++dj_internal_etc_seen;
 
     return (dj_internal_etc_seen < 2u);
+}
+
+// dj_internal_etc_walk
+//   struct: what a walk visited, and the table its visitor edits, if any.
+struct dj_internal_etc_walk
+{
+    struct dj_event_table* table;     // null for a visitor that only looks
+    dj_handler_id          ids[8];    // the ids, in the order visited
+    size_t                 count;
+    dj_handler_id          drop;      // unbound at the first entry; 0 for none
+    dj_handler_id          bound;     // what was bound then
+};
+
+/**
+ * @brief A visitor that records each entry's id; at the first, given a table,
+ *        it unbinds an entry still to come and binds another.
+ *
+ * @param[in]     _entry    the entry.
+ * @param[in,out] _context  the walk, a struct dj_internal_etc_walk.
+ * @return true, always.
+ */
+static
+bool
+d_internal_etc_record(
+    const struct dj_event_entry* _entry,
+    void*                        _context
+)
+{
+    struct dj_internal_etc_walk* const walk = _context;
+
+    // no more than the record holds
+    if (walk->count < 8u)
+    {
+        walk->ids[walk->count] = _entry->id;
+    }
+
+    ++walk->count;
+
+    // at the first entry, the edits: the freed slot goes to the new letter
+    if ( (walk->table != NULL) &&
+         (walk->count == 1u) )
+    {
+        (void)d_event_table_unbind(walk->table, walk->drop);
+        (void)d_event_table_bind(walk->table, 9u, d_event_step_skip(), NULL,
+                                 &walk->bound);
+    }
+
+    return true;
 }
 
 /**
@@ -169,7 +219,7 @@ d_tests_etc_init(
     D_TEST_CHECK(_suite,
                  d_event_table_init(&table, 0u, 0u) == D_EVENT_OK);
     D_TEST_CHECK(_suite,
-                 ( (table.capacity == D_EVENT_TABLE_DEFAULT_CAPACITY)     &&
+                 ( (table.capacity == D_EVENT_TABLE_DEFAULT_CAPACITY) &&
                    (table.bucket_count ==
                     d_event_next_prime(D_EVENT_TABLE_DEFAULT_BUCKETS)) ));
     d_event_table_dispose(&table);
@@ -432,6 +482,99 @@ d_tests_etc_access(
     D_TEST_CHECK(_suite,
                  d_event_table_for_each_key(&table, 8u, d_internal_etc_two,
                                             NULL) == 0u);
+    d_event_table_dispose(&table);
+
+    return;
+}
+
+/*
+d_tests_etc_walk
+  The walk over a whole table.
+  Tests the following:
+  - in bind order whichever slots were freed, or with
+    D_CFG_EVENT_TABLE_ORDERED_ITERATION 0 in the arena's
+  - a visitor that unbinds an entry still to come and binds another, which
+    takes its slot: neither is visited, and every other entry is, once
+  - the next walk visits what the first one's visitor bound
+*/
+static
+void
+d_tests_etc_walk(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_event_entry       entries[5];
+    uint32_t                    head[3];
+    uint32_t                    tail[3];
+    struct dj_event_table       table;
+    struct dj_internal_etc_walk walk = { NULL, { 0u }, 0u, 0u, 0u };
+    dj_handler_id               id[5] = { 0u };
+
+    (void)d_test_suite_test(_suite,
+                            "a walk's order");
+    (void)d_test_suite_describe(_suite,
+                                "slots reused; a visitor that edits");
+
+    (void)d_event_table_init_fixed(&table, entries, 5u, head, tail, 3u);
+
+    // four letters, the first of them unbound, and a fifth in its slot
+    for (size_t i = 0u; i < 4u; ++i)
+    {
+        (void)d_event_table_bind(&table, (dj_event_key)(i + 1u),
+                                 d_event_step_skip(), NULL, &id[i]);
+    }
+
+    (void)d_event_table_unbind(&table, id[0]);
+    (void)d_event_table_bind(&table, 5u, d_event_step_skip(), NULL, &id[4]);
+    D_TEST_CHECK(_suite,
+                 ( (d_event_table_for_each(&table, d_internal_etc_record,
+                                           &walk) == 4u) &&
+                   (walk.count == 4u) ));
+#if (D_INTERNAL_EVENT_TABLE_ORDERED_ITERATION == 1)
+    D_TEST_CHECK(_suite,
+                 ( (walk.ids[0] == id[1])  &&
+                   (walk.ids[1] == id[2])  &&
+                   (walk.ids[2] == id[3])  &&
+                   (walk.ids[3] == id[4]) ));
+#else
+    D_TEST_CHECK(_suite,
+                 ( (walk.ids[0] == id[4])  &&
+                   (walk.ids[1] == id[1])  &&
+                   (walk.ids[2] == id[2])  &&
+                   (walk.ids[3] == id[3]) ));
+#endif
+
+    // the third letter goes at the first entry, and a new one takes its slot
+    walk.table = &table;
+    walk.count = 0u;
+    walk.drop  = id[2];
+    D_TEST_CHECK(_suite,
+                 ( (d_event_table_for_each(&table, d_internal_etc_record,
+                                           &walk) == 3u)  &&
+                   (walk.count == 3u)                     &&
+                   (walk.bound > id[4])                   &&
+                   (d_event_table_count(&table) == 4u) ));
+
+    // neither the letter that went nor the one that came
+    for (size_t i = 0u; i < 3u; ++i)
+    {
+        D_TEST_CHECK(_suite,
+                     ( (walk.ids[i] != id[2])       &&
+                       (walk.ids[i] != walk.bound)  &&
+                       (walk.ids[i] != walk.ids[(i + 1u) % 3u]) ));
+    }
+
+    // the next walk has the one that came
+    walk.table = NULL;
+    walk.count = 0u;
+    D_TEST_CHECK(_suite,
+                 d_event_table_for_each(&table, d_internal_etc_record, &walk)
+                 == 4u);
+    D_TEST_CHECK(_suite,
+                 ( (walk.ids[0] == walk.bound)  ||
+                   (walk.ids[1] == walk.bound)  ||
+                   (walk.ids[2] == walk.bound)  ||
+                   (walk.ids[3] == walk.bound) ));
     d_event_table_dispose(&table);
 
     return;
@@ -705,6 +848,7 @@ d_tests_event_table_contracts(
     d_tests_etc_bind(_suite);
     d_tests_etc_mask(_suite);
     d_tests_etc_access(_suite);
+    d_tests_etc_walk(_suite);
     d_tests_etc_merge(_suite);
     d_tests_etc_maintenance(_suite);
 #endif

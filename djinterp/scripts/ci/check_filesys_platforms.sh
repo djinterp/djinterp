@@ -53,7 +53,7 @@
 # path:      /scripts/ci/check_filesys_platforms.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 # the flag lists below are split into words on purpose, everywhere
 # shellcheck disable=SC2086
@@ -78,11 +78,13 @@ trap 'rm -rf "$tmp"' EXIT
 probe="tests/djinterp/c/filesys/t_file_gates.c"
 # linked_units
 #   the framework's units filesys's sources call, linked with them whole:
-# the environment the terminal's width falls back to, and text's codec with
-# its sinks, which the WTF-8 converters use.
+# the environment the terminal's width falls back to, text's codec with its
+# sinks, which the WTF-8 converters use, and dio's fault hook, which every
+# operation asks (dio.h, section 5).
 linked_units=(src/djinterp/c/dstdlib.c
               src/djinterp/c/text/unicode/utf.c
-              src/djinterp/c/util/sink_common.c)
+              src/djinterp/c/util/sink_common.c
+              src/djinterp/c/dio.c)
 noplat="tests/djinterp/c/filesys/t_file_noplat.c"
 wasi="tests/djinterp/c/filesys/t_file_wasi.c"
 strict="-std=c99 -pedantic-errors -Werror=undef -Wall -Wextra -Werror"
@@ -212,7 +214,7 @@ build_all() {
 # build_deps <dir> <log> <compiler and flags...>
 #   the framework's units that filesys's sources call, compiled into the same
 # directory, so that linking "every object" links them too: dstdlib.c, for
-# file_desc.c's d_getenv_copy. They are not what this check checks, so each
+# file_desc.c's d_getenv_copy, and dio.c, for the fault points. They are not what this check checks, so each
 # is built at the POSIX level its own header asks for, not to filesys's
 # stricter rule of no feature-test macros; a call the libc lacks in them
 # still fails the link.

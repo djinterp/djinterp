@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/dcascade.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dcascade.h"  // corresponding header
 // std
@@ -111,7 +111,7 @@ d_internal_declaration_in(
 
     // the rule's declarations of the property
     for (uint32_t at = 0u;
-         ( (rule)                         &&
+         ( (rule) &&
            (at < rule->declaration_count) );
          ++at)
     {
@@ -241,7 +241,7 @@ d_cascade_add(
     uint32_t           _specificity
 )
 {
-    if ( (!_cascade)                     ||
+    if ( (!_cascade) ||
          (_node >= _cascade->node_count) )
     {
         return false;
@@ -451,7 +451,7 @@ d_cascade_wins(
 )
 {
     // every matching rule wins when the policy says all
-    if ( (_cascade)                          &&
+    if ( (_cascade) &&
          (_cascade->policy == D_CASCADE_ALL) )
     {
         return true;

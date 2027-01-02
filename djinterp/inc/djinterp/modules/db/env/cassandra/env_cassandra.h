@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/db/env/cassandra/env_cassandra.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -313,7 +313,8 @@ TABLE OF CONTENTS
 // 3.2    Detected driver
 //------------------------------------------------------------------------------
 // 3.2.1
-// D_ENV_CASS_DRIVER_DETECTED / D_ENV_CASS_DRIVER_*
+// D_ENV_CASS_DRIVER_DETECTED
+// D_ENV_CASS_DRIVER_*
 //   detection: D_ENV_CASS_DRIVER_DETECTED is 1 when the cpp-driver version is
 // known, and D_ENV_CASS_DRIVER_VERSION_ID, _MAJOR, _MINOR, _PATCH and
 // _VERSION_SUFFIX then describe it. Automatic mode reads CASS_VERSION_MAJOR,
@@ -413,7 +414,8 @@ TABLE OF CONTENTS
 #endif  // D_ENV_CASS_SERVER_VERSION_ID
 
 // 4.1.2
-// D_ENV_CASS_SERVER_MAJOR / D_ENV_CASS_SERVER_MINOR
+// D_ENV_CASS_SERVER_MAJOR
+// D_ENV_CASS_SERVER_MINOR
 //   macro: the major and minor parts of D_ENV_CASS_SERVER_VERSION_ID.
 #define D_ENV_CASS_SERVER_MAJOR                                                \
     D_ENV_CASS_DECODE_MAJOR(D_ENV_CASS_SERVER_VERSION_ID)

@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests_parity_documents.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 // std
@@ -489,21 +489,52 @@ tests_report_runner_parity_content
   200 random reports: the run's key, every module's and unit's, and keys
 just past them or misspelt, bind alike in both tiers; each bound key's
 content is the same, plain and in Markdown; and the status words and the
-tally read alike.
+tally read alike. The five statuses both tiers name read alike, and so do
+values neither names; the C++ tier's five more, the C face's outcomes, read
+as the C face's console prints them, in a skip's style.
 */
 bool tests_report_runner_parity_content()
 {
     doc_rng rng(0x5EED0031ull);
 
-    for (int s = 0; s <= 6; ++s)
+    // the five both tiers name, and two neither names
+    for (int s = 0; s <= 11; ++s)
     {
         const dt::DTestStatus status = static_cast<dt::DTestStatus>(s);
+
+        // the C face's outcomes, which C's dj_test_status does not name
+        if ( (s >= static_cast<int>(dt::DTestStatus::xfail)) &&
+             (s <= static_cast<int>(dt::DTestStatus::unresolved)) )
+        {
+            continue;
+        }
 
         D_RR_CHECK(std::string(dt::status_text(status)) ==
                    d_test_report_status_text(static_cast<dj_test_status>(s)));
         D_RR_CHECK(std::string(dt::status_style(status)) ==
                    d_test_report_status_style(
                        static_cast<dj_test_status>(s)));
+    }
+
+    // the C++ tier's five more: their words, in a skip's style
+    D_RR_CHECK( (std::string(dt::status_text(dt::DTestStatus::xfail)) ==
+                 "XFAIL")  &&
+                (std::string(dt::status_text(dt::DTestStatus::xpass)) ==
+                 "XPASS")  &&
+                (std::string(dt::status_text(dt::DTestStatus::flaky)) ==
+                 "FLAKY") );
+    D_RR_CHECK( (std::string(dt::status_text(
+                     dt::DTestStatus::quarantined)) == "QUARANTINED")    &&
+                (std::string(dt::status_text(
+                     dt::DTestStatus::unresolved)) == "UNRESOLVED") );
+
+    for (int s = static_cast<int>(dt::DTestStatus::xfail);
+         s <= static_cast<int>(dt::DTestStatus::unresolved);
+         ++s)
+    {
+        D_RR_CHECK(std::string(dt::status_style(
+                       static_cast<dt::DTestStatus>(s))) ==
+                   d_test_report_status_style(D_TEST_STATUS_SKIPPED));
     }
 
     for (std::size_t run = 0; run < 200; ++run)

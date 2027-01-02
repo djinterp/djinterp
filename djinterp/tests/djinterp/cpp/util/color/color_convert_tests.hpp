@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -53,10 +53,10 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // ::djinterp::test must NAME a namespace in both faces before `dt` can alias
@@ -387,7 +387,8 @@ tests_color_convert_concepts_agree_with_the_traits();
 //   provider: the declarative description of this suite, one block per
 // section translation unit.
 inline
-dt::DModuleSpec color_convert_spec()
+dt::DModuleSpec
+color_convert_spec()
 {
     return dt::DModuleSpec{
         "color_convert",

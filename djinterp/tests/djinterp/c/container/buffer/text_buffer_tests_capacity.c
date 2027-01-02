@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_capacity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_ensure_capacity
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // d_text_buffer_ensure_capacity
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp
 
 
 /*
@@ -34,13 +38,13 @@ d_tests_text_buffer_ensure_capacity(
     d_test_suite_test(_suite,
                       "text_buffer_ensure_capacity");
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "ensure_cap_null",
-                               d_container_code(d_text_buffer_ensure_capacity(
-                                                    NULL,
-                                                    100)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "ensure_cap_null",
+                         d_container_code(d_text_buffer_ensure_capacity(NULL,
+                                                                        100)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -54,26 +58,26 @@ d_tests_text_buffer_ensure_capacity(
         size_t old_cap = d_text_buffer_capacity(buffer);
 
         // test 2: request less than current
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "ensure_cap_less",
-                                   d_container_ok(d_text_buffer_ensure_capacity(
-                                                      buffer,
-                                                      1)),
-                                   "Requesting less should succeed");
-
         result &= D_TEST_CHECK_MSG(
                       _suite,
-                      "ensure_cap_less_unchanged",
-                      d_text_buffer_capacity(buffer) == old_cap,
-                      "Capacity should not change for smaller request");
+                      "ensure_cap_less",
+                      d_container_ok(d_text_buffer_ensure_capacity(buffer,
+                                                                   1)),
+                      "Requesting less should succeed");
+
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "ensure_cap_less_unchanged",
+                             d_text_buffer_capacity(buffer) == old_cap,
+                             "Capacity should not change for smaller request");
 
         // test 3: request much more than current
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "ensure_cap_grow",
-                                   d_container_ok(d_text_buffer_ensure_capacity(
-                                                      buffer,
-                                                      1024)),
-                                   "Growing capacity should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "ensure_cap_grow",
+                      d_container_ok(d_text_buffer_ensure_capacity(buffer,
+                                                                   1024)),
+                      "Growing capacity should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "ensure_cap_grow_size",
@@ -81,16 +85,15 @@ d_tests_text_buffer_ensure_capacity(
                                    "Capacity should be at least 1024");
 
         // test 4: data integrity
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "ensure_cap_data_intact",
-                                   ( (d_text_buffer_length(buffer) == 5) &&
-                                     ( (d_container_yes(
-                                            d_text_buffer_get_string(
-                                                buffer,
-                                                &got_char))) &&
-                                       (d_strcasecmp(got_char,
-                                                     "Hello") == 0) ) ),
-                                   "Data should be intact after growth");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "ensure_cap_data_intact",
+            ( (d_text_buffer_length(buffer) == 5) &&
+              ( (d_container_yes(d_text_buffer_get_string(buffer,
+                                                          &got_char))) &&
+                (d_strcasecmp(got_char,
+                              "Hello") == 0) ) ),
+            "Data should be intact after growth");
 
         d_text_buffer_free(buffer);
     }
@@ -118,12 +121,12 @@ d_tests_text_buffer_resize_to_fit(
     d_test_suite_test(_suite,
                       "text_buffer_resize_to_fit");
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fit_null",
-                               d_container_code(d_text_buffer_resize_to_fit(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_fit_null",
+                         d_container_code(d_text_buffer_resize_to_fit(NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -145,11 +148,11 @@ d_tests_text_buffer_resize_to_fit(
                                    "Capacity should be >= 1024 before shrink");
 
         // test 2: shrink to fit
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_fit_success",
-                                   d_container_ok(d_text_buffer_resize_to_fit(
-                                                      buffer)),
-                                   "Resize to fit should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "resize_fit_success",
+                      d_container_ok(d_text_buffer_resize_to_fit(buffer)),
+                      "Resize to fit should succeed");
 
         // test 3: capacity should be reduced
         result &= D_TEST_CHECK_MSG(_suite,
@@ -158,16 +161,15 @@ d_tests_text_buffer_resize_to_fit(
                                    "Capacity should be smaller after shrink");
 
         // test 4: data intact
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "resize_fit_data",
-                                   ( (d_text_buffer_length(buffer) == 2) &&
-                                     ( (d_container_yes(
-                                            d_text_buffer_get_string(
-                                                buffer,
-                                                &got_char))) &&
-                                       (d_strcasecmp(got_char,
-                                                     "Hi") == 0) ) ),
-                                   "Data should be intact after shrink");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "resize_fit_data",
+            ( (d_text_buffer_length(buffer) == 2) &&
+              ( (d_container_yes(d_text_buffer_get_string(buffer,
+                                                          &got_char))) &&
+                (d_strcasecmp(got_char,
+                              "Hi") == 0) ) ),
+            "Data should be intact after shrink");
 
         d_text_buffer_free(buffer);
     }
@@ -227,23 +229,22 @@ d_tests_text_buffer_reserve(
                                                                         500)),
                                    "Reserving additional space should succeed");
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "reserve_grow_size",
-                                   d_text_buffer_capacity(
-                                       buffer) >= (old_cap + 500),
-                                   "Capacity should grow by at least 500");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "reserve_grow_size",
+                             d_text_buffer_capacity(buffer) >= (old_cap + 500),
+                             "Capacity should grow by at least 500");
 
         // test 4: data intact
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "reserve_data_intact",
-                                   ( (d_text_buffer_length(buffer) == 4) &&
-                                     ( (d_container_yes(
-                                            d_text_buffer_get_string(
-                                                buffer,
-                                                &got_char))) &&
-                                       (d_strcasecmp(got_char,
-                                                     "Test") == 0) ) ),
-                                   "Data should be intact after reserve");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "reserve_data_intact",
+            ( (d_text_buffer_length(buffer) == 4) &&
+              ( (d_container_yes(d_text_buffer_get_string(buffer,
+                                                          &got_char))) &&
+                (d_strcasecmp(got_char,
+                              "Test") == 0) ) ),
+            "Data should be intact after reserve");
 
         d_text_buffer_free(buffer);
     }
@@ -263,7 +264,7 @@ d_tests_text_buffer_capacity_all(
     d_test_suite_block(_suite,
                        "text_buffer_capacity_all");
 
-    return d_tests_text_buffer_ensure_capacity(_suite)  &&
-           d_tests_text_buffer_resize_to_fit(_suite)    &&
-           d_tests_text_buffer_reserve(_suite);
+    return ( (d_tests_text_buffer_ensure_capacity(_suite))  &&
+             (d_tests_text_buffer_resize_to_fit(_suite))    &&
+             (d_tests_text_buffer_reserve(_suite)) );
 }

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/filesys/file_seek.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_seek.h"  // corresponding header
 // std
@@ -26,10 +26,21 @@
 #include <stdio.h>   // FILE, fseek, ftell, fflush, clearerr
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
-#include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_descriptor_stream
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
+#include "../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_descriptor_stream
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_seek.h"  // D_INTERNAL_FILE_SEEK_FLUSH
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // INT32_MAX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <unistd.h>  // ftruncate, off_t
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // windows
+    #include <io.h>  // _chsize_s
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
@@ -284,6 +295,17 @@ d_file_seek_stream64(
                             "whence is not SEEK_SET / SEEK_CUR / SEEK_END",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_SEEK,
+                          NULL,
+                          NULL,
+                          -1,
+                          _stream,
+                          "d_file_seek_stream64",
+                          -1);
+
     // report the failure; errno is the platform's, or EOVERFLOW
     if (d_internal_seek_raw(_stream,
                             _offset,
@@ -318,6 +340,17 @@ d_file_tell_stream64(
                             NULL,
                             "stream is NULL",
                             -1);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_SEEK,
+                          NULL,
+                          NULL,
+                          -1,
+                          _stream,
+                          "d_file_tell_stream64",
+                          -1);
 
     const dj_off64_t result = d_internal_tell_raw(_stream);
 
@@ -439,6 +472,17 @@ d_file_truncate_fd64(
                             "length is negative",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_TRUNCATE,
+                          NULL,
+                          NULL,
+                          _fd,
+                          NULL,
+                          "d_file_truncate_fd64",
+                          -1);
+
     // report the failure; errno is the platform's
     if (d_internal_truncate_raw(_fd,
                                 _length) != 0)
@@ -483,6 +527,10 @@ d_file_truncate_stream64(
                             NULL,
                             "length is negative",
                             -1);
+
+    // its fault point is d_file_truncate_fd64's; its flush is marked as
+    // djinterp's all the same, so that a wrapped C library does not count it
+    D_INTERNAL_IO_FAULT_SCOPE;
 
     // hand stdio's buffer to the kernel before changing the file underneath it
     if ( (D_INTERNAL_FILE_SEEK_FLUSH == 1) &&

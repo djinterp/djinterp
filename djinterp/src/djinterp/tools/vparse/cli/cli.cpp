@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/vparse/cli/cli.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./cli.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -44,6 +44,12 @@
 #include "../../../../../inc/djinterp/tools/vparse/run.hpp"  // part_names,
                                                              // DRunRequest
 
+
+// the options that take one word of a set check it by the argument parser's
+// d_arg_validator_is_member, which is one of its extra validators
+#if (D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS != 1)
+    #error "vparse's command line needs D_CFG_ARG_PARSER_EXTRA_VALIDATORS at 1"
+#endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS
 
 // VPARSE_VERSION
 //   macro: the build's version, "<major>.<minor>.<patch>", which the build
@@ -132,8 +138,8 @@ const char* const DEFAULT_ROOT = "vparse_runs";
 //   constant: what the root's help ends with: how an `@FILE`, which the
 // kit's options list (GRAMMAR.html, R14), is split, and why vparse reads one.
 const char* const RESPONSE_FILES =
-    "An @FILE is split as GCC splits a response file -- as cl splits one, "
-    "on Windows -- and an argument after -- is never read so: a match over "
+    "An @FILE is split as GCC splits a response file - as cl splits one, "
+    "on Windows - and an argument after -- is never read so: a match over "
     "thousands of inputs is not held to a command line's length.";
 
 // CHECK_ANSWERS ... COMPARE_ANSWERS
@@ -146,17 +152,17 @@ const char* const CHECK_ANSWERS =
     "the status says whether the grammar was accepted.";
 const char* const COMPILE_ANSWERS =
     "Exit status: 0 when the program is written; 2 when the grammar is "
-    "refused -- the reason said as an error -- and for any other trouble.";
+    "refused - the reason said as an error - and for any other trouble.";
 const char* const MATCH_ANSWERS =
     "Exit status: 0 when every input matched; 1 when one did not; 2 when "
-    "the grammar is refused -- the reason said as an error -- and for any "
+    "the grammar is refused - the reason said as an error - and for any "
     "other trouble. -q prints nothing but errors: the status says whether "
     "every input matched, and an input that did not is not run again to "
     "say where it stopped.";
 const char* const RUN_ANSWERS =
     "Exit status: 0 when the input matched; 1 when it did not; 2 when the "
-    "grammar is refused -- the run printed all the same, and the reason "
-    "said as an error -- and for any other trouble. -q prints the parts "
+    "grammar is refused - the run printed all the same, and the reason "
+    "said as an error - and for any other trouble. -q prints the parts "
     "alone, without the run's headline; JSON is printed whole.";
 const char* const REPLAY_ANSWERS =
     "Exit status: as run's, for the saved input: 0 when it matched; 1 when "
@@ -167,17 +173,17 @@ const char* const SAVED_ANSWERS =
     "Exit status: 0, also when there are no runs; 2 for trouble.";
 const char* const BENCH_ANSWERS =
     "Exit status: 0 when every run was made, matched or not; 2 when the "
-    "grammar is refused, or --memoize names a rule it does not have -- the "
-    "reason said as an error -- and for any other trouble.";
+    "grammar is refused, or --memoize names a rule it does not have - the "
+    "reason said as an error - and for any other trouble.";
 const char* const CORPUS_ANSWERS =
     "Exit status: 0, also for a grammar whose start rule no walk can end, "
-    "which has no corpus; 2 when the grammar is refused -- the reason said "
-    "as an error -- and for any other trouble.";
+    "which has no corpus; 2 when the grammar is refused - the reason said "
+    "as an error - and for any other trouble.";
 const char* const COMPARE_ANSWERS =
     "Exit status: 0 when the two programs agree over every input; 1 when "
     "they differ on one; 2 when either grammar is refused, or --memoize "
-    "names a rule the second does not have -- the reason said as an error "
-    "-- and for any other trouble. -q prints nothing but errors: the status "
+    "names a rule the second does not have - the reason said as an error "
+    "- and for any other trouble. -q prints nothing but errors: the status "
     "says whether the two agreed.";
 
 /**
@@ -263,8 +269,8 @@ void add_run(
     if (_no_trace != nullptr)
     {
         _run.m_no_trace = d_arg_command_add_flag(_command,
-                                               "--no-trace",
-                                               _no_trace);
+                                                 "--no-trace",
+                                                 _no_trace);
     }
 
     return;
@@ -294,8 +300,8 @@ void add_memoize(
         "before it";
 
     _run.m_memoize = d_arg_command_add_option(_command,
-                                            "--memoize",
-                                            help.c_str());
+                                              "--memoize",
+                                              help.c_str());
 
     (void)d_arg_option_set_type_name(_run.m_memoize,
                                      "RULES");
@@ -362,47 +368,47 @@ void add_corpus(
     const vp::corpus::DSettings fresh;
 
     _corpus.m_walks   = add_number(_command,
-                                 "--walks",
-                                 _walks,
-                                 0L,
-                                 CORPUS_MOST,
-                                 static_cast<long>(fresh.m_walks));
+                                   "--walks",
+                                   _walks,
+                                   0L,
+                                   CORPUS_MOST,
+                                   static_cast<long>(fresh.m_walks));
     _corpus.m_depth   = add_number(_command,
-                                 "--depth",
-                                 "how many rules deep a walk goes, one "
-                                 "inside the next, before it takes each "
-                                 "rule's shortest way out",
-                                 0L,
-                                 CORPUS_MOST,
-                                 static_cast<long>(fresh.m_depth));
+                                   "--depth",
+                                   "how many rules deep a walk goes, one "
+                                   "inside the next, before it takes each "
+                                   "rule's shortest way out",
+                                   0L,
+                                   CORPUS_MOST,
+                                   static_cast<long>(fresh.m_depth));
     _corpus.m_length  = add_number(_command,
-                                 "--length",
-                                 "how long a walk's text grows before it "
-                                 "takes the shortest way out",
-                                 1L,
-                                 CORPUS_MOST * 10L,
-                                 static_cast<long>(fresh.m_length));
+                                   "--length",
+                                   "how long a walk's text grows before it "
+                                   "takes the shortest way out",
+                                   1L,
+                                   CORPUS_MOST * 10L,
+                                   static_cast<long>(fresh.m_length));
     _corpus.m_repeats = add_number(_command,
-                                 "--repeats",
-                                 "the most times a walk repeats a * or a +",
-                                 0L,
-                                 CORPUS_MOST,
-                                 static_cast<long>(fresh.m_repeats));
+                                   "--repeats",
+                                   "the most times a walk repeats a * or a +",
+                                   0L,
+                                   CORPUS_MOST,
+                                   static_cast<long>(fresh.m_repeats));
     _corpus.m_misses  = add_number(_command,
-                                 "--misses",
-                                 "how many near-misses each walk is copied "
-                                 "to: a character deleted, inserted or "
-                                 "replaced",
-                                 0L,
-                                 CORPUS_MOST,
-                                 static_cast<long>(fresh.m_misses));
+                                   "--misses",
+                                   "how many near-misses each walk is copied "
+                                   "to: a character deleted, inserted or "
+                                   "replaced",
+                                   0L,
+                                   CORPUS_MOST,
+                                   static_cast<long>(fresh.m_misses));
     _corpus.m_seed    = add_number(_command,
-                                 "--seed",
-                                 "the seed the walks are drawn from: one "
-                                 "seed, one corpus, on every system",
-                                 0L,
-                                 SEED_MOST,
-                                 static_cast<long>(fresh.m_seed));
+                                   "--seed",
+                                   "the seed the walks are drawn from: one "
+                                   "seed, one corpus, on every system",
+                                   0L,
+                                   SEED_MOST,
+                                   static_cast<long>(fresh.m_seed));
 
     return;
 }
@@ -612,16 +618,16 @@ struct dj_arg_option* add_text(
  */
 template<typename Record>
 void add_subcommand(
-    kit::DProgram&  _program,
+    kit::DProgram& _program,
     const char*    _name,
     const char*    _description,
     const char*    _answers,
     int (*_handler)(const Record&, const DContext&),
     const DContext& _context,
-    Record&        _record
+    Record&         _record
 )
 {
-    const Record* const  record = &_record;
+    const Record* const   record = &_record;
     const DContext* const io     = &_context;
 
     _record.m_command = _program.add_command(
@@ -649,7 +655,7 @@ void add_subcommand(
 void define_check(
     kit::DProgram&  _program,
     const DContext& _context,
-    DCheckCommand& _check
+    DCheckCommand&  _check
 )
 {
     add_subcommand(_program,
@@ -680,8 +686,8 @@ void define_check(
  * @param[out]    _compile  receives its record.
  */
 void define_compile(
-    kit::DProgram&    _program,
-    const DContext&   _context,
+    kit::DProgram&   _program,
+    const DContext&  _context,
     DCompileCommand& _compile
 )
 {
@@ -720,7 +726,7 @@ void define_compile(
 void define_match(
     kit::DProgram&  _program,
     const DContext& _context,
-    DMatchCommand& _match
+    DMatchCommand&  _match
 )
 {
     add_subcommand(_program,
@@ -736,9 +742,9 @@ void define_match(
                GRAMMAR_HELP,
                _match.m_source);
     _match.m_inputs = add_input(_match.m_command,
-                              true,
-                              true,
-                              "the inputs: files, or - for standard input");
+                                true,
+                                true,
+                                "the inputs: files, or - for standard input");
     _match.m_text   = add_text(_match.m_command);
     add_run(_match.m_command,
             "never record the trace: an input that does not match is not "
@@ -766,7 +772,7 @@ void define_match(
 void define_run(
     kit::DProgram&  _program,
     const DContext& _context,
-    DRunCommand&   _run
+    DRunCommand&    _run
 )
 {
     add_subcommand(_program,
@@ -782,10 +788,10 @@ void define_run(
                GRAMMAR_HELP,
                _run.m_source);
     _run.m_inputs = add_input(_run.m_command,
-                            false,
-                            false,
-                            "the input: a file, or - for standard input; with "
-                            "none, the grammar runs over nothing");
+                              false,
+                              false,
+                              "the input: a file, or - for standard input; "
+                              "with none, the grammar runs over nothing");
     _run.m_text   = add_text(_run.m_command);
     _run.m_parts  = add_parts(_run.m_command);
     add_run(_run.m_command,
@@ -814,8 +820,8 @@ void define_run(
  * @param[out]    _saved    receives saved's record.
  */
 void define_stores(
-    kit::DProgram&   _program,
-    const DContext&  _context,
+    kit::DProgram&  _program,
+    const DContext& _context,
     DReplayCommand& _replay,
     DSavedCommand&  _saved
 )
@@ -866,7 +872,7 @@ void define_stores(
 void define_bench(
     kit::DProgram&  _program,
     const DContext& _context,
-    DBenchCommand& _bench
+    DBenchCommand&  _bench
 )
 {
     add_subcommand(_program,
@@ -882,10 +888,10 @@ void define_bench(
                GRAMMAR_HELP,
                _bench.m_source);
     _bench.m_inputs = add_input(_bench.m_command,
-                              true,
-                              false,
-                              "the inputs: files, or - for standard input; "
-                              "with none, the grammar's corpus");
+                                true,
+                                false,
+                                "the inputs: files, or - for standard input; "
+                                "with none, the grammar's corpus");
     _bench.m_text   = add_text(_bench.m_command);
     add_corpus(_bench.m_command,
                "run the grammar's corpus too, of this many walks: by "
@@ -898,13 +904,13 @@ void define_bench(
                 "the program, over the whole corpus",
                 _bench.m_run);
     _bench.m_times = add_number(_bench.m_command,
-                              "--times",
-                              "how many runs of each input are timed; the "
-                              "fastest is the time, and the steps, which "
-                              "repeat exactly, are counted once",
-                              1L,
-                              TIMES_MOST,
-                              DEFAULT_TIMES);
+                                "--times",
+                                "how many runs of each input are timed; the "
+                                "fastest is the time, and the steps, which "
+                                "repeat exactly, are counted once",
+                                1L,
+                                TIMES_MOST,
+                                DEFAULT_TIMES);
     add_output(_bench.m_command,
                _bench.m_output);
 
@@ -919,8 +925,8 @@ void define_bench(
  * @param[out]    _corpus   receives its record.
  */
 void define_corpus(
-    kit::DProgram&   _program,
-    const DContext&  _context,
+    kit::DProgram&  _program,
+    const DContext& _context,
     DCorpusCommand& _corpus
 )
 {
@@ -963,8 +969,8 @@ void define_corpus(
  * @param[out]    _compare  receives its record.
  */
 void define_compare(
-    kit::DProgram&    _program,
-    const DContext&   _context,
+    kit::DProgram&   _program,
+    const DContext&  _context,
     DCompareCommand& _compare
 )
 {
@@ -992,10 +998,10 @@ void define_compare(
     (void)d_arg_option_set_type_name(_compare.m_second,
                                      "FILE");
     _compare.m_inputs = add_input(_compare.m_command,
-                                true,
-                                false,
-                                "the inputs: files, or - for standard input; "
-                                "with none, the first grammar's corpus");
+                                  true,
+                                  false,
+                                  "the inputs: files, or - for standard input; "
+                                  "with none, the first grammar's corpus");
     _compare.m_text   = add_text(_compare.m_command);
     add_corpus(_compare.m_command,
                "run the first grammar's corpus too, of this many walks: by "
@@ -1024,7 +1030,7 @@ void define_compare(
 void define(
     kit::DProgram&  _program,
     const DContext& _context,
-    DCommandLine&  _line
+    DCommandLine&   _line
 )
 {
     define_check(_program,
@@ -1075,15 +1081,15 @@ diagnostics.
 int run(
     int                _argc,
     const char* const* _argv,
-    const DContext&     _context
+    const DContext&    _context
 )
 {
     kit::DProgram program(PROGRAM,
-                         VPARSE_VERSION,
-                         DESCRIPTION,
-                         FLAGS);
+                          VPARSE_VERSION,
+                          DESCRIPTION,
+                          FLAGS);
     DCommandLine line;
-    DContext      io = _context;
+    DContext     io = _context;
 
     (void)program.output(_context.m_out,
                          _context.m_err);

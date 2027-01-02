@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_management.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -180,6 +180,17 @@ bool tests_aggregate_queries()
     reg.disable(a);
     ok = D_ER_CHECK(reg.handler_count() == 3u) && ok;
     ok = D_ER_CHECK(reg.enabled_count() == 2u) && ok;
+
+    // an event type whose last handler is unbound has none, and a registry
+    // that merges this one gets none for it.
+    DHandlerId c = reg.bind<DEvNone>([]() {});
+    ok = D_ER_CHECK(reg.type_count() == 3u) && ok;
+    reg.unbind(c);
+    ok = D_ER_CHECK(reg.type_count() == 2u) && ok;
+
+    DEventRegistry merged;
+    merged.merge(reg);
+    ok = D_ER_CHECK(merged.type_count() == 2u) && ok;
 
     // clear removes everything.
     reg.clear();

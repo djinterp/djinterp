@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/memory/mem_source.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -275,8 +275,8 @@ public:
     }
 
     /**
-     * @brief Prepares a source over a whole array, so the size cannot disagree
-     *        with the storage.
+     * @brief Prepares a source over a whole array, which must outlive it, so
+     *        the size cannot disagree with the storage.
      *
      * @tparam Type   the array's element type.
      * @tparam Count  the array's length.
@@ -295,10 +295,10 @@ public:
     }
 
     DBufferSource(
-        const DBufferSource&
+        const DBufferSource& _other
     ) = delete;
     DBufferSource& operator=(
-        const DBufferSource&
+        const DBufferSource& _other
     ) = delete;
 
     /**
@@ -388,10 +388,10 @@ public:
     }
 
     DCountingSource(
-        const DCountingSource&
+        const DCountingSource& _other
     ) = delete;
     DCountingSource& operator=(
-        const DCountingSource&
+        const DCountingSource& _other
     ) = delete;
 
     /**

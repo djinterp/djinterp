@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./merge_sort_tests.hpp"  // corresponding header
 // std
@@ -15,8 +15,6 @@
 #include <type_traits>  // std::integral_constant
 #include <vector>       // std::vector
 
-
-// djinterp [test]
 
 NS_DJINTERP
 NS_TESTING
@@ -48,28 +46,26 @@ tests_merge_sort_traits_values()
 bool
 tests_merge_sort_traits_adaptivity()
 {
-    verdict          result;
-    std::vector<int> data;
-    std::size_t      size_index;
-    std::size_t      length;
-    std::size_t      comparisons;
+    verdict result;
 
     //   is_adaptive is a claim about cost, so it is checked as one.  On
     // ordered input every pair of runs is already in order and costs one
     // comparison; there are at most n - 1 such pairs across all the passes
     // (n/2 + n/4 + ... + 1), so the whole sort makes at most n - 1
     // comparisons - where random input costs on the order of n log n.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < BATTERY_SIZE_COUNT;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length < 2)
         {
             continue;
         }
 
-        data        = shape_ascending(length);
-        comparisons = 0;
+        std::vector<int> data        = shape_ascending(length);
+        std::size_t      comparisons = 0;
 
         merge_sort(data.begin(),
                    data.end(),
@@ -96,8 +92,8 @@ tests_merge_sort_traits_adaptivity()
 
     //   and the claim has teeth: shuffled input of the same length costs
     // more than the ordered bound
-    data        = shape_random(512);
-    comparisons = 0;
+    std::vector<int> data        = shape_random(512);
+    std::size_t      comparisons = 0;
 
     merge_sort(data.begin(),
                data.end(),

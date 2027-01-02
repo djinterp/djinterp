@@ -14,7 +14,8 @@
 * families are tabulated under WinAnsiEncoding (matching the /Encoding the
 * foundation emits); Symbol and ZapfDingbats use their own built-in encodings.
 * The Courier family is uniformly 600/1000 em and is computed rather than
-* tabulated. A glyph with no entry in a face contributes 0.
+* tabulated. A glyph with no entry in a face contributes 0. Adobe's notice for
+* its metrics is in docs/adobe_afm_license.txt, and has to go with this file.
 *
 *   Width model. The rendered width of a byte at point size S is:
 *     width = advance_per_1000em[code] * S / 1000
@@ -52,7 +53,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_metrics.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -98,10 +99,10 @@ NS_DJINTERP
 
 NS_INTERNAL
 
-    // k_helvetica_w
+    // HELVETICA_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the helvetica standard-14 face.
-    static const short k_helvetica_w[256] =
+    static const short HELVETICA_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -137,10 +138,10 @@ NS_INTERNAL
          611,  556,  556,  556,  556,  500,  556,  500   // 0xF8
     };
 
-    // k_helvetica_bold_w
+    // HELVETICA_BOLD_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the helvetica bold standard-14 face.
-    static const short k_helvetica_bold_w[256] =
+    static const short HELVETICA_BOLD_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -176,10 +177,10 @@ NS_INTERNAL
          611,  611,  611,  611,  611,  556,  611,  556   // 0xF8
     };
 
-    // k_helvetica_oblique_w
+    // HELVETICA_OBLIQUE_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the helvetica oblique standard-14 face.
-    static const short k_helvetica_oblique_w[256] =
+    static const short HELVETICA_OBLIQUE_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -215,10 +216,10 @@ NS_INTERNAL
          611,  556,  556,  556,  556,  500,  556,  500   // 0xF8
     };
 
-    // k_helvetica_bold_oblique_w
+    // HELVETICA_BOLD_OBLIQUE_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the helvetica bold oblique standard-14 face.
-    static const short k_helvetica_bold_oblique_w[256] =
+    static const short HELVETICA_BOLD_OBLIQUE_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -254,10 +255,10 @@ NS_INTERNAL
          611,  611,  611,  611,  611,  556,  611,  556   // 0xF8
     };
 
-    // k_times_roman_w
+    // TIMES_ROMAN_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the times roman standard-14 face.
-    static const short k_times_roman_w[256] =
+    static const short TIMES_ROMAN_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -293,10 +294,10 @@ NS_INTERNAL
          500,  500,  500,  500,  500,  500,  500,  500   // 0xF8
     };
 
-    // k_times_bold_w
+    // TIMES_BOLD_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the times bold standard-14 face.
-    static const short k_times_bold_w[256] =
+    static const short TIMES_BOLD_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -332,10 +333,10 @@ NS_INTERNAL
          500,  556,  556,  556,  556,  500,  556,  500   // 0xF8
     };
 
-    // k_times_italic_w
+    // TIMES_ITALIC_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the times italic standard-14 face.
-    static const short k_times_italic_w[256] =
+    static const short TIMES_ITALIC_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -371,10 +372,10 @@ NS_INTERNAL
          500,  500,  500,  500,  500,  444,  500,  444   // 0xF8
     };
 
-    // k_times_bold_italic_w
+    // TIMES_BOLD_ITALIC_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the times bold italic standard-14 face.
-    static const short k_times_bold_italic_w[256] =
+    static const short TIMES_BOLD_ITALIC_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -410,10 +411,10 @@ NS_INTERNAL
          500,  556,  556,  556,  556,  444,  500,  444   // 0xF8
     };
 
-    // k_symbol_w
+    // SYMBOL_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the symbol standard-14 face.
-    static const short k_symbol_w[256] =
+    static const short SYMBOL_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -449,10 +450,10 @@ NS_INTERNAL
          384,  384,  384,  384,  494,  494,  494,    0   // 0xF8
     };
 
-    // k_zapf_dingbats_w
+    // ZAPF_DINGBATS_WIDTHS
     //   data: WinAnsi-indexed glyph advances (per 1000 em) for
     // the zapf dingbats standard-14 face.
-    static const short k_zapf_dingbats_w[256] =
+    static const short ZAPF_DINGBATS_WIDTHS[256] =
     {
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
            0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -527,43 +528,43 @@ NS_INTERNAL
         {
             case DPdfBaseFont::helvetica:
             {
-                return k_helvetica_w;
+                return HELVETICA_WIDTHS;
             }
             case DPdfBaseFont::helvetica_bold:
             {
-                return k_helvetica_bold_w;
+                return HELVETICA_BOLD_WIDTHS;
             }
             case DPdfBaseFont::helvetica_oblique:
             {
-                return k_helvetica_oblique_w;
+                return HELVETICA_OBLIQUE_WIDTHS;
             }
             case DPdfBaseFont::helvetica_bold_oblique:
             {
-                return k_helvetica_bold_oblique_w;
+                return HELVETICA_BOLD_OBLIQUE_WIDTHS;
             }
             case DPdfBaseFont::times_roman:
             {
-                return k_times_roman_w;
+                return TIMES_ROMAN_WIDTHS;
             }
             case DPdfBaseFont::times_bold:
             {
-                return k_times_bold_w;
+                return TIMES_BOLD_WIDTHS;
             }
             case DPdfBaseFont::times_italic:
             {
-                return k_times_italic_w;
+                return TIMES_ITALIC_WIDTHS;
             }
             case DPdfBaseFont::times_bold_italic:
             {
-                return k_times_bold_italic_w;
+                return TIMES_BOLD_ITALIC_WIDTHS;
             }
             case DPdfBaseFont::symbol:
             {
-                return k_symbol_w;
+                return SYMBOL_WIDTHS;
             }
             case DPdfBaseFont::zapf_dingbats:
             {
-                return k_zapf_dingbats_w;
+                return ZAPF_DINGBATS_WIDTHS;
             }
             default:
             {
@@ -840,6 +841,70 @@ NS_INTERNAL
         return;
     }
 
+    /**
+     * @brief Puts a word on the line being filled, or, where it does not fit
+     *        there, ends the line and begins the next with it; a word wider
+     *        than a line is broken over lines of its own.
+     *
+     * @param[in]     _font       the font.
+     * @param[in]     _size       the size, in points.
+     * @param[in]     _word       the word.
+     * @param[in]     _max_width  the line's width, in points.
+     * @param[in,out] _line       the line being filled.
+     * @param[in,out] _lines      the lines ended.
+     */
+    inline
+    void
+    place_word_helper(
+        DPdfBaseFont              _font,
+        DPdfUnit                  _size,
+        const std::string&        _word,
+        DPdfUnit                  _max_width,
+        std::string&              _line,
+        std::vector<std::string>& _lines
+    )
+    {
+        // a word that cannot fit on a line by itself is hard-broken
+        if (text_width(_font,
+                       _size,
+                       _word) > _max_width)
+        {
+            // flush whatever is queued before hard-breaking
+            if (!_line.empty())
+            {
+                _lines.push_back(_line);
+                _line.clear();
+            }
+
+            hard_break_helper(_font,
+                              _size,
+                              _word,
+                              _max_width,
+                              _lines);
+
+            return;
+        }
+
+        // candidate line is the queued text plus this word
+        const std::string candidate =
+            (_line.empty()) ? _word : (_line + " " + _word);
+
+        // it does not fit: flush the line and start anew
+        if (text_width(_font,
+                       _size,
+                       candidate) > _max_width)
+        {
+            _lines.push_back(_line);
+            _line = _word;
+        }
+        else
+        {
+            _line = candidate;
+        }
+
+        return;
+    }
+
 NS_END  // internal
 
 /**
@@ -892,42 +957,12 @@ wrap_to_width(
         std::string word = _text.substr(pos,
                                         end - pos);
 
-        // a word that cannot fit on a line by itself is hard-broken
-        if (text_width(_font,
-                       _size,
-                       word) > _max_width)
-        {
-            // flush whatever is queued before hard-breaking
-            if (!line.empty())
-            {
-                lines.push_back(line);
-                line.clear();
-            }
-
-            internal::hard_break_helper(_font,
-                                        _size,
-                                        word,
-                                        _max_width,
-                                        lines);
-        }
-        else
-        {
-            // candidate line is the queued text plus this word
-            std::string candidate = line.empty() ? word : (line + " " + word);
-
-            if (text_width(_font,
-                           _size,
-                           candidate) > _max_width)
-            {
-                // does not fit - flush the line and start anew
-                lines.push_back(line);
-                line = word;
-            }
-            else
-            {
-                line = candidate;
-            }
-        }
+        internal::place_word_helper(_font,
+                                    _size,
+                                    word,
+                                    _max_width,
+                                    line,
+                                    lines);
 
         // a newline break flushes the current line immediately
         if ( (br == nl) &&

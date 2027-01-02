@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "runtime_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. The aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 3.  The aggregate snapshot
+//==============================================================================
 //   DRuntimeContainerClass restates the axis for one type in five members.
 // It introduces no new detection, so the tests here are about WIRING - that
 // each member is fed from the trait it claims to restate, and that no two
@@ -40,7 +41,8 @@ tests_runtime_container_class_signals
   - note the aggregate exposes no member for the reserve probe, so
     requires_runtime disjoins a signal that cannot be read back out
 */
-bool tests_runtime_container_class_signals()
+bool
+tests_runtime_container_class_signals()
 {
     bool ok = true;
 
@@ -70,14 +72,14 @@ bool tests_runtime_container_class_signals()
     D_RT_CHECK(DRuntimeContainerClass<rt_array>::has_allocator  == false);
 
     // the two are independent, in both directions
-    D_RT_CHECK(   ( DRuntimeContainerClass<DRtShaped>::is_container_shape
-                        == true )
-               && ( DRuntimeContainerClass<DRtShaped>::has_allocator
-                        == false ));
-    D_RT_CHECK(   ( DRuntimeContainerClass<
-                        DRtAllocatorNoShape>::is_container_shape == false )
-               && ( DRuntimeContainerClass<
-                        DRtAllocatorNoShape>::has_allocator == true ));
+    D_RT_CHECK( ( DRuntimeContainerClass<DRtShaped>::is_container_shape
+                      == true ) &&
+                ( DRuntimeContainerClass<DRtShaped>::has_allocator
+                      == false ) );
+    D_RT_CHECK( ( DRuntimeContainerClass<
+                        DRtAllocatorNoShape>::is_container_shape == false ) &&
+                ( DRuntimeContainerClass<
+                        DRtAllocatorNoShape>::has_allocator == true ) );
 
     // constexpr
     D_RT_STATIC_CHECK(DRuntimeContainerClass<rt_vector>::is_container_shape);
@@ -96,7 +98,8 @@ tests_runtime_container_class_verdicts
     quadrants - which is exactly where a crossed pair would show
   - both are usable in a constant expression
 */
-bool tests_runtime_container_class_verdicts()
+bool
+tests_runtime_container_class_verdicts()
 {
     bool ok = true;
 
@@ -121,27 +124,26 @@ bool tests_runtime_container_class_verdicts()
                    == requires_runtime_storage<DRtReserve>::value);
 
     // read literally
-    D_RT_CHECK(   ( DRuntimeContainerClass<rt_vector>::is_runtime == true )
-               && ( DRuntimeContainerClass<rt_vector>::requires_runtime
-                        == true ));
-    D_RT_CHECK(   ( DRuntimeContainerClass<rt_array>::is_runtime == false )
-               && ( DRuntimeContainerClass<rt_array>::requires_runtime
-                        == false ));
+    D_RT_CHECK( ( DRuntimeContainerClass<rt_vector>::is_runtime == true ) &&
+                ( DRuntimeContainerClass<rt_vector>::requires_runtime
+                      == true ) );
+    D_RT_CHECK( ( DRuntimeContainerClass<rt_array>::is_runtime == false ) &&
+                ( DRuntimeContainerClass<rt_array>::requires_runtime
+                      == false ) );
 
     // the mixed quadrants, where a crossed pair would show
-    D_RT_CHECK(   ( DRuntimeContainerClass<DRtShaped>::is_runtime == true )
-               && ( DRuntimeContainerClass<DRtShaped>::requires_runtime
-                        == false ));
-    D_RT_CHECK(   ( DRuntimeContainerClass<
-                        DRtAllocatorNoShape>::is_runtime == false )
-               && ( DRuntimeContainerClass<
-                        DRtAllocatorNoShape>::requires_runtime == true ));
+    D_RT_CHECK( ( DRuntimeContainerClass<DRtShaped>::is_runtime == true ) &&
+                ( DRuntimeContainerClass<DRtShaped>::requires_runtime
+                      == false ) );
+    D_RT_CHECK( ( DRuntimeContainerClass<
+                        DRtAllocatorNoShape>::is_runtime == false ) &&
+                ( DRuntimeContainerClass<
+                        DRtAllocatorNoShape>::requires_runtime == true ) );
 
     // constexpr
     D_RT_STATIC_CHECK(DRuntimeContainerClass<rt_vector>::is_runtime);
     D_RT_STATIC_CHECK(DRuntimeContainerClass<rt_vector>::requires_runtime);
-    D_RT_STATIC_CHECK(
-        DRuntimeContainerClass<rt_array>::is_runtime == false);
+    D_RT_STATIC_CHECK(DRuntimeContainerClass<rt_array>::is_runtime == false);
 
     return ok;
 }
@@ -158,7 +160,8 @@ tests_runtime_container_class_life
   - it is usable in a constant expression, and names itself through
     lifetime_name
 */
-bool tests_runtime_container_class_life()
+bool
+tests_runtime_container_class_life()
 {
     bool ok = true;
 
@@ -185,35 +188,36 @@ bool tests_runtime_container_class_life()
 
     // the raw verdict, not a reduction: three verdicts collapse to
     // is_runtime == false, and life keeps them apart
-    D_RT_CHECK(   ( DRuntimeContainerClass<DRtCategoryNone>::is_runtime
-                        == DRuntimeContainerClass<rt_array>::is_runtime )
-               && ( DRuntimeContainerClass<DRtCategoryNone>::life
-                        != DRuntimeContainerClass<rt_array>::life ));
-    D_RT_CHECK(   ( DRuntimeContainerClass<
+    D_RT_CHECK( ( DRuntimeContainerClass<DRtCategoryNone>::is_runtime
+                      == DRuntimeContainerClass<rt_array>::is_runtime ) &&
+                ( DRuntimeContainerClass<DRtCategoryNone>::life
+                      != DRuntimeContainerClass<rt_array>::life ) );
+    D_RT_CHECK( ( DRuntimeContainerClass<
                         DRtCategoryCompileTimeSized>::is_runtime
-                        == DRuntimeContainerClass<rt_array>::is_runtime )
-               && ( DRuntimeContainerClass<
+                      == DRuntimeContainerClass<rt_array>::is_runtime ) &&
+                ( DRuntimeContainerClass<
                         DRtCategoryCompileTimeSized>::life
-                        != DRuntimeContainerClass<rt_array>::life ));
+                      != DRuntimeContainerClass<rt_array>::life ) );
 
     // and is_runtime is exactly is_runtime_only of it, given the shape
-    D_RT_CHECK(DRuntimeContainerClass<rt_vector>::is_runtime
-                   == (    DRuntimeContainerClass<
-                               rt_vector>::is_container_shape
-                        && is_runtime_only(
-                               DRuntimeContainerClass<rt_vector>::life) ));
-    D_RT_CHECK(DRuntimeContainerClass<rt_array>::is_runtime
-                   == (    DRuntimeContainerClass<
-                               rt_array>::is_container_shape
-                        && is_runtime_only(
-                               DRuntimeContainerClass<rt_array>::life) ));
+    D_RT_CHECK(
+        DRuntimeContainerClass<rt_vector>::is_runtime
+            == ( (DRuntimeContainerClass<
+                               rt_vector>::is_container_shape) &&
+                 (is_runtime_only(DRuntimeContainerClass<rt_vector>::life)) ));
+    D_RT_CHECK(
+        DRuntimeContainerClass<rt_array>::is_runtime
+            == ( (DRuntimeContainerClass<
+                               rt_array>::is_container_shape) &&
+                 (is_runtime_only(DRuntimeContainerClass<rt_array>::life)) ));
 
     // constexpr, and it names itself
     D_RT_STATIC_CHECK(DRuntimeContainerClass<rt_vector>::life
                           == DLifetime::runtime);
     D_RT_CHECK(rt_life_is(DRuntimeContainerClass<rt_vector>::life,
                           "runtime"));
-    D_RT_CHECK(rt_life_is(DRuntimeContainerClass<rt_array>::life, "both"));
+    D_RT_CHECK(rt_life_is(DRuntimeContainerClass<rt_array>::life,
+                          "both"));
 
     return ok;
 }
@@ -230,7 +234,8 @@ tests_runtime_container_class_agreement
   - the agreement holds where a probe is defeated by access control or by an
     argument type, so the aggregate inherits the probes' exact reach
 */
-bool tests_runtime_container_class_agreement()
+bool
+tests_runtime_container_class_agreement()
 {
     bool ok = true;
 
@@ -258,18 +263,18 @@ bool tests_runtime_container_class_agreement()
                    == container_lifetime_of<DRtCategoryRuntime>::value);
 
     // where the two umbrellas disagree
-    D_RT_CHECK(   ( DRuntimeContainerClass<
+    D_RT_CHECK( ( DRuntimeContainerClass<
                         DRtAllocatorNoShape>::is_runtime
-                        == is_runtime_container<
-                               DRtAllocatorNoShape>::value )
-               && ( DRuntimeContainerClass<
+                      == is_runtime_container<
+                               DRtAllocatorNoShape>::value )  &&
+                ( DRuntimeContainerClass<
                         DRtAllocatorNoShape>::requires_runtime
-                        == requires_runtime_storage<
-                               DRtAllocatorNoShape>::value )
-               && ( DRuntimeContainerClass<
+                      == requires_runtime_storage<
+                               DRtAllocatorNoShape>::value )  &&
+                ( DRuntimeContainerClass<
                         DRtAllocatorNoShape>::is_runtime
-                        != DRuntimeContainerClass<
-                               DRtAllocatorNoShape>::requires_runtime ));
+                      != DRuntimeContainerClass<
+                               DRtAllocatorNoShape>::requires_runtime ) );
 
     // where a probe is defeated by access control
     D_RT_CHECK(DRuntimeContainerClass<DRtSizePrivate>::is_container_shape
@@ -295,7 +300,8 @@ tests_runtime_container_class_cv_ref
   - the lifetime member likewise
   - the volatile spellings in particular
 */
-bool tests_runtime_container_class_cv_ref()
+bool
+tests_runtime_container_class_cv_ref()
 {
     bool ok = true;
 

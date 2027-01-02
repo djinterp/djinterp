@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -133,21 +133,21 @@ map_bindings(
     std::map<std::string, std::string> _values
 )
 {
-    const std::map<std::string, std::string> _owned = std::move(_values);
+    const std::map<std::string, std::string> owned = std::move(_values);
 
     return DBindingEnv(
-        [_owned](const std::string& _key) -> std::string
+        [owned](const std::string& _key) -> std::string
         {
-            std::map<std::string, std::string>::const_iterator _it =
-                _owned.find(_key);
+            std::map<std::string, std::string>::const_iterator it =
+                owned.find(_key);
 
             // an unbound name interpolates as empty, never as an error
-            if (_it == _owned.end())
+            if (it == owned.end())
             {
                 return std::string();
             }
 
-            return _it->second;
+            return it->second;
         });
 }
 
@@ -172,18 +172,18 @@ scoped_bindings(
     DBindingEnv        _outer
 )
 {
-    const std::string _prefix = _scope + ".";
+    const std::string prefix = _scope + ".";
 
     return DBindingEnv(
-        [_prefix, _inner, _outer](const std::string& _key) -> std::string
+        [prefix, _inner, _outer](const std::string& _key) -> std::string
         {
             // inside the scope: strip the prefix and ask the inner env
-            if ( (_key.size() > _prefix.size()) &&
+            if ( (_key.size() > prefix.size()) &&
                  (_key.compare(0,
-                               _prefix.size(),
-                               _prefix) == 0) )
+                               prefix.size(),
+                               prefix) == 0) )
             {
-                return _inner ? _inner(_key.substr(_prefix.size()))
+                return _inner ? _inner(_key.substr(prefix.size()))
                               : std::string();
             }
 
@@ -192,7 +192,7 @@ scoped_bindings(
 }
 
 // DSequenceEnv
-//   type: a bound sequence - how many items, and a DBindingEnv for the _i-th.
+//   type: a bound sequence - how many items, and a DBindingEnv for the i-th.
 // This is the shape a repeat element consumes.  A caller supplies it directly
 // from its own model; nothing is copied into the template.
 struct DSequenceEnv
@@ -202,7 +202,7 @@ struct DSequenceEnv
     std::function<std::size_t()> count;
 
     // at
-    //   the bindings for item _i.  Called count() times, in order.
+    //   the bindings for item i.  Called count() times, in order.
     std::function<DBindingEnv(std::size_t)> at;
 
     /**
@@ -435,14 +435,14 @@ tmpl_heading(
     const std::string& _style = std::string()
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind  = DElementKind::heading;
-    _e.level = _level;
-    _e.text  = _text;
-    _e.style = _style;
+    e.kind  = DElementKind::heading;
+    e.level = _level;
+    e.text  = _text;
+    e.style = _style;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -459,13 +459,13 @@ tmpl_paragraph(
     const std::string& _style = std::string()
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind  = DElementKind::paragraph;
-    _e.text  = _text;
-    _e.style = _style;
+    e.kind  = DElementKind::paragraph;
+    e.text  = _text;
+    e.style = _style;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -484,14 +484,14 @@ tmpl_key_value(
     const std::string& _style = std::string()
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind      = DElementKind::key_value;
-    _e.text      = _key;
-    _e.secondary = _value;
-    _e.style     = _style;
+    e.kind      = DElementKind::key_value;
+    e.text      = _key;
+    e.secondary = _value;
+    e.style     = _style;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -503,11 +503,11 @@ D_NODISCARD inline
 DTemplateElement
 tmpl_rule()
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind = DElementKind::rule;
+    e.kind = DElementKind::rule;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -522,12 +522,12 @@ tmpl_space(
     double _amount = 6.0
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind   = DElementKind::space;
-    _e.amount = _amount;
+    e.kind   = DElementKind::space;
+    e.amount = _amount;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -539,11 +539,11 @@ D_NODISCARD inline
 DTemplateElement
 tmpl_page_break()
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind = DElementKind::page_break;
+    e.kind = DElementKind::page_break;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -560,13 +560,13 @@ tmpl_list(
     const std::vector<DTemplateElement>& _items
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind     = DElementKind::list;
-    _e.ordered  = _ordered;
-    _e.children = _items;
+    e.kind     = DElementKind::list;
+    e.ordered  = _ordered;
+    e.children = _items;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -587,14 +587,14 @@ tmpl_repeat(
     const std::string&                   _scope = std::string()
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind     = DElementKind::repeat;
-    _e.sequence = _sequence;
-    _e.scope    = _scope.empty() ? _sequence : _scope;
-    _e.children = _children;
+    e.kind     = DElementKind::repeat;
+    e.sequence = _sequence;
+    e.scope    = _scope.empty() ? _sequence : _scope;
+    e.children = _children;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -615,14 +615,14 @@ tmpl_table(
     const std::string&                   _scope = std::string()
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind     = DElementKind::table;
-    _e.sequence = _sequence;
-    _e.scope    = _scope.empty() ? _sequence : _scope;
-    _e.children = _columns;
+    e.kind     = DElementKind::table;
+    e.sequence = _sequence;
+    e.scope    = _scope.empty() ? _sequence : _scope;
+    e.children = _columns;
 
-    return _e;
+    return e;
 }
 
 /**
@@ -643,17 +643,17 @@ tmpl_column(
     const std::string& _style = std::string()
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind      = DElementKind::paragraph;   // a column is not itself emitted
-    _e.text      = _header;
-    _e.secondary = _cell;
-    _e.style     = _style;
+    e.kind      = DElementKind::paragraph;   // a column is not itself emitted
+    e.text      = _header;
+    e.secondary = _cell;
+    e.style     = _style;
 
-    _e.attrs.set(doc_attr_align,
-                 align_to_string(_align));
+    e.attrs.set(doc_attr_align,
+                align_to_string(_align));
 
-    return _e;
+    return e;
 }
 
 /**
@@ -672,12 +672,12 @@ tmpl_slot(
     const std::string& _name
 )
 {
-    DTemplateElement _e;
+    DTemplateElement e;
 
-    _e.kind = DElementKind::slot;
-    _e.text = _name;
+    e.kind = DElementKind::slot;
+    e.text = _name;
 
-    return _e;
+    return e;
 }
 
 
@@ -741,11 +741,11 @@ NS_INTERNAL
         using template_type = DTextTemplate<char>;
         using view_type     = typename template_type::view_type;
 
-        const template_type _tmpl(_source);
+        const template_type tmpl(_source);
 
         // DTextTemplate hands the lookup a view, not a string: build the key
         // once per token rather than making the environment view-aware
-        return _tmpl.render(
+        return tmpl.render(
             [&_env](const view_type& _key) -> std::string
             {
                 return _env(std::string(_key.data(),
@@ -765,17 +765,17 @@ NS_INTERNAL
         const DTemplateElement& _element
     )
     {
-        DDocAttributes _attrs = _element.attrs;
+        DDocAttributes attrs = _element.attrs;
 
         // an unstyled element carries no style hint at all, rather than an
         // empty one a renderer would then try to resolve
         if (!_element.style.empty())
         {
-            _attrs.set(doc_attr_style,
-                       _element.style);
+            attrs.set(doc_attr_style,
+                      _element.style);
         }
 
-        return _attrs;
+        return attrs;
     }
 
 NS_END  // internal
@@ -820,26 +820,26 @@ NS_INTERNAL
             return;
         }
 
-        const DSequenceEnv _sequence = _context.sequences(_element.sequence);
+        const DSequenceEnv sequence = _context.sequences(_element.sequence);
 
-        if ( (!_sequence.count) ||
-             (!_sequence.at) )
+        if ( (!sequence.count) ||
+             (!sequence.at) )
         {
             return;
         }
 
-        const std::size_t _n = _sequence.count();
+        const std::size_t n = sequence.count();
 
-        for (std::size_t _i = 0; _i < _n; ++_i)
+        for (std::size_t i = 0; i < n; ++i)
         {
-            DTemplateContext _inner = _context;
+            DTemplateContext inner = _context;
 
-            _inner.values = scoped_bindings(_element.scope,
-                                            _sequence.at(_i),
-                                            _context.values);
+            inner.values = scoped_bindings(_element.scope,
+                                           sequence.at(i),
+                                           _context.values);
 
             render_elements(_element.children,
-                            _inner,
+                            inner,
                             _renderer);
         }
 
@@ -865,14 +865,14 @@ NS_INTERNAL
     {
         _renderer.begin_table(_element.attrs);
 
-        for (std::size_t _c = 0; _c < _element.children.size(); ++_c)
+        for (std::size_t c = 0; c < _element.children.size(); ++c)
         {
-            const DTemplateElement& _col = _element.children[_c];
+            const DTemplateElement& col = _element.children[c];
 
             _renderer.table_column(
-                          internal::interpolate_helper(_col.text,
+                          internal::interpolate_helper(col.text,
                                                        _context.values),
-                          internal::element_attrs_helper(_col));
+                          internal::element_attrs_helper(col));
         }
 
         // rows come from the sequence; a template with no sequence is a
@@ -880,32 +880,32 @@ NS_INTERNAL
         if ( (_context.sequences) &&
              (!_element.sequence.empty()) )
         {
-            const DSequenceEnv _sequence =
+            const DSequenceEnv sequence =
                 _context.sequences(_element.sequence);
 
-            if ( (_sequence.count) &&
-                 (_sequence.at) )
+            if ( (sequence.count) &&
+                 (sequence.at) )
             {
-                const std::size_t _n = _sequence.count();
+                const std::size_t n = sequence.count();
 
-                for (std::size_t _i = 0; _i < _n; ++_i)
+                for (std::size_t i = 0; i < n; ++i)
                 {
-                    const DBindingEnv _row = scoped_bindings(_element.scope,
-                                                             _sequence.at(_i),
-                                                             _context.values);
+                    const DBindingEnv row = scoped_bindings(_element.scope,
+                                                            sequence.at(i),
+                                                            _context.values);
 
                     _renderer.begin_row(DDocAttributes());
 
-                    for (std::size_t _c = 0;
-                         _c < _element.children.size();
-                         ++_c)
+                    for (std::size_t c = 0;
+                         c < _element.children.size();
+                         ++c)
                     {
-                        const DTemplateElement& _col = _element.children[_c];
+                        const DTemplateElement& col = _element.children[c];
 
                         _renderer.cell(internal::interpolate_helper(
-                                                     _col.secondary,
-                                                     _row),
-                                       internal::element_attrs_helper(_col));
+                                                     col.secondary,
+                                                     row),
+                                       internal::element_attrs_helper(col));
                     }
 
                     _renderer.end_row();
@@ -963,13 +963,13 @@ NS_INTERNAL
         _renderer.begin_list(_element.ordered,
                              internal::element_attrs_helper(_element));
 
-        for (std::size_t _k = 0; _k < _element.children.size(); ++_k)
+        for (std::size_t k = 0; k < _element.children.size(); ++k)
         {
-            const DTemplateElement& _item = _element.children[_k];
+            const DTemplateElement& item = _element.children[k];
 
-            _renderer.list_item(internal::interpolate_helper(_item.text,
+            _renderer.list_item(internal::interpolate_helper(item.text,
                                                              _context.values),
-                                internal::element_attrs_helper(_item));
+                                internal::element_attrs_helper(item));
         }
 
         _renderer.end_list();
@@ -1021,20 +1021,21 @@ render_elements(
     DDocumentRenderer&                   _renderer
 )
 {
-    for (std::size_t _i = 0; _i < _elements.size(); ++_i)
+    // a dispatch, one call a kind of element: past 100 lines by its kinds alone
+    for (std::size_t i = 0; i < _elements.size(); ++i)
     {
-        const DTemplateElement& _e     = _elements[_i];
-        const DDocAttributes    _attrs =
-            internal::element_attrs_helper(_e);
+        const DTemplateElement& e     = _elements[i];
+        const DDocAttributes    attrs =
+            internal::element_attrs_helper(e);
 
-        switch (_e.kind)
+        switch (e.kind)
         {
             case DElementKind::heading:
             {
-                _renderer.heading(_e.level,
-                                  internal::interpolate_helper(_e.text,
+                _renderer.heading(e.level,
+                                  internal::interpolate_helper(e.text,
                                                                _context.values),
-                                  _attrs);
+                                  attrs);
 
                 break;
             }
@@ -1042,16 +1043,16 @@ render_elements(
             case DElementKind::paragraph:
             {
                 _renderer.paragraph(internal::interpolate_helper(
-                                                  _e.text,
+                                                  e.text,
                                                   _context.values),
-                                    _attrs);
+                                    attrs);
 
                 break;
             }
 
             case DElementKind::key_value:
             {
-                internal::render_key_value_helper(_e,
+                internal::render_key_value_helper(e,
                                                   _context,
                                                   _renderer);
 
@@ -1060,15 +1061,15 @@ render_elements(
 
             case DElementKind::rule:
             {
-                _renderer.rule(_attrs);
+                _renderer.rule(attrs);
 
                 break;
             }
 
             case DElementKind::space:
             {
-                _renderer.vertical_space(_e.amount,
-                                         _attrs);
+                _renderer.vertical_space(e.amount,
+                                         attrs);
 
                 break;
             }
@@ -1082,7 +1083,7 @@ render_elements(
 
             case DElementKind::list:
             {
-                internal::render_list_helper(_e,
+                internal::render_list_helper(e,
                                              _context,
                                              _renderer);
 
@@ -1091,7 +1092,7 @@ render_elements(
 
             case DElementKind::table:
             {
-                internal::render_table_helper(_e,
+                internal::render_table_helper(e,
                                               _context,
                                               _renderer);
 
@@ -1100,7 +1101,7 @@ render_elements(
 
             case DElementKind::repeat:
             {
-                internal::render_repeat_helper(_e,
+                internal::render_repeat_helper(e,
                                                _context,
                                                _renderer);
 
@@ -1109,7 +1110,7 @@ render_elements(
 
             case DElementKind::slot:
             {
-                internal::render_slot_helper(_e,
+                internal::render_slot_helper(e,
                                              _context,
                                              _renderer);
 
@@ -1125,9 +1126,9 @@ render_elements(
  * @brief Renders a whole template as a document that stands alone, the frame
  *        opened and closed around it.
  *
- * @note For example: DHtmlDocumentRenderer _r; DTemplateContext _ctx;
- *       _ctx.values = map_bindings({{"title", "Nightly"}});
- *       render_template(_skeleton, _ctx, _r);
+ * @note For example: DHtmlDocumentRenderer r; DTemplateContext ctx;
+ *       ctx.values = map_bindings({{"title", "Nightly"}});
+ *       render_template(skeleton, ctx, r);
  *
  * @param[in]     _template  the template.
  * @param[in]     _context   the context.

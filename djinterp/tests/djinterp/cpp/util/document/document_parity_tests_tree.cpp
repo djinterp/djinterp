@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests_tree.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "document_parity_tests.hpp"  // the suite's entry points, DTest's face
@@ -95,7 +95,8 @@ static const char* const d_tests_doc_w_names[] =
 static const char* const d_tests_doc_w_texts[] =
 {
     "", "hi", "a & b", "<tag>", "\"q\"", "x > y", "two\nlines", "]]>", "--",
-    "'s'", "&amp;"
+    "'s'", "&amp;", "a\tb\r\nc", "\x01\x1F\x7F", "Caf\xE9 \xE2\x82",
+    "\xEF\xBF\xBE\xEF\xBF\xBC", "\xED\xA0\x80\xF0\x9F\x98\x80"
 };
 
 static const int d_tests_doc_w_kinds[] =
@@ -310,7 +311,7 @@ d_tests_doc_w_read(
 {
     std::FILE*  file = d_file_open_stream(_path.c_str(), "rb");
     std::string bytes;
-    char        buffer[512];
+    char        buffer[512];  // filled before it is read
     std::size_t got = 0;
 
     if (file == NULL)

@@ -23,15 +23,13 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/binary/decode_tests.hpp
 * link(s):   TBA
-* author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_DECODE_TESTS_
 #define DJINTERP_BINARY_DECODE_TESTS_ 1
 
-// std
-#include <cstddef>  // std::size_t
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // re_std
@@ -61,7 +59,11 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -85,7 +87,10 @@ struct DRtLeaf
         : m_payload(0)
     {}
 
-    explicit DRtLeaf(re_std::uint32_t _p)
+    explicit
+    DRtLeaf(
+        re_std::uint32_t _p
+    )
         : m_payload(_p)
     {}
 
@@ -109,7 +114,8 @@ struct DRtLeaf
     {
         DByte _b[4] = {0, 0, 0, 0};
 
-        if (!_reader.take(_b, 4))
+        if (!_reader.take(_b,
+                          4))
         {
             return decode_failure<DRtLeaf>();
         }
@@ -168,46 +174,85 @@ enum class DDecEnumU16 : re_std::uint16_t
 // ===========================================================================
 
 // 2.   DByteReader (construction, observation, consumption) + get_uint_be
-bool tests_decode_reader_construction();
-bool tests_decode_reader_take();
-bool tests_decode_reader_sticky_bad();
-bool tests_decode_get_uint_be();
+bool
+tests_decode_reader_construction();
+
+bool
+tests_decode_reader_take();
+
+bool
+tests_decode_reader_sticky_bad();
+
+bool
+tests_decode_get_uint_be();
 
 // 3.   DDecodeResult + decode_success / decode_failure
 // 4.   member-decode detection (has_member_decode)
-bool tests_decode_result_type();
-bool tests_decode_success_failure();
-bool tests_decode_has_member_decode();
+bool
+tests_decode_result_type();
+
+bool
+tests_decode_success_failure();
+
+bool
+tests_decode_has_member_decode();
 
 // 5.   fixed-width readers  /  6. dec_tau leaf families
-bool tests_decode_bool();
-bool tests_decode_unsigned_integrals();
-bool tests_decode_signed_integrals();
-bool tests_decode_enums();
-bool tests_decode_floating();
-bool tests_decode_member_surface();
-bool tests_decode_failure_paths();
-bool tests_decode_byte_string_convenience();
+bool
+tests_decode_bool();
+
+bool
+tests_decode_unsigned_integrals();
+
+bool
+tests_decode_signed_integrals();
+
+bool
+tests_decode_enums();
+
+bool
+tests_decode_floating();
+
+bool
+tests_decode_member_surface();
+
+bool
+tests_decode_failure_paths();
+
+bool
+tests_decode_byte_string_convenience();
 
 // round trip: encode.hpp <-> decode.hpp (identity through the medium)
-bool tests_decode_roundtrip_integrals();
-bool tests_decode_roundtrip_floating();
-bool tests_decode_roundtrip_bool_enum();
-bool tests_decode_roundtrip_member();
+bool
+tests_decode_roundtrip_integrals();
+
+bool
+tests_decode_roundtrip_floating();
+
+bool
+tests_decode_roundtrip_bool_enum();
+
+bool
+tests_decode_roundtrip_member();
 
 // 7.   leaf-decodability trait (is_leaf_decodable + _v)
-bool tests_decode_is_leaf_decodable();
-bool tests_decode_is_leaf_decodable_v();
+bool
+tests_decode_is_leaf_decodable();
+
+bool
+tests_decode_is_leaf_decodable_v();
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::DModuleSpec decode_spec()
+::djinterp::test::DModuleSpec
+decode_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
+
     return dt::DModuleSpec{
         "decode",
         "Unit tests for decode.hpp - the fixed big-endian leaf decoder "
@@ -221,7 +266,7 @@ inline
         "convenience, the encode/decode round trip, and the is_leaf_decodable "
         "surface.",
         {
-            // - I. the reader
+            // - 1. the reader
             //   ------------------------------------------------------
             dt::DBlockSpec{
                 "reader",
@@ -253,7 +298,7 @@ inline
                       &tk::tests_decode_get_uint_be },
                 } },
 
-            // - II. the result type
+            // - 2. the result type
             //   ------------------------------------------------
             dt::DBlockSpec{
                 "result",
@@ -278,7 +323,7 @@ inline
                       &tk::tests_decode_has_member_decode },
                 } },
 
-            // - III. the leaf families
+            // - 3. the leaf families
             //   ---------------------------------------------
             dt::DBlockSpec{ "leaves",
                             "The five leaf families dec_tau reads (member, "
@@ -324,7 +369,7 @@ inline
                                   &tk::tests_decode_byte_string_convenience },
                             } },
 
-            // - IV. the round trip
+            // - 4. the round trip
             //   -------------------------------------------------
             dt::DBlockSpec{ "roundtrip",
                             "The encode/decode identity: a value encoded by "
@@ -351,7 +396,7 @@ inline
                                   &tk::tests_decode_roundtrip_member },
                             } },
 
-            // - V. leaf-decodability trait
+            // - 5. leaf-decodability trait
             //   -----------------------------------------
             dt::DBlockSpec{ "decodability",
                             "is_leaf_decodable: the trait (and its _v "

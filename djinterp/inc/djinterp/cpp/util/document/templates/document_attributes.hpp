@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -191,10 +191,10 @@ align_to_string(
 {
     switch (_align)
     {
-        case DTextAlignment::left:    { return "left";    }
-        case DTextAlignment::center:  { return "center";  }
-        case DTextAlignment::right:   { return "right";   }
-        case DTextAlignment::justify: { return "justify"; }
+        case DTextAlignment::left:    return "left";
+        case DTextAlignment::center:  return "center";
+        case DTextAlignment::right:   return "right";
+        case DTextAlignment::justify: return "justify";
     }
 
     return "left";
@@ -286,15 +286,15 @@ attr_or(
     const std::string&    _fallback = std::string()
 )
 {
-    const std::string* _p = _attrs.find(_key);
+    const std::string* p = _attrs.find(_key);
 
     // an absent hint yields the caller's fallback, never throws
-    if (_p == D_NULLPTR)
+    if (p == D_NULLPTR)
     {
         return _fallback;
     }
 
-    return *_p;
+    return *p;
 }
 
 /**
@@ -316,36 +316,36 @@ attr_flag(
     bool                  _fallback = false
 )
 {
-    const std::string* _p = _attrs.find(_key);
+    const std::string* p = _attrs.find(_key);
 
     // an absent flag keeps the caller's default
-    if (_p == D_NULLPTR)
+    if (p == D_NULLPTR)
     {
         return _fallback;
     }
 
     // an empty value is treated as unset
-    if (_p->empty())
+    if (p->empty())
     {
         return _fallback;
     }
 
-    const char _c = (*_p)[0];
+    const char c = (*p)[0];
 
     // "on" is read by its first two letters, so "off" is false
-    if ( (_c == 'o') ||
-         (_c == 'O') )
+    if ( (c == 'o') ||
+         (c == 'O') )
     {
-        return ( (_p->size() > std::size_t(1)) &&
-                 ( ((*_p)[1] == 'n') ||
-                   ((*_p)[1] == 'N') ) );
+        return ( (p->size() > std::size_t(1)) &&
+                 ( ((*p)[1] == 'n') ||
+                   ((*p)[1] == 'N') ) );
     }
 
-    return ( (_c == 't')  ||
-             (_c == 'T')  ||
-             (_c == '1')  ||
-             (_c == 'y')  ||
-             (_c == 'Y') );
+    return ( (c == 't')  ||
+             (c == 'T')  ||
+             (c == '1')  ||
+             (c == 'y')  ||
+             (c == 'Y') );
 }
 
 /**
@@ -362,15 +362,15 @@ attr_align(
     DTextAlignment        _fallback = DTextAlignment::left
 )
 {
-    const std::string* _p = _attrs.find(doc_attr_align);
+    const std::string* p = _attrs.find(doc_attr_align);
 
     // no alignment hint: keep the caller's default
-    if (_p == D_NULLPTR)
+    if (p == D_NULLPTR)
     {
         return _fallback;
     }
 
-    return align_from_string(*_p,
+    return align_from_string(*p,
                              _fallback);
 }
 

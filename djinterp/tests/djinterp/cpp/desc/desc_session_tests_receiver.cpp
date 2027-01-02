@@ -5,15 +5,16 @@
 * total, offered readings through the C core as any receiver is. It checks that
 * a dry run changes nothing, that refusals and words no lexicon had come back as
 * the C receivers' do, that an exception stops at the C boundary, and, from
-* C++11, receivers and puts as lambdas; and a DPack, held while it lives, whose
-* sense a receiver of its domain takes.
+* C++11, receivers and puts as lambdas; a DPack, held while it lives, whose
+* sense a receiver of its domain takes; and a lamp given logic forms, what its
+* pack says its sentences mean (DS99 A).
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_receiver.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -23,6 +24,7 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/desc/desc_session.hpp"  // DSession
 #include "../../../../inc/djinterp/cpp/desc/desc_en.hpp"       // english
+#include "../../../../inc/djinterp/cpp/desc/desc_logic.hpp"    // DLogicView
 // re_std
 #include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int64_t
 
@@ -368,6 +370,110 @@ const char* const SLED_PACK =
     "whoa = The sled is heavy.\n"
     "whoa.familiar = The sled's heavy.\n";
 
+const char* const LAMP_PACK =
+    "pack test.lamp\n"
+    "version 1\n"
+    "language en\n"
+    "ir 0\n"
+    "== lexicon\n"
+    "noun lamp\n"
+    "noun light sense=lamp\n"
+    "verb shine frame=at>at\n"
+    "verb dim frame=obj?\n"
+    "== messages\n"
+    "can-say = I say how bright the lamp is.\n"
+    "more = I take no '%s'.\n"
+    "== logic\n"
+    "kind lamp own : a lamp\n"
+    "kind level number : 3\n"
+    "fact shines : <lamp> shines at <level>\n"
+    "do dim : dim [<lamp>]\n"
+    "refuse can-say question\n"
+    "refuse more more\n";
+
+// DLamp
+//   class: a lamp that shines at a level, given logic forms: it dims when told,
+// and answers whether it shines at a level.
+class DLamp : public DReceiver
+{
+public:
+    /**
+     * @brief A lamp shining at 3.
+     *
+     * @param[in] _logic  what its pack says its sentences mean.
+     */
+    explicit
+    DLamp(
+        const DLogicView& _logic
+    )
+        : DReceiver("lamp", "test.lamp"),
+          m_logic(_logic),
+          m_level("3"),
+          m_seen()
+    {
+        set_logic(_logic.core());
+    }
+
+    /**
+     * @brief The last form it was given, written.
+     *
+     * @return the form; "" before any.
+     */
+    const std::string&
+    seen() const
+    {
+        return m_seen;
+    }
+
+protected:
+    /**
+     * @brief Takes every form; one that dims puts it at 2.
+     *
+     * @param[in,out] _session  the session.
+     * @param[in]     _form     the logic form.
+     * @param[in]     _dry      true when only asked whether it would.
+     * @param[in,out] _reply    its reply.
+     * @return DStatus::ok.
+     */
+    DStatus::value
+    accept(
+        DSessionView& _session,
+        const DTerm&  _form,
+        bool          _dry,
+        DReply&       _reply
+    ) D_OVERRIDE
+    {
+        const DTerm what = _form.item(1);
+
+        // only asked
+        if (_dry)
+        {
+            return DStatus::ok;
+        }
+
+        m_seen  = _form.write();
+        m_level = what.is("dim") ? std::string("2") : m_level;
+
+        // whether it shines at a level
+        if (_form.is("question"))
+        {
+            (void)_reply.say(m_logic.answer(
+                _session,
+                what,
+                DLogicView::stands(_session,
+                                   what.item(2),
+                                   _session.term(m_level).number())));
+        }
+
+        return DStatus::ok;
+    }
+
+private:
+    DLogicView  m_logic;
+    std::string m_level;
+    std::string m_seen;
+};
+
 /**
  * @brief A sentence read and offered to a receiver.
  *
@@ -393,6 +499,39 @@ offered(
     }
 
     return report.status();
+}
+
+/**
+ * @brief What a session puts for a text said to a receiver, a line each.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _text      the text.
+ * @param[in,out] _receiver  the receiver.
+ * @return the lines, a newline between.
+ */
+std::string
+ran(
+    DSession&          _session,
+    const std::string& _text,
+    DReceiver&         _receiver
+)
+{
+    std::vector<std::string> lines;
+    std::string              all;
+
+    (void)_session.run(_text,
+                       _receiver,
+                       DStyle(),
+                       lines);
+
+    // each line, after the first on its own
+    for (std::size_t i = 0; i < lines.size(); ++i)
+    {
+        all += (i != 0u) ? "\n" : "";
+        all += lines[i];
+    }
+
+    return all;
 }
 
 /**
@@ -813,6 +952,137 @@ d_tests_desc_receiver_pack(
     return;
 }
 
+/*
+d_tests_desc_receiver_logic
+  A receiver given logic forms, and what its pack says its sentences mean
+(desc_logic.hpp; DS99 A).
+  Tests the following:
+  - a receiver given one form for each way to say a thing
+  - forms and the sentences that say them
+*/
+static void
+d_tests_desc_receiver_logic(
+    struct dj_test_suite* _suite
+)
+{
+    DSession       session(english());
+    DPack          pack(session,
+                        LAMP_PACK);
+    DLogicView     logic(pack);
+    DLogicView     none;
+    DLamp          lamp(logic);
+    std::string    why    = "unset";
+    DStatus::value status = DStatus::bad_argument;
+
+    (void)d_test_suite_test(_suite,
+                            "a receiver given one form for each way to say a "
+                            "thing");
+    check_text(_suite,
+               "the pack held",
+               pack.why(),
+               "");
+    D_TEST_CHECK(_suite,
+                 ( (logic.valid())                     &&
+                   (lamp.logic() == logic.core())      &&
+                   (logic.check(session,
+                                &why) == DStatus::ok)  &&
+                   (why.empty()) ));
+    check_text(_suite,
+               "whether it shines at a level",
+               ran(session,
+                   "does the lamp shine at 3?",
+                   lamp),
+               "Yes, the lamp shines at 3.");
+    check_text(_suite,
+               "the form it was given",
+               lamp.seen(),
+               "(question (shines (the lamp) 3))");
+    check_text(_suite,
+               "dimmed, said otherwise",
+               ran(session,
+                   "please dim the light. does it shine at 3?",
+                   lamp),
+               "No, the lamp does not shine at 3.");
+    check_text(_suite,
+               "refused, not told",
+               ran(session,
+                   "dim the lamp slowly",
+                   lamp),
+               "I take no 'slowly'.");
+    D_TEST_CHECK(_suite,
+                 ( (!session.meant())              &&
+                   (session.set_meant(true) == 0)  &&
+                   (session.meant()) ));
+    check_text(_suite,
+               "said back as what it was taken to mean",
+               ran(session,
+                   "does the light shine at 2?",
+                   lamp),
+               "(I read that as: Does the lamp shine at 2?)\n"
+               "Yes, the lamp shines at 2.");
+    lamp.set_logic(D_NULLPTR);
+    (void)ran(session,
+                   "dim it",
+                   lamp);
+    check_text(_suite,
+               "with no logic, the meaning",
+               lamp.seen(),
+               "(command (clause dim (obj (pronoun it))))");
+
+    (void)d_test_suite_test(_suite,
+                            "forms and the sentences that say them");
+
+    {
+        const DTerm meaning = session.read("dim the light").reading(0);
+        const DTerm form    = logic.form(session,
+                                         meaning,
+                                         &why,
+                                         &status);
+
+        check_text(_suite,
+                   "a meaning's form",
+                   form.write(),
+                   "(command (dim (the lamp)))");
+        D_TEST_CHECK(_suite,
+                     ( (status == DStatus::ok) &&
+                       (why.empty()) ));
+        check_text(_suite,
+                   "its one sentence",
+                   logic.say(session,
+                             form),
+                   "Dim the lamp.");
+        check_text(_suite,
+                   "in a style",
+                   logic.say(session,
+                             session.term("(question (shines (the lamp) 3))"),
+                             DStyle()),
+                   "Does the lamp shine at 3?");
+        check_text(_suite,
+                   "the sentence's meaning",
+                   logic.meaning(session,
+                                 form).write(),
+                   "(command (clause dim (obj (np lamp (det the)))))");
+        D_TEST_CHECK(_suite,
+                     ( (!logic.form(session,
+                                    session.read("is the lamp a light?")
+                                        .reading(0),
+                                    &why,
+                                    &status).valid())  &&
+                       (status == DStatus::refused)    &&
+                       (why == "I say how bright the lamp is.") ));
+        D_TEST_CHECK(_suite,
+                     ( (!none.valid())                &&
+                       (!none.form(session,
+                                   meaning).valid())  &&
+                       (none.say(session,
+                                 form).empty())       &&
+                       (none.check(session) ==
+                        DStatus::bad_argument) ));
+    }
+
+    return;
+}
+
 
 //==============================================================================
 // 4.  THE SECTION
@@ -825,6 +1095,7 @@ d_tests_desc_receiver
   - d_tests_desc_receiver_tally
   - d_tests_desc_receiver_lambdas
   - d_tests_desc_receiver_pack
+  - d_tests_desc_receiver_logic
 */
 void
 d_tests_desc_receiver(
@@ -836,6 +1107,7 @@ d_tests_desc_receiver(
     d_tests_desc_receiver_tally(_suite);
     d_tests_desc_receiver_lambdas(_suite);
     d_tests_desc_receiver_pack(_suite);
+    d_tests_desc_receiver_logic(_suite);
 
     return;
 }

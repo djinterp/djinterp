@@ -19,6 +19,14 @@
 # lemma CATEGORY FORM[, ...] : CONDITION... => ACTION...
 #                                  the same, the other way: from a form to
 #                                  the lemma it would come from
+# other CATEGORY FORM[, ...] : CONDITION... => ACTION...
+#                                  a form's other spelling, where a language
+#                                  spells it two ways (DS173 A: French's
+#                                  "paye" for "paie"), written where a style
+#                                  asks for it, read whatever it asks; a form
+#                                  none of whose other rules hold is made by
+#                                  its own, and as=FORM makes FORM's other
+#                                  spelling where it has one
 #
 # conditions: ends=X|Y (letters, a class as [C]), !ends=..., in=LIST,
 # !in=LIST, size>N, size>=N, size<N (in letters), flag=NAME|NAME (the

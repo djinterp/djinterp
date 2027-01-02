@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_command_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // corresponding header
 // std
@@ -632,7 +632,7 @@ d_internal_command_adopt(
     struct dj_arg_command* _subcommand
 )
 {
-    const char* const clash = d_arg_internal_subcommand_clash(
+    const char* const clash  = d_arg_internal_subcommand_clash(
                                   _subcommand,
                                   (d_arg_command_is_option_group(_command))
                                   ? d_arg_internal_fallthrough_parent(_command)

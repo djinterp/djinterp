@@ -1,10 +1,11 @@
 ;*******************************************************************************
 ; djinterp [abnf][desc]                                           desc_pack.abnf
 ;
-; A pack: a module's words, constructions, sentences and corpus, which a
-; session loads while it runs and may unload (desc_pack.h,
-; d_desc_pack_load), under a header that says what it is. desc's parser
-; plan, section 6, says what a pack is for; this says what one MUST be.
+; A pack: a module's words, constructions, sentences, corpus and what its
+; sentences mean, which a session loads while it runs and may unload
+; (desc_pack.h, d_desc_pack_load), under a header that says what it is.
+; desc's parser plan, section 6, says what a pack is for; this says what one
+; MUST be.
 ;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
 ; values are Unicode code points: the file is UTF-8.
 ;   The header. "pack NAME" first: the pack's name, which is the domain of
@@ -18,11 +19,11 @@
 ; "checked DIGEST", written by desc_pack: the digest of the set of grammars
 ; it was checked in, which a session that holds that set trusts
 ; (desc_pack.h).
-;   The parts. Each "== lexicon", "== grammar", "== messages" or "==
-; corpus", once, then that part's lines, up to the next part's line or the
-; end: a part is a file of its own, which MUST match its own spec, read on
-; its own: desc_lex.abnf, desc_gram.abnf, desc_msg.abnf or
-; desc_corpus.abnf. So no line of a part begins with "==".
+;   The parts. Each "== lexicon", "== grammar", "== messages", "==
+; corpus" or "== logic", once, then that part's lines, up to the next part's
+; line or the end: a part is a file of its own, which MUST match its own
+; spec, read on its own: desc_lex.abnf, desc_gram.abnf, desc_msg.abnf,
+; desc_corpus.abnf or desc_logic.abnf. So no line of a part begins with "==".
 ;   Two forms. A pack a session loads holds its parts (pack-file). A pack
 ; kept in desc's tree, res/desc/<tag>/<name>.pack, may name a part's file
 ; instead, beside it, "lexicon container.stack.lex" (pack-source); the pack
@@ -37,7 +38,7 @@
 ; path:      /res/abnf/desc/desc_pack.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-;                                                            revised: 2026.12.11
+;                                                            revised: 2026.12.27
 ;*******************************************************************************
 
 pack-source  = pack-file
@@ -66,7 +67,8 @@ lang-tag     = 2*3LCALPHA *( "-" 1*8( ALPHA / DIGIT ) )
 pack-part    = %s"==" 1*WSP pack-what line-end *pack-line
 pack-named   = pack-what 1*WSP pack-name "." pack-kind line-end
 pack-what    = %s"lexicon" / %s"grammar" / %s"messages" / %s"corpus"
-pack-kind    = %s"lex" / %s"gram" / %s"msg" / %s"corpus"
+             / %s"logic"
+pack-kind    = %s"lex" / %s"gram" / %s"msg" / %s"corpus" / %s"logic"
 
 ; a line of a part: any line that does not begin with "=="
 pack-line    = eol / pack-first *char eol / "=" [ pack-first *char ] eol

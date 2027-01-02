@@ -3,21 +3,20 @@
 *
 * Tests of SSH channels, of a channel as a net.h connection, and of the
 * known_hosts files a host's key is judged by.
-*   Each channel test runs a real session - options, connect, authenticate - over
-* the toy SSH engine of net_tests_ssh_toy.h, which needs no SSH library and
-* no server: a channel reads what the test scripted and keeps what it is
-* sent, and each engine failure is placed exactly where a test asks for it.
-* The channel tests hold the engine to its promises and check what a failed
-* channel keeps; the view tests reach the channel only through its base, as
-* code written for a socket would. Each test returns true when every
-* assertion held.
+*   Each channel test runs a real session - options, connect, authenticate -
+* over the toy SSH engine of net_tests_ssh_toy.h, which needs no SSH library and
+* no server: a channel reads what the test scripted and keeps what it is sent,
+* and each engine failure is placed exactly where a test asks for it. The
+* channel tests hold the engine to its promises and check what a failed channel
+* keeps; the view tests reach the channel only through its base, as code written
+* for a socket would. Each test returns true when every assertion held.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

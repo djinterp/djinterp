@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/constexpr_iterator_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -60,8 +60,6 @@ TABLE OF CONTENTS
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-
-// std
 // djinterp
 #include "../../djinterp.hpp"               // framework root
 #include "./constexpr_iterator_traits.hpp"  // has_constexpr_begin_method,

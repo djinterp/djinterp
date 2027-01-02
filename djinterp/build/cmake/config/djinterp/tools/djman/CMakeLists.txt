@@ -18,12 +18,12 @@
 # path:      /build/cmake/config/djinterp/tools/djman/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-#                                                            revised: 2026.12.20
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
 project(djman
-    VERSION     0.9.0
+    VERSION     1.0.0
     DESCRIPTION "A program's manual page from its help description and prose"
     LANGUAGES   C)
 

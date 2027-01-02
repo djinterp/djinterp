@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/sync/lock_policy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "lock_policy.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
@@ -210,10 +210,10 @@ struct DNoOpGuard
     {}
 
     DNoOpGuard(
-        const DNoOpGuard&
+        const DNoOpGuard& _other
     ) D_DELETE;
     DNoOpGuard& operator=(
-        const DNoOpGuard&
+        const DNoOpGuard& _other
     ) D_DELETE;
 };
 

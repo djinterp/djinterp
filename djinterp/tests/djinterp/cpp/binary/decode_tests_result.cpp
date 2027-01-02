@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_result.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 
@@ -26,7 +26,8 @@ tests_decode_result_type
   - a false result may still carry a (default) value slot
   - the element type is preserved (DDecodeResult<double> holds a double)
 */
-bool tests_decode_result_type()
+bool
+tests_decode_result_type()
 {
     DDecodeResult<int> _ok{ true, 42 };
     D_DE_CHECK(_ok.m_ok);
@@ -53,7 +54,8 @@ tests_decode_success_failure
   - decode_success moves a movable custom value into place
   - decode_failure yields ok = false with a default-constructed value
 */
-bool tests_decode_success_failure()
+bool
+tests_decode_success_failure()
 {
     // basic success
     DDecodeResult<int> _s = decode_success(7);
@@ -93,7 +95,8 @@ tests_decode_has_member_decode
     check, not merely the name check)
   - it is false for a fundamental type
 */
-bool tests_decode_has_member_decode()
+bool
+tests_decode_has_member_decode()
 {
     D_DE_CHECK(has_member_decode<DRtLeaf>::value);
 

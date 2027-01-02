@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/document/table_model_render.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/table_model_render.h"  // corresponding header
 // std
@@ -181,7 +181,7 @@ d_internal_doc_tm_span(
     size_t                     _span
 )
 {
-    char number[D_INTERNAL_DOC_TM_NUMBER];  // filled when the span counts
+    char number[D_INTERNAL_DOC_TM_NUMBER];  // filled before it is read
 
     if ( (!_tm->ok) ||
          (_span <= 1u) )
@@ -279,7 +279,7 @@ d_internal_doc_tm_owner(
     size_t                           _col
 )
 {
-    struct dj_doc_cover cover;  // filled below
+    struct dj_doc_cover cover;  // filled before it is read
 
     if (_tm->model->owner_of != NULL)
     {
@@ -455,7 +455,7 @@ d_internal_doc_tm_body_row(
     int32_t                    _row_heads
 )
 {
-    struct dj_doc_cover cover;  // filled for each position
+    struct dj_doc_cover cover;  // filled before it is read: for each position
     const char*         text   = NULL;
     size_t              length = 0u;
     size_t              c      = 0u;
@@ -559,7 +559,7 @@ d_doc_render_table_model(
 {
     const struct dj_doc_table_render_options defaults =
         d_doc_table_render_options_init();
-    struct dj_internal_doc_tm tm;  // filled below
+    struct dj_internal_doc_tm tm;  // filled before it is read
     int32_t                  row_heads = 0;
     size_t                   l         = 0u;
     size_t                   r         = 0u;

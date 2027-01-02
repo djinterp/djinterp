@@ -18,10 +18,9 @@
 * after expansion through ::expanded_t, must be a DOption<...> by
 * is_option_v. A multi-expander, a type exposing ::expanded_t, must expand
 * to a tuple of DOption<>s, or to an empty tuple, the right shape for a
-* passthrough marker (meta/passthrough.hpp and option_passthrough.hpp). The
-* loose is_keyed contract is retired: a custom option-like type meets
-* is_option_v, by specializing the trait or, more idiomatically, by being
-* some DOption<K, ...> specialization.
+* passthrough marker (meta/passthrough.hpp). The loose is_keyed contract is
+* retired: a custom option-like type meets is_option_v, by specializing the
+* trait or, more idiomatically, by being some DOption<K, ...> specialization.
 *
 *   It depends on option.hpp, for DOption<> and is_option_v, and on
 * util/lookup, for value_pack_unique, contains_key and find_by_key. It does
@@ -49,7 +48,7 @@
 * path:      /inc/djinterp/cpp/option/option_set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -286,12 +285,12 @@ NS_INTERNAL
         D_STATIC_ASSERT((are_all_options<First,
                         Rest...>::value),
                         "option_set: every entry (after expansion through "
-                        "::expanded_t) must be an option<...> instantiation "
+                        "::expanded_t) must be a DOption<...> instantiation "
                         "per is_option_v.  The previous structural "
                         "'is_keyed' contract is no longer accepted.  Custom "
                         "option-like types must satisfy is_option_v - see "
                         "option.hpp.  Multi-expanders must produce a "
-                        "std::tuple of option<>s (or an empty tuple for "
+                        "std::tuple of DOption<>s (or an empty tuple for "
                         "passthrough markers).");
 
         D_STATIC_ASSERT((all_same_type<typename First::key_type,
@@ -420,9 +419,7 @@ NS_INTERNAL
     // option_field
     //   trait: the runtime field type bound to an option - its first arg read
     // as field<T> (-> T); DUnit otherwise (a val_t<> schema option, a unary
-    // DOption<K>, or any non-field arg).  THE defaults / value seam: re-point
-    // at extract_default_t (option_set_compare.hpp) to source explicit
-    // defaults.
+    // DOption<K>, or any non-field arg).
     template<typename Opt,
              typename = void>
     struct option_field
@@ -599,8 +596,7 @@ public:
     /**
      * @brief Assign the field bound to Key.  Rejected for a unit slot.
      *
-     * @param[in] _value  the value; an integer is stored as long, a floating
-     *                    value as double, a string literal as a string.
+     * @param[in] _value  the value, assigned to the slot's own type.
      */
     template<auto     Key,
              typename Value>

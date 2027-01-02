@@ -12,13 +12,14 @@
 * path:      /tests/djinterp/tools/dawk/test_dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stdio.h>   // printf, snprintf
-#include <string.h>  // strlen, strcmp
+#include <stdlib.h>  // malloc, free
+#include <string.h>  // memcpy, strlen, strcmp, strstr
 
 
 static int    dj_internal_checks    = 0;
@@ -75,7 +76,7 @@ d_tests_emit(
     va_end(args);
 
     // a truncated rendering still leaves the buffer terminated
-    if ( (written > 0)                                &&
+    if ( (written > 0) &&
          ((size_t)written < (sizeof(dj_internal_out) - dj_internal_used)) )
     {
         dj_internal_used += (size_t)written;
@@ -473,7 +474,7 @@ d_tests_expect(
     }
 
     // trim the separator the loop leaves behind
-    if ( (dj_internal_used > 0)                &&
+    if ( (dj_internal_used > 0) &&
          (dj_internal_out[dj_internal_used - 1u] == ' ') )
     {
         dj_internal_out[--dj_internal_used] = '\0';
@@ -823,6 +824,124 @@ d_tests_builtins(void)
     return;
 }
 
+/**
+ * @brief Parses a text, a piece said over and over, and a text after it, and
+ *        checks what came of it.
+ *
+ * @param[in] _first    what the program begins with.
+ * @param[in] _piece    the piece.
+ * @param[in] _count    how often it is said.
+ * @param[in] _last     what the program ends with.
+ * @param[in] _refused  whether it nests too deep, and must be refused.
+ */
+static
+void
+d_tests_expect_long(
+    const char* _first,
+    const char* _piece,
+    size_t      _count,
+    const char* _last,
+    bool        _refused
+)
+{
+    const size_t first  = strlen(_first);
+    const size_t piece  = strlen(_piece);
+    const size_t last   = strlen(_last);
+    const size_t length = first + (piece * _count) + last;
+    char* const  source = malloc(length + 1u);
+
+    dj_internal_checks++;
+
+    // a program that cannot be held is no failure of the parser's
+    if (!source)
+    {
+        printf("  skipped: %zu bytes of program\n",
+               length);
+
+        return;
+    }
+
+    memcpy(source,
+           _first,
+           first);
+
+    for (size_t at = 0; at < _count; ++at)
+    {
+        memcpy(&source[first + (at * piece)],
+               _piece,
+               piece);
+    }
+
+    memcpy(&source[first + (_count * piece)],
+           _last,
+           last + 1u);
+
+    struct dj_awk_program* const program = d_awk_parse(source,
+                                                       length,
+                                                       "-");
+    const char* const            error   = d_awk_parse_error();
+    const bool                   refused = ( (!program)  &&
+                                             (error)     &&
+                                             (strstr(error,
+                                                     "nested too deep") !=
+                                              NULL) );
+
+    // a chain is read whole, however long; a nest as deep as this is refused
+    if (refused != _refused)
+    {
+        dj_internal_failed++;
+        printf("  FAIL  %s%s... %zu times: %s\n",
+               _first,
+               _piece,
+               _count,
+               (program) ? "read" : error);
+    }
+
+    d_awk_program_free(program);
+    free(source);
+
+    return;
+}
+
+/*
+d_tests_depth
+  A chain of operators takes no stack however long it is; what nests takes
+some, and is refused before there is none left.
+  Tests the following:
+  - 300,000 terms of a sum, a concatenation and an and are read and released
+  - as many parentheses, signs, subscripts, blocks, ifs and elses are refused
+  - what was read before the refusal is released
+*/
+static
+void
+d_tests_depth(void)
+{
+    const size_t count = 300000u;
+
+    printf("long and deep programs\n");
+
+    d_tests_expect_long("BEGIN { x = 1", " + 1", count, " }",
+                        false);
+    d_tests_expect_long("BEGIN { x = 1", " \"a\"", count, " }",
+                        false);
+    d_tests_expect_long("BEGIN { x = 1", " && 1", count, " }",
+                        false);
+    d_tests_expect_long("BEGIN { x = ", "(", count, "1",
+                        true);
+    d_tests_expect_long("BEGIN { x = ", "- ", count, "1 }",
+                        true);
+    d_tests_expect_long("BEGIN { x = ", "a[", count, "1",
+                        true);
+    d_tests_expect_long("BEGIN { ", "{ ", count, "",
+                        true);
+    d_tests_expect_long("BEGIN { ", "if (x) ", count, "x = 1 }",
+                        true);
+    d_tests_expect_long("BEGIN { ", "if (x) y = 1; else ", count, "x = 1 }",
+                        true);
+
+    return;
+}
+
 /*
 main
   Runs every test group and reports the aggregate result.
@@ -841,6 +960,7 @@ main(void)
     d_tests_getline();
     d_tests_lexical();
     d_tests_builtins();
+    d_tests_depth();
 
     printf("\n%d checks, %d failed\n",
            dj_internal_checks,

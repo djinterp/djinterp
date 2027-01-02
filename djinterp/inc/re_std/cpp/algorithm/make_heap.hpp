@@ -31,18 +31,16 @@
 * path:      /inc/re_std/cpp/algorithm/make_heap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  COMPATIBILITY MACROS
-    --------------------
-1.  INTERNAL: SIFT-DOWN
-    -------------------
-2.  MAKE_HEAP
-    ---------
+1.  MAKE_HEAP (COMPARATOR FORM)
+    ---------------------------
+2.  MAKE_HEAP (DEFAULT FORM)
+    ------------------------
 */
 
 #ifndef RE_STD_ALGORITHM_MAKE_HEAP_HPP
@@ -51,86 +49,27 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"                  // iter_swap
+#include "./heap_sift.hpp"                  // _heap_sift_down_, _heap_sift_up_
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../functional/less.hpp"           // less
+#include "../utility/moved.hpp"             // moved
 
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
 
 namespace re_std
 {
 
 
 //==============================================================================
-// 1.  INTERNAL: SIFT-DOWN
+// 1.  MAKE_HEAP (COMPARATOR FORM)
 //==============================================================================
 
 /**
- * @brief Sifts the element at _start down through the heap's first _length
- *        elements by _comp, until neither child is greater.
- *
- * @note    The children of index i are at 2i + 1 and 2i + 2.
- *
- * @param[in] _first   the heap's first element.
- * @param[in] _start   the index to sift.
- * @param[in] _length  the heap's length.
- * @param[in] _comp    the ordering, a strict weak order.
- */
-template<typename RandomIt,
-         typename Distance,
-         typename Compare>
-RE_STD_CONSTEXPR_CPP14
-void
-_make_heap_sift_down_(
-    RandomIt _first,
-    Distance _start,
-    Distance _length,
-    Compare  _comp
-)
-{
-    Distance parent = _start;
-    while (true)
-    {
-        Distance child = static_cast<Distance>(2 * parent + 1);
-        if (child >= _length)
-        {
-            break;
-        }
-
-        if ( ((child + 1) < _length) &&
-             _comp(*(_first + child), *(_first + child + 1)) )
-        {
-            ++child;
-        }
-
-        if (!_comp(*(_first + parent), *(_first + child)))
-        {
-            break;
-        }
-
-        re_std::iter_swap(_first + parent,
-                          _first + child);
-        parent = child;
-    }
-
-    return;
-}
-
-
-//==============================================================================
-// 2.  MAKE_HEAP
-//==============================================================================
-
-/**
- * @brief Arranges the range into a max-heap by _comp, bottom up: each non-leaf,
- *        last to first, sifted down; O(N).
+ * @brief Makes a max-heap of the range, by _comp, from the last parent up;
+ *        O(N).
  *
  * @param[in] _first  the first element.
  * @param[in] _last   one past the last element.
- * @param[in] _comp   the ordering, a strict weak order.
+ * @param[in] _comp   whether one comes before another.
  */
 template<typename RandomIt,
          typename Compare>
@@ -143,6 +82,7 @@ make_heap(
 )
 {
     typedef typename iterator_traits<RandomIt>::difference_type difference_type;
+    typedef typename iterator_traits<RandomIt>::value_type      value_type;
 
     difference_type length = _last - _first;
     if (length < 2)
@@ -150,19 +90,27 @@ make_heap(
         return;
     }
 
-    // last non-leaf is at index (length / 2) - 1
-    for (difference_type i = length / 2 - 1; i >= 0; --i)
+    for (difference_type i = length / 2; i > 0; --i)
     {
-        _make_heap_sift_down_<RandomIt, difference_type, Compare>(
-            _first, i, length, _comp);
+        value_type value = internal::moved(*(_first + (i - 1)));
+
+        _heap_sift_down_(_first,
+                         static_cast<difference_type>(i - 1),
+                         length,
+                         value,
+                         _comp);
     }
 
     return;
 }
 
+
+//==============================================================================
+// 2.  MAKE_HEAP (DEFAULT FORM)
+//==============================================================================
+
 /**
- * @brief Arranges the range into a max-heap by operator<; as above, with
- *        re_std::less<value_type>().
+ * @brief Makes a max-heap of the range, by operator<.
  *
  * @param[in] _first  the first element.
  * @param[in] _last   one past the last element.
@@ -176,6 +124,7 @@ make_heap(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type value_type;
+
     re_std::make_heap(_first,
                       _last,
                       re_std::less<value_type>());

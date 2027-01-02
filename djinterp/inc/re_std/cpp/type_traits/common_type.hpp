@@ -16,7 +16,9 @@
 *     2. Fallback (P0898R3, C++20): if the direct rule is ill-formed, try
 *        decay<decltype(false ? declval<CR<T1>>() : declval<CR<T2>>())>::type
 *        where CR<T> is `remove_reference<T>::type const&`.
-*   If neither is well-formed, no `type` member is defined.
+*     3. Told to std: if neither is well-formed, std::common_type<T1, T2> is
+*        asked, which std and programs specialize, as for chrono's durations.
+*   If that has none either, no `type` member is defined.
 *
 *   If T1 or T2 is not yet decayed, recurse: the result is
 * common_type<decay<T1>::type, decay<T2>::type>::type.
@@ -40,7 +42,8 @@
 * decltype, declval, variadic templates).
 *
 *   DEPENDENCIES:
-*   decay, remove_reference, is_same, void_t, re_std::declval.
+*   decay, remove_reference, is_same, void_t, re_std::declval, and std's
+* common_type.
 *
 * HOW TO USE
 * ----------
@@ -61,7 +64,7 @@
 * path:      /inc/re_std/cpp/type_traits/common_type.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_COMMON_TYPE_HPP
@@ -72,13 +75,16 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+
+// re_std
+// std
+#include <type_traits>  // common_type
 // re_std
 #include "./decay.hpp"             // decay
 #include "./remove_reference.hpp"  // remove_reference
 #include "./is_same.hpp"           // is_same
 #include "./void_t.hpp"            // void_t
 #include "../utility/declval.hpp"  // declval
-
 
 namespace re_std
 {
@@ -126,15 +132,25 @@ namespace re_std
                 )>::type type;
         };
 
+        // common_type_2_told_std
+        //   trait: what std's trait has for the two, both decayed: more than
+        // the rules of this one, where a program or std specialized it.
+        template<typename T1,
+                 typename T2>
+        struct common_type_2_told_std
+            : std::common_type<T1, T2>
+        {};
+
         // common_type_2_fallback
         //   trait: applies the P0898R3 fallback rule. Wraps both types
         //          as `remove_reference<T>::type const&` before the
-        //          conditional. Has `type` only when that expression
-        //          is well-formed.
+        //          conditional. Where that expression is ill-formed,
+        //          std's trait is asked.
         template<typename T1,
                  typename T2,
                  typename = void>
         struct common_type_2_fallback
+            : common_type_2_told_std<T1, T2>
         {};
 
         // common_type_2_fallback<T1, T2, void>

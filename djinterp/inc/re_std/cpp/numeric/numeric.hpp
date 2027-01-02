@@ -9,7 +9,7 @@
 *   sequence-writing folds:
 *     partial_sum (C++98), adjacent_difference (C++98).
 *   sequence generation:
-*     iota (C++11).
+*     iota (C++11), ranges::iota (C++23).
 *   number theory:
 *     gcd (C++17), lcm (C++17), midpoint (C++20).
 *   saturation arithmetic:
@@ -50,7 +50,7 @@
 * path:      /inc/re_std/cpp/numeric/numeric.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_HPP
@@ -63,6 +63,7 @@
 #include "./partial_sum.hpp"               // partial_sum
 #include "./adjacent_difference.hpp"       // adjacent_difference
 #include "./iota.hpp"                      // iota
+#include "./ranges_iota.hpp"               // ranges::iota
 #include "./gcd.hpp"                       // gcd
 #include "./lcm.hpp"                       // lcm
 #include "./midpoint.hpp"                  // midpoint, of integers, pointers

@@ -8,9 +8,11 @@
 * path:      /src/djinterp/c/functional/free.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/free.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
 
 
 /*

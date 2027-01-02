@@ -13,11 +13,14 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
+                                                             // uint32_t
 // std
 #include <string.h>  // strcmp
 
@@ -354,10 +357,9 @@ d_tests_imap_tags_refusals(
     // each prefix, taken or refused
     for (size_t i = 0u; i < count; ++i)
     {
-        const enum dj_imap_error error =
-            d_imap_tagger_init(&tagger,
-                               d_pack_text_from_cstr(
-                                   dj_internal_prefixes[i].prefix));
+        const enum dj_imap_error error = d_imap_tagger_init(
+            &tagger,
+            d_pack_text_from_cstr(dj_internal_prefixes[i].prefix));
 
         prefixes = ( ( (error == D_IMAP_OK) ==
                       dj_internal_prefixes[i].taken ) &&
@@ -430,7 +432,7 @@ d_tests_imap_tags(
                   "A0002") == 0) );
     const bool viewed =
         ( (d_tests_imap_span_is(d_imap_tag_text(&first),
-                                "A0001"))               &&
+                                "A0001")) &&
           (d_imap_tag_text(NULL).length == 0u) );
     const bool matched =
         ( (d_imap_tag_matches(&first,

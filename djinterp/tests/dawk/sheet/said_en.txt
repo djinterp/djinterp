@@ -1,0 +1,21 @@
+#  said_en.txt - each kind of line a file of sentences may have: this comment
+#  stays here, and so does the empty line under it.
+
+@set source.tree true;
+
+#  a rule, one that only advises, and one with its repair, which a way its
+#  fact is told does not take
+no function may be void
+advise: no function may be static
+an empty line must come before every return
+    repair:   blank-before 1
+
+#  rules as a sheet has them, in one line and in several
+file label { start-column: 1; repair: shift; }
+file label,
+file group[open="{"]
+{
+#  a line of the sheet's own, kept
+    start-column: 5;
+}
+no function may be void

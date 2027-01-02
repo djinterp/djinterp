@@ -6,10 +6,21 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_seal.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_convertible
+#include <vector>       // std::vector
 // djinterp
 #include "write_only_container_tests.hpp"  // the suite's declarations
+#include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"  // DReadWriteContainer
+#include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"  // DReadOnlyContainer
+#include "../../../../inc/djinterp/cpp/meta/read_only.hpp"  // DReadOnly
+#include "../../../../inc/djinterp/cpp/meta/write_only.hpp"  // DWriteOnly
 
 
 NS_DJINTERP
@@ -25,7 +36,8 @@ tests_write_only_exposes_no_reader
   - the metadata and append members ARE present, so the absence is
     selective rather than the detectors failing on everything
 */
-bool tests_write_only_exposes_no_reader()
+bool
+tests_write_only_exposes_no_reader()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > sink;
 
@@ -74,21 +86,20 @@ tests_write_only_seal_holds_for_every_container
     so the seal is a property of the wrapper rather than of what it holds
   - it holds for the fixed-size case too, whose sink is entirely inert
 */
-bool tests_write_only_seal_holds_for_every_container()
+bool
+tests_write_only_seal_holds_for_every_container()
 {
     D_WO_CHECK(!wo_any_reader(
-                   wo_probe<dj::DWriteOnlyContainer<std::vector<int> > >()));
-    D_WO_CHECK(!wo_any_reader(
-                   wo_probe<dj::DWriteOnlyContainer<std::list<int> > >()));
-    D_WO_CHECK(!wo_any_reader(
-                   wo_probe<dj::DWriteOnlyContainer<std::deque<int> > >()));
-    D_WO_CHECK(!wo_any_reader(
-                   wo_probe<dj::DWriteOnlyContainer<std::string> >()));
-    D_WO_CHECK(!wo_any_reader(
-                   wo_probe<
+                    wo_probe<dj::DWriteOnlyContainer<std::vector<int> > >()));
+    D_WO_CHECK(
+        !wo_any_reader(wo_probe<dj::DWriteOnlyContainer<std::list<int> > >()));
+    D_WO_CHECK(
+        !wo_any_reader(wo_probe<dj::DWriteOnlyContainer<std::deque<int> > >()));
+    D_WO_CHECK(
+        !wo_any_reader(wo_probe<dj::DWriteOnlyContainer<std::string> >()));
+    D_WO_CHECK(!wo_any_reader(wo_probe<
                        dj::DWriteOnlyContainer<std::array<int, 3> > >()));
-    D_WO_CHECK(!wo_any_reader(
-                   wo_probe<
+    D_WO_CHECK(!wo_any_reader(wo_probe<
                        dj::DWriteOnlyContainer<
                            std::vector<wo_probe_type> > >()));
 
@@ -119,7 +130,8 @@ tests_write_only_omits_positional_edits
   - this holds even for containers that offer every one of them
   - the three append members remain, so the omission is selective
 */
-bool tests_write_only_omits_positional_edits()
+bool
+tests_write_only_omits_positional_edits()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > vec_sink;
     typedef dj::DWriteOnlyContainer<std::list<int> >   list_sink;
@@ -139,7 +151,7 @@ bool tests_write_only_omits_positional_edits()
     D_WO_CHECK(!wo_any_positional_edit(wo_probe<list_sink>()));
     D_WO_CHECK(!wo_any_positional_edit(wo_probe<deq_sink>()));
     D_WO_CHECK(!wo_any_positional_edit(
-                   wo_probe<dj::DWriteOnlyContainer<std::string> >()));
+                    wo_probe<dj::DWriteOnlyContainer<std::string> >()));
 
     // a list offers push_front, pop_front, pop_back, insert, erase and
     // resize; not one survives the wrapping
@@ -170,7 +182,8 @@ tests_write_only_never_yields_the_container
   - the sink is not convertible to the container it holds
   - container_type names the held type but is only a type
 */
-bool tests_write_only_never_yields_the_container()
+bool
+tests_write_only_never_yields_the_container()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > sink;
     typedef std::vector<int>                            held;
@@ -216,7 +229,8 @@ tests_write_only_no_member_returns_an_element
   - this is checked for both surviving observers and for the append members
   - the append members take an element in but hand nothing back
 */
-bool tests_write_only_no_member_returns_an_element()
+bool
+tests_write_only_no_member_returns_an_element()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > sink;
     typedef sink::value_type                            element;
@@ -261,7 +275,8 @@ tests_write_only_is_stricter_than_read_write
   - every member the sink has, read_write has too
   - read_write has members the sink does not, so the containment is proper
 */
-bool tests_write_only_is_stricter_than_read_write()
+bool
+tests_write_only_is_stricter_than_read_write()
 {
     typedef std::vector<int> held;
 
@@ -277,19 +292,30 @@ bool tests_write_only_is_stricter_than_read_write()
     D_WO_CHECK(wo.m_data != raw.m_data);
 
     // everything the sink has, read_write has too
-    D_WO_CHECK(!wo.m_size || rw.m_size);
-    D_WO_CHECK(!wo.m_empty || rw.m_empty);
-    D_WO_CHECK(!wo.m_push_back || rw.m_push_back);
-    D_WO_CHECK(!wo.m_emplace_back || rw.m_emplace_back);
-    D_WO_CHECK(!wo.m_clear || rw.m_clear);
+    D_WO_CHECK( (!wo.m_size) ||
+                (rw.m_size) );
+    D_WO_CHECK( (!wo.m_empty) ||
+                (rw.m_empty) );
+    D_WO_CHECK( (!wo.m_push_back) ||
+                (rw.m_push_back) );
+    D_WO_CHECK( (!wo.m_emplace_back) ||
+                (rw.m_emplace_back) );
+    D_WO_CHECK( (!wo.m_clear) ||
+                (rw.m_clear) );
 
     // and read_write has members the sink lacks, so it is proper
-    D_WO_CHECK(rw.m_subscript && !wo.m_subscript);
-    D_WO_CHECK(rw.m_front && !wo.m_front);
-    D_WO_CHECK(rw.m_data && !wo.m_data);
-    D_WO_CHECK(rw.m_begin && !wo.m_begin);
-    D_WO_CHECK(rw.m_erase && !wo.m_erase);
-    D_WO_CHECK(rw.m_pop_back && !wo.m_pop_back);
+    D_WO_CHECK( (rw.m_subscript) &&
+                (!wo.m_subscript) );
+    D_WO_CHECK( (rw.m_front) &&
+                (!wo.m_front) );
+    D_WO_CHECK( (rw.m_data) &&
+                (!wo.m_data) );
+    D_WO_CHECK( (rw.m_begin) &&
+                (!wo.m_begin) );
+    D_WO_CHECK( (rw.m_erase) &&
+                (!wo.m_erase) );
+    D_WO_CHECK( (rw.m_pop_back) &&
+                (!wo.m_pop_back) );
 
     // both hold the identical container type
     D_WO_CHECK((std::is_same<
@@ -309,7 +335,8 @@ tests_write_only_is_disjoint_from_read_only
   - they share only the value-free metadata, which is why that pair is
     safe for both
 */
-bool tests_write_only_is_disjoint_from_read_only()
+bool
+tests_write_only_is_disjoint_from_read_only()
 {
     typedef std::vector<int> held;
 
@@ -339,8 +366,10 @@ bool tests_write_only_is_disjoint_from_read_only()
     D_WO_CHECK(!wo_any_positional_edit(ro));
 
     // they share exactly the value-free metadata
-    D_WO_CHECK(wo.m_size && ro.m_size);
-    D_WO_CHECK(wo.m_empty && ro.m_empty);
+    D_WO_CHECK( (wo.m_size) &&
+                (ro.m_size) );
+    D_WO_CHECK( (wo.m_empty) &&
+                (ro.m_empty) );
 
     // and the two capability tags are opposed on both axes
     D_WO_CHECK(dj::DReadOnly::can_read != dj::DWriteOnly::can_read);
@@ -358,7 +387,8 @@ tests_write_only_detection_battery_is_sound
   - they report FALSE for members those containers genuinely lack
   - the two roll-up helpers agree with the individual detectors
 */
-bool tests_write_only_detection_battery_is_sound()
+bool
+tests_write_only_detection_battery_is_sound()
 {
     // a vector really has these readers
     D_WO_CHECK(wo_has_sub<std::vector<int> >::value);
@@ -390,12 +420,22 @@ bool tests_write_only_detection_battery_is_sound()
     const wo_caps raw = wo_probe<std::vector<int> >();
 
     D_WO_CHECK(wo_any_reader(raw) ==
-               (raw.m_subscript || raw.m_front  || raw.m_back   || raw.m_data ||
-                raw.m_begin     || raw.m_end    || raw.m_cbegin || raw.m_cend));
+               ( (raw.m_subscript)  ||
+                 (raw.m_front)      ||
+                 (raw.m_back)       ||
+                 (raw.m_data)       ||
+                 (raw.m_begin)      ||
+                 (raw.m_end)        ||
+                 (raw.m_cbegin)     ||
+                 (raw.m_cend) ));
     D_WO_CHECK(wo_any_positional_edit(raw) ==
-               (raw.m_push_front || raw.m_pop_back || raw.m_pop_front  ||
-                raw.m_resize     || raw.m_reserve  || raw.m_insert     ||
-                raw.m_erase));
+               ( (raw.m_push_front)  ||
+                 (raw.m_pop_back)    ||
+                 (raw.m_pop_front)   ||
+                 (raw.m_resize)      ||
+                 (raw.m_reserve)     ||
+                 (raw.m_insert)      ||
+                 (raw.m_erase) ));
 
     // an array has readers but essentially no edits
     const wo_caps arr = wo_probe<std::array<int, 3> >();

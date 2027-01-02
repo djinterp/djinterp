@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/net/cpp/sftp/sftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -104,6 +104,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
 #include "../../../../../re_std/cpp/expected/expected.hpp"  // re_std::expected
+#include "../../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 // 64-bit floor: this header needs a 64-bit integer type, and compiles to
 // nothing where the build has none - ISO strict C++98 wherever int64_t is

@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/render/c/scene2d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/scene2d.h"  // its header
 // std
@@ -907,18 +907,22 @@ d_scene2d_text_within(
                                                   _weight,
                                                   _anchor);
 
-    if ( (item->count == kept) &&
-         (d_render_internal_room((void**)&_scene->text,
-                                 &_scene->text_room,
-                                 (size_t)_scene->text_count + 3u,
-                                 1u)) )
+    if ( (_scene->lost) ||
+         (!d_render_internal_room((void**)&_scene->text,
+                                  &_scene->text_room,
+                                  (size_t)_scene->text_count + 3u,
+                                  1u)) )
     {
-        memcpy(&_scene->text[item->first + kept],
-               D_TEXT2D_ELLIPSIS,
-               sizeof(D_TEXT2D_ELLIPSIS));
-        item->count        += 3u;
-        _scene->text_count += 3u;
+        _scene->lost = true;
+
+        return item;
     }
+
+    memcpy(&_scene->text[item->first + kept],
+           D_TEXT2D_ELLIPSIS,
+           sizeof(D_TEXT2D_ELLIPSIS));
+    item->count        += 3u;
+    _scene->text_count += 3u;
 
     return item;
 }

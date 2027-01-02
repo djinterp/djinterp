@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_grade.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. The mutability grade
-// ===========================================================================
+
+//==============================================================================
+// 3.  The mutability grade
+//==============================================================================
 //   The grade summarises the two independent capabilities as the four corners
 // of the (element, structural) square.  Its value-level surface - the enum,
 // the spelling, the four corner predicates and the two admission predicates -
@@ -34,7 +38,8 @@ tests_mutability_enum
   - a grade is usable as a non-type template argument, which is what lets
     mutability_of publish an integral_constant ::type
 */
-bool tests_mutability_enum()
+bool
+tests_mutability_enum()
 {
     bool ok = true;
 
@@ -68,7 +73,8 @@ tests_mutability_name
     legal as the initialiser of DMutableContainerClass::grade_name
   - the trailing conditional is the catch-all, reached here by fully_mutable
 */
-bool tests_mutability_name()
+bool
+tests_mutability_name()
 {
     bool ok = true;
 
@@ -115,7 +121,8 @@ tests_mutability_grade_predicates
     grade space rather than overlapping or leaving a gap
   - the predicates are usable in a constant expression
 */
-bool tests_mutability_grade_predicates()
+bool
+tests_mutability_grade_predicates()
 {
     bool ok = true;
 
@@ -173,7 +180,8 @@ tests_mutability_grade_admits
     collapsed from - the collapse is lossless
   - both are usable in a constant expression
 */
-bool tests_mutability_grade_admits()
+bool
+tests_mutability_grade_admits()
 {
     bool ok = true;
 
@@ -201,14 +209,14 @@ bool tests_mutability_grade_admits()
     D_MC_CHECK(grade_admits_structural_mutation(full) == true);
 
     // the two admissions reconstruct the capability pair at every corner
-    D_MC_CHECK(   ( grade_admits_element_mutation(imm)    == false )
-               && ( grade_admits_structural_mutation(imm) == false ));
-    D_MC_CHECK(   ( grade_admits_element_mutation(elem)    == true )
-               && ( grade_admits_structural_mutation(elem) == false ));
-    D_MC_CHECK(   ( grade_admits_element_mutation(strc)    == false )
-               && ( grade_admits_structural_mutation(strc) == true ));
-    D_MC_CHECK(   ( grade_admits_element_mutation(full)    == true )
-               && ( grade_admits_structural_mutation(full) == true ));
+    D_MC_CHECK( ( grade_admits_element_mutation(imm)    == false ) &&
+                ( grade_admits_structural_mutation(imm) == false ) );
+    D_MC_CHECK( ( grade_admits_element_mutation(elem)    == true ) &&
+                ( grade_admits_structural_mutation(elem) == false ) );
+    D_MC_CHECK( ( grade_admits_element_mutation(strc)    == false ) &&
+                ( grade_admits_structural_mutation(strc) == true ) );
+    D_MC_CHECK( ( grade_admits_element_mutation(full)    == true ) &&
+                ( grade_admits_structural_mutation(full) == true ) );
 
     return ok;
 }
@@ -227,7 +235,8 @@ tests_mutability_of
     int and void included - which is the grade's documented independence from
     container-hood
 */
-bool tests_mutability_of()
+bool
+tests_mutability_of()
 {
     bool ok = true;
 
@@ -290,11 +299,11 @@ bool tests_mutability_of()
     D_MC_CHECK(mutability_of<DMcIntArray>::value == DMutability::immutable);
 
     // ... and the immutable GRADE is not the immutable CONTAINER
-    D_MC_CHECK(   ( mutability_of<int>::value == DMutability::immutable )
-               && ( is_immutable_container<int>::value == false ));
-    D_MC_CHECK(   ( mutability_of<DMcSizedOnly>::value
-                        == DMutability::immutable )
-               && ( is_immutable_container<DMcSizedOnly>::value == true ));
+    D_MC_CHECK( ( mutability_of<int>::value == DMutability::immutable ) &&
+                ( is_immutable_container<int>::value == false ) );
+    D_MC_CHECK( ( mutability_of<DMcSizedOnly>::value
+                      == DMutability::immutable ) &&
+                ( is_immutable_container<DMcSizedOnly>::value == true ) );
 
     // structural mutation does not imply dynamic storage: a bounded inline
     // buffer that grows within its capacity is fully mutable
@@ -328,23 +337,22 @@ tests_mutability_of_companions
   - the `_v` companion agrees with ::value and is usable in a constant
     expression, gated on the language's variable-template support
 */
-bool tests_mutability_of_companions()
+bool
+tests_mutability_of_companions()
 {
     bool ok = true;
 
     // ::type is the integral_constant carrying the grade
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_of<DMcVectorInt>::type,
-                     std::integral_constant<DMutability,
-                                            DMutability::fully_mutable>>::value);
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_of<DMcSetInt>::type,
-                     std::integral_constant<
+    D_MC_STATIC_CHECK(std::is_same<mutability_of<DMcVectorInt>::type,
+                                   std::integral_constant<
+                                       DMutability,
+                                       DMutability::fully_mutable>>::value);
+    D_MC_STATIC_CHECK(std::is_same<mutability_of<DMcSetInt>::type,
+                                   std::integral_constant<
                          DMutability,
                          DMutability::structural_mutable>>::value);
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_of<DMcArray4>::type,
-                     std::integral_constant<
+    D_MC_STATIC_CHECK(std::is_same<mutability_of<DMcArray4>::type,
+                                   std::integral_constant<
                          DMutability,
                          DMutability::element_mutable>>::value);
     D_MC_STATIC_CHECK(
@@ -353,12 +361,10 @@ bool tests_mutability_of_companions()
                                             DMutability::immutable>>::value);
 
     // the _t alias names the same type
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_of_t<DMcVectorInt>,
-                     mutability_of<DMcVectorInt>::type>::value);
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_of_t<DMcSetInt>,
-                     mutability_of<DMcSetInt>::type>::value);
+    D_MC_STATIC_CHECK(std::is_same<mutability_of_t<DMcVectorInt>,
+                                   mutability_of<DMcVectorInt>::type>::value);
+    D_MC_STATIC_CHECK(std::is_same<mutability_of_t<DMcSetInt>,
+                                   mutability_of<DMcSetInt>::type>::value);
 
     // and carries the same value
     D_MC_CHECK(mutability_of_t<DMcVectorInt>::value
@@ -396,7 +402,8 @@ tests_mutability_grade_aliases
   - mutability_grade_of<T> is mutability_of<T> itself, for several T
   - the aliases carry the value and the ::type through unchanged
 */
-bool tests_mutability_grade_aliases()
+bool
+tests_mutability_grade_aliases()
 {
     bool ok = true;
 
@@ -404,12 +411,10 @@ bool tests_mutability_grade_aliases()
     D_MC_STATIC_CHECK(std::is_same<DMutabilityGrade, DMutability>::value);
 
     // the grade trait IS mutability_of
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_grade_of<DMcVectorInt>,
-                     mutability_of<DMcVectorInt>>::value);
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_grade_of<DMcSetInt>,
-                     mutability_of<DMcSetInt>>::value);
+    D_MC_STATIC_CHECK(std::is_same<mutability_grade_of<DMcVectorInt>,
+                                   mutability_of<DMcVectorInt>>::value);
+    D_MC_STATIC_CHECK(std::is_same<mutability_grade_of<DMcSetInt>,
+                                   mutability_of<DMcSetInt>>::value);
     D_MC_STATIC_CHECK(
         std::is_same<mutability_grade_of<void>, mutability_of<void>>::value);
 
@@ -418,9 +423,8 @@ bool tests_mutability_grade_aliases()
                    == mutability_of<DMcVectorInt>::value);
     D_MC_CHECK(mutability_grade_of<DMcArray4>::value
                    == DMutability::element_mutable);
-    D_MC_STATIC_CHECK(
-        std::is_same<mutability_grade_of<DMcArray4>::type,
-                     mutability_of<DMcArray4>::type>::value);
+    D_MC_STATIC_CHECK(std::is_same<mutability_grade_of<DMcArray4>::type,
+                                   mutability_of<DMcArray4>::type>::value);
 
     return ok;
 }
@@ -436,39 +440,36 @@ tests_mutability_of_umbrella_agreement
   - is_immutable_grade holds exactly when neither umbrella does
   - the carriers span all four corners, so the round-trip is checked at each
 */
-bool tests_mutability_of_umbrella_agreement()
+bool
+tests_mutability_of_umbrella_agreement()
 {
     bool ok = true;
 
     // fully mutable corner
-    D_MC_CHECK(grade_admits_element_mutation(
-                   mutability_of<DMcVectorInt>::value)
+    D_MC_CHECK(grade_admits_element_mutation(mutability_of<DMcVectorInt>::value)
                    == is_element_mutable_container<DMcVectorInt>::value);
-    D_MC_CHECK(grade_admits_structural_mutation(
-                   mutability_of<DMcVectorInt>::value)
-                   == is_structurally_mutable_container<DMcVectorInt>::value);
+    D_MC_CHECK(
+        grade_admits_structural_mutation(mutability_of<DMcVectorInt>::value)
+            == is_structurally_mutable_container<DMcVectorInt>::value);
 
     // structural corner
     D_MC_CHECK(grade_admits_element_mutation(mutability_of<DMcSetInt>::value)
                    == is_element_mutable_container<DMcSetInt>::value);
-    D_MC_CHECK(grade_admits_structural_mutation(
-                   mutability_of<DMcSetInt>::value)
+    D_MC_CHECK(grade_admits_structural_mutation(mutability_of<DMcSetInt>::value)
                    == is_structurally_mutable_container<DMcSetInt>::value);
 
     // element corner
     D_MC_CHECK(grade_admits_element_mutation(mutability_of<DMcArray4>::value)
                    == is_element_mutable_container<DMcArray4>::value);
-    D_MC_CHECK(grade_admits_structural_mutation(
-                   mutability_of<DMcArray4>::value)
+    D_MC_CHECK(grade_admits_structural_mutation(mutability_of<DMcArray4>::value)
                    == is_structurally_mutable_container<DMcArray4>::value);
 
     // immutable corner
-    D_MC_CHECK(grade_admits_element_mutation(
-                   mutability_of<DMcSizedOnly>::value)
+    D_MC_CHECK(grade_admits_element_mutation(mutability_of<DMcSizedOnly>::value)
                    == is_element_mutable_container<DMcSizedOnly>::value);
-    D_MC_CHECK(grade_admits_structural_mutation(
-                   mutability_of<DMcSizedOnly>::value)
-                   == is_structurally_mutable_container<DMcSizedOnly>::value);
+    D_MC_CHECK(
+        grade_admits_structural_mutation(mutability_of<DMcSizedOnly>::value)
+            == is_structurally_mutable_container<DMcSizedOnly>::value);
 
     // the immutable grade is exactly "neither umbrella"
     D_MC_CHECK(is_immutable_grade(mutability_of<DMcSizedOnly>::value)
@@ -494,19 +495,32 @@ tests_mutability_of_cv_ref_invariance
     hand permits - the access WRAPPERS are the separate concern the header
     header-comment holds apart from this axis
 */
-bool tests_mutability_of_cv_ref_invariance()
+bool
+tests_mutability_of_cv_ref_invariance()
 {
     bool ok = true;
 
-    D_MC_CV_REF_VALUE(mutability_of, DMcVectorInt, DMutability::fully_mutable);
-    D_MC_CV_REF_VALUE(mutability_of, DMcString,     DMutability::fully_mutable);
-    D_MC_CV_REF_VALUE(mutability_of, DMcSetInt,
+    D_MC_CV_REF_VALUE(mutability_of,
+                      DMcVectorInt,
+                      DMutability::fully_mutable);
+    D_MC_CV_REF_VALUE(mutability_of,
+                      DMcString,
+                      DMutability::fully_mutable);
+    D_MC_CV_REF_VALUE(mutability_of,
+                      DMcSetInt,
                       DMutability::structural_mutable);
-    D_MC_CV_REF_VALUE(mutability_of, DMcListInt,
+    D_MC_CV_REF_VALUE(mutability_of,
+                      DMcListInt,
                       DMutability::structural_mutable);
-    D_MC_CV_REF_VALUE(mutability_of, DMcArray4,  DMutability::element_mutable);
-    D_MC_CV_REF_VALUE(mutability_of, DMcSizedOnly, DMutability::immutable);
-    D_MC_CV_REF_VALUE(mutability_of, DMcBare,       DMutability::immutable);
+    D_MC_CV_REF_VALUE(mutability_of,
+                      DMcArray4,
+                      DMutability::element_mutable);
+    D_MC_CV_REF_VALUE(mutability_of,
+                      DMcSizedOnly,
+                      DMutability::immutable);
+    D_MC_CV_REF_VALUE(mutability_of,
+                      DMcBare,
+                      DMutability::immutable);
 
     return ok;
 }

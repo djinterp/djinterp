@@ -9,9 +9,11 @@
 * path:      /tests/djinterp/c/container/array/array_tests_helpers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stdlib.h>  // malloc
 // djinterp
 #include "./array_tests.h"  // d_test_int_comparator, d_test_arrays_equal_int
 

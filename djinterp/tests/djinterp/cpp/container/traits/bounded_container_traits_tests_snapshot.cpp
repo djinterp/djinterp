@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_snapshot.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <cstring>  // std::strcmp
-#include <list>  // std::list
+#include <array>        // std::array
+#include <cstring>      // std::strcmp
+#include <list>         // std::list
 #include <type_traits>  // std::integral_constant, std::is_empty
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
@@ -37,7 +37,8 @@ tests_class_signals
   container?).  Adding `has_size` would close that, and this is the check that
   would then grow a line.
 */
-bool tests_class_signals()
+bool
+tests_class_signals()
 {
     bool ok = true;
 
@@ -89,7 +90,8 @@ tests_class_verdicts
     traits on every fixture the suite defines
   - the verdicts stay mutually exclusive inside the snapshot too
 */
-bool tests_class_verdicts()
+bool
+tests_class_verdicts()
 {
     bool ok = true;
 
@@ -115,9 +117,12 @@ bool tests_class_verdicts()
     D_BCT_CHECK(!none::is_domain_bounded);
 
     // exclusivity, restated inside the snapshot
-    D_BCT_CHECK(!(arr::is_bounded && arr::is_unbounded));
-    D_BCT_CHECK(!(vec::is_bounded && vec::is_unbounded));
-    D_BCT_CHECK(!(interval::is_bounded && interval::is_unbounded));
+    D_BCT_CHECK(!( arr::is_bounded &&
+                   arr::is_unbounded ));
+    D_BCT_CHECK(!( vec::is_bounded &&
+                   vec::is_unbounded ));
+    D_BCT_CHECK(!( interval::is_bounded &&
+                   interval::is_unbounded ));
 
     return ok;
 }
@@ -131,7 +136,8 @@ tests_class_summary
     two can never drift
   - all three enum states appear
 */
-bool tests_class_summary()
+bool
+tests_class_summary()
 {
     bool ok = true;
 
@@ -143,9 +149,12 @@ bool tests_class_summary()
     D_BCT_CHECK(vec::capacity == DCapacityBound::unbounded);
     D_BCT_CHECK(none::capacity == DCapacityBound::unknown);
 
-    D_BCT_CHECK(std::strcmp(arr::capacity_name, "bounded") == 0);
-    D_BCT_CHECK(std::strcmp(vec::capacity_name, "unbounded") == 0);
-    D_BCT_CHECK(std::strcmp(none::capacity_name, "unknown") == 0);
+    D_BCT_CHECK(std::strcmp(arr::capacity_name,
+                            "bounded") == 0);
+    D_BCT_CHECK(std::strcmp(vec::capacity_name,
+                            "unbounded") == 0);
+    D_BCT_CHECK(std::strcmp(none::capacity_name,
+                            "unknown") == 0);
 
     // the name is derived from the value, so they agree by construction - this
     // is the check that keeps it that way
@@ -168,10 +177,14 @@ tests_class_agrees_with_traits
   - all eleven members agree with their sources, on every fixture in the suite
   - including the cv-ref forms, since the snapshot cleans its argument too
 */
-bool tests_class_agrees_with_traits()
+bool
+tests_class_agrees_with_traits()
 {
     bool ok = true;
 
+    // D_BCT_SNAPSHOT_AGREES
+    //   macro: each member of a type's DBoundedContainerClass is the answer of
+    // the trait it stands for.
     #define D_BCT_SNAPSHOT_AGREES(...)                                        \
         D_BCT_CHECK(DBoundedContainerClass<__VA_ARGS__>::has_extent ==              \
                     has_fixed_extent_signal<__VA_ARGS__>::value);                    \
@@ -236,7 +249,8 @@ tests_class_is_constexpr
   - the snapshot is an empty type: it carries no storage, only compile-time
     answers, so instantiating one costs nothing
 */
-bool tests_class_is_constexpr()
+bool
+tests_class_is_constexpr()
 {
     bool ok = true;
 
@@ -257,7 +271,8 @@ bool tests_class_is_constexpr()
     // a const char* constant expression
     D_CONSTEXPR const char* name = arr::capacity_name;
 
-    D_BCT_CHECK(std::strcmp(name, "bounded") == 0);
+    D_BCT_CHECK(std::strcmp(name,
+                            "bounded") == 0);
 
     // and it is a pure compile-time carrier
     D_BCT_CHECK(std::is_empty<arr>::value);

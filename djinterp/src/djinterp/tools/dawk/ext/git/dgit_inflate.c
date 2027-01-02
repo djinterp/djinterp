@@ -9,14 +9,15 @@
 * indexed by the next ten bits of the stream, as they arrive least
 * significant first, and a longer one bit by bit. The whole output is kept,
 * so a distance reaches back into it directly; a stream whose length is
-* known is held to it.
+* known is held to it. Reading a code bit by bit is as Mark Adler's puff does
+* it, whose notice is in docs/zlib_puff_license.txt.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_inflate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std
@@ -700,8 +701,8 @@ d_internal_dynamic_lengths(
                                                              7u)) );
 
         // a repeat of the last needs one, and none runs past the end
-        if ( ( (last)     &&
-               (at == 0u) )           ||
+        if ( ( (last) &&
+               (at == 0u) ) ||
              ((at + repeat) > _count) )
         {
             return false;

@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/test/c/test_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -109,7 +109,6 @@ TABLE OF CONTENTS
 
 // 1.1    value set
 //------------------------------------------------------------------------------
-
 // 1.1.1
 // D_TEST_STATUS_PASSED
 //   constant: this status value indicates that the test both ran and every
@@ -148,7 +147,6 @@ TABLE OF CONTENTS
 
 // 1.2    C enum
 //------------------------------------------------------------------------------
-
 //   the framework root this header includes is load-bearing, not
 // conventional. This header used to open with
 //
@@ -317,12 +315,11 @@ D_STATIC_ASSERT(sizeof(dj_test_status) <= sizeof(dj_test_int),
 //==============================================================================
 // 3.  OPERATIONS
 //==============================================================================
-//   spelled D_STATIC_INLINE, not `D_STATIC D_INLINE`. revision.md §3 says the
-// latter; in standard C that expands to `static static inline` and does not
-// compile, because D_INLINE already carries the `static` a C header inline must
-// have.  djinterp.h anticipates exactly this and provides D_STATIC_INLINE
-// "composed as exactly one `static` plus the inline specifier ... no
-// double-`static`".  Same intent, the spelling the macro kit actually supplies.
+//   spelled D_INLINE, not `D_STATIC D_INLINE`, which revision.md §3 says: in
+// standard C that expands to `static static inline` and does not compile,
+// because D_INLINE already carries the `static` a C header inline must have.
+// In C++ it is `inline` alone, so a program has one of each function. Neither
+// leaves anything to link.
 //
 //   Header-only, and this inverts house style §10 on purpose. Normally the
 // header carries the reasoning and the `.c` the arithmetic; there is no `.c`
@@ -332,12 +329,11 @@ D_STATIC_ASSERT(sizeof(dj_test_status) <= sizeof(dj_test_int),
 //
 //   Why the knob had to go first. d_test_status_worse_of was the one function
 // that could not safely inline while its rank table was chosen by the
-// preprocessor: as `static inline` in a header, every translation unit compiles
-// its own copy against whatever the config said in that unit, and `static`
-// means internal linkage, so there is no ODR violation to diagnose and no
-// duplicate symbol to trip the linker. Two units would simply disagree, for
-// good, about what a rolled-up result means. Dropping the knob removes the
-// hazard instead of managing it.
+// preprocessor: inline in a header, every translation unit compiles its own
+// copy against whatever the config said in that unit, and no compiler or
+// linker tells of it. Two units would simply disagree, for good, about what a
+// rolled-up result means. Dropping the knob removes the hazard instead of
+// managing it.
 //
 //   Both tables are `static const` locals rather than file-scope objects, so
 // they do not sit at file scope in every translation unit that includes this
@@ -360,7 +356,7 @@ D_STATIC_ASSERT(sizeof(dj_test_status) <= sizeof(dj_test_int),
  * @param[in] _status  the value, which need not be a status.
  * @return 1 when it names a status, 0 otherwise.
  */
-D_STATIC_INLINE
+D_INLINE
 int
 d_test_status_is_valid(
     dj_test_int _status
@@ -386,7 +382,7 @@ d_test_status_is_valid(
  * One inline function in the module that owns dj_test_status is the cheapest
  * place for them not to disagree.
  */
-D_STATIC_INLINE
+D_INLINE
 dj_test_status
 d_test_status_or_error(
     dj_test_int _status
@@ -409,7 +405,7 @@ d_test_status_or_error(
  * outcome, and treating it as pending would make a skipped suite look
  * unfinished.
  */
-D_STATIC_INLINE
+D_INLINE
 int
 d_test_status_is_terminal(
     dj_test_int _status
@@ -425,7 +421,6 @@ d_test_status_is_terminal(
 
 // 3.2    Naming and ordering
 //------------------------------------------------------------------------------
-
 /**
  * @brief The status's own spelling.
  *
@@ -435,7 +430,7 @@ d_test_status_is_terminal(
  * A parity record carries the name, never the integer, so a renumbering cannot
  * pass unnoticed on one side.
  */
-D_STATIC_INLINE
+D_INLINE
 const char*
 d_test_status_name(
     dj_test_int _status
@@ -483,7 +478,7 @@ d_test_status_name(
  * the section banner above for why the knob that used to move it could not
  * survive this function becoming inline.
  */
-D_STATIC_INLINE
+D_INLINE
 dj_test_status
 d_test_status_worse_of(
     dj_test_int _a,

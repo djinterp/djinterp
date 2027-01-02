@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // std
@@ -32,9 +32,9 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
 #include "../../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_close_fd
-#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
+#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_entry_path
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
-#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
+#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp, d_file_temp_create
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_auth.h"  // d_ssh_authenticate
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_channel.h"  // d_ssh_channel_*
@@ -139,7 +139,7 @@ d_tests_ssh_live_open(
     if ( (d_net_endpoint_set(&endpoint,
                              host,
                              (dj_net_port)_live->port,
-                             D_NET_PROTOCOL_TCP) != D_NET_OK)  ||
+                             D_NET_PROTOCOL_TCP) != D_NET_OK) ||
          (d_tcp_connect(&_open->transport,
                         &endpoint,
                         NULL) != D_NET_OK) )
@@ -472,7 +472,7 @@ d_tests_ssh_live_judged(
     enum dj_ssh_host_match             _match
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     const enum dj_ssh_error          status =
         d_tests_ssh_live_open(_live,
                               &open,
@@ -526,19 +526,17 @@ d_tests_ssh_live_hosts(
 
     const bool refused = ( (d_tests_ssh_live_hosts_write(_live,
                                                          "",
-                                                         ""))  &&
-                           (d_tests_ssh_live_judged(
-                                _live,
-                                D_SSH_HOST_KEY_STRICT,
-                                NULL,
-                                D_SSH_ERROR_HOST_UNKNOWN,
-                                D_SSH_HOST_UNKNOWN))           &&
-                           (d_tests_ssh_live_judged(
-                                _live,
-                                D_SSH_HOST_KEY_CALLBACK,
-                                &no,
-                                D_SSH_ERROR_HOST_UNKNOWN,
-                                D_SSH_HOST_UNKNOWN))           &&
+                                                         ""))             &&
+                           (d_tests_ssh_live_judged(_live,
+                                                    D_SSH_HOST_KEY_STRICT,
+                                                    NULL,
+                                                    D_SSH_ERROR_HOST_UNKNOWN,
+                                                    D_SSH_HOST_UNKNOWN))  &&
+                           (d_tests_ssh_live_judged(_live,
+                                                    D_SSH_HOST_KEY_CALLBACK,
+                                                    &no,
+                                                    D_SSH_ERROR_HOST_UNKNOWN,
+                                                    D_SSH_HOST_UNKNOWN))  &&
                            (no.asked) );
 
     result = D_TESTS_NET_ASSERT(refused,
@@ -555,25 +553,23 @@ d_tests_ssh_live_hosts(
     d_tests_ssh_live_hosts_read(_live,
                                 text,
                                 sizeof(text));
-    result = D_TESTS_NET_ASSERT( (accepted)    &&
-                                 (once.asked)  &&
-                                 (text[0] == '\0'),
+    result = D_TESTS_NET_ASSERT(( (accepted)    &&
+                                  (once.asked)  &&
+                                  (text[0] == '\0') ),
                                 "host keys",
                                 "one accepted once and not recorded",
                                 _suite) && result;
 
-    const bool recorded = ( (d_tests_ssh_live_judged(
-                                 _live,
-                                 D_SSH_HOST_KEY_ACCEPT_NEW,
-                                 NULL,
-                                 D_SSH_OK,
-                                 D_SSH_HOST_UNKNOWN)) &&
-                            (d_tests_ssh_live_judged(
-                                 _live,
-                                 D_SSH_HOST_KEY_STRICT,
-                                 NULL,
-                                 D_SSH_OK,
-                                 D_SSH_HOST_KNOWN)) );
+    const bool recorded = ( (d_tests_ssh_live_judged(_live,
+                                                     D_SSH_HOST_KEY_ACCEPT_NEW,
+                                                     NULL,
+                                                     D_SSH_OK,
+                                                     D_SSH_HOST_UNKNOWN)) &&
+                            (d_tests_ssh_live_judged(_live,
+                                                     D_SSH_HOST_KEY_STRICT,
+                                                     NULL,
+                                                     D_SSH_OK,
+                                                     D_SSH_HOST_KNOWN)) );
 
     result = D_TESTS_NET_ASSERT(recorded,
                                 "host keys",
@@ -586,42 +582,39 @@ d_tests_ssh_live_hosts(
     // the server's own key, after the name it was recorded under
     const char* const key     = strchr(text,
                                        ' ');
-    const bool        changed = ( (key != NULL)              &&
-                                  (d_tests_ssh_live_hosts_write(
-                                       _live,
-                                       "@revoked *",
-                                       (key) ? key : ""))    &&
-                                  (d_tests_ssh_live_judged(
-                                       _live,
-                                       D_SSH_HOST_KEY_ACCEPT_NEW,
-                                       NULL,
-                                       D_SSH_ERROR_HOST_REVOKED,
-                                       D_SSH_HOST_REVOKED))  &&
-                                  (d_tests_ssh_live_hosts_write(
-                                       _live,
-                                       (_live->port == 22u) ? _live->host
-                                                            : name,
-                                       OTHER))               &&
-                                  (d_tests_ssh_live_judged(
-                                       _live,
-                                       D_SSH_HOST_KEY_ACCEPT_NEW,
-                                       NULL,
-                                       D_SSH_ERROR_HOST_CHANGED,
-                                       D_SSH_HOST_CHANGED)) );
+    const bool        changed =
+        ( (key != NULL)                                     &&
+          (d_tests_ssh_live_hosts_write(_live,
+                                        "@revoked *",
+                                        (key) ? key : ""))  &&
+          (d_tests_ssh_live_judged(_live,
+                                   D_SSH_HOST_KEY_ACCEPT_NEW,
+                                   NULL,
+                                   D_SSH_ERROR_HOST_REVOKED,
+                                   D_SSH_HOST_REVOKED))     &&
+          (d_tests_ssh_live_hosts_write(_live,
+                                        (_live->port == 22u) ? _live->host
+                                                             : name,
+                                        OTHER))             &&
+          (d_tests_ssh_live_judged(_live,
+                                   D_SSH_HOST_KEY_ACCEPT_NEW,
+                                   NULL,
+                                   D_SSH_ERROR_HOST_CHANGED,
+                                   D_SSH_HOST_CHANGED)) );
 
     result = D_TESTS_NET_ASSERT(changed,
                                 "host keys",
                                 "a key revoked, and one changed, refused",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(d_tests_ssh_live_judged(
-                                    _live,
-                                    D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY,
-                                    NULL,
-                                    D_SSH_OK,
-                                    D_SSH_HOST_UNKNOWN),
-                                "host keys",
-                                "no file asked under INSECURE_ACCEPT_ANY",
-                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 d_tests_ssh_live_judged(_live,
+                                         D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY,
+                                         NULL,
+                                         D_SSH_OK,
+                                         D_SSH_HOST_UNKNOWN),
+                 "host keys",
+                 "no file asked under INSECURE_ACCEPT_ANY",
+                 _suite) && result;
 
     return result;
 }
@@ -643,7 +636,7 @@ d_tests_ssh_live_logins(
     const struct dj_tests_ssh_live* _live
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_ssh_channel            channel     = { .exit_status = 0 };
     struct dj_ssh_credentials        credentials = d_ssh_credentials_default();
     const bool                       opened      =
@@ -655,10 +648,10 @@ d_tests_ssh_live_logins(
                                NULL) == D_SSH_OK);
     bool                             result      = true;
 
-    result = D_TESTS_NET_ASSERT( (opened) &&
-                                 (d_ssh_channel_open(&open.session,
-                                                     &channel) ==
-                                      D_SSH_ERROR_STATE),
+    result = D_TESTS_NET_ASSERT(( (opened) &&
+                                  (d_ssh_channel_open(&open.session,
+                                                      &channel) ==
+                                       D_SSH_ERROR_STATE) ),
                                 "logins",
                                 "no channel before one",
                                 _suite) && result;
@@ -668,7 +661,7 @@ d_tests_ssh_live_logins(
 
     const bool offered = ( (d_ssh_authenticate(&open.session,
                                                &credentials) ==
-                                D_SSH_ERROR_NO_AUTH_METHOD)  &&
+                                D_SSH_ERROR_NO_AUTH_METHOD) &&
                            (d_tests_ssh_live_login(_live,
                                                    &open,
                                                    NULL,
@@ -685,11 +678,10 @@ d_tests_ssh_live_logins(
                                  &open,
                                  "djinterp-no-such-directory/id",
                                  NULL) == D_SSH_ERROR_KEY)  &&
-                            (d_tests_ssh_live_login(
-                                 _live,
-                                 &open,
-                                 _live->locked_key,
-                                 "not the passphrase") ==
+                            (d_tests_ssh_live_login(_live,
+                                                    &open,
+                                                    _live->locked_key,
+                                                    "not the passphrase") ==
                                  D_SSH_ERROR_KEY)           &&
                             (d_ssh_get_state(&open.session) ==
                                  D_SSH_STATE_VERIFIED) );
@@ -698,15 +690,15 @@ d_tests_ssh_live_logins(
                                 "logins",
                                 "no key file, and a wrong passphrase",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_ssh_live_login(
-                                      _live,
-                                      &open,
-                                      _live->locked_key,
-                                      _live->passphrase) == D_SSH_OK)  &&
-                                 (d_ssh_is_authenticated(&open.session)),
-                                "logins",
-                                "the right passphrase, then",
-                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tests_ssh_live_login(_live,
+                                           &open,
+                                           _live->locked_key,
+                                           _live->passphrase) == D_SSH_OK) &&
+                   (d_ssh_is_authenticated(&open.session)) ),
+                 "logins",
+                 "the right passphrase, then",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_ssh_live_login(_live,
                                                        &open,
                                                        _live->key,
@@ -737,7 +729,7 @@ d_tests_ssh_live_commands(
     const struct dj_tests_ssh_live* _live
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_tests_ssh_live_ran     ran     = { 0 };
     struct dj_ssh_channel            channel = { .exit_status = 0 };
     const bool                       ready   = d_tests_ssh_live_ready(_live,
@@ -745,82 +737,81 @@ d_tests_ssh_live_commands(
                                                                       30000u);
     bool                             result  = true;
 
-    result = D_TESTS_NET_ASSERT( (ready)                 &&
-                                 (d_tests_ssh_live_run(
-                                      &open,
-                                      "echo out; echo err >&2; exit 7",
-                                      NULL,
-                                      0u,
-                                      &ran))             &&
-                                 (strcmp(ran.out_text,
-                                         "out\n") == 0)  &&
-                                 (strcmp(ran.err_text,
-                                         "err\n") == 0)  &&
-                                 (ran.status == 7),
-                                "commands",
-                                "each stream and the status",
-                                _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_ssh_live_run(&open,
-                                                       "true",
-                                                       NULL,
-                                                       0u,
-                                                       &ran))  &&
-                                 (ran.out + ran.err == 0u)     &&
-                                 (ran.status == 0)             &&
-                                 (d_tests_ssh_live_run(&open,
-                                                       "exit 255",
-                                                       NULL,
-                                                       0u,
-                                                       &ran))  &&
-                                 (ran.status == 255),
+    result = D_TESTS_NET_ASSERT(
+                 ( (ready)                       &&
+                   (d_tests_ssh_live_run(&open,
+                                         "echo out; echo err >&2; exit 7",
+                                         NULL,
+                                         0u,
+                                         &ran))  &&
+                   (strcmp(ran.out_text,
+                           "out\n") == 0)        &&
+                   (strcmp(ran.err_text,
+                           "err\n") == 0)        &&
+                   (ran.status == 7) ),
+                 "commands",
+                 "each stream and the status",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_tests_ssh_live_run(&open,
+                                                        "true",
+                                                        NULL,
+                                                        0u,
+                                                        &ran))  &&
+                                  (ran.out + ran.err == 0u)     &&
+                                  (ran.status == 0)             &&
+                                  (d_tests_ssh_live_run(&open,
+                                                        "exit 255",
+                                                        NULL,
+                                                        0u,
+                                                        &ran))  &&
+                                  (ran.status == 255) ),
                                 "commands",
                                 "0 for success, and 255 as it is",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_ssh_live_run(&open,
-                                                       "kill -KILL $$",
-                                                       NULL,
-                                                       0u,
-                                                       &ran)) &&
-                                 (ran.status == -1),
+    result = D_TESTS_NET_ASSERT(( (d_tests_ssh_live_run(&open,
+                                                        "kill -KILL $$",
+                                                        NULL,
+                                                        0u,
+                                                        &ran)) &&
+                                  (ran.status == -1) ),
                                 "commands",
                                 "one killed has no status, and is no success",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_ssh_live_run(
-                                      &open,
-                                      "cat; echo -; exit 3",
-                                      "in\n",
-                                      3u,
-                                      &ran))               &&
-                                 (strcmp(ran.out_text,
-                                         "in\n-\n") == 0)  &&
-                                 (ran.status == 3),
+    result = D_TESTS_NET_ASSERT(( (d_tests_ssh_live_run(&open,
+                                                        "cat; echo -; exit 3",
+                                                        "in\n",
+                                                        3u,
+                                                        &ran))  &&
+                                  (strcmp(ran.out_text,
+                                          "in\n-\n") == 0)      &&
+                                  (ran.status == 3) ),
                                 "commands",
                                 "input, and its end",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_ssh_live_run(
-                                      &open,
-                                      "djinterp-no-such-command",
-                                      NULL,
-                                      0u,
-                                      &ran))      &&
-                                 (ran.out == 0u)  &&
-                                 (ran.err > 0u)   &&
-                                 (ran.status == 127),
-                                "commands",
-                                "one the shell does not find",
-                                _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_ssh_channel_open(&open.session,
-                                                     &channel) ==
-                                      D_SSH_OK)           &&
-                                 (d_ssh_channel_exec(&channel,
-                                                     "true") ==
-                                      D_SSH_OK)           &&
-                                 (d_ssh_channel_exec(&channel,
-                                                     "true") ==
-                                      D_SSH_ERROR_STATE)  &&
-                                 (d_ssh_channel_subsystem(&channel,
-                                                          "sftp") ==
-                                      D_SSH_ERROR_STATE),
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_tests_ssh_live_run(&open,
+                                         "djinterp-no-such-command",
+                                         NULL,
+                                         0u,
+                                         &ran))  &&
+                   (ran.out == 0u)               &&
+                   (ran.err > 0u)                &&
+                   (ran.status == 127) ),
+                 "commands",
+                 "one the shell does not find",
+                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_ssh_channel_open(&open.session,
+                                                      &channel) ==
+                                     D_SSH_OK)             &&
+                                  (d_ssh_channel_exec(&channel,
+                                                      "true") ==
+                                       D_SSH_OK)           &&
+                                  (d_ssh_channel_exec(&channel,
+                                                      "true") ==
+                                       D_SSH_ERROR_STATE)  &&
+                                  (d_ssh_channel_subsystem(&channel,
+                                                           "sftp") ==
+                                       D_SSH_ERROR_STATE) ),
                                 "commands",
                                 "one request a channel",
                                 _suite) && result;
@@ -847,7 +838,7 @@ d_tests_ssh_live_streams(
 )
 {
     static unsigned char             big[1u << 20] = { 0 };
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_tests_ssh_live_ran     ran           = { 0 };
     struct dj_ssh_channel            one           = { .exit_status = 0 };
     struct dj_ssh_channel            two           = { .exit_status = 0 };
@@ -866,39 +857,37 @@ d_tests_ssh_live_streams(
                                               &open,
                                               60000u);
 
-    result = D_TESTS_NET_ASSERT( (ready)                   &&
-                                 (d_tests_ssh_live_run(
-                                      &open,
-                                      "cat",
-                                      big,
-                                      sizeof(big),
-                                      &ran))               &&
-                                 (ran.out == sizeof(big))  &&
-                                 (ran.pattern)             &&
-                                 (ran.status == 0),
+    result = D_TESTS_NET_ASSERT(( (ready)                       &&
+                                  (d_tests_ssh_live_run(&open,
+                                                        "cat",
+                                                        big,
+                                                        sizeof(big),
+                                                        &ran))  &&
+                                  (ran.out == sizeof(big))      &&
+                                  (ran.pattern)                 &&
+                                  (ran.status == 0) ),
                                 "streams",
                                 "a MiB there and back",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_ssh_live_run(
-                                      &open,
-                                      "head -c 5000000 /dev/zero",
-                                      NULL,
-                                      0u,
-                                      &ran))            &&
-                                 (ran.out == 5000000u)  &&
-                                 (ran.status == 0)      &&
-                                 (d_tests_ssh_live_run(
-                                      &open,
-                                      "head -c 1000000 /dev/zero >&2; echo ok",
-                                      NULL,
-                                      0u,
-                                      &ran))            &&
-                                 (ran.err == 1000000u)  &&
-                                 (strcmp(ran.out_text,
-                                         "ok\n") == 0),
-                                "streams",
-                                "more than a window, and standard error",
-                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+        ( (d_tests_ssh_live_run(&open,
+                                "head -c 5000000 /dev/zero",
+                                NULL,
+                                0u,
+                                &ran))  &&
+          (ran.out == 5000000u)         &&
+          (ran.status == 0)             &&
+          (d_tests_ssh_live_run(&open,
+                                "head -c 1000000 /dev/zero >&2; echo ok",
+                                NULL,
+                                0u,
+                                &ran))  &&
+          (ran.err == 1000000u)         &&
+          (strcmp(ran.out_text,
+                  "ok\n") == 0) ),
+        "streams",
+        "more than a window, and standard error",
+        _suite) && result;
 
     const bool apart = ( (d_ssh_channel_open(&open.session,
                                              &one) == D_SSH_OK)      &&
@@ -954,7 +943,7 @@ d_tests_ssh_live_forwarded(
     const struct dj_tests_ssh_live* _live
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_tests_ssh_live_ran     ran      = { 0 };
     struct dj_ssh_channel            channel  = { .exit_status = 0 };
     char                             text[16] = { 0 };
@@ -964,40 +953,39 @@ d_tests_ssh_live_forwarded(
                                                                        30000u);
     bool                             result   = true;
 
-    result = D_TESTS_NET_ASSERT( (ready)                      &&
-                                 (d_ssh_channel_open_tcpip(
-                                      &open.session,
-                                      _live->host,
-                                      _live->port,
-                                      &channel) == D_SSH_OK)  &&
-                                 (d_ssh_channel_read(
-                                      &channel,
-                                      D_SSH_STREAM_STDOUT,
-                                      text,
-                                      sizeof(text) - 1u,
-                                      &got) == D_SSH_OK)      &&
-                                 (strncmp(text,
-                                          "SSH-2.0-",
-                                          8u) == 0),
-                                "a forwarded connection",
-                                "to the server itself",
-                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (ready)                                           &&
+                   (d_ssh_channel_open_tcpip(&open.session,
+                                             _live->host,
+                                             _live->port,
+                                             &channel) == D_SSH_OK)  &&
+                   (d_ssh_channel_read(&channel,
+                                       D_SSH_STREAM_STDOUT,
+                                       text,
+                                       sizeof(text) - 1u,
+                                       &got) == D_SSH_OK)            &&
+                   (strncmp(text,
+                            "SSH-2.0-",
+                            8u) == 0) ),
+                 "a forwarded connection",
+                 "to the server itself",
+                 _suite) && result;
     d_ssh_channel_free(&channel);
-    result = D_TESTS_NET_ASSERT( (d_ssh_channel_open_tcpip(
-                                      &open.session,
-                                      "127.0.0.1",
-                                      1u,
-                                      &channel) == D_SSH_ERROR_CHANNEL)  &&
-                                 (d_tests_ssh_live_run(&open,
-                                                       "echo on",
-                                                       NULL,
-                                                       0u,
-                                                       &ran))            &&
-                                 (strcmp(ran.out_text,
-                                         "on\n") == 0),
-                                "a forwarded connection",
-                                "to nothing, and the session goes on",
-                                _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+        ( (d_ssh_channel_open_tcpip(&open.session,
+                                    "127.0.0.1",
+                                    1u,
+                                    &channel) == D_SSH_ERROR_CHANNEL)  &&
+          (d_tests_ssh_live_run(&open,
+                                "echo on",
+                                NULL,
+                                0u,
+                                &ran))                                 &&
+          (strcmp(ran.out_text,
+                  "on\n") == 0) ),
+        "a forwarded connection",
+        "to nothing, and the session goes on",
+        _suite) && result;
     d_ssh_channel_free(&channel);
     d_tests_ssh_live_close(&open);
 
@@ -1020,7 +1008,7 @@ d_tests_ssh_live_deadline(
     const struct dj_tests_ssh_live* _live
 )
 {
-    struct dj_tests_ssh_live_session open;
+    struct dj_tests_ssh_live_session open;  // filled before it is read
     struct dj_ssh_channel            channel = { .exit_status = 0 };
     struct dj_ssh_channel            other   = { .exit_status = 0 };
     char                             text[8] = { 0 };
@@ -1134,7 +1122,7 @@ d_tests_ssh_live_settings(
                                         10);
 
     if ( (d_dir_temp(base,
-                     sizeof(base)) == NULL)            ||
+                     sizeof(base)) == NULL) ||
          (d_dir_entry_path(_live->hosts,
                            sizeof(_live->hosts),
                            base,

@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -173,13 +173,15 @@ D_EXTERN_C_BEGIN
 // partitioned (a view, a sequence or a foreign table is not one). The plain
 // form answers false for any failure; the _s form returns 0 and writes the
 // answer, or the failure, the answer then false.
-bool d_postgres_has_table(
+bool
+d_postgres_has_table(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table
 ) D_NOTHROW;
 
-int d_postgres_has_table_s(
+int
+d_postgres_has_table_s(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -213,7 +215,8 @@ int d_postgres_has_table_s(
  *         AUTO_INCREMENT without a sole primary key, or key places that
  *         skip, repeat, or fall outside the key.
  */
-int d_postgres_create_table(
+int
+d_postgres_create_table(
     struct pg_conn*            _db,
     const char*                _schema,
     const char*                _table,
@@ -235,7 +238,8 @@ int d_postgres_create_table(
  * @param[in] _flags       0, or D_DB_IF_NOT_EXISTS.
  * @return as d_postgres_create_table.
  */
-int d_postgres_create_table_sql(
+int
+d_postgres_create_table_sql(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -247,7 +251,8 @@ int d_postgres_create_table_sql(
 // missing one a success, and D_POSTGRES_CASCADE drops the views and foreign
 // keys that depend on it, where without it the server refuses (2BP01). 0,
 // the SQLSTATE of a failure (42P01, no such table), or D_DB_INVALID_ARGUMENT.
-int d_postgres_drop_table(
+int
+d_postgres_drop_table(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -258,7 +263,8 @@ int d_postgres_drop_table(
 //------------------------------------------------------------------------------
 // renames a table within its schema. 0, the SQLSTATE of a failure (42P01, no
 // such table; 42P07, the new name is taken), or D_DB_INVALID_ARGUMENT.
-int d_postgres_rename_table(
+int
+d_postgres_rename_table(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -273,13 +279,15 @@ int d_postgres_rename_table(
 // (0A000); _count_rows counts its rows into _count, written only on success.
 // 0, the SQLSTATE of a failure (42P01, no such table), or
 // D_DB_INVALID_ARGUMENT.
-int d_postgres_truncate_table(
+int
+d_postgres_truncate_table(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table
 ) D_NOTHROW;
 
-int d_postgres_count_rows(
+int
+d_postgres_count_rows(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -300,7 +308,8 @@ int d_postgres_count_rows(
  *         `NULL` connection or list, or an empty schema.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_postgres_list_tables(
+int
+d_postgres_list_tables(
     struct pg_conn*         _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -316,14 +325,16 @@ int d_postgres_list_tables(
 // existence - whether a table, or a view, has a column of that name; the
 // system's own columns (ctid, xmin, ...) are not counted, and a table that
 // does not exist has none. As for tables, the _s form reports a failure.
-bool d_postgres_has_column(
+bool
+d_postgres_has_column(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
     const char*     _column
 ) D_NOTHROW;
 
-int d_postgres_has_column_s(
+int
+d_postgres_has_column_s(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -337,14 +348,16 @@ int d_postgres_has_column_s(
 // the table. 0, the SQLSTATE of a failure (42701, the name is taken; 42P01, no
 // such table), 53200, or D_DB_INVALID_ARGUMENT, as d_postgres_create_table
 // judges a column.
-int d_postgres_add_column(
+int
+d_postgres_add_column(
     struct pg_conn*            _db,
     const char*                _schema,
     const char*                _table,
     const struct dj_db_column* _column
 ) D_NOTHROW;
 
-int d_postgres_add_column_sql(
+int
+d_postgres_add_column_sql(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -354,7 +367,8 @@ int d_postgres_add_column_sql(
 // renaming and dropping - 0, the SQLSTATE of a failure (42703, no such
 // column; 42701, the new name is taken; 2BP01, a view uses it), or
 // D_DB_INVALID_ARGUMENT. PostgreSQL lets a table lose its last column.
-int d_postgres_rename_column(
+int
+d_postgres_rename_column(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -362,7 +376,8 @@ int d_postgres_rename_column(
     const char*     _new_name
 ) D_NOTHROW;
 
-int d_postgres_drop_column(
+int
+d_postgres_drop_column(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -394,7 +409,8 @@ int d_postgres_drop_column(
  * @post On success the caller releases `_columns` with
  *       d_db_column_list_free.
  */
-int d_postgres_list_columns(
+int
+d_postgres_list_columns(
     struct pg_conn*           _db,
     const char*               _schema,
     const char*               _table,
@@ -411,13 +427,15 @@ int d_postgres_list_columns(
 // existence - whether the schema has an index of that name, those the
 // server made for a primary key or a UNIQUE constraint ("t_pkey") included.
 // As for tables, the _s form reports a failure.
-bool d_postgres_has_index(
+bool
+d_postgres_has_index(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _index
 ) D_NOTHROW;
 
-int d_postgres_has_index_s(
+int
+d_postgres_has_index_s(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _index,
@@ -450,7 +468,8 @@ int d_postgres_has_index_s(
  *         a transaction), 53200, or D_DB_INVALID_ARGUMENT for a `NULL`
  *         argument, an empty name or another flag.
  */
-int d_postgres_create_index(
+int
+d_postgres_create_index(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _index,
@@ -464,7 +483,8 @@ int d_postgres_create_index(
 // D_POSTGRES_CASCADE drops what depends on it; the server refuses the last
 // two together (0A000), and an index a constraint owns (2BP01). 0, the
 // SQLSTATE of a failure (42704, no such index), or D_DB_INVALID_ARGUMENT.
-int d_postgres_drop_index(
+int
+d_postgres_drop_index(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _index,
@@ -478,7 +498,8 @@ int d_postgres_drop_index(
 // constraint's - left out, as they are the constraint's to make and drop. 0,
 // the SQLSTATE of a failure, 53200, or D_DB_INVALID_ARGUMENT; the caller
 // releases the list with d_db_name_list_free.
-int d_postgres_list_indexes(
+int
+d_postgres_list_indexes(
     struct pg_conn*         _db,
     const char*             _schema,
     const char*             _table,
@@ -494,13 +515,15 @@ int d_postgres_list_indexes(
 //------------------------------------------------------------------------------
 // existence - whether the schema has a view of that name (a materialized
 // view is not one). As for tables, the _s form reports a failure.
-bool d_postgres_has_view(
+bool
+d_postgres_has_view(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _view
 ) D_NOTHROW;
 
-int d_postgres_has_view_s(
+int
+d_postgres_has_view_s(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _view,
@@ -517,7 +540,8 @@ int d_postgres_has_view_s(
 // D_DB_IF_EXISTS makes a missing one a success, and D_POSTGRES_CASCADE drops
 // the views that use it. Each returns 0, the SQLSTATE of a failure (42P07,
 // the name is taken; 42P01, no such view), 53200, or D_DB_INVALID_ARGUMENT.
-int d_postgres_create_view(
+int
+d_postgres_create_view(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _view,
@@ -525,7 +549,8 @@ int d_postgres_create_view(
     unsigned        _flags
 ) D_NOTHROW;
 
-int d_postgres_drop_view(
+int
+d_postgres_drop_view(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _view,
@@ -535,7 +560,8 @@ int d_postgres_drop_view(
 // 5.3    Listing
 //------------------------------------------------------------------------------
 // lists a schema's views, sorted by name; as d_postgres_list_tables.
-int d_postgres_list_views(
+int
+d_postgres_list_views(
     struct pg_conn*         _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -551,14 +577,16 @@ int d_postgres_list_views(
 // existence - whether a table in the schema has a trigger of that name; the
 // triggers PostgreSQL makes itself, for foreign keys, are not counted. As for
 // tables, the _s form reports a failure.
-bool d_postgres_has_trigger(
+bool
+d_postgres_has_trigger(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _trigger,
     const char*     _table
 ) D_NOTHROW;
 
-int d_postgres_has_trigger_s(
+int
+d_postgres_has_trigger_s(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _trigger,
@@ -591,7 +619,8 @@ int d_postgres_has_trigger_s(
  *         D_DB_INVALID_ARGUMENT for a `NULL` argument, an empty name, both
  *         flags or another.
  */
-int d_postgres_create_trigger(
+int
+d_postgres_create_trigger(
     struct pg_conn* _db,
     const char*     _trigger,
     const char*     _definition,
@@ -602,7 +631,8 @@ int d_postgres_create_trigger(
 // D_POSTGRES_CASCADE drops what depends on it. 0, the SQLSTATE of a failure
 // (42704, no such trigger; 42P01, no such table, which D_DB_IF_EXISTS forgives
 // as well), or D_DB_INVALID_ARGUMENT.
-int d_postgres_drop_trigger(
+int
+d_postgres_drop_trigger(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _trigger,
@@ -616,7 +646,8 @@ int d_postgres_drop_trigger(
 // NULL, sorted by name, PostgreSQL's own left out. Since PostgreSQL names
 // triggers per table, a name appears once for each table that has a trigger
 // of that name. As d_postgres_list_tables.
-int d_postgres_list_triggers(
+int
+d_postgres_list_triggers(
     struct pg_conn*         _db,
     const char*             _schema,
     const char*             _table,
@@ -633,13 +664,15 @@ int d_postgres_list_triggers(
 // existence - whether the schema has a sequence of that name, those behind
 // identity and serial columns included. As for tables, the _s form reports a
 // failure.
-bool d_postgres_has_sequence(
+bool
+d_postgres_has_sequence(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _sequence
 ) D_NOTHROW;
 
-int d_postgres_has_sequence_s(
+int
+d_postgres_has_sequence_s(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _sequence,
@@ -655,14 +688,16 @@ int d_postgres_has_sequence_s(
 // the defaults that use it. Each returns 0, the SQLSTATE of a failure (42P07,
 // the name is taken; 42P01, no such sequence; 2BP01, an identity column owns
 // it), 53200, or D_DB_INVALID_ARGUMENT.
-int d_postgres_create_sequence(
+int
+d_postgres_create_sequence(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _sequence,
     unsigned        _flags
 ) D_NOTHROW;
 
-int d_postgres_drop_sequence(
+int
+d_postgres_drop_sequence(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _sequence,
@@ -674,7 +709,8 @@ int d_postgres_drop_sequence(
 // lists a schema's sequences, sorted by name, those behind identity and
 // serial columns included (named by PostgreSQL: orders_id_seq); as
 // d_postgres_list_tables.
-int d_postgres_list_sequences(
+int
+d_postgres_list_sequences(
     struct pg_conn*         _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -687,7 +723,8 @@ int d_postgres_list_sequences(
 // back; written only on success. 0, D_DB_NOT_FOUND for a sequence that does
 // not exist, the SQLSTATE of a failure (2200H, the sequence has reached its
 // limit), or D_DB_INVALID_ARGUMENT.
-int d_postgres_next_value(
+int
+d_postgres_next_value(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _sequence,
@@ -700,7 +737,8 @@ int d_postgres_next_value(
 // SQLSTATE of a failure, 25P02 in a failed transaction; or
 // D_DB_INVALID_ARGUMENT. Inside a transaction it is asked under a savepoint,
 // so that the first case leaves the transaction as it was.
-int d_postgres_last_value(
+int
+d_postgres_last_value(
     struct pg_conn* _db,
     int64_t*        _value
 ) D_NOTHROW;

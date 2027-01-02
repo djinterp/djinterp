@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_equality.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -24,7 +24,12 @@ NS_TESTING
 
 using ri = DResult<int, std::string>;
 
-bool test_equality()
+/*
+test_equality
+  Result == / != result across ok/err combinations.
+*/
+bool
+test_equality()
 {
     bool verdict = true;
 
@@ -36,28 +41,38 @@ bool test_equality()
     ri eB   = err<int, std::string>("b");
 
     // both ok, equal values
-    record_assertion(verdict, ok1 == ok1b,
-        "eq: ok with equal values compare equal");
+    record_assertion(verdict,
+                     ok1 == ok1b,
+                     "eq: ok with equal values compare equal");
 
     // both ok, differing values
-    record_assertion(verdict, !(ok1 == ok2) && (ok1 != ok2),
-        "eq: ok with differing values compare unequal");
+    record_assertion(verdict,
+                     ( (!(ok1 == ok2)) &&
+                       (ok1 != ok2) ),
+                     "eq: ok with differing values compare unequal");
 
     // both err, equal errors
-    record_assertion(verdict, eA == eAb,
-        "eq: err with equal errors compare equal");
+    record_assertion(verdict,
+                     eA == eAb,
+                     "eq: err with equal errors compare equal");
 
     // both err, differing errors
-    record_assertion(verdict, !(eA == eB) && (eA != eB),
-        "eq: err with differing errors compare unequal");
+    record_assertion(verdict,
+                     ( (!(eA == eB)) &&
+                       (eA != eB) ),
+                     "eq: err with differing errors compare unequal");
 
     // ok vs err always unequal
-    record_assertion(verdict, !(ok1 == eA) && (ok1 != eA),
-        "eq: ok and err compare unequal");
+    record_assertion(verdict,
+                     ( (!(ok1 == eA)) &&
+                       (ok1 != eA) ),
+                     "eq: ok and err compare unequal");
 
     // operator!= mirrors operator==
-    record_assertion(verdict, !(ok1 != ok1b) && !(eA != eAb),
-        "eq: operator!= negates operator==");
+    record_assertion(verdict,
+                     ( (!(ok1 != ok1b)) &&
+                       (!(eA != eAb)) ),
+                     "eq: operator!= negates operator==");
 
     return verdict;
 }

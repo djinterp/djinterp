@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_canvas_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_canvas_options.h"  // corresponding header
 // std
@@ -33,7 +33,7 @@ d_pdf_canvas_style_init
 struct dj_pdf_canvas_style
 d_pdf_canvas_style_init(void)
 {
-    struct dj_pdf_canvas_style style;  // filled below
+    struct dj_pdf_canvas_style style;  // filled before it is read
 
     memset(&style,
            0,
@@ -77,7 +77,7 @@ d_pdf_cell_format_init
 struct dj_pdf_cell_format
 d_pdf_cell_format_init(void)
 {
-    struct dj_pdf_cell_format format;  // filled below
+    struct dj_pdf_cell_format format;  // filled before it is read
 
     memset(&format,
            0,
@@ -103,7 +103,7 @@ d_pdf_table_options_init
 struct dj_pdf_table_options
 d_pdf_table_options_init(void)
 {
-    struct dj_pdf_table_options options;  // filled below
+    struct dj_pdf_table_options options;  // filled before it is read
 
     memset(&options,
            0,

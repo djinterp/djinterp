@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/math/cpp/coordinate/polar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -222,8 +222,9 @@ struct polar
     // ---- metric -------------------------------------------------------------
 
     // distance
-    //   the Euclidean distance between two polar points, by the law of
-    // cosines: √(r₁² + r₂² - 2 r₁ r₂ cos(θ₁ - θ₂)).
+    //   the Euclidean distance between two polar points, √(r₁² + r₂² -
+    // 2 r₁ r₂ cos(θ₁ - θ₂)), computed as √((r₁ - r₂)² + 4 r₁ r₂
+    // sin²((θ₁ - θ₂) / 2)), which keeps every digit of points close together.
     static D_CONSTEXPR_CPP20 value_type
     distance(
         const point_type& _a,
@@ -244,8 +245,7 @@ struct polar
     // ---- canonical forms ----------------------------------------------------
 
     // normalize_angle
-    //   _theta in [0, 2π): its remainder by 2π, a negative one moved up a
-    // turn (exact).
+    //   _theta less whole turns, in [0, 2π): the exact angle, rounded once.
     static D_CONSTEXPR_CPP14 value_type
     normalize_angle(value_type _theta) D_NOEXCEPT
     {
@@ -254,7 +254,7 @@ struct polar
 
     // canonicalize
     //   the same point with r >= 0 (a negative r turned a half turn round)
-    // and θ in [0, 2π).
+    // and θ in [0, 2π), the exact angle rounded once.
     static D_CONSTEXPR_CPP14 point_type
     canonicalize(const point_type& _point) D_NOEXCEPT
     {

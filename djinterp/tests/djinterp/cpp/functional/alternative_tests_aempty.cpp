@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             alternative_tests_aempty.cpp
 *
-*   Section II.1 of the alternative.hpp suite: aempty, the empty / failure
+*   Section 2.1 of the alternative.hpp suite: aempty, the empty / failure
 * element of an alternative (the type supplied explicitly, as with mempty).
 * Covers the disengaged value it returns for more than one element type, its
 * delegation to the instance's empty(), and the identity of its result type.
@@ -11,10 +11,13 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/alternative_tests_aempty.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "alternative_tests.hpp"  // the suite's declarations
 
@@ -30,7 +33,8 @@ tests_aempty_opt_int_empty
   - aempty<opt<int>>() yields the disengaged (failure) value.
 */
 static
-bool tests_aempty_opt_int_empty()
+bool
+tests_aempty_opt_int_empty()
 {
     const opt<int> e = ::djinterp::aempty< opt<int> >();
 
@@ -43,7 +47,8 @@ tests_aempty_opt_string_empty
   - aempty yields the disengaged value at a different element type.
 */
 static
-bool tests_aempty_opt_string_empty()
+bool
+tests_aempty_opt_string_empty()
 {
     const opt<std::string> e = ::djinterp::aempty< opt<std::string> >();
 
@@ -56,10 +61,12 @@ tests_aempty_matches_trait_empty
   - aempty<F>() delegates to the instance's empty(): the two are equal.
 */
 static
-bool tests_aempty_matches_trait_empty()
+bool
+tests_aempty_matches_trait_empty()
 {
     const opt<int> viaFree  = ::djinterp::aempty< opt<int> >();
-    const opt<int> viaTrait = ::djinterp::alternative_traits< opt<int> >::empty();
+    const opt<int> viaTrait =
+        ::djinterp::alternative_traits< opt<int> >::empty();
 
     return (viaFree == viaTrait);
 }
@@ -70,7 +77,8 @@ tests_aempty_type_identity
   - the result type of aempty<opt<T>>() is exactly opt<T>.
 */
 static
-bool tests_aempty_type_identity()
+bool
+tests_aempty_type_identity()
 {
     return std::is_same<
         decltype(::djinterp::aempty< opt<int> >()),
@@ -84,7 +92,8 @@ tests_aempty_distinct_types
     their own disengaged value.
 */
 static
-bool tests_aempty_distinct_types()
+bool
+tests_aempty_distinct_types()
 {
     const opt<int>    ei = ::djinterp::aempty< opt<int> >();
     const opt<double> ed = ::djinterp::aempty< opt<double> >();
@@ -93,15 +102,21 @@ bool tests_aempty_distinct_types()
              (!ed.m_engaged) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec alternative_aempty_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+alternative_aempty_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+alternative_aempty_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 aempty";
+    block.name       = "2.1 aempty";
     block.descriptor =
         "the empty / failure element: value, delegation, type identity";
 

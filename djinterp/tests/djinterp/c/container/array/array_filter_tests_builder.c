@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_builder.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_builder_begin_end
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // D_CONTIGUOUS_FILTER_BEGIN
 
 
 //==============================================================================
@@ -107,11 +110,11 @@ d_tests_array_filter_apply_builder(
                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
                                                 sizeof(int));
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "apply_builder_where_count",
-                      res.count == 5,
-                      "Builder with where(is_even) should produce 5");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "apply_builder_where_count",
+                             res.count == 5,
+                             "Builder with where(is_even) should produce 5");
 
         d_contiguous_filter_result_free(&res);
     }
@@ -128,11 +131,11 @@ d_tests_array_filter_apply_builder(
                                                 D_TEST_ARRAY_FILTER_DATA_SIZE,
                                                 sizeof(int));
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "apply_builder_empty",
-                      res.count == D_TEST_ARRAY_FILTER_DATA_SIZE,
-                      "Empty builder should pass all elements through");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "apply_builder_empty",
+                             res.count == D_TEST_ARRAY_FILTER_DATA_SIZE,
+                             "Empty builder should pass all elements through");
 
         d_contiguous_filter_result_free(&res);
     }
@@ -255,12 +258,11 @@ d_tests_array_filter_builder_multi_step(
                                       data,
                                       D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "builder_then_where_count",
-                res.count == 4,
-                "D_THEN_WHERE chain should yield same result as direct calls");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "builder_then_where_count",
+            res.count == 4,
+            "D_THEN_WHERE chain should yield same result as direct calls");
 
         d_contiguous_filter_result_free(&res);
     }
@@ -279,24 +281,24 @@ d_tests_array_filter_builder_multi_step(
                                       data,
                                       D_TEST_ARRAY_FILTER_DATA_SIZE);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "builder_skip_take_count",
-                      res.count == 3,
-                      "skip(2) -> take(3) should produce 3 elements");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "builder_skip_take_count",
+                             res.count == 3,
+                             "skip(2) -> take(3) should produce 3 elements");
 
         out = (int*)res.data;
 
         if ( (out) &&
              (res.count == 3) )
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "builder_skip_take_values",
-                          ( (out[0] == 2)  &&
-                            (out[1] == 3)  &&
-                            (out[2] == 4) ),
-                          "skip(2)->take(3) should yield {2, 3, 4}");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "builder_skip_take_values",
+                                 ( (out[0] == 2)  &&
+                                   (out[1] == 3)  &&
+                                   (out[2] == 4) ),
+                                 "skip(2)->take(3) should yield {2, 3, 4}");
         }
 
         d_contiguous_filter_result_free(&res);

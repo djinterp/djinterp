@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/option/option_override_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_override_common.h"  // corresponding header
 // std
@@ -763,7 +763,7 @@ d_option_set_merge(
 /*
 d_option_set_compose
   Composition is repeated override, a left fold, well defined because (+) is
-associative (the header's section V). Each step's output is the next step's
+associative (the header's section 5). Each step's output is the next step's
 base, the two sets taking turns, so the fold needs one scratch set and no
 allocation.
 */
@@ -793,7 +793,7 @@ d_option_set_compose(
     }
 
     //   composition is repeated OVERRIDE - a left fold, which is well defined
-    // precisely because (+) is associative (see the header, section V). This
+    // precisely because (+) is associative (see the header, section 5). This
     // is a loop and not a second engine.
     struct dj_option_set* target = _out;
     struct dj_option_set* spare = _scratch;

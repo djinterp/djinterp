@@ -11,12 +11,15 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_storage.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_storage_all
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/vector.h"  // dj_vector
 
 
 // D_TESTS_VECTOR_BOTH

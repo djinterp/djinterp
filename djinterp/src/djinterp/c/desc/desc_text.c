@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/desc/desc_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -153,6 +153,19 @@ d_desc_internal_char_at(
     if (_at >= _size)
     {
         return 0u;
+    }
+
+    // an ASCII byte is a character by itself, and most of what is read
+    if ( (_text[_at] > 0) &&
+         ((unsigned char)_text[_at] < 0x80u) )
+    {
+        // its code point is the byte
+        if (_code != NULL)
+        {
+            *_code = (uint32_t)(unsigned char)_text[_at];
+        }
+
+        return 1u;
     }
 
     size_t n = d_source_utf8_decode(_text + _at,
@@ -463,6 +476,14 @@ d_desc_internal_fold(
                                                  _size,
                                                  i,
                                                  &code);
+
+        // an ASCII one: its lower case is a byte too
+        if (code < 0x80u)
+        {
+            _out[i++] = (char)d_desc_internal_lower_code(code);
+
+            continue;
+        }
 
         if (d_text_emoji_utf8_encode(d_desc_internal_lower_code(code),
                                      cased) == n)
@@ -2008,11 +2029,84 @@ d_internal_desc_words_out(
 }
 
 /**
+ * @brief Whether the word after a 's is a noun and nothing that "is" goes
+ *        before: no adjective, adverb or preposition, and no verb's participle
+ *        or gerund (DS211 A).
+ *
+ * @param[in] _session  the session: the text it reads and its lexicons.
+ * @param[in] _at       where the 's ends in the text.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_noun_next(
+    const struct dj_desc* _session,
+    size_t                _at
+)
+{
+    struct dj_desc_analysis found[16] = { 0 };
+    const dj_desc_features  verbform  = D_DESC_DIM(_session->language,
+                                                   VERBFORM);
+    size_t                  from      = _at;
+    size_t                  width     = 0u;
+    int                     noun      = 0;
+
+    // the spaces before it
+    while ( (width = d_desc_internal_space_at(_session->text,
+                                              _session->size,
+                                              from,
+                                              NULL)) != 0u )
+    {
+        from += width;
+    }
+
+    const size_t to = d_internal_desc_scan_word(_session->text,
+                                                _session->size,
+                                                from);
+
+    // each lexicon's analyses of it
+    for (size_t l = 0; l < _session->layer_count; ++l)
+    {
+        const size_t n = d_desc_lexicon_analyse(_session->layers[l],
+                                                _session->text + from,
+                                                to - from,
+                                                found,
+                                                16u);
+
+        // each, for a noun, or a word "is" goes before
+        for (size_t i = 0;
+             ( (i < n) &&
+               (i < 16u) );
+             ++i)
+        {
+            const unsigned category = found[i].entry->category;
+
+            if ( (category == D_DESC_CATEGORY_ADJ)   ||
+                 (category == D_DESC_CATEGORY_ADV)   ||
+                 (category == D_DESC_CATEGORY_PREP)  ||
+                 ( (category == D_DESC_CATEGORY_VERB) &&
+                   ((d_desc_internal_form_features(_session->language,
+                                                   found[i].entry,
+                                                   found[i].form) &
+                     verbform) != 0u) ) )
+            {
+                return 0;
+            }
+
+            noun |= (category == D_DESC_CATEGORY_NOUN);
+        }
+    }
+
+    return noun;
+}
+
+/**
  * @brief A word's 's read as "is" as well as the possessive (DS149 A), the
- *        last of _count tokens: "is" the first way, the possessive the
- *        second, the grammar choosing; so where "is" reads, as in "the
- *        board's open", it is the better reading, and where it does not, as
- *        in "the board's size is 3", the possessive is the only one.
+ *        last of _count tokens, the grammar choosing: "is" the first way, so
+ *        where "is" reads, as in "the board's open", it is the better
+ *        reading, and where it does not, as in "the board's size is 3", the
+ *        possessive is the only one; but before a noun and no more
+ *        (d_internal_desc_noun_next), as in "tell me the board's numbers", the
+ *        possessive is the first (DS211 A).
  *
  * @param[in,out] _session   the session: its contractions of more than one
  *                           way.
@@ -2035,6 +2129,10 @@ d_internal_desc_noun_is(
     const struct dj_desc_token token = _out[_count - 1u];
     size_t                     pick  = 0u;
     const size_t               k     = _session->ambiguous++;
+    // the possessive's place among the two ways
+    const size_t               own   =
+        d_internal_desc_noun_next(_session,
+                                  (size_t)token.start + token.size) ? 0u : 1u;
 
     // the way the session picked
     if (k < (size_t)D_CFG_DESC_CONTRACTIONS)
@@ -2044,7 +2142,7 @@ d_internal_desc_noun_is(
     }
 
     // the possessive
-    if (pick != 0u)
+    if (pick == own)
     {
         return _count;
     }
@@ -2384,10 +2482,77 @@ d_internal_desc_enclitic(
 }
 
 /**
+ * @brief A link before the last of _count tokens, one of the words it joins:
+ *        one hyphen in its place ("empile-t-il": "empile", "-" and "il", DS189
+ *        A).
+ *
+ * @param[in]     _session  the session: its language's links.
+ * @param[in,out] _out      the tokens.
+ * @param[in]     _count    how many.
+ * @return the count of tokens after it, or _count for none.
+ */
+static size_t
+d_internal_desc_link(
+    const struct dj_desc* _session,
+    struct dj_desc_token* _out,
+    size_t                _count
+)
+{
+    const char* const* links = _session->language->orthography.links;
+    size_t             left  = (links != NULL) ? strlen(links[0]) : 0u;
+    size_t             at    = _count - 1u;
+    size_t             k     = 1u;
+
+    // the words it joins, for this one
+    while ( (left != 0u)        &&
+            (links[k] != NULL)  &&
+            (strcmp(links[k],
+                    _out[_count - 1u].text) != 0) )
+    {
+        ++k;
+    }
+
+    // a language with none, or another word
+    if ( (left == 0u) ||
+         (links[k] == NULL) )
+    {
+        return _count;
+    }
+
+    // back over the words and marks that spell it
+    while ( (left != 0u)                                    &&
+            (at != 0u)                                      &&
+            ( (_out[at - 1u].kind == D_DESC_TOKEN_WORD) ||
+              (_out[at - 1u].kind == D_DESC_TOKEN_PUNCT) )  &&
+            (_out[at - 1u].length <= left)                  &&
+            (memcmp(links[0] + left - _out[at - 1u].length,
+                    _out[at - 1u].text,
+                    _out[at - 1u].length) == 0) )
+    {
+        --at;
+        left -= _out[at].length;
+    }
+
+    // spelt otherwise
+    if (left != 0u)
+    {
+        return _count;
+    }
+
+    // its hyphen, over the whole of it, then the word
+    _out[at].size    = _out[_count - 2u].start + _out[_count - 2u].size -
+                       _out[at].start;
+    _out[at + 1u] = _out[_count - 1u];
+
+    return at + 2u;
+}
+
+/**
  * @brief Undoes the language's orthography on a word just read, which is the
- *        last of _count tokens: a contraction read and never written
- *        (d_internal_desc_reading), an elision (d_internal_desc_elision), a
- *        contraction (d_internal_desc_contraction), or an enclitic
+ *        last of _count tokens: the link before it (d_internal_desc_link); and
+ *        a contraction read and never written (d_internal_desc_reading), an
+ *        elision (d_internal_desc_elision) and a contraction of what follows
+ *        it, a contraction (d_internal_desc_contraction), or an enclitic
  *        (d_internal_desc_enclitic), the first that is one.
  *
  * @param[in,out] _session   the session.
@@ -2405,7 +2570,9 @@ d_internal_desc_undo(
     size_t                _capacity
 )
 {
-    int      done = 0;
+    int      done  = 0;
+    int      again = 0;
+    size_t   count = _count;
 
     // only words come undone
     if (_out[_count - 1u].kind != D_DESC_TOKEN_WORD)
@@ -2413,9 +2580,13 @@ d_internal_desc_undo(
         return _count;
     }
 
+    count = d_internal_desc_link(_session,
+                                 _out,
+                                 _count);
+
     size_t n = d_internal_desc_reading(_session,
                                        _out,
-                                       _count,
+                                       count,
                                        _capacity,
                                        &done);
 
@@ -2424,17 +2595,31 @@ d_internal_desc_undo(
     {
         n = d_internal_desc_elision(_session,
                                     _out,
-                                    _count,
+                                    count,
                                     _capacity,
                                     &done);
+        again = ( (done)     &&
+                  (n != 0u)  &&
+                  (n <= _capacity) );
     }
 
-    // nor that: a contraction
+    // what follows the elided form, a contraction of its own: "jusqu'au"
+    // (DS221 A)
+    if (again)
+    {
+        n = d_internal_desc_contraction(_session,
+                                        _out,
+                                        n,
+                                        _capacity,
+                                        &again);
+    }
+
+    // neither: a contraction
     if (!done)
     {
         n = d_internal_desc_contraction(_session,
                                         _out,
-                                        _count,
+                                        count,
                                         _capacity,
                                         &done);
     }
@@ -2442,7 +2627,7 @@ d_internal_desc_undo(
     return done ? n
                 : d_internal_desc_enclitic(_session,
                                            _out,
-                                           _count,
+                                           count,
                                            _capacity);
 }
 
@@ -2645,4 +2830,279 @@ d_desc_internal_tokenize(
     }
 
     return count;
+}
+
+/*
+d_desc_internal_clitic
+  The first of its lexemes that is such a pronoun, layer by layer: a form of the
+nominative is a subject's, any other an object's or the subject's own.
+*/
+dj_desc_features
+d_desc_internal_clitic(
+    const struct dj_desc* _session,
+    const char*           _text,
+    size_t                _size,
+    int                   _subject
+)
+{
+    const struct dj_desc_language* language = _session->language;
+    struct dj_desc_analysis        found[8] = { { 0 } };
+    size_t                         n        = 0u;
+
+    // each lexicon, for the word
+    for (size_t l = 0u; l < _session->layer_count; ++l)
+    {
+        n = d_desc_lexicon_analyse(_session->layers[l],
+                                   _text,
+                                   _size,
+                                   found,
+                                   8u);
+
+        // each word it is, for such a pronoun
+        for (size_t i = 0u;
+             ( (i < n) &&
+               (i < 8u) );
+             ++i)
+        {
+            const dj_desc_features have =
+                d_desc_internal_form_features(language,
+                                              found[i].entry,
+                                              found[i].form);
+            const int              nominative = D_DESC_IS(language,
+                                                          have,
+                                                          CASE,
+                                                          NOM) ? 1 : 0;
+
+            if ( (found[i].entry->category == D_DESC_CATEGORY_PRONOUN)  &&
+                 ((found[i].entry->flags & D_DESC_FLAG_CLITIC) != 0u)   &&
+                 (nominative == _subject) )
+            {
+                return have;
+            }
+        }
+    }
+
+    return 0u;
+}
+
+/**
+ * @brief Whether a word stays before a verb a pronoun is put after: one of the
+ *        language's ("ne", "y"), or an object's pronoun.
+ *
+ * @param[in] _session  the session: its language's inversion.
+ * @param[in] _token    the word.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_stays_before(
+    const struct dj_desc*       _session,
+    const struct dj_desc_token* _token
+)
+{
+    // each word the language says
+    for (const char* const* word =
+             _session->language->orthography.inversion->before;
+         *word != NULL;
+         ++word)
+    {
+        if ( (_token->kind == D_DESC_TOKEN_WORD) &&
+             (strcmp(*word,
+                     _token->text) == 0) )
+        {
+            return 1;
+        }
+    }
+
+    return ( (_token->kind == D_DESC_TOKEN_WORD) &&
+             (d_desc_internal_clitic(_session,
+                                     _token->text,
+                                     _token->length,
+                                     0) != 0u) );
+}
+
+/**
+ * @brief A verb's word as it is before a pronoun, taken back to what it is
+ *        elsewhere: "puis" of "puis-je" to "peux" (dj_desc_inversion's
+ *        turned).
+ *
+ * @param[in,out] _session  the session: its language, and its scratch.
+ * @param[in]     _pronoun  the pronoun after it.
+ * @param[in,out] _verb     the verb's word.
+ * @return 0, or -1 for no memory.
+ */
+static int
+d_internal_desc_unturn(
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _pronoun,
+    struct dj_desc_token*       _verb
+)
+{
+    // each word written otherwise before a pronoun
+    for (const char* const* turned =
+             _session->language->orthography.inversion->turned;
+         ( (turned != NULL) &&
+           (turned[0] != NULL) );
+         turned += 3)
+    {
+        if ( (strcmp(turned[0],
+                     _verb->text) == 0) &&
+             (strcmp(turned[2],
+                     _pronoun->text) == 0) )
+        {
+            return d_internal_desc_word_token(_session,
+                                              _verb,
+                                              turned[1],
+                                              strlen(turned[1]),
+                                              _verb->start,
+                                              _verb->size,
+                                              _verb->flags);
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Where a question's inversion is: the first hyphen between a word and a
+ *        subject's pronoun.
+ *
+ * @param[in]  _session  the session.
+ * @param[in]  _tokens   the tokens.
+ * @param[in]  _count    how many.
+ * @param[out] _pronoun  the pronoun's features; 0 for a sentence with none.
+ * @return the hyphen.
+ */
+static size_t
+d_internal_desc_inversion_at(
+    const struct dj_desc*       _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    dj_desc_features*           _pronoun
+)
+{
+    size_t at = 1u;
+
+    *_pronoun = 0u;
+
+    // each hyphen, for one a subject's pronoun is after
+    while ( (_session->language->orthography.inversion != NULL)  &&
+            (at + 1u < _count)                                   &&
+            (*_pronoun == 0u) )
+    {
+        *_pronoun = ( (_tokens[at].kind == D_DESC_TOKEN_PUNCT)      &&
+                      (strcmp(_tokens[at].text,
+                              "-") == 0)                            &&
+                      (_tokens[at - 1u].kind == D_DESC_TOKEN_WORD)  &&
+                      (_tokens[at + 1u].kind == D_DESC_TOKEN_WORD) )
+                        ? d_desc_internal_clitic(_session,
+                                                 _tokens[at + 1u].text,
+                                                 _tokens[at + 1u].length,
+                                                 1)
+                        : 0u;
+        at       += (*_pronoun == 0u) ? 1u : 0u;
+    }
+
+    return at;
+}
+
+/*
+d_desc_internal_uninvert
+  The first hyphen between a word and a subject's pronoun is the question's
+(d_internal_desc_inversion_at). A noun's own pronoun is a third person's.
+*/
+size_t
+d_desc_internal_uninvert(
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    int                         _without,
+    struct dj_desc_token*       _out
+)
+{
+    dj_desc_features pronoun = 0u;
+    const size_t     at      = d_internal_desc_inversion_at(_session,
+                                                            _tokens,
+                                                            _count,
+                                                            &pronoun);
+    size_t           before  = 0u;
+    size_t           n       = 0u;
+
+    // none, or no noun's
+    if ( (pronoun == 0u) ||
+         ( (_without) &&
+           (!D_DESC_IS(_session->language,
+                       pronoun,
+                       PERSON,
+                       THIRD)) ) )
+    {
+        return 0u;
+    }
+
+    // back to the first word that stays before the verb
+    before = at - 1u;
+
+    while ( (before > 0u) &&
+            (d_internal_desc_stays_before(_session,
+                                          &_tokens[before - 1u])) )
+    {
+        --before;
+    }
+
+    // the mark first, for the hyphen, then the rest
+    if (d_internal_desc_word_token(_session,
+                                   &_out[n],
+                                   D_INTERNAL_DESC_ASKED,
+                                   sizeof(D_INTERNAL_DESC_ASKED) - 1u,
+                                   _tokens[0].start,
+                                   0u,
+                                   _tokens[0].flags) != 0)
+    {
+        return 0u;
+    }
+
+    _out[n].kind = D_DESC_TOKEN_PUNCT;
+    ++n;
+
+    // each token as it was, but the hyphen and the pronoun
+    for (size_t i = 0u; i < _count; ++i)
+    {
+        // the pronoun, before what stays before its verb
+        if ( (i == before) &&
+             (!_without) )
+        {
+            _out[n]        = _tokens[at + 1u];
+            _out[n].start  = _tokens[before].start;
+            _out[n].size   = 0u;
+            _out[n].flags |= D_DESC_TOKEN_SUBJECT;
+            ++n;
+        }
+
+        // the hyphen and the pronoun, where they were
+        if ( (i == at) ||
+             (i == at + 1u) )
+        {
+            continue;
+        }
+
+        _out[n] = _tokens[i];
+
+        // the verb's word as it is elsewhere; the sentence's last, it spans
+        // the hyphen and the pronoun it ended with
+        if ( (i + 1u == at) &&
+             (d_internal_desc_unturn(_session,
+                                     &_tokens[at + 1u],
+                                     &_out[n]) != 0) )
+        {
+            return 0u;
+        }
+
+        _out[n].size = ( (i + 1u == at) &&
+                         (at + 2u == _count) )
+                           ? _tokens[at + 1u].start + _tokens[at + 1u].size -
+                                 _out[n].start
+                           : _out[n].size;
+        ++n;
+    }
+
+    return n;
 }

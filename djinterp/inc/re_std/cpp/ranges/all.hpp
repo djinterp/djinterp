@@ -1,30 +1,16 @@
 /*******************************************************************************
 * djinterp [re_std]                                                      all.hpp
 *
-* views::all + all_t header:
-*   Provides the C++20 views::all customisation-point-object entry
-* and its result-type alias all_t. views::all dispatches between
-* three behaviours based on its argument:
-*     - already a view              -> perfect-forwarded copy / move
-*     - lvalue non-view range       -> ref_view
-*     - rvalue non-view range       -> owning_view
-*
-*   PORTABILITY:
-*   - C++11+. The dispatch is performed by a partial-specialisation-
-*     based internal helper rather than a true C++20 CPO — the pipe
-*     operator (r | views::all) is therefore NOT yet supported. Once
-*     the ranges:: CPO machinery ships this entry will be promoted
-*     to a CPO; user code that writes views::all(r) (function-call
-*     form) is unaffected by that future migration.
-*   - all_t<R> mirrors std::ranges::views::all_t<R> and resolves to
-*     decay_t<R> when R is already a view, ref_view<remove_reference_t<R>>
-*     when R is an lvalue non-view range, and owning_view<decay_t<R>>
-*     when R is an rvalue non-view range.
+* views::all, and all_t, the type of what it gives:
+*   A view of a range: the range itself where it is a view, a ref_view where it
+* is an lvalue, and an owning_view where it is an rvalue. Every adaptor makes
+* one of what it is given.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::views::all_fn, re_std::views::all and
-* re_std::views::all_t, part of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::views::all and re_std::views::all_t, part of
+* re_std's <ranges>; it needs C++11 or later. re_std::views is
+* re_std::ranges::views.
 *
 * OPTIONS
 * -------
@@ -39,20 +25,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/all.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.12
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  INTERNAL: ALL_DISPATCH
-    ----------------------
-2.  VIEWS::ALL
-    ----------
-3.  ALL_T (ALIAS)
-    -------------
-*/
 
 #ifndef RE_STD_RANGES_ALL_HPP
 #define RE_STD_RANGES_ALL_HPP 1
@@ -62,173 +37,127 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // remove_reference,
-                                           // is_lvalue_reference, decay
-#include "./view.hpp"                      // view
-#include "./ref_view.hpp"                  // ref_view
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_...
+#include "../utility/forward.hpp"          // forward
 #include "./owning_view.hpp"               // owning_view
 #include "./range_adaptor_closure.hpp"     // range_adaptor_closure
+#include "./range_checks.hpp"              // is_range and its kin
+#include "./ref_view.hpp"                  // ref_view
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  INTERNAL: ALL_DISPATCH
-//==============================================================================
-
 namespace internal
 {
 
-// all_dispatch
-//   trait: routes views::all to one of three result types based on
-// (a) whether R after ref-stripping is itself a view, and (b)
-// whether R is an lvalue reference. The three partial spec'ns
-// below cover the three cases.
-template<typename R,
-         bool IsView      = view<typename remove_reference<R>::type>::value,
-         bool IsLvalueRef = is_lvalue_reference<R>::value>
-struct all_dispatch;
+    // all_way
+    //   trait: how views::all makes a view of a Range: 1 as the view that it
+    // is, 2 as one that refers to it, 3 as one that has it; 0 not at all.
+    template<typename Range,
+             bool     IsRange = is_range<Range>::value>
+    struct all_way
+        : integral_constant<int, 0>
+    {};
 
-// all_dispatch<R, true, IsLvalueRef>
-//   struct: R is a view: passed through as its decayed type, copied from an
-// lvalue, moved from an rvalue.
-template<typename R,
-         bool IsLvalueRef>
-struct all_dispatch<R, true, IsLvalueRef>
-{
-    // type
-    //   type: the view type, decayed: the view passes through.
-    typedef typename decay<R>::type type;
+    // all_way<Range, true>
+    //   trait: asks.
+    template<typename Range>
+    struct all_way<Range, true>
+        : integral_constant<int,
+              ( is_view<typename decay<Range>::type>::value
+                ? (is_constructible<typename decay<Range>::type,
+                                    Range>::value ? 1 : 0)
+                : ( is_lvalue_reference<Range>::value
+                    ? 2
+                    : ( is_viewable_range<Range>::value ? 3 : 0 ) ) )>
+    {};
 
-    /**
-     * @brief Passes a view through: copies it from an lvalue, moves it from an
-     *        rvalue.
-     *
-     * @param[in] _r  the view.
-     * @return the view, decayed.
-     */
-    static RE_STD_CONSTEXPR
-    type call(
-        R&& _r
-    )
+    // all_made
+    //   trait: the type of the view.
+    template<typename Range,
+             int      Way = all_way<Range>::value>
+    struct all_made
+    {};
+
+    template<typename Range>
+    struct all_made<Range, 1>
     {
-        return static_cast<R&&>(_r);
-    }
-};
+        // type
+        //   type: the view's.
+        typedef typename decay<Range>::type type;
+    };
 
-// all_dispatch<R, false, true>
-//   struct: R is an lvalue range that is not a view: wrapped in a ref_view.
-template<typename R>
-struct all_dispatch<R, false, true>
-{
-    // type
-    //   type: ref_view of the range.
-    typedef ref_view<typename remove_reference<R>::type> type;
-
-    /**
-     * @brief Wraps an lvalue range that is not a view in a ref_view.
-     *
-     * @param[in] _r  the range; it must outlive the ref_view.
-     * @return a ref_view of _r.
-     */
-    static RE_STD_CONSTEXPR
-    type call(
-        R&& _r
-    )
+    template<typename Range>
+    struct all_made<Range, 2>
     {
-        return type(_r);
-    }
-};
+        // type
+        //   type: the view's.
+        typedef ranges::ref_view<typename remove_reference<Range>::type> type;
+    };
 
-// all_dispatch<R, false, false>
-//   struct: R is an rvalue range that is not a view: moved into an owning_view.
-template<typename R>
-struct all_dispatch<R, false, false>
-{
-    // type
-    //   type: owning_view of the range.
-    typedef owning_view<typename decay<R>::type> type;
-
-    /**
-     * @brief Moves an rvalue range that is not a view into an owning_view.
-     *
-     * @param[in] _r  the range, moved from.
-     * @return an owning_view holding _r.
-     */
-    static RE_STD_CONSTEXPR
-    type call(
-        R&& _r
-    )
+    template<typename Range>
+    struct all_made<Range, 3>
     {
-        return type(static_cast<R&&>(_r));
-    }
-};
+        // type
+        //   type: the view's.
+        typedef ranges::owning_view<
+            typename remove_reference<Range>::type> type;
+    };
 
-}  // internal
-
-
-//==============================================================================
-// 2.  VIEWS::ALL
-//==============================================================================
-
-namespace views
-{
     // all_fn
-    //   class: function-object form of views::all. Deriving from
-    // range_adaptor_closure makes views::all itself pipe-able:
-    //     r | views::all  ==  views::all(r)
-    struct all_fn : range_adaptor_closure<all_fn>
+    //   struct: views::all.
+    struct all_fn
+        : ranges::range_adaptor_closure<all_fn>
     {
         /**
-         * @brief Turns _r into a view, as views::all does: the view itself, a
-         *        ref_view of an lvalue range, or an owning_view of an rvalue
-         *        one.
+         * @brief Makes a view of a range.
          *
-         * @param[in] _r  the range.
-         * @return the view.
+         * @param[in] _range  the range, forwarded.
+         * @return the range itself, where it is a view; one that refers to it,
+         *         where it stays where it is; one that has it, where it is an
+         *         rvalue.
          */
-        template<typename R>
+        template<typename Range>
         RE_STD_CONSTEXPR
-        typename internal::all_dispatch<R>::type operator()(
-            R&& _r
-        ) const
+        typename all_made<Range>::type
+        operator()(
+            Range&& _range
+        ) const noexcept(
+            is_nothrow_constructible<typename all_made<Range>::type,
+                                     Range>::value)
         {
-            return internal::all_dispatch<R>::call(static_cast<R&&>(_r));
+            return typename all_made<Range>::type(
+                re_std::forward<Range>(_range));
         }
     };
 
-    // views::all
-    //   constant: closure instance. inline-constexpr on C++17+ for
-    // proper external-linkage; static-constexpr on C++11/14 for
-    // ODR-safe header inclusion (multiple TUs each get an internal
-    // instance, equivalent since all_fn is stateless).
-#if RE_STD_LANG_IS_CPP17_OR_HIGHER
-    inline RE_STD_CONSTEXPR all_fn all = all_fn();
-#else
-    static RE_STD_CONSTEXPR all_fn all = all_fn();
-#endif
-}  // namespace views
+}  // internal
 
-
-//==============================================================================
-// 3.  ALL_T (ALIAS)
-//==============================================================================
-
-#if RE_STD_LANG_HAS_ALIAS_TEMPLATES
+namespace ranges
+{
 
 namespace views
 {
-    // views::all_t<R>
-    //   alias: the result type of views::all(_r) where _r has type
-    // R&&. Useful for declaring view-typed members or function
-    // return types without forcing a particular wrapper category.
-    template<typename R>
-    using all_t = typename internal::all_dispatch<R>::type;
-}  // namespace views
 
-#endif  // alias templates
+    // all
+    //   object: makes a view of a range.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::all_fn all{};
+
+    // all_t
+    //   type: that of the view.
+    template<typename Range>
+    using all_t = typename re_std::internal::all_made<Range>::type;
+
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

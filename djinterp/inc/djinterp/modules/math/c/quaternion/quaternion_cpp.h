@@ -10,7 +10,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include quaternion.h, which includes its five parts in order; or this part
+*   Include quaternion.h, which includes its nine parts in order; or this part
 * alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

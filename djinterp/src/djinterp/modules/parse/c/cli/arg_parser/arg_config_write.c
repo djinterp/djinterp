@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
@@ -117,7 +117,7 @@ d_internal_ini_signed(
     size_t              _at
 )
 {
-    return ( (_at < _value.length)       &&
+    return ( (_at < _value.length) &&
              ( (_value.data[_at] == '+') ||
                (_value.data[_at] == '-') ) );
 }
@@ -142,7 +142,7 @@ d_internal_ini_exponent(
 )
 {
     // not an exponent
-    if ( (_at >= _value.length)        ||
+    if ( (_at >= _value.length) ||
          ( (_value.data[_at] != 'e') &&
            (_value.data[_at] != 'E') ) )
     {
@@ -497,7 +497,7 @@ d_internal_ini_value(
     }
 
     // read back as itself, bare
-    if ( (d_internal_ini_word(_value))   ||
+    if ( (d_internal_ini_word(_value)) ||
          (d_internal_ini_number(_value)) )
     {
         return d_arg_buffer_append_text(_out,
@@ -836,7 +836,7 @@ d_internal_ini_results_convert(
     if ( (braces) &&
          (_count <= 2u) )
     {
-        keep = ( (_count == 2u)                              &&
+        keep = ( (_count == 2u) &&
                  (d_arg_internal_is_separator(_values[1])) )
                ? 1u
                : ((_count == 1u) ? 0u : _count);
@@ -1488,7 +1488,7 @@ d_internal_ini_matches(
 {
     // not configurable, or with no name to write
     if ( (!d_arg_option_has_flag(_option,
-                                 D_ARG_OPTION_CONFIGURABLE))    ||
+                                 D_ARG_OPTION_CONFIGURABLE)) ||
          (d_arg_option_single_name(_option)[0] == '\0') )
     {
         return false;
@@ -1497,7 +1497,7 @@ d_internal_ini_matches(
     const char* const group = d_arg_option_group(_option);
 
     return ( (strcmp(group,
-                     _group) == 0)        ||
+                     _group) == 0) ||
              ( (strcmp(_group,
                        "OPTIONS") == 0) &&
                (group[0] == '\0') ) );
@@ -1665,7 +1665,7 @@ d_internal_ini_nameless(
         const char* const                  group = d_arg_command_group(sub);
 
         // named, or unused while only values are written
-        if ( (d_arg_command_name(sub)[0] != '\0')                       ||
+        if ( (d_arg_command_name(sub)[0] != '\0') ||
              ( (_writer->mode == (int)D_ARG_CONFIG_OUTPUT_ACTIVE) &&
                (d_arg_command_count_all(sub) == 0u) ) )
         {
@@ -1797,9 +1797,9 @@ d_internal_ini_subcommand(
     struct dj_arg_buffer prefix  = D_ARG_BUFFER_INIT;
     const bool           section =
         ( (d_arg_command_has_flag(_sub,
-                                  D_ARG_COMMAND_CONFIGURABLE))          &&
+                                  D_ARG_COMMAND_CONFIGURABLE)) &&
           ( (d_arg_command_got_subcommand(_writer->command,
-                                          _sub))                   ||
+                                          _sub)) ||
             (_writer->mode == (int)D_ARG_CONFIG_OUTPUT_ALL_DEFAULTS) ) );
     int                  status  = D_ARG_OK;
 

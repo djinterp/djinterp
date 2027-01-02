@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_signature.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -29,7 +29,8 @@ NS_TESTING
 //   Tests the following:
 //   - none: sequential / sequential / swmr / inconsistent / none
 //   - locked: blocking / blocking / mwmr / snapshot / individual
-bool tests_signature_none_locked()
+bool
+tests_signature_none_locked()
 {
     D_CS_CHECK(concurrency_signature_of_v<DTagNone>.m_read_progress ==
                DConcurrencyProgress::sequential);
@@ -52,6 +53,7 @@ bool tests_signature_none_locked()
                DIterationConsistency::snapshot);
     D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.m_reclamation ==
                DReclamationObligation::individual);
+
     return true;
 }
 
@@ -61,7 +63,8 @@ bool tests_signature_none_locked()
 //   Tests the following:
 //   - cow: wait_free / lock_free / swmr / snapshot / reference_count
 //   - rcu: wait_free / blocking / swmr / weakly_consistent / grace_period
-bool tests_signature_cow_rcu()
+bool
+tests_signature_cow_rcu()
 {
     D_CS_CHECK(concurrency_signature_of_v<DTagCow>.m_read_progress ==
                DConcurrencyProgress::wait_free);
@@ -84,6 +87,7 @@ bool tests_signature_cow_rcu()
                DIterationConsistency::weakly_consistent);
     D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.m_reclamation ==
                DReclamationObligation::grace_period);
+
     return true;
 }
 
@@ -93,7 +97,8 @@ bool tests_signature_cow_rcu()
 //   Tests the following:
 //   - atomic: lock_free / lock_free / mwmr / weakly_consistent / none
 //   - hazard: lock_free / lock_free / mwmr / weakly_consistent / hazard
-bool tests_signature_atomic_hazard()
+bool
+tests_signature_atomic_hazard()
 {
     D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.m_read_progress ==
                DConcurrencyProgress::lock_free);
@@ -116,6 +121,7 @@ bool tests_signature_atomic_hazard()
                DIterationConsistency::weakly_consistent);
     D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.m_reclamation ==
                DReclamationObligation::hazard);
+
     return true;
 }
 
@@ -124,7 +130,8 @@ bool tests_signature_atomic_hazard()
 //   signature is exact.
 //   Tests the following:
 //   - hybrid: blocking / blocking / mwmr / weakly_consistent / individual
-bool tests_signature_hybrid()
+bool
+tests_signature_hybrid()
 {
     D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.m_read_progress ==
                DConcurrencyProgress::blocking);
@@ -136,6 +143,7 @@ bool tests_signature_hybrid()
                DIterationConsistency::weakly_consistent);
     D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.m_reclamation ==
                DReclamationObligation::individual);
+
     return true;
 }
 
@@ -145,7 +153,8 @@ bool tests_signature_hybrid()
 //   Tests the following:
 //   - read/write_progress_of, arity_of, iteration_of, reclamation_of == the
 //     matching signature field, on representative strategies
-bool tests_signature_projections()
+bool
+tests_signature_projections()
 {
     D_CS_CHECK(read_progress_of_v<DTagCow> ==
                concurrency_signature_of_v<DTagCow>.m_read_progress);
@@ -163,6 +172,7 @@ bool tests_signature_projections()
                DConcurrencyProgress::wait_free);
     D_CS_CHECK(reclamation_obligation_of_v<DTagCow> ==
                DReclamationObligation::reference_count);
+
     return true;
 }
 
@@ -173,7 +183,8 @@ bool tests_signature_projections()
 //     (rcu is excluded - its writer side is blocking)
 //   - is_wait_free_reader_container_v: true for cow and rcu only
 //   - offers_snapshot_iteration_v: true for locked and cow only
-bool tests_signature_shorthands()
+bool
+tests_signature_shorthands()
 {
     // both sides at least lock-free
     D_CS_CHECK(is_lock_free_container_v<DTagCow>);
@@ -197,6 +208,7 @@ bool tests_signature_shorthands()
     D_CS_CHECK(!offers_snapshot_iteration_v<DTagRcu>);
     D_CS_CHECK(!offers_snapshot_iteration_v<DTagAtomic>);
     D_CS_CHECK(!offers_snapshot_iteration_v<DTagNone>);
+
     return true;
 }
 

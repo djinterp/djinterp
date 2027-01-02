@@ -21,15 +21,13 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/binary/encode_tests.hpp
 * link(s):   TBA
-* author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_TESTS_
 #define DJINTERP_BINARY_ENCODE_TESTS_ 1
 
-// std
-#include <cstddef>  // std::size_t
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // re_std
@@ -59,7 +57,11 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -156,39 +158,64 @@ enum DEncEnumUnscoped : re_std::uint8_t
 // ===========================================================================
 
 // 1.   the medium (byte / DByteString / DEncodeLengthType)
-bool tests_encode_medium_types();
+bool
+tests_encode_medium_types();
 
 // 2.   byte-sink detection (has_push_back_byte + _v)
 // 3.   member-encoder detection (has_member_encode_into)
-bool tests_encode_has_push_back_byte();
-bool tests_encode_has_member_encode_into();
+bool
+tests_encode_has_push_back_byte();
+
+bool
+tests_encode_has_member_encode_into();
 
 // 4.   fixed-width writers  /  5. enc_tau leaf families
-bool tests_encode_bool();
-bool tests_encode_unsigned_integrals();
-bool tests_encode_signed_integrals();
-bool tests_encode_char_types();
-bool tests_encode_enums();
-bool tests_encode_floating();
-bool tests_encode_member_surface();
-bool tests_encode_writer_accumulation();
+bool
+tests_encode_bool();
+
+bool
+tests_encode_unsigned_integrals();
+
+bool
+tests_encode_signed_integrals();
+
+bool
+tests_encode_char_types();
+
+bool
+tests_encode_enums();
+
+bool
+tests_encode_floating();
+
+bool
+tests_encode_member_surface();
+
+bool
+tests_encode_writer_accumulation();
 
 // 6.   convenience: encode(value) -> DByteString
-bool tests_encode_convenience();
+bool
+tests_encode_convenience();
 
 // 7.   leaf-encodability trait (is_leaf_encodable + _v)
-bool tests_encode_is_leaf_encodable();
-bool tests_encode_is_leaf_encodable_v();
+bool
+tests_encode_is_leaf_encodable();
+
+bool
+tests_encode_is_leaf_encodable_v();
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::DModuleSpec encode_spec()
+::djinterp::test::DModuleSpec
+encode_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
+
     return dt::DModuleSpec{
         "encode",
         "Unit tests for encode.hpp - the fixed big-endian leaf encoder "
@@ -202,7 +229,7 @@ inline
         "encode() convenience that materialises a fresh byte_string, and the "
         "is_leaf_encodable surface.",
         {
-            // - I. medium (public vocabulary)
+            // - 1. medium (public vocabulary)
             //   --------------------------------------
             dt::DBlockSpec{ "medium",
                             "The serialization medium: the byte / byte_string "
@@ -217,7 +244,7 @@ inline
                                   &tk::tests_encode_medium_types },
                             } },
 
-            // - II. trait detection
+            // - 2. trait detection
             //   ------------------------------------------------
             dt::DBlockSpec{ "detection",
                             "The two structural traits enc_tau dispatches on: "
@@ -237,7 +264,7 @@ inline
                                   &tk::tests_encode_has_member_encode_into },
                             } },
 
-            // - III. the leaf families
+            // - 3. the leaf families
             //   ---------------------------------------------
             dt::DBlockSpec{ "leaves",
                             "The five mutually-exclusive encode_into leaf "
@@ -284,7 +311,7 @@ inline
                                   &tk::tests_encode_writer_accumulation },
                             } },
 
-            // - IV. the convenience wrapper
+            // - 4. the convenience wrapper
             //   ----------------------------------------
             dt::DBlockSpec{ "convenience",
                             "encode(value): the wrapper that runs enc_tau into "
@@ -298,7 +325,7 @@ inline
                                   &tk::tests_encode_convenience },
                             } },
 
-            // - V. leaf-encodability trait
+            // - 5. leaf-encodability trait
             //   -----------------------------------------
             dt::DBlockSpec{ "encodability",
                             "is_leaf_encodable: the trait (and its _v "

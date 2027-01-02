@@ -12,14 +12,15 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_builder.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
-#include <string>  // std::string
-#include <type_traits>  // std::is_same
+#include <string>                                          // std::string
+#include <type_traits>                                     // std::is_same
 #include <djinterp/cpp/container/table/table_builder.hpp>  // table_builder.hpp
 
 
@@ -32,15 +33,65 @@ NS_TESTING
 namespace
 {
 
-// std
 // djinterp
 
 // cell value tags standing in for the sketch's a1, b1, foo1, ...
-struct a1{}; struct b1{}; struct c1{}; struct d1{};
-struct a2{}; struct b2{}; struct c2{};
-struct w1{}; struct x1{}; struct y1{}; struct z1{};
-struct w2{}; struct x2{}; struct y2{}; struct z2{};
-struct t1{}; struct t2{}; struct t3{}; struct t4{};
+struct a1
+{};
+
+struct b1
+{};
+
+struct c1
+{};
+
+struct d1
+{};
+
+struct a2
+{};
+
+struct b2
+{};
+
+struct c2
+{};
+
+struct w1
+{};
+
+struct x1
+{};
+
+struct y1
+{};
+
+struct z1
+{};
+
+struct w2
+{};
+
+struct x2
+{};
+
+struct y2
+{};
+
+struct z2
+{};
+
+struct t1
+{};
+
+struct t2
+{};
+
+struct t3
+{};
+
+struct t4
+{};
 
 //    DTableBuilder<DColumns<..4..>, DColumns<..3..>, DColumns<..5..>>
 using empty4d = DTableBuilder< DColumns<t1, t2, t3, t4>,
@@ -66,12 +117,17 @@ using mixed = DTableBuilder< DColumns<t1, t2, t3>,
 using merged = DTableBuilder< DColumns<t1, t2, t3>,
                               DColumns<t1, t2, t3, t4>,
                               DRow< a1, b1, c1, w1, x1, y1, z1 >,
-                              DRow< a2, DMergedCell<1, 2, b2>, w2, x2, y2, z2 > >;
+                              DRow< a2,
+                                    DMergedCell<1, 2, b2>,
+                                    w2,
+                                    x2,
+                                    y2,
+                                    z2 > >;
 
 // the merge sits at row 1, column 1 and spans 2 columns -> its anchor is (1,1)
-// the covered position (1,2) DEFERS to the anchor (1,1)  [T[i] = T[anchor(cell(i))]]
-// the cell after the merge resumed at column 3, not column 2
-// row 0 is untouched: all singletons
+// the covered position (1,2) DEFERS to the anchor (1,1)  [T[i] =
+// T[anchor(cell(i))]] the cell after the merge resumed at column 3, not column
+// 2 row 0 is untouched: all singletons
 
 //    DRow<a4, b4, c4, DSplitCell<1,3,3,DRow<w4,x4,y4>>, z4>  == 1+1+1+3+1 = 7
 using with_split = DTableBuilder< DColumns<t1, t2, t3>,
@@ -85,7 +141,8 @@ using with_cells = DTableBuilder< DColumns<t1, t2, t3>,
 
 using homo = DTableBuilder< DColumns<int, int, int>, DRows<a1,b1,c1> >;
 
-using record = DTableBuilder< DColumns<int, std::string, double>, DRows<a1,b1,c1> >;
+using record = DTableBuilder< DColumns<int, std::string, double>,
+                              DRows<a1,b1,c1> >;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 using valued = DTableBuilder< DColumns<int, int, int>,
@@ -101,7 +158,8 @@ tests_table_builder_empty_4d
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_empty_4d()
+bool
+tests_table_builder_empty_4d()
 {
     D_TBL_CHECK(empty4d::group_count == 3);  // 3 column groups
     D_TBL_CHECK(empty4d::rank == 4);  // k = groups + 1 = 4
@@ -121,7 +179,8 @@ tests_table_builder_row_inference
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_row_inference()
+bool
+tests_table_builder_row_inference()
 {
     D_TBL_CHECK(inferred::width == 4);  // width 4
     D_TBL_CHECK(inferred::height == 4);  // 16 entries / 4 = 4 rows (inferred)
@@ -139,7 +198,8 @@ tests_table_builder_mixed_groups
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_mixed_groups()
+bool
+tests_table_builder_mixed_groups()
 {
     D_TBL_CHECK(mixed::group_count == 2);  // two groups
     D_TBL_CHECK(mixed::rank == 3);  // 3 x 4 x n -> rank 3
@@ -155,7 +215,8 @@ tests_table_builder_merge_advance
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_merge_advance()
+bool
+tests_table_builder_merge_advance()
 {
     D_TBL_CHECK(merged::width == 7);  // still 7 columns wide
     D_TBL_CHECK(merged::height == 2);  // two rows
@@ -182,7 +243,8 @@ tests_table_builder_split_span
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_split_span()
+bool
+tests_table_builder_split_span()
 {
     D_TBL_CHECK(with_split::width == 7);  // split spans 3 -> 7 wide
     D_TBL_CHECK(with_split::height == 1);  // one row
@@ -201,7 +263,8 @@ tests_table_builder_cell_wrapper
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_cell_wrapper()
+bool
+tests_table_builder_cell_wrapper()
 {
     D_TBL_CHECK(with_cells::width == 3);  // DCell<> spans 1
     D_TBL_CHECK(with_cells::height == 1);  // one row
@@ -222,7 +285,8 @@ tests_table_builder_realization
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_realization()
+bool
+tests_table_builder_realization()
 {
     D_TBL_CHECK(homo::is_homogeneous);  // all int -> homogeneous
     D_TBL_CHECK(std::is_same<homo::element_type, int>::value);  // element int
@@ -247,7 +311,8 @@ tests_table_builder_val_t
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_val_t()
+bool
+tests_table_builder_val_t()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_TBL_CHECK(valued::width == 3);  // 3 wide
@@ -264,7 +329,8 @@ tests_table_builder_detection
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_builder_detection()
+bool
+tests_table_builder_detection()
 {
     D_TBL_CHECK(is_table_builder<homo>::value);  // is_table_builder
     D_TBL_CHECK(!is_table_builder<int>::value);  // not a builder

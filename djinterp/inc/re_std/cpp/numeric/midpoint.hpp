@@ -18,9 +18,8 @@
 * into the same array (or be one-past-the-end of it); other pointer
 * relationships are UB.
 *
-* deferred (separate follow-up phase):
-*   - floating-point midpoint(double, double) — has subtle rounding
-*     and infinity/NaN requirements that benefit from focused testing.
+*   The midpoint of two floating-point numbers, which rounds and overflows in
+* its own way, is in midpoint_floating.hpp.
 *
 * added in std C++20.
 *
@@ -43,7 +42,7 @@
 * path:      /inc/re_std/cpp/numeric/midpoint.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_MIDPOINT_HPP
@@ -54,9 +53,13 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <cstddef>      // size_t
-    #include <type_traits>  // enable_if, is_same
+    // re_std
+    #include "../type_traits/enable_if.hpp"      // enable_if
+    #include "../type_traits/is_integral.hpp"    // is_integral
+    #include "../type_traits/is_object.hpp"      // is_object
+#include "../type_traits/is_same.hpp"            // is_same
+    #include "../type_traits/make_unsigned.hpp"  // make_unsigned
+    #include "../type_traits/remove_cv.hpp"      // remove_cv
 
 
 namespace re_std
@@ -77,10 +80,10 @@ namespace re_std
  */
 template<typename T>
 constexpr
-typename std::enable_if
+typename re_std::enable_if
 <
-std::is_integral<T>::value
-&& !std::is_same<typename std::remove_cv<T>::type, bool>::value,
+re_std::is_integral<T>::value
+&& !re_std::is_same<typename re_std::remove_cv<T>::type, bool>::value,
 T
 >::type
 midpoint(
@@ -88,7 +91,7 @@ midpoint(
     T _b
 ) RE_STD_NOEXCEPT
 {
-    typedef typename std::make_unsigned<T>::type unsigned_type;
+    typedef typename re_std::make_unsigned<T>::type unsigned_type;
 
     return (_a > _b)
         ? static_cast<T>(_a - static_cast<T>(
@@ -102,14 +105,16 @@ midpoint(
 }
 
 /**
- * @brief Returns the pointer half way from _a to _b, rounded toward _a.
+ * @brief Returns the pointer half way from _a to _b, rounded toward _a; to
+ *        objects only, not to functions or void.
  *
  * @param[in] _a  the first pointer.
  * @param[in] _b  the second pointer.
  * @pre    _a and _b point into, or one past, the same array.
  * @return _a + (_b - _a) / 2.
  */
-template<typename T>
+template<typename T,
+         typename enable_if<is_object<T>::value, int>::type = 0>
 constexpr
 T*
 midpoint(

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests_identity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_convert_tests.hpp"  // corresponding header
 
@@ -166,10 +166,10 @@ tests_color_convert_identity_is_constexpr()
                             channel_t(0.75));
     D_CONSTEXPR DHsl result = color_convert<DHsl, DHsl>::apply(source);
 
-    static_assert(result.h == channel_t(210),
-                  "identity must be constexpr");
-    static_assert(result.s == channel_t(0.25),
-                  "identity must be constexpr");
+    D_STATIC_ASSERT(result.h == channel_t(210),
+                    "identity must be constexpr");
+    D_STATIC_ASSERT(result.s == channel_t(0.25),
+                    "identity must be constexpr");
 
     D_CX_CHECK(result.h == channel_t(210));
     D_CX_CHECK(result == source);

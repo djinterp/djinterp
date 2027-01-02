@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/c/syntax/syntax_item.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -189,10 +189,12 @@ enum dj_syntax_item_kind
 //   enum: what a statement is, by its leading token - which is as far as
 //   tokens can tell.  SIMPLE is an expression statement or a declaration
 //   whose type is a typedef name; the two are not told apart.  MACRO is a
-//   macro invocation followed by a braced body, `D_FOREACH(x) { }`.  OPEN
-//   and CLOSE are a block's: a macro the caller named as opening or closing
-//   a namespace, `NS_DJINTERP` or `D_NAMESPACE(x)` and `NS_END`, standing
-//   alone with its arguments (dj_syntax_options).
+//   macro invocation followed by a braced body, `D_FOREACH(x) { }`, or a
+//   macro's name alone before one, `D_TRY { }`: a name in capitals with an
+//   underscore among them.  OPEN and CLOSE are a block's: a macro the caller
+//   named as opening or closing a namespace, `NS_DJINTERP` or
+//   `D_NAMESPACE(x)` and `NS_END`, standing alone with its arguments
+//   (dj_syntax_options).
 enum dj_syntax_statement
 {
     D_SYNTAX_STMT_NONE = 0,

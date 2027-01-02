@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/read_only_container_traits_tests_lattice.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "read_only_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// B.   Delegation, the lattice, and orthogonality
-// ===========================================================================
+
+//==============================================================================
+// 2.  Delegation, the lattice, and orthogonality
+//==============================================================================
 //   The three claims the header makes beyond the predicate's plain reading:
 // that it defers entirely to the baseline, that it names one corner of a
 // four-point lattice rather than the complement of another, and that the
@@ -43,7 +46,8 @@ tests_read_only_delegates
     rather than on any mutator, a baseline quirk a re-implementation would be
     unlikely to reproduce
 */
-bool tests_read_only_delegates()
+bool
+tests_read_only_delegates()
 {
     bool ok = true;
 
@@ -85,9 +89,9 @@ bool tests_read_only_delegates()
 
     // the predicate reads the bits the baseline resolved, not the surfaces
     D_RO_CHECK(is_read_only_container<DRoTaggedOverride>::value
-                   == (    ( access_capability_of<
-                                 DRoTaggedOverride>::can_read == true )
-                        && ( access_capability_of<
+                   == ( ( access_capability_of<
+                                 DRoTaggedOverride>::can_read == true ) &&
+                        ( access_capability_of<
                                  DRoTaggedOverride>::can_write == false ) ));
 
     // agreement holds on a carrier whose classification turns on an alias
@@ -110,39 +114,40 @@ tests_read_only_lattice_exclusivity
   - a type satisfying neither exists in two distinct flavours - write_only and
     none - which is what makes the lattice four-pointed rather than binary
 */
-bool tests_read_only_lattice_exclusivity()
+bool
+tests_read_only_lattice_exclusivity()
 {
     bool ok = true;
 
     // never both
-    D_RO_CHECK(!( is_read_only_container<DRoObserver>::value
-                  && is_read_write_container<DRoObserver>::value ));
-    D_RO_CHECK(!( is_read_only_container<DRoBoth>::value
-                  && is_read_write_container<DRoBoth>::value ));
-    D_RO_CHECK(!( is_read_only_container<DRoSink>::value
-                  && is_read_write_container<DRoSink>::value ));
-    D_RO_CHECK(!( is_read_only_container<DRoInert>::value
-                  && is_read_write_container<DRoInert>::value ));
-    D_RO_CHECK(!( is_read_only_container<DRoVector>::value
-                  && is_read_write_container<DRoVector>::value ));
-    D_RO_CHECK(!( is_read_only_container<DRoView>::value
-                  && is_read_write_container<DRoView>::value ));
-    D_RO_CHECK(!( is_read_only_container<DRoTaggedOverride>::value
-                  && is_read_write_container<DRoTaggedOverride>::value ));
+    D_RO_CHECK(!( is_read_only_container<DRoObserver>::value &&
+                  is_read_write_container<DRoObserver>::value ));
+    D_RO_CHECK(!( is_read_only_container<DRoBoth>::value &&
+                  is_read_write_container<DRoBoth>::value ));
+    D_RO_CHECK(!( is_read_only_container<DRoSink>::value &&
+                  is_read_write_container<DRoSink>::value ));
+    D_RO_CHECK(!( is_read_only_container<DRoInert>::value &&
+                  is_read_write_container<DRoInert>::value ));
+    D_RO_CHECK(!( is_read_only_container<DRoVector>::value &&
+                  is_read_write_container<DRoVector>::value ));
+    D_RO_CHECK(!( is_read_only_container<DRoView>::value &&
+                  is_read_write_container<DRoView>::value ));
+    D_RO_CHECK(!( is_read_only_container<DRoTaggedOverride>::value &&
+                  is_read_write_container<DRoTaggedOverride>::value ));
 
     // each fires somewhere
     D_RO_CHECK(is_read_only_container<DRoObserver>::value  == true);
     D_RO_CHECK(is_read_write_container<DRoBoth>::value     == true);
 
     // and a type may satisfy neither, in two distinct ways
-    D_RO_CHECK(   ( is_read_only_container<DRoSink>::value  == false )
-               && ( is_read_write_container<DRoSink>::value == false )
-               && ( access_capability_of<DRoSink>::value
-                        == DAccessCapability::write_only ));
-    D_RO_CHECK(   ( is_read_only_container<DRoInert>::value  == false )
-               && ( is_read_write_container<DRoInert>::value == false )
-               && ( access_capability_of<DRoInert>::value
-                        == DAccessCapability::none ));
+    D_RO_CHECK( ( is_read_only_container<DRoSink>::value  == false )  &&
+                ( is_read_write_container<DRoSink>::value == false )  &&
+                ( access_capability_of<DRoSink>::value
+                      == DAccessCapability::write_only ) );
+    D_RO_CHECK( ( is_read_only_container<DRoInert>::value  == false )  &&
+                ( is_read_write_container<DRoInert>::value == false )  &&
+                ( access_capability_of<DRoInert>::value
+                      == DAccessCapability::none ) );
     D_RO_CHECK(access_capability_of<DRoSink>::value
                    != access_capability_of<DRoInert>::value);
 
@@ -168,21 +173,22 @@ tests_read_only_is_not_complement
     strict implication and not an equivalence
   - the safe formulation: read_only implies NOT read_write, but not conversely
 */
-bool tests_read_only_is_not_complement()
+bool
+tests_read_only_is_not_complement()
 {
     bool ok = true;
 
     // not read_write, and not read_only either
-    D_RO_CHECK(   ( is_read_write_container<DRoSink>::value == false )
-               && ( is_read_only_container<DRoSink>::value  == false ));
-    D_RO_CHECK(   ( is_read_write_container<DRoInert>::value == false )
-               && ( is_read_only_container<DRoInert>::value  == false ));
-    D_RO_CHECK(   ( is_read_write_container<DRoMetadataOnly>::value
-                        == false )
-               && ( is_read_only_container<DRoMetadataOnly>::value
-                        == false ));
-    D_RO_CHECK(   ( is_read_write_container<DRoPair>::value == false )
-               && ( is_read_only_container<DRoPair>::value  == false ));
+    D_RO_CHECK( ( is_read_write_container<DRoSink>::value == false ) &&
+                ( is_read_only_container<DRoSink>::value  == false ) );
+    D_RO_CHECK( ( is_read_write_container<DRoInert>::value == false ) &&
+                ( is_read_only_container<DRoInert>::value  == false ) );
+    D_RO_CHECK( ( is_read_write_container<DRoMetadataOnly>::value
+                      == false ) &&
+                ( is_read_only_container<DRoMetadataOnly>::value
+                      == false ) );
+    D_RO_CHECK( ( is_read_write_container<DRoPair>::value == false ) &&
+                ( is_read_only_container<DRoPair>::value  == false ) );
 
     // stated as the failing equivalence
     D_RO_CHECK(is_read_only_container<DRoSink>::value
@@ -191,16 +197,16 @@ bool tests_read_only_is_not_complement()
                    != !is_read_write_container<DRoInert>::value);
 
     // the implication that DOES hold, in one direction only
-    D_RO_CHECK(   !is_read_only_container<DRoObserver>::value
-               ||  !is_read_write_container<DRoObserver>::value );
-    D_RO_CHECK(   !is_read_only_container<DRoView>::value
-               ||  !is_read_write_container<DRoView>::value );
-    D_RO_CHECK(   !is_read_only_container<DRoTagged>::value
-               ||  !is_read_write_container<DRoTagged>::value );
+    D_RO_CHECK( (!is_read_only_container<DRoObserver>::value) ||
+                (!is_read_write_container<DRoObserver>::value) );
+    D_RO_CHECK( (!is_read_only_container<DRoView>::value) ||
+                (!is_read_write_container<DRoView>::value) );
+    D_RO_CHECK( (!is_read_only_container<DRoTagged>::value) ||
+                (!is_read_write_container<DRoTagged>::value) );
 
     // ... and its converse failing
-    D_RO_CHECK(   ( !is_read_write_container<DRoSink>::value == true )
-               && ( is_read_only_container<DRoSink>::value   == false ));
+    D_RO_CHECK( ( !is_read_write_container<DRoSink>::value == true ) &&
+                ( is_read_only_container<DRoSink>::value   == false ) );
 
     return ok;
 }
@@ -228,14 +234,14 @@ tests_read_only_orthogonal_to_mutability
     since const-ness of a type spelling is not a handle restriction - the
     distinction that makes the overlay meaningful
 */
-bool tests_read_only_orthogonal_to_mutability()
+bool
+tests_read_only_orthogonal_to_mutability()
 {
     bool ok = true;
 
     // same underlying type, different capability
-    D_RO_STATIC_CHECK(
-        std::is_same<DRoView::underlying,
-                     DRoMutableView::underlying>::value);
+    D_RO_STATIC_CHECK(std::is_same<DRoView::underlying,
+                                   DRoMutableView::underlying>::value);
     D_RO_CHECK(is_read_only_container<DRoView>::value         == true);
     D_RO_CHECK(is_read_only_container<DRoMutableView>::value == false);
     D_RO_CHECK(access_capability_of<DRoView>::value
@@ -281,7 +287,8 @@ tests_read_only_tag_agreement
   - a carrier of each other capability re-emits something else, so the
     correspondence is exact rather than one-directional
 */
-bool tests_read_only_tag_agreement()
+bool
+tests_read_only_tag_agreement()
 {
     bool ok = true;
 

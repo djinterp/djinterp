@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/c/filesys/dfile_tests_binary.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.04.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
+#include <string.h>  // strlen, strcmp
 // djinterp
 #include "dfile_tests.h"
 

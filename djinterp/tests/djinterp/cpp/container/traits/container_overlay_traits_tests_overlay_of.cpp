@@ -18,10 +18,16 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_overlay_of.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
+// std
+#include <array>    // std::array
+#include <map>      // std::map
+#include <set>      // std::set, std::multiset
+#include <utility>  // std::pair
+#include <vector>   // std::vector
 // djinterp
 #include "container_overlay_traits_tests.hpp"  // the suite's declarations
 
@@ -31,7 +37,8 @@ NS_TESTING
 
 // tests_overlay_of
 //   the five borne restrictions across a representative spread, plus value().
-bool tests_overlay_of()
+bool
+tests_overlay_of()
 {
     bool _ovl_ok = true;
 
@@ -39,7 +46,10 @@ bool tests_overlay_of()
     {
         using O = overlay_of<std::vector<int>>;
         D_OVL_CHECK( (O::mult == DMultiplicityKind::sequence) );
-        D_OVL_CHECK( (!O::keyed && !O::sorted && !O::capacity_bounded && !O::domain_bounded) );
+        D_OVL_CHECK(( (!O::keyed)             &&
+                      (!O::sorted)            &&
+                      (!O::capacity_bounded)  &&
+                      (!O::domain_bounded) ));
     }
 
     // - set<int>: unique, nothing else -
@@ -47,7 +57,9 @@ bool tests_overlay_of()
         using O = overlay_of<std::set<int>>;
         D_OVL_CHECK( (O::mult == DMultiplicityKind::unique) );
         D_OVL_CHECK( (!O::keyed) );
-        D_OVL_CHECK( (!O::capacity_bounded && !O::domain_bounded && !O::sorted) );
+        D_OVL_CHECK(( (!O::capacity_bounded)  &&
+                      (!O::domain_bounded)    &&
+                      (!O::sorted) ));
     }
 
     // - map<int,int>: unique AND keyed -
@@ -69,7 +81,9 @@ bool tests_overlay_of()
         using O = overlay_of<std::array<int, 4>>;
         D_OVL_CHECK( (O::mult == DMultiplicityKind::sequence) );
         D_OVL_CHECK( (O::capacity_bounded) );
-        D_OVL_CHECK( (!O::domain_bounded && !O::keyed && !O::sorted) );
+        D_OVL_CHECK(( (!O::domain_bounded)  &&
+                      (!O::keyed)           &&
+                      (!O::sorted) ));
     }
 
     // - vector<pair>: keyed, yet an unrestricted sequence otherwise -
@@ -77,7 +91,8 @@ bool tests_overlay_of()
         using O = overlay_of<std::vector<std::pair<int, int>>>;
         D_OVL_CHECK( (O::mult == DMultiplicityKind::sequence) );
         D_OVL_CHECK( (O::keyed) );
-        D_OVL_CHECK( (!O::capacity_bounded && !O::sorted) );
+        D_OVL_CHECK(( (!O::capacity_bounded) &&
+                      (!O::sorted) ));
     }
 
     // - DSortedSeq: the sigma opt-in shows up here -
@@ -94,7 +109,8 @@ bool tests_overlay_of()
         D_OVL_CHECK( (O::mult == DMultiplicityKind::unique) );
         D_OVL_CHECK( (O::capacity_bounded) );
         D_OVL_CHECK( (O::domain_bounded) );
-        D_OVL_CHECK( (!O::keyed && !O::sorted) );
+        D_OVL_CHECK(( (!O::keyed) &&
+                      (!O::sorted) ));
     }
 
     // - capacity_bounded_seq: gamma via capacity()/!reserve, a sequence -
@@ -116,7 +132,10 @@ bool tests_overlay_of()
     {
         using O = overlay_of<int>;
         D_OVL_CHECK( (O::mult == DMultiplicityKind::unknown) );
-        D_OVL_CHECK( (!O::keyed && !O::sorted && !O::capacity_bounded && !O::domain_bounded) );
+        D_OVL_CHECK(( (!O::keyed)             &&
+                      (!O::sorted)            &&
+                      (!O::capacity_bounded)  &&
+                      (!O::domain_bounded) ));
     }
 
     // value() materialises the members faithfully
@@ -124,7 +143,8 @@ bool tests_overlay_of()
         constexpr DOverlay v = overlay_of<std::map<int, int>>::value();
         D_OVL_CHECK( (v.m_mult == overlay_of<std::map<int, int>>::mult) );
         D_OVL_CHECK( (v.m_keyed == overlay_of<std::map<int, int>>::keyed) );
-        D_OVL_CHECK( (v.m_capacity_bounded == overlay_of<std::map<int, int>>::capacity_bounded) );
+        D_OVL_CHECK( (v.m_capacity_bounded ==
+                      overlay_of<std::map<int, int>>::capacity_bounded) );
     }
     {
         constexpr DOverlay v = overlay_of<DDomainBoundedSeq>::value();
@@ -136,8 +156,10 @@ bool tests_overlay_of()
 }
 
 // tests_is_order_blind_overlay
-//   true iff the type's overlay bears no sigma - false ONLY for DSortedSeq here.
-bool tests_is_order_blind_overlay()
+//   true iff the type's overlay bears no sigma - false ONLY for DSortedSeq
+// here.
+bool
+tests_is_order_blind_overlay()
 {
     bool _ovl_ok = true;
 
@@ -158,15 +180,34 @@ bool tests_is_order_blind_overlay()
 
 // tests_wears_overlay
 //   conformance: a type wears a target iff its overlay is at least as strong.
-bool tests_wears_overlay()
+bool
+tests_wears_overlay()
 {
     bool _ovl_ok = true;
 
     constexpr DOverlay target_top = overlay_top();
-    constexpr DOverlay target_set{ DMultiplicityKind::unique, false, false, false, false };
-    constexpr DOverlay target_map{ DMultiplicityKind::unique, true,  false, false, false };
-    constexpr DOverlay target_cap{ DMultiplicityKind::sequence, false, false, true, false };  // capacity-bounded sequence
-    constexpr DOverlay target_dom{ DMultiplicityKind::unique, false, false, true, true };     // bounded + domain set
+    constexpr DOverlay target_set{ DMultiplicityKind::unique,
+                                   false,
+                                   false,
+                                   false,
+                                   false };
+    constexpr DOverlay target_map{ DMultiplicityKind::unique,
+                                   true,
+                                   false,
+                                   false,
+                                   false };
+    // capacity-bounded sequence
+    constexpr DOverlay target_cap{ DMultiplicityKind::sequence,
+                                   false,
+                                   false,
+                                   true,
+                                   false };
+    // bounded + domain set
+    constexpr DOverlay target_dom{ DMultiplicityKind::unique,
+                                   false,
+                                   false,
+                                   true,
+                                   true };
 
     // everything wears the empty (top) overlay
     D_OVL_CHECK( (wears_overlay<std::set<int>>(target_top)) );
@@ -175,9 +216,12 @@ bool tests_wears_overlay()
 
     // the set overlay: worn by unique containers, not by sequences or multisets
     D_OVL_CHECK( (wears_overlay<std::set<int>>(target_set)) );
-    D_OVL_CHECK( (wears_overlay<std::map<int, int>>(target_set)) );   // a map is a unique container
-    D_OVL_CHECK( (!wears_overlay<std::vector<int>>(target_set)) );    // a sequence is not unique
-    D_OVL_CHECK( (!wears_overlay<std::multiset<int>>(target_set)) );  // a multiset is not unique
+    // a map is a unique container
+    D_OVL_CHECK( (wears_overlay<std::map<int, int>>(target_set)) );
+    // a sequence is not unique
+    D_OVL_CHECK( (!wears_overlay<std::vector<int>>(target_set)) );
+    // a multiset is not unique
+    D_OVL_CHECK( (!wears_overlay<std::multiset<int>>(target_set)) );
 
     // the map overlay: needs keyed too - a set does not wear it
     D_OVL_CHECK( (wears_overlay<std::map<int, int>>(target_map)) );
@@ -189,7 +233,8 @@ bool tests_wears_overlay()
 
     // the bounded+domain set overlay: the interval carrier wears it
     D_OVL_CHECK( (wears_overlay<DDomainBoundedSeq>(target_dom)) );
-    D_OVL_CHECK( (!wears_overlay<std::set<int>>(target_dom)) );       // a plain set is not domain-bounded
+    // a plain set is not domain-bounded
+    D_OVL_CHECK( (!wears_overlay<std::set<int>>(target_dom)) );
 
     return _ovl_ok;
 }

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/xml_tests_tree.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./xml_tests.hpp"  // corresponding header
 // std
@@ -103,14 +103,13 @@ d_tests_xml_tree_nodes(void)
     using djinterp::xml::DXmlAttribute;
     using djinterp::DXmlNodeKind;
 
-    xml_document         doc("catalog");
-    xml_node             root  = doc.root_element();
-    xml_node             book  = root.add_child("book");
-    xml_node             title = book.add_child("title");
-    xml_node             other = root.add_child("shelf");
-    xml_node             twin  = root.add_child("shelf");
-    const xml_node       unset;
-    const DXmlAttribute* id    = NULL;
+    xml_document   doc("catalog");
+    xml_node       root  = doc.root_element();
+    xml_node       book  = root.add_child("book");
+    xml_node       title = book.add_child("title");
+    xml_node       other = root.add_child("shelf");
+    xml_node       twin  = root.add_child("shelf");
+    const xml_node unset;
 
     D_TESTS_TEXT_CHECK( (root.valid())              &&
                         (root.name() == "catalog")  &&
@@ -141,7 +140,7 @@ d_tests_xml_tree_nodes(void)
                         (book.attribute_count() == 2) );
     D_TESTS_TEXT_CHECK( (book.attributes()[0].name == "id") &&
                         (book.attributes()[1].name == "lang") );
-    id = book.find_attribute("id");
+    const DXmlAttribute* id = book.find_attribute("id");
     D_TESTS_TEXT_CHECK( (id != NULL) &&
                         (id->value == "b2") );
     D_TESTS_TEXT_CHECK(book.find_attribute("missing") == NULL);
@@ -188,7 +187,6 @@ d_tests_xml_tree_documents(void)
 
     const xml_document none;
     xml_document       doc("a");
-    xml_node           b;
 
     D_TESTS_TEXT_CHECK(!none.root_element().valid());
     D_TESTS_TEXT_CHECK( (none.version() == "1.0")     &&
@@ -204,7 +202,7 @@ d_tests_xml_tree_documents(void)
 
     D_TESTS_TEXT_CHECK(d_tests_xml_same(doc.root_element(),
                                         doc.document_element()));
-    b = doc.set_root("b");
+    xml_node b = doc.set_root("b");
     D_TESTS_TEXT_CHECK( (b.name() == "b") &&
                         (d_tests_xml_same(doc.root_element(),
                                           b)) );
@@ -286,6 +284,50 @@ d_tests_xml_tree_write(void)
         "<a>t\n"
         "  <b/>\n"
         "</a>\n");
+
+    return;
+}
+
+/*
+d_tests_xml_tree_held
+  Tests the following:
+  - a value's tab, newline and carriage return are written by their numbers, and
+    of a text's the carriage return alone
+  - U+FFFD stands for what XML cannot hold, in a node at any depth
+  - UTF-8's name is known in letters of either case; in a document in another
+    encoding a byte past ASCII is written as it is, and the rest as in UTF-8
+
+*/
+void
+d_tests_xml_tree_held(void)
+{
+    static const std::string held =
+        "<p a=\"1&#9;2&#10;3&#13;4\">1\t2\n3&#13;4\n"
+        "  <q b=\"\xEF\xBF\xBD\">Caf\xEF\xBF\xBD\xEF\xBF\xBD</q>\n"
+        "</p>\n";
+    static const std::string latin =
+        "<p a=\"1&#9;2&#10;3&#13;4\">1\t2\n3&#13;4\n"
+        "  <q b=\"\xEF\xBF\xBD\">Caf\xE9\xEF\xBF\xBD</q>\n"
+        "</p>\n";
+
+    xml_document document("p");
+    xml_node     child = document.root_element().add_child("q");
+
+    document.root_element().set_attribute("a",
+                                          "1\t2\n3\r4");
+    document.root_element().set_text("1\t2\n3\r4");
+    child.set_attribute("b",
+                        "\x01");
+    child.set_text("Caf\xE9\x1F");
+
+    D_TESTS_TEXT_CHECK(document.write() ==
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + held);
+    document.set_encoding("utf-8");
+    D_TESTS_TEXT_CHECK(document.write() ==
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" + held);
+    document.set_encoding("ISO-8859-1");
+    D_TESTS_TEXT_CHECK(document.write() ==
+        "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?>\n" + latin);
 
     return;
 }

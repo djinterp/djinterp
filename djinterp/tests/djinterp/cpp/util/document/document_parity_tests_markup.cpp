@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests_markup.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "document_parity_tests.hpp"  // the suite's entry points, DTest's face
@@ -91,19 +91,24 @@ struct DTestsDocMRandom
         return _from[next() % N];
     }
 
-    // printable text with every character an escape touches, sometimes
-    // empty
+    // text with every character an escape touches, sometimes empty; one in four
+    // holds what XML has no character for and bytes that are not UTF-8
     std::string text()
     {
         static const char letters[] =
             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
             " .,:;!?-_()[]'\"#%&*+/<=>@`\\|\n";
+        static const char bytes[]   =
+            "a&<\t\r\n\x01\x1F\x7F\x80\x8F\x90\x9F\xA0\xBD\xBE\xBF\xC0\xC2\xC3"
+            "\xE0\xE2\xED\xEF\xEF\xF0\xF4\xF5\xFF\xBF\xBF\xBE\x9F\x98\x82";
+        const bool  odd    = chance(4u);
         const int   length = chance(8u) ? 0 : between(1, 24);
         std::string t;
 
         for (int i = 0; i < length; ++i)
         {
-            t.push_back(letters[next() % (sizeof(letters) - 1u)]);
+            t.push_back(odd ? bytes[next() % (sizeof(bytes) - 1u)]
+                            : letters[next() % (sizeof(letters) - 1u)]);
         }
 
         return t;
@@ -123,7 +128,7 @@ static const char* const d_tests_doc_m_values[] =
 {
     "true", "1", "on", "off", "", "no", "left", "center", "right", "12",
     "8.5", "#2E7D32", "a&b", "<x>", "\"q\"", "it's", "page-break", "vspace",
-    "Times", "2"
+    "Times", "2", "a\tb\r\nc", "\x01\xE9", "\xEF\xBF\xBF"
 };
 
 // amounts of space, for the C++'s stream format and C's %g

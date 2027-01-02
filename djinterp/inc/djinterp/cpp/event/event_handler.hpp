@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/event/event_handler.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -210,7 +210,8 @@ NS_INTERNAL
     /**
      * @brief Invokes a void-returning handler and reports the unit verdict,
      *        pass: the adapter that lets a plain void(payload...) callable
-     *        serve as an always-pass handler.
+     *        serve as an always-pass handler. With
+     *        D_CFG_EVENT_HANDLER_ALLOW_VOID 0 it does not compile.
      *
      * @param[in,out] _h  the handler.
      * @param[in]     _a  the payload's values, forwarded.
@@ -226,6 +227,12 @@ NS_INTERNAL
         A&&... _a
     )
     {
+        // H is named so that only a use of this with a handler is judged
+        D_STATIC_ASSERT(( (D_INTERNAL_EVENT_HANDLER_ALLOW_VOID == 1) ||
+                          (!std::is_same<H, H>::value) ),
+                        "D_CFG_EVENT_HANDLER_ALLOW_VOID is 0: a handler "
+                        "states its verdict, and this one returns void.");
+
         _h(std::forward<A>(_a)...);
 
         return DVerdict::pass;
@@ -315,8 +322,8 @@ NS_INTERNAL
     // 3.1.1
     // handler_invoke_result
     //   trait: detects whether Callable is invocable with the payload's
-    // value domains and, if so, extracts the result type; the primary
-    // template is the case where it is not.
+    // elements as dispatch passes them, lvalues, and, if so, extracts the
+    // result type; the primary template is the case where it is not.
     template<typename Void,
              typename Callable,
              typename Payload>
@@ -334,13 +341,13 @@ NS_INTERNAL
              typename... Args>
     struct handler_invoke_result<
         decltype(static_cast<void>(
-            std::declval<Callable&>()(std::declval<Args>()...)
+            std::declval<Callable&>()(std::declval<Args&>()...)
         )),
         Callable,
         std::tuple<Args...>>
     {
         using type =
-            decltype(std::declval<Callable&>()(std::declval<Args>()...));
+            decltype(std::declval<Callable&>()(std::declval<Args&>()...));
 
         static constexpr bool value = true;
     };
@@ -349,9 +356,9 @@ NS_INTERNAL
 //------------------------------------------------------------------------------
     // 3.2.1
     // handler_nothrow_helper
-    //   trait: detects whether invoking Callable with the payload's value
-    // domains is noexcept; the primary template is the case where it is
-    // not, or cannot be invoked.
+    //   trait: detects whether invoking Callable with the payload's
+    // elements, lvalues, is noexcept; the primary template is the case where
+    // it is not, or cannot be invoked.
     template<typename Void,
              typename Callable,
              typename Payload>
@@ -367,7 +374,7 @@ NS_INTERNAL
              typename... Args>
     struct handler_nothrow_helper<
         typename std::enable_if<
-            noexcept(std::declval<Callable&>()(std::declval<Args>()...))
+            noexcept(std::declval<Callable&>()(std::declval<Args&>()...))
         >::type,
         Callable,
         std::tuple<Args...>>
@@ -388,8 +395,12 @@ NS_END  // internal
 // handler_traits
 //   trait: compile-time introspection for a callable's suitability as a
 // handler of a given event type, which must meet event_traits'
-// requirements. A compatible handler is invocable with the event's payload
-// value domains and returns either void (always-pass) or a verdict.
+// requirements. A compatible handler is invocable with the elements of the
+// event's payload and returns either void (always-pass), where
+// D_CFG_EVENT_HANDLER_ALLOW_VOID lets it, or a verdict. The elements are
+// passed as lvalues: a handler may take one by value, by reference to const,
+// or by reference, whose change the handlers after it see; not by rvalue
+// reference, nor by value where the type cannot be copied.
 template<typename Callable,
          typename Event>
 struct handler_traits
@@ -408,7 +419,7 @@ public:
 
     // is_invocable
     //   constant: true if Callable can be invoked with the payload's
-    // value domains.
+    // elements, as lvalues.
     static constexpr bool is_invocable = invoke_t::value;
 
     // return_type
@@ -429,10 +440,12 @@ public:
 
     // is_compatible
     //   constant: true if Callable is invocable with the payload and its
-    // result is interpretable as a verdict (void or verdict).
+    // result is interpretable as a verdict: a verdict, or void with
+    // D_CFG_EVENT_HANDLER_ALLOW_VOID 1.
     static constexpr bool is_compatible =
         ( (is_invocable) &&
-          ( (returns_void) ||
+          ( ( (D_INTERNAL_EVENT_HANDLER_ALLOW_VOID == 1) &&
+              (returns_void) ) ||
             (returns_verdict) ) );
 
     // is_nothrow
@@ -563,7 +576,7 @@ seq(
 //==============================================================================
 // From C++20, where concepts compile.
 
-#if D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#if (D_INTERNAL_EVENT_USE_CONCEPTS == 1)
 
 // 6.1    Handlers
 //------------------------------------------------------------------------------
@@ -689,7 +702,7 @@ concept variadic_handler_for =
       (handler_traits<clean_t<Callable>,
                       clean_t<Event>>::expected_arity > 3) );
 
-#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#endif  // D_INTERNAL_EVENT_USE_CONCEPTS == 1
 
 NS_END  // djinterp
 

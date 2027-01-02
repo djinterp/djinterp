@@ -38,7 +38,7 @@
 * path:      /inc/re_std/config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -339,6 +339,24 @@ TABLE OF CONTENTS
 #endif  // RE_STD_NOEXCEPT_IF
 
 // 4.3.2
+// RE_STD_RETURNS
+//   macro: the rest of a C++11 function that is one expression - its noexcept,
+// its type and its body - so that a call is a candidate exactly where the
+// expression has a meaning, and throws only where that does:
+//     constexpr auto first(R&& _r) RE_STD_RETURNS(re_std::begin(_r))
+//   It is one macro argument: a comma that no parentheses hold, as one between
+// template arguments, asks for a pair of them around the expression.
+#ifndef RE_STD_RETURNS
+    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        #define RE_STD_RETURNS(expression)                                     \
+            noexcept(noexcept(expression)) -> decltype(expression)             \
+            {                                                                  \
+                return expression;                                             \
+            }
+    #endif
+#endif  // RE_STD_RETURNS
+
+// 4.3.3
 // RE_STD_NULLPTR
 //   macro: `nullptr` from C++11, `0` below.
 #ifndef RE_STD_NULLPTR
@@ -410,6 +428,29 @@ TABLE OF CONTENTS
         #define RE_STD_NODISCARD
     #endif  // RE_STD_NODISCARD
 #endif  // RE_STD_NODISCARD
+
+// 4.5.2
+// RE_STD_NO_UNIQUE_ADDRESS
+//   attribute: lets an empty member take no room. It is C++20's, and here at
+// every level from C++11 on, where the compiler has it, so that a class is as
+// long in one unit of a program as in another; empty where it has not got it.
+// MSVC warns of its own spelling below C++20 (C4848), which is told not to.
+#ifndef RE_STD_NO_UNIQUE_ADDRESS
+    #if ( defined(RE_STD_COMPILER_MSVC)  &&                                    \
+          defined(_MSC_VER)              &&                                    \
+          (_MSC_VER >= 1929) )
+        #define RE_STD_NO_UNIQUE_ADDRESS                                       \
+            __pragma(warning(suppress : 4848)) [[msvc::no_unique_address]]
+    #elif ( RE_STD_LANG_IS_CPP11_OR_HIGHER &&                                  \
+            defined(__has_cpp_attribute) )
+        #if __has_cpp_attribute(no_unique_address)
+            #define RE_STD_NO_UNIQUE_ADDRESS    [[no_unique_address]]
+        #endif
+    #endif
+    #ifndef RE_STD_NO_UNIQUE_ADDRESS
+        #define RE_STD_NO_UNIQUE_ADDRESS
+    #endif
+#endif  // RE_STD_NO_UNIQUE_ADDRESS
 
 // 4.6    Static assertion
 //------------------------------------------------------------------------------

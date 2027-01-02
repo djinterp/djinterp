@@ -14,7 +14,7 @@
 * path:      /tests/re_std/cpp/queue/queue_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <cstddef>     // std::size_t, std::ptrdiff_t
@@ -593,11 +593,13 @@ namespace
                             (line.back().value == 99) );
             D_TEST_REQUIRE(heap.top().value == 59);
 
-            // the copy, or one of the comparisons
+            // the copy, or one of the comparisons; below C++11, where nothing
+            // is moved, a copy for each step up in the heap, too
+            const int     most = 20;
             const counted more(1000);
             int           thrown = 0;
 
-            for (int patience = 0; patience < 9; ++patience)
+            for (int patience = 0; patience < most; ++patience)
             {
                 const std::size_t size = heap.size();
 
@@ -617,7 +619,7 @@ namespace
                                 (heap.size() == size + 1) );
             }
 
-            D_TEST_REQUIRE( (thrown > 3) && (thrown < 9) );
+            D_TEST_REQUIRE( (thrown > 3) && (thrown < most) );
             D_TEST_REQUIRE(counted::alive() ==
                                before + 61 +
                                static_cast<std::ptrdiff_t>(heap.size()));

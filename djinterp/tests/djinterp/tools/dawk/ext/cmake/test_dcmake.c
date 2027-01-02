@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/cmake/test_dcmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake.h"  // corresponding header
 // std
@@ -534,7 +534,7 @@ d_tests_blocks(void)
 
         for (size_t at = 0; at < cmake.command_count; ++at)
         {
-            none = ( (none)            &&
+            none = ( (none) &&
                      (!c[at].unpaired) );
         }
 
@@ -565,7 +565,7 @@ d_tests_blocks(void)
                          (c[2].partner == 4u)            &&
                          (c[4].depth == 0u) ),
                        "a closer passing over a block leaves it open");
-        d_tests_check( ( (c[5].unpaired)    &&
+        d_tests_check( ( (c[5].unpaired) &&
                          (c[5].depth == 0u) ),
                        "an opener the file never closes is unpaired");
     }
@@ -784,11 +784,11 @@ d_tests_writing(void)
                                              (enum dj_cmake_argument_kind)kind,
                                              NULL);
 
-            all       = ( (all)                                &&
-                          ( (!text)                          ||
+            all       = ( (all) &&
+                          ( (!text) ||
                             (d_tests_reads_back(text,
                                                 values[at])) ) );
-            unquoted += ( (text)      &&
+            unquoted += ( (text) &&
                           (kind == 0) ) ? 1u : 0u;
             free(text);
         }
@@ -1076,7 +1076,7 @@ d_tests_whole(
 
     // each command: its name, its `(`, its arguments, its `)`
     for (size_t which = 0;
-         ( (!*_why)                        &&
+         ( (!*_why) &&
            (which < _cmake->command_count) );
          ++which)
     {
@@ -1121,7 +1121,7 @@ d_tests_whole(
 
         // each argument, in order, within its command
         for (size_t arg = command->first_argument;
-             ( (!*_why)                                                    &&
+             ( (!*_why) &&
                (arg < (command->first_argument + command->argument_count)) );
              ++arg)
         {
@@ -1158,7 +1158,7 @@ d_tests_whole(
 
     // each comment, within its command when it has one
     for (size_t which = 0;
-         ( (!*_why)                        &&
+         ( (!*_why) &&
            (which < _cmake->comment_count) );
          ++which)
     {
@@ -1203,7 +1203,7 @@ d_tests_whole(
 
     // and nothing else but space and line endings
     for (size_t at = starts[0];
-         ( (!*_why)      &&
+         ( (!*_why) &&
            (at < length) );
          ++at)
     {
@@ -1266,7 +1266,7 @@ d_tests_corpus_file(
                                              why,
                                              sizeof(why));
     const bool      generated = ( (d_cmake_generated(text,
-                                                     length))      ||
+                                                     length)) ||
                                   (strstr(_path,
                                           "/CMakeFiles/") != NULL) );
     const char*     problem   = NULL;
@@ -1298,7 +1298,7 @@ d_tests_corpus_file(
 
     // each command, by whether it pairs
     for (size_t at = 0;
-         ( (read)                     &&
+         ( (read) &&
            (at < cmake.command_count) );
          ++at)
     {
@@ -1467,7 +1467,7 @@ d_tests_print_passed(
 
         // each item, bracketed
         for (size_t at = 0, item = 0;
-             ( (_print)       &&
+             ( (_print) &&
                (item < count) );
              ++item)
         {
@@ -1520,7 +1520,7 @@ d_tests_values(
 
     // each show(...) in turn
     for (size_t at = 0;
-         ( (read)                     &&
+         ( (read) &&
            (at < cmake.command_count) );
          ++at)
     {

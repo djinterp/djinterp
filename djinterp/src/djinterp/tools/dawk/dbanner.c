@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dbanner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dbanner.h"  // corresponding header
 // std
@@ -90,7 +90,7 @@ d_internal_field(
     size_t end = _length;
 
     // the value's blanks at the end aside
-    while ( (end > _value_start)     &&
+    while ( (end > _value_start) &&
             (_line[end - 1u] == ' ') )
     {
         --end;
@@ -231,7 +231,7 @@ d_internal_span_unit(
     struct dj_node* field = d_node_at(_tree,
                                       _field);
 
-    if ( (!field)                               ||
+    if ( (!field) ||
          (field->first_child == D_DSS_NO_INDEX) )
     {
         return;
@@ -287,7 +287,7 @@ d_internal_repository_part(
         size_t start = end;
 
         // back to the directory's start
-        while ( (start > 0u)               &&
+        while ( (start > 0u) &&
                 (_root[start - 1u] != '/') )
         {
             --start;
@@ -352,7 +352,7 @@ d_banner_file(
     size_t root_length = strlen(_root);
 
     // the root's trailing slashes aside
-    while ( (root_length > 0)                &&
+    while ( (root_length > 0) &&
             (_root[root_length - 1u] == '/') )
     {
         --root_length;
@@ -401,7 +401,7 @@ d_banner_file(
                             : 0u;
 
     // what the root reaches below those two joins the path
-    if ( (lower > 0u)                                      &&
+    if ( (lower > 0u) &&
          ((lower + strlen(relative) + 2u) < sizeof(below)) )
     {
         memcpy(below,
@@ -419,7 +419,7 @@ d_banner_file(
                                "path",
                                relative);
 
-    if ( (split > base)                        &&
+    if ( (split > base) &&
          ((split - base) < sizeof(repository)) )
     {
         memcpy(repository,
@@ -446,7 +446,7 @@ d_banner_file(
     const char* const first = strchr(relative,
                                      '/');
 
-    if ( (first)                                    &&
+    if ( (first) &&
          ((size_t)(first - relative) < sizeof(top)) )
     {
         memcpy(top,
@@ -468,7 +468,7 @@ d_banner_file(
          (strncmp(_root + base,
                   "build",
                   5u) == 0)      &&
-         ( ((split - base) == 5u)    ||
+         ( ((split - base) == 5u) ||
            (_root[base + 5u] == '/') ) )
     {
         const char* found = NULL;
@@ -614,14 +614,14 @@ d_banner_build(
         // truncated and every field after the cut reads as missing.  In the
         // `#` form it is `#` then a run of '*', as the opening rule is.
         bool is_close = (hashed)
-                      ? ( (length >= 2u)     &&
+                      ? ( (length >= 2u) &&
                           (buffer[0] == '#') )
-                      : ( (length >= 2u)               &&
+                      : ( (length >= 2u) &&
                           (buffer[length - 1u] == '/') );
 
         // a closing rule is all stars
         for (size_t at = (hashed) ? 1u : 0u;
-             ( (is_close)                                   &&
+             ( (is_close) &&
                (at < ( (hashed) ? length : (length - 1u) )) );
              ++at)
         {
@@ -717,7 +717,7 @@ d_banner_build(
 
             size_t name_start = length;
 
-            while ( (name_start > 0)                 &&
+            while ( (name_start > 0) &&
                     (buffer[name_start - 1u] != ' ') )
             {
                 --name_start;
@@ -785,7 +785,7 @@ d_banner_build(
 
             size_t value_start = prefix_length;
 
-            while ( (value_start < length)       &&
+            while ( (value_start < length) &&
                     (buffer[value_start] == ' ') )
             {
                 ++value_start;
@@ -846,7 +846,7 @@ d_banner_build(
             const size_t at       = label_at + strlen(spelled) + 1u;
             size_t       vs       = at;
 
-            while ( (vs < length)       &&
+            while ( (vs < length) &&
                     (buffer[vs] == ' ') )
             {
                 ++vs;
@@ -878,7 +878,7 @@ d_banner_build(
             const size_t at       = label_at + strlen("revised:");
             size_t       vs       = at;
 
-            while ( (vs < length)       &&
+            while ( (vs < length) &&
                     (buffer[vs] == ' ') )
             {
                 ++vs;
@@ -931,7 +931,7 @@ d_banner_build(
             const struct dj_node* const node = d_node_at(_tree,
                                                          at);
 
-            if ( (!node)                  ||
+            if ( (!node) ||
                  (node->parent != banner) )
             {
                 continue;
@@ -946,7 +946,7 @@ d_banner_build(
                                         node->first_attribute
                                         + which_attribute);
 
-                if ( (attribute)                  &&
+                if ( (attribute) &&
                      (attribute->value == wanted) )
                 {
                     seen = true;

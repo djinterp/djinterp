@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/event/event_registry_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./event_registry_contracts_tests.h"  // corresponding header
 
@@ -296,7 +296,7 @@ d_tests_erc_dispatch(
     d_internal_erc_clear();
     result = d_event_registry_dispatch(&registry, 8u, NULL);
     D_TEST_CHECK(_suite,
-                 ( (result.invoked == 1u)                     &&
+                 ( (result.invoked == 1u) &&
                    (dj_internal_erc_log.payload[0] == NULL) ));
 
     // the occurrence spelling
@@ -503,14 +503,14 @@ d_tests_erc_staging(
                      d_event_registry_compile(&registry, 3u, &owned) ==
                      D_EVENT_OK);
         D_TEST_CHECK(_suite,
-                     ( (d_event_word_size(&owned) == 5u)                &&
+                     ( (d_event_word_size(&owned) == 5u) &&
                        ((owned.flags & D_EVENT_WORD_FLAG_OWNS_STORAGE)
                         != 0u) ));
         D_TEST_CHECK(_suite,
                      d_event_registry_compile(&registry, 9u, &none) ==
                      D_EVENT_OK);
         D_TEST_CHECK(_suite,
-                     ( (d_event_word_size(&none) == 0u)                 &&
+                     ( (d_event_word_size(&none) == 0u) &&
                        ((none.flags & D_EVENT_WORD_FLAG_OWNS_STORAGE)
                         == 0u) ));
     #if D_TESTS_ERC_NULLS
@@ -613,7 +613,7 @@ d_tests_erc_merge(
     // empty into empty, then one side empty
     D_TEST_CHECK(_suite,
                  ( (d_event_registry_merge(&registry, &other, &merged) ==
-                    D_EVENT_OK)                                          &&
+                    D_EVENT_OK) &&
                    (merged == 0u) ));
     (void)d_event_registry_bind(&registry, 4u, d_internal_erc_step(0, 1),
                                 NULL, NULL);
@@ -626,7 +626,7 @@ d_tests_erc_merge(
                                 NULL, NULL);
     D_TEST_CHECK(_suite,
                  ( (d_event_registry_merge(&registry, &other, &merged) ==
-                    D_EVENT_OK)                                          &&
+                    D_EVENT_OK) &&
                    (merged == 1u) ));
 
     // this registry's letters first

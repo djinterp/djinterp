@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -65,7 +65,8 @@ d_internal_mariadb_set_text
   SET SESSION for a variable whose value is a string, quoted as a value.
 */
 static
-int d_internal_mariadb_set_text(
+int
+d_internal_mariadb_set_text(
     struct dj_mariadb* _db,
     const char*        _variable,
     const char*        _value
@@ -90,7 +91,8 @@ d_internal_mariadb_get_text
   A session variable's value, as text the caller frees.
 */
 static
-int d_internal_mariadb_get_text(
+int
+d_internal_mariadb_get_text(
     struct dj_mariadb* _db,
     const char*        _variable,
     char**             _value
@@ -121,7 +123,8 @@ d_mariadb_set_autocommit
   SET autocommit; turning it on also commits an open transaction, as the
 servers do.
 */
-int d_mariadb_set_autocommit(
+int
+d_mariadb_set_autocommit(
     struct dj_mariadb* _db,
     bool               _enabled
 )
@@ -143,7 +146,8 @@ d_mariadb_get_autocommit
   SERVER_STATUS_AUTOCOMMIT, as the server's last reply set it: no statement
 is needed.
 */
-int d_mariadb_get_autocommit(
+int
+d_mariadb_get_autocommit(
     struct dj_mariadb* _db,
     bool*              _enabled
 )
@@ -217,7 +221,9 @@ d_mariadb_get_isolation_level(
     }
 
     const bool renamed =
-        ( (d_internal_mariadb_at_least(_db, D_MARIADB_FLAVOR_MYSQL, 50720ul)) ||
+        ( (d_internal_mariadb_at_least(_db,
+                                       D_MARIADB_FLAVOR_MYSQL,
+                                       50720ul)) ||
           (d_internal_mariadb_at_least(_db,
                                        D_MARIADB_FLAVOR_MARIADB,
                                        110101ul)) );
@@ -234,9 +240,13 @@ d_mariadb_get_isolation_level(
 
     result = D_INTERNAL_MARIADB_UNKNOWN_ERROR;
 
-    for (size_t i = 0u; (text) && (i < count); ++i)
+    for (size_t i = 0u;
+         ( (text) &&
+           (i < count) );
+         ++i)
     {
-        if (strcmp(text, dj_internal_mariadb_isolation_names[i]) == 0)
+        if (strcmp(text,
+                   dj_internal_mariadb_isolation_names[i]) == 0)
         {
             *_level = (enum dj_mariadb_isolation)i;
             result  = 0;
@@ -287,7 +297,8 @@ d_mariadb_set_lock_wait_timeout
   The servers would take 0 and clamp it, with only a warning to say so; the
 layer refuses it, and anything past MySQL's ceiling, itself.
 */
-int d_mariadb_set_lock_wait_timeout(
+int
+d_mariadb_set_lock_wait_timeout(
     struct dj_mariadb* _db,
     unsigned           _seconds
 )
@@ -310,7 +321,8 @@ int d_mariadb_set_lock_wait_timeout(
 d_mariadb_get_lock_wait_timeout
   The session's value, which both servers keep within an unsigned's range.
 */
-int d_mariadb_get_lock_wait_timeout(
+int
+d_mariadb_get_lock_wait_timeout(
     struct dj_mariadb* _db,
     unsigned*          _seconds
 )
@@ -325,9 +337,9 @@ int d_mariadb_get_lock_wait_timeout(
     }
 
     const int result = d_internal_mariadb_query_int64(
-        _db,
-        &value,
-        "SELECT @@SESSION.innodb_lock_wait_timeout");
+                           _db,
+                           &value,
+                           "SELECT @@SESSION.innodb_lock_wait_timeout");
 
     // a value an unsigned holds, or none
     if (result != 0)
@@ -360,7 +372,8 @@ client's together, so values are escaped for the new one; SET NAMES would
 change only the session's. Its SET NAMES is a query, which takes the query
 attributes set for the next one.
 */
-int d_mariadb_set_charset(
+int
+d_mariadb_set_charset(
     struct dj_mariadb* _db,
     const char*        _charset
 )
@@ -380,12 +393,14 @@ int d_mariadb_set_charset(
         return idle;
     }
 
-    const int result = (mysql_set_character_set(_db->native, _charset) == 0)
+    const int result = (mysql_set_character_set(_db->native,
+                                                _charset) == 0)
                            ? 0
                            : (int)mysql_errno(_db->native);
 
     d_internal_mariadb_attributes_sent(_db);
-    d_internal_mariadb_replied(_db, (result == 0));
+    d_internal_mariadb_replied(_db,
+                               (result == 0));
 
     return result;
 }
@@ -394,7 +409,8 @@ int d_mariadb_set_charset(
 d_mariadb_get_charset
   The client's record of it, copied, which needs no statement.
 */
-int d_mariadb_get_charset(
+int
+d_mariadb_get_charset(
     struct dj_mariadb* _db,
     char**             _charset
 )
@@ -416,7 +432,9 @@ int d_mariadb_get_charset(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    memcpy(copy, (name) ? name : "", length + 1u);
+    memcpy(copy,
+           (name) ? name : "",
+           length + 1u);
     *_charset = copy;
 
     return 0;
@@ -428,24 +446,30 @@ int d_mariadb_get_charset(
 d_mariadb_set_time_zone
   SET SESSION time_zone, the zone quoted as a value.
 */
-int d_mariadb_set_time_zone(
+int
+d_mariadb_set_time_zone(
     struct dj_mariadb* _db,
     const char*        _zone
 )
 {
-    return d_internal_mariadb_set_text(_db, "time_zone", _zone);
+    return d_internal_mariadb_set_text(_db,
+                                       "time_zone",
+                                       _zone);
 }
 
 /*
 d_mariadb_get_time_zone
   @@SESSION.time_zone.
 */
-int d_mariadb_get_time_zone(
+int
+d_mariadb_get_time_zone(
     struct dj_mariadb* _db,
     char**             _zone
 )
 {
-    return d_internal_mariadb_get_text(_db, "time_zone", _zone);
+    return d_internal_mariadb_get_text(_db,
+                                       "time_zone",
+                                       _zone);
 }
 
 // 3.3    SQL mode
@@ -455,24 +479,30 @@ d_mariadb_set_sql_mode
   SET SESSION sql_mode. The server's reply tells the client whether
 NO_BACKSLASH_ESCAPES is now on, and its escaping follows.
 */
-int d_mariadb_set_sql_mode(
+int
+d_mariadb_set_sql_mode(
     struct dj_mariadb* _db,
     const char*        _mode
 )
 {
-    return d_internal_mariadb_set_text(_db, "sql_mode", _mode);
+    return d_internal_mariadb_set_text(_db,
+                                       "sql_mode",
+                                       _mode);
 }
 
 /*
 d_mariadb_get_sql_mode
   @@SESSION.sql_mode.
 */
-int d_mariadb_get_sql_mode(
+int
+d_mariadb_get_sql_mode(
     struct dj_mariadb* _db,
     char**             _mode
 )
 {
-    return d_internal_mariadb_get_text(_db, "sql_mode", _mode);
+    return d_internal_mariadb_get_text(_db,
+                                       "sql_mode",
+                                       _mode);
 }
 
 
@@ -487,7 +517,8 @@ d_mariadb_set_variable
   The name is checked for a variable's shape, and written as it is; the
 value is the caller's SQL.
 */
-int d_mariadb_set_variable(
+int
+d_mariadb_set_variable(
     struct dj_mariadb* _db,
     const char*        _name,
     const char*        _value
@@ -512,7 +543,8 @@ int d_mariadb_set_variable(
 d_mariadb_get_variable
   @@SESSION.name, the name checked as for d_mariadb_set_variable.
 */
-int d_mariadb_get_variable(
+int
+d_mariadb_get_variable(
     struct dj_mariadb* _db,
     const char*        _name,
     char**             _value
@@ -524,7 +556,9 @@ int d_mariadb_get_variable(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_mariadb_get_text(_db, _name, _value);
+    return d_internal_mariadb_get_text(_db,
+                                       _name,
+                                       _value);
 }
 
 
@@ -558,7 +592,8 @@ d_mariadb_session_track(
     }
 
     // a server, or a client, without session tracking
-    if (!d_mariadb_supports(_db, D_MARIADB_FEATURE_SESSION_TRACKING))
+    if (!d_mariadb_supports(_db,
+                            D_MARIADB_FEATURE_SESSION_TRACKING))
     {
         return D_DB_UNSUPPORTED;
     }
@@ -582,7 +617,8 @@ d_mariadb_session_track(
                                                         &data,
                                                         &length)
                         : 1;
-         (ok) && (more == 0);
+         ( (ok) &&
+           (more == 0) );
          more = mysql_session_track_get_next(_db->native,
                                              type,
                                              &data,
@@ -592,9 +628,12 @@ d_mariadb_session_track(
         ok           = ( (d_internal_db_buffer_append(&entry,
                                                       data,
                                                       (data) ? length
-                                                             : 0u))     &&
-                         (d_internal_db_buffer_append(&entry, "", 1u))  &&
-                         (d_internal_db_names_add(&builder, entry.data)) );
+                                                             : 0u))  &&
+                         (d_internal_db_buffer_append(&entry,
+                                                      "",
+                                                      1u))           &&
+                         (d_internal_db_names_add(&builder,
+                                                  entry.data)) );
     }
 
     d_internal_db_buffer_release(&entry);
@@ -607,7 +646,8 @@ d_mariadb_session_track(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    return (d_internal_db_names_finish(&builder, _entries))
+    return (d_internal_db_names_finish(&builder,
+                                       _entries))
                ? 0
                : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 #else
@@ -629,7 +669,8 @@ d_mariadb_session_track(
 d_mariadb_set_autocommit
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_set_autocommit(
+int
+d_mariadb_set_autocommit(
     struct dj_mariadb* _db,
     bool               _enabled
 )
@@ -644,7 +685,8 @@ int d_mariadb_set_autocommit(
 d_mariadb_get_autocommit
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_get_autocommit(
+int
+d_mariadb_get_autocommit(
     struct dj_mariadb* _db,
     bool*              _enabled
 )
@@ -707,7 +749,8 @@ d_mariadb_set_next_isolation_level(
 d_mariadb_set_lock_wait_timeout
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_set_lock_wait_timeout(
+int
+d_mariadb_set_lock_wait_timeout(
     struct dj_mariadb* _db,
     unsigned           _seconds
 )
@@ -722,7 +765,8 @@ int d_mariadb_set_lock_wait_timeout(
 d_mariadb_get_lock_wait_timeout
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_get_lock_wait_timeout(
+int
+d_mariadb_get_lock_wait_timeout(
     struct dj_mariadb* _db,
     unsigned*          _seconds
 )
@@ -737,7 +781,8 @@ int d_mariadb_get_lock_wait_timeout(
 d_mariadb_set_charset
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_set_charset(
+int
+d_mariadb_set_charset(
     struct dj_mariadb* _db,
     const char*        _charset
 )
@@ -752,7 +797,8 @@ int d_mariadb_set_charset(
 d_mariadb_get_charset
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_get_charset(
+int
+d_mariadb_get_charset(
     struct dj_mariadb* _db,
     char**             _charset
 )
@@ -767,7 +813,8 @@ int d_mariadb_get_charset(
 d_mariadb_set_time_zone
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_set_time_zone(
+int
+d_mariadb_set_time_zone(
     struct dj_mariadb* _db,
     const char*        _zone
 )
@@ -782,7 +829,8 @@ int d_mariadb_set_time_zone(
 d_mariadb_get_time_zone
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_get_time_zone(
+int
+d_mariadb_get_time_zone(
     struct dj_mariadb* _db,
     char**             _zone
 )
@@ -797,7 +845,8 @@ int d_mariadb_get_time_zone(
 d_mariadb_set_sql_mode
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_set_sql_mode(
+int
+d_mariadb_set_sql_mode(
     struct dj_mariadb* _db,
     const char*        _mode
 )
@@ -812,7 +861,8 @@ int d_mariadb_set_sql_mode(
 d_mariadb_get_sql_mode
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_get_sql_mode(
+int
+d_mariadb_get_sql_mode(
     struct dj_mariadb* _db,
     char**             _mode
 )
@@ -827,7 +877,8 @@ int d_mariadb_get_sql_mode(
 d_mariadb_set_variable
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_set_variable(
+int
+d_mariadb_set_variable(
     struct dj_mariadb* _db,
     const char*        _name,
     const char*        _value
@@ -844,7 +895,8 @@ int d_mariadb_set_variable(
 d_mariadb_get_variable
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_get_variable(
+int
+d_mariadb_get_variable(
     struct dj_mariadb* _db,
     const char*        _name,
     char**             _value

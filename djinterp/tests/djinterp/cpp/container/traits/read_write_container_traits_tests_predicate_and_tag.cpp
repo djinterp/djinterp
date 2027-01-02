@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_predicate_and_tag.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::is_base_of, std::true_type
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. The read_write predicate, and tag re-emission
-// ===========================================================================
+
+//==============================================================================
+// 3.  The read_write predicate, and tag re-emission
+//==============================================================================
 //   The predicate names this header's own corner of the lattice.  access_tag_of
 // then converts the verdict back into a capability TAG TYPE, closing the loop
 // with the access/ headers that define the vocabulary - so a classified type
@@ -35,7 +38,8 @@ tests_is_read_write_container
     the tag being decisive here as everywhere
   - it agrees exactly with the classifier, on every carrier
 */
-bool tests_is_read_write_container()
+bool
+tests_is_read_write_container()
 {
     bool ok = true;
 
@@ -59,12 +63,12 @@ bool tests_is_read_write_container()
     D_RW_CHECK(is_read_write_container<DRwTagNoneBits>::value  == false);
 
     // the tag is decisive
-    D_RW_CHECK(   ( internal::has_read_surface<DRwTagOverrides>::value
-                        == true )
-               && ( internal::has_write_surface<DRwTagOverrides>::value
-                        == true )
-               && ( is_read_write_container<DRwTagOverrides>::value
-                        == false ));
+    D_RW_CHECK( ( internal::has_read_surface<DRwTagOverrides>::value
+                      == true )  &&
+                ( internal::has_write_surface<DRwTagOverrides>::value
+                      == true )  &&
+                ( is_read_write_container<DRwTagOverrides>::value
+                      == false ) );
 
     // agreement with the classifier
     D_RW_CHECK(is_read_write_container<DRwVector>::value
@@ -107,7 +111,8 @@ tests_is_read_write_std_types
   - the three other capabilities appear nowhere in the standard set, stated
     directly so the gap is recorded rather than assumed
 */
-bool tests_is_read_write_std_types()
+bool
+tests_is_read_write_std_types()
 {
     bool ok = true;
 
@@ -159,7 +164,8 @@ tests_access_tag_of
   - the dispatch is keyed on the capability and not on the carrier, shown by
     unrelated carriers of one capability agreeing
 */
-bool tests_access_tag_of()
+bool
+tests_access_tag_of()
 {
     bool ok = true;
 
@@ -172,9 +178,8 @@ bool tests_access_tag_of()
         std::is_same<access_tag_of_t<DRwBoth>, DReadWrite>::value);
 
     // the member spelling agrees with the alias
-    D_RW_STATIC_CHECK(
-        std::is_same<typename access_tag_of<DRwVector>::type,
-                     access_tag_of_t<DRwVector> >::value);
+    D_RW_STATIC_CHECK(std::is_same<typename access_tag_of<DRwVector>::type,
+                                   access_tag_of_t<DRwVector> >::value);
 
     // the tag carries the bits the classifier resolved
     D_RW_CHECK(access_tag_of_t<DRwObserver>::can_read
@@ -191,20 +196,16 @@ bool tests_access_tag_of()
                    == access_capability_of<DRwVector>::can_write);
 
     // the route does not survive into the result
-    D_RW_STATIC_CHECK(
-        std::is_same<access_tag_of_t<DRwObserver>,
-                     access_tag_of_t<DRwTagReadOnly> >::value);
-    D_RW_STATIC_CHECK(
-        std::is_same<access_tag_of_t<DRwSink>,
-                     access_tag_of_t<DRwTagWriteOnly> >::value);
+    D_RW_STATIC_CHECK(std::is_same<access_tag_of_t<DRwObserver>,
+                                   access_tag_of_t<DRwTagReadOnly> >::value);
+    D_RW_STATIC_CHECK(std::is_same<access_tag_of_t<DRwSink>,
+                                   access_tag_of_t<DRwTagWriteOnly> >::value);
 
     // keyed on the capability, not the carrier
-    D_RW_STATIC_CHECK(
-        std::is_same<access_tag_of_t<DRwVector>,
-                     access_tag_of_t<DRwSet> >::value);
-    D_RW_STATIC_CHECK(
-        std::is_same<access_tag_of_t<DRwWriteClear>,
-                     access_tag_of_t<DRwSink> >::value);
+    D_RW_STATIC_CHECK(std::is_same<access_tag_of_t<DRwVector>,
+                                   access_tag_of_t<DRwSet> >::value);
+    D_RW_STATIC_CHECK(std::is_same<access_tag_of_t<DRwWriteClear>,
+                                   access_tag_of_t<DRwSink> >::value);
 
     return ok;
 }
@@ -227,7 +228,8 @@ tests_access_tag_of_none_is_void
     unambiguous
   - the three named capabilities all yield a non-void tag
 */
-bool tests_access_tag_of_none_is_void()
+bool
+tests_access_tag_of_none_is_void()
 {
     bool ok = true;
 
@@ -275,7 +277,8 @@ tests_access_tag_round_trip
   - the three tags are pairwise distinct types, so the round trip cannot
     collapse two capabilities onto one
 */
-bool tests_access_tag_round_trip()
+bool
+tests_access_tag_round_trip()
 {
     bool ok = true;
 
@@ -293,27 +296,25 @@ bool tests_access_tag_round_trip()
     D_RW_STATIC_CHECK(std::is_same<DWriteOnly, DReadWrite>::value == false);
 
     // classify -> tag -> bits -> classify is the identity
-    D_RW_CHECK(access_capability_from_bits(
-                   access_tag_of_t<DRwObserver>::can_read,
-                   access_tag_of_t<DRwObserver>::can_write)
-                   == access_capability_of<DRwObserver>::value);
-    D_RW_CHECK(access_capability_from_bits(
-                   access_tag_of_t<DRwSink>::can_read,
-                   access_tag_of_t<DRwSink>::can_write)
+    D_RW_CHECK(
+        access_capability_from_bits(access_tag_of_t<DRwObserver>::can_read,
+                                    access_tag_of_t<DRwObserver>::can_write)
+            == access_capability_of<DRwObserver>::value);
+    D_RW_CHECK(access_capability_from_bits(access_tag_of_t<DRwSink>::can_read,
+                                           access_tag_of_t<DRwSink>::can_write)
                    == access_capability_of<DRwSink>::value);
-    D_RW_CHECK(access_capability_from_bits(
-                   access_tag_of_t<DRwVector>::can_read,
-                   access_tag_of_t<DRwVector>::can_write)
-                   == access_capability_of<DRwVector>::value);
-    D_RW_CHECK(access_capability_from_bits(
-                   access_tag_of_t<DRwTagOverrides>::can_read,
-                   access_tag_of_t<DRwTagOverrides>::can_write)
-                   == access_capability_of<DRwTagOverrides>::value);
+    D_RW_CHECK(
+        access_capability_from_bits(access_tag_of_t<DRwVector>::can_read,
+                                    access_tag_of_t<DRwVector>::can_write)
+            == access_capability_of<DRwVector>::value);
+    D_RW_CHECK(
+        access_capability_from_bits(access_tag_of_t<DRwTagOverrides>::can_read,
+                                    access_tag_of_t<DRwTagOverrides>::can_write)
+            == access_capability_of<DRwTagOverrides>::value);
 
     // and the tag re-emitted is the one a carrier stamped with it would report
-    D_RW_STATIC_CHECK(
-        std::is_same<access_tag_of_t<DRwTagOverrides>,
-                     access_tag_of_t<DRwObserver> >::value);
+    D_RW_STATIC_CHECK(std::is_same<access_tag_of_t<DRwTagOverrides>,
+                                   access_tag_of_t<DRwObserver> >::value);
 
     return ok;
 }
@@ -329,26 +330,40 @@ tests_predicate_cv_ref
     the void case
   - the volatile spellings in particular
 */
-bool tests_predicate_cv_ref()
+bool
+tests_predicate_cv_ref()
 {
     bool ok = true;
 
-    D_RW_CV_REF_AGREE(is_read_write_container, DRwVector,  true);
-    D_RW_CV_REF_AGREE(is_read_write_container, DRwBoth,    true);
-    D_RW_CV_REF_AGREE(is_read_write_container, DRwSet,     true);
-    D_RW_CV_REF_AGREE(is_read_write_container, DRwObserver, false);
-    D_RW_CV_REF_AGREE(is_read_write_container, DRwSink,     false);
-    D_RW_CV_REF_AGREE(is_read_write_container, DRwInert,    false);
-    D_RW_CV_REF_AGREE(is_read_write_container, DRwTagReadOnly, false);
+    D_RW_CV_REF_AGREE(is_read_write_container,
+                      DRwVector,
+                      true);
+    D_RW_CV_REF_AGREE(is_read_write_container,
+                      DRwBoth,
+                      true);
+    D_RW_CV_REF_AGREE(is_read_write_container,
+                      DRwSet,
+                      true);
+    D_RW_CV_REF_AGREE(is_read_write_container,
+                      DRwObserver,
+                      false);
+    D_RW_CV_REF_AGREE(is_read_write_container,
+                      DRwSink,
+                      false);
+    D_RW_CV_REF_AGREE(is_read_write_container,
+                      DRwInert,
+                      false);
+    D_RW_CV_REF_AGREE(is_read_write_container,
+                      DRwTagReadOnly,
+                      false);
 
     // the tag type survives qualification unchanged
     D_RW_STATIC_CHECK(
         std::is_same<access_tag_of_t<const DRwVector>, DReadWrite>::value);
     D_RW_STATIC_CHECK(
         std::is_same<access_tag_of_t<volatile DRwVector>, DReadWrite>::value);
-    D_RW_STATIC_CHECK(
-        std::is_same<access_tag_of_t<const volatile DRwVector&>,
-                     DReadWrite>::value);
+    D_RW_STATIC_CHECK(std::is_same<access_tag_of_t<const volatile DRwVector&>,
+                                   DReadWrite>::value);
     D_RW_STATIC_CHECK(
         std::is_same<access_tag_of_t<DRwVector&&>, DReadWrite>::value);
     D_RW_STATIC_CHECK(
@@ -372,7 +387,8 @@ tests_predicate_companions
   - the block is gated on variable-template support, since below C++14 the
     engine emits nothing and ::value remains the portable spelling
 */
-bool tests_predicate_companions()
+bool
+tests_predicate_companions()
 {
     bool ok = true;
 

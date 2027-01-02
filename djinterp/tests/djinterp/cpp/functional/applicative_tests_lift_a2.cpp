@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            applicative_tests_lift_a2.cpp
 *
-*   Section II.3 of the applicative.hpp suite: lift_a2, the applicative binary
+*   Section 2.3 of the applicative.hpp suite: lift_a2, the applicative binary
 * lift derived generically as ap(functor_map(fa, curry2(f)), fb).  Covers the
 * basic two-context combination, the maybe-style short-circuit for the bridge
 * applicative (either empty side yields empty), the fixed left-biased argument
@@ -15,10 +15,13 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/applicative_tests_lift_a2.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string, std::to_string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "applicative_tests.hpp"  // the suite's declarations
 
@@ -28,9 +31,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                lift_a2 OVER THE BRIDGE APPLICATIVE  (box)                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// lift_a2 OVER THE BRIDGE APPLICATIVE (box)
+//==============================================================================
 
 /*
 tests_lift_a2_box_basic
@@ -39,15 +43,15 @@ tests_lift_a2_box_basic
     just 3, +) == just 5.
 */
 static
-bool tests_lift_a2_box_basic()
+bool
+tests_lift_a2_box_basic()
 {
-    const box<int> r = ::djinterp::lift_a2(
-        box<int>(2),
-        box<int>(3),
-        [](int _x, int _y) -> int
-        {
-            return _x + _y;
-        });
+    const box<int> r = ::djinterp::lift_a2(box<int>(2),
+                                           box<int>(3),
+                                           [](int _x, int _y) -> int
+                                           {
+                                               return _x + _y;
+                                           });
 
     return (r == box<int>(5));
 }
@@ -59,15 +63,15 @@ tests_lift_a2_box_nothing_first
     == nothing.
 */
 static
-bool tests_lift_a2_box_nothing_first()
+bool
+tests_lift_a2_box_nothing_first()
 {
-    const box<int> r = ::djinterp::lift_a2(
-        box<int>(),
-        box<int>(3),
-        [](int _x, int _y) -> int
-        {
-            return _x + _y;
-        });
+    const box<int> r = ::djinterp::lift_a2(box<int>(),
+                                           box<int>(3),
+                                           [](int _x, int _y) -> int
+                                           {
+                                               return _x + _y;
+                                           });
 
     return (r == box<int>());
 }
@@ -79,15 +83,15 @@ tests_lift_a2_box_nothing_second
     == nothing.
 */
 static
-bool tests_lift_a2_box_nothing_second()
+bool
+tests_lift_a2_box_nothing_second()
 {
-    const box<int> r = ::djinterp::lift_a2(
-        box<int>(2),
-        box<int>(),
-        [](int _x, int _y) -> int
-        {
-            return _x + _y;
-        });
+    const box<int> r = ::djinterp::lift_a2(box<int>(2),
+                                           box<int>(),
+                                           [](int _x, int _y) -> int
+                                           {
+                                               return _x + _y;
+                                           });
 
     return (r == box<int>());
 }
@@ -98,15 +102,15 @@ tests_lift_a2_box_both_nothing
   - short-circuit when both contexts are empty.
 */
 static
-bool tests_lift_a2_box_both_nothing()
+bool
+tests_lift_a2_box_both_nothing()
 {
-    const box<int> r = ::djinterp::lift_a2(
-        box<int>(),
-        box<int>(),
-        [](int _x, int _y) -> int
-        {
-            return _x + _y;
-        });
+    const box<int> r = ::djinterp::lift_a2(box<int>(),
+                                           box<int>(),
+                                           [](int _x, int _y) -> int
+                                           {
+                                               return _x + _y;
+                                           });
 
     return (r == box<int>());
 }
@@ -119,15 +123,15 @@ tests_lift_a2_box_arg_order
     == just 7 (10 - 3), not just(-7).
 */
 static
-bool tests_lift_a2_box_arg_order()
+bool
+tests_lift_a2_box_arg_order()
 {
-    const box<int> r = ::djinterp::lift_a2(
-        box<int>(10),
-        box<int>(3),
-        [](int _x, int _y) -> int
-        {
-            return _x - _y;
-        });
+    const box<int> r = ::djinterp::lift_a2(box<int>(10),
+                                           box<int>(3),
+                                           [](int _x, int _y) -> int
+                                           {
+                                               return _x - _y;
+                                           });
 
     return (r == box<int>(7));
 }
@@ -139,15 +143,16 @@ tests_lift_a2_box_type_mixing
     string-producing reducer yields a box<std::string>.
 */
 static
-bool tests_lift_a2_box_type_mixing()
+bool
+tests_lift_a2_box_type_mixing()
 {
-    const box<std::string> r = ::djinterp::lift_a2(
-        box<int>(1),
-        box<int>(2),
-        [](int _x, int _y) -> std::string
-        {
-            return std::to_string(_x) + std::to_string(_y);
-        });
+    const box<std::string> r =
+        ::djinterp::lift_a2(box<int>(1),
+                            box<int>(2),
+                            [](int _x, int _y) -> std::string
+                            {
+                                return std::to_string(_x) + std::to_string(_y);
+                            });
 
     return (r == box<std::string>("12"));
 }
@@ -159,15 +164,16 @@ tests_lift_a2_box_different_input_types
     combined by f : (int, string) -> string, with the first context first.
 */
 static
-bool tests_lift_a2_box_different_input_types()
+bool
+tests_lift_a2_box_different_input_types()
 {
-    const box<std::string> r = ::djinterp::lift_a2(
-        box<int>(2),
-        box<std::string>("ab"),
-        [](int _n, const std::string& _s) -> std::string
-        {
-            return _s + std::to_string(_n);
-        });
+    const box<std::string> r =
+        ::djinterp::lift_a2(box<int>(2),
+                            box<std::string>("ab"),
+                            [](int _n, const std::string& _s) -> std::string
+                            {
+                                return _s + std::to_string(_n);
+                            });
 
     return (r == box<std::string>("ab2"));
 }
@@ -178,22 +184,26 @@ tests_lift_a2_box_result_type
   - the result type of lift_a2 over box is exactly box<C>.
 */
 static
-bool tests_lift_a2_box_result_type()
+bool
+tests_lift_a2_box_result_type()
 {
     // Bind the result first so the lambda lives in an evaluated context; the
     // type check then reads the variable's type (a lambda inside decltype would
     // require C++20).
-    auto r = ::djinterp::lift_a2(
-        box<int>(1),
-        box<int>(2),
-        [](int _x, int _y) -> int { return _x + _y; });
+    auto r = ::djinterp::lift_a2(box<int>(1),
+                                 box<int>(2),
+                                 [](int _x, int _y) -> int
+                                 {
+                                     return _x + _y;
+                                 });
 
     return std::is_same< decltype(r), box<int> >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                lift_a2 OVER THE DIRECT APPLICATIVE  (ident)              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// lift_a2 OVER THE DIRECT APPLICATIVE (ident)
+//==============================================================================
 
 /*
 tests_lift_a2_ident_basic
@@ -202,15 +212,15 @@ tests_lift_a2_ident_basic
     +) == ident 10.
 */
 static
-bool tests_lift_a2_ident_basic()
+bool
+tests_lift_a2_ident_basic()
 {
-    const ident<int> r = ::djinterp::lift_a2(
-        ident<int>(4),
-        ident<int>(6),
-        [](int _x, int _y) -> int
-        {
-            return _x + _y;
-        });
+    const ident<int> r = ::djinterp::lift_a2(ident<int>(4),
+                                             ident<int>(6),
+                                             [](int _x, int _y) -> int
+                                             {
+                                                 return _x + _y;
+                                             });
 
     return (r == ident<int>(10));
 }
@@ -222,28 +232,34 @@ tests_lift_a2_ident_arg_order
     lift_a2(ident 10, ident 3, -) == ident 7.
 */
 static
-bool tests_lift_a2_ident_arg_order()
+bool
+tests_lift_a2_ident_arg_order()
 {
-    const ident<int> r = ::djinterp::lift_a2(
-        ident<int>(10),
-        ident<int>(3),
-        [](int _x, int _y) -> int
-        {
-            return _x - _y;
-        });
+    const ident<int> r = ::djinterp::lift_a2(ident<int>(10),
+                                             ident<int>(3),
+                                             [](int _x, int _y) -> int
+                                             {
+                                                 return _x - _y;
+                                             });
 
     return (r == ident<int>(7));
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec applicative_lift_a2_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+applicative_lift_a2_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+applicative_lift_a2_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3 lift_a2";
+    block.name       = "2.3 lift_a2";
     block.descriptor =
         "binary applicative lift: combination, short-circuit, order, type mixing";
 

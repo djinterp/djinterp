@@ -3,14 +3,15 @@
 #
 # Test leaf for re_std's optional, variant, expected, tuple and pair,
 # header-only, in DTest's C face: their rules at each level, C++98 to C++23, as
-# re_std_vocabulary_tests_cxx<level>, and random scripts against std's at the
-# levels that have them, as re_std_vocabulary_std_tests_cxx<level>. MSVC has no
-# mode below C++14.
+# re_std_vocabulary_tests_cxx<level>, random scripts against std's at the levels
+# that have them, as re_std_vocabulary_std_tests_cxx<level>, and what each says
+# that it can do, against std's, as re_std_vocabulary_traits_tests_cxx<level>.
+# MSVC has no mode below C++14.
 #
 # path:      /build/cmake/config/testing/re_std/cpp/vocabulary/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.25
 #*******************************************************************************
 
 set(_levels 14 17 20 23)
@@ -24,7 +25,10 @@ foreach(_level IN LISTS _levels)
 endforeach()
 list(APPEND _tests
     "vocabulary_std_tests|vocabulary_tests_std|17"
-    "vocabulary_std_tests|vocabulary_tests_std|23")
+    "vocabulary_std_tests|vocabulary_tests_std|23"
+    "vocabulary_traits_tests|vocabulary_tests_traits|17"
+    "vocabulary_traits_tests|vocabulary_tests_traits|20"
+    "vocabulary_traits_tests|vocabulary_tests_traits|23")
 
 foreach(_test IN LISTS _tests)
     string(REPLACE "|" ";" _parts "${_test}")

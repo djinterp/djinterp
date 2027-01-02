@@ -1,0 +1,714 @@
+# djinterp: the C sheet's warnings and errors still to be swept, file<TAB>finding<TAB>count,
+# written by scripts/ci/check_dcheck.py --write-known; a line comes down as its file is swept
+inc/djinterp/c/container/container_codes.h	No C typedef may hide a struct, a union, or an enum.	2
+inc/djinterp/c/desc/desc_layout.h	Each define must have a comment that names it.	13
+inc/djinterp/c/desc/desc_layout.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	1
+inc/djinterp/c/desc/desc_layout.h	Each header that has sections must have a table of contents.	1
+inc/djinterp/c/desc/desc_layout.h	No include of djinterp may follow an include of re_std.	1
+inc/djinterp/c/desc/of/filesys_desc.h	No name may start with "d_".	6
+inc/djinterp/c/dio.h	Each define must have a comment that names it.	1
+inc/djinterp/c/djinterp_cpp.h	Each define must have a comment that names it.	2
+inc/djinterp/c/filesys/file_common.h	No name may start with "d_".	6
+inc/djinterp/c/sync/datomic.h	No C typedef may hide a struct, a union, or an enum.	3
+inc/djinterp/c/sync/dmutex.h	No C typedef may hide a struct, a union, or an enum.	12
+inc/djinterp/c/sync/threadsafe_common.h	No C typedef may hide a struct, a union, or an enum.	1
+inc/djinterp/config/c/util/cfg_dmacro.h	Each define must have a comment that names it.	7
+inc/djinterp/config/c/util/cfg_dmacro.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	27
+inc/djinterp/config/cpp/container/table/cfg_table.h	Each define must have a comment that names it.	40
+inc/djinterp/config/cpp/container/table/cfg_table.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	21
+inc/djinterp/config/cpp/container/table/cfg_table.h	No table of contents may hold an empty line.	1
+inc/djinterp/config/cpp/container/table/cfg_table.h	The fourth level of each table of contents must have numbers.	1
+inc/djinterp/config/cpp/container/tree/file/cfg_filesys.h	Each define must have a comment that names it.	22
+inc/djinterp/config/cpp/container/tree/file/cfg_filesys.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	10
+inc/djinterp/cpp/container/stack/min_stack_desc_grammar.hpp	Each brace that opens a block must start its line.	2
+inc/djinterp/cpp/desc/desc_en_grammar.hpp	Each brace that opens a block must start its line.	1
+inc/djinterp/cpp/desc/desc_en_grammar.hpp	No name may start with "d_".	14
+inc/djinterp/cpp/desc/desc_fr_grammar.hpp	Each brace that opens a block must start its line.	1
+inc/djinterp/cpp/desc/desc_fr_grammar.hpp	No name may start with "d_".	17
+inc/djinterp/cpp/desc/desc_language.hpp	Each void function must end with a return.	1
+inc/djinterp/cpp/desc/desc_layout.hpp	Each brace that opens a block must start its line.	2
+inc/djinterp/cpp/desc/desc_layout.hpp	Each header that has sections must have a table of contents.	1
+inc/djinterp/cpp/desc/desc_session.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/cpp/desc/desc_term.hpp	Each definition must put each parameter onto a separate line.	2
+inc/djinterp/cpp/memory/mem_source.hpp	Each contract must describe every parameter.	1
+inc/djinterp/env/env_compiler.h	Each define must have a comment that names it.	24
+inc/djinterp/env/env_lang.h	Each define must have a comment that names it.	4
+inc/djinterp/env/env_os.h	Each define must have a comment that names it.	15
+inc/djinterp/env/env_pdf.h	Each define must have a comment that names it.	7
+inc/djinterp/env/env_posix.h	Each define must have a comment that names it.	9
+inc/djinterp/env/env_printer.h	Each file-local C function must start with "d_internal_".	3
+inc/djinterp/env/os/env_apple.h	An empty line must come after each declaration that is in a header.	6
+inc/djinterp/env/os/env_bsd.h	An empty line must come after each declaration that is in a header.	5
+inc/djinterp/env/os/env_bsd.h	Each define must have a comment that names it.	1
+inc/djinterp/env/os/env_ios.h	An empty line must come after each declaration that is in a header.	5
+inc/djinterp/env/os/env_linux.h	An empty line must come after each declaration that is in a header.	6
+inc/djinterp/env/os/env_linux.h	Each define must have a comment that names it.	2
+inc/djinterp/env/ui/env_qt.h	An empty line must come after each declaration that is in a header.	4
+inc/djinterp/env/util/archive/env_archive.h	Each define must have a comment that names it.	4
+inc/djinterp/env/util/compress/env_compress.h	Each define must have a comment that names it.	15
+inc/djinterp/modules/chart/c/chart_fault.h	Each define must have a comment that names it.	1
+inc/djinterp/modules/chart/c/chart_fault.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/chart/c/chart_frame.h	Each file-local C function must start with "d_internal_".	5
+inc/djinterp/modules/chart/c/chart_groups.h	Each file-local C function must start with "d_internal_".	3
+inc/djinterp/modules/chart/c/chart_pen.h	Each file-local C function must start with "d_internal_".	4
+inc/djinterp/modules/chart/c/chart_pen.h	Each local variable must be initialized.	1
+inc/djinterp/modules/chart/c/chart_scale.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/chart/c/chart_space.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/chart/c/chart_space.h	Each local variable must be initialized.	1
+inc/djinterp/modules/chart/c/chart_step.h	Each file-local C function must start with "d_internal_".	4
+inc/djinterp/modules/chart/c/chart_step.h	Each local variable must be initialized.	1
+inc/djinterp/modules/chart/c/chart_time.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/chart/c/chart_time.h	Each local variable must be initialized.	1
+inc/djinterp/modules/chart/cpp/chart.hpp	Each assertion must say "D_STATIC_ASSERT".	2
+inc/djinterp/modules/chart/cpp/chart.hpp	Each declaration of a function must name its parameters.	4
+inc/djinterp/modules/chart/cpp/chart.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	3
+inc/djinterp/modules/chart/cpp/chart_frame.hpp	Each assertion must say "D_STATIC_ASSERT".	3
+inc/djinterp/modules/chart/cpp/chart_step.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/crypto/c/crypto.h	No delimiter may have an empty line under it.	4
+inc/djinterp/modules/crypto/c/crypto_env.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/crypto/c/ed25519.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/crypto/c/sha2.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/dynload/c/dynload.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/dynload/c/dynload_sig.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/jit/c/jit.h	No C typedef may hide a struct, a union, or an enum.	2
+inc/djinterp/modules/jit/c/jit_x86.h	No C typedef may hide a struct, a union, or an enum.	5
+inc/djinterp/modules/math/c/complex/complex_functions_dbl.h	An empty line must come before each return.	23
+inc/djinterp/modules/math/c/complex/complex_functions_f.h	An empty line must come before each return.	23
+inc/djinterp/modules/math/c/complex/complex_functions_ldbl.h	An empty line must come before each return.	23
+inc/djinterp/modules/math/c/complex/complex_kernels_lib_dbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/complex/complex_kernels_lib_f.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/complex/complex_kernels_lib_ldbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/core/exact_arithmetic.h	No delimiter may have an empty line under it.	5
+inc/djinterp/modules/math/c/core/float_order.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/math/c/core/math_common.h	Each define must have a comment that names it.	7
+inc/djinterp/modules/math/c/core/math_common.h	Each include of re_std must be in the group of re_std.	2
+inc/djinterp/modules/math/c/core/nearest_integer.h	An empty line must come before each return.	12
+inc/djinterp/modules/math/c/core/nearest_integer.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	6
+inc/djinterp/modules/math/c/core/nearest_integer.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/math/c/core/remainder.h	An empty line must come before each return.	9
+inc/djinterp/modules/math/c/core/remainder.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	3
+inc/djinterp/modules/math/c/core/scalar.h	An empty line must come before each return.	15
+inc/djinterp/modules/math/c/core/scalar.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	9
+inc/djinterp/modules/math/c/core/scalar.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/math/c/core/sqrt.h	An empty line must come before each return.	3
+inc/djinterp/modules/math/c/expr/expr_options.h	Each local variable must be initialized.	6
+inc/djinterp/modules/math/c/geometry/coord_cpp.h	No name may start with "d_".	37
+inc/djinterp/modules/math/c/geometry/coord_dbl.h	An empty line must come before each return.	36
+inc/djinterp/modules/math/c/geometry/coord_dbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/geometry/coord_f.h	An empty line must come before each return.	36
+inc/djinterp/modules/math/c/geometry/coord_f.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/geometry/coord_kernels.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/geometry/coord_kernels_dbl.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/geometry/coord_ldbl.h	An empty line must come before each return.	36
+inc/djinterp/modules/math/c/geometry/coord_ldbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/geometry/isect_dbl.h	No delimiter may have an empty line under it.	4
+inc/djinterp/modules/math/c/geometry/isect_f.h	No delimiter may have an empty line under it.	4
+inc/djinterp/modules/math/c/geometry/isect_kernels.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/geometry/isect_ldbl.h	No delimiter may have an empty line under it.	4
+inc/djinterp/modules/math/c/geometry/plane_dbl.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/math/c/geometry/plane_f.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/math/c/geometry/plane_kernels.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/geometry/plane_ldbl.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/math/c/interval/interval.h	No delimiter may have an empty line under it.	4
+inc/djinterp/modules/math/c/interval/interval_float_dbl.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/interval/interval_float_f.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/interval/interval_float_ldbl.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_dbl.h	An empty line must come before each return.	3
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_dbl_eigensystem.h	An empty line must come before each return.	18
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_f.h	An empty line must come before each return.	3
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_f_eigensystem.h	An empty line must come before each return.	18
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_ldbl.h	An empty line must come before each return.	3
+inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_ldbl_eigensystem.h	An empty line must come before each return.	18
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl.h	An empty line must come before each return.	10
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl_eigensystem.h	An empty line must come before each return.	15
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl_hessenberg.h	An empty line must come before each return.	13
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_f.h	An empty line must come before each return.	10
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_f_eigensystem.h	An empty line must come before each return.	15
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_f_hessenberg.h	An empty line must come before each return.	13
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_ldbl.h	An empty line must come before each return.	10
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_ldbl_eigensystem.h	An empty line must come before each return.	15
+inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_ldbl_hessenberg.h	An empty line must come before each return.	13
+inc/djinterp/modules/math/c/linear_algebra/matrix/matrix_dbl.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/linear_algebra/matrix/matrix_f.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/linear_algebra/matrix/matrix_ldbl.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_dbl.h	An empty line must come before each return.	9
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_dbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_f.h	An empty line must come before each return.	9
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_f.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_ldbl.h	An empty line must come before each return.	9
+inc/djinterp/modules/math/c/linear_algebra/vector/vector_ldbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/number/decimal.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/number/literal.h	No name may start with "d_".	2
+inc/djinterp/modules/math/c/number/rational.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/number/rational.h	No name may start with "d_".	1
+inc/djinterp/modules/math/c/number/value.h	Each define must have a comment that names it.	2
+inc/djinterp/modules/math/c/number/value.h	No delimiter may have an empty line under it.	7
+inc/djinterp/modules/math/c/number/value_wide.h	No delimiter may have an empty line under it.	5
+inc/djinterp/modules/math/c/number/value_wide.h	No name may start with "d_".	1
+inc/djinterp/modules/math/c/number/wide.h	Each include of re_std must be in the group of re_std.	1
+inc/djinterp/modules/math/c/number/wide.h	No delimiter may have an empty line under it.	9
+inc/djinterp/modules/math/c/precision/big_float.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/math/c/precision/big_functions.h	No delimiter may have an empty line under it.	8
+inc/djinterp/modules/math/c/precision/dd.h	No delimiter may have an empty line under it.	8
+inc/djinterp/modules/math/c/precision/exact_sum.h	No delimiter may have an empty line under it.	9
+inc/djinterp/modules/math/c/precision/fixed_point.h	Each define must have a comment that names it.	2
+inc/djinterp/modules/math/c/quaternion/quaternion_dbl.h	An empty line must come before each return.	37
+inc/djinterp/modules/math/c/quaternion/quaternion_dbl.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/quaternion/quaternion_f.h	An empty line must come before each return.	37
+inc/djinterp/modules/math/c/quaternion/quaternion_f.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/quaternion/quaternion_kernels.h	An empty line must come before each return.	18
+inc/djinterp/modules/math/c/quaternion/quaternion_kernels.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/quaternion/quaternion_kernels_dbl.h	An empty line must come before each return.	18
+inc/djinterp/modules/math/c/quaternion/quaternion_kernels_dbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/quaternion/quaternion_ldbl.h	An empty line must come before each return.	37
+inc/djinterp/modules/math/c/quaternion/quaternion_ldbl.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h	An empty line must come before each return.	3
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h	Each define must have a comment that names it.	1
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl_log.h	An empty line must come before each return.	4
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl_log.h	Each define must have a comment that names it.	2
+inc/djinterp/modules/math/c/real/exponential/exponential_dbl_log.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	1
+inc/djinterp/modules/math/c/real/exponential/exponential_f.h	An empty line must come before each return.	7
+inc/djinterp/modules/math/c/real/exponential/exponential_f.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	3
+inc/djinterp/modules/math/c/real/exponential/exponential_f.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/real/exponential/exponential_ldbl.h	An empty line must come before each return.	7
+inc/djinterp/modules/math/c/real/exponential/exponential_ldbl.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	3
+inc/djinterp/modules/math/c/real/exponential/exponential_ldbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/real/hyperbolic.h	An empty line must come before each return.	18
+inc/djinterp/modules/math/c/real/hyperbolic.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	9
+inc/djinterp/modules/math/c/real/hyperbolic.h	No delimiter may have an empty line under it.	3
+inc/djinterp/modules/math/c/real/power_dbl.h	An empty line must come before each return.	3
+inc/djinterp/modules/math/c/real/power_dbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/real/power_f.h	An empty line must come before each return.	3
+inc/djinterp/modules/math/c/real/power_f.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	1
+inc/djinterp/modules/math/c/real/power_f.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/real/power_kernels.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/real/power_ldbl.h	An empty line must come before each return.	3
+inc/djinterp/modules/math/c/real/power_ldbl.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	1
+inc/djinterp/modules/math/c/real/power_ldbl.h	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/c/real/self_test.h	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/c/real/stumpff.h	No delimiter may have an empty line under it.	5
+inc/djinterp/modules/math/c/real/trigonometric/asin_acos.h	An empty line must come before each return.	6
+inc/djinterp/modules/math/c/real/trigonometric/asin_acos.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	6
+inc/djinterp/modules/math/c/real/trigonometric/sin_cos.h	An empty line must come before each return.	4
+inc/djinterp/modules/math/c/real/trigonometric/sin_cos.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	4
+inc/djinterp/modules/math/c/real/trigonometric/sin_cos_dbl.h	An empty line must come before each return.	2
+inc/djinterp/modules/math/c/real/trigonometric/sin_table.h	Each define must have a comment that names it.	1
+inc/djinterp/modules/math/c/real/trigonometric/tan_dbl.h	An empty line must come before each return.	1
+inc/djinterp/modules/math/c/real/trigonometric/tangent.h	An empty line must come before each return.	8
+inc/djinterp/modules/math/c/real/trigonometric/tangent.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	8
+inc/djinterp/modules/math/config/cpp/expr/cfg_expr.h	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	1
+inc/djinterp/modules/math/config/cpp/expr/cfg_expr.h	No delimiter may have an empty line under it.	4
+inc/djinterp/modules/math/cpp/calculus/differentiation.hpp	Each include of re_std must be in the group of re_std.	2
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	An empty line must come after each if-statement.	5
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	An empty line must come before each return.	3
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	Each brace that opens a block must start its line.	25
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	Each definition must put each parameter onto a separate line.	11
+inc/djinterp/modules/math/cpp/calculus/elementary.hpp	Each include of the framework root must say "// framework root".	1
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	An empty line must come after each if-statement.	1
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	Each brace that opens a block must start its line.	4
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	Each definition must put each parameter onto a separate line.	2
+inc/djinterp/modules/math/cpp/calculus/integration.hpp	Each include of the framework root must say "// framework root".	1
+inc/djinterp/modules/math/cpp/calculus/sequence.hpp	An empty line must come before each return.	5
+inc/djinterp/modules/math/cpp/calculus/sequence.hpp	Each brace that opens a block must start its line.	9
+inc/djinterp/modules/math/cpp/calculus/sequence.hpp	Each definition must put each parameter onto a separate line.	16
+inc/djinterp/modules/math/cpp/calculus/sequence.hpp	Each include of the framework root must say "// framework root".	1
+inc/djinterp/modules/math/cpp/calculus/series.hpp	An empty line must come before each return.	1
+inc/djinterp/modules/math/cpp/calculus/series.hpp	Each brace that opens a block must start its line.	2
+inc/djinterp/modules/math/cpp/calculus/series.hpp	Each definition must put each parameter onto a separate line.	1
+inc/djinterp/modules/math/cpp/calculus/series.hpp	Each include of the framework root must say "// framework root".	1
+inc/djinterp/modules/math/cpp/constants.hpp	An empty line must come after each declaration that is in a header.	1
+inc/djinterp/modules/math/cpp/constants.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/constants.hpp	Each brace that opens a block must start its line.	4
+inc/djinterp/modules/math/cpp/constants.hpp	Each declaration of a function must name its parameters.	1
+inc/djinterp/modules/math/cpp/constants.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/math/cpp/constants.hpp	Each definition must put each parameter onto a separate line.	4
+inc/djinterp/modules/math/cpp/constants.hpp	Each include of re_std must be in the group of re_std.	6
+inc/djinterp/modules/math/cpp/constants.hpp	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/cpp/coordinate/cartesian.hpp	Each definition must put each parameter onto a separate line.	11
+inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp	Each declaration of a function must name its parameters.	1
+inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp	Each definition must put each parameter onto a separate line.	14
+inc/djinterp/modules/math/cpp/coordinate/coordinate.hpp	Each include of re_std must be in the group of re_std.	2
+inc/djinterp/modules/math/cpp/coordinate/cylindrical.hpp	Each definition must put each parameter onto a separate line.	14
+inc/djinterp/modules/math/cpp/coordinate/polar.hpp	Each definition must put each parameter onto a separate line.	11
+inc/djinterp/modules/math/cpp/coordinate/spherical.hpp	Each definition must put each parameter onto a separate line.	15
+inc/djinterp/modules/math/cpp/expr/antiderivative_case.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/math/cpp/expr/antiderivative_case.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/math/cpp/expr/derivative.hpp	An empty line must come before each return.	4
+inc/djinterp/modules/math/cpp/expr/derivative.hpp	Each void function must end with a return.	3
+inc/djinterp/modules/math/cpp/expr/evaluate.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/math/cpp/expr/evaluate.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/math/cpp/expr/limit_exact.hpp	Each brace that opens a block must start its line.	1
+inc/djinterp/modules/math/cpp/expr/matrix_function.hpp	An empty line must come before each return.	1
+inc/djinterp/modules/math/cpp/expr/memory_reserve.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/math/cpp/expr/memory_reserve.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/math/cpp/expr/program.hpp	An empty line must come after each declaration that is in a header.	1
+inc/djinterp/modules/math/cpp/expr/program.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/math/cpp/expr/program.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/math/cpp/expr/quadrature_rule.hpp	Each brace that opens a block must start its line.	10
+inc/djinterp/modules/math/cpp/expr/quaternion_kind.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/expr/reify.hpp	Each assertion must say "D_STATIC_ASSERT".	7
+inc/djinterp/modules/math/cpp/expr/reify.hpp	Each brace that opens a block must start its line.	20
+inc/djinterp/modules/math/cpp/expr/reify.hpp	Each contract must describe every parameter.	1
+inc/djinterp/modules/math/cpp/expr/reify.hpp	Each define must have a comment that names it.	1
+inc/djinterp/modules/math/cpp/expression.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/expression.hpp	Each define must have a comment that names it.	2
+inc/djinterp/modules/math/cpp/expression.hpp	Each definition must put each parameter onto a separate line.	31
+inc/djinterp/modules/math/cpp/expression.hpp	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	1
+inc/djinterp/modules/math/cpp/function/function.hpp	An empty line must come before each return.	1
+inc/djinterp/modules/math/cpp/function/function.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/function/function.hpp	Each brace that opens a block must start its line.	35
+inc/djinterp/modules/math/cpp/function/function.hpp	Each define must have a comment that names it.	1
+inc/djinterp/modules/math/cpp/function/function.hpp	Each definition must put each parameter onto a separate line.	46
+inc/djinterp/modules/math/cpp/function/function.hpp	Each include of re_std must be in the group of re_std.	2
+inc/djinterp/modules/math/cpp/functional.hpp	Each definition must put each parameter onto a separate line.	8
+inc/djinterp/modules/math/cpp/functional.hpp	Each endif that is in a header that closes an ifdef or an ifndef must name its symbol.	1
+inc/djinterp/modules/math/cpp/geometry/edge.hpp	Each definition must put each parameter onto a separate line.	9
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	Each declaration of a function must name its parameters.	6
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	12
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	Each definition must put each parameter onto a separate line.	3
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	Each include of re_std must be in the group of re_std.	1
+inc/djinterp/modules/math/cpp/geometry/geometry_common.hpp	No delimiter may have an empty line under it.	1
+inc/djinterp/modules/math/cpp/geometry/measure_2d.hpp	Each definition must put each parameter onto a separate line.	10
+inc/djinterp/modules/math/cpp/geometry/measure_3d.hpp	Each definition must put each parameter onto a separate line.	13
+inc/djinterp/modules/math/cpp/geometry/platonic.hpp	Each definition must put each parameter onto a separate line.	5
+inc/djinterp/modules/math/cpp/geometry/ray.hpp	Each definition must put each parameter onto a separate line.	7
+inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp	Each definition must put each parameter onto a separate line.	25
+inc/djinterp/modules/math/cpp/geometry/shape_2d.hpp	Each include of re_std must be in the group of re_std.	2
+inc/djinterp/modules/math/cpp/geometry/solid.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/geometry/solid.hpp	Each definition must put each parameter onto a separate line.	8
+inc/djinterp/modules/math/cpp/geometry/solid.hpp	Each include of re_std must be in the group of re_std.	2
+inc/djinterp/modules/math/cpp/geometry/surface.hpp	Each definition must put each parameter onto a separate line.	3
+inc/djinterp/modules/math/cpp/interval/closed_interval.hpp	Each definition must put each parameter onto a separate line.	5
+inc/djinterp/modules/math/cpp/interval/closed_interval.hpp	Each include of re_std must be in the group of re_std.	1
+inc/djinterp/modules/math/cpp/interval/discrete_interval.hpp	Each include of re_std must be in the group of re_std.	1
+inc/djinterp/modules/math/cpp/interval/interval.hpp	An empty line must come after each declaration that is in a header.	3
+inc/djinterp/modules/math/cpp/interval/interval.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/math/cpp/interval/interval.hpp	Each define must have a comment that names it.	1
+inc/djinterp/modules/math/cpp/interval/interval.hpp	Each include of re_std must be in the group of re_std.	3
+inc/djinterp/modules/math/cpp/interval/interval.hpp	No delimiter may have an empty line under it.	2
+inc/djinterp/modules/math/cpp/interval/interval_common.hpp	Each definition must put each parameter onto a separate line.	1
+inc/djinterp/modules/math/cpp/interval/interval_common.hpp	Each include of re_std must be in the group of re_std.	4
+inc/djinterp/modules/math/cpp/interval/open_interval.hpp	Each definition must put each parameter onto a separate line.	5
+inc/djinterp/modules/math/cpp/interval/open_interval.hpp	Each include of re_std must be in the group of re_std.	1
+inc/djinterp/modules/math/cpp/linear_algebra/decomposition.hpp	Each definition must put each parameter onto a separate line.	26
+inc/djinterp/modules/math/cpp/linear_algebra/dynamic_matrix.hpp	Each definition must put each parameter onto a separate line.	21
+inc/djinterp/modules/math/cpp/linear_algebra/dynamic_matrix.hpp	Each include of re_std must be in the group of re_std.	1
+inc/djinterp/modules/math/cpp/linear_algebra/eigen.hpp	Each definition must put each parameter onto a separate line.	4
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	Each brace that opens a block must start its line.	24
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	Each definition must put each parameter onto a separate line.	35
+inc/djinterp/modules/math/cpp/linear_algebra/lazy.hpp	Each void function must end with a return.	10
+inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp	Each definition must put each parameter onto a separate line.	231
+inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp	Each include of re_std must be in the group of re_std.	3
+inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp	Each void function must end with a return.	131
+inc/djinterp/modules/math/cpp/linear_algebra/matrix.hpp	Each definition must put each parameter onto a separate line.	28
+inc/djinterp/modules/math/cpp/linear_algebra/matrix.hpp	Each include of re_std must be in the group of re_std.	1
+inc/djinterp/modules/math/cpp/linear_algebra/square.hpp	Each definition must put each parameter onto a separate line.	6
+inc/djinterp/modules/math/cpp/linear_algebra/svd.hpp	Each definition must put each parameter onto a separate line.	1
+inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp	Each definition must put each parameter onto a separate line.	13
+inc/djinterp/modules/math/cpp/linear_algebra/transform.hpp	Each include of re_std must be in the group of re_std.	3
+inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp	Each definition must put each parameter onto a separate line.	45
+inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp	Each include of re_std must be in the group of re_std.	1
+inc/djinterp/modules/math/cpp/number_traits.hpp	An empty line must come after each declaration that is in a header.	7
+inc/djinterp/modules/math/cpp/number_traits.hpp	Each declaration of a function must name its parameters.	9
+inc/djinterp/modules/math/cpp/number_traits.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	9
+inc/djinterp/modules/math/cpp/number_traits.hpp	Each include of re_std must be in the group of re_std.	2
+inc/djinterp/modules/math/cpp/numeric_compare.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	23
+inc/djinterp/modules/math/cpp/numeric_compare.hpp	Each local variable must be initialized.	1
+inc/djinterp/modules/math/cpp/quaternion.hpp	Each definition must put each parameter onto a separate line.	1
+inc/djinterp/modules/math/cpp/quaternion.hpp	Each void function must end with a return.	1
+inc/djinterp/modules/math/cpp/values.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/math/cpp/values.hpp	Each definition must put each parameter onto a separate line.	3
+inc/djinterp/modules/math/cpp/values.hpp	Each include of re_std must be in the group of re_std.	2
+inc/djinterp/modules/parse/c/lex/lex_token.h	Each define must have a comment that names it.	6
+inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_command.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	3
+inc/djinterp/modules/parse/cpp/selective.hpp	Each declaration of a function must name its parameters.	1
+inc/djinterp/modules/parse/cpp/selective.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	1
+inc/djinterp/modules/render/c/affine2d.h	Each file-local C function must start with "d_internal_".	19
+inc/djinterp/modules/render/c/axes3d.h	Each file-local C function must start with "d_internal_".	2
+inc/djinterp/modules/render/c/bars2d.h	Each file-local C function must start with "d_internal_".	2
+inc/djinterp/modules/render/c/bins2d.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/render/c/camera2d.h	Each file-local C function must start with "d_internal_".	3
+inc/djinterp/modules/render/c/cells2d.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/render/c/chart2d.h	Each file-local C function must start with "d_internal_".	2
+inc/djinterp/modules/render/c/diagram2d.h	Each file-local C function must start with "d_internal_".	2
+inc/djinterp/modules/render/c/dots2d.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/render/c/dots3d.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/render/c/heights3d.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/render/c/labels2d.h	Each file-local C function must start with "d_internal_".	2
+inc/djinterp/modules/render/c/look2d.h	Each file-local C function must start with "d_internal_".	3
+inc/djinterp/modules/render/c/matrix2d.h	Each file-local C function must start with "d_internal_".	3
+inc/djinterp/modules/render/c/mesh3d.h	Each file-local C function must start with "d_internal_".	4
+inc/djinterp/modules/render/c/nodes2d.h	Each file-local C function must start with "d_internal_".	6
+inc/djinterp/modules/render/c/palette2d.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/render/c/parts2d.h	Each file-local C function must start with "d_internal_".	1
+inc/djinterp/modules/render/c/picture2d.h	Each file-local C function must start with "d_internal_".	3
+inc/djinterp/modules/render/c/plot3d.h	Each file-local C function must start with "d_internal_".	2
+inc/djinterp/modules/render/c/scale2d.h	Each file-local C function must start with "d_internal_".	2
+inc/djinterp/modules/render/c/scene2d.h	Each file-local C function must start with "d_internal_".	15
+inc/djinterp/modules/render/c/stage3d.h	Each file-local C function must start with "d_internal_".	5
+inc/djinterp/modules/render/c/surface2d.h	Each file-local C function must start with "d_internal_".	2
+inc/djinterp/modules/render/c/vec3d.h	Each file-local C function must start with "d_internal_".	8
+inc/djinterp/modules/render/cpp/arcs2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/arcs2d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/arcs2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/arcs2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/axes2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/axes3d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/bars2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/bars2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/bins2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/camera2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/captions2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/cells2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/cells2d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/cells2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/cells2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/chart2d.hpp	Each assertion must say "D_STATIC_ASSERT".	2
+inc/djinterp/modules/render/cpp/chart2d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/chart2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/chart2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/diagram2d.hpp	Each assertion must say "D_STATIC_ASSERT".	4
+inc/djinterp/modules/render/cpp/diagram2d.hpp	Each declaration of a function must name its parameters.	4
+inc/djinterp/modules/render/cpp/diagram2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	4
+inc/djinterp/modules/render/cpp/diagram2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/dots2d.hpp	Each assertion must say "D_STATIC_ASSERT".	2
+inc/djinterp/modules/render/cpp/dots2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/dots3d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/heat2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/heat2d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/heat2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/heat2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/heights3d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/labels2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/labels2d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/labels2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/lens3d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/lines2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/lines2d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/lines2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/lines2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/look2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/matrix2d.hpp	Each assertion must say "D_STATIC_ASSERT".	2
+inc/djinterp/modules/render/cpp/matrix2d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/matrix2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/matrix2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/mesh3d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/nodes2d.hpp	Each assertion must say "D_STATIC_ASSERT".	6
+inc/djinterp/modules/render/cpp/nodes2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/palette2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/parts2d.hpp	Each assertion must say "D_STATIC_ASSERT".	2
+inc/djinterp/modules/render/cpp/parts2d_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/picture2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/plot3d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/plot3d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/plot3d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/point2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/raster2d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/raster2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/scale2d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/scene2d.hpp	Each assertion must say "D_STATIC_ASSERT".	10
+inc/djinterp/modules/render/cpp/scene2d.hpp	Each declaration of a function must name its parameters.	3
+inc/djinterp/modules/render/cpp/scene2d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	3
+inc/djinterp/modules/render/cpp/scene2d_draw_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/scene2d_svg_options.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/render/cpp/stage3d.hpp	Each assertion must say "D_STATIC_ASSERT".	2
+inc/djinterp/modules/render/cpp/stage3d.hpp	Each declaration of a function must name its parameters.	2
+inc/djinterp/modules/render/cpp/stage3d.hpp	Each declaration of a function that has parameters must put each parameter onto a separate line.	2
+inc/djinterp/modules/render/cpp/vec3d.hpp	Each assertion must say "D_STATIC_ASSERT".	1
+inc/djinterp/modules/wasm/c/libc/assert.h	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	3
+inc/djinterp/modules/wasm/c/libc/errno.h	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	78
+inc/djinterp/modules/wasm/c/libc/locale.h	Each struct that djinterp defines must start with "dj_".	1
+inc/djinterp/modules/wasm/c/libc/math.h	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	7
+inc/djinterp/modules/wasm/c/libc/stdio.h	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	6
+inc/djinterp/modules/wasm/c/libc/stdio.h	No C typedef may hide a struct, a union, or an enum.	1
+inc/djinterp/modules/wasm/c/libc/time.h	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	4
+inc/djinterp/modules/wasm/c/libc/time.h	Each struct that djinterp defines must start with "dj_".	2
+src/djinterp/c/desc/desc_clarify.c	Each contract must describe every parameter.	1
+src/djinterp/c/desc/desc_clarify.c	Each define must have a comment that names it.	1
+src/djinterp/c/desc/desc_clarify.c	Each local variable must be initialized.	15
+src/djinterp/c/desc/desc_clarify.c	Each void function must end with a return.	6
+src/djinterp/c/desc/desc_elicit.c	Each local variable must be initialized.	3
+src/djinterp/c/desc/desc_fr.c	Each define must have a comment that names it.	1
+src/djinterp/c/desc/desc_fr.c	Each local variable must be initialized.	2
+src/djinterp/c/desc/desc_glr.c	Each local variable must be initialized.	3
+src/djinterp/c/desc/desc_lexicon.c	Each local variable must be initialized.	1
+src/djinterp/c/desc/desc_lr.c	Each define must have a comment that names it.	1
+src/djinterp/c/desc/desc_read.c	Each local variable must be initialized.	1
+src/djinterp/c/desc/desc_session.c	Each define must have a comment that names it.	1
+src/djinterp/c/desc/desc_session.c	Each local variable must be initialized.	11
+src/djinterp/c/desc/desc_text.c	Each local variable must be initialized.	1
+src/djinterp/c/dstdlib.c	No delimiter may have an empty line under it.	2
+src/djinterp/c/dstring.c	Each file-local C function must start with "d_internal_".	2
+src/djinterp/c/dtime.c	Each file-local C function must start with "d_internal_".	17
+src/djinterp/c/dtime.c	Each file-local table must start with "dj_internal_".	3
+src/djinterp/c/filesys/file_stat.c	Two empty lines must follow the last include of each source.	1
+src/djinterp/c/sync/dmutex.c	No C typedef may hide a struct, a union, or an enum.	2
+src/djinterp/env/ui/env_curses.c	Each C function that djinterp defines must start with "d_".	2
+src/djinterp/env/ui/env_curses.c	Each file-local C function must start with "d_internal_".	2
+src/djinterp/env/ui/env_curses.c	Each file-local variable that is not a table must start with "dj_internal_".	2
+src/djinterp/env/util/archive/env_archive.c	Each C function that djinterp defines must start with "d_".	3
+src/djinterp/env/util/archive/env_archive.c	Each define must have a comment that names it.	1
+src/djinterp/env/util/archive/env_archive.c	Each file-local C function must start with "d_internal_".	3
+src/djinterp/env/util/archive/env_archive.c	Each local variable must be initialized.	2
+src/djinterp/modules/chart/c/chart.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart.c	Each local variable must be initialized.	1
+src/djinterp/modules/chart/c/chart_draw.c	Each local variable must be initialized.	14
+src/djinterp/modules/chart/c/chart_draw.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	4
+src/djinterp/modules/chart/c/chart_fault.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_frame.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_frame.c	Each file-local table must start with "dj_internal_".	1
+src/djinterp/modules/chart/c/chart_frame.c	Each local variable must be initialized.	3
+src/djinterp/modules/chart/c/chart_groups.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_groups.c	Each local variable must be initialized.	1
+src/djinterp/modules/chart/c/chart_lay.c	Each file-local table must start with "dj_internal_".	2
+src/djinterp/modules/chart/c/chart_lay.c	Each local variable must be initialized.	9
+src/djinterp/modules/chart/c/chart_lay.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/chart/c/chart_mark.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_mark.c	Each local variable must be initialized.	13
+src/djinterp/modules/chart/c/chart_mark.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/chart/c/chart_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_options.c	Each local variable must be initialized.	1
+src/djinterp/modules/chart/c/chart_pen.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_pen.c	Each local variable must be initialized.	1
+src/djinterp/modules/chart/c/chart_scale.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_scale.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/chart/c/chart_space.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_space.c	Each local variable must be initialized.	11
+src/djinterp/modules/chart/c/chart_space.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/chart/c/chart_step.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_step.c	Each define must have a comment that names it.	1
+src/djinterp/modules/chart/c/chart_step.c	Each file-local table must start with "dj_internal_".	1
+src/djinterp/modules/chart/c/chart_step.c	Each local variable must be initialized.	15
+src/djinterp/modules/chart/c/chart_step.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	2
+src/djinterp/modules/chart/c/chart_time.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/chart/c/chart_time.c	Each define must have a comment that names it.	1
+src/djinterp/modules/chart/c/chart_time.c	Each file-local table must start with "dj_internal_".	2
+src/djinterp/modules/chart/c/chart_time.c	Each local variable must be initialized.	4
+src/djinterp/modules/chart/c/chart_time.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	2
+src/djinterp/modules/crypto/c/crypto.c	Each local variable must be initialized.	12
+src/djinterp/modules/crypto/c/crypto_commoncrypto.c	Each local variable must be initialized.	1
+src/djinterp/modules/crypto/c/crypto_env.c	Each local variable must be initialized.	2
+src/djinterp/modules/crypto/c/crypto_internal.h	No delimiter may have an empty line under it.	4
+src/djinterp/modules/crypto/c/crypto_library.c	No object may start with "D_".	1
+src/djinterp/modules/crypto/c/crypto_password.c	Each local variable must be initialized.	9
+src/djinterp/modules/crypto/c/crypto_random.c	Each local variable must be initialized.	1
+src/djinterp/modules/crypto/c/crypto_selftest.c	Each local variable must be initialized.	11
+src/djinterp/modules/crypto/c/crypto_selftest.c	No object may start with "D_".	4
+src/djinterp/modules/crypto/c/crypto_sodium.c	Each local variable must be initialized.	6
+src/djinterp/modules/crypto/c/ed25519.c	Each local variable must be initialized.	72
+src/djinterp/modules/crypto/c/ed25519.c	No object may start with "D_".	5
+src/djinterp/modules/crypto/c/sha2.c	Each local variable must be initialized.	8
+src/djinterp/modules/crypto/c/sha2.c	No object may start with "D_".	4
+src/djinterp/modules/dynload/c/dynload.c	Each define must have a comment that names it.	1
+src/djinterp/modules/dynload/c/dynload.c	Each local variable must be initialized.	6
+src/djinterp/modules/dynload/c/dynload_file.c	Each define must have a comment that names it.	1
+src/djinterp/modules/dynload/c/dynload_file.c	Each local variable must be initialized.	19
+src/djinterp/modules/dynload/c/dynload_internal.h	No delimiter may have an empty line under it.	4
+src/djinterp/modules/dynload/c/dynload_sig.c	Each local variable must be initialized.	14
+src/djinterp/modules/dynload/c/dynload_sig.c	No object may start with "D_".	1
+src/djinterp/modules/jit/c/jit.c	An empty line must come after each if-statement.	1
+src/djinterp/modules/jit/c/jit.c	Each file-local C function must start with "d_internal_".	2
+src/djinterp/modules/jit/c/jit_arm.c	Each file-local C function must start with "d_internal_".	5
+src/djinterp/modules/jit/c/jit_arm64.c	Each file-local C function must start with "d_internal_".	6
+src/djinterp/modules/jit/c/jit_mips.c	Each file-local C function must start with "d_internal_".	6
+src/djinterp/modules/jit/c/jit_ppc.c	Each file-local C function must start with "d_internal_".	12
+src/djinterp/modules/jit/c/jit_riscv.c	Each file-local C function must start with "d_internal_".	11
+src/djinterp/modules/jit/c/jit_s390x.c	Each file-local C function must start with "d_internal_".	13
+src/djinterp/modules/jit/c/jit_sparc.c	Each file-local C function must start with "d_internal_".	11
+src/djinterp/modules/jit/c/jit_x64.c	Each file-local C function must start with "d_internal_".	1
+src/djinterp/modules/jit/c/jit_x86.c	Each file-local C function must start with "d_internal_".	8
+src/djinterp/modules/math/c/math_djin.c	Each define must have a comment that names it.	1
+src/djinterp/modules/math/c/math_djin.c	Each local variable must be initialized.	7
+src/djinterp/modules/math/c/settings.c	Each local variable must be initialized.	5
+src/djinterp/modules/math/cpp/expr/expr_entry.cpp	Each file-local definition that is in a source must have a contract or a comment that names it.	3
+src/djinterp/modules/math/cpp/geometry/edge.cpp	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/math/cpp/geometry/edge.cpp	Each source that has a corresponding header must include it first.	1
+src/djinterp/modules/math/cpp/interval.cpp	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/math/cpp/numeric_compare.cpp	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/math/cpp/numeric_compare.cpp	No corresponding include may have a comment above it.	1
+src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_option.c	Each local variable must be initialized.	1
+src/djinterp/modules/parse/c/lex/lex_token.c	Each define must have a comment that names it.	3
+src/djinterp/modules/parse/c/mdoc/mdoc.c	Each define must have a comment that names it.	3
+src/djinterp/modules/parse/c/mdoc/mdoc_roff.c	Each define must have a comment that names it.	1
+src/djinterp/modules/parse/c/parse_log.c	Each define must have a comment that names it.	2
+src/djinterp/modules/render/c/arcs2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/arcs2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/arcs2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	3
+src/djinterp/modules/render/c/arcs2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/axes2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/axes2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/axes2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	7
+src/djinterp/modules/render/c/axes3d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/bars2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/bars2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/bars2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	4
+src/djinterp/modules/render/c/bars2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/bins2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/bins2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/camera2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/captions2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/captions2d.c	Each define must have a comment that names it.	2
+src/djinterp/modules/render/c/captions2d.c	Each local variable must be initialized.	3
+src/djinterp/modules/render/c/captions2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	4
+src/djinterp/modules/render/c/cells2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/cells2d_glyphs.c	Each file-local table must start with "dj_internal_".	3
+src/djinterp/modules/render/c/cells2d_glyphs.h	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/cells2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/cells2d_options.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/chart2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/chart2d.c	Each local variable must be initialized.	2
+src/djinterp/modules/render/c/chart2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/diagram2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/diagram2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/diagram2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	9
+src/djinterp/modules/render/c/diagram2d_draw.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/diagram2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/diagram2d_words.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/diagram2d_words.c	Each local variable must be initialized.	4
+src/djinterp/modules/render/c/diagram2d_words.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	3
+src/djinterp/modules/render/c/diagram2d_words.h	Each file-local C function must start with "d_internal_".	2
+src/djinterp/modules/render/c/dots2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/dots2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/dots2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	4
+src/djinterp/modules/render/c/dots2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/dots3d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/font2d_builtin.c	Each file-local table must start with "dj_internal_".	11
+src/djinterp/modules/render/c/heat2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/heat2d.c	Each local variable must be initialized.	5
+src/djinterp/modules/render/c/heat2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/heat2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/heights3d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/heights3d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/heights3d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	3
+src/djinterp/modules/render/c/labels2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/lens3d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/lens3d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/lines2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/lines2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/lines2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	6
+src/djinterp/modules/render/c/lines2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/look2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/matrix2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/matrix2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/matrix2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	3
+src/djinterp/modules/render/c/matrix2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/mesh3d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/mesh3d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/nodes2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/nodes2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/nodes2d.c	Each local variable must be initialized.	4
+src/djinterp/modules/render/c/nodes2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	5
+src/djinterp/modules/render/c/nodes2d_draw.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/nodes2d_draw.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/nodes2d_draw.c	Each local variable must be initialized.	6
+src/djinterp/modules/render/c/nodes2d_draw.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	3
+src/djinterp/modules/render/c/nodes2d_fields.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/nodes2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/nodes2d_tidy.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/palette2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/palette2d.c	Each define must have a comment that names it.	2
+src/djinterp/modules/render/c/palette2d.c	Each file-local table must start with "dj_internal_".	3
+src/djinterp/modules/render/c/palette2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	3
+src/djinterp/modules/render/c/parts2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/parts2d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/parts2d.c	Each local variable must be initialized.	2
+src/djinterp/modules/render/c/parts2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	7
+src/djinterp/modules/render/c/parts2d_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/path2d_shapes.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/path2d_shapes.c	Each file-local table must start with "dj_internal_".	5
+src/djinterp/modules/render/c/path2d_shapes.c	Each local variable must be initialized.	1
+src/djinterp/modules/render/c/picture2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/picture2d.c	Each local variable must be initialized.	1
+src/djinterp/modules/render/c/plot3d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/png.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/png_deflate.c	Each define must have a comment that names it.	3
+src/djinterp/modules/render/c/png_deflate.c	Each local variable must be initialized.	1
+src/djinterp/modules/render/c/png_deflate.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	8
+src/djinterp/modules/render/c/raster2d_brush.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/scale2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/scene2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/scene2d.c	Each define must have a comment that names it.	4
+src/djinterp/modules/render/c/scene2d.c	Each local variable must be initialized.	1
+src/djinterp/modules/render/c/scene2d.c	No name may start with "d_".	1
+src/djinterp/modules/render/c/scene2d_cells.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/scene2d_cells.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/scene2d_cells.c	Each file-local table must start with "dj_internal_".	1
+src/djinterp/modules/render/c/scene2d_cells.c	Each local variable must be initialized.	1
+src/djinterp/modules/render/c/scene2d_cells.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	2
+src/djinterp/modules/render/c/scene2d_cells_words.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/scene2d_cells_words.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	3
+src/djinterp/modules/render/c/scene2d_cells_words.h	Each file-local C function must start with "d_internal_".	1
+src/djinterp/modules/render/c/scene2d_draw.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/scene2d_draw.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/scene2d_draw.c	Each local variable must be initialized.	4
+src/djinterp/modules/render/c/scene2d_draw.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	2
+src/djinterp/modules/render/c/scene2d_draw_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/scene2d_svg.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/scene2d_svg.c	Each local variable must be initialized.	1
+src/djinterp/modules/render/c/scene2d_svg.c	Each void function must end with a return.	1
+src/djinterp/modules/render/c/scene2d_svg_options.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/stage3d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/stage3d.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/stage3d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	2
+src/djinterp/modules/render/c/stage3d_plain.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/stage3d_plain.c	Each define must have a comment that names it.	1
+src/djinterp/modules/render/c/stage3d_plain.c	Each local variable must be initialized.	3
+src/djinterp/modules/render/c/stage3d_plain.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	2
+src/djinterp/modules/render/c/stage3d_plain.c	No name may start with "d_".	1
+src/djinterp/modules/render/c/surface2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/render/c/surface2d_internal.h	Each file-local C function must start with "d_internal_".	2
+src/djinterp/modules/render/c/text2d.c	Each corresponding include that is in a source must say "// corresponding header".	1
+src/djinterp/modules/render/c/text2d.c	Each file-local table must start with "dj_internal_".	1
+src/djinterp/modules/render/c/text2d.c	Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".	1
+src/djinterp/modules/test/c/test_wrap.c	Two empty lines must follow the last include of each source.	1
+src/djinterp/modules/test/c/test_wrap_files.c	Two empty lines must follow the last include of each source.	1
+src/djinterp/modules/wasm/c/console.c	Each definition that is in a source that is not file-local must have a comment that names it.	7
+src/djinterp/modules/wasm/c/console.c	Each file-local variable that is not a table must start with "dj_internal_".	2
+src/djinterp/modules/wasm/c/console.c	No name may start with "d_".	1
+src/djinterp/modules/wasm/c/host.c	No name may start with "d_".	1
+src/djinterp/modules/wasm/c/libc/assert.c	Each definition that is in a source that is not file-local must have a comment that names it.	1
+src/djinterp/modules/wasm/c/libc/assert.c	Each void function must end with a return.	1
+src/djinterp/modules/wasm/c/libc/file.c	Each file-local C function must start with "d_internal_".	5
+src/djinterp/modules/wasm/c/libc/file.c	No file may include "stdint.h", "inttypes.h", "cstdint", or "cinttypes".	1
+src/djinterp/modules/wasm/c/libc/internal.h	Each header that has sections must have a table of contents.	1
+src/djinterp/modules/wasm/c/libc/internal.h	No file may include "stdint.h", "inttypes.h", "cstdint", or "cinttypes".	1
+src/djinterp/modules/wasm/c/libc/locale.c	Each file-local table must start with "dj_internal_".	2
+src/djinterp/modules/wasm/c/libc/locale.c	Each file-local variable that is not a table must start with "dj_internal_".	1
+src/djinterp/modules/wasm/c/libc/math.c	Each file-local C function must start with "d_internal_".	3
+src/djinterp/modules/wasm/c/libc/math.c	No file may include "stdint.h", "inttypes.h", "cstdint", or "cinttypes".	1
+src/djinterp/modules/wasm/c/libc/real.c	Each declaration of a function that has parameters must put each parameter onto a separate line.	11
+src/djinterp/modules/wasm/c/libc/real.c	Each file-local C function must start with "d_internal_".	31
+src/djinterp/modules/wasm/c/libc/real.c	Each file-local table must start with "dj_internal_".	2
+src/djinterp/modules/wasm/c/libc/real.c	Each file-local variable that is not a table must start with "dj_internal_".	3
+src/djinterp/modules/wasm/c/libc/real.c	Each local variable must be initialized.	3
+src/djinterp/modules/wasm/c/libc/real.c	No file may include "stdint.h", "inttypes.h", "cstdint", or "cinttypes".	1
+src/djinterp/modules/wasm/c/libc/real.c	No name that djinterp defines may be reserved.	22
+src/djinterp/modules/wasm/c/libc/stdio.c	Each brace that opens a block must start its line.	6
+src/djinterp/modules/wasm/c/libc/stdio.c	Each file-local C function must start with "d_internal_".	21
+src/djinterp/modules/wasm/c/libc/stdio.c	Each file-local variable that is not a table must start with "dj_internal_".	2
+src/djinterp/modules/wasm/c/libc/stdio.c	Each local variable must be initialized.	2
+src/djinterp/modules/wasm/c/libc/stdio.c	No file may include "stdint.h", "inttypes.h", "cstdint", or "cinttypes".	1
+src/djinterp/modules/wasm/c/libc/stdlib.c	Each definition that is in a source that is not file-local must have a comment that names it.	2
+src/djinterp/modules/wasm/c/libc/stdlib.c	Each file-local C function must start with "d_internal_".	8
+src/djinterp/modules/wasm/c/libc/stdlib.c	Each file-local variable that is not a table must start with "dj_internal_".	2
+src/djinterp/modules/wasm/c/libc/stdlib.c	Each void function must end with a return.	2
+src/djinterp/modules/wasm/c/libc/stdlib.c	No file may include "stdint.h", "inttypes.h", "cstdint", or "cinttypes".	1
+src/djinterp/modules/wasm/c/libc/stdlib.c	No name that djinterp defines may be reserved.	1
+src/djinterp/modules/wasm/c/libc/string.c	Each file-local table must start with "dj_internal_".	1
+src/djinterp/modules/wasm/c/libc/time.c	Each file-local C function must start with "d_internal_".	15
+src/djinterp/modules/wasm/c/libc/time.c	Each file-local table must start with "dj_internal_".	2
+src/djinterp/modules/wasm/c/libc/time.c	No file may include "stdint.h", "inttypes.h", "cstdint", or "cinttypes".	1
+src/djinterp/tools/desc_gen/desc_gen_main.c	Each local variable must be initialized.	1
+src/djinterp/tools/desc_gen/desc_gen_module.c	Each local variable must be initialized.	2
+src/djinterp/tools/desc_gen/desc_gen_pack.c	An empty line must come before each return.	1
+src/djinterp/tools/desc_gen/desc_gen_read.c	Each local variable must be initialized.	1
+src/djinterp/tools/dkey/dkey.c	Each define must have a comment that names it.	4
+src/djinterp/tools/dkey/dkey.c	Each file-local C function must start with "d_internal_".	49
+src/djinterp/tools/dkey/dkey.c	Each local variable must be initialized.	87
+src/djinterp/tools/dkey/dkey.c	No name may start with "d_".	4

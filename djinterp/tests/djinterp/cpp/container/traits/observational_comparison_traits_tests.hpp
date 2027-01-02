@@ -28,66 +28,62 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests.hpp
-*                                    observational_comparison_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Level-resolving fixtures  (one per rung of the cascade)
-      -------------------------------------------------------
-
-III.  Cascade precedence probes (types that light several rungs at once)
-      ------------------------------------------------------------------
-
-IV.   Probe shape fixtures      (what counts as "has the operation")
-      --------------------------------------------------------------
-
-V.    Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VI.   Static-size fixtures      (the stage proxy)
-      -------------------------------------------
-
-VII.  Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Level-resolving fixtures  (one per rung of the cascade)
+    ------------------------
+3.  Cascade precedence probes (types that light several rungs at once)
+    -------------------------
+4.  Probe shape fixtures      (what counts as "has the operation")
+    --------------------
+5.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+6.  Static-size fixtures      (the stage proxy)
+    --------------------
+7.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_OBSERVATIONAL_COMPARISON_TRAITS_
 #define DJINTERP_TESTS_OBSERVATIONAL_COMPARISON_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <deque>  // std::deque
+#include <array>         // std::array
+#include <cstddef>       // std::size_t
+#include <cstdio>        // std::printf
+#include <cstring>       // std::strcmp
+#include <deque>         // std::deque
 #include <forward_list>  // std::forward_list
-#include <map>  // std::map
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <type_traits>
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <map>           // std::map
+#include <set>           // std::set, std::multiset
+#include <string>        // std::string
+#include <utility>       // std::pair
+#include <vector>        // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/observational_comparison_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -98,20 +94,24 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // oct_check_failed
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = oct_check_failed(...)` on the failing path only.
 inline
-bool oct_check_failed(
+bool
+oct_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -137,7 +137,7 @@ bool oct_check_failed(
 //   macro: compile-time assertion, for properties a run-time read cannot
 // witness - constant-expression usability and type identity.
 #define D_OC_STATIC_CHECK(...)                                                \
-    static_assert((__VA_ARGS__), #__VA_ARGS__)
+    D_STATIC_ASSERT((__VA_ARGS__), #__VA_ARGS__)
 
 // D_OC_CV_REF_AGREE
 //   macro: every trait in this header writes clean_t before asking its
@@ -191,7 +191,8 @@ static const int oct_level_count = 6;
 // first.  Out-of-range indices clamp to none so a loop bug cannot silently
 // read past the enum.
 inline
-DObservationalLevel oct_level_at(
+DObservationalLevel
+oct_level_at(
     int _i
 )
 {
@@ -212,12 +213,14 @@ DObservationalLevel oct_level_at(
 // header returns a const char*, so identity of pointers is not the question -
 // the characters are.
 inline
-bool oct_name_is(
+bool
+oct_name_is(
     DObservationalLevel _level,
     const char*         _expected
 )
 {
-    return ( std::strcmp(observational_level_name(_level), _expected) == 0 );
+    return ( std::strcmp(observational_level_name(_level),
+                         _expected) == 0 );
 }
 
 // oct_shared_is_meet
@@ -228,12 +231,13 @@ bool oct_name_is(
 template<typename _Left,
          typename _Right>
 inline
-bool oct_shared_is_meet()
+bool
+oct_shared_is_meet()
 {
     return ( shared_observational_level<_Left, _Right>::value
                  == observational_level_coarser(
                         observational_level_of<_Left>::value,
-                        observational_level_of<_Right>::value ) );
+                        observational_level_of<_Right>::value) );
 }
 
 // oct_stage_is_meet
@@ -242,16 +246,16 @@ bool oct_shared_is_meet()
 template<typename _Left,
          typename _Right>
 inline
-bool oct_stage_is_meet()
+bool
+oct_stage_is_meet()
 {
     return ( observational_stage_of<_Left, _Right>::value
-                 == lifetime_meet(
-                        observed_access_stage_of<_Left>::value,
-                        observed_access_stage_of<_Right>::value ) );
+                 == lifetime_meet(observed_access_stage_of<_Left>::value,
+                                  observed_access_stage_of<_Right>::value) );
 }
 
 // ===========================================================================
-// II.  LEVEL-RESOLVING FIXTURES
+// 2.  LEVEL-RESOLVING FIXTURES
 // ===========================================================================
 //   One fixture per rung of the cascade, each carrying the MINIMUM interface
 // that reaches its rung, so a regression names the rung at fault.
@@ -304,6 +308,7 @@ struct DOctIterableOnly
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -347,7 +352,7 @@ struct DOctHierarchicalIndexed
 };
 
 // ===========================================================================
-// III. CASCADE PRECEDENCE PROBES
+// 3.  CASCADE PRECEDENCE PROBES
 // ===========================================================================
 //   Types that satisfy several rungs at once.  The cascade takes the finest,
 // so each of these pins one step of the order.
@@ -361,6 +366,7 @@ struct DOctCountAndContains
     std::size_t count(
         int _x
     ) const;
+
     bool contains(
         int _x
     ) const;
@@ -375,6 +381,7 @@ struct DOctContainsAndSize
     bool contains(
         int _x
     ) const;
+
     std::size_t size() const;
 };
 
@@ -386,7 +393,9 @@ struct DOctIterableAndCount
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
+
     std::size_t count(
         int _x
     ) const;
@@ -401,6 +410,7 @@ struct DOctHierarchicalIterable
     using structure_category = DHierarchical;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -429,6 +439,7 @@ struct DOctIndexedFlat
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int& at(
         std::size_t _i
     ) const;
@@ -444,24 +455,30 @@ struct DOctFullInterface
     using structure_category = DHierarchical;
 
     std::size_t size() const;
+
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int& at(
         std::size_t _i
     ) const;
+
     std::size_t count(
         int _x
     ) const;
+
     bool contains(
         int _x
     ) const;
+
     const int* begin() const;
+
     const int* end() const;
 };
 
 // ===========================================================================
-// IV.  PROBE SHAPE FIXTURES
+// 4.  PROBE SHAPE FIXTURES
 // ===========================================================================
 //   The probes ask whether an operation is callable ON A CONST LVALUE, which
 // is narrower than "declares a member of that name".  These fixtures pin what
@@ -616,13 +633,14 @@ struct oct_count_no_value_type
     std::size_t count(
         int _x
     ) const;
+
     bool contains(
         int _x
     ) const;
 };
 
 // ===========================================================================
-// V.   STANDARD-LIBRARY CARRIERS
+// 5.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   Typedef'd so their argument lists' commas do not reach the macros, and so
 // the level each resolves is named once here rather than restated per test.
@@ -641,7 +659,7 @@ using DOctPair        = std::pair<int, int>;       // none, yet compile-stage
 using DOctRawArray   = int[4];                    // seq, built-in subscript
 
 // ===========================================================================
-// VI.  STATIC-SIZE FIXTURES
+// 6.  STATIC-SIZE FIXTURES
 // ===========================================================================
 //   The stage of an access is proxied by a static size.  These two carry one
 // without carrying anything else, so the stage axis can be moved independently
@@ -688,56 +706,127 @@ NS_TESTING
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VII. TEST DECLARATIONS
+// 7.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Interface-operation probes    (..._tests_probes.cpp)
-bool tests_has_size_member();
-bool tests_has_subscript_index();
-bool tests_has_at_index();
-bool tests_has_indexed_access();
-bool tests_has_count_member();
-bool tests_has_contains_member();
-bool tests_probe_method_shapes();
-bool tests_probe_const_observation();
-bool tests_probe_void_element_safety();
-bool tests_probe_cv_ref();
-bool tests_probe_companions();
+// 1.  Interface-operation probes    (..._tests_probes.cpp)
+bool
+tests_has_size_member();
 
-// II.  The observational level       (..._tests_level_algebra.cpp)
-bool tests_observational_level_enum();
-bool tests_observational_level_name();
-bool tests_observational_level_rank();
-bool tests_observational_level_coarser();
-bool tests_observational_level_finer();
-bool tests_observational_level_subsumes();
-bool tests_level_algebra_lattice_laws();
-bool tests_level_algebra_out_of_range();
+bool
+tests_has_subscript_index();
 
-// III. The level one type resolves   (..._tests_level_of.cpp)
-bool tests_observational_level_of_cascade();
-bool tests_observational_level_of_precedence();
-bool tests_observational_level_of_std_types();
-bool tests_observational_level_of_set_gap();
-bool tests_observational_level_of_cv_ref();
-bool tests_observational_level_of_companions();
+bool
+tests_has_at_index();
 
-// IV.  The shared-interface principle (..._tests_shared_level.cpp)
-bool tests_shared_observational_level();
-bool tests_shared_level_is_meet();
-bool tests_shared_level_principle();
-bool tests_shared_level_cv_ref();
-bool tests_shared_level_companions();
+bool
+tests_has_indexed_access();
 
-// V.   Stage of a comparison         (..._tests_stage.cpp)
-bool tests_has_static_size_helper();
-bool tests_observed_access_stage_of();
-bool tests_observational_stage_of();
-bool tests_is_compile_time_comparison();
-bool tests_stage_range();
-bool tests_stage_level_orthogonality();
-bool tests_stage_cv_ref();
-bool tests_stage_companions();
+bool
+tests_has_count_member();
+
+bool
+tests_has_contains_member();
+
+bool
+tests_probe_method_shapes();
+
+bool
+tests_probe_const_observation();
+
+bool
+tests_probe_void_element_safety();
+
+bool
+tests_probe_cv_ref();
+
+bool
+tests_probe_companions();
+
+// 2.  The observational level       (..._tests_level_algebra.cpp)
+bool
+tests_observational_level_enum();
+
+bool
+tests_observational_level_name();
+
+bool
+tests_observational_level_rank();
+
+bool
+tests_observational_level_coarser();
+
+bool
+tests_observational_level_finer();
+
+bool
+tests_observational_level_subsumes();
+
+bool
+tests_level_algebra_lattice_laws();
+
+bool
+tests_level_algebra_out_of_range();
+
+// 3.  The level one type resolves   (..._tests_level_of.cpp)
+bool
+tests_observational_level_of_cascade();
+
+bool
+tests_observational_level_of_precedence();
+
+bool
+tests_observational_level_of_std_types();
+
+bool
+tests_observational_level_of_set_gap();
+
+bool
+tests_observational_level_of_cv_ref();
+
+bool
+tests_observational_level_of_companions();
+
+// 4.  The shared-interface principle (..._tests_shared_level.cpp)
+bool
+tests_shared_observational_level();
+
+bool
+tests_shared_level_is_meet();
+
+bool
+tests_shared_level_principle();
+
+bool
+tests_shared_level_cv_ref();
+
+bool
+tests_shared_level_companions();
+
+// 5.  Stage of a comparison         (..._tests_stage.cpp)
+bool
+tests_has_static_size_helper();
+
+bool
+tests_observed_access_stage_of();
+
+bool
+tests_observational_stage_of();
+
+bool
+tests_is_compile_time_comparison();
+
+bool
+tests_stage_range();
+
+bool
+tests_stage_level_orthogonality();
+
+bool
+tests_stage_cv_ref();
+
+bool
+tests_stage_companions();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -788,7 +877,7 @@ observational_comparison_traits_spec()
                       "than \"is a member of this name declared\"",
                       &tests_probe_method_shapes },
                     { "tests_probe_const_observation",
-                      "Verifies the rule that unifies section I: an operation "
+                      "Verifies the rule that unifies section 1: an operation "
                       "is an observation only if it is callable on a CONST "
                       "lvalue",
                       &tests_probe_const_observation },
@@ -797,11 +886,11 @@ observational_comparison_traits_spec()
                       "with NO element type",
                       &tests_probe_void_element_safety },
                     { "tests_probe_cv_ref",
-                      "Verifies that every section I probe honours the "
+                      "Verifies that every section 1 probe honours the "
                       "clean_t contract",
                       &tests_probe_cv_ref },
                     { "tests_probe_companions",
-                      "Verifies the `_v` companions of the section I probes",
+                      "Verifies the `_v` companions of the section 1 probes",
                       &tests_probe_companions },
                 }
             },
@@ -930,7 +1019,7 @@ observational_comparison_traits_spec()
                       &tests_stage_cv_ref },
                     { "tests_stage_companions",
                       "Verifies the `_t` aliases and the `_v` companions of "
-                      "section V",
+                      "section 5",
                       &tests_stage_companions },
                 }
             },

@@ -1,17 +1,16 @@
 /*******************************************************************************
 * djinterp [text]                                     font_tests_value_types.cpp
 *
+*   Sections 3-6: the plain value types - DFontColor, the OpenType tag
+* packing, DOpentypeFeature, DVariableAxis, and DFontFamilyInfo.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_value_types.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
-// djinterp [test]  font_tests_value_types.cpp
-//   Sections 3-6: the plain value types - DFontColor, the OpenType tag
-// packing, DOpentypeFeature, DVariableAxis, and DFontFamilyInfo.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
@@ -154,12 +153,12 @@ tests_font_color_equality_is_constexpr_and_noexcept()
     constexpr DFontColor b { 1u, 2u, 3u, 4u };
     constexpr DFontColor c { 9u, 2u, 3u, 4u };
 
-    static_assert((a == b),
-                  "font_color::operator== must be constexpr");
-    static_assert(!(a == c),
-                  "font_color::operator== must be constexpr");
-    static_assert(noexcept(a == b),
-                  "font_color::operator== must be noexcept");
+    D_STATIC_ASSERT((a == b),
+                    "font_color::operator== must be constexpr");
+    D_STATIC_ASSERT(!(a == c),
+                    "font_color::operator== must be constexpr");
+    D_STATIC_ASSERT(noexcept(a == b),
+                    "font_color::operator== must be noexcept");
 
     D_FT_CHECK(a == b);
     D_FT_CHECK(!(a == c));
@@ -177,8 +176,8 @@ tests_opentype_tag_is_uint32
 bool
 tests_opentype_tag_is_uint32()
 {
-    static_assert(std::is_same<DOpentypeTag, uint32_t>::value,
-                  "DOpentypeTag must be uint32_t");
+    D_STATIC_ASSERT((std::is_same<DOpentypeTag, uint32_t>::value),
+                    "DOpentypeTag must be uint32_t");
 
     D_FT_CHECK(sizeof(DOpentypeTag) == 4u);
     D_FT_CHECK((std::is_same<DOpentypeTag, uint32_t>::value));
@@ -254,10 +253,10 @@ tests_ot_tag_is_constexpr_and_noexcept()
 {
     constexpr DOpentypeTag liga = ot_tag("liga");
 
-    static_assert((liga == 0x6C696761u),
-                  "ot_tag must fold at compile time");
-    static_assert(noexcept(ot_tag("liga")),
-                  "ot_tag must be noexcept");
+    D_STATIC_ASSERT((liga == 0x6C696761u),
+                    "ot_tag must fold at compile time");
+    D_STATIC_ASSERT(noexcept(ot_tag("liga")),
+                    "ot_tag must be noexcept");
 
     using probe = std::integral_constant<DOpentypeTag, ot_tag("kern")>;
 
@@ -288,8 +287,8 @@ tests_ot_tag_handles_high_bit_bytes()
 
     constexpr DOpentypeTag t = ot_tag(lead);
 
-    static_assert((t == 0xC3616263u),
-                  "ot_tag must widen through unsigned char, not sign-extend");
+    D_STATIC_ASSERT((t == 0xC3616263u),
+                    "ot_tag must widen through unsigned char, not sign-extend");
 
     D_FT_CHECK(t == 0xC3616263u);
 
@@ -300,8 +299,8 @@ tests_ot_tag_handles_high_bit_bytes()
 
     constexpr DOpentypeTag u = ot_tag(trail);
 
-    static_assert((u == 0x616263FFu),
-                  "a high trailing byte must not bleed into the upper bits");
+    D_STATIC_ASSERT((u == 0x616263FFu),
+                    "a high trailing byte must not bleed into the upper bits");
 
     D_FT_CHECK(u == 0x616263FFu);
 
@@ -369,12 +368,12 @@ tests_ot_tag_pads_a_short_tag()
     D_FT_CHECK(ot_tag(cvt) == ot_tag("cvt "));
     D_FT_CHECK(ot_tag(kern) == ot_tag("kern"));
 
-    static_assert((ot_tag("lao") == 0x6C616F20u),
-                  "a short tag must pad at compile time");
-    static_assert(tests_ot_tag_takes<const char (&)[5]>::value,
-                  "a literal of four characters is a tag");
-    static_assert(!tests_ot_tag_takes<const char (&)[6]>::value,
-                  "a literal of five characters must not compile");
+    D_STATIC_ASSERT((ot_tag("lao") == 0x6C616F20u),
+                    "a short tag must pad at compile time");
+    D_STATIC_ASSERT(tests_ot_tag_takes<const char (&)[5]>::value,
+                    "a literal of four characters is a tag");
+    D_STATIC_ASSERT(!tests_ot_tag_takes<const char (&)[6]>::value,
+                    "a literal of five characters must not compile");
 
     return true;
 }

@@ -12,9 +12,14 @@
 * path:      /tests/djinterp/cpp/container/sequential_container_tests_algorithms.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
+// std
+#include <set>            // std::set
+#include <string>         // std::string
+#include <unordered_set>  // std::unordered_set
+#include <vector>         // std::vector
 // djinterp
 #include "sequential_container_tests.hpp"   // normal mode: header + macro
 
@@ -25,21 +30,28 @@ NS_TESTING
 // tests_sequential_starts_with
 //   an empty, partial, and full prefix match; a mismatch and an over-long
 // prefix do not.
-bool tests_sequential_starts_with()
+bool
+tests_sequential_starts_with()
 {
     std::vector<int> _c{1, 2, 3, 4};
     std::vector<int> _empty;
 
-    D_SQ_CHECK(starts_with(_c, _empty));
-    D_SQ_CHECK(starts_with(_c, std::vector<int>{1, 2}));
-    D_SQ_CHECK(starts_with(_c, std::vector<int>{1, 2, 3, 4}));
-    D_SQ_CHECK(!starts_with(_c, std::vector<int>{1, 3}));
+    D_SQ_CHECK(starts_with(_c,
+                           _empty));
+    D_SQ_CHECK(starts_with(_c,
+                           std::vector<int>{1, 2}));
+    D_SQ_CHECK(starts_with(_c,
+                           std::vector<int>{1, 2, 3, 4}));
+    D_SQ_CHECK(!starts_with(_c,
+                            std::vector<int>{1, 3}));
 
     D_SQ_CHECK(!starts_with(std::vector<int>{1, 2},
                             std::vector<int>{1, 2, 3}));
 
-    D_SQ_CHECK(starts_with(_empty, _empty));
-    D_SQ_CHECK(!starts_with(_empty, std::vector<int>{1}));
+    D_SQ_CHECK(starts_with(_empty,
+                           _empty));
+    D_SQ_CHECK(!starts_with(_empty,
+                            std::vector<int>{1}));
 
     return true;
 }
@@ -47,15 +59,20 @@ bool tests_sequential_starts_with()
 // tests_sequential_ends_with
 //   an empty, partial, and full suffix match; a mismatch and an over-long
 // suffix do not.
-bool tests_sequential_ends_with()
+bool
+tests_sequential_ends_with()
 {
     std::vector<int> _c{1, 2, 3, 4};
     std::vector<int> _empty;
 
-    D_SQ_CHECK(ends_with(_c, _empty));
-    D_SQ_CHECK(ends_with(_c, std::vector<int>{3, 4}));
-    D_SQ_CHECK(ends_with(_c, std::vector<int>{1, 2, 3, 4}));
-    D_SQ_CHECK(!ends_with(_c, std::vector<int>{3, 3}));
+    D_SQ_CHECK(ends_with(_c,
+                         _empty));
+    D_SQ_CHECK(ends_with(_c,
+                         std::vector<int>{3, 4}));
+    D_SQ_CHECK(ends_with(_c,
+                         std::vector<int>{1, 2, 3, 4}));
+    D_SQ_CHECK(!ends_with(_c,
+                          std::vector<int>{3, 3}));
 
     D_SQ_CHECK(!ends_with(std::vector<int>{1, 2},
                           std::vector<int>{1, 2, 3}));
@@ -66,18 +83,25 @@ bool tests_sequential_ends_with()
 // tests_sequential_contains_subsequence
 //   a run is found at the head, interior, and tail; the empty run is found; an
 // absent or over-long run is not.
-bool tests_sequential_contains_subsequence()
+bool
+tests_sequential_contains_subsequence()
 {
     std::vector<int> _c{1, 2, 3, 4};
     std::vector<int> _empty;
 
-    D_SQ_CHECK(contains_subsequence(_c, std::vector<int>{1, 2}));
-    D_SQ_CHECK(contains_subsequence(_c, std::vector<int>{2, 3}));
-    D_SQ_CHECK(contains_subsequence(_c, std::vector<int>{3, 4}));
-    D_SQ_CHECK(contains_subsequence(_c, std::vector<int>{1, 2, 3, 4}));
-    D_SQ_CHECK(contains_subsequence(_c, _empty));
+    D_SQ_CHECK(contains_subsequence(_c,
+                                    std::vector<int>{1, 2}));
+    D_SQ_CHECK(contains_subsequence(_c,
+                                    std::vector<int>{2, 3}));
+    D_SQ_CHECK(contains_subsequence(_c,
+                                    std::vector<int>{3, 4}));
+    D_SQ_CHECK(contains_subsequence(_c,
+                                    std::vector<int>{1, 2, 3, 4}));
+    D_SQ_CHECK(contains_subsequence(_c,
+                                    _empty));
 
-    D_SQ_CHECK(!contains_subsequence(_c, std::vector<int>{5, 6}));
+    D_SQ_CHECK(!contains_subsequence(_c,
+                                     std::vector<int>{5, 6}));
     D_SQ_CHECK(!contains_subsequence(std::vector<int>{1, 2},
                                      std::vector<int>{1, 2, 3}));
 
@@ -86,14 +110,19 @@ bool tests_sequential_contains_subsequence()
 
 // tests_sequential_algorithms_on_string
 //   std::string is a sequential container, so the algorithms apply to it.
-bool tests_sequential_algorithms_on_string()
+bool
+tests_sequential_algorithms_on_string()
 {
     std::string _s{"hello"};
 
-    D_SQ_CHECK(starts_with(_s, std::string{"he"}));
-    D_SQ_CHECK(ends_with(_s, std::string{"lo"}));
-    D_SQ_CHECK(contains_subsequence(_s, std::string{"ell"}));
-    D_SQ_CHECK(!starts_with(_s, std::string{"xy"}));
+    D_SQ_CHECK(starts_with(_s,
+                           std::string{"he"}));
+    D_SQ_CHECK(ends_with(_s,
+                         std::string{"lo"}));
+    D_SQ_CHECK(contains_subsequence(_s,
+                                    std::string{"ell"}));
+    D_SQ_CHECK(!starts_with(_s,
+                            std::string{"xy"}));
 
     return true;
 }
@@ -103,7 +132,8 @@ bool tests_sequential_algorithms_on_string()
 // verdict includes the ordered associatives (no hasher), starts_with is
 // callable on std::set here - the divergence from the ORDER axis - while the
 // hashed associatives and non-containers stay rejected.
-bool tests_sequential_algorithms_gating()
+bool
+tests_sequential_algorithms_gating()
 {
     // admitted: sequences.
     D_SQ_CHECK((can_starts_with<std::vector<int>,

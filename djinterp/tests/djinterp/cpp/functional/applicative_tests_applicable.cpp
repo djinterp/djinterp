@@ -14,8 +14,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/applicative_tests_applicable.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -33,7 +33,8 @@ tests_applicable_box_positive
   - ap is well-formed for a box-wrapped function over a matching box argument.
 */
 static
-bool tests_applicable_box_positive()
+bool
+tests_applicable_box_positive()
 {
     return ::djinterp::is_applicable< box<DTimes2>, box<int> >::value;
 }
@@ -44,7 +45,8 @@ tests_applicable_ident_positive
   - ap is well-formed for the direct ident applicative too.
 */
 static
-bool tests_applicable_ident_positive()
+bool
+tests_applicable_ident_positive()
 {
     return ::djinterp::is_applicable< ident<DTimes2>, ident<int> >::value;
 }
@@ -55,7 +57,8 @@ tests_applicable_int_int_false
   - ap(int, int) is ill-formed: neither operand is an applicative.
 */
 static
-bool tests_applicable_int_int_false()
+bool
+tests_applicable_int_int_false()
 {
     return (!::djinterp::is_applicable< int, int >::value);
 }
@@ -68,7 +71,8 @@ tests_applicable_wrapped_nonfunc
     argument).
 */
 static
-bool tests_applicable_wrapped_nonfunc()
+bool
+tests_applicable_wrapped_nonfunc()
 {
     return (!::djinterp::is_applicable< box<int>, box<int> >::value);
 }
@@ -80,7 +84,8 @@ tests_applicable_arg_nonapplicative
     ill-formed.
 */
 static
-bool tests_applicable_arg_nonapplicative()
+bool
+tests_applicable_arg_nonapplicative()
 {
     return (!::djinterp::is_applicable< box<DTimes2>, int >::value);
 }
@@ -92,7 +97,8 @@ tests_applicable_first_nonapplicative
     ill-formed (no applicative_traits<int>).
 */
 static
-bool tests_applicable_first_nonapplicative()
+bool
+tests_applicable_first_nonapplicative()
 {
     return (!::djinterp::is_applicable< int, box<int> >::value);
 }
@@ -105,7 +111,8 @@ tests_applicable_mismatched_kinds
     which fails because ident is not a monad).
 */
 static
-bool tests_applicable_mismatched_kinds()
+bool
+tests_applicable_mismatched_kinds()
 {
     return (!::djinterp::is_applicable< box<DTimes2>, ident<int> >::value);
 }
@@ -119,9 +126,10 @@ tests_is_applicable_v
     and an invalid pairing.  (C++14+.)
 */
 static
-bool tests_is_applicable_v()
+bool
+tests_is_applicable_v()
 {
-    return ( ::djinterp::is_applicable_v< box<DTimes2>, box<int> > &&
+    return ( (::djinterp::is_applicable_v< box<DTimes2>, box<int> >) &&
              (!::djinterp::is_applicable_v< int, int >) );
 }
 
@@ -136,21 +144,29 @@ tests_concept_applicable_with
     invalid one.  (C++20.)
 */
 static
-bool tests_concept_applicable_with()
+bool
+tests_concept_applicable_with()
 {
     const bool ok = ::djinterp::applicable_with< box<DTimes2>, box<int> >;
     const bool no = ::djinterp::applicable_with< int, int >;
 
-    return ( ok && (!no) );
+    return ( (ok) &&
+             (!no) );
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec applicative_applicable_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+applicative_applicable_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+applicative_applicable_block()
 {
     dt::DBlockSpec block;
 

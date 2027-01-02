@@ -13,23 +13,26 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
-#include "../../../../inc/djinterp/cpp/functional/maybe.hpp"  // DMaybe, just
+#include "../../../../inc/djinterp/cpp/functional/maybe.hpp"   // DMaybe, just
 #include "../../../../inc/djinterp/cpp/functional/result.hpp"  // DResult, err
-#include "../../../../inc/djinterp/c/functional/foldable.h"  // the C kernel
+#include "../../../../inc/djinterp/c/functional/foldable.h"    // the C kernel
 #include "../../../../inc/djinterp/c/functional/maybe.h"  // D_MAYBE_DECLARE
 #include "../../../../inc/djinterp/c/functional/result.h"  // D_RESULT_DECLARE
 
 
-D_MAYBE_DECLARE(dj_parity_fold_maybe_int, int);
-D_RESULT_DECLARE(dj_parity_fold_result_int, int, int);
+D_MAYBE_DECLARE(dj_parity_fold_maybe_int,
+                int);
+D_RESULT_DECLARE(dj_parity_fold_result_int,
+                 int,
+                 int);
 
 NS_DJINTERP
 NS_TESTING
@@ -39,6 +42,8 @@ namespace dt = ::djinterp::test;
 namespace
 {
 
+    // c_add
+    //   function: the C face's addition of an int to the accumulator.
     void
     c_add(
         void*       _accumulator,
@@ -52,6 +57,8 @@ namespace
         return;
     }
 
+    // c_is_even
+    //   function: the C face's test for an even int.
     bool
     c_is_even(
         const void* _element,
@@ -71,16 +78,17 @@ namespace
         bool        m_any_even;
         bool        m_all_even;
 
-        bool
-        operator==(
+        // operator==
+        //   method: whether each answer of the one is the other's.
+        bool operator==(
             const fold_answers& _other
         ) const
         {
-            return (m_length   == _other.m_length)    &&
-                   (m_empty    == _other.m_empty)     &&
-                   (m_sum      == _other.m_sum)       &&
-                   (m_any_even == _other.m_any_even)  &&
-                   (m_all_even == _other.m_all_even);
+            return ( (m_length   == _other.m_length)    &&
+                     (m_empty    == _other.m_empty)     &&
+                     (m_sum      == _other.m_sum)       &&
+                     (m_any_even == _other.m_any_even)  &&
+                     (m_all_even == _other.m_all_even) );
         }
     };
 
@@ -95,13 +103,25 @@ namespace
     {
         fold_answers a;
 
-        a.m_length   = d_foldable_length(&_foldable, _carrier);
-        a.m_empty    = d_foldable_is_empty(&_foldable, _carrier);
+        a.m_length   = d_foldable_length(&_foldable,
+                                         _carrier);
+        a.m_empty    = d_foldable_is_empty(&_foldable,
+                                           _carrier);
         a.m_sum      = 0;
-        _ok          = _ok && d_foldable_fold(&_foldable, _carrier, &a.m_sum,
-                                              &c_add, NULL);
-        a.m_any_even = d_foldable_any(&_foldable, _carrier, &c_is_even, NULL);
-        a.m_all_even = d_foldable_all(&_foldable, _carrier, &c_is_even, NULL);
+        _ok          = ( (_ok) &&
+                         (d_foldable_fold(&_foldable,
+                                          _carrier,
+                                          &a.m_sum,
+                                          &c_add,
+                                          NULL)) );
+        a.m_any_even = d_foldable_any(&_foldable,
+                                      _carrier,
+                                      &c_is_even,
+                                      NULL);
+        a.m_all_even = d_foldable_all(&_foldable,
+                                      _carrier,
+                                      &c_is_even,
+                                      NULL);
 
         return a;
     }
@@ -118,14 +138,22 @@ namespace
 
         a.m_length   = fold_length(_fa);
         a.m_empty    = fold_is_empty(_fa);
-        a.m_sum      = fold_left(_fa, 0, [](int _acc, const int& _v)
-                                       {
-                                           return _acc + _v;
-                                       });
-        a.m_any_even =
-            fold_any(_fa, [](const int& _v) { return (_v % 2) == 0; });
-        a.m_all_even =
-            fold_all(_fa, [](const int& _v) { return (_v % 2) == 0; });
+        a.m_sum      = fold_left(_fa,
+                                 0,
+                                 [](int _acc, const int& _v)
+                                 {
+                                     return _acc + _v;
+                                 });
+        a.m_any_even = fold_any(_fa,
+                                [](const int& _v)
+                                {
+                                    return (_v % 2) == 0;
+                                });
+        a.m_all_even = fold_all(_fa,
+                                [](const int& _v)
+                                {
+                                    return (_v % 2) == 0;
+                                });
 
         return a;
     }
@@ -144,7 +172,8 @@ test_parity_c_kernel
     nothing), alike
   - each C fold reports success
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool ok = true;
 
@@ -160,14 +189,18 @@ bool test_parity_c_kernel()
 
         for (std::size_t i = 0; i < 5; ++i)
         {
-            struct dj_array_carrier carrier;
-            std::vector<int>        v(arrays[i], arrays[i] + counts[i]);
+            struct dj_array_carrier carrier = dj_array_carrier();
+            std::vector<int>        v(arrays[i],
+                                      arrays[i] + counts[i]);
 
             carrier.elements     = arrays[i];
             carrier.count        = counts[i];
             carrier.element_size = sizeof(int);
 
-            ok = ok && (c_answers(fa, &carrier, ok) == cpp_answers(v));
+            ok = ( (ok) &&
+                   (c_answers(fa,
+                              &carrier,
+                              ok) == cpp_answers(v)) );
         }
     }
 
@@ -178,7 +211,7 @@ bool test_parity_c_kernel()
 
         for (std::size_t i = 0; i < 3; ++i)
         {
-            struct dj_parity_fold_maybe_int cell;
+            struct dj_parity_fold_maybe_int cell;  // filled before it is read
             struct dj_maybe                 view = D_MAYBE_VIEW(cell);
             const bool                      held = (i < 2);
             DMaybe<int>                     m    = held ? just(values[i])
@@ -186,14 +219,18 @@ bool test_parity_c_kernel()
 
             if (held)
             {
-                (void)d_maybe_just(&view, &values[i]);
+                (void)d_maybe_just(&view,
+                                   &values[i]);
             }
             else
             {
                 (void)d_maybe_nothing(&view);
             }
 
-            ok = ok && (c_answers(fm, &view, ok) == cpp_answers(m));
+            ok = ( (ok) &&
+                   (c_answers(fm,
+                              &view,
+                              ok) == cpp_answers(m)) );
         }
     }
 
@@ -204,7 +241,7 @@ bool test_parity_c_kernel()
 
         for (std::size_t i = 0; i < 3; ++i)
         {
-            struct dj_parity_fold_result_int cell;
+            struct dj_parity_fold_result_int cell;  // filled before it is read
             struct dj_result                 view    = D_RESULT_VIEW(cell);
             const bool                       success = (i < 2);
             DResult<int, int>                r       =
@@ -213,14 +250,19 @@ bool test_parity_c_kernel()
 
             if (success)
             {
-                (void)d_result_ok(&view, &payloads[i]);
+                (void)d_result_ok(&view,
+                                  &payloads[i]);
             }
             else
             {
-                (void)d_result_err(&view, &payloads[i]);
+                (void)d_result_err(&view,
+                                   &payloads[i]);
             }
 
-            ok = ok && (c_answers(fr, &view, ok) == cpp_answers(r));
+            ok = ( (ok) &&
+                   (c_answers(fr,
+                              &view,
+                              ok) == cpp_answers(r)) );
         }
     }
 
@@ -229,11 +271,12 @@ bool test_parity_c_kernel()
 
 // foldable_parity_block
 //   function: the parity section as a DTest block.
-dt::DBlockSpec foldable_parity_block()
+dt::DBlockSpec
+foldable_parity_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "III. parity";
+    block.name       = "3. parity";
     block.descriptor = "Parity with the C kernel (c/functional/foldable.h)";
 
     block.tests.push_back(dt::DTestSpec{

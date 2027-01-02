@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/grammar.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_GRAMMAR_HPP
@@ -124,8 +124,8 @@ public:
         // previous one.
         DOriginScope(
             dj_parsegen_grammar& _grammar,
-            re_std::uint32_t       _offset,
-            re_std::uint32_t       _length
+            re_std::uint32_t     _offset,
+            re_std::uint32_t     _length
         ) noexcept
             : m_grammar(&_grammar),
               m_offset(_grammar.origin_offset),
@@ -135,10 +135,10 @@ public:
         }
 
         DOriginScope(
-            const DOriginScope&
+            const DOriginScope& _other
         ) = delete;
         DOriginScope& operator=(
-            const DOriginScope&
+            const DOriginScope& _other
         ) = delete;
 
         // DOriginScope (move)
@@ -168,8 +168,8 @@ public:
 
     private:
         dj_parsegen_grammar* m_grammar;
-        re_std::uint32_t       m_offset;
-        re_std::uint32_t       m_length;
+        re_std::uint32_t     m_offset;
+        re_std::uint32_t     m_length;
     };
 
     // DGrammar
@@ -180,10 +180,10 @@ public:
     }
 
     DGrammar(
-        const DGrammar&
+        const DGrammar& _other
     ) = delete;
     DGrammar& operator=(
-        const DGrammar&
+        const DGrammar& _other
     ) = delete;
 
     // DGrammar
@@ -256,6 +256,8 @@ public:
     ) noexcept
     {
         d_parsegen_grammar_notation(this, _notation);
+
+        return;
     }
 
     // empty_expr
@@ -576,7 +578,7 @@ public:
 // container here offers.
 template<re_std::uint32_t Nodes,
          re_std::uint32_t Rules,
-         re_std::uint32_t PoolBytes    = 1024u,
+         re_std::uint32_t PoolBytes   = 1024u,
          re_std::uint32_t PoolEntries = 64u>
 class DFixedGrammar : public DGrammar
 {
@@ -602,25 +604,25 @@ public:
 private:
     DNode               m_nodes[Nodes];
     DRule               m_rules[Rules];
-    char               m_bytes[PoolBytes];
+    char                m_bytes[PoolBytes];
     dj_parse_pool_entry m_entries[PoolEntries];
 };
 
 //   The claim this type costs nothing over the C one, checked.
-static_assert(sizeof(DNode) == 32u,
-              "an expression node is thirty-two bytes: kind, flags, two "
-              "links, two operands, a source range, and its source");
-static_assert(std::is_trivial<DNode>::value,
-              "an expression node must remain trivial, or a grammar stops "
-              "being memcpy-able");
-static_assert(std::is_standard_layout<DNode>::value,
-              "an expression node must remain standard-layout");
-static_assert(sizeof(DGrammar) == sizeof(dj_parsegen_grammar),
-              "parsegen::grammar must add no data member");
-static_assert(alignof(DGrammar) == alignof(dj_parsegen_grammar),
-              "parsegen::grammar must add no data member");
-static_assert(std::is_standard_layout<DGrammar>::value,
-              "parsegen::grammar must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DNode) == 32u,
+                "an expression node is thirty-two bytes: kind, flags, two "
+                "links, two operands, a source range, and its source");
+D_STATIC_ASSERT(std::is_trivial<DNode>::value,
+                "an expression node must remain trivial, or a grammar stops "
+                "being memcpy-able");
+D_STATIC_ASSERT(std::is_standard_layout<DNode>::value,
+                "an expression node must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DGrammar) == sizeof(dj_parsegen_grammar),
+                "parsegen::grammar must add no data member");
+D_STATIC_ASSERT(alignof(DGrammar) == alignof(dj_parsegen_grammar),
+                "parsegen::grammar must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DGrammar>::value,
+                "parsegen::grammar must remain standard-layout");
 
 NS_END  // parsegen
 NS_END  // djinterp

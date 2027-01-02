@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/util/sort/selection_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -104,9 +104,9 @@ NS_DJINTERP
 //                        ordered input costs what reversed input costs)
 struct selection_sort_traits
 {
-    static const bool is_stable   = false;
-    static const bool is_in_place = true;
-    static const bool is_adaptive = false;
+    static D_CONSTEXPR_VAR bool is_stable   = false;
+    static D_CONSTEXPR_VAR bool is_in_place = true;
+    static D_CONSTEXPR_VAR bool is_adaptive = false;
 };
 
 

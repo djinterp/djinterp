@@ -23,17 +23,37 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  BYTE EXTRACTION MACRO TESTS
+    ---------------------------
+    1.  aggregation function
+2.  BYTE EXPANSION MACRO TESTS
+    --------------------------
+    1.  aggregation function
+3.  1D ARRAY BUILDER TESTS
+    ----------------------
+    1.  aggregation function
+4.  2D ARRAY BUILDER TESTS (GCC/CLANG ONLY)
+    ---------------------------------------
+    1.  aggregation function
+5.  JAGGED ARRAY BUILDER TESTS (GCC/CLANG ONLY)
+    -------------------------------------------
+    1.  aggregation function
+6.  MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_TESTS_BYTE_ARRAY_
 #define DJINTERP_TESTS_BYTE_ARRAY_ 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/container/array/byte_array.h"  // D_BYTE_ARRAY (the suite's)
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"     // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include "../../../../../inc/djinterp/env/env.h"  // D_ENV_ARCH_IS_BIG_ENDIAN
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 // D_TESTS_LE_BE
@@ -72,7 +92,8 @@ d_tests_byte_array_bytes_of_8(
     struct dj_test_suite* _suite
 );
 
-// I.   aggregation function
+// 1.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_byte_array_extraction_all(
     struct dj_test_suite* _suite
@@ -108,7 +129,8 @@ d_tests_byte_array_bytes_n(
     struct dj_test_suite* _suite
 );
 
-// II.  aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_byte_array_expansion_all(
     struct dj_test_suite* _suite
@@ -154,7 +176,8 @@ d_tests_byte_array_custom(
     struct dj_test_suite* _suite
 );
 
-// III. aggregation function
+// 3.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_byte_array_1d_all(
     struct dj_test_suite* _suite
@@ -181,7 +204,8 @@ d_tests_byte_array_2d_ex(
     struct dj_test_suite* _suite
 );
 
-// IV.  aggregation function
+// 4.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_byte_array_2d_all(
     struct dj_test_suite* _suite
@@ -209,7 +233,8 @@ d_tests_byte_array_jagged_ex(
     struct dj_test_suite* _suite
 );
 
-// V.   aggregation function
+// 5.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_byte_array_jagged_all(
     struct dj_test_suite* _suite

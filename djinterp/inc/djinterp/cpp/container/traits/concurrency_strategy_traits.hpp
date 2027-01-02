@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -105,8 +105,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <atomic>       // std::memory_order_seq_cst
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::is_same, std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                        // framework root
 #include "../../meta/type_traits.hpp"                // D_TYPE_TRAIT_DETECTED
@@ -205,7 +207,7 @@ typedef DConcurrencyStrategy::value_type concurrency_strategy_value;
 // has_concurrency_strategy_tag
 //   type trait: true if the container exposes a concurrency_strategy_tag alias.
 D_TYPE_TRAIT_DETECTED(has_concurrency_strategy_tag,
-                  typename Type::concurrency_strategy_tag)
+                      typename Type::concurrency_strategy_tag)
 
 NS_INTERNAL
 
@@ -316,29 +318,30 @@ NS_END  // internal
 
 // --- locked: container has a lock policy + read_lock() ---
 D_TYPE_TRAIT_DETECTED(has_read_lock_method,
-                  decltype(std::declval<const Type&>().read_lock()))
+                      decltype(std::declval<const Type&>().read_lock()))
 
 D_TYPE_TRAIT_DETECTED(has_write_lock_method,
-                  decltype(std::declval<Type&>().write_lock()))
+                      decltype(std::declval<Type&>().write_lock()))
 
 // --- cow: container has a snapshot() returning a copy-handle ---
 D_TYPE_TRAIT_DETECTED(has_snapshot_method,
-                  decltype(std::declval<const Type&>().snapshot()))
+                      decltype(std::declval<const Type&>().snapshot()))
 
 D_TYPE_TRAIT_DETECTED(has_cow_state_type,
-                  typename Type::cow_state_type)
+                      typename Type::cow_state_type)
 
 // --- rcu: container has rcu_read() / DRcuProtected member ---
 D_TYPE_TRAIT_DETECTED(has_rcu_protected_type,
-                  typename Type::rcu_protected_type)
+                      typename Type::rcu_protected_type)
 
 D_TYPE_TRAIT_DETECTED(has_epoch_type,
-                  typename Type::epoch_counter_type)
+                      typename Type::epoch_counter_type)
 
 // --- atomic: value_type is std::atomic<U>, or has load(i, order) ---
 NS_INTERNAL
 
-    template<typename Type, typename = void>
+    template<typename Type,
+             typename = void>
     struct value_is_atomic_check : std::false_type
     {};
 
@@ -357,10 +360,9 @@ NS_INTERNAL
         template<typename U>
         static
         auto test(
-            int
+            int _n
         )
-            -> decltype(std::declval<U&>().load(
-                            std::memory_order_seq_cst),
+            -> decltype(std::declval<U&>().load(std::memory_order_seq_cst),
                         std::true_type{});
 
         template<typename>
@@ -376,14 +378,14 @@ NS_INTERNAL
 
 NS_END  // internal
 
-D_TYPE_TRAIT_DETECTED(has_atomic_load_at,
-    decltype(std::declval<const Type&>().load(
-        std::declval<std::size_t>())))
+D_TYPE_TRAIT_DETECTED(
+    has_atomic_load_at,
+    decltype(std::declval<const Type&>().load(std::declval<std::size_t>())))
 
 // --- hazard: container has a hazard_domain member type ---
 
 D_TYPE_TRAIT_DETECTED(has_hazard_domain_type,
-    typename Type::hazard_domain_type)
+                      typename Type::hazard_domain_type)
 
 
 //==============================================================================
@@ -959,8 +961,8 @@ inline constexpr DReclamationObligation::value reclamation_obligation_of_v =
 // wait-free (the property COW and RCU buy).
 template<typename Type>
 inline constexpr bool is_lock_free_container_v =
-    ( read_progress_of_v<Type>  >= DConcurrencyProgress::lock_free &&
-      write_progress_of_v<Type> >= DConcurrencyProgress::lock_free );
+    ( (read_progress_of_v<Type>  >= DConcurrencyProgress::lock_free) &&
+      (write_progress_of_v<Type> >= DConcurrencyProgress::lock_free) );
 
 template<typename Type>
 inline constexpr bool is_wait_free_reader_container_v =

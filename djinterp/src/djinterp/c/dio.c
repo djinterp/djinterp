@@ -9,17 +9,23 @@
 * same everywhere: its engine, first below, hands each directive of a format
 * to the plain library function and holds %c, %s and %[ to their buffer
 * sizes (decision 38 of the register, 2026.10.04).
+*   The fault hook is kept here, beneath c/filesys, so that both its file
+* operations and the stream calls below reach the one hook: the thread's own
+* where the compiler has thread-local storage, else the process's. The
+* stream calls ask it first, and a read or a write it makes short reads or
+* writes the part it allows.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
 #include <ctype.h>   // isdigit, isspace
+#include <errno.h>   // errno
 #include <limits.h>  // INT_MAX
 #include <stdarg.h>  // va_list, va_start, va_copy
 #include <stddef.h>  // ptrdiff_t, size_t, wchar_t
@@ -27,6 +33,9 @@
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, memset, strchr
 #include <wchar.h>   // mbrtowc, mbstate_t
+// djinterp
+#include "../../../inc/djinterp/env/c/env_errno.h"  // ENOSPC
+#include "../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t
 
@@ -128,7 +137,7 @@ struct dj_dio_scan_fmt
  */
 static
 int
-d_dio_scan_call(
+d_internal_scan_call(
     const struct dj_dio_scan_source* _src,
     const char*                      _format,
     ...
@@ -170,7 +179,7 @@ d_dio_scan_call(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_result(
+d_internal_scan_result(
     struct dj_dio_scan_source* _src,
     int                        _returned,
     int                        _count
@@ -205,7 +214,7 @@ d_dio_scan_result(
  */
 static
 int
-d_dio_scan_peek(
+d_internal_scan_peek(
     const struct dj_dio_scan_source* _src
 )
 {
@@ -237,7 +246,7 @@ d_dio_scan_peek(
  */
 static
 const char*
-d_dio_scan_parse_length(
+d_internal_scan_parse_length(
     const char*              _at,
     struct dj_dio_scan_spec* _spec
 )
@@ -294,7 +303,7 @@ d_dio_scan_parse_length(
  */
 static
 int
-d_dio_scan_takes_length(
+d_internal_scan_takes_length(
     char                    _conv,
     enum dj_dio_scan_length _length
 )
@@ -333,7 +342,7 @@ d_dio_scan_takes_length(
  */
 static
 const char*
-d_dio_scan_parse_conversion(
+d_internal_scan_parse_conversion(
     const char*              _at,
     struct dj_dio_scan_spec* _spec
 )
@@ -360,8 +369,8 @@ d_dio_scan_parse_conversion(
              (_spec->mod_n) ) )  ||
          ( (_spec->conv == 'n') &&
            (decorated) )         ||
-         (!d_dio_scan_takes_length(_spec->conv,
-                                   _spec->length)) )
+         (!d_internal_scan_takes_length(_spec->conv,
+                                        _spec->length)) )
     {
         return NULL;
     }
@@ -405,11 +414,11 @@ d_dio_scan_parse_conversion(
  * @param[out] _spec  receives the specification.
  * @return what follows the specification, or `NULL` where the standard leaves
  *         it undefined or the engine does not take it: a width of 0 or past
- *         INT_MAX, or a case d_dio_scan_parse_conversion refuses.
+ *         INT_MAX, or a case d_internal_scan_parse_conversion refuses.
  */
 static
 const char*
-d_dio_scan_parse(
+d_internal_scan_parse(
     const char*              _at,
     struct dj_dio_scan_spec* _spec
 )
@@ -447,11 +456,11 @@ d_dio_scan_parse(
         return NULL;
     }
 
-    p = d_dio_scan_parse_length(p,
-                                _spec);
+    p = d_internal_scan_parse_length(p,
+                                     _spec);
 
-    return d_dio_scan_parse_conversion(p,
-                                       _spec);
+    return d_internal_scan_parse_conversion(p,
+                                            _spec);
 }
 
 /**
@@ -461,11 +470,11 @@ d_dio_scan_parse(
  *                   the local buffer serves.
  * @param[in]  _n    the bytes the format needs, its terminator included.
  * @return `_out`'s local buffer where `_n` bytes fit, else a heap buffer that
- *         d_dio_scan_fmt_free releases; `NULL` when the heap refused it.
+ *         d_internal_scan_fmt_free releases; `NULL` when the heap refused it.
  */
 static
 char*
-d_dio_scan_fmt_buffer(
+d_internal_scan_fmt_buffer(
     struct dj_dio_scan_fmt* _out,
     size_t                  _n
 )
@@ -483,13 +492,14 @@ d_dio_scan_fmt_buffer(
 }
 
 /**
- * @brief Releases the heap buffer d_dio_scan_fmt_buffer took, if it took one.
+ * @brief Releases the heap buffer d_internal_scan_fmt_buffer took, if it
+ *        took one.
  *
  * @param[in,out] _out  the format's storage; its heap pointer is left `NULL`.
  */
 static
 void
-d_dio_scan_fmt_free(
+d_internal_scan_fmt_free(
     struct dj_dio_scan_fmt* _out
 )
 {
@@ -503,7 +513,7 @@ d_dio_scan_fmt_free(
  * @brief Writes the one-directive format for a specification.
  *
  * @param[out] _out       the format's storage, which the caller releases with
- *                        d_dio_scan_fmt_free.
+ *                        d_internal_scan_fmt_free.
  * @param[in]  _spec      the specification.
  * @param[in]  _suppress  nonzero to write `'*'`.
  * @param[in]  _width     the width to write, 0 for none.
@@ -517,7 +527,7 @@ d_dio_scan_fmt_free(
  */
 static
 const char*
-d_dio_scan_format(
+d_internal_scan_format(
     struct dj_dio_scan_fmt*        _out,
     const struct dj_dio_scan_spec* _spec,
     int                            _suppress,
@@ -533,9 +543,9 @@ d_dio_scan_format(
         digits[n_digits++] = (char)('0' + (int)(w % 10));
     }
 
-    char* f = d_dio_scan_fmt_buffer(_out,
-                                    1 + 1 + n_digits + _spec->mod_n + 1 +
-                                    _spec->set_n + 2 + 1);
+    char* f = d_internal_scan_fmt_buffer(_out,
+                                         1 + 1 + n_digits + _spec->mod_n + 1 +
+                                         _spec->set_n + 2 + 1);
 
     // the heap refused a long scanset
     if (!f)
@@ -584,28 +594,28 @@ d_dio_scan_format(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_run(
+d_internal_scan_run(
     struct dj_dio_scan_source* _src,
     const char*                _format
 )
 {
     int count = -1;
 
-    const int returned = d_dio_scan_call(_src,
-                                         _format,
-                                         &count);
+    const int returned = d_internal_scan_call(_src,
+                                              _format,
+                                              &count);
 
-    return d_dio_scan_result(_src,
-                             returned,
-                             count);
+    return d_internal_scan_result(_src,
+                                  returned,
+                                  count);
 }
 
 // D_INTERNAL_DIO_SCAN_TARGET
-//   macro: inside d_dio_scan_value, takes the next argument as a pointer to
-// `type`, refuses a null one, and runs the directive into it. A function per
-// target type would be twenty copies of these lines; the type has to reach
-// va_arg and the library call as itself, so a macro it is, and it ends with
-// the function.
+//   macro: inside d_internal_scan_value, takes the next argument as a
+// pointer to `type`, refuses a null one, and runs the directive into it. A
+// function per target type would be twenty copies of these lines; the type
+// has to reach va_arg and the library call as itself, so a macro it is, and
+// it ends with the function.
 #define D_INTERNAL_DIO_SCAN_TARGET(type)                                       \
     {                                                                          \
         type* target = va_arg(*_args,                                          \
@@ -617,14 +627,14 @@ d_dio_scan_run(
         }                                                                      \
                                                                                \
         int       count    = -1;                                               \
-        const int returned = d_dio_scan_call(_src,                             \
-                                             _format,                          \
-                                             target,                           \
-                                             &count);                          \
+        const int returned = d_internal_scan_call(_src,                        \
+                                                  _format,                     \
+                                                  target,                      \
+                                                  &count);                     \
                                                                                \
-        return d_dio_scan_result(_src,                                         \
-                                 returned,                                     \
-                                 count);                                       \
+        return d_internal_scan_result(_src,                                    \
+                                      returned,                                \
+                                      count);                                  \
     }
 
 /**
@@ -644,7 +654,7 @@ d_dio_scan_run(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_value(
+d_internal_scan_value(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
     const char*                    _format,
@@ -704,7 +714,7 @@ d_dio_scan_value(
 #undef D_INTERNAL_DIO_SCAN_TARGET
 
 // D_INTERNAL_DIO_SCAN_COUNT
-//   macro: inside d_dio_scan_count, stores the characters consumed so far
+//   macro: inside d_internal_scan_count, stores the characters consumed so far
 // through the next argument, a pointer to `type`; the same reason as
 // D_INTERNAL_DIO_SCAN_TARGET, and it ends with the function too.
 #define D_INTERNAL_DIO_SCAN_COUNT(type)                                        \
@@ -735,7 +745,7 @@ d_dio_scan_value(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_count(
+d_internal_scan_count(
     const struct dj_dio_scan_source* _src,
     const struct dj_dio_scan_spec*   _spec,
     va_list*                         _args
@@ -768,7 +778,7 @@ d_dio_scan_count(
  */
 static
 size_t
-d_dio_scan_wide_count(
+d_internal_scan_wide_count(
     const char* _text,
     size_t      _n
 )
@@ -808,12 +818,12 @@ d_dio_scan_wide_count(
  */
 static
 void
-d_dio_scan_skip_space(
+d_internal_scan_skip_space(
     struct dj_dio_scan_source* _src
 )
 {
-    (void)d_dio_scan_run(_src,
-                         " %n");
+    (void)d_internal_scan_run(_src,
+                              " %n");
 
     return;
 }
@@ -833,16 +843,16 @@ d_dio_scan_skip_space(
  */
 static
 int
-d_dio_scan_in_set(
+d_internal_scan_in_set(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec
 )
 {
     struct dj_dio_scan_fmt fmt    = { {0}, NULL };
-    const char*            format = d_dio_scan_format(&fmt,
-                                                      _spec,
-                                                      1,
-                                                      1);
+    const char*            format = d_internal_scan_format(&fmt,
+                                                           _spec,
+                                                           1,
+                                                           1);
 
     // only a scanset longer than the local buffer, with the heap refusing
     if (!format)
@@ -851,11 +861,11 @@ d_dio_scan_in_set(
     }
 
     int       count    = -1;
-    const int returned = d_dio_scan_call(_src,
-                                         format,
-                                         &count);
+    const int returned = d_internal_scan_call(_src,
+                                              format,
+                                              &count);
 
-    d_dio_scan_fmt_free(&fmt);
+    d_internal_scan_fmt_free(&fmt);
 
     // on a stream the character is gone; account for it
     if ( (count > 0) &&
@@ -885,7 +895,7 @@ d_dio_scan_in_set(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_target_text(
+d_internal_scan_target_text(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
     void*                          _target,
@@ -893,10 +903,10 @@ d_dio_scan_target_text(
 )
 {
     struct dj_dio_scan_fmt fmt    = { {0}, NULL };
-    const char*            format = d_dio_scan_format(&fmt,
-                                                      _spec,
-                                                      0,
-                                                      _width);
+    const char*            format = d_internal_scan_format(&fmt,
+                                                           _spec,
+                                                           0,
+                                                           _width);
 
     // the heap refused a long scanset
     if (!format)
@@ -906,20 +916,20 @@ d_dio_scan_target_text(
 
     int       count    = -1;
     const int returned = (_spec->length == D_DIO_SCAN_LEN_L)
-                       ? d_dio_scan_call(_src,
-                                         format,
-                                         (wchar_t*)_target,
-                                         &count)
-                       : d_dio_scan_call(_src,
-                                         format,
-                                         (char*)_target,
-                                         &count);
+                       ? d_internal_scan_call(_src,
+                                              format,
+                                              (wchar_t*)_target,
+                                              &count)
+                       : d_internal_scan_call(_src,
+                                              format,
+                                              (char*)_target,
+                                              &count);
 
-    d_dio_scan_fmt_free(&fmt);
+    d_internal_scan_fmt_free(&fmt);
 
-    return d_dio_scan_result(_src,
-                             returned,
-                             count);
+    return d_internal_scan_result(_src,
+                                  returned,
+                                  count);
 }
 
 /**
@@ -939,7 +949,7 @@ d_dio_scan_target_text(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_too_small(
+d_internal_scan_too_small(
     const struct dj_dio_scan_source* _src,
     const struct dj_dio_scan_spec*   _spec,
     void*                            _target,
@@ -960,8 +970,113 @@ d_dio_scan_too_small(
         }
     }
 
-    return (d_dio_scan_peek(_src) == EOF) ? D_DIO_SCAN_INPUT
+    return (d_internal_scan_peek(_src) == EOF) ? D_DIO_SCAN_INPUT
                                           : D_DIO_SCAN_MATCH;
+}
+
+/**
+ * @brief Says whether the library counts a %lc's width in characters.
+ *
+ * @param[in] _field  a field that converts, in a string, with a character of
+ *                    more than one byte in it.
+ * @param[in] _bytes  the bytes it has.
+ * @return 1 where the width counts characters, as glibc's does; 0 where it
+ *         counts bytes, as musl's does.
+ *
+ * The library is asked with that very character: a %1lc takes the whole of it
+ * where the width counts characters, and cannot where it counts bytes.
+ */
+static
+int
+d_internal_scan_width_is_chars(
+    const char* _field,
+    size_t      _bytes
+)
+{
+    struct dj_dio_scan_source source = { _field, 0, NULL, 0 };
+    mbstate_t                 state  = {0};
+    size_t                    step   = 1;
+
+    // on to the first character of more than one byte
+    while (source.pos < _bytes)
+    {
+        step = mbrtowc(NULL,
+                       _field + source.pos,
+                       _bytes - source.pos,
+                       &state);
+
+        // this is the one, or the field does not convert after all
+        if (step > 1)
+        {
+            break;
+        }
+
+        source.pos++;
+    }
+
+    int count = -1;
+
+    (void)d_internal_scan_call(&source,
+                               "%*1lc%n",
+                               &count);
+
+    return ( (count > 0) &&
+             ((size_t)count == step) );
+}
+
+/**
+ * @brief Says whether a %c or %lc that the library took met the end of input
+ *        before its width.
+ *
+ * @param[in] _src    the source; a stream has been read past the field.
+ * @param[in] _spec   the specification.
+ * @param[in] _field  the field's first byte in a string, or NULL for a stream.
+ * @param[in] _bytes  the bytes the field had.
+ * @return 1 when the field is short of its width, 0 when it has all of it.
+ *
+ * %c takes exactly its width (C11 7.21.6.2p12), but glibc's stops short at the
+ * end of input and reports success. A character has a byte at least, so fewer
+ * bytes than the width are too few whatever the width counts, and a narrow
+ * one's are its characters. A wide one with more can still be short of
+ * characters. On a stream the end-of-file indicator tells: only a field that
+ * lacks some reads on to the end. In a string the field has to end where the
+ * text does, and its characters are counted, unless the library counts the
+ * width in bytes, when the field has all of it.
+ */
+static
+int
+d_internal_scan_is_short(
+    const struct dj_dio_scan_source* _src,
+    const struct dj_dio_scan_spec*   _spec,
+    const char*                      _field,
+    size_t                           _bytes
+)
+{
+    const size_t width = (_spec->width) ? _spec->width : 1;
+
+    // fewer bytes than characters asked for
+    if (_bytes < width)
+    {
+        return 1;
+    }
+
+    // a narrow field is all there
+    if (_spec->length != D_DIO_SCAN_LEN_L)
+    {
+        return 0;
+    }
+
+    // a wide one on a stream
+    if (!_field)
+    {
+        return (feof(_src->stream) != 0);
+    }
+
+    return ( (_field[_bytes] == '\0')                      &&
+             (d_internal_scan_wide_count(_field,
+                                         _bytes) < width)  &&
+             (d_internal_scan_width_is_chars(_field,
+                                             _bytes)) );
 }
 
 /**
@@ -981,7 +1096,7 @@ d_dio_scan_too_small(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_text_measured(
+d_internal_scan_text_measured(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
     void*                          _target,
@@ -989,10 +1104,10 @@ d_dio_scan_text_measured(
 )
 {
     struct dj_dio_scan_fmt fmt    = { {0}, NULL };
-    const char*            format = d_dio_scan_format(&fmt,
-                                                      _spec,
-                                                      1,
-                                                      _spec->width);
+    const char*            format = d_internal_scan_format(&fmt,
+                                                           _spec,
+                                                           1,
+                                                           _spec->width);
 
     // the heap refused a long scanset
     if (!format)
@@ -1001,11 +1116,11 @@ d_dio_scan_text_measured(
     }
 
     int       count    = -1;
-    const int returned = d_dio_scan_call(_src,
-                                         format,
-                                         &count);
+    const int returned = d_internal_scan_call(_src,
+                                              format,
+                                              &count);
 
-    d_dio_scan_fmt_free(&fmt);
+    d_internal_scan_fmt_free(&fmt);
 
     // the field itself fails: as the plain conversion would, except that
     // %lc, which matches any character, fails only at the end of input or
@@ -1017,24 +1132,34 @@ d_dio_scan_text_measured(
                                         : D_DIO_SCAN_MATCH;
     }
 
-    const size_t chars  = d_dio_scan_wide_count(_src->text + _src->pos,
-                                                (size_t)count);
+    const size_t chars  = d_internal_scan_wide_count(_src->text + _src->pos,
+                                                     (size_t)count);
     const size_t needed = (_spec->conv == 'c') ? chars : chars + 1;
 
     // an unconvertible field, or one the buffer cannot hold
     if ( (chars == (size_t)-1) ||
          (_size < needed) )
     {
-        return d_dio_scan_too_small(_src,
-                                    _spec,
-                                    _target,
-                                    _size);
+        return d_internal_scan_too_small(_src,
+                                         _spec,
+                                         _target,
+                                         _size);
     }
 
-    return d_dio_scan_target_text(_src,
-                                  _spec,
-                                  _target,
-                                  _spec->width);
+    // %lc that the text ended before its width: an input failure, as %c's is
+    if ( (_spec->conv == 'c') &&
+         (d_internal_scan_is_short(_src,
+                                   _spec,
+                                   _src->text + _src->pos,
+                                   (size_t)count)) )
+    {
+        return D_DIO_SCAN_INPUT;
+    }
+
+    return d_internal_scan_target_text(_src,
+                                       _spec,
+                                       _target,
+                                       _spec->width);
 }
 
 /**
@@ -1052,7 +1177,7 @@ d_dio_scan_text_measured(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_char_bounded(
+d_internal_scan_char_bounded(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
     void*                          _target,
@@ -1065,16 +1190,17 @@ d_dio_scan_char_bounded(
     // too small for the field
     if (_size < width)
     {
-        return d_dio_scan_too_small(_src,
-                                    _spec,
-                                    _target,
-                                    _size);
+        return d_internal_scan_too_small(_src,
+                                         _spec,
+                                         _target,
+                                         _size);
     }
 
-    const enum dj_dio_scan_step step = d_dio_scan_target_text(_src,
-                                                              _spec,
-                                                              _target,
-                                                              _spec->width);
+    const enum dj_dio_scan_step step =
+        d_internal_scan_target_text(_src,
+                                    _spec,
+                                    _target,
+                                    _spec->width);
 
     // %c matches any character, so it fails only at the end of input,
     // on a read error or, for %lc, on an encoding error: input failures
@@ -1084,12 +1210,13 @@ d_dio_scan_char_bounded(
         return D_DIO_SCAN_INPUT;
     }
 
-    // %c takes exactly its width (p12), but glibc's stops short at the
-    // end of input and reports success; a narrow field's count is its
-    // length, so the short one is the input failure it is
-    return ( (step == D_DIO_SCAN_OK)              &&
-             (_spec->length != D_DIO_SCAN_LEN_L)  &&
-             (_src->consumed - before < width) )
+    // the library took fewer than the width and said nothing: the input
+    // failure it is. No wide one comes here from a string
+    return ( (step == D_DIO_SCAN_OK) &&
+             (d_internal_scan_is_short(_src,
+                                       _spec,
+                                       NULL,
+                                       _src->consumed - before)) )
          ? D_DIO_SCAN_INPUT
          : step;
 }
@@ -1106,16 +1233,16 @@ d_dio_scan_char_bounded(
  *         longer than the buffer.
  *
  * Narrow conversions always come here; wide ones on a stream. %c goes to
- * d_dio_scan_char_bounded. A string conversion is read with the width capped at
- * the buffer's size less one, so it cannot overrun; if the cap, not the
- * caller's width, ended the field and the field goes on, the field was too
- * long, and that is a matching failure, not a truncation. Exact for narrow
- * conversions; for a wide one on a stream, exact where the library counts
- * widths in characters, as glibc does.
+ * d_internal_scan_char_bounded. A string conversion is read with the width
+ * capped at the buffer's size less one, so it cannot overrun; if the cap, not
+ * the caller's width, ended the field and the field goes on, the field was
+ * too long, and that is a matching failure, not a truncation. Exact for
+ * narrow conversions; for a wide one on a stream, exact where the library
+ * counts widths in characters, as glibc does.
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_text_bounded(
+d_internal_scan_text_bounded(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
     void*                          _target,
@@ -1124,26 +1251,26 @@ d_dio_scan_text_bounded(
 {
     if (_spec->conv == 'c')
     {
-        return d_dio_scan_char_bounded(_src,
-                                       _spec,
-                                       _target,
-                                       _size);
+        return d_internal_scan_char_bounded(_src,
+                                            _spec,
+                                            _target,
+                                            _size);
     }
 
     // %s skips white space before its field; skip it here, so a peek sees
     // the field's first character
     if (_spec->conv == 's')
     {
-        d_dio_scan_skip_space(_src);
+        d_internal_scan_skip_space(_src);
     }
 
     // no room for a character and the terminator
     if (_size < 2)
     {
-        return d_dio_scan_too_small(_src,
-                                    _spec,
-                                    _target,
-                                    _size);
+        return d_internal_scan_too_small(_src,
+                                         _spec,
+                                         _target,
+                                         _size);
     }
 
     // capped one below INT_MAX: a buffer of 2 GiB or more would otherwise
@@ -1156,10 +1283,10 @@ d_dio_scan_text_bounded(
     const int    capped = ( (_spec->width == 0) ||
                             (_spec->width > cap) );
     const enum dj_dio_scan_step step =
-        d_dio_scan_target_text(_src,
-                               _spec,
-                               _target,
-                               capped ? cap : _spec->width);
+        d_internal_scan_target_text(_src,
+                                    _spec,
+                                    _target,
+                                    capped ? cap : _spec->width);
 
     // a field the cap did not end, or one that did not match at all
     if ( (step != D_DIO_SCAN_OK) ||
@@ -1169,18 +1296,18 @@ d_dio_scan_text_bounded(
     }
 
     // the cap ended it: does the field go on?
-    const int next = (_spec->conv == 's') ? d_dio_scan_peek(_src)
-                                          : d_dio_scan_in_set(_src,
-                                                              _spec);
+    const int next = (_spec->conv == 's') ? d_internal_scan_peek(_src)
+                                          : d_internal_scan_in_set(_src,
+                                                                   _spec);
     const int more = (_spec->conv == 's')
                    ? ( (next != EOF) &&
                        (!isspace(next)) )
                    : (next == 1);
 
-    return more ? d_dio_scan_too_small(_src,
-                                       _spec,
-                                       _target,
-                                       _size)
+    return more ? d_internal_scan_too_small(_src,
+                                            _spec,
+                                            _target,
+                                            _size)
                 : D_DIO_SCAN_OK;
 }
 
@@ -1197,11 +1324,11 @@ d_dio_scan_text_bounded(
  *
  * Each takes its buffer, then the buffer's size in elements, as a size_t (Annex
  * K's rsize_t); a suppressed one takes neither. A wide one on a string goes to
- * d_dio_scan_text_measured, the rest to d_dio_scan_text_bounded.
+ * d_internal_scan_text_measured, the rest to d_internal_scan_text_bounded.
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_text(
+d_internal_scan_text(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
     va_list*                       _args
@@ -1211,10 +1338,10 @@ d_dio_scan_text(
     if (_spec->suppress)
     {
         struct dj_dio_scan_fmt fmt    = { {0}, NULL };
-        const char*            format = d_dio_scan_format(&fmt,
-                                                          _spec,
-                                                          1,
-                                                          _spec->width);
+        const char*            format = d_internal_scan_format(&fmt,
+                                                               _spec,
+                                                               1,
+                                                               _spec->width);
 
         // the heap refused a long scanset
         if (!format)
@@ -1222,10 +1349,26 @@ d_dio_scan_text(
             return D_DIO_SCAN_VIOLATION;
         }
 
-        const enum dj_dio_scan_step step = d_dio_scan_run(_src,
-                                                         format);
+        const char*  field  = (_src->stream) ? NULL
+                                             : _src->text + _src->pos;
+        const size_t before = _src->consumed;
+        const enum dj_dio_scan_step step = d_internal_scan_run(_src,
+                                                               format);
 
-        d_dio_scan_fmt_free(&fmt);
+        d_internal_scan_fmt_free(&fmt);
+
+        // %c takes its whole width whether or not it is kept, and matches any
+        // character: refused or short, it met the end of input
+        if ( (_spec->conv == 'c') &&
+             ( (step == D_DIO_SCAN_MATCH)  ||
+               ( (step == D_DIO_SCAN_OK) &&
+                 (d_internal_scan_is_short(_src,
+                                           _spec,
+                                           field,
+                                           _src->consumed - before)) ) ) )
+        {
+            return D_DIO_SCAN_INPUT;
+        }
 
         return step;
     }
@@ -1246,14 +1389,14 @@ d_dio_scan_text(
 
     return ( (_spec->length == D_DIO_SCAN_LEN_L) &&
              (!_src->stream) )
-         ? d_dio_scan_text_measured(_src,
-                                    _spec,
-                                    target,
-                                    size)
-         : d_dio_scan_text_bounded(_src,
-                                   _spec,
-                                   target,
-                                   size);
+         ? d_internal_scan_text_measured(_src,
+                                         _spec,
+                                         target,
+                                         size)
+         : d_internal_scan_text_bounded(_src,
+                                        _spec,
+                                        target,
+                                        size);
 }
 
 /**
@@ -1267,15 +1410,15 @@ d_dio_scan_text(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_literal(
+d_internal_scan_literal(
     struct dj_dio_scan_source* _src,
     const char*                _text,
     size_t                     _n
 )
 {
     struct dj_dio_scan_fmt fmt    = { {0}, NULL };
-    char*                  format = d_dio_scan_fmt_buffer(&fmt,
-                                                          _n + 3);
+    char*                  format = d_internal_scan_fmt_buffer(&fmt,
+                                                               _n + 3);
 
     // the heap refused a long literal
     if (!format)
@@ -1290,10 +1433,10 @@ d_dio_scan_literal(
            "%n",
            3);
 
-    const enum dj_dio_scan_step step = d_dio_scan_run(_src,
-                                                     format);
+    const enum dj_dio_scan_step step = d_internal_scan_run(_src,
+                                                           format);
 
-    d_dio_scan_fmt_free(&fmt);
+    d_internal_scan_fmt_free(&fmt);
 
     return step;
 }
@@ -1307,32 +1450,33 @@ d_dio_scan_literal(
  *                       the conversion is suppressed.
  * @return the step the conversion came to.
  *
- * A suppressed one stores nothing but its %n; the rest go to d_dio_scan_value.
+ * A suppressed one stores nothing but its %n; the rest go to
+ * d_internal_scan_value.
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_number(
+d_internal_scan_number(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
     va_list*                       _args
 )
 {
     struct dj_dio_scan_fmt fmt    = { {0}, NULL };
-    const char*            format = d_dio_scan_format(&fmt,
-                                                      _spec,
-                                                      _spec->suppress,
-                                                      _spec->width);
+    const char*            format = d_internal_scan_format(&fmt,
+                                                           _spec,
+                                                           _spec->suppress,
+                                                           _spec->width);
 
     // a numeric format has no scanset, so the local buffer always holds it
     const enum dj_dio_scan_step step = (_spec->suppress)
-                                     ? d_dio_scan_run(_src,
-                                                      format)
-                                     : d_dio_scan_value(_src,
-                                                        _spec,
-                                                        format,
-                                                        _args);
+                                     ? d_internal_scan_run(_src,
+                                                           format)
+                                     : d_internal_scan_value(_src,
+                                                             _spec,
+                                                             format,
+                                                             _args);
 
-    d_dio_scan_fmt_free(&fmt);
+    d_internal_scan_fmt_free(&fmt);
 
     return step;
 }
@@ -1354,7 +1498,7 @@ d_dio_scan_number(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_conversion(
+d_internal_scan_conversion(
     struct dj_dio_scan_source*     _src,
     const struct dj_dio_scan_spec* _spec,
     va_list*                       _args,
@@ -1364,26 +1508,26 @@ d_dio_scan_conversion(
 {
     if (_spec->conv == '%')
     {
-        return d_dio_scan_run(_src,
-                              "%%%n");
+        return d_internal_scan_run(_src,
+                                   "%%%n");
     }
 
     if (_spec->conv == 'n')
     {
-        return d_dio_scan_count(_src,
-                                _spec,
-                                _args);
+        return d_internal_scan_count(_src,
+                                     _spec,
+                                     _args);
     }
 
     // a text conversion takes a buffer and its size; the rest, one target
     const int                   text = (strchr("cs[",
                                                _spec->conv) != NULL);
-    const enum dj_dio_scan_step step = (text) ? d_dio_scan_text(_src,
-                                                                _spec,
-                                                                _args)
-                                              : d_dio_scan_number(_src,
-                                                                  _spec,
-                                                                  _args);
+    const enum dj_dio_scan_step step = (text) ? d_internal_scan_text(_src,
+                                                                     _spec,
+                                                                     _args)
+                                              : d_internal_scan_number(_src,
+                                                                       _spec,
+                                                                       _args);
 
     // a conversion that matched
     if (step == D_DIO_SCAN_OK)
@@ -1412,7 +1556,7 @@ d_dio_scan_conversion(
  */
 static
 enum dj_dio_scan_step
-d_dio_scan_directive(
+d_internal_scan_directive(
     struct dj_dio_scan_source* _src,
     const char**               _f,
     va_list*                   _args,
@@ -1431,7 +1575,7 @@ d_dio_scan_directive(
         }
 
         *_f = f;
-        d_dio_scan_skip_space(_src);
+        d_internal_scan_skip_space(_src);
 
         return D_DIO_SCAN_OK;
     }
@@ -1446,17 +1590,17 @@ d_dio_scan_directive(
             f++;
         }
 
-        const enum dj_dio_scan_step step = d_dio_scan_literal(_src,
-                                                             *_f,
-                                                             (size_t)(f - *_f));
+        const enum dj_dio_scan_step step = d_internal_scan_literal(_src,
+                                                                   *_f,
+                                                                   (size_t)(f - *_f));
         *_f = f;
 
         return step;
     }
 
     struct dj_dio_scan_spec spec = {0};
-    const char*             next = d_dio_scan_parse(f,
-                                                    &spec);
+    const char*             next = d_internal_scan_parse(f,
+                                                         &spec);
 
     // a specification the standard leaves undefined: refused as a constraint
     if (!next)
@@ -1466,11 +1610,11 @@ d_dio_scan_directive(
 
     *_f = next;
 
-    return d_dio_scan_conversion(_src,
-                                 &spec,
-                                 _args,
-                                 _assigned,
-                                 _converted);
+    return d_internal_scan_conversion(_src,
+                                      &spec,
+                                      _args,
+                                      _assigned,
+                                      _converted);
 }
 
 /**
@@ -1488,7 +1632,7 @@ d_dio_scan_directive(
  */
 static
 int
-d_dio_scan_engine(
+d_internal_scan_engine(
     struct dj_dio_scan_source* _src,
     const char*                _format,
     va_list                    _argptr
@@ -1510,11 +1654,11 @@ d_dio_scan_engine(
     while ( (*f != '\0') &&
             (!done) )
     {
-        switch (d_dio_scan_directive(_src,
-                                     &f,
-                                     &args,
-                                     &assigned,
-                                     &converted))
+        switch (d_internal_scan_directive(_src,
+                                          &f,
+                                          &args,
+                                          &assigned,
+                                          &converted))
         {
             case D_DIO_SCAN_VIOLATION:
                 result = EOF;
@@ -1622,14 +1766,14 @@ d_vsscanf_s(
 
     struct dj_dio_scan_source src = { _buffer, 0, NULL, 0 };
 
-    return d_dio_scan_engine(&src,
-                             _format,
-                             _argptr);
+    return d_internal_scan_engine(&src,
+                                  _format,
+                                  _argptr);
 }
 
 /*
 d_fscanf
-  Collects the variadic arguments and calls vfscanf.
+  Collects the variadic arguments and calls vfscanf, after its fault point.
 */
 int
 d_fscanf(
@@ -1638,6 +1782,23 @@ d_fscanf(
     ...
 )
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            _stream,
+                                            NULL);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return EOF;
+    }
+
     va_list args;
 
     va_start(args,
@@ -1654,8 +1815,8 @@ d_fscanf(
 
 /*
 d_fscanf_s
-  The engine over a stream; a null stream or format is refused as at
-d_vsscanf_s.
+  The engine over a stream, after its fault point; a null stream or format is
+refused as at d_vsscanf_s.
 */
 int
 d_fscanf_s(
@@ -1671,15 +1832,32 @@ d_fscanf_s(
         return EOF;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            _stream,
+                                            NULL);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return EOF;
+    }
+
     va_list args;
 
     va_start(args,
              _format);
 
     struct dj_dio_scan_source src    = { NULL, 0, _stream, 0 };
-    const int                result = d_dio_scan_engine(&src,
-                                                        _format,
-                                                        args);
+    const int                result = d_internal_scan_engine(&src,
+                                                             _format,
+                                                             args);
 
     va_end(args);
 
@@ -1941,7 +2119,8 @@ d_asprintf(
 
 /*
 d_gets_s
-  gets_s, where the C library has it (D_INTERNAL_DIO_HAS_GETS_S).
+  gets_s, where the C library has it (D_INTERNAL_DIO_HAS_GETS_S), after its
+fault point.
 */
 char*
 d_gets_s(
@@ -1956,6 +2135,23 @@ d_gets_s(
         return NULL;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            stdin,
+                                            NULL);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return NULL;
+    }
+
     char* result = gets_s(_buffer,
                           _size);
 
@@ -1966,9 +2162,10 @@ d_gets_s(
 
 /*
 d_gets_s
-  Fallback: fgets from stdin, with the trailing newline stripped. Unlike
-gets_s, a line longer than the buffer is not an error: its first part is
-returned and the rest stays in stdin. _size is narrowed to int for fgets.
+  Fallback: fgets from stdin, after its fault point, with the trailing newline
+stripped. Unlike gets_s, a line longer than the buffer is not an error: its
+first part is returned and the rest stays in stdin. _size is narrowed to int
+for fgets.
 */
 char*
 d_gets_s(
@@ -1980,6 +2177,23 @@ d_gets_s(
     if ( (!_buffer) ||
          (_size == 0) )
     {
+        return NULL;
+    }
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_READ,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            stdin,
+                                            NULL);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
         return NULL;
     }
 
@@ -2007,7 +2221,9 @@ d_gets_s(
 
 /*
 d_fputs
-  Delegates to fputs.
+  Delegates to fputs, after its fault point: a fault fails it before it
+writes, and a short write writes the part allowed and then fails as a full
+disk does.
 */
 int
 d_fputs(
@@ -2015,13 +2231,47 @@ d_fputs(
     FILE*       _stream
 )
 {
+#if D_IO_HAS_FAULTS
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const size_t length  = (_str) ? strlen(_str) : 0u;
+    size_t       allowed = length;
+    const int    fault   = d_io_fault_ask(D_IO_OP_WRITE,
+                                          NULL,
+                                          NULL,
+                                          -1,
+                                          _stream,
+                                          &allowed);
+
+    // a test's fault point: the write fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return EOF;
+    }
+
+    // a short write: the part allowed, then the disk is full
+    if (allowed < length)
+    {
+        (void)fwrite(_str,
+                     1,
+                     allowed,
+                     _stream);
+        errno = ENOSPC;
+
+        return EOF;
+    }
+#endif  // D_IO_HAS_FAULTS
+
     return fputs(_str,
                  _stream);
 }
 
 /*
 d_fgets
-  Delegates to fgets.
+  Delegates to fgets, after its fault point: a fault fails it before it reads,
+and a short read reads no more than the hook allows, one character at least.
 */
 char*
 d_fgets(
@@ -2030,6 +2280,35 @@ d_fgets(
     FILE* _stream
 )
 {
+#if D_IO_HAS_FAULTS
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    const size_t room    = (_num > 1) ? (size_t)(_num - 1) : 0u;
+    size_t       allowed = room;
+    const int    fault   = d_io_fault_ask(D_IO_OP_READ,
+                                          NULL,
+                                          NULL,
+                                          -1,
+                                          _stream,
+                                          &allowed);
+
+    // a test's fault point: the read fails before it starts
+    if (fault != 0)
+    {
+        errno = fault;
+
+        return NULL;
+    }
+
+    // a short read: no more than allowed, and something
+    if (allowed < room)
+    {
+        return fgets(_str,
+                     (int)((allowed > 0u) ? allowed : 1u) + 1,
+                     _stream);
+    }
+#endif  // D_IO_HAS_FAULTS
+
     return fgets(_str,
                  _num,
                  _stream);
@@ -2086,4 +2365,370 @@ d_clearerr(
     clearerr(_stream);
 
     return;
+}
+
+// fault points
+#if D_IO_HAS_FAULTS
+    // dj_internal_io_fault_process
+    //   variable: the process's fault hook, which a thread without its own
+    // asks.
+    static const struct dj_io_fault_hook* dj_internal_io_fault_process = NULL;
+
+    #if D_THREAD_LOCAL_AVAILABLE
+        // dj_internal_io_fault_thread
+        //   variable: the calling thread's own fault hook.
+        static D_THREAD_LOCAL const struct dj_io_fault_hook*
+            dj_internal_io_fault_thread = NULL;
+
+        // dj_internal_io_fault_marks
+        //   variable: how many of djinterp's I/O calls are under way on the
+        // calling thread.
+        static D_THREAD_LOCAL int dj_internal_io_fault_marks = 0;
+
+        // dj_internal_io_fault_quiet
+        //   variable: how many quiet stretches are under way on the calling
+        // thread (d_io_fault_quiet).
+        static D_THREAD_LOCAL int dj_internal_io_fault_quiet = 0;
+    #else
+        static int dj_internal_io_fault_marks = 0;
+        static int dj_internal_io_fault_quiet = 0;
+    #endif  // D_THREAD_LOCAL_AVAILABLE
+#endif  // D_IO_HAS_FAULTS
+
+// dj_internal_io_op_names
+//   variable: each operation's name, in D_IO_OP_* order.
+static const char* const dj_internal_io_op_names[D_IO_OP_COUNT] =
+{
+    "open",
+    "close",
+    "read",
+    "write",
+    "seek",
+    "sync",
+    "stat",
+    "rename",
+    "remove",
+    "mkdir",
+    "rmdir",
+    "link",
+    "lock",
+    "truncate",
+    "chmod",
+    "copy",
+    "temp",
+    "dup",
+    "chdir",
+    "space",
+    "pipe"
+};
+
+/*
+d_io_fault_set
+  The thread's own where the compiler has thread-local storage, else the
+process's.
+*/
+const struct dj_io_fault_hook*
+d_io_fault_set(
+    const struct dj_io_fault_hook* _hook
+)
+{
+#if ( (D_IO_HAS_FAULTS) &&                                                     \
+      (D_THREAD_LOCAL_AVAILABLE) )
+    const struct dj_io_fault_hook* const was = dj_internal_io_fault_thread;
+
+    dj_internal_io_fault_thread = _hook;
+
+    return was;
+#else
+    return d_io_fault_set_process(_hook);
+#endif
+}
+
+/*
+d_io_fault_set_process
+  A plain variable: set it while no other thread does I/O.
+*/
+const struct dj_io_fault_hook*
+d_io_fault_set_process(
+    const struct dj_io_fault_hook* _hook
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_io_fault_hook* const was = dj_internal_io_fault_process;
+
+    dj_internal_io_fault_process = _hook;
+
+    return was;
+#else
+    (void)_hook;
+
+    return NULL;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_fault_hook
+  The thread's own first, then the process's.
+*/
+const struct dj_io_fault_hook*
+d_io_fault_hook(void)
+{
+#if D_IO_HAS_FAULTS
+    #if D_THREAD_LOCAL_AVAILABLE
+        if (dj_internal_io_fault_thread)
+        {
+            return dj_internal_io_fault_thread;
+        }
+    #endif  // D_THREAD_LOCAL_AVAILABLE
+
+    return dj_internal_io_fault_process;
+#else
+    return NULL;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_fault_ask
+  The hook's answer, its count written back; while it decides, the calls it
+makes are marked as djinterp's, so that a wrapped C library does not ask it
+about them in turn.
+*/
+int
+d_io_fault_ask(
+    int         _op,
+    const char* _path,
+    const char* _target,
+    int         _fd,
+    const void* _stream,
+    size_t*     _size
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_io_fault_hook* const hook = d_io_fault_hook();
+    struct dj_io_fault_call              call;  // filled before it is read
+    int                                  error = 0;
+
+    // no hook, one that decides nothing, or a call that asked at its head
+    if ( (!hook)       ||
+         (!hook->ask)  ||
+         (dj_internal_io_fault_quiet > 0) )
+    {
+        return 0;
+    }
+
+    call.op     = _op;
+    call.path   = _path;
+    call.target = _target;
+    call.fd     = _fd;
+    call.stream = _stream;
+    call.size   = (_size) ? *_size : 0u;
+
+    dj_internal_io_fault_marks++;
+    error = hook->ask(hook->context,
+                      &call);
+    dj_internal_io_fault_marks--;
+
+    // a short read or write, never a longer one
+    if ( (_size)               &&
+         (call.size < *_size) )
+    {
+        *_size = call.size;
+    }
+
+    return error;
+#else
+    (void)_op;
+    (void)_path;
+    (void)_target;
+    (void)_fd;
+    (void)_stream;
+    (void)_size;
+
+    return 0;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_fault_opened
+  Told only where a hook listens.
+*/
+void
+d_io_fault_opened(
+    const char* _path,
+    int         _fd,
+    const void* _stream
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_io_fault_hook* const hook = d_io_fault_hook();
+    struct dj_io_fault_call              call;  // filled before it is read
+
+    // no hook, or one that does not listen
+    if ( (!hook) ||
+         (!hook->opened) )
+    {
+        return;
+    }
+
+    call.op     = D_IO_OP_OPEN;
+    call.path   = _path;
+    call.target = NULL;
+    call.fd     = _fd;
+    call.stream = _stream;
+    call.size   = 0u;
+
+    dj_internal_io_fault_marks++;
+    hook->opened(hook->context,
+                 &call);
+    dj_internal_io_fault_marks--;
+#else
+    (void)_path;
+    (void)_fd;
+    (void)_stream;
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_io_fault_closed
+  Told only where a hook listens.
+*/
+void
+d_io_fault_closed(
+    int         _fd,
+    const void* _stream
+)
+{
+#if D_IO_HAS_FAULTS
+    const struct dj_io_fault_hook* const hook = d_io_fault_hook();
+    struct dj_io_fault_call              call;  // filled before it is read
+
+    // no hook, or one that does not listen
+    if ( (!hook) ||
+         (!hook->closed) )
+    {
+        return;
+    }
+
+    call.op     = D_IO_OP_CLOSE;
+    call.path   = NULL;
+    call.target = NULL;
+    call.fd     = _fd;
+    call.stream = _stream;
+    call.size   = 0u;
+
+    dj_internal_io_fault_marks++;
+    hook->closed(hook->context,
+                 &call);
+    dj_internal_io_fault_marks--;
+#else
+    (void)_fd;
+    (void)_stream;
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_io_fault_quiet
+  A count, so stretches nest; never below 0.
+*/
+void
+d_io_fault_quiet(
+    int _on
+)
+{
+#if D_IO_HAS_FAULTS
+    if (_on)
+    {
+        dj_internal_io_fault_quiet++;
+    }
+    else if (dj_internal_io_fault_quiet > 0)
+    {
+        dj_internal_io_fault_quiet--;
+    }
+#else
+    (void)_on;
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_io_fault_enter
+  Marked only while a hook is set: with none, nothing asks, and the C
+library's wrappers need not be told.
+*/
+int
+d_io_fault_enter(void)
+{
+#if D_IO_HAS_FAULTS
+    // no hook: nothing to keep apart
+    if (!d_io_fault_hook())
+    {
+        return 0;
+    }
+
+    dj_internal_io_fault_marks++;
+
+    return 1;
+#else
+    return 0;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_fault_leave
+  Only what was marked.
+*/
+void
+d_io_fault_leave(
+    const int* _entered
+)
+{
+#if D_IO_HAS_FAULTS
+    if ( (_entered)   &&
+         (*_entered)  &&
+         (dj_internal_io_fault_marks > 0) )
+    {
+        dj_internal_io_fault_marks--;
+    }
+#else
+    (void)_entered;
+#endif  // D_IO_HAS_FAULTS
+
+    return;
+}
+
+/*
+d_io_fault_depth
+  The calling thread's marks.
+*/
+int
+d_io_fault_depth(void)
+{
+#if D_IO_HAS_FAULTS
+    return dj_internal_io_fault_marks;
+#else
+    return 0;
+#endif  // D_IO_HAS_FAULTS
+}
+
+/*
+d_io_op_name
+  The table's, in range.
+*/
+const char*
+d_io_op_name(
+    int _op
+)
+{
+    if ( (_op < 0) ||
+         (_op >= D_IO_OP_COUNT) )
+    {
+        return "unknown";
+    }
+
+    return dj_internal_io_op_names[_op];
 }

@@ -22,15 +22,15 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_TEXT_LINEUP_TESTS_H
 #define DJINTERP_TESTS_C_TEXT_LINEUP_TESTS_H 1
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals, d_strcontains
-#include "../../../../inc/djinterp/c/text/text_lineup.h"         // d_text_lineup
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strequals, d_strcontains
+#include "../../../../inc/djinterp/c/text/text_lineup.h"  // d_text_lineup
 
 
 /******************************************************************************

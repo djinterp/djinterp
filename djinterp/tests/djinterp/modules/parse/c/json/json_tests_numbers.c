@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_numbers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 
@@ -268,7 +268,7 @@ d_tests_json_numbers_limits(void)
           0u, 0u, 0u }
     };
     struct dj_parse_json_integer value = {0};
-    int32_t                      i32 = 0;
+    int32_t                      i32   = 0;
 
     // each case
     for (size_t i = 0u; i < (sizeof(cases) / sizeof(cases[0])); ++i)

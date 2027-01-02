@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/reduce/reduce_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -33,13 +33,12 @@ main()
     dt::DTestOptionSet opts = dt::default_test_options();
 
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
-    opts.set<dt::DTestOption::output_file>(
-        std::string("reduce_tests.pdf"));
+    opts.set<dt::DTestOption::output_file>(std::string("reduce_tests.pdf"));
 
     return dt::run_module(
-        tt::reduce_spec(),
-        "reduce.hpp unit tests",
-        "the drivers - the iteration half of the step/driver split: The "
-        "dual-domain design separates a...",
-        opts);
+               tt::reduce_spec(),
+               "reduce.hpp unit tests",
+               "the drivers - the iteration half of the step/driver split: The "
+               "dual-domain design separates a...",
+               opts);
 }

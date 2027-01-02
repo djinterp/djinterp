@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/render/c/scene2d_tests_cells.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./scene2d_tests.h"  // corresponding header
 
@@ -582,6 +582,8 @@ d_tests_scene2d_cells_words
   - letters half as wide as a cell take more room than they have: the next word
     goes along, or this one is cut with an ellipsis
   - a character two cells wide has both
+  - words, a mark and a box farther off than any number of cells are not drawn,
+    and what is on the paper is
 */
 bool
 d_tests_scene2d_cells_words(void)
@@ -592,6 +594,7 @@ d_tests_scene2d_cells_words(void)
     static const double NARROW[6][2] =
         { { 2.0, 4.0 }, { 12.0, 4.0 }, { 26.0, 5.0 }, { 32.0, 5.0 },
           { 2.0, 6.0 }, { 8.0, 6.0 } };
+    static const double OFF[4]       = { 1e300, -1e300, 1e12, -1e12 };
 
     d_cells2d_init(&cells);
     d_internal_tests_scene2d_begin(&scene);
@@ -682,6 +685,40 @@ d_tests_scene2d_cells_words(void)
     D_TEST_EXPECT(d_cells2d_at(&cells,
                                5u,
                                7u)->code == (uint32_t)'b');
+
+    d_internal_tests_scene2d_begin(&scene);
+
+    for (uint32_t at = 0u; at < 12u; ++at)
+    {
+        d_internal_tests_scene2d_word(&scene,
+                                      OFF[at % 4u],
+                                      3.0,
+                                      "off",
+                                      (enum dj_scene2d_anchor)(at / 4u));
+        d_scene2d_circle(&scene,
+                         OFF[at % 4u],
+                         50.0,
+                         4.0)->fill = d_tests_scene2d_paint(RED);
+        d_scene2d_rect(&scene,
+                       OFF[at % 4u],
+                       50.0,
+                       80.0,
+                       40.0,
+                       0.0)->fill = d_tests_scene2d_paint(RED);
+    }
+
+    d_internal_tests_scene2d_word(&scene,
+                                  2.0,
+                                  3.0,
+                                  "here",
+                                  D_SCENE2D_ANCHOR_START);
+    D_TEST_REQUIRE(d_internal_tests_scene2d_cells(&scene,
+                                                  &cells));
+    D_TEST_EXPECT(d_internal_tests_scene2d_says(&cells,
+                                                0u,
+                                                3u,
+                                                "  here                        "
+                                                "          "));
     d_cells2d_release(&cells);
 
     return true;

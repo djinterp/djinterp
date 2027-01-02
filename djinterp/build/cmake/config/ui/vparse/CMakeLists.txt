@@ -33,7 +33,7 @@
 # path:      /build/cmake/config/ui/vparse/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.26
-#                                                            revised: 2026.10.26
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.21)
 
@@ -112,7 +112,9 @@ add_library(vparse_workbench_imgui STATIC
     "${VPARSE_UI_SOURCE_DIR}/elements_imgui.cpp")
 add_library(vparse::workbench_imgui ALIAS vparse_workbench_imgui)
 
-target_link_libraries(vparse_workbench_imgui PUBLIC vparse::workbench_face)
+target_link_libraries(vparse_workbench_imgui PUBLIC
+    vparse::workbench_face
+    uxoxo::imgui_platform)
 vparse_ui_use_uxoxo(vparse_workbench_imgui)
 vparse_apply_compiler_defaults(vparse_workbench_imgui OWN
     CXX_STANDARD ${UXOXO_CXX_STANDARD})

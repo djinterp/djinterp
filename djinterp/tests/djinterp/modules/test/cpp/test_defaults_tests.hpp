@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_TESTS_
@@ -210,6 +210,12 @@ bool tests_life_streams();
 bool tests_life_memory();
 bool tests_life_registered();
 bool tests_life_parse();
+bool tests_life_loop();
+bool tests_life_shard();
+bool tests_life_typed();
+bool tests_life_clock();
+bool tests_life_faults();
+bool tests_life_child();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -473,6 +479,24 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_parse",
                       "the lifecycle's flags reach the set; an unbuilt mode "
                       "is refused", &tests_life_parse },
+                    { "tests_life_loop",
+                      "marks, the slowest, focus and a watch, as the C "
+                      "face's", &tests_life_loop },
+                    { "tests_life_shard",
+                      "shards and lists, as JSON too, as the C face's",
+                      &tests_life_shard },
+                    { "tests_life_typed",
+                      "typed tests' cases and contracts' blocks, as the C "
+                      "face's", &tests_life_typed },
+                    { "tests_life_clock",
+                      "a test's clock, by its tag and the options, as the C "
+                      "face's", &tests_life_clock },
+                    { "tests_life_faults",
+                      "a test's faults, the thread's or by its tag the "
+                      "process's, as the C face's", &tests_life_faults },
+                    { "tests_life_child",
+                      "how a test's child starts, by the option, as the C "
+                      "face's", &tests_life_child },
                 }
             },
         }

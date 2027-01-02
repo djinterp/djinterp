@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -52,20 +52,25 @@
  * @return the driver's code for it, packed.
  */
 static
-int d_internal_mongodb_no_transaction(
+int
+d_internal_mongodb_no_transaction(
     struct dj_mongodb* _db
 )
 {
     bson_error_t error;
 
-    memset(&error, 0, sizeof(error));
+    memset(&error,
+           0,
+           sizeof(error));
     error.domain = MONGOC_ERROR_TRANSACTION;
     error.code   = MONGOC_ERROR_TRANSACTION_INVALID_STATE;
     bson_strncpy(error.message,
                  "No transaction started",
                  sizeof(error.message));
 
-    return d_internal_mongodb_fail(_db, &error, NULL);
+    return d_internal_mongodb_fail(_db,
+                                   &error,
+                                   NULL);
 }
 
 /**
@@ -78,7 +83,8 @@ int d_internal_mongodb_no_transaction(
  *         milliseconds.
  */
 static
-int d_internal_mongodb_commit_time(
+int
+d_internal_mongodb_commit_time(
     struct dj_mongodb*        _db,
     const bson_iter_t*        _field,
     mongoc_transaction_opt_t* _opts
@@ -97,7 +103,8 @@ int d_internal_mongodb_commit_time(
                                          "milliseconds");
     }
 
-    mongoc_transaction_opts_set_max_commit_time_ms(_opts, value);
+    mongoc_transaction_opts_set_max_commit_time_ms(_opts,
+                                                   value);
 
     return 0;
 }
@@ -115,7 +122,8 @@ int d_internal_mongodb_commit_time(
  * them, and copied into the options, which own their copies.
  */
 static
-int d_internal_mongodb_transaction_option(
+int
+d_internal_mongodb_transaction_option(
     struct dj_mongodb*        _db,
     const bson_iter_t*        _field,
     mongoc_transaction_opt_t* _opts
@@ -128,19 +136,26 @@ int d_internal_mongodb_transaction_option(
     mongoc_read_prefs_t*    prefs     = NULL;
     int                     result    = 0;
     const bool              is_document =
-        d_internal_mongodb_field_document(_field, &document);
+        d_internal_mongodb_field_document(_field,
+                                          &document);
 
     // maxCommitTimeMS: a count of milliseconds
-    if (strcmp(key, "maxCommitTimeMS") == 0)
+    if (strcmp(key,
+               "maxCommitTimeMS") == 0)
     {
-        return d_internal_mongodb_commit_time(_db, _field, _opts);
+        return d_internal_mongodb_commit_time(_db,
+                                              _field,
+                                              _opts);
     }
 
     // the concerns and the preference: documents
     if ( (!is_document) ||
-         ( (strcmp(key, "readConcern") != 0)   &&
-           (strcmp(key, "writeConcern") != 0)  &&
-           (strcmp(key, "readPreference") != 0) ) )
+         ( (strcmp(key,
+                   "readConcern") != 0)   &&
+           (strcmp(key,
+                   "writeConcern") != 0)  &&
+           (strcmp(key,
+                   "readPreference") != 0) ) )
     {
         return d_internal_mongodb_answer(_db,
                                          D_DB_INVALID_ARGUMENT,
@@ -151,18 +166,28 @@ int d_internal_mongodb_transaction_option(
 
     if (key[0] == 'w')
     {
-        result = d_internal_mongodb_write_concern(_db, &document, &write);
-        mongoc_transaction_opts_set_write_concern(_opts, write);
+        result = d_internal_mongodb_write_concern(_db,
+                                                  &document,
+                                                  &write);
+        mongoc_transaction_opts_set_write_concern(_opts,
+                                                  write);
     }
-    else if (strcmp(key, "readConcern") == 0)
+    else if (strcmp(key,
+                    "readConcern") == 0)
     {
-        result = d_internal_mongodb_read_concern(_db, &document, &read);
-        mongoc_transaction_opts_set_read_concern(_opts, read);
+        result = d_internal_mongodb_read_concern(_db,
+                                                 &document,
+                                                 &read);
+        mongoc_transaction_opts_set_read_concern(_opts,
+                                                 read);
     }
     else
     {
-        result = d_internal_mongodb_read_prefs(_db, &document, &prefs);
-        mongoc_transaction_opts_set_read_prefs(_opts, prefs);
+        result = d_internal_mongodb_read_prefs(_db,
+                                               &document,
+                                               &prefs);
+        mongoc_transaction_opts_set_read_prefs(_opts,
+                                               prefs);
     }
 
     mongoc_read_prefs_destroy(prefs);
@@ -183,11 +208,13 @@ int d_internal_mongodb_transaction_option(
 d_mongodb_begin_transaction
   The handle's own concerns and preference, which the driver falls back to.
 */
-int d_mongodb_begin_transaction(
+int
+d_mongodb_begin_transaction(
     struct dj_mongodb* _db
 )
 {
-    return d_mongodb_begin_transaction_with(_db, NULL);
+    return d_mongodb_begin_transaction_with(_db,
+                                            NULL);
 }
 
 /**
@@ -199,7 +226,8 @@ int d_mongodb_begin_transaction(
  * @return 0, or the driver's failure, recorded.
  */
 static
-int d_internal_mongodb_open_transaction(
+int
+d_internal_mongodb_open_transaction(
     struct dj_mongodb*              _db,
     const mongoc_transaction_opt_t* _opts
 )
@@ -209,18 +237,26 @@ int d_internal_mongodb_open_transaction(
     // the session, at the first transaction
     if (!_db->session)
     {
-        _db->session = mongoc_client_start_session(_db->client, NULL, &error);
+        _db->session = mongoc_client_start_session(_db->client,
+                                                   NULL,
+                                                   &error);
 
         if (!_db->session)
         {
-            return d_internal_mongodb_fail(_db, &error, NULL);
+            return d_internal_mongodb_fail(_db,
+                                           &error,
+                                           NULL);
         }
     }
 
     // the transaction, numbered
-    if (!mongoc_client_session_start_transaction(_db->session, _opts, &error))
+    if (!mongoc_client_session_start_transaction(_db->session,
+                                                 _opts,
+                                                 &error))
     {
-        return d_internal_mongodb_fail(_db, &error, NULL);
+        return d_internal_mongodb_fail(_db,
+                                       &error,
+                                       NULL);
     }
 
     ++_db->transaction;
@@ -234,7 +270,8 @@ d_mongodb_begin_transaction_with
   What the options do not say falls back, in the driver, to the session's
 defaults, and then to the client's: the handle's.
 */
-int d_mongodb_begin_transaction_with(
+int
+d_mongodb_begin_transaction_with(
     struct dj_mongodb* _db,
     const char*        _options
 )
@@ -245,33 +282,42 @@ int d_mongodb_begin_transaction_with(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    if (!d_mongodb_supports(_db, D_MONGODB_FEATURE_TRANSACTIONS))
+    if (!d_mongodb_supports(_db,
+                            D_MONGODB_FEATURE_TRANSACTIONS))
     {
         return d_internal_mongodb_answer(_db,
                                          D_DB_UNSUPPORTED,
                                          "a transaction needs a replica set "
                                          "of MongoDB 4.0, a sharded cluster "
-                                         "of 4.2, or a load balancer");
+                                         "of 4.2, or a load balancer, and a "
+                                         "driver built with cryptography");
     }
 
     mongoc_transaction_opt_t* const opts = mongoc_transaction_opts_new();
     bson_t                          options;
     bson_iter_t                     field;
     int                             result =
-        d_internal_mongodb_read_document(_db, _options, false, &options);
+        d_internal_mongodb_read_document(_db,
+                                         _options,
+                                         false,
+                                         &options);
 
     // each option, to the driver's
     if ( (result == 0) &&
-         (bson_iter_init(&field, &options)) )
+         (bson_iter_init(&field,
+                         &options)) )
     {
         while ( (result == 0) &&
                 (bson_iter_next(&field)) )
         {
-            result = d_internal_mongodb_transaction_option(_db, &field, opts);
+            result = d_internal_mongodb_transaction_option(_db,
+                                                           &field,
+                                                           opts);
         }
     }
 
-    result = (result == 0) ? d_internal_mongodb_open_transaction(_db, opts)
+    result = (result == 0) ? d_internal_mongodb_open_transaction(_db,
+                                                                 opts)
                            : result;
 
     bson_destroy(&options);
@@ -288,7 +334,8 @@ d_mongodb_commit
 unknown; its reply carries the labels that say so. The transaction's
 cursors end after it, outside any transaction.
 */
-int d_mongodb_commit(
+int
+d_mongodb_commit(
     struct dj_mongodb* _db
 )
 {
@@ -312,7 +359,9 @@ int d_mongodb_commit(
                                                                  &reply,
                                                                  &error))
                            ? 0
-                           : d_internal_mongodb_fail(_db, &error, &reply);
+                           : d_internal_mongodb_fail(_db,
+                                                     &error,
+                                                     &reply);
 
     d_internal_mongodb_end_cursors(_db);
     _db->failed = false;
@@ -327,7 +376,8 @@ d_mongodb_rollback
 transaction the server already ended. The transaction's cursors end after
 it, outside any transaction.
 */
-int d_mongodb_rollback(
+int
+d_mongodb_rollback(
     struct dj_mongodb* _db
 )
 {
@@ -347,7 +397,9 @@ int d_mongodb_rollback(
     const int result = (mongoc_client_session_abort_transaction(_db->session,
                                                                 &error))
                            ? 0
-                           : d_internal_mongodb_fail(_db, &error, NULL);
+                           : d_internal_mongodb_fail(_db,
+                                                     &error,
+                                                     NULL);
 
     d_internal_mongodb_end_cursors(_db);
     _db->failed = false;
@@ -361,7 +413,8 @@ int d_mongodb_rollback(
 d_mongodb_in_transaction
   The driver's state: starting, or in progress.
 */
-bool d_mongodb_in_transaction(
+bool
+d_mongodb_in_transaction(
     const struct dj_mongodb* _db
 )
 {
@@ -375,7 +428,8 @@ d_mongodb_in_failed_transaction
   Open, and marked failed by a failure the server's transaction did not
 survive.
 */
-bool d_mongodb_in_failed_transaction(
+bool
+d_mongodb_in_failed_transaction(
     const struct dj_mongodb* _db
 )
 {
@@ -396,7 +450,8 @@ bool d_mongodb_in_failed_transaction(
 d_mongodb_begin_transaction
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_begin_transaction(
+int
+d_mongodb_begin_transaction(
     struct dj_mongodb* _db
 )
 {
@@ -409,7 +464,8 @@ int d_mongodb_begin_transaction(
 d_mongodb_begin_transaction_with
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_begin_transaction_with(
+int
+d_mongodb_begin_transaction_with(
     struct dj_mongodb* _db,
     const char*        _options
 )
@@ -424,7 +480,8 @@ int d_mongodb_begin_transaction_with(
 d_mongodb_commit
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_commit(
+int
+d_mongodb_commit(
     struct dj_mongodb* _db
 )
 {
@@ -437,7 +494,8 @@ int d_mongodb_commit(
 d_mongodb_rollback
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_rollback(
+int
+d_mongodb_rollback(
     struct dj_mongodb* _db
 )
 {
@@ -450,7 +508,8 @@ int d_mongodb_rollback(
 d_mongodb_in_transaction
   Without the driver, false.
 */
-bool d_mongodb_in_transaction(
+bool
+d_mongodb_in_transaction(
     const struct dj_mongodb* _db
 )
 {
@@ -463,7 +522,8 @@ bool d_mongodb_in_transaction(
 d_mongodb_in_failed_transaction
   Without the driver, false.
 */
-bool d_mongodb_in_failed_transaction(
+bool
+d_mongodb_in_failed_transaction(
     const struct dj_mongodb* _db
 )
 {

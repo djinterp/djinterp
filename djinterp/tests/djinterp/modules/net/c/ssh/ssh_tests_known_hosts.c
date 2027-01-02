@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_known_hosts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // std
@@ -24,9 +24,9 @@
 #include <string.h>   // memcmp, memcpy, memset, strcmp, strlen, strncmp, strstr
 // djinterp
 #include "../../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_close_fd
-#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"   // d_dir_entry_path
+#include "../../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_entry_path
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
-#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"   // d_file_remove
+#include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp, d_file_temp_create
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // d_ssh_known_hosts_*
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -136,7 +136,7 @@ d_tests_ssh_hosts_file(
     _path[0] = '\0';
 
     if ( (d_dir_temp(base,
-                     sizeof(base)) == NULL)  ||
+                     sizeof(base)) == NULL) ||
          (d_dir_entry_path(_path,
                            D_INTERNAL_TESTS_SSH_PATH_MAX,
                            base,
@@ -316,16 +316,15 @@ d_tests_ssh_known_hosts_names(
                                     ROWS[i].hosts,
                                     D_INTERNAL_TESTS_SSH_KEY_A);
 
-        result = D_TESTS_NET_ASSERT(
-                     (length > 0) &&
-                         d_tests_ssh_hosts_say(text,
-                                               (size_t)length,
-                                               ROWS[i].host,
-                                               ROWS[i].port,
-                                               ROWS[i].match),
-                     "known hosts' names",
-                     ROWS[i].hosts,
-                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(( (length > 0) &&
+                                      (d_tests_ssh_hosts_say(text,
+                                                             (size_t)length,
+                                                             ROWS[i].host,
+                                                             ROWS[i].port,
+                                                             ROWS[i].match)) ),
+                                    "known hosts' names",
+                                    ROWS[i].hosts,
+                                    _suite) && result;
     }
 
     return result;
@@ -547,15 +546,16 @@ d_tests_ssh_known_hosts_refusals(
         "", "a b", "a,b", "*", "h?st", "!host", "[host]", "a|b", "a#b",
         "@revoked", "caf\303\251"
     };
-    static const char        NONE[]   = "djinterp-no-such-directory/known_hosts";
+    static const char        NONE[]   =
+        "djinterp-no-such-directory/known_hosts";
     unsigned char            blob[1]  = { 0u };
-    char                     far[300] = { 0 };
+    char                     big[300] = { 0 };
     enum dj_ssh_host_match   match    = D_SSH_HOST_KNOWN;
     bool                     result   = true;
 
-    memset(far,
+    memset(big,
            'a',
-           sizeof(far) - 1u);
+           sizeof(big) - 1u);
 
     result = D_TESTS_NET_ASSERT(d_tests_ssh_hosts_answer(NONE,
                                                          "host.example",
@@ -565,10 +565,10 @@ d_tests_ssh_known_hosts_refusals(
                                 "a file that is not there records nothing",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 (d_tests_ssh_hosts_long(16384u,
-                                         D_SSH_OK)) &&
-                     (d_tests_ssh_hosts_long(16385u,
-                                             D_SSH_ERROR_KNOWN_HOSTS)),
+                 ( (d_tests_ssh_hosts_long(16384u,
+                                           D_SSH_OK)) &&
+                   (d_tests_ssh_hosts_long(16385u,
+                                           D_SSH_ERROR_KNOWN_HOSTS)) ),
                  "known hosts' refusals",
                  "a line of 16 KiB is read, and one longer is an error",
                  _suite) && result;
@@ -587,45 +587,45 @@ d_tests_ssh_known_hosts_refusals(
     }
 
     result = D_TESTS_NET_ASSERT(
-                 (d_tests_ssh_hosts_answer(NONE,
-                                           far,
-                                           22u,
-                                           D_SSH_ERROR_MALFORMED))             &&
-                     (d_tests_ssh_hosts_answer(NONE,
-                                               "h",
-                                               0u,
-                                               D_SSH_ERROR_INVALID_ARGUMENT))  &&
-                     (d_tests_ssh_hosts_answer(NONE,
-                                               "h",
-                                               65536u,
-                                               D_SSH_ERROR_INVALID_ARGUMENT))  &&
-                     (d_tests_ssh_hosts_answer(NULL,
-                                               "h",
-                                               22u,
-                                               D_SSH_ERROR_INVALID_ARGUMENT))  &&
-                     (d_tests_ssh_hosts_answer(NONE,
-                                               NULL,
-                                               22u,
-                                               D_SSH_ERROR_INVALID_ARGUMENT)),
+                 ( (d_tests_ssh_hosts_answer(NONE,
+                                             big,
+                                             22u,
+                                             D_SSH_ERROR_MALFORMED))         &&
+                   (d_tests_ssh_hosts_answer(NONE,
+                                             "h",
+                                             0u,
+                                             D_SSH_ERROR_INVALID_ARGUMENT))  &&
+                   (d_tests_ssh_hosts_answer(NONE,
+                                             "h",
+                                             65536u,
+                                             D_SSH_ERROR_INVALID_ARGUMENT))  &&
+                   (d_tests_ssh_hosts_answer(NULL,
+                                             "h",
+                                             22u,
+                                             D_SSH_ERROR_INVALID_ARGUMENT))  &&
+                   (d_tests_ssh_hosts_answer(NONE,
+                                             NULL,
+                                             22u,
+                                             D_SSH_ERROR_INVALID_ARGUMENT)) ),
                  "known hosts' refusals",
                  "too long a name, no such port, and no path or host",
                  _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 (d_ssh_known_hosts_check(NONE,
-                                          "h",
-                                          22u,
-                                          blob,
-                                          0u,
-                                          &match) ==
+                 ( (d_ssh_known_hosts_check(NONE,
+                                            "h",
+                                            22u,
+                                            blob,
+                                            0u,
+                                            &match) ==
                       D_SSH_ERROR_INVALID_ARGUMENT)  &&
-                     (match == D_SSH_HOST_UNKNOWN)   &&
-                     (d_ssh_known_hosts_check(NONE,
-                                              "h",
-                                              22u,
-                                              blob,
-                                              sizeof(blob),
-                                              NULL) ==
-                          D_SSH_ERROR_INVALID_ARGUMENT),
+                   (match == D_SSH_HOST_UNKNOWN)     &&
+                   (d_ssh_known_hosts_check(NONE,
+                                            "h",
+                                            22u,
+                                            blob,
+                                            sizeof(blob),
+                                            NULL) ==
+                        D_SSH_ERROR_INVALID_ARGUMENT) ),
                  "known hosts' refusals",
                  "an empty key, and nowhere to write the verdict",
                  _suite) && result;
@@ -704,29 +704,27 @@ d_tests_ssh_hosts_hashed(void)
 
     enum dj_ssh_host_match known = D_SSH_HOST_UNKNOWN;
     enum dj_ssh_host_match other = D_SSH_HOST_KNOWN;
-    bool                   held  = ( (d_ssh_known_hosts_add(
-                                          path,
-                                          "host.example",
-                                          2222u,
-                                          blob,
-                                          sizeof(blob),
-                                          true) == D_SSH_OK)      &&
-                                     (d_ssh_known_hosts_check(
-                                          path,
-                                          "host.example",
-                                          2222u,
-                                          blob,
-                                          sizeof(blob),
-                                          &known) == D_SSH_OK)    &&
-                                     (d_ssh_known_hosts_check(
-                                          path,
-                                          "host.example",
-                                          22u,
-                                          blob,
-                                          sizeof(blob),
-                                          &other) == D_SSH_OK)    &&
-                                     (known == D_SSH_HOST_KNOWN)  &&
-                                     (other == D_SSH_HOST_UNKNOWN) );
+    bool                   held  =
+        ( (d_ssh_known_hosts_add(path,
+                                 "host.example",
+                                 2222u,
+                                 blob,
+                                 sizeof(blob),
+                                 true) == D_SSH_OK)      &&
+          (d_ssh_known_hosts_check(path,
+                                   "host.example",
+                                   2222u,
+                                   blob,
+                                   sizeof(blob),
+                                   &known) == D_SSH_OK)  &&
+          (d_ssh_known_hosts_check(path,
+                                   "host.example",
+                                   22u,
+                                   blob,
+                                   sizeof(blob),
+                                   &other) == D_SSH_OK)  &&
+          (known == D_SSH_HOST_KNOWN)                    &&
+          (other == D_SSH_HOST_UNKNOWN) );
     FILE* const            stream = d_file_open_stream(path,
                                                        "rb");
     size_t                 got    = 0u;
@@ -777,69 +775,69 @@ d_tests_ssh_known_hosts_added(
     d_tests_ssh_key_blob(blob);
 
     result = D_TESTS_NET_ASSERT(
-                 (d_tests_ssh_hosts_added("",
-                                          "Host.Example",
-                                          22u,
-                                          "host.example "
-                                          D_INTERNAL_TESTS_SSH_KEY_A "\n"))  &&
-                     (d_tests_ssh_hosts_added("# mine\n",
-                                              "host.example",
-                                              2222u,
-                                              "# mine\n[host.example]:2222 "
-                                              D_INTERNAL_TESTS_SSH_KEY_A
-                                              "\n"))                         &&
-                     (d_tests_ssh_hosts_added("# mine",
-                                              "::1",
-                                              22u,
-                                              "# mine\n::1 "
-                                              D_INTERNAL_TESTS_SSH_KEY_A
-                                              "\n")),
-                 "a key recorded",
-                 "in clear, on a line of its own after what was there",
-                 _suite) && result;
+        ( (d_tests_ssh_hosts_added("",
+                                   "Host.Example",
+                                   22u,
+                                   "host.example "
+                                   D_INTERNAL_TESTS_SSH_KEY_A "\n"))  &&
+          (d_tests_ssh_hosts_added("# mine\n",
+                                   "host.example",
+                                   2222u,
+                                   "# mine\n[host.example]:2222 "
+                                   D_INTERNAL_TESTS_SSH_KEY_A
+                                   "\n"))                             &&
+          (d_tests_ssh_hosts_added("# mine",
+                                   "::1",
+                                   22u,
+                                   "# mine\n::1 "
+                                   D_INTERNAL_TESTS_SSH_KEY_A
+                                   "\n")) ),
+        "a key recorded",
+        "in clear, on a line of its own after what was there",
+        _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_ssh_hosts_hashed(),
                                 "a key recorded",
                                 "hashed, found again and not to be read",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 (d_ssh_known_hosts_add(NONE,
-                                        "host.example",
-                                        22u,
-                                        blob,
-                                        3u,
-                                        false) == D_SSH_ERROR_MALFORMED)      &&
-                     (d_ssh_known_hosts_add(NONE,
-                                            "host,example",
-                                            22u,
-                                            blob,
-                                            sizeof(blob),
-                                            false) == D_SSH_ERROR_MALFORMED)  &&
-                     (d_ssh_known_hosts_add(NONE,
-                                            "host.example",
-                                            22u,
-                                            blob,
-                                            sizeof(blob),
-                                            false) ==
-                          D_SSH_ERROR_KNOWN_HOSTS)                            &&
-                     (d_ssh_known_hosts_add(NULL,
-                                            "host.example",
-                                            22u,
-                                            blob,
-                                            sizeof(blob),
-                                            false) ==
-                          D_SSH_ERROR_INVALID_ARGUMENT),
+                 ( (d_ssh_known_hosts_add(NONE,
+                                          "host.example",
+                                          22u,
+                                          blob,
+                                          3u,
+                                          false) == D_SSH_ERROR_MALFORMED)  &&
+                   (d_ssh_known_hosts_add(NONE,
+                                          "host,example",
+                                          22u,
+                                          blob,
+                                          sizeof(blob),
+                                          false) == D_SSH_ERROR_MALFORMED)  &&
+                   (d_ssh_known_hosts_add(NONE,
+                                          "host.example",
+                                          22u,
+                                          blob,
+                                          sizeof(blob),
+                                          false) ==
+                        D_SSH_ERROR_KNOWN_HOSTS)                            &&
+                   (d_ssh_known_hosts_add(NULL,
+                                          "host.example",
+                                          22u,
+                                          blob,
+                                          sizeof(blob),
+                                          false) ==
+                        D_SSH_ERROR_INVALID_ARGUMENT) ),
                  "a key recorded",
                  "no key, no host's name, no such directory, and no path",
                  _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 (strcmp(d_ssh_host_match_string(D_SSH_HOST_KNOWN),
-                         "known") == 0)        &&
-                     (strcmp(d_ssh_host_match_string(D_SSH_HOST_UNKNOWN),
-                             "unknown") == 0)  &&
-                     (strcmp(d_ssh_host_match_string(D_SSH_HOST_CHANGED),
-                             "changed") == 0)  &&
-                     (strcmp(d_ssh_host_match_string(D_SSH_HOST_REVOKED),
-                             "revoked") == 0),
+                 ( (strcmp(d_ssh_host_match_string(D_SSH_HOST_KNOWN),
+                           "known") == 0)    &&
+                   (strcmp(d_ssh_host_match_string(D_SSH_HOST_UNKNOWN),
+                           "unknown") == 0)  &&
+                   (strcmp(d_ssh_host_match_string(D_SSH_HOST_CHANGED),
+                           "changed") == 0)  &&
+                   (strcmp(d_ssh_host_match_string(D_SSH_HOST_REVOKED),
+                           "revoked") == 0) ),
                  "a key recorded",
                  "each verdict's name",
                  _suite) && result;

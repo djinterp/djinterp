@@ -6,29 +6,29 @@
 * functional dataflow roles (producer / consumer / view).  One declaration group
 * per section of the module under test:
 *
-*     structural_traits_tests_members.cpp   - I.   has_match_result_type,
+*     structural_traits_tests_members.cpp   - 1.   has_match_result_type,
 *                                                    has_find_method
-*     structural_traits_tests_arity.cpp     - II.  the arity trilogy
+*     structural_traits_tests_arity.cpp     - 2.  the arity trilogy
 *                                                    (nullary / unary / binary)
-*     structural_traits_tests_optional.cpp  - III. DProducesOptionalLike,
+*     structural_traits_tests_optional.cpp  - 3. DProducesOptionalLike,
 *                                                    is_unfold_step
-*     structural_traits_tests_aliases.cpp   - IV.  the _v shorthands (C++14+)
-*     structural_traits_tests_concepts.cpp  - V.   BinaryCallable, Reducer,
+*     structural_traits_tests_aliases.cpp   - 4.  the _v shorthands (C++14+)
+*     structural_traits_tests_concepts.cpp  - 5.   BinaryCallable, Reducer,
 *                                                    Transducer, UnfoldStep
 *
-*   FIXTURES.  Every trait here is a SFINAE probe of one exact expression, so the
-* fixtures are chosen to pin each probe from every side it can be got at.
+*   FIXTURES.  Every trait here is a SFINAE probe of one exact expression, so
+* the fixtures are chosen to pin each probe from every side it can be got at.
 *
 *   The arity trilogy probes `declval<T&>()` - a MUTABLE lvalue.  Four fixtures
 * determine that expression uniquely and admit no other: DConstStep (a const
 * operator(), accepted), DMutStep (a NON-const one, accepted - so the probe is
-* not `const T&`), DLrefStep (an &-qualified one, accepted - so it is an lvalue),
-* and DRrefStep (an &&-qualified one, REJECTED - so it is not `T&&`).  The
-* mutable half is load-bearing, not incidental: a pull source advances on every
-* call and a tallying reducer accumulates, so both must have a non-const
-* operator().  Note this is the OPPOSITE of functional_traits' is_callable, which
-* probes a const lvalue - and note has_find_method, in this same header, probes
-* `declval<const T&>()` too.
+* not `const T&`), DLrefStep (an &-qualified one, accepted - so it is an
+* lvalue), and DRrefStep (an &&-qualified one, REJECTED - so it is not `T&&`).
+* The mutable half is load-bearing, not incidental: a pull source advances on
+* every call and a tallying reducer accumulates, so both must have a non-const
+* operator().  Note this is the OPPOSITE of functional_traits' is_callable,
+* which probes a const lvalue - and note has_find_method, in this same header,
+* probes `declval<const T&>()` too.
 *
 *   has_find_method converts the result with static_cast<bool>, an EXPLICIT
 * conversion, so DPatExplicit (whose find returns a type with an explicit
@@ -48,31 +48,24 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (patterns, callables by arity and qualifier, sources, steps)
-      ----------------------------------------------------------------------
-
-I.    MEMBER DETECTION   (has_match_result_type, has_find_method)
-      -----------------------------------------------------------
-
-II.   ARITY TRILOGY      (is_nullary_callable, is_unary_callable,
-      -----------------------------------------------------------
-
-      is_binary_callable)
-
-III.  OPTIONAL-LIKE      (DProducesOptionalLike, is_unfold_step)
-      -----------------------------------------------------------
-
-IV.   CONVENIENCE ALIASES(the _v shorthands)
-      --------------------------------------
-
-V.    PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
-      --------------------------------------------------------------------
+0.  FIXTURES  (patterns, callables by arity and qualifier, sources, steps)
+    ----------------------------------------------------------------------
+1.  MEMBER DETECTION  (has_match_result_type, has_find_method)
+    ----------------------------------------------------------
+2.  ARITY TRILOGY  (is_nullary_callable and its unary and binary kin)
+    -----------------------------------------------------------------
+3.  OPTIONAL-LIKE  (DProducesOptionalLike, is_unfold_step)
+    ------------------------------------------------------
+4.  CONVENIENCE ALIASES  (the _v shorthands)
+    ----------------------------------------
+5.  PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
+    --------------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_STRUCTURAL_TRAITS_TESTS_
@@ -80,21 +73,24 @@ V.    PROTOCOL CONCEPTS  (BinaryCallable, Reducer, Transducer, UnfoldStep)
 
 // std
 #include <cstddef>  // std::size_t
-#include <string>  // std::string
-#include <type_traits>
+#include <string>   // std::string
 // djinterp
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -104,9 +100,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 
 // - the optional-like carrier -------------------------------------------
 
@@ -120,21 +117,34 @@ struct maybe
     _Type value;
     bool  ok;
 
-    explicit operator bool() const { return ok; }
-    const _Type& operator*() const { return value; }
+    explicit operator bool() const
+    {
+        return ok;
+    }
+
+    const _Type& operator*() const
+    {
+        return value;
+    }
 };
 
 // DDerefOnly: dereferenceable but NOT bool-testable - fails exactly one half.
 struct DDerefOnly
 {
-    int operator*() const { return 1; }
+    int operator*() const
+    {
+        return 1;
+    }
 };
 
 // DExplicitBool: convertible to bool only EXPLICITLY (static_cast reaches it,
 // an implicit-conversion check would not).
 struct DExplicitBool
 {
-    explicit operator bool() const { return true; }
+    explicit operator bool() const
+    {
+        return true;
+    }
 };
 
 // - patterns (the scanner protocol) --------------------------------------
@@ -154,10 +164,16 @@ struct DPatScan
         int&               _result
     ) const
     {
-        const std::string::size_type p = _in.find('x', _pos);
-        if (p == std::string::npos) { return false; }
+        const std::string::size_type p = _in.find('x',
+                                                  _pos);
+        if (p == std::string::npos)
+        {
+            return false;
+        }
+
         _pos    = static_cast<std::size_t>(p) + 1u;
         _result = static_cast<int>(p);
+
         return true;
     }
 };
@@ -171,13 +187,27 @@ struct DPatNone
 //                const lvalue (unlike the arity traits in this same header).
 struct DPatNonconst
 {
-    bool find(const std::string&, std::size_t&, int&) { return true; }
+    bool find(
+        const std::string&,
+        std::size_t&,
+        int&
+    )
+    {
+        return true;
+    }
 };
 
 // DPatVoid:      find yields void - not static_cast-able to bool.
 struct DPatVoid
 {
-    void find(const std::string&, std::size_t&, int&) const {}
+    void find(
+        const std::string&,
+        std::size_t&,
+        int&
+    ) const
+    {
+        return;
+    }
 };
 
 // DPatString:    find yields a type with no conversion to bool.
@@ -210,26 +240,53 @@ struct DPatExplicit
 // DPatInt:       find yields int - converts to bool, so accepted.
 struct DPatInt
 {
-    int find(const std::string&, std::size_t&, int&) const { return 1; }
+    int find(
+        const std::string&,
+        std::size_t&,
+        int&
+    ) const
+    {
+        return 1;
+    }
 };
 
 // DPatByvalue:   find takes size_t by value and the result by const ref - still
 //                callable with the probe's lvalues, so accepted.
 struct DPatByvalue
 {
-    bool find(const std::string&, std::size_t, const int&) const { return true; }
+    bool find(
+        const std::string&,
+        std::size_t /*_n*/,
+        const int&
+    ) const
+    {
+        return true;
+    }
 };
 
 // DPatArity:     find takes two arguments.
 struct DPatArity
 {
-    bool find(const std::string&, std::size_t&) const { return true; }
+    bool find(
+        const std::string&,
+        std::size_t&
+    ) const
+    {
+        return true;
+    }
 };
 
 // DPatWrongIn:  find takes the wrong input type.
 struct DPatWrongIn
 {
-    bool find(int, std::size_t&, int&) const { return true; }
+    bool find(
+        int,
+        std::size_t&,
+        int&
+    ) const
+    {
+        return true;
+    }
 };
 
 // DPatData:      `find` is a data member, not a member function.
@@ -254,7 +311,12 @@ struct DMrtData
 // DConstStep:  a const operator()          - accepted (callable on an lvalue).
 struct DConstStep
 {
-    int operator()(int _x) const { return _x * 2; }
+    int operator()(
+        int _x
+    ) const
+    {
+        return _x * 2;
+    }
 };
 
 // DMutStep:    a NON-const operator()      - accepted; the probe is not const.
@@ -262,60 +324,105 @@ struct DMutStep
 {
     int m_calls;
 
-    DMutStep() : m_calls(0) {}
+    DMutStep()
+        : m_calls(0)
+    {}
 
-    int operator()(int _x) { ++m_calls; return _x * 2; }
+    int operator()(
+        int _x
+    )
+    {
+        ++m_calls;
+
+        return _x * 2;
+    }
 };
 
 // DLrefStep:   an &-qualified operator()   - accepted; the probe is an lvalue.
 struct DLrefStep
 {
-    int operator()(int _x) & { return _x; }
+    int operator()(
+        int _x
+    ) &
+    {
+        return _x;
+    }
 };
 
 // DRrefStep:   an &&-qualified operator()  - REJECTED; the probe is not T&&.
 struct DRrefStep
 {
-    int operator()(int _x) && { return _x; }
+    int operator()(
+        int _x
+    ) &&
+    {
+        return _x;
+    }
 };
 
 // in_place:    takes int& - undetectable, because clean_t strips the reference
 //              off _Arg and the probe then offers an rvalue.
 struct in_place
 {
-    void operator()(int& _r) const { _r *= 2; }
+    void operator()(
+        int& _r
+    ) const
+    {
+        _r *= 2;
+
+        return;
+    }
 };
 
 // DGenericStep: a templated operator().
 struct DGenericStep
 {
     template<typename _Type>
-    _Type operator()(_Type _x) const { return _x; }
+    _Type operator()(
+        _Type _x
+    ) const
+    {
+        return _x;
+    }
 };
 
 // DNilConst / DNilMut / DNilLref / DNilRref: the same quartet, at arity zero.
 struct DNilConst
 {
-    int operator()() const { return 7; }
+    int operator()() const
+    {
+        return 7;
+    }
 };
 
 struct DNilMut
 {
     int m_calls;
 
-    DNilMut() : m_calls(0) {}
+    DNilMut()
+        : m_calls(0)
+    {}
 
-    int operator()() { return ++m_calls; }
+    int operator()()
+    {
+        return ++m_calls;
+    }
 };
 
 struct DNilLref
 {
-    int operator()() & { return 1; }
+    int operator()() &
+    {
+        return 1;
+    }
 };
 
 struct DNilRref
 {
-    int operator()() && { return 1; }
+    int operator()() &&
+    {
+        return 1;
+    }
 };
 
 // not_callable: no operator() at all.
@@ -329,7 +436,13 @@ struct not_callable
 // sum_reducer:  a pure binary step (acc, x) -> acc.
 struct sum_reducer
 {
-    int operator()(int _acc, int _x) const { return _acc + _x; }
+    int operator()(
+        int _acc,
+        int _x
+    ) const
+    {
+        return _acc + _x;
+    }
 };
 
 // DTallyReducer: a STATEFUL binary step - non-const, as an accumulating reducer
@@ -338,16 +451,32 @@ struct DTallyReducer
 {
     int m_seen;
 
-    DTallyReducer() : m_seen(0) {}
+    DTallyReducer()
+        : m_seen(0)
+    {}
 
-    int operator()(int _acc, int _x) { ++m_seen; return _acc + _x; }
+    int operator()(
+        int _acc,
+        int _x
+    )
+    {
+        ++m_seen;
+
+        return _acc + _x;
+    }
 };
 
 // void_reducer:  binary, but yields void - still satisfies Reducer, which
 //                checks arity only, not the (acc, x) -> acc result.
 struct void_reducer
 {
-    void operator()(int, int) const {}
+    void operator()(
+        int,
+        int
+    ) const
+    {
+        return;
+    }
 };
 
 // DDoubledReducer: the reducer a transducer produces - doubles each element
@@ -356,7 +485,14 @@ struct DDoubledReducer
 {
     sum_reducer m_rf;
 
-    int operator()(int _acc, int _x) const { return m_rf(_acc, _x * 2); }
+    int operator()(
+        int _acc,
+        int _x
+    ) const
+    {
+        return m_rf(_acc,
+                    _x * 2);
+    }
 };
 
 // DDoublingXform:  a transducer - reducer -> reducer.
@@ -367,6 +503,7 @@ struct DDoublingXform
     ) const
     {
         DDoubledReducer r = { _rf };
+
         return r;
     }
 };
@@ -379,7 +516,9 @@ struct DSrcPull
 {
     int m_n;
 
-    DSrcPull() : m_n(0) {}
+    DSrcPull()
+        : m_n(0)
+    {}
 
     maybe<int> operator()()
     {
@@ -387,9 +526,12 @@ struct DSrcPull
         {
             maybe<int> m = { m_n * 10, true };
             ++m_n;
+
             return m;
         }
+
         maybe<int> m = { 0, false };
+
         return m;
     }
 };
@@ -401,6 +543,7 @@ struct DSrcConst
     maybe<int> operator()() const
     {
         maybe<int> m = { 1, true };
+
         return m;
     }
 };
@@ -411,27 +554,41 @@ struct src_ptr
 {
     int m_v;
 
-    src_ptr() : m_v(5) {}
+    src_ptr()
+        : m_v(5)
+    {}
 
-    int* operator()() { return &m_v; }
+    int* operator()()
+    {
+        return &m_v;
+    }
 };
 
 // DSrcInt:   yields int - bool-testable, NOT dereferenceable.
 struct DSrcInt
 {
-    int operator()() const { return 1; }
+    int operator()() const
+    {
+        return 1;
+    }
 };
 
 // DSrcDeref: yields DDerefOnly - dereferenceable, NOT bool-testable.
 struct DSrcDeref
 {
-    DDerefOnly operator()() const { return DDerefOnly(); }
+    DDerefOnly operator()() const
+    {
+        return DDerefOnly();
+    }
 };
 
 // DSrcVoid:  yields void - neither.
 struct DSrcVoid
 {
-    void operator()() const {}
+    void operator()() const
+    {
+        return;
+    }
 };
 
 // step_count: an unfold step - State -> DMaybe<next State>; terminates at 3.
@@ -444,9 +601,12 @@ struct step_count
         if (_s < 3)
         {
             maybe<int> m = { _s + 1, true };
+
             return m;
         }
+
         maybe<int> m = { 0, false };
+
         return m;
     }
 };
@@ -456,7 +616,9 @@ struct DStepMut
 {
     int m_calls;
 
-    DStepMut() : m_calls(0) {}
+    DStepMut()
+        : m_calls(0)
+    {}
 
     maybe<int> operator()(
         int _s
@@ -464,6 +626,7 @@ struct DStepMut
     {
         ++m_calls;
         maybe<int> m = { _s + 1, _s < 2 };
+
         return m;
     }
 };
@@ -471,18 +634,29 @@ struct DStepMut
 // DStepPlain: unary, but yields a plain value - not optional-like.
 struct DStepPlain
 {
-    int operator()(int _s) const { return _s; }
+    int operator()(
+        int _s
+    ) const
+    {
+        return _s;
+    }
 };
 
 // DStepDeref: unary, yields DDerefOnly - dereferenceable, not bool-testable.
 struct DStepDeref
 {
-    DDerefOnly operator()(int) const { return DDerefOnly(); }
+    DDerefOnly operator()(
+        int
+    ) const
+    {
+        return DDerefOnly();
+    }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONCEPT-FACING HELPERS  (C++20)                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// CONCEPT-FACING HELPERS (C++20)
+//==============================================================================
 //   The protocol faces put to work: a reduction driven by a Reducer, an unfold
 // driven by an UnfoldStep, and constrained/fallback overload pairs proving the
 // concepts GATE resolution rather than merely evaluating to a bool.
@@ -493,7 +667,8 @@ struct DStepDeref
 // step/driver split.
 template<typename _Fn>
     requires Reducer<_Fn, int, int>
-int reduce_with(
+int
+reduce_with(
     const int* _first,
     const int* _last,
     int        _acc,
@@ -502,15 +677,18 @@ int reduce_with(
 {
     for (const int* it = _first; it != _last; ++it)
     {
-        _acc = _f(_acc, *it);
+        _acc = _f(_acc,
+                  *it);
     }
+
     return _acc;
 }
 
 // unfold_count: pulls an UnfoldStep until it yields nothing, threading state.
 template<typename _Step>
     requires UnfoldStep<_Step, int>
-int unfold_count(
+int
+unfold_count(
     _Step _s,
     int   _state
 )
@@ -519,10 +697,15 @@ int unfold_count(
     for (int guard = 0; guard < 100; ++guard)
     {
         auto r = _s(_state);
-        if (!static_cast<bool>(r)) { break; }
+        if (!static_cast<bool>(r))
+        {
+            break;
+        }
+
         _state = *r;
         ++n;
     }
+
     return n;
 }
 
@@ -530,7 +713,8 @@ int unfold_count(
 template<typename _Xf,
          typename _Rf>
     requires Transducer<_Xf, _Rf>
-auto apply_xform(
+auto
+apply_xform(
     _Xf _xf,
     _Rf _rf
 )
@@ -542,89 +726,201 @@ auto apply_xform(
 // constrained overload + unconstrained fallback, for each face.
 template<typename _Fn>
     requires Reducer<_Fn, int, int>
-int which_reducer(_Fn) { return 1; }
+int
+which_reducer(
+    _Fn
+)
+{
+    return 1;
+}
 
 template<typename _Type>
-int which_reducer(_Type) { return 0; }
+int
+which_reducer(
+    _Type
+)
+{
+    return 0;
+}
 
 template<typename _Step>
     requires UnfoldStep<_Step, int>
-int which_unfold(_Step) { return 1; }
+int
+which_unfold(
+    _Step
+)
+{
+    return 1;
+}
 
 template<typename _Type>
-int which_unfold(_Type) { return 0; }
+int
+which_unfold(
+    _Type
+)
+{
+    return 0;
+}
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    MEMBER DETECTION                                      ///
-///////////////////////////////////////////////////////////////////////////////
 
-bool tests_has_match_result_type_positive();
-bool tests_has_match_result_type_negative();
-bool tests_has_match_result_type_cvref();
-bool tests_has_find_method_positive();
-bool tests_has_find_method_scan_protocol();
-bool tests_has_find_method_negative();
-bool tests_has_find_method_return_conversion();
-bool tests_has_find_method_const_lvalue();
-bool tests_has_find_method_parameter_binding();
-bool tests_has_find_method_cvref();
+//==============================================================================
+// 1.  MEMBER DETECTION
+//==============================================================================
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   ARITY TRILOGY                                         ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_has_match_result_type_positive();
 
-bool tests_is_nullary_callable_positive();
-bool tests_is_nullary_callable_negative();
-bool tests_is_unary_callable_positive();
-bool tests_is_unary_callable_negative();
-bool tests_is_binary_callable_positive();
-bool tests_is_binary_callable_negative();
-bool tests_arity_mutable_lvalue_contract();
-bool tests_arity_argument_decay();
-bool tests_arity_type_decay();
-bool tests_arity_trilogy_exclusive();
+bool
+tests_has_match_result_type_negative();
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  OPTIONAL-LIKE                                         ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_has_match_result_type_cvref();
 
-bool tests_produces_optional_like_positive();
-bool tests_produces_optional_like_requires_bool();
-bool tests_produces_optional_like_requires_deref();
-bool tests_produces_optional_like_requires_nullary();
-bool tests_produces_optional_like_pull_protocol();
-bool tests_is_unfold_step_positive();
-bool tests_is_unfold_step_negative();
-bool tests_is_unfold_step_requires_both();
-bool tests_is_unfold_step_unfold_protocol();
-bool tests_optional_like_nullary_vs_unary();
+bool
+tests_has_find_method_positive();
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   CONVENIENCE ALIASES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_has_find_method_scan_protocol();
 
-bool tests_has_match_result_type_v_agrees();
-bool tests_has_find_method_v_agrees();
-bool tests_arity_v_agree();
-bool tests_optional_like_v_agree();
-bool tests_aliases_are_constant_expressions();
-bool tests_aliases_gating();
+bool
+tests_has_find_method_negative();
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    PROTOCOL CONCEPTS                                     ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_has_find_method_return_conversion();
 
-bool tests_concept_binary_callable_mirrors();
-bool tests_concept_reducer();
-bool tests_concept_reducer_ignores_result();
-bool tests_concept_transducer();
-bool tests_concept_unfold_step();
-bool tests_concept_drives_the_protocols();
-bool tests_concept_overload_gating();
-bool tests_concepts_gating();
+bool
+tests_has_find_method_const_lvalue();
+
+bool
+tests_has_find_method_parameter_binding();
+
+bool
+tests_has_find_method_cvref();
+
+
+//==============================================================================
+// 2.  ARITY TRILOGY
+//==============================================================================
+
+bool
+tests_is_nullary_callable_positive();
+
+bool
+tests_is_nullary_callable_negative();
+
+bool
+tests_is_unary_callable_positive();
+
+bool
+tests_is_unary_callable_negative();
+
+bool
+tests_is_binary_callable_positive();
+
+bool
+tests_is_binary_callable_negative();
+
+bool
+tests_arity_mutable_lvalue_contract();
+
+bool
+tests_arity_argument_decay();
+
+bool
+tests_arity_type_decay();
+
+bool
+tests_arity_trilogy_exclusive();
+
+
+//==============================================================================
+// 3.  OPTIONAL-LIKE
+//==============================================================================
+
+bool
+tests_produces_optional_like_positive();
+
+bool
+tests_produces_optional_like_requires_bool();
+
+bool
+tests_produces_optional_like_requires_deref();
+
+bool
+tests_produces_optional_like_requires_nullary();
+
+bool
+tests_produces_optional_like_pull_protocol();
+
+bool
+tests_is_unfold_step_positive();
+
+bool
+tests_is_unfold_step_negative();
+
+bool
+tests_is_unfold_step_requires_both();
+
+bool
+tests_is_unfold_step_unfold_protocol();
+
+bool
+tests_optional_like_nullary_vs_unary();
+
+
+//==============================================================================
+// 4.  CONVENIENCE ALIASES
+//==============================================================================
+
+bool
+tests_has_match_result_type_v_agrees();
+
+bool
+tests_has_find_method_v_agrees();
+
+bool
+tests_arity_v_agree();
+
+bool
+tests_optional_like_v_agree();
+
+bool
+tests_aliases_are_constant_expressions();
+
+bool
+tests_aliases_gating();
+
+
+//==============================================================================
+// 5.  PROTOCOL CONCEPTS
+//==============================================================================
+
+bool
+tests_concept_binary_callable_mirrors();
+
+bool
+tests_concept_reducer();
+
+bool
+tests_concept_reducer_ignores_result();
+
+bool
+tests_concept_transducer();
+
+bool
+tests_concept_unfold_step();
+
+bool
+tests_concept_drives_the_protocols();
+
+bool
+tests_concept_overload_gating();
+
+bool
+tests_concepts_gating();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

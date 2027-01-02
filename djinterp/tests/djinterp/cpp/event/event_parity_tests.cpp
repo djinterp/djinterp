@@ -11,17 +11,17 @@
 * it does besides: bind, unbind, enable, disable, fire or queue, while either
 * side is calling it. Both sides' handlers decide alike as long as they are
 * called alike, so the first difference is the one that is reported.
-*   In four things the two are not alike, and each side says so of itself. Three
-* are while a queue is being processed: what clearing the queue leaves, what is
-* still pending, and what a process() inside the first does. The fourth is an
-* event whose last handler was unbound: C no longer counts it among the events
-* with a handler, and C++ does until it is cleared. tests_event_parity_apart and
-* tests_event_parity_keys hold each side to what it does, and the scripts keep
-* clear of the four.
+*   In three things the two are not alike, and each side says so of itself, all
+* while a queue is being processed: what clearing the queue leaves, what is
+* still pending, and what a process() inside the first does.
+* tests_event_parity_apart holds each side to what it does, and the scripts keep
+* clear of the three.
 *   A handler's state may edit the table as it is let go: C's in its free hook,
 * C++'s in its destructor. Outside a dispatch the two are to leave the table
 * alike. When a state goes during one they do not: C lets go of what was unbound
 * when the outermost dispatch ends, and C++ of each when nothing holds it.
+*   C's headers give both languages a few inline functions, which C++ can
+* evaluate as it compiles from C++14 on; tests_event_parity_constants does.
 *   In DTest's C face, built at C++11, C++17 and C++23.
 *
 *
@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/event/event_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // std
@@ -44,16 +44,57 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/djinterp/c/event/event.h"
-#include "../../../../inc/djinterp/cpp/event/event.hpp"
+#include "../../../../inc/djinterp/c/event/event.h"              // C's face
+#include "../../../../inc/djinterp/cpp/event/event.hpp"          // C++'s
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
+
+// D_PARITY_CONSTANT
+//   macro: declares what C++ is to evaluate as it compiles: constexpr where
+// C's inline functions are, from C++14 on; const below, and in a build whose
+// constexpr is stripped.
+// D_PARITY_CHECK
+//   macro: requires a condition as the program compiles where those functions
+// are constexpr, and as it runs everywhere.
+#if ( (D_ENV_LANG_IS_CPP14_OR_HIGHER) &&                                      \
+      (!D_INTERNAL_QUAL_STRIP_CONSTEXPR) )
+    #define D_PARITY_CONSTANT  static constexpr
+    #define D_PARITY_CHECK(condition_)                                         \
+        do                                                                     \
+        {                                                                      \
+            D_STATIC_ASSERT(condition_,                                        \
+                            "C's inline function, as a constant");             \
+            D_TEST_REQUIRE(condition_);                                        \
+        } while (0)
+#else
+    #define D_PARITY_CONSTANT  static const
+    #define D_PARITY_CHECK(condition_)  D_TEST_REQUIRE(condition_)
+#endif
 
 NS_DJINTERP
 NS_TESTING
 
 namespace
 {
+    // always_consume
+    //   function: a step that consumes, whatever it is given.
+    D_CONSTEXPR_INLINE
+    int32_t
+    always_consume(
+        void*,
+        void*
+    )
+    {
+        return D_VERDICT_CONSUME;
+    }
+
+    // the steps the checks look at, whose addresses are constants
+    D_PARITY_CONSTANT struct dj_event_step PARITY_SKIP =
+        d_event_step_skip();
+    D_PARITY_CONSTANT struct dj_event_step PARITY_TAKING =
+        d_event_step_make(&always_consume,
+                          D_NULLPTR);
+
     // the events, each with a payload of its own
     D_EVENT(DOnNumber, "parity.number", int);
     D_EVENT(DOnPair,   "parity.pair",   int, int);
@@ -1373,6 +1414,10 @@ namespace
         {
             what = "the counts of handlers, enabled ones and queued events";
         }
+        else if (_c.key_count() != _cpp.key_count())
+        {
+            what = "the number of events with a handler";
+        }
         else if (_c.longest() != _cpp.longest())
         {
             what = "the most handlers an event has";
@@ -1392,7 +1437,7 @@ namespace
 
         for (std::size_t i = 0; (!what) && (i <= _c.bound()); ++i)
         {
-            if ( (_c.contains(i) != _cpp.contains(i))  ||
+            if ( (_c.contains(i) != _cpp.contains(i)) ||
                  (_c.is_enabled(i) != _cpp.is_enabled(i)) )
             {
                 what = "whether a handler is bound or enabled";
@@ -1873,8 +1918,7 @@ tests_event_parity_keys
   The events with a handler, counted.
   Tests the following:
   - binding and clearing count alike
-  - unbinding an event's last handler: C counts the event no more, C++ until
-    it is cleared
+  - unbinding an event's last handler: neither counts the event any more
 */
 static
 bool
@@ -1893,7 +1937,7 @@ tests_event_parity_keys()
     c.unbind(1u);
     cpp.unbind(1u);
     D_TEST_REQUIRE(c.key_count() == 3u);
-    D_TEST_REQUIRE(cpp.key_count() == 4u);
+    D_TEST_REQUIRE(cpp.key_count() == 3u);
 
     c.clear_for(1);
     cpp.clear_for(1);
@@ -1902,6 +1946,66 @@ tests_event_parity_keys()
     c.clear();
     cpp.clear();
     D_TEST_REQUIRE( (c.key_count() == 0u) && (cpp.key_count() == 0u) );
+
+    return true;
+}
+
+/*
+tests_event_parity_constants
+  C's inline functions as C++ has them, evaluated as it compiles where it can.
+  Tests the following:
+  - a verdict that consumes, and one that passes
+  - a payload and an occurrence hold what they were made of
+  - the unit step is a skip and passes; another gives its function's verdict
+  - an event with no handler: nothing called, and pass
+  - no registry, no word and no queue: no table, no letter, none pending
+*/
+static
+bool
+tests_event_parity_constants()
+{
+    D_PARITY_CONSTANT struct dj_event_payload payload =
+        d_event_payload_make(D_NULLPTR,
+                             8u,
+                             2u);
+    D_PARITY_CONSTANT struct dj_event_occurrence occurrence =
+        d_event_occurrence_make(7u,
+                                payload);
+    D_PARITY_CONSTANT struct dj_event_step skip = d_event_step_skip();
+    D_PARITY_CONSTANT struct dj_event_step taking =
+        d_event_step_make(&always_consume,
+                          D_NULLPTR);
+    D_PARITY_CONSTANT struct dj_dispatch_result none =
+        d_dispatch_result_empty();
+
+    D_PARITY_CHECK(d_verdict_consumed(D_VERDICT_CONSUME));
+    D_PARITY_CHECK(!d_verdict_consumed(D_VERDICT_PASS));
+
+    D_PARITY_CHECK(payload.data == D_NULLPTR);
+    D_PARITY_CHECK(payload.size == 8u);
+    D_PARITY_CHECK(payload.arity == 2u);
+    D_PARITY_CHECK(payload.flags == 0u);
+    D_PARITY_CHECK(occurrence.key == 7u);
+    D_PARITY_CHECK(occurrence.payload.size == 8u);
+
+    D_PARITY_CHECK(d_event_step_is_skip(&PARITY_SKIP));
+    D_PARITY_CHECK(!d_event_step_is_skip(&PARITY_TAKING));
+    D_PARITY_CHECK(d_event_step_invoke(&PARITY_SKIP,
+                                       D_NULLPTR) == D_VERDICT_PASS);
+    D_PARITY_CHECK(d_event_step_invoke(&PARITY_TAKING,
+                                       D_NULLPTR) == D_VERDICT_CONSUME);
+    D_PARITY_CHECK(skip.fn == PARITY_SKIP.fn);
+    D_PARITY_CHECK(taking.fn == PARITY_TAKING.fn);
+
+    D_PARITY_CHECK(none.invoked == 0u);
+    D_PARITY_CHECK(none.outcome == D_VERDICT_PASS);
+    D_PARITY_CHECK(!d_dispatch_result_consumed(D_NULLPTR));
+
+    D_PARITY_CHECK(d_event_registry_table(D_NULLPTR) == D_NULLPTR);
+    D_PARITY_CHECK(d_event_registry_table_const(D_NULLPTR) == D_NULLPTR);
+    D_PARITY_CHECK(d_event_word_size(D_NULLPTR) == 0u);
+    D_PARITY_CHECK(d_event_queue_pending(D_NULLPTR) == 0u);
+    D_PARITY_CHECK(d_event_queue_is_empty(D_NULLPTR));
 
     return true;
 }
@@ -2005,6 +2109,8 @@ main(
                     "what the two do not do alike while a queue is processed"),
         D_TEST_CASE(tests_event_parity_keys,
                     "the events with a handler, counted"),
+        D_TEST_CASE(tests_event_parity_constants,
+                    "C's inline functions, as constants where they can be"),
         D_TEST_CASE(tests_event_parity_merge,
                     "one dispatcher merged into another")
     };
@@ -2017,6 +2123,7 @@ main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
+          D_NULLPTR,
           D_NULLPTR }
     };
     static const struct dj_test_module_spec MODULE =
@@ -2025,6 +2132,7 @@ main(
         "C's event core against C++'s",
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
+        D_NULLPTR,
         D_NULLPTR,
         D_NULLPTR
     };

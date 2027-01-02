@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/dynload/c/dynload_tests_refusals.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // POSIX only: the build makes this suite off Windows alone
@@ -102,9 +102,9 @@ d_tests_dynload_refuse_lookup(
         "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklm"
     };
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
-    struct dj_dynload_ref       ref;
+    struct dj_dynload_ref       ref    = { 0 };
     struct dj_dynload_options   options;
     struct dj_dynload_request   request;
     const char*                 directories[2];
@@ -227,15 +227,15 @@ d_tests_dynload_refuse_signature(
     static const char NOTHING[1] = { 0 };
     static char       huge[D_CFG_DYNLOAD_SIGNATURE_MAX + 1u];
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader     = { 0 };
     struct dj_dynload_slot      room[2];
-    const char*                 sig_file = "fixture" D_ENV_DYNLOAD_SUFFIX
-                                           D_ENV_DYNLOAD_SIGNATURE_SUFFIX;
+    const char*                 sig_file   = "fixture" D_ENV_DYNLOAD_SUFFIX
+                                             D_ENV_DYNLOAD_SIGNATURE_SUFFIX;
     char                        path[600];
     char                        text[D_CFG_DYNLOAD_SIGNATURE_MAX];
     FILE*                       file;
-    size_t                      length = 0;
-    bool                        result = true;
+    size_t                      length     = 0;
+    bool                        result     = true;
 
     d_test_suite_test(_suite, "refuse_signature");
     d_test_suite_describe(_suite, "signatures wrong in one way each");
@@ -345,7 +345,7 @@ d_tests_dynload_refuse_bytes(
 {
     static const char JUNK[] = "this is not a shared library\n";
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
     const char*                 module = "fixture" D_ENV_DYNLOAD_SUFFIX;
     bool                        result = true;
@@ -441,7 +441,7 @@ d_tests_dynload_refuse_records(
           D_DYNLOAD_STATUS_INIT,     1u }
     };
     struct dj_tests_dynload_env env;
-    struct dj_dynload           loader;
+    struct dj_dynload           loader = { 0 };
     struct dj_dynload_slot      room[2];
     bool                        result = true;
     size_t                      i;

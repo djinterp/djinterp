@@ -2,10 +2,10 @@
 * djinterp [text]                                          text_tests_common.hpp
 *
 * What every suite of text's C++ headers shares, in DTest's C face
-* (modules/test/c/test_suite.h): the check its groups record through, a
-* comparison of texts that notes the two when they differ, the run that opens a
-* test and runs its group or skips it below its header's floor, and the macros
-* that name a group only at its floor and up.
+* (modules/test/c/test_suite.h): the check its groups record through, a check
+* that a text written is the one expected, the run that opens a test and runs
+* its group or skips it below its header's floor, and the macros that name a
+* group only at its floor and up.
 *   Each suite is its own executable. Its entry point binds its suite with
 * d_tests_text_bind before its first group, and unbinds it (NULL) after its
 * last; text_tests_common.cpp goes into each suite's leaf.
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/text/text_tests_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -35,8 +35,9 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // NULL
 // djinterp
+#include "../../../../inc/djinterp/modules/test/c/test_compare.h"  // D_TEST_CHECK_EQ_STR
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
-#include "../../../../inc/djinterp/env/env.h"                    // D_ENV_LANG_*
+#include "../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_*
 
 
 //==============================================================================
@@ -49,6 +50,13 @@ TABLE OF CONTENTS
 // parentheses.
 #define D_TESTS_TEXT_CHECK(expr)                                               \
     d_tests_text_check(((expr) ? true : false), #expr, __FILE__, __LINE__)
+
+// D_TESTS_TEXT_SAME
+//   macro: one check that a text written is the one expected, every byte of it,
+// a CR before a newline too. One that fails shows both, quoted, about the first
+// place they differ.
+#define D_TESTS_TEXT_SAME(_got, _expected)                                     \
+    ((void)D_TEST_CHECK_EQ_STR(d_tests_text_suite(), _got, _expected))
 
 /**
  * @brief Binds the suite that checks are recorded against.
@@ -77,19 +85,12 @@ d_tests_text_check(
 );
 
 /**
- * @brief Whether a text written is the one expected. When it isn't, notes
- *        both against the open test, newlines and tabs shown as \n and \t,
- *        so that the failing check says what was written.
+ * @brief The suite that checks are recorded against.
  *
- * @param[in] _got       the text written.
- * @param[in] _expected  the text expected.
- * @return whether the two are the same.
+ * @return the suite bound, or NULL for none.
  */
-bool
-d_tests_text_same(
-    const char* _got,
-    const char* _expected
-);
+dj_test_suite*
+d_tests_text_suite();
 
 
 //==============================================================================

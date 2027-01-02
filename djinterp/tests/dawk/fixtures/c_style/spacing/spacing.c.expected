@@ -1,10 +1,12 @@
-tests/dawk/fixtures/c_style/spacing/spacing.c:18:5: a return statement is preceded by an empty line
-tests/dawk/fixtures/c_style/spacing/spacing.c:37:5: a return statement is preceded by an empty line
-tests/dawk/fixtures/c_style/spacing/spacing.c:56:5: an if-statement is followed by an empty line
-tests/dawk/fixtures/c_style/spacing/spacing.c:71:1: two consecutive empty lines only after the last #include
-tests/dawk/fixtures/c_style/spacing/spacing.c:80:9: a variable is initialized in its declaration
-tests/dawk/fixtures/c_style/spacing/spacing.c:83:5: two consecutive empty lines only after the last #include
-tests/dawk/fixtures/c_style/spacing/spacing.c:126:1: a definition carries a comment opening with its name
-tests/dawk/fixtures/c_style/spacing/spacing.c:136:1: a file-local definition carries its contract, or a comment opening with its name
-tests/dawk/fixtures/c_style/spacing/spacing.c:174:1: a file-local definition carries its contract, or a comment opening with its name
-tests/dawk/fixtures/c_style/spacing/spacing.c:200:1: a file-local definition carries its contract, or a comment opening with its name
+tests/dawk/fixtures/c_style/spacing/spacing.c:18:5: An empty line must come before each return.
+tests/dawk/fixtures/c_style/spacing/spacing.c:37:5: An empty line must come before each return.
+tests/dawk/fixtures/c_style/spacing/spacing.c:56:5: An empty line must come after each if-statement.
+tests/dawk/fixtures/c_style/spacing/spacing.c:71:1: No source may have two empty lines together.
+tests/dawk/fixtures/c_style/spacing/spacing.c:80:9: Each local variable must be initialized.
+tests/dawk/fixtures/c_style/spacing/spacing.c:83:5: No source may have two empty lines together.
+tests/dawk/fixtures/c_style/spacing/spacing.c:118:18: Each local variable must be initialized.
+tests/dawk/fixtures/c_style/spacing/spacing.c:119:18: Each local variable must be initialized.
+tests/dawk/fixtures/c_style/spacing/spacing.c:144:1: Each definition that is in a source that is not file-local must have a comment that names it.
+tests/dawk/fixtures/c_style/spacing/spacing.c:154:1: Each file-local definition that is in a source must have a contract or a comment that names it.
+tests/dawk/fixtures/c_style/spacing/spacing.c:192:1: Each file-local definition that is in a source must have a contract or a comment that names it.
+tests/dawk/fixtures/c_style/spacing/spacing.c:218:1: Each file-local definition that is in a source must have a contract or a comment that names it.

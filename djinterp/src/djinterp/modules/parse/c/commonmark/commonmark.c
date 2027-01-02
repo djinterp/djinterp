@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.25
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/commonmark/commonmark.h"  // corresponding header
 // std
@@ -1627,8 +1627,8 @@ d_parse_commonmark_reader_storage(
     }
 
     // the chunk begins where any member may be aligned
-    const uintptr_t at = (uintptr_t)_buffer;
-    const uint32_t skip = (uint32_t)((8u - (at & 7u)) & 7u);
+    const uintptr_t at   = (uintptr_t)_buffer;
+    const uint32_t  skip = (uint32_t)((8u - (at & 7u)) & 7u);
 
     // a buffer too small for one chunk's header and a byte
     if ( (_capacity < skip) ||

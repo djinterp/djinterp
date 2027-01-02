@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -40,14 +40,13 @@ namespace
     bool
     sweep_codec()
     {
-        std::vector<byte_blob> corpus = test::standard_corpus();
-        std::size_t              i;
+        std::vector<DByteBlob> corpus = test::standard_corpus();
 
         if (test::is_available<Codec>())
         {
             // every corpus entry reproduces exactly, both strictly and via the
             // build-agnostic facade check
-            for (i = 0; i < corpus.size(); ++i)
+            for (std::size_t i = 0; i < corpus.size(); ++i)
             {
                 if (!test::roundtrips<Codec>(corpus[i]))
                 {
@@ -62,9 +61,9 @@ namespace
 
             // a real compressor must shrink a long, highly redundant run
             {
-                byte_blob redundant = test::make_repeated('Q',
+                DByteBlob redundant = test::make_repeated('Q',
                                                           20000);
-                byte_blob packed;
+                DByteBlob packed;
 
                 if (try_compress<Codec>(redundant,
                                         packed) != status_ok)
@@ -91,9 +90,9 @@ namespace
         // unavailable: compression and decompression both report it, and the
         // facade-correctness check agrees
         {
-            byte_blob sample = test::make_text(128);
-            byte_blob packed;
-            byte_blob restored;
+            DByteBlob sample = test::make_text(128);
+            DByteBlob packed;
+            DByteBlob restored;
 
             if (try_compress<Codec>(sample,
                                     packed) != status_unavailable)
@@ -249,8 +248,8 @@ tests_compress_roundtrip_signatures
 bool
 tests_compress_roundtrip_signatures()
 {
-    byte_blob sample = test::make_text(1000);
-    byte_blob packed;
+    DByteBlob sample = test::make_text(1000);
+    DByteBlob packed;
 
     // framing-free codecs always satisfy has_expected_signature
     D_CP_CHECK(test::has_expected_signature<codecs::store>(sample));

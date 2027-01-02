@@ -1,12 +1,12 @@
-tests/dawk/fixtures/c_style/braces.c:6:1: a definition carries a comment opening with its name
-tests/dawk/fixtures/c_style/braces.c:12:9: an if-statement's body is braced
-tests/dawk/fixtures/c_style/braces.c:18:9: an if-statement's body is braced
-tests/dawk/fixtures/c_style/braces.c:24:1: a definition carries a comment opening with its name
-tests/dawk/fixtures/c_style/braces.c:27:3: an opening brace is on its own line
-tests/dawk/fixtures/c_style/braces.c:32:24: an opening brace is on its own line
-tests/dawk/fixtures/c_style/braces.c:37:1: a definition carries a comment opening with its name
-tests/dawk/fixtures/c_style/braces.c:42:21: an opening brace is on its own line
-tests/dawk/fixtures/c_style/braces.c:46:17: an opening brace is on its own line
-tests/dawk/fixtures/c_style/braces.c:57:1: a definition carries a comment opening with its name
-tests/dawk/fixtures/c_style/braces.c:71:1: a conditional inside a function body
-tests/dawk/fixtures/c_style/braces.c:71:1: a definition carries a comment opening with its name
+tests/dawk/fixtures/c_style/braces.c:6:1: Each definition that is in a source that is not file-local must have a comment that names it.
+tests/dawk/fixtures/c_style/braces.c:12:9: Each if-statement must have braces.
+tests/dawk/fixtures/c_style/braces.c:18:9: Each if-statement must have braces.
+tests/dawk/fixtures/c_style/braces.c:24:1: Each definition that is in a source that is not file-local must have a comment that names it.
+tests/dawk/fixtures/c_style/braces.c:27:3: Each brace that opens a block must start its line.
+tests/dawk/fixtures/c_style/braces.c:32:24: Each brace that opens a block must start its line.
+tests/dawk/fixtures/c_style/braces.c:37:1: Each definition that is in a source that is not file-local must have a comment that names it.
+tests/dawk/fixtures/c_style/braces.c:42:21: Each brace that opens a block must start its line.
+tests/dawk/fixtures/c_style/braces.c:46:17: Each brace that opens a block must start its line.
+tests/dawk/fixtures/c_style/braces.c:57:1: Each definition that is in a source that is not file-local must have a comment that names it.
+tests/dawk/fixtures/c_style/braces.c:71:1: Each definition that is in a source that is not file-local must have a comment that names it.
+tests/dawk/fixtures/c_style/braces.c:71:1: No function may hold a conditional.

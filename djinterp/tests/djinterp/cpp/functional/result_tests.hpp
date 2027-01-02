@@ -25,42 +25,44 @@
 * path:      /tests/djinterp/cpp/functional/result_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SHARED HELPER TYPES & CALLABLES
-      -------------------------------
-
-II.   SECTION FUNCTION DECLARATIONS
-      -----------------------------
-
-III.  MODULE ENTRY POINTS
-      -------------------
+1.  SHARED HELPER TYPES & CALLABLES
+    -------------------------------
+2.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+3.  MODULE ENTRY POINTS
+    -------------------
 */
 
 #ifndef DJINTERP_TEST_RESULT_TESTS_
 #define DJINTERP_TEST_RESULT_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>   // std::printf
 #include <cstddef>  // std::size_t
-#include <string>  // std::string, std::to_string
+#include <string>   // std::string, std::to_string
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/result.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -75,7 +77,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -83,7 +86,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -94,7 +98,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -126,7 +131,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -141,7 +147,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -152,9 +159,10 @@ void run_unit_test(
 #define D_RESULT_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED HELPER TYPES & CALLABLES                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED HELPER TYPES & CALLABLES
+//==============================================================================
 //   Named function objects (rather than lambdas) so the same types can be used
 // in both runtime invocations and unevaluated trait/concept contexts at every
 // supported language standard.  DResult<int, std::string> is the canonical
@@ -317,36 +325,49 @@ struct tracked
 
     int m_id;
 
-    explicit tracked(int _id = 0)
+    explicit
+    tracked(
+        int _id = 0
+    )
         : m_id(_id)
     {
         ++live;
         ++constructed;
     }
 
-    tracked(const tracked& _other)
+    tracked(
+        const tracked& _other
+    )
         : m_id(_other.m_id)
     {
         ++live;
         ++constructed;
     }
 
-    tracked(tracked&& _other) noexcept
+    tracked(
+        tracked&& _other
+    ) noexcept
         : m_id(_other.m_id)
     {
         ++live;
         ++constructed;
     }
 
-    tracked& operator=(const tracked& _other)
+    tracked& operator=(
+        const tracked& _other
+    )
     {
         m_id = _other.m_id;
+
         return *this;
     }
 
-    tracked& operator=(tracked&& _other) noexcept
+    tracked& operator=(
+        tracked&& _other
+    ) noexcept
     {
         m_id = _other.m_id;
+
         return *this;
     }
 
@@ -369,45 +390,75 @@ struct tracked
         live        = 0;
         constructed = 0;
         destroyed   = 0;
+
+        return;
     }
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
 
-bool test_construction();
-bool test_assignment();
-bool test_observers();
-bool test_lifetime();
+//==============================================================================
+// 2.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 
-bool test_map();
-bool test_map_err();
-bool test_and_then();
-bool test_or_else();
-bool test_match();
+bool
+test_construction();
 
-bool test_equality();
+bool
+test_assignment();
 
-bool test_traits();
+bool
+test_observers();
 
-bool test_factories();
+bool
+test_lifetime();
 
-bool test_combinators();
+bool
+test_map();
 
-bool test_conversions();
+bool
+test_map_err();
 
-bool test_monad_traits();
+bool
+test_and_then();
 
-bool test_collect();
-bool test_combine();
+bool
+test_or_else();
 
-bool test_parity_c_kernel();
+bool
+test_match();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. MODULE ENTRY POINTS                                  ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+test_equality();
+
+bool
+test_traits();
+
+bool
+test_factories();
+
+bool
+test_combinators();
+
+bool
+test_conversions();
+
+bool
+test_monad_traits();
+
+bool
+test_collect();
+
+bool
+test_combine();
+
+bool
+test_parity_c_kernel();
+
+
+//==============================================================================
+// 3.  MODULE ENTRY POINTS
+//==============================================================================
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json_tree.h"  // corresponding header
 // std
@@ -807,9 +807,9 @@ d_parse_json_tree_read(
         return false;
     }
 
-    struct dj_parse_json_event event = {0};
+    struct dj_parse_json_event event  = {0};
     uint32_t                   errors = 0u;
-    int                        kind = 0;
+    int                        kind   = 0;
 
     errors = _reader->errors;
 

@@ -9,9 +9,12 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_enums.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
+
+// djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 
 
 NS_DJINTERP
@@ -26,7 +29,8 @@ tests_encode_options_enums
   - DSerialFidelity names four distinct levels (native, sequence, bag, set)
   - distinct enumerators compare unequal (they are separate positions)
 */
-bool tests_encode_options_enums()
+bool
+tests_encode_options_enums()
 {
     // DSerialEndian: two positions, distinct
     D_EO_CHECK(DSerialEndian::big != DSerialEndian::little);
@@ -55,19 +59,20 @@ tests_encode_options_defaults
   - default_fidelity is native (lossless)
   - the constants are usable in a constant expression (compile-time values)
 */
-bool tests_encode_options_defaults()
+bool
+tests_encode_options_defaults()
 {
     D_EO_CHECK(default_endian == DSerialEndian::big);
     D_EO_CHECK(default_length == DSerialLength::u64);
     D_EO_CHECK(default_fidelity == DSerialFidelity::native);
 
     // constant-expression usability
-    static_assert(default_endian == DSerialEndian::big,
-                  "default endian is big");
-    static_assert(default_length == DSerialLength::u64,
-                  "default length is u64");
-    static_assert(default_fidelity == DSerialFidelity::native,
-                  "default fidelity is native");
+    D_STATIC_ASSERT(default_endian == DSerialEndian::big,
+                    "default endian is big");
+    D_STATIC_ASSERT(default_length == DSerialLength::u64,
+                    "default length is u64");
+    D_STATIC_ASSERT(default_fidelity == DSerialFidelity::native,
+                    "default fidelity is native");
 
     return true;
 }

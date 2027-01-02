@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/container/buffer/buffer_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -120,19 +120,14 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_BUFFER_COMMON_H 1
 
 // std
-#include <limits.h>  // INT_MAX, INT_MIN
-#include <math.h>    // fabs, sqrt
 #include <stdarg.h>  // va_list
-#include <stdlib.h>  // size_t
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../djinterp.h"           // framework root
-#include "../../memory/dmemory.h"     // d_memset (the source's)
 #include "../../functional/filter.h"  // dj_filter_chain
 #include "../container.h"             // dj_merge_conflict_flag,
                                       // dj_container_batch
 #include "../container_codes.h"       // dj_container_status_t
-// re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
 
 D_EXTERN_C_BEGIN
@@ -219,8 +214,8 @@ struct dj_buffer_chunk_list
  *                                   D_BUFFER_DEFAULT_CAPACITY if 0.
  * @return D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if
  *         _destination, _count or _capacity is NULL; INVALID_ARGUMENT if
- *         _element_size is 0; OVERFLOW if a size computed from a count does not
- *         fit.
+ *         _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a
+ *         size computed from a count does not fit.
  */
 dj_container_status_t
 d_buffer_common_init_sized(
@@ -244,8 +239,8 @@ d_buffer_common_init_sized(
  * @param[in]     _extra_capacity  additional capacity beyond source count.
  * @return D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if
  *         _destination, _count, _capacity or _source is NULL; INVALID_ARGUMENT
- *         if _element_size is 0; OVERFLOW if a size computed from a count does
- *         not fit.
+ *         if _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if
+ *         a size computed from a count does not fit.
  */
 dj_container_status_t
 d_buffer_common_init_from_data(
@@ -270,8 +265,8 @@ d_buffer_common_init_from_data(
  * @param[in]     _args          va_list of element pointers.
  * @return D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if
  *         _destination, _count or _capacity is NULL; INVALID_ARGUMENT if
- *         _element_size is 0; OVERFLOW if a size computed from a count does not
- *         fit.
+ *         _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if a
+ *         size computed from a count does not fit.
  */
 dj_container_status_t
 d_buffer_common_init_from_args(
@@ -295,7 +290,8 @@ d_buffer_common_init_from_args(
  * @param[in]     _source_count  number of elements in source.
  * @return D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if a
  *         required pointer is NULL; INVALID_ARGUMENT if an argument is outside
- *         its domain; OVERFLOW if a size computed from a count does not fit.
+ *         its domain; NO_MEMORY if an allocation fails; OVERFLOW if a size
+ *         computed from a count does not fit.
  */
 dj_container_status_t
 d_buffer_common_init_copy(
@@ -319,8 +315,8 @@ d_buffer_common_init_copy(
  * @param[in]     _value         pointer to the value to replicate.
  * @return D_CONTAINER_STATUS_OK if initialization succeeded; NULL_ARGUMENT if
  *         _destination, _count, _capacity or _value is NULL; INVALID_ARGUMENT
- *         if _element_size is 0; OVERFLOW if a size computed from a count does
- *         not fit.
+ *         if _element_size is 0; NO_MEMORY if an allocation fails; OVERFLOW if
+ *         a size computed from a count does not fit.
  */
 dj_container_status_t
 d_buffer_common_init_fill(
@@ -341,8 +337,8 @@ d_buffer_common_init_fill(
  * @param[out] _out           receives the result; must not be NULL.
  * @return D_CONTAINER_STATUS_OK, with *_out pointing to the allocated memory;
  *         NULL_ARGUMENT if _out is NULL; INVALID_ARGUMENT if _element_size is 0
- *         or _capacity is 0; OVERFLOW if a size computed from a count does not
- *         fit. On a failure, *_out is NULL.
+ *         or _capacity is 0; NO_MEMORY if an allocation fails; OVERFLOW if a
+ *         size computed from a count does not fit. On a failure, *_out is NULL.
  */
 dj_container_status_t
 d_buffer_common_alloc(

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                             interpolate_tests_engine.cpp
 *
-* Section V - interpolate_into: the fold that binds scanner, resolver, and
+* Section 5 - interpolate_into: the fold that binds scanner, resolver, and
 * sink.  Verifies literal passthrough, a hit's value emission, a miss leaving
 * the raw placeholder, mixed and partial interpolation, escape collapsing, the
 * exact literal-vs-value DISPATCH (via a recording sink), and that the engine is
@@ -12,9 +12,11 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_engine.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>  // std::string
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -24,24 +26,33 @@ NS_TESTING
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// render a brace template through a resolver into a fresh string
+/*
+render_brace
+  Render a brace template through a resolver into a fresh string.
+*/
 template<typename _Resolver>
 static
-std::string render_brace(
+std::string
+render_brace(
     sv        _tmpl,
     _Resolver _resolver
 )
 {
     std::string _out;
     ::djinterp::DInterpStringSink<char> _sink(_out);
-    ::djinterp::interpolate_into(
-        _sink, ::djinterp::DBraceScanner<char>(_tmpl), _resolver);
+    ::djinterp::interpolate_into(_sink,
+                                 ::djinterp::DBraceScanner<char>(_tmpl),
+                                 _resolver);
 
     return _out;
 }
 
-// a literal-only template is emitted verbatim
-bool test_engine_literal_only()
+/*
+test_engine_literal_only
+  A literal-only template is emitted verbatim.
+*/
+bool
+test_engine_literal_only()
 {
     D_INTERP_CHECK(render_brace("hello",
                                 ::djinterp::DEmptyResolver<char>{}) == "hello");
@@ -49,54 +60,83 @@ bool test_engine_literal_only()
     return true;
 }
 
-// a hit's value replaces the placeholder
-bool test_engine_hit()
+/*
+test_engine_hit
+  A hit's value replaces the placeholder.
+*/
+bool
+test_engine_hit()
 {
-    D_INTERP_CHECK(render_brace("{a}",
+    D_INTERP_CHECK(
+        render_brace("{a}",
                      ::djinterp::DMapResolver<char>{ {"a", "1"} }) == "1");
 
     return true;
 }
 
-// a miss leaves the raw placeholder untouched (what makes partial well-defined)
-bool test_engine_miss_passthrough()
+/*
+test_engine_miss_passthrough
+  A miss leaves the raw placeholder untouched (what makes partial
+well-defined).
+*/
+bool
+test_engine_miss_passthrough()
 {
     D_INTERP_CHECK(render_brace("{a}",
-                     ::djinterp::DEmptyResolver<char>{}) == "{a}");
+                                ::djinterp::DEmptyResolver<char>{}) == "{a}");
 
     return true;
 }
 
-// literals and hits interleave correctly
-bool test_engine_mixed()
+/*
+test_engine_mixed
+  Literals and hits interleave correctly.
+*/
+bool
+test_engine_mixed()
 {
-    D_INTERP_CHECK(render_brace("x{a}y{b}z",
+    D_INTERP_CHECK(
+        render_brace("x{a}y{b}z",
                      ::djinterp::DMapResolver<char>{ {"a", "1"}, {"b", "2"} })
-                   == "x1y2z");
+        == "x1y2z");
 
     return true;
 }
 
-// a partial render fills known keys and passes the rest through
-bool test_engine_partial()
+/*
+test_engine_partial
+  A partial render fills known keys and passes the rest through.
+*/
+bool
+test_engine_partial()
 {
-    D_INTERP_CHECK(render_brace("{a}{b}",
+    D_INTERP_CHECK(
+        render_brace("{a}{b}",
                      ::djinterp::DMapResolver<char>{ {"a", "1"} }) == "1{b}");
 
     return true;
 }
 
-// escapes collapse to their literal brace on the way through
-bool test_engine_escapes()
+/*
+test_engine_escapes
+  Escapes collapse to their literal brace on the way through.
+*/
+bool
+test_engine_escapes()
 {
-    D_INTERP_CHECK(render_brace("{{literal}}",
+    D_INTERP_CHECK(
+        render_brace("{{literal}}",
                      ::djinterp::DEmptyResolver<char>{}) == "{literal}");
 
     return true;
 }
 
-// the engine dispatches literal() for literals AND misses, value() for hits
-bool test_engine_dispatch()
+/*
+test_engine_dispatch
+  The engine dispatches literal() for literals AND misses, value() for hits.
+*/
+bool
+test_engine_dispatch()
 {
     std::string _literals;
     std::string _values;
@@ -115,32 +155,38 @@ bool test_engine_dispatch()
     return true;
 }
 
-// the engine is scanner-agnostic: a sigil scanner drives it identically
-bool test_engine_sigil()
+/*
+test_engine_sigil
+  The engine is scanner-agnostic: a sigil scanner drives it identically.
+*/
+bool
+test_engine_sigil()
 {
     std::string _out;
     ::djinterp::DInterpStringSink<char> _sink(_out);
-    ::djinterp::interpolate_into(
-        _sink,
-        ::djinterp::DSigilScanner<char>("$a!"),
-        ::djinterp::DMapResolver<char>{ {"a", "1"} });
+    ::djinterp::interpolate_into(_sink,
+                                 ::djinterp::DSigilScanner<char>("$a!"),
+                                 ::djinterp::DMapResolver<char>{ {"a", "1"} });
 
     D_INTERP_CHECK(_out == "1!");
 
     return true;
 }
 
-// a replay scanner over a scanned cache renders identically
-bool test_engine_replay()
+/*
+test_engine_replay
+  A replay scanner over a scanned cache renders identically.
+*/
+bool
+test_engine_replay()
 {
     const auto _cache = scan_all(::djinterp::DBraceScanner<char>("{a}!"));
 
     std::string _out;
     ::djinterp::DInterpStringSink<char> _sink(_out);
-    ::djinterp::interpolate_into(
-        _sink,
-        ::djinterp::DReplayScanner<char>(_cache),
-        ::djinterp::DMapResolver<char>{ {"a", "Z"} });
+    ::djinterp::interpolate_into(_sink,
+                                 ::djinterp::DReplayScanner<char>(_cache),
+                                 ::djinterp::DMapResolver<char>{ {"a", "Z"} });
 
     D_INTERP_CHECK(_out == "Z!");
 
@@ -149,7 +195,12 @@ bool test_engine_replay()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec engine_block()
+/*
+engine_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+engine_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{

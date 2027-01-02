@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_machines.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // corresponding header
 
@@ -180,7 +180,214 @@ d_internal_desc_inner(
 
     return;
 }
+
+/**
+ * @brief Writes what a carry holds, as it is: the start of a character the
+ *        text never finished, which the stream's choice for invalid UTF-8
+ *        then judges.
+ *
+ * @param[in,out] _os     the stream written to.
+ * @param[in,out] _carry  the carry; 0 on return.
+ * @param[in]     _utf8   as d_internal_desc_inner's.
+ */
+static
+void
+d_internal_desc_carry_flush(
+    struct dj_ostream* _os,
+    uint32_t*          _carry,
+    uint8_t            _utf8
+)
+{
+    char         bytes[3] = { 0 };
+    const size_t count    = (size_t)(*_carry & 0xFFu);
+
+    for (size_t index = 0u; index < count; ++index)
+    {
+        bytes[index] = (char)((*_carry >> (8u * (index + 1u))) & 0xFFu);
+    }
+
+    // nothing held writes nothing
+    if (count != 0u)
+    {
+        d_internal_desc_inner(_os,
+                              bytes,
+                              count,
+                              _utf8);
+    }
+
+    *_carry = 0u;
+
+    return;
+}
+
+/**
+ * @brief The bytes a UTF-8 character takes, by its first byte: 1 for ASCII,
+ *        and for a byte that starts no character.
+ *
+ * @param[in] _lead  the character's first byte.
+ * @return 1 to 4.
+ */
+static
+size_t
+d_internal_desc_utf8_length(
+    unsigned char _lead
+)
+{
+    return ( (_lead >= 0xC2u) &&
+             (_lead <= 0xDFu) ) ? 2u
+         : ( (_lead >= 0xE0u) &&
+             (_lead <= 0xEFu) ) ? 3u
+         : ( (_lead >= 0xF0u) &&
+             (_lead <= 0xF4u) ) ? 4u
+                                : 1u;
+}
+
+/**
+ * @brief Holds the first bytes of a character a piece cut: their count in the
+ *        low byte, the bytes above it, the first lowest.
+ *
+ * @param[in] _bytes  the bytes, 1 to 3.
+ * @param[in] _count  how many.
+ * @return the carry.
+ */
+static
+uint32_t
+d_internal_desc_carry_pack(
+    const char* _bytes,
+    size_t      _count
+)
+{
+    uint32_t carry = (uint32_t)_count;
+
+    for (size_t index = 0u; index < _count; ++index)
+    {
+        carry |= (uint32_t)(unsigned char)_bytes[index] << (8u * (index + 1u));
+    }
+
+    return carry;
+}
+
+/**
+ * @brief d_internal_desc_inner for one piece of a text that comes in pieces:
+ *        a character the last piece cut is finished from this one's first
+ *        bytes, and one this piece cuts at its end is held for the next.
+ *
+ * @param[in,out] _os     the stream written to.
+ * @param[in]     _text   the piece.
+ * @param[in]     _size   its length in bytes.
+ * @param[in]     _utf8   as d_internal_desc_inner's.
+ * @param[in,out] _carry  the character held between pieces.
+ */
+static
+void
+d_internal_desc_inner_piece(
+    struct dj_ostream* _os,
+    const char*        _text,
+    size_t             _size,
+    uint8_t            _utf8,
+    uint32_t*          _carry
+)
+{
+    char   held[4] = { 0 };
+    size_t count   = (size_t)(*_carry & 0xFFu);
+    size_t at      = 0u;
+    size_t end     = _size;
+    size_t lead    = _size;
+
+    // a character the last piece cut, finished from this one's first bytes
+    if (count != 0u)
+    {
+        size_t whole = 0u;
+
+        for (size_t index = 0u; index < count; ++index)
+        {
+            held[index] = (char)((*_carry >> (8u * (index + 1u))) & 0xFFu);
+        }
+
+        whole = d_internal_desc_utf8_length((unsigned char)held[0]);
+
+        while ( (count < whole)  &&
+                (at < _size)     &&
+                ((((unsigned char)_text[at]) & 0xC0u) == 0x80u) )
+        {
+            held[count++] = _text[at++];
+        }
+
+        // still cut, and the piece spent: held on for the next
+        if ( (count < whole) &&
+             (at == _size) )
+        {
+            *_carry = d_internal_desc_carry_pack(held,
+                                                 count);
+
+            return;
+        }
+
+        // whole, or broken off by a byte that continues nothing: as it is
+        d_internal_desc_inner(_os,
+                              held,
+                              count,
+                              _utf8);
+        *_carry = 0u;
+    }
+
+    // the piece's last character's first byte, three bytes back at most
+    while ( (lead > at)            &&
+            ((_size - lead) < 3u)  &&
+            ((((unsigned char)_text[lead - 1u]) & 0xC0u) == 0x80u) )
+    {
+        --lead;
+    }
+
+    // a character this piece cuts at its end: held for the next
+    if ( (lead > at) &&
+         ((_size - (lead - 1u)) <
+          d_internal_desc_utf8_length((unsigned char)_text[lead - 1u])) )
+    {
+        end = lead - 1u;
+    }
+
+    d_internal_desc_inner(_os,
+                          _text + at,
+                          end - at,
+                          _utf8);
+
+    // what it held back
+    if (end < _size)
+    {
+        *_carry = d_internal_desc_carry_pack(_text + end,
+                                             _size - end);
+    }
+
+    return;
+}
 #endif  // D_CFG_DESC_TEXT && D_INTERNAL_DESC_WRITERS
+
+#if ( (!(D_CFG_DESC_TEXT)) &&                                                  \
+      (D_INTERNAL_DESC_WRITERS) )
+/**
+ * @brief With no text describers, no text is ever open: nothing is held, and
+ *        nothing is written.
+ *
+ * @param[in]     _os     unused.
+ * @param[in,out] _carry  the carry; 0 on return.
+ * @param[in]     _utf8   unused.
+ */
+static
+void
+d_internal_desc_carry_flush(
+    struct dj_ostream* _os,
+    uint32_t*          _carry,
+    uint8_t            _utf8
+)
+{
+    (void)_os;
+    (void)_utf8;
+    *_carry = 0u;
+
+    return;
+}
+#endif  // !D_CFG_DESC_TEXT && D_INTERNAL_DESC_WRITERS
 
 
 //==============================================================================
@@ -216,9 +423,12 @@ d_internal_desc_text_close(
     struct dj_desc_text_state* _state
 )
 {
-    // a quoted text left open is closed
+    // a quoted text left open is closed, a character it cut written first
     if ((_state->open & D_INTERNAL_DESC_QUOTED) != 0u)
     {
+        d_internal_desc_carry_flush(_state->os,
+                                    &_state->carry,
+                                    0u);
         (void)d_ostream_write_char(_state->os,
                                    '"');
     }
@@ -402,6 +612,7 @@ d_internal_desc_text_begin(
     state->depth   = 0u;
     state->written = 0u;
     state->open    = 0u;
+    state->carry   = 0u;
 
     return 0;
 }
@@ -587,10 +798,11 @@ d_internal_desc_text_text(
             state->open |= D_INTERNAL_DESC_QUOTED;
         }
 
-        d_internal_desc_inner(state->os,
-                              _text,
-                              _size,
-                              0u);
+        d_internal_desc_inner_piece(state->os,
+                                    _text,
+                                    _size,
+                                    0u,
+                                    &state->carry);
     }
     else
     {
@@ -643,7 +855,8 @@ d_internal_desc_text_end(
 }
 
 // dj_internal_desc_text_machine
-//   variable: the text machine's operations.
+//   variable: the text machine's operations. A list is a level to it, each
+// item under its key.
 static const struct dj_desc_machine dj_internal_desc_text_machine =
 {
     d_internal_desc_text_begin,
@@ -655,7 +868,8 @@ static const struct dj_desc_machine dj_internal_desc_text_machine =
 #else
     NULL,
 #endif
-    d_internal_desc_text_end
+    d_internal_desc_text_end,
+    NULL
 };
 
 #endif  // D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)
@@ -687,6 +901,7 @@ d_desc_text_init(
     _state->depth     = 0u;
     _state->written   = 0u;
     _state->open      = 0u;
+    _state->carry     = 0u;
 
     // the path starts empty
     for (uint32_t level = 0u; level < D_DESC_TEXT_PATH_MAX; ++level)
@@ -801,7 +1016,8 @@ d_internal_desc_json_line(
 
 /**
  * @brief Ends an open text value, then starts a member of the level open: a
- *        comma unless it is the first, then its key and a colon.
+ *        comma unless it is the first, then its key and a colon, which an
+ *        item of a list has not.
  *
  * @param[in,out] _state  the JSON machine's state.
  * @param[in]     _key    the member's key.
@@ -815,9 +1031,12 @@ d_internal_desc_json_member(
 {
     const uint64_t bit = (uint64_t)1u << _state->depth;
 
-    // a text left open is closed first
+    // a text left open is closed first, a character it cut written first
     if (_state->text != 0u)
     {
+        d_internal_desc_carry_flush(_state->os,
+                                    &_state->carry,
+                                    d_internal_desc_json_utf8(_state));
         (void)d_ostream_write_char(_state->os,
                                    '"');
         _state->text = 0u;
@@ -833,6 +1052,13 @@ d_internal_desc_json_member(
     _state->empty &= ~bit;
     d_internal_desc_json_line(_state,
                               _state->depth + 1u);
+
+    // an item of a list is its value alone
+    if ((_state->lists & bit) != 0u)
+    {
+        return;
+    }
+
     d_internal_desc_json_key(_state->os,
                              _key,
                              d_internal_desc_json_utf8(_state));
@@ -918,6 +1144,7 @@ d_internal_desc_json_begin(
 
     state->depth = 0u;
     state->empty = 1u;
+    state->lists = 0u;
     state->text  = 0u;
 
     // the outer brace, unless the output is bare
@@ -968,14 +1195,52 @@ d_internal_desc_json_fact(
 }
 
 /**
+ * @brief Opens a member whose value is an object or an array.
+ *
+ * @param[in,out] _state  the JSON machine's state.
+ * @param[in]     _key    the level's key.
+ * @param[in]     _depth  the level's depth.
+ * @param[in]     _list   1 for an array; 0 for an object.
+ * @return 0 to go on; 1 past D_INTERNAL_DESC_JSON_LEVELS levels, or when the
+ *         stream has failed.
+ */
+static
+int
+d_internal_desc_json_open(
+    struct dj_desc_json_state* _state,
+    const char*                _key,
+    uint32_t                   _depth,
+    uint32_t                   _list
+)
+{
+    _state->depth = _depth;
+
+    // deeper than it can track: refused
+    if (_depth >= D_INTERNAL_DESC_JSON_LEVELS)
+    {
+        return 1;
+    }
+
+    d_internal_desc_json_member(_state,
+                                _key);
+    (void)d_ostream_write_char(_state->os,
+                               (_list != 0u) ? '[' : '{');
+    _state->depth  = _depth + 1u;
+    _state->empty |= (uint64_t)1u << _state->depth;
+    _state->lists &= ~((uint64_t)1u << _state->depth);
+    _state->lists |= (uint64_t)_list << _state->depth;
+
+    return (d_ostream_is_ok(_state->os) != 0) ? 0 : 1;
+}
+
+/**
  * @brief The JSON machine's enter: a member whose value is an object, opened.
  *
  * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
  * @param[in]     _key      the level's key.
  * @param[in]     _label    the level's label, or null.
  * @param[in]     _depth    the level's depth.
- * @return 0 to go on; 1 past D_INTERNAL_DESC_JSON_LEVELS levels, or when the
- *         stream has failed.
+ * @return as d_internal_desc_json_open.
  */
 static
 int
@@ -986,31 +1251,44 @@ d_internal_desc_json_enter(
     uint32_t    _depth
 )
 {
-    struct dj_desc_json_state* const state =
-        (struct dj_desc_json_state*)_context;
-
     (void)_label;
-    state->depth = _depth;
 
-    // deeper than it can track: refused
-    if (_depth >= D_INTERNAL_DESC_JSON_LEVELS)
-    {
-        return 1;
-    }
+    return d_internal_desc_json_open((struct dj_desc_json_state*)_context,
+                                     _key,
+                                     _depth,
+                                     0u);
+}
 
-    d_internal_desc_json_member(state,
-                                _key);
-    (void)d_ostream_write_char(state->os,
-                               '{');
-    state->depth  = _depth + 1u;
-    state->empty |= (uint64_t)1u << state->depth;
+/**
+ * @brief The JSON machine's enter_list: a member whose value is an array,
+ *        opened.
+ *
+ * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
+ * @param[in]     _key      the list's key.
+ * @param[in]     _label    the list's label, or null.
+ * @param[in]     _depth    the list's depth.
+ * @return as d_internal_desc_json_open.
+ */
+static
+int
+d_internal_desc_json_enter_list(
+    void*       _context,
+    const char* _key,
+    const char* _label,
+    uint32_t    _depth
+)
+{
+    (void)_label;
 
-    return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
+    return d_internal_desc_json_open((struct dj_desc_json_state*)_context,
+                                     _key,
+                                     _depth,
+                                     1u);
 }
 
 /**
  * @brief The JSON machine's leave: an open text value closed, then the level's
- *        object.
+ *        object or array.
  *
  * @param[in,out] _context  the JSON machine's state, a dj_desc_json_state.
  * @param[in]     _depth    the depth left to.
@@ -1027,9 +1305,12 @@ d_internal_desc_json_leave(
         (struct dj_desc_json_state*)_context;
     const uint64_t bit = (uint64_t)1u << (_depth + 1u);
 
-    // a text left open is closed first
+    // a text left open is closed first, a character it cut written first
     if (state->text != 0u)
     {
+        d_internal_desc_carry_flush(state->os,
+                                    &state->carry,
+                                    d_internal_desc_json_utf8(state));
         (void)d_ostream_write_char(state->os,
                                    '"');
         state->text = 0u;
@@ -1043,7 +1324,7 @@ d_internal_desc_json_leave(
     }
 
     (void)d_ostream_write_char(state->os,
-                               '}');
+                               ((state->lists & bit) != 0u) ? ']' : '}');
     state->depth = _depth;
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
@@ -1080,10 +1361,11 @@ d_internal_desc_json_text(
         state->text = 1u;
     }
 
-    d_internal_desc_inner(state->os,
-                          _text,
-                          _size,
-                          d_internal_desc_json_utf8(state));
+    d_internal_desc_inner_piece(state->os,
+                                _text,
+                                _size,
+                                d_internal_desc_json_utf8(state),
+                                &state->carry);
 
     return (d_ostream_is_ok(state->os) != 0) ? 0 : 1;
 }
@@ -1104,9 +1386,12 @@ d_internal_desc_json_end(
     struct dj_desc_json_state* const state =
         (struct dj_desc_json_state*)_context;
 
-    // a text left open is closed first
+    // a text left open is closed first, a character it cut written first
     if (state->text != 0u)
     {
+        d_internal_desc_carry_flush(state->os,
+                                    &state->carry,
+                                    d_internal_desc_json_utf8(state));
         (void)d_ostream_write_char(state->os,
                                    '"');
         state->text = 0u;
@@ -1155,7 +1440,8 @@ static const struct dj_desc_machine dj_internal_desc_json_machine =
 #else
     NULL,
 #endif
-    d_internal_desc_json_end
+    d_internal_desc_json_end,
+    d_internal_desc_json_enter_list
 };
 
 #endif  // D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)
@@ -1182,8 +1468,9 @@ d_desc_json_init(
     _state->flags    = _flags;
     _state->depth    = 0u;
     _state->empty    = 1u;
+    _state->lists    = 0u;
     _state->text     = 0u;
-    _state->reserved = 0u;
+    _state->carry    = 0u;
 
     return;
 }
@@ -1262,8 +1549,46 @@ d_internal_desc_collect_fact(
 }
 
 /**
- * @brief The collecting machine's enter: an item of its own, its key, label
- *        and depth, while there is room.
+ * @brief Keeps a level opened, or a list, as an item of its own: its key,
+ *        label and depth, while there is room.
+ *
+ * @param[in,out] _state  the collecting machine's state.
+ * @param[in]     _key    the level's key.
+ * @param[in]     _label  the level's label, or null.
+ * @param[in]     _depth  the level's depth.
+ * @param[in]     _kind   D_DESC_ITEM_ENTER or D_DESC_ITEM_LIST.
+ */
+static
+void
+d_internal_desc_collect_open(
+    struct dj_desc_collect_state* _state,
+    const char*                   _key,
+    const char*                   _label,
+    uint32_t                      _depth,
+    uint32_t                      _kind
+)
+{
+    // once full, nothing more is kept, so a level left out holds nothing
+    if (_state->count < _state->capacity)
+    {
+        struct dj_desc_item* const item = &_state->items[_state->count];
+
+        item->fact.key        = _key;
+        item->fact.label      = _label;
+        item->fact.value      = d_ostream_value_none();
+        item->fact.depth      = _depth;
+        item->fact.layer      = (uint16_t)D_DESC_LAYER_CONTENTS;
+        item->fact.importance = 0u;
+        item->fact.truth      = (uint8_t)D_DESC_TRUTH_OBSERVED;
+        item->kind            = _kind;
+        ++_state->count;
+    }
+
+    return;
+}
+
+/**
+ * @brief The collecting machine's enter: the level, kept as an item.
  *
  * @param[in,out] _context  the collecting machine's state, a
  *                          dj_desc_collect_state.
@@ -1281,24 +1606,39 @@ d_internal_desc_collect_enter(
     uint32_t    _depth
 )
 {
-    struct dj_desc_collect_state* const state =
-        (struct dj_desc_collect_state*)_context;
+    d_internal_desc_collect_open((struct dj_desc_collect_state*)_context,
+                                 _key,
+                                 _label,
+                                 _depth,
+                                 D_DESC_ITEM_ENTER);
 
-    // once full, nothing more is kept, so a level left out holds nothing
-    if (state->count < state->capacity)
-    {
-        struct dj_desc_item* const item = &state->items[state->count];
+    return 0;
+}
 
-        item->fact.key        = _key;
-        item->fact.label      = _label;
-        item->fact.value      = d_ostream_value_none();
-        item->fact.depth      = _depth;
-        item->fact.layer      = (uint16_t)D_DESC_LAYER_CONTENTS;
-        item->fact.importance = 0u;
-        item->fact.truth      = (uint8_t)D_DESC_TRUTH_OBSERVED;
-        item->kind            = D_DESC_ITEM_ENTER;
-        ++state->count;
-    }
+/**
+ * @brief The collecting machine's enter_list: the list, kept as an item.
+ *
+ * @param[in,out] _context  the collecting machine's state, a
+ *                          dj_desc_collect_state.
+ * @param[in]     _key      the list's key.
+ * @param[in]     _label    the list's label, or null.
+ * @param[in]     _depth    the list's depth.
+ * @return 0, always.
+ */
+static
+int
+d_internal_desc_collect_enter_list(
+    void*       _context,
+    const char* _key,
+    const char* _label,
+    uint32_t    _depth
+)
+{
+    d_internal_desc_collect_open((struct dj_desc_collect_state*)_context,
+                                 _key,
+                                 _label,
+                                 _depth,
+                                 D_DESC_ITEM_LIST);
 
     return 0;
 }
@@ -1312,7 +1652,8 @@ static const struct dj_desc_machine dj_internal_desc_collect_machine =
     d_internal_desc_collect_enter,
     NULL,
     NULL,
-    NULL
+    NULL,
+    d_internal_desc_collect_enter_list
 };
 
 #endif  // D_DESC_MACHINE_BUILT(D_DESC_FORMAT_COLLECT)
@@ -1356,6 +1697,27 @@ d_desc_collect_machine(void)
 #endif
 }
 
+/**
+ * @brief The operation of a machine that opens a collected level: enter, or
+ *        for a list enter_list, where the machine has it.
+ *
+ * @param[in] _machine  the machine.
+ * @param[in] _kind     the item's kind, D_DESC_ITEM_ENTER or
+ *                      D_DESC_ITEM_LIST.
+ * @return the operation; null when the machine has none.
+ */
+static
+fn_desc_enter
+d_internal_desc_replay_enter(
+    const struct dj_desc_machine* _machine,
+    uint32_t                      _kind
+)
+{
+    return ( (_kind == D_DESC_ITEM_LIST) &&
+             (_machine->enter_list != NULL) ) ? _machine->enter_list
+                                              : _machine->enter;
+}
+
 /*
 d_desc_replay
   Each level closed where the depth falls back, before the item that falls
@@ -1395,14 +1757,18 @@ d_desc_replay(
             }
         }
 
-        // an item that enters a level
-        if (item->kind == D_DESC_ITEM_ENTER)
+        // an item that enters a level, or a list
+        if (item->kind != D_DESC_ITEM_FACT)
         {
-            if ( (_machine->enter != NULL) &&
-                 (_machine->enter(_context,
-                                  item->fact.key,
-                                  item->fact.label,
-                                  item->fact.depth) != 0) )
+            const fn_desc_enter enter = d_internal_desc_replay_enter(
+                                            _machine,
+                                            item->kind);
+
+            if ( (enter != NULL) &&
+                 (enter(_context,
+                        item->fact.key,
+                        item->fact.label,
+                        item->fact.depth) != 0) )
             {
                 return 1;
             }

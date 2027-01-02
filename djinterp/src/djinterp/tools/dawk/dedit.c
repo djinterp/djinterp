@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dedit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dedit.h"  // corresponding header
 // std
@@ -36,7 +36,7 @@ d_edit_trim_end(
 )
 {
     // line ends aside
-    while ( (_length > 0)                     &&
+    while ( (_length > 0) &&
             ( (_text[_length - 1u] == '\n') ||
               (_text[_length - 1u] == '\r') ) )
     {
@@ -169,7 +169,7 @@ d_edit_rewrite_line(
     // the file line by line, the one asked for replaced
     for (size_t which = 0; which <= read; ++which)
     {
-        const bool end_of_line = ( (which == read)         ||
+        const bool end_of_line = ( (which == read) ||
                                    (source[which] == '\n') );
 
         // within a line
@@ -179,7 +179,7 @@ d_edit_rewrite_line(
         }
 
         size_t     length   = which - start;
-        const bool carriage = ( (length > 0)                          &&
+        const bool carriage = ( (length > 0) &&
                                 (source[start + length - 1u] == '\r') );
 
         // the terminator is reattached below, so it is not part of the line
@@ -249,7 +249,7 @@ d_edit_delete_line(
                                "rb");
 
     // a file that will not open, or line 0
-    if ( (!handle)    ||
+    if ( (!handle) ||
          (_line == 0) )
     {
         if (handle)
@@ -292,10 +292,10 @@ d_edit_delete_line(
     uint32_t at    = 1;
 
     // to the line's start
-    while ( (at < _line)   &&
+    while ( (at < _line) &&
             (start < read) )
     {
-        while ( (start < read)          &&
+        while ( (start < read) &&
                 (source[start] != '\n') )
         {
             ++start;
@@ -306,7 +306,7 @@ d_edit_delete_line(
     }
 
     // a file shorter than the line
-    if ( (at != _line)   ||
+    if ( (at != _line) ||
          (start >= read) )
     {
         free(source);
@@ -316,7 +316,7 @@ d_edit_delete_line(
 
     size_t end = start;
 
-    while ( (end < read)          &&
+    while ( (end < read) &&
             (source[end] != '\n') )
     {
         ++end;
@@ -415,11 +415,11 @@ d_edit_insert_line(
     uint32_t at    = 1;
 
     // find the first byte of line `_line`, or the end for an append
-    while ( (at < _line)   &&
+    while ( (at < _line) &&
             (start < read) )
     {
         // to the line's start
-        while ( (start < read)          &&
+        while ( (start < read) &&
                 (source[start] != '\n') )
         {
             ++start;
@@ -430,7 +430,7 @@ d_edit_insert_line(
     }
 
     // a file shorter than the line
-    if ( (at != _line)  ||
+    if ( (at != _line) ||
          (start > read) )
     {
         free(source);
@@ -451,14 +451,14 @@ d_edit_insert_line(
     // the line above's terminator, or the next line's when there is none
     size_t next = start;
 
-    while ( (next < read)          &&
+    while ( (next < read) &&
             (source[next] != '\n') )
     {
         ++next;
     }
 
     const bool crlf = (start > 0u)
-                    ? ( (start >= 2u)                &&
+                    ? ( (start >= 2u) &&
                         (source[start - 2u] == '\r') )
                     : ( (next < read)  &&
                         (next > 0u)    &&
@@ -471,15 +471,15 @@ d_edit_insert_line(
                                        start,
                                        out) == start);
 
-    ok = ( (ok)                    &&
+    ok = ( (ok) &&
            (fwrite(_text,
                    1u,
                    length,
                    out) == length) );
-    ok = ( (ok)                &&
+    ok = ( (ok) &&
            (fputs(eol,
                   out) != EOF) );
-    ok = ( (ok)                          &&
+    ok = ( (ok) &&
            (fwrite(source + start,
                    1u,
                    read - start,
@@ -689,7 +689,7 @@ d_internal_edit_shift(
 
     // each line in the range
     for (uint32_t line = _first;
-         ( (ok)            &&
+         ( (ok) &&
            (line <= _last) );
          ++line)
     {
@@ -702,7 +702,7 @@ d_internal_edit_shift(
             break;
         }
 
-        while ( (at < _size)          &&
+        while ( (at < _size) &&
                 (_source[at] != '\n') )
         {
             ++at;
@@ -735,7 +735,7 @@ d_internal_edit_shift(
 
             // the indentation added
             for (int pad = 0;
-                 ( (ok)           &&
+                 ( (ok) &&
                    (pad < _delta) );
                  ++pad)
             {
@@ -828,7 +828,7 @@ d_edit_replace_lines(
                               (first_end[-1] == '\r') );
 
     // the last line's text ends at its terminator, which is kept
-    while ( (end < size)          &&
+    while ( (end < size) &&
             (source[end] != '\n') )
     {
         ++end;
@@ -846,14 +846,14 @@ d_edit_replace_lines(
     const size_t length = strlen(_text);
     bool         ok     = (out != NULL);
 
-    ok = ( (ok)                   &&
+    ok = ( (ok) &&
            (fwrite(source,
                    1u,
                    begin,
                    out) == begin) );
 
     for (size_t at = 0u;
-         ( (ok)          &&
+         ( (ok) &&
            (at < length) );
          ++at)
     {
@@ -865,12 +865,12 @@ d_edit_replace_lines(
                         out) != EOF);
         }
 
-        ok = ( (ok)                &&
+        ok = ( (ok) &&
                (fputc(_text[at],
                       out) != EOF) );
     }
 
-    ok = ( (ok)                          &&
+    ok = ( (ok) &&
            (fwrite(source + end,
                    1u,
                    size - end,

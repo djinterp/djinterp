@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_specs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -24,7 +24,7 @@
 
 // dj_internal_tests_test_suite_calls
 //   variable: how many times the counting inner test has run.
-static int dj_internal_tests_test_suite_calls = 0;
+static D_TESTS_TEST_SUITE_PER_THREAD int dj_internal_tests_test_suite_calls = 0;
 
 /*
 d_internal_tests_test_suite_inner_counting
@@ -310,7 +310,8 @@ d_tests_test_suite_spec_filter(void)
 
 // dj_internal_tests_test_suite_middle_checks
 //   variable: the checks the middle suite counted, read by the nesting test.
-static size_t dj_internal_tests_test_suite_middle_checks = 0;
+static D_TESTS_TEST_SUITE_PER_THREAD size_t
+    dj_internal_tests_test_suite_middle_checks = 0;
 
 /*
 d_internal_tests_test_suite_inner_middle
@@ -370,7 +371,8 @@ d_tests_test_suite_spec_nesting(void)
 
 // dj_internal_tests_test_suite_expected
 //   variable: how many of the expecting inner test's four checks it reached.
-static int dj_internal_tests_test_suite_expected = 0;
+static D_TESTS_TEST_SUITE_PER_THREAD int
+    dj_internal_tests_test_suite_expected = 0;
 
 /*
 d_internal_tests_test_suite_inner_expects

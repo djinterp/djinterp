@@ -1,26 +1,25 @@
 /*******************************************************************************
 * djinterp [text]                                     font_tests_feature_ops.cpp
 *
+*   Section 9b: the gated free functions - decorations, casing, metric
+* overrides, the stretch/spacing axes, and foreground/background color.
+*
+*   Each of these carries a static_assert on its feature flag.  That guard
+* is a HARD compile error by design, not a SFINAE soft failure: the assert
+* sits in the function BODY, which is not instantiated in an unevaluated
+* context, so no detection idiom can observe it.  The observable consequence
+* of a missing flag is therefore the missing MEMBER, and that is what
+* section 10's traits pin down (has_font_underline_v<DFont<ff_none>> is
+* false).  Here we test the positive side: with the flag on, each setter
+* does exactly what it says and nothing else.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_feature_ops.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp [test]  font_tests_feature_ops.cpp
-//   Section 9b: the gated free functions - decorations, casing, metric
-// overrides, the stretch/spacing axes, and foreground/background color.
-//
-//   Each of these carries a static_assert on its feature flag.  That guard
-// is a HARD compile error by design, not a SFINAE soft failure: the assert
-// sits in the function BODY, which is not instantiated in an unevaluated
-// context, so no detection idiom can observe it.  The observable consequence
-// of a missing flag is therefore the missing MEMBER, and that is what
-// section 10's traits pin down (has_font_underline_v<DFont<ff_none>> is
-// false).  Here we test the positive side: with the flag on, each setter
-// does exactly what it says and nothing else.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // std::size_t

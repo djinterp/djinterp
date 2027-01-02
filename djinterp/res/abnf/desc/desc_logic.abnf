@@ -1,0 +1,86 @@
+;*******************************************************************************
+; djinterp [abnf][desc]                                          desc_logic.abnf
+;
+; What a domain's sentences mean: the declarations desc_logic.h reads, a
+; pack's logic part, res/desc/<tag>/<name>.logic (DS99 A). bindings.html
+; section 6.5 says what they are for; this says what a file MUST be.
+;   ABNF per RFC 5234, with RFC 7405's %s"" for case-sensitive text. Terminal
+; values are Unicode code points: the file is UTF-8.
+;   A line each. "kind NAME CLASS : PHRASE, PHRASE" types an argument: its
+; class is what its things are, own the domain's own thing, thing one by its
+; noun or its name, number a number, whole how many before a noun, word a
+; name, text a text in quotes, any anything; its first phrase is how a slot
+; of it is said, and the nouns of them all are its nouns. "kind NAME thing of
+; NAME : ..." is a kind of one declared above it, which stands where that one
+; does. "fact NAME : TEMPLATE" and "do NAME :
+; TEMPLATE" declare a sentence that says a fact and one that tells an action;
+; "do NAME once : TEMPLATE" an action done once, which no command repeats.
+; "define TEMPLATE = SENTENCE" gives a sentence the meaning of another.
+; "refuse KEY : TEMPLATE" refuses a sentence with the pack's message KEY, and
+; "refuse KEY SHAPE" every sentence of a shape the rest do not read.
+;   A template is a sentence of the pack's language: <kind> a slot, <kind 2>
+; a second of the kind; {a|b} is one of several; [words] may be left out, and
+; [a|b] is one of several or none. A slot that a fact's or an action's other
+; templates have and this one does not is the domain's own; in a question or a
+; command that asks, what is asked for; in a command that tells, the thing
+; told to do it. The first line that says a fact or an action says it back.
+;   Comments run from a # at a line's start or after white space to the line's
+; end; blank lines are skipped; no line carries on another.
+;   What ABNF does not say: a slot names a kind the file declares; a message
+; is one of the pack's; a shape is refused once; each template, with a phrase
+; of its slot's kind in each slot, reads as a sentence; a define line's
+; sentence says what the file declares, with slots its template has, or its
+; domain's own; and every language's file for a pack declares the same facts
+; and actions of the same kinds, in any order.
+;
+;
+; path:      /res/abnf/desc/desc_logic.abnf
+; link(s):   TBA
+; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
+;                                                            revised: 2026.12.27
+;*******************************************************************************
+
+logic-file   = *( skip-line / logic-line )
+logic-line   = logic-item line-end
+
+logic-item   = %s"kind" 1*WSP logic-name 1*WSP logic-class
+               [ 1*WSP %s"of" 1*WSP logic-name ] 1*WSP ":" 1*WSP
+               logic-text *( *WSP "," *WSP logic-text )
+             / %s"fact" 1*WSP logic-name 1*WSP ":" 1*WSP logic-said
+             / %s"do" 1*WSP logic-name [ 1*WSP %s"once" ] 1*WSP ":" 1*WSP
+               logic-said
+             / %s"define" 1*WSP logic-said 1*WSP "=" 1*WSP logic-said
+             / %s"refuse" 1*WSP logic-name 1*WSP
+               ( ":" 1*WSP logic-said / logic-shape )
+
+logic-name   = LCALPHA *( LCALPHA / DIGIT / "-" )
+logic-class  = %s"own" / %s"thing" / %s"number" / %s"whole" / %s"word"
+             / %s"text" / %s"any"
+logic-shape  = %s"question" / %s"statement" / %s"command" / %s"time"
+             / %s"more" / %s"not" / %s"or" / %s"rule" / %s"none" / %s"other"
+
+; ---- a template ----------------------------------------------------------------
+
+; words, a space or more between two, each its letters, slots and choices, a
+; comma after one as its sentence has it
+logic-said   = logic-word *( 1*WSP logic-word )
+logic-word   = 1*( logic-char / "," / logic-slot / logic-maybe / logic-either )
+logic-slot   = "<" logic-name [ SP %x31-39 ] ">"
+logic-maybe  = "[" *WSP logic-said *( *WSP "|" *WSP logic-said ) *WSP "]"
+logic-either = "{" *WSP logic-said 1*( *WSP "|" *WSP logic-said ) *WSP "}"
+
+; a kind's phrase: words with no slot and no choice in them
+logic-text   = 1*logic-char *( 1*WSP 1*logic-char )
+
+; any mark but white space, a comment's and those above: # , < = > [ ] { | }
+logic-char   = %x21-22 / %x24-2B / %x2D-3B / %x3F-5A / %x5C / %x5E-7A / %x7E
+             / %x80-D7FF / %xE000-10FFFF
+
+; ---- lines, as desc's other formats read them --------------------------------
+
+line-end     = ( 1*WSP comment / *WSP ) eol
+skip-line    = *WSP [ comment ] eol
+comment      = "#" *char
+char         = HTAB / %x20-7E / %x80-D7FF / %xE000-10FFFF
+eol          = [ CR ] LF
+LCALPHA      = %x61-7A

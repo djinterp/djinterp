@@ -1,64 +1,54 @@
 /*******************************************************************************
 * djinterp [re_std]                                             variant_umbrella
 *
-* variant umbrella header:
-*   Convenience header that #includes every granular module under
-* re_std/variant/.
+* <variant>:
+*   All of it, std's as it is in C++26, from C++11 on: variant with its member
+* visit, and visit of any number of them; get, get_if and holds_alternative;
+* variant_size, variant_alternative and variant_npos; monostate and
+* bad_variant_access; the comparisons, with <=> from C++20; swap and hash.
 *
-*   Per-symbol headers:
-*     monostate.hpp                       - unit alternative
-*     bad_variant_access.hpp              - exception
-*     variant_npos.hpp                    - valueless sentinel
-*     variant_size.hpp                    - trait
-*     variant_alternative.hpp             - trait
-*     variant.hpp                         - variant<Ts...>
-*     holds_alternative.hpp               - T-by-name query
-*     variant_get.hpp                     - get<I> + get<T> (8 overloads each)
-*     variant_get_if.hpp                  - get_if<I> + get_if<T>
-*     visit.hpp                           - single-variant visit
-*     variant_compare.hpp                 - ==  !=  <  <=  >  >=
-*     variant_swap.hpp                    - non-member swap
-*     variant_visit.hpp                   - visit<R>, and visit of several
-*     variant_three_way.hpp               - <=> (C++20)
-*     variant_hash.hpp                    - hash<variant<Ts...>>
+* HOW TO USE
+* ----------
+*   Include this umbrella for re_std's <variant>, or one of its headers for the
+* one thing that it has.
 *
-*   PORTABILITY:
-*   The entire module is gated on C++11+. No C++98 back-port path —
-* the design requires variadic templates, rvalue references,
-* defaulted/deleted special members, and union-with-non-trivial-
-* members.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   NOT SHIPPED (deferred to a follow-up phase):
-*     - Reference alternatives variant<T&, U> — rebinding semantics
-*     - Allocator-aware ctors
-*     - Conditional triviality of special member functions
-*     - Full constexpr surface
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
 *
 *
-* path:      /inc/re_std/variant/variant_umbrella
+* requires:  C++11 <--> C++26
+* path:      /inc/re_std/cpp/variant/variant_umbrella
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
-#ifndef RE_STD_VARIANT_VARIANT_UMBRELLA
-#define RE_STD_VARIANT_VARIANT_UMBRELLA 1
+#ifndef RE_STD_VARIANT_UMBRELLA
+#define RE_STD_VARIANT_UMBRELLA 1
 
-#include "./monostate.hpp"
-#include "./bad_variant_access.hpp"
-#include "./variant_npos.hpp"
-#include "./variant_size.hpp"
-#include "./variant_alternative.hpp"
-#include "./variant.hpp"
-#include "./holds_alternative.hpp"
-#include "./variant_get.hpp"
-#include "./variant_get_if.hpp"
-#include "./visit.hpp"
-#include "./variant_compare.hpp"
-#include "./variant_swap.hpp"
-#include "./variant_visit.hpp"
-#include "./variant_three_way.hpp"
-#include "./variant_hash.hpp"
+// re_std
+#include "./bad_variant_access.hpp"   // bad_variant_access
+#include "./holds_alternative.hpp"    // holds_alternative
+#include "./monostate.hpp"            // monostate
+#include "./monostate_hash.hpp"       // hash<monostate>
+#include "./variant.hpp"              // variant
+#include "./variant_alternative.hpp"  // variant_alternative
+#include "./variant_compare.hpp"      // == != < > <= >=
+#include "./variant_get.hpp"          // get
+#include "./variant_get_if.hpp"       // get_if
+#include "./variant_hash.hpp"         // hash
+#include "./variant_npos.hpp"         // variant_npos
+#include "./variant_size.hpp"         // variant_size
+#include "./variant_swap.hpp"         // swap
+#include "./variant_three_way.hpp"    // <=>, from C++20
+#include "./variant_visit.hpp"        // visit
+#include "./visit.hpp"                // visit, by its older path
 
 
-#endif  // RE_STD_VARIANT_VARIANT_UMBRELLA
+#endif  // RE_STD_VARIANT_UMBRELLA

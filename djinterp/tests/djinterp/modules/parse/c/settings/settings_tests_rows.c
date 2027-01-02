@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/settings/settings_tests_rows.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./settings_tests.h"  // corresponding header
 
@@ -250,7 +250,7 @@ d_tests_settings_defaults(void)
 {
     static struct dj_option_env_registry registry;
     struct dj_parse_expr_settings        in_force = {0};
-    struct dj_option_env_value           value = {0};
+    struct dj_option_env_value           value    = {0};
 
     d_parse_expr_settings(&in_force);
     D_TEST_REQUIRE(in_force.max_depth == (uint32_t)D_CFG_PARSE_EXPR_MAX_DEPTH);
@@ -356,7 +356,7 @@ bool
 d_tests_settings_standing(void)
 {
     static struct dj_option_env_registry registry;
-    struct dj_parse_expr_settings        s[4] = {0};
+    struct dj_parse_expr_settings        s[4]   = {0};
     struct dj_option_env_value           forced = {0};
 
     D_TEST_REQUIRE(d_tests_settings_open(&registry));

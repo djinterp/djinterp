@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_capacity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <list>  // std::list
-#include <tuple>  // std::tuple
+#include <array>    // std::array
+#include <list>     // std::list
+#include <tuple>    // std::tuple
 #include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
@@ -31,7 +31,8 @@ tests_bounded_extent_disjunct
     tests_signal_fixed_extent_shapes): a constant promotes, an enumerator
     included; a data member or a function named `extent` does not
 */
-bool tests_bounded_extent_disjunct()
+bool
+tests_bounded_extent_disjunct()
 {
     bool ok = true;
 
@@ -60,7 +61,8 @@ tests_bounded_tuple_size_disjunct
   - does not promote the growable containers, whose tuple_size is the
     undefined primary template
 */
-bool tests_bounded_tuple_size_disjunct()
+bool
+tests_bounded_tuple_size_disjunct()
 {
     bool ok = true;
 
@@ -85,7 +87,8 @@ tests_bounded_static_bounds_disjunct
   - promotion holds even when the type is also demonstrably growable - the
     third disjunct fires and the fourth is never consulted
 */
-bool tests_bounded_static_bounds_disjunct()
+bool
+tests_bounded_static_bounds_disjunct()
 {
     bool ok = true;
 
@@ -116,7 +119,8 @@ tests_bounded_capacity_disjunct
     positive, pinned here.  Tightening it means probing for reserve callability
     with any argument, or with the type's own size_type
 */
-bool tests_bounded_capacity_disjunct()
+bool
+tests_bounded_capacity_disjunct()
 {
     bool ok = true;
 
@@ -153,7 +157,8 @@ tests_bounded_negative
   - a type with only size(), only max_size(), or only reserve() is not bounded
   - max_size() in particular never promotes, on either kind of container
 */
-bool tests_bounded_negative()
+bool
+tests_bounded_negative()
 {
     bool ok = true;
 
@@ -178,7 +183,8 @@ tests_bounded_ignores_size
     a container.  A caller who needs "bounded AND a container" must conjoin
     has_size_signal - which is exactly what capacity_bound_of does
 */
-bool tests_bounded_ignores_size()
+bool
+tests_bounded_ignores_size()
 {
     bool ok = true;
 
@@ -207,7 +213,8 @@ tests_bounded_first_signal_wins
   - the same for static bounds plus growability
   - the all-signals fixture, which fires every probe at once, is bounded
 */
-bool tests_bounded_first_signal_wins()
+bool
+tests_bounded_first_signal_wins()
 {
     bool ok = true;
 
@@ -235,7 +242,8 @@ tests_unbounded_truth_table
   - !size && bounded   -> NOT         (a bare extent, a std::tuple)
   - a non-const size() does not open the guard, so DSizeNonconst is neither
 */
-bool tests_unbounded_truth_table()
+bool
+tests_unbounded_truth_table()
 {
     bool ok = true;
 
@@ -276,7 +284,8 @@ tests_bounded_unbounded_exclusive
     A caller writing `if (bounded) ... else ...` is therefore wrong; the third
     state is what DCapacityBound::unknown is for
 */
-bool tests_bounded_unbounded_exclusive()
+bool
+tests_bounded_unbounded_exclusive()
 {
     bool ok = true;
 
@@ -315,20 +324,24 @@ tests_capacity_value_companions
   - is_bounded_container_v and is_unbounded_container_v track their traits on
     positive and negative subjects alike
 */
-bool tests_capacity_value_companions()
+bool
+tests_capacity_value_companions()
 {
     bool ok = true;
 
     D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_bounded_container,
                                       std::array<int, 3>));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_bounded_container, std::vector<int>));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_bounded_container, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_bounded_container,
+                                      std::vector<int>));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_bounded_container,
+                                      no_signal));
 
     D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_unbounded_container,
                                       std::vector<int>));
     D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_unbounded_container,
                                       std::array<int, 3>));
-    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_unbounded_container, no_signal));
+    D_BCT_CHECK(D_TEST_TRAIT_V_AGREES(is_unbounded_container,
+                                      no_signal));
 
     D_BCT_CHECK(is_bounded_container_v<std::array<int, 3>>);
     D_BCT_CHECK(!is_bounded_container_v<std::vector<int>>);

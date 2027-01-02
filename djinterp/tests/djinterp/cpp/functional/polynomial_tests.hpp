@@ -8,11 +8,11 @@
 * are the unit tests the spec provider hands to run_module.  Definitions live
 * in the per-section .cpp files:
 *
-*     polynomial_tests_values.cpp       - I.   value-level poly_* vocabulary
-*     polynomial_tests_shapes.cpp       - II.  type-level shapes (poly_*_t)
-*     polynomial_tests_functor.cpp      - III. functor_traits + functor_map
+*     polynomial_tests_values.cpp       - 1.   value-level poly_* vocabulary
+*     polynomial_tests_shapes.cpp       - 2.  type-level shapes (poly_*_t)
+*     polynomial_tests_functor.cpp      - 3. functor_traits + functor_map
 *                                                (incl. cata/ana integration)
-*     polynomial_tests_traversable.cpp  - IV.  traversable_traits + traverse
+*     polynomial_tests_traversable.cpp  - 4.  traversable_traits + traverse
 *
 *   TEST EFFECT.  The traversable instances need a concrete applicative F to
 * thread.  The framework's maybe / result live in headers not required here, so
@@ -27,47 +27,47 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    TEST HELPERS  (sentinels, float compare, the DTestMaybe effect, nat_f)
-      ----------------------------------------------------------------------
-
-I.    VALUE-LEVEL POLY VOCABULARY
-      ---------------------------
-
-II.   TYPE-LEVEL SHAPES
-      -----------------
-
-III.  FUNCTOR INSTANCES
-      -----------------
-
-IV.   TRAVERSABLE INSTANCES
-      ---------------------
+0.  TEST HELPERS  (sentinels, float compare, the DTestMaybe effect, nat_f)
+    ------------
+1.  VALUE-LEVEL POLY VOCABULARY
+    ---------------------------
+2.  TYPE-LEVEL SHAPES
+    -----------------
+3.  FUNCTOR INSTANCES
+    -----------------
+4.  TRAVERSABLE INSTANCES
+    ---------------------
 */
 
 #ifndef DJINTERP_TEST_POLYNOMIAL_TESTS_
 #define DJINTERP_TEST_POLYNOMIAL_TESTS_ 1
 
 // std
-#include <cmath>  // std::fabs
+#include <cmath>        // std::fabs
 #include <type_traits>  // std::true_type
 // djinterp
 // djinterp (module under test; pulls the whole functional + meta closure)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/polynomial.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -77,9 +77,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    TEST HELPERS                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  TEST HELPERS
+//==============================================================================
 
 // the poly_* vocabulary is djinterp's own (functional/polynomial.hpp), so
 // djinterp::testing names it unqualified; it was djinterp::parse's.
@@ -94,7 +95,8 @@ struct DNotAFunctor
 // close_enough
 //   function: tolerant floating-point equality for the double-valued checks.
 inline
-bool close_enough(
+bool
+close_enough(
     double _a,
     double _b,
     double _epsilon = 1e-9
@@ -132,16 +134,19 @@ struct DTestMaybe
 //   helpers: the two constructors of the test effect, named for readability.
 template<typename _Value>
 inline
-DTestMaybe<_Value> t_just(
+DTestMaybe<_Value>
+t_just(
     const _Value& _v
 )
 {
-    return DTestMaybe<_Value>(true, _v);
+    return DTestMaybe<_Value>(true,
+                              _v);
 }
 
 template<typename _Value>
 inline
-DTestMaybe<_Value> t_nothing()
+DTestMaybe<_Value>
+t_nothing()
 {
     return DTestMaybe<_Value>();
 }
@@ -155,65 +160,129 @@ template<typename _X>
 using nat_f = DPolySum<DPolyUnit<_X>, DPolyVar<_X> >;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    VALUE-LEVEL POLY VOCABULARY                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  VALUE-LEVEL POLY VOCABULARY
+//==============================================================================
 
 // DPolyVar / DPolyUnit / DPolyConst / DPolySum / DPolyProduct: construction,
 // members, factories, and the shared-value_type contracts
-bool tests_poly_var();
-bool tests_poly_unit();
-bool tests_poly_const();
-bool tests_poly_sum();
-bool tests_poly_product();
-bool tests_value_level_value_types();
+bool
+tests_poly_var();
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   TYPE-LEVEL SHAPES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_poly_unit();
+
+bool
+tests_poly_const();
+
+bool
+tests_poly_sum();
+
+bool
+tests_poly_product();
+
+bool
+tests_value_level_value_types();
+
+
+//==============================================================================
+// 2.  TYPE-LEVEL SHAPES
+//==============================================================================
 
 // poly_constant_t / poly_recursion_t / poly_sum_t / poly_product_t /
 // poly_compose_t / poly_mu_t: member typedefs and the product arity
-bool tests_poly_constant_t();
-bool tests_poly_recursion_t();
-bool tests_poly_sum_t();
-bool tests_poly_product_t();
-bool tests_poly_compose_t();
-bool tests_poly_mu_t();
+bool
+tests_poly_constant_t();
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  FUNCTOR INSTANCES                                     ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_poly_recursion_t();
+
+bool
+tests_poly_sum_t();
+
+bool
+tests_poly_product_t();
+
+bool
+tests_poly_compose_t();
+
+bool
+tests_poly_mu_t();
+
+
+//==============================================================================
+// 3.  FUNCTOR INSTANCES
+//==============================================================================
 
 // functor_traits specialisations for every poly_* carrier, functor_map, the
 // functor laws, and the cata / ana integration those instances exist to serve
-bool tests_is_functor_poly();
-bool tests_is_functor_negative();
-bool tests_functor_value_type();
-bool tests_functor_rebind();
-bool tests_functor_map_poly_var();
-bool tests_functor_map_poly_unit();
-bool tests_functor_map_poly_const();
-bool tests_functor_map_poly_sum();
-bool tests_functor_map_poly_product();
-bool tests_functor_law_identity();
-bool tests_functor_law_composition();
-bool tests_functor_cata_integration();
+bool
+tests_is_functor_poly();
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   TRAVERSABLE INSTANCES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_is_functor_negative();
+
+bool
+tests_functor_value_type();
+
+bool
+tests_functor_rebind();
+
+bool
+tests_functor_map_poly_var();
+
+bool
+tests_functor_map_poly_unit();
+
+bool
+tests_functor_map_poly_const();
+
+bool
+tests_functor_map_poly_sum();
+
+bool
+tests_functor_map_poly_product();
+
+bool
+tests_functor_law_identity();
+
+bool
+tests_functor_law_composition();
+
+bool
+tests_functor_cata_integration();
+
+
+//==============================================================================
+// 4.  TRAVERSABLE INSTANCES
+//==============================================================================
 
 // traversable_traits specialisations (only DPolyVar / DPolyUnit / DPolyConst -
 // DPolySum / DPolyProduct are Functor-only), traverse, and sequence
-bool tests_is_traversable_poly();
-bool tests_is_traversable_negative();
-bool tests_traversable_value_type();
-bool tests_traverse_poly_var();
-bool tests_traverse_poly_unit();
-bool tests_traverse_poly_const();
-bool tests_sequence_poly_var();
-bool tests_sequence_poly_unit_const();
+bool
+tests_is_traversable_poly();
+
+bool
+tests_is_traversable_negative();
+
+bool
+tests_traversable_value_type();
+
+bool
+tests_traverse_poly_var();
+
+bool
+tests_traverse_poly_unit();
+
+bool
+tests_traverse_poly_const();
+
+bool
+tests_sequence_poly_var();
+
+bool
+tests_sequence_poly_unit_const();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -343,7 +412,7 @@ polynomial_spec()
                       &tests_is_traversable_poly },
                     { "tests_is_traversable_negative",
                       "Confirms the functor / traversable asymmetry: poly_sum "
-                      "and poly_product are Functors (Section III) but were "
+                      "and poly_product are Functors (Section 3) but were "
                       "deliberately NOT given traversable_traits, so they are "
                       "not Traversable",
                       &tests_is_traversable_negative },
@@ -378,9 +447,10 @@ polynomial_spec()
 
 NS_END  // testing
 
-///////////////////////////////////////////////////////////////////////////////
-///             TEST-EFFECT MONAD INSTANCE  (djinterp scope)                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST-EFFECT MONAD INSTANCE (djinterp scope)
+//==============================================================================
 
 // monad_traits<testing::DTestMaybe<_Value>>
 //   specialisation: makes the test effect a monad - and therefore, via the
@@ -402,7 +472,8 @@ struct monad_traits<testing::DTestMaybe<_Value> >
         const _Value& _value
     )
     {
-        return testing::DTestMaybe<_Value>(true, _value);
+        return testing::DTestMaybe<_Value>(true,
+                                           _value);
     }
 
     template<typename _Function>

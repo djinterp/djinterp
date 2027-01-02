@@ -1,4 +1,4 @@
-tests/dawk/fixtures/c_style/layout/params.hpp:5:5: a definition puts each parameter on its own line
-tests/dawk/fixtures/c_style/layout/params.hpp:8:5: a declaration puts each parameter on its own line
-tests/dawk/fixtures/c_style/layout/params.hpp:14:5: a declaration puts each parameter on its own line
-tests/dawk/fixtures/c_style/layout/params.hpp:15:19: a parameter does not begin under the first
+tests/dawk/fixtures/c_style/layout/params.hpp:5:5: Each definition must put each parameter onto a separate line.
+tests/dawk/fixtures/c_style/layout/params.hpp:8:5: Each declaration of a function that has parameters must put each parameter onto a separate line.
+tests/dawk/fixtures/c_style/layout/params.hpp:14:5: Each declaration of a function that has parameters must put each parameter onto a separate line.
+tests/dawk/fixtures/c_style/layout/params.hpp:15:19: Each parameter must begin under the first parameter.

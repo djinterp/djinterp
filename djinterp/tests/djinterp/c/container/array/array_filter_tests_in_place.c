@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_in_place.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_in_place
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // d_contiguous_filter_in_place
 
 
 //==============================================================================
@@ -92,11 +95,11 @@ d_tests_array_filter_in_place(
                                              d_test_af_always_true,
                                              NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "in_place_all",
-                  new_count == D_TEST_ARRAY_FILTER_DATA_SIZE,
-                  "in_place(always_true) should return original count");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "in_place_all",
+                         new_count == D_TEST_ARRAY_FILTER_DATA_SIZE,
+                         "in_place(always_true) should return original count");
 
     // test 5: NULL input
     new_count = d_contiguous_filter_in_place(NULL,
@@ -156,11 +159,11 @@ d_tests_array_filter_in_place_not(
                                          d_test_af_is_even,
                                          NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "in_place_not_count",
-                  new_count == 5,
-                  "in_place_not(is_even) on {0..9} should return 5");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "in_place_not_count",
+                         new_count == 5,
+                         "in_place_not(is_even) on {0..9} should return 5");
 
     // test 2: values
     result &= D_TEST_CHECK_MSG(_suite,
@@ -182,11 +185,11 @@ d_tests_array_filter_in_place_not(
                                                  d_test_af_always_false,
                                                  NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "in_place_not_keep_all",
-                  new_count == D_TEST_ARRAY_FILTER_DATA_SIZE,
-                  "in_place_not(always_false) should keep all elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "in_place_not_keep_all",
+                         new_count == D_TEST_ARRAY_FILTER_DATA_SIZE,
+                         "in_place_not(always_false) should keep all elements");
 
     return result;
 }
@@ -296,12 +299,12 @@ d_tests_array_filter_in_place_skip_first(
                                new_count == 7,
                                "in_place_skip_first(3) should return 7");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "in_place_skip_first_values",
-                  ( (data[0] == 3) &&
-                    (data[6] == 9) ),
-                  "Elements should be shifted: data[0]=3, data[6]=9");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "in_place_skip_first_values",
+                         ( (data[0] == 3) &&
+                           (data[6] == 9) ),
+                         "Elements should be shifted: data[0]=3, data[6]=9");
 
     // test 2: n=0
     d_test_af_fill_sequential(data,
@@ -313,11 +316,11 @@ d_tests_array_filter_in_place_skip_first(
                                                 sizeof(int),
                                                 0);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "in_place_skip_first_zero",
-                  new_count == D_TEST_ARRAY_FILTER_DATA_SIZE,
-                  "in_place_skip_first(0) should return original count");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "in_place_skip_first_zero",
+                         new_count == D_TEST_ARRAY_FILTER_DATA_SIZE,
+                         "in_place_skip_first(0) should return original count");
 
     // test 3: n >= count
     new_count =
@@ -364,11 +367,11 @@ d_tests_array_filter_in_place_distinct(
                                               sizeof(int),
                                               d_test_af_compare_int);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "in_place_distinct_count",
-                  new_count == 7,
-                  "in_place_distinct should return 7 unique elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "in_place_distinct_count",
+                         new_count == 7,
+                         "in_place_distinct should return 7 unique elements");
 
     // test 2: already unique -> same count
     d_test_af_fill_sequential(data,
@@ -380,12 +383,11 @@ d_tests_array_filter_in_place_distinct(
                                               sizeof(int),
                                               d_test_af_compare_int);
 
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "in_place_distinct_unique",
-            new_count == D_TEST_ARRAY_FILTER_DATA_SIZE,
-            "in_place_distinct on unique data should return original count");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "in_place_distinct_unique",
+        new_count == D_TEST_ARRAY_FILTER_DATA_SIZE,
+        "in_place_distinct on unique data should return original count");
 
     return result;
 }

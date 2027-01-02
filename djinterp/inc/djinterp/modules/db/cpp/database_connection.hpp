@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_connection.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -77,12 +77,12 @@ TABLE OF CONTENTS
 1.  DATABASE CONNECTION
     -------------------
     1.  The class
-         1.  internal::DStateRestorer
+         1.  DStateRestorer
          2.  DDatabaseConnection
     2.  Definitions
     3.  Operations that do not block
-         1.  internal::sent_steps
-         2.  internal::connect_steps
+         1.  sent_steps
+         2.  connect_steps
     4.  Their definitions
 2.  CAPABILITIES
     ------------
@@ -94,7 +94,7 @@ TABLE OF CONTENTS
     2.  Traits
          1.  has_async_operations
     3.  C++20 concepts
-         1.  concepts::async_connection
+         1.  async_connection
 */
 
 #ifndef DJINTERP_DB_DATABASE_CONNECTION_HPP
@@ -183,10 +183,11 @@ NS_INTERNAL
         }
 
         DStateRestorer(
-            const DStateRestorer&
+            const DStateRestorer& _other
         ) = delete;
+
         DStateRestorer& operator=(
-            const DStateRestorer&
+            const DStateRestorer& _other
         ) = delete;
 
         // dismiss - the call returned, and set the state itself
@@ -310,7 +311,9 @@ public:
     // whether the database answers, false for any failure; and the state,
     // `error` once a statement found the connection lost
     bool is_connected() const noexcept;
+
     bool ping() const noexcept;
+
     DConnectionState get_state() const noexcept;
 
     /**
@@ -624,8 +627,11 @@ public:
     // execute_query does; and the rows the latest statement run on it
     // changed, through the connection or a prepared statement, 0 before any
     std::string get_server_version() const;
+
     std::string get_database_name() const;
+
     D_NODISCARD DResult<re_std::int64_t> get_last_insert_id() const;
+
     re_std::int64_t get_affected_rows() const noexcept;
 
     /**
@@ -654,21 +660,28 @@ public:
     // errors - the latest failure an operation returned: its message and the
     // layer's result, until clear_error() or the next connect()
     std::string get_last_error() const;
+
     int get_last_error_code() const noexcept;
+
     bool has_error() const noexcept;
+
     void clear_error() noexcept;
 
     // reconnection - how many failed reconnections in a row reconnect()
     // allows (3 by default), and how many there have been
     std::size_t get_max_reconnect_attempts() const noexcept;
+
     void set_max_reconnect_attempts(
         std::size_t _max
     ) noexcept;
+
     std::size_t get_reconnect_attempts() const noexcept;
+
     void reset_reconnect_counter() noexcept;
 
 protected:
     DDatabaseConnection();
+
     explicit
     DDatabaseConnection(
         const DConnectionConfig& _config
@@ -677,15 +690,17 @@ protected:
     ~DDatabaseConnection() = default;
 
     DDatabaseConnection(
-        const DDatabaseConnection&
+        const DDatabaseConnection& _other
     ) = delete;
+
     DDatabaseConnection& operator=(
-        const DDatabaseConnection&
+        const DDatabaseConnection& _other
     ) = delete;
 
     DDatabaseConnection(
         DDatabaseConnection&& _other
     ) noexcept;
+
     DDatabaseConnection& operator=(
         DDatabaseConnection&& _other
     ) noexcept;
@@ -702,6 +717,7 @@ protected:
         int                _code,
         const std::string& _message
     ) const;
+
     void capture_error(
         int         _code,
         const char* _message
@@ -807,6 +823,7 @@ private:
     ) const;
 
     Derived& m_self() noexcept;
+
     const Derived& m_self() const noexcept;
 
     std::shared_ptr<internal::session> m_session;
@@ -819,7 +836,6 @@ private:
 
 // 1.2    Definitions
 //------------------------------------------------------------------------------
-
 template<typename      Derived,
          DDatabaseType DbType>
 DDatabaseConnection<Derived, DbType>::DDatabaseConnection()
@@ -915,7 +931,8 @@ failed to open - is closed first, so that its old handle goes.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DDatabaseConnection<Derived, DbType>::connect()
+DResult<void>
+DDatabaseConnection<Derived, DbType>::connect()
 {
     // an open connection stays as it is
     if (m_effective_state() == DConnectionState::connected)
@@ -953,7 +970,8 @@ DResult<void> DDatabaseConnection<Derived, DbType>::connect()
     this->m_state = DConnectionState::connecting;
     clear_error();
 
-    internal::DStateRestorer restorer(this->m_state, DConnectionState::error);
+    internal::DStateRestorer restorer(this->m_state,
+                                      DConnectionState::error);
     DResult<void>            opened = m_refuse_nul_settings();
 
     // the settings, then the connection itself
@@ -988,7 +1006,8 @@ DResult<void> DDatabaseConnection<Derived, DbType>::connect()
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DDatabaseConnection<Derived, DbType>::connect(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::connect(
     const DConnectionConfig& _config
 )
 {
@@ -1005,7 +1024,8 @@ DResult<void> DDatabaseConnection<Derived, DbType>::connect(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::disconnect() noexcept
+void
+DDatabaseConnection<Derived, DbType>::disconnect() noexcept
 {
     // nothing open to close
     if ( (this->m_state == DConnectionState::disconnected) ||
@@ -1029,7 +1049,8 @@ sets it to 0 when one does.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DDatabaseConnection<Derived, DbType>::reconnect()
+DResult<void>
+DDatabaseConnection<Derived, DbType>::reconnect()
 {
     // as many failures in a row as allowed is enough
     if (m_reconnect_attempts >= m_max_reconnect_attempts)
@@ -1057,7 +1078,8 @@ DResult<void> DDatabaseConnection<Derived, DbType>::reconnect()
 
 template<typename      Derived,
          DDatabaseType DbType>
-bool DDatabaseConnection<Derived, DbType>::is_connected() const noexcept
+bool
+DDatabaseConnection<Derived, DbType>::is_connected() const noexcept
 {
     // only a connection open and not found lost can be connected
     if (m_effective_state() != DConnectionState::connected)
@@ -1070,7 +1092,8 @@ bool DDatabaseConnection<Derived, DbType>::is_connected() const noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-bool DDatabaseConnection<Derived, DbType>::ping() const noexcept
+bool
+DDatabaseConnection<Derived, DbType>::ping() const noexcept
 {
     // a closed connection answers nothing
     if (m_effective_state() != DConnectionState::connected)
@@ -1122,33 +1145,34 @@ DDatabaseConnection<Derived, DbType>::execute_query(
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<re_std::int64_t> DDatabaseConnection<Derived, DbType>::execute_update(
+DResult<re_std::int64_t>
+DDatabaseConnection<Derived, DbType>::execute_update(
     const std::string& _query
 )
 {
     return run_guarded(
-        [this, &_query]() -> DResult<re_std::int64_t>
-        {
-            DResult<void> clean = internal::refuse_nul(_query,
-                                                       "execute_update",
-                                                       "the SQL");
+               [this, &_query]() -> DResult<re_std::int64_t>
+               {
+                   DResult<void> clean = internal::refuse_nul(_query,
+                                                              "execute_update",
+                                                              "the SQL");
 
-            // SQL the layer reads whole, then what it changed
-            if (!clean)
-            {
-                return internal::fail(std::move(clean.error()));
-            }
+                   // SQL the layer reads whole, then what it changed
+                   if (!clean)
+                   {
+                       return internal::fail(std::move(clean.error()));
+                   }
 
-            DResult<re_std::int64_t> changes =
-                m_self().execute_update_impl(_query);
+                   DResult<re_std::int64_t> changes =
+                       m_self().execute_update_impl(_query);
 
-            if (changes)
-            {
-                m_session->record(*changes);
-            }
+                   if (changes)
+                   {
+                       m_session->record(*changes);
+                   }
 
-            return changes;
-        });
+                   return changes;
+               });
 }
 
 /*
@@ -1159,36 +1183,39 @@ execute.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DDatabaseConnection<Derived, DbType>::execute(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::execute(
     const std::string& _query
 )
 {
     return run_guarded(
-        [this, &_query]() -> DResult<void>
-        {
-            DResult<void> clean = internal::refuse_nul(_query,
-                                                       "execute",
-                                                       "the SQL");
+               [this, &_query]() -> DResult<void>
+               {
+                   DResult<void> clean = internal::refuse_nul(_query,
+                                                              "execute",
+                                                              "the SQL");
 
-            // SQL the layer reads whole, then what it changed
-            if (!clean)
-            {
-                return clean;
-            }
+                   // SQL the layer reads whole, then what it changed
+                   if (!clean)
+                   {
+                       return clean;
+                   }
 
-            DResult<re_std::int64_t> changes =
-                m_self().execute_update_impl(_query);
+                   DResult<re_std::int64_t> changes =
+                       m_self().execute_update_impl(_query);
 
-            if (!changes)
-            {
-                return internal::fail(internal::relabel(
-                    std::move(changes.error()), "execute_update", "execute"));
-            }
+                   if (!changes)
+                   {
+                       return internal::fail(
+                                  internal::relabel(std::move(changes.error()),
+                                                    "execute_update",
+                                                    "execute"));
+                   }
 
-            m_session->record(*changes);
+                   m_session->record(*changes);
 
-            return DResult<void>();
-        });
+                   return DResult<void>();
+               });
 }
 
 /*
@@ -1200,7 +1227,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-auto DDatabaseConnection<Derived, DbType>::prepare(
+auto
+DDatabaseConnection<Derived, DbType>::prepare(
     const std::string& _query
 )
 {
@@ -1243,7 +1271,8 @@ template<typename      Derived,
 template<typename Type,
          typename,
          typename>
-auto DDatabaseConnection<Derived, DbType>::stream_query(
+auto
+DDatabaseConnection<Derived, DbType>::stream_query(
     const std::string& _query,
     std::size_t        _page_size
 )
@@ -1261,11 +1290,11 @@ auto DDatabaseConnection<Derived, DbType>::stream_query(
         return result_type(internal::fail(std::move(statement.error())));
     }
 
-    return run_guarded(
-        [&statement, _page_size]() -> result_type
-        {
-            return statement_type::stream(std::move(*statement), _page_size);
-        });
+    return run_guarded([&statement, _page_size]() -> result_type
+                       {
+                           return statement_type::stream(std::move(*statement),
+                                                         _page_size);
+                       });
 }
 
 template<typename      Derived,
@@ -1276,27 +1305,28 @@ DDatabaseConnection<Derived, DbType>::execute_scalar(
 )
 {
     return run_guarded(
-        [this, &_query]() -> DResult<std::optional<DValue>>
-        {
-            DResult<face::DRows> rows = m_query_as("execute_scalar", _query);
+               [this, &_query]() -> DResult<std::optional<DValue>>
+               {
+                   DResult<face::DRows> rows = m_query_as("execute_scalar",
+                                                          _query);
 
-            if (!rows)
-            {
-                return internal::fail(std::move(rows.error()));
-            }
+                   if (!rows)
+                   {
+                       return internal::fail(std::move(rows.error()));
+                   }
 
-            DBufferedResultSet found(std::move(*rows));
+                   DBufferedResultSet found(std::move(*rows));
 
-            // the first column of the first row, when there is a row
-            if ( (found.next()) &&
-                 (found.column_count() > 0u) )
-            {
-                return std::optional<DValue>(
-                    found.get_value(static_cast<std::size_t>(0)));
-            }
+                   // the first column of the first row, when there is a row
+                   if ( (found.next()) &&
+                        (found.column_count() > 0u) )
+                   {
+                       return std::optional<DValue>(
+                                  found.get_value(static_cast<std::size_t>(0)));
+                   }
 
-            return std::optional<DValue>();
-        });
+                   return std::optional<DValue>();
+               });
 }
 
 template<typename      Derived,
@@ -1307,26 +1337,26 @@ DDatabaseConnection<Derived, DbType>::execute_single_row(
 )
 {
     return run_guarded(
-        [this, &_query]() -> DResult<std::optional<DRow>>
-        {
-            DResult<face::DRows> rows = m_query_as("execute_single_row",
-                                                   _query);
+               [this, &_query]() -> DResult<std::optional<DRow>>
+               {
+                   DResult<face::DRows> rows = m_query_as("execute_single_row",
+                                                          _query);
 
-            if (!rows)
-            {
-                return internal::fail(std::move(rows.error()));
-            }
+                   if (!rows)
+                   {
+                       return internal::fail(std::move(rows.error()));
+                   }
 
-            DBufferedResultSet found(std::move(*rows));
+                   DBufferedResultSet found(std::move(*rows));
 
-            // the first row, when there is one
-            if (found.next())
-            {
-                return std::optional<DRow>(found.get_current_row());
-            }
+                   // the first row, when there is one
+                   if (found.next())
+                   {
+                       return std::optional<DRow>(found.get_current_row());
+                   }
 
-            return std::optional<DRow>();
-        });
+                   return std::optional<DRow>();
+               });
 }
 
 template<typename      Derived,
@@ -1334,7 +1364,8 @@ template<typename      Derived,
 template<typename Function,
          typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::run_layer(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::run_layer(
     const char*  _operation,
     Function&&   _function,
     DFailureKind _kind
@@ -1364,7 +1395,8 @@ template<typename      Derived,
 template<typename Function,
          typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::ask_layer(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::ask_layer(
     const char*  _operation,
     Function&&   _function,
     DFailureKind _kind
@@ -1393,7 +1425,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::begin_transaction()
+DResult<void>
+DDatabaseConnection<Derived, DbType>::begin_transaction()
 {
     DResult<void> done =
         run_guarded([this]() -> DResult<void>
@@ -1414,7 +1447,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::begin_transaction(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::begin_transaction(
     DIsolationLevel _isolation
 )
 {
@@ -1437,7 +1471,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::commit()
+DResult<void>
+DDatabaseConnection<Derived, DbType>::commit()
 {
     DResult<void> done = run_guarded([this]() -> DResult<void>
                                      {
@@ -1457,7 +1492,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::rollback()
+DResult<void>
+DDatabaseConnection<Derived, DbType>::rollback()
 {
     DResult<void> done = run_guarded([this]() -> DResult<void>
                                      {
@@ -1483,7 +1519,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-bool DDatabaseConnection<Derived, DbType>::in_transaction() const noexcept
+bool
+DDatabaseConnection<Derived, DbType>::in_transaction() const noexcept
 {
     // the vendor's own answer, where it has one
     if constexpr (is_detected<internal::in_transaction_hook_t,
@@ -1505,33 +1542,33 @@ template<typename Type,
 DResult<DIsolationLevel>
 DDatabaseConnection<Derived, DbType>::get_isolation_level() const
 {
-    return ask_guarded(
-        [this]() -> DResult<DIsolationLevel>
-        {
-            return m_self().get_isolation_level_impl();
-        });
+    return ask_guarded([this]() -> DResult<DIsolationLevel>
+                       {
+                           return m_self().get_isolation_level_impl();
+                       });
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::set_isolation_level(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::set_isolation_level(
     DIsolationLevel _level
 )
 {
-    return run_guarded(
-        [this, _level]() -> DResult<void>
-        {
-            return m_self().set_isolation_level_impl(_level);
-        });
+    return run_guarded([this, _level]() -> DResult<void>
+                       {
+                           return m_self().set_isolation_level_impl(_level);
+                       });
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::create_savepoint(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::create_savepoint(
     const std::string& _name
 )
 {
@@ -1556,7 +1593,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::release_savepoint(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::release_savepoint(
     const std::string& _name
 )
 {
@@ -1581,7 +1619,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::rollback_to_savepoint(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::rollback_to_savepoint(
     const std::string& _name
 )
 {
@@ -1604,14 +1643,16 @@ DResult<void> DDatabaseConnection<Derived, DbType>::rollback_to_savepoint(
 
 template<typename      Derived,
          DDatabaseType DbType>
-std::string DDatabaseConnection<Derived, DbType>::get_server_version() const
+std::string
+DDatabaseConnection<Derived, DbType>::get_server_version() const
 {
     return m_server_version;
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-std::string DDatabaseConnection<Derived, DbType>::get_database_name() const
+std::string
+DDatabaseConnection<Derived, DbType>::get_database_name() const
 {
     return this->m_config.m_database;
 }
@@ -1621,11 +1662,10 @@ template<typename      Derived,
 DResult<re_std::int64_t>
 DDatabaseConnection<Derived, DbType>::get_last_insert_id() const
 {
-    return ask_guarded(
-        [this]() -> DResult<re_std::int64_t>
-        {
-            return m_self().get_last_insert_id_impl();
-        });
+    return ask_guarded([this]() -> DResult<re_std::int64_t>
+                       {
+                           return m_self().get_last_insert_id_impl();
+                       });
 }
 
 template<typename      Derived,
@@ -1641,7 +1681,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DResult<void> DDatabaseConnection<Derived, DbType>::set_auto_commit(
+DResult<void>
+DDatabaseConnection<Derived, DbType>::set_auto_commit(
     bool _enabled
 )
 {
@@ -1668,7 +1709,8 @@ vendor without transactions commits every write on its own.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<bool> DDatabaseConnection<Derived, DbType>::get_auto_commit() const
+DResult<bool>
+DDatabaseConnection<Derived, DbType>::get_auto_commit() const
 {
     // a closed connection opens in the mode it was last set to, or on
     if (!is_connected())
@@ -1680,11 +1722,10 @@ DResult<bool> DDatabaseConnection<Derived, DbType>::get_auto_commit() const
     if constexpr (is_detected<internal::get_auto_commit_hook_t,
                               Derived>::value)
     {
-        return ask_guarded(
-            [this]() -> DResult<bool>
-            {
-                return m_self().get_auto_commit_impl();
-            });
+        return ask_guarded([this]() -> DResult<bool>
+                           {
+                               return m_self().get_auto_commit_impl();
+                           });
     }
     else if constexpr (internal::has_transaction_state<Derived>::value)
     {
@@ -1698,21 +1739,24 @@ DResult<bool> DDatabaseConnection<Derived, DbType>::get_auto_commit() const
 
 template<typename      Derived,
          DDatabaseType DbType>
-std::string DDatabaseConnection<Derived, DbType>::get_last_error() const
+std::string
+DDatabaseConnection<Derived, DbType>::get_last_error() const
 {
     return m_last_error;
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-int DDatabaseConnection<Derived, DbType>::get_last_error_code() const noexcept
+int
+DDatabaseConnection<Derived, DbType>::get_last_error_code() const noexcept
 {
     return m_last_error_code;
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-bool DDatabaseConnection<Derived, DbType>::has_error() const noexcept
+bool
+DDatabaseConnection<Derived, DbType>::has_error() const noexcept
 {
     return ( (m_last_error_code != 0) ||
              (!m_last_error.empty()) );
@@ -1720,7 +1764,8 @@ bool DDatabaseConnection<Derived, DbType>::has_error() const noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::clear_error() noexcept
+void
+DDatabaseConnection<Derived, DbType>::clear_error() noexcept
 {
     m_last_error_code = 0;
     m_last_error.clear();
@@ -1739,7 +1784,8 @@ DDatabaseConnection<Derived, DbType>::get_max_reconnect_attempts(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::set_max_reconnect_attempts(
+void
+DDatabaseConnection<Derived, DbType>::set_max_reconnect_attempts(
     std::size_t _max
 ) noexcept
 {
@@ -1758,7 +1804,8 @@ DDatabaseConnection<Derived, DbType>::get_reconnect_attempts() const noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::reset_reconnect_counter() noexcept
+void
+DDatabaseConnection<Derived, DbType>::reset_reconnect_counter() noexcept
 {
     m_reconnect_attempts = 0;
 
@@ -1767,7 +1814,8 @@ void DDatabaseConnection<Derived, DbType>::reset_reconnect_counter() noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<void> DDatabaseConnection<Derived, DbType>::ensure_connected() const
+DResult<void>
+DDatabaseConnection<Derived, DbType>::ensure_connected() const
 {
     // only an open connection, not found lost, runs anything
     if (m_effective_state() != DConnectionState::connected)
@@ -1796,7 +1844,8 @@ DResult<void> DDatabaseConnection<Derived, DbType>::ensure_connected() const
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::capture_error(
+void
+DDatabaseConnection<Derived, DbType>::capture_error(
     int                _code,
     const std::string& _message
 ) const
@@ -1809,7 +1858,8 @@ void DDatabaseConnection<Derived, DbType>::capture_error(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::capture_error(
+void
+DDatabaseConnection<Derived, DbType>::capture_error(
     int         _code,
     const char* _message
 ) const
@@ -1831,7 +1881,8 @@ exceptions are on - which the restorer sees to.
 template<typename      Derived,
          DDatabaseType DbType>
 template<typename Function>
-auto DDatabaseConnection<Derived, DbType>::run_guarded(
+auto
+DDatabaseConnection<Derived, DbType>::run_guarded(
     Function&& _function
 ) -> decltype(_function())
 {
@@ -1878,7 +1929,8 @@ through a pointer, carries the loss instead, and m_effective_state reads it.
 template<typename      Derived,
          DDatabaseType DbType>
 template<typename Function>
-auto DDatabaseConnection<Derived, DbType>::ask_guarded(
+auto
+DDatabaseConnection<Derived, DbType>::ask_guarded(
     Function&& _function
 ) const -> decltype(_function())
 {
@@ -1911,7 +1963,8 @@ auto DDatabaseConnection<Derived, DbType>::ask_guarded(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::record_changes(
+void
+DDatabaseConnection<Derived, DbType>::record_changes(
     re_std::int64_t _changes
 ) noexcept
 {
@@ -1926,7 +1979,8 @@ void DDatabaseConnection<Derived, DbType>::record_changes(
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::close_statements() noexcept
+void
+DDatabaseConnection<Derived, DbType>::close_statements() noexcept
 {
     // only a connection that ran something has statements to close
     if (m_session)
@@ -1939,7 +1993,8 @@ void DDatabaseConnection<Derived, DbType>::close_statements() noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::close_session_noexcept() noexcept
+void
+DDatabaseConnection<Derived, DbType>::close_session_noexcept() noexcept
 {
     // the statements go while the connection they run on is still there
     if (m_session)
@@ -1984,17 +2039,23 @@ DDatabaseConnection<Derived, DbType>::m_refuse_nul_settings() const
 
     if (clean)
     {
-        clean = internal::refuse_nul_setting(config.m_database, op, "database");
+        clean = internal::refuse_nul_setting(config.m_database,
+                                             op,
+                                             "database");
     }
 
     if (clean)
     {
-        clean = internal::refuse_nul_setting(config.m_username, op, "username");
+        clean = internal::refuse_nul_setting(config.m_username,
+                                             op,
+                                             "username");
     }
 
     if (clean)
     {
-        clean = internal::refuse_nul_setting(config.m_password, op, "password");
+        clean = internal::refuse_nul_setting(config.m_password,
+                                             op,
+                                             "password");
     }
 
     if (clean)
@@ -2063,7 +2124,8 @@ and none may be finalized after its connection closes.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::m_close_quietly() noexcept
+void
+DDatabaseConnection<Derived, DbType>::m_close_quietly() noexcept
 {
     // the statements go while the connection they run on is still there
     if (m_session)
@@ -2084,12 +2146,15 @@ relabeled here.
 */
 template<typename      Derived,
          DDatabaseType DbType>
-DResult<face::DRows> DDatabaseConnection<Derived, DbType>::m_query_as(
+DResult<face::DRows>
+DDatabaseConnection<Derived, DbType>::m_query_as(
     const char*        _operation,
     const std::string& _query
 )
 {
-    DResult<void> clean = internal::refuse_nul(_query, _operation, "the SQL");
+    DResult<void> clean = internal::refuse_nul(_query,
+                                               _operation,
+                                               "the SQL");
 
     // SQL the layer reads whole, then its rows, or the failure renamed
     if (!clean)
@@ -2127,25 +2192,29 @@ DDatabaseConnection<Derived, DbType>::m_effective_state() const noexcept
 
 template<typename      Derived,
          DDatabaseType DbType>
-void DDatabaseConnection<Derived, DbType>::m_capture(
+void
+DDatabaseConnection<Derived, DbType>::m_capture(
     const DFailure& _failure
 ) const
 {
-    capture_error(_failure.m_code, _failure.m_message);
+    capture_error(_failure.m_code,
+                  _failure.m_message);
 
     return;
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-Derived& DDatabaseConnection<Derived, DbType>::m_self() noexcept
+Derived&
+DDatabaseConnection<Derived, DbType>::m_self() noexcept
 {
     return static_cast<Derived&>(*this);
 }
 
 template<typename      Derived,
          DDatabaseType DbType>
-const Derived& DDatabaseConnection<Derived, DbType>::m_self() const noexcept
+const Derived&
+DDatabaseConnection<Derived, DbType>::m_self() const noexcept
 {
     return static_cast<const Derived&>(*this);
 }
@@ -2160,13 +2229,13 @@ NS_INTERNAL
     // embedded vendor (SQLite), and refused for any other (MongoDB)
     template<typename Face>
     using send_query_start_t = decltype(std::declval<Face&>().send_query_start(
-                                   std::declval<face::DStringArg>(),
-                                   std::declval<dj_db_pending&>()));
+                                            std::declval<face::DStringArg>(),
+                                            std::declval<dj_db_pending&>()));
 
     template<typename Type>
     using connect_start_hook_t =
         decltype(std::declval<Type&>().connect_start_impl(
-            std::declval<dj_db_pending&>()));
+                     std::declval<dj_db_pending&>()));
 
     // 1.3.1
     // sent_steps
@@ -2207,13 +2276,18 @@ NS_INTERNAL
         D_NODISCARD DResult<bool> begin(
             dj_db_pending& _pending
         ) override;
+
         D_NODISCARD DResult<bool> advance(
             unsigned       _events,
             dj_db_pending& _pending
         ) override;
+
         D_NODISCARD DResult<Result> take() override;
+
         void ended() noexcept override;
+
         D_NODISCARD DResult<void> cancel() override;
+
         void abandon() noexcept override;
 
     private:
@@ -2223,6 +2297,7 @@ NS_INTERNAL
             int            _result,
             dj_db_pending& _pending
         );
+
         DResult<bool> m_read(
             int            _result,
             dj_db_pending& _pending
@@ -2268,7 +2343,8 @@ NS_INTERNAL
         using connection_type = DDatabaseConnection<Derived, DbType>;
 
     public:
-        explicit connect_steps(
+        explicit
+        connect_steps(
             connection_type& _connection
         ) noexcept
             : m_connection(&_connection)
@@ -2277,13 +2353,18 @@ NS_INTERNAL
         D_NODISCARD DResult<bool> begin(
             dj_db_pending& _pending
         ) override;
+
         D_NODISCARD DResult<bool> advance(
             unsigned       _events,
             dj_db_pending& _pending
         ) override;
+
         D_NODISCARD DResult<void> take() override;
+
         void ended() noexcept override;
+
         D_NODISCARD DResult<void> cancel() override;
+
         void abandon() noexcept override;
 
     private:
@@ -2311,27 +2392,28 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DAsyncOperation<void> DDatabaseConnection<Derived, DbType>::connect_async()
+DAsyncOperation<void>
+DDatabaseConnection<Derived, DbType>::connect_async()
 {
     // the vendor's hooks, a connect done as it starts, or a refusal
     if constexpr (is_detected_v<internal::connect_start_hook_t, Derived>)
     {
         return DAsyncOperation<void>(
-            std::make_unique<internal::connect_steps<Derived, DbType>>(
-                *this));
+            std::make_unique<internal::connect_steps<Derived, DbType>>(*this));
     }
     else if constexpr (traits_type::is_embedded)
     {
         return DAsyncOperation<void>(
-            std::make_unique<internal::at_once_steps<void>>(
-                [this]() -> DResult<void>
-                {
-                    return connect();
-                }));
+                   std::make_unique<internal::at_once_steps<void>>(
+                       [this]() -> DResult<void>
+                       {
+                           return connect();
+                       }));
     }
     else
     {
-        return m_refused<void>("connect_async", DFailureKind::connection);
+        return m_refused<void>("connect_async",
+                               DFailureKind::connection);
     }
 }
 
@@ -2353,19 +2435,18 @@ DDatabaseConnection<Derived, DbType>::execute_query_async(
         return DAsyncOperation<result_type>(
             std::make_unique<internal::sent_steps<Derived,
                                                   DbType,
-                                                  result_type>>(
-                *this,
-                "execute_query",
-                _query));
+                                                  result_type>>(*this,
+                                                                "execute_query",
+                                                                _query));
     }
     else if constexpr (traits_type::is_embedded)
     {
         return DAsyncOperation<result_type>(
-            std::make_unique<internal::at_once_steps<result_type>>(
-                [this, _query]() -> DResult<result_type>
-                {
-                    return execute_query(_query);
-                }));
+                   std::make_unique<internal::at_once_steps<result_type>>(
+                       [this, _query]() -> DResult<result_type>
+                       {
+                           return execute_query(_query);
+                       }));
     }
     else
     {
@@ -2389,21 +2470,21 @@ DDatabaseConnection<Derived, DbType>::execute_update_async(
     if constexpr (is_detected_v<internal::send_query_start_t, face_type>)
     {
         return DAsyncOperation<re_std::int64_t>(
-            std::make_unique<internal::sent_steps<Derived,
-                                                  DbType,
-                                                  re_std::int64_t>>(
-                *this,
-                "execute_update",
-                _query));
+                   std::make_unique<internal::sent_steps<Derived,
+                                                         DbType,
+                                                         re_std::int64_t>>(
+                       *this,
+                       "execute_update",
+                       _query));
     }
     else if constexpr (traits_type::is_embedded)
     {
         return DAsyncOperation<re_std::int64_t>(
-            std::make_unique<internal::at_once_steps<re_std::int64_t>>(
-                [this, _query]() -> DResult<re_std::int64_t>
-                {
-                    return execute_update(_query);
-                }));
+                   std::make_unique<internal::at_once_steps<re_std::int64_t>>(
+                       [this, _query]() -> DResult<re_std::int64_t>
+                       {
+                           return execute_update(_query);
+                       }));
     }
     else
     {
@@ -2416,7 +2497,8 @@ template<typename      Derived,
          DDatabaseType DbType>
 template<typename Type,
          typename>
-DAsyncOperation<void> DDatabaseConnection<Derived, DbType>::execute_async(
+DAsyncOperation<void>
+DDatabaseConnection<Derived, DbType>::execute_async(
     const std::string& _query
 )
 {
@@ -2434,15 +2516,16 @@ DAsyncOperation<void> DDatabaseConnection<Derived, DbType>::execute_async(
     else if constexpr (traits_type::is_embedded)
     {
         return DAsyncOperation<void>(
-            std::make_unique<internal::at_once_steps<void>>(
-                [this, _query]() -> DResult<void>
-                {
-                    return execute(_query);
-                }));
+                   std::make_unique<internal::at_once_steps<void>>(
+                       [this, _query]() -> DResult<void>
+                       {
+                           return execute(_query);
+                       }));
     }
     else
     {
-        return m_refused<void>("execute_async", DFailureKind::query);
+        return m_refused<void>("execute_async",
+                               DFailureKind::query);
     }
 }
 
@@ -2454,7 +2537,8 @@ is: start() does not report it.
 template<typename      Derived,
          DDatabaseType DbType>
 template<typename Result>
-DAsyncOperation<Result> DDatabaseConnection<Derived, DbType>::m_refused(
+DAsyncOperation<Result>
+DDatabaseConnection<Derived, DbType>::m_refused(
     const char*  _operation,
     DFailureKind _kind
 )
@@ -2464,14 +2548,17 @@ DAsyncOperation<Result> DDatabaseConnection<Derived, DbType>::m_refused(
                                 "calls that do not block";
 
     return DAsyncOperation<Result>(
-        std::make_unique<internal::at_once_steps<Result>>(
-            [this, message, _kind]() -> DResult<Result>
-            {
-                capture_error(D_DB_UNSUPPORTED, message);
+               std::make_unique<internal::at_once_steps<Result>>(
+                   [this, message, _kind]() -> DResult<Result>
+                   {
+                       capture_error(D_DB_UNSUPPORTED,
+                                     message);
 
-                // the kind the operation's own failures are
-                return internal::fail(_kind, D_DB_UNSUPPORTED, message);
-            }));
+                       // the kind the operation's own failures are
+                       return internal::fail(_kind,
+                                             D_DB_UNSUPPORTED,
+                                             message);
+                   }));
 }
 
 NS_INTERNAL
@@ -2485,7 +2572,8 @@ NS_INTERNAL
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    DResult<bool> sent_steps<Derived, DbType, Result>::begin(
+    DResult<bool>
+    sent_steps<Derived, DbType, Result>::begin(
         dj_db_pending& _pending
     )
     {
@@ -2494,7 +2582,9 @@ NS_INTERNAL
         // an open connection, free, and SQL the layer reads whole
         if (ready)
         {
-            ready = refuse_nul(m_sql, m_operation, "the SQL");
+            ready = refuse_nul(m_sql,
+                               m_operation,
+                               "the SQL");
         }
 
         if (!ready)
@@ -2502,45 +2592,47 @@ NS_INTERNAL
             return fail(std::move(ready.error()));
         }
 
-        m_connection->m_session->hold(this, layer_type::busy_code);
+        m_connection->m_session->hold(this,
+                                      layer_type::busy_code);
 
-        return m_guarded(
-            [this, &_pending]() -> DResult<bool>
-            {
-                auto& face = m_connection->m_self().get_face();
+        return m_guarded([this, &_pending]() -> DResult<bool>
+                         {
+                             auto& face = m_connection->m_self().get_face();
 
-                return m_sent(face.send_query_start(m_sql, _pending),
-                              _pending);
-            });
+                             return m_sent(face.send_query_start(m_sql,
+                                                                 _pending),
+                                           _pending);
+                         });
     }
 
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    DResult<bool> sent_steps<Derived, DbType, Result>::advance(
+    DResult<bool>
+    sent_steps<Derived, DbType, Result>::advance(
         unsigned       _events,
         dj_db_pending& _pending
     )
     {
         return m_guarded(
-            [this, _events, &_pending]() -> DResult<bool>
-            {
-                auto& face = m_connection->m_self().get_face();
+                   [this, _events, &_pending]() -> DResult<bool>
+                   {
+                       auto& face = m_connection->m_self().get_face();
 
-                // the send, or the result being read
-                if (m_sending)
-                {
-                    return m_sent(face.send_query_continue(_events,
-                                                           _pending),
-                                  _pending);
-                }
+                       // the send, or the result being read
+                       if (m_sending)
+                       {
+                           return m_sent(face.send_query_continue(_events,
+                                                                  _pending),
+                                         _pending);
+                       }
 
-                return m_read(face.next_result_continue(_events,
-                                                        _pending,
-                                                        m_reading,
-                                                        m_counted),
-                              _pending);
-            });
+                       return m_read(face.next_result_continue(_events,
+                                                               _pending,
+                                                               m_reading,
+                                                               m_counted),
+                                     _pending);
+                   });
     }
 
     /*
@@ -2550,7 +2642,8 @@ NS_INTERNAL
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    DResult<Result> sent_steps<Derived, DbType, Result>::take()
+    DResult<Result>
+    sent_steps<Derived, DbType, Result>::take()
     {
         // the rows of the first result, or the count, or nothing
         if constexpr (std::is_same_v<Result, DBufferedResultSet>)
@@ -2579,7 +2672,8 @@ NS_INTERNAL
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    void sent_steps<Derived, DbType, Result>::ended() noexcept
+    void
+    sent_steps<Derived, DbType, Result>::ended() noexcept
     {
         if (m_connection->m_session)
         {
@@ -2592,7 +2686,8 @@ NS_INTERNAL
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    DResult<void> sent_steps<Derived, DbType, Result>::cancel()
+    DResult<void>
+    sent_steps<Derived, DbType, Result>::cancel()
     {
         return layer_type::cancel(m_connection->m_self().get_face().handle());
     }
@@ -2605,7 +2700,8 @@ NS_INTERNAL
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    void sent_steps<Derived, DbType, Result>::abandon() noexcept
+    void
+    sent_steps<Derived, DbType, Result>::abandon() noexcept
     {
         m_connection->m_session->release(this);
         m_connection->m_session->mark_lost();
@@ -2616,7 +2712,8 @@ NS_INTERNAL
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    DResult<bool> sent_steps<Derived, DbType, Result>::m_sent(
+    DResult<bool>
+    sent_steps<Derived, DbType, Result>::m_sent(
         int            _result,
         dj_db_pending& _pending
     )
@@ -2636,7 +2733,9 @@ NS_INTERNAL
 
         auto& face = m_connection->m_self().get_face();
 
-        return m_read(face.next_result_start(_pending, m_reading, m_counted),
+        return m_read(face.next_result_start(_pending,
+                                             m_reading,
+                                             m_counted),
                       _pending);
     }
 
@@ -2648,7 +2747,8 @@ NS_INTERNAL
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    DResult<bool> sent_steps<Derived, DbType, Result>::m_read(
+    DResult<bool>
+    sent_steps<Derived, DbType, Result>::m_read(
         int            _result,
         dj_db_pending& _pending
     )
@@ -2698,14 +2798,17 @@ NS_INTERNAL
                 m_changes = m_counted;
             }
 
-            result = face.next_result_start(_pending, m_reading, m_counted);
+            result = face.next_result_start(_pending,
+                                            m_reading,
+                                            m_counted);
         }
     }
 
     template<typename      Derived,
              DDatabaseType DbType,
              typename      Result>
-    DFailure sent_steps<Derived, DbType, Result>::m_fail(
+    DFailure
+    sent_steps<Derived, DbType, Result>::m_fail(
         int _result
     ) const
     {
@@ -2724,7 +2827,8 @@ NS_INTERNAL
              DDatabaseType DbType,
              typename      Result>
     template<typename Step>
-    DResult<bool> sent_steps<Derived, DbType, Result>::m_guarded(
+    DResult<bool>
+    sent_steps<Derived, DbType, Result>::m_guarded(
         Step&& _step
     )
     {
@@ -2752,7 +2856,8 @@ NS_INTERNAL
     */
     template<typename      Derived,
              DDatabaseType DbType>
-    DResult<bool> connect_steps<Derived, DbType>::begin(
+    DResult<bool>
+    connect_steps<Derived, DbType>::begin(
         dj_db_pending& _pending
     )
     {
@@ -2768,11 +2873,11 @@ NS_INTERNAL
         if (db.m_config.m_auto_reconnect)
         {
             return fail(
-                DFailureKind::connection,
-                D_DB_UNSUPPORTED,
-                std::string(connection_type::traits_type::display_name) +
-                    " connect_async: auto_reconnect is not supported; "
-                    "reconnect() reconnects");
+                       DFailureKind::connection,
+                       D_DB_UNSUPPORTED,
+                       std::string(connection_type::traits_type::display_name) +
+                           " connect_async: auto_reconnect is not supported; "
+                           "reconnect() reconnects");
         }
 
         // what is left of an earlier connection goes first
@@ -2795,23 +2900,24 @@ NS_INTERNAL
         db.clear_error();
 
         return m_guarded(
-            [this, &db, &_pending]() -> DResult<bool>
-            {
-                DResult<void> clean = db.m_refuse_nul_settings();
+                   [this, &db, &_pending]() -> DResult<bool>
+                   {
+                       DResult<void> clean = db.m_refuse_nul_settings();
 
-                // settings the layer reads whole, then the start
-                if (!clean)
-                {
-                    return fail(std::move(clean.error()));
-                }
+                       // settings the layer reads whole, then the start
+                       if (!clean)
+                       {
+                           return fail(std::move(clean.error()));
+                       }
 
-                return m_after(db.m_self().connect_start_impl(_pending));
-            });
+                       return m_after(db.m_self().connect_start_impl(_pending));
+                   });
     }
 
     template<typename      Derived,
              DDatabaseType DbType>
-    DResult<bool> connect_steps<Derived, DbType>::advance(
+    DResult<bool>
+    connect_steps<Derived, DbType>::advance(
         unsigned       _events,
         dj_db_pending& _pending
     )
@@ -2819,22 +2925,24 @@ NS_INTERNAL
         return m_guarded(
             [this, _events, &_pending]() -> DResult<bool>
             {
-                return m_after(m_connection->m_self().connect_continue_impl(
-                                   _events,
-                                   _pending));
+                return m_after(
+                    m_connection->m_self().connect_continue_impl(_events,
+                                                                 _pending));
             });
     }
 
     template<typename      Derived,
              DDatabaseType DbType>
-    DResult<void> connect_steps<Derived, DbType>::take()
+    DResult<void>
+    connect_steps<Derived, DbType>::take()
     {
         return DResult<void>();
     }
 
     template<typename      Derived,
              DDatabaseType DbType>
-    void connect_steps<Derived, DbType>::ended() noexcept
+    void
+    connect_steps<Derived, DbType>::ended() noexcept
     {
         return;
     }
@@ -2842,14 +2950,16 @@ NS_INTERNAL
     // cancel - a connect has nothing on the server to stop
     template<typename      Derived,
              DDatabaseType DbType>
-    DResult<void> connect_steps<Derived, DbType>::cancel()
+    DResult<void>
+    connect_steps<Derived, DbType>::cancel()
     {
         return DResult<void>();
     }
 
     template<typename      Derived,
              DDatabaseType DbType>
-    void connect_steps<Derived, DbType>::abandon() noexcept
+    void
+    connect_steps<Derived, DbType>::abandon() noexcept
     {
         m_connection->m_self().connect_abandon_impl();
         m_connection->m_state = DConnectionState::disconnected;
@@ -2863,7 +2973,8 @@ NS_INTERNAL
     */
     template<typename      Derived,
              DDatabaseType DbType>
-    DResult<bool> connect_steps<Derived, DbType>::m_after(
+    DResult<bool>
+    connect_steps<Derived, DbType>::m_after(
         DResult<int> _result
     )
     {
@@ -2909,7 +3020,8 @@ NS_INTERNAL
     template<typename      Derived,
              DDatabaseType DbType>
     template<typename Step>
-    DResult<bool> connect_steps<Derived, DbType>::m_guarded(
+    DResult<bool>
+    connect_steps<Derived, DbType>::m_guarded(
         Step&& _step
     )
     {
@@ -2954,7 +3066,7 @@ using connect_async_t = decltype(std::declval<Type&>().connect_async());
 //   detector: execute_async(const std::string&) method.
 template<typename Type>
 using execute_async_t = decltype(std::declval<Type&>().execute_async(
-    std::declval<const std::string&>()));
+                                     std::declval<const std::string&>()));
 
 // 2.1.3
 // execute_query_async_t

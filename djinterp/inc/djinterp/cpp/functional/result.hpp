@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/functional/result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -61,6 +61,7 @@ TABLE OF CONTENTS
 =================
 1.  RESULT PRIMITIVE
     ----------------
+    1.  Equality operators
 2.  RESULT SFINAE STRUCTURAL TRAITS & CONCEPTS
     ------------------------------------------
 3.  FACTORIES
@@ -116,8 +117,10 @@ NS_INTERNAL
     // constructed even when Type and Error are the same type.
     struct DOkTag
     {
-        struct DConstructTag {};
-        D_CONSTEXPR explicit
+        struct DConstructTag
+        {};
+
+        explicit D_CONSTEXPR
         DOkTag(
             DConstructTag
         )
@@ -126,8 +129,10 @@ NS_INTERNAL
 
     struct DErrTag
     {
-        struct DConstructTag {};
-        D_CONSTEXPR explicit
+        struct DConstructTag
+        {};
+
+        explicit D_CONSTEXPR
         DErrTag(
             DConstructTag
         )
@@ -161,8 +166,8 @@ public:
     // constructor (ok, copy)
     D_CONSTEXPR_CPP14
     DResult(
-        internal::DOkTag,
-        const Type& _value
+        internal::DOkTag /*_tag*/,
+        const Type&      _value
     )
         : m_is_ok(true)
     {
@@ -172,8 +177,8 @@ public:
     // constructor (ok, move)
     D_CONSTEXPR_CPP14
     DResult(
-        internal::DOkTag,
-        Type&& _value
+        internal::DOkTag /*_tag*/,
+        Type&&           _value
     )
         : m_is_ok(true)
     {
@@ -183,8 +188,8 @@ public:
     // constructor (err, copy)
     D_CONSTEXPR_CPP14
     DResult(
-        internal::DErrTag,
-        const Error& _error
+        internal::DErrTag /*_tag*/,
+        const Error&      _error
     )
         : m_is_ok(false)
     {
@@ -194,8 +199,8 @@ public:
     // constructor (err, move)
     D_CONSTEXPR_CPP14
     DResult(
-        internal::DErrTag,
-        Error&& _error
+        internal::DErrTag /*_tag*/,
+        Error&&           _error
     )
         : m_is_ok(false)
     {
@@ -445,14 +450,12 @@ public:
 
         if (m_is_ok)
         {
-            return out_t(internal::DOkTag(
-                internal::DOkTag::DConstructTag{}),
-                _function(*m_value_pointer()));
+            return out_t(internal::DOkTag(internal::DOkTag::DConstructTag{}),
+                         _function(*m_value_pointer()));
         }
 
-        return out_t(internal::DErrTag(
-            internal::DErrTag::DConstructTag{}),
-            *m_error_pointer());
+        return out_t(internal::DErrTag(internal::DErrTag::DConstructTag{}),
+                     *m_error_pointer());
     }
 
     // map_err
@@ -475,14 +478,12 @@ public:
 
         if (m_is_ok)
         {
-            return out_t(internal::DOkTag(
-                internal::DOkTag::DConstructTag{}),
-                *m_value_pointer());
+            return out_t(internal::DOkTag(internal::DOkTag::DConstructTag{}),
+                         *m_value_pointer());
         }
 
-        return out_t(internal::DErrTag(
-            internal::DErrTag::DConstructTag{}),
-            _function(*m_error_pointer()));
+        return out_t(internal::DErrTag(internal::DErrTag::DConstructTag{}),
+                     _function(*m_error_pointer()));
     }
 
     // and_then
@@ -505,9 +506,8 @@ public:
             return _function(*m_value_pointer());
         }
 
-        return out_t(internal::DErrTag(
-            internal::DErrTag::DConstructTag{}),
-            *m_error_pointer());
+        return out_t(internal::DErrTag(internal::DErrTag::DConstructTag{}),
+                     *m_error_pointer());
     }
 
     // or_else
@@ -528,9 +528,8 @@ public:
 
         if (m_is_ok)
         {
-            return out_t(internal::DOkTag(
-                internal::DOkTag::DConstructTag{}),
-                *m_value_pointer());
+            return out_t(internal::DOkTag(internal::DOkTag::DConstructTag{}),
+                         *m_value_pointer());
         }
 
         return _function(*m_error_pointer());
@@ -602,7 +601,9 @@ private:
     // is usable in a constant expression.
     union storage_t
     {
-        struct empty_t {} m_empty;
+        struct empty_t
+        {} m_empty;
+
         Type              m_value;
         Error             m_error;
 
@@ -734,25 +735,23 @@ private:
     const Type* m_value_pointer() const noexcept
     {
         return static_cast<const Type*>(
-            static_cast<const void*>(&m_value_storage));
+                   static_cast<const void*>(&m_value_storage));
     }
 
     Type* m_value_pointer() noexcept
     {
-        return static_cast<Type*>(
-            static_cast<void*>(&m_value_storage));
+        return static_cast<Type*>(static_cast<void*>(&m_value_storage));
     }
 
     const Error* m_error_pointer() const noexcept
     {
         return static_cast<const Error*>(
-            static_cast<const void*>(&m_error_storage));
+                   static_cast<const void*>(&m_error_storage));
     }
 
     Error* m_error_pointer() noexcept
     {
-        return static_cast<Error*>(
-            static_cast<void*>(&m_error_storage));
+        return static_cast<Error*>(static_cast<void*>(&m_error_storage));
     }
 
     // Storage: two separate aligned buffers (one for each branch).
@@ -769,10 +768,8 @@ private:
     bool m_is_ok;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-//                            EQUALITY OPERATORS                             //
-///////////////////////////////////////////////////////////////////////////////
-
+// 1.1    Equality operators
+//------------------------------------------------------------------------------
 // operator== (result vs result)
 //   true if both are ok with equal values, or both are err with equal errors.
 template<typename Type,
@@ -868,11 +865,10 @@ NS_INTERNAL
                  typename A>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
-                static_cast<void>(
-                    std::declval<const F&>()(
+                static_cast<void>(std::declval<const F&>()(
                         std::declval<const A&>())),
                 std::true_type{});
 
@@ -1018,8 +1014,8 @@ ok(
 )
 {
     return DResult<Type, Error>(
-        internal::DOkTag(internal::DOkTag::DConstructTag{}),
-        std::forward<Value>(_value));
+               internal::DOkTag(internal::DOkTag::DConstructTag{}),
+               std::forward<Value>(_value));
 }
 
 // err
@@ -1035,8 +1031,8 @@ err(
 )
 {
     return DResult<Type, Error>(
-        internal::DErrTag(internal::DErrTag::DConstructTag{}),
-        std::forward<Value>(_error));
+               internal::DErrTag(internal::DErrTag::DConstructTag{}),
+               std::forward<Value>(_error));
 }
 
 
@@ -1056,7 +1052,7 @@ NS_INTERNAL
     {
     public:
         template<typename DFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DOrValueCombinator(
             DFwd&& _default
         )
@@ -1085,7 +1081,7 @@ NS_INTERNAL
     {
     public:
         template<typename FFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DMapErrCombinator(
             FFwd&& _function
         )
@@ -1146,8 +1142,7 @@ or_value_with(
 )
 {
     return internal::DOrValueCombinator<
-        typename std::decay<Default>::type>(
-            std::forward<Default>(_default));
+        typename std::decay<Default>::type>(std::forward<Default>(_default));
 }
 
 // map_err_with
@@ -1163,8 +1158,7 @@ map_err_with(
 )
 {
     return internal::DMapErrCombinator<
-        typename std::decay<Function>::type>(
-            std::forward<Function>(_function));
+        typename std::decay<Function>::type>(std::forward<Function>(_function));
 }
 
 // unwrap_with
@@ -1227,8 +1221,8 @@ struct monad_traits<DResult<Type, Error>>
     )
     {
         return DResult<Type, Error>(
-            internal::DOkTag(internal::DOkTag::DConstructTag{}),
-            std::move(_value));
+                   internal::DOkTag(internal::DOkTag::DConstructTag{}),
+                   std::move(_value));
     }
 
     // bind
@@ -1242,7 +1236,7 @@ struct monad_traits<DResult<Type, Error>>
     static D_CONSTEXPR
     auto bind(
         const DResult<Type, Error>& _r,
-        Function                   _function
+        Function                    _function
     )
     -> typename std::decay<
         decltype( _function(std::declval<const Type&>()))>::type
@@ -1282,7 +1276,8 @@ struct foldable_traits<
     {
         if (_r.is_ok())
         {
-            return _function(std::move(_init), _r.value());
+            return _function(std::move(_init),
+                             _r.value());
         }
 
         return _init;
@@ -1335,9 +1330,8 @@ struct traversable_traits<
         Function      _function
     )
     -> decltype(
-        ::djinterp::functor_map(
-            _function(std::declval<const value_type&>()),
-            internal::DTraversableOkHelper<
+        ::djinterp::functor_map(_function(std::declval<const value_type&>()),
+                                internal::DTraversableOkHelper<
                 applicative_value_type_t<
                     decltype( _function(std::declval<const value_type&>()))>,
                 error_type>()))
@@ -1347,16 +1341,18 @@ struct traversable_traits<
         using inner_t  = applicative_value_type_t<effect_t>;     // B
         using wrap_t   = internal::DTraversableOkHelper<inner_t, error_type>;
         // F<DResult<B,Error>>
-        using result_t = decltype(::djinterp::functor_map(
-            std::declval<effect_t>(), std::declval<wrap_t>()));
+        using result_t =
+            decltype(::djinterp::functor_map(std::declval<effect_t>(),
+                                             std::declval<wrap_t>()));
 
         if (_r.is_ok())
         {
-            return ::djinterp::functor_map(_function(_r.value()), wrap_t());
+            return ::djinterp::functor_map(_function(_r.value()),
+                                           wrap_t());
         }
 
         return ::djinterp::pure<result_t>(
-            ::djinterp::err<inner_t, error_type>(_r.error()));
+                   ::djinterp::err<inner_t, error_type>(_r.error()));
     }
 };
 
@@ -1429,17 +1425,15 @@ collect(
     {
         if (element.is_err())
         {
-            return out_t(internal::DErrTag(
-                internal::DErrTag::DConstructTag{}),
-                element.error());
+            return out_t(internal::DErrTag(internal::DErrTag::DConstructTag{}),
+                         element.error());
         }
 
         result_vec.push_back(element.value());
     }
 
-    return out_t(internal::DOkTag(
-        internal::DOkTag::DConstructTag{}),
-        std::move(result_vec));
+    return out_t(internal::DOkTag(internal::DOkTag::DConstructTag{}),
+                 std::move(result_vec));
 }
 
 // combine (binary)
@@ -1471,21 +1465,19 @@ combine(
 
     if (_ra.is_err())
     {
-        return out_t(internal::DErrTag(
-            internal::DErrTag::DConstructTag{}),
-            _ra.error());
+        return out_t(internal::DErrTag(internal::DErrTag::DConstructTag{}),
+                     _ra.error());
     }
 
     if (_rb.is_err())
     {
-        return out_t(internal::DErrTag(
-            internal::DErrTag::DConstructTag{}),
-            _rb.error());
+        return out_t(internal::DErrTag(internal::DErrTag::DConstructTag{}),
+                     _rb.error());
     }
 
-    return out_t(internal::DOkTag(
-        internal::DOkTag::DConstructTag{}),
-        _function(_ra.value(), _rb.value()));
+    return out_t(internal::DOkTag(internal::DOkTag::DConstructTag{}),
+                 _function(_ra.value(),
+                           _rb.value()));
 }
 
 // to_maybe

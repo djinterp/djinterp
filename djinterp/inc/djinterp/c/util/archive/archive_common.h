@@ -10,7 +10,7 @@
 *     archive_common.h / .c   this kernel, compiled by both languages.
 *     archive_options.h       its options, part of the kernel.
 *     archive.h               the C face      - entry/option builders, macros.
-*     archive.hpp / .cpp      the C++ face    - entry, entry_list, try_archive.
+*     archive.hpp / .cpp      the C++ face    - entry, DEntryList, try_archive.
 *   A header that must compile in both languages includes this file.
 *
 *   Layered on compression, as the env headers already are. env_archive.h
@@ -54,7 +54,7 @@
 * D_PACK_STATUS_UNAVAILABLE says only that a call this build would otherwise run
 * needs a codec it was compiled without.
 *
-*   What is not here. `entry_list` (a std::vector), the format tag types, and
+*   What is not here. `DEntryList` (a std::vector), the format tag types, and
 * try_archive<> are C++ notation. The archive-format ordering is not notation
 * and is pinned below: test_packaging.hpp records that DTest's own format enum
 * orders `gz` and `tar_gz` differently from this one, which is exactly why the
@@ -97,7 +97,7 @@
 * path:      /inc/djinterp/c/util/archive/archive_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

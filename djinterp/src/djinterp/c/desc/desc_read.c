@@ -10,9 +10,10 @@
 * token is that word, a slot multiplies them by what can fill it.
 *
 *   A reading's penalty ranks it: a word no lexicon had costs 1, an agreement
-* not kept ("the stack are") 2, and a construction its own cost. Where reading
-* fails, the furthest token reached and what was expected there are kept, for
-* the message.
+* not kept ("the stack are") 2, a pronoun read in a case or shape its slot
+* does not ask ("vous lui aidez") 2 (DS185 A), and a construction its own
+* cost. Where reading fails, the furthest token reached and what was
+* expected there are kept, for the message.
 *   This is the chart reader, which step 5's parser (desc_glr.c) replaced. It
 * reads only when a session is told to (D_DESC_READER_CHART), as the oracle
 * the parser is checked against (DS8 A), and never a grammar whose category
@@ -26,7 +27,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -93,6 +94,12 @@ struct dj_internal_desc_state
     const struct dj_desc_entry*      agree_entry[D_INTERNAL_DESC_AGREES];
                                                 // a word's entry, or NULL
     uint8_t                          agrees;    // how many agreements
+    const struct dj_desc_entry*      verb;      // the last verb a slot read,
+                                                // or NULL (DS196 A)
+    const struct dj_desc_construction*
+                                     astray;    // what read an infinitive said
+                                                // after another word than its
+                                                // verb's, or NULL
     dj_desc_features                 lemmas;    // the features its lemma
                                                 // words were read in
     uint8_t                          serial;    // the serial comma: 0 none
@@ -666,10 +673,13 @@ d_desc_internal_plural(
         return (_term->count > 2u) ? 1u : 0u;
     }
 
+    // the last of several; and a thing said with only, as it is (DS217 A)
     if ( (strcmp(head,
-                 "or") == 0) ||
+                 "or") == 0)      ||
          (strcmp(head,
-                 "either") == 0) )
+                 "either") == 0)  ||
+         (strcmp(head,
+                 "only") == 0) )
     {
         return d_desc_internal_plural(_session,
                                       _term->items[_term->count - 1u]);
@@ -755,8 +765,8 @@ d_internal_desc_fill(
  * @param[in,out] _r        the reading.
  * @param[in]     _meaning  the meaning, a list.
  * @param[in]     _slots    the slots' terms.
- * @return the term, or `NULL` for a slot not filled, more than 96 items, or a
- *         spent scratch.
+ * @return the term, or `NULL` for a slot not filled, more than 96 items, a
+ *         (fill ...) of no gap, or a spent scratch.
  */
 static struct dj_desc_term*
 d_internal_desc_fill_list(
@@ -814,6 +824,19 @@ d_internal_desc_fill_list(
         }
 
         items[count++] = filled;
+    }
+
+    // a clause with its gap filled, or a part more (DS222 A)
+    if ( (count == 3u)                           &&
+         (items[0]->kind == D_DESC_TERM_SYMBOL)  &&
+         ( (items[0]->symbol == _r->session->sym.fill) ||
+           (items[0]->symbol == _r->session->sym.add) ) )
+    {
+        return d_desc_internal_clause_made(_r->session,
+                                           items[1],
+                                           items[2],
+                                           items[0]->symbol ==
+                                               _r->session->sym.add);
     }
 
     struct dj_desc_term* term = d_desc_internal_term_new(_r->session->scratch,
@@ -1354,9 +1377,11 @@ d_internal_desc_spot_find(
 )
 {
     struct dj_desc_analysis       some[16] = { 0 };
-    char                          key[128] = { 0 };
-    size_t                        size  = 0;
+    // filled before it is read, on the reading path: not zeroed
+    struct dj_desc_key            key;
     size_t                        count = 0;
+
+    d_desc_internal_key_begin(&key);
 
     // the words from the token, one more each time
     for (size_t k = 1;
@@ -1366,34 +1391,25 @@ d_internal_desc_spot_find(
     {
         const struct dj_desc_token* t = &_chart->tokens[_at + k - 1u];
 
-        // a text, a slot, or a key too long
+        // a text, a slot, or a key too long; else the word added, after a
+        // space where there was one
         if ( (t->kind == D_DESC_TOKEN_TEXT)  ||
              (t->kind == D_DESC_TOKEN_SLOT)  ||
-             (size + t->length + 2u >= sizeof(key)) )
+             (d_desc_internal_key_add(&key,
+                                      (t->flags & D_DESC_TOKEN_SPACE) != 0u,
+                                      t->text,
+                                      t->length) != 0) )
         {
             break;
         }
 
-        // a space between words
-        if ( (k > 1u) &&
-             (t->flags & D_DESC_TOKEN_SPACE) )
-        {
-            key[size++] = ' ';
-        }
-
-        memcpy(key + size,
-               t->text,
-               t->length);
-        size += t->length;
-
         // each lexicon, for the words as a key
         for (size_t l = 0; l < _session->layer_count; ++l)
         {
-            const size_t n = d_desc_lexicon_analyse(_session->layers[l],
-                                                    key,
-                                                    size,
-                                                    some,
-                                                    16);
+            const size_t n = d_desc_internal_key_analyse(_session->layers[l],
+                                                         &key,
+                                                         some,
+                                                         16);
 
             // each analysis, while there is room
             for (size_t i = 0;
@@ -2268,11 +2284,16 @@ d_internal_desc_lexeme_term(
 
 /**
  * @brief Whether a slot's modes take a word: a .framed slot takes a verb with
- *        frames only (desc_frames.c), a .state slot one flagged state only
- *        (DS121 B), an .unaccusative slot one flagged unaccusative only
+ *        frames only, a .takesobj slot and its like one with a frame that
+ *        takes what they name (d_desc_internal_frames_mode; DS211 A), a .state
+ *        slot one flagged state only (DS121 B), an .unaccusative slot one
+ *        flagged unaccusative only
  *        (DS128 A), a .passive slot one not flagged unaccusative (DS141 A),
+ *        a .clitic slot a pronoun flagged clitic only (DS189 A),
  *        a .to= slot one whose to= is its word (d_desc_internal_to_takes;
- *        DS164 A); any other slot any word.
+ *        DS164 A), a .se= slot one whose se= is its (d_desc_internal_se_takes;
+ *        DS170 A), a .obj= slot one whose obj= is its
+ *        (d_desc_internal_obj_takes; DS168 A); any other slot any word.
  *
  * @param[in,out] _r      the reading.
  * @param[in]     _e      the slot.
@@ -2286,18 +2307,161 @@ d_internal_desc_mode_takes(
     const struct dj_desc_entry*     _entry
 )
 {
-    return ( ( ((_e->mode & D_DESC_MODE_FRAMED) == 0u) ||
-               (d_desc_internal_frames_has(_r->session,
-                                           _entry->lemma)) )         &&
+    return ( (d_desc_internal_frames_mode(_r->session,
+                                          _e->mode,
+                                          _entry->lemma))            &&
              ( ((_e->mode & D_DESC_MODE_STATE) == 0u) ||
                ((_entry->flags & D_DESC_FLAG_STATE) != 0u) )         &&
              ( ((_e->mode & D_DESC_MODE_UNACCUSATIVE) == 0u) ||
                ((_entry->flags & D_DESC_FLAG_UNACCUSATIVE) != 0u) )  &&
              ( ((_e->mode & D_DESC_MODE_PASSIVE) == 0u) ||
                ((_entry->flags & D_DESC_FLAG_UNACCUSATIVE) == 0u) )  &&
+             ( ((_e->mode & D_DESC_MODE_CLITIC) == 0u) ||
+               ((_entry->flags & D_DESC_FLAG_CLITIC) != 0u) )        &&
+             ( ((_e->mode & D_DESC_MODE_PERSON) == 0u) ||
+               ((_entry->flags & D_DESC_FLAG_PERSON) != 0u) )        &&
              (d_desc_internal_to_takes(_r->session,
                                        _e,
-                                       _entry)) );
+                                       _entry))                      &&
+             (d_desc_internal_se_takes(_e,
+                                       _entry))                      &&
+             (d_desc_internal_obj_takes(_e,
+                                        _entry)) );
+}
+
+/**
+ * @brief Whether a slot takes a word's form: a .base slot its lemma only; any
+ *        slot one whose features agree with what it wants, a pronoun's but
+ *        in its case and its shape, which its cost holds it to
+ *        (d_internal_desc_case_cost; DS185 A), and a .self slot's pronoun
+ *        one whose form says it, "se", not "le" (DS170 A); a verb wanting
+ *        nothing and agreeing with nothing its lemma, its other forms, a
+ *        participle or a gerund, only when wanted.
+ *
+ * @param[in] _language  the language.
+ * @param[in] _e         the slot.
+ * @param[in] _category  the category it takes.
+ * @param[in] _form      the form.
+ * @param[in] _have      the form's features.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_form_takes(
+    const struct dj_desc_language* _language,
+    const struct dj_desc_elem*     _e,
+    unsigned                       _category,
+    unsigned                       _form,
+    dj_desc_features               _have
+)
+{
+    const dj_desc_features verbform = D_DESC_DIM(_language,
+                                                 VERBFORM);
+    // a pronoun's case and shape: its cost's, not this (DS185 A)
+    const dj_desc_features held     =
+        (_category == D_DESC_CATEGORY_PRONOUN)
+            ? (dj_desc_features)~((dj_desc_features)(D_DESC_DIM(_language,
+                                                                CASE) |
+                                                     D_DESC_DIM(_language,
+                                                                SHAPE)))
+            : (dj_desc_features)~(dj_desc_features)0u;
+
+    // a .base slot's lemma; and a .self slot's pronoun, one whose form says
+    // what the slot wants
+    if ( ( (_e->mode & D_DESC_MODE_BASE) &&
+           (_form != D_DESC_WORD_FORM_BASE) )  ||
+         (!d_desc_features_agree(_language,
+                                 _have,
+                                 d_internal_desc_verb_want(_language,
+                                                           _category,
+                                                           _e) &
+                                     held))    ||
+         ( (_e->mode & D_DESC_MODE_SELF) &&
+           (!d_desc_internal_features_say(_language,
+                                          _have,
+                                          _e->want)) ) )
+    {
+        return 0;
+    }
+
+    // a verb wanting nothing and agreeing with nothing is its lemma; its
+    // other forms, a participle or a gerund, only when wanted
+    return !( (_category == D_DESC_CATEGORY_VERB) &&
+              ( ( (_e->want == 0u)                  &&
+                  (_e->agree == 0u)                 &&
+                  (!(_e->mode & D_DESC_MODE_BASE))  &&
+                  (_form != D_DESC_WORD_FORM_BASE) ) ||
+                ((_have & verbform) != (_e->want & verbform)) ) );
+}
+
+/**
+ * @brief What a pronoun's form costs the slot that reads it (DS185 A): 2 where
+ *        it is not the form writing would choose for the case and shape the
+ *        slot asks, in the form's own person, number and gender, nor spelled
+ *        as that form is - another case's, "lui" where the slot asks le's,
+ *        "le" where it asks lui's, or a stressed one where it asks none -, as
+ *        a form that disagrees costs (d_internal_desc_complete); else 0. An
+ *        elided form is held to the elided form writing would choose; a
+ *        .self slot's pronoun costs nothing, its form held to the slot
+ *        already (d_internal_desc_form_takes).
+ *
+ * @param[in] _language  the language.
+ * @param[in] _e         the slot.
+ * @param[in] _entry     the pronoun's entry.
+ * @param[in] _form      the form read.
+ * @param[in] _have      its features.
+ * @return the cost.
+ */
+static unsigned
+d_internal_desc_case_cost(
+    const struct dj_desc_language* _language,
+    const struct dj_desc_elem*     _e,
+    const struct dj_desc_entry*    _entry,
+    unsigned                       _form,
+    dj_desc_features               _have
+)
+{
+    const dj_desc_features elided       =
+        (D_DESC_IS(_language,
+                   _have,
+                   SHAPE,
+                   ELIDED)) ? D_DESC_VAL(_language,
+                                         SHAPE,
+                                         ELIDED)
+                            : 0u;
+    const dj_desc_features marked       = D_DESC_DIM(_language,
+                                                     CASE) |
+                                          D_DESC_DIM(_language,
+                                                     SHAPE);
+    // what the slot asks of case and shape, the rest the form's own
+    const unsigned         chosen       =
+        d_desc_internal_form_choose(_language,
+                                    _entry,
+                                    (_have & ~marked)     |
+                                        (_e->want & marked) |
+                                        elided);
+    char                   read_as[128] = { 0 };
+    char                   written[128] = { 0 };
+
+    // a .self slot's, or the form writing would choose: nothing
+    if ( ((_e->mode & D_DESC_MODE_SELF) != 0u) ||
+         (chosen == _form) )
+    {
+        return 0u;
+    }
+
+    (void)d_desc_internal_entry_form(_language,
+                                     _entry,
+                                     _form,
+                                     read_as,
+                                     sizeof(read_as));
+    (void)d_desc_internal_entry_form(_language,
+                                     _entry,
+                                     chosen,
+                                     written,
+                                     sizeof(written));
+
+    return (strcmp(read_as,
+                   written) == 0) ? 0u : 2u;
 }
 
 /**
@@ -2308,7 +2472,9 @@ d_internal_desc_mode_takes(
  * @note A verb that wants nothing and agrees with nothing is its lemma; a
  *       verb's other forms, a participle or a gerund, only when wanted. A
  *       noun or a name is the third person. A .framed or .state slot takes
- *       the verbs d_internal_desc_mode_takes says.
+ *       the verbs d_internal_desc_mode_takes says. A pronoun in a form of
+ *       another case or shape than its slot asks costs 2
+ *       (d_internal_desc_case_cost; DS185 A).
  *       Long as it holds a lexeme to each of those in turn.
  *
  * @param[in,out] _r         the reading.
@@ -2332,8 +2498,6 @@ d_internal_desc_lexeme(
     const struct dj_desc_language*   language = _r->session->language;
     const struct dj_desc_entry*      entry = _lexeme->analysis.entry;
     const unsigned                   form = _lexeme->analysis.form;
-    const dj_desc_features           verbform = D_DESC_DIM(language,
-                                                           VERBFORM);
 
     // another category's, or one the slot's modes do not take
     if ( (entry->category != _category) ||
@@ -2348,25 +2512,19 @@ d_internal_desc_lexeme(
                                                                 entry,
                                                                 form);
 
-    if ( ( (_e->mode & D_DESC_MODE_BASE) &&
-           (form != D_DESC_WORD_FORM_BASE) ) ||
-         (!d_desc_features_agree(language,
-                                 have,
-                                 d_internal_desc_verb_want(language,
-                                                           _category,
-                                                           _e))) )
-    {
-        return 0;
-    }
-
-    // a verb wanting nothing and agreeing with nothing is its lemma; its
-    // other forms, a participle or a gerund, only when wanted
-    if ( (_category == D_DESC_CATEGORY_VERB) &&
-         ( ( (_e->want == 0u)                  &&
-             (_e->agree == 0u)                 &&
-             (!(_e->mode & D_DESC_MODE_BASE))  &&
-             (form != D_DESC_WORD_FORM_BASE) ) ||
-           ((have & verbform) != (_e->want & verbform)) ) )
+    // a form the slot does not take, or a pronoun put back before its verb
+    // where the slot asks for no subject (DS193 A)
+    if ( (!d_internal_desc_form_takes(language,
+                                      _e,
+                                      _category,
+                                      form,
+                                      have)) ||
+         ( ((_r->chart->tokens[_at].flags &
+             D_DESC_TOKEN_SUBJECT) != 0u) &&
+           (!D_DESC_IS(language,
+                       _e->want,
+                       CASE,
+                       NOM)) ) )
     {
         return 0;
     }
@@ -2398,11 +2556,20 @@ d_internal_desc_lexeme(
         plural = 2u;
     }
 
+    // a pronoun: what its form costs its slot (DS185 A)
+    const unsigned cost = (_category == D_DESC_CATEGORY_PRONOUN)
+                              ? d_internal_desc_case_cost(language,
+                                                          _e,
+                                                          entry,
+                                                          form,
+                                                          have)
+                              : 0u;
+
     struct dj_desc_result* result =
         d_internal_desc_result(_r,
                                _at + _lexeme->analysis.words,
                                term,
-                               0,
+                               cost,
                                plural);
 
     if (result == NULL)
@@ -2541,40 +2708,47 @@ d_internal_desc_new_word(
         return;
     }
 
-    // a noun not plural: as it stands
+    // a plural's lemma, the language's rules undoing it, where the slot takes
+    // a plural
+    const size_t n = (_e->mode & D_DESC_MODE_SINGULAR)
+                         ? 0u
+                         : d_desc_lemma(language,
+                                        t->text,
+                                        t->length,
+                                        D_DESC_CATEGORY_NOUN,
+                                        d_internal_desc_plural_form(language),
+                                        lemma,
+                                        sizeof(lemma));
+    const int    plural = ( (n != 0u) &&
+                            (n < sizeof(lemma)) );
+
+    // a noun not plural: as it stands; marked as said where the rules read
+    // it as another word's plural too, so that it is written as it was in
+    // any number: "five gizmos", not "gizmoses" (DS175 A)
     if (!(_e->mode & D_DESC_MODE_PLURAL))
     {
-        d_internal_desc_add_new(_r,
-                                d_internal_desc_word_term(_r,
-                                                          t->text,
-                                                          D_DESC_TERM_FLAG_NEW,
-                                                          _at,
-                                                          _at + 1u),
-                                _at,
-                                0u,
-                                D_DESC_VAL(language,
-                                           NUMBER,
-                                           SG) | third,
-                                _out);
+        d_internal_desc_add_new(
+            _r,
+            d_internal_desc_word_term(
+                _r,
+                t->text,
+                ( (plural) &&
+                  (strcmp(lemma,
+                          t->text) != 0) )
+                    ? (D_DESC_TERM_FLAG_NEW | D_DESC_TERM_FLAG_AS_SAID)
+                    : D_DESC_TERM_FLAG_NEW,
+                _at,
+                _at + 1u),
+            _at,
+            0u,
+            D_DESC_VAL(language,
+                       NUMBER,
+                       SG) | third,
+            _out);
     }
-
-    // a singular slot takes no plural
-    if (_e->mode & D_DESC_MODE_SINGULAR)
-    {
-        return;
-    }
-
-    const size_t n = d_desc_lemma(language,
-                                  t->text,
-                                  t->length,
-                                  D_DESC_CATEGORY_NOUN,
-                                  d_internal_desc_plural_form(language),
-                                  lemma,
-                                  sizeof(lemma));
 
     // a plural: the lemma the language's rules undo
-    if ( (n != 0u) &&
-         (n < sizeof(lemma)) )
+    if (plural)
     {
         d_internal_desc_add_new(_r,
                                 d_internal_desc_word_term(_r,
@@ -2906,9 +3080,49 @@ d_internal_desc_takes(
 }
 
 /**
+ * @brief Whether a line says before its infinitive the word a verb's to= is
+ *        (DS196 A).
+ *
+ * @param[in] _r     the reading.
+ * @param[in] _line  what read the infinitive, or `NULL`.
+ * @param[in] _verb  the verb's entry, or `NULL` for one no lexicon has.
+ * @return 1 when it does, or says no to=; else 0.
+ */
+static int
+d_internal_desc_to_agrees(
+    const struct dj_internal_desc_reader* _r,
+    const struct dj_desc_construction*    _line,
+    const struct dj_desc_entry*           _verb
+)
+{
+    const char* const to = (_verb != NULL) ? _verb->to : NULL;
+
+    // a line that says none
+    if ( (_line == NULL) ||
+         (_line->led == 0u) )
+    {
+        return 1;
+    }
+
+    // a bare infinitive: a verb that says none
+    if ( (_line->to == 0u) ||
+         (to == NULL) )
+    {
+        return ( (_line->to == 0u) &&
+                 (to == NULL) );
+    }
+
+    return (strcmp(to,
+                   d_desc_symbol_text(_r->session,
+                                      _line->to)) == 0);
+}
+
+/**
  * @brief Fills a slot in a way of reading, in place, with what was read: its
  *        term, trace, number and features, the way moved on past it, and its
- *        agreement recorded.
+ *        agreement recorded; the verb it read kept, and a .to slot's part
+ *        noted where it is said after another word than that verb's
+ *        (d_internal_desc_to_agrees).
  *
  * @param[in,out] _r       the reading.
  * @param[in,out] _s       the way.
@@ -2934,6 +3148,26 @@ d_internal_desc_fill_in(
     d_internal_desc_merge(_s,
                           _result,
                           1);
+
+    // a verb, or a category's that means one ({IMPV}): the one a .to slot
+    // after it is held to, and its clause's frames are (DS196 A)
+    if ( (_e->take == D_DESC_TAKE_VERB) ||
+         (_result->verb != NULL) )
+    {
+        _s->verb = (_e->take == D_DESC_TAKE_VERB) ? _result->entry
+                                                  : _result->verb;
+    }
+
+    // a .to slot, after another word than its verb's or not
+    if (_e->mode & D_DESC_MODE_TO_OF)
+    {
+        _s->astray = d_internal_desc_to_agrees(_r,
+                                               _result->line,
+                                               _s->verb) ? _s->astray
+                                                         : _result->line;
+
+        return;
+    }
 
     // an agreeing slot: its agreement
     if (_e->agree != 0u)
@@ -4356,12 +4590,59 @@ d_internal_desc_takes_number(
 }
 
 /**
+ * @brief Whether a word is another as the orthography writes it before a
+ *        vowel, glued to what follows: "s'", "se".
+ *
+ * @param[in] _language  the language.
+ * @param[in] _glued     the word, which ends in an apostrophe.
+ * @param[in] _whole     the other.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_glued_as(
+    const struct dj_desc_language* _language,
+    const char*                    _glued,
+    const char*                    _whole
+)
+{
+    const size_t n = strlen(_glued);
+
+    // not one that glues
+    if ( (n == 0u) ||
+         (_glued[n - 1u] != '\'') )
+    {
+        return 0;
+    }
+
+    // each elision, the glued form and the whole
+    for (const char* const* pair = _language->orthography.elisions;
+         ( (pair != NULL) &&
+           (pair[0] != NULL) );
+         pair += 2)
+    {
+        if ( (strcmp(pair[0],
+                     _glued) == 0) &&
+             (strcmp(pair[1],
+                     _whole) == 0) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief Whether what was read disagrees with the slot it agrees with.
  *
  * @note A word does when it is not the form writing would choose for the
  *       features its slot wants and the slot agreed with has, unless it is
  *       spelled as that form is ("les" is both genders' plural); anything else,
- *       when its number or its features are not the other's.
+ *       when its number or its features are not the other's. A pronoun takes
+ *       the other's person, number and gender, not its case or shape: "se"
+ *       agrees with "ils" (DS185 A); and so does its form glued to what
+ *       follows it, "s'", which the orthography writes "se" as before a
+ *       vowel (DS190 A).
  *
  * @param[in] _r  the reading.
  * @param[in] _s  the way of reading.
@@ -4383,6 +4664,18 @@ d_internal_desc_disagrees(
     unsigned                         chosen = 0u;
     char                             read_as[128] = { 0 };
     char                             written[128] = { 0 };
+
+    // a pronoun agrees in person, number and gender, its case and shape
+    // its own slot's: "me" agrees with "je", not as "je" (DS185 A)
+    if ( (entry != NULL) &&
+         (entry->category == D_DESC_CATEGORY_PRONOUN) )
+    {
+        target &= (dj_desc_features)~((dj_desc_features)(
+                      D_DESC_DIM(language,
+                                 CASE) |
+                      D_DESC_DIM(language,
+                                 SHAPE)));
+    }
 
     // the form writing would choose
     if (entry != NULL)
@@ -4411,8 +4704,11 @@ d_internal_desc_disagrees(
                                          written,
                                          sizeof(written));
 
-        return (strcmp(read_as,
-                       written) != 0);
+        return ( (strcmp(read_as,
+                         written) != 0) &&
+                 (!d_internal_desc_glued_as(language,
+                                            read_as,
+                                            written)) );
     }
 
     return ( ( (want != 2u)                &&
@@ -4519,6 +4815,26 @@ d_internal_desc_features_of(
     dj_desc_features features =
         (_x->lead < _x->slots) ? _s->features[_x->lead] : _s->lemmas;
 
+    // a clause with no subject said: its finite verb's, the auxiliary's where
+    // it has one (DS222 A)
+    if (_x->gapped != 0u)
+    {
+        const dj_desc_features person = D_DESC_DIM(language,
+                                                   PERSON);
+
+        features = _s->lemmas;
+
+        // the first slot with a person, where no lemma has one
+        for (size_t k = 0;
+             ( (k < _x->slots) &&
+               ((features & person) == 0u) );
+             ++k)
+        {
+            features = ((_s->features[k] & person) != 0u) ? _s->features[k]
+                                                          : features;
+        }
+    }
+
     // a number leading: singular and the third person
     if ( (_x->lead < _x->slots) &&
          (d_internal_desc_takes_number(_r,
@@ -4575,6 +4891,98 @@ d_internal_desc_features_of(
 }
 
 /**
+ * @brief Keeps why a way that says an infinitive after another word than its
+ *        verb's is not read (DS196 A), where it ends furthest, for the message
+ *        when nothing reads.
+ *
+ * @param[in,out] _r  the reading: its chart's refusal.
+ * @param[in]     _s  the way: the verb, and what read the infinitive.
+ */
+static void
+d_internal_desc_led_astray(
+    struct dj_internal_desc_reader*      _r,
+    const struct dj_internal_desc_state* _s
+)
+{
+    struct dj_desc_refusal why = { 0 };
+
+    // a verb no lexicon has says nothing; nor does one that ends sooner
+    if ( (_s->verb == NULL) ||
+         (_s->pos < _r->chart->refused.end) )
+    {
+        return;
+    }
+
+    why.verb = _s->verb->lemma;
+    why.led  = 1u;
+    why.word = (_s->astray->to != 0u)
+                   ? d_desc_symbol_text(_r->session,
+                                        _s->astray->to)
+                   : NULL;
+    why.to   = _s->verb->to;
+    why.end  = _s->pos;
+
+    _r->chart->refused = why;
+
+    return;
+}
+
+/**
+ * @brief A meaning just made held to its clause's verb's frames
+ *        (d_desc_internal_frames_fit), and a loose line's clause put in a
+ *        clause's order (DS222 A).
+ *
+ * @param[in,out] _r      the reading.
+ * @param[in]     _x      the construction.
+ * @param[in]     _s      the way it was read.
+ * @param[in,out] _made   the meaning, or `NULL`.
+ * @param[in,out] _added  the cost, the frame's added.
+ * @param[out]    _why    the refusal.
+ * @return 0 when they let it be, or it has no clause; 1 when not; -1 when the
+ *         scratch is spent.
+ */
+static int
+d_internal_desc_held(
+    struct dj_internal_desc_reader*      _r,
+    const struct dj_desc_construction*   _x,
+    const struct dj_internal_desc_state* _s,
+    struct dj_desc_term*                 _made,
+    unsigned*                            _added,
+    struct dj_desc_refusal*              _why
+)
+{
+    int fits = 0;
+
+    // no clause to hold
+    if ( (_made == NULL) ||
+         (_x->clause == 0u) )
+    {
+        return 0;
+    }
+
+    fits = d_desc_internal_frames_fit(_r->session,
+                                      _x,
+                                      _s->slot,
+                                      _s->verb,
+                                      _made,
+                                      _added,
+                                      _why);
+
+    // a loose line's parts, in a clause's order
+    if ( (fits == 0)        &&
+         (_x->loose != 0u)  &&
+         (_x->clause == 1u) )
+    {
+        d_desc_internal_clause_order(
+            _r->session,
+            (const struct dj_desc_term**)_made->items,
+            _made->count);
+    }
+
+    return fits;
+}
+
+/**
  * @brief What a construction read whole means, from one way of reading it: its
  *        meaning with the slots filled (a list made new carries the span it
  *        read, _at to the way's token); its features and its number
@@ -4592,8 +5000,9 @@ d_internal_desc_features_of(
  * @param[out]    _features  its features.
  * @param[out]    _plural    its number.
  * @param[out]    _added     what it adds to the penalty.
- * @return 0, or -1 when no meaning is made, or its verb's frames do not let
- *         it be.
+ * @return 0, or -1 when no meaning is made, its verb's frames do not let it
+ *         be, or an infinitive is said after another word than its verb's
+ *         (DS196 A).
  */
 static int
 d_internal_desc_complete(
@@ -4607,6 +5016,15 @@ d_internal_desc_complete(
     unsigned*                            _added
 )
 {
+    // an infinitive after another word than its verb's: not read so
+    if (_s->astray != NULL)
+    {
+        d_internal_desc_led_astray(_r,
+                                   _s);
+
+        return -1;
+    }
+
     // every agreement against the slot it agrees with
     *_added = _x->cost;
 
@@ -4640,14 +5058,12 @@ d_internal_desc_complete(
 
         // a clause its verb's frames hold (desc_frames.c)
         struct dj_desc_refusal why = { 0 };
-        const int              fits = ( (made == NULL) ||
-                                        (_x->clause == 0u) ) ? 0
-            : d_desc_internal_frames_fit(_r->session,
-                                         _x,
-                                         _s->slot,
-                                         made,
-                                         _added,
-                                         &why);
+        const int              fits = d_internal_desc_held(_r,
+                                                           _x,
+                                                           _s,
+                                                           made,
+                                                           _added,
+                                                           &why);
 
         // what the frames refused, kept where it ends furthest, for the
         // message when nothing reads
@@ -4737,6 +5153,9 @@ d_internal_desc_made(
     result->values   = _s->values;
     result->counts   = _s->counts;
     result->features = _features;
+    result->line     = _x;
+    result->verb     = (_x->meaning->kind == D_DESC_TERM_SLOT) ? _s->verb
+                                                               : NULL;
     d_internal_desc_tally_slots(_x,
                                 _s,
                                 result);
@@ -4752,6 +5171,27 @@ d_internal_desc_made(
     return result;
 }
 
+/*
+d_desc_internal_to_same
+  A category that means no verb has none: two with none are alike, and one
+with none is like a verb whose line says no to=.
+*/
+int
+d_desc_internal_to_same(
+    const struct dj_desc_entry* _a,
+    const struct dj_desc_entry* _b
+)
+{
+    const char* const a = (_a != NULL) ? _a->to : NULL;
+    const char* const b = (_b != NULL) ? _b->to : NULL;
+
+    return ( (a == b) ||
+             ( (a != NULL)  &&
+               (b != NULL)  &&
+               (strcmp(a,
+                       b) == 0) ) );
+}
+
 /**
  * @brief Adds a construction's reading by one way of reading it to a
  *        category's readings at a token: the way completed
@@ -4759,8 +5199,10 @@ d_internal_desc_made(
  *
  * @note One reading of a term once - but a term read with other features is
  *       another reading: "numeri" the nominative plural and the vocative,
- *       each a different slot's. A term read again with the same features,
- *       up to the same token, keeps the lower penalty.
+ *       each a different slot's; and so is a verb read by another line of its
+ *       word, which says another word before its infinitive (DS206 A). A term
+ *       read again with the same features, up to the same token, keeps the
+ *       lower penalty.
  *
  * @param[in,out] _r    the reading.
  * @param[in]     _x    the construction.
@@ -4796,18 +5238,22 @@ d_internal_desc_keep(
         return 0;
     }
 
-    const unsigned penalty = (unsigned)_s->penalty + added;
+    const unsigned              penalty = (unsigned)_s->penalty + added;
+    const struct dj_desc_entry* verb    =
+        (_x->meaning->kind == D_DESC_TERM_SLOT) ? _s->verb : NULL;
 
     // each reading kept, for the same one
     for (struct dj_desc_result* same = _out->head;
          same != NULL;
          same = same->next)
     {
-        // the same end, features and term
+        // the same end, features, term and word before its infinitive
         if ( (same->end == _s->pos)        &&
              (same->features == features)  &&
              (d_desc_term_equal(same->term,
-                                term)) )
+                                term))     &&
+             (d_desc_internal_to_same(same->verb,
+                                      verb)) )
         {
             // the lower penalty kept
             if (penalty < same->penalty)

@@ -5,7 +5,7 @@
 #   Test leaf for HTTP (modules/net/c/http), in DTest's C face, a CTest test
 # with its runner in this directory:
 #     - c_net_http_tests: the vocabulary, and HTTP/1.1's parser and writer.
-# http_fuzz_http1.c, a fuzzer's harness, isn't part of it.
+# http_fuzz_http1.c, a fuzzer's harness, is a test of net's fuzz leaf.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.19
 # =============================================================================

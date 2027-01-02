@@ -28,7 +28,7 @@
 * path:      /src/djinterp/modules/parse/c/mdoc/mdoc_macro.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./mdoc_internal.h"  // corresponding header
 // std
@@ -2110,7 +2110,7 @@ d_internal_md_column_item(
                              _name_end,
                              _name_end,
                              (uint8_t)D_INTERNAL_MD_SCOPE_IMPLICIT) ==
-          NULL)                                                        ||
+          NULL) ||
          (d_internal_md_add(_p,
                             (uint8_t)D_PARSE_MDOC_NODE_CELL,
                             (uint16_t)D_PARSE_MDOC_MACRO_IT,

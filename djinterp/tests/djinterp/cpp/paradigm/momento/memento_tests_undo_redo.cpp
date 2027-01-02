@@ -11,11 +11,11 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_undo_redo.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <string>  // std::string_view
+#include <string_view>  // std::string_view
 // djinterp
 #include "memento_tests.hpp"  // the suite's declarations
 
@@ -30,7 +30,8 @@ tests_undo_redo_checkpoint_undo
   - undo returns true when a checkpoint exists
   - the state is restored to the last checkpointed value
 */
-bool tests_undo_redo_checkpoint_undo()
+bool
+tests_undo_redo_checkpoint_undo()
 {
     DUndoRedoStack<int> h;
 
@@ -42,8 +43,10 @@ bool tests_undo_redo_checkpoint_undo()
 
     bool ok = true;
 
-    ok = ok && (did);
-    ok = ok && (s == 10);
+    ok = ( (ok) &&
+           (did) );
+    ok = ( (ok) &&
+           (s == 10) );
 
     return ok;
 }
@@ -55,7 +58,8 @@ tests_undo_redo_roundtrip
   - successive undos walk back through the checkpoints
   - redo re-applies the most recently undone state
 */
-bool tests_undo_redo_roundtrip()
+bool
+tests_undo_redo_roundtrip()
 {
     DUndoRedoStack<int> h;
 
@@ -67,9 +71,15 @@ bool tests_undo_redo_roundtrip()
 
     bool ok = true;
 
-    ok = ok && (h.undo(s) && s == 20);   // back to last checkpoint
-    ok = ok && (h.undo(s) && s == 10);   // back to first checkpoint
-    ok = ok && (h.redo(s) && s == 20);   // forward again
+    ok = ( (ok) &&
+           ( (h.undo(s)) &&
+             (s == 20) ) );  // back to last checkpoint
+    ok = ( (ok) &&
+           ( (h.undo(s)) &&
+             (s == 10) ) );  // back to first checkpoint
+    ok = ( (ok) &&
+           ( (h.redo(s)) &&
+             (s == 20) ) );  // forward again
 
     return ok;
 }
@@ -80,14 +90,16 @@ tests_undo_redo_undo_empty
   Tests the following:
   - undo returns false and leaves the state unchanged
 */
-bool tests_undo_redo_undo_empty()
+bool
+tests_undo_redo_undo_empty()
 {
     DUndoRedoStack<int> h;
 
     int s = 5;
     bool did = h.undo(s);
 
-    return (!did && s == 5);
+    return ( (!did) &&
+             (s == 5) );
 }
 
 /*
@@ -96,7 +108,8 @@ tests_undo_redo_redo_empty
   Tests the following:
   - redo returns false and leaves the state unchanged
 */
-bool tests_undo_redo_redo_empty()
+bool
+tests_undo_redo_redo_empty()
 {
     DUndoRedoStack<int> h;
 
@@ -105,7 +118,8 @@ bool tests_undo_redo_redo_empty()
 
     bool did = h.redo(s);   // never undone, so nothing to redo
 
-    return (!did && s == 5);
+    return ( (!did) &&
+             (s == 5) );
 }
 
 /*
@@ -115,7 +129,8 @@ tests_undo_redo_checkpoint_clears_redo
   - after an undo populates the redo stack, a new checkpoint clears it
   - redo then reports nothing available
 */
-bool tests_undo_redo_checkpoint_clears_redo()
+bool
+tests_undo_redo_checkpoint_clears_redo()
 {
     DUndoRedoStack<int> h;
 
@@ -131,8 +146,10 @@ bool tests_undo_redo_checkpoint_clears_redo()
 
     bool ok = true;
 
-    ok = ok && (had_redo);
-    ok = ok && (!h.can_redo());
+    ok = ( (ok) &&
+           (had_redo) );
+    ok = ( (ok) &&
+           (!h.can_redo()) );
 
     return ok;
 }
@@ -145,19 +162,24 @@ tests_undo_redo_can_flags
   - a checkpoint enables undo
   - an undo enables redo
 */
-bool tests_undo_redo_can_flags()
+bool
+tests_undo_redo_can_flags()
 {
     DUndoRedoStack<int> h;
 
-    bool ok = (!h.can_undo() && !h.can_redo());
+    bool ok = ( (!h.can_undo()) &&
+                (!h.can_redo()) );
 
     int s = 3;
     h.checkpoint(s);
-    ok = ok && (h.can_undo() && !h.can_redo());
+    ok = ( (ok) &&
+           ( (h.can_undo()) &&
+             (!h.can_redo()) ) );
 
     s = 4;
     h.undo(s);
-    ok = ok && (h.can_redo());
+    ok = ( (ok) &&
+           (h.can_redo()) );
 
     return ok;
 }
@@ -169,7 +191,8 @@ tests_undo_redo_depths
   - undo_depth counts available undo steps
   - redo_depth counts available redo steps
 */
-bool tests_undo_redo_depths()
+bool
+tests_undo_redo_depths()
 {
     DUndoRedoStack<int> h;
 
@@ -177,10 +200,13 @@ bool tests_undo_redo_depths()
     h.checkpoint(s); s = 1;
     h.checkpoint(s); s = 2;
 
-    bool ok = (h.undo_depth() == 2 && h.redo_depth() == 0);
+    bool ok = ( (h.undo_depth() == 2) &&
+                (h.redo_depth() == 0) );
 
     h.undo(s);
-    ok = ok && (h.undo_depth() == 1 && h.redo_depth() == 1);
+    ok = ( (ok) &&
+           ( (h.undo_depth() == 1) &&
+             (h.redo_depth() == 1) ) );
 
     return ok;
 }
@@ -191,7 +217,8 @@ tests_undo_redo_clear
   Tests the following:
   - after clear neither undo nor redo is available
 */
-bool tests_undo_redo_clear()
+bool
+tests_undo_redo_clear()
 {
     DUndoRedoStack<int> h;
 
@@ -202,7 +229,8 @@ bool tests_undo_redo_clear()
 
     h.clear();
 
-    return (!h.can_undo() && !h.can_redo());
+    return ( (!h.can_undo()) &&
+             (!h.can_redo()) );
 }
 
 /*
@@ -212,7 +240,8 @@ tests_undo_redo_clear_redo
   - clear_redo empties the redo stack
   - the undo stack is preserved
 */
-bool tests_undo_redo_clear_redo()
+bool
+tests_undo_redo_clear_redo()
 {
     DUndoRedoStack<int> h;
 
@@ -225,8 +254,10 @@ bool tests_undo_redo_clear_redo()
 
     bool ok = true;
 
-    ok = ok && (!h.can_redo());
-    ok = ok && (h.can_undo());
+    ok = ( (ok) &&
+           (!h.can_redo()) );
+    ok = ( (ok) &&
+           (h.can_undo()) );
 
     return ok;
 }
@@ -237,18 +268,21 @@ tests_undo_redo_tagged
   Tests the following:
   - a tagged checkpoint participates in undo like an untagged one (C++17+)
 */
-bool tests_undo_redo_tagged()
+bool
+tests_undo_redo_tagged()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     DUndoRedoStack<int> h;
 
     int s = 10;
-    h.checkpoint(s, std::string_view("v1"));
+    h.checkpoint(s,
+                 std::string_view("v1"));
     s = 20;
 
     bool did = h.undo(s);
 
-    return (did && s == 10);
+    return ( (did) &&
+             (s == 10) );
 #else
     return true;
 #endif
@@ -262,7 +296,8 @@ tests_undo_redo_peek
     checkpoint
   - peek_redo yields the top after an undo (C++17+)
 */
-bool tests_undo_redo_peek()
+bool
+tests_undo_redo_peek()
 {
 #if D_MEMENTO_HAS_OPTIONAL
     DUndoRedoStack<int> h;
@@ -271,12 +306,15 @@ bool tests_undo_redo_peek()
 
     int s = 42;
     h.checkpoint(s);
-    ok = ok && (h.peek_undo().has_value());
-    ok = ok && (h.peek_undo()->get().m_state == 42);
+    ok = ( (ok) &&
+           (h.peek_undo().has_value()) );
+    ok = ( (ok) &&
+           (h.peek_undo()->get().m_state == 42) );
 
     s = 7;
     h.undo(s);
-    ok = ok && (h.peek_redo().has_value());
+    ok = ( (ok) &&
+           (h.peek_redo().has_value()) );
 
     return ok;
 #else

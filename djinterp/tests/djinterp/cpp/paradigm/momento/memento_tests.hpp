@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEMENTO_TESTS_
@@ -50,19 +50,24 @@
 #include <vector>  // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/momento/memento.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED STATE FIXTURES                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED STATE FIXTURES
+//==============================================================================
 //   Small state types spanning the capabilities the module detects and the
 // snapshot strategies consume. Class definitions only (no static data), so the
 // header is safe to include from every section TU.
@@ -73,11 +78,30 @@ struct sr_state
 {
     int m_value;
 
-    sr_state() : m_value(0) {}
-    explicit sr_state(int _v) : m_value(_v) {}
+    sr_state()
+        : m_value(0)
+    {}
 
-    int  save_state() const     { return m_value; }
-    void restore_state(int _s)  { m_value = _s; }
+    explicit
+    sr_state(
+        int _v
+    )
+        : m_value(_v)
+    {}
+
+    int save_state() const
+    {
+        return m_value;
+    }
+
+    void restore_state(
+        int _s
+    )
+    {
+        m_value = _s;
+
+        return;
+    }
 };
 
 // clonable_state
@@ -86,10 +110,21 @@ struct clonable_state
 {
     int m_value;
 
-    clonable_state() : m_value(0) {}
-    explicit clonable_state(int _v) : m_value(_v) {}
+    clonable_state()
+        : m_value(0)
+    {}
 
-    clonable_state clone() const { return *this; }
+    explicit
+    clonable_state(
+        int _v
+    )
+        : m_value(_v)
+    {}
+
+    clonable_state clone() const
+    {
+        return *this;
+    }
 };
 
 // serializable_state
@@ -98,12 +133,21 @@ struct serializable_state
 {
     int m_value;
 
-    serializable_state() : m_value(0) {}
-    explicit serializable_state(int _v) : m_value(_v) {}
+    serializable_state()
+        : m_value(0)
+    {}
+
+    explicit
+    serializable_state(
+        int _v
+    )
+        : m_value(_v)
+    {}
 
     std::vector<char> serialize() const
     {
-        return std::vector<char>(1, static_cast<char>(m_value));
+        return std::vector<char>(1,
+                                 static_cast<char>(m_value));
     }
 
     void deserialize(
@@ -111,6 +155,8 @@ struct serializable_state
     )
     {
         m_value = _bytes.empty() ? 0 : static_cast<int>(_bytes[0]);
+
+        return;
     }
 };
 
@@ -121,14 +167,32 @@ struct diffable_state
 {
     int m_value;
 
-    diffable_state() : m_value(0) {}
-    explicit diffable_state(int _v) : m_value(_v) {}
+    diffable_state()
+        : m_value(0)
+    {}
 
-    int diff(const diffable_state& _other) const
+    explicit
+    diffable_state(
+        int _v
+    )
+        : m_value(_v)
+    {}
+
+    int diff(
+        const diffable_state& _other
+    ) const
     {
         return m_value - _other.m_value;
     }
-    void apply_diff(int _delta)                   { m_value += _delta; }
+
+    void apply_diff(
+        int _delta
+    )
+    {
+        m_value += _delta;
+
+        return;
+    }
 };
 
 // plain_state
@@ -137,8 +201,16 @@ struct plain_state
 {
     int m_value;
 
-    plain_state() : m_value(0) {}
-    explicit plain_state(int _v) : m_value(_v) {}
+    plain_state()
+        : m_value(0)
+    {}
+
+    explicit
+    plain_state(
+        int _v
+    )
+        : m_value(_v)
+    {}
 };
 
 // eq_state
@@ -148,10 +220,23 @@ struct eq_state
 {
     int m_value;
 
-    eq_state() : m_value(0) {}
-    explicit eq_state(int _v) : m_value(_v) {}
+    eq_state()
+        : m_value(0)
+    {}
 
-    bool operator==(const eq_state& _o) const { return m_value == _o.m_value; }
+    explicit
+    eq_state(
+        int _v
+    )
+        : m_value(_v)
+    {}
+
+    bool operator==(
+        const eq_state& _o
+    ) const
+    {
+        return m_value == _o.m_value;
+    }
 };
 
 // full_state
@@ -160,134 +245,336 @@ struct full_state
 {
     int m_value;
 
-    full_state() : m_value(0) {}
-    explicit full_state(int _v) : m_value(_v) {}
+    full_state()
+        : m_value(0)
+    {}
 
-    int  save_state() const    { return m_value; }
-    void restore_state(int _s) { m_value = _s; }
-    full_state clone() const   { return *this; }
+    explicit
+    full_state(
+        int _v
+    )
+        : m_value(_v)
+    {}
+
+    int save_state() const
+    {
+        return m_value;
+    }
+
+    void restore_state(
+        int _s
+    )
+    {
+        m_value = _s;
+
+        return;
+    }
+
+    full_state clone() const
+    {
+        return *this;
+    }
+
     std::vector<char> serialize() const
     {
-        return std::vector<char>(1, static_cast<char>(m_value));
+        return std::vector<char>(1,
+                                 static_cast<char>(m_value));
     }
-    void deserialize(const std::vector<char>& _b)
+
+    void deserialize(
+        const std::vector<char>& _b
+    )
     {
         m_value = _b.empty() ? 0 : static_cast<int>(_b[0]);
+
+        return;
     }
-    int  diff(const full_state& _o) const { return m_value - _o.m_value; }
-    void apply_diff(int _d)               { m_value += _d; }
-    bool operator==(const full_state& _o) const
+
+    int diff(
+        const full_state& _o
+    ) const
+    {
+        return m_value - _o.m_value;
+    }
+
+    void apply_diff(
+        int _d
+    )
+    {
+        m_value += _d;
+
+        return;
+    }
+
+    bool operator==(
+        const full_state& _o
+    ) const
     {
         return m_value == _o.m_value;
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: configuration & capability traits (memento_tests_traits.cpp)
-bool tests_feature_gates();
-bool tests_has_save_state_method();
-bool tests_has_restore_state_method();
-bool tests_has_clone_method();
-bool tests_has_serialize_method();
-bool tests_has_deserialize_method();
-bool tests_has_diff_method();
-bool tests_has_apply_diff_method();
-bool tests_has_equality_operator();
-bool tests_is_memento_capable();
-bool tests_is_copyable_memento_capable();
-bool tests_is_clonable_memento_capable();
-bool tests_is_serializable_memento_capable();
-bool tests_is_diff_memento_capable();
-bool tests_memento_capability_aggregate();
-bool tests_trait_v_forms();
+bool
+tests_feature_gates();
+
+bool
+tests_has_save_state_method();
+
+bool
+tests_has_restore_state_method();
+
+bool
+tests_has_clone_method();
+
+bool
+tests_has_serialize_method();
+
+bool
+tests_has_deserialize_method();
+
+bool
+tests_has_diff_method();
+
+bool
+tests_has_apply_diff_method();
+
+bool
+tests_has_equality_operator();
+
+bool
+tests_is_memento_capable();
+
+bool
+tests_is_copyable_memento_capable();
+
+bool
+tests_is_clonable_memento_capable();
+
+bool
+tests_is_serializable_memento_capable();
+
+bool
+tests_is_diff_memento_capable();
+
+bool
+tests_memento_capability_aggregate();
+
+bool
+tests_trait_v_forms();
 
 // - section: snapshot strategies (memento_tests_snapshot.cpp)
-bool tests_deep_copy_snapshot();
-bool tests_clone_snapshot();
-bool tests_serialized_snapshot();
-bool tests_delta_snapshot_baseline();
-bool tests_delta_snapshot_delta();
-bool tests_delta_record();
-bool tests_external_snapshot();
-bool tests_make_external_snapshot();
+bool
+tests_deep_copy_snapshot();
+
+bool
+tests_clone_snapshot();
+
+bool
+tests_serialized_snapshot();
+
+bool
+tests_delta_snapshot_baseline();
+
+bool
+tests_delta_snapshot_delta();
+
+bool
+tests_delta_record();
+
+bool
+tests_external_snapshot();
+
+bool
+tests_make_external_snapshot();
 
 // - section: history policies (memento_tests_history.cpp)
-bool tests_unlimited_history();
-bool tests_bounded_history_evicts();
-bool tests_bounded_history_max_size();
-bool tests_coalescing_history_suppresses();
-bool tests_coalescing_history_distinct();
+bool
+tests_unlimited_history();
+
+bool
+tests_bounded_history_evicts();
+
+bool
+tests_bounded_history_max_size();
+
+bool
+tests_coalescing_history_suppresses();
+
+bool
+tests_coalescing_history_distinct();
 
 // - section: memento core (memento_tests_core.cpp)
-bool tests_memento_metadata_default();
-bool tests_memento_metadata_sequence();
-bool tests_memento_metadata_tag();
-bool tests_memento_construction();
-bool tests_memento_default();
-bool tests_originator_create_restore();
-bool tests_originator_sequence_monotonic();
-bool tests_originator_tagged();
+bool
+tests_memento_metadata_default();
+
+bool
+tests_memento_metadata_sequence();
+
+bool
+tests_memento_metadata_tag();
+
+bool
+tests_memento_construction();
+
+bool
+tests_memento_default();
+
+bool
+tests_originator_create_restore();
+
+bool
+tests_originator_sequence_monotonic();
+
+bool
+tests_originator_tagged();
 
 // - section: memento caretaker (memento_tests_caretaker.cpp)
-bool tests_caretaker_push_size();
-bool tests_caretaker_pop();
-bool tests_caretaker_peek();
-bool tests_caretaker_at();
-bool tests_caretaker_empty_clear();
-bool tests_caretaker_for_each();
-bool tests_caretaker_for_each_reverse();
-bool tests_caretaker_try_pop();
-bool tests_caretaker_coalescing();
-bool tests_caretaker_bounded();
+bool
+tests_caretaker_push_size();
+
+bool
+tests_caretaker_pop();
+
+bool
+tests_caretaker_peek();
+
+bool
+tests_caretaker_at();
+
+bool
+tests_caretaker_empty_clear();
+
+bool
+tests_caretaker_for_each();
+
+bool
+tests_caretaker_for_each_reverse();
+
+bool
+tests_caretaker_try_pop();
+
+bool
+tests_caretaker_coalescing();
+
+bool
+tests_caretaker_bounded();
 
 // - section: undo / redo stack (memento_tests_undo_redo.cpp)
-bool tests_undo_redo_checkpoint_undo();
-bool tests_undo_redo_roundtrip();
-bool tests_undo_redo_undo_empty();
-bool tests_undo_redo_redo_empty();
-bool tests_undo_redo_checkpoint_clears_redo();
-bool tests_undo_redo_can_flags();
-bool tests_undo_redo_depths();
-bool tests_undo_redo_clear();
-bool tests_undo_redo_clear_redo();
-bool tests_undo_redo_tagged();
-bool tests_undo_redo_peek();
+bool
+tests_undo_redo_checkpoint_undo();
+
+bool
+tests_undo_redo_roundtrip();
+
+bool
+tests_undo_redo_undo_empty();
+
+bool
+tests_undo_redo_redo_empty();
+
+bool
+tests_undo_redo_checkpoint_clears_redo();
+
+bool
+tests_undo_redo_can_flags();
+
+bool
+tests_undo_redo_depths();
+
+bool
+tests_undo_redo_clear();
+
+bool
+tests_undo_redo_clear_redo();
+
+bool
+tests_undo_redo_tagged();
+
+bool
+tests_undo_redo_peek();
 
 // - section: type-erased memento (memento_tests_any.cpp)
-bool tests_any_memento_construct_holds();
-bool tests_any_memento_get_sbo();
-bool tests_any_memento_get_heap();
-bool tests_any_memento_get_mutable();
-bool tests_any_memento_type();
-bool tests_any_memento_reset();
-bool tests_any_memento_metadata();
-bool tests_any_caretaker_push_pop();
-bool tests_any_caretaker_peek();
-bool tests_any_caretaker_heterogeneous();
-bool tests_any_caretaker_for_each();
-bool tests_any_caretaker_empty_clear();
-bool tests_any_caretaker_try_pop();
+bool
+tests_any_memento_construct_holds();
+
+bool
+tests_any_memento_get_sbo();
+
+bool
+tests_any_memento_get_heap();
+
+bool
+tests_any_memento_get_mutable();
+
+bool
+tests_any_memento_type();
+
+bool
+tests_any_memento_reset();
+
+bool
+tests_any_memento_metadata();
+
+bool
+tests_any_caretaker_push_pop();
+
+bool
+tests_any_caretaker_peek();
+
+bool
+tests_any_caretaker_heterogeneous();
+
+bool
+tests_any_caretaker_for_each();
+
+bool
+tests_any_caretaker_empty_clear();
+
+bool
+tests_any_caretaker_try_pop();
 
 // - section: convenience factories (memento_tests_factories.cpp)
-bool tests_make_memento();
-bool tests_make_memento_with_policy();
-bool tests_restore_memento();
-bool tests_make_caretaker();
-bool tests_make_undo_redo();
+bool
+tests_make_memento();
+
+bool
+tests_make_memento_with_policy();
+
+bool
+tests_restore_memento();
+
+bool
+tests_make_caretaker();
+
+bool
+tests_make_undo_redo();
 
 // - section: concept-constrained interfaces (memento_tests_concepts.cpp)
-bool tests_memento_source_concept();
-bool tests_memento_target_concept();
-bool tests_snapshot_strategy_concept();
-bool tests_history_policy_concept();
-bool tests_constrained_checkpoint();
+bool
+tests_memento_source_concept();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_memento_target_concept();
+
+bool
+tests_snapshot_strategy_concept();
+
+bool
+tests_history_policy_concept();
+
+bool
+tests_constrained_checkpoint();
+
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 
@@ -295,7 +582,8 @@ bool tests_constrained_checkpoint();
 //   function: assembles the DModuleSpec - one block per semantic section of
 // memento.hpp, one test per tests_* predicate. Compiled only in the runner TU.
 inline
-::djinterp::test::DModuleSpec memento_spec()
+::djinterp::test::DModuleSpec
+memento_spec()
 {
     namespace dt = ::djinterp::test;
 

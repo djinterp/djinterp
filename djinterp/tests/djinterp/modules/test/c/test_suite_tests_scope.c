@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_scope.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -496,6 +496,78 @@ d_tests_test_suite_scope_env(void)
                                                            "there"));
     (void)d_unsetenv("DTEST_SCOPE_Y");
     (void)d_unsetenv("DTEST_SCOPE_Z");
+
+    return true;
+}
+
+/*
+d_tests_test_suite_scope_unwind
+  What a test's child process does before it ends: the changes made after a
+count are undone, the last first, and the scope stays open.
+  Tests the following:
+  - a variable set, one removed and a cleanup are three changes
+  - unwinding to the count after the first undoes the cleanup, then the
+    removal, and keeps the first
+  - a count above what is held undoes nothing
+  - the scope still closes, undoing the first, and the cleanup does not run
+    again
+*/
+bool
+d_tests_test_suite_scope_unwind(void)
+{
+    static const char mark = 'u';
+
+    memset(&dj_internal_tests_test_suite_scope_seen,
+           0,
+           sizeof(dj_internal_tests_test_suite_scope_seen));
+    D_TEST_REQUIRE(d_unsetenv("DTEST_SCOPE_U1") == 0);
+    D_TEST_REQUIRE(d_setenv("DTEST_SCOPE_U2",
+                            "kept") == 0);
+
+    const size_t depth = d_test_scope_open();
+
+    D_TEST_REQUIRE(depth != (size_t)-1);
+
+    const size_t base = d_test_scope_changes();
+
+    D_TEST_REQUIRE(d_test_setenv("DTEST_SCOPE_U1",
+                                 "set"));
+
+    const size_t first = d_test_scope_changes();
+
+    D_TEST_REQUIRE(d_test_setenv("DTEST_SCOPE_U2",
+                                 NULL));
+    D_TEST_REQUIRE(d_test_defer(d_internal_tests_test_suite_scope_mark,
+                                (void*)&mark));
+    D_TEST_EXPECT(first == (base + 1u));
+    D_TEST_EXPECT(d_test_scope_changes() == (base + 3u));
+
+    // back to the first change: the cleanup ran, and U2 is back
+    d_test_scope_unwind(first);
+    D_TEST_EXPECT(d_test_scope_changes() == first);
+    D_TEST_EXPECT(strcmp(dj_internal_tests_test_suite_scope_seen.order,
+                         "u") == 0);
+    D_TEST_EXPECT(d_internal_tests_test_suite_scope_env_is("DTEST_SCOPE_U2",
+                                                           "kept"));
+    D_TEST_EXPECT(d_internal_tests_test_suite_scope_env_is("DTEST_SCOPE_U1",
+                                                           "set"));
+
+    // more than is held: nothing
+    d_test_scope_unwind(first + 5u);
+    D_TEST_EXPECT(d_test_scope_changes() == first);
+    D_TEST_EXPECT(d_internal_tests_test_suite_scope_env_is("DTEST_SCOPE_U1",
+                                                           "set"));
+
+    // the close undoes the rest
+    (void)d_test_scope_close(depth,
+                             false,
+                             D_TEST_SUITE_KEEP_TEMP_NEVER);
+    D_TEST_EXPECT(d_test_scope_changes() == base);
+    D_TEST_EXPECT(d_internal_tests_test_suite_scope_env_is("DTEST_SCOPE_U1",
+                                                           NULL));
+    D_TEST_EXPECT(strcmp(dj_internal_tests_test_suite_scope_seen.order,
+                         "u") == 0);
+    (void)d_unsetenv("DTEST_SCOPE_U2");
 
     return true;
 }

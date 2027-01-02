@@ -8,11 +8,17 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations
 #include <djinterp/cpp/container/tree/radix/radix_tree_common.hpp>  // under test
+// re_std
+#include "../../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
+                                                                 // re_std::uint8_t,
+                                                                 // re_std::uint16_t,
+                                                                 // re_std::uintptr_t
+#include "../../../../../../inc/re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 
 // std
 #include <string>       // std::string
@@ -54,7 +60,8 @@ tests_radix_tree_common_key_kinds
   - a double is neither, and its category is custom
   - key_bit_width is the key's width in bits, and 0 for a text key
 */
-bool tests_radix_tree_common_key_kinds()
+bool
+tests_radix_tree_common_key_kinds()
 {
     D_RX_CHECK(is_text_key<const char*>::value);
     D_RX_CHECK(is_text_key<char[6]>::value);
@@ -95,7 +102,8 @@ tests_radix_tree_common_key_bits
   - a pointer's carrier is uintptr_t; bool's is unsigned char
   - key_bits keeps the key's bit pattern
 */
-bool tests_radix_tree_common_key_bits()
+bool
+tests_radix_tree_common_key_bits()
 {
     D_RX_CHECK(std::is_same<key_bits_t<int>, unsigned int>::value);
     D_RX_CHECK(std::is_same<key_bits_t<re_std::uint16_t>,
@@ -118,7 +126,8 @@ tests_radix_tree_common_node_probes
   - a type with a value_type and children is a radix node
   - a value_type alone is not; int is not
 */
-bool tests_radix_tree_common_node_probes()
+bool
+tests_radix_tree_common_node_probes()
 {
     D_RX_CHECK(has_radix_value<DRxNode>::value);
     D_RX_CHECK(has_radix_children<DRxNode>::value);

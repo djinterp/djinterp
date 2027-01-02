@@ -53,7 +53,7 @@
 * path:      /inc/re_std/cpp/cmath/cmath_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -79,16 +79,11 @@ TABLE OF CONTENTS
 #include <cmath>  // the C library's functions
 
 // re_std
-#include "../limits/numeric_limits.hpp"       // numeric_limits
-#include "../type_traits/enable_if.hpp"       // enable_if
-#include "../type_traits/is_integral.hpp"     // is_integral
+#include "../limits/numeric_limits.hpp"              // numeric_limits
+#include "../type_traits/enable_if.hpp"              // enable_if
 #include "../type_traits/is_constant_evaluated.hpp"  // is_constant_evaluated
-#if ( (RE_STD_LANG_IS_CPP11_OR_HIGHER)  &&                                     \
-      !defined(RE_STD_COMPILER_GCC)     &&                                     \
-      !defined(RE_STD_COMPILER_CLANG) )
-    #include "../bit/bit_cast.hpp"         // bit_cast
-    #include "../cstdint/cstdint.hpp"      // uint64_t
-#endif
+#include "../type_traits/is_integral.hpp"            // is_integral
+#include "./constant_signbit.hpp"                    // constant_signbit
 
 
 //==============================================================================
@@ -697,98 +692,6 @@ namespace internal
 
     // each function below is for a constant expression, and constexpr from
     // C++14, whose rules a loop needs. Below C++14 nothing evaluates them.
-
-#if ( defined(RE_STD_COMPILER_GCC) ||                                          \
-      defined(RE_STD_COMPILER_CLANG) )
-
-    /**
-     * @brief Tells whether a value's sign bit is set, zeros and NaNs included.
-     *
-     * @note    copysign is the one builtin that reads the sign of a zero in a
-     *          constant expression of both compilers: Clang 18 refuses signbit.
-     *
-     * @param[in] _value  the value.
-     * @return true if the sign bit is set.
-     */
-    RE_STD_CONSTEXPR_INLINE
-    bool
-    constant_signbit(
-        float _value
-    ) RE_STD_NOEXCEPT
-    {
-        return __builtin_copysignf(1.0f, _value) < 0.0f;
-    }
-
-    /**
-     * @brief Tells whether a double's sign bit is set, as float's does.
-     *
-     * @param[in] _value  the value.
-     * @return true if the sign bit is set.
-     */
-    RE_STD_CONSTEXPR_INLINE
-    bool
-    constant_signbit(
-        double _value
-    ) RE_STD_NOEXCEPT
-    {
-        return __builtin_copysign(1.0, _value) < 0.0;
-    }
-
-    /**
-     * @brief Tells whether a long double's sign bit is set, as float's does.
-     *
-     * @param[in] _value  the value.
-     * @return true if the sign bit is set.
-     */
-    RE_STD_CONSTEXPR_INLINE
-    bool
-    constant_signbit(
-        long double _value
-    ) RE_STD_NOEXCEPT
-    {
-        return __builtin_copysignl(1.0L, _value) < 0.0L;
-    }
-
-#elif RE_STD_LANG_IS_CPP11_OR_HIGHER
-
-    /**
-     * @brief Tells whether a value's sign bit is set, zeros and NaNs included.
-     *
-     * @note    Read from a double's bits: a conversion to double keeps the
-     *          sign of every value, a zero's and an underflowing one's too.
-     *
-     * @param[in] _value  the value.
-     * @return true if the sign bit is set.
-     */
-    template<typename Float>
-    RE_STD_CONSTEXPR
-    bool
-    constant_signbit(
-        Float _value
-    ) RE_STD_NOEXCEPT
-    {
-        return (re_std::bit_cast<uint64_t>(static_cast<double>(_value)) >> 63)
-                   != 0;
-    }
-
-#else
-
-    /**
-     * @brief Tells whether a value is negative; at C++98 nothing evaluates it.
-     *
-     * @param[in] _value  the value.
-     * @return true if the value is less than zero.
-     */
-    template<typename Float>
-    bool
-    constant_signbit(
-        Float _value
-    )
-    {
-        return _value < static_cast<Float>(0);
-    }
-
-#endif
 
     /**
      * @brief Returns a power of two.

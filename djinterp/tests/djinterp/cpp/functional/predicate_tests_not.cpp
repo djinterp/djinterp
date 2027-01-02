@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests_not.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // djinterp
@@ -31,7 +31,8 @@ test_predicate_not
   - bool-convertible (int-returning) inner predicate is negated correctly
   - negation composes with binary combinators (e.g. NOT over an AND)
 */
-bool test_predicate_not()
+bool
+test_predicate_not()
 {
     bool verdict = true;
 
@@ -60,9 +61,12 @@ bool test_predicate_not()
 
         internal::predicate_not_combinator<less_than> n(lt);
 
-        D_PREDICATE_CHECK(n(1, 2) == false);  // !(1 < 2)
-        D_PREDICATE_CHECK(n(2, 1) == true);   // !(2 < 1)
-        D_PREDICATE_CHECK(n(1, 1) == true);   // !(1 < 1)
+        D_PREDICATE_CHECK(n(1,
+                            2) == false);     // !(1 < 2)
+        D_PREDICATE_CHECK(n(2,
+                            1) == true);      // !(2 < 1)
+        D_PREDICATE_CHECK(n(1,
+                            1) == true);      // !(1 < 1)
     }
 
     // ---- inner() accessor returns the un-negated predicate ----
@@ -99,7 +103,8 @@ bool test_predicate_not()
         is_even     even;
 
         internal::predicate_and_combinator<is_positive, is_even>
-            a(pos, even);
+            a(pos,
+              even);
         internal::predicate_not_combinator<
             internal::predicate_and_combinator<is_positive, is_even> > n(a);
 
@@ -113,7 +118,8 @@ bool test_predicate_not()
     {
         int calls = 0;
 
-        counting_predicate inner(&calls, true);
+        counting_predicate inner(&calls,
+                                 true);
 
         internal::predicate_not_combinator<counting_predicate> n(inner);
 

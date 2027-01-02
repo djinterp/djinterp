@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/option/parity/option_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -33,14 +33,14 @@
 #include <vector>       // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../../inc/djinterp/c/option/option.h"
-#include "../../../../../inc/djinterp/c/option/option_diff.h"
-#include "../../../../../inc/djinterp/c/option/option_override.h"
-#include "../../../../../inc/djinterp/c/option/option_set.h"
-#include "../../../../../inc/djinterp/cpp/option/option_diff.hpp"
-#include "../../../../../inc/djinterp/cpp/option/option_override.hpp"
-#include "../../../../../inc/djinterp/cpp/option/option_set.hpp"
-#include "../../../../../inc/djinterp/cpp/option/option_set_compare.hpp"
+#include "../../../../../inc/djinterp/c/option/option.h"  // C's option
+#include "../../../../../inc/djinterp/c/option/option_diff.h"  // C's diff
+#include "../../../../../inc/djinterp/c/option/option_override.h"  // C's override
+#include "../../../../../inc/djinterp/c/option/option_set.h"  // C's set
+#include "../../../../../inc/djinterp/cpp/option/option_diff.hpp"  // C++'s diff
+#include "../../../../../inc/djinterp/cpp/option/option_override.hpp"  // C++'s override
+#include "../../../../../inc/djinterp/cpp/option/option_set.hpp"  // C++'s set
+#include "../../../../../inc/djinterp/cpp/option/option_set_compare.hpp"  // C++'s compare
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t

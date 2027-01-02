@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_result.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_result_struct
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // dj_contiguous_filter_result
 
 
 //==============================================================================
@@ -76,25 +80,24 @@ d_tests_array_filter_result_struct(
     // test 5: status member is accessible
     res.status = D_FILTER_RESULT_SUCCESS;
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "result_status_accessible",
-                  res.status == D_FILTER_RESULT_SUCCESS,
-                  "status member should store D_FILTER_RESULT_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "result_status_accessible",
+                         res.status == D_FILTER_RESULT_SUCCESS,
+                         "status member should store D_FILTER_RESULT_SUCCESS");
 
     // test 6: zero-initialized struct
     d_memset(&res,
              0,
              sizeof(res));
 
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "result_zero_init",
-            ( (res.data == NULL)  &&
-              (res.count == 0)    &&
-              (res.element_size == 0) ),
-            "Zero-initialized result should have NULL data and zero counts");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "result_zero_init",
+        ( (res.data == NULL)  &&
+          (res.count == 0)    &&
+          (res.element_size == 0) ),
+        "Zero-initialized result should have NULL data and zero counts");
 
     return result;
 }
@@ -140,13 +143,12 @@ d_tests_array_filter_result_status_enum(
                                "D_FILTER_RESULT_ERROR should be negative");
 
     // test 4: INVALID is negative and distinct from ERROR
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "enum_invalid_distinct",
-            ( (D_FILTER_RESULT_INVALID < 0) &&
-              (D_FILTER_RESULT_INVALID != D_FILTER_RESULT_ERROR) ),
-            "D_FILTER_RESULT_INVALID should be negative and distinct from ERROR");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "enum_invalid_distinct",
+        ( (D_FILTER_RESULT_INVALID < 0) &&
+          (D_FILTER_RESULT_INVALID != D_FILTER_RESULT_ERROR) ),
+        "D_FILTER_RESULT_INVALID should be negative and distinct from ERROR");
 
     // test 5: NO_MEMORY is negative and distinct from ERROR and INVALID
     result &= D_TEST_CHECK_MSG(

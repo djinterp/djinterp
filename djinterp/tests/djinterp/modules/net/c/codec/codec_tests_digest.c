@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -490,12 +490,12 @@ d_tests_codec_digest_million(
         d_tests_codec_hex(out,
                           d_net_digest_size(dj_internal_tests_codec_kinds[k]),
                           hex);
-        result = D_TESTS_NET_ASSERT( (done) &&
-                                     (strcmp(hex,
-                                             EXPECTED[k]) == 0),
-                                     TEST,
-                                     "a million 'a's digest as known",
-                                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(( (done) &&
+                                      (strcmp(hex,
+                                              EXPECTED[k]) == 0) ),
+                                    TEST,
+                                    "a million 'a's digest as known",
+                                    _suite) && result;
     }
 
     return result;
@@ -690,12 +690,12 @@ d_tests_codec_digest_refusals(
                                 _suite) && result;
     d_net_digest_init(&digest,
                       D_NET_DIGEST_MD5);
-    result = D_TESTS_NET_ASSERT( (!d_net_digest_final(&digest,
-                                                      NULL)) &&
-                                 (d_tests_codec_refused(&digest)),
-                                 TEST,
-                                 "final without an output ends the digest",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (!d_net_digest_final(&digest,
+                                                       NULL)) &&
+                                  (d_tests_codec_refused(&digest)) ),
+                                TEST,
+                                "final without an output ends the digest",
+                                _suite) && result;
     d_net_digest_init(NULL,
                       D_NET_DIGEST_MD5);
     d_net_digest_update(NULL,
@@ -760,14 +760,14 @@ d_tests_codec_macs(
         d_tests_codec_hex(mac,
                           d_net_digest_size(_kind),
                           hex);
-        result = D_TESTS_NET_ASSERT( (done) &&
-                                     (strncmp(hex,
-                                              _cases[i].expected,
-                                              strlen(_cases[i].expected)) ==
-                                      0),
-                                     _test,
-                                     "a case's MAC is as its RFC gives it",
-                                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(( (done) &&
+                                      (strncmp(hex,
+                                               _cases[i].expected,
+                                               strlen(_cases[i].expected)) ==
+                                       0) ),
+                                    _test,
+                                    "a case's MAC is as its RFC gives it",
+                                    _suite) && result;
     }
 
     return result;
@@ -991,20 +991,20 @@ d_tests_codec_hmac_keys(
                                     TEST,
                                     "zeros after a key change nothing",
                                     _suite) && result;
-        result = D_TESTS_NET_ASSERT( (d_tests_codec_mac_of(kind,
-                                                           NULL,
-                                                           0,
-                                                           a))  &&
-                                     (d_tests_codec_mac_of(kind,
-                                                           zeros,
-                                                           sizeof(zeros),
-                                                           b))  &&
-                                     (memcmp(a,
-                                             b,
-                                             d_net_digest_size(kind)) == 0),
-                                     TEST,
-                                     "the empty key is a block of zeros",
-                                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(( (d_tests_codec_mac_of(kind,
+                                                            NULL,
+                                                            0,
+                                                            a))  &&
+                                      (d_tests_codec_mac_of(kind,
+                                                            zeros,
+                                                            sizeof(zeros),
+                                                            b))  &&
+                                      (memcmp(a,
+                                              b,
+                                              d_net_digest_size(kind)) == 0) ),
+                                    TEST,
+                                    "the empty key is a block of zeros",
+                                    _suite) && result;
     }
 
     return result;
@@ -1114,48 +1114,48 @@ d_tests_codec_digest_overlap(
         memcpy(buffer,
                TEXT,
                sizeof(TEXT));
-        result = D_TESTS_NET_ASSERT( (d_net_digest_compute(kind,
-                                                           text,
-                                                           apart))   &&
-                                     (d_net_digest_compute(kind,
-                                                           in_buffer,
-                                                           buffer))  &&
-                                     (memcmp(apart,
-                                             buffer,
-                                             size) == 0),
-                                     TEST,
-                                     "a digest over its own input",
-                                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(( (d_net_digest_compute(kind,
+                                                            text,
+                                                            apart))   &&
+                                      (d_net_digest_compute(kind,
+                                                            in_buffer,
+                                                            buffer))  &&
+                                      (memcmp(apart,
+                                              buffer,
+                                              size) == 0) ),
+                                    TEST,
+                                    "a digest over its own input",
+                                    _suite) && result;
         memcpy(buffer,
                TEXT,
                sizeof(TEXT));
-        result = D_TESTS_NET_ASSERT( (d_net_hmac(kind,
-                                                 text,
-                                                 text,
-                                                 apart))   &&
-                                     (d_net_hmac(kind,
-                                                 in_buffer,
-                                                 text,
-                                                 buffer))  &&
-                                     (memcmp(apart,
-                                             buffer,
-                                             size) == 0),
-                                     TEST,
-                                     "a MAC over its key",
-                                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(( (d_net_hmac(kind,
+                                                  text,
+                                                  text,
+                                                  apart))   &&
+                                      (d_net_hmac(kind,
+                                                  in_buffer,
+                                                  text,
+                                                  buffer))  &&
+                                      (memcmp(apart,
+                                              buffer,
+                                              size) == 0) ),
+                                    TEST,
+                                    "a MAC over its key",
+                                    _suite) && result;
         memcpy(buffer,
                TEXT,
                sizeof(TEXT));
-        result = D_TESTS_NET_ASSERT( (d_net_hmac(kind,
-                                                 text,
-                                                 in_buffer,
-                                                 buffer)) &&
-                                     (memcmp(apart,
-                                             buffer,
-                                             size) == 0),
-                                     TEST,
-                                     "a MAC over its message",
-                                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(( (d_net_hmac(kind,
+                                                  text,
+                                                  in_buffer,
+                                                  buffer)) &&
+                                      (memcmp(apart,
+                                              buffer,
+                                              size) == 0) ),
+                                    TEST,
+                                    "a MAC over its message",
+                                    _suite) && result;
     }
 
     return result;
@@ -1179,15 +1179,15 @@ d_tests_codec_digest_equal(
     uint8_t           b[8]   = { 1, 2, 3, 4, 5, 6, 7, 8 };
     bool              result = true;
 
-    result = D_TESTS_NET_ASSERT( (d_net_digest_equal(a,
-                                                     b,
-                                                     sizeof(a))) &&
-                                 (d_net_digest_equal(a,
-                                                     b,
-                                                     0)),
-                                 TEST,
-                                 "equal strings are equal",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (d_net_digest_equal(a,
+                                                      b,
+                                                      sizeof(a))) &&
+                                  (d_net_digest_equal(a,
+                                                      b,
+                                                      0)) ),
+                                TEST,
+                                "equal strings are equal",
+                                _suite) && result;
 
     // one octet changed at a time, at each end and between
     for (size_t i = 0; i < sizeof(b); i += 3)
@@ -1202,15 +1202,15 @@ d_tests_codec_digest_equal(
         b[i] ^= 0x40u;
     }
 
-    result = D_TESTS_NET_ASSERT( (!d_net_digest_equal(NULL,
-                                                      b,
-                                                      0)) &&
-                                 (!d_net_digest_equal(a,
-                                                      NULL,
-                                                      sizeof(a))),
-                                 TEST,
-                                 "NULL is equal to nothing",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (!d_net_digest_equal(NULL,
+                                                       b,
+                                                       0)) &&
+                                  (!d_net_digest_equal(a,
+                                                       NULL,
+                                                       sizeof(a))) ),
+                                TEST,
+                                "NULL is equal to nothing",
+                                _suite) && result;
 
     return result;
 }
@@ -1248,11 +1248,11 @@ d_tests_codec_wipe(
         zeroed = (buffer[i] == 0) && zeroed;
     }
 
-    result = D_TESTS_NET_ASSERT( (zeroed) &&
-                                 (buffer[sizeof(buffer) - 1] == 0xaa),
-                                 TEST,
-                                 "the octets given are zero, the next is not",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (zeroed) &&
+                                  (buffer[sizeof(buffer) - 1] == 0xaa) ),
+                                TEST,
+                                "the octets given are zero, the next is not",
+                                _suite) && result;
 
     return result;
 }

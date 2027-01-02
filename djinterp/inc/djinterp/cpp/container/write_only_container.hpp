@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/container/write_only_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_WRITE_ONLY_CONTAINER_HPP
@@ -110,13 +110,17 @@ public:
     D_CONSTEXPR
     auto size() const
         -> decltype(std::declval<const C&>().size())
-    { return m_container.size(); }
+    {
+        return m_container.size();
+    }
 
     template<typename C = Container>
     D_CONSTEXPR
     auto empty() const
         -> decltype(std::declval<const C&>().empty())
-    { return m_container.empty(); }
+    {
+        return m_container.empty();
+    }
 
     // --- append surface (the ONLY mutating surface) ---
 
@@ -126,7 +130,9 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().push_back(std::declval<Args>()...))
-    { return m_container.push_back(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.push_back(static_cast<Args&&>(_args)...);
+    }
 
     template<typename    C    = Container,
              typename... Args>
@@ -134,12 +140,16 @@ public:
         Args&&... _args
     )
         -> decltype(std::declval<C&>().emplace_back(std::declval<Args>()...))
-    { return m_container.emplace_back(static_cast<Args&&>(_args)...); }
+    {
+        return m_container.emplace_back(static_cast<Args&&>(_args)...);
+    }
 
     template<typename C = Container>
     DJINTERP_ACCESS_MUT_CONSTEXPR auto clear()
         -> decltype(std::declval<C&>().clear())
-    { return m_container.clear(); }
+    {
+        return m_container.clear();
+    }
 
 private:
     Container m_container;
@@ -156,7 +166,7 @@ make_write_only(
 )
 {
     return DWriteOnlyContainer<clean_t<Container>>(
-        static_cast<Container&&>(_c));
+               static_cast<Container&&>(_c));
 }
 
 NS_END  // djinterp

@@ -15,9 +15,12 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./array_common_tests.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_start, va_end
+#include <stdlib.h>  // free
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 

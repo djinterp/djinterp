@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_typed.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -23,7 +23,8 @@ test_typed_identity
   Tests the following:
   - make_typed_filter<int>() applied to a vector returns all elements in order
 */
-bool test_typed_identity()
+bool
+test_typed_identity()
 {
     std::vector<int> in = { 1, 2, 3 };
 
@@ -42,7 +43,8 @@ test_typed_where
   Tests the following:
   - where(is_even) over {1,2,3,4,5} yields {2,4}
 */
-bool test_typed_where()
+bool
+test_typed_where()
 {
     std::vector<int> in = { 1, 2, 3, 4, 5 };
 
@@ -64,7 +66,8 @@ test_typed_take_skip
   - skip_first(2) drops it
   - take_first past the surviving count clamps; skip_first past it empties
 */
-bool test_typed_take_skip()
+bool
+test_typed_take_skip()
 {
     std::vector<int> in = { 10, 20, 30, 40 };
 
@@ -100,7 +103,8 @@ test_typed_composed
   - skip_first(1).where(is_even) over {2,3,4,6}: skip -> {3,4,6}; evens ->
     {4,6}
 */
-bool test_typed_composed()
+bool
+test_typed_composed()
 {
     std::vector<int> in = { 1, 2, 3, 4, 6, 8 };
 
@@ -135,7 +139,8 @@ test_typed_to_chain
   - the lowered chain's stored functor satisfies the DFilterOpFn protocol
     (compile-time, via is_filter_operation on chain_type)
 */
-bool test_typed_to_chain()
+bool
+test_typed_to_chain()
 {
     std::vector<int> in = { 1, 2, 3, 4, 5 };
 
@@ -149,7 +154,8 @@ bool test_typed_to_chain()
     std::vector<DFilterChain<int> > chains;
     chains.push_back(make_typed_filter<int>().where(is_even()).to_chain());
     chains.push_back(make_typed_filter<int>().where(gt3()).to_chain());
-    DFilterResult<int> r_union = filter_union(chains, in);
+    DFilterResult<int> r_union = filter_union(chains,
+                                              in);
     D_INTERNAL_FLT_CHECK(r_union.count() == 3);
     D_INTERNAL_FLT_CHECK(r_union.elements()[0] == 2);
     D_INTERNAL_FLT_CHECK(r_union.elements()[1] == 4);
@@ -169,13 +175,14 @@ run_typed_tests
   Tests the following:
   - all identity / where / take-skip / composed / to_chain tests pass
 */
-bool run_typed_tests()
+bool
+run_typed_tests()
 {
-    return ( test_typed_identity()   &&
-             test_typed_where()      &&
-             test_typed_take_skip()  &&
-             test_typed_composed()   &&
-             test_typed_to_chain() );
+    return ( (test_typed_identity())   &&
+             (test_typed_where())      &&
+             (test_typed_take_skip())  &&
+             (test_typed_composed())   &&
+             (test_typed_to_chain()) );
 }
 
 NS_END  // testing

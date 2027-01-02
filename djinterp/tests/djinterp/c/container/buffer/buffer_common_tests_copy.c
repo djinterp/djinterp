@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_copy.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_copy_to
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // d_buffer_common_copy_to
 
 
 /*
@@ -41,59 +44,59 @@ d_tests_buffer_common_copy_to(
     size_t copied = 0;
 
     // test 1: NULL source should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_null_source",
-                               d_container_code(d_buffer_common_copy_to(
-                                                    NULL,
-                                                    5,
-                                                    sizeof(int),
-                                                    dest,
-                                                    10,
-                                                    &copied)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL source should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_null_source",
+                         d_container_code(d_buffer_common_copy_to(NULL,
+                                                                  5,
+                                                                  sizeof(int),
+                                                                  dest,
+                                                                  10,
+                                                                  &copied)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL source should return false");
 
     // test 2: NULL destination should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_null_dest",
-                               d_container_code(d_buffer_common_copy_to(
-                                                    source,
-                                                    5,
-                                                    sizeof(int),
-                                                    NULL,
-                                                    10,
-                                                    &copied)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL destination should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_null_dest",
+                         d_container_code(d_buffer_common_copy_to(source,
+                                                                  5,
+                                                                  sizeof(int),
+                                                                  NULL,
+                                                                  10,
+                                                                  &copied)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL destination should return false");
 
     // test 3: zero element_size should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_zero_size",
-                               d_container_code(d_buffer_common_copy_to(
-                                                    source,
-                                                    5,
-                                                    0,
-                                                    dest,
-                                                    10,
-                                                    &copied)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_zero_size",
+                         d_container_code(d_buffer_common_copy_to(source,
+                                                                  5,
+                                                                  0,
+                                                                  dest,
+                                                                  10,
+                                                                  &copied)) ==
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                         "Zero element_size should return false");
 
     // test 4: successful full copy
     d_memset(dest,
              0,
              sizeof(dest));
     copied = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_success",
-                               d_container_ok(d_buffer_common_copy_to(
-                                                  source,
-                                                  5,
-                                                  sizeof(int),
-                                                  dest,
-                                                  10,
-                                                  &copied)),
-                               "Full copy should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_success",
+                         d_container_ok(d_buffer_common_copy_to(source,
+                                                                5,
+                                                                sizeof(int),
+                                                                dest,
+                                                                10,
+                                                                &copied)),
+                         "Full copy should succeed");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "copy_to_copied_count",
@@ -118,16 +121,16 @@ d_tests_buffer_common_copy_to(
              0,
              sizeof(dest));
     copied = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_truncate_success",
-                               d_container_ok(d_buffer_common_copy_to(
-                                                  source,
-                                                  5,
-                                                  sizeof(int),
-                                                  dest,
-                                                  3,
-                                                  &copied)),
-                               "Truncated copy should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_truncate_success",
+                         d_container_ok(d_buffer_common_copy_to(source,
+                                                                5,
+                                                                sizeof(int),
+                                                                dest,
+                                                                3,
+                                                                &copied)),
+                         "Truncated copy should succeed");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "copy_to_truncate_count",
@@ -147,16 +150,16 @@ d_tests_buffer_common_copy_to(
     }
 
     // test 6: NULL copied_count tolerated
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_null_copied_count",
-                               d_container_ok(d_buffer_common_copy_to(
-                                                  source,
-                                                  5,
-                                                  sizeof(int),
-                                                  dest,
-                                                  10,
-                                                  NULL)),
-                               "NULL copied_count should be tolerated");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "copy_to_null_copied_count",
+                         d_container_ok(d_buffer_common_copy_to(source,
+                                                                5,
+                                                                sizeof(int),
+                                                                dest,
+                                                                10,
+                                                                NULL)),
+                         "NULL copied_count should be tolerated");
 
     return result;
 }
@@ -190,82 +193,82 @@ d_tests_buffer_common_copy_range_to(
     size_t copied = 0;
 
     // test 1: NULL source should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_range_null_source",
-                               d_container_code(d_buffer_common_copy_range_to(
-                                                    NULL,
-                                                    5,
-                                                    sizeof(int),
-                                                    1,
-                                                    3,
-                                                    dest,
-                                                    10,
-                                                    &copied)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL source should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "copy_range_null_source",
+                  d_container_code(d_buffer_common_copy_range_to(NULL,
+                                                                 5,
+                                                                 sizeof(int),
+                                                                 1,
+                                                                 3,
+                                                                 dest,
+                                                                 10,
+                                                                 &copied)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL source should return false");
 
     // test 2: NULL destination should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_range_null_dest",
-                               d_container_code(d_buffer_common_copy_range_to(
-                                                    source,
-                                                    5,
-                                                    sizeof(int),
-                                                    1,
-                                                    3,
-                                                    NULL,
-                                                    10,
-                                                    &copied)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL destination should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "copy_range_null_dest",
+                  d_container_code(d_buffer_common_copy_range_to(source,
+                                                                 5,
+                                                                 sizeof(int),
+                                                                 1,
+                                                                 3,
+                                                                 NULL,
+                                                                 10,
+                                                                 &copied)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL destination should return false");
 
     // test 3: invalid range (start > end)
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_range_invalid",
-                               d_container_code(d_buffer_common_copy_range_to(
-                                                    source,
-                                                    5,
-                                                    sizeof(int),
-                                                    3,
-                                                    1,
-                                                    dest,
-                                                    10,
-                                                    &copied)) ==
-                               D_CONTAINER_STATUS_INDEX_RANGE,
-                               "start > end should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "copy_range_invalid",
+                  d_container_code(d_buffer_common_copy_range_to(source,
+                                                                 5,
+                                                                 sizeof(int),
+                                                                 3,
+                                                                 1,
+                                                                 dest,
+                                                                 10,
+                                                                 &copied)) ==
+                  D_CONTAINER_STATUS_INDEX_RANGE,
+                  "start > end should return false");
 
     // test 4: range exceeding source
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_range_exceeds",
-                               d_container_code(d_buffer_common_copy_range_to(
-                                                    source,
-                                                    5,
-                                                    sizeof(int),
-                                                    0,
-                                                    100,
-                                                    dest,
-                                                    10,
-                                                    &copied)) ==
-                               D_CONTAINER_STATUS_INDEX_RANGE,
-                               "Range exceeding source should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "copy_range_exceeds",
+                  d_container_code(d_buffer_common_copy_range_to(source,
+                                                                 5,
+                                                                 sizeof(int),
+                                                                 0,
+                                                                 100,
+                                                                 dest,
+                                                                 10,
+                                                                 &copied)) ==
+                  D_CONTAINER_STATUS_INDEX_RANGE,
+                  "Range exceeding source should return false");
 
     // test 5: successful range copy [1, 4)
     d_memset(dest,
              0,
              sizeof(dest));
     copied = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_range_success",
-                               d_container_ok(d_buffer_common_copy_range_to(
-                                                  source,
-                                                  5,
-                                                  sizeof(int),
-                                                  1,
-                                                  4,
-                                                  dest,
-                                                  10,
-                                                  &copied)),
-                               "Range copy [1,4) should succeed");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "copy_range_success",
+                  d_container_ok(d_buffer_common_copy_range_to(source,
+                                                               5,
+                                                               sizeof(int),
+                                                               1,
+                                                               4,
+                                                               dest,
+                                                               10,
+                                                               &copied)),
+                  "Range copy [1,4) should succeed");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "copy_range_copied_count",
@@ -288,18 +291,18 @@ d_tests_buffer_common_copy_range_to(
              0,
              sizeof(dest));
     copied = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_range_truncate_success",
-                               d_container_ok(d_buffer_common_copy_range_to(
-                                                  source,
-                                                  5,
-                                                  sizeof(int),
-                                                  0,
-                                                  5,
-                                                  dest,
-                                                  2,
-                                                  &copied)),
-                               "Truncated range copy should succeed");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "copy_range_truncate_success",
+                  d_container_ok(d_buffer_common_copy_range_to(source,
+                                                               5,
+                                                               sizeof(int),
+                                                               0,
+                                                               5,
+                                                               dest,
+                                                               2,
+                                                               &copied)),
+                  "Truncated range copy should succeed");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "copy_range_truncate_count",
@@ -307,18 +310,18 @@ d_tests_buffer_common_copy_range_to(
                                "Truncated count should be 2");
 
     // test 7: NULL copied_count tolerated
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_range_null_copied_count",
-                               d_container_ok(d_buffer_common_copy_range_to(
-                                                  source,
-                                                  5,
-                                                  sizeof(int),
-                                                  1,
-                                                  3,
-                                                  dest,
-                                                  10,
-                                                  NULL)),
-                               "NULL copied_count should be tolerated");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "copy_range_null_copied_count",
+                  d_container_ok(d_buffer_common_copy_range_to(source,
+                                                               5,
+                                                               sizeof(int),
+                                                               1,
+                                                               3,
+                                                               dest,
+                                                               10,
+                                                               NULL)),
+                  "NULL copied_count should be tolerated");
 
     return result;
 }

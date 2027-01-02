@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_dir.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // std
@@ -527,6 +527,64 @@ bool d_internal_tests_file_rmdir(struct dj_test_suite* _suite)
 }
 
 /*
+d_internal_tests_file_remove_all
+  Tests d_dir_remove_all.
+  Tests the following:
+  - a tree goes, what is under it included
+  - a path at which there is nothing is a success
+  - a root that stays is a failure: a directory named through its own "." is
+    emptied and then can't be removed where the kernel says so, as POSIX has it
+*/
+static
+bool d_internal_tests_file_remove_all(struct dj_test_suite* _suite)
+{
+    char dir[D_TEST_FILE_PATH_BUF];
+    char inner[D_TEST_FILE_PATH_BUF];
+    char leaf[D_TEST_FILE_PATH_BUF];
+    char dotted[D_TEST_FILE_PATH_BUF];
+
+    d_test_suite_test(_suite, "d_dir_remove_all");
+
+    d_tests_file_path(dir, sizeof(dir), "remove_all_test");
+    d_tests_file_child(inner, sizeof(inner), dir, "inner");
+    d_tests_file_child(leaf, sizeof(leaf), inner, "leaf");
+    d_tests_file_child(dotted, sizeof(dotted), dir, ".");
+
+    (void)d_dir_create_parents(leaf, S_IRWXU);
+    D_TEST_CHECK_MSG(_suite,
+                     "tree",
+                     (d_dir_remove_all(dir)) == (0),
+                     "d_dir_remove_all removes a tree");
+    D_TEST_CHECK_MSG(_suite, "tree_gone", !(d_dir_exists(dir)), "...all of it");
+    D_TEST_CHECK_MSG(_suite,
+                     "nothing_there",
+                     (d_dir_remove_all(dir)) == (0),
+                     "d_dir_remove_all has nothing to do where nothing is");
+
+    (void)d_dir_create_parents(leaf, S_IRWXU);
+
+    const bool said = (d_dir_remove_all(dotted) == 0);
+
+    D_TEST_CHECK_MSG(_suite,
+                     "root_that_stays",
+                     (said) == (!d_dir_exists(dir)),
+                     "d_dir_remove_all succeeds only when the root is gone");
+    D_TEST_CHECK_MSG(_suite,
+                     "root_emptied",
+                     !(d_dir_exists(inner)),
+                     "...and what was under it is gone either way");
+    (void)d_dir_remove_all(dir);
+    #if D_FILE_VALIDATE_IS_ACTIVE
+    D_TEST_CHECK_MSG(_suite,
+                     "null",
+                     (d_dir_remove_all(NULL)) == (-1),
+                     "d_dir_remove_all rejects NULL");
+    #endif
+
+    return true;
+}
+
+/*
 d_internal_tests_file_traversal
   Tests d_dir_open / d_dir_read / d_dir_rewind / d_dir_close.
 */
@@ -787,6 +845,7 @@ bool d_tests_file_dir_all(struct dj_test_suite* _suite)
 
     d_internal_tests_file_mkdir(_suite);
     d_internal_tests_file_rmdir(_suite);
+    d_internal_tests_file_remove_all(_suite);
     d_internal_tests_file_traversal(_suite);
     d_internal_tests_file_cwd(_suite);
 

@@ -6,14 +6,13 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_monoid_tests_merge.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./sort_monoid_tests.hpp"  // corresponding header
 // std
 #include <functional>  // std::less
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_monoid_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -22,8 +21,7 @@ NS_TESTING
 bool
 tests_sort_monoid_merge_interleaves()
 {
-    verdict          result;
-    std::vector<int> merged;
+    verdict result;
 
     static const int odds[]     = { 1, 3, 5 };
     static const int evens[]    = { 2, 4, 6 };
@@ -31,11 +29,12 @@ tests_sort_monoid_merge_interleaves()
 
     //   The classic interleave: the comparison in the loop head must be
     // consulted on every step, alternating the source.
-    merged = ::djinterp::internal::merge_sorted_helper(ints_of(odds,
-                                                               3),
-                                                       ints_of(evens,
-                                                               3),
-                                                       std::less<int>());
+    std::vector<int> merged =
+        ::djinterp::internal::merge_sorted_helper(ints_of(odds,
+                                                          3),
+                                                  ints_of(evens,
+                                                          3),
+                                                  std::less<int>());
 
     result.check(ranges_equal(merged,
                               ints_of(expected,
@@ -95,7 +94,6 @@ bool
 tests_sort_monoid_merge_empty_operands()
 {
     verdict          result;
-    std::vector<int> merged;
     std::vector<int> nothing;
 
     static const int values[] = { 1, 4, 4, 9 };
@@ -104,10 +102,11 @@ tests_sort_monoid_merge_empty_operands()
     // and falls straight through to one of the two drain loops.  Both
     // directions are checked because they are different code paths, not
     // symmetric ones.
-    merged = ::djinterp::internal::merge_sorted_helper(nothing,
-                                                       ints_of(values,
-                                                               4),
-                                                       std::less<int>());
+    std::vector<int> merged =
+        ::djinterp::internal::merge_sorted_helper(nothing,
+                                                  ints_of(values,
+                                                          4),
+                                                  std::less<int>());
 
     result.check(ranges_equal(merged,
                               ints_of(values,
@@ -136,8 +135,7 @@ tests_sort_monoid_merge_empty_operands()
 bool
 tests_sort_monoid_merge_exhaustion_tails()
 {
-    verdict          result;
-    std::vector<int> merged;
+    verdict result;
 
     static const int single_low[]  = { 0 };
     static const int long_high[]   = { 1, 2, 3, 4, 5 };
@@ -146,11 +144,12 @@ tests_sort_monoid_merge_exhaustion_tails()
     //   The left runs out first, so the SECOND drain loop copies the whole
     // remaining right operand.  With a one-element left run the comparison
     // loop executes exactly once.
-    merged = ::djinterp::internal::merge_sorted_helper(ints_of(single_low,
-                                                               1),
-                                                       ints_of(long_high,
-                                                               5),
-                                                       std::less<int>());
+    std::vector<int> merged =
+        ::djinterp::internal::merge_sorted_helper(ints_of(single_low,
+                                                          1),
+                                                  ints_of(long_high,
+                                                          5),
+                                                  std::less<int>());
 
     result.check(ranges_equal(merged,
                               ints_of(expected_ab,
@@ -217,10 +216,7 @@ tests_sort_monoid_merge_exhaustion_tails()
 bool
 tests_sort_monoid_merge_is_stable()
 {
-    verdict                  result;
-    std::vector<DKeyedValue> left;
-    std::vector<DKeyedValue> right;
-    std::vector<DKeyedValue> merged;
+    verdict result;
 
     static const int all_ones[]  = { 1, 1 };
     static const int early_tags[] = { 0, 1 };
@@ -231,15 +227,16 @@ tests_sort_monoid_merge_is_stable()
     // element here is equivalent, so the entire left run must come out
     // first - the a-before-b rule the header documents as making combine a
     // stable merge.
-    left   = keyed_of(all_ones,
-                      early_tags,
-                      2);
-    right  = keyed_of(all_ones,
-                      later_tags,
-                      2);
-    merged = ::djinterp::internal::merge_sorted_helper(left,
-                                                       right,
-                                                       keyed_value_less());
+    std::vector<DKeyedValue> left   = keyed_of(all_ones,
+                                               early_tags,
+                                               2);
+    std::vector<DKeyedValue> right  = keyed_of(all_ones,
+                                               later_tags,
+                                               2);
+    std::vector<DKeyedValue> merged =
+        ::djinterp::internal::merge_sorted_helper(left,
+                                                  right,
+                                                  keyed_value_less());
 
     result.check(merged.size() == 4);
     result.check(merged[0] == make_keyed(1,

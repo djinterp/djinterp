@@ -11,10 +11,9 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_factories.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
-// std
 // djinterp
 #include "memento_tests.hpp"  // the suite's declarations
 
@@ -28,7 +27,8 @@ tests_make_memento
   Tests the following:
   - the returned memento holds a copy of the supplied state
 */
-bool tests_make_memento()
+bool
+tests_make_memento()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     auto m = make_memento(42);
@@ -45,7 +45,8 @@ tests_make_memento_with_policy
   Tests the following:
   - a clone-policy capture yields a memento whose snapshot is the clone type
 */
-bool tests_make_memento_with_policy()
+bool
+tests_make_memento_with_policy()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     clonable_state c(9);
@@ -64,13 +65,15 @@ tests_restore_memento
   Tests the following:
   - state captured via make_memento is restored after mutation
 */
-bool tests_restore_memento()
+bool
+tests_restore_memento()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     int s = 7;
     auto snap = make_memento(s);
     s = 0;
-    restore_memento(s, snap);
+    restore_memento(s,
+                    snap);
 
     return (s == 7);
 #else
@@ -84,14 +87,16 @@ tests_make_caretaker
   Tests the following:
   - the returned caretaker accepts pushes and reports size
 */
-bool tests_make_caretaker()
+bool
+tests_make_caretaker()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     auto ct = make_caretaker<int>();
     ct.push(DMemento<int>(1));
     ct.push(DMemento<int>(2));
 
-    return (ct.size() == 2 && ct.peek().m_state == 2);
+    return ( (ct.size() == 2) &&
+             (ct.peek().m_state == 2) );
 #else
     return true;
 #endif
@@ -103,7 +108,8 @@ tests_make_undo_redo
   Tests the following:
   - a checkpoint followed by an undo restores the checkpointed state
 */
-bool tests_make_undo_redo()
+bool
+tests_make_undo_redo()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     auto ur = make_undo_redo<int>();
@@ -113,7 +119,8 @@ bool tests_make_undo_redo()
     s = 9;
     bool did = ur.undo(s);
 
-    return (did && s == 3);
+    return ( (did) &&
+             (s == 3) );
 #else
     return true;
 #endif

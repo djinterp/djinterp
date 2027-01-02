@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/vparse/cli/commands.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -173,9 +173,9 @@ struct DCorpusOptions
 struct DCheckCommand
 {
     struct dj_arg_command* m_command = nullptr;
-    DSourceOptions        m_source;
-    DRunOptions           m_run;
-    DOutputOptions        m_output;
+    DSourceOptions         m_source;
+    DRunOptions            m_run;
+    DOutputOptions         m_output;
 };
 
 // 2.1.2
@@ -185,7 +185,7 @@ struct DCheckCommand
 struct DCompileCommand
 {
     struct dj_arg_command* m_command     = nullptr;
-    DSourceOptions        m_source;
+    DSourceOptions         m_source;
     struct dj_arg_option*  m_output_file = nullptr;
 };
 
@@ -196,12 +196,12 @@ struct DCompileCommand
 struct DMatchCommand
 {
     struct dj_arg_command* m_command = nullptr;
-    DSourceOptions        m_source;
+    DSourceOptions         m_source;
     struct dj_arg_option*  m_inputs  = nullptr;
     struct dj_arg_option*  m_text    = nullptr;
-    DRunOptions           m_run;
-    DOutputOptions        m_output;
-    DSaveOptions          m_save;
+    DRunOptions            m_run;
+    DOutputOptions         m_output;
+    DSaveOptions           m_save;
 };
 
 // 2.1.4
@@ -212,13 +212,13 @@ struct DMatchCommand
 struct DRunCommand
 {
     struct dj_arg_command* m_command = nullptr;
-    DSourceOptions        m_source;
+    DSourceOptions         m_source;
     struct dj_arg_option*  m_inputs  = nullptr;
     struct dj_arg_option*  m_text    = nullptr;
     struct dj_arg_option*  m_parts   = nullptr;
-    DRunOptions           m_run;
-    DOutputOptions        m_output;
-    DSaveOptions          m_save;
+    DRunOptions            m_run;
+    DOutputOptions         m_output;
+    DSaveOptions           m_save;
 };
 
 // 2.1.5
@@ -230,7 +230,7 @@ struct DReplayCommand
     struct dj_arg_command* m_command = nullptr;
     struct dj_arg_option*  m_folder  = nullptr;
     struct dj_arg_option*  m_parts   = nullptr;
-    DOutputOptions        m_output;
+    DOutputOptions         m_output;
 };
 
 // 2.1.6
@@ -240,7 +240,7 @@ struct DSavedCommand
 {
     struct dj_arg_command* m_command = nullptr;
     struct dj_arg_option*  m_root    = nullptr;
-    DOutputOptions        m_output;
+    DOutputOptions         m_output;
 };
 
 // 2.1.7
@@ -252,13 +252,13 @@ struct DSavedCommand
 struct DBenchCommand
 {
     struct dj_arg_command* m_command = nullptr;
-    DSourceOptions        m_source;
+    DSourceOptions         m_source;
     struct dj_arg_option*  m_inputs  = nullptr;
     struct dj_arg_option*  m_text    = nullptr;
-    DCorpusOptions        m_corpus;
-    DRunOptions           m_run;
+    DCorpusOptions         m_corpus;
+    DRunOptions            m_run;
     struct dj_arg_option*  m_times   = nullptr;
-    DOutputOptions        m_output;
+    DOutputOptions         m_output;
 };
 
 // 2.1.8
@@ -268,10 +268,10 @@ struct DBenchCommand
 struct DCorpusCommand
 {
     struct dj_arg_command* m_command = nullptr;
-    DSourceOptions        m_source;
-    DCorpusOptions        m_corpus;
+    DSourceOptions         m_source;
+    DCorpusOptions         m_corpus;
     struct dj_arg_option*  m_folder  = nullptr;
-    DOutputOptions        m_output;
+    DOutputOptions         m_output;
 };
 
 // 2.1.9
@@ -284,13 +284,13 @@ struct DCorpusCommand
 struct DCompareCommand
 {
     struct dj_arg_command* m_command = nullptr;
-    DSourceOptions        m_source;
+    DSourceOptions         m_source;
     struct dj_arg_option*  m_second  = nullptr;
     struct dj_arg_option*  m_inputs  = nullptr;
     struct dj_arg_option*  m_text    = nullptr;
-    DCorpusOptions        m_corpus;
-    DRunOptions           m_run;
-    DOutputOptions        m_output;
+    DCorpusOptions         m_corpus;
+    DRunOptions            m_run;
+    DOutputOptions         m_output;
 };
 
 // 2.2    The tree
@@ -338,7 +338,7 @@ namespace subcommand
 // its answer, no - otherwise.
 int check(
     const DCheckCommand& _command,
-    const DContext&       _context
+    const DContext&      _context
 );
 
 // 3.2    subcommand::compile
@@ -351,7 +351,7 @@ int check(
 // otherwise.
 int compile(
     const DCompileCommand& _command,
-    const DContext&         _context
+    const DContext&        _context
 );
 
 // 3.3    subcommand::match
@@ -363,7 +363,7 @@ int compile(
 // when one did not, REFUSED when the grammar was not read or not built.
 int match(
     const DMatchCommand& _command,
-    const DContext&       _context
+    const DContext&      _context
 );
 
 // 3.4    subcommand::run
@@ -376,7 +376,7 @@ int match(
 // built.
 int run(
     const DRunCommand& _command,
-    const DContext&     _context
+    const DContext&    _context
 );
 
 // 3.5    subcommand::replay
@@ -388,7 +388,7 @@ int run(
 // and REFUSED when FOLDER is not a saved run.
 int replay(
     const DReplayCommand& _command,
-    const DContext&        _context
+    const DContext&       _context
 );
 
 // 3.6    subcommand::saved
@@ -399,7 +399,7 @@ int replay(
 // when there are none.
 int saved(
     const DSavedCommand& _command,
-    const DContext&       _context
+    const DContext&      _context
 );
 
 // 3.7    subcommand::bench
@@ -413,7 +413,7 @@ int saved(
 // read or not built, or --memoize names a rule it does not have.
 int bench(
     const DBenchCommand& _command,
-    const DContext&       _context
+    const DContext&      _context
 );
 
 // 3.8    subcommand::corpus
@@ -426,7 +426,7 @@ int bench(
 // was not read or not built.
 int corpus(
     const DCorpusCommand& _command,
-    const DContext&        _context
+    const DContext&       _context
 );
 
 // 3.9    subcommand::compare
@@ -439,7 +439,7 @@ int corpus(
 // was not read or not built.
 int compare(
     const DCompareCommand& _command,
-    const DContext&         _context
+    const DContext&        _context
 );
 
 }  // namespace subcommand

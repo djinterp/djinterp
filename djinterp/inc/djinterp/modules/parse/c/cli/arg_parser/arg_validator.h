@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -117,11 +117,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_H 1
 
 // djinterp
-#include "../../../../../c/djinterp.h"       // framework root
-#include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "./arg_common.h"                    // dj_arg_buffer, dj_arg_copy_fn,
-                                             // dj_arg_release_fn
-#include "./arg_type.h"                      // dj_arg_type
+#include "../../../../../c/djinterp.h"                   // framework root
+#include "../../../../../c/util/sink_common.h"           // dj_pack_text
+#include "./arg_common.h"  // dj_arg_buffer, dj_arg_copy_fn,
+                           // dj_arg_release_fn
+#include "./arg_type.h"                                  // dj_arg_type
 #include "../../../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -291,7 +291,7 @@ D_EXTERN_C_END
 // d_arg_validation_replace; whether the rewriting counts is decided by the
 // validator's D_ARG_VALIDATOR_MODIFYING flag, not by the function.
 typedef int (*dj_arg_validate_fn)(const struct dj_arg_validator* _validator,
-                                 struct dj_arg_validation*      _validation);
+                                  struct dj_arg_validation*      _validation);
 
 // 2.1.2
 // dj_arg_describe_fn
@@ -299,14 +299,14 @@ typedef int (*dj_arg_validate_fn)(const struct dj_arg_validator* _validator,
 // fixed - a range's, from its bounds; a composite's, from its operands'.
 // Returns D_ARG_OK or the buffer's status.
 typedef int (*dj_arg_describe_fn)(const struct dj_arg_validator* _validator,
-                                 struct dj_arg_buffer*          _out);
+                                  struct dj_arg_buffer*          _out);
 
 // 2.1.3
 // dj_arg_choice_fn
 //   type: receives one value a validator accepts, from a dj_arg_choices_fn;
 // a status other than D_ARG_OK stops the listing, which returns it.
 typedef int (*dj_arg_choice_fn)(struct dj_pack_text _choice,
-                               void*              _context);
+                                void*               _context);
 
 // 2.1.4
 // dj_arg_choices_fn
@@ -315,8 +315,8 @@ typedef int (*dj_arg_choice_fn)(struct dj_pack_text _choice,
 // and whatever else offers them: calls `_each` once for each, in order, and
 // returns D_ARG_OK or the first other status `_each` returned.
 typedef int (*dj_arg_choices_fn)(const struct dj_arg_validator* _validator,
-                                dj_arg_choice_fn               _each,
-                                void*                         _context);
+                                 dj_arg_choice_fn               _each,
+                                 void*                          _context);
 
 // 2.2    The record
 //------------------------------------------------------------------------------

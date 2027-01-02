@@ -54,7 +54,7 @@
 * path:      /inc/re_std/cpp/utility/swap.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_SWAP_HPP
@@ -65,24 +65,28 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#include "../iterator/iterator_traits.hpp"  // iterator_traits
-#include "../type_traits/enable_if.hpp"     // enable_if
-#include "../type_traits/is_same.hpp"       // is_same
+#include "../type_traits/enable_if.hpp"  // enable_if
+#include "../type_traits/is_same.hpp"    // is_same
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
     #include "move.hpp"  // move
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-    #include "../type_traits/is_move_constructible.hpp"          // is_move_constructible
-    #include "../type_traits/is_move_assignable.hpp"             // is_move_assignable
-    #include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
-    #include "../type_traits/is_nothrow_move_assignable.hpp"  // is_nothrow_move_assignable
+    #include "../type_traits/is_move_constructible.hpp"  // for swap to be there
+    #include "../type_traits/is_move_assignable.hpp"     // is_move_assignable
+    #include "../type_traits/is_nothrow_move_constructible.hpp"  // for noexcept
+    #include "../type_traits/is_nothrow_move_assignable.hpp"  // for noexcept
 #endif
 
 
 namespace re_std
 {
+
+// forward declarations
+template<typename Iter>
+struct iterator_traits;  // iterator/iterator_traits.hpp, whose header includes
+                         // this one; who exchanges proxies includes both
 
 // =============================================================================
 // SWAP - SCALAR
@@ -332,6 +336,50 @@ namespace internal
 
     using swap_adl::swap_at_by;
 
+    // swap_with_re_std
+    //   namespace: where an unqualified swap finds re_std's too, which is less
+    // specialized than any other, as the standard's rule of a using-declaration
+    // before the call has it.
+    namespace swap_with_re_std
+    {
+
+        using re_std::swap;
+
+        // swap_finds
+        //   trait: whether swap(*a, *b) is well-formed, for lvalues a and b of
+        // the two types. Where argument-dependent lookup alone gives nothing it
+        // is re_std's that is found, unless a swap is there that is deleted.
+        template<typename Iterator1,
+                 typename Iterator2>
+        struct swap_finds
+        {
+            template<typename It1,
+                     typename It2>
+            static
+            swap_yes
+            m_test(
+                char (*)[sizeof((swap(*swap_lvalue<It1>(),
+                                      *swap_lvalue<It2>()),
+                                 0))]
+            );
+
+            template<typename It1,
+                     typename It2>
+            static
+            swap_no
+            m_test(
+                ...
+            );
+
+            enum
+            {
+                value = (sizeof(m_test<Iterator1, Iterator2>(0)) ==
+                         sizeof(swap_yes))
+            };
+        };
+
+    }  // swap_with_re_std
+
 #if ( RE_STD_LANG_IS_CPP11_OR_HIGHER &&                                        \
       RE_STD_LANG_HAS_VARIADIC_TEMPLATES )
 
@@ -344,8 +392,8 @@ namespace internal
                                0)>
     struct swap_exists
     {
-        static constexpr bool value = (is_move_constructible<Type>::value &&
-                                       is_move_assignable<Type>::value);
+        static constexpr bool value =
+            (swap_with_re_std::swap_finds<Type*, Type*>::value != 0);
 
         static constexpr bool nothrow =
             (is_nothrow_move_constructible<Type>::value &&
@@ -470,8 +518,11 @@ namespace internal
         swap_way<2>
     )
     {
-        re_std::swap(*_a,
-                     *_b);
+        // unqualified, so that a deleted swap is not gone round
+        using re_std::swap;
+
+        swap(*_a,
+             *_b);
 
         return;
     }

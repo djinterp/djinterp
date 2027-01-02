@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/meta/storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -108,11 +108,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>  // std::integral_constant
+#include <type_traits>  // std::enable_if, std::integral_constant
 // djinterp
 #include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // clean_t
-#include "./trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_* detection macros
+#include "./trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
 #include "./lifetime.hpp"      // DLifetime, is_compile_time (cross-axis bridge)
 
 
@@ -167,7 +167,7 @@ storage_join(
 ) noexcept
 {
     return static_cast<DStorageDuration::value>(
-        static_cast<unsigned>(_a) | static_cast<unsigned>(_b) );
+               static_cast<unsigned>(_a) | static_cast<unsigned>(_b));
 }
 
 // storage_meet
@@ -182,7 +182,7 @@ storage_meet(
 ) noexcept
 {
     return static_cast<DStorageDuration::value>(
-        static_cast<unsigned>(_a) & static_cast<unsigned>(_b) );
+               static_cast<unsigned>(_a) & static_cast<unsigned>(_b));
 }
 
 // make_storage_duration
@@ -197,12 +197,12 @@ make_storage_duration(
 ) noexcept
 {
     return static_cast<DStorageDuration::value>(
-        ( _has_static_cells
-              ? static_cast<unsigned>(DStorageDuration::static_storage)
-              : 0u ) |
-        ( _has_dynamic_cells
-              ? static_cast<unsigned>(DStorageDuration::dynamic_storage)
-              : 0u ) );
+               ( _has_static_cells
+                     ? static_cast<unsigned>(DStorageDuration::static_storage)
+                     : 0u ) |
+               ( _has_dynamic_cells
+                     ? static_cast<unsigned>(DStorageDuration::dynamic_storage)
+                     : 0u ));
 }
 
 // has_static_storage_component
@@ -355,7 +355,7 @@ storage_lifetime_consistent(
 ) noexcept
 {
     return ( ( !storage_forces_compile_time_size(_dur) ) ||
-             is_compile_time(_size_life) );
+             (is_compile_time(_size_life)) );
 }
 
 
@@ -369,11 +369,24 @@ storage_lifetime_consistent(
 // (A small-storage type, whose SBO siting cannot be read from its public
 // surface, declares hybrid_storage here.)
 
+NS_INTERNAL
+
+    // names_storage_duration_category
+    //   trait: whether Type has a static member `storage_duration_category`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(names_storage_duration_category,
+                                   storage_duration_category)
+
+NS_END  // internal
+
 // has_storage_duration_category
 //   trait: detects the opt-in `storage_duration_category` static member (cv-ref
 // stripped via clean_t, so the answer agrees for T, const T, T&).
-D_TYPE_TRAIT_TRUE(has_storage_duration_category,
-                  decltype(clean_t<Type>::storage_duration_category))
+template<typename Type>
+struct has_storage_duration_category
+    : internal::names_storage_duration_category<clean_t<Type>>
+{};
+
+D_TYPE_TRAIT_VALUE_BOOL(has_storage_duration_category)
 
 NS_INTERNAL
 
@@ -394,7 +407,8 @@ NS_INTERNAL
     //   trait: reads clean_t<Type>::storage_duration_category.
     template<typename Type>
     struct storage_duration_category_member<Type,
-        D_VOID_T<decltype(clean_t<Type>::storage_duration_category)>>
+        typename std::enable_if<
+            has_storage_duration_category<Type>::value>::type>
     {
         static constexpr DStorageDuration::value value =
             clean_t<Type>::storage_duration_category;

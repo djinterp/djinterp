@@ -40,7 +40,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/stress/CMakeLists.txt
 # link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -90,6 +90,8 @@ set(_parse "${_root}/src/djinterp/modules/parse/c")
 set(_tests "${_root}/tests/djinterp/modules/parse/c/stress")
 set(_expr  "${_root}/tests/djinterp/modules/parse/c/expr")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
+# but for its descriptions, which stand on desc and have a leaf of their own
+list(FILTER _core EXCLUDE REGEX "/describe\\.c$")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/stress_tests_*.c")
 file(GLOB _corpus CONFIGURE_DEPENDS "${_tests}/corpus/*")
 # DTest's C face: the framework's library, linked below, where the enclosing

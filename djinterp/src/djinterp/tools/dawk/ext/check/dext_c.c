@@ -8,7 +8,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dext_c.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_c.h"  // corresponding header
 // std
@@ -16,7 +16,7 @@
 #include <stddef.h>   // size_t, NULL
 #include <string.h>   // strlen, strrchr, strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"          // d_lex_c_dialect, d_lex_c_default_level
+#include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // d_lex_c_dialect, d_lex_c_default_level
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // dj_source
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -78,7 +78,7 @@ d_ext_c_build(
 )
 {
     // parameter validation first
-    if ( (!_tree)  ||
+    if ( (!_tree) ||
          (!_input) )
     {
         return D_DSS_NO_INDEX;

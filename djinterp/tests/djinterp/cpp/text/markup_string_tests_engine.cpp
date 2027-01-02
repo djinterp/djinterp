@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/markup_string_tests_engine.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./markup_string_tests.hpp"  // corresponding header
 // std
@@ -61,8 +61,9 @@ d_tests_markup_string_escape
   - DXmlEscapePolicy writes &amp; &lt; &gt; &quot; &apos;
   - DHtmlEscapePolicy writes the same, but &#39; for the apostrophe
   - DNullEscapePolicy writes its input
-  - every other byte passes through, UTF-8 included, and nothing is
-    unescaped first: "&amp;" becomes "&amp;amp;"
+  - every other byte passes through HTML's and the null one; XML's writes what
+    a parser would change by its number, and U+FFFD for what XML cannot hold
+  - nothing is unescaped first: "&amp;" becomes "&amp;amp;"
   - the three are escape policies by their tag
 
 */
@@ -76,6 +77,7 @@ d_tests_markup_string_escape(void)
 
     const std::string all   = "a&b<c>d\"e'f";
     const std::string other = "plain text, 100% \xC3\xA9";
+    const std::string rest  = "a\tb\r\n\x01\xE9";
 
     D_TESTS_TEXT_CHECK(d_tests_markup_string_escaped<DXmlEscapePolicy>(all) ==
                        "a&amp;b&lt;c&gt;d&quot;e&apos;f");
@@ -88,6 +90,12 @@ d_tests_markup_string_escape(void)
         d_tests_markup_string_escaped<DXmlEscapePolicy>(other) == other);
     D_TESTS_TEXT_CHECK(
         d_tests_markup_string_escaped<DHtmlEscapePolicy>(other) == other);
+    D_TESTS_TEXT_CHECK(d_tests_markup_string_escaped<DXmlEscapePolicy>(rest) ==
+                       "a&#9;b&#13;&#10;\xEF\xBF\xBD\xEF\xBF\xBD");
+    D_TESTS_TEXT_CHECK(d_tests_markup_string_escaped<DHtmlEscapePolicy>(rest) ==
+                       rest);
+    D_TESTS_TEXT_CHECK(d_tests_markup_string_escaped<DNullEscapePolicy>(rest) ==
+                       rest);
     D_TESTS_TEXT_CHECK(
         d_tests_markup_string_escaped<DXmlEscapePolicy>("&amp;") ==
         "&amp;amp;");
@@ -317,7 +325,6 @@ d_tests_markup_string_partials(void)
     xml_template                  mid("<{>leaf}>");
     const xml_template            leaf("{text}");
     xml_context                   ctx;
-    xml_context                   over;
 
     ctx.set("title",
             "T");
@@ -339,7 +346,7 @@ d_tests_markup_string_partials(void)
     shared->set_source("<b>{text}</b>");
     D_TESTS_TEXT_CHECK(page.render(ctx) == "<h1>T</h1><b>a&lt;b</b>");
 
-    over = ctx;
+    xml_context over = ctx;
     over.set_partial("body",
                      std::make_shared<xml_template>("[{text}]"));
     D_TESTS_TEXT_CHECK(page.render(over) == "<h1>T</h1>[a&lt;b]");

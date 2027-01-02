@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_bundle_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -90,9 +90,9 @@ d_tests_document_bundle_disk(void);
 // 2.1    The provider
 //------------------------------------------------------------------------------
 #ifdef DTEST_SPEC_MODE
-// d_tests_document_bundle_bundle_rows
+// dj_tests_document_bundle_bundle_rows
 //   constant: the bundle block's rows.
-static const struct dj_test_case_spec d_tests_document_bundle_bundle_rows[] =
+static const struct dj_test_case_spec dj_tests_document_bundle_bundle_rows[] =
 {
     D_TEST_CASE(d_tests_document_bundle_empty,
                 "an empty bundle writes nothing, successfully"),
@@ -102,9 +102,9 @@ static const struct dj_test_case_spec d_tests_document_bundle_bundle_rows[] =
                 "chained adds keep their order, an item added whole too")
 };
 
-// d_tests_document_bundle_name_rows
+// dj_tests_document_bundle_name_rows
 //   constant: the names block's rows.
-static const struct dj_test_case_spec d_tests_document_bundle_name_rows[] =
+static const struct dj_test_case_spec dj_tests_document_bundle_name_rows[] =
 {
     D_TEST_CASE(d_tests_document_bundle_indexed,
                 "several documents: verbatim, in order, indexed from 0"),
@@ -114,9 +114,9 @@ static const struct dj_test_case_spec d_tests_document_bundle_name_rows[] =
                 "a caller's naming policy replaces the default")
 };
 
-// d_tests_document_bundle_pack_rows
+// dj_tests_document_bundle_pack_rows
 //   constant: the packing block's rows.
-static const struct dj_test_case_spec d_tests_document_bundle_pack_rows[] =
+static const struct dj_test_case_spec dj_tests_document_bundle_pack_rows[] =
 {
     D_TEST_CASE(d_tests_document_bundle_compress,
                 "compress: gzip's bytes under the name plus .gz"),
@@ -128,9 +128,9 @@ static const struct dj_test_case_spec d_tests_document_bundle_pack_rows[] =
                 "a format no build has fails the write, and writes nothing")
 };
 
-// d_tests_document_bundle_sink_rows
+// dj_tests_document_bundle_sink_rows
 //   constant: the sinks block's rows.
-static const struct dj_test_case_spec d_tests_document_bundle_sink_rows[] =
+static const struct dj_test_case_spec dj_tests_document_bundle_sink_rows[] =
 {
     D_TEST_CASE(d_tests_document_bundle_buffer,
                 "the buffer sink puts its separator between documents"),
@@ -138,41 +138,41 @@ static const struct dj_test_case_spec d_tests_document_bundle_sink_rows[] =
                 "the disk sink writes the exact bytes, a NUL among them")
 };
 
-// d_tests_document_bundle_blocks
+// dj_tests_document_bundle_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_document_bundle_blocks[] =
+static const struct dj_test_block_spec dj_tests_document_bundle_blocks[] =
 {
     { "bundle",
       "collecting documents, and when they are made",
-      d_tests_document_bundle_bundle_rows,
-      sizeof(d_tests_document_bundle_bundle_rows) /
-          sizeof(d_tests_document_bundle_bundle_rows[0]) },
+      dj_tests_document_bundle_bundle_rows,
+      sizeof(dj_tests_document_bundle_bundle_rows) /
+          sizeof(dj_tests_document_bundle_bundle_rows[0]) },
     { "names",
       "the names a write gives its documents",
-      d_tests_document_bundle_name_rows,
-      sizeof(d_tests_document_bundle_name_rows) /
-          sizeof(d_tests_document_bundle_name_rows[0]) },
+      dj_tests_document_bundle_name_rows,
+      sizeof(dj_tests_document_bundle_name_rows) /
+          sizeof(dj_tests_document_bundle_name_rows[0]) },
     { "packing",
       "documents compressed, or gathered into an archive",
-      d_tests_document_bundle_pack_rows,
-      sizeof(d_tests_document_bundle_pack_rows) /
-          sizeof(d_tests_document_bundle_pack_rows[0]) },
+      dj_tests_document_bundle_pack_rows,
+      sizeof(dj_tests_document_bundle_pack_rows) /
+          sizeof(dj_tests_document_bundle_pack_rows[0]) },
     { "sinks",
       "where the documents go: a buffer, or the disk",
-      d_tests_document_bundle_sink_rows,
-      sizeof(d_tests_document_bundle_sink_rows) /
-          sizeof(d_tests_document_bundle_sink_rows[0]) }
+      dj_tests_document_bundle_sink_rows,
+      sizeof(dj_tests_document_bundle_sink_rows) /
+          sizeof(dj_tests_document_bundle_sink_rows[0]) }
 };
 
-// d_tests_document_bundle_module
+// dj_tests_document_bundle_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_document_bundle_module =
+static const struct dj_test_module_spec dj_tests_document_bundle_module =
 {
     "document_bundle",
     "cpp/util/document: documents made late and written together",
-    d_tests_document_bundle_blocks,
-    sizeof(d_tests_document_bundle_blocks) /
-        sizeof(d_tests_document_bundle_blocks[0])
+    dj_tests_document_bundle_blocks,
+    sizeof(dj_tests_document_bundle_blocks) /
+        sizeof(dj_tests_document_bundle_blocks[0])
 };
 
 // d_tests_document_bundle_spec
@@ -181,7 +181,7 @@ inline
 const struct dj_test_module_spec*
 d_tests_document_bundle_spec(void)
 {
-    return &d_tests_document_bundle_module;
+    return &dj_tests_document_bundle_module;
 }
 
 #endif  // DTEST_SPEC_MODE

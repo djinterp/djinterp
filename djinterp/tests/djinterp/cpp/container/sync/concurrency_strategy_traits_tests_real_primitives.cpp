@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_real_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -32,7 +32,8 @@ NS_TESTING
 //   Tests the following:
 //   - is_cow_container_v true; strategy == cow; not locked; not hybrid
 //   - wait-free reads, lock-free writes, reference-count reclamation
-bool tests_real_cow_state()
+bool
+tests_real_cow_state()
 {
     D_CS_CHECK(is_cow_container_v<real_cow_t>);
     D_CS_CHECK(concurrency_strategy_of_v<real_cow_t> ==
@@ -47,6 +48,7 @@ bool tests_real_cow_state()
                DConcurrencyProgress::lock_free);
     D_CS_CHECK(reclamation_obligation_of_v<real_cow_t> ==
                DReclamationObligation::reference_count);
+
     return true;
 }
 
@@ -56,7 +58,8 @@ bool tests_real_cow_state()
 //   Tests the following:
 //   - is_rcu_container_v true; strategy == rcu; not locked
 //   - wait-free reads, grace-period reclamation
-bool tests_real_rcu_protected()
+bool
+tests_real_rcu_protected()
 {
     D_CS_CHECK(is_rcu_container_v<real_rcu_t>);
     D_CS_CHECK(concurrency_strategy_of_v<real_rcu_t> ==
@@ -67,6 +70,7 @@ bool tests_real_rcu_protected()
                DConcurrencyProgress::wait_free);
     D_CS_CHECK(reclamation_obligation_of_v<real_rcu_t> ==
                DReclamationObligation::grace_period);
+
     return true;
 }
 
@@ -77,7 +81,8 @@ bool tests_real_rcu_protected()
 //   Tests the following:
 //   - both are atomic; strategy == atomic; not hybrid
 //   - lock-free both sides, mwmr, no reclamation obligation
-bool tests_real_atomic_types()
+bool
+tests_real_atomic_types()
 {
     D_CS_CHECK(is_atomic_container_v<real_asize_t>);
     D_CS_CHECK(is_atomic_container_v<real_aver_t>);
@@ -91,6 +96,7 @@ bool tests_real_atomic_types()
                DConcurrencyArity::mwmr);
     D_CS_CHECK(reclamation_obligation_of_v<real_asize_t> ==
                DReclamationObligation::none);
+
     return true;
 }
 
@@ -100,7 +106,8 @@ bool tests_real_atomic_types()
 //   Tests the following:
 //   - both are hazard; strategy == hazard
 //   - lock-free, hazard reclamation obligation
-bool tests_real_hazard_domains()
+bool
+tests_real_hazard_domains()
 {
     D_CS_CHECK(is_hazard_container_v<real_haz_t>);
     D_CS_CHECK(is_hazard_container_v<real_mhaz_t>);
@@ -112,6 +119,7 @@ bool tests_real_hazard_domains()
     D_CS_CHECK(is_lock_free_container_v<real_haz_t>);
     D_CS_CHECK(reclamation_obligation_of_v<real_haz_t> ==
                DReclamationObligation::hazard);
+
     return true;
 }
 
@@ -123,7 +131,8 @@ bool tests_real_hazard_domains()
 //   - DCowState exposes lock_policy_type yet is NOT locked and NOT hybrid
 //   - DRcuProtected exposes a read_lock() yet is NOT locked
 //   - each real primitive resolves to exactly one strategy, never hybrid
-bool tests_real_tag_over_structure()
+bool
+tests_real_tag_over_structure()
 {
     // DCowState has a lock_policy_type but no read_lock()/write_lock(): the
     // locked AND-condition fails structurally AND the cow tag governs anyway.
@@ -139,6 +148,7 @@ bool tests_real_tag_over_structure()
                DConcurrencyStrategy::hybrid);
     D_CS_CHECK(concurrency_strategy_of_v<real_haz_t> !=
                DConcurrencyStrategy::hybrid);
+
     return true;
 }
 

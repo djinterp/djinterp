@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_types.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_TYPES_HPP
@@ -864,10 +864,39 @@ namespace
     // 7.  TABLES
     //==========================================================================
 
+    // d_tests_without_partial
+    //   whether _name, a function of fixed arity, has no rule of partial
+    // derivatives from step 25 (4a): factorial, and linear algebra's and
+    // the quaternions', whose derivatives the derivative's own rules give,
+    // or not_differentiable.
+    bool
+    d_tests_without_partial(
+        const std::string& _name
+    )
+    {
+        static const char* const without[] = { "factorial", "transpose",
+                                               "det", "inv", "trace",
+                                               "norm", "eig", "dot",
+                                               "cross", "solve", "quat",
+                                               "parts", "rotate", "rotmat",
+                                               "rotquat", "slerp" };
+
+        for (std::size_t i = 0; i < 16; ++i)
+        {
+            if (_name == without[i])
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // d_tests_standard_function
     //   whether the standard function table has _name, of _arity arguments,
     // with its seven evaluators, a complex type's among them from chunk 41
-    // (S339), and no rule of its derivatives (4a's).
+    // (S339), and its rule of partial derivatives from step 25 (4a), unless
+    // d_tests_without_partial names it.
     bool
     d_tests_standard_function(
         const char* _name,
@@ -889,7 +918,8 @@ namespace
                  (function->evaluate_complex_long_double !=
                       D_NULLPTR)                                   &&
                  (function->evaluate_value != D_NULLPTR)           &&
-                 (function->partial == D_NULLPTR) );
+                 ( (function->partial == D_NULLPTR) ==
+                   (d_tests_without_partial(_name)) ) );
     }
 
     // d_tests_standard_variadic
@@ -1100,8 +1130,9 @@ namespace
 
         D_TESTS_EXPECT( (found == 27),
                         "the C core's 25 functions, abs and factorial, "
-                        "each of its arity and its evaluators, no rule of "
-                        "derivatives before 4a");
+                        "each of its arity and its evaluators, and each "
+                        "but factorial its rule of partial derivatives "
+                        "(4a)");
         D_TESTS_EXPECT( (d_tests_standard_variadic("piecewise", 1))  &&
                         (d_tests_standard_variadic("all_of", 1))     &&
                         (d_tests_standard_variadic("any_of", 1)),
@@ -1125,7 +1156,7 @@ namespace
                         (d_tests_standard_function("arg", 1)),
                         "the complex numbers' complex of two arguments, "
                         "real, imag, conj and arg of one, each with its seven "
-                        "evaluators");
+                        "evaluators and its rule of partial derivatives");
         D_TESTS_EXPECT( (d_tests_standard_function("log1p", 1))  &&
                         (d_tests_standard_function("expm1", 1))  &&
                         (d_tests_standard_function("asinh", 1))  &&
@@ -1145,11 +1176,12 @@ namespace
                         (d_tests_standard_function("rotmat", 1))   &&
                         (d_tests_standard_function("rotquat", 1))  &&
                         (d_tests_standard_function("slerp", 3))    &&
-                        (m::expr_standard_functions().size() == 58),
+                        (m::expr_standard_functions().size() == 64),
                         "the quaternions' quat of four arguments, parts of "
                         "one and rotate of two (S275), rotmat and rotquat "
                         "of one and slerp of three (S391), each with its "
-                        "seven evaluators: 58 functions");
+                        "seven evaluators; with the six calls that bind a "
+                        "variable, 64 functions");
         D_TESTS_EXPECT( (m::expr_standard_functions().find("ln") ==
                              D_NULLPTR)  &&
                         (m::expr_standard_functions().find("gamma") ==
@@ -1221,10 +1253,10 @@ namespace
                              units[2]->as_long_double)                      &&
                         (m::expr_standard_constants().find("pi")->not_yet
                              .empty())                                      &&
-                        (m::expr_standard_constants().size() == 7),
+                        (m::expr_standard_constants().size() == 8),
                         "im the exact unit, a NaN in each type; jm and km "
                         "the exact units of the quaternions, NaNs in each "
-                        "type; 7 constants");
+                        "type; with inf, 8 constants");
         D_TESTS_EXPECT( (&m::expr_standard_functions() ==
                              &m::expr_standard_functions()) &&
                         (&m::expr_standard_constants() ==

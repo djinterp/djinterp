@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -1704,14 +1704,14 @@ d_tests_smtp_identity(
                                 &PLACED_OPERATIONS);
     result =
         D_TESTS_NET_ASSERT(( (d_tests_smtp_identity_is("192.0.2.7",
-                                                       "[192.0.2.7]"))       &&
+                                                       "[192.0.2.7]")) &&
                              (d_tests_smtp_identity_is("2001:db8::7",
                                                        "[IPv6:2001:db8::7]")) ),
                            TEST,
                            "the name, or else an address literal",
                            _suite) && result;
     result = D_TESTS_NET_ASSERT(( (d_tests_smtp_identity_is(NULL,
-                                                            NULL))       &&
+                                                            NULL)) &&
                                   (d_tests_smtp_identity_is("nowhere",
                                                             NULL)) ),
                                 TEST,

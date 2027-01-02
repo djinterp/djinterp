@@ -18,10 +18,16 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_constexpr_traits.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
+// std
+#include <array>   // std::array
+#include <deque>   // std::deque
+#include <list>    // std::list
+#include <set>     // std::set
+#include <vector>  // std::vector
 // djinterp
 #include "container_traits_tests.hpp"  // the suite's declarations
 
@@ -31,12 +37,13 @@ NS_TESTING
 
 // tests_constexpr_size_traits
 //   has_constexpr_size / has_constexpr_max_size / has_constexpr_min_size.
-bool tests_constexpr_size_traits()
+bool
+tests_constexpr_size_traits()
 {
     bool _ct_ok = true;
 
-    // constexpr size(): the fixtures all expose one; std::array does; std::deque
-    // does not (not constexpr-constructible)
+    // constexpr size(): the fixtures all expose one; std::array does;
+    // std::deque does not (not constexpr-constructible)
     D_CT_CHECK( (has_constexpr_size<DEmptyCt>::value) );
     D_CT_CHECK( (has_constexpr_size<DFixed4>::value) );
     D_CT_CHECK( (has_constexpr_size<DMin5>::value) );
@@ -45,7 +52,8 @@ bool tests_constexpr_size_traits()
     D_CT_CHECK( (!has_constexpr_size<std::deque<int>>::value) );
     D_CT_CHECK( (!has_constexpr_size<std::list<int>>::value) );
     D_CT_CHECK( (!has_constexpr_size<int>::value) );          // no size()
-    D_CT_CHECK( (has_constexpr_size<std::vector<int>>::value) );  // C++20: vector is constexpr-sized
+    // C++20: vector is constexpr-sized
+    D_CT_CHECK( (has_constexpr_size<std::vector<int>>::value) );
 
     // constexpr max_size(): fixtures WITH a max_size(); not DEmptyCt / min5
     D_CT_CHECK( (has_constexpr_max_size<DFixed4>::value) );
@@ -53,10 +61,12 @@ bool tests_constexpr_size_traits()
     D_CT_CHECK( (has_constexpr_max_size<DUnboundedHuge>::value) );
     D_CT_CHECK( (has_constexpr_max_size<std::array<int, 4>>::value) );
     D_CT_CHECK( (!has_constexpr_max_size<DEmptyCt>::value) );   // no max_size()
-    D_CT_CHECK( (!has_constexpr_max_size<DMin5>::value) );       // no max_size()
+    // no max_size()
+    D_CT_CHECK( (!has_constexpr_max_size<DMin5>::value) );
     D_CT_CHECK( (!has_constexpr_max_size<std::deque<int>>::value) );
 
-    // constexpr min_size(): only the min5 fixture (no std container has min_size)
+    // constexpr min_size(): only the min5 fixture (no std container has
+    // min_size)
     D_CT_CHECK( (has_constexpr_min_size<DMin5>::value) );
     D_CT_CHECK( (!has_constexpr_min_size<DFixed4>::value) );
     D_CT_CHECK( (!has_constexpr_min_size<std::array<int, 4>>::value) );
@@ -67,7 +77,8 @@ bool tests_constexpr_size_traits()
 
 // tests_size_shape_traits
 //   has_fixed_size / has_bounded_capacity / has_bounded_minimum.
-bool tests_size_shape_traits()
+bool
+tests_size_shape_traits()
 {
     bool _ct_ok = true;
 
@@ -86,12 +97,14 @@ bool tests_size_shape_traits()
     D_CT_CHECK( (has_bounded_capacity<DBoundedCap>::value) );        // 100
     D_CT_CHECK( (has_bounded_capacity<DAllocBounded>::value) );      // 100
     D_CT_CHECK( (!has_bounded_capacity<DUnboundedHuge>::value) );    // SIZE_MAX
-    D_CT_CHECK( (!has_bounded_capacity<DEmptyCt>::value) );          // no max_size()
+    // no max_size()
+    D_CT_CHECK( (!has_bounded_capacity<DEmptyCt>::value) );
     D_CT_CHECK( (!has_bounded_capacity<std::deque<int>>::value) );
 
     // bounded minimum: min_size() > 0
     D_CT_CHECK( (has_bounded_minimum<DMin5>::value) );
-    D_CT_CHECK( (!has_bounded_minimum<DFixed4>::value) );            // no min_size()
+    // no min_size()
+    D_CT_CHECK( (!has_bounded_minimum<DFixed4>::value) );
     D_CT_CHECK( (!has_bounded_minimum<std::vector<int>>::value) );
     D_CT_CHECK( (!has_bounded_minimum<std::array<int, 4>>::value) );
 
@@ -102,7 +115,8 @@ bool tests_size_shape_traits()
 //   has_valid_size / depth / multiplicity_interval - a declared alias that is
 //   NOT a math interval is rejected (int is no interval), and absent aliases
 //   are false.  (The positive branch needs math/interval, unavailable here.)
-bool tests_interval_validity()
+bool
+tests_interval_validity()
 {
     bool _ct_ok = true;
 

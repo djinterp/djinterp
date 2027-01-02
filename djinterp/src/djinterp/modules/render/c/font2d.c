@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/render/c/font2d.c
 * link(s):   https://learn.microsoft.com/typography/opentype/spec/glyf
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/font2d.h"  // corresponding header
 // std
@@ -41,7 +41,8 @@
 static const int NESTING_MOST = 6;
 
 // PARTS_MOST
-//   constant: the most glyphs one glyph is made of.
+//   constant: the most glyphs one letter is made of, those that its glyphs are
+// made of among them. No font seen has a letter of more than sixteen.
 static const int PARTS_MOST = 64;
 
 // dj_internal_font2d_point
@@ -813,7 +814,11 @@ d_internal_font2d_locate(
  * @param[in]     _glyph  the glyph.
  * @param[in]     _by     from the font's units to the path's.
  * @param[in]     _deep   how many glyphs this one is part of.
+ * @param[in,out] _left   how many more glyphs the letter may be made of.
  * @param[in,out] _path   receives it.
+ *
+ * What is left is counted for the letter as a whole: a glyph made of itself,
+ * many times over, would never be drawn to its end.
  */
 static
 void
@@ -822,6 +827,7 @@ d_internal_font2d_outline(
     uint32_t                  _glyph,
     const struct dj_affine2d* _by,
     int                       _deep,
+    int*                      _left,
     struct dj_path2d*         _path
 )
 {
@@ -849,22 +855,24 @@ d_internal_font2d_outline(
                                  _path);
     }
 
-    for (int part = 0; ( (more) &&
-                         (part < PARTS_MOST) ); ++part)
+    while ( (more) &&
+            (*_left > 0) )
     {
         struct dj_affine2d own;  // filled before it is read
         uint32_t           other = 0u;
 
-        more = d_internal_font2d_part(_font,
-                                      &at,
-                                      &other,
-                                      &own);
-        own  = d_affine2d_after(*_by,
-                                own);
+        *_left -= 1;
+        more    = d_internal_font2d_part(_font,
+                                         &at,
+                                         &other,
+                                         &own);
+        own     = d_affine2d_after(*_by,
+                                   own);
         d_internal_font2d_outline(_font,
                                   other,
                                   &own,
                                   _deep + 1,
+                                  _left,
                                   _path);
     }
 
@@ -1305,12 +1313,14 @@ d_font2d_add_glyph(
 
     const double             unit = _size / (double)_font->units;
     const struct dj_affine2d by   = { unit, 0.0, 0.0, -unit, _x, _y };
+    int                      left = PARTS_MOST;
 
     d_internal_font2d_outline(_font,
                               d_internal_font2d_glyph(_font,
                                                       _code_point),
                               &by,
                               0,
+                              &left,
                               _path);
 
     return;

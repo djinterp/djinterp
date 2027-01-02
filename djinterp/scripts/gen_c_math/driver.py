@@ -10,6 +10,8 @@ from .elementary import (elementary)
 from .exponential import (exponential)
 from .circular import (circular, reduction_options)
 from .big_float import (big_float)
+from .big_functions import (big_functions)
+from .exact_sum import (exact_sum)
 from .stumpff import (stumpff)
 from .tangent import (tangent)
 from .hyperbolic import (hyperbolic)
@@ -48,8 +50,9 @@ _SPEC = importlib.util.spec_from_file_location(
 bool_operators = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(bool_operators)
 
-# the umbrellas' date (decision 169)
+# the umbrellas' date (decision 169), and that of one revised since
 UMBRELLA_DATE = "2026.12.05"
+UMBRELLA_REVISED = {"precision.h": "2026.12.31"}
 
 
 OUTPUTS = {
@@ -60,6 +63,8 @@ OUTPUTS = {
     "elementary.h": elementary,
     "exponential.h": exponential,
     "big_float.h": big_float,
+    "big_functions.h": big_functions,
+    "exact_sum.h": exact_sum,
     "circular.h": circular,
     "reduction_options.h": reduction_options,
     "stumpff.h": stumpff,
@@ -109,7 +114,8 @@ def outputs():
     for name in UMBRELLAS:
         files[name] = umbrella(
             name, lambda n, lines, sections: banner(
-                n, lines, created_on=UMBRELLA_DATE, revised_on=UMBRELLA_DATE,
+                n, lines, created_on=UMBRELLA_DATE,
+                revised_on=UMBRELLA_REVISED.get(n, UMBRELLA_DATE),
                 sections=sections))
     return dict((name, blank_lines.fix(
                     bool_operators.align(fold_text(text))[0])[0])

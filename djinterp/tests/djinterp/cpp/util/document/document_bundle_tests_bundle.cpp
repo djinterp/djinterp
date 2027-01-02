@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_bundle_tests_bundle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./document_bundle_tests.hpp"  // corresponding header
 // djinterp
@@ -38,7 +38,7 @@ namespace
 struct DTestsRecord
 {
     std::string          name;   // the document's name
-    djinterp::byte_blob  bytes;  // its bytes
+    djinterp::DByteBlob  bytes;  // its bytes
 };
 
 // DTestsRecordingSink
@@ -46,9 +46,11 @@ struct DTestsRecord
 class DTestsRecordingSink : public djinterp::DOutputSink
 {
 public:
+    // write_item
+    //   keeps the document's name and bytes.
     bool write_item(
         const std::string&         _name,
-        const djinterp::byte_blob& _bytes
+        const djinterp::DByteBlob& _bytes
     ) override
     {
         DTestsRecord record;
@@ -60,6 +62,8 @@ public:
         return true;
     }
 
+    // records
+    //   the writes so far, in order.
     const std::vector<DTestsRecord>& records() const
     {
         return m_records;
@@ -74,7 +78,7 @@ d_tests_document_bundle_producer
   A producer that gives _text and counts its runs in *_runs.
 
 */
-std::function<djinterp::byte_blob()>
+std::function<djinterp::DByteBlob()>
 d_tests_document_bundle_producer(
     const char* _text,
     int*        _runs
@@ -82,11 +86,11 @@ d_tests_document_bundle_producer(
 {
     const std::string text(_text);
 
-    return [text, _runs]() -> djinterp::byte_blob
+    return [text, _runs]() -> djinterp::DByteBlob
            {
                ++*_runs;
 
-               return djinterp::byte_blob(text);
+               return djinterp::DByteBlob(text);
            };
 }
 
@@ -121,7 +125,7 @@ d_tests_document_bundle_empty(void)
 {
     djinterp::DDocumentBundle bundle;
     djinterp::DOutputConfig   config;
-    djinterp::byte_blob       out;
+    djinterp::DByteBlob       out;
     bool                      ok = true;
 
     ok = ( (D_TEST_EXPECT(bundle.empty())) &&
@@ -366,10 +370,10 @@ d_tests_document_bundle_compress(void)
     djinterp::DDocumentBundle bundle;
     djinterp::DOutputConfig   config;
     DTestsRecordingSink       sink;
-    djinterp::byte_blob       back;
+    djinterp::DByteBlob       back;
     bool                      ok = true;
 
-    config.pack  = djinterp::pack_mode::compress;
+    config.pack  = djinterp::DPackMode::compress;
     config.codec = djinterp::codec_id_gzip;
     bundle.add("r",
                ".xml",
@@ -425,7 +429,7 @@ d_tests_document_bundle_compress_refused(void)
     DTestsRecordingSink       sink;
     bool                      ok = true;
 
-    config.pack  = djinterp::pack_mode::compress;
+    config.pack  = djinterp::DPackMode::compress;
     // one past the last codec: inside the enum's range, so a valid value,
     // but no codec
     config.codec = static_cast<djinterp::DCodecId>(D_CODEC_ID_COUNT);
@@ -462,10 +466,10 @@ d_tests_document_bundle_archive(void)
     djinterp::DDocumentBundle bundle;
     djinterp::DOutputConfig   config;
     DTestsRecordingSink       sink;
-    djinterp::entry_list      members;
+    djinterp::DEntryList      members;
     bool                      ok = true;
 
-    config.pack         = djinterp::pack_mode::archive;
+    config.pack         = djinterp::DPackMode::archive;
     config.format       = djinterp::format_id_zip;
     config.archive_name = "report";
     bundle.add("a",
@@ -527,9 +531,9 @@ d_tests_document_bundle_archive_refused(void)
     DTestsRecordingSink       sink;
     bool                      ok = true;
 
-    config.pack   = djinterp::pack_mode::archive;
+    config.pack   = djinterp::DPackMode::archive;
     // one past the last format: a valid value of the enum, but no format
-    config.format = static_cast<djinterp::format_id>(D_FORMAT_ID_COUNT);
+    config.format = static_cast<djinterp::DFormatId>(D_FORMAT_ID_COUNT);
     bundle.add("a",
                ".txt",
                d_tests_document_bundle_producer("AAA",
@@ -559,7 +563,7 @@ d_tests_document_bundle_buffer(void)
     int                       runs = 0;
     djinterp::DDocumentBundle bundle;
     djinterp::DOutputConfig   config;
-    djinterp::byte_blob       out;
+    djinterp::DByteBlob       out;
     bool                      ok = true;
 
     bundle.add("a",
@@ -598,7 +602,7 @@ bool
 d_tests_document_bundle_disk(void)
 {
     static const char         path[] = "document_bundle_tests_disk.bin";
-    const djinterp::byte_blob bytes("D\0E",
+    const djinterp::DByteBlob bytes("D\0E",
                                     3u);
     djinterp::DDocumentBundle bundle;
     djinterp::DOutputConfig   config;
@@ -608,7 +612,7 @@ d_tests_document_bundle_disk(void)
     (void)std::remove(path);
     bundle.add("disk",
                ".txt",
-               [bytes]() -> djinterp::byte_blob
+               [bytes]() -> djinterp::DByteBlob
                {
                    return bytes;
                });

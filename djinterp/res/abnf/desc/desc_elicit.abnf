@@ -21,6 +21,10 @@
 ;     choice NAME "TEXT"       a choice of the last question before it
 ;     choice NAME "TEXT" at "PLACE"  the same, and where its word stands in
 ;                              what its sentence means (DS104 A)
+;     choice NAME "TEXT" last  the same, its sentence after the others in the
+;                              check, whose sentences the review Sheet's
+;                              rows know by number (DS207 A); after a place,
+;                              where it has both
 ;     pattern "TEXT"           what the last question's choices are made from
 ;     pattern perfect "TEXT"   the same, for a phrase said in the perfect
 ;     role NAME "TEXT"         what a phrase in that role says
@@ -32,7 +36,9 @@
 ;                              {NAME}, and language.def's name for it (DS127 A)
 ;     sets QUESTION ANSWER WHAT  where QUESTION is answered ANSWER, the word
 ;                              has WHAT, a flag or a feature's value, or a
-;                              verb's to=WORD (DS164 A)
+;                              verb's to=WORD (DS164 A), to=bare for none
+;                              (DS207 A), obj=to (DS168 A),
+;                              se=yes or se=intr (DS186 A)
 ;     asked QUESTION begins "TEXT"...  QUESTION is asked only of a word that
 ;                              begins with one of the texts (DS161 A)
 ; So a choice and a pattern come after a question. A phrase line that ends in
@@ -69,7 +75,7 @@
 ; path:      /res/abnf/desc/desc_elicit.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-;                                                            revised: 2026.12.24
+;                                                            revised: 2026.12.28
 ;*******************************************************************************
 
 elicit-file  = *( skip-line / el-free ) *( el-asked *( skip-line / el-free /
@@ -85,7 +91,7 @@ el-word      = %s"word" fsp el-name fsp el-text *( fsp el-name fsp el-text )
 el-ask       = %s"ask" fsp el-ask-name fsp el-kind fsp el-text
 el-kind      = %s"judge" / %s"pick" / %s"one" / %s"type"
 el-choice    = %s"choice" fsp el-choice-name fsp el-text
-               [ fsp %s"at" fsp el-text ]
+               [ fsp %s"at" fsp el-text ] [ fsp %s"last" ]
 el-pattern   = %s"pattern" [ fsp %s"perfect" ] fsp el-text
 el-role      = %s"role" fsp el-name fsp el-text
 el-mark      = %s"mark" fsp el-prep 1*( fsp el-name )
@@ -104,8 +110,12 @@ el-ask-name  = el-name *( "." el-name )
 el-choice-name = el-name *( "+" el-name )
 ; state, plural-only: a flag's .lex name, or a feature's value
 el-flag-name = el-name *( "-" el-name )
-; to=de: a verb's to=, the word it says before its infinitive (DS164 A)
-el-key       = %s"to=" el-prep
+; to=de: a verb's to=, the word it says before its infinitive (DS164 A), or
+; to=bare, none, the infinitive said bare after an object (DS207 A);
+; obj=to, its object, with an infinitive, one given to (DS168 A); se=yes or
+; se=intr, said with its subject's own pronoun always or only without an
+; object (DS186 A)
+el-key       = %s"to=" el-prep / %s"obj=to" / %s"se=yes" / %s"se=intr"
 
 ; a word of the language, as a preposition: onto, out-of, or one past ASCII
 el-prep      = el-letter *( el-letter / "-" / "'" )

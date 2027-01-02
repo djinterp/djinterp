@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/imap/imap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // corresponding header
 // std
@@ -3388,7 +3388,7 @@ d_internal_mutf7_run(
     enum dj_imap_error error = D_IMAP_OK;
 
     for (;
-         ( (i < _text.length)     &&
+         ( (i < _text.length) &&
            (_text.data[i] != '-') );
          ++i)
     {
@@ -5884,7 +5884,7 @@ d_internal_punctuation(
         (enum dj_imap_token_kind)dj_internal_punctuation_tokens[_c];
 
     // brackets are punctuation only outside astring context
-    if ( ( (kind == D_IMAP_TOKEN_LBRACKET)  ||
+    if ( ( (kind == D_IMAP_TOKEN_LBRACKET) ||
            (kind == D_IMAP_TOKEN_RBRACKET) ) &&
          ((_flags & D_IMAP_LEX_ASTRING) != 0u) )
     {

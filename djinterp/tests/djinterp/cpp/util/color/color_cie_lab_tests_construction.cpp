@@ -6,11 +6,11 @@
 * path:      /tests/djinterp/cpp/util/color/color_cie_lab_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_cie_lab_tests.hpp"  // corresponding header
 // std
-#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
+#include <type_traits>  // std::is_same, std::is_base_of
 
 
 NS_DJINTERP
@@ -166,12 +166,12 @@ tests_color_cie_xyz_construction_is_constexpr()
                          channel_t(2),
                          channel_t(3)));
 
-    static_assert(zero.x == channel_t(0),
-                  "default ctor must be constexpr");
-    static_assert(made.y == channel_t(0.5),
-                  "channel ctor must be constexpr");
-    static_assert(wrapped.z == channel_t(3),
-                  "POD ctor must be constexpr");
+    D_STATIC_ASSERT(zero.x == channel_t(0),
+                    "default ctor must be constexpr");
+    D_STATIC_ASSERT(made.y == channel_t(0.5),
+                    "channel ctor must be constexpr");
+    D_STATIC_ASSERT(wrapped.z == channel_t(3),
+                    "POD ctor must be constexpr");
 
     D_CE_CHECK(zero.x == channel_t(0));
     D_CE_CHECK(made.y == channel_t(0.5));
@@ -355,14 +355,14 @@ tests_color_cie_lab_construction_is_constexpr()
                          channel_t(0),
                          channel_t(0)));
 
-    static_assert(zero.l == channel_t(0),
-                  "default ctor must be constexpr");
-    static_assert(made.a == channel_t(25),
-                  "channel ctor must be constexpr");
-    static_assert(made.b == channel_t(-25),
-                  "channel ctor must be constexpr");
-    static_assert(wrapped.l == channel_t(100),
-                  "POD ctor must be constexpr");
+    D_STATIC_ASSERT(zero.l == channel_t(0),
+                    "default ctor must be constexpr");
+    D_STATIC_ASSERT(made.a == channel_t(25),
+                    "channel ctor must be constexpr");
+    D_STATIC_ASSERT(made.b == channel_t(-25),
+                    "channel ctor must be constexpr");
+    D_STATIC_ASSERT(wrapped.l == channel_t(100),
+                    "POD ctor must be constexpr");
 
     D_CE_CHECK(zero.l == channel_t(0));
     D_CE_CHECK(made.a == channel_t(25));

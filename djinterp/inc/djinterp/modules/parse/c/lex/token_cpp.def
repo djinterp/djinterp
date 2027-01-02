@@ -7,7 +7,7 @@
 * of both languages sees one kind for it.
 *   Four punctuators and thirty-nine keywords, which is the whole lexical
 * difference between the languages once the shared list is accounted for.  The
-* alternative tokens -- `and`, `bitor`, `not_eq` and the rest -- are absent on
+* alternative tokens - `and`, `bitor`, `not_eq` and the rest - are absent on
 * purpose: they are further spellings of punctuators that already exist in
 * token_shared.def, so they belong in the operator table with a flag, not in
 * the enumeration as kinds of their own.  C reaches the same spellings through
@@ -19,7 +19,7 @@
 * path:      /inc/djinterp/parse/lex/token_cpp.def
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

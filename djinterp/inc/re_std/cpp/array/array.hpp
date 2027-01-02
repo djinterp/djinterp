@@ -72,14 +72,12 @@
 * path:      /inc/re_std/cpp/array/array.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  COMPATIBILITY MACROS
-    --------------------
 1.  STORAGE HELPER (zero-size workaround)
     -------------------------------------
 2.  ARRAY CLASS
@@ -106,26 +104,13 @@ TABLE OF CONTENTS
 #include "../utility/swap.hpp"               // internal::swap_at
 
 
-// at() reports out-of-range via std::out_of_range when available,
-// falling back to std::exception, then to no-op (UB) when exceptions
-// are disabled.
+// at() reports out-of-range via std::out_of_range, and does nothing (UB) where
+// exceptions are disabled.
 
 #if RE_STD_HAS_EXCEPTIONS
     // std
     #include <stdexcept>  // out_of_range
-#elif RE_STD_HAS_EXCEPTIONS
-    // std
-    #include <exception>  // exception
 #endif
-
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
-// tier-specific constexpr qualifiers. Pending unification into the
-// core qualifier table (see roadmap meta entry); locally redefined
-// here, matching the convention currently used across <iterator>,
-// <numeric>, <utility>, and most of <algorithm>.
 
 namespace re_std
 {

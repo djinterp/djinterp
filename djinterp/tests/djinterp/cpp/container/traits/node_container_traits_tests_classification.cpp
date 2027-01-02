@@ -6,18 +6,23 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_enum, std::is_convertible, std::is_same
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
 
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// VI.  Combined classification
-// ===========================================================================
+
+//==============================================================================
+// 6.  Combined classification
+//==============================================================================
 //   Section 5 leaves the shape predicates overlapping; this section resolves
 // the overlap into a single answer by a fixed order, and republishes the whole
 // header as one flat snapshot.  The snapshot adds no logic, so the test that
@@ -28,7 +33,7 @@ NS_TESTING
 tests_node_container_shape_enum
   Verifies the shape enumeration itself.
   Tests the following:
-  - it is a SCOPED enumeration with std::uint8_t as its declared underlying
+  - it is a SCOPED enumeration with re_std::uint8_t as its declared underlying
     type, both of which the header pins deliberately
   - the five enumerators carry the values the header assigns, and are pairwise
     distinct
@@ -36,7 +41,8 @@ tests_node_container_shape_enum
   - a shape is usable as a non-type template argument, which is what lets
     node_container_shape_of derive from integral_constant
 */
-bool tests_node_container_shape_enum()
+bool
+tests_node_container_shape_enum()
 {
     bool ok = true;
 
@@ -46,7 +52,7 @@ bool tests_node_container_shape_enum()
         std::is_convertible<DNodeContainerShape, int>::value == false);
     D_NC_STATIC_CHECK(
         std::is_same<std::underlying_type<DNodeContainerShape>::type,
-                     std::uint8_t>::value);
+                     re_std::uint8_t>::value);
 
     // the explicitly assigned values
     D_NC_CHECK(static_cast<int>(DNodeContainerShape::unknown) == 0);
@@ -71,10 +77,9 @@ bool tests_node_container_shape_enum()
     D_NC_CHECK(DNodeContainerShape::graph   != DNodeContainerShape::generic);
 
     // usable as a non-type template argument
-    D_NC_STATIC_CHECK(
-        std::integral_constant<DNodeContainerShape,
-                               DNodeContainerShape::graph>::value
-            == DNodeContainerShape::graph);
+    D_NC_STATIC_CHECK(std::integral_constant<DNodeContainerShape,
+                                             DNodeContainerShape::graph>::value
+                          == DNodeContainerShape::graph);
 
     return ok;
 }
@@ -91,7 +96,8 @@ tests_node_container_shape_of
     no entry marker
   - the internal implementation agrees with the published trait
 */
-bool tests_node_container_shape_of()
+bool
+tests_node_container_shape_of()
 {
     bool ok = true;
 
@@ -169,60 +175,61 @@ tests_node_container_shape_precedence
   - in every case the resolved shape is one the type actually satisfies, so the
     ordering never invents a classification
 */
-bool tests_node_container_shape_precedence()
+bool
+tests_node_container_shape_precedence()
 {
     bool ok = true;
 
     // tree beats list
-    D_NC_CHECK(   ( is_tree_shaped_container<DNctTreeAndList>::value
-                        == true )
-               && ( is_list_shaped_container<DNctTreeAndList>::value
-                        == true )
-               && ( node_container_shape_of<DNctTreeAndList>::value
-                        == DNodeContainerShape::tree ));
+    D_NC_CHECK( ( is_tree_shaped_container<DNctTreeAndList>::value
+                      == true )  &&
+                ( is_list_shaped_container<DNctTreeAndList>::value
+                      == true )  &&
+                ( node_container_shape_of<DNctTreeAndList>::value
+                      == DNodeContainerShape::tree ) );
 
     // tree beats graph
-    D_NC_CHECK(   ( is_tree_shaped_container<DNctTreeAndGraph>::value
-                        == true )
-               && ( is_graph_shaped_container<DNctTreeAndGraph>::value
-                        == true )
-               && ( node_container_shape_of<DNctTreeAndGraph>::value
-                        == DNodeContainerShape::tree ));
+    D_NC_CHECK( ( is_tree_shaped_container<DNctTreeAndGraph>::value
+                      == true )  &&
+                ( is_graph_shaped_container<DNctTreeAndGraph>::value
+                      == true )  &&
+                ( node_container_shape_of<DNctTreeAndGraph>::value
+                      == DNodeContainerShape::tree ) );
 
     // list beats graph
-    D_NC_CHECK(   ( is_list_shaped_container<DNctListAndGraph>::value
-                        == true )
-               && ( is_graph_shaped_container<DNctListAndGraph>::value
-                        == true )
-               && ( node_container_shape_of<DNctListAndGraph>::value
-                        == DNodeContainerShape::list ));
+    D_NC_CHECK( ( is_list_shaped_container<DNctListAndGraph>::value
+                      == true )  &&
+                ( is_graph_shaped_container<DNctListAndGraph>::value
+                      == true )  &&
+                ( node_container_shape_of<DNctListAndGraph>::value
+                      == DNodeContainerShape::list ) );
 
     // all four at once still resolves to tree
-    D_NC_CHECK(   ( nc_shape_predicate_count<DNctAllShapes>() == 4 )
-               && ( node_container_shape_of<DNctAllShapes>::value
-                        == DNodeContainerShape::tree ));
+    D_NC_CHECK( ( nc_shape_predicate_count<DNctAllShapes>() == 4 ) &&
+                ( node_container_shape_of<DNctAllShapes>::value
+                      == DNodeContainerShape::tree ) );
 
     // generic is reached only when no shape predicate holds
-    D_NC_CHECK(   ( nc_shape_predicate_count<DNctGeneric>() == 0 )
-               && ( is_node_container<DNctGeneric>::value   == true )
-               && ( node_container_shape_of<DNctGeneric>::value
-                        == DNodeContainerShape::generic ));
+    D_NC_CHECK( ( nc_shape_predicate_count<DNctGeneric>() == 0 )     &&
+                ( is_node_container<DNctGeneric>::value   == true )  &&
+                ( node_container_shape_of<DNctGeneric>::value
+                      == DNodeContainerShape::generic ) );
 
     // unknown only when identity fails
-    D_NC_CHECK(   ( is_node_container<DNctRootOnly>::value == false )
-               && ( node_container_shape_of<DNctRootOnly>::value
-                        == DNodeContainerShape::unknown ));
+    D_NC_CHECK( ( is_node_container<DNctRootOnly>::value == false ) &&
+                ( node_container_shape_of<DNctRootOnly>::value
+                      == DNodeContainerShape::unknown ) );
 
     // the resolved shape is always one the type genuinely satisfies
-    D_NC_CHECK(!(  node_container_shape_of<DNctAllShapes>::value
-                       == DNodeContainerShape::tree )
-               || is_tree_shaped_container<DNctAllShapes>::value);
-    D_NC_CHECK(!(  node_container_shape_of<DNctListAndGraph>::value
-                       == DNodeContainerShape::list )
-               || is_list_shaped_container<DNctListAndGraph>::value);
-    D_NC_CHECK(!(  node_container_shape_of<DNctGraph>::value
-                       == DNodeContainerShape::graph )
-               || is_graph_shaped_container<DNctGraph>::value);
+    D_NC_CHECK( (!(  node_container_shape_of<DNctAllShapes>::value
+                        == DNodeContainerShape::tree )) ||
+                (is_tree_shaped_container<DNctAllShapes>::value) );
+    D_NC_CHECK( (!(  node_container_shape_of<DNctListAndGraph>::value
+                        == DNodeContainerShape::list )) ||
+                (is_list_shaped_container<DNctListAndGraph>::value) );
+    D_NC_CHECK( (!(  node_container_shape_of<DNctGraph>::value
+                        == DNodeContainerShape::graph )) ||
+                (is_graph_shaped_container<DNctGraph>::value) );
 
     return ok;
 }
@@ -236,7 +243,8 @@ tests_node_container_shape_companions
   - it is usable in a constant expression
   - gated on variable-template support
 */
-bool tests_node_container_shape_companions()
+bool
+tests_node_container_shape_companions()
 {
     bool ok = true;
 
@@ -273,7 +281,8 @@ tests_node_container_class_identity
   - the flags and the shape stay consistent on an overlapping fixture: several
     flags hold while one shape is named
 */
-bool tests_node_container_class_identity()
+bool
+tests_node_container_class_identity()
 {
     bool ok = true;
 
@@ -316,16 +325,16 @@ bool tests_node_container_class_identity()
                    == DNodeContainerShape::unknown);
 
     // an overlapping fixture: several flags, one shape
-    D_NC_CHECK(   ( DNodeContainerClass<DNctAllShapes>::is_tree_shaped
-                        == true )
-               && ( DNodeContainerClass<DNctAllShapes>::is_list_shaped
-                        == true )
-               && ( DNodeContainerClass<DNctAllShapes>::is_doubly_linked
-                        == true )
-               && ( DNodeContainerClass<DNctAllShapes>::is_graph_shaped
-                        == true )
-               && ( DNodeContainerClass<DNctAllShapes>::shape
-                        == DNodeContainerShape::tree ));
+    D_NC_CHECK( ( DNodeContainerClass<DNctAllShapes>::is_tree_shaped
+                      == true )  &&
+                ( DNodeContainerClass<DNctAllShapes>::is_list_shaped
+                      == true )  &&
+                ( DNodeContainerClass<DNctAllShapes>::is_doubly_linked
+                      == true )  &&
+                ( DNodeContainerClass<DNctAllShapes>::is_graph_shaped
+                      == true )  &&
+                ( DNodeContainerClass<DNctAllShapes>::shape
+                      == DNodeContainerShape::tree ) );
 
     return ok;
 }
@@ -341,7 +350,8 @@ tests_node_container_class_ownership
     false
   - a container owning under an unrecognised policy reports the mirror case
 */
-bool tests_node_container_class_ownership()
+bool
+tests_node_container_class_ownership()
 {
     bool ok = true;
 
@@ -405,7 +415,8 @@ tests_node_container_class_entry
   - has_root, has_head, has_tail, has_entries, has_entry_count and has_release
     each follow their own probe
 */
-bool tests_node_container_class_entry()
+bool
+tests_node_container_class_entry()
 {
     bool ok = true;
 
@@ -439,14 +450,14 @@ bool tests_node_container_class_entry()
                    == has_any_entry_point<DNctTree>::value);
 
     // ... a container with the method but no root reports has_entry false
-    D_NC_CHECK(   ( has_has_entry_method<
-                        nct_has_entry_no_entry_point>::value == true )
-               && ( DNodeContainerClass<
-                        nct_has_entry_no_entry_point>::has_entry == false ));
+    D_NC_CHECK( ( has_has_entry_method<
+                        nct_has_entry_no_entry_point>::value == true ) &&
+                ( DNodeContainerClass<
+                        nct_has_entry_no_entry_point>::has_entry == false ) );
 
     // ... and one with a root but no method reports has_entry true
-    D_NC_CHECK(   ( has_has_entry_method<DNctList>::value == false )
-               && ( DNodeContainerClass<DNctList>::has_entry == true ));
+    D_NC_CHECK( ( has_has_entry_method<DNctList>::value == false ) &&
+                ( DNodeContainerClass<DNctList>::has_entry == true ) );
 
     return ok;
 }
@@ -463,7 +474,8 @@ tests_node_container_class_node
     same node type, which is the one case the pair cannot separate by the type
     alone
 */
-bool tests_node_container_class_node()
+bool
+tests_node_container_class_node()
 {
     bool ok = true;
 
@@ -520,7 +532,8 @@ tests_node_container_class_agreement
   - the check is repeated on a second, differently shaped carrier so a member
     wired to the wrong trait cannot pass by coincidence
 */
-bool tests_node_container_class_agreement()
+bool
+tests_node_container_class_agreement()
 {
     bool ok = true;
 
@@ -625,9 +638,10 @@ tests_node_container_class_edge_types
   - the near-miss fixtures manufacture nothing: a snapshot never reports a
     capability the individual traits declined
   - the ownership members report the default model rather than unknown for
-    every one of these, which is the same quirk section IV records
+    every one of these, which is the same quirk section 4 records
 */
-bool tests_node_container_class_edge_types()
+bool
+tests_node_container_class_edge_types()
 {
     bool ok = true;
 

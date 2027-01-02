@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/db/env/db2/env_db2.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -293,7 +293,8 @@ TABLE OF CONTENTS
 // 3.2    Detected client
 //------------------------------------------------------------------------------
 // 3.2.1
-// D_ENV_DB2_CLIENT_DETECTED / D_ENV_DB2_CLIENT_*
+// D_ENV_DB2_CLIENT_DETECTED
+// D_ENV_DB2_CLIENT_*
 //   detection: D_ENV_DB2_CLIENT_DETECTED is 1 when the CLI client is present,
 // and D_ENV_DB2_CLIENT_VERSION_KNOWN when its version is known too. Automatic
 // mode reports the client once sqlcli1.h is included, with SQLCLI_VER, when
@@ -387,7 +388,8 @@ TABLE OF CONTENTS
 #endif  // D_ENV_DB2_SERVER_VERSION_ID
 
 // 4.1.2
-// D_ENV_DB2_SERVER_MAJOR / D_ENV_DB2_SERVER_MINOR
+// D_ENV_DB2_SERVER_MAJOR
+// D_ENV_DB2_SERVER_MINOR
 //   macro: the major and minor parts of D_ENV_DB2_SERVER_VERSION_ID.
 #define D_ENV_DB2_SERVER_MAJOR                                                 \
     D_ENV_DB2_DECODE_MAJOR(D_ENV_DB2_SERVER_VERSION_ID)

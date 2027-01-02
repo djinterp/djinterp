@@ -5,21 +5,34 @@
 * the generalized parser over an input's bytes.
 *   A reading's tree is one derivation of the forest - the best by lazy
 * k-best, so ties go by priority and then by production order; in a cyclic
-* forest, the first family of each node whose children were all made
-* before it, which is never on a cycle - with every node a reported rule
-* turned into a match. The walk keeps its own stack and the position it
+* forest, the least: the cheapest, then the one of fewest nodes, then as
+* k-best orders them, found by a search that makes the least node not yet
+* final final first (Knuth's generalization of Dijkstra's algorithm), and
+* never on a cycle, as a cycle adds a node - with every node a reported
+* rule turned into a match. The walk keeps its own stack and the position it
 * is at, which is where an empty match lies, since an empty derivation is
 * shared by every position.
 *   The trees part, if they do, at the first node of that walk with more
 * than one family: every node before it has one way to be derived, and that
 * node has two.
+*   A binarized forest is read as it is. An intermediate node is walked as
+* part of the node above it, its children in its run's place, and is never a
+* match; a node's ways to be derived are its families' and, where it has one,
+* the intermediate nodes' along that family's run, so the walk meets the
+* node where the trees part at the same place in either form. A node's
+* families come in an order that rises child by child, by each child's end
+* (glr.c's seal), and k-best's ties go by it, so without a hook, whose
+* values split nodes of one span, the best derivation is the same in either
+* form. So is a cyclic forest's least: an intermediate node is no node of
+* the tree, a derivation's cost and size add over it, and so a family's
+* least run is its children's least, whichever form holds it.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/modules/parsegen/c/abnf_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -27,7 +40,8 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "./abnf_internal.h"  // reports, line and column
-#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_init, d_arena_allocate_array
+#include "../../../../../inc/djinterp/c/dckdint.h"       // d_sat_add_u64
+#include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_init, d_arena_allocate_array, d_arena_allocate_zeroed_array
 #include "../../../../../inc/djinterp/modules/parsegen/c/lower.h"  // d_parsegen_lower
 #include "../../../../../inc/djinterp/modules/parsegen/c/parsegen.h"  // D_PARSEGEN_DIAG_DOMAIN_FRONTEND
 
@@ -208,7 +222,7 @@ d_internal_marks(
         const uint8_t flags = _tables->symbol_flags[s];
 
         report[s] = (unsigned char)
-                    ( ((flags & D_PARSEGEN_SYMBOL_CAPTURE) != 0u)        ||
+                    ( ((flags & D_PARSEGEN_SYMBOL_CAPTURE) != 0u) ||
                       ( (_rules == NULL) &&
                         ((flags & D_PARSEGEN_SYMBOL_GENERATED) == 0u) ) );
     }
@@ -433,27 +447,71 @@ struct dj_parsegen_internal_abnf_frame
     uint32_t reserved;
 };
 
+// dj_parsegen_internal_abnf_least
+//   struct: a node's least derivation in a cyclic forest, as far as it is
+// known: its cost, its size - how many nodes of its tree are not
+// intermediate - the family it takes, and 1 once that is final.
+struct dj_parsegen_internal_abnf_least
+{
+    uint64_t cost;
+    uint64_t size;
+    uint32_t family;
+    uint32_t done;
+};
+
+// dj_parsegen_internal_abnf_due
+//   struct: a node on the search's heap, at the cost and size it was given.
+struct dj_parsegen_internal_abnf_due
+{
+    uint64_t cost;
+    uint64_t size;
+    uint32_t node;
+    uint32_t reserved;
+};
+
+// dj_parsegen_internal_abnf_search
+//   struct: the search for a cyclic forest's least derivations: each node's
+// as far as known; each family's owner, its children not yet final, and
+// the cost and size of those that are; the families each node is a child
+// of, in `users` from `index`; and the heap of nodes given a derivation.
+struct dj_parsegen_internal_abnf_search
+{
+    const struct dj_parsegen_forest*        forest;
+    struct dj_arena*                        arena;
+    struct dj_parsegen_internal_abnf_least* least;
+    uint32_t*                               owner;
+    uint32_t*                               pending;
+    uint64_t*                               cost;
+    uint64_t*                               size;
+    uint32_t*                               index;
+    uint32_t*                               users;
+    struct dj_parsegen_internal_abnf_due*   heap;
+    uint32_t                                count;
+    uint32_t                                capacity;
+};
+
 // dj_parsegen_internal_abnf_walk
 //   struct: a walk of one derivation into matches.
 struct dj_parsegen_internal_abnf_walk
 {
-    const struct dj_parsegen_abnf_reader*   reader;
-    const struct dj_parsegen_forest*        forest;
-    struct dj_parsegen_kbest*               kbest;
-    struct dj_arena*                        arena;
-    struct dj_parsegen_abnf_match*          matches;
-    uint32_t*                               last;
-    uint32_t                                count;
-    uint32_t                                capacity;
-    uint32_t                                last_capacity;
-    uint32_t                                last_root;
-    struct dj_parsegen_internal_abnf_frame* frames;
-    uint32_t                                depth;
-    uint32_t                                room;
-    uint32_t                                split;
-    uint32_t                                split_start;
-    uint32_t                                split_end;
-    uint32_t                                reserved;
+    const struct dj_parsegen_abnf_reader*         reader;
+    const struct dj_parsegen_forest*              forest;
+    struct dj_parsegen_kbest*                     kbest;
+    struct dj_arena*                              arena;
+    struct dj_parsegen_abnf_match*                matches;
+    uint32_t*                                     last;
+    uint32_t                                      count;
+    uint32_t                                      capacity;
+    uint32_t                                      last_capacity;
+    uint32_t                                      last_root;
+    struct dj_parsegen_internal_abnf_frame*       frames;
+    const struct dj_parsegen_internal_abnf_least* least;
+    uint32_t                                      depth;
+    uint32_t                                      room;
+    uint32_t                                      split;
+    uint32_t                                      split_start;
+    uint32_t                                      split_end;
+    uint32_t                                      reserved;
 };
 
 /**
@@ -499,9 +557,552 @@ d_internal_grow(
 }
 
 /**
+ * @brief Whether one derivation is less than another: the cheaper, or at
+ *        equal cost the smaller.
+ *
+ * @param[in] _a  a node on the heap.
+ * @param[in] _b  another.
+ * @return 1 if `_a` is less; 0 otherwise.
+ */
+static int
+d_internal_less(
+    const struct dj_parsegen_internal_abnf_due* _a,
+    const struct dj_parsegen_internal_abnf_due* _b
+)
+{
+    // the cheaper first, then the smaller
+    if (_a->cost != _b->cost)
+    {
+        return (_a->cost < _b->cost) ? 1 : 0;
+    }
+
+    return (_a->size < _b->size) ? 1 : 0;
+}
+
+/**
+ * @brief Puts a node on the search's heap at a cost and size.
+ *
+ * @param[in,out] _search  the search.
+ * @param[in]     _node    the node.
+ * @param[in]     _cost    its derivation's cost.
+ * @param[in]     _size    its size.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_due_push(
+    struct dj_parsegen_internal_abnf_search* _search,
+    uint32_t                                 _node,
+    uint64_t                                 _cost,
+    uint64_t                                 _size
+)
+{
+    // room for one more
+    if ( (_search->count == _search->capacity)                  &&
+         (d_internal_grow(_search->arena,
+                          (void**)&_search->heap,
+                          _search->count,
+                          &_search->capacity,
+                          sizeof(*_search->heap)) != 0)         )
+    {
+        return -1;
+    }
+
+    struct dj_parsegen_internal_abnf_due* const heap = _search->heap;
+    uint32_t                                    at   = _search->count++;
+
+    heap[at].cost     = _cost;
+    heap[at].size     = _size;
+    heap[at].node     = _node;
+    heap[at].reserved = 0u;
+
+    // up past every parent it is less than
+    while ( (at > 0u)                                              &&
+            (d_internal_less(&heap[at],
+                             &heap[(at - 1u) / 2u]) != 0)          )
+    {
+        const struct dj_parsegen_internal_abnf_due held = heap[at];
+
+        heap[at]               = heap[(at - 1u) / 2u];
+        heap[(at - 1u) / 2u]   = held;
+        at                     = (at - 1u) / 2u;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Takes the least node off the search's heap.
+ *
+ * @param[in,out] _search  the search; its heap not empty.
+ * @return The node taken.
+ */
+static struct dj_parsegen_internal_abnf_due
+d_internal_due_pop(
+    struct dj_parsegen_internal_abnf_search* _search
+)
+{
+    struct dj_parsegen_internal_abnf_due* const heap  = _search->heap;
+    const struct dj_parsegen_internal_abnf_due  least = heap[0];
+    uint32_t                                    at    = 0u;
+
+    heap[0] = heap[--_search->count];
+
+    // down past every child less than it, the lesser child first
+    for (;;)
+    {
+        const uint32_t left  = (2u * at) + 1u;
+        const uint32_t right = left + 1u;
+        uint32_t       next  = at;
+
+        if ( (left < _search->count)                          &&
+             (d_internal_less(&heap[left],
+                              &heap[next]) != 0)              )
+        {
+            next = left;
+        }
+
+        if ( (right < _search->count)                         &&
+             (d_internal_less(&heap[right],
+                              &heap[next]) != 0)              )
+        {
+            next = right;
+        }
+
+        // no child is less: it rests here
+        if (next == at)
+        {
+            break;
+        }
+
+        {
+            const struct dj_parsegen_internal_abnf_due held = heap[at];
+
+            heap[at]   = heap[next];
+            heap[next] = held;
+            at         = next;
+        }
+    }
+
+    return least;
+}
+
+/**
+ * @brief Whether one family comes before another of the same node where
+ *        their derivations are equal: k-best's order, the higher priority,
+ *        then the lower production, then the earlier family.
+ *
+ * @param[in] _forest  the forest.
+ * @param[in] _a       a family.
+ * @param[in] _b       another.
+ * @return 1 if `_a` comes first; 0 otherwise.
+ */
+static int
+d_internal_prefer(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _a,
+    uint32_t                         _b
+)
+{
+    const uint32_t pa = _forest->families[_a].production;
+    const uint32_t pb = _forest->families[_b].production;
+    const int32_t  qa = _forest->tables->production_priority[pa];
+    const int32_t  qb = _forest->tables->production_priority[pb];
+
+    // the higher priority, then the lower production, then the earlier
+    if (qa != qb)
+    {
+        return (qa > qb) ? 1 : 0;
+    }
+
+    if (pa != pb)
+    {
+        return (pa < pb) ? 1 : 0;
+    }
+
+    return (_a < _b) ? 1 : 0;
+}
+
+/**
+ * @brief Gives a family's owner the derivation through it, now that every
+ *        child of the family is final, if it is less than the owner's, or
+ *        equal and the family comes first.
+ *
+ * @param[in,out] _search  the search.
+ * @param[in]     _family  the family.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_offer(
+    struct dj_parsegen_internal_abnf_search* _search,
+    uint32_t                                 _family
+)
+{
+    const uint32_t                                owner =
+        _search->owner[_family];
+    struct dj_parsegen_internal_abnf_least* const least =
+        &_search->least[owner];
+    struct dj_parsegen_internal_abnf_due          due   = {0};
+    struct dj_parsegen_internal_abnf_due          held  = {0};
+
+    // a final node takes nothing more
+    if (least->done != 0u)
+    {
+        return 0;
+    }
+
+    // the family's children, and the owner itself unless it is intermediate
+    due.cost  = _search->cost[_family];
+    due.size  = ((_search->forest->nodes[owner].flags &
+                  D_PARSEGEN_FOREST_INTERMEDIATE) != 0u)
+                ? _search->size[_family]
+                : d_sat_add_u64(_search->size[_family],
+                                1u);
+    held.cost = least->cost;
+    held.size = least->size;
+
+    // a first derivation, or a lesser one: taken, and the owner put due
+    if ( (least->family == D_INTERNAL_READER_NONE)  ||
+         (d_internal_less(&due,
+                          &held) != 0)              )
+    {
+        least->cost   = due.cost;
+        least->size   = due.size;
+        least->family = _family;
+
+        return d_internal_due_push(_search,
+                                   owner,
+                                   due.cost,
+                                   due.size);
+    }
+
+    // an equal one: the family k-best's order puts first
+    if ( (d_internal_less(&held,
+                          &due) == 0)                        &&
+         (d_internal_prefer(_search->forest,
+                            _family,
+                            least->family) != 0)             )
+    {
+        least->family = _family;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Seeds a search: every leaf due at its own cost, as one node, and
+ *        every family with no child offered to its owner.
+ *
+ * @param[in,out] _search  the search, linked.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_search_seed(
+    struct dj_parsegen_internal_abnf_search* _search
+)
+{
+    const struct dj_parsegen_forest* const forest = _search->forest;
+
+    // each node none yet, then seeded
+    for (uint32_t n = 0u; n < forest->node_count; n++)
+    {
+        const struct dj_parsegen_forest_node* const node = &forest->nodes[n];
+
+        _search->least[n].cost   = UINT64_MAX;
+        _search->least[n].size   = UINT64_MAX;
+        _search->least[n].family = D_INTERNAL_READER_NONE;
+        _search->least[n].done   = 0u;
+
+        // a leaf: its one derivation, of its own cost
+        if (node->family_count == 0u)
+        {
+            _search->least[n].cost = node->cost;
+            _search->least[n].size = 1u;
+
+            if (d_internal_due_push(_search,
+                                    n,
+                                    node->cost,
+                                    1u) != 0)
+            {
+                return -1;
+            }
+
+            continue;
+        }
+
+        // a family with no child is whole already
+        for (uint32_t f = 0u; f < node->family_count; f++)
+        {
+            if ( (forest->families[node->first_family + f].child_count ==
+                  0u) &&
+                 (d_internal_offer(_search,
+                                   node->first_family + f) != 0)        )
+            {
+                return -1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Runs a search: the least node due is final, and each family it
+ *        is a child of takes its cost and size, offered to its owner once
+ *        every child is final.
+ *
+ * @param[in,out] _search  the search, set up.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_search_run(
+    struct dj_parsegen_internal_abnf_search* _search
+)
+{
+    // until no node is due
+    while (_search->count > 0u)
+    {
+        const struct dj_parsegen_internal_abnf_due    due   =
+            d_internal_due_pop(_search);
+        struct dj_parsegen_internal_abnf_least* const least =
+            &_search->least[due.node];
+
+        // a node already final, or due at more than it now has
+        if ( (least->done != 0u)        ||
+             (due.cost != least->cost)  ||
+             (due.size != least->size)  )
+        {
+            continue;
+        }
+
+        least->done = 1u;
+
+        // each place the node holds in a family
+        for (uint32_t at = _search->index[due.node];
+             at < _search->index[due.node + 1u];
+             at++)
+        {
+            const uint32_t family = _search->users[at];
+
+            _search->cost[family] = d_sat_add_u64(_search->cost[family],
+                                                  due.cost);
+            _search->size[family] = d_sat_add_u64(_search->size[family],
+                                                  due.size);
+
+            // the family's last child: its owner offered the derivation
+            if ( (--_search->pending[family] == 0u) &&
+                 (d_internal_offer(_search,
+                                   family) != 0)              )
+            {
+                return -1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Links a search's arrays - each family's owner and the children it
+ *        waits for, and each node's families as a child - then seeds it.
+ *
+ * @param[in,out] _search  the search, its arrays drawn.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_search_link(
+    struct dj_parsegen_internal_abnf_search* _search
+)
+{
+    const struct dj_parsegen_forest* const forest = _search->forest;
+    uint32_t* const                        index  = _search->index;
+
+    // each node's families: their owner, their wait, each child's count
+    for (uint32_t n = 0u; n < forest->node_count; n++)
+    {
+        const struct dj_parsegen_forest_node* const node = &forest->nodes[n];
+
+        // each family of the node, its children counted where they are
+        for (uint32_t f = 0u; f < node->family_count; f++)
+        {
+            const uint32_t                                family =
+                node->first_family + f;
+            const struct dj_parsegen_forest_family* const fam    =
+                &forest->families[family];
+            const uint32_t* const                         kids   =
+                &forest->children[fam->first_child];
+
+            _search->owner[family]   = n;
+            _search->pending[family] = fam->child_count;
+            _search->cost[family]    = fam->cost;
+            _search->size[family]    = 0u;
+
+            // each child counted once for every place it holds
+            for (uint32_t c = 0u; c < fam->child_count; c++)
+            {
+                index[kids[c] + 1u]++;
+            }
+        }
+    }
+
+    // each node's places start where the node before it's end
+    for (uint32_t n = 0u; n < forest->node_count; n++)
+    {
+        index[n + 1u] += index[n];
+    }
+
+    // each family filled into its children's places
+    for (uint32_t f = 0u; f < forest->family_count; f++)
+    {
+        const struct dj_parsegen_forest_family* const fam  =
+            &forest->families[f];
+        const uint32_t* const                         kids =
+            &forest->children[fam->first_child];
+
+        // the child's next place takes the family
+        for (uint32_t c = 0u; c < fam->child_count; c++)
+        {
+            _search->users[index[kids[c]]++] = f;
+        }
+    }
+
+    // each run moved back to its start
+    for (uint32_t n = forest->node_count; n > 0u; n--)
+    {
+        index[n] = index[n - 1u];
+    }
+
+    index[0] = 0u;
+
+    return d_internal_search_seed(_search);
+}
+
+/**
+ * @brief Sets a search up over a forest: its arrays drawn, linked and
+ *        seeded.
+ *
+ * @param[out]    _search  the search.
+ * @param[in]     _forest  the forest.
+ * @param[in,out] _arena   where the search lives.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_search_init(
+    struct dj_parsegen_internal_abnf_search* _search,
+    const struct dj_parsegen_forest*         _forest,
+    struct dj_arena*                         _arena
+)
+{
+    const uint32_t nodes    = _forest->node_count;
+    const uint32_t families = _forest->family_count;
+    uint32_t       children = 0u;
+
+    // every family's children, laid out one after another
+    for (uint32_t f = 0u; f < families; f++)
+    {
+        children += _forest->families[f].child_count;
+    }
+
+    memset(_search,
+           0,
+           sizeof(*_search));
+    _search->forest  = _forest;
+    _search->arena   = _arena;
+    _search->least   = (struct dj_parsegen_internal_abnf_least*)
+                       d_arena_allocate_array(_arena,
+                                              (dj_mem_size)nodes + 1u,
+                                              sizeof(*_search->least),
+                                              8u);
+    _search->owner   = (uint32_t*)d_arena_allocate_array(
+                           _arena,
+                           (dj_mem_size)families + 1u,
+                           4u,
+                           4u);
+    _search->pending = (uint32_t*)d_arena_allocate_array(
+                           _arena,
+                           (dj_mem_size)families + 1u,
+                           4u,
+                           4u);
+    _search->cost    = (uint64_t*)d_arena_allocate_array(
+                           _arena,
+                           (dj_mem_size)families + 1u,
+                           8u,
+                           8u);
+    _search->size    = (uint64_t*)d_arena_allocate_array(
+                           _arena,
+                           (dj_mem_size)families + 1u,
+                           8u,
+                           8u);
+    _search->index   = (uint32_t*)d_arena_allocate_zeroed_array(
+                           _arena,
+                           (dj_mem_size)nodes + 1u,
+                           4u,
+                           4u);
+    _search->users   = (uint32_t*)d_arena_allocate_array(
+                           _arena,
+                           (dj_mem_size)children + 1u,
+                           4u,
+                           4u);
+
+    // an arena that refused any of them
+    if ( (!_search->least)    ||
+         (!_search->owner)    ||
+         (!_search->pending)  ||
+         (!_search->cost)     ||
+         (!_search->size)     ||
+         (!_search->index)    ||
+         (!_search->users)    )
+    {
+        return -1;
+    }
+
+    return d_internal_search_link(_search);
+}
+
+/**
+ * @brief Whether a node can be derived more than one way of its own: it has
+ *        two or more families, or its one family is a binarized production's
+ *        and an intermediate node along that family's run has two or more.
+ *
+ * @param[in] _forest  the forest.
+ * @param[in] _node    the node.
+ * @return 1 if it can; 0 if it has one way to be derived, or none.
+ */
+static int
+d_internal_ambiguous(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t                         _node
+)
+{
+    uint32_t node = _node;
+
+    // down the run's intermediate nodes while each has one family
+    while (_forest->nodes[node].family_count == 1u)
+    {
+        const uint32_t family = _forest->nodes[node].first_family;
+        const uint32_t count  = _forest->families[family].child_count;
+        const uint32_t last   = (count > 0u)
+                                ? d_parsegen_forest_child(_forest,
+                                                          family,
+                                                          count - 1u)
+                                : D_INTERNAL_READER_NONE;
+
+        // a run with no intermediate node left is derived one way
+        if ( (last == D_INTERNAL_READER_NONE) ||
+             ((_forest->nodes[last].flags &
+               D_PARSEGEN_FOREST_INTERMEDIATE) == 0u)                  )
+        {
+            return 0;
+        }
+
+        node = last;
+    }
+
+    return (_forest->nodes[node].family_count > 1u) ? 1 : 0;
+}
+
+/**
  * @brief The family a node's derivation takes, and its children's ranks:
- *        k-best's, or in a cyclic forest the first family whose children all
- *        came before it.
+ *        k-best's, or in a cyclic forest the node's least derivation's.
  *
  * @param[in,out] _walk  the walk.
  * @param[in]     _node  the node.
@@ -528,32 +1129,9 @@ d_internal_choose(
                : D_INTERNAL_READER_NONE;
     }
 
-    const struct dj_parsegen_forest* const      forest = _walk->forest;
-    const struct dj_parsegen_forest_node* const node   =
-        &forest->nodes[_node];
-
-    // without, the first family none of whose children lies before the node
-    for (uint32_t f = 0u; f < node->family_count; f++)
-    {
-        const struct dj_parsegen_forest_family* const family =
-            &forest->families[node->first_family + f];
-        uint32_t c = 0u;
-
-        // a child before the node would loop back on the walk
-        while ( (c < family->child_count)                                &&
-                (forest->children[family->first_child + c] < _node)      )
-        {
-            c++;
-        }
-
-        // a family with no such child is taken
-        if (c == family->child_count)
-        {
-            return node->first_family + f;
-        }
-    }
-
-    return D_INTERNAL_READER_NONE;
+    // without, the family of the node's least derivation, once final
+    return (_walk->least[_node].done != 0u) ? _walk->least[_node].family
+                                            : D_INTERNAL_READER_NONE;
 }
 
 /**
@@ -666,29 +1244,34 @@ d_internal_push(
         return -1;
     }
 
-    // the first node with more than one family marks the input ambiguous
-    if ( (n->family_count > 1u) &&
-         (_walk->split == D_INTERNAL_READER_NONE) )
+    // the first node derived more than one way marks the input ambiguous;
+    // an intermediate node's ways are its node's, found from there
+    if ( (_walk->split == D_INTERNAL_READER_NONE)             &&
+         ((n->flags & D_PARSEGEN_FOREST_INTERMEDIATE) == 0u)  &&
+         (d_internal_ambiguous(_walk->forest,
+                               _node) != 0)                   )
     {
         _walk->split       = _node;
         _walk->split_start = start;
         _walk->split_end   = end;
     }
 
-    // a node of a reported rule, other than the top, is a match
-    if ( (n->symbol < _walk->reader->tables->symbol_count)  &&
-         (_walk->reader->report[n->symbol])                 &&
-         ((n->flags & D_PARSEGEN_FOREST_TOP) == 0u)         )
+    // a node of a reported rule, other than the top, is a match; an
+    // intermediate node's symbol is a production, and it is never one
+    if ( ((n->flags & (D_PARSEGEN_FOREST_TOP |
+                       D_PARSEGEN_FOREST_INTERMEDIATE)) == 0u)  &&
+         (n->symbol < _walk->reader->tables->symbol_count)      &&
+         (_walk->reader->report[n->symbol])                     )
     {
         // room for one more match, and for its last child
-        if ( ( (_walk->count == _walk->capacity)                         &&
+        if ( ( (_walk->count == _walk->capacity) &&
                (d_internal_grow(
                     _walk->arena,
                     (void**)&_walk->matches,
                     _walk->count,
                     &_walk->capacity,
                     sizeof(*_walk->matches)) != 0) )                        ||
-             ( (_walk->count == _walk->last_capacity)                    &&
+             ( (_walk->count == _walk->last_capacity) &&
                (d_internal_grow(
                     _walk->arena,
                     (void**)&_walk->last,
@@ -880,8 +1463,9 @@ d_internal_tree(
     struct dj_parse_diag_sink*            _diag
 )
 {
-    struct dj_parsegen_internal_abnf_walk walk  = {0};
-    struct dj_parsegen_kbest              kbest = {0};
+    struct dj_parsegen_internal_abnf_walk   walk   = {0};
+    struct dj_parsegen_kbest                kbest  = {0};
+    struct dj_parsegen_internal_abnf_search search = {0};
 
     memset(&walk,
            0,
@@ -903,6 +1487,21 @@ d_internal_tree(
         }
 
         walk.kbest = &kbest;
+    }
+
+    // a cyclic forest is searched for each node's least derivation
+    if (_result->forest.cyclic)
+    {
+        // an arena that refused
+        if ( (d_internal_search_init(&search,
+                                     &_result->forest,
+                                     _arena) != 0)        ||
+             (d_internal_search_run(&search) != 0)        )
+        {
+            return -1;
+        }
+
+        walk.least = search.least;
     }
 
     if (d_internal_walk(&walk) != 0)

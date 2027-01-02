@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/color/color_tests_delta_e.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_tests.h"  // corresponding header
 // std
@@ -163,12 +163,11 @@ d_tests_color_delta_e_reference
 bool
 d_tests_color_delta_e_reference(void)
 {
-    size_t i  = 0;
-    bool   ok = true;
+    bool ok = true;
 
     D_TEST_REQUIRE(D_TESTS_COLOR_DE_PAIR_COUNT == 34);
 
-    for (i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
+    for (size_t i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
     {
         const struct dj_tests_color_de_pair* pair =
             &dj_internal_tests_color_de_pairs[i];
@@ -199,10 +198,9 @@ d_tests_color_delta_e_symmetric
 bool
 d_tests_color_delta_e_symmetric(void)
 {
-    size_t i  = 0;
-    bool   ok = true;
+    bool ok = true;
 
-    for (i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
+    for (size_t i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
     {
         const struct dj_tests_color_de_pair* pair =
             &dj_internal_tests_color_de_pairs[i];
@@ -241,9 +239,8 @@ d_tests_color_delta_e_identity(void)
         { 100.0f, 0.0f, 0.0f },
         { 50.0f,  0.0f, 0.0f }
     };
-    size_t                    i     = 0;
 
-    for (i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
+    for (size_t i = 0; i < D_TESTS_COLOR_DE_PAIR_COUNT; ++i)
     {
         const struct dj_tests_color_de_pair* pair =
             &dj_internal_tests_color_de_pairs[i];
@@ -254,7 +251,7 @@ d_tests_color_delta_e_identity(void)
                                        pair->second) == 0.0f);
     }
 
-    for (i = 0; i < 3; ++i)
+    for (size_t i = 0; i < 3; ++i)
     {
         D_TEST_REQUIRE(d_color_delta_e(grays[i],
                                        grays[i]) == 0.0f);

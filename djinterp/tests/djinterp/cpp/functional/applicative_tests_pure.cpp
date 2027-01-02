@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               applicative_tests_pure.cpp
 *
-*   Section II.1 of the applicative.hpp suite: pure, which lifts a bare value
+*   Section 2.1 of the applicative.hpp suite: pure, which lifts a bare value
 * into an explicitly-named applicative (the dual of monad_unit).  Covers pure
 * over the monad-bridge applicative (box, where it is the monad's unit - an
 * engaged/just value) and the direct applicative (ident), a class element type,
@@ -12,10 +12,13 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/applicative_tests_pure.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
 #include "applicative_tests.hpp"  // the suite's declarations
 
@@ -32,11 +35,12 @@ tests_pure_box_bridge
     the wrapped input.
 */
 static
-bool tests_pure_box_bridge()
+bool
+tests_pure_box_bridge()
 {
     const box<int> p = ::djinterp::pure< box<int> >(7);
 
-    return ( p.has() &&
+    return ( (p.has()) &&
              (p == box<int>(7)) );
 }
 
@@ -46,7 +50,8 @@ tests_pure_ident_direct
   - pure into the direct applicative wraps the value.
 */
 static
-bool tests_pure_ident_direct()
+bool
+tests_pure_ident_direct()
 {
     const ident<int> p = ::djinterp::pure< ident<int> >(9);
 
@@ -59,7 +64,8 @@ tests_pure_box_string
   - pure lifts a class-typed value at a different element type.
 */
 static
-bool tests_pure_box_string()
+bool
+tests_pure_box_string()
 {
     const box<std::string> p =
         ::djinterp::pure< box<std::string> >(std::string("hi"));
@@ -74,7 +80,8 @@ tests_pure_matches_unit_box
     monad_unit<box<int>>(v).
 */
 static
-bool tests_pure_matches_unit_box()
+bool
+tests_pure_matches_unit_box()
 {
     const box<int> viaPure = ::djinterp::pure< box<int> >(5);
     const box<int> viaUnit = ::djinterp::monad_unit< box<int> >(5);
@@ -89,7 +96,8 @@ tests_pure_type_identity
     applicative.
 */
 static
-bool tests_pure_type_identity()
+bool
+tests_pure_type_identity()
 {
     const bool box_type =
         std::is_same< decltype(::djinterp::pure< box<int> >(1)),
@@ -99,18 +107,25 @@ bool tests_pure_type_identity()
         std::is_same< decltype(::djinterp::pure< ident<int> >(1)),
                       ident<int> >::value;
 
-    return (box_type && ident_type);
+    return ( (box_type) &&
+             (ident_type) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec applicative_pure_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+applicative_pure_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+applicative_pure_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 pure";
+    block.name       = "2.1 pure";
     block.descriptor =
         "lift a bare value into an explicit applicative (bridge + direct)";
 

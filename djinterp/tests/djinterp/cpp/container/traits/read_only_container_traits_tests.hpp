@@ -36,57 +36,55 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/read_only_container_traits_tests.hpp
-*                                        read_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Capability-corner fixtures
-      --------------------------
-
-III.  Overlay fixtures (the orthogonality pair)
-      -----------------------------------------
-
-IV.   Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-V.    Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Capability-corner fixtures
+    --------------------------
+3.  Overlay fixtures (the orthogonality pair)
+    ----------------
+4.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+5.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_READ_ONLY_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_READ_ONLY_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
+#include <array>    // std::array
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
-#include <type_traits>
+#include <cstdio>   // std::printf
+#include <map>      // std::map
+#include <set>      // std::set
+#include <string>   // std::string
 #include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/read_only_container_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -97,20 +95,24 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // ro_check_failed
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = ro_check_failed(...)` on the failing path only.
 inline
-bool ro_check_failed(
+bool
+ro_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -135,7 +137,7 @@ bool ro_check_failed(
 //   macro: compile-time assertion, for properties a run-time read cannot
 // witness - constant-expression usability and type identity.
 #define D_RO_STATIC_CHECK(...)                                                \
-    static_assert((__VA_ARGS__), #__VA_ARGS__)
+    D_STATIC_ASSERT((__VA_ARGS__), #__VA_ARGS__)
 
 // D_RO_CV_REF_AGREE
 //   macro: the predicate writes clean_t before asking its question, so all
@@ -155,7 +157,7 @@ bool ro_check_failed(
     } while (0)
 
 // ===========================================================================
-// II.  CAPABILITY-CORNER FIXTURES
+// 2.  CAPABILITY-CORNER FIXTURES
 // ===========================================================================
 //   One carrier per capability, so the predicate can be shown to select
 // exactly one of the four rather than merely to fire somewhere.
@@ -169,7 +171,9 @@ struct DRoObserver
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 };
 
@@ -194,6 +198,7 @@ struct DRoConstIndex
     const int& operator[](
         std::size_t _i
     );
+
     const int& operator[](
         std::size_t _i
     ) const;
@@ -221,12 +226,15 @@ struct DRoTaggedOverride
     const int& operator[](
         std::size_t _i
     ) const;
+
     int& operator[](
         std::size_t _i
     );
+
     void push_back(
         int _value
     );
+
     void clear();
 };
 
@@ -252,7 +260,9 @@ struct DRoSink
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -263,6 +273,7 @@ struct DRoBoth
     using value_type = int;
 
     const int* begin() const;
+
     void push_back(
         int _value
     );
@@ -284,11 +295,12 @@ struct DRoMetadataOnly
     using value_type = int;
 
     std::size_t size() const;
+
     bool empty() const;
 };
 
 // ===========================================================================
-// III. OVERLAY FIXTURES
+// 3.  OVERLAY FIXTURES
 // ===========================================================================
 //   The orthogonality pair.  Both wrap the SAME fully mutable container and
 // differ only in what they forward, so any difference in capability is a
@@ -305,7 +317,9 @@ struct DRoView
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 
 private:
@@ -323,13 +337,17 @@ struct DRoMutableView
     const int& operator[](
         std::size_t _i
     ) const;
+
     int& operator[](
         std::size_t _i
     );
+
     const int* begin() const;
+
     void push_back(
         int _value
     );
+
     std::size_t size() const;
 
 private:
@@ -348,7 +366,9 @@ struct DRoViewOfImmutable
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 
 private:
@@ -356,7 +376,7 @@ private:
 };
 
 // ===========================================================================
-// IV.  STANDARD-LIBRARY CARRIERS
+// 4.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   None of these is read_only: every standard container exposes both a const
 // observer and some mutator, so the whole standard set reads read_write.  The
@@ -372,24 +392,44 @@ using DRoPair   = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// V.   TEST DECLARATIONS
+// 5.  TEST DECLARATIONS
 // ===========================================================================
 
-// A. The predicate                (..._tests_predicate.cpp)
-bool tests_is_read_only_container();
-bool tests_is_read_only_structural();
-bool tests_is_read_only_tagged();
-bool tests_is_read_only_std_types();
-bool tests_is_read_only_cv_ref();
-bool tests_is_read_only_companions();
+// 1. The predicate                (..._tests_predicate.cpp)
+bool
+tests_is_read_only_container();
 
-// B. Delegation, lattice and orthogonality
+bool
+tests_is_read_only_structural();
+
+bool
+tests_is_read_only_tagged();
+
+bool
+tests_is_read_only_std_types();
+
+bool
+tests_is_read_only_cv_ref();
+
+bool
+tests_is_read_only_companions();
+
+// 2. Delegation, lattice and orthogonality
 //                                 (..._tests_lattice.cpp)
-bool tests_read_only_delegates();
-bool tests_read_only_lattice_exclusivity();
-bool tests_read_only_is_not_complement();
-bool tests_read_only_orthogonal_to_mutability();
-bool tests_read_only_tag_agreement();
+bool
+tests_read_only_delegates();
+
+bool
+tests_read_only_lattice_exclusivity();
+
+bool
+tests_read_only_is_not_complement();
+
+bool
+tests_read_only_orthogonal_to_mutability();
+
+bool
+tests_read_only_tag_agreement();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

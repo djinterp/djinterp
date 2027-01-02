@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./ftp_tests_fake.h"  // corresponding header
 // std
@@ -97,7 +97,7 @@ fake_write(
     }
 
     // no more than the script lets one write take
-    if ( (g_ftp_fake.limit)      &&
+    if ( (g_ftp_fake.limit) &&
          (_n > g_ftp_fake.limit) )
     {
         _n = g_ftp_fake.limit;
@@ -149,6 +149,7 @@ fake_close(
 
     return;
 }
+
 static const struct dj_net_connection_vtable FAKE = {
     fake_read, fake_write, fake_is_open, fake_close, NULL,
     NULL,      NULL,       NULL,         NULL

@@ -6,9 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "carrier_tests.hpp"  // the suite's declarations
 
 
@@ -19,25 +20,26 @@ NS_TESTING
 
 namespace
 {
-    // accept (fallback)
-    //   a deliberately unconstrained overload, selected only when the
-    // argument is not a Carrier.
+    // accept
+    //   function: the overload that asks nothing, taken only where the argument
+    // is no Carrier.
     template<typename _Type>
     constexpr
-    int accept(
+    int
+    accept(
         _Type
     )
     {
         return 0;
     }
 
-    // accept (constrained)
-    //   the Carrier-constrained overload; it is more specialized than the
-    // fallback whenever the argument satisfies Carrier, so it wins for
-    // carriers.
+    // accept
+    //   function: the overload that asks for a Carrier: more specialized than
+    // the other wherever the argument is one, so it wins for each.
     template<Carrier _Type>
     constexpr
-    int accept(
+    int
+    accept(
         _Type
     )
     {
@@ -54,15 +56,19 @@ tests_carrier_concept_type_carrier
   - a type_t satisfies TypeCarrier; a builtin and a value carrier do not
   - cv-ref is cleaned (the concept mirrors is_type_carrier, which cleans)
 */
-bool tests_carrier_concept_type_carrier()
+bool
+tests_carrier_concept_type_carrier()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-    static_assert(TypeCarrier<type_t<int>>, "type_t satisfies TypeCarrier");
-    static_assert(!TypeCarrier<int>, "int does not");
-    static_assert(!TypeCarrier<val_t<5>>, "a value carrier does not");
-    static_assert(TypeCarrier<const type_t<int>&>,
-                  "cv-ref is cleaned via the trait");
+    D_STATIC_ASSERT(TypeCarrier<type_t<int>>,
+                    "type_t satisfies TypeCarrier");
+    D_STATIC_ASSERT(!TypeCarrier<int>,
+                    "int does not");
+    D_STATIC_ASSERT(!TypeCarrier<val_t<5>>,
+                    "a value carrier does not");
+    D_STATIC_ASSERT(TypeCarrier<const type_t<int>&>,
+                    "cv-ref is cleaned via the trait");
 
 #endif
 
@@ -76,14 +82,19 @@ tests_carrier_concept_value_carrier
   - a val_t satisfies ValueCarrier; a builtin and a type carrier do not
   - cv-ref is cleaned
 */
-bool tests_carrier_concept_value_carrier()
+bool
+tests_carrier_concept_value_carrier()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-    static_assert(ValueCarrier<val_t<5>>, "val_t satisfies ValueCarrier");
-    static_assert(!ValueCarrier<int>, "int does not");
-    static_assert(!ValueCarrier<type_t<int>>, "a type carrier does not");
-    static_assert(ValueCarrier<const val_t<5>&>, "cv-ref is cleaned");
+    D_STATIC_ASSERT(ValueCarrier<val_t<5>>,
+                    "val_t satisfies ValueCarrier");
+    D_STATIC_ASSERT(!ValueCarrier<int>,
+                    "int does not");
+    D_STATIC_ASSERT(!ValueCarrier<type_t<int>>,
+                    "a type carrier does not");
+    D_STATIC_ASSERT(ValueCarrier<const val_t<5>&>,
+                    "cv-ref is cleaned");
 
 #endif
 
@@ -97,14 +108,19 @@ tests_carrier_concept_carrier
   - both a type carrier and a value carrier satisfy Carrier
   - a builtin and the decoy do not
 */
-bool tests_carrier_concept_carrier()
+bool
+tests_carrier_concept_carrier()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-    static_assert(Carrier<type_t<int>>, "a type carrier satisfies Carrier");
-    static_assert(Carrier<val_t<5>>, "a value carrier satisfies Carrier");
-    static_assert(!Carrier<int>, "a builtin does not");
-    static_assert(!Carrier<decoy>, "the decoy does not");
+    D_STATIC_ASSERT(Carrier<type_t<int>>,
+                    "a type carrier satisfies Carrier");
+    D_STATIC_ASSERT(Carrier<val_t<5>>,
+                    "a value carrier satisfies Carrier");
+    D_STATIC_ASSERT(!Carrier<int>,
+                    "a builtin does not");
+    D_STATIC_ASSERT(!Carrier<decoy>,
+                    "the decoy does not");
 
 #endif
 
@@ -119,7 +135,8 @@ tests_carrier_concept_constrains
   - carrier arguments (type_c, val) select the constrained overload (1)
   - non-carrier arguments (a builtin, a user type) fall back (0)
 */
-bool tests_carrier_concept_constrains()
+bool
+tests_carrier_concept_constrains()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

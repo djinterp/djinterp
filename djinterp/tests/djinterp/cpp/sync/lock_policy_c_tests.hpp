@@ -70,7 +70,7 @@
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -268,6 +268,12 @@ bool tests_exclusive_mutex_constructs_and_destructs();
 bool tests_exclusive_mutex_lock_then_unlock();
 
 bool tests_exclusive_mutex_try_lock_when_free();
+
+bool tests_exclusive_mutex_refuses_its_holder();
+
+bool tests_relock_handler_is_installed_and_removed();
+
+bool tests_exclusive_mutex_refuses_its_holders_lock();
 
 bool tests_exclusive_mutex_is_not_copyable();
 

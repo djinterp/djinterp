@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_format.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -134,13 +134,13 @@ format_name(
 {
     switch (_format)
     {
-        case DDocumentFormat::html:     { return "html";     }
-        case DDocumentFormat::markdown: { return "markdown"; }
-        case DDocumentFormat::pdf:      { return "pdf";      }
-        case DDocumentFormat::tex:      { return "tex";      }
-        case DDocumentFormat::text:     { return "text";     }
-        case DDocumentFormat::wiki:     { return "wiki";     }
-        case DDocumentFormat::xml:      { return "xml";      }
+        case DDocumentFormat::html:     return "html";
+        case DDocumentFormat::markdown: return "markdown";
+        case DDocumentFormat::pdf:      return "pdf";
+        case DDocumentFormat::tex:      return "tex";
+        case DDocumentFormat::text:     return "text";
+        case DDocumentFormat::wiki:     return "wiki";
+        case DDocumentFormat::xml:      return "xml";
     }
 
     return "text";
@@ -151,7 +151,7 @@ format_name(
  *        included, such as ".txt", ".md" or ".pdf": what a bundle's naming
  *        policy appends to a document's name.
  *
- * @note output_packaging's format_extension(format_id) names an archive
+ * @note output_packaging's format_extension(DFormatId) names an archive
  *       container; the two are an overload set on distinct scoped enums, so a
  *       call is never ambiguous.
  *
@@ -167,13 +167,13 @@ format_extension(
 {
     switch (_format)
     {
-        case DDocumentFormat::html:     { return ".html"; }
-        case DDocumentFormat::markdown: { return ".md";   }
-        case DDocumentFormat::pdf:      { return ".pdf";  }
-        case DDocumentFormat::tex:      { return ".tex";  }
-        case DDocumentFormat::text:     { return ".txt";  }
-        case DDocumentFormat::wiki:     { return ".wiki"; }
-        case DDocumentFormat::xml:      { return ".xml";  }
+        case DDocumentFormat::html:     return ".html";
+        case DDocumentFormat::markdown: return ".md";
+        case DDocumentFormat::pdf:      return ".pdf";
+        case DDocumentFormat::tex:      return ".tex";
+        case DDocumentFormat::text:     return ".txt";
+        case DDocumentFormat::wiki:     return ".wiki";
+        case DDocumentFormat::xml:      return ".xml";
     }
 
     return ".txt";

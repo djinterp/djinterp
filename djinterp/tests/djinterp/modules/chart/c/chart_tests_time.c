@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/chart/c/chart_tests_time.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./chart_tests.h"  // corresponding header
 
@@ -143,6 +143,7 @@ d_tests_chart_time_periods
   - a period begins no later than a time in it, and the next after it
   - weeks begin on a Monday, and quarters in January, April, July and October
   - a stretch has about as many periods as are wanted, whatever it is long
+  - no beginning of a period is its own next, however brief the period
 */
 bool
 d_tests_chart_time_periods(void)
@@ -233,6 +234,22 @@ d_tests_chart_time_periods(void)
                        (count <= 16u) );
     }
 
+    // from any tick to the next one, and no tick is its own next: a period of
+    // a tenth of a millisecond, some 17,000 billion of them from 1970
+    const struct dj_chart_period brief = d_chart_period_of(D_CHART_SECONDS,
+                                                           1e-4);
+    uint32_t                     stuck = 0u;
+
+    for (uint32_t which = 0u; which < 1000u; ++which)
+    {
+        const double tick = d_chart_time_floor(at + ((double)which * 1234.5678),
+                                               brief);
+
+        stuck += (d_chart_time_next(tick,
+                                    brief) > tick) ? 0u : 1u;
+    }
+
+    D_TEST_EXPECT(stuck == 0u);
     D_TEST_EXPECT(d_chart_period_for(0.0,
                                      6.0).unit == D_CHART_SECONDS);
 

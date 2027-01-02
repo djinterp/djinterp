@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_tests_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./http_tests.h"  // the suite
 // std
@@ -308,19 +308,17 @@ d_tests_http1_forms_hold(void)
     size_t                  used     = 0u;
 
     const bool connect   = ( (d_tests_http1_request(
-                                  d_tests_http1_text(
-                                      dj_internal_requests[4].text),
-                                  &request,
-                                  items,
-                                  &used) == D_HTTP_OK) &&
+        d_tests_http1_text(dj_internal_requests[4].text),
+        &request,
+        items,
+        &used) == D_HTTP_OK) &&
                              (request.target_form ==
                               D_HTTP1_TARGET_AUTHORITY) );
     const bool extension = ( (d_tests_http1_request(
-                                  d_tests_http1_text(
-                                      dj_internal_requests[6].text),
-                                  &request,
-                                  items,
-                                  &used) == D_HTTP_OK)                &&
+        d_tests_http1_text(dj_internal_requests[6].text),
+        &request,
+        items,
+        &used) == D_HTTP_OK)                                          &&
                              (request.method == D_HTTP_METHOD_OTHER)  &&
                              (d_tests_http1_text_is(request.method_name,
                                                     "PROPFIND")) );
@@ -351,11 +349,10 @@ d_tests_http1_parts(
     size_t                   used     = 0u;
     bool                     result   = true;
 
-    const bool request_ok = ( (d_tests_http1_request(
-                                   d_tests_http1_text(text),
-                                   &request,
-                                   items,
-                                   &used) == D_HTTP_OK)                     &&
+    const bool request_ok = ( (d_tests_http1_request(d_tests_http1_text(text),
+                                                     &request,
+                                                     items,
+                                                     &used) == D_HTTP_OK)   &&
                               (used == strlen(text) - strlen("GET /next"))  &&
                               (request.method == D_HTTP_METHOD_GET)         &&
                               (d_tests_http1_text_is(request.target,
@@ -367,11 +364,10 @@ d_tests_http1_parts(
                               (d_tests_http1_text_is(items[1].value,
                                                      "z")) );
     const bool response_ok = ( (d_tests_http1_response(
-                                    d_tests_http1_text(
-                                        dj_internal_responses[3].text),
-                                    &response,
-                                    items,
-                                    &used) == D_HTTP_OK)                 &&
+        d_tests_http1_text(dj_internal_responses[3].text),
+        &response,
+        items,
+        &used) == D_HTTP_OK)                                             &&
                                (response.version == D_HTTP_VERSION_1_0)  &&
                                (response.status == 404u)                 &&
                                (d_tests_http1_text_is(response.reason,
@@ -660,39 +656,41 @@ d_tests_http1_lookup(
     bool                    result   = true;
 
     (void)d_tests_http1_request(
-        d_tests_http1_text("GET / HTTP/1.1\r\nHost: h\r\nAccept: a\r\n"
-                           "accept: b\r\n\r\n"),
-        &request,
-        items,
-        &used);
+              d_tests_http1_text("GET / HTTP/1.1\r\nHost: h\r\nAccept: a\r\n"
+                                 "accept: b\r\n\r\n"),
+              &request,
+              items,
+              &used);
     d_http1_parser_init(&parser);
 
     result =
-        D_TESTS_NET_ASSERT((d_http1_fields_index(&request.fields,
-                                                 d_tests_http1_text("ACCEPT"),
-                                                 0u) == 1u)  &&
-                           (d_http1_fields_index(&request.fields,
-                                                 d_tests_http1_text("Accept"),
-                                                 2u) == 2u)  &&
-                           (d_http1_fields_index(&request.fields,
-                                                 d_tests_http1_text("Cookie"),
-                                                 0u) == request.fields.count),
-                           "d_http1_fields_index",
-                           "found without case, repeated, and missing",
-                           _suite) && result;
-    result = D_TESTS_NET_ASSERT((d_http1_parse_request(NULL,
-                                                       d_tests_http1_text("x"),
-                                                       &request,
-                                                       &used) ==
-                                 D_HTTP_ERROR_INVALID_ARGUMENT) &&
-                                (d_http1_parse_response(&parser,
-                                                        d_tests_http1_text("x"),
-                                                        NULL,
-                                                        &used) ==
-                                 D_HTTP_ERROR_INVALID_ARGUMENT),
-                                "d_http1_parse_request",
-                                "NULL arguments are refused",
-                                _suite) && result;
+        D_TESTS_NET_ASSERT(
+            ( (d_http1_fields_index(&request.fields,
+                                    d_tests_http1_text("ACCEPT"),
+                                    0u) == 1u)  &&
+              (d_http1_fields_index(&request.fields,
+                                    d_tests_http1_text("Accept"),
+                                    2u) == 2u)  &&
+              (d_http1_fields_index(&request.fields,
+                                    d_tests_http1_text("Cookie"),
+                                    0u) == request.fields.count) ),
+            "d_http1_fields_index",
+            "found without case, repeated, and missing",
+            _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 ( (d_http1_parse_request(NULL,
+                                          d_tests_http1_text("x"),
+                                          &request,
+                                          &used) ==
+                    D_HTTP_ERROR_INVALID_ARGUMENT) &&
+                   (d_http1_parse_response(&parser,
+                                           d_tests_http1_text("x"),
+                                           NULL,
+                                           &used) ==
+                    D_HTTP_ERROR_INVALID_ARGUMENT) ),
+                 "d_http1_parse_request",
+                 "NULL arguments are refused",
+                 _suite) && result;
 
     return result;
 }

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/syntax/syntax_cpp_tests_linkage.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./syntax_cpp_tests.hpp"  // corresponding header
 // std
@@ -109,7 +109,7 @@ d_tests_syntax_cpp_items(void)
     {
         definition = ( (definition)                                    ||
                        (items.items[at].kind == D_SYNTAX_ITEM_FN_DEF)  );
-        returns    = ( (returns)                                              ||
+        returns    = ( (returns) ||
                        (items.items[at].statement == D_SYNTAX_STMT_RETURN)  );
     }
 

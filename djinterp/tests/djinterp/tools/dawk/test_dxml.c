@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dxml.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dxml.h"  // corresponding header
 // std
@@ -119,7 +119,7 @@ d_tests_scan(void)
                                   "\n")) ),
                   "the line break after it is text");
     d_tests_check(( (d_xml_next(&xml,
-                                &token))        &&
+                                &token)) &&
                     (token.kind == D_XML_OTHER) ),
                   "a comment is other");
     d_tests_check(( (d_xml_next(&xml,
@@ -220,11 +220,11 @@ d_tests_scan(void)
                     (token.end == (sizeof(part) - 1u)) ),
                   "the root closes at the buffer's end");
     d_tests_check(( (!d_xml_next(&xml,
-                                 &token))     &&
+                                 &token)) &&
                     (token.kind == D_XML_END) ),
                   "the end is reported");
     d_tests_check(( (!d_xml_next(&xml,
-                                 &token))     &&
+                                 &token)) &&
                     (token.kind == D_XML_END) ),
                   "...and again");
 
@@ -353,7 +353,7 @@ d_tests_errors(void)
                 NULL,
                 10u);
     d_tests_check(( (!d_xml_next(&xml,
-                                 &token))     &&
+                                 &token)) &&
                     (token.kind == D_XML_END) ),
                   "no buffer is an empty one");
 

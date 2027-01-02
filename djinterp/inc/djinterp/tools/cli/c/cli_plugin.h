@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_plugin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -132,15 +132,14 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // offsetof, size_t
 // djinterp
-#include "../../../c/djinterp.h"                         // framework root
-#include "../../../config/tools/cli/cfg_cli.h"           // D_INTERNAL_CLI_*
-#include "../../../env/c/env_vendor_attributes.h"        // D_EXPORT
-#include "../../../modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser,
-                                                         // dj_arg_command,
-                                                         // dj_arg_buffer
-#include "./cli_program.h"                               // dj_cli_program
+#include "../../../c/djinterp.h"  // framework root
+#include "../../../config/tools/cli/cfg_cli.h"  // D_INTERNAL_CLI_*
+#include "../../../env/c/env_vendor_attributes.h"  // D_EXPORT
+#include "../../../modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser, dj_arg_command, dj_arg_buffer
+// djinterp [cli]
+#include "./cli_program.h"  // dj_cli_program
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"          // uint32_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 //==============================================================================

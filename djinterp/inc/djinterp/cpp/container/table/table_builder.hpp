@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -112,8 +112,8 @@ TABLE OF CONTENTS
 #include "./table_shape.hpp"       // DTableShape, dynamic_extent,
                                    // realization_of
 #include "./table_layout.hpp"  // DRegion, DTableLayout, layout_valid, DSplit
-#include "./table_options.hpp"     // the strictness vocabulary (C++11) + the
-                                   // option surface / pack partition (C++17)
+#include "./table_options.hpp"  // the strictness vocabulary (C++11) +
+                                // the option surface / pack partition (C++17)
 
 
 NS_DJINTERP
@@ -851,7 +851,9 @@ NS_INTERNAL
              typename...      Rest>
     struct check_decl_widths<S, Width, DRow<Cells...>, Rest...>
         : std::integral_constant<bool,
-            ( row_width_ok(S, span_sum<Cells...>::value, Width) &&
+            ( row_width_ok(S,
+                           span_sum<Cells...>::value,
+                           Width) &&
               check_decl_widths<S, Width, Rest...>::value )>
     {};
 
@@ -864,7 +866,9 @@ NS_INTERNAL
              typename...      Rest>
     struct check_decl_widths<S, Width, DRows<Cells...>, Rest...>
         : std::integral_constant<bool,
-            ( flat_span_ok(S, span_sum<Cells...>::value, Width) &&
+            ( flat_span_ok(S,
+                           span_sum<Cells...>::value,
+                           Width) &&
               check_decl_widths<S, Width, Rest...>::value )>
     {};
 
@@ -1106,7 +1110,8 @@ public:
     static D_CONSTEXPR bool widths_conform =
         model_::template widths_conform<cell_count_strictness>::value;
 
-    static_assert(widths_conform,
+    D_STATIC_ASSERT(
+        widths_conform,
         "table_builder: a row does not fit the declared columns.  Its cells' "
         "spans must sum to the table's width (a merged / split cell counts for "
         "the whole box it spans), and a flat rows<> must fill whole rows.  "
@@ -1118,7 +1123,8 @@ public:
     static D_CONSTEXPR bool layout_conforms =
         layout_valid<layout_type, height, width>::value;
 
-    static_assert(layout_conforms,
+    D_STATIC_ASSERT(
+        layout_conforms,
         "table_builder: the declared merged / split cells do not form a valid "
         "cover - a spanning cell runs past the table's extents, or two of them "
         "overlap.  A layout cell's region must lie within the table and no two "
@@ -1158,7 +1164,7 @@ D_CONSTEXPR bool is_table_builder_v = is_table_builder<Type>::value;
 
 
 //==============================================================================
-// 10.  CONCEPTS (C++20 analogs)
+// 10. CONCEPTS (C++20 analogs)
 //==============================================================================
 
 #if D_INTERNAL_TABLE_CONCEPTS

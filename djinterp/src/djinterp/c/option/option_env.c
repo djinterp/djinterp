@@ -34,7 +34,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -42,12 +42,12 @@
 #include <stdio.h>   // snprintf
 #include <string.h>  // memchr, memcpy, memmove, strcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/djinterp.h"              // framework root
-#include "../../../../inc/djinterp/c/meta/type_info.h"        // D_TYPE_*
-#include "../../../../inc/djinterp/c/option/option_common.h"  // d_option_*
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/c/meta/type_info.h"            // D_TYPE_*
+#include "../../../../inc/djinterp/c/option/option_common.h"      // d_option_*
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // the set
-#include "../../../../inc/djinterp/c/text/text_distance.h"    // d_text_distance
-#include "../../../../inc/djinterp/c/text/float_text.h"       // reals read and written in C's form
+#include "../../../../inc/djinterp/c/text/text_distance.h"  // d_text_distance
+#include "../../../../inc/djinterp/c/text/float_text.h"  // reals read and written in C's form
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // uintptr_t, INT64_MAX
@@ -154,9 +154,9 @@ static const char* const dj_internal_option_env_source_names[] =
 // 1.  SMALL THINGS
 //==============================================================================
 
-// d_option_env_true
+// dj_option_env_true
 //   variable: true, by name, as a capped bool's row lists it unbuilt.
-const struct dj_option_env_name d_option_env_true[1] =
+const struct dj_option_env_name dj_option_env_true[1] =
 {
     { "true", 1 }
 };
@@ -632,6 +632,9 @@ d_internal_option_env_source_ok(
     #define D_INTERNAL_OPTION_ENV_TSAN 0
 #endif
 
+// D_INTERNAL_OPTION_ENV_RACY_BEGIN / D_INTERNAL_OPTION_ENV_RACY_END
+//   macros: around the reads that race by a sequence lock's design. They tell
+// ThreadSanitizer so, where it is there, and are nothing elsewhere.
 #if ( (D_INTERNAL_OPTION_ENV_LOCK == 1) && D_INTERNAL_OPTION_ENV_TSAN )
 
 // ThreadSanitizer's annotations, from its runtime: the reads between the two
@@ -4625,6 +4628,27 @@ d_option_env_set_value(
 }
 
 /**
+ * @brief Whether a counted text holds a NUL: a TEXT, which ends at one, would
+ *        read it back cut short.
+ *
+ * @param[in] _text  the text; may be null when _size is 0.
+ * @param[in] _size  its length.
+ * @return true when it does.
+ */
+static
+bool
+d_internal_option_env_has_nul(
+    const char* _text,
+    size_t      _size
+)
+{
+    return ( (_size != 0u) &&
+             (memchr(_text,
+                     '\0',
+                     _size) != NULL) );
+}
+
+/**
  * @brief Binds a TEXT variable from a source to a copy of some text, kept in
  *        the frame's arena.
  *
@@ -4637,9 +4661,9 @@ d_option_env_set_value(
  * @return as d_option_env_set_text_copy.
  *
  * The copy is admitted before the arena is touched, so a refused copy - the
- * kind, the source, a source the row refuses - costs no room. The source
- * may be in the arena itself - another binding's text - so the compaction
- * an allocation may run follows it.
+ * kind, the source, a source the row refuses, a NUL in it - costs no room.
+ * The source may be in the arena itself - another binding's text - so the
+ * compaction an allocation may run follows it.
  */
 static
 struct dj_option_result
@@ -4674,6 +4698,13 @@ d_internal_option_env_text_copy(
     if (status != (int32_t)D_OPTION_STATUS_OK)
     {
         return d_option_fail(status);
+    }
+
+    // a text it would read back cut short
+    if (d_internal_option_env_has_nul(_value,
+                                      _size))
+    {
+        return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     }
 
     const char* source = _value;
@@ -5648,17 +5679,31 @@ d_internal_option_env_escape(
 {
     int64_t code = 0;
 
+    // an escape of one character: itself, or the character it names
     switch (_text[*_at])
     {
-        case '"':  *_out = '"';  return 1;
-        case '\\': *_out = '\\'; return 1;
-        case '\'': *_out = '\''; return 1;
-        case 'n':  *_out = '\n'; return 1;
-        case 'r':  *_out = '\r'; return 1;
-        case 't':  *_out = '\t'; return 1;
-        case '0':  *_out = '\0'; return 1;
-        case 'x':  break;
-        default:   return 0;
+        case '"':
+        case '\\':
+        case '\'':
+            *_out = _text[*_at];
+
+            return 1;
+        case 'n':
+            *_out = '\n';
+
+            return 1;
+        case 'r':
+            *_out = '\r';
+
+            return 1;
+        case 't':
+            *_out = '\t';
+
+            return 1;
+        case 'x':
+            break;
+        default:
+            return 0;
     }
 
     // x: exactly two hexadecimal digits
@@ -5670,7 +5715,7 @@ d_internal_option_env_escape(
     const char digits[5] = { '0', 'x', _text[*_at + 1u], _text[*_at + 2u],
                              '\0' };
 
-    // an escape needs four hex digits
+    // both characters are hexadecimal digits
     if (d_internal_option_env_read_int(digits,
                                        4u,
                                        &code) == 0)
@@ -5792,11 +5837,14 @@ d_internal_option_env_quoted(
             return d_option_fail((int32_t)D_OPTION_STATUS_BUFFER_TOO_SMALL);
         }
 
-        // a refused escape leaves an empty string, reclaimed by compaction
-        if (d_internal_option_env_unescape(source,
-                                           _size,
-                                           room,
-                                           &length) == 0)
+        // an escape that is none, or a NUL, leaves an empty string, reclaimed
+        // by compaction
+        if ( (d_internal_option_env_unescape(source,
+                                             _size,
+                                             room,
+                                             &length) == 0) ||
+             (d_internal_option_env_has_nul(room,
+                                            length)) )
         {
             room[0] = '\0';
 
@@ -6464,6 +6512,7 @@ d_internal_option_env_ask(
     return (read == 1) ? 1 : ( (read == 0) ? 0 : -1 );
 }
 
+#if D_CFG_OPTION_ENV_GETENV_C
 /*
 d_option_env_getenv_c
   The runtime's d_getenv_copy, which is getenv_s under the Microsoft runtime
@@ -6475,7 +6524,6 @@ value needs; ENOENT is unset, and so is EINVAL, a name no variable can have
   Built with D_CFG_OPTION_ENV_GETENV_C 1, so a build with 0 asks nothing of
 the runtime's environment.
 */
-#if D_CFG_OPTION_ENV_GETENV_C
 int32_t
 d_option_env_getenv_c(
     void*       _context,
@@ -6633,13 +6681,8 @@ d_internal_option_env_reason_of_unlocked(
         return (int32_t)D_OPTION_ENV_REASON_CHOICE;
     }
 
-    // a text could only be refused for its argument
-    if (decl->kind == D_OPTION_ENV_KIND_TEXT)
-    {
-        return (int32_t)D_OPTION_ENV_REASON_ARGUMENT;
-    }
-
-    // an int read whole was refused by its range; otherwise by its reader
+    // an int read whole was refused by its range; otherwise by its reader,
+    // as a text is for a NUL in it or an escape that is none
     return ( (decl->kind == D_OPTION_ENV_KIND_INT) &&
              (d_internal_option_env_parse(_env,
                                           _scope,
@@ -7959,6 +8002,15 @@ d_internal_option_env_check_read(
                      integral ? D_OPTION_ENV_KIND_INT : decl->kind,
                      offered ? &_out->integer : NULL,
                      &decl);
+    }
+
+    // a text that binding would refuse, as read cut short
+    if ( (status == (int32_t)D_OPTION_STATUS_OK)  &&
+         (decl->kind == D_OPTION_ENV_KIND_TEXT)   &&
+         (d_internal_option_env_has_nul(_value,
+                                        _value_size)) )
+    {
+        status = (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT;
     }
 
     *_decl = decl;

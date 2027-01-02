@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests_inspection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "./test_archive_tests.hpp"  // corresponding header
@@ -96,12 +96,12 @@ tests_archive_find_entry_locates_by_name
 */
 bool tests_archive_find_entry_locates_by_name()
 {
-    const dj::entry_list items = ta_sample_entries();
+    const dj::DEntryList items = ta_sample_entries();
     const dj::DArchiveEntry*     e     = dt::find_entry(items, "readme.txt");
 
     D_TA_CHECK(e != ta_no_entry);
     D_TA_CHECK(e->name == "readme.txt");
-    D_TA_CHECK(e->data == dj::byte_blob("hello, world"));
+    D_TA_CHECK(e->data == dj::DByteBlob("hello, world"));
     D_TA_CHECK(!e->is_directory);
 
     // the pointer addresses the list's own element
@@ -135,7 +135,7 @@ tests_archive_find_entry_is_slash_tolerant
 */
 bool tests_archive_find_entry_is_slash_tolerant()
 {
-    dj::entry_list items;
+    dj::DEntryList items;
 
     items.push_back(dt::make_dir_entry("stored/"));      // zip style
     items.push_back(dt::make_dir_entry("plain"));        // tar style
@@ -153,7 +153,7 @@ bool tests_archive_find_entry_is_slash_tolerant()
     D_TA_CHECK(dt::find_entry(items, "plain/") == &items[1]);
 
     // the tolerance is trailing-only
-    dj::entry_list nested;
+    dj::DEntryList nested;
 
     nested.push_back(dt::make_dir_entry("a/b"));
 
@@ -182,7 +182,7 @@ tests_archive_find_entry_returns_null_when_absent
 */
 bool tests_archive_find_entry_returns_null_when_absent()
 {
-    const dj::entry_list items = ta_sample_entries();
+    const dj::DEntryList items = ta_sample_entries();
 
     D_TA_CHECK(dt::find_entry(items, "absent.txt") ==
                ta_no_entry);
@@ -190,7 +190,7 @@ bool tests_archive_find_entry_returns_null_when_absent()
                ta_no_entry);
 
     // an empty list
-    const dj::entry_list empty;
+    const dj::DEntryList empty;
 
     D_TA_CHECK(dt::find_entry(empty, "readme.txt") ==
                ta_no_entry);
@@ -223,7 +223,7 @@ tests_archive_find_entry_returns_first_match
 */
 bool tests_archive_find_entry_returns_first_match()
 {
-    dj::entry_list items;
+    dj::DEntryList items;
 
     items.push_back(dt::make_text_entry("dup.txt", "first"));
     items.push_back(dt::make_text_entry("dup.txt", "second"));
@@ -232,10 +232,10 @@ bool tests_archive_find_entry_returns_first_match()
 
     D_TA_CHECK(e != ta_no_entry);
     D_TA_CHECK(e == &items[0]);
-    D_TA_CHECK(e->data == dj::byte_blob("first"));
+    D_TA_CHECK(e->data == dj::DByteBlob("first"));
 
     // duplicates that differ only by trailing separator
-    dj::entry_list slashed;
+    dj::DEntryList slashed;
 
     slashed.push_back(dt::make_dir_entry("d"));
     slashed.push_back(dt::make_dir_entry("d/"));
@@ -260,7 +260,7 @@ tests_archive_has_entry_matches_find_entry
 */
 bool tests_archive_has_entry_matches_find_entry()
 {
-    const dj::entry_list items = ta_sample_entries();
+    const dj::DEntryList items = ta_sample_entries();
     const char*          names[6] =
         { "readme.txt", "data/blob.bin", "data", "data/", "absent", "" };
     std::size_t          i = 0;
@@ -287,7 +287,7 @@ bool tests_archive_has_entry_matches_find_entry()
     D_TA_CHECK(!dt::has_entry(items, ""));
 
     // an empty list has nothing
-    const dj::entry_list empty;
+    const dj::DEntryList empty;
 
     D_TA_CHECK(!dt::has_entry(empty, "anything"));
 
@@ -305,7 +305,7 @@ tests_archive_count_files_and_dirs
 */
 bool tests_archive_count_files_and_dirs()
 {
-    const dj::entry_list items = ta_sample_entries();
+    const dj::DEntryList items = ta_sample_entries();
 
     D_TA_CHECK(dt::count_files(items) == 2u);
     D_TA_CHECK(dt::count_dirs(items) == 1u);
@@ -313,13 +313,13 @@ bool tests_archive_count_files_and_dirs()
                items.size());
 
     // an empty list
-    const dj::entry_list empty;
+    const dj::DEntryList empty;
 
     D_TA_CHECK(dt::count_files(empty) == 0u);
     D_TA_CHECK(dt::count_dirs(empty) == 0u);
 
     // all files
-    dj::entry_list files;
+    dj::DEntryList files;
 
     files.push_back(dt::make_text_entry("a", "1"));
     files.push_back(dt::make_text_entry("b", "2"));
@@ -329,7 +329,7 @@ bool tests_archive_count_files_and_dirs()
     D_TA_CHECK(dt::count_dirs(files) == 0u);
 
     // all directories
-    dj::entry_list dirs;
+    dj::DEntryList dirs;
 
     dirs.push_back(dt::make_dir_entry("x"));
     dirs.push_back(dt::make_dir_entry("y/"));
@@ -339,18 +339,18 @@ bool tests_archive_count_files_and_dirs()
 
     // the flag decides, not the name: a "directory-looking" name that is
     // flagged as a file counts as a file
-    dj::entry_list tricky;
+    dj::DEntryList tricky;
 
     tricky.push_back(dt::make_file_entry("looks/like/a/dir/",
-                                         dj::byte_blob("data")));
+                                         dj::DByteBlob("data")));
 
     D_TA_CHECK(dt::count_files(tricky) == 1u);
     D_TA_CHECK(dt::count_dirs(tricky) == 0u);
 
     // and an empty-payload file is still a file
-    dj::entry_list hollow;
+    dj::DEntryList hollow;
 
-    hollow.push_back(dt::make_file_entry("hollow", dj::byte_blob()));
+    hollow.push_back(dt::make_file_entry("hollow", dj::DByteBlob()));
 
     D_TA_CHECK(dt::count_files(hollow) == 1u);
     D_TA_CHECK(dt::count_dirs(hollow) == 0u);

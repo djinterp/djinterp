@@ -556,7 +556,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "",
+      "notes": "How a range is written: a map, a set, a sequence, as text or not at all. A program specialises it for a type of its own; below C++14 its kind is found and cannot be said. An optional, a range since C++26, is not written as one.",
       "depends_on": [],
       "failure_reason": "Variable templates: C++14 language feature.",
       "reexport": false

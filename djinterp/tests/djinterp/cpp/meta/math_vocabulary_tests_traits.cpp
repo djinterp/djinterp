@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                               math_vocabulary_tests_traits.cpp
 *
-*   Section II of math_vocabulary_tests.hpp: the traits over every member of
+*   Section 2 of math_vocabulary_tests.hpp: the traits over every member of
 * their enums, and the relation properties' bit operations.
 *
 *
@@ -9,8 +9,10 @@
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::underlying_type
 // djinterp
 #include "math_vocabulary_tests.hpp"  // the suite
 
@@ -26,7 +28,8 @@ tests_traits_cardinality
   - countable_infinite is countable, not finite
   - uncountable and unknown are neither
 */
-bool tests_traits_cardinality()
+bool
+tests_traits_cardinality()
 {
     using C = DCardinality;
 
@@ -55,7 +58,8 @@ tests_traits_closure
   - [a, b) includes its left end only; (a, b] its right end only
   - unknown includes neither
 */
-bool tests_traits_closure()
+bool
+tests_traits_closure()
 {
     D_MV_CHECK(closure_includes_left<DClosure::closed>::value);
     D_MV_CHECK(closure_includes_right<DClosure::closed>::value);
@@ -82,7 +86,8 @@ tests_traits_algebraic_structure
   - commutativity for the abelian group, commutative ring, field and
     ordered field only
 */
-bool tests_traits_algebraic_structure()
+bool
+tests_traits_algebraic_structure()
 {
     using A = DAlgebraicStructure;
 
@@ -115,17 +120,23 @@ tests_traits_relation_property_bits
   - has_relation_property asks for every bit of its query, not any
   - every set has none
 */
-bool tests_traits_relation_property_bits()
+bool
+tests_traits_relation_property_bits()
 {
     using R = DRelationProperty;
     using U = std::underlying_type<R>::type;
     const R order = R::reflexive | R::antisymmetric | R::transitive;
 
-    D_MV_CHECK(has_relation_property(order, R::reflexive));
-    D_MV_CHECK(has_relation_property(order, R::antisymmetric | R::transitive));
-    D_MV_CHECK(!has_relation_property(order, R::symmetric));
-    D_MV_CHECK(!has_relation_property(order, R::reflexive | R::symmetric));
-    D_MV_CHECK(has_relation_property(order, R::none));
+    D_MV_CHECK(has_relation_property(order,
+                                     R::reflexive));
+    D_MV_CHECK(has_relation_property(order,
+                                     R::antisymmetric | R::transitive));
+    D_MV_CHECK(!has_relation_property(order,
+                                      R::symmetric));
+    D_MV_CHECK(!has_relation_property(order,
+                                      R::reflexive | R::symmetric));
+    D_MV_CHECK(has_relation_property(order,
+                                     R::none));
 
     D_MV_CHECK((order & R::transitive) == R::transitive);
     D_MV_CHECK((order & R::symmetric) == R::none);

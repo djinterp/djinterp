@@ -9,6 +9,9 @@
 *   Specialisations whose key types live in other modules
 * (`hash<basic_string<...>>`, `hash<unique_ptr<...>>`,
 * `hash<optional<T>>`, etc.) ship alongside those modules.
+*   A type that has none here has std's, from C++11 on: every enumeration, what
+* std hashes, as std::string, and what a program has told std of. A type that
+* std has none for either has one that is disabled: it cannot be made.
 *
 *   The standard says the hash for an integer is "implementation
 * defined". re_std uses identity casts to `size_t` for integral types -
@@ -36,17 +39,24 @@
 * path:      /inc/re_std/cpp/functional/hash.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_HASH_HPP
 #define RE_STD_FUNCTIONAL_HASH_HPP 1
 
 // std
-#include <cstddef>   // size_t, nullptr_t (gated below)
-#include <cstring>   // memcpy for fp hashing
+#include <cstddef>  // size_t, nullptr_t (gated below)
+#include <cstring>  // memcpy for fp hashing
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // std
+    #include <typeindex>  // hash, std's: the least header that declares it
+    // re_std
+    #include "../type_traits/type_traits.hpp"  // enable_if, is_...
+#endif
 
 
 // a compiler that says the number itself is asked: with some of macOS's headers
@@ -59,12 +69,98 @@
 namespace re_std
 {
 
+namespace internal
+{
+
+    // hash_disabled
+    //   class: what the hash of a type is that has none: it can be neither made
+    // nor copied, by which a program can tell.
+    class hash_disabled
+    {
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    public:
+        hash_disabled() = delete;
+
+        hash_disabled(
+            const hash_disabled&
+        ) = delete;
+
+        hash_disabled&
+        operator=(
+            const hash_disabled&
+        ) = delete;
+#endif
+    };
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    // hash_told_std
+    //   class: the hash of a Type that re_std has none for, nor has std.
+    template<typename Type,
+             typename = void>
+    class hash_told_std
+        : public hash_disabled
+    {};
+
+    // hash_told_std<Type, enable_if<...>>
+    //   class: std's, where a program or std has told std of one.
+    template<typename Type>
+    class hash_told_std<
+        Type,
+        typename enable_if<
+            ( (is_default_constructible<std::hash<Type> >::value) &&
+              (is_invocable_r<std::size_t,
+                              std::hash<Type>,
+                              const Type&>::value) )>::type>
+    {
+    public:
+        /**
+         * @brief Hashes a value by std's hash.
+         *
+         * @param[in] _value  the value.
+         * @return what std::hash<Type> gives.
+         */
+        std::size_t
+        operator()(
+            const Type& _value
+        ) const noexcept(noexcept(std::hash<Type>()(_value)))
+        {
+            return std::hash<Type>()(_value);
+        }
+    };
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+}  // internal
+
 // hash
-//   class: primary template - left empty (no operator()), so attempts
-// to hash an unsupported key type are ill-formed at instantiation.
+//   class: primary template: from C++11 std's hash of a Type that a program, or
+// std itself, has given std one for, as std::string's; disabled for any other.
 template<typename Type>
 struct hash
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    : internal::hash_told_std<Type>
+#endif
 {};
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+namespace internal
+{
+
+    // is_hashed
+    //   trait: whether hash<Type> is enabled.
+    template<typename Type>
+    struct is_hashed
+        : integral_constant<bool,
+              ( (is_default_constructible<hash<Type> >::value)  &&
+                (is_copy_constructible<hash<Type> >::value)     &&
+                (is_invocable<hash<Type>, const Type&>::value) )>
+    {};
+
+}  // internal
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 namespace internal
 {
@@ -152,7 +248,7 @@ namespace internal
     template<>                                                                \
     struct hash< T >                                                          \
     {                                                                         \
-        RE_STD_CONSTEXPR std::size_t                                               \
+        RE_STD_CONSTEXPR std::size_t                                          \
         operator()(                                                           \
             T _v                                                              \
         ) const                                                               \

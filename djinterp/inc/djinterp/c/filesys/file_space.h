@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/filesys/file_space.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -61,8 +61,11 @@ TABLE OF CONTENTS
 #define DJINTERP_C_FILESYS_FILE_SPACE_H 1
 
 // djinterp
-#include "./file_common.h"                          // foundation, D_EXTERN_C_*
-#include "../../config/c/filesys/cfg_file_space.h"  // module configuration
+#include "../djinterp.h"                             // framework root
+#include "./file_common.h"                           // foundation
+#include "../../config/c/filesys/cfg_file_space.h"   // module configuration
+#include "../../config/c/filesys/cfg_file_common.h"  // D_FILE_64_IS_AVAILABLE,
+                                                     // D_FILE_WIDTH
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 

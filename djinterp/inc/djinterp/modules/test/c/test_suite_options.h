@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 #include <stdio.h>   // FILE
 // djinterp
 #include "../../../c/djinterp.h"                   // framework root
+#include "./test_compare.h"                        // dj_test_format_fn
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -129,6 +130,75 @@ struct dj_ostream;
 // last result and time in that file (--state). rerun_failed runs only the
 // tests it says failed last time (--rerun-failed), and failed_first runs
 // them first (--failed-first); test_suite.h, 3.16.
+//   value_width is how much of a check's value is shown (--value-width): a
+// longer one is cut around the place the two sides first differ; 0 shows it
+// all. value_format, when set, shows each value in place of
+// d_test_value_text, given value_context (test_compare.h).
+//   xpass_fails says whether a test expected to fail that passes fails the
+// run (--xpass=fail) or passes with a note (--xpass=pass); test_marks.h.
+//   each says how a row run for each case of a table runs them: each case a
+// test of its own (D_TEST_EACH_TESTS, --each=tests) or every case in one
+// test, its failed checks labelled (D_TEST_EACH_LOOP, --each=loop);
+// test_each.h.
+//   snapshot is what a run does with a snapshot that is missing or differs
+// (D_TEST_SNAPSHOT_*, --snapshot), snapshot_path the template its path is
+// made from (--snapshot-path), and snapshot_redact the rules it is redacted
+// by (--snapshot-redact); test_snapshot.h.
+//   retries is how many more times a failing test is run (--retries): one
+// that then passes is flaky, and passes the run unless flaky_fails says
+// (--flaky=fail). quarantine, patterns as filter's, names tests whose
+// failures do not fail the run (--quarantine); test_marks.h.
+//   assume and deny name the probes a run holds to hold and not to
+// (--assume, --deny); unknown_probe_fails fails a test that asks for a name
+// no probe has (--unknown-probe=fail); list_probes prints every probe's
+// answer and runs no test (--list-probes); test_probe.h.
+//   jobs is how many spec tests run at a time (--jobs), D_TEST_JOBS_CORES
+// for as many as the machine has cores; jobs_mode how they run
+// (D_TEST_JOBS_*: auto, pool, child or thread, --jobs-mode), jobs_report
+// how they are told (in the run's order or as they end, --jobs-report), and
+// jobs_order the order they are handed out in (the longest first or the
+// run's, --jobs-order); test_jobs.h.
+//   progress says what a run shows while it runs: nothing until its report
+// (D_TEST_SUITE_PROGRESS_NONE) or a mark as each test ends
+// (D_TEST_SUITE_PROGRESS_DOTS, --progress=dots). durations is how many of
+// the slowest tests are listed after the report (--durations=N); a run that
+// lists any times its tests. focus_fails forbids focus (--no-focus): a run
+// with a test tagged focus then runs every test and fails, where otherwise
+// it runs the focused tests alone and says how many it left out. watch,
+// once a run is reported, waits for a change and runs again, the tests that
+// failed first (--watch): a change to watch_paths, files and directories
+// separated by commas (--watch=PATHS), or, when it is empty, to the
+// program's own file; watch_run is a command run after the change and
+// before the program runs again (--watch-run=CMD), and watch_interval_ms
+// how often a watch looks (--watch-interval=MS); test_suite.h, 3.17.
+//   shard, K/N, is the share of the tests a run takes when it is split
+// across machines, the Kth of N from 1 (--shard=K/N); NULL or "" for the
+// whole run. shard_by says how the tests are shared
+// (D_TEST_SUITE_SHARD_BY_*: by each path's hash, dealt in turn in the order
+// they are written, or by the state file's times, --shard-by), and
+// shard_env whether a run that names no shard takes Bazel's
+// (--no-shard-env turns it off). list_format is how a list is written
+// (D_TEST_SUITE_LIST_TEXT, a path a line, or D_TEST_SUITE_LIST_JSON, one
+// JSON document, --list=json); test_suite.h, 3.18.
+//   type_names says whether a typed test's cases are named for their types,
+// name[int], or by their index, name[0] (--no-type-names); test_each.h,
+// cpp/test_each.hpp.
+//   clock_step_us, clock_rate and clock_scope make each test's clock as it
+// begins (test_clock.h): how far a reading moves it, in microseconds
+// (--clock-step=US; 0 for none); how fast it runs by itself, in thousandths
+// of real time (--clock-rate=R; 0 frozen); and whose it is,
+// D_TEST_CLOCK_THREAD or D_TEST_CLOCK_PROCESS (--clock-scope).
+//   child says how a test's child process starts (test_child.h):
+// D_TEST_CHILD_FORK, a fork of the run, or D_TEST_CHILD_EXEC, the program
+// run again for its test (--child=fork|exec); Windows always runs it again.
+//   mock_calls says what an uninteresting call to a mock that has not chosen
+// does (test_mock.h): D_TEST_MOCK_CALLS_NOTE, noted on the test;
+// D_TEST_MOCK_CALLS_ALLOW, allowed quietly; or D_TEST_MOCK_CALLS_FAIL, a
+// failure (--mock-calls=note|allow|fail).
+//   transcript_shell is the shell a transcript's commands run in
+// (test_transcript.h, --transcript-shell=SHELL): NULL or "" for sh where the
+// system has one, else cmd; a shell is put at the front of the command line
+// as it is, so a path with spaces is quoted in it.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -166,6 +236,44 @@ struct dj_test_suite_options
     const char*        state;            // a state file's path, or NULL
     bool               rerun_failed;     // run only last time's failures
     bool               failed_first;     // run last time's failures first
+    size_t             value_width;      // a value shown, at most; 0 all
+    dj_test_format_fn  value_format;     // shows a value; may be NULL
+    void*              value_context;    // value_format's context
+    bool               xpass_fails;      // an unexpected pass fails the run
+    int                each;             // D_TEST_EACH_*
+    int                snapshot;         // D_TEST_SNAPSHOT_*
+    const char*        snapshot_path;    // its template; NULL the default
+    const char*        snapshot_redact;  // its rules; may be NULL
+    size_t             retries;          // more runs of a failing test
+    bool               flaky_fails;      // a flaky test fails the run
+    const char*        quarantine;       // tests whose failures do not
+                                         // count; may be NULL
+    const char*        assume;           // probes held to hold; may be NULL
+    const char*        deny;             // probes held not to; may be NULL
+    bool               unknown_probe_fails;  // asking an unknown one fails
+    bool               list_probes;      // print the probes, run no test
+    size_t             jobs;             // tests at a time; 0 the cores
+    int                jobs_mode;        // D_TEST_JOBS_AUTO and the rest
+    int                jobs_report;      // D_TEST_JOBS_ORDERED or _ENDED
+    int                jobs_order;       // D_TEST_JOBS_LONGEST or _RUN
+    int                progress;         // D_TEST_SUITE_PROGRESS_*
+    size_t             durations;        // the slowest tests listed; 0 none
+    bool               focus_fails;      // focus forbidden: it fails the run
+    bool               watch;            // wait for a change, and run again
+    const char*        watch_paths;      // what a watch looks at; "" itself
+    const char*        watch_run;        // a command before the next run
+    unsigned long      watch_interval_ms;  // how often a watch looks
+    const char*        shard;            // K/N, or NULL for the whole run
+    int                shard_by;         // D_TEST_SUITE_SHARD_BY_*
+    bool               shard_env;        // with no shard, take Bazel's
+    int                list_format;      // D_TEST_SUITE_LIST_*
+    bool               type_names;       // typed cases named for their types
+    unsigned long      clock_step_us;    // a test clock's step at a reading
+    unsigned long      clock_rate;       // its rate: real time's thousandths
+    int                clock_scope;      // D_TEST_CLOCK_THREAD or _PROCESS
+    int                child;            // D_TEST_CHILD_FORK or _EXEC
+    int                mock_calls;       // D_TEST_MOCK_CALLS_*
+    const char*        transcript_shell; // a transcript's; "" sh, else cmd
 };
 
 

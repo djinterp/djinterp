@@ -6,24 +6,25 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <bitset>  // std::bitset
-#include <deque>  // std::deque
-#include <forward_list>  // std::forward_list
+#include <array>             // std::array
+#include <bitset>            // std::bitset
+#include <deque>             // std::deque
+#include <forward_list>      // std::forward_list
 #include <initializer_list>  // std::initializer_list
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
-#include <tuple>  // std::tuple
-#include <unordered_map>  // std::unordered_map
-#include <unordered_set>  // std::unordered_set
-#include <utility>  // std::pair
-#include <valarray>
-#include <vector>  // std::vector
+#include <list>              // std::list
+#include <map>               // std::map
+#include <set>               // std::set
+#include <string>            // std::string
+#include <string_view>       // std::string_view
+#include <tuple>             // std::tuple
+#include <unordered_map>     // std::unordered_map
+#include <unordered_set>     // std::unordered_set
+#include <utility>           // std::pair
+#include <valarray>          // std::valarray
+#include <vector>            // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
@@ -41,7 +42,8 @@ tests_stdlib_array
   - it exposes max_size(), which is exactly why max_size cannot be a promoting
     signal - std::vector exposes it as well
 */
-bool tests_stdlib_array()
+bool
+tests_stdlib_array()
 {
     bool ok = true;
 
@@ -74,12 +76,13 @@ bool tests_stdlib_array()
 tests_stdlib_vector
   std::vector - the unbounded case the design is aimed at.
   Tests the following:
-  - it has a capacity(), so the fourth disjunct is live; it also has a reserve(),
-    which is what kills it.  Remove the anti-signal and std::vector becomes
-    "bounded", which is the whole reason the anti-signal exists
+  - it has a capacity(), so the fourth disjunct is live; it also has a
+    reserve(), which is what kills it.  Remove the anti-signal and std::vector
+    becomes "bounded", which is the whole reason the anti-signal exists
   - no other signal fires
 */
-bool tests_stdlib_vector()
+bool
+tests_stdlib_vector()
 {
     bool ok = true;
 
@@ -114,16 +117,17 @@ tests_stdlib_node_containers
   - std::forward_list is UNKNOWN, not unbounded
 
   THE FINDING.  std::forward_list has no size() member - it never has, by design
-  (LWG's decision: an O(1) size would cost a word per list).  The container guard
-  in is_unbounded_container is has_size_signal, so the guard never opens and a
-  genuine, growable, standard sequence container classifies as `unknown` - the
-  state reserved for "not a container".  Anything that dispatches on
+  (LWG's decision: an O(1) size would cost a word per list).  The container
+  guard in is_unbounded_container is has_size_signal, so the guard never opens
+  and a genuine, growable, standard sequence container classifies as `unknown` -
+  the state reserved for "not a container".  Anything that dispatches on
   DCapacityBound will silently take the not-a-container branch for it.
 
   Widening the guard - to `size() || begin()/end()`, say, or to an iterable
   probe - would fix it.  Pinned here as it stands.
 */
-bool tests_stdlib_node_containers()
+bool
+tests_stdlib_node_containers()
 {
     bool ok = true;
 
@@ -161,7 +165,8 @@ tests_stdlib_string
     over a fixed extent is arguably bounded, but it advertises nothing that says
     so, and the trait can only read what is advertised
 */
-bool tests_stdlib_string()
+bool
+tests_stdlib_string()
 {
     bool ok = true;
 
@@ -195,10 +200,11 @@ tests_stdlib_tuple_pair
   and nothing else the header looks for: no `extent`, no std::tuple_size
   specialization, no capacity().  It is therefore "a container with no bounding
   evidence", i.e. kappa = inf.  A fixed-width bitset is as bounded as a type can
-  be.  Either bitset needs the djinterp `extent` convention applied to it, or the
-  extent probe needs to reach a constexpr size().  Pinned as it stands.
+  be.  Either bitset needs the djinterp `extent` convention applied to it, or
+  the extent probe needs to reach a constexpr size().  Pinned as it stands.
 */
-bool tests_stdlib_tuple_pair()
+bool
+tests_stdlib_tuple_pair()
 {
     bool ok = true;
 
@@ -242,11 +248,12 @@ tests_stdlib_associative
   - the UNORDERED ones have a reserve(size_type) but no capacity().  The fourth
     disjunct needs a capacity() to be about, so the lone anti-signal promotes
     nothing and they too come out unbounded - which is the right answer, reached
-    by the right reasoning.  Had the disjunct been written `!reserve` rather than
-    `capacity && !reserve`, every container without a reserve() would have been
-    promoted; this is the check that says it was not
+    by the right reasoning.  Had the disjunct been written `!reserve` rather
+    than `capacity && !reserve`, every container without a reserve() would have
+    been promoted; this is the check that says it was not
 */
-bool tests_stdlib_associative()
+bool
+tests_stdlib_associative()
 {
     bool ok = true;
 

@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_state.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_clear
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // d_buffer_common_clear
 
 
 /*

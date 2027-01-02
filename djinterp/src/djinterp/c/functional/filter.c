@@ -12,12 +12,19 @@
 * path:      /src/djinterp/c/functional/filter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/filter.h"  // corresponding header
+// std
+#include <stdio.h>   // snprintf
+#include <stdlib.h>  // malloc, free, realloc, calloc
+#include <string.h>  // memset, memcpy, strlen, memmove, memcmp, strcmp, strstr
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"    // d_ckd_mul
+#include "../../../../inc/djinterp/c/dckdint.h"    // d_ckd_add, d_ckd_mul
 #include "../../../../inc/djinterp/c/string_fn.h"  // d_strtok_r
+#include "../../../../inc/djinterp/c/dio.h"        // d_sscanf_s
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 /**
@@ -31,7 +38,8 @@
  * Every run this file allocates is a count times a size; a size that wraps
  * would allocate less than the copy that follows writes, so it is refused
  * here, once, and reported as the allocation failure each caller already
- * handles.
+ * handles. A run of no elements asks for a byte: malloc may give NULL for a
+ * size of 0, which each caller would take for memory refused.
  */
 static
 void*
@@ -50,7 +58,7 @@ d_internal_filter_alloc_n(
         return NULL;
     }
 
-    return malloc(bytes);
+    return malloc((bytes > 0) ? bytes : 1);
 }
 
 
@@ -522,7 +530,7 @@ d_filter_at_indices(
     op->params.indices      = NULL;
     op->params.indices_count = _count;
 
-    if ( (_indices)  &&
+    if ( (_indices) &&
          (_count > 0) )
     {
         size_t bytes = 0;
@@ -640,6 +648,138 @@ d_filter_operation_free(
 // 2.  FILTER CHAIN MANAGEMENT
 //==============================================================================
 
+/**
+ * @brief Copies an operation with what it owns, its name and its indices, so
+ *        that the copy and the original are each freed on their own.
+ *
+ * @param[out] _copy  receives the copy; on a failure it owns nothing.
+ * @param[in]  _op    the operation to copy.
+ * @return `true` if it was copied, or `false` if an allocation failed.
+ */
+static
+bool
+d_internal_filter_operation_copy(
+    struct dj_filter_operation*       _copy,
+    const struct dj_filter_operation* _op
+)
+{
+    memcpy(_copy,
+           _op,
+           sizeof(*_copy));
+    _copy->name           = NULL;
+    _copy->params.indices = NULL;
+
+    if ( (_op->params.indices) &&
+         (_op->params.indices_count > 0) )
+    {
+        _copy->params.indices =
+            d_internal_filter_alloc_n(_op->params.indices_count,
+                                      sizeof(size_t));
+
+        if (!_copy->params.indices)
+        {
+            return false;
+        }
+
+        memcpy(_copy->params.indices,
+               _op->params.indices,
+               _op->params.indices_count * sizeof(size_t));
+    }
+
+    if (_op->name)
+    {
+        const size_t bytes = strlen(_op->name) + 1;
+
+        _copy->name = malloc(bytes);
+
+        if (!_copy->name)
+        {
+            d_filter_operation_free(_copy);
+
+            return false;
+        }
+
+        memcpy(_copy->name,
+               _op->name,
+               bytes);
+    }
+
+    return true;
+}
+
+/**
+ * @brief Adds a copy of an operation to a chain, with what it owns.
+ *
+ * @param[in,out] _chain  the chain to add to.
+ * @param[in]     _op     the operation, which stays its owner's.
+ * @return `true` if it was added, or `false` if an allocation failed.
+ */
+static
+bool
+d_internal_filter_chain_add_copy(
+    struct dj_filter_chain*           _chain,
+    const struct dj_filter_operation* _op
+)
+{
+    struct dj_filter_operation copy;  // filled before it is read
+
+    if (!d_internal_filter_operation_copy(&copy,
+                                          _op))
+    {
+        return false;
+    }
+
+    if (!d_filter_chain_add(_chain,
+                            &copy))
+    {
+        d_filter_operation_free(&copy);
+
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Adds a copy of each of a chain's operations to a chain, which is left
+ *        as it was when one of them cannot be had.
+ *
+ * @param[in,out] _chain   the chain to add to.
+ * @param[in]     _source  the chain whose operations are copied; it may be
+ *                         _chain itself.
+ * @return `true` if every operation was added.
+ */
+static
+bool
+d_internal_filter_chain_add_copies(
+    struct dj_filter_chain*       _chain,
+    const struct dj_filter_chain* _source
+)
+{
+    const size_t before = _chain->count;
+    const size_t count  = _source->count;  // it grows where it is _chain's
+    bool         added  = true;
+
+    for (size_t i = 0;
+         ( (added) &&
+           (i < count) );
+         i++)
+    {
+        added = d_internal_filter_chain_add_copy(_chain,
+                                                 &_source->operations[i]);
+    }
+
+    // some of the operations would be another filter
+    while ( (!added) &&
+            (_chain->count > before) )
+    {
+        (void)d_filter_chain_remove(_chain,
+                                    _chain->count - 1);
+    }
+
+    return added;
+}
+
 /*
 d_filter_chain_new
   Creates a new empty filter chain.
@@ -716,7 +856,8 @@ d_filter_chain_new_with_capacity(
 
 /*
 d_filter_chain_clone
-  Creates a deep copy of a filter chain.
+  Creates a deep copy of a filter chain: names and indices are copied too, so
+the two are freed each on its own.
 */
 struct dj_filter_chain*
 d_filter_chain_clone(
@@ -737,13 +878,12 @@ d_filter_chain_clone(
         return NULL;
     }
 
-    if ( (_chain->operations) &&
-         (_chain->count > 0) )
+    if (!d_internal_filter_chain_add_copies(clone,
+                                            _chain))
     {
-        memcpy(clone->operations,
-               _chain->operations,
-               _chain->count * sizeof(struct dj_filter_operation));
-        clone->count = _chain->count;
+        d_filter_chain_free(clone);
+
+        return NULL;
     }
 
     return clone;
@@ -959,7 +1099,16 @@ d_filter_chain_concat(
         return NULL;
     }
 
-    size_t                  total  = _first->count + _second->count;
+    size_t total = 0;
+
+    // a sum that wraps cannot be allocated
+    if (d_ckd_add(&total,
+                  _first->count,
+                  _second->count))
+    {
+        return NULL;
+    }
+
     struct dj_filter_chain* result = d_filter_chain_new_with_capacity(total);
 
     if (!result)
@@ -967,21 +1116,15 @@ d_filter_chain_concat(
         return NULL;
     }
 
-    if (_first->count > 0)
+    if ( (!d_internal_filter_chain_add_copies(result,
+                                              _first)) ||
+         (!d_internal_filter_chain_add_copies(result,
+                                              _second)) )
     {
-        memcpy(result->operations,
-               _first->operations,
-               _first->count * sizeof(struct dj_filter_operation));
-    }
+        d_filter_chain_free(result);
 
-    if (_second->count > 0)
-    {
-        memcpy(result->operations + _first->count,
-               _second->operations,
-               _second->count * sizeof(struct dj_filter_operation));
+        return NULL;
     }
-
-    result->count = total;
 
     return result;
 }
@@ -1002,16 +1145,8 @@ d_filter_chain_append(
         return false;
     }
 
-    for (size_t i = 0; i < _source->count; i++)
-    {
-        if (!d_filter_chain_add(_dest,
-                                &_source->operations[i]))
-        {
-            return false;
-        }
-    }
-
-    return true;
+    return d_internal_filter_chain_add_copies(_dest,
+                                              _source);
 }
 
 /*
@@ -1432,9 +1567,9 @@ d_internal_filter_indices(
                                        _out_count);
     }
 
-    char* out_bytes = (char*)d_internal_filter_alloc_n(
-                          _op->params.indices_count,
-                          _element_size);
+    char* out_bytes =
+        (char*)d_internal_filter_alloc_n(_op->params.indices_count,
+                                         _element_size);
 
     if (!out_bytes)
     {
@@ -1580,7 +1715,7 @@ d_internal_filter_distinct(
  * @param[in]  _count         the number of elements in the input.
  * @param[in]  _element_size  the size in bytes of each element; not 0.
  * @param[out] _out_count     receives the result count; not NULL.
- * @return the result, as d_filter_apply_operation_internal gives it.
+ * @return the result, as d_internal_filter_apply_operation gives it.
  */
 static
 void*
@@ -1657,7 +1792,7 @@ d_internal_filter_ends(
  * @param[in]  _count         the number of elements in the input.
  * @param[in]  _element_size  the size in bytes of each element; not 0.
  * @param[out] _out_count     receives the result count; not NULL.
- * @return the result, as d_filter_apply_operation_internal gives it.
+ * @return the result, as d_internal_filter_apply_operation gives it.
  */
 static
 void*
@@ -1734,7 +1869,7 @@ d_internal_filter_window(
  */
 static
 void*
-d_filter_apply_operation_internal(
+d_internal_filter_apply_operation(
     const struct dj_filter_operation* _op,
     const void*                       _input,
     size_t                            _count,
@@ -1853,7 +1988,7 @@ d_filter_apply_operation(
 
     size_t out_count = 0;
 
-    void* output = d_filter_apply_operation_internal(_op,
+    void* output = d_internal_filter_apply_operation(_op,
                                                      _input,
                                                      _count,
                                                      _element_size,
@@ -1952,7 +2087,7 @@ d_filter_apply_chain(
     for (size_t i = 0; i < _chain->count; i++)
     {
         void* next_data =
-            d_filter_apply_operation_internal(&_chain->operations[i],
+            d_internal_filter_apply_operation(&_chain->operations[i],
                                               current_data,
                                               current_count,
                                               _element_size,
@@ -2009,8 +2144,11 @@ d_filter_apply_in_place(
         return 0;
     }
 
-    if (result->status != D_FILTER_RESULT_SUCCESS &&
-        result->status != D_FILTER_RESULT_EMPTY)
+    //   a list of indices may name an element more than once, and so ask for
+    // more than the array holds: that fails, and leaves the array as it was
+    if ( ( (result->status != D_FILTER_RESULT_SUCCESS) &&
+           (result->status != D_FILTER_RESULT_EMPTY) ) ||
+         (result->count > _count) )
     {
         d_filter_result_free(result);
         free(result);
@@ -2131,7 +2269,8 @@ d_filter_chain_matches_element(
         return false;
     }
 
-    matches = (result->count == 1);
+    // an element that a list of indices names twice passes too
+    matches = (result->count > 0);
 
     d_filter_result_free(result);
     free(result);
@@ -2648,7 +2787,8 @@ d_filter_apply_union(
         return result;
     }
 
-    bool* included = (bool*)calloc(_count,
+    // of no elements, room for one: calloc may give NULL for none
+    bool* included = (bool*)calloc((_count > 0) ? _count : 1,
                                    sizeof(bool));
 
     if (!included)
@@ -2757,8 +2897,8 @@ d_filter_apply_intersection(
         free(current_data);
 
         if ( (!sub_result) ||
-             (sub_result->status != D_FILTER_RESULT_SUCCESS &&
-              sub_result->status != D_FILTER_RESULT_EMPTY) )
+             ( (sub_result->status != D_FILTER_RESULT_SUCCESS) &&
+               (sub_result->status != D_FILTER_RESULT_EMPTY) ) )
         {
             d_filter_result_free(sub_result);
             free(sub_result);
@@ -2969,10 +3109,133 @@ d_filter_none_match(
     size_t                        _element_size
 )
 {
-    return (d_filter_count_matches(_chain,
-                                   _input,
-                                   _count,
-                                   _element_size) == 0);
+    struct dj_filter_result* result = d_filter_apply_chain(_chain,
+                                                           _input,
+                                                           _count,
+                                                           _element_size);
+
+    // where a chain failed on the way, nobody has seen that none matches
+    const bool none = ( (result != NULL)                               &&
+                        (result->status != D_FILTER_RESULT_ERROR)      &&
+                        (result->status != D_FILTER_RESULT_NO_MEMORY)  &&
+                        (result->count == 0) );
+
+    d_filter_result_free(result);
+    free(result);
+
+    return none;
+}
+
+/**
+ * @brief The indices of the elements that remain after a chain, and whether
+ *        they could be found: no index is an answer, unlike no memory.
+ *
+ * @param[in]  _chain         the filter chain.
+ * @param[in]  _input         the source array.
+ * @param[in]  _count         the number of elements.
+ * @param[in]  _element_size  the size in bytes of each element.
+ * @param[out] _indices       receives the indices, which the caller frees;
+ *                            NULL when none remains, and on a failure.
+ * @param[out] _out_count     receives their number.
+ * @return `true` if they were found, or `false` if the chain or an allocation
+ *         failed.
+ */
+static
+bool
+d_internal_filter_find_indices(
+    const struct dj_filter_chain* _chain,
+    const void*                   _input,
+    size_t                        _count,
+    size_t                        _element_size,
+    size_t**                      _indices,
+    size_t*                       _out_count
+)
+{
+    *(_indices)   = NULL;
+    *(_out_count) = 0;
+
+    struct dj_filter_result* result = d_filter_apply_chain(_chain,
+                                                           _input,
+                                                           _count,
+                                                           _element_size);
+
+    if ( (!result) ||
+         ( (result->status != D_FILTER_RESULT_SUCCESS) &&
+           (result->status != D_FILTER_RESULT_EMPTY) ) )
+    {
+        d_filter_result_free(result);
+        free(result);
+
+        return false;
+    }
+
+    if (result->count == 0)
+    {
+        d_filter_result_free(result);
+        free(result);
+
+        return true;
+    }
+
+    size_t* indices = d_internal_filter_alloc_n(result->count,
+                                                sizeof(size_t));
+    bool* used = calloc(_count,
+                        sizeof(bool));
+
+    if ( (!indices) ||
+         (!used) )
+    {
+        free(indices);
+        free(used);
+
+        d_filter_result_free(result);
+        free(result);
+
+        return false;
+    }
+
+    const char* in_bytes  = (const char*)_input;
+    const char* res_bytes = (const char*)result->elements;
+    size_t      idx_count = 0;
+
+    for (size_t i = 0; i < result->count; i++)
+    {
+        size_t found = _count;
+
+        // the first equal element that is not used yet; where all of them
+        // are, a list of indices named one twice, and the first is it
+        for (size_t k = 0;
+             ( (k < _count) &&
+               ( (found == _count) ||
+                 (used[found]) ) );
+             k++)
+        {
+            if ( ( (found == _count) ||
+                   (!used[k]) ) &&
+                 (memcmp(res_bytes + (i * _element_size),
+                         in_bytes + (k * _element_size),
+                         _element_size) == 0) )
+            {
+                found = k;
+            }
+        }
+
+        if (found < _count)
+        {
+            indices[idx_count] = found;
+            idx_count++;
+            used[found] = true;
+        }
+    }
+
+    free(used);
+    d_filter_result_free(result);
+    free(result);
+
+    *(_indices)   = indices;
+    *(_out_count) = idx_count;
+
+    return true;
 }
 
 /*
@@ -2995,75 +3258,14 @@ d_filter_get_indices(
         return NULL;
     }
 
-    *(_out_count) = 0;
+    size_t* indices = NULL;
 
-    struct dj_filter_result* result = d_filter_apply_chain(_chain,
-                                                           _input,
-                                                           _count,
-                                                           _element_size);
-
-    if ( (!result) ||
-         (result->status != D_FILTER_RESULT_SUCCESS &&
-          result->status != D_FILTER_RESULT_EMPTY) )
-    {
-        d_filter_result_free(result);
-        free(result);
-
-        return NULL;
-    }
-
-    if (result->count == 0)
-    {
-        d_filter_result_free(result);
-        free(result);
-
-        return NULL;
-    }
-
-    size_t* indices = d_internal_filter_alloc_n(result->count,
-                                                sizeof(size_t));
-    bool* used = calloc(_count,
-                        sizeof(bool));
-
-    if ( (!indices) ||
-         (!used) )
-    {
-        free(indices);
-        free(used);
-
-        d_filter_result_free(result);
-        free(result);
-
-        return NULL;
-    }
-
-    const char* in_bytes  = (const char*)_input;
-    const char* res_bytes = (const char*)result->elements;
-    size_t      idx_count = 0;
-
-    for (size_t i = 0; i < result->count; i++)
-    {
-        for (size_t k = 0; k < _count; k++)
-        {
-            if ( (!used[k]) &&
-                 (memcmp(res_bytes + (i * _element_size),
-                         in_bytes + (k * _element_size),
-                         _element_size) == 0) )
-            {
-                indices[idx_count] = k;
-                idx_count++;
-                used[k] = true;
-
-                break;
-            }
-        }
-    }
-
-    free(used);
-    d_filter_result_free(result);
-    free(result);
-
-    *(_out_count) = idx_count;
+    (void)d_internal_filter_find_indices(_chain,
+                                         _input,
+                                         _count,
+                                         _element_size,
+                                         &indices,
+                                         _out_count);
 
     return indices;
 }
@@ -3094,8 +3296,8 @@ d_filter_operation_is_valid(
     }
 
     // validate predicate ops have a test function
-    if ( (_op->type == D_FILTER_OP_WHERE     ||
-          _op->type == D_FILTER_OP_WHERE_NOT) &&
+    if ( ( (_op->type == D_FILTER_OP_WHERE) ||
+           (_op->type == D_FILTER_OP_WHERE_NOT) ) &&
          (!_op->params.test) )
     {
         return false;
@@ -3144,7 +3346,7 @@ d_filter_chain_is_valid(
  */
 static
 const char*
-d_filter_op_type_name(
+d_internal_filter_op_type_name(
     enum dj_filter_op_type _type
 )
 {
@@ -3191,7 +3393,7 @@ d_filter_op_type_name(
  */
 static
 void
-d_filter_predicate_to_hex_internal(
+d_internal_filter_predicate_to_hex(
     char*        _buffer,
     fn_predicate _test
 )
@@ -3262,7 +3464,7 @@ d_filter_operation_to_string(
             snprintf(buffer,
                      buf_size,
                      "%s(%zu)",
-                     d_filter_op_type_name(_op->type),
+                     d_internal_filter_op_type_name(_op->type),
                      _op->params.count);
 
             break;
@@ -3296,12 +3498,12 @@ d_filter_operation_to_string(
 
         case D_FILTER_OP_WHERE:
         case D_FILTER_OP_WHERE_NOT:
-            d_filter_predicate_to_hex_internal(test_hex,
+            d_internal_filter_predicate_to_hex(test_hex,
                                                _op->params.test);
             snprintf(buffer,
                      buf_size,
                      "%s(%s)",
-                     d_filter_op_type_name(_op->type),
+                     d_internal_filter_op_type_name(_op->type),
                      test_hex);
 
             break;
@@ -3318,7 +3520,7 @@ d_filter_operation_to_string(
             snprintf(buffer,
                      buf_size,
                      "%s",
-                     d_filter_op_type_name(_op->type));
+                     d_internal_filter_op_type_name(_op->type));
 
             break;
     }
@@ -3329,7 +3531,8 @@ d_filter_operation_to_string(
 /*
 d_filter_chain_to_string
   Creates a human-readable string description of a filter chain. Operations are
-separated by " -> ".
+separated by " -> ". The text grows with each of them, and is given up when one
+cannot be written.
 */
 char*
 d_filter_chain_to_string(
@@ -3357,61 +3560,43 @@ d_filter_chain_to_string(
         return buffer;
     }
 
-    size_t buf_size = 0;
-
-    // allocate a generous buffer
-    // a size that wraps cannot be allocated
-    if (d_ckd_mul(&buf_size,
-                  _chain->count,
-                  64))
-    {
-        return NULL;
-    }
-
-    buffer   = malloc(buf_size);
-
-    if (!buffer)
-    {
-        return NULL;
-    }
-
-    buffer[0] = '\0';
-    size_t offset = 0;
-    size_t op_len = 0;
+    const size_t arrow_len = strlen(" -> ");
+    size_t       offset    = 0;
 
     for (size_t i = 0; i < _chain->count; i++)
     {
-        if (i > 0)
-        {
-            op_len = strlen(" -> ");
-
-            if (offset + op_len < buf_size)
-            {
-                memcpy(buffer + offset,
-                       " -> ",
-                       op_len);
-                offset += op_len;
-                buffer[offset] = '\0';
-            }
-        }
-
         char* op_str = d_filter_operation_to_string(&_chain->operations[i]);
 
-        if (op_str)
+        const size_t op_len = (op_str) ? strlen(op_str) : 0;
+        char*        grown  = (op_str)
+                                  ? realloc(buffer,
+                                            offset + arrow_len + op_len + 1)
+                                  : NULL;
+
+        // a text that lacks an operation is another chain's
+        if (!grown)
         {
-            op_len = strlen(op_str);
-
-            if (offset + op_len < buf_size)
-            {
-                memcpy(buffer + offset,
-                       op_str,
-                       op_len);
-                offset += op_len;
-                buffer[offset] = '\0';
-            }
-
             free(op_str);
+            free(buffer);
+
+            return NULL;
         }
+
+        buffer = grown;
+
+        if (i > 0)
+        {
+            memcpy(buffer + offset,
+                   " -> ",
+                   arrow_len);
+            offset += arrow_len;
+        }
+
+        memcpy(buffer + offset,
+               op_str,
+               op_len + 1);
+        offset += op_len;
+        free(op_str);
     }
 
     return buffer;
@@ -3421,14 +3606,17 @@ d_filter_chain_to_string(
  * @brief Gives the operation named by _str without arguments: "head",
  *        "tail", "init", "rest" or "reverse".
  *
- * @param[in] _str  the name; not NULL.
+ * @param[in]  _str    the name; not NULL.
+ * @param[out] _known  receives `false` when _str names none of them, and is
+ *                     left as it is otherwise.
  * @return a new operation, or NULL when _str names none of them or the
  *         operation cannot be allocated.
  */
 static
 struct dj_filter_operation*
 d_internal_filter_operation_from_name(
-    const char* _str
+    const char* _str,
+    bool*       _known
 )
 {
     if (strcmp(_str,
@@ -3462,26 +3650,30 @@ d_internal_filter_operation_from_name(
     }
 
     // unknown format
+    *_known = false;
+
     return NULL;
 }
 
-/*
-d_filter_operation_from_string
-  Parses a string into a filter operation. Supports basic formats:
-"take_first(N)", "take_last(N)", "skip_first(N)", "skip_last(N)", "take_nth(N)",
-"range(S, E)", "slice(S, E, P)", "head", "tail", "init", "rest", "reverse".
-*/
+/**
+ * @brief Reads an operation, and tells a text that names none from one whose
+ *        operation cannot be allocated.
+ *
+ * @param[in]  _str    the text; not NULL.
+ * @param[out] _known  receives whether _str names an operation.
+ * @return a new operation, or NULL when _str names none or the operation
+ *         cannot be allocated.
+ */
+static
 struct dj_filter_operation*
-d_filter_operation_from_string(
-    const char* _str
+d_internal_filter_operation_read(
+    const char* _str,
+    bool*       _known
 )
 {
-    if (!_str)
-    {
-        return NULL;
-    }
-
     size_t n = 0;
+
+    *_known = true;
 
     // parse known formats; each constructor allocates the operation it
     // returns, so nothing is allocated here
@@ -3546,13 +3738,35 @@ d_filter_operation_from_string(
     }
 
     // the operations named without arguments
-    return d_internal_filter_operation_from_name(_str);
+    return d_internal_filter_operation_from_name(_str,
+                                                 _known);
+}
+
+/*
+d_filter_operation_from_string
+  Parses a string into a filter operation. Supports basic formats:
+"take_first(N)", "take_last(N)", "skip_first(N)", "skip_last(N)", "take_nth(N)",
+"range(S, E)", "slice(S, E, P)", "head", "tail", "init", "rest", "reverse".
+*/
+struct dj_filter_operation*
+d_filter_operation_from_string(
+    const char* _str
+)
+{
+    bool known = false;
+
+    return (_str)
+        ? d_internal_filter_operation_read(_str,
+                                           &known)
+        : NULL;
 }
 
 /*
 d_filter_chain_from_string
-  Parses a string into a filter chain. Operations are separated by " -> ". Each
-operation is parsed by d_filter_operation_from_string.
+  Parses a string into a filter chain. Operations are separated by " -> ", as
+d_filter_chain_to_string writes them, or by "|". Each operation is parsed as
+d_filter_operation_from_string does; a part that names none is left out, and
+one that cannot be allocated fails the whole.
 */
 struct dj_filter_chain*
 d_filter_chain_from_string(
@@ -3586,12 +3800,21 @@ d_filter_chain_from_string(
            _str,
            len + 1);
 
-    char* save_ptr = NULL;
+    // an arrow separates as a bar does
+    for (char* arrow = strstr(copy,
+                              "->");
+         arrow != NULL;
+         arrow = strstr(arrow + 2,
+                        "->"))
+    {
+        arrow[0] = '|';
+        arrow[1] = '|';
+    }
 
-    // split on " -> " delimiter
-    char* token = d_strtok_r(copy,
-                             "|",
-                             &save_ptr);
+    char* save_ptr = NULL;
+    char* token    = d_strtok_r(copy,
+                                "|",
+                                &save_ptr);
 
     while (token)
     {
@@ -3599,14 +3822,6 @@ d_filter_chain_from_string(
         while (*token == ' ')
         {
             token++;
-        }
-
-        // trim " -> " prefix if present
-        if (strncmp(token,
-                    "-> ",
-                    3) == 0)
-        {
-            token += 3;
         }
 
         // trim trailing whitespace
@@ -3621,13 +3836,20 @@ d_filter_chain_from_string(
 
         if (len > 0)
         {
-            struct dj_filter_operation* op =
-                d_filter_operation_from_string(token);
+            bool                        known = false;
+            struct dj_filter_operation* op    =
+                d_internal_filter_operation_read(token,
+                                                 &known);
 
-            if (op)
+            // a chain that lacks one of its operations is another filter
+            if ( (known) &&
+                 (!d_internal_filter_chain_adopt(chain,
+                                                 op)) )
             {
-                (void)d_internal_filter_chain_adopt(chain,
-                                                    op);
+                free(copy);
+                d_filter_chain_free(chain);
+
+                return NULL;
             }
         }
 
@@ -3645,7 +3867,7 @@ d_filter_chain_from_string(
 d_filter_chain_optimize
   Creates an optimized copy of a filter chain. Current optimizations: - Adjacent
 take_first ops are merged to the smaller count - Adjacent skip_first ops are
-merged to the sum - Remove no-ops
+merged to the sum, which stops at SIZE_MAX - Remove no-ops
 */
 struct dj_filter_chain*
 d_filter_chain_optimize(
@@ -3699,14 +3921,25 @@ d_filter_chain_optimize(
             if ( (prev.type == D_FILTER_OP_SKIP_FIRST) &&
                  (curr.type == D_FILTER_OP_SKIP_FIRST) )
             {
-                prev.params.count += curr.params.count;
+                // a sum that wrapped would let through what both skip
+                if (d_ckd_add(&prev.params.count,
+                              prev.params.count,
+                              curr.params.count))
+                {
+                    prev.params.count = SIZE_MAX;
+                }
 
                 continue;
             }
 
-            // flush prev
-            d_filter_chain_add(result,
-                               &prev);
+            // flush prev; a chain that lacks it is another filter
+            if (!d_internal_filter_chain_add_copy(result,
+                                                  &prev))
+            {
+                d_filter_chain_free(result);
+
+                return NULL;
+            }
         }
 
         prev     = curr;
@@ -3714,10 +3947,13 @@ d_filter_chain_optimize(
     }
 
     // flush last buffered op
-    if (has_prev)
+    if ( (has_prev) &&
+         (!d_internal_filter_chain_add_copy(result,
+                                            &prev)) )
     {
-        d_filter_chain_add(result,
-                           &prev);
+        d_filter_chain_free(result);
+
+        return NULL;
     }
 
     return result;
@@ -3800,9 +4036,13 @@ d_filter_estimate_result_size(
                 break;
 
             case D_FILTER_OP_INDICES:
-                if (op->params.indices_count < estimated)
+                //   d_filter_at keeps its one index apart from any list, and
+                // a list may name an element more than once
+                if (estimated > 0)
                 {
-                    estimated = op->params.indices_count;
+                    estimated = (op->params.indices)
+                                    ? op->params.indices_count
+                                    : op->params.count;
                 }
 
                 break;
@@ -3859,11 +4099,19 @@ d_filter_iterator_new(
          (_count > 0)  &&
          (_element_size > 0) )
     {
-        iter->indices = d_filter_get_indices(_chain,
-                                             _input,
-                                             _count,
-                                             _element_size,
-                                             &idx_count);
+        // elements that cannot be found are not elements that aren't there
+        if (!d_internal_filter_find_indices(_chain,
+                                            _input,
+                                            _count,
+                                            _element_size,
+                                            &iter->indices,
+                                            &idx_count))
+        {
+            free(iter);
+
+            return NULL;
+        }
+
         iter->indices_count = idx_count;
         iter->exhausted     = (idx_count == 0);
     }
@@ -4035,7 +4283,7 @@ d_filter_builder_from_chain(
  */
 static
 struct dj_filter_builder*
-d_filter_builder_add_op_internal(
+d_internal_filter_builder_add_op(
     struct dj_filter_builder*   _builder,
     struct dj_filter_operation* _op
 )
@@ -4070,7 +4318,7 @@ d_filter_builder_take_first(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_take_first(_n));
 }
 
@@ -4084,7 +4332,7 @@ d_filter_builder_take_last(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_take_last(_n));
 }
 
@@ -4098,7 +4346,7 @@ d_filter_builder_take_nth(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_take_nth(_n));
 }
 
@@ -4112,7 +4360,7 @@ d_filter_builder_skip_first(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_skip_first(_n));
 }
 
@@ -4126,7 +4374,7 @@ d_filter_builder_skip_last(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_skip_last(_n));
 }
 
@@ -4140,7 +4388,7 @@ d_filter_builder_where(
     fn_predicate              _test
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_where(_test));
 }
 
@@ -4155,7 +4403,7 @@ d_filter_builder_where_context(
     void*                     _context
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_where_context(_test,
                                                                    _context));
 }
@@ -4170,7 +4418,7 @@ d_filter_builder_where_not(
     fn_predicate              _test
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_where_not(_test));
 }
 
@@ -4185,7 +4433,7 @@ d_filter_builder_range(
     size_t                    _end
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_range(_start,
                                                            _end));
 }
@@ -4207,7 +4455,7 @@ d_filter_builder_slice(
     size_t                    _step
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_slice(_start,
                                                            _end,
                                                            _step));
@@ -4229,7 +4477,7 @@ d_filter_builder_distinct(
     fn_comparator_context     _comparator
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_distinct(_comparator));
 }
 
@@ -4242,7 +4490,7 @@ d_filter_builder_reverse(
     struct dj_filter_builder* _builder
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_reverse());
 }
 
@@ -4256,7 +4504,7 @@ d_filter_builder_at(
     size_t                    _index
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_at(_index));
 }
 
@@ -4271,7 +4519,7 @@ d_filter_builder_at_indices(
     size_t                    _n
 )
 {
-    return d_filter_builder_add_op_internal(_builder,
+    return d_internal_filter_builder_add_op(_builder,
                                             d_filter_at_indices(_indices,
                                                                 _n));
 }
@@ -4286,7 +4534,10 @@ d_filter_builder_build(
     struct dj_filter_builder* _builder
 )
 {
-    if (!_builder)
+    //   a chain that lacks the operation that failed is another filter: it
+    // stays the builder's, which frees it
+    if ( (!_builder) ||
+         (_builder->error_code != 0) )
     {
         return NULL;
     }
@@ -4325,6 +4576,14 @@ d_filter_builder_apply(
          (!_builder->chain) )
     {
         result->status = D_FILTER_RESULT_INVALID;
+
+        return result;
+    }
+
+    // a chain that lacks the operation that failed is another filter
+    if (_builder->error_code != 0)
+    {
+        result->status = D_FILTER_RESULT_ERROR;
 
         return result;
     }

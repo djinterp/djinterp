@@ -1,12 +1,48 @@
 {
   "header": "<optional>",
-  "subtitle": "Measured 2026-12-21: 16 of 16 rows work (15 from C++11, 1 from C++20). Per-symbol coverage of the C++ <optional> header (C++17).",
-  "legend_blurb": "Per-symbol coverage of the C++ <optional> header (C++17). Tag types and exception shipped; container itself pending.",
+  "subtitle": "Measured 2026-12-27: 20 of 20 rows work (18 from C++11, 1 from C++17, 1 from C++20). Per-symbol coverage of the C++ <optional> header (C++17), as C++26 has it: optional<T> with and_then, transform and or_else, the range of one element or of none that it is, optional<T&>, the comparisons, swap and hash. From C++11; its special members need C++11's language.",
+  "legend_blurb": "Per-symbol coverage of the C++ <optional> header (C++17), as C++26 has it: optional<T> with and_then, transform and or_else, the range of one element or of none that it is, optional<T&>, the comparisons, swap and hash. From C++11; its special members need C++11's language.",
   "symbols": [
     {
       "name": "optional<T>",
       "group": "Optional class",
       "primary_in": "C++17",
+      "secondary_min": "C++11",
+      "constexpr_in_primary": "C++17",
+      "constexpr_in_secondary": "C++11",
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "A T, or none, in the optional itself. Copying, moving, assigning and ending are trivial where T's are and not there where T has none; made of a value, of the parts of one, or of another optional's value, by name alone where T is. value() throws bad_optional_access. In constant expressions: what makes one and every look at one from C++11, the rest from C++20. Made anew 2026-12-26.",
+      "depends_on": [],
+      "failure_reason": "Its members follow those of the types it holds, by defaulted and deleted functions and a union of types with constructors, all of which are C++11's.",
+      "reexport": false
+    },
+    {
+      "name": "optional<T&>",
+      "group": "Optional class",
+      "primary_in": "C++26",
+      "secondary_min": "C++11",
+      "constexpr_in_primary": "C++26",
+      "constexpr_in_secondary": "C++11",
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "Refers to a T, or to none: assigning another changes what it refers to, and never the T. Const is of the T alone, as a pointer's is. It takes nothing that is gone at the end of the line, a temporary that would be made for it among it.",
+      "depends_on": [],
+      "failure_reason": "Its members follow those of the types it holds, by defaulted and deleted functions and a union of types with constructors, all of which are C++11's.",
+      "reexport": false
+    },
+    {
+      "name": "and_then / transform / or_else",
+      "group": "Optional class",
+      "primary_in": "C++23",
       "secondary_min": "C++11",
       "constexpr_in_primary": "C++23",
       "constexpr_in_secondary": "C++11",
@@ -16,9 +52,45 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Engaged-or-empty wrapper. C++17 base, C++20 made most members constexpr, C++23 added monadic ops. SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "Go on with the value, or with none, by invoke, so that a pointer to a member will do; transform's value is what the function gives, not moved from C++17 on, and where that is a reference the optional is of one.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "Its members follow those of the types it holds, by defaulted and deleted functions and a union of types with constructors, all of which are C++11's.",
+      "reexport": false
+    },
+    {
+      "name": "begin / end (optional as a range)",
+      "group": "Optional class",
+      "primary_in": "C++26",
+      "secondary_min": "C++11",
+      "constexpr_in_primary": "C++26",
+      "constexpr_in_secondary": "C++11",
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "An optional is a range of the one element that it has, or of none, so that a for over it does without an if; an optional<T&>'s element is what it refers to. re_std's format does not write it as a range.",
+      "depends_on": [],
+      "failure_reason": "Its members follow those of the types it holds, by defaulted and deleted functions and a union of types with constructors, all of which are C++11's.",
+      "reexport": false
+    },
+    {
+      "name": "optional deduction guide",
+      "group": "Optional class",
+      "primary_in": "C++17",
+      "secondary_min": "C++17",
+      "constexpr_in_primary": null,
+      "constexpr_in_secondary": null,
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "optional(value) is an optional of the value's type.",
+      "depends_on": [],
+      "failure_reason": "Deduction guides are C++17's.",
       "reexport": false
     },
     {
@@ -34,9 +106,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Tag type for the empty optional state. Ships in re_std/cpp/optional/nullopt.hpp.",
+      "notes": "The type of nullopt: made by name alone, so that {} is not one. Two of them are equal.",
       "depends_on": [],
-      "failure_reason": "Designated-init-style construction of nullopt requires C++11 brace-or-equal initializers.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -52,9 +124,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "constexpr instance of nullopt_t. Std uses inline-variable from C++17; re_std uses static-storage constexpr on C++11+.",
+      "notes": "None, for any optional. One of its own in each translation unit below C++17: there is nothing in it.",
       "depends_on": [],
-      "failure_reason": "Constexpr namespace-scope constants need C++11.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -70,9 +142,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Thrown by optional::value() when the optional is empty. Conditional inheritance of std::exception when RE_STD_HAS_EXCEPTIONS; otherwise standalone (mirrors bad_any_cast). Ships in re_std/cpp/optional/bad_optional_access.hpp. Measured 2026-12-21: absent at C++98.",
+      "notes": "What value() throws where there is none; without exceptions the program ends there.",
       "depends_on": [],
-      "failure_reason": "Gated on C++11. At C++98 its what() needs throw(), as bad_any_cast has.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -88,9 +160,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Tag type for in-place construction. Used by optional, variant, expected. Re_std ships it under <optional> (file re_std/cpp/optional/in_place.hpp); std groups it with <utility>.",
+      "notes": "The type of in_place, a tag. std has it in <utility>, whose umbrella has it here too.",
       "depends_on": [],
-      "failure_reason": "Brace-or-equal initialization on C++11+.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -106,9 +178,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "constexpr instance of in_place_t. Lives in re_std/cpp/optional/in_place.hpp alongside the tag type.",
+      "notes": "Asks for a value to be made where it stays, of what follows.",
       "depends_on": [],
-      "failure_reason": "Constexpr namespace-scope constants need C++11.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -124,9 +196,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Two overloads: value forwarding, and in-place with args. SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "An optional of the value given, or of one made of the parts given, with a list first or without. make_optional<T&> is an optional of a reference from C++26 on, and of a copy below, as std's then is.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -135,16 +207,16 @@
       "primary_in": "C++17",
       "secondary_min": "C++11",
       "constexpr_in_primary": "C++20",
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++20",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "ADL-friendly non-member swap. Conditional noexcept on is_nothrow_swappable. SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "Exchanges two, by the member; there where the type can be moved and swapped.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -160,9 +232,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Compares both engaged-state and contained value. Heterogeneous overloads with U. SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "With another optional, of another type too, with a value and with nullopt: equal where both have a value and the values are, or neither has one. There where the values have a == whose answer is a bool, and asked of nothing else.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -178,9 +250,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": "C++20",
-      "notes": "Defined as !(==). Synthesised from <=> since C++20. SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "With another optional, of another type too, with a value and with nullopt: the same by the values' own !=. There where the values have a != whose answer is a bool, and asked of nothing else.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -196,9 +268,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Engaged optional > disengaged. SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "With another optional, of another type too, with a value and with nullopt: none comes before any. There where the values have a < whose answer is a bool, and asked of nothing else.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -214,9 +286,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": "C++20",
-      "notes": " SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "With another optional, of another type too, with a value and with nullopt: none comes before any. There where the values have a <= whose answer is a bool, and asked of nothing else.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -232,9 +304,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": "C++20",
-      "notes": " SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "With another optional, of another type too, with a value and with nullopt: none comes before any. There where the values have a > whose answer is a bool, and asked of nothing else.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -250,9 +322,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": "C++20",
-      "notes": " SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "With another optional, of another type too, with a value and with nullopt: none comes before any. There where the values have a >= whose answer is a bool, and asked of nothing else.",
       "depends_on": [],
-      "failure_reason": "Ships at C++11; a C++98 path is tracked work, not an unreachable tier.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     },
     {
@@ -268,10 +340,10 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "C++20 spaceship for optional. Pending re_std::compare. SHIPPED 2026-08-25. The implementation existed under optional/ from the start; only the umbrella include was missing, so the symbol was unreachable and catalogued as unimplemented.",
+      "notes": "With another optional, with a value and with nullopt: none comes before any. Of the values' own category.",
       "depends_on": [],
       "dep_status": null,
-      "failure_reason": "C++20 LANGUAGE ceiling: operator<=> has no back-port. Its dependency three_way_comparable shipped 2026-08-25, which unblocked it.",
+      "failure_reason": "operator<=> is C++20's.",
       "reexport": false
     },
     {
@@ -287,10 +359,10 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Specialisation of std::hash for optional. Pending re_std::hash. BACKFILLED 2026-08-25. Disengaged returns a documented non-zero sentinel and is never dereferenced.",
+      "notes": "The value's hash, and a number of its own for none; there where T has one, by re_std's hash or by std's.",
       "depends_on": [],
       "dep_status": "shipped",
-      "failure_reason": "Ships at C++11, which is below the workbook C++98 floor. This is the floor question, not a coverage gap: the module is currently gated on C++11 and has no C++98 path yet. That is tracked work, not an unreachable tier -- RE_STD_AGENT_README states re_std compiles on C++98 through C++26, and its known-issues table logs blanket C++11 gating (any.hpp) as planned work. See the OPEN tier-floor item.",
+      "failure_reason": "It takes an optional, which starts at C++11.",
       "reexport": false
     }
   ]

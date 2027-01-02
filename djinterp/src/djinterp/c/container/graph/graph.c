@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/container/graph/graph.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph.h"  // corresponding header
 // std
@@ -45,7 +45,7 @@ D_STATIC_ASSERT(D_GRAPH_VERTEX_LIMIT < D_INTERNAL_GRAPH_NIL,
  */
 static
 void
-d_graph_internal_pool_init(
+d_internal_graph_pool_init(
     struct dj_graph_pool* _pool,
     size_t                _slot_size,
     size_t                _payload_size
@@ -74,7 +74,7 @@ d_graph_internal_pool_init(
  */
 static
 void
-d_graph_internal_pool_destroy(
+d_internal_graph_pool_destroy(
     struct dj_graph_pool* _pool
 )
 {
@@ -105,7 +105,7 @@ d_graph_internal_pool_destroy(
  */
 static
 dj_container_status_t
-d_graph_internal_pool_room(
+d_internal_graph_pool_room(
     struct dj_graph_pool* _pool,
     uint32_t              _capacity
 )
@@ -153,7 +153,7 @@ d_graph_internal_pool_room(
  */
 static
 dj_container_status_t
-d_graph_internal_pool_blocks(
+d_internal_graph_pool_blocks(
     struct dj_graph_pool* _pool,
     uint32_t              _bound
 )
@@ -234,7 +234,7 @@ d_graph_internal_pool_blocks(
  */
 static
 dj_container_status_t
-d_graph_internal_pool_acquire(
+d_internal_graph_pool_acquire(
     struct dj_graph_pool* _pool,
     uint32_t*             _index
 )
@@ -244,7 +244,7 @@ d_graph_internal_pool_acquire(
     // a free slot is reused before a new one is made
     if (index != D_INTERNAL_GRAPH_NIL)
     {
-        struct dj_graph_slot* slot = d_graph_internal_slot(_pool,
+        struct dj_graph_slot* slot = d_internal_graph_slot(_pool,
                                                            index);
 
         _pool->free_head  = slot->next;
@@ -268,7 +268,7 @@ d_graph_internal_pool_acquire(
                            ? D_GRAPH_VERTEX_LIMIT
                            : (_pool->capacity * 2u));
             const dj_container_status_t status =
-                d_graph_internal_pool_room(_pool,
+                d_internal_graph_pool_room(_pool,
                                            grown);
 
             if (d_container_failed(status))
@@ -278,7 +278,7 @@ d_graph_internal_pool_acquire(
         }
 
         const dj_container_status_t blocks =
-            d_graph_internal_pool_blocks(_pool,
+            d_internal_graph_pool_blocks(_pool,
                                          _pool->bound + 1u);
 
         if (d_container_failed(blocks))
@@ -287,12 +287,12 @@ d_graph_internal_pool_acquire(
         }
 
         index = _pool->bound;
-        d_graph_internal_slot(_pool,
+        d_internal_graph_slot(_pool,
                               index)->generation = 1u;
         _pool->bound += 1u;
     }
 
-    struct dj_graph_slot* slot = d_graph_internal_slot(_pool,
+    struct dj_graph_slot* slot = d_internal_graph_slot(_pool,
                                                        index);
 
     slot->state = D_INTERNAL_GRAPH_SLOT_LIVE;
@@ -302,7 +302,7 @@ d_graph_internal_pool_acquire(
     // last in the live list
     if (_pool->last != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_slot(_pool,
+        d_internal_graph_slot(_pool,
                               _pool->last)->next = index;
     }
     else
@@ -326,18 +326,18 @@ d_graph_internal_pool_acquire(
  */
 static
 void
-d_graph_internal_pool_release(
+d_internal_graph_pool_release(
     struct dj_graph_pool* _pool,
     uint32_t              _index
 )
 {
-    struct dj_graph_slot* slot = d_graph_internal_slot(_pool,
+    struct dj_graph_slot* slot = d_internal_graph_slot(_pool,
                                                        _index);
 
     // its neighbours in the live list close the gap
     if (slot->prev != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_slot(_pool,
+        d_internal_graph_slot(_pool,
                               slot->prev)->next = slot->next;
     }
     else
@@ -347,7 +347,7 @@ d_graph_internal_pool_release(
 
     if (slot->next != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_slot(_pool,
+        d_internal_graph_slot(_pool,
                               slot->next)->prev = slot->prev;
     }
     else
@@ -377,7 +377,7 @@ d_graph_internal_pool_release(
 /**
  * @brief Copies a pool's slots and lists into an empty one with the same slot
  *        and payload sizes, and allocates its blocks; the payloads themselves
- *        are left to d_graph_internal_copy_payloads.
+ *        are left to d_internal_graph_copy_payloads.
  *
  * @param[in,out] _destination  the empty pool.
  * @param[in]     _source       the pool to copy.
@@ -386,7 +386,7 @@ d_graph_internal_pool_release(
  */
 static
 dj_container_status_t
-d_graph_internal_pool_copy(
+d_internal_graph_pool_copy(
     struct dj_graph_pool*       _destination,
     const struct dj_graph_pool* _source
 )
@@ -397,7 +397,7 @@ d_graph_internal_pool_copy(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    dj_container_status_t status = d_graph_internal_pool_room(_destination,
+    dj_container_status_t status = d_internal_graph_pool_room(_destination,
                                                               _source->bound);
 
     if (d_container_failed(status))
@@ -405,7 +405,7 @@ d_graph_internal_pool_copy(
         return status;
     }
 
-    status = d_graph_internal_pool_blocks(_destination,
+    status = d_internal_graph_pool_blocks(_destination,
                                           _source->bound);
 
     if (d_container_failed(status))
@@ -440,7 +440,7 @@ d_graph_internal_pool_copy(
  */
 static
 dj_container_status_t
-d_graph_internal_copy_payloads(
+d_internal_graph_copy_payloads(
     struct dj_graph_pool*       _destination,
     const struct dj_graph_pool* _source,
     fn_copy                     _copy,
@@ -459,9 +459,9 @@ d_graph_internal_copy_payloads(
     // each live element, in the order they were added
     while (index != D_INTERNAL_GRAPH_NIL)
     {
-        void*       to   = d_graph_internal_payload(_destination,
+        void*       to   = d_internal_graph_payload(_destination,
                                                     index);
-        const void* from = d_graph_internal_payload(_source,
+        const void* from = d_internal_graph_payload(_source,
                                                     index);
 
         // bytes, where no hook copies
@@ -481,17 +481,17 @@ d_graph_internal_copy_payloads(
             while ( (_drop) &&
                     (done != index) )
             {
-                _drop(d_graph_internal_payload(_destination,
+                _drop(d_internal_graph_payload(_destination,
                                                done),
                       _context);
-                done = d_graph_internal_slot(_source,
+                done = d_internal_graph_slot(_source,
                                              done)->next;
             }
 
             return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
         }
 
-        index = d_graph_internal_slot(_source,
+        index = d_internal_graph_slot(_source,
                                       index)->next;
     }
 
@@ -507,7 +507,7 @@ d_graph_internal_copy_payloads(
  */
 static
 void
-d_graph_internal_fill(
+d_internal_graph_fill(
     struct dj_graph_pool* _pool,
     uint32_t              _index,
     const void*           _source
@@ -519,7 +519,7 @@ d_graph_internal_fill(
         return;
     }
 
-    void* payload = d_graph_internal_payload(_pool,
+    void* payload = d_internal_graph_payload(_pool,
                                              _index);
 
     // the caller's bytes, or zeros where it gave none
@@ -550,7 +550,7 @@ d_graph_internal_fill(
  */
 static
 void
-d_graph_internal_drop(
+d_internal_graph_drop(
     const struct dj_graph_pool* _pool,
     uint32_t                    _index,
     dj_graph_drop_fn            _drop,
@@ -561,7 +561,7 @@ d_graph_internal_drop(
     if ( (_drop) &&
          (_pool->payload_size != 0u) )
     {
-        _drop(d_graph_internal_payload(_pool,
+        _drop(d_internal_graph_payload(_pool,
                                        _index),
               _context);
     }
@@ -580,7 +580,7 @@ d_graph_internal_drop(
  */
 static
 void
-d_graph_internal_drop_all(
+d_internal_graph_drop_all(
     struct dj_graph* _graph
 )
 {
@@ -589,11 +589,11 @@ d_graph_internal_drop_all(
     // each live edge, then each live vertex
     while (index != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_drop(&_graph->edges,
+        d_internal_graph_drop(&_graph->edges,
                               index,
                               _graph->options.edge_drop,
                               _graph->options.context);
-        index = d_graph_internal_slot(&_graph->edges,
+        index = d_internal_graph_slot(&_graph->edges,
                                       index)->next;
     }
 
@@ -601,11 +601,11 @@ d_graph_internal_drop_all(
 
     while (index != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_drop(&_graph->vertices,
+        d_internal_graph_drop(&_graph->vertices,
                               index,
                               _graph->options.vertex_drop,
                               _graph->options.context);
-        index = d_graph_internal_slot(&_graph->vertices,
+        index = d_internal_graph_slot(&_graph->vertices,
                                       index)->next;
     }
 
@@ -619,12 +619,12 @@ d_graph_internal_drop_all(
  */
 static
 void
-d_graph_internal_destroy(
+d_internal_graph_destroy(
     struct dj_graph* _graph
 )
 {
-    d_graph_internal_pool_destroy(&_graph->vertices);
-    d_graph_internal_pool_destroy(&_graph->edges);
+    d_internal_graph_pool_destroy(&_graph->vertices);
+    d_internal_graph_pool_destroy(&_graph->edges);
     free(_graph->stack);
     free(_graph);
 
@@ -639,12 +639,12 @@ d_graph_internal_destroy(
  */
 static
 void
-d_graph_internal_vertex_init(
+d_internal_graph_vertex_init(
     struct dj_graph* _graph,
     uint32_t         _index
 )
 {
-    struct dj_graph_vertex_slot* slot = d_graph_internal_vertex(_graph,
+    struct dj_graph_vertex_slot* slot = d_internal_graph_vertex(_graph,
                                                                 _index);
 
     slot->out_first = D_INTERNAL_GRAPH_NIL;
@@ -666,16 +666,16 @@ d_graph_internal_vertex_init(
  */
 static
 void
-d_graph_internal_link_edge(
+d_internal_graph_link_edge(
     struct dj_graph* _graph,
     uint32_t         _edge
 )
 {
-    struct dj_graph_edge_slot*   edge   = d_graph_internal_edge(_graph,
+    struct dj_graph_edge_slot*   edge   = d_internal_graph_edge(_graph,
                                                                 _edge);
-    struct dj_graph_vertex_slot* source = d_graph_internal_vertex(_graph,
+    struct dj_graph_vertex_slot* source = d_internal_graph_vertex(_graph,
                                                                   edge->source);
-    struct dj_graph_vertex_slot* target = d_graph_internal_vertex(_graph,
+    struct dj_graph_vertex_slot* target = d_internal_graph_vertex(_graph,
                                                                   edge->target);
 
     edge->out_prev = source->out_last;
@@ -684,7 +684,7 @@ d_graph_internal_link_edge(
     // after the source's last out-edge, or as its first
     if (source->out_last != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_edge(_graph,
+        d_internal_graph_edge(_graph,
                               source->out_last)->out_next = _edge;
     }
     else
@@ -700,7 +700,7 @@ d_graph_internal_link_edge(
     // after the target's last in-edge, or as its first
     if (target->in_last != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_edge(_graph,
+        d_internal_graph_edge(_graph,
                               target->in_last)->in_next = _edge;
     }
     else
@@ -722,22 +722,22 @@ d_graph_internal_link_edge(
  */
 static
 void
-d_graph_internal_unlink_edge(
+d_internal_graph_unlink_edge(
     struct dj_graph* _graph,
     uint32_t         _edge
 )
 {
-    struct dj_graph_edge_slot*   edge   = d_graph_internal_edge(_graph,
+    struct dj_graph_edge_slot*   edge   = d_internal_graph_edge(_graph,
                                                                 _edge);
-    struct dj_graph_vertex_slot* source = d_graph_internal_vertex(_graph,
+    struct dj_graph_vertex_slot* source = d_internal_graph_vertex(_graph,
                                                                   edge->source);
-    struct dj_graph_vertex_slot* target = d_graph_internal_vertex(_graph,
+    struct dj_graph_vertex_slot* target = d_internal_graph_vertex(_graph,
                                                                   edge->target);
 
     // its neighbours in the out-list close the gap
     if (edge->out_prev != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_edge(_graph,
+        d_internal_graph_edge(_graph,
                               edge->out_prev)->out_next = edge->out_next;
     }
     else
@@ -747,7 +747,7 @@ d_graph_internal_unlink_edge(
 
     if (edge->out_next != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_edge(_graph,
+        d_internal_graph_edge(_graph,
                               edge->out_next)->out_prev = edge->out_prev;
     }
     else
@@ -760,7 +760,7 @@ d_graph_internal_unlink_edge(
     // its neighbours in the in-list close the gap
     if (edge->in_prev != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_edge(_graph,
+        d_internal_graph_edge(_graph,
                               edge->in_prev)->in_next = edge->in_next;
     }
     else
@@ -770,7 +770,7 @@ d_graph_internal_unlink_edge(
 
     if (edge->in_next != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_edge(_graph,
+        d_internal_graph_edge(_graph,
                               edge->in_next)->in_prev = edge->in_prev;
     }
     else
@@ -791,18 +791,18 @@ d_graph_internal_unlink_edge(
  */
 static
 void
-d_graph_internal_destroy_edge(
+d_internal_graph_destroy_edge(
     struct dj_graph* _graph,
     uint32_t         _edge
 )
 {
-    d_graph_internal_drop(&_graph->edges,
+    d_internal_graph_drop(&_graph->edges,
                           _edge,
                           _graph->options.edge_drop,
                           _graph->options.context);
-    d_graph_internal_unlink_edge(_graph,
+    d_internal_graph_unlink_edge(_graph,
                                  _edge);
-    d_graph_internal_pool_release(&_graph->edges,
+    d_internal_graph_pool_release(&_graph->edges,
                                   _edge);
 
     return;
@@ -820,7 +820,7 @@ d_graph_internal_destroy_edge(
  */
 static
 uint32_t
-d_graph_internal_next_epoch(
+d_internal_graph_next_epoch(
     struct dj_graph* _graph
 )
 {
@@ -831,7 +831,7 @@ d_graph_internal_next_epoch(
     {
         for (uint32_t index = 0u; index < _graph->vertices.bound; ++index)
         {
-            d_graph_internal_vertex(_graph,
+            d_internal_graph_vertex(_graph,
                                     index)->mark = 0u;
         }
 
@@ -860,7 +860,7 @@ d_graph_internal_next_epoch(
  */
 static
 dj_container_status_t
-d_graph_internal_reaches(
+d_internal_graph_reaches(
     struct dj_graph* _graph,
     uint32_t         _from,
     uint32_t         _to,
@@ -890,12 +890,12 @@ d_graph_internal_reaches(
         _graph->stack_room = _graph->vertices.bound;
     }
 
-    const uint32_t epoch = d_graph_internal_next_epoch(_graph);
-    const uint32_t walk  = d_graph_internal_walk_of(_graph,
+    const uint32_t epoch = d_internal_graph_next_epoch(_graph);
+    const uint32_t walk  = d_internal_graph_walk_of(_graph,
                                                     D_INTERNAL_GRAPH_WALK_OUT);
     uint32_t       depth = 1u;
 
-    d_graph_internal_vertex(_graph,
+    d_internal_graph_vertex(_graph,
                             _from)->mark = epoch;
     _graph->stack[0] = _from;
 
@@ -905,13 +905,14 @@ d_graph_internal_reaches(
         depth -= 1u;
 
         const uint32_t vertex = _graph->stack[depth];
-        struct dj_graph_cursor cursor = d_graph_internal_cursor_begin(_graph,
+        struct dj_graph_cursor cursor = d_internal_graph_cursor_begin(_graph,
                                                                       vertex,
                                                                       walk);
 
         // each edge it has, but the one left out
-        for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
-             d_graph_internal_cursor_next(_graph,
+        for (;
+             cursor.edge != D_INTERNAL_GRAPH_NIL;
+             d_internal_graph_cursor_next(_graph,
                                           vertex,
                                           walk,
                                           &cursor))
@@ -921,7 +922,7 @@ d_graph_internal_reaches(
                 continue;
             }
 
-            const uint32_t other = d_graph_internal_other(_graph,
+            const uint32_t other = d_internal_graph_other(_graph,
                                                           cursor.edge,
                                                           vertex);
 
@@ -931,7 +932,7 @@ d_graph_internal_reaches(
                 return d_container_status_of(D_CONTAINER_STATUS_OK);
             }
 
-            struct dj_graph_vertex_slot* slot = d_graph_internal_vertex(_graph,
+            struct dj_graph_vertex_slot* slot = d_internal_graph_vertex(_graph,
                                                                         other);
 
             // a vertex not yet reached goes on the stack, once
@@ -969,7 +970,7 @@ d_graph_internal_reaches(
  */
 static
 uint32_t
-d_graph_internal_between(
+d_internal_graph_between(
     const struct dj_graph* _graph,
     uint32_t               _from,
     uint32_t               _to,
@@ -978,9 +979,9 @@ d_graph_internal_between(
     uint32_t*              _first
 )
 {
-    const struct dj_graph_vertex_slot* from = d_graph_internal_vertex(_graph,
+    const struct dj_graph_vertex_slot* from = d_internal_graph_vertex(_graph,
                                                                       _from);
-    const struct dj_graph_vertex_slot* to   = d_graph_internal_vertex(_graph,
+    const struct dj_graph_vertex_slot* to   = d_internal_graph_vertex(_graph,
                                                                       _to);
     const bool directed = ((_graph->options.flags &
                             D_GRAPH_FLAG_UNDIRECTED) == 0u);
@@ -1006,19 +1007,20 @@ d_graph_internal_between(
         sought = _from;
     }
 
-    struct dj_graph_cursor cursor = d_graph_internal_cursor_begin(_graph,
+    struct dj_graph_cursor cursor = d_internal_graph_cursor_begin(_graph,
                                                                   walked,
                                                                   walk);
 
     // each edge of the list walked that leads to the vertex sought
-    for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
-         d_graph_internal_cursor_next(_graph,
+    for (;
+         cursor.edge != D_INTERNAL_GRAPH_NIL;
+         d_internal_graph_cursor_next(_graph,
                                       walked,
                                       walk,
                                       &cursor))
     {
         if ( (cursor.edge == _ignored) ||
-             (d_graph_internal_other(_graph,
+             (d_internal_graph_other(_graph,
                                      cursor.edge,
                                      walked) != sought) )
         {
@@ -1058,7 +1060,7 @@ d_graph_internal_between(
  */
 static
 dj_container_status_t
-d_graph_internal_check_edge(
+d_internal_graph_check_edge(
     struct dj_graph* _graph,
     uint32_t         _from,
     uint32_t         _to,
@@ -1085,7 +1087,7 @@ d_graph_internal_check_edge(
 
     // a simple graph has one edge between two vertices, each way if directed
     if ( ((flags & D_GRAPH_FLAG_PARALLEL) == 0u) &&
-         (d_graph_internal_between(_graph,
+         (d_internal_graph_between(_graph,
                                    _from,
                                    _to,
                                    _ignored,
@@ -1100,7 +1102,7 @@ d_graph_internal_check_edge(
     {
         const bool directed = ((flags & D_GRAPH_FLAG_UNDIRECTED) == 0u);
         const dj_container_status_t reached =
-            d_graph_internal_reaches(_graph,
+            d_internal_graph_reaches(_graph,
                                      directed ? _to : _from,
                                      directed ? _from : _to,
                                      _ignored);
@@ -1125,20 +1127,20 @@ d_graph_internal_check_edge(
  * @param[in] _graph   the graph.
  * @param[in] _vertex  the vertex's slot.
  * @param[in] _edge    the edge's slot, which a live edge holds.
- * @param[in] _walk    the walk, as d_graph_internal_walk_of gives it.
+ * @param[in] _walk    the walk, as d_internal_graph_walk_of gives it.
  * @return `true` if the edge leaves the vertex (a walk out), enters it (a
  *         walk in), or either (a walk of both).
  */
 static
 bool
-d_graph_internal_in_walk(
+d_internal_graph_in_walk(
     const struct dj_graph* _graph,
     uint32_t               _vertex,
     uint32_t               _edge,
     uint32_t               _walk
 )
 {
-    const struct dj_graph_edge_slot* edge = d_graph_internal_edge(_graph,
+    const struct dj_graph_edge_slot* edge = d_internal_graph_edge(_graph,
                                                                   _edge);
 
     // a walk out gives what leaves the vertex, a walk in what enters it
@@ -1162,19 +1164,19 @@ d_graph_internal_in_walk(
  * @param[in] _graph   the graph.
  * @param[in] _vertex  the vertex's slot.
  * @param[in] _edge    the current edge's slot, one the walk gives.
- * @param[in] _walk    the walk, as d_graph_internal_walk_of gives it.
+ * @param[in] _walk    the walk, as d_internal_graph_walk_of gives it.
  * @return the next edge's slot, or D_INTERNAL_GRAPH_NIL at the walk's end.
  */
 static
 uint32_t
-d_graph_internal_step(
+d_internal_graph_step(
     const struct dj_graph* _graph,
     uint32_t               _vertex,
     uint32_t               _edge,
     uint32_t               _walk
 )
 {
-    const struct dj_graph_edge_slot* edge   = d_graph_internal_edge(_graph,
+    const struct dj_graph_edge_slot* edge   = d_internal_graph_edge(_graph,
                                                                     _edge);
     struct dj_graph_cursor           cursor = { _edge,
                                                 D_INTERNAL_GRAPH_WALK_OUT };
@@ -1187,7 +1189,7 @@ d_graph_internal_step(
         cursor.list = D_INTERNAL_GRAPH_WALK_IN;
     }
 
-    d_graph_internal_cursor_next(_graph,
+    d_internal_graph_cursor_next(_graph,
                                  _vertex,
                                  _walk,
                                  &cursor);
@@ -1209,7 +1211,7 @@ d_graph_internal_step(
  */
 static
 dj_container_status_t
-d_graph_internal_walk_first(
+d_internal_graph_walk_first(
     const struct dj_graph*    _graph,
     struct dj_graph_vertex_id _vertex,
     uint32_t                  _walk,
@@ -1230,7 +1232,7 @@ d_graph_internal_walk_first(
     }
 
     // a walk starts at a live vertex
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
@@ -1238,9 +1240,9 @@ d_graph_internal_walk_first(
     }
 
     const struct dj_graph_cursor cursor =
-        d_graph_internal_cursor_begin(_graph,
+        d_internal_graph_cursor_begin(_graph,
                                       _vertex.index,
-                                      d_graph_internal_walk_of(_graph,
+                                      d_internal_graph_walk_of(_graph,
                                                                _walk));
 
     // a vertex with no such edge
@@ -1249,7 +1251,7 @@ d_graph_internal_walk_first(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      cursor.edge);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -1271,7 +1273,7 @@ d_graph_internal_walk_first(
  */
 static
 dj_container_status_t
-d_graph_internal_walk_next(
+d_internal_graph_walk_next(
     const struct dj_graph*    _graph,
     struct dj_graph_vertex_id _vertex,
     struct dj_graph_edge_id   _edge,
@@ -1293,21 +1295,21 @@ d_graph_internal_walk_next(
     }
 
     // the cursor is a live vertex and a live edge
-    if ( (!d_graph_internal_live(&_graph->vertices,
+    if ( (!d_internal_graph_live(&_graph->vertices,
                                  _vertex.index,
                                  _vertex.generation)) ||
-         (!d_graph_internal_live(&_graph->edges,
+         (!d_internal_graph_live(&_graph->edges,
                                  _edge.index,
                                  _edge.generation)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    const uint32_t walk = d_graph_internal_walk_of(_graph,
+    const uint32_t walk = d_internal_graph_walk_of(_graph,
                                                    _walk);
 
     // the edge must be one the walk gives
-    if (!d_graph_internal_in_walk(_graph,
+    if (!d_internal_graph_in_walk(_graph,
                                   _vertex.index,
                                   _edge.index,
                                   walk))
@@ -1315,7 +1317,7 @@ d_graph_internal_walk_next(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    const uint32_t next = d_graph_internal_step(_graph,
+    const uint32_t next = d_internal_graph_step(_graph,
                                                 _vertex.index,
                                                 _edge.index,
                                                 walk);
@@ -1326,7 +1328,7 @@ d_graph_internal_walk_next(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      next);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -1421,10 +1423,10 @@ d_graph_new(
     graph->stack      = NULL;
     graph->stack_room = 0u;
     graph->epoch      = 0u;
-    d_graph_internal_pool_init(&graph->vertices,
+    d_internal_graph_pool_init(&graph->vertices,
                                sizeof(struct dj_graph_vertex_slot),
                                _options->vertex_size);
-    d_graph_internal_pool_init(&graph->edges,
+    d_internal_graph_pool_init(&graph->edges,
                                sizeof(struct dj_graph_edge_slot),
                                _options->edge_size);
     *_out = graph;
@@ -1467,20 +1469,20 @@ d_graph_new_copy(
         return status;
     }
 
-    status = d_graph_internal_pool_copy(&graph->vertices,
+    status = d_internal_graph_pool_copy(&graph->vertices,
                                         &_source->vertices);
 
     // the edges' slots, once the vertices' are there
     if (d_container_ok(status))
     {
-        status = d_graph_internal_pool_copy(&graph->edges,
+        status = d_internal_graph_pool_copy(&graph->edges,
                                             &_source->edges);
     }
 
     // the vertices' payloads, once both pools have room
     if (d_container_ok(status))
     {
-        status = d_graph_internal_copy_payloads(&graph->vertices,
+        status = d_internal_graph_copy_payloads(&graph->vertices,
                                                 &_source->vertices,
                                                 _source->options.vertex_copy,
                                                 _source->options.vertex_drop,
@@ -1490,12 +1492,12 @@ d_graph_new_copy(
     // no payload copied yet, or the hook dropped the ones it had
     if (d_container_failed(status))
     {
-        d_graph_internal_destroy(graph);
+        d_internal_graph_destroy(graph);
 
         return status;
     }
 
-    status = d_graph_internal_copy_payloads(&graph->edges,
+    status = d_internal_graph_copy_payloads(&graph->edges,
                                             &_source->edges,
                                             _source->options.edge_copy,
                                             _source->options.edge_drop,
@@ -1508,15 +1510,15 @@ d_graph_new_copy(
 
         while (index != D_INTERNAL_GRAPH_NIL)
         {
-            d_graph_internal_drop(&graph->vertices,
+            d_internal_graph_drop(&graph->vertices,
                                   index,
                                   graph->options.vertex_drop,
                                   graph->options.context);
-            index = d_graph_internal_slot(&graph->vertices,
+            index = d_internal_graph_slot(&graph->vertices,
                                           index)->next;
         }
 
-        d_graph_internal_destroy(graph);
+        d_internal_graph_destroy(graph);
 
         return status;
     }
@@ -1524,7 +1526,7 @@ d_graph_new_copy(
     // the copy's searches count their epochs from the start
     for (uint32_t index = 0u; index < graph->vertices.bound; ++index)
     {
-        d_graph_internal_vertex(graph,
+        d_internal_graph_vertex(graph,
                                 index)->mark = 0u;
     }
 
@@ -1560,25 +1562,25 @@ d_graph_reserve(
     }
 
     dj_container_status_t status =
-        d_graph_internal_pool_room(&_graph->vertices,
+        d_internal_graph_pool_room(&_graph->vertices,
                                    (uint32_t)_vertices);
 
     // each step only once the one before has its room
     if (d_container_ok(status))
     {
-        status = d_graph_internal_pool_blocks(&_graph->vertices,
+        status = d_internal_graph_pool_blocks(&_graph->vertices,
                                               (uint32_t)_vertices);
     }
 
     if (d_container_ok(status))
     {
-        status = d_graph_internal_pool_room(&_graph->edges,
+        status = d_internal_graph_pool_room(&_graph->edges,
                                             (uint32_t)_edges);
     }
 
     if (d_container_ok(status))
     {
-        status = d_graph_internal_pool_blocks(&_graph->edges,
+        status = d_internal_graph_pool_blocks(&_graph->edges,
                                               (uint32_t)_edges);
     }
 
@@ -1602,18 +1604,18 @@ d_graph_clear(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    d_graph_internal_drop_all(_graph);
+    d_internal_graph_drop_all(_graph);
 
     // each edge's slot, then each vertex's, from the front of its list
     while (_graph->edges.first != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_pool_release(&_graph->edges,
+        d_internal_graph_pool_release(&_graph->edges,
                                       _graph->edges.first);
     }
 
     while (_graph->vertices.first != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_pool_release(&_graph->vertices,
+        d_internal_graph_pool_release(&_graph->vertices,
                                       _graph->vertices.first);
     }
 
@@ -1636,8 +1638,8 @@ d_graph_free(
         return;
     }
 
-    d_graph_internal_drop_all(_graph);
-    d_graph_internal_destroy(_graph);
+    d_internal_graph_drop_all(_graph);
+    d_internal_graph_destroy(_graph);
 
     return;
 }
@@ -1805,7 +1807,7 @@ d_graph_add_vertex(
 
     uint32_t                    index  = D_INTERNAL_GRAPH_NIL;
     const dj_container_status_t status =
-        d_graph_internal_pool_acquire(&_graph->vertices,
+        d_internal_graph_pool_acquire(&_graph->vertices,
                                       &index);
 
     // no slot, no vertex
@@ -1814,12 +1816,12 @@ d_graph_add_vertex(
         return status;
     }
 
-    d_graph_internal_vertex_init(_graph,
+    d_internal_graph_vertex_init(_graph,
                                  index);
-    d_graph_internal_fill(&_graph->vertices,
+    d_internal_graph_fill(&_graph->vertices,
                           index,
                           _payload);
-    *_out = d_graph_internal_vertex_id(_graph,
+    *_out = d_internal_graph_vertex_id(_graph,
                                        index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -1844,7 +1846,7 @@ d_graph_remove_vertex(
     }
 
     // removing what is not there changes nothing
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
@@ -1852,27 +1854,27 @@ d_graph_remove_vertex(
     }
 
     const struct dj_graph_vertex_slot* slot =
-        d_graph_internal_vertex(_graph,
+        d_internal_graph_vertex(_graph,
                                 _vertex.index);
 
     // each edge leaving it, then each edge entering it
     while (slot->out_first != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_destroy_edge(_graph,
+        d_internal_graph_destroy_edge(_graph,
                                       slot->out_first);
     }
 
     while (slot->in_first != D_INTERNAL_GRAPH_NIL)
     {
-        d_graph_internal_destroy_edge(_graph,
+        d_internal_graph_destroy_edge(_graph,
                                       slot->in_first);
     }
 
-    d_graph_internal_drop(&_graph->vertices,
+    d_internal_graph_drop(&_graph->vertices,
                           _vertex.index,
                           _graph->options.vertex_drop,
                           _graph->options.context);
-    d_graph_internal_pool_release(&_graph->vertices,
+    d_internal_graph_pool_release(&_graph->vertices,
                                   _vertex.index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -1894,7 +1896,7 @@ d_graph_contains_vertex(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_container_status_of(d_graph_internal_live(&_graph->vertices,
+    return d_container_status_of(d_internal_graph_live(&_graph->vertices,
                                                        _vertex.index,
                                                        _vertex.generation)
                                      ? D_CONTAINER_STATUS_OK
@@ -1935,13 +1937,13 @@ d_graph_vertex_of_index(
     const uint32_t index = (uint32_t)_index;
 
     // a slot no vertex holds now
-    if (d_graph_internal_slot(&_graph->vertices,
+    if (d_internal_graph_slot(&_graph->vertices,
                               index)->state != D_INTERNAL_GRAPH_SLOT_LIVE)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    *_out = d_graph_internal_vertex_id(_graph,
+    *_out = d_internal_graph_vertex_id(_graph,
                                        index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -1972,7 +1974,7 @@ d_graph_vertex_data(
     }
 
     // only a live vertex has a payload
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
@@ -1982,7 +1984,7 @@ d_graph_vertex_data(
     // a vertex without a payload gives NULL
     if (_graph->vertices.payload_size != 0u)
     {
-        *_out = d_graph_internal_payload(&_graph->vertices,
+        *_out = d_internal_graph_payload(&_graph->vertices,
                                          _vertex.index);
     }
 
@@ -2014,7 +2016,7 @@ d_graph_vertex_data_const(
     }
 
     // only a live vertex has a payload
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
@@ -2024,7 +2026,7 @@ d_graph_vertex_data_const(
     // a vertex without a payload gives NULL
     if (_graph->vertices.payload_size != 0u)
     {
-        *_out = d_graph_internal_payload(&_graph->vertices,
+        *_out = d_internal_graph_payload(&_graph->vertices,
                                          _vertex.index);
     }
 
@@ -2051,7 +2053,7 @@ d_graph_vertex_get(
     }
 
     // only a live vertex has a payload
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
@@ -2062,7 +2064,7 @@ d_graph_vertex_get(
     if (_graph->vertices.payload_size != 0u)
     {
         memcpy(_destination,
-               d_graph_internal_payload(&_graph->vertices,
+               d_internal_graph_payload(&_graph->vertices,
                                         _vertex.index),
                _graph->vertices.payload_size);
     }
@@ -2089,18 +2091,18 @@ d_graph_vertex_set(
     }
 
     // only a live vertex has a payload to replace
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    d_graph_internal_drop(&_graph->vertices,
+    d_internal_graph_drop(&_graph->vertices,
                           _vertex.index,
                           _graph->options.vertex_drop,
                           _graph->options.context);
-    d_graph_internal_fill(&_graph->vertices,
+    d_internal_graph_fill(&_graph->vertices,
                           _vertex.index,
                           _source);
 
@@ -2133,7 +2135,7 @@ d_graph_out_degree(
     }
 
     // only a live vertex has a degree
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
@@ -2141,7 +2143,7 @@ d_graph_out_degree(
     }
 
     const struct dj_graph_vertex_slot* slot =
-        d_graph_internal_vertex(_graph,
+        d_internal_graph_vertex(_graph,
                                 _vertex.index);
 
     *_out = ((_graph->options.flags & D_GRAPH_FLAG_UNDIRECTED) != 0u)
@@ -2176,7 +2178,7 @@ d_graph_in_degree(
     }
 
     // only a live vertex has a degree
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
@@ -2184,7 +2186,7 @@ d_graph_in_degree(
     }
 
     const struct dj_graph_vertex_slot* slot =
-        d_graph_internal_vertex(_graph,
+        d_internal_graph_vertex(_graph,
                                 _vertex.index);
 
     *_out = ((_graph->options.flags & D_GRAPH_FLAG_UNDIRECTED) != 0u)
@@ -2220,7 +2222,7 @@ d_graph_degree(
     }
 
     // only a live vertex has a degree
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
@@ -2228,7 +2230,7 @@ d_graph_degree(
     }
 
     const struct dj_graph_vertex_slot* slot =
-        d_graph_internal_vertex(_graph,
+        d_internal_graph_vertex(_graph,
                                 _vertex.index);
 
     *_out = (size_t)slot->out_count + (size_t)slot->in_count;
@@ -2267,10 +2269,10 @@ d_graph_find_vertex(
     // each vertex in turn, until the test accepts one
     while (index != D_INTERNAL_GRAPH_NIL)
     {
-        const struct dj_graph_vertex_id id = d_graph_internal_vertex_id(_graph,
+        const struct dj_graph_vertex_id id = d_internal_graph_vertex_id(_graph,
                                                                         index);
         const void* payload = (_graph->vertices.payload_size != 0u)
-                                  ? d_graph_internal_payload(&_graph->vertices,
+                                  ? d_internal_graph_payload(&_graph->vertices,
                                                              index)
                                   : NULL;
 
@@ -2284,7 +2286,7 @@ d_graph_find_vertex(
             return d_container_status_of(D_CONTAINER_STATUS_OK);
         }
 
-        index = d_graph_internal_slot(&_graph->vertices,
+        index = d_internal_graph_slot(&_graph->vertices,
                                       index)->next;
     }
 
@@ -2325,10 +2327,10 @@ d_graph_add_edge(
     }
 
     // both endpoints must be live vertices of this graph
-    if ( (!d_graph_internal_live(&_graph->vertices,
+    if ( (!d_internal_graph_live(&_graph->vertices,
                                  _from.index,
                                  _from.generation)) ||
-         (!d_graph_internal_live(&_graph->vertices,
+         (!d_internal_graph_live(&_graph->vertices,
                                  _to.index,
                                  _to.generation)) )
     {
@@ -2336,7 +2338,7 @@ d_graph_add_edge(
     }
 
     dj_container_status_t status =
-        d_graph_internal_check_edge(_graph,
+        d_internal_graph_check_edge(_graph,
                                     _from.index,
                                     _to.index,
                                     D_INTERNAL_GRAPH_NIL);
@@ -2349,7 +2351,7 @@ d_graph_add_edge(
 
     uint32_t index = D_INTERNAL_GRAPH_NIL;
 
-    status = d_graph_internal_pool_acquire(&_graph->edges,
+    status = d_internal_graph_pool_acquire(&_graph->edges,
                                            &index);
 
     // no slot, no edge
@@ -2358,17 +2360,17 @@ d_graph_add_edge(
         return status;
     }
 
-    struct dj_graph_edge_slot* edge = d_graph_internal_edge(_graph,
+    struct dj_graph_edge_slot* edge = d_internal_graph_edge(_graph,
                                                             index);
 
     edge->source = _from.index;
     edge->target = _to.index;
-    d_graph_internal_link_edge(_graph,
+    d_internal_graph_link_edge(_graph,
                                index);
-    d_graph_internal_fill(&_graph->edges,
+    d_internal_graph_fill(&_graph->edges,
                           index,
                           _payload);
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -2391,14 +2393,14 @@ d_graph_remove_edge(
     }
 
     // removing what is not there changes nothing
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    d_graph_internal_destroy_edge(_graph,
+    d_internal_graph_destroy_edge(_graph,
                                   _edge.index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -2420,7 +2422,7 @@ d_graph_contains_edge(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_container_status_of(d_graph_internal_live(&_graph->edges,
+    return d_container_status_of(d_internal_graph_live(&_graph->edges,
                                                        _edge.index,
                                                        _edge.generation)
                                      ? D_CONTAINER_STATUS_OK
@@ -2460,13 +2462,13 @@ d_graph_edge_of_index(
     const uint32_t index = (uint32_t)_index;
 
     // a slot no edge holds now
-    if (d_graph_internal_slot(&_graph->edges,
+    if (d_internal_graph_slot(&_graph->edges,
                               index)->state != D_INTERNAL_GRAPH_SLOT_LIVE)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -2502,26 +2504,26 @@ d_graph_edge_endpoints(
     }
 
     // only a live edge has endpoints
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    const struct dj_graph_edge_slot* edge = d_graph_internal_edge(_graph,
+    const struct dj_graph_edge_slot* edge = d_internal_graph_edge(_graph,
                                                                   _edge.index);
 
     // each endpoint asked for
     if (_from)
     {
-        *_from = d_graph_internal_vertex_id(_graph,
+        *_from = d_internal_graph_vertex_id(_graph,
                                             edge->source);
     }
 
     if (_to)
     {
-        *_to = d_graph_internal_vertex_id(_graph,
+        *_to = d_internal_graph_vertex_id(_graph,
                                           edge->target);
     }
 
@@ -2555,18 +2557,18 @@ d_graph_edge_opposite(
     }
 
     // only a live edge has endpoints
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    const struct dj_graph_edge_slot* edge = d_graph_internal_edge(_graph,
+    const struct dj_graph_edge_slot* edge = d_internal_graph_edge(_graph,
                                                                   _edge.index);
 
     // the vertex given must be one of its live endpoints
-    if ( (!d_graph_internal_live(&_graph->vertices,
+    if ( (!d_internal_graph_live(&_graph->vertices,
                                  _vertex.index,
                                  _vertex.generation)) ||
          ( (edge->source != _vertex.index) &&
@@ -2575,8 +2577,8 @@ d_graph_edge_opposite(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    *_out = d_graph_internal_vertex_id(_graph,
-                                       d_graph_internal_other(_graph,
+    *_out = d_internal_graph_vertex_id(_graph,
+                                       d_internal_graph_other(_graph,
                                                               _edge.index,
                                                               _vertex.index));
 
@@ -2608,7 +2610,7 @@ d_graph_edge_data(
     }
 
     // only a live edge has a payload
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
@@ -2618,7 +2620,7 @@ d_graph_edge_data(
     // an edge without a payload gives NULL
     if (_graph->edges.payload_size != 0u)
     {
-        *_out = d_graph_internal_payload(&_graph->edges,
+        *_out = d_internal_graph_payload(&_graph->edges,
                                          _edge.index);
     }
 
@@ -2650,7 +2652,7 @@ d_graph_edge_data_const(
     }
 
     // only a live edge has a payload
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
@@ -2660,7 +2662,7 @@ d_graph_edge_data_const(
     // an edge without a payload gives NULL
     if (_graph->edges.payload_size != 0u)
     {
-        *_out = d_graph_internal_payload(&_graph->edges,
+        *_out = d_internal_graph_payload(&_graph->edges,
                                          _edge.index);
     }
 
@@ -2687,7 +2689,7 @@ d_graph_edge_get(
     }
 
     // only a live edge has a payload
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
@@ -2698,7 +2700,7 @@ d_graph_edge_get(
     if (_graph->edges.payload_size != 0u)
     {
         memcpy(_destination,
-               d_graph_internal_payload(&_graph->edges,
+               d_internal_graph_payload(&_graph->edges,
                                         _edge.index),
                _graph->edges.payload_size);
     }
@@ -2724,18 +2726,18 @@ d_graph_edge_set(
     }
 
     // only a live edge has a payload to replace
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    d_graph_internal_drop(&_graph->edges,
+    d_internal_graph_drop(&_graph->edges,
                           _edge.index,
                           _graph->options.edge_drop,
                           _graph->options.context);
-    d_graph_internal_fill(&_graph->edges,
+    d_internal_graph_fill(&_graph->edges,
                           _edge.index,
                           _source);
 
@@ -2744,7 +2746,7 @@ d_graph_edge_set(
 
 /*
 d_graph_find_edge
-  d_graph_internal_between, stopped at the first edge it meets.
+  d_internal_graph_between, stopped at the first edge it meets.
 */
 dj_container_status_t
 d_graph_find_edge(
@@ -2768,10 +2770,10 @@ d_graph_find_edge(
     }
 
     // no edge joins what is not there
-    if ( (!d_graph_internal_live(&_graph->vertices,
+    if ( (!d_internal_graph_live(&_graph->vertices,
                                  _from.index,
                                  _from.generation)) ||
-         (!d_graph_internal_live(&_graph->vertices,
+         (!d_internal_graph_live(&_graph->vertices,
                                  _to.index,
                                  _to.generation)) )
     {
@@ -2781,7 +2783,7 @@ d_graph_find_edge(
     uint32_t first = D_INTERNAL_GRAPH_NIL;
 
     // none joins them that way
-    if (d_graph_internal_between(_graph,
+    if (d_internal_graph_between(_graph,
                                  _from.index,
                                  _to.index,
                                  D_INTERNAL_GRAPH_NIL,
@@ -2791,7 +2793,7 @@ d_graph_find_edge(
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      first);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -2818,7 +2820,7 @@ d_graph_has_edge(
 
 /*
 d_graph_count_edges
-  d_graph_internal_between, walked to the end of its list.
+  d_internal_graph_between, walked to the end of its list.
 */
 dj_container_status_t
 d_graph_count_edges(
@@ -2842,10 +2844,10 @@ d_graph_count_edges(
     }
 
     // no edge joins what is not there
-    if ( (!d_graph_internal_live(&_graph->vertices,
+    if ( (!d_internal_graph_live(&_graph->vertices,
                                  _from.index,
                                  _from.generation)) ||
-         (!d_graph_internal_live(&_graph->vertices,
+         (!d_internal_graph_live(&_graph->vertices,
                                  _to.index,
                                  _to.generation)) )
     {
@@ -2854,7 +2856,7 @@ d_graph_count_edges(
 
     uint32_t first = D_INTERNAL_GRAPH_NIL;
 
-    *_out = (size_t)d_graph_internal_between(_graph,
+    *_out = (size_t)d_internal_graph_between(_graph,
                                              _from.index,
                                              _to.index,
                                              D_INTERNAL_GRAPH_NIL,
@@ -2893,31 +2895,32 @@ d_graph_find_out_edge(
     }
 
     // a vertex that is not there has no edges
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _from.index,
                                _from.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    const uint32_t walk = d_graph_internal_walk_of(_graph,
+    const uint32_t walk = d_internal_graph_walk_of(_graph,
                                                    D_INTERNAL_GRAPH_WALK_OUT);
-    struct dj_graph_cursor cursor = d_graph_internal_cursor_begin(_graph,
+    struct dj_graph_cursor cursor = d_internal_graph_cursor_begin(_graph,
                                                                   _from.index,
                                                                   walk);
 
     // each edge leaving it, until the test accepts one
-    for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
-         d_graph_internal_cursor_next(_graph,
+    for (;
+         cursor.edge != D_INTERNAL_GRAPH_NIL;
+         d_internal_graph_cursor_next(_graph,
                                       _from.index,
                                       walk,
                                       &cursor))
     {
         const struct dj_graph_edge_id id =
-            d_graph_internal_edge_id(_graph,
+            d_internal_graph_edge_id(_graph,
                                      cursor.edge);
         const void* payload = (_graph->edges.payload_size != 0u)
-                                  ? d_graph_internal_payload(&_graph->edges,
+                                  ? d_internal_graph_payload(&_graph->edges,
                                                              cursor.edge)
                                   : NULL;
 
@@ -2956,20 +2959,20 @@ d_graph_reconnect_edge(
     }
 
     // a live edge, and live vertices to move it to
-    if ( (!d_graph_internal_live(&_graph->edges,
+    if ( (!d_internal_graph_live(&_graph->edges,
                                  _edge.index,
                                  _edge.generation))  ||
-         (!d_graph_internal_live(&_graph->vertices,
+         (!d_internal_graph_live(&_graph->vertices,
                                  _from.index,
                                  _from.generation))  ||
-         (!d_graph_internal_live(&_graph->vertices,
+         (!d_internal_graph_live(&_graph->vertices,
                                  _to.index,
                                  _to.generation)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    struct dj_graph_edge_slot* edge = d_graph_internal_edge(_graph,
+    struct dj_graph_edge_slot* edge = d_internal_graph_edge(_graph,
                                                             _edge.index);
 
     // given its own endpoints, in its own order, it stays as it is
@@ -2980,7 +2983,7 @@ d_graph_reconnect_edge(
     }
 
     const dj_container_status_t status =
-        d_graph_internal_check_edge(_graph,
+        d_internal_graph_check_edge(_graph,
                                     _from.index,
                                     _to.index,
                                     _edge.index);
@@ -2991,11 +2994,11 @@ d_graph_reconnect_edge(
         return status;
     }
 
-    d_graph_internal_unlink_edge(_graph,
+    d_internal_graph_unlink_edge(_graph,
                                  _edge.index);
     edge->source = _from.index;
     edge->target = _to.index;
-    d_graph_internal_link_edge(_graph,
+    d_internal_graph_link_edge(_graph,
                                _edge.index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3019,7 +3022,7 @@ d_graph_reverse_edge(
     }
 
     // a live edge to turn
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
@@ -3032,14 +3035,14 @@ d_graph_reverse_edge(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
-    const struct dj_graph_edge_slot* edge = d_graph_internal_edge(_graph,
+    const struct dj_graph_edge_slot* edge = d_internal_graph_edge(_graph,
                                                                   _edge.index);
 
     return d_graph_reconnect_edge(_graph,
                                   _edge,
-                                  d_graph_internal_vertex_id(_graph,
+                                  d_internal_graph_vertex_id(_graph,
                                                              edge->target),
-                                  d_graph_internal_vertex_id(_graph,
+                                  d_internal_graph_vertex_id(_graph,
                                                              edge->source));
 }
 
@@ -3077,7 +3080,7 @@ d_graph_vertex_first(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_vertex_id(_graph,
+    *_out = d_internal_graph_vertex_id(_graph,
                                        _graph->vertices.first);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3112,7 +3115,7 @@ d_graph_vertex_last(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_vertex_id(_graph,
+    *_out = d_internal_graph_vertex_id(_graph,
                                        _graph->vertices.last);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3144,14 +3147,14 @@ d_graph_vertex_next(
     }
 
     // the cursor must be a live vertex
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    const uint32_t next = d_graph_internal_slot(&_graph->vertices,
+    const uint32_t next = d_internal_graph_slot(&_graph->vertices,
                                                 _vertex.index)->next;
 
     // the last vertex
@@ -3160,7 +3163,7 @@ d_graph_vertex_next(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_vertex_id(_graph,
+    *_out = d_internal_graph_vertex_id(_graph,
                                        next);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3191,14 +3194,14 @@ d_graph_vertex_prev(
     }
 
     // the cursor must be a live vertex
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _vertex.index,
                                _vertex.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    const uint32_t prev = d_graph_internal_slot(&_graph->vertices,
+    const uint32_t prev = d_internal_graph_slot(&_graph->vertices,
                                                 _vertex.index)->prev;
 
     // the first vertex
@@ -3207,7 +3210,7 @@ d_graph_vertex_prev(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_vertex_id(_graph,
+    *_out = d_internal_graph_vertex_id(_graph,
                                        prev);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3242,7 +3245,7 @@ d_graph_edge_first(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      _graph->edges.first);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3277,7 +3280,7 @@ d_graph_edge_last(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      _graph->edges.last);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3308,14 +3311,14 @@ d_graph_edge_next(
     }
 
     // the cursor must be a live edge
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    const uint32_t next = d_graph_internal_slot(&_graph->edges,
+    const uint32_t next = d_internal_graph_slot(&_graph->edges,
                                                 _edge.index)->next;
 
     // the last edge
@@ -3324,7 +3327,7 @@ d_graph_edge_next(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      next);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3355,14 +3358,14 @@ d_graph_edge_prev(
     }
 
     // the cursor must be a live edge
-    if (!d_graph_internal_live(&_graph->edges,
+    if (!d_internal_graph_live(&_graph->edges,
                                _edge.index,
                                _edge.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    const uint32_t prev = d_graph_internal_slot(&_graph->edges,
+    const uint32_t prev = d_internal_graph_slot(&_graph->edges,
                                                 _edge.index)->prev;
 
     // the first edge
@@ -3371,7 +3374,7 @@ d_graph_edge_prev(
         return d_container_status_of(D_CONTAINER_STATUS_EMPTY);
     }
 
-    *_out = d_graph_internal_edge_id(_graph,
+    *_out = d_internal_graph_edge_id(_graph,
                                      prev);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3384,12 +3387,12 @@ one.
 */
 dj_container_status_t
 d_graph_out_first(
-    const struct dj_graph*     _graph,
-    struct dj_graph_vertex_id  _vertex,
-    struct dj_graph_edge_id*   _out
+    const struct dj_graph*    _graph,
+    struct dj_graph_vertex_id _vertex,
+    struct dj_graph_edge_id*  _out
 )
 {
-    return d_graph_internal_walk_first(_graph,
+    return d_internal_graph_walk_first(_graph,
                                        _vertex,
                                        D_INTERNAL_GRAPH_WALK_OUT,
                                        _out);
@@ -3408,7 +3411,7 @@ d_graph_out_next(
     struct dj_graph_edge_id*  _out
 )
 {
-    return d_graph_internal_walk_next(_graph,
+    return d_internal_graph_walk_next(_graph,
                                       _vertex,
                                       _edge,
                                       D_INTERNAL_GRAPH_WALK_OUT,
@@ -3422,12 +3425,12 @@ one.
 */
 dj_container_status_t
 d_graph_in_first(
-    const struct dj_graph*     _graph,
-    struct dj_graph_vertex_id  _vertex,
-    struct dj_graph_edge_id*   _out
+    const struct dj_graph*    _graph,
+    struct dj_graph_vertex_id _vertex,
+    struct dj_graph_edge_id*  _out
 )
 {
-    return d_graph_internal_walk_first(_graph,
+    return d_internal_graph_walk_first(_graph,
                                        _vertex,
                                        D_INTERNAL_GRAPH_WALK_IN,
                                        _out);
@@ -3445,7 +3448,7 @@ d_graph_in_next(
     struct dj_graph_edge_id*  _out
 )
 {
-    return d_graph_internal_walk_next(_graph,
+    return d_internal_graph_walk_next(_graph,
                                       _vertex,
                                       _edge,
                                       D_INTERNAL_GRAPH_WALK_IN,

@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -594,15 +594,15 @@ typedef void* (*dj_arg_copy_fn)(const void* _context);
 // dj_arg_command_fn
 //   type: a command's parse-complete or final callback.
 typedef int (*dj_arg_command_fn)(struct dj_arg_command* _command,
-                                void*                 _context);
+                                 void*                  _context);
 
 // 3.3.4
 // dj_arg_preparse_fn
 //   type: a command's pre-parse callback, told how many arguments remain
 // after the one that started the command.
 typedef int (*dj_arg_preparse_fn)(struct dj_arg_command* _command,
-                                 size_t                _remaining,
-                                 void*                 _context);
+                                  size_t                 _remaining,
+                                  void*                  _context);
 
 // 3.3.5
 // dj_arg_results_fn
@@ -610,9 +610,9 @@ typedef int (*dj_arg_preparse_fn)(struct dj_arg_command* _command,
 // its multi-option policy; CLI11's callback_t. Reporting D_ARG_ERROR_CONVERSION
 // without a message lets the parser write CLI11's "Could not convert".
 typedef int (*dj_arg_results_fn)(struct dj_arg_option*      _option,
-                                const struct dj_pack_text* _results,
-                                size_t                    _count,
-                                void*                     _context);
+                                 const struct dj_pack_text* _results,
+                                 size_t                     _count,
+                                 void*                      _context);
 
 // 3.3.6
 // dj_arg_each_fn
@@ -622,33 +622,33 @@ typedef int (*dj_arg_results_fn)(struct dj_arg_option*      _option,
 // CLI11's option catches a ValidationError; any other status but D_ARG_OK
 // ends the parse with it, as any other error an each() function throws.
 typedef int (*dj_arg_each_fn)(const struct dj_arg_option* _option,
-                             struct dj_pack_text         _value,
-                             void*                      _context);
+                              struct dj_pack_text         _value,
+                              void*                       _context);
 
 // 3.3.7
 // dj_arg_command_text_fn
 //   type: writes text that belongs to a command - its usage line, footer, or
 // version - into a sink when it is needed rather than when it is defined.
 typedef int (*dj_arg_command_text_fn)(const struct dj_arg_command* _command,
-                                     struct dj_pack_sink          _sink,
-                                     void*                       _context);
+                                      struct dj_pack_sink          _sink,
+                                      void*                        _context);
 
 // 3.3.8
 // dj_arg_option_text_fn
 //   type: writes text that belongs to an option - its type name or its
 // default value - into a sink when help asks for it.
 typedef int (*dj_arg_option_text_fn)(const struct dj_arg_option* _option,
-                                    struct dj_pack_sink         _sink,
-                                    void*                      _context);
+                                     struct dj_pack_sink         _sink,
+                                     void*                       _context);
 
 // 3.3.9
 // dj_arg_failure_fn
 //   type: writes the message a failed parse prints; CLI11's failure_message.
 // d_arg_failure_simple and d_arg_failure_help are the two CLI11 provides.
 typedef int (*dj_arg_failure_fn)(const struct dj_arg_command* _command,
-                                const struct dj_arg_error*   _error,
-                                struct dj_pack_sink          _sink,
-                                void*                       _context);
+                                 const struct dj_arg_error*   _error,
+                                 struct dj_pack_sink          _sink,
+                                 void*                        _context);
 
 // 3.3.10
 // dj_arg_setting_fn
@@ -667,10 +667,10 @@ typedef int (*dj_arg_failure_fn)(const struct dj_arg_command* _command,
 // took, as the option registry's take_option moves it: the parser takes
 // through the further of the two.
 typedef int (*dj_arg_setting_fn)(void*        _ctx,
-                                int          _argc,
-                                char* const* _argv,
-                                int*         _at,
-                                int32_t*     _status);
+                                 int          _argc,
+                                 char* const* _argv,
+                                 int*         _at,
+                                 int32_t*     _status);
 
 // 3.4    The error report
 //------------------------------------------------------------------------------

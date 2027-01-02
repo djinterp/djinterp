@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_tables.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -21,7 +21,7 @@
 #include <stdlib.h>   // bsearch, qsort, strtoul
 #include <string.h>   // memcmp, memcpy, memset, strcmp, strlen
 // djinterp
-#include "./lr_internal.h"  // the generator's state
+#include "./lr_internal.h"                             // the generator's state
 #include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_u64
 
 
@@ -364,7 +364,7 @@ d_internal_actions(
         // the end of input accepts in a start's accepting state
         for (uint32_t k = 0u; k < _build->g.start_count; k++)
         {
-            if ( (a->accept_state[k] == state)                         &&
+            if ( (a->accept_state[k] == state) &&
                  (d_internal_add_action(
                       _build,
                       &_result->actions,
@@ -378,7 +378,7 @@ d_internal_actions(
         }
 
         // LALR(1) and IELR(1) reduce on their lookaheads
-        if ( (_result->lalr != NULL)                                   &&
+        if ( (_result->lalr != NULL) &&
              (d_internal_reductions(_build,
                                     _result->lalr,
                                     state,
@@ -390,7 +390,7 @@ d_internal_actions(
         }
 
         // SLR(1) and LR(0) on FOLLOW or on everything
-        if ( (_result->lalr == NULL)                                   &&
+        if ( (_result->lalr == NULL) &&
              (d_internal_reduce_on(_build,
                                    _result,
                                    state,
@@ -544,14 +544,14 @@ d_internal_conflicts(
             uint32_t end = at;
 
             // the run's end
-            while ( (end < _result->action_index[state + 1u])     &&
+            while ( (end < _result->action_index[state + 1u]) &&
                     (actions[end].terminal == actions[at].terminal) )
             {
                 end++;
             }
 
             // two or more actions on one terminal conflict
-            if ( (end - at >= 2u)                                     &&
+            if ( (end - at >= 2u) &&
                  (d_internal_pairs(_build,
                                    _result,
                                    state,
@@ -1159,36 +1159,67 @@ d_internal_finalize(
     return 0;
 }
 
+// dj_parsegen_internal_lr_declared
+//   struct: a declaration as conflicts are matched to it: the next one on its
+// terminal, D_PARSEGEN_LR_NONE after the last; the handles of the productions
+// it names, D_PARSEGEN_LR_NONE for one it names by its text; and whether a
+// conflict has answered it.
+struct dj_parsegen_internal_lr_declared
+{
+    uint32_t next;
+    uint32_t handle[2];
+    uint32_t answered;
+};
+
 /**
- * @brief Whether a declaration's text names a production: by its canonical
- *        text, or by `\@handle`.
+ * @brief The handle a declaration's text names a production by, `\@handle`.
+ *
+ * @param[in] _text  the declaration's text.
+ * @return the handle, or D_PARSEGEN_LR_NONE for a text that is no handle.
+ */
+static uint32_t
+d_internal_declared_handle(
+    const char* _text
+)
+{
+    // a handle names a production by number
+    if (_text[0] != '@')
+    {
+        return D_PARSEGEN_LR_NONE;
+    }
+
+    char*               end    = NULL;
+    const unsigned long handle = strtoul(_text + 1,
+                                         &end,
+                                         10);
+
+    return ( (end != NULL) &&
+             (*end == '\0') ) ? (uint32_t)handle : D_PARSEGEN_LR_NONE;
+}
+
+/**
+ * @brief Whether a declaration names a production: by its handle, or by its
+ *        canonical text.
  *
  * @param[in] _tables      the tables.
- * @param[in] _text        the declaration's text.
+ * @param[in] _handle      the handle it names, or D_PARSEGEN_LR_NONE.
+ * @param[in] _text        its text.
  * @param[in] _production  the production.
  * @return 1 if it does; 0 otherwise.
  */
 static int
 d_internal_names_production(
     const struct dj_parsegen_tables* _tables,
+    uint32_t                         _handle,
     const char*                      _text,
     uint32_t                         _production
 )
 {
-    // a handle names a production by number
+    // by number
     if (_text[0] == '@')
     {
-        char*               end    = NULL;
-        const unsigned long handle = strtoul(_text + 1,
-                                             &end,
-                                             10);
-
-        return ( (end != NULL)   &&
-                 (*end == '\0')  &&
-                 (_tables->production_handle[_production] ==
-                  (uint32_t)handle) )
-               ? 1
-               : 0;
+        return ( (_handle != D_PARSEGEN_LR_NONE) &&
+                 (_tables->production_handle[_production] == _handle) );
     }
 
     char canonical[D_INTERNAL_LR_MESSAGE] = {0};
@@ -1203,21 +1234,23 @@ d_internal_names_production(
 }
 
 /**
- * @brief Whether a declaration expects a conflict.
+ * @brief Whether a declaration on a conflict's terminal expects the conflict.
  *
  * @param[in] _tables    the tables.
  * @param[in] _grammar   the lowered grammar, whose pool holds the declaration's
  *                       text.
  * @param[in] _expect    the declaration.
+ * @param[in] _declared  the handles it names.
  * @param[in] _conflict  the conflict.
  * @return 1 if it does; 0 otherwise.
  */
 static int
 d_internal_matches(
-    const struct dj_parsegen_tables*   _tables,
-    const struct dj_parsegen_grammar*  _grammar,
-    const struct dj_parsegen_expect*   _expect,
-    const struct dj_parsegen_conflict* _conflict
+    const struct dj_parsegen_tables*               _tables,
+    const struct dj_parsegen_grammar*              _grammar,
+    const struct dj_parsegen_expect*               _expect,
+    const struct dj_parsegen_internal_lr_declared* _declared,
+    const struct dj_parsegen_conflict*             _conflict
 )
 {
     const char* const first  = d_parse_pool_string(&_grammar->pool,
@@ -1225,21 +1258,13 @@ d_internal_matches(
     const char* const second = d_parse_pool_string(&_grammar->pool,
                                                    _expect->second);
 
-    // the terminal must be the conflict's
-    if (strcmp(d_parsegen_tables_symbol_name(_tables,
-                                             _conflict->terminal),
-               d_parse_pool_string(&_grammar->pool,
-                                   _expect->terminal)) != 0)
-    {
-        return 0;
-    }
-
     // a shift conflict matches a declaration with one production
     if (_conflict->second == D_PARSEGEN_LR_NONE)
     {
         return ( (_expect->second == D_PARSE_POOL_NONE)          &&
                  (d_internal_names_production(
                       _tables,
+                      _declared->handle[0],
                       first,
                       _conflict->first))                         );
     }
@@ -1252,40 +1277,165 @@ d_internal_matches(
 
     return ( ( (d_internal_names_production(
                     _tables,
+                    _declared->handle[0],
                     first,
-                    _conflict->first))                            &&
+                    _conflict->first)) &&
                (d_internal_names_production(
                     _tables,
+                    _declared->handle[1],
                     second,
                     _conflict->second)) )                         ||
              ( (d_internal_names_production(
                     _tables,
+                    _declared->handle[0],
                     first,
-                    _conflict->second))                           &&
+                    _conflict->second)) &&
                (d_internal_names_production(
                     _tables,
+                    _declared->handle[1],
                     second,
                     _conflict->first)) )                          );
+}
+
+/**
+ * @brief Each terminal's declarations, in the order the grammar gives them: a
+ *        conflict is matched to those on its terminal alone.
+ *
+ * @param[in,out] _build     the generation.
+ * @param[in]     _tables    the tables.
+ * @param[out]    _first     receives each terminal's first, or
+ *                           D_PARSEGEN_LR_NONE.
+ * @param[out]    _declared  receives the declarations.
+ * @return 0 on success; -1 when the arena refused.
+ */
+static int
+d_internal_declared_by_terminal(
+    struct dj_parsegen_lr_build*              _build,
+    const struct dj_parsegen_tables*          _tables,
+    uint32_t**                                _first,
+    struct dj_parsegen_internal_lr_declared** _declared
+)
+{
+    const struct dj_parsegen_grammar* const G    = _build->grammar;
+    uint32_t                                size = 64u;
+
+    // a table of names at most half full
+    while (size < (_tables->terminal_count * 2u))
+    {
+        size *= 2u;
+    }
+
+    *_first    = (uint32_t*)d_parsegen_lr_internal_alloc(
+                     _build,
+                     _tables->terminal_count,
+                     4u);
+    *_declared = (struct dj_parsegen_internal_lr_declared*)
+                 d_parsegen_lr_internal_alloc(
+                     _build,
+                     G->expect_count,
+                     (uint32_t)sizeof(struct dj_parsegen_internal_lr_declared));
+
+    uint32_t* const slots = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
+                                                                    size,
+                                                                    4u);
+
+    if ( (!*_first)     ||
+         (!*_declared)  ||
+         (!slots) )
+    {
+        return -1;
+    }
+
+    // each terminal by its name, one more than its number in a slot
+    for (uint32_t t = 0u; t < _tables->terminal_count; t++)
+    {
+        uint32_t at = (uint32_t)d_hash_fnv1a64_text(
+                          D_HASH_FNV1A64_BASIS,
+                          d_parsegen_tables_symbol_name(_tables,
+                                                        t)) & (size - 1u);
+
+        // the next slot free
+        while (slots[at] != 0u)
+        {
+            at = (at + 1u) & (size - 1u);
+        }
+
+        slots[at]    = t + 1u;
+        (*_first)[t] = D_PARSEGEN_LR_NONE;
+    }
+
+    // each declaration, the last first, before those after it on its terminal
+    for (uint32_t e = G->expect_count; e-- > 0u; )
+    {
+        struct dj_parsegen_internal_lr_declared* const d    = &(*_declared)[e];
+        const char* const                              name =
+            d_parse_pool_string(&G->pool,
+                                G->expects[e].terminal);
+        uint32_t                                       at   =
+            (uint32_t)d_hash_fnv1a64_text(D_HASH_FNV1A64_BASIS,
+                                          name) & (size - 1u);
+
+        // the slot of its terminal, or a free one
+        while ( (slots[at] != 0u) &&
+                (strcmp(d_parsegen_tables_symbol_name(_tables,
+                                                      slots[at] - 1u),
+                        name) != 0) )
+        {
+            at = (at + 1u) & (size - 1u);
+        }
+
+        d->next      = D_PARSEGEN_LR_NONE;
+        d->handle[0] = d_internal_declared_handle(
+                           d_parse_pool_string(&G->pool,
+                                               G->expects[e].first));
+        d->handle[1] = (G->expects[e].second == D_PARSE_POOL_NONE)
+                           ? D_PARSEGEN_LR_NONE
+                           : d_internal_declared_handle(
+                                 d_parse_pool_string(&G->pool,
+                                                     G->expects[e].second));
+
+        // on a terminal the tables have: before its others
+        if (slots[at] != 0u)
+        {
+            d->next                   = (*_first)[slots[at] - 1u];
+            (*_first)[slots[at] - 1u] = e;
+        }
+    }
+
+    return 0;
 }
 
 /**
  * @brief Matches each conflict against the grammar's declarations, and warns of
  *        each declaration no conflict answers.
  *
- * @param[in,out] _build      the generation.
- * @param[in]     _tables     the tables.
- * @param[in,out] _conflicts  their conflicts, writable.
- * @return The number of conflicts no declaration expects.
+ * @param[in,out] _build       the generation.
+ * @param[in]     _tables      the tables.
+ * @param[in,out] _conflicts   their conflicts, writable.
+ * @param[out]    _undeclared  receives how many conflicts no declaration
+ *                             expects.
+ * @return 0 on success; -1 when the arena refused.
  */
-static uint32_t
+static int
 d_internal_declarations(
     struct dj_parsegen_lr_build*     _build,
     const struct dj_parsegen_tables* _tables,
-    struct dj_parsegen_conflict*     _conflicts
+    struct dj_parsegen_conflict*     _conflicts,
+    uint32_t*                        _undeclared
 )
 {
-    const struct dj_parsegen_grammar* const G = _build->grammar;
-    uint32_t undeclared = 0u;
+    const struct dj_parsegen_grammar* const  G          = _build->grammar;
+    uint32_t*                                first      = NULL;
+    struct dj_parsegen_internal_lr_declared* declared   = NULL;
+    uint32_t                                 undeclared = 0u;
+
+    if (d_internal_declared_by_terminal(_build,
+                                        _tables,
+                                        &first,
+                                        &declared) != 0)
+    {
+        return -1;
+    }
 
     // each conflict of the grammar's own against the declarations
     for (uint32_t c = 0u; c < _tables->conflict_count; c++)
@@ -1296,17 +1446,24 @@ d_internal_declarations(
             continue;
         }
 
-        // the first declaration that matches it
-        for (uint32_t e = 0u; e < G->expect_count; e++)
+        uint32_t e = first[_conflicts[c].terminal];
+
+        // the first declaration on its terminal that matches it
+        while ( (e != D_PARSEGEN_LR_NONE) &&
+                (!d_internal_matches(_tables,
+                                     G,
+                                     &G->expects[e],
+                                     &declared[e],
+                                     &_conflicts[c])) )
         {
-            if (d_internal_matches(_tables,
-                                   G,
-                                   &G->expects[e],
-                                   &_conflicts[c]))
-            {
-                _conflicts[c].declared = e;
-                break;
-            }
+            e = declared[e].next;
+        }
+
+        // one: answered
+        if (e != D_PARSEGEN_LR_NONE)
+        {
+            _conflicts[c].declared = e;
+            declared[e].answered   = 1u;
         }
 
         undeclared += (_conflicts[c].declared == D_PARSEGEN_LR_NONE) ? 1u
@@ -1316,17 +1473,8 @@ d_internal_declarations(
     // each declaration must match a conflict
     for (uint32_t e = 0u; e < G->expect_count; e++)
     {
-        uint32_t c = 0u;
-
-        // the first conflict it matched
-        while ( (c < _tables->conflict_count)        &&
-                (_conflicts[c].declared != e)        )
-        {
-            c++;
-        }
-
         // a declaration that matched one is fine
-        if (c < _tables->conflict_count)
+        if (declared[e].answered != 0u)
         {
             continue;
         }
@@ -1354,7 +1502,9 @@ d_internal_declarations(
                                 message);
     }
 
-    return undeclared;
+    *_undeclared = undeclared;
+
+    return 0;
 }
 
 /**
@@ -1639,17 +1789,17 @@ d_parsegen_lr_build(
     }
 
     // the tables, in their final form
-    if (d_internal_finalize(&build,
-                            &result,
-                            &tables,
-                            &conflicts) != 0)
+    if ( (d_internal_finalize(&build,
+                              &result,
+                              &tables,
+                              &conflicts) != 0) ||
+         (d_internal_declarations(&build,
+                                  tables,
+                                  conflicts,
+                                  &tables->undeclared_count) != 0) )
     {
         return -1;
     }
-
-    tables->undeclared_count = d_internal_declarations(&build,
-                                                       tables,
-                                                       conflicts);
 
     d_internal_report(&build,
                       tables);
@@ -1731,7 +1881,7 @@ d_internal_same(
 
     *_what = "their symbols";
 
-    if ( ( (_g->names_size > 0u)                                    &&
+    if ( ( (_g->names_size > 0u) &&
            (memcmp(_tables->names,
                    _g->names,
                    _g->names_size) != 0) )      ||

@@ -52,7 +52,7 @@
 * top half of the pointer and compiled clean.
 *
 *   Offsetof is the only correct source for a member's offset. The packed forms
-* survive in section V under a name that admits what they assume, because a wire
+* survive in section 5 under a name that admits what they assume, because a wire
 * record or a hand-built byte buffer genuinely has no padding, and
 * D_KV_ASSERT_PACKED turns the assumption into a compile error on the day a
 * member is widened or reordered.
@@ -103,7 +103,7 @@
 * path:      /inc/djinterp/c/meta/kv.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -237,7 +237,7 @@ D_EXTERN_C_BEGIN
 // 1.1.4
 // D_KV_ASSERT_PACKED
 //   macro: a compile-time check that two members really are adjacent with no
-// padding between them. PUT THIS BESIDE EVERY _PACKED USE in section V: it is
+// padding between them. PUT THIS BESIDE EVERY _PACKED USE in section 5: it is
 // what turns "the record happens to be packed today" into a diagnostic on the
 // day it stops being, which is the failure the old default form had no way to
 // report.
@@ -885,7 +885,7 @@ d_kv_write(
 //------------------------------------------------------------------------------
 //   C has no function templates, so a caller that wants a typed return rather
 // than an out-parameter needs a generated family. These generate THIN WRAPPERS
-// over section III, not a copy of its logic per type. So N types cost N
+// over section 3, not a copy of its logic per type. So N types cost N
 // narrowing casts and the endian branch, the sign extension and the bounds
 // check exist exactly once.
 //   NO POINTER FAMILY. d_kv_load_pointer is the pointer path and it is not

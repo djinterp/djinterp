@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/meta/override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -253,11 +253,12 @@ struct DStrictSubset
     template<typename D>
     struct assert_extension
     {
-        static_assert(sizeof(D) == 0,
-            "strict_subset: delta carries a key that does not exist "
-            "in base, but the active policy forbids extension.  "
-            "Either remove the delta-only entry or switch to a "
-            "non-strict policy (keep_delta, drop_extras).");
+        D_STATIC_ASSERT(sizeof(D) == 0,
+                        "strict_subset: delta carries a key that does not "
+                        "exist in base, but the active policy forbids "
+                        "extension.  Either remove the delta-only entry or "
+                        "switch to a non-strict policy (keep_delta, "
+                        "drop_extras).");
         using type = DDropped;
     };
 

@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph_layout_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -46,7 +46,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONTAINER_GRAPH_LAYOUT_OPTIONS_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"                                 // framework root
 #include "../../../c/container/graph/graph_layout_options.h"  // the C options
 
 

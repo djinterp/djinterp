@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_template.h"  // corresponding header
@@ -608,8 +608,9 @@ d_pdf_template_render_pdf(
     struct dj_string*                     _out
 )
 {
-    struct dj_pdf_canvas_document_renderer pdf;  // filled by the init
-    struct dj_doc_renderer                 renderer;  // filled by the init
+    struct dj_pdf_canvas_document_renderer pdf;  // filled before it is read
+    // filled before it is read: by the init
+    struct dj_doc_renderer                 renderer;
     int32_t                                done     = 0;
 
     if ( (_template == NULL) ||
@@ -645,8 +646,9 @@ d_pdf_template_save_pdf(
     const struct dj_doc_template_context* _context
 )
 {
-    struct dj_pdf_canvas_document_renderer pdf;  // filled by the init
-    struct dj_doc_renderer                 renderer;  // filled by the init
+    struct dj_pdf_canvas_document_renderer pdf;  // filled before it is read
+    // filled before it is read: by the init
+    struct dj_doc_renderer                 renderer;
     int32_t                                done     = 0;
 
     if ( (_template == NULL) ||
@@ -683,8 +685,9 @@ d_pdf_template_render_into(
     const struct dj_doc_template_context* _context
 )
 {
-    struct dj_pdf_canvas_document_renderer pdf;  // filled by the init
-    struct dj_doc_renderer                 renderer;  // filled by the init
+    struct dj_pdf_canvas_document_renderer pdf;  // filled before it is read
+    // filled before it is read: by the init
+    struct dj_doc_renderer                 renderer;
     int32_t                                done     = 0;
 
     if ( (_template == NULL) ||

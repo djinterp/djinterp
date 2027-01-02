@@ -42,13 +42,13 @@
 * ----------
 *   Include merge_sort.hpp and call merge_sort on a random-access range, with a
 * comparator or without one (then std::less), or merge_sort_ordered with a
-* sort_order:
+* DSortOrder:
 *
 *     merge_sort(v.begin(), v.end());
 *     merge_sort(v.begin(), v.end(),
 *                by_key(&person::age) | then(by_member(&person::name)));
 *     merge_sort_ordered(v.begin(), v.end(), std::less<int>(),
-*                        sort_order::descending);
+*                        DSortOrder::descending);
 *
 *   merge_sort_buffered takes a std::vector of the element type to use as its
 * scratch, for a caller sorting in a loop:
@@ -58,7 +58,7 @@
 *
 * OPTIONS
 * -------
-*   The comparator and the sort_order, at each call, and whether the scratch is
+*   The comparator and the DSortOrder, at each call, and whether the scratch is
 * the caller's (merge_sort_buffered) or acquired for the call.
 *
 * CONFIGURATION
@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/util/sort/merge_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -96,7 +96,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"       // framework root
 #include "./merge_sort_common.hpp"  // internal::merge_sort_apply
-#include "./sort_common.hpp"        // sort_order,
+#include "./sort_common.hpp"        // DSortOrder,
                                     // internal::DOrderComparator
 
 
@@ -325,7 +325,7 @@ merge_sort_buffered(
 
 // 2.4    merge_sort_ordered(first, last, comp, order)
 //------------------------------------------------------------------------------
-// Wraps the comparator to honour sort_order at runtime.
+// Wraps the comparator to honour DSortOrder at runtime.
 
 /**
  * @brief Sorts the range [_first, _last) using merge sort, adapting _comparator
@@ -347,7 +347,7 @@ merge_sort_ordered(
     RandomIterator    _first,
     RandomIterator    _last,
     Comparator        _comparator,
-    sort_order::value _order
+    DSortOrder::value _order
 )
 {
     internal::DOrderComparator<Comparator> wrapped(_comparator,

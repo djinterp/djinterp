@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/meta/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -61,10 +61,10 @@ TABLE OF CONTENTS
 =================
 1.  SFINAE / DETECTION IDIOM MACHINERY
     ----------------------------------
-    1.  void_t (foundational SFINAE helper)
+    1.  The void alias, foundation of the rest
     2.  Detection idiom (C++11+)
     3.  Detection macros  ->  trait_detect.hpp
-    4.  HAS_METHOD_OF_TYPE family (enable_if expressions)
+    4.  Expressions that ask for a method
 2.  PORTABLE STANDARD-LIBRARY TRAITS
     --------------------------------
     1.  Logical metafunctions
@@ -90,8 +90,10 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstddef>      // std::size_t
 #include <tuple>        // std::tuple, std::tuple_element
 #include <type_traits>  // std::false_type, std::enable_if, std::is_same
+#include <utility>      // std::declval
 // djinterp
 #include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // void_t
@@ -135,7 +137,7 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-// 1.1    void_t (foundational SFINAE helper)
+// 1.1    The void alias, foundation of the rest
 //------------------------------------------------------------------------------
 // Required by the detection idiom (1.2) and the detection macros (1.3). Pulled
 // in first for that reason; the rest of the portable logical metafunctions
@@ -174,22 +176,23 @@ struct nonesuch
     ~nonesuch() = delete;
 
     nonesuch(
-        const nonesuch&
+        const nonesuch& _other
     ) = delete;
 
     void operator=(
-        const nonesuch&
+        const nonesuch& _other
     ) = delete;
 };
 
 NS_INTERNAL
+
     // DDetector
     //   trait: primary template for detection idiom (failure case).
     // Returns false_type and Default when Op<Args...> is ill-formed.
-    template<typename                       Default,
-          typename                       AlwaysVoid,
-          template<typename...> class Op,
-          typename...                    Args>
+    template<typename                    Default,
+             typename                    AlwaysVoid,
+             template<typename...> class Op,
+             typename...                 Args>
     struct DDetector
     {
         using value_t = std::false_type;
@@ -199,61 +202,62 @@ NS_INTERNAL
     // detector
     //   trait: specialization for detection idiom (success case).
     // Returns true_type and Op<Args...> when well-formed.
-    template<typename                       Default,
-          template<typename...> class Op,
-             typename...                    Args>
+    template<typename                    Default,
+             template<typename...> class Op,
+             typename...                 Args>
     struct DDetector<Default, void_t<Op<Args...>>, Op, Args...>
     {
         using value_t = std::true_type;
         using type    = Op<Args...>;
     };
+
 NS_END  // internal
 
 // DDetectedOr
 //   trait: detector with custom default type.
 // Provides value_t and type members.
-template<typename                       Default,
+template<typename                    Default,
          template<typename...> class Op,
-         typename...                    Args>
+         typename...                 Args>
 struct DDetectedOr : internal::DDetector<Default, void, Op, Args...>
 {};
 
 // detected_or_t
 //   alias template: yields Op<Args...> if well-formed, else Default.
-template<typename                       Default,
+template<typename                    Default,
          template<typename...> class Op,
-         typename...                    Args>
+         typename...                 Args>
 using detected_or_t = typename DDetectedOr<Default, Op, Args...>::type;
 
 // detected_t
 //   alias template: yields Op<Args...> if well-formed, else nonesuch.
 template<template<typename...> class Op,
-         typename...                    Args>
+         typename...                 Args>
 using detected_t =
     typename internal::DDetector<nonesuch, void, Op, Args...>::type;
 
 // is_detected
 //   trait: detects if Op<Args...> is well-formed.
 template<template<typename...> class Op,
-         typename...                    Args>
+         typename...                 Args>
 struct is_detected
     : internal::DDetector<nonesuch, void, Op, Args...>::value_t
 {};
 
 // is_detected_convertible
 //   trait: checks if Op<Args...> is well-formed and convertible to To.
-template<typename                       To,
+template<typename                    To,
          template<typename...> class Op,
-         typename...                    Args>
+         typename...                 Args>
 struct is_detected_convertible
     : std::is_convertible<detected_t<Op, Args...>, To>
 {};
 
 // is_detected_exact
 //   trait: checks if Op<Args...> is well-formed and exactly Expected.
-template<typename                       Expected,
+template<typename                    Expected,
          template<typename...> class Op,
-         typename...                    Args>
+         typename...                 Args>
 struct is_detected_exact
     : std::is_same<Expected, detected_t<Op, Args...>>
 {};
@@ -262,22 +266,22 @@ struct is_detected_exact
     // is_detected_v
     //   variable template: value of is_detected<Op, Args...>.
     template<template<typename...> class Op,
-             typename...                    Args>
+             typename...                 Args>
     constexpr bool is_detected_v = is_detected<Op, Args...>::value;
 
     // is_detected_convertible_v
     //   variable template: value of is_detected_convertible<To, Op, Args...>.
-    template<typename                       To,
+    template<typename                    To,
              template<typename...> class Op,
-             typename...                    Args>
+             typename...                 Args>
     constexpr bool is_detected_convertible_v =
         is_detected_convertible<To, Op, Args...>::value;
 
     // is_detected_exact_v
     //   variable template: value of is_detected_exact<Expected, Op, Args...>.
-    template<typename                       Expected,
+    template<typename                    Expected,
              template<typename...> class Op,
-             typename...                    Args>
+             typename...                 Args>
     constexpr bool is_detected_exact_v =
         is_detected_exact<Expected, Op, Args...>::value;
 #endif
@@ -291,11 +295,11 @@ NS_END  // djinterp
 //   The D_VOID_T selector and the D_TYPE_TRAIT_* detection-trait macro family
 // (formerly the D_TRAIT_* macros that lived here) now live in trait_detect.hpp,
 // included above.  The detection idiom in 1.2 and the call sites in section 4
-// use them from there.  Only the HAS_METHOD_OF_TYPE enable_if family - a
+// use them from there.  Only the D_HAS_METHOD_OF_TYPE enable_if family - a
 // different shape (it yields enable_if expressions, not trait definitions) -
 // remains below, pending a future fold into the D_TYPE_TRAIT_* family.
 
-// 1.4    HAS_METHOD_OF_TYPE family (enable_if expressions)
+// 1.4    Expressions that ask for a method
 //------------------------------------------------------------------------------
 // These are a different shape from the D_TYPE_TRAIT_* family - they expand to
 // `std::enable_if_t<...>` (or a bool value) rather than to a struct
@@ -303,11 +307,11 @@ NS_END  // djinterp
 // in one section; consider folding them into the D_TYPE_TRAIT_* family in a
 // follow-up pass.
 
-// HAS_METHOD_OF_TYPE
+// D_HAS_METHOD_OF_TYPE
 //   macro: SFINAE-guard expression for methods without arguments.
 // Yields void if `Type::method_name()` returns exactly `return_type`,
 // otherwise substitution fails.
-#define HAS_METHOD_OF_TYPE(method_name, return_type)                          \
+#define D_HAS_METHOD_OF_TYPE(method_name, return_type)                        \
     std::enable_if_t<std::is_same_v<                                          \
         decltype(std::declval<Type>().method_name()),                        \
         return_type>                                                          \
@@ -315,16 +319,16 @@ NS_END  // djinterp
 
 D_ENV_PP_VARIADIC_QUIET_BEGIN
 
-// HAS_METHOD_OF_TYPE_ARGS
+// D_HAS_METHOD_OF_TYPE_ARGS
 //   macro: SFINAE-guard expression for methods with arguments.
-#define HAS_METHOD_OF_TYPE_ARGS(method_name, return_type, ...)                \
+#define D_HAS_METHOD_OF_TYPE_ARGS(method_name, return_type, ...)              \
     std::enable_if_t<std::is_same_v<                                          \
         decltype(std::declval<Type>().method_name(__VA_ARGS__)),             \
         return_type>>
 
-// HAS_METHOD_OF_TYPE_ARGS_V
+// D_HAS_METHOD_OF_TYPE_ARGS_V
 //   macro: bool-valued version for methods with arguments.
-#define HAS_METHOD_OF_TYPE_ARGS_V(T, method_name, return_type, ...)           \
+#define D_HAS_METHOD_OF_TYPE_ARGS_V(T, method_name, return_type, ...)         \
     std::is_same_v<                                                           \
         decltype(std::declval<T>().method_name(__VA_ARGS__)),                 \
         return_type                                                           \
@@ -332,9 +336,9 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
 D_ENV_PP_VARIADIC_QUIET_END
 
-// HAS_METHOD_OF_TYPE_V
+// D_HAS_METHOD_OF_TYPE_V
 //   macro: bool-valued version for methods without arguments.
-#define HAS_METHOD_OF_TYPE_V(T, method_name, return_type)                     \
+#define D_HAS_METHOD_OF_TYPE_V(T, method_name, return_type)                   \
 std::is_same_v<decltype(std::declval<T>().method_name()), return_type>
 
 
@@ -467,6 +471,7 @@ using invoke_result_t = typename invoke_result<Fn, Args...>::type;
 // is_invocable family
 
 NS_INTERNAL
+
     // is_invocable_helper
     //   helper: SFINAE-based detection of invocability.
     template<typename    Fn,
@@ -478,7 +483,7 @@ NS_INTERNAL
                  typename... As>
         static
         auto m_test(
-            int
+            int _n
         ) -> decltype(
             std::declval<F>()(std::declval<As>()...),
             std::true_type{}
@@ -508,7 +513,7 @@ NS_INTERNAL
                  typename... As>
         static
         auto m_test(
-            int
+            int _n
         ) -> typename std::enable_if<
             std::is_convertible<
                 decltype(std::declval<F>()(std::declval<As>()...)),
@@ -528,6 +533,7 @@ NS_INTERNAL
     public:
         using type = decltype(m_test<Ret, Fn, Args...>(0));
     };
+
 NS_END  // internal
 
 // is_invocable
@@ -551,8 +557,8 @@ struct is_invocable_r : internal::is_invocable_r_helper<Ret, Fn, Args...>::type
 template<typename    Fn,
          typename... Args>
 struct is_nothrow_invocable : bool_constant<
-    is_invocable<Fn, Args...>::value &&
-    noexcept(std::declval<Fn>()(std::declval<Args>()...))
+    ( is_invocable<Fn, Args...>::value &&
+      noexcept(std::declval<Fn>()(std::declval<Args>()...)) )
 >
 {};
 
@@ -563,36 +569,36 @@ template<typename    Ret,
          typename    Fn,
          typename... Args>
 struct is_nothrow_invocable_r : bool_constant<
-    is_invocable_r<Ret, Fn, Args...>::value &&
-    noexcept(std::declval<Fn>()(std::declval<Args>()...))
+    ( is_invocable_r<Ret, Fn, Args...>::value &&
+      noexcept(std::declval<Fn>()(std::declval<Args>()...)) )
 >
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
     // is_invocable_r_v
     //   variable template: value of is_invocable_r<Ret, Fn, Args...>.
-    template<typename Ret,
-             typename Fn,
+    template<typename    Ret,
+             typename    Fn,
              typename... Args>
     constexpr bool is_invocable_r_v = is_invocable_r<Ret, Fn, Args...>::value;
 
     // is_invocable_v
     //   variable template: value of is_invocable<Fn, Args...>.
-    template<typename Fn,
+    template<typename    Fn,
              typename... Args>
     constexpr bool is_invocable_v = is_invocable<Fn, Args...>::value;
 
     // is_nothrow_invocable_r_v
     //   variable template: value of is_nothrow_invocable_r<Ret, Fn, Args...>.
-    template<typename Ret,
-             typename Fn,
+    template<typename    Ret,
+             typename    Fn,
              typename... Args>
     constexpr bool is_nothrow_invocable_r_v =
         is_nothrow_invocable_r<Ret, Fn, Args...>::value;
 
     // is_nothrow_invocable_v
     //   variable template: value of is_nothrow_invocable<Fn, Args...>.
-    template<typename Fn,
+    template<typename    Fn,
              typename... Args>
     constexpr bool is_nothrow_invocable_v =
         is_nothrow_invocable<Fn, Args...>::value;
@@ -696,10 +702,11 @@ using type_identity_t = typename type_identity<Type>::type;
 #elif D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 NS_INTERNAL
+
     // is_scoped_enum_helper
     //   helper: a scoped enum is_enum but NOT implicitly convertible to int.
     template<typename Type,
-                bool = std::is_enum<Type>::value>
+             bool = std::is_enum<Type>::value>
     struct is_scoped_enum_helper : std::false_type
     {};
 
@@ -923,7 +930,7 @@ template<typename Type>
 constexpr std::size_t alignment_of_v = std::alignment_of<Type>::value;
 
 template<typename Type,
-            unsigned N = 0>
+         unsigned N = 0>
 constexpr std::size_t extent_v = std::extent<Type, N>::value;
 
 template<typename Type>
@@ -987,7 +994,8 @@ using first_arg_t = typename first_arg<Types...>::type;
 // is_tuple
 //   trait: evaluates to `std::true_type` if `Type` is a `std::tuple`,
 // otherwise `std::false_type`.
-D_TYPE_TRAIT_IS_SPECIALIZATION_OF(is_tuple, std::tuple)
+D_TYPE_TRAIT_IS_SPECIALIZATION_OF(is_tuple,
+                                  std::tuple)
 
 // is_single_tuple_arg
 //   trait: evaluates to `std::true_type` if the parameter pack consists of
@@ -1079,15 +1087,16 @@ template<typename... Types>
 using to_tuple_t = typename to_tuple<Types...>::type;
 
 NS_INTERNAL
+
     // evaluate_all_for_trait_helper
     //   helper: recursively applies a unary trait to all types in a tuple.
     // forward declarations
-    template<typename                       Tuple,
+    template<typename                    Tuple,
              template<typename> class    UnaryTrait,
              template<typename...> class Evaluator = re_std::conjunction>
     struct evaluate_all_for_trait_helper;
 
-    template<typename                       Type,
+    template<typename                    Type,
              template<typename> class    UnaryTrait,
              template<typename...> class Evaluator>
     struct evaluate_all_for_trait_helper<std::tuple<Type>,
@@ -1096,8 +1105,8 @@ NS_INTERNAL
         : std::true_type
     {};
 
-    template<typename                       Type,
-             typename...                    Types,
+    template<typename                    Type,
+             typename...                 Types,
              template<typename> class    UnaryTrait,
              template<typename...> class Evaluator>
     struct evaluate_all_for_trait_helper<std::tuple<Type, Types...>,
@@ -1107,12 +1116,13 @@ NS_INTERNAL
         static constexpr bool value =
             Evaluator<UnaryTrait<Type>, UnaryTrait<Types>...>::value;
     };
+
 NS_END  // internal
 
 // evaluate_types_for_trait
 //   trait: evaluates all types in a parameter pack or `std::tuple` for a
 // unary type trait using a specified evaluator (default: conjunction).
-template<typename                       Tuple,
+template<typename                    Tuple,
          template<typename> class    UnaryTrait,
          template<typename...> class Evaluator = re_std::conjunction>
 struct evaluate_types_for_trait
@@ -1125,7 +1135,7 @@ struct evaluate_types_for_trait
         >::value;
 };
 
-template<typename...                    Types,
+template<typename...                 Types,
          template<typename> class    UnaryTrait,
          template<typename...> class Evaluator>
 struct evaluate_types_for_trait<std::tuple<Types...>, UnaryTrait, Evaluator>
@@ -1142,7 +1152,7 @@ struct evaluate_types_for_trait<std::tuple<Types...>, UnaryTrait, Evaluator>
 //   variable template: value of evaluate_types_for_trait<...>. A variable
 // template, so from C++14, like every other _v here.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename                       Tuple,
+template<typename                    Tuple,
          template<typename> class    UnaryTrait,
          template<typename...> class Evaluator>
 constexpr bool evaluate_types_for_trait_v =
@@ -1199,7 +1209,8 @@ template<typename    B1,
          typename... Bs>
 struct exclusive_disjunction<B1, B2, Bs...>
     : std::integral_constant<bool,
-        (B1::value != B2::value) && exclusive_disjunction<Bs...>::value>
+        ( (B1::value != B2::value) &&
+          exclusive_disjunction<Bs...>::value )>
 {};
 
 // exclusive_disjunction_v
@@ -1274,26 +1285,26 @@ D_TYPE_TRAIT_TRUE(follows_rule_of_zero,
     typename std::enable_if<std::is_trivially_destructible<Type>::value>::type)
 
 // has_max_size
-//   trait: determines if a type has both a `size_type` alias, and a
-// `max_size` constexpr corresponding to that particular type.
+//   trait: determines if a type has both a `size_type` alias, and a static
+// constant `max_size` of that particular type. The member is named by its
+// address, which for a field is not a plain pointer.
 D_TYPE_TRAIT_TRUE(has_max_size,
-    typename Type::size_type,
-    decltype(Type::max_size),
-    typename std::enable_if<std::is_same<
-        decltype(Type::max_size),
-        const typename Type::size_type
-    >::value>::type)
+                  typename Type::size_type,
+                  typename std::enable_if<std::is_same<
+        decltype(&Type::max_size),
+        const typename Type::size_type*
+                  >::value>::type)
 
 // has_nested_template_type
 //   trait: determines if a type has a nested template alias named `type`.
 D_TYPE_TRAIT_TRUE(has_nested_template_type,
-    typename Type::template type<int>)
+                  typename Type::template type<int>)
 
 // has_variadic_constructor
 //   trait: determines if a type has a constructor that accepts variadic
 // arguments (specifically, can be constructed from itself).
 D_TYPE_TRAIT_TRUE(has_variadic_constructor,
-    decltype(Type(std::declval<Type>())))
+                  decltype(Type(std::declval<Type>())))
 
 // is_allocator
 //   trait: determines if a type satisfies the Allocator requirements by
@@ -1303,10 +1314,11 @@ D_TYPE_TRAIT_TRUE(has_variadic_constructor,
 // allocate takes an lvalue (so no allocator qualified) and
 // std::allocator_traits<int> was a hard error rather than a "no".
 D_TYPE_TRAIT_TRUE(is_allocator,
-    typename Type::value_type,
-    decltype(std::declval<Type&>().allocate(std::size_t{})),
-    decltype(std::declval<Type&>().deallocate(
-        std::declval<Type&>().allocate(std::size_t{}), std::size_t{})))
+                  typename Type::value_type,
+                  decltype(std::declval<Type&>().allocate(std::size_t{})),
+                  decltype(std::declval<Type&>().deallocate(
+                               std::declval<Type&>().allocate(std::size_t{}),
+                               std::size_t{})))
 
 // is_bounded
 //   trait: determines if a type satisfies a given trait and has a max_size
@@ -1320,7 +1332,7 @@ struct is_bounded
 // is_bounded_v
 //   variable template: value of is_bounded<Type, Trait>.
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-template<typename Type,
+template<typename                    Type,
          template<typename...> class Trait>
 D_INLINE_VAR constexpr bool is_bounded_v = is_bounded<Type, Trait>::value;
 #endif
@@ -1453,8 +1465,8 @@ D_INLINE_VAR constexpr bool is_template_v = is_template<Type>::value;
 // type alias that is itself a base of `Type`. Useful for dealing with
 // polymorphic and composite-patterned class templates.
 D_TYPE_TRAIT_TRUE(is_template_parameter_base_of,
-    typename Type::value_type,
-    typename std::enable_if<
+                  typename Type::value_type,
+                  typename std::enable_if<
         std::is_base_of<typename Type::value_type, Type>::value>::type)
 
 // is_template_with_args
@@ -1466,8 +1478,8 @@ struct is_template_with_args : std::false_type
 
 //   One argument at least: Type<Args...> would match Type<> as well.
 template<template<typename...> class Type,
-         typename                        First,
-         typename...                     Rest>
+         typename                    First,
+         typename...                 Rest>
 struct is_template_with_args<Type<First, Rest...>> : std::true_type
 {};
 

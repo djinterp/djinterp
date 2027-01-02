@@ -25,7 +25,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -71,16 +71,17 @@ struct dj_internal_mongodb_wire_release
     unsigned long version;  // its release, MAJOR*10000 + MINOR*100
 };
 
-// WIRE_RELEASES
+// dj_internal_mongodb_releases
 //   table: the releases from the floor on, in order; the wire versions
 // between 4.4's and 5.0's were development releases'.
-static const struct dj_internal_mongodb_wire_release WIRE_RELEASES[] =
+static const struct dj_internal_mongodb_wire_release
+dj_internal_mongodb_releases[] =
 {
     {  8, 40200ul }, {  9, 40400ul }, { 13, 50000ul }, { 14, 50100ul },
     { 15, 50200ul }, { 16, 50300ul }, { 17, 60000ul }, { 18, 60100ul },
     { 19, 60200ul }, { 20, 60300ul }, { 21, 70000ul }, { 22, 70100ul },
     { 23, 70200ul }, { 24, 70300ul }, { 25, 80000ul }, { 26, 80100ul },
-    { 27, 80200ul }, { 28, 80300ul }
+    { 27, 80200ul }, { 28, 80300ul }, { 29, 90000ul }
 };
 
 
@@ -98,7 +99,8 @@ static const struct dj_internal_mongodb_wire_release WIRE_RELEASES[] =
  * @return `true`, or `false` when memory ran out.
  */
 static
-bool d_internal_mongodb_encode(
+bool
+d_internal_mongodb_encode(
     struct dj_internal_db_buffer* _out,
     const char*                   _text,
     const char*                   _keep
@@ -110,18 +112,30 @@ bool d_internal_mongodb_encode(
     bool        ok     = true;
 
     // each byte, as it is or as %XX
-    for (cursor = _text; (ok) && (*cursor); ++cursor)
+    for (cursor = _text;
+         ( (ok) &&
+           (*cursor) );
+         ++cursor)
     {
         const unsigned char c = (unsigned char)*cursor;
-        const bool          plain = ( ( (c >= 'a') && (c <= 'z') )  ||
-                                      ( (c >= 'A') && (c <= 'Z') )  ||
-                                      ( (c >= '0') && (c <= '9') )  ||
-                                      (strchr("-._~", (int)c))      ||
-                                      (strchr(_keep, (int)c)) );
+        const bool          plain = ( ( (c >= 'a') &&
+                                        (c <= 'z') )    ||
+                                      ( (c >= 'A') &&
+                                        (c <= 'Z') )    ||
+                                      ( (c >= '0') &&
+                                        (c <= '9') )    ||
+                                      (strchr("-._~",
+                                              (int)c))  ||
+                                      (strchr(_keep,
+                                              (int)c)) );
         const char          escape[3] = { '%', HEX[c >> 4], HEX[c & 0x0Fu] };
 
-        ok = (plain) ? d_internal_db_buffer_append(_out, cursor, 1u)
-                     : d_internal_db_buffer_append(_out, escape, 3u);
+        ok = (plain) ? d_internal_db_buffer_append(_out,
+                                                   cursor,
+                                                   1u)
+                     : d_internal_db_buffer_append(_out,
+                                                   escape,
+                                                   3u);
     }
 
     return ok;
@@ -140,7 +154,8 @@ bool d_internal_mongodb_encode(
  * driver reads one; an IPv6 address goes in brackets.
  */
 static
-int d_internal_mongodb_host_uri(
+int
+d_internal_mongodb_host_uri(
     struct dj_mongodb*               _db,
     const struct dj_mongodb_options* _options,
     struct dj_internal_db_buffer*    _out
@@ -148,12 +163,14 @@ int d_internal_mongodb_host_uri(
 {
     const char* const host   = (_options->host) ? _options->host
                                                 : "localhost";
-    const char* const colon  = strchr(host, ':');
+    const char* const colon  = strchr(host,
+                                      ':');
     const bool        socket = (host[0] == '/');
     const bool        ipv6   = ( (!socket)         &&
                                  (host[0] != '[')  &&
                                  (colon)           &&
-                                 (strchr(colon + 1, ':')) );
+                                 (strchr(colon + 1,
+                                         ':')) );
     char              port[8] = "";
 
     // a port is 16 bits, and a socket has none
@@ -172,19 +189,33 @@ int d_internal_mongodb_host_uri(
     // the port, when one is given
     if (_options->port != 0u)
     {
-        (void)snprintf(port, sizeof(port), ":%u", _options->port);
+        (void)snprintf(port,
+                       sizeof(port),
+                       ":%u",
+                       _options->port);
     }
 
     const char* const keep = (socket) ? "" : "[]:!$&'()*+,;=";
-    const bool        ok   =
-        ( (d_internal_db_buffer_append(_out, "mongodb://", 10u))   &&
-          ( (!ipv6) ||
-            (d_internal_db_buffer_append(_out, "[", 1u)) )         &&
-          (d_internal_mongodb_encode(_out, host, keep))            &&
-          ( (!ipv6) ||
-            (d_internal_db_buffer_append(_out, "]", 1u)) )         &&
-          (d_internal_db_buffer_append(_out, port, strlen(port)))  &&
-          (d_internal_db_buffer_append(_out, "/", 1u)) );
+    const bool        ok   = ( (d_internal_db_buffer_append(_out,
+                                                            "mongodb://",
+                                                            10u))           &&
+                               ( (!ipv6) ||
+                                 (d_internal_db_buffer_append(_out,
+                                                              "[",
+                                                              1u)) )        &&
+                               (d_internal_mongodb_encode(_out,
+                                                          host,
+                                                          keep))            &&
+                               ( (!ipv6) ||
+                                 (d_internal_db_buffer_append(_out,
+                                                              "]",
+                                                              1u)) )        &&
+                               (d_internal_db_buffer_append(_out,
+                                                            port,
+                                                            strlen(port)))  &&
+                               (d_internal_db_buffer_append(_out,
+                                                            "/",
+                                                            1u)) );
 
     return (ok) ? 0
                 : d_internal_mongodb_answer(_db,
@@ -202,26 +233,35 @@ int d_internal_mongodb_host_uri(
  * @return `true`, or `false` when memory ran out.
  */
 static
-bool d_internal_mongodb_given_uri(
+bool
+d_internal_mongodb_given_uri(
     struct dj_internal_db_buffer* _out,
     const char*                   _uri
 )
 {
-    const char* const scheme = strstr(_uri, "://");
+    const char* const scheme = strstr(_uri,
+                                      "://");
     const char* const hosts  = (scheme) ? scheme + 3 : NULL;
-    const size_t      span   = (hosts) ? strcspn(hosts, "/?") : 0u;
+    const size_t      span   = (hosts) ? strcspn(hosts,
+                                                 "/?") : 0u;
 
     // a string the driver will refuse, or one with its slash, as it is
     if ( (!hosts) ||
          (hosts[span] == '/') )
     {
-        return d_internal_db_buffer_append(_out, _uri, strlen(_uri));
+        return d_internal_db_buffer_append(_out,
+                                           _uri,
+                                           strlen(_uri));
     }
 
     const size_t head = (size_t)(hosts - _uri) + span;
 
-    return ( (d_internal_db_buffer_append(_out, _uri, head))  &&
-             (d_internal_db_buffer_append(_out, "/", 1u))     &&
+    return ( (d_internal_db_buffer_append(_out,
+                                          _uri,
+                                          head))  &&
+             (d_internal_db_buffer_append(_out,
+                                          "/",
+                                          1u))    &&
              (d_internal_db_buffer_append(_out,
                                           _uri + head,
                                           strlen(_uri + head))) );
@@ -243,7 +283,8 @@ bool d_internal_mongodb_given_uri(
  * options that have parts - readPreferenceTags, authMechanismProperties.
  */
 static
-int d_internal_mongodb_uri_text(
+int
+d_internal_mongodb_uri_text(
     struct dj_mongodb*               _db,
     const struct dj_mongodb_options* _options,
     const struct dj_mongodb_setting* _settings,
@@ -252,16 +293,24 @@ int d_internal_mongodb_uri_text(
 )
 {
     int result = (_options->uri)
-                     ? ( (d_internal_mongodb_given_uri(_out, _options->uri))
+                     ? ( (d_internal_mongodb_given_uri(_out,
+                                                       _options->uri))
                              ? 0
                              : D_MONGODB_LAYER_NO_MEMORY )
-                     : d_internal_mongodb_host_uri(_db, _options, _out);
+                     : d_internal_mongodb_host_uri(_db,
+                                                   _options,
+                                                   _out);
     size_t index = 0u;
     bool   first = ( (_out->length == 0u) ||
-                     (!memchr(_out->data, '?', _out->length)) );
+                     (!memchr(_out->data,
+                              '?',
+                              _out->length)) );
 
     // each URI_OPTION, as the string would carry it
-    for (index = 0u; (result == 0) && (index < _count); ++index)
+    for (index = 0u;
+         ( (result == 0) &&
+           (index < _count) );
+         ++index)
     {
         const struct dj_mongodb_setting* const setting = &_settings[index];
 
@@ -284,9 +333,13 @@ int d_internal_mongodb_uri_text(
 
         result = ( (d_internal_db_buffer_append(_out,
                                                 (first) ? "?" : "&",
-                                                1u))                     &&
-                   (d_internal_mongodb_encode(_out, setting->text, ""))  &&
-                   (d_internal_db_buffer_append(_out, "=", 1u))          &&
+                                                1u))  &&
+                   (d_internal_mongodb_encode(_out,
+                                              setting->text,
+                                              ""))    &&
+                   (d_internal_db_buffer_append(_out,
+                                                "=",
+                                                1u))  &&
                    (d_internal_mongodb_encode(_out,
                                               (const char*)setting->value,
                                               ",:")) )
@@ -297,7 +350,9 @@ int d_internal_mongodb_uri_text(
 
     // the terminator
     if ( (result == 0) &&
-         (!d_internal_db_buffer_append(_out, "", 1u)) )
+         (!d_internal_db_buffer_append(_out,
+                                       "",
+                                       1u)) )
     {
         result = D_MONGODB_LAYER_NO_MEMORY;
     }
@@ -316,14 +371,17 @@ int d_internal_mongodb_uri_text(
  * @param[in,out] _text  the buffer.
  */
 static
-void d_internal_mongodb_wipe(
+void
+d_internal_mongodb_wipe(
     struct dj_internal_db_buffer* _text
 )
 {
     // the bytes, before they go back to the allocator
     if (_text->data)
     {
-        memset(_text->data, 0, _text->capacity);
+        memset(_text->data,
+               0,
+               _text->capacity);
     }
 
     d_internal_db_buffer_release(_text);
@@ -345,7 +403,8 @@ void d_internal_mongodb_wipe(
  * @return 0, or D_DB_INVALID_ARGUMENT for a field the driver refused.
  */
 static
-int d_internal_mongodb_apply_fields(
+int
+d_internal_mongodb_apply_fields(
     struct dj_mongodb*               _db,
     const struct dj_mongodb_options* _options,
     mongoc_uri_t*                    _uri
@@ -355,22 +414,26 @@ int d_internal_mongodb_apply_fields(
 
     // each field given, replacing what the string says
     if ( (_options->user) &&
-         (!mongoc_uri_set_username(_uri, _options->user)) )
+         (!mongoc_uri_set_username(_uri,
+                                   _options->user)) )
     {
         refused = "the user";
     }
     else if ( (_options->password) &&
-              (!mongoc_uri_set_password(_uri, _options->password)) )
+              (!mongoc_uri_set_password(_uri,
+                                        _options->password)) )
     {
         refused = "the password";
     }
     else if ( (_options->database) &&
-              (!mongoc_uri_set_database(_uri, _options->database)) )
+              (!mongoc_uri_set_database(_uri,
+                                        _options->database)) )
     {
         refused = "the database";
     }
     else if ( (_options->auth_source) &&
-              (!mongoc_uri_set_auth_source(_uri, _options->auth_source)) )
+              (!mongoc_uri_set_auth_source(_uri,
+                                           _options->auth_source)) )
     {
         refused = "the authentication database";
     }
@@ -401,7 +464,8 @@ int d_internal_mongodb_apply_fields(
  *         the driver refused.
  */
 static
-int d_internal_mongodb_apply_int32(
+int
+d_internal_mongodb_apply_int32(
     struct dj_mongodb*               _db,
     mongoc_uri_t*                    _uri,
     const char*                      _option,
@@ -435,7 +499,8 @@ int d_internal_mongodb_apply_int32(
  *         refused.
  */
 static
-int d_internal_mongodb_apply_text(
+int
+d_internal_mongodb_apply_text(
     struct dj_mongodb*               _db,
     mongoc_uri_t*                    _uri,
     const char*                      _option,
@@ -451,19 +516,24 @@ int d_internal_mongodb_apply_text(
         switch (_setting->name)
         {
             case D_MONGODB_SETTING_APP_NAME:
-                ok = mongoc_uri_set_appname(_uri, text);
+                ok = mongoc_uri_set_appname(_uri,
+                                            text);
                 break;
 
             case D_MONGODB_SETTING_AUTH_MECHANISM:
-                ok = mongoc_uri_set_auth_mechanism(_uri, text);
+                ok = mongoc_uri_set_auth_mechanism(_uri,
+                                                   text);
                 break;
 
             case D_MONGODB_SETTING_COMPRESSORS:
-                ok = mongoc_uri_set_compressors(_uri, text);
+                ok = mongoc_uri_set_compressors(_uri,
+                                                text);
                 break;
 
             default:
-                ok = mongoc_uri_set_option_as_utf8(_uri, _option, text);
+                ok = mongoc_uri_set_option_as_utf8(_uri,
+                                                   _option,
+                                                   text);
                 break;
         }
     }
@@ -487,7 +557,8 @@ int d_internal_mongodb_apply_text(
  *         colon, or properties the driver refused.
  */
 static
-int d_internal_mongodb_apply_properties(
+int
+d_internal_mongodb_apply_properties(
     struct dj_mongodb*               _db,
     mongoc_uri_t*                    _uri,
     const struct dj_mongodb_setting* _setting
@@ -503,8 +574,11 @@ int d_internal_mongodb_apply_properties(
     while ( (ok) &&
             (*cursor) )
     {
-        const size_t      length = strcspn(cursor, ",");
-        const char* const colon  = (const char*)memchr(cursor, ':', length);
+        const size_t      length = strcspn(cursor,
+                                           ",");
+        const char* const colon  = (const char*)memchr(cursor,
+                                                       ':',
+                                                       length);
 
         ok = ( (colon)           &&
                (colon > cursor)  &&
@@ -517,7 +591,9 @@ int d_internal_mongodb_apply_properties(
         cursor += length + ( (cursor[length] == ',') ? 1u : 0u );
     }
 
-    ok = (ok) && (mongoc_uri_set_mechanism_properties(_uri, &properties));
+    ok = ( (ok) &&
+           (mongoc_uri_set_mechanism_properties(_uri,
+                                                &properties)) );
     bson_destroy(&properties);
 
     return (ok) ? 0
@@ -539,7 +615,8 @@ int d_internal_mongodb_apply_properties(
  *         name, or flags past D_MONGODB_API_*.
  */
 static
-int d_internal_mongodb_apply_api(
+int
+d_internal_mongodb_apply_api(
     struct dj_mongodb*               _db,
     const struct dj_mongodb_setting* _setting,
     mongoc_server_api_t**            _api
@@ -551,8 +628,9 @@ int d_internal_mongodb_apply_api(
     mongoc_server_api_version_t version = MONGOC_SERVER_API_V1;
 
     // a version the driver knows, and flags the layer does
-    if ( (!_setting->text)                                                   ||
-         (!mongoc_server_api_version_from_string(_setting->text, &version))  ||
+    if ( (!_setting->text)                                   ||
+         (!mongoc_server_api_version_from_string(_setting->text,
+                                                 &version))  ||
          ((_setting->number & ~known) != 0ul) )
     {
         return d_internal_mongodb_answer(_db,
@@ -652,7 +730,8 @@ d_internal_mongodb_option_of(
  * @return 0, or D_DB_INVALID_ARGUMENT, as each kind of setting says.
  */
 static
-int d_internal_mongodb_apply_setting(
+int
+d_internal_mongodb_apply_setting(
     struct dj_mongodb*               _db,
     mongoc_uri_t*                    _uri,
     const struct dj_mongodb_setting* _setting,
@@ -666,7 +745,10 @@ int d_internal_mongodb_apply_setting(
         case D_MONGODB_SETTING_SERVER_SELECTION_TIMEOUT:
         case D_MONGODB_SETTING_CONNECT_TIMEOUT:
         case D_MONGODB_SETTING_SOCKET_TIMEOUT:
-            return d_internal_mongodb_apply_int32(_db, _uri, option, _setting);
+            return d_internal_mongodb_apply_int32(_db,
+                                                  _uri,
+                                                  option,
+                                                  _setting);
 
         case D_MONGODB_SETTING_TLS:
         case D_MONGODB_SETTING_TLS_ALLOW_INVALID_CERTIFICATES:
@@ -690,13 +772,20 @@ int d_internal_mongodb_apply_setting(
         case D_MONGODB_SETTING_TLS_CERTIFICATE_KEY_PASSWORD:
         case D_MONGODB_SETTING_AUTH_MECHANISM:
         case D_MONGODB_SETTING_COMPRESSORS:
-            return d_internal_mongodb_apply_text(_db, _uri, option, _setting);
+            return d_internal_mongodb_apply_text(_db,
+                                                 _uri,
+                                                 option,
+                                                 _setting);
 
         case D_MONGODB_SETTING_AUTH_MECHANISM_PROPERTIES:
-            return d_internal_mongodb_apply_properties(_db, _uri, _setting);
+            return d_internal_mongodb_apply_properties(_db,
+                                                       _uri,
+                                                       _setting);
 
         case D_MONGODB_SETTING_SERVER_API:
-            return d_internal_mongodb_apply_api(_db, _setting, _api);
+            return d_internal_mongodb_apply_api(_db,
+                                                _setting,
+                                                _api);
 
         case D_MONGODB_SETTING_URI_OPTION:
             return 0;
@@ -720,7 +809,8 @@ int d_internal_mongodb_apply_setting(
  *         value.
  */
 static
-int d_internal_mongodb_apply_defaults(
+int
+d_internal_mongodb_apply_defaults(
     struct dj_mongodb* _db,
     mongoc_uri_t*      _uri
 )
@@ -731,9 +821,9 @@ int d_internal_mongodb_apply_defaults(
     if ( (!mongoc_uri_has_option(_uri,
                                  MONGOC_URI_SERVERSELECTIONTIMEOUTMS)) &&
          (!mongoc_uri_set_option_as_int32(
-              _uri,
-              MONGOC_URI_SERVERSELECTIONTIMEOUTMS,
-              (int32_t)D_INTERNAL_MONGODB_SERVER_SELECTION_TIMEOUT_MS)) )
+               _uri,
+               MONGOC_URI_SERVERSELECTIONTIMEOUTMS,
+               (int32_t)D_INTERNAL_MONGODB_SERVER_SELECTION_TIMEOUT_MS)) )
     {
         return d_internal_mongodb_answer(_db,
                                          D_DB_INVALID_ARGUMENT,
@@ -745,7 +835,8 @@ int d_internal_mongodb_apply_defaults(
     // the name the server logs
     if ( (APP_NAME[0] != '\0')            &&
          (!mongoc_uri_get_appname(_uri))  &&
-         (!mongoc_uri_set_appname(_uri, APP_NAME)) )
+         (!mongoc_uri_set_appname(_uri,
+                                  APP_NAME)) )
     {
         return d_internal_mongodb_answer(_db,
                                          D_DB_INVALID_ARGUMENT,
@@ -770,7 +861,8 @@ int d_internal_mongodb_apply_defaults(
  * @return 0, or the first refusal.
  */
 static
-int d_internal_mongodb_apply(
+int
+d_internal_mongodb_apply(
     struct dj_mongodb*               _db,
     const struct dj_mongodb_options* _options,
     const struct dj_mongodb_setting* _settings,
@@ -779,11 +871,16 @@ int d_internal_mongodb_apply(
     mongoc_server_api_t**            _api
 )
 {
-    int    result = d_internal_mongodb_apply_fields(_db, _options, _uri);
+    int    result = d_internal_mongodb_apply_fields(_db,
+                                                    _options,
+                                                    _uri);
     size_t index  = 0u;
 
     // each setting, in its order
-    for (index = 0u; (result == 0) && (index < _count); ++index)
+    for (index = 0u;
+         ( (result == 0) &&
+           (index < _count) );
+         ++index)
     {
         result = d_internal_mongodb_apply_setting(_db,
                                                   _uri,
@@ -791,7 +888,8 @@ int d_internal_mongodb_apply(
                                                   _api);
     }
 
-    return (result == 0) ? d_internal_mongodb_apply_defaults(_db, _uri)
+    return (result == 0) ? d_internal_mongodb_apply_defaults(_db,
+                                                             _uri)
                          : result;
 }
 
@@ -809,7 +907,8 @@ int d_internal_mongodb_apply(
  * @return 0, or the failure, recorded.
  */
 static
-int d_internal_mongodb_admin(
+int
+d_internal_mongodb_admin(
     struct dj_mongodb* _db,
     const char*        _name,
     bson_t*            _reply
@@ -818,7 +917,9 @@ int d_internal_mongodb_admin(
     bson_t command;
 
     bson_init(&command);
-    BSON_APPEND_INT32(&command, _name, 1);
+    BSON_APPEND_INT32(&command,
+                      _name,
+                      1);
 
     const int result = d_internal_mongodb_run(_db,
                                               "admin",
@@ -843,7 +944,8 @@ int d_internal_mongodb_admin(
  * has no name, and is neither a set nor standalone.
  */
 static
-int d_internal_mongodb_read_hello(
+int
+d_internal_mongodb_read_hello(
     struct dj_mongodb* _db,
     const bson_t*      _reply
 )
@@ -854,20 +956,25 @@ int d_internal_mongodb_read_hello(
         mongoc_uri_get_option_as_bool(mongoc_client_get_uri(_db->client),
                                       MONGOC_URI_LOADBALANCED,
                                       false);
-    const bool router   = ( (bson_iter_init_find(&field, _reply, "msg"))  &&
-                            (BSON_ITER_HOLDS_UTF8(&field))                &&
-                            (strcmp(bson_iter_utf8(&field, NULL),
+    const bool router   = ( (bson_iter_init_find(&field,
+                                                 _reply,
+                                                 "msg"))    &&
+                            (BSON_ITER_HOLDS_UTF8(&field))  &&
+                            (strcmp(bson_iter_utf8(&field,
+                                                   NULL),
                                     "isdbgrid") == 0) );
     const bool ghost    = ( (bson_iter_init_find(&field,
                                                  _reply,
                                                  "isreplicaset")) &&
                             (bson_iter_as_bool(&field)) );
-    const bool member   = ( (bson_iter_init_find(&field, _reply, "setName")) &&
+    const bool member   = ( (bson_iter_init_find(&field,
+                                                 _reply,
+                                                 "setName")) &&
                             (BSON_ITER_HOLDS_UTF8(&field)) );
 
     _db->replica_set = (member)
-                           ? d_internal_mongodb_strdup(
-                                 bson_iter_utf8(&field, NULL))
+                           ? d_internal_mongodb_strdup(bson_iter_utf8(&field,
+                                                                      NULL))
                            : NULL;
     _db->topology    = (balanced) ? D_MONGODB_TOPOLOGY_LOAD_BALANCED
                      : (router)   ? D_MONGODB_TOPOLOGY_SHARDED
@@ -898,7 +1005,8 @@ int d_internal_mongodb_read_hello(
  * @param[in]     _reply  buildInfo's reply.
  */
 static
-void d_internal_mongodb_read_build(
+void
+d_internal_mongodb_read_build(
     struct dj_mongodb* _db,
     const bson_t*      _reply
 )
@@ -910,21 +1018,27 @@ void d_internal_mongodb_read_build(
     size_t      index = 0u;
 
     // the string, as written
-    if ( (bson_iter_init_find(&field, _reply, "version")) &&
+    if ( (bson_iter_init_find(&field,
+                              _reply,
+                              "version")) &&
          (BSON_ITER_HOLDS_UTF8(&field)) )
     {
         (void)snprintf(_db->release,
                        sizeof(_db->release),
                        "%s",
-                       bson_iter_utf8(&field, NULL));
+                       bson_iter_utf8(&field,
+                                      NULL));
     }
 
     _db->version = 0ul;
 
     // the number, from its first three parts
-    if ( (bson_iter_init_find(&field, _reply, "versionArray"))  &&
-         (BSON_ITER_HOLDS_ARRAY(&field))                        &&
-         (bson_iter_recurse(&field, &part)) )
+    if ( (bson_iter_init_find(&field,
+                              _reply,
+                              "versionArray"))  &&
+         (BSON_ITER_HOLDS_ARRAY(&field))        &&
+         (bson_iter_recurse(&field,
+                            &part)) )
     {
         while ( (index < 3u) &&
                 (bson_iter_next(&part)) )
@@ -952,21 +1066,22 @@ void d_internal_mongodb_read_build(
  * @return the release, MAJOR*10000 + MINOR*100; 0 below the floor's.
  */
 static
-unsigned long d_internal_mongodb_wire_version(
+unsigned long
+d_internal_mongodb_wire_version(
     int _wire
 )
 {
+    const size_t  count   = sizeof(dj_internal_mongodb_releases) /
+                            sizeof(dj_internal_mongodb_releases[0]);
     unsigned long version = 0ul;
     size_t        index   = 0u;
 
     // the last release at or below it
-    for (index = 0u;
-         index < (sizeof(WIRE_RELEASES) / sizeof(WIRE_RELEASES[0]));
-         ++index)
+    for (index = 0u; index < count; ++index)
     {
-        if (WIRE_RELEASES[index].wire <= _wire)
+        if (dj_internal_mongodb_releases[index].wire <= _wire)
         {
-            version = WIRE_RELEASES[index].version;
+            version = dj_internal_mongodb_releases[index].version;
         }
     }
 
@@ -980,7 +1095,8 @@ unsigned long d_internal_mongodb_wire_version(
  * @param[in,out] _db  the handle.
  */
 static
-void d_internal_mongodb_forget(
+void
+d_internal_mongodb_forget(
     struct dj_mongodb* _db
 )
 {
@@ -1006,27 +1122,35 @@ void d_internal_mongodb_forget(
  * @return 0, or the first failure, recorded.
  */
 static
-int d_internal_mongodb_learn(
+int
+d_internal_mongodb_learn(
     struct dj_mongodb* _db
 )
 {
     bson_t reply;
-    int    result = d_internal_mongodb_admin(_db, "ping", &reply);
+    int    result = d_internal_mongodb_admin(_db,
+                                             "ping",
+                                             &reply);
 
     bson_destroy(&reply);
 
     // what the server is part of: hello, or isMaster on servers before it
     if (result == 0)
     {
-        result = d_internal_mongodb_admin(_db, "hello", &reply);
+        result = d_internal_mongodb_admin(_db,
+                                          "hello",
+                                          &reply);
 
         if (result == D_MONGODB_ERROR_COMMAND_NOT_FOUND)
         {
             bson_destroy(&reply);
-            result = d_internal_mongodb_admin(_db, "isMaster", &reply);
+            result = d_internal_mongodb_admin(_db,
+                                              "isMaster",
+                                              &reply);
         }
 
-        result = (result == 0) ? d_internal_mongodb_read_hello(_db, &reply)
+        result = (result == 0) ? d_internal_mongodb_read_hello(_db,
+                                                               &reply)
                                : result;
         bson_destroy(&reply);
     }
@@ -1034,11 +1158,14 @@ int d_internal_mongodb_learn(
     // its version, or its wire version's where buildInfo is refused
     if (result == 0)
     {
-        result = d_internal_mongodb_admin(_db, "buildInfo", &reply);
+        result = d_internal_mongodb_admin(_db,
+                                          "buildInfo",
+                                          &reply);
 
         if (result == 0)
         {
-            d_internal_mongodb_read_build(_db, &reply);
+            d_internal_mongodb_read_build(_db,
+                                          &reply);
         }
         else if ( (result == API_STRICT_ERROR) ||
                   (result == D_MONGODB_ERROR_UNAUTHORIZED) )
@@ -1066,9 +1193,11 @@ int d_internal_mongodb_learn(
  * @return the handle, or `NULL` when memory ran out.
  */
 static
-struct dj_mongodb* d_internal_mongodb_new_handle(void)
+struct dj_mongodb*
+d_internal_mongodb_new_handle(void)
 {
-    struct dj_mongodb* const db = (struct dj_mongodb*)calloc(1u, sizeof(*db));
+    struct dj_mongodb* const db = (struct dj_mongodb*)calloc(1u,
+                                                             sizeof(*db));
 
     // the knobs' settings
     if (db)
@@ -1091,7 +1220,8 @@ struct dj_mongodb* d_internal_mongodb_new_handle(void)
  * @return 0; the driver's failure; D_MONGODB_LAYER_NO_MEMORY.
  */
 static
-int d_internal_mongodb_make_client(
+int
+d_internal_mongodb_make_client(
     struct dj_mongodb*         _db,
     const mongoc_uri_t*        _uri,
     const mongoc_server_api_t* _api
@@ -1099,13 +1229,16 @@ int d_internal_mongodb_make_client(
 {
     bson_error_t error;
 
-    _db->client = mongoc_client_new_from_uri_with_error(_uri, &error);
+    _db->client = mongoc_client_new_from_uri_with_error(_uri,
+                                                        &error);
     _db->owned  = true;
 
     // the client, as the driver made it
     if (!_db->client)
     {
-        return d_internal_mongodb_fail_outside(_db, &error, NULL);
+        return d_internal_mongodb_fail_outside(_db,
+                                               &error,
+                                               NULL);
     }
 
     (void)mongoc_client_set_error_api(_db->client,
@@ -1113,9 +1246,13 @@ int d_internal_mongodb_make_client(
 
     // the declared API, before any command
     if ( (_api) &&
-         (!mongoc_client_set_server_api(_db->client, _api, &error)) )
+         (!mongoc_client_set_server_api(_db->client,
+                                        _api,
+                                        &error)) )
     {
-        return d_internal_mongodb_fail_outside(_db, &error, NULL);
+        return d_internal_mongodb_fail_outside(_db,
+                                               &error,
+                                               NULL);
     }
 
     const char* const database = mongoc_uri_get_database(_uri);
@@ -1142,7 +1279,8 @@ int d_internal_mongodb_make_client(
  * @return 0, or the first failure, recorded.
  */
 static
-int d_internal_mongodb_open(
+int
+d_internal_mongodb_open(
     struct dj_mongodb*               _db,
     const struct dj_mongodb_options* _options,
     const struct dj_mongodb_setting* _settings,
@@ -1169,7 +1307,9 @@ int d_internal_mongodb_open(
     if ( (result == 0) &&
          (!uri) )
     {
-        result = d_internal_mongodb_fail_outside(_db, &error, NULL);
+        result = d_internal_mongodb_fail_outside(_db,
+                                                 &error,
+                                                 NULL);
     }
 
     result = (result == 0) ? d_internal_mongodb_apply(_db,
@@ -1179,7 +1319,9 @@ int d_internal_mongodb_open(
                                                       uri,
                                                       &api)
                            : result;
-    result = (result == 0) ? d_internal_mongodb_make_client(_db, uri, api)
+    result = (result == 0) ? d_internal_mongodb_make_client(_db,
+                                                            uri,
+                                                            api)
                            : result;
 
     mongoc_server_api_destroy(api);
@@ -1197,7 +1339,8 @@ int d_internal_mongodb_open(
  * @return `_result`.
  */
 static
-int d_internal_mongodb_refuse(
+int
+d_internal_mongodb_refuse(
     char**      _message,
     int         _result,
     const char* _reason
@@ -1223,19 +1366,25 @@ int d_internal_mongodb_refuse(
 d_mongodb_connect
   connect_with, with no settings and no message.
 */
-int d_mongodb_connect(
+int
+d_mongodb_connect(
     const struct dj_mongodb_options* _options,
     struct dj_mongodb**              _db
 )
 {
-    return d_mongodb_connect_with(_options, NULL, 0u, _db, NULL);
+    return d_mongodb_connect_with(_options,
+                                  NULL,
+                                  0u,
+                                  _db,
+                                  NULL);
 }
 
 /*
 d_mongodb_connect_uri
   connect_with, the string as the options' only field.
 */
-int d_mongodb_connect_uri(
+int
+d_mongodb_connect_uri(
     const char*         _uri,
     struct dj_mongodb** _db
 )
@@ -1256,7 +1405,11 @@ int d_mongodb_connect_uri(
 
     options.uri = _uri;
 
-    return d_mongodb_connect_with(&options, NULL, 0u, _db, NULL);
+    return d_mongodb_connect_with(&options,
+                                  NULL,
+                                  0u,
+                                  _db,
+                                  NULL);
 }
 
 /**
@@ -1272,7 +1425,8 @@ int d_mongodb_connect_uri(
  * @return 0, or D_DB_INVALID_ARGUMENT.
  */
 static
-int d_internal_mongodb_check_connect(
+int
+d_internal_mongodb_check_connect(
     const struct dj_mongodb_options* _options,
     const struct dj_mongodb_setting* _settings,
     size_t                           _count,
@@ -1302,7 +1456,7 @@ int d_internal_mongodb_check_connect(
                D_DB_INVALID_ARGUMENT,
                (!_db) ? "no place was given for the handle"
                       : ( ( (!_settings) &&
-                              (_count != 0u) )
+                            (_count != 0u) )
                               ? "no settings were given for a count of "
                                 "them"
                               : "a host or a port was given beside a "
@@ -1314,7 +1468,8 @@ d_mongodb_connect_with
   The handle is made before anything can fail on it, so that its record of
 the failure can be copied out before it is closed.
 */
-int d_mongodb_connect_with(
+int
+d_mongodb_connect_with(
     const struct dj_mongodb_options* _options,
     const struct dj_mongodb_setting* _settings,
     size_t                           _count,
@@ -1353,12 +1508,17 @@ int d_mongodb_connect_with(
                                          "no memory for the handle");
     }
 
-    const int result = d_internal_mongodb_open(db, options, _settings, _count);
+    const int result = d_internal_mongodb_open(db,
+                                               options,
+                                               _settings,
+                                               _count);
 
     // the failure, copied out, and the handle closed
     if (result != 0)
     {
-        (void)d_internal_mongodb_refuse(_message, result, db->message);
+        (void)d_internal_mongodb_refuse(_message,
+                                        result,
+                                        db->message);
         (void)d_mongodb_close(db);
 
         return result;
@@ -1391,7 +1551,8 @@ int d_mongodb_connect_with(
  * keeps the driver from logging a refusal for a client set already.
  */
 static
-int d_internal_mongodb_error_api(
+int
+d_internal_mongodb_error_api(
     struct dj_mongodb* _db
 )
 {
@@ -1399,9 +1560,13 @@ int d_internal_mongodb_error_api(
     bson_t       reply;
     bson_error_t error;
 
-    memset(&error, 0, sizeof(error));
+    memset(&error,
+           0,
+           sizeof(error));
     bson_init(&command);
-    BSON_APPEND_INT32(&command, "dtmErrorApi", 1);
+    BSON_APPEND_INT32(&command,
+                      "dtmErrorApi",
+                      1);
 
     const bool ran = mongoc_client_command_simple(_db->client,
                                                   "admin",
@@ -1422,7 +1587,9 @@ int d_internal_mongodb_error_api(
 
     if (error.domain != (uint32_t)MONGOC_ERROR_QUERY)
     {
-        return d_internal_mongodb_fail_outside(_db, &error, NULL);
+        return d_internal_mongodb_fail_outside(_db,
+                                               &error,
+                                               NULL);
     }
 
     // the first: the second where the client was never set
@@ -1444,7 +1611,8 @@ d_mongodb_adopt
   The client is the caller's until the handle is made: it is owned only on
 success, so that a failure leaves it as it was.
 */
-int d_mongodb_adopt(
+int
+d_mongodb_adopt(
     void*               _native,
     bool                _owned,
     struct dj_mongodb** _db
@@ -1507,7 +1675,8 @@ d_mongodb_close
 transaction still open, on the server too. The transaction's cursors end
 first, as their drivers' cursors hold the session.
 */
-int d_mongodb_close(
+int
+d_mongodb_close(
     struct dj_mongodb* _db
 )
 {
@@ -1556,7 +1725,8 @@ int d_mongodb_close(
 d_mongodb_ping
   Outside any transaction, which ping cannot be part of.
 */
-int d_mongodb_ping(
+int
+d_mongodb_ping(
     struct dj_mongodb* _db
 )
 {
@@ -1567,7 +1737,9 @@ int d_mongodb_ping(
     }
 
     bson_t    reply;
-    const int result = d_internal_mongodb_admin(_db, "ping", &reply);
+    const int result = d_internal_mongodb_admin(_db,
+                                                "ping",
+                                                &reply);
 
     bson_destroy(&reply);
 
@@ -1580,7 +1752,8 @@ int d_mongodb_ping(
 d_mongodb_changes
   Recorded by each write as it succeeds.
 */
-int64_t d_mongodb_changes(
+int64_t
+d_mongodb_changes(
     const struct dj_mongodb* _db
 )
 {
@@ -1591,7 +1764,8 @@ int64_t d_mongodb_changes(
 d_mongodb_last_insert_id
   Written as the handle's format writes a value: canonical for BSON.
 */
-int d_mongodb_last_insert_id(
+int
+d_mongodb_last_insert_id(
     const struct dj_mongodb* _db,
     char**                   _id
 )
@@ -1609,7 +1783,8 @@ int d_mongodb_last_insert_id(
         return D_DB_NOT_FOUND;
     }
 
-    char* const text = d_internal_mongodb_value_json(&_db->id, _db->format);
+    char* const text = d_internal_mongodb_value_json(&_db->id,
+                                                     _db->format);
 
     // no room for it
     if (!text)
@@ -1633,9 +1808,9 @@ int d_mongodb_last_insert_id(
 // cannot fail. An answer a function promises even on failure is still
 // written.
 
-// NO_DRIVER
+// dj_internal_mongodb_no_driver
 //   constant: the reason a stub gives.
-static const char NO_DRIVER[] =
+static const char dj_internal_mongodb_no_driver[] =
     "this build of the MongoDB layer has no driver";
 
 /**
@@ -1646,18 +1821,21 @@ static const char NO_DRIVER[] =
  * malloc's, so that d_db_free releases it as it releases the driver's.
  */
 static
-void d_internal_mongodb_no_driver(
+void
+d_internal_mongodb_no_driver(
     char** _message
 )
 {
     // a copy, if one is wanted and memory allows
     if (_message)
     {
-        char* const copy = (char*)malloc(sizeof(NO_DRIVER));
+        char* const copy = (char*)malloc(sizeof(dj_internal_mongodb_no_driver));
 
         if (copy)
         {
-            memcpy(copy, NO_DRIVER, sizeof(NO_DRIVER));
+            memcpy(copy,
+                   dj_internal_mongodb_no_driver,
+                   sizeof(dj_internal_mongodb_no_driver));
         }
 
         *_message = copy;
@@ -1670,7 +1848,8 @@ void d_internal_mongodb_no_driver(
 d_mongodb_connect
   Without the driver, D_DB_UNSUPPORTED and no handle.
 */
-int d_mongodb_connect(
+int
+d_mongodb_connect(
     const struct dj_mongodb_options* _options,
     struct dj_mongodb**              _db
 )
@@ -1690,7 +1869,8 @@ int d_mongodb_connect(
 d_mongodb_connect_uri
   Without the driver, D_DB_UNSUPPORTED and no handle.
 */
-int d_mongodb_connect_uri(
+int
+d_mongodb_connect_uri(
     const char*         _uri,
     struct dj_mongodb** _db
 )
@@ -1710,7 +1890,8 @@ int d_mongodb_connect_uri(
 d_mongodb_connect_with
   Without the driver, D_DB_UNSUPPORTED, no handle, and the build's reason.
 */
-int d_mongodb_connect_with(
+int
+d_mongodb_connect_with(
     const struct dj_mongodb_options* _options,
     const struct dj_mongodb_setting* _settings,
     size_t                           _count,
@@ -1738,7 +1919,8 @@ d_mongodb_adopt
   Without the driver, D_DB_UNSUPPORTED and no handle; the client is the
 caller's.
 */
-int d_mongodb_adopt(
+int
+d_mongodb_adopt(
     void*               _native,
     bool                _owned,
     struct dj_mongodb** _db
@@ -1760,7 +1942,8 @@ int d_mongodb_adopt(
 d_mongodb_close
   Without the driver no handle exists: 0.
 */
-int d_mongodb_close(
+int
+d_mongodb_close(
     struct dj_mongodb* _db
 )
 {
@@ -1773,7 +1956,8 @@ int d_mongodb_close(
 d_mongodb_ping
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_ping(
+int
+d_mongodb_ping(
     struct dj_mongodb* _db
 )
 {
@@ -1786,7 +1970,8 @@ int d_mongodb_ping(
 d_mongodb_changes
   Without the driver, 0.
 */
-int64_t d_mongodb_changes(
+int64_t
+d_mongodb_changes(
     const struct dj_mongodb* _db
 )
 {
@@ -1799,7 +1984,8 @@ int64_t d_mongodb_changes(
 d_mongodb_last_insert_id
   Without the driver, D_DB_UNSUPPORTED, the id untouched.
 */
-int d_mongodb_last_insert_id(
+int
+d_mongodb_last_insert_id(
     const struct dj_mongodb* _db,
     char**                   _id
 )

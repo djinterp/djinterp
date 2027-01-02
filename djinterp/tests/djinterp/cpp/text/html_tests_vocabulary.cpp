@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/html_tests_vocabulary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./html_tests.hpp"  // corresponding header
 // std
@@ -47,182 +47,98 @@
 //   probe: an XML element with an html_kind(), classes and an id.
 struct DTestsHtmlElement
 {
-    std::string name() const
-    {
-        return std::string();
-    }
+    std::string name() const;
 
-    std::vector<int> children() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> children() const;
 
-    std::vector<int> attributes() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> attributes() const;
 
-    int html_kind() const
-    {
-        return 0;
-    }
+    int html_kind() const;
 
-    std::vector<std::string> class_list() const
-    {
-        return std::vector<std::string>();
-    }
+    std::vector<std::string> class_list() const;
 
     bool has_class(
-        const std::string&
-    ) const
-    {
-        return false;
-    }
+        const std::string& _class
+    ) const;
 
     void add_class(
-        const std::string&
-    )
-    {
-        return;
-    }
+        const std::string& _class
+    );
 
     void remove_class(
-        const std::string&
-    )
-    {
-        return;
-    }
+        const std::string& _class
+    );
 
-    std::string get_id() const
-    {
-        return std::string();
-    }
+    std::string get_id() const;
 
     void set_id(
-        const std::string&
-    )
-    {
-        return;
-    }
+        const std::string& _id
+    );
 };
 
 // DTestsHtmlGetterElement
 //   probe: get_html_kind(), reached through first_child(), no classes.
 struct DTestsHtmlGetterElement
 {
-    std::string name() const
-    {
-        return std::string();
-    }
+    std::string name() const;
 
-    int first_child() const
-    {
-        return 0;
-    }
+    int first_child() const;
 
-    std::vector<int> attributes() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> attributes() const;
 
-    int get_html_kind() const
-    {
-        return 0;
-    }
+    int get_html_kind() const;
 };
 
 // DTestsHtmlXmlElement
 //   probe: an XML element and nothing of HTML's.
 struct DTestsHtmlXmlElement
 {
-    std::string name() const
-    {
-        return std::string();
-    }
+    std::string name() const;
 
-    std::vector<int> children() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> children() const;
 
-    std::vector<int> attributes() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> attributes() const;
 };
 
 // DTestsHtmlDocument
 //   probe: every member of the HTML document protocol.
 struct DTestsHtmlDocument
 {
-    int root_element() const
-    {
-        return 0;
-    }
+    int root_element() const;
 
-    std::string doctype() const
-    {
-        return std::string();
-    }
+    std::string doctype() const;
 
-    int html_version() const
-    {
-        return 0;
-    }
+    int html_version() const;
 
-    int head_element() const
-    {
-        return 0;
-    }
+    int head_element() const;
 
-    int body_element() const
-    {
-        return 0;
-    }
+    int body_element() const;
 
-    std::string title() const
-    {
-        return std::string();
-    }
+    std::string title() const;
 
     void set_doctype(
-        const std::string&
-    )
-    {
-        return;
-    }
+        const std::string& _doctype
+    );
 
     void set_title(
-        const std::string&
-    )
-    {
-        return;
-    }
+        const std::string& _title
+    );
 };
 
 // DTestsHtmlGetterDocument
 //   probe: a DOM's document_element() and get_doctype() alone.
 struct DTestsHtmlGetterDocument
 {
-    int document_element() const
-    {
-        return 0;
-    }
+    int document_element() const;
 
-    std::string get_doctype() const
-    {
-        return std::string();
-    }
+    std::string get_doctype() const;
 };
 
 // DTestsHtmlXmlDocument
 //   probe: an XML document with neither a DOCTYPE nor a version.
 struct DTestsHtmlXmlDocument
 {
-    int root_element() const
-    {
-        return 0;
-    }
+    int root_element() const;
 };
 
 // DTestsHtmlBackend
@@ -234,10 +150,7 @@ struct DTestsHtmlBackend
     using document_type    = int;
 
     static
-    int make_html_document()
-    {
-        return 0;
-    }
+    int make_html_document();
 };
 
 // DTestsHtmlUntaggedBackend
@@ -307,10 +220,11 @@ d_tests_html_versions(void)
           (std::string(html_doctype_string(
                            DHtmlVersion::unspecified)).empty()) ));
 
-    D_TESTS_TEXT_CHECK( (is_xhtml_version(DHtmlVersion::xhtml1_strict))       &&
-                        (is_xhtml_version(DHtmlVersion::xhtml1_transitional)) &&
-                        (is_xhtml_version(DHtmlVersion::xhtml1_frameset))     &&
-                        (xhtml5) );
+    D_TESTS_TEXT_CHECK(
+        ( (is_xhtml_version(DHtmlVersion::xhtml1_strict))        &&
+          (is_xhtml_version(DHtmlVersion::xhtml1_transitional))  &&
+          (is_xhtml_version(DHtmlVersion::xhtml1_frameset))      &&
+          (xhtml5) ));
     D_TESTS_TEXT_CHECK( (!is_xhtml_version(DHtmlVersion::html5))         &&
                         (!is_xhtml_version(DHtmlVersion::html4_strict))  &&
                         (!is_xhtml_version(DHtmlVersion::custom)) );
@@ -340,9 +254,8 @@ d_tests_html_kinds(void)
     D_CONSTEXPR DHtmlElementKind at_compile = html_kind_from_name("table");
     std::size_t      named = 0;
     bool             round = true;
-    std::size_t      k;
 
-    for (k = 0; k <= last; ++k)
+    for (std::size_t k = 0; k <= last; ++k)
     {
         const DHtmlElementKind kind = static_cast<DHtmlElementKind>(k);
         const char* const      name = name_from_html_kind(kind);
@@ -362,14 +275,14 @@ d_tests_html_kinds(void)
     D_TESTS_TEXT_CHECK( (round)         &&
                         (named == 113)  &&
                         (last == 112) );
-    D_TESTS_TEXT_CHECK(
-        ( (std::string(name_from_html_kind(DHtmlElementKind::html_root)) ==
-           "html") &&
-          (std::string(name_from_html_kind(DHtmlElementKind::div_)) == "div") &&
-          (std::string(name_from_html_kind(DHtmlElementKind::template_)) ==
-           "template") &&
-          (std::string(name_from_html_kind(DHtmlElementKind::param)) ==
-           "param") ));
+    D_TESTS_TEXT_CHECK(std::string(name_from_html_kind(
+                           DHtmlElementKind::html_root)) == "html");
+    D_TESTS_TEXT_CHECK(std::string(name_from_html_kind(
+                           DHtmlElementKind::div_)) == "div");
+    D_TESTS_TEXT_CHECK(std::string(name_from_html_kind(
+                           DHtmlElementKind::template_)) == "template");
+    D_TESTS_TEXT_CHECK(std::string(name_from_html_kind(
+                           DHtmlElementKind::param)) == "param");
     D_TESTS_TEXT_CHECK( (std::string(tags::small_) == "small") &&
                         (html_kind_from_name("small") ==
                          DHtmlElementKind::small_) );
@@ -421,9 +334,8 @@ d_tests_html_categories(void)
     std::size_t       void_kinds = 0;
     bool              named_voids = true;
     bool              agree = true;
-    std::size_t       k;
 
-    for (k = 0; k <= last; ++k)
+    for (std::size_t k = 0; k <= last; ++k)
     {
         const DHtmlElementKind kind = static_cast<DHtmlElementKind>(k);
         const char* const      name = name_from_html_kind(kind);
@@ -439,7 +351,7 @@ d_tests_html_categories(void)
                    is_raw_text_element_kind(kind)) );
     }
 
-    for (k = 0; k < 14; ++k)
+    for (std::size_t k = 0; k < 14; ++k)
     {
         named_voids = ( (named_voids) &&
                         (is_void_element_name(voids[k])) );
@@ -584,12 +496,12 @@ d_tests_html_traits(void)
 //==============================================================================
 
 // a dialect's checks, at compile time
-static_assert(djinterp::html::DHtmlDialectHtml5::is_valid_element_kind(
-                  djinterp::html::DHtmlElementKind::main_),
-              "main is HTML5's");
-static_assert(!djinterp::html::DHtmlDialectHtml4Strict::is_valid_element_kind(
-                  djinterp::html::DHtmlElementKind::main_),
-              "and not HTML 4's");
+D_STATIC_ASSERT(djinterp::html::DHtmlDialectHtml5::is_valid_element_kind(
+                    djinterp::html::DHtmlElementKind::main_),
+                "main is HTML5's");
+D_STATIC_ASSERT(!djinterp::html::DHtmlDialectHtml4Strict::is_valid_element_kind(
+                    djinterp::html::DHtmlElementKind::main_),
+                "and not HTML 4's");
 
 /*
 d_tests_html_dialect_families

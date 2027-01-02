@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -318,7 +318,7 @@ concept allocator_backed_nary_tree =
 template<typename Type>
 concept standard_memory_nary_tree =
     ( nary_tree_container_type<Type> &&
-      memory_model_strategy<Type>::value == DNaryMemoryModel::standard );
+      (memory_model_strategy<Type>::value == DNaryMemoryModel::standard) );
 
 
 //==============================================================================

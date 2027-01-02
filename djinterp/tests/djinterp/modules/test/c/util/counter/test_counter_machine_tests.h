@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/util/counter/test_counter_machine_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -73,16 +73,17 @@ dj_internal_tests_test_counter_machine_rows[] =
 {
     { "d_tests_test_counter_machine_schema",
       "four variables, each declared once, with the knobs as defaults",
-      d_tests_test_counter_machine_schema },
+      d_tests_test_counter_machine_schema, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_machine_defaults",
       "a frame that binds nothing, or none at all, reads the knobs",
-      d_tests_test_counter_machine_defaults },
+      d_tests_test_counter_machine_defaults,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_machine_bound",
       "bindings made by text become the tally options",
-      d_tests_test_counter_machine_bound },
+      d_tests_test_counter_machine_bound, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_machine_refused",
       "a value out of range or unknown is refused, and a step of 0 kept out",
-      d_tests_test_counter_machine_refused }
+      d_tests_test_counter_machine_refused, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_counter_machine_blocks

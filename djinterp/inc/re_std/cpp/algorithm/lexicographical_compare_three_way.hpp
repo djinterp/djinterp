@@ -45,7 +45,7 @@
 * path:      /inc/re_std/cpp/algorithm/lexicographical_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_ALGORITHM_LEXICOGRAPHICAL_COMPARE_THREE_WAY_HPP
@@ -96,7 +96,8 @@ lexicographical_compare_three_way(
                       || is_convertible<category, partial_ordering>::value,
                   "the comparator must return a comparison category type");
 
-    for (; _first1 != _last1 && _first2 != _last2; ++_first1, ++_first2)
+    for (; (_first1 != _last1) && (_first2 != _last2);
+         ++_first1, (void)++_first2)
     {
         const category result = _comp(*_first1,
                                       *_first2);

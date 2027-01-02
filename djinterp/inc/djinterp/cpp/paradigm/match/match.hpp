@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -66,17 +66,19 @@ TABLE OF CONTENTS
     ----------------------
 3.  MATCH CLAUSE (static)
     ---------------------
-    1.  DMatchClause
-    2.  when
+    1.  The clause and its maker
+         1.  DMatchClause
+         2.  when
 4.  MATCHER (runtime, type-erased)
     ------------------------------
-    1.  clause registration
-    2.  evaluation
-    3.  introspection
+    1.  Clause registration
+    2.  Evaluation
+    3.  Introspection
 5.  FREE-FUNCTION HELPERS
     ---------------------
-    1.  make_matcher
-    2.  apply_range
+    1.  The helpers
+         1.  make_matcher
+         2.  apply_range
 6.  STRUCTURAL TRAITS
     -----------------
 7.  C++20 CONCEPTS
@@ -210,7 +212,7 @@ NS_INTERNAL
     template<typename Handler,
              typename In,
              typename Caps,
-             bool InputOnly>
+             bool     InputOnly>
     struct handler_result_picker<Handler, In, Caps, true, InputOnly>
     {
         using type = decltype(std::declval<const Handler&>()(
@@ -245,9 +247,10 @@ NS_INTERNAL
         const Handler& _handler,
         const In&      _in,
         const Caps&    _caps,
-        int             /*_rank*/
+        int            /*_rank*/
     )
-    -> decltype(_handler(_in, _caps))
+    -> decltype(_handler(_in,
+                         _caps))
     {
         return _handler(_in,
                         _caps);
@@ -272,7 +275,7 @@ NS_INTERNAL
         const Handler& _handler,
         const In&      _in,
         const Caps&    /*_caps*/,
-        long            /*_rank*/
+        long           /*_rank*/
     )
     -> decltype(_handler(_in))
     {
@@ -341,8 +344,7 @@ template<typename Guard,
          typename Input>
 struct is_match_guard<Guard, Input, void_t<
     decltype(
-        static_cast<bool>(
-            std::declval<const Guard&>()(
+        static_cast<bool>(std::declval<const Guard&>()(
                 std::declval<const Input&>())))
 >> : std::true_type
 {};
@@ -371,8 +373,9 @@ static D_CONSTEXPR bool is_match_guard_v =
 // 3.  MATCH CLAUSE (static)
 //==============================================================================
 
-// 3.1    DMatchClause
+// 3.1    The clause and its maker
 //------------------------------------------------------------------------------
+// 3.1.1
 // DMatchClause
 //   class: a static (pattern, handler) pairing - one arm of a match,
 // with no type erasure.  Exposes the applicability test and the arm
@@ -392,13 +395,12 @@ public:
     using result_type      =
         match_handler_result_t<Handler, input_type, capture_map_type>;
 
-    static_assert(
-        is_pattern<Pattern>::value,
-        "match_clause: Pattern must satisfy the pattern protocol "
-        "(the four do_* faces of pattern.hpp).");
+    D_STATIC_ASSERT((is_pattern<Pattern>::value),
+                    "match_clause: Pattern must satisfy the pattern protocol "
+                    "(the four do_* faces of pattern.hpp).");
 
-    static_assert(
-        !std::is_same<result_type, internal::no_handler_result>::value,
+    D_STATIC_ASSERT(
+        (!std::is_same<result_type, internal::no_handler_result>::value),
         "match_clause: Handler must be callable as "
         "(const input_type&, const captures&) or (const input_type&).");
 
@@ -508,8 +510,7 @@ private:
     Handler m_handler;
 };
 
-// 3.2    when
-//------------------------------------------------------------------------------
+// 3.1.2
 // when
 /**
  * @brief Constructs a DMatchClause from a pattern and a handler.
@@ -526,17 +527,15 @@ template<typename Pattern,
 D_NODISCARD
 DMatchClause<typename std::decay<Pattern>::type,
              typename std::decay<Handler>::type>
-when
-(
+when(
     Pattern&& _pattern,
     Handler&& _handler
 )
 {
     return DMatchClause<
         typename std::decay<Pattern>::type,
-        typename std::decay<Handler>::type>(
-            std::forward<Pattern>(_pattern),
-            std::forward<Handler>(_handler));
+        typename std::decay<Handler>::type>(std::forward<Pattern>(_pattern),
+                                            std::forward<Handler>(_handler));
 }
 
 
@@ -568,7 +567,7 @@ public:
           m_otherwise()
     {}
 
-    // 4.1    clause registration
+    // 4.1    Clause registration
     //--------------------------------------------------------------------------
     // when
     /**
@@ -589,7 +588,7 @@ public:
         Handler _handler
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             is_pattern<Pattern>::value,
             "matcher::when: Pattern must satisfy the pattern protocol.");
 
@@ -597,13 +596,13 @@ public:
         using result_t  =
             match_handler_result_t<Handler, input_type, caps_type>;
 
-        static_assert(
-            !std::is_same<result_t, internal::no_handler_result>::value,
+        D_STATIC_ASSERT(
+            (!std::is_same<result_t, internal::no_handler_result>::value),
             "matcher::when: Handler must be callable as "
             "(const input_type&, const captures&) or (const input_type&).");
 
-        static_assert(
-            std::is_convertible<result_t, output_type>::value,
+        D_STATIC_ASSERT(
+            (std::is_convertible<result_t, output_type>::value),
             "matcher::when: handler result must be convertible to Output.");
 
         erased_clause clause;
@@ -642,26 +641,25 @@ public:
         Handler _handler
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             is_pattern<Pattern>::value,
             "matcher::when: Pattern must satisfy the pattern protocol.");
 
-        static_assert(
-            is_match_guard<Guard, input_type>::value,
-            "matcher::when: Guard must be callable as "
-            "(const input_type&) -> bool.");
+        D_STATIC_ASSERT((is_match_guard<Guard, input_type>::value),
+                        "matcher::when: Guard must be callable as "
+                        "(const input_type&) -> bool.");
 
         using caps_type = typename Pattern::capture_map_type;
         using result_t  =
             match_handler_result_t<Handler, input_type, caps_type>;
 
-        static_assert(
-            !std::is_same<result_t, internal::no_handler_result>::value,
+        D_STATIC_ASSERT(
+            (!std::is_same<result_t, internal::no_handler_result>::value),
             "matcher::when: Handler must be callable as "
             "(const input_type&, const captures&) or (const input_type&).");
 
-        static_assert(
-            std::is_convertible<result_t, output_type>::value,
+        D_STATIC_ASSERT(
+            (std::is_convertible<result_t, output_type>::value),
             "matcher::when: handler result must be convertible to Output.");
 
         erased_clause clause;
@@ -694,9 +692,7 @@ public:
              typename std::enable_if<
                  is_input_handler<Handler, input_type>::value,
                  int>::type = 0>
-    DMatcher&
-    otherwise
-    (
+    DMatcher& otherwise(
         Handler _handler
     )
     {
@@ -727,7 +723,7 @@ public:
         return *this;
     }
 
-    // 4.2    evaluation
+    // 4.2    Evaluation
     //--------------------------------------------------------------------------
     // apply
     /**
@@ -789,7 +785,7 @@ public:
         return err<output_type, status_type>(DMatchStatusNoMatch);
     }
 
-    // 4.3    introspection
+    // 4.3    Introspection
     //--------------------------------------------------------------------------
     // size
     /**
@@ -845,9 +841,7 @@ private:
      * @return a callable answering whether an input matches.
      */
     template<typename Pattern>
-    static std::function<bool(const input_type&)>
-    m_make_test
-    (
+    static std::function<bool(const input_type&)> m_make_test(
         const Pattern& _pattern
     )
     {
@@ -868,9 +862,7 @@ private:
      */
     template<typename Pattern,
              typename Guard>
-    static std::function<bool(const input_type&)>
-    m_make_guarded_test
-    (
+    static std::function<bool(const input_type&)> m_make_guarded_test(
         const Pattern& _pattern,
         const Guard&   _guard
     )
@@ -894,10 +886,8 @@ private:
      */
     template<typename Pattern,
              typename Handler>
-    static std::function<output_type(const input_type&)>
-    m_make_run
-    (
-        std::true_type  /*_capture_aware*/,
+    static std::function<output_type(const input_type&)> m_make_run(
+        std::true_type /*_capture_aware*/,
         const Pattern& _pattern,
         const Handler& _handler
     )
@@ -922,12 +912,10 @@ private:
      */
     template<typename Pattern,
              typename Handler>
-    static std::function<output_type(const input_type&)>
-    m_make_run
-    (
+    static std::function<output_type(const input_type&)> m_make_run(
         std::false_type /*_capture_aware*/,
-        const Pattern& /*_pattern*/,
-        const Handler& _handler
+        const Pattern&  /*_pattern*/,
+        const Handler&  _handler
     )
     {
         return [_handler](const input_type& _in) -> output_type
@@ -945,8 +933,9 @@ private:
 // 5.  FREE-FUNCTION HELPERS
 //==============================================================================
 
-// 5.1    make_matcher
+// 5.1    The helpers
 //------------------------------------------------------------------------------
+// 5.1.1
 // make_matcher
 /**
  * @brief Constructs an empty DMatcher<Input, Output>, letting the caller open a
@@ -963,8 +952,7 @@ make_matcher()
     return DMatcher<Input, Output>();
 }
 
-// 5.2    apply_range
-//------------------------------------------------------------------------------
+// 5.1.2
 // apply_range
 /**
  * @brief Applies a matcher across [_first, _last), collecting the output of
@@ -1023,9 +1011,8 @@ template<typename Type>
 struct is_match_clause<Type, void_t<
     typename Type::input_type,
     decltype(
-        static_cast<bool>(
-            std::declval<const Type&>().matches(
-                std::declval<const typename Type::input_type&>())))
+        static_cast<bool>(std::declval<const Type&>().matches(
+            std::declval<const typename Type::input_type&>())))
 >> : std::true_type
 {};
 

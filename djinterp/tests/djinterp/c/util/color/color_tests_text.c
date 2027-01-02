@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/color/color_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./color_tests.h"  // corresponding header
 
@@ -17,7 +17,7 @@
 #include <stddef.h>   // NULL, size_t
 #include <string.h>   // strcmp, strlen
 // tested
-#include "../../../../../inc/djinterp/c/util/color/color_mix.h"   // d_color_rgba_u8_equal
+#include "../../../../../inc/djinterp/c/util/color/color_mix.h"  // d_color_rgba_u8_equal
 #include "../../../../../inc/djinterp/c/util/color/color_text.h"  // d_color_rgba_u8_read_text
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t

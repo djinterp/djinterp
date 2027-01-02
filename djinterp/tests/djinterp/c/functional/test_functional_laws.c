@@ -6,10 +6,17 @@
 * path:      /tests/djinterp/c/functional/test_functional_laws.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
-// djinterp
 #include "./test_functional_laws.h"  // corresponding header
+// djinterp
+#include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage
+#include "../../../../inc/djinterp/c/functional/semigroup.h"  // d_mappend
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t
+// std
+#include <stdio.h>   // printf
+#include <string.h>  // memcmp
 
 
 // D_TEST_CHECK

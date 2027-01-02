@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -109,7 +109,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 #include "../../../cpp/event/event_handler.hpp"  // DHandlerId
-#include "../../../cpp/util/compress/compress.hpp"  // byte_blob, DPackStatus
+#include "../../../cpp/util/compress/compress.hpp"  // DByteBlob, DPackStatus
 #include "./test_common.hpp"          // DTestStatus
 #include "./test_event.hpp"           // the lifecycle tags
 #include "./test_object.hpp"          // DBasicTest
@@ -136,7 +136,8 @@ NS_INTERNAL
      *        handler maps it.
      *
      * @param[in] _raw  the status code.
-     * @return the status; pending for a code out of range.
+     * @return the status, a code from 5 to 9 being xfail to unresolved by
+     *         its number; pending for a code out of range.
      */
     D_INLINE
     DTestStatus
@@ -157,18 +158,29 @@ NS_INTERNAL
             case DBasicTest::status_error:
                 return DTestStatus::error;
             default:
-                return DTestStatus::pending;
+                break;
         }
+
+        // a code past error is the DTestStatus of its number, xfail to
+        // unresolved, as the tree counts it; past those, pending
+        return ( (static_cast<int>(_raw) >=
+                  static_cast<int>(DTestStatus::xfail))      &&
+                 (static_cast<int>(_raw) <=
+                  static_cast<int>(DTestStatus::unresolved)) )
+                   ? static_cast<DTestStatus>(static_cast<int>(_raw))
+                   : DTestStatus::pending;
     }
 
 // 1.2    runner_status_str_helper
 //------------------------------------------------------------------------------
-
     /**
-     * @brief Gives a status's word for display, four characters wide.
+     * @brief Gives a status's word for display: four characters wide for the
+     *        five a tree's nodes hold, and an outcome's own word, as the C
+     *        face prints it, for the five a run gives.
      *
      * @param[in] _status  the status.
-     * @return "PASS", "FAIL", "SKIP", "PEND" or "ERR "; "?" for a value out of
+     * @return "PASS", "FAIL", "SKIP", "PEND" or "ERR ", or "XFAIL", "XPASS",
+     *         "FLAKY", "QUARANTINED" or "UNRESOLVED"; "?" for a value out of
      *         range.
      */
     D_INLINE
@@ -189,6 +201,16 @@ NS_INTERNAL
                 return "PEND";
             case DTestStatus::error:
                 return "ERR ";
+            case DTestStatus::xfail:
+                return "XFAIL";
+            case DTestStatus::xpass:
+                return "XPASS";
+            case DTestStatus::flaky:
+                return "FLAKY";
+            case DTestStatus::quarantined:
+                return "QUARANTINED";
+            case DTestStatus::unresolved:
+                return "UNRESOLVED";
         }
 
         return "?";
@@ -196,10 +218,10 @@ NS_INTERNAL
 
 // 1.3    runner_shown_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Says whether a leaf of status `_status` is written under the show
-     *        policy `_show`; an error shows as a failure does.
+     *        policy `_show`; an error shows as a failure does, and an xfail, a
+     *        quarantined or an unresolved leaf as a skip does.
      *
      * @param[in] _show    the show policy.
      * @param[in] _status  the leaf's status.
@@ -229,7 +251,7 @@ NS_INTERNAL
             {
                 return ( (_status == DTestStatus::failed)  ||
                          (_status == DTestStatus::error)   ||
-                         (_status == DTestStatus::skipped) );
+                         (test_status_skips(_status)) );
             }
 
             case DTestShow::summary_only:
@@ -244,7 +266,6 @@ NS_INTERNAL
 
 // 1.4    runner_subst_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Replaces every `_key` in `_text` with `_value`.
      *
@@ -286,7 +307,6 @@ NS_INTERNAL
 
 // 1.5    runner_split_tags_helper
 //------------------------------------------------------------------------------
-
     /**
      * @brief Splits a string of tags separated by commas, trimming spaces
      *        around each.
@@ -923,7 +943,9 @@ private:
     /**
      * @brief Gives a status's word, in its colour (the C face's
      *        D_TEST_SUITE_SGR_*) when `_wanted` and the run's console shows
-     *        colour.
+     *        colour: a pass green; a skip of any kind, a pending test, and an
+     *        unexpected or a flaky pass yellow, as the C face paints them;
+     *        a failure, an error and the rest red.
      *
      * @param[in] _status  the status.
      * @param[in] _wanted  whether the node resolved to colour.
@@ -945,8 +967,10 @@ private:
 
         return std::string((_status == DTestStatus::passed)
                                ? D_TEST_SUITE_SGR_PASS
-                           : ( (_status == DTestStatus::skipped) ||
-                               (_status == DTestStatus::pending) )
+                           : ( (test_status_skips(_status))       ||
+                               (_status == DTestStatus::pending)  ||
+                               (_status == DTestStatus::xpass)    ||
+                               (_status == DTestStatus::flaky) )
                                ? D_TEST_SUITE_SGR_SKIP
                                : D_TEST_SUITE_SGR_FAIL) +
                word + D_TEST_SUITE_SGR_RESET;
@@ -1103,7 +1127,7 @@ private:
      */
     void m_pack_and_write_file()
     {
-        byte_blob         packed;  // filled by pack_report
+        DByteBlob         packed;  // filled by pack_report
         const DPackStatus s = pack_report(m_options,
                                           m_file_buffer,
                                           packed);
@@ -1190,7 +1214,6 @@ private:
 
 // 3.1    run_tests
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs `_nodes` with a default runner: the one-call entry.
  *

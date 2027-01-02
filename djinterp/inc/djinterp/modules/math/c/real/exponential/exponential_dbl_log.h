@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential_dbl_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_EXPONENTIAL_DBL_LOG_H
@@ -40,6 +40,7 @@
 #include <float.h>           // LDBL_MANT_DIG
 #include <math.h>            // expf ... expm1l, HUGE_VAL
 // djinterp
+#include "../../precision/big_functions.h"      // d_internal_math_settled_*
 #include "../../precision/dd.h"                 // dj_math_dd,
                                                 // d_math_dd_two_sum, ...
 #include "../elementary.h"                      // d_internal_math_two_sum_ldbl,
@@ -2495,10 +2496,20 @@ d_internal_math_log2_pure_dbl(
     {
         const struct dj_internal_math_log_arg_ldbl arg =
             d_internal_math_log_arg_of_dbl(_x);
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log2_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        if (d_internal_math_suffices_dbl(quick, 0.25L))
+        {
+            return d_internal_math_round_pair_dbl(quick.high, quick.low);
+        }
+
+        return d_internal_math_settled_dbl(
+            d_internal_math_log_in_ldbl(
+                d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+                false),
+            D_INTERNAL_MATH_BIG_LOG2, (long double)_x, 0.0L);
     }
 #else
     return d_internal_math_ln_scaled_dbl(_x, false);
@@ -2574,10 +2585,20 @@ d_internal_math_log10_pure_dbl(
     {
         const struct dj_internal_math_log_arg_ldbl arg =
             d_internal_math_log_arg_of_dbl(_x);
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log10_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        if (d_internal_math_suffices_dbl(quick, 0.25L))
+        {
+            return d_internal_math_round_pair_dbl(quick.high, quick.low);
+        }
+
+        return d_internal_math_settled_dbl(
+            d_internal_math_log_in_ldbl(
+                d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+                true),
+            D_INTERNAL_MATH_BIG_LOG10, (long double)_x, 0.0L);
     }
 #else
     return d_internal_math_ln_scaled_dbl(_x, true);
@@ -2822,10 +2843,19 @@ d_internal_math_log1p_pure_dbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log1p_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        if (d_internal_math_suffices_dbl(quick, 0.25L))
+        {
+            return d_internal_math_round_pair_dbl(quick.high, quick.low);
+        }
+
+        return d_internal_math_settled_dbl(
+            d_internal_math_log1p_accurate_of_pair_ldbl(
+                d_internal_math_pair_of_ldbl((long double)_x, 0.0L)),
+            D_INTERNAL_MATH_BIG_LOG1P, (long double)_x, 0.0L);
     }
 #else
     // NaN and +inf are their own

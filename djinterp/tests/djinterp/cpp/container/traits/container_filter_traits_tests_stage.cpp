@@ -18,10 +18,20 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_stage.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set
+#include <string>         // std::string
+#include <unordered_set>  // std::unordered_set
+#include <vector>         // std::vector
 // djinterp
 #include "container_filter_traits_tests.hpp"  // the suite's declarations
 
@@ -31,13 +41,17 @@ NS_TESTING
 
 // tests_filter_stage_name
 //   the stable spellings.
-bool tests_filter_stage_name()
+bool
+tests_filter_stage_name()
 {
     bool _cf_ok = true;
 
-    D_CF_CHECK( (cf_cstr_eq(filter_stage_name(DFilterStage::none),         "none")) );
-    D_CF_CHECK( (cf_cstr_eq(filter_stage_name(DFilterStage::runtime),      "runtime")) );
-    D_CF_CHECK( (cf_cstr_eq(filter_stage_name(DFilterStage::compile_time), "compile_time")) );
+    D_CF_CHECK( (cf_cstr_eq(filter_stage_name(DFilterStage::none),
+                            "none")) );
+    D_CF_CHECK( (cf_cstr_eq(filter_stage_name(DFilterStage::runtime),
+                            "runtime")) );
+    D_CF_CHECK( (cf_cstr_eq(filter_stage_name(DFilterStage::compile_time),
+                            "compile_time")) );
 
     D_CF_CHECK( (!cf_cstr_eq(filter_stage_name(DFilterStage::runtime),
                              "compile_time")) );
@@ -47,31 +61,44 @@ bool tests_filter_stage_name()
 
 // tests_filter_stage_of
 //   the stage verdict across all three states.
-bool tests_filter_stage_of()
+bool
+tests_filter_stage_of()
 {
     bool _cf_ok = true;
 
-    // compile_time: a source that is compile-staged (fixed extent + literal element)
+    // compile_time: a source that is compile-staged (fixed extent + literal
+    // element)
     D_CF_CHECK( (filter_stage_of<std::array<int, 4>>::value
                      == DFilterStage::compile_time) );
 
     // runtime: heap-backed sources
-    D_CF_CHECK( (filter_stage_of<std::vector<int>>::value      == DFilterStage::runtime) );
-    D_CF_CHECK( (filter_stage_of<std::deque<int>>::value       == DFilterStage::runtime) );
-    D_CF_CHECK( (filter_stage_of<std::list<int>>::value        == DFilterStage::runtime) );
-    D_CF_CHECK( (filter_stage_of<std::forward_list<int>>::value == DFilterStage::runtime) );
-    D_CF_CHECK( (filter_stage_of<std::set<int>>::value         == DFilterStage::runtime) );
-    D_CF_CHECK( (filter_stage_of<std::unordered_set<int>>::value == DFilterStage::runtime) );
-    D_CF_CHECK( (filter_stage_of<std::map<int, int>>::value    == DFilterStage::runtime) );
-    D_CF_CHECK( (filter_stage_of<std::string>::value           == DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<std::vector<int>>::value ==
+                 DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<std::deque<int>>::value ==
+                 DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<std::list<int>>::value ==
+                 DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<std::forward_list<int>>::value ==
+                 DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<std::set<int>>::value ==
+                 DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<std::unordered_set<int>>::value ==
+                 DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<std::map<int, int>>::value ==
+                 DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<std::string>::value ==
+                 DFilterStage::runtime) );
     // custom sources: size() is not constexpr -> runtime
-    D_CF_CHECK( (filter_stage_of<DNativeFilterable>::value     == DFilterStage::runtime) );
-    D_CF_CHECK( (filter_stage_of<DSortedSeq>::value            == DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<DNativeFilterable>::value ==
+                 DFilterStage::runtime) );
+    D_CF_CHECK( (filter_stage_of<DSortedSeq>::value ==
+                 DFilterStage::runtime) );
 
     // none: not a source
-    D_CF_CHECK( (filter_stage_of<int>::value               == DFilterStage::none) );
-    D_CF_CHECK( (filter_stage_of<value_only>::value        == DFilterStage::none) );
-    D_CF_CHECK( (filter_stage_of<DIterableNoValue>::value == DFilterStage::none) );
+    D_CF_CHECK( (filter_stage_of<int>::value         == DFilterStage::none) );
+    D_CF_CHECK( (filter_stage_of<value_only>::value  == DFilterStage::none) );
+    D_CF_CHECK( (filter_stage_of<DIterableNoValue>::value ==
+                 DFilterStage::none) );
 
     return _cf_ok;
 }

@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -580,7 +580,7 @@ d_net_error_string(
  * @param[in] _error  the error, or D_NET_OK.
  * @return the result.
  */
-D_STATIC_INLINE
+D_INLINE
 struct dj_net_io_result
 d_net_io_result_make(
     size_t            _count,
@@ -598,7 +598,7 @@ d_net_io_result_make(
  * @param[in] _result  the result.
  * @return true if `_result.error` is D_NET_OK.
  */
-D_STATIC_INLINE
+D_INLINE
 bool
 d_net_io_result_ok(
     struct dj_net_io_result _result
@@ -613,7 +613,7 @@ d_net_io_result_ok(
  * @param[in] _result  the result.
  * @return true if nothing moved and nothing failed.
  */
-D_STATIC_INLINE
+D_INLINE
 bool
 d_net_io_result_eof(
     struct dj_net_io_result _result
@@ -1140,7 +1140,7 @@ d_net_pump(
  * @return D_NET_OK, or D_NET_ERROR_MESSAGE_TOO_LARGE if `_size`
  *         exceeds `_max` or D_NET_FRAME_LENGTH_MAX.
  */
-D_STATIC_INLINE
+D_INLINE
 enum dj_net_error
 d_net_frame_check(
     size_t _size,
@@ -1167,7 +1167,7 @@ d_net_frame_check(
  * @param[out] _header  receives D_NET_FRAME_HEADER_SIZE bytes; NULL is
  *                      ignored.
  */
-D_STATIC_INLINE
+D_INLINE
 void
 d_net_frame_header_encode(
     uint32_t       _length,
@@ -1194,7 +1194,7 @@ d_net_frame_header_encode(
  * @param[in] _header  D_NET_FRAME_HEADER_SIZE bytes.
  * @return the declared length; 0 for a NULL header.
  */
-D_STATIC_INLINE
+D_INLINE
 uint32_t
 d_net_frame_header_decode(
     const unsigned char* _header

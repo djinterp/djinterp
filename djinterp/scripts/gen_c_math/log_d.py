@@ -1543,10 +1543,20 @@ d_math_log2_c_dbl(
     {
         const struct dj_internal_math_log_arg_ldbl arg =
             d_internal_math_log_arg_of_dbl(_x);
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log2_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        if (d_internal_math_suffices_dbl(quick, 0.25L))
+        {
+            return d_internal_math_round_pair_dbl(quick.high, quick.low);
+        }
+
+        return d_internal_math_settled_dbl(
+            d_internal_math_log_in_ldbl(
+                d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+                false),
+            D_INTERNAL_MATH_BIG_LOG2, (long double)_x, 0.0L);
     }
 #else
     return d_internal_math_ln_scaled_dbl(_x, false);
@@ -1591,10 +1601,20 @@ d_math_log10_c_dbl(
     {
         const struct dj_internal_math_log_arg_ldbl arg =
             d_internal_math_log_arg_of_dbl(_x);
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log10_of_ldbl(arg.exponent, arg.m);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        if (d_internal_math_suffices_dbl(quick, 0.25L))
+        {
+            return d_internal_math_round_pair_dbl(quick.high, quick.low);
+        }
+
+        return d_internal_math_settled_dbl(
+            d_internal_math_log_in_ldbl(
+                d_internal_math_log_accurate_of_ldbl(arg.exponent, arg.m),
+                true),
+            D_INTERNAL_MATH_BIG_LOG10, (long double)_x, 0.0L);
     }
 #else
     return d_internal_math_ln_scaled_dbl(_x, true);
@@ -1899,10 +1919,19 @@ d_math_log1p_c_dbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 3), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_log1p_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        if (d_internal_math_suffices_dbl(quick, 0.25L))
+        {
+            return d_internal_math_round_pair_dbl(quick.high, quick.low);
+        }
+
+        return d_internal_math_settled_dbl(
+            d_internal_math_log1p_accurate_of_pair_ldbl(
+                d_internal_math_pair_of_ldbl((long double)_x, 0.0L)),
+            D_INTERNAL_MATH_BIG_LOG1P, (long double)_x, 0.0L);
     }
 #else
     // NaN and +inf are their own

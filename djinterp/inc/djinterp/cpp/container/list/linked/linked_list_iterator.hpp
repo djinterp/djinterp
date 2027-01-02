@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -54,7 +54,7 @@ TABLE OF CONTENTS
     --------------------------
     1.  Advancement policies
 2.  DLinkedListIterator
-    --------------------
+    -------------------
     1.  Standard iterator type aliases
     2.  Constructors
     3.  Dereference
@@ -112,7 +112,7 @@ NS_INTERNAL
     // bidirectional; everything else yields forward.
     template<typename Node,
              bool     Bi = ( is_doubly_linked_node<Node>::value ||
-                              is_xor_linked_node<Node>::value )>
+                             is_xor_linked_node<Node>::value )>
     struct ll_iterator_category
     {
         using type = std::forward_iterator_tag;
@@ -156,8 +156,8 @@ NS_INTERNAL
     template<typename Node>
     inline auto
     ll_payload_ref(
-        Node&     _n,
-        std::true_type  /* has .value */
+        Node&          _n,
+        std::true_type /*_has_value*/
     ) noexcept -> decltype(_n.value)&
     {
         return _n.value;
@@ -166,8 +166,8 @@ NS_INTERNAL
     template<typename Node>
     inline auto
     ll_payload_ref(
-        Node&     _n,
-        std::false_type /* uses .data() */
+        Node&           _n,
+        std::false_type /*_has_value*/
     ) noexcept -> decltype(_n.data())&
     {
         return _n.data();
@@ -182,8 +182,8 @@ NS_INTERNAL
     template<typename Node>
     inline Node*
     advance_singly(
-        Node*  _curr,
-        Node*  /* _prev unused */
+        Node* _curr,
+        Node* /* _prev unused */
     ) noexcept
     {
         return (_curr != nullptr) ? _curr->next : nullptr;
@@ -269,12 +269,11 @@ class DLinkedListIterator
     // could construct DLinkedListIterator<SinglyNode, false, true> and have
     // ++ silently no-op via the catch-all step helper. Failing fast at
     // instantiation is preferable.
-    static_assert(
-        ( !IsReverse                           ||
-           is_doubly_linked_node<Node>::value  ||
-           is_xor_linked_node<Node>::value ),
-        "reverse_linked_list_iterator requires a "
-        "bidirectional node shape (doubly- or xor-linked).");
+    D_STATIC_ASSERT(( !IsReverse                          ||
+                      is_doubly_linked_node<Node>::value  ||
+                      is_xor_linked_node<Node>::value ),
+                    "reverse_linked_list_iterator requires a "
+                    "bidirectional node shape (doubly- or xor-linked).");
 
 public:
 
@@ -330,7 +329,7 @@ public:
     // place, as a standard container's iterator converts to its
     // const_iterator, so that insert(begin(), ...) takes either.
     template<bool                                            OtherConst,
-             typename std::enable_if<( IsConst  &&
+             typename std::enable_if<( IsConst &&
                                        !OtherConst ), int>::type = 0>
     DLinkedListIterator(
         const DLinkedListIterator<Node, OtherConst, IsReverse>& _other
@@ -344,9 +343,8 @@ public:
     //--------------------------------------------------------------------------
     reference operator*() const noexcept
     {
-        return internal::ll_payload_ref(
-            *const_cast<Node*>(m_current),
-            djinterp::bool_constant<
+        return internal::ll_payload_ref(*const_cast<Node*>(m_current),
+                                        djinterp::bool_constant<
                 internal::has_node_value_helper<Node>::value>{});
     }
 
@@ -359,9 +357,8 @@ public:
     //--------------------------------------------------------------------------
     DLinkedListIterator& operator++() noexcept
     {
-        m_step_advance(
-            djinterp::bool_constant<IsReverse>{},
-            ll_node_shape{});
+        m_step_advance(djinterp::bool_constant<IsReverse>{},
+                       ll_node_shape{});
 
         return *this;
     }
@@ -387,9 +384,8 @@ public:
                    is_xor_linked_node<N>::value )>::type>
     DLinkedListIterator& operator--() noexcept
     {
-        m_step_retreat(
-            djinterp::bool_constant<IsReverse>{},
-            ll_node_shape{});
+        m_step_retreat(djinterp::bool_constant<IsReverse>{},
+                       ll_node_shape{});
 
         return *this;
     }
@@ -447,7 +443,9 @@ public:
 private:
     // the mutable iterator's state is read by the const iterator's converting
     // constructor
-    template<typename, bool, bool>
+    template<typename,
+             bool,
+             bool>
     friend class DLinkedListIterator;
 
     // internal node-shape tag - selects the right step helper at compile time
@@ -477,8 +475,8 @@ private:
     // 2.8    Step helpers - singly
     //--------------------------------------------------------------------------
     void m_step_advance(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_singly>
+        std::false_type                                /*_reverse*/,
+        std::integral_constant<ll_shape, shape_singly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -486,8 +484,8 @@ private:
             node_pointer nxt = m_current->next;
 
             // circular detection: returning to origin signals end
-            if ( m_origin != nullptr &&
-                 nxt      == m_origin )
+            if ( (m_origin != nullptr) &&
+                 (nxt      == m_origin) )
             {
                 m_prev    = m_current;
                 m_current = nullptr;
@@ -498,22 +496,23 @@ private:
                 m_current = nxt;
             }
         }
+
         return;
     }
 
     // 2.9    Step helpers - doubly
     //--------------------------------------------------------------------------
     void m_step_advance(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_doubly>
+        std::false_type                                /*_reverse*/,
+        std::integral_constant<ll_shape, shape_doubly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
         {
             node_pointer nxt = m_current->next;
 
-            if ( m_origin != nullptr &&
-                 nxt      == m_origin )
+            if ( (m_origin != nullptr) &&
+                 (nxt      == m_origin) )
             {
                 m_prev    = m_current;
                 m_current = nullptr;
@@ -524,20 +523,21 @@ private:
                 m_current = nxt;
             }
         }
+
         return;
     }
 
     void m_step_advance(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, shape_doubly>
+        std::true_type                                 /*_reverse*/,
+        std::integral_constant<ll_shape, shape_doubly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
         {
             node_pointer prv = m_current->prev;
 
-            if ( m_origin != nullptr &&
-                 prv      == m_origin )
+            if ( (m_origin != nullptr) &&
+                 (prv      == m_origin) )
             {
                 m_prev    = m_current;
                 m_current = nullptr;
@@ -548,14 +548,15 @@ private:
                 m_current = prv;
             }
         }
+
         return;
     }
 
     // a retreat from the end (a null current) goes back to the node the
     // iterator last left, which the list's end() names as its m_prev
     void m_step_retreat(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_doubly>
+        std::false_type                                /*_reverse*/,
+        std::integral_constant<ll_shape, shape_doubly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -566,12 +567,13 @@ private:
         {
             m_current = m_prev;
         }
+
         return;
     }
 
     void m_step_retreat(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, shape_doubly>
+        std::true_type                                 /*_reverse*/,
+        std::integral_constant<ll_shape, shape_doubly> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
@@ -582,20 +584,22 @@ private:
         {
             m_current = m_prev;
         }
+
         return;
     }
 
     // 2.10   Step helpers - xor-linked
     //--------------------------------------------------------------------------
     void m_step_advance(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_xor>
+        std::false_type                             /*_reverse*/,
+        std::integral_constant<ll_shape, shape_xor> /*_shape*/
     ) noexcept
     {
-        node_pointer nxt = internal::advance_xor(m_current, m_prev);
+        node_pointer nxt = internal::advance_xor(m_current,
+                                                 m_prev);
 
-        if ( m_origin != nullptr &&
-             nxt      == m_origin )
+        if ( (m_origin != nullptr) &&
+             (nxt      == m_origin) )
         {
             m_prev    = m_current;
             m_current = nullptr;
@@ -605,21 +609,23 @@ private:
             m_prev    = m_current;
             m_current = nxt;
         }
+
         return;
     }
 
     void m_step_advance(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, shape_xor>
+        std::true_type                              /*_reverse*/,
+        std::integral_constant<ll_shape, shape_xor> /*_shape*/
     ) noexcept
     {
         // For reverse iteration on an XOR list m_prev is the node behind
         // m_current in the reverse direction (toward the tail), so the step
         // is the same computation as the forward one.
-        node_pointer prv = internal::advance_xor(m_current, m_prev);
+        node_pointer prv = internal::advance_xor(m_current,
+                                                 m_prev);
 
-        if ( m_origin != nullptr &&
-             prv      == m_origin )
+        if ( (m_origin != nullptr) &&
+             (prv      == m_origin) )
         {
             m_prev    = m_current;
             m_current = nullptr;
@@ -629,6 +635,7 @@ private:
             m_prev    = m_current;
             m_current = prv;
         }
+
         return;
     }
 
@@ -638,20 +645,22 @@ private:
     // the last node, which the list's end() names as its m_prev; in a ring
     // the node being left is then the origin, the first.
     void m_step_retreat(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_xor>
+        std::false_type                             /*_reverse*/,
+        std::integral_constant<ll_shape, shape_xor> /*_shape*/
     ) noexcept
     {
         m_step_back_xor();
+
         return;
     }
 
     void m_step_retreat(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, shape_xor>
+        std::true_type                              /*_reverse*/,
+        std::integral_constant<ll_shape, shape_xor> /*_shape*/
     ) noexcept
     {
         m_step_back_xor();
+
         return;
     }
 
@@ -660,24 +669,26 @@ private:
         node_pointer back  = m_prev;
         node_pointer ahead = (m_current != nullptr) ? m_current : m_origin;
 
-        m_prev    = internal::advance_xor(back, ahead);
+        m_prev    = internal::advance_xor(back,
+                                          ahead);
         m_current = back;
+
         return;
     }
 
     // 2.11   Step helpers - skip list (forward at level 0)
     //--------------------------------------------------------------------------
     void m_step_advance(
-        std::false_type /* not reverse */,
-        std::integral_constant<ll_shape, shape_skip>
+        std::false_type                              /*_reverse*/,
+        std::integral_constant<ll_shape, shape_skip> /*_shape*/
     ) noexcept
     {
         if (m_current != nullptr)
         {
             node_pointer nxt = m_current->forwards[0];
 
-            if ( m_origin != nullptr &&
-                 nxt      == m_origin )
+            if ( (m_origin != nullptr) &&
+                 (nxt      == m_origin) )
             {
                 m_prev    = m_current;
                 m_current = nullptr;
@@ -688,6 +699,7 @@ private:
                 m_current = nxt;
             }
         }
+
         return;
     }
 
@@ -697,8 +709,8 @@ private:
 
     template<ll_shape S>
     void m_step_advance(
-        std::true_type /* reverse */,
-        std::integral_constant<ll_shape, S>
+        std::true_type                      /*_reverse*/,
+        std::integral_constant<ll_shape, S> /*_shape*/
     ) noexcept
     {
         // Reverse on a forward-only shape is a no-op at runtime; the
@@ -756,7 +768,7 @@ public:
     using iterator       = decltype(std::declval<List&>().rbegin());
     using const_iterator = decltype(std::declval<const List&>().rbegin());
 
-    constexpr explicit
+    explicit constexpr
     DLinkedListReverseView(
         List& _list
     ) noexcept
@@ -815,11 +827,13 @@ inline
 DLinkedListIterator<Node>
 make_linked_list_iterator(
     Node* _start,
-    Node* _prev = nullptr,
+    Node* _prev   = nullptr,
     Node* _origin = nullptr
 ) noexcept
 {
-    return DLinkedListIterator<Node>(_start, _prev, _origin);
+    return DLinkedListIterator<Node>(_start,
+                                     _prev,
+                                     _origin);
 }
 
 // make_const_linked_list_iterator
@@ -829,11 +843,13 @@ inline
 DConstLinkedListIterator<Node>
 make_const_linked_list_iterator(
     const Node* _start,
-    const Node* _prev = nullptr,
+    const Node* _prev   = nullptr,
     const Node* _origin = nullptr
 ) noexcept
 {
-    return DConstLinkedListIterator<Node>(_start, _prev, _origin);
+    return DConstLinkedListIterator<Node>(_start,
+                                          _prev,
+                                          _origin);
 }
 
 NS_END  // djinterp

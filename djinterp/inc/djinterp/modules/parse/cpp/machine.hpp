@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/machine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -140,6 +140,8 @@ struct DMachine : dj_parse_machine
     void reset() noexcept
     {
         d_parse_machine_init(this, diag);
+
+        return;
     }
 
     // halt
@@ -149,6 +151,8 @@ struct DMachine : dj_parse_machine
     ) noexcept
     {
         d_parse_machine_halt(this, _ok ? 1 : 0);
+
+        return;
     }
 
     // fail
@@ -156,11 +160,13 @@ struct DMachine : dj_parse_machine
     void fail(
         re_std::uint16_t _domain,
         re_std::uint16_t _code,
-        const DSpan&      _span,
+        const DSpan&     _span,
         const char*      _message
     ) noexcept
     {
         d_parse_machine_fail(this, _domain, _code, _span, _message);
+
+        return;
     }
 
     // step
@@ -271,13 +277,22 @@ using DOp = ::dj_parse_op;
                                    std::is_empty<Op>::value  &&
                                    std::is_default_constructible<Op>::value );
 
-    #define D_INTERNAL_PARSE_VOP          Voperator
-    #define D_INTERNAL_PARSE_VOP_STATELESS      StatelessVoperator
+    // D_INTERNAL_PARSE_VOP
+    //   macro: what heads a template's operator parameter: the concept that
+    // checks it where the language has concepts, and typename where not.
+    #define D_INTERNAL_PARSE_VOP            Voperator
+    // D_INTERNAL_PARSE_VOP_STATELESS
+    //   macro: the same, for an operator that carries nothing.
+    #define D_INTERNAL_PARSE_VOP_STATELESS  StatelessVoperator
 
 #else
 
-    #define D_INTERNAL_PARSE_VOP          typename
-    #define D_INTERNAL_PARSE_VOP_STATELESS      typename
+    // D_INTERNAL_PARSE_VOP
+    //   macro: an operator parameter's head, unchecked.
+    #define D_INTERNAL_PARSE_VOP            typename
+    // D_INTERNAL_PARSE_VOP_STATELESS
+    //   macro: a stateless operator parameter's head, unchecked.
+    #define D_INTERNAL_PARSE_VOP_STATELESS  typename
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
@@ -396,10 +411,10 @@ public:
     }
 
     DOpSet(
-        const DOpSet&
+        const DOpSet& _other
     ) = delete;
     DOpSet& operator=(
-        const DOpSet&
+        const DOpSet& _other
     ) = delete;
 
     // DOpSet
@@ -482,15 +497,15 @@ public:
         Fn
     ) noexcept
     {
-        static_assert(std::is_empty<Fn>::value,
-                      "this def() takes a callable that captures nothing; use "
-                      "def_object for one that owns state, or def_raw for a "
-                      "plain C-ABI operator");
-        static_assert(std::is_default_constructible<Fn>::value,
-                      "this def() constructs its callable on the spot, and a "
-                      "lambda has no default constructor before C++20; below "
-                      "it pass an empty functor, or use def_object or "
-                      "def_raw");
+        D_STATIC_ASSERT(std::is_empty<Fn>::value,
+                        "this def() takes a callable that captures nothing; "
+                        "use def_object for one that owns state, or def_raw "
+                        "for a plain C-ABI operator");
+        D_STATIC_ASSERT(std::is_default_constructible<Fn>::value,
+                        "this def() constructs its callable on the spot, and a "
+                        "lambda has no default constructor before C++20; below "
+                        "it pass an empty functor, or use def_object or "
+                        "def_raw");
 
         return def_raw(_code, _name, &internal::stateless_thunk<Fn>, nullptr);
     }
@@ -506,9 +521,9 @@ public:
         const char* _name
     ) noexcept
     {
-        static_assert(std::is_invocable<decltype(Fn), DMachine&>::value,
-                      "this def() takes a function callable as (machine&); "
-                      "use def_state for one that also takes family state");
+        D_STATIC_ASSERT((std::is_invocable<decltype(Fn), DMachine&>::value),
+                        "this def() takes a function callable as (machine&); "
+                        "use def_state for one that also takes family state");
 
         return def_raw(_code, _name, &internal::free_thunk<Fn>, nullptr);
     }
@@ -543,9 +558,11 @@ public:
         State&      _state
     ) noexcept
     {
-        static_assert(std::is_invocable<decltype(Fn), DMachine&, State&>::value,
-                      "def_state takes a function callable as "
-                      "(machine&, State&)");
+        D_STATIC_ASSERT((std::is_invocable<decltype(Fn),
+                                           DMachine&,
+                                           State&>::value),
+                        "def_state takes a function callable as "
+                        "(machine&, State&)");
 
         return def_raw(_code,
                        _name,
@@ -577,7 +594,7 @@ public:
     // unregistered opcode halts the run and reports it.
     bool dispatch(
         DMachine& _machine,
-        int      _code
+        int       _code
     ) const noexcept
     {
         return (d_parse_op_set_dispatch(&_machine, this, _code) != 0);
@@ -641,19 +658,20 @@ private:
 //------------------------------------------------------------------------------
 //   The claim this header makes is that its types cost nothing over the C
 // ones.  These assertions are that claim, checked.
-static_assert(sizeof(DMachine) == sizeof(dj_parse_machine),
-              "parse::machine must add no data member");
-static_assert(alignof(DMachine) == alignof(dj_parse_machine),
-              "parse::machine must add no data member");
-static_assert(std::is_standard_layout<DMachine>::value,
-              "parse::machine must remain standard-layout, since the "
-              "trampolines rest on pointer-interconvertibility with its base");
-static_assert(sizeof(DOpSet) == sizeof(dj_parse_op_set),
-              "parse::op_set must add no data member");
-static_assert(alignof(DOpSet) == alignof(dj_parse_op_set),
-              "parse::op_set must add no data member");
-static_assert(std::is_standard_layout<DOpSet>::value,
-              "parse::op_set must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DMachine) == sizeof(dj_parse_machine),
+                "parse::machine must add no data member");
+D_STATIC_ASSERT(alignof(DMachine) == alignof(dj_parse_machine),
+                "parse::machine must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DMachine>::value,
+                "parse::machine must remain standard-layout, since the "
+                "trampolines rest on pointer-interconvertibility with its "
+                "base");
+D_STATIC_ASSERT(sizeof(DOpSet) == sizeof(dj_parse_op_set),
+                "parse::op_set must add no data member");
+D_STATIC_ASSERT(alignof(DOpSet) == alignof(dj_parse_op_set),
+                "parse::op_set must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DOpSet>::value,
+                "parse::op_set must remain standard-layout");
 
 NS_END  // parse
 NS_END  // djinterp

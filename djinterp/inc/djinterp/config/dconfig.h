@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/config/dconfig.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -138,9 +138,8 @@ TABLE OF CONTENTS
 #include "djinterp/config/c/util/ostream/cfg_ostream.h"   // output stream
 #include "djinterp/config/c/text/cfg_ostream_template.h"  // templates
 #include "djinterp/config/c/text/cfg_ostream_format.h"    // formatter
-// options: the C environment source, then the C++ options
+// options: the environment's
 #include "djinterp/config/c/option/cfg_option_env.h"  // environment
-#include "djinterp/config/cpp/option/cfg_option.h"    // C++ options
 // output packaging: the library's, then DTest's over it
 #include "djinterp/config/cpp/util/output/cfg_output_packaging.h"  // library
 #include "djinterp/modules/test/config/cpp/cfg_test_options.h"     // DTest
@@ -204,6 +203,10 @@ TABLE OF CONTENTS
 // D_CFG_ENV_USING_MONGODB off unless set
 #include "djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h"  // layer
 #include "djinterp/modules/db/config/c/mongodb/cfg_mongodb_connection.h"
+// the Neo4j layer, whose client is djinterp's own: after net's TCP config,
+// which says whether there are sockets to connect with
+#include "djinterp/modules/db/config/c/neo4j/cfg_neo4j_common.h"  // layer
+#include "djinterp/modules/db/config/c/neo4j/cfg_neo4j_connection.h"
 // what db gives the log: a vendor's message, or none
 #include "djinterp/modules/db/config/c/cfg_db_log.h"  // db's records
 // the layers' C++ faces, which read nothing above

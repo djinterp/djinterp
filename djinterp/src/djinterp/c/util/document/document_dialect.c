@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/document_dialect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_dialect.h"  // corresponding header
 // std
@@ -263,7 +263,7 @@ d_doc_render_to_string(
     struct dj_string*               _out
 )
 {
-    struct dj_doc_dialect dialect;  // filled by d_doc_dialect_init
+    struct dj_doc_dialect dialect;  // filled before it is read
     const char*           text   = NULL;
     size_t                length = 0u;
     int32_t               ok     = 1;

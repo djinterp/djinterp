@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_client.h"  // corresponding header
 // std
@@ -1663,7 +1663,7 @@ d_sftp_client_open_file(
                                                             _out);
 
     // flags and attributes this version can send
-    if ( (error == D_SFTP_OK)                              &&
+    if ( (error == D_SFTP_OK) &&
          ( ((_flags & ~known) != 0u) ||
            (!d_internal_attributes_ok(_attributes)) ) )
     {

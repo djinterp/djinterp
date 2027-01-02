@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/cpp/meta/memory_discipline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -113,6 +113,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::integral_constant
+#include <utility>      // std::declval
 // djinterp
 #include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // clean_t
@@ -341,20 +342,21 @@ discipline_siting_consistent(
 // _signal suffix to stay distinct from the memory core's
 // has_strategy_kind_constant, so the two may co-exist in one translation unit
 // during reconciliation.
-D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_strategy_kind_signal, strategy_storage_kind)
+D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_strategy_kind_signal,
+                               strategy_storage_kind)
 
 // has_element_allocate_signal
 //   trait: detects an element-typed allocate(size_t) surface.
 D_TYPE_TRAIT_TRUE(has_element_allocate_signal,
-    decltype(std::declval<clean_t<Type>&>().allocate(
-        std::declval<std::size_t>())))
+                  decltype(std::declval<clean_t<Type>&>().allocate(
+                               std::declval<std::size_t>())))
 
 // has_byte_allocate_signal
 //   trait: detects a byte-typed allocate(size_t, size_t) surface (pmr-shaped).
 D_TYPE_TRAIT_TRUE(has_byte_allocate_signal,
-    decltype(std::declval<clean_t<Type>&>().allocate(
-        std::declval<std::size_t>(),
-        std::declval<std::size_t>())))
+                  decltype(std::declval<clean_t<Type>&>().allocate(
+                               std::declval<std::size_t>(),
+                               std::declval<std::size_t>())))
 
 // has_pointer_stable_constant_signal / has_individual_release_constant_signal
 //   trait: detect the optional `pointer_stable` / `supports_individual_release`
@@ -374,12 +376,14 @@ NS_INTERNAL
     //   trait: yields clean_t<Type>::pointer_stable, or the conservative
     // default false where the type declares no such constant
     // (D_TYPE_TRAIT_OPT_IN).
-    D_TYPE_TRAIT_OPT_IN(read_pointer_stable, pointer_stable)
+    D_TYPE_TRAIT_OPT_IN(read_pointer_stable,
+                        pointer_stable)
 
     // read_individual_release
     //   trait: yields clean_t<Type>::supports_individual_release, or the
     // conservative default false (absent -> monotonic / arena).
-    D_TYPE_TRAIT_OPT_IN(read_individual_release, supports_individual_release)
+    D_TYPE_TRAIT_OPT_IN(read_individual_release,
+                        supports_individual_release)
 
 NS_END  // internal
 

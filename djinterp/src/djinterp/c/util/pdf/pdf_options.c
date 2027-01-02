@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_options.h"  // corresponding header
@@ -419,7 +419,7 @@ d_pdf_options_to_text_options(
     const struct dj_pdf_options* _options
 )
 {
-    struct dj_pdf_text_options text;  // filled below, every field
+    struct dj_pdf_text_options text;  // filled before it is read
 
     text.font     = d_pdf_options_font(_options);
     text.color    = _options->text_color;

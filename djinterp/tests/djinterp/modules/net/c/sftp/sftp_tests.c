@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./sftp_tests.h"  // corresponding header
 // std
@@ -45,6 +45,11 @@
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh.h"    // d_ssh_*
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // dj_tcp_connection
 #include "../net_tests_ssh_toy.h"  // the toy SSH engine
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
+                                                             // uint8_t,
+                                                             // uint64_t,
+                                                             // uint16_t
 
 
 // dj_internal_suite
@@ -132,7 +137,7 @@ t_codec(void)
                       w.data,
                       w.size);
     D_TESTS_SFTP_CHECK( (d_sftp_read_attributes(&r,
-                                                &b))  &&
+                                                &b)) &&
                         (d_ssh_reader_done(&r)) );
 
     // member by member: the bytes between them are anyone's
@@ -415,7 +420,7 @@ read_exact(
                                _n - got);
 
         // a signal is no failure: read again
-        if ( (r < 0)          &&
+        if ( (r < 0) &&
              (errno == EINTR) )
         {
             continue;
@@ -460,7 +465,7 @@ write_all(
                                 _n - done);
 
         // a signal is no failure: write again
-        if ( (r < 0)          &&
+        if ( (r < 0) &&
              (errno == EINTR) )
         {
             continue;
@@ -709,8 +714,8 @@ fs_attrs(
 )
 {
     (void)d_ssh_write_uint32(
-        _w,
-        _bad ? 0x40u : (D_SFTP_ATTR_SIZE | D_SFTP_ATTR_PERMISSIONS));
+              _w,
+              _bad ? 0x40u : (D_SFTP_ATTR_SIZE | D_SFTP_ATTR_PERMISSIONS));
     (void)d_ssh_write_uint64(_w,
                              _x->size);
     (void)d_ssh_write_uint32(_w,
@@ -802,7 +807,7 @@ fs_main(
         unsigned char* pkt = malloc(n);
 
         // no room for the packet, or the packet cut short
-        if ( (!pkt)           ||
+        if ( (!pkt) ||
              (!read_exact(f->fd,
                           pkt,
                           n)) )
@@ -868,7 +873,7 @@ fs_main(
                                     &l1);
 
             // the one extension request it answers
-            if ( (l1 == 18)    &&
+            if ( (l1 == 18) &&
                  (!memcmp(s1,
                           "limits@openssh.com",
                           18)) )
@@ -888,7 +893,7 @@ fs_main(
                         &w,
                         0);
             }
-            else if ( (l1 == 24)    &&
+            else if ( (l1 == 24) &&
                       (!memcmp(s1,
                                "posix-rename@openssh.com",
                                24)) )
@@ -966,7 +971,7 @@ fs_main(
                         l1);
 
             // a missing file is made when CREATE asks
-            if ( (!x)                          &&
+            if ( (!x) &&
                  (pflags & D_SFTP_OPEN_CREATE) )
             {
                 x = fs_create(f,
@@ -975,7 +980,7 @@ fs_main(
                               0);
 
                 // with the permissions the client sent, as a regular file
-                if ( (x)                                 &&
+                if ( (x) &&
                      (a.flags & D_SFTP_ATTR_PERMISSIONS) )
                 {
                     x->perm = 0100000u | (a.permissions & 07777u);
@@ -1061,7 +1066,7 @@ fs_main(
                 give = len;  // off < size, so the cast is exact
             }
 
-            if ( (f->cfg.short_read)        &&
+            if ( (f->cfg.short_read) &&
                  (give > f->cfg.short_read) )
             {
                 give = f->cfg.short_read;  // the round asked for short reads
@@ -1383,7 +1388,7 @@ fs_main(
         free(pkt);
 
         // held replies go once the client has nothing more to send
-        if ( (f->queued)             &&
+        if ( (f->queued) &&
              (!input_pending(f->fd)) )
         {
             fs_flush(f);
@@ -1642,6 +1647,7 @@ fc_close(
 
     return;
 }
+
 static const struct dj_net_connection_vtable FC_TABLE = {
     fc_read, fc_write, fc_is_open, fc_close, NULL, NULL, NULL, NULL, NULL
 };
@@ -1876,9 +1882,13 @@ t_failing_2(void)
             1000,
             D_NET_OK);
     d_sftp_client_init(&dj_internal_client);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&dj_internal_client,
-                                                       &f.base) == D_SFTP_OK) &&
-                        (dj_internal_client.open)                             &&
+
+    const enum dj_sftp_error opened =
+        d_sftp_client_open_connection(&dj_internal_client,
+                                      &f.base);
+
+    D_TESTS_SFTP_CHECK( (opened == D_SFTP_OK)      &&
+                        (dj_internal_client.open)  &&
                         (dj_internal_client.version == 3) );
     D_TESTS_SFTP_CHECK( (dj_internal_client.connection == &f.base) &&
                         (dj_internal_client.net_error == D_NET_OK) );
@@ -1997,7 +2007,7 @@ t_failing_2(void)
                 d_sftp_client_open_connection(&dj_internal_client,
                                               &f.base) == D_SFTP_OK);
             for (i = 0;
-                 ( (i < count)                              &&
+                 ( (i < count) &&
                    (d_sftp_client_mkdir(&dj_internal_client,
                                         "d",
                                         NULL) == D_SFTP_OK) );
@@ -2067,7 +2077,7 @@ sink_mem(
     (void)_c;
 
     // a sink told to fail does so, with an error of the caller's
-    if ( (dj_internal_sink.fail_after)               &&
+    if ( (dj_internal_sink.fail_after) &&
          (dj_internal_sink.len >= dj_internal_sink.fail_after) )
     {
         return D_SFTP_ERROR_FAILURE + 0x200;  // a caller's own error code
@@ -2125,7 +2135,7 @@ source_mem(
     }
 
     // a source that gives a step at a time
-    if ( (s->step)     &&
+    if ( (s->step) &&
          (n > s->step) )
     {
         n = s->step;
@@ -2234,10 +2244,13 @@ fake_transfer_round(
                                             &a) == D_SFTP_OK)  &&
                         (a.size == sizeof dj_internal_blob)    &&
                         (d_sftp_attributes_is_regular(&a)) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
-                                            "missing",
-                                            &a) == D_SFTP_ERROR_NO_SUCH_FILE) &&
-                        (dj_internal_client.status_code == 2)                 &&
+
+    const enum dj_sftp_error missing = d_sftp_client_stat(&dj_internal_client,
+                                                          "missing",
+                                                          &a);
+
+    D_TESTS_SFTP_CHECK( (missing == D_SFTP_ERROR_NO_SUCH_FILE)  &&
+                        (dj_internal_client.status_code == 2)   &&
                         (!strcmp(dj_internal_client.status_message,
                                  "No such file")) );
     D_TESTS_SFTP_CHECK( (d_sftp_client_mkdir(&dj_internal_client,
@@ -3037,7 +3050,7 @@ t_real(void)
     addr.sin_addr.s_addr = htonl(0x7f000001);
 
     // no socket, or nothing on the port: noted, and a failure
-    if ( (fd < 0)               ||
+    if ( (fd < 0) ||
          (connect(fd,
                   (struct sockaddr*)&addr,
                   sizeof addr)) )

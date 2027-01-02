@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_access.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_at, d_tests_vector_front
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/vector.h"  // d_vector_at
 
 
 /*
@@ -368,14 +371,14 @@ d_tests_vector_get(
 
         // test 4: negative index
         out_value = 0;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "get_negative",
-                                   ( (d_container_ok(d_vector_get(
-                                                         vec,
-                                                         -1,
-                                                         &out_value))) &&
-                                     (out_value == 30) ),
-                                   "Get with -1 should return 30");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "get_negative",
+                             ( (d_container_ok(d_vector_get(vec,
+                                                            -1,
+                                                            &out_value))) &&
+                               (out_value == 30) ),
+                             "Get with -1 should return 30");
 
         d_vector_free(vec);
     }

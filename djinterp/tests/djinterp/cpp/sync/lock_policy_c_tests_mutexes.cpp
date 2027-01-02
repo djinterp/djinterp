@@ -6,13 +6,14 @@
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests_mutexes.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp [test]                  lock_policy_c_tests_mutexes.cpp
 // Section I: the platform mutex classes - the raw primitives the C policies
 // wrap.  On POSIX these are DCMutexPosix (pthread_mutex), c_recursive_mutex_
 // posix (a RECURSIVE pthread_mutex) and DCRwlockPosix (pthread_rwlock); on
-// Windows, the CRITICAL_SECTION / SRWLOCK equivalents.  The section drives them
+// Windows, DCMutexC (djinterp's C mutex) and the CRITICAL_SECTION / SRWLOCK
+// equivalents.  The section drives them
 // through the policy typedefs (DCExclusive::mutex_type and friends) so it
 // builds on any platform, and pins: construction/destruction, lock/unlock and
 // try_lock on a free mutex, non-copyability, the RECURSIVE mutex's defining
@@ -24,6 +25,8 @@
 // that need contention (real exclusion, reader overlap) are in the concurrency
 // section.
 
+// std
+#include <system_error>  // std::system_error, std::errc
 // djinterp
 #include "lock_policy_c_tests.hpp"
 
@@ -97,6 +100,135 @@ bool tests_exclusive_mutex_try_lock_when_free()
     }
 
     return got;
+}
+
+/*
+tests_exclusive_mutex_refuses_its_holder
+  the exclusive mutex keeps its holder out, on every platform.
+  Tests the following:
+  - while one thread holds it, that thread's own try_lock() fails, as another
+    thread's does: the mutex is not recursive
+  - once the holder lets it go, its try_lock() succeeds again
+  A CRITICAL_SECTION would let its holder in; DCExclusive takes djinterp's C
+  mutex on Windows so that this holds there as it does on POSIX.
+*/
+bool tests_exclusive_mutex_refuses_its_holder()
+{
+    DCExclusive::mutex_type mutex;
+
+    mutex.lock();
+
+    const bool holder_got = mutex.try_lock();
+
+    if (holder_got)
+    {
+        mutex.unlock();
+    }
+
+    mutex.unlock();
+
+    const bool free_after = mutex.try_lock();
+
+    if (free_after)
+    {
+        mutex.unlock();
+    }
+
+    return (!holder_got) && free_after;
+}
+
+/*
+tests_relock_handler_is_installed_and_removed
+  set_relock_handler installs the program's handler for a refused lock(), and
+  NULL removes it.
+  Tests the following:
+  - after set_relock_handler(h, c), the hook holds h and c
+  - after set_relock_handler(NULL, NULL), it holds neither
+*/
+static
+void
+d_internal_tests_relock_count(
+    void* _context
+)
+{
+    ++*static_cast<int*>(_context);
+
+    return;
+}
+
+bool tests_relock_handler_is_installed_and_removed()
+{
+    int                          heard = 0;
+    const internal::relock_hook& hook  = internal::relock_hook_of();
+
+    set_relock_handler(&d_internal_tests_relock_count,
+                       &heard);
+
+    const bool installed = ( (hook.handler == &d_internal_tests_relock_count) &&
+                             (hook.context == &heard) );
+
+    set_relock_handler(NULL,
+                       NULL);
+
+    const bool removed = ( (hook.handler == NULL) &&
+                           (hook.context == NULL) );
+
+    return (installed) && (removed);
+}
+
+/*
+tests_exclusive_mutex_refuses_its_holders_lock
+  where the mutex can tell its holder (Windows' C mutex, or POSIX's
+  error-checking one at D_CFG_LOCK_POLICY_C_CHECKED), the holder's lock() is
+  refused.
+  Tests the following:
+  - the program's handler hears the refusal first
+  - then std::system_error is thrown, its code resource_deadlock_would_occur,
+    where the build throws (D_INTERNAL_LOCK_POLICY_C_RELOCK)
+  - the holder still holds the mutex, and lets it go
+  A build that ends the program instead, or whose mutex cannot tell, passes
+  without trying: the one cannot be watched from inside the program, and the
+  other would deadlock.
+*/
+bool tests_exclusive_mutex_refuses_its_holders_lock()
+{
+#if ( ( (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) ||                                  \
+        (D_CFG_IS_ON(D_CFG_LOCK_POLICY_C_CHECKED)) ) &&                        \
+      (D_INTERNAL_LOCK_POLICY_C_RELOCK == D_LOCK_POLICY_C_RELOCK_THROW) )
+    DCExclusive::mutex_type mutex;
+    int                     heard = 0;
+    bool                    threw = false;
+
+    set_relock_handler(&d_internal_tests_relock_count,
+                       &heard);
+    mutex.lock();
+
+    try
+    {
+        mutex.lock();
+    }
+    catch (const std::system_error& error)
+    {
+        threw = (error.code() ==
+                 std::make_error_code(
+                     std::errc::resource_deadlock_would_occur));
+    }
+
+    set_relock_handler(NULL,
+                       NULL);
+    mutex.unlock();
+
+    const bool free_after = mutex.try_lock();
+
+    if (free_after)
+    {
+        mutex.unlock();
+    }
+
+    return (threw) && (heard == 1) && (free_after);
+#else
+    return true;
+#endif
 }
 
 /*
@@ -260,8 +392,9 @@ tests_the_concrete_classes_back_the_policies
   Tests the following:
   - on POSIX: DCExclusive::mutex_type is DCMutexPosix, DCRecursive::mutex_type
     is DCRecursiveMutexPosix, and DCShared::mutex_type is DCRwlockPosix
-  - on Windows: DCExclusive::mutex_type is DCMutexWin32 and
-    DCShared::mutex_type is DCRwlockWin32
+  - on Windows: DCExclusive::mutex_type is DCMutexC (djinterp's C mutex),
+    DCRecursive::mutex_type is DCMutexWin32, and DCShared::mutex_type is
+    DCRwlockWin32
   This is the one test that names the platform-specific classes, so it is
   guarded by platform; everywhere else the suite goes through the typedefs.  It
   documents which concrete primitive each policy resolves to on the build's
@@ -282,11 +415,13 @@ bool tests_the_concrete_classes_back_the_policies()
     return mapped;
 #elif D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     D_CONSTEXPR bool mapped =
-        ( std::is_same<DCExclusive::mutex_type, DCMutexWin32>::value &&
+        ( std::is_same<DCExclusive::mutex_type, DCMutexC>::value      &&
+          std::is_same<DCRecursive::mutex_type, DCMutexWin32>::value  &&
           std::is_same<DCShared::mutex_type, DCRwlockWin32>::value );
 
     static_assert(mapped,
-                  "Windows policies must be backed by the Win32 classes");
+                  "Windows policies must be backed by the C mutex and the "
+                  "Win32 classes");
 
     return mapped;
 #else

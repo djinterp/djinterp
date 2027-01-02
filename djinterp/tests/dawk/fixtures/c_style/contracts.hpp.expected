@@ -1,4 +1,6 @@
-tests/dawk/fixtures/c_style/contracts.hpp:25:5: a contract says what the function returns
-tests/dawk/fixtures/c_style/contracts.hpp:39:5: a void function's contract omits @return
-tests/dawk/fixtures/c_style/contracts.hpp:46:5: a contract gives every parameter its @param
-tests/dawk/fixtures/c_style/contracts.hpp:52:20: a static assertion carries a message
+tests/dawk/fixtures/c_style/contracts.hpp:25:5: Each contract of a function with a value must describe a return.
+tests/dawk/fixtures/c_style/contracts.hpp:39:5: No contract of a void function may describe a return.
+tests/dawk/fixtures/c_style/contracts.hpp:46:5: Each contract must describe every parameter.
+tests/dawk/fixtures/c_style/contracts.hpp:52:20: Each assertion must carry a message.
+tests/dawk/fixtures/c_style/contracts.hpp:98:9: Each declaration of a function must name its parameters.
+tests/dawk/fixtures/c_style/contracts.hpp:121:5: Each contract of a function with a value must describe a return.

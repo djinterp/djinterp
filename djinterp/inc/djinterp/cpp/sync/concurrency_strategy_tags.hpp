@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/sync/concurrency_strategy_tags.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -62,7 +62,7 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "concurrency_strategy_tags.hpp requires C++ compilation"
-#endif
+#endif  // __cplusplus
 
 // djinterp
 #include "../djinterp.hpp"  // framework root
@@ -82,36 +82,50 @@ NS_DJINTERP
 // DNoneStrategyTag
 //   tag: type uses no synchronization (single-threaded
 // or external).
-struct DNoneStrategyTag   {};
+struct DNoneStrategyTag
+{
+};
 
 // DLockedStrategyTag
 //   tag: type uses mutex / rwlock synchronization under a
 // lock policy.
-struct DLockedStrategyTag {};
+struct DLockedStrategyTag
+{
+};
 
 // DCowStrategyTag
 //   tag: type uses copy-on-write with snapshot handles.
-struct DCowStrategyTag    {};
+struct DCowStrategyTag
+{
+};
 
 // DRcuStrategyTag
 //   tag: type uses read-copy-update / epoch-based
 // reclamation.
-struct DRcuStrategyTag    {};
+struct DRcuStrategyTag
+{
+};
 
 // DAtomicStrategyTag
 //   tag: type is lock-free using std::atomic<T> for the
 // underlying state.
-struct DAtomicStrategyTag {};
+struct DAtomicStrategyTag
+{
+};
 
 // DHazardStrategyTag
 //   tag: type uses hazard-pointer-protected lock-free
 // pointer chasing.
-struct DHazardStrategyTag {};
+struct DHazardStrategyTag
+{
+};
 
 // DHybridStrategyTag
 //   tag: type combines two or more strategies (e.g.
 // locked metadata around a cow payload).
-struct DHybridStrategyTag {};
+struct DHybridStrategyTag
+{
+};
 
 
 //==============================================================================

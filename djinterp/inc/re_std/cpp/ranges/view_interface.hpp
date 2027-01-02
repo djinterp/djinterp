@@ -1,27 +1,18 @@
 /*******************************************************************************
 * djinterp [re_std]                                           view_interface.hpp
 *
-* view_interface CRTP base header:
-*   Provides the C++20 CRTP base class that supplies a uniform set of
-* range-member operations (empty, size, front, back, operator bool,
-* operator[], data) derived from the begin/end pair on the derived
-* type. Subclasses that publicly inherit view_interface<D> obtain
-* these members for free.
-*
-*   PORTABILITY:
-*   - Requires CRTP + decltype + trailing return types. Available
-*     C++11+ only. The class is omitted under C++98/03.
-*   - Each member is a template parameterised on the derived type so
-*     instantiation is lazy: a member that uses an operation the
-*     derived range does not support is only ill-formed when actually
-*     called, never at class-template instantiation time.
-*   - Inherits view_base publicly, opting derived classes into the
-*     default enable_view specialisation.
+* view_interface:
+*   What a view has besides its begin and its end, made of the two: empty, size,
+* front, back, data, [], cbegin and cend, and a test for whether it has an
+* element; each where the view's iterators allow it. A class derives from
+* view_interface of itself, and is a view by that.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::view_interface, part of re_std's <ranges>;
-* it needs C++11 or later.
+*   Include this header for re_std::ranges::view_interface, part of re_std's
+* <ranges>; it needs C++11 or later:
+*
+*     class my_view : public re_std::ranges::view_interface<my_view> { ... };
 *
 * OPTIONS
 * -------
@@ -36,16 +27,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/view_interface.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  VIEW_INTERFACE
-    --------------
-*/
 
 #ifndef RE_STD_RANGES_VIEW_INTERFACE_HPP
 #define RE_STD_RANGES_VIEW_INTERFACE_HPP 1
@@ -55,262 +39,428 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../utility/declval.hpp"  // declval
-#include "./view_base.hpp"         // view_base
+// re_std
+#include "../iterator/iterator_checks.hpp"   // is_sized_sentinel_for
+#include "../iterator/range_operations.hpp"  // ranges::prev
+#include "../memory/to_address.hpp"          // to_address
+#include "../type_traits/type_traits.hpp"    // enable_if, is_...
+#include "../utility/declval.hpp"            // declval
+#include "./enable_view.hpp"                 // is_view_enabled
+#include "./range_checks.hpp"                // is_range and its kin
+#include "./range_difference_t.hpp"          // range_difference_t
+#include "./range_reference_t.hpp"           // range_reference_t
+#include "./ranges_access.hpp"               // ranges::begin, end, size
+#include "./ranges_const_access.hpp"         // ranges::cbegin, cend
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  VIEW_INTERFACE
-//==============================================================================
-
-// view_interface<Derived>
-//   class: CRTP base supplying empty / operator bool / size /
-// front / back / operator[] / data in terms of begin() and end()
-// on the most-derived type.
-// note: the public derivation from view_base ensures
-// enable_view<Derived>::value is true under the default trait
-// specialisation. Users who want enable_view to be false should
-// either skip view_interface or specialise enable_view explicitly.
-template<typename Derived>
-class view_interface : public view_base
+namespace internal
 {
+
+    // is_in_one_piece
+    //   trait: whether a range's iterators say that its elements are in one
+    // piece: not here.
+    template<typename Range,
+             bool     IsRange = is_range<Range>::value>
+    struct is_in_one_piece
+        : false_type
+    {};
+
+    // is_in_one_piece<Range, true>
+    //   trait: asks them.
+    template<typename Range>
+    struct is_in_one_piece<Range, true>
+        : is_contiguous_iterator<ranges::iterator_t<Range> >
+    {};
+
+    // ends_at_once
+    //   trait: whether the distance from a range's begin to its end is there at
+    // once: not here.
+    template<typename Range,
+             bool     IsRange = is_range<Range>::value>
+    struct ends_at_once
+        : false_type
+    {};
+
+    // ends_at_once<Range, true>
+    //   trait: asks the two.
+    template<typename Range>
+    struct ends_at_once<Range, true>
+        : is_sized_sentinel_for<ranges::sentinel_t<Range>,
+                                ranges::iterator_t<Range> >
+    {};
+
+}  // internal
+
+namespace ranges
+{
+
+// view_interface
+//   class: what a view Derived has when it has a begin and an end.
+template<typename Derived>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((is_class<Derived>::value) &&
+              (is_same<Derived, remove_cv_t<Derived> >::value))
+#endif
+class view_interface
+{
+    static_assert(is_class<Derived>::value,
+        "re_std::ranges::view_interface<Derived>: Derived is the class that "
+        "derives from it, neither const nor volatile");
+
 public:
     /**
-     * @brief Tests whether the derived view is empty: whether its begin()
-     *        equals its end().
+     * @brief Says whether a view has no element.
      *
-     * @return true when the view has no elements.
+     * @return true if it has none.
      */
+    template<typename Self = Derived,
+             typename enable_if<
+                 ( (re_std::internal::is_sized_range<Self>::value) ||
+                   (re_std::internal::is_forward_range<Self>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR_CPP14
-    bool empty()
+    bool
+    empty()
     {
-        return (m_derived().begin() == m_derived().end());
+        return is_empty(static_cast<Self&>(*this),
+                        re_std::internal::is_sized_range<Self>());
     }
 
     /**
-     * @brief Tests whether the derived view is empty: whether its begin()
-     *        equals its end().
+     * @brief Says whether a const view has no element.
      *
-     * @return true when the view has no elements.
+     * @return true if it has none.
      */
+    template<typename Self = const Derived,
+             typename enable_if<
+                 ( (re_std::internal::is_sized_range<Self>::value) ||
+                   (re_std::internal::is_forward_range<Self>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    bool empty() const
+    bool
+    empty() const
     {
-        return (m_derived().begin() == m_derived().end());
+        return is_empty(static_cast<Self&>(*this),
+                        re_std::internal::is_sized_range<Self>());
     }
 
     /**
-     * @brief Tests whether the derived view has an element; explicit, so it
-     *        converts only in a condition.
+     * @brief Gives an iterator to the first element of a view, that does not
+     *        let it be changed.
      *
-     * @return true when the view is not empty.
+     * @return the iterator.
      */
+    template<typename Self = Derived,
+             typename enable_if<
+                 re_std::internal::is_input_range<Self>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    decltype(ranges::cbegin(re_std::declval<Self&>()))
+    cbegin()
+    {
+        return ranges::cbegin(static_cast<Self&>(*this));
+    }
+
+    /**
+     * @brief Gives an iterator to the first element of a const view, that does
+     *        not let it be changed.
+     *
+     * @return the iterator.
+     */
+    template<typename Self = const Derived,
+             typename enable_if<
+                 re_std::internal::is_input_range<Self>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    decltype(ranges::cbegin(re_std::declval<Self&>()))
+    cbegin() const
+    {
+        return ranges::cbegin(static_cast<Self&>(*this));
+    }
+
+    /**
+     * @brief Gives the end of a view for such an iterator.
+     *
+     * @return an iterator, or a sentinel for one.
+     */
+    template<typename Self = Derived,
+             typename enable_if<
+                 re_std::internal::is_input_range<Self>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    decltype(ranges::cend(re_std::declval<Self&>()))
+    cend()
+    {
+        return ranges::cend(static_cast<Self&>(*this));
+    }
+
+    /**
+     * @brief Gives the end of a const view for such an iterator.
+     *
+     * @return an iterator, or a sentinel for one.
+     */
+    template<typename Self = const Derived,
+             typename enable_if<
+                 re_std::internal::is_input_range<Self>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    decltype(ranges::cend(re_std::declval<Self&>()))
+    cend() const
+    {
+        return ranges::cend(static_cast<Self&>(*this));
+    }
+
+    /**
+     * @brief Says whether a view has an element.
+     *
+     * @return true if it has one.
+     */
+    template<typename Self = Derived,
+             typename = decltype(ranges::empty(
+                 re_std::declval<Self&>()))>
     RE_STD_CONSTEXPR_CPP14 explicit
     operator bool()
     {
-        return !empty();
+        return !ranges::empty(static_cast<Self&>(*this));
     }
 
     /**
-     * @brief Tests whether the derived view has an element; explicit, so it
-     *        converts only in a condition.
+     * @brief Says whether a const view has an element.
      *
-     * @return true when the view is not empty.
+     * @return true if it has one.
      */
+    template<typename Self = const Derived,
+             typename = decltype(ranges::empty(
+                 re_std::declval<Self&>()))>
     RE_STD_CONSTEXPR explicit
     operator bool() const
     {
-        return !empty();
+        return !ranges::empty(static_cast<Self&>(*this));
     }
 
     /**
-     * @brief Returns the derived view's end() minus its begin().
+     * @brief Gives a pointer to the elements of a view that has them in one
+     *        piece.
      *
-     * @note A template on the derived class, so that it is checked only when
-     *       called: it exists where the sentinel can be subtracted from the
-     *       iterator.
-     *
-     * @return the element count.
+     * @return the pointer.
      */
-    template<typename Self = Derived>
+    template<typename Self = Derived,
+             typename enable_if<
+                 re_std::internal::is_in_one_piece<Self>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR_CPP14
-    auto size()
-        -> decltype(re_std::declval<Self&>().end() -
-                    re_std::declval<Self&>().begin())
+    decltype(re_std::to_address(ranges::begin(
+        re_std::declval<Self&>())))
+    data()
     {
-        return (m_derived().end() - m_derived().begin());
+        return re_std::to_address(ranges::begin(static_cast<Self&>(*this)));
     }
 
     /**
-     * @brief Returns the derived view's end() minus its begin().
+     * @brief Gives a pointer to the elements of a const view that has them in
+     *        one piece.
      *
-     * @return the element count.
+     * @return the pointer.
      */
-    template<typename Self = Derived>
+    template<typename Self = const Derived,
+             typename enable_if<
+                 re_std::internal::is_in_one_piece<Self>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto size() const
-        -> decltype(re_std::declval<Self const&>().end() -
-                    re_std::declval<Self const&>().begin())
+    decltype(re_std::to_address(ranges::begin(
+        re_std::declval<Self&>())))
+    data() const
     {
-        return (m_derived().end() - m_derived().begin());
+        return re_std::to_address(ranges::begin(static_cast<Self&>(*this)));
     }
 
     /**
-     * @brief Returns the derived view's first element. The view must not be
-     *        empty.
+     * @brief Says how many elements a view has: from its begin to its end.
      *
-     * @return *begin().
+     * @return how many.
      */
-    template<typename Self = Derived>
+    template<typename Self = Derived,
+             typename enable_if<
+                 ( (re_std::internal::is_forward_range<Self>::value) &&
+                   (re_std::internal::ends_at_once<Self>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR_CPP14
-    auto front() -> decltype(*re_std::declval<Self&>().begin())
+    typename make_unsigned<range_difference_t<Self> >::type
+    size()
     {
-        return *(m_derived().begin());
+        return static_cast<
+            typename make_unsigned<range_difference_t<Self> >::type>(
+                ranges::end(static_cast<Self&>(*this)) -
+                ranges::begin(static_cast<Self&>(*this)));
     }
 
     /**
-     * @brief Returns the derived view's first element. The view must not be
-     *        empty.
+     * @brief Says how many elements a const view has: from its begin to its
+     *        end.
      *
-     * @return *begin().
+     * @return how many.
      */
-    template<typename Self = Derived>
+    template<typename Self = const Derived,
+             typename enable_if<
+                 ( (re_std::internal::is_forward_range<Self>::value) &&
+                   (re_std::internal::ends_at_once<Self>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto front() const -> decltype(*re_std::declval<Self const&>().begin())
+    typename make_unsigned<range_difference_t<Self> >::type
+    size() const
     {
-        return *(m_derived().begin());
+        return static_cast<
+            typename make_unsigned<range_difference_t<Self> >::type>(
+                ranges::end(static_cast<Self&>(*this)) -
+                ranges::begin(static_cast<Self&>(*this)));
     }
 
     /**
-     * @brief Returns the derived view's last element. The view must not be
-     *        empty, and its end() must be an iterator that can step back.
+     * @brief Gives the first element of a view.
      *
-     * @return the element before end().
+     * @return what its iterators give.
      */
-    template<typename Self = Derived>
+    template<typename Self = Derived,
+             typename enable_if<
+                 re_std::internal::is_forward_range<Self>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR_CPP14
-    auto back() -> decltype(*(--re_std::declval<Self&>().end()))
+    range_reference_t<Self>
+    front()
     {
-        auto it = m_derived().end();
-        --it;
-
-        return *it;
+        return *ranges::begin(static_cast<Self&>(*this));
     }
 
     /**
-     * @brief Returns the derived view's last element. The view must not be
-     *        empty, and its end() must be an iterator that can step back.
+     * @brief Gives the first element of a const view.
      *
-     * @return the element before end().
+     * @return what its iterators give.
      */
-    template<typename Self = Derived>
-    RE_STD_CONSTEXPR_CPP14
-    auto back() const -> decltype(*(--re_std::declval<Self const&>().end()))
-    {
-        auto it = m_derived().end();
-        --it;
-
-        return *it;
-    }
-
-    /**
-     * @brief Returns the derived view's element at _n, through a random-access
-     *        begin().
-     *
-     * @note The index is a template, so that a signed or an unsigned one
-     *       serves, as in C++20.
-     *
-     * @param[in] _n  the index, from 0.
-     * @return begin()[_n].
-     */
-    template<typename Index,
-             typename Self = Derived>
-    RE_STD_CONSTEXPR_CPP14
-    auto operator[](
-        Index _n
-    ) -> decltype(re_std::declval<Self&>().begin()[_n])
-    {
-        return m_derived().begin()[_n];
-    }
-
-    /**
-     * @brief Returns the derived view's element at _n, through a random-access
-     *        begin().
-     *
-     * @param[in] _n  the index, from 0.
-     * @return begin()[_n].
-     */
-    template<typename Index,
-             typename Self = Derived>
+    template<typename Self = const Derived,
+             typename enable_if<
+                 re_std::internal::is_forward_range<Self>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto operator[](
-        Index _n
-    ) const -> decltype(re_std::declval<Self const&>().begin()[_n])
+    range_reference_t<Self>
+    front() const
     {
-        return m_derived().begin()[_n];
+        return *ranges::begin(static_cast<Self&>(*this));
     }
 
     /**
-     * @brief Returns the address of the derived view's first element, or a null
-     *        pointer if it is empty.
+     * @brief Gives the last element of a view.
      *
-     * @note It is meant for contiguous views; a view whose elements are not in
-     *       one block, or whose iterator gives proxies, should hide it with a
-     *       data() of its own.
-     *
-     * @return &*begin(), or a null pointer.
+     * @return what its iterators give.
      */
-    template<typename Self = Derived>
+    template<typename Self = Derived,
+             typename enable_if<
+                 ( (re_std::internal::is_bidirectional_range<Self>::value) &&
+                   (re_std::internal::is_common_range<Self>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR_CPP14
-    auto data() -> decltype(&(*re_std::declval<Self&>().begin()))
+    range_reference_t<Self>
+    back()
     {
-        return (m_derived().begin() == m_derived().end())
-            ? static_cast<decltype(&(*m_derived().begin()))>(RE_STD_NULLPTR)
-            : &(*m_derived().begin());
+        return *ranges::prev(ranges::end(static_cast<Self&>(*this)));
     }
 
     /**
-     * @brief Returns the address of the derived view's first element, or a null
-     *        pointer if it is empty.
+     * @brief Gives the last element of a const view.
      *
-     * @return &*begin(), or a null pointer.
+     * @return what its iterators give.
      */
-    template<typename Self = Derived>
+    template<typename Self = const Derived,
+             typename enable_if<
+                 ( (re_std::internal::is_bidirectional_range<Self>::value) &&
+                   (re_std::internal::is_common_range<Self>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto data() const -> decltype(&(*re_std::declval<Self const&>().begin()))
+    range_reference_t<Self>
+    back() const
     {
-        return (m_derived().begin() == m_derived().end())
-            ? static_cast<decltype(&(*m_derived().begin()))>(RE_STD_NULLPTR)
-            : &(*m_derived().begin());
+        return *ranges::prev(ranges::end(static_cast<Self&>(*this)));
+    }
+
+    /**
+     * @brief Gives an element of a view by its number.
+     *
+     * @param[in] _index  the number.
+     * @return what its iterators give.
+     */
+    template<typename Self = Derived,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Self>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    range_reference_t<Self>
+    operator[](
+        range_difference_t<Self> _index
+    )
+    {
+        return ranges::begin(static_cast<Self&>(*this))[_index];
+    }
+
+    /**
+     * @brief Gives an element of a const view by its number.
+     *
+     * @param[in] _index  the number.
+     * @return what its iterators give.
+     */
+    template<typename Self = const Derived,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Self>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    range_reference_t<Self>
+    operator[](
+        range_difference_t<Self> _index
+    ) const
+    {
+        return ranges::begin(static_cast<Self&>(*this))[_index];
     }
 
 private:
     /**
-     * @brief Returns this object as the derived view it is the base of.
+     * @brief Asks the size.
      *
-     * @return a reference to the derived object.
+     * @param[in] _self  the view.
+     * @return true if it is 0.
      */
-    RE_STD_CONSTEXPR_CPP14
-    Derived& m_derived() RE_STD_NOEXCEPT
+    template<typename Self>
+    static RE_STD_CONSTEXPR
+    bool
+    is_empty(
+        Self& _self,
+        true_type
+    )
     {
-        return static_cast<Derived&>(*this);
+        return (ranges::size(_self) == 0);
     }
 
     /**
-     * @brief Returns this object as the derived view it is the base of.
+     * @brief Asks whether the begin is the end.
      *
-     * @return a const reference to the derived object.
+     * @param[in] _self  the view.
+     * @return true if it is.
      */
-    RE_STD_CONSTEXPR
-    Derived const& m_derived() const RE_STD_NOEXCEPT
+    template<typename Self>
+    static RE_STD_CONSTEXPR
+    bool
+    is_empty(
+        Self& _self,
+        false_type
+    )
     {
-        return static_cast<Derived const&>(*this);
+        return static_cast<bool>(ranges::begin(_self) == ranges::end(_self));
     }
 };
+
+}  // ranges
+
+using ranges::view_interface;
 
 }  // re_std
 

@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -55,13 +55,14 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_CONTAINER_GRAPH_OPTIONS_HPP
 #define DJINTERP_CONTAINER_GRAPH_OPTIONS_HPP 1
 
-// djinterp
-#include "../../djinterp.hpp"          // framework root
-#include "../../sync/lock_policy.hpp"  // DNullLockPolicy
-// re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 // std
 #include <cstddef>  // std::size_t
+// djinterp
+#include "../../djinterp.hpp"                                // framework root
+#include "../../sync/lock_policy.hpp"                        // DNullLockPolicy
+#include "../../../c/container/graph/graph_options_codes.h"  // D_GRAPH_FLAG_*_V
+// re_std
+#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
 NS_DJINTERP
@@ -77,18 +78,23 @@ NS_DJINTERP
 // DGraphFlag
 //   struct: the choices a graph is made with, OR-ed together. With none, the
 // graph is directed and simple: no two edges join the same vertices the same
-// way, and no edge joins a vertex to itself.
+// way, and no edge joins a vertex to itself. Values: C's,
+// graph_options_codes.h, 1.
 struct DGraphFlag
 {
     enum value
     {
-        directed   = 0x0,  // the default: each edge has a direction
-        undirected = 0x1,  // edges join their endpoints both ways
-        parallel   = 0x2,  // two edges may join the same vertices
-        loops      = 0x4,  // an edge may join a vertex to itself
-        acyclic    = 0x8,  // no edge may close a cycle: a directed graph
-                           // stays a DAG, an undirected one a forest
-        mask       = 0xF   // every flag
+        directed   = D_GRAPH_FLAG_DIRECTED_V,
+        undirected = D_GRAPH_FLAG_UNDIRECTED_V,
+        parallel   = D_GRAPH_FLAG_PARALLEL_V,
+        loops      = D_GRAPH_FLAG_LOOPS_V,
+        acyclic    = D_GRAPH_FLAG_ACYCLIC_V,
+
+        // every flag
+        mask       = ( D_GRAPH_FLAG_UNDIRECTED_V |
+                       D_GRAPH_FLAG_PARALLEL_V   |
+                       D_GRAPH_FLAG_LOOPS_V      |
+                       D_GRAPH_FLAG_ACYCLIC_V )
     };
 };
 

@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/memory/pool.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -163,10 +163,10 @@ public:
     }
 
     DRawPool(
-        const DRawPool&
+        const DRawPool& _other
     ) = delete;
     DRawPool& operator=(
-        const DRawPool&
+        const DRawPool& _other
     ) = delete;
 
     /**
@@ -306,7 +306,6 @@ public:
 
     // 1.3    Observers
     //--------------------------------------------------------------------------
-
     /**
      * @brief Gives how many slots are taken; it cannot fail.
      *

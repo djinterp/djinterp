@@ -19,20 +19,20 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/expected_sections.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-#                                                            revised: 2026.12.26
+#                                                            revised: 2027.01.01
 
 # the C++ suites: substrate, program, registry, grammar, analysis, and the
-# general products' 29, compiled as C++
-c++11 85
-c++14 85
-c++17 86
-c++20 87
-c++23 87
-c++26 87
+# general products' 38, compiled as C++
+c++11 94
+c++14 94
+c++17 95
+c++20 96
+c++23 96
+c++26 96
 
 # the C suites: the substrate and parsegen, called from C, and the general
-# products' 29
-c99 51
-c11 51
-c17 51
-c23 51
+# products' 38
+c99 63
+c11 63
+c17 63
+c23 63

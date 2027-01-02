@@ -9,11 +9,11 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_step.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
-#include <string>  // std::string
+#include <string>   // std::string
 #include <utility>  // std::move, std::pair, std::make_pair
 // djinterp
 #include "./producer_tests.hpp"  // the suite's declarations
@@ -35,7 +35,8 @@ test_producer_step
   - DProducerStep works for non-trivial element types (std::string,
     std::pair) as well as scalars
 */
-bool test_producer_step()
+bool
+test_producer_step()
 {
     bool verdict = true;
 
@@ -105,7 +106,8 @@ bool test_producer_step()
 
     // ---- pair-valued step round-trips both members ----
     {
-        DProducerStep<std::pair<int, int> > s = make_step(std::make_pair(3, 4));
+        DProducerStep<std::pair<int, int> > s = make_step(std::make_pair(3,
+                                                                         4));
 
         D_PRODUCER_CHECK(s.has_value == true);
         D_PRODUCER_CHECK(s.value.first == 3);

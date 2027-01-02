@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/util/metadata/metadata_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -83,7 +83,8 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
-namespace concepts {
+namespace concepts
+{
 
 
 //==============================================================================

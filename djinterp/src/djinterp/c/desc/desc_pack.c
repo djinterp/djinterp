@@ -2,18 +2,19 @@
 * djinterp [desc]                                                    desc_pack.c
 *
 *   Packs (desc_pack.h): a pack's text held to its specs by readers made from
-* them, its header and parts read, its words, messages and corpus kept, its
-* grammar given to the session to compose (d_desc_internal_compose), and the set
-* it makes with the rest checked - or trusted, when its "checked" digest names
-* that set. A load that fails leaves the session as it was: the pack taken out,
-* and the session composed again.
+* them, its header and parts read, its words, messages, corpus and what its
+* sentences mean (desc_logic.c) kept, its grammar given to the session to
+* compose (d_desc_internal_compose), and the set it makes with the rest checked
+* - or trusted, when its "checked" digest names that set. A load that fails
+* leaves the session as it was: the pack taken out, and the session composed
+* again.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"  // corresponding header
 // std
@@ -80,9 +81,13 @@
 //   constant: its corpus.
 #define D_INTERNAL_DESC_PART_CORPUS    3u
 
+// D_INTERNAL_DESC_PART_LOGIC
+//   constant: what its sentences mean (desc_logic.h; DS99 A).
+#define D_INTERNAL_DESC_PART_LOGIC     4u
+
 // D_INTERNAL_DESC_PARTS
 //   constant: how many parts a pack has.
-#define D_INTERNAL_DESC_PARTS          4u
+#define D_INTERNAL_DESC_PARTS          5u
 
 // D_INTERNAL_DESC_FIELD_*
 //   constants: the header's fields, a bit each, as they come.
@@ -124,14 +129,14 @@
 //   constant: each part's name in a pack's text.
 static const char* const dj_internal_desc_part_names[D_INTERNAL_DESC_PARTS] =
 {
-    "lexicon", "grammar", "messages", "corpus"
+    "lexicon", "grammar", "messages", "corpus", "logic"
 };
 
 // dj_internal_desc_part_formats
 //   constant: each part's format: its spec's, in dj_internal_desc_specs.
 static const char* const dj_internal_desc_part_formats[D_INTERNAL_DESC_PARTS] =
 {
-    "lex", "gram", "msg", "corpus"
+    "lex", "gram", "msg", "corpus", "logic"
 };
 
 // dj_internal_desc_part
@@ -155,8 +160,8 @@ struct dj_internal_desc_say
 };
 
 // dj_desc_pack
-//   struct: a pack loaded: its text, its header and parts, its words and its
-// messages.
+//   struct: a pack loaded: its text, its header and parts, its words, its
+// messages and what its sentences mean.
 struct dj_desc_pack
 {
     struct dj_desc_object           object;     // its root
@@ -181,6 +186,8 @@ struct dj_desc_pack
     char*                           block;      // the messages' keys, texts
     struct dj_internal_desc_say*    says;       // its messages
     size_t                          say_count;  // how many
+    struct dj_desc_logic*           logic;      // what its sentences mean, or
+                                                // none (desc_logic.h)
 };
 
 /**
@@ -219,7 +226,7 @@ d_internal_desc_pack_why(
 }
 
 /**
- * @brief A pack's lexicon, messages and text, then the pack.
+ * @brief A pack's lexicon, logic, messages and text, then the pack.
  *
  * @param[in,out] _pack  the pack; `NULL` is left alone.
  */
@@ -235,6 +242,7 @@ d_internal_desc_pack_free(
     }
 
     d_desc_lexicon_free(_pack->words);
+    d_desc_internal_logic_free(_pack->logic);
     free(_pack->block);
     free(_pack->says);
     free(_pack->text);
@@ -278,7 +286,7 @@ d_desc_pack_limits_default(
 // D_INTERNAL_DESC_SPECS
 //   constant: the formats a pack is read by, as dj_internal_desc_specs lists
 // them.
-#define D_INTERNAL_DESC_SPECS 5u
+#define D_INTERNAL_DESC_SPECS 6u
 
 // dj_desc_specs
 //   struct: a session's readers of the specs, each made the first time.
@@ -1688,8 +1696,8 @@ d_internal_desc_pack_words(
 }
 
 /**
- * @brief A pack's parts kept: its words and messages, its grammar's and
- *        corpus's lines counted against their limits.
+ * @brief A pack's parts kept: its words, its messages and what its sentences
+ *        mean, its grammar's and corpus's lines counted against their limits.
  *
  * @param[in,out] _session       the session.
  * @param[in,out] _pack          the pack.
@@ -1723,6 +1731,22 @@ d_internal_desc_pack_parts(
                                       _why_capacity);
     }
 
+    // what its sentences mean, with the messages it refuses others by
+    if ( (status == D_DESC_OK) &&
+         (_pack->parts[D_INTERNAL_DESC_PART_LOGIC].held) )
+    {
+        const struct dj_internal_desc_part* p =
+            &_pack->parts[D_INTERNAL_DESC_PART_LOGIC];
+
+        _pack->logic = d_desc_internal_logic_new(_pack,
+                                                 _pack->text + p->at,
+                                                 p->size,
+                                                 p->line,
+                                                 _why,
+                                                 _why_capacity,
+                                                 &status);
+    }
+
     // more constructions or corpus sentences than the limits
     if ( (status == D_DESC_OK) &&
          ( (d_internal_desc_part_count(_pack,
@@ -1748,7 +1772,7 @@ d_internal_desc_pack_parts(
 /**
  * @brief A pack's text read: held to its specs, whole and each part (unless the
  *        program's own), its header and parts found, its fields there that must
- *        be, its limits kept, its words and messages read.
+ *        be, its limits kept, its words, messages and logic read.
  *
  * @note A part named rather than held is refused: a pack is loaded with its
  *       parts in it (desc_gen).
@@ -1980,7 +2004,8 @@ d_desc_internal_pack_scope(
 
         // not a base category, or one that is not open
         if ( (i == _base) ||
-             (!(g->open & ((uint64_t)1u << (unsigned)i))) )
+             (!d_desc_internal_category_in(&g->open,
+                                           i)) )
         {
             return d_internal_desc_pack_why(_why,
                                             _why_capacity,
@@ -2744,6 +2769,18 @@ d_desc_pack_say_as(
 }
 
 /*
+d_desc_pack_logic
+  What the pack's sentences mean; `NULL` with no pack or none.
+*/
+struct dj_desc_logic*
+d_desc_pack_logic(
+    const struct dj_desc_pack* _pack
+)
+{
+    return (_pack != NULL) ? _pack->logic : NULL;
+}
+
+/*
 d_desc_pack_words
   The pack's lexicon, which may be changed; `NULL` with no pack or none.
 */
@@ -2988,7 +3025,7 @@ d_desc_internal_findings_say(
     for (size_t i = 0; i < n; ++i)
     {
         // declared, or not one asked for
-        if ( (f[i].kind == D_DESC_LR_DECLARED)        ||
+        if ( (f[i].kind == D_DESC_LR_DECLARED) ||
              ( (_undeclared) &&
                (f[i].kind != D_DESC_LR_UNDECLARED) ) )
         {
@@ -3232,12 +3269,131 @@ struct dj_internal_desc_trial
 };
 
 /**
- * @brief One corpus line, as desc_corpus.abnf says it is read: "x " a sentence
- *        that does not read, or reads only at a penalty; "~ " one that reads
- *        two ways; else one that reads one way and writes back as itself, or as
- *        what follows " => ", its meaning read again the same.
+ * @brief A corpus line of a pack with a logic part, "TEXT == SENTENCE": what
+ *        TEXT means, its logic form, is said as SENTENCE (DS99 A), which reads
+ *        back to the same form.
  *
  * @param[in,out] _session  the session.
+ * @param[in,out] _logic    what the pack's sentences mean, or `NULL`.
+ * @param[in,out] _t        the line, and room to check it in; the form's one
+ *                          sentence, or why there is none, is put in again.
+ * @param[in,out] _marks    where the line's " == " is.
+ * @return 1 when it means and says that, 0 when not.
+ */
+static int
+d_internal_desc_paraphrase(
+    struct dj_desc*                _session,
+    struct dj_desc_logic*          _logic,
+    struct dj_internal_desc_trial* _t,
+    char*                          _marks
+)
+{
+    const char* const texts[2] = { _t->text, _marks + 4 };
+
+    *_marks = '\0';
+    d_internal_desc_bare(texts[1],
+                         _t->b,
+                         sizeof(_t->b));
+
+    // the text, then the sentence itself: each read, and its form said
+    for (size_t i = 0; i < 2u; ++i)
+    {
+        struct dj_desc_reply       reply = { 0 };
+        const struct dj_desc_term* form  = NULL;
+
+        _t->again[0] = '\0';
+        (void)d_desc_read(_session,
+                          texts[i],
+                          strlen(texts[i]),
+                          &_t->report);
+
+        // the first reading that has a form, as a receiver takes them
+        for (size_t k = 0;
+             ( (form == NULL) &&
+               (k < _t->report.count) );
+             ++k)
+        {
+            (void)d_desc_logic_form(_session,
+                                    _logic,
+                                    _t->report.readings[k].meaning,
+                                    &form,
+                                    &reply);
+        }
+
+        (void)snprintf(_t->again,
+                       sizeof(_t->again),
+                       "%s",
+                       (_t->report.count == 0u) ? _t->report.message
+                                                : reply.why);
+
+        // no form, or no reading: why; else its one sentence
+        if ( (form == NULL) ||
+             (d_desc_logic_say(_session,
+                               _logic,
+                               form,
+                               NULL,
+                               _t->again,
+                               sizeof(_t->again)) == 0u) )
+        {
+            return 0;
+        }
+
+        d_internal_desc_bare(_t->again,
+                             _t->a,
+                             sizeof(_t->a));
+
+        // it means another thing
+        if (strcmp(_t->a,
+                   _t->b) != 0)
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/**
+ * @brief A corpus line of a sentence that does not read one way: "x " one that
+ *        does not read, or reads only at a penalty; "~ " one that reads two
+ *        ways.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in,out] _t        the line, and room to read it in.
+ * @return 1 when it is as its line says, 0 when not.
+ */
+static int
+d_internal_desc_marked(
+    struct dj_desc*                _session,
+    struct dj_internal_desc_trial* _t
+)
+{
+    struct dj_desc_report* r      = &_t->report;
+    const int              status = d_desc_read(_session,
+                                                _t->text + 2,
+                                                strlen(_t->text + 2),
+                                                r);
+
+    // "~ ": two ways
+    if (_t->text[0] == '~')
+    {
+        return (d_internal_desc_meanings(r) >= 2u);
+    }
+
+    return ( ( (status != D_DESC_OK) &&
+               (r->count == 0u) ) ||
+             (r->readings[0].penalty > 0u) );
+}
+
+/**
+ * @brief One corpus line, as desc_corpus.abnf says it is read: "x " a sentence
+ *        that does not read, or reads only at a penalty; "~ " one that reads
+ *        two ways; one with " == " a paraphrase (d_internal_desc_paraphrase);
+ *        else one that reads one way and writes back as itself, or as what
+ *        follows " => ", its meaning read again the same.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in,out] _logic    what the pack's sentences mean, or `NULL`.
  * @param[in,out] _t        the line, and room to check it in; what it read is
  *                          put in again.
  * @return 1 when it reads as its line says, 0 when not.
@@ -3245,6 +3401,7 @@ struct dj_internal_desc_trial
 static int
 d_internal_desc_sentence(
     struct dj_desc*                _session,
+    struct dj_desc_logic*          _logic,
     struct dj_internal_desc_trial* _t
 )
 {
@@ -3253,34 +3410,29 @@ d_internal_desc_sentence(
 
     _t->again[0] = '\0';
 
-    // "x ": a sentence that does not read, or only at a penalty
-    if ( (text[0] == 'x') &&
+    // "x ", "~ ": a sentence that does not read one way
+    if ( ( (text[0] == 'x') ||
+           (text[0] == '~') ) &&
          (text[1] == ' ') )
     {
-        const int status = d_desc_read(_session,
-                                       text + 2,
-                                       strlen(text + 2),
-                                       r);
-
-        return ( ( (status != D_DESC_OK) &&
-                   (r->count == 0u) ) ||
-                 (r->readings[0].penalty > 0u) );
-    }
-
-    // "~ ": a sentence that reads two ways
-    if ( (text[0] == '~') &&
-         (text[1] == ' ') )
-    {
-        (void)d_desc_read(_session,
-                          text + 2,
-                          strlen(text + 2),
-                          r);
-
-        return (d_internal_desc_meanings(r) >= 2u);
+        return d_internal_desc_marked(_session,
+                                      _t);
     }
 
     char* arrow = strstr(_t->text,
-                         " => ");
+                         " == ");
+
+    // "TEXT == SENTENCE": what it means
+    if (arrow != NULL)
+    {
+        return d_internal_desc_paraphrase(_session,
+                                          _logic,
+                                          _t,
+                                          arrow);
+    }
+
+    arrow = strstr(_t->text,
+                   " => ");
     snprintf(_t->want,
              sizeof(_t->want),
              "%s",
@@ -3410,6 +3562,7 @@ d_internal_desc_corpus(
 
             // a sentence that does not read as its line says
             if (!d_internal_desc_sentence(_session,
+                                          _pack->logic,
                                           t))
             {
                 if ( (_why != NULL) &&
@@ -3444,9 +3597,10 @@ d_internal_desc_corpus(
 
 /*
 d_desc_check
-  The set's conflicts and expect lines (d_internal_desc_conflicts), then each
-pack's corpus. The corpus read leaves the session's conversation as it was: what
-it has heard is what echo and the tie rule "heard" read.
+  The set's conflicts and expect lines (d_internal_desc_conflicts), then, for
+each pack, what its sentences mean (d_desc_logic_check) and its corpus. The
+corpus read leaves the session's conversation as it was: what it has heard is
+what echo and the tie rule "heard" read.
 */
 int
 d_desc_check(
@@ -3469,16 +3623,29 @@ d_desc_check(
     // has heard is what echo and the tie rule "heard" read
     struct dj_desc_evidence heard = _session->heard;
 
-    // each pack's corpus
+    // each pack's declarations and corpus
     for (size_t i = 0;
          ( (status == D_DESC_OK) &&
            (i < _session->pack_count) );
          ++i)
     {
-        status = d_internal_desc_corpus(_session,
-                                        _session->packs[i],
+        // what its sentences mean, where it says
+        if (_session->packs[i]->logic != NULL)
+        {
+            status = d_desc_logic_check(_session,
+                                        _session->packs[i]->logic,
                                         _why,
                                         _why_capacity);
+        }
+
+        // declarations that say something else: refused, with why
+        status = (status == D_DESC_BAD_TEXT) ? D_DESC_REFUSED : status;
+        status = (status == D_DESC_OK)
+                     ? d_internal_desc_corpus(_session,
+                                              _session->packs[i],
+                                              _why,
+                                              _why_capacity)
+                     : status;
     }
 
     _session->heard = heard;

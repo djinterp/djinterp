@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/db/env/mariadb/env_mariadb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -284,7 +284,8 @@ TABLE OF CONTENTS
 // 1.2    Detected version
 //------------------------------------------------------------------------------
 // 1.2.1
-// D_ENV_MARIADB_DETECTED / D_ENV_MARIADB_VERSION_*
+// D_ENV_MARIADB_DETECTED
+// D_ENV_MARIADB_VERSION_*
 //   detection: D_ENV_MARIADB_DETECTED is 1 when a MariaDB version is known,
 // and D_ENV_MARIADB_VERSION_ID, _MAJOR, _MINOR, _PATCH and _STRING then
 // describe it. Automatic mode needs the MariaDB header in scope
@@ -660,7 +661,8 @@ TABLE OF CONTENTS
 // 6.1    Authentication plugins
 //------------------------------------------------------------------------------
     // 6.1.1
-    // D_ENV_MARIADB_HAS_AUTH_NATIVE / D_ENV_MARIADB_HAS_PLUGGABLE_AUTH
+    // D_ENV_MARIADB_HAS_AUTH_NATIVE
+    // D_ENV_MARIADB_HAS_PLUGGABLE_AUTH
     //   feature: aliases of the matching D_ENV_MYSQL_COMMON_HAS_* flags, which
     // the MySQL family shares.
     #define D_ENV_MARIADB_HAS_AUTH_NATIVE                                      \

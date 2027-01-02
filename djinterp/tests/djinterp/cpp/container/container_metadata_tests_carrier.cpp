@@ -10,8 +10,11 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_carrier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::is_default_constructible
+// djinterp
 #include "container_metadata_tests.hpp"  // corresponding header
 
 
@@ -29,7 +32,8 @@ tests_container_metadata_carrier
   - the mixin cannot be made or destroyed on its own: its constructors and
     destructor are protected
 */
-bool tests_container_metadata_carrier()
+bool
+tests_container_metadata_carrier()
 {
     DCmCarried carried;
     const DCmCarried& view = carried;
@@ -38,7 +42,8 @@ bool tests_container_metadata_carrier()
     D_CM_CHECK(&carried.metadata() == &view.metadata());
     D_CM_CHECK(view.metadata().empty());
 
-    carried.metadata().set("owner", "ops");
+    carried.metadata().set("owner",
+                           "ops");
 
     D_CM_CHECK(view.metadata().size() == 1);
     D_CM_CHECK(view.metadata().at("owner") == "ops");
@@ -69,7 +74,8 @@ tests_container_metadata_protocol
   - the store itself is no carrier, and neither is a plain type: each scores
     none of the three
 */
-bool tests_container_metadata_protocol()
+bool
+tests_container_metadata_protocol()
 {
     D_CM_CHECK(has_metadata<DCmCarried>::value);
     D_CM_CHECK(has_metadata_method<DCmCarried>::value);

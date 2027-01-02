@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/output/output_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./output_stream_tests.hpp"  // corresponding header
 // std
@@ -34,7 +34,7 @@
 #include "../../../../../inc/djinterp/cpp/util/output/output_stream.hpp"  // DOutputStream
 #include "../../../../../inc/djinterp/cpp/util/output/output_stream_std.hpp"  // DOutputStreambuf
 #include "../../../../../inc/djinterp/cpp/text/output_format.hpp"  // doubles
-#include "../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../inc/djinterp/c/dstring.h"                 // dj_string
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     #include "../../../../../inc/djinterp/cpp/text/writer.hpp"  // make_writer
 #endif
@@ -45,6 +45,8 @@
         #include <format>  // std::format_to
 
         #if defined(__cpp_lib_format)
+            // D_TESTS_OUTPUT_HAS_FORMAT
+            //   constant: the library has std::format_to.
             #define D_TESTS_OUTPUT_HAS_FORMAT 1
         #endif
     #endif
@@ -106,7 +108,7 @@ open_test(
 void
 group_fixed()
 {
-    char          array[64];
+    char          array[64];  // filled before it is read
     DOutputStream out;
 
     D_TESTS_OUTPUT_CHECK(out.attach_fixed(array,
@@ -124,7 +126,7 @@ group_fixed()
     D_TESTS_OUTPUT_CHECK(out.fixed_length() == std::strlen(array));
     D_TESTS_OUTPUT_CHECK(!out.fixed_truncated());
 
-    char small[4];
+    char small[4];  // filled before it is read
 
     D_TESTS_OUTPUT_CHECK(out.attach_fixed(small,
                                           sizeof(small),
@@ -199,6 +201,8 @@ group_std_string()
 class failing_buffer : public std::streambuf
 {
 protected:
+    // overflow
+    //   refuses the byte.
     virtual
     int_type overflow(
         int_type _c
@@ -336,7 +340,7 @@ void
 group_moves()
 {
     // a fixed array spilled into its scratch, inside the object
-    char          array[4];
+    char          array[4];  // filled before it is read
     DOutputStream first;
 
     D_TESTS_OUTPUT_CHECK(first.attach_fixed(array,
@@ -406,7 +410,7 @@ group_moves()
 void
 group_sink()
 {
-    char          array[32];
+    char          array[32];  // filled before it is read
     DOutputStream out;
 
     D_TESTS_OUTPUT_CHECK(out.attach_fixed(array,
@@ -440,7 +444,7 @@ group_sink()
 void
 group_locales()
 {
-    char          array[64];
+    char          array[64];  // filled before it is read
     DOutputStream out;
 
     const djinterp::DOutputLocale c_form;

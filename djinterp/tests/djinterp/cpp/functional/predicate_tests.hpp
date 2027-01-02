@@ -35,30 +35,44 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ASSERTION BRIDGE
+    ----------------
+2.  SHARED HELPER PREDICATE TYPES
+    -----------------------------
+3.  PER-SECTION TEST ENTRY POINTS
+    -----------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_PREDICATE_TESTS_
 #define DJINTERP_FUNCTIONAL_PREDICATE_TESTS_ 1
 
 // std
 #include <cstdio>  // std::printf
-#include <cstddef>
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/functional/predicate.hpp>
-#endif
+#include <djinterp/cpp/functional/predicate.hpp>  // the header under test
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 // DTest framework (run_session model: handler + record_assertion + session).
 // Same include convention as the example suites (view_tests.hpp, ...); adjust
 // the prefix if this header sits elsewhere relative to the test framework.
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -73,7 +87,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -81,7 +96,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -92,7 +108,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -124,7 +141,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -139,7 +157,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -150,9 +169,10 @@ void run_unit_test(
 #define D_PREDICATE_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   ASSERTION BRIDGE                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ASSERTION BRIDGE
+//==============================================================================
 
 // D_TEST_CHECK
 //   macro: records one boolean check against the DTest handler `_h`, using
@@ -164,9 +184,10 @@ void run_unit_test(
 #define D_TEST_CHECK(_h, ...)                                                 \
     ::djinterp::test::record_assertion((_h), (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SHARED HELPER PREDICATE TYPES                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SHARED HELPER PREDICATE TYPES
+//==============================================================================
 // These functors are the building blocks every section composes. They are
 // plain function objects (not lambdas) so they are nameable in trait checks
 // and usable identically across C++11 through C++20.
@@ -339,32 +360,41 @@ struct DReturnsVoidPredicate
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. PER-SECTION TEST ENTRY POINTS                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PER-SECTION TEST ENTRY POINTS
+//==============================================================================
 // Each section has the framework's leaf signature void(test::DTestHandler&) and
-// records its findings with D_TEST_CHECK (test::record_assertion), so the totals
-// roll up through the runner exactly like every other run_session module.
+// records its findings with D_TEST_CHECK (test::record_assertion), so the
+// totals roll up through the runner exactly like every other run_session
+// module.
 
 // and / or / xor combinators + factories
-bool test_predicate_binary();
+bool
+test_predicate_binary();
 
 // not combinator + factory
-bool test_predicate_not();
+bool
+test_predicate_not();
 
 // nand / nor combinators + factories
-bool test_predicate_nand_nor();
+bool
+test_predicate_nand_nor();
 
 // all_of / any_of / none_of variadic folds (C++11+)
-bool test_predicate_variadic();
+bool
+test_predicate_variadic();
 
 // structural is_predicate_* / is_predicate_combinator traits (C++11+)
-bool test_predicate_traits();
+bool
+test_predicate_traits();
 
 // behavioral is_predicate trait + C++20 concepts (C++11+)
-bool test_predicate_behavioral();
+bool
+test_predicate_behavioral();
 
-bool test_parity_c_kernel();
+bool
+test_parity_c_kernel();
 
 // predicate_module_info / predicate_module_run_all
 //   The run_session wiring: module_info carries the module identity and

@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -257,7 +257,7 @@ d_internal_c_nl(
                         0u) == ';')
     {
         // a comment runs to the end of its line
-        while ( (_abnf->at < _abnf->length)                     &&
+        while ( (_abnf->at < _abnf->length) &&
                 (d_internal_newline(_abnf) == 0u) )
         {
             _abnf->at++;
@@ -308,7 +308,7 @@ d_internal_skip(
 
         if ( (d_internal_c_nl(_abnf))            &&
              ( (d_internal_peek(_abnf,
-                                0u) == ' ')   ||
+                                0u) == ' ') ||
                (d_internal_peek(_abnf,
                                 0u) == '\t') )   )
         {
@@ -497,7 +497,7 @@ d_internal_bytes(
             _abnf->bytes[end] = saved;
         }
 
-        if ( (node == D_PARSEGEN_NO_NODE)           ||
+        if ( (node == D_PARSEGEN_NO_NODE) ||
              (!d_internal_push(_abnf,
                                node)) )
         {
@@ -653,7 +653,7 @@ d_internal_string(
         }
 
         // a letter, or the end: the run so far, then the letter's class
-        if ( (_abnf->bytes_count > 0u)                &&
+        if ( (_abnf->bytes_count > 0u) &&
              (!d_internal_push(
                    _abnf,
                    d_parsegen_literal(_abnf->g,
@@ -1391,7 +1391,7 @@ d_internal_recover(
     // skip to the next line that does not continue the rule
     for (;;)
     {
-        while ( (_abnf->at < _abnf->length)                       &&
+        while ( (_abnf->at < _abnf->length) &&
                 (d_internal_newline(_abnf) == 0u)   )
         {
             _abnf->at++;
@@ -1400,9 +1400,9 @@ d_internal_recover(
         _abnf->at += d_internal_newline(_abnf);
 
         // a line that starts with whitespace continues the rule in error
-        if ( (_abnf->at >= _abnf->length)                          ||
+        if ( (_abnf->at >= _abnf->length) ||
              ( (d_internal_peek(_abnf,
-                                0u) != ' ')   &&
+                                0u) != ' ') &&
                (d_internal_peek(_abnf,
                                 0u) != '\t') ) )
         {
@@ -1532,7 +1532,7 @@ d_internal_rule(
     }
 
     // the rule must end at the end of its line
-    if ( (_abnf->at < _abnf->length)                 &&
+    if ( (_abnf->at < _abnf->length) &&
          (!d_internal_c_nl(_abnf))     )
     {
         (void)d_internal_error(
@@ -1552,7 +1552,7 @@ d_internal_rule(
                             name,
                             body,
                             incremental,
-                            start))                    &&
+                            start)) &&
          (*_first)                                                   )
     {
         *_first = 0;
@@ -1592,7 +1592,7 @@ d_internal_rules(
         (void)d_internal_skip(_abnf);
 
         // anything else on a line of its own is an error
-        if ( (!d_internal_c_nl(_abnf))     &&
+        if ( (!d_internal_c_nl(_abnf)) &&
              (_abnf->at < _abnf->length)                 )
         {
             (void)d_internal_error(
@@ -1693,13 +1693,13 @@ d_internal_setup(
 
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 
-// dj_parsegen_abnf_internal_core_rules
+// dj_internal_abnf_core_rules
 //   constant: RFC 5234's core rules (Appendix B), as ABNF read over bytes.
 static const struct
 {
     const char* name;
     const char* body;
-} dj_parsegen_abnf_internal_core_rules[] =
+} dj_internal_abnf_core_rules[] =
 {
     { "alpha",  "%x41-5A / %x61-7A"                                  },
     { "bit",    "\"0\" / \"1\""                                      },
@@ -1744,7 +1744,7 @@ d_internal_core_define(
     struct dj_parsegen_internal_abnf abnf    = {0};
     struct dj_parsegen_abnf_options  options = {0};
     const char* const                body    =
-        dj_parsegen_abnf_internal_core_rules[_index].body;
+        dj_internal_abnf_core_rules[_index].body;
     const uint32_t                   source  = _grammar->source;
     int32_t                          node    = D_PARSEGEN_NO_NODE;
     int                              result  = -1;
@@ -1834,13 +1834,13 @@ d_parsegen_abnf_internal_core(
 )
 {
     const uint32_t count =
-        (uint32_t)(sizeof(dj_parsegen_abnf_internal_core_rules) /
-                   sizeof(dj_parsegen_abnf_internal_core_rules[0]));
+        (uint32_t)(sizeof(dj_internal_abnf_core_rules) /
+                   sizeof(dj_internal_abnf_core_rules[0]));
     uint32_t       index = 0u;
 
     // the core rule of the name, if there is one
     while ( (index < count)                                              &&
-            (strcmp(dj_parsegen_abnf_internal_core_rules[index].name,
+            (strcmp(dj_internal_abnf_core_rules[index].name,
                     _name) != 0)                                         )
     {
         index++;
@@ -1856,7 +1856,7 @@ d_parsegen_abnf_internal_core(
     // table's name
     return d_internal_core_define(
                _grammar,
-               dj_parsegen_abnf_internal_core_rules[index].name,
+               dj_internal_abnf_core_rules[index].name,
                index,
                _diag);
 }

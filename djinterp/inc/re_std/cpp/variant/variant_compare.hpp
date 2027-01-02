@@ -1,28 +1,16 @@
 /*******************************************************************************
 * djinterp [re_std]                                          variant_compare.hpp
 *
-* variant comparison operators header:
-*   The six legacy relational operators for two same-type variants
-* (==, !=, <, <=, >, >=).
-*
-*   SEMANTICS (per [variant.relops]):
-*     - If lhs.index() != rhs.index(), op<  -> lhs.index() < rhs.index().
-*                                      op== -> false.
-*     - If both valueless,             op== -> true; op< -> false.
-*     - If one valueless,              op== -> false.
-*                                      op<  -> rhs is non-valueless
-*                                              (valueless < everything).
-*     - Else (same index, both valued): defer to the held alternative's
-*                                      own op== / op<.
-*
-*   Operator!= is synthesised from op== by C++20; re_std ships it
-* explicitly on every tier and gates it out on C++20+ to avoid
-* ambiguity with the compiler-synthesised version.
+* The six comparisons of variants:
+*   By which alternative they hold, in the order of the types, and a variant
+* without a value before any other; and of two that hold the same, by the
+* alternative's own operator of the same name. An operator is there where every
+* alternative has it.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <variant> at once: it
-* includes each header of its folder, variant/.
+*   Include this header for the comparisons of re_std::variant, part of re_std's
+* <variant>; it needs C++11 or later. <=> is in variant_three_way.hpp.
 *
 * OPTIONS
 * -------
@@ -37,22 +25,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/variant/variant_compare.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
+*                                                            revised: 2026.12.26
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-0.  INTERNAL — index-dispatched element-wise op== and op<
-    -----------------------------------------------------
-1.  OPERATOR==
-    ----------
-2.  OPERATOR<
-    ---------
-3.  REFLECTED OPERATORS
-    -------------------
-*/
 
 #ifndef RE_STD_VARIANT_COMPARE_HPP
 #define RE_STD_VARIANT_COMPARE_HPP 1
@@ -62,265 +37,542 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>             // size_t
-#include "./variant.hpp"       // variant
-#include "./variant_npos.hpp"  // variant_npos
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_convertible
+#include "../utility/as_bool.hpp"          // as_bool
+#include "../utility/declval.hpp"          // declval
+#include "./variant.hpp"                   // variant
+#include "./variant_dispatch.hpp"          // variant_switch
+#include "./variant_visitation.hpp"        // variant_access
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 0.  INTERNAL — index-dispatched element-wise op== and op<
-//==============================================================================
-
 namespace internal
 {
 
-    // compare_at_impl
-    //   struct: compares the alternatives at index I, else steps to I + 1.
-    template<std::size_t I,
-             std::size_t N>
-    struct compare_at_impl
+    // variant_equals
+    //   trait: whether == takes two const Types, and gives what converts to
+    // bool: not here.
+    template<typename Type,
+             typename = void>
+    struct variant_equals
+        : false_type
+    {};
+
+    // variant_equals<Type, enable_if<...>>
+    //   trait: true.
+    template<typename Type>
+    struct variant_equals<
+        Type,
+        typename enable_if<is_convertible<
+            decltype(re_std::declval<const Type&>() ==
+                     re_std::declval<const Type&>()),
+            bool>::value>::type>
+        : true_type
+    {};
+
+    // variant_step_equals
+    //   struct: the step that compares two alternatives of one number by ==.
+    struct variant_step_equals
     {
         /**
-         * @brief Compares the alternatives at index I for equality when _a
-         *        holds I, else steps to I + 1.
+         * @brief Compares alternative Index of two variants.
          *
          * @param[in] _a  the left variant.
-         * @param[in] _b  the right variant, holding the same index.
-         * @return true when the alternatives held compare equal.
+         * @param[in] _b  the right one.
+         * @return what == says.
          */
-        template<typename Variant>
-        static
-        bool eq(
-            Variant const& _a,
-            Variant const& _b
+        template<std::size_t Index,
+                 typename    Variant>
+        static RE_STD_CONSTEXPR_CPP14
+        bool
+        at(
+            const Variant& _a,
+            const Variant& _b
         )
         {
-            if (_a.index() == I)
-            {
-                return _a.template _ref<I>() == _b.template _ref<I>();
-            }
-
-            return compare_at_impl<I + 1, N>::eq(_a,
-                                                 _b);
-        }
-
-        /**
-         * @brief Compares the alternatives at index I with < when _a holds I,
-         *        else steps to I + 1.
-         *
-         * @param[in] _a  the left variant.
-         * @param[in] _b  the right variant, holding the same index.
-         * @return true when _a's alternative is less than _b's.
-         */
-        template<typename Variant>
-        static
-        bool lt(
-            Variant const& _a,
-            Variant const& _b
-        )
-        {
-            if (_a.index() == I)
-            {
-                return _a.template _ref<I>() < _b.template _ref<I>();
-            }
-
-            return compare_at_impl<I + 1, N>::lt(_a,
-                                                 _b);
+            return internal::as_bool(variant_access::at<Index>(_a) ==
+                                    variant_access::at<Index>(_b));
         }
     };
 
-    // compare_at_impl<N, N>
-    //   struct: the end of the dispatch: no index matched.
-    template<std::size_t N>
-    struct compare_at_impl<N, N>
+    // variant_differs
+    //   trait: whether != takes two const Types, and gives what converts to
+    // bool: not here.
+    template<typename Type,
+             typename = void>
+    struct variant_differs
+        : false_type
+    {};
+
+    // variant_differs<Type, enable_if<...>>
+    //   trait: true.
+    template<typename Type>
+    struct variant_differs<
+        Type,
+        typename enable_if<is_convertible<
+            decltype(re_std::declval<const Type&>() !=
+                     re_std::declval<const Type&>()),
+            bool>::value>::type>
+        : true_type
+    {};
+
+    // variant_step_differs
+    //   struct: the step that compares two alternatives of one number by !=.
+    struct variant_step_differs
     {
         /**
-         * @brief Ends the dispatch: no index matched.
+         * @brief Compares alternative Index of two variants.
          *
-         * @return false.
+         * @param[in] _a  the left variant.
+         * @param[in] _b  the right one.
+         * @return what != says.
          */
-        template<typename Variant>
-        static
-        bool eq(
-            Variant const&,
-            Variant const&
+        template<std::size_t Index,
+                 typename    Variant>
+        static RE_STD_CONSTEXPR_CPP14
+        bool
+        at(
+            const Variant& _a,
+            const Variant& _b
         )
         {
-            return false;
+            return internal::as_bool(variant_access::at<Index>(_a) !=
+                                    variant_access::at<Index>(_b));
         }
+    };
 
+    // variant_is_less
+    //   trait: whether < takes two const Types, and gives what converts to
+    // bool: not here.
+    template<typename Type,
+             typename = void>
+    struct variant_is_less
+        : false_type
+    {};
+
+    // variant_is_less<Type, enable_if<...>>
+    //   trait: true.
+    template<typename Type>
+    struct variant_is_less<
+        Type,
+        typename enable_if<is_convertible<
+            decltype(re_std::declval<const Type&>() <
+                     re_std::declval<const Type&>()),
+            bool>::value>::type>
+        : true_type
+    {};
+
+    // variant_step_is_less
+    //   struct: the step that compares two alternatives of one number by <.
+    struct variant_step_is_less
+    {
         /**
-         * @brief Ends the dispatch: no index matched.
+         * @brief Compares alternative Index of two variants.
          *
-         * @return false.
+         * @param[in] _a  the left variant.
+         * @param[in] _b  the right one.
+         * @return what < says.
          */
-        template<typename Variant>
-        static
-        bool lt(
-            Variant const&,
-            Variant const&
+        template<std::size_t Index,
+                 typename    Variant>
+        static RE_STD_CONSTEXPR_CPP14
+        bool
+        at(
+            const Variant& _a,
+            const Variant& _b
         )
         {
-            return false;
+            return internal::as_bool(variant_access::at<Index>(_a) <
+                                    variant_access::at<Index>(_b));
+        }
+    };
+
+    // variant_is_greater
+    //   trait: whether > takes two const Types, and gives what converts to
+    // bool: not here.
+    template<typename Type,
+             typename = void>
+    struct variant_is_greater
+        : false_type
+    {};
+
+    // variant_is_greater<Type, enable_if<...>>
+    //   trait: true.
+    template<typename Type>
+    struct variant_is_greater<
+        Type,
+        typename enable_if<is_convertible<
+            decltype(re_std::declval<const Type&>() >
+                     re_std::declval<const Type&>()),
+            bool>::value>::type>
+        : true_type
+    {};
+
+    // variant_step_is_greater
+    //   struct: the step that compares two alternatives of one number by >.
+    struct variant_step_is_greater
+    {
+        /**
+         * @brief Compares alternative Index of two variants.
+         *
+         * @param[in] _a  the left variant.
+         * @param[in] _b  the right one.
+         * @return what > says.
+         */
+        template<std::size_t Index,
+                 typename    Variant>
+        static RE_STD_CONSTEXPR_CPP14
+        bool
+        at(
+            const Variant& _a,
+            const Variant& _b
+        )
+        {
+            return internal::as_bool(variant_access::at<Index>(_a) >
+                                    variant_access::at<Index>(_b));
+        }
+    };
+
+    // variant_is_less_or_equal
+    //   trait: whether <= takes two const Types, and gives what converts to
+    // bool: not here.
+    template<typename Type,
+             typename = void>
+    struct variant_is_less_or_equal
+        : false_type
+    {};
+
+    // variant_is_less_or_equal<Type, enable_if<...>>
+    //   trait: true.
+    template<typename Type>
+    struct variant_is_less_or_equal<
+        Type,
+        typename enable_if<is_convertible<
+            decltype(re_std::declval<const Type&>() <=
+                     re_std::declval<const Type&>()),
+            bool>::value>::type>
+        : true_type
+    {};
+
+    // variant_step_is_less_or_equal
+    //   struct: the step that compares two alternatives of one number by <=.
+    struct variant_step_is_less_or_equal
+    {
+        /**
+         * @brief Compares alternative Index of two variants.
+         *
+         * @param[in] _a  the left variant.
+         * @param[in] _b  the right one.
+         * @return what <= says.
+         */
+        template<std::size_t Index,
+                 typename    Variant>
+        static RE_STD_CONSTEXPR_CPP14
+        bool
+        at(
+            const Variant& _a,
+            const Variant& _b
+        )
+        {
+            return internal::as_bool(variant_access::at<Index>(_a) <=
+                                    variant_access::at<Index>(_b));
+        }
+    };
+
+    // variant_is_greater_or_equal
+    //   trait: whether >= takes two const Types, and gives what converts to
+    // bool: not here.
+    template<typename Type,
+             typename = void>
+    struct variant_is_greater_or_equal
+        : false_type
+    {};
+
+    // variant_is_greater_or_equal<Type, enable_if<...>>
+    //   trait: true.
+    template<typename Type>
+    struct variant_is_greater_or_equal<
+        Type,
+        typename enable_if<is_convertible<
+            decltype(re_std::declval<const Type&>() >=
+                     re_std::declval<const Type&>()),
+            bool>::value>::type>
+        : true_type
+    {};
+
+    // variant_step_is_greater_or_equal
+    //   struct: the step that compares two alternatives of one number by >=.
+    struct variant_step_is_greater_or_equal
+    {
+        /**
+         * @brief Compares alternative Index of two variants.
+         *
+         * @param[in] _a  the left variant.
+         * @param[in] _b  the right one.
+         * @return what >= says.
+         */
+        template<std::size_t Index,
+                 typename    Variant>
+        static RE_STD_CONSTEXPR_CPP14
+        bool
+        at(
+            const Variant& _a,
+            const Variant& _b
+        )
+        {
+            return internal::as_bool(variant_access::at<Index>(_a) >=
+                                    variant_access::at<Index>(_b));
         }
     };
 
 }  // internal
 
-
-//==============================================================================
-// 1.  OPERATOR==
-//==============================================================================
-
 /**
- * @brief Tests two variants for equality: the same index, and equal
- *        alternatives there.
+ * @brief Compares two variants by ==: by which alternative they hold, one
+ *        without a value before any other, and then by the alternative's ==.
  *
- * @param[in] _lhs  the left variant.
- * @param[in] _rhs  the right variant.
- * @return true when both hold the same index and its alternatives are equal, or
- *         both are valueless.
+ * @param[in] _a  the left variant.
+ * @param[in] _b  the right one.
+ * @return what that says.
  */
 template<typename... Types>
-bool
+RE_STD_CONSTEXPR_CPP14
+typename enable_if<
+    internal::variant_all<internal::variant_equals, Types...>::value,
+    bool>::type
 operator==(
-    variant<Types...> const& _lhs,
-    variant<Types...> const& _rhs
+    const variant<Types...>& _a,
+    const variant<Types...>& _b
 )
 {
-    if (_lhs.index() != _rhs.index())
+    if (_a.index() != _b.index())
     {
         return false;
     }
 
-    if (_lhs.valueless_by_exception())
-    {
-        return true;
-
-    }  // both valueless
-    return internal::compare_at_impl<0, sizeof...(Types)>::eq(_lhs,
-                                                              _rhs);
-}
-
-
-//==============================================================================
-// 2.  OPERATOR<
-//==============================================================================
-
-/**
- * @brief Orders two variants: by index first, a valueless one lowest
- *        ([variant.relops]), then by the alternatives.
- *
- * @param[in] _lhs  the left variant.
- * @param[in] _rhs  the right variant.
- * @return true when _lhs orders before _rhs.
- */
-template<typename... Types>
-bool
-operator<(
-    variant<Types...> const& _lhs,
-    variant<Types...> const& _rhs
-)
-{
-    // valueless rules per [variant.relops]: valueless < non-valueless.
-    if (_rhs.valueless_by_exception())
-    {
-        return false;
-    }
-
-    if (_lhs.valueless_by_exception())
+    if (_a.valueless_by_exception())
     {
         return true;
     }
 
-    if (_lhs.index() != _rhs.index())
-    {
-        return _lhs.index() < _rhs.index();
-    }
-
-    return internal::compare_at_impl<0, sizeof...(Types)>::lt(_lhs,
-                                                              _rhs);
+    return internal::variant_switch<
+        bool,
+        internal::variant_step_equals,
+        0,
+        sizeof...(Types)>::call(_a.index(),
+                                _a,
+                                _b);
 }
 
-
-//==============================================================================
-// 3.  REFLECTED OPERATORS
-//==============================================================================
-
-#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
-
 /**
- * @brief Compares two variants with !=, by == and <.
+ * @brief Compares two variants by !=: by which alternative they hold, one
+ *        without a value before any other, and then by the alternative's !=.
  *
- * @param[in] _lhs  the left variant.
- * @param[in] _rhs  the right variant.
- * @return !(_lhs == _rhs).
+ * @param[in] _a  the left variant.
+ * @param[in] _b  the right one.
+ * @return what that says.
  */
 template<typename... Types>
-bool
+RE_STD_CONSTEXPR_CPP14
+typename enable_if<
+    internal::variant_all<internal::variant_differs, Types...>::value,
+    bool>::type
 operator!=(
-    variant<Types...> const& _lhs,
-    variant<Types...> const& _rhs
+    const variant<Types...>& _a,
+    const variant<Types...>& _b
 )
 {
-    return !(_lhs == _rhs);
-}
+    if (_a.index() != _b.index())
+    {
+        return true;
+    }
 
-#endif  // !C++20
+    if (_a.valueless_by_exception())
+    {
+        return false;
+    }
 
-/**
- * @brief Compares two variants with <=, by == and <.
- *
- * @param[in] _lhs  the left variant.
- * @param[in] _rhs  the right variant.
- * @return !(_rhs < _lhs).
- */
-template<typename... Types>
-bool
-operator<=(
-    variant<Types...> const& _lhs,
-    variant<Types...> const& _rhs
-)
-{
-    return !(_rhs < _lhs);
+    return internal::variant_switch<
+        bool,
+        internal::variant_step_differs,
+        0,
+        sizeof...(Types)>::call(_a.index(),
+                                _a,
+                                _b);
 }
 
 /**
- * @brief Compares two variants with >, by == and <.
+ * @brief Compares two variants by <: by which alternative they hold, one
+ *        without a value before any other, and then by the alternative's <.
  *
- * @param[in] _lhs  the left variant.
- * @param[in] _rhs  the right variant.
- * @return _rhs < _lhs.
+ * @param[in] _a  the left variant.
+ * @param[in] _b  the right one.
+ * @return what that says.
  */
 template<typename... Types>
-bool
+RE_STD_CONSTEXPR_CPP14
+typename enable_if<
+    internal::variant_all<internal::variant_is_less, Types...>::value,
+    bool>::type
+operator<(
+    const variant<Types...>& _a,
+    const variant<Types...>& _b
+)
+{
+    if (_b.valueless_by_exception())
+    {
+        return false;
+    }
+
+    if (_a.valueless_by_exception())
+    {
+        return true;
+    }
+
+    if (_a.index() != _b.index())
+    {
+        return (_a.index() < _b.index());
+    }
+
+    return internal::variant_switch<
+        bool,
+        internal::variant_step_is_less,
+        0,
+        sizeof...(Types)>::call(_a.index(),
+                                _a,
+                                _b);
+}
+
+/**
+ * @brief Compares two variants by >: by which alternative they hold, one
+ *        without a value before any other, and then by the alternative's >.
+ *
+ * @param[in] _a  the left variant.
+ * @param[in] _b  the right one.
+ * @return what that says.
+ */
+template<typename... Types>
+RE_STD_CONSTEXPR_CPP14
+typename enable_if<
+    internal::variant_all<internal::variant_is_greater, Types...>::value,
+    bool>::type
 operator>(
-    variant<Types...> const& _lhs,
-    variant<Types...> const& _rhs
+    const variant<Types...>& _a,
+    const variant<Types...>& _b
 )
 {
-    return _rhs < _lhs;
+    if (_a.valueless_by_exception())
+    {
+        return false;
+    }
+
+    if (_b.valueless_by_exception())
+    {
+        return true;
+    }
+
+    if (_a.index() != _b.index())
+    {
+        return (_a.index() > _b.index());
+    }
+
+    return internal::variant_switch<
+        bool,
+        internal::variant_step_is_greater,
+        0,
+        sizeof...(Types)>::call(_a.index(),
+                                _a,
+                                _b);
 }
 
 /**
- * @brief Compares two variants with >=, by == and <.
+ * @brief Compares two variants by <=: by which alternative they hold, one
+ *        without a value before any other, and then by the alternative's <=.
  *
- * @param[in] _lhs  the left variant.
- * @param[in] _rhs  the right variant.
- * @return !(_lhs < _rhs).
+ * @param[in] _a  the left variant.
+ * @param[in] _b  the right one.
+ * @return what that says.
  */
 template<typename... Types>
-bool
-operator>=(
-    variant<Types...> const& _lhs,
-    variant<Types...> const& _rhs
+RE_STD_CONSTEXPR_CPP14
+typename enable_if<
+    internal::variant_all<internal::variant_is_less_or_equal, Types...>::value,
+    bool>::type
+operator<=(
+    const variant<Types...>& _a,
+    const variant<Types...>& _b
 )
 {
-    return !(_lhs < _rhs);
+    if (_a.valueless_by_exception())
+    {
+        return true;
+    }
+
+    if (_b.valueless_by_exception())
+    {
+        return false;
+    }
+
+    if (_a.index() != _b.index())
+    {
+        return (_a.index() < _b.index());
+    }
+
+    return internal::variant_switch<
+        bool,
+        internal::variant_step_is_less_or_equal,
+        0,
+        sizeof...(Types)>::call(_a.index(),
+                                _a,
+                                _b);
+}
+
+/**
+ * @brief Compares two variants by >=: by which alternative they hold, one
+ *        without a value before any other, and then by the alternative's >=.
+ *
+ * @param[in] _a  the left variant.
+ * @param[in] _b  the right one.
+ * @return what that says.
+ */
+template<typename... Types>
+RE_STD_CONSTEXPR_CPP14
+typename enable_if<
+    internal::variant_all<internal::variant_is_greater_or_equal,
+                          Types...>::value,
+    bool>::type
+operator>=(
+    const variant<Types...>& _a,
+    const variant<Types...>& _b
+)
+{
+    if (_b.valueless_by_exception())
+    {
+        return true;
+    }
+
+    if (_a.valueless_by_exception())
+    {
+        return false;
+    }
+
+    if (_a.index() != _b.index())
+    {
+        return (_a.index() > _b.index());
+    }
+
+    return internal::variant_switch<
+        bool,
+        internal::variant_step_is_greater_or_equal,
+        0,
+        sizeof...(Types)>::call(_a.index(),
+                                _a,
+                                _b);
 }
 
 }  // re_std

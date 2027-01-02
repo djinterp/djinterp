@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_color.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -101,7 +101,10 @@ struct DPdfColor
         double _g,
         double _b
     ) D_NOEXCEPT
-        : space(DPdfColorSpace::rgb), r(_r), g(_g), b(_b)
+        : space(DPdfColorSpace::rgb),
+          r(_r),
+          g(_g),
+          b(_b)
     {}
 
     /**
@@ -112,7 +115,10 @@ struct DPdfColor
     DPdfColor(
         const DRgb& _c
     )
-        : space(DPdfColorSpace::rgb), r(_c.r), g(_c.g), b(_c.b)
+        : space(DPdfColorSpace::rgb),
+          r(_c.r),
+          g(_c.g),
+          b(_c.b)
     {}
 
     /**
@@ -126,13 +132,16 @@ struct DPdfColor
         const DCmyk& _c
     )
         : space(DPdfColorSpace::cmyk),
-          c(_c.c), m(_c.m), y(_c.y), k(_c.k)
+          c(_c.c),
+          m(_c.m),
+          y(_c.y),
+          k(_c.k)
     {
-        const DRgb _fallback = color_cast<DRgb>(_c);
+        const DRgb fallback = color_cast<DRgb>(_c);
 
-        r = _fallback.r;
-        g = _fallback.g;
-        b = _fallback.b;
+        r = fallback.r;
+        g = fallback.g;
+        b = fallback.b;
     }
 
     /**
@@ -151,12 +160,12 @@ struct DPdfColor
         const Model& _c
     )
     {
-        const DRgb _converted = color_cast<DRgb>(_c);
+        const DRgb converted = color_cast<DRgb>(_c);
 
         space = DPdfColorSpace::rgb;
-        r     = _converted.r;
-        g     = _converted.g;
-        b     = _converted.b;
+        r     = converted.r;
+        g     = converted.g;
+        b     = converted.b;
 
         return;
     }

@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_match_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -84,10 +84,10 @@ struct DStyleTargetView;
 //   _user is the opaque pointer provided in DStyleMatchOptions.
 typedef bool (*DStylePseudoCallback)
 (
-    const char*                 _name,
-    const char*                 _arg,
-    const DStyleTargetView&    _target,
-    void*                       _user
+    const char*             _name,
+    const char*             _arg,
+    const DStyleTargetView& _target,
+    void*                   _user
 );
 
 // 1.2    DStyleMatchOptions
@@ -110,7 +110,7 @@ struct DStyleMatchOptions
     std::vector<std::pair<std::string, unsigned> >  m_state_bits;
 
     DStylePseudoCallback                            m_pseudo_callback;
-    void*                                            m_pseudo_user;
+    void*                                           m_pseudo_user;
 
     DStyleMatchOptions()
         : m_state_bits      ()

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/html_tests_printer.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./html_tests.hpp"  // corresponding header
 // std
@@ -68,7 +68,6 @@ d_tests_html_printer(void)
     djinterp::DHtmlDocument                       doc;
     djinterp::DDocument<djinterp::DBoxedPrintPolicy> boxed(
                                                   djinterp::html_policy());
-    std::string                                   out;
 
     D_TESTS_TEXT_CHECK(DHtmlPrintPolicy::escape_text("a<b>&\"c\"") ==
                        "a&lt;b&gt;&amp;\"c\"");
@@ -97,7 +96,7 @@ d_tests_html_printer(void)
                                  true) == DElementForm::paired) ));
 
     d_tests_html_printer_build(doc);
-    out = doc.to_string();
+    std::string out = doc.to_string();
     D_TESTS_TEXT_CHECK( (out.find("<br>") != std::string::npos)   &&
                         (out.find("</br>") == std::string::npos)  &&
                         (out.find("<br/>") == std::string::npos) );

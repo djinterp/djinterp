@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/text/css_tests_vocabulary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./css_tests.hpp"  // corresponding header
 // std
@@ -33,11 +33,11 @@
 typedef djinterp::css::DCssRuleKind   css_rule;
 typedef djinterp::css::DCssAtRuleKind css_at;
 
-static_assert(djinterp::css::at_rule_kind_from_name("FONT-FACE") ==
-                  css_at::font_face,
-              "keywords are compared ignoring case");
-static_assert(!djinterp::css::is_custom_property_name("--"),
-              "-- alone is reserved");
+D_STATIC_ASSERT(djinterp::css::at_rule_kind_from_name("FONT-FACE") ==
+                    css_at::font_face,
+                "keywords are compared ignoring case");
+D_STATIC_ASSERT(!djinterp::css::is_custom_property_name("--"),
+                "-- alone is reserved");
 
 /*
 d_tests_css_runtime

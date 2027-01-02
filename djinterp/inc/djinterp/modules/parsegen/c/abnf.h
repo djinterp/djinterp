@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/abnf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -162,8 +162,10 @@ enum dj_parsegen_abnf_diag
 // 2.1.1
 // D_PARSEGEN_ABNF_BEST
 //   flag: for a parse, an input the spec allows two or more ways is read as
-// its best derivation, MATCHED. Without it, two or more trees are an error,
-// AMBIGUOUS, at the span where they part.
+// its best derivation, MATCHED: k-best's first, or, where the spec allows
+// infinitely many, the cheapest of fewest nodes, ties as k-best breaks
+// them. Without it, two or more trees are an error, AMBIGUOUS, at the span
+// where they part.
 #define D_PARSEGEN_ABNF_BEST            0x0001u
 
 // 2.1.2
@@ -371,7 +373,13 @@ d_parsegen_abnf_reader_build(
  * @param[in]     _length   its length.
  * @param[in]     _flags    D_PARSEGEN_ABNF_BEST, or 0.
  * @param[in]     _options  the parse's caps; may be NULL for the defaults. A
- *                          hook in them runs as with any parse.
+ *                          hook in them runs as with any parse, and their
+ *                          binarize_from, or the build's slider, is the
+ *                          parse's: the reading walks a binarized forest's
+ *                          intermediate nodes as part of the nodes above
+ *                          them, so its status, and where an ambiguous
+ *                          input's readings part, are the same at every
+ *                          setting; so, without a hook, is its tree.
  * @param[in,out] _arena    where the reading lives.
  * @param[out]    _result   receives the reading.
  * @param[in,out] _diag     receives a failure to match, an ambiguity unless

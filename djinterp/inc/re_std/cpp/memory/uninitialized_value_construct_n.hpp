@@ -1,15 +1,18 @@
 /*******************************************************************************
 * djinterp [re_std]                          uninitialized_value_construct_n.hpp
 *
-* uninitialized_value_construct_n function header:
-* sized variant of uninitialized_value_construct.
+* uninitialized_value_construct_n:
+*   Makes so many objects of nothing in memory that holds none yet, as new T()
+* does: a number is 0 then. What was made is ended again where one of them
+* throws, and the exception goes on.
 *
-* return value: past-the-end iterator.
+*   PORTABILITY:
+*   - std has it from C++17; re_std from C++11.
+*   - constexpr from C++20 on; std's is from C++26.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <memory> at once: it
-* includes each header of its folder, memory/.
+*   int* end = uninitialized_value_construct_n(place, 3);
 *
 * OPTIONS
 * -------
@@ -24,90 +27,60 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/uninitialized_value_construct_n.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.01
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_VALUE_CONSTRUCT_N_HPP
 #define RE_STD_MEMORY_UNINITIALIZED_VALUE_CONSTRUCT_N_HPP 1
 
-// floor, for now: below C++11 this header is empty rather than an error
-// (README rule 5; re_std omits rather than degrades). The owner's ruling:
-// compile at every level first; port to C++98 only where something needs it.
+// re_std
 #include "../../config.hpp"  // RE_STD_* configuration
+
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-
-#if RE_STD_HAS_HEADER_NEW
-
-    // std
-    #include <new>  // placement new
-
-    #include "./addressof.hpp"   // addressof
-    #include "./destroy_at.hpp"  // destroy_at
-    #include "./iter_value.hpp"  // iter_value
+#include "./construct_at.hpp"      // construct_at
+#include "./addressof.hpp"         // addressof
+#include "./raw_memory_guard.hpp"  // raw_memory_guard
 
 
 namespace re_std
 {
 
 /**
- * @brief Value-initializes _n objects in the uninitialized storage at _first.
+ * @brief Makes so many objects of nothing in memory that holds none yet, as new
+ *        T() does: a number is 0 then.
  *
- * @note    If a constructor throws, the elements already built are destroyed,
- *          in order, and the exception goes on.
- *
- * @param[in] _first  the storage.
- * @param[in] _n      how many.
- * @return one past the last object built.
+ * @note  What was made is ended again where one of them throws, and the
+ *        exception goes on.
+ * @param[in] _first  the first place.
+ * @param[in] _n      how many; none where it is 0 or less.
+ * @return one past the last object that was made.
  */
 template<typename ForwardIt,
          typename Size>
+RE_STD_CONSTEXPR_CPP20
 ForwardIt
 uninitialized_value_construct_n(
     ForwardIt _first,
     Size      _n
 )
 {
-    typedef typename internal::iter_value<ForwardIt>::type value_type;
+    internal::raw_memory_guard<ForwardIt> guard(_first);
 
-    ForwardIt current = _first;
+    for (; _n > 0; ++_first, (void)--_n)
+    {
+        re_std::construct_at(re_std::addressof(*_first));
+    }
+    guard.done();
 
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            for (; _n > 0; ++current, --_n)
-            {
-                ::new (static_cast<void*>(re_std::addressof(*current)))
-                    value_type();
-            }
-
-            return current;
-        }
-        catch (...)
-        {
-            for (; _first != current; ++_first)
-            {
-                re_std::destroy_at(re_std::addressof(*_first));
-            }
-            throw;
-        }
-    #else
-        for (; _n > 0; ++current, --_n)
-        {
-            ::new (static_cast<void*>(re_std::addressof(*current)))
-                value_type();
-        }
-
-        return current;
-    #endif
+    return _first;
 }
 
 }  // re_std
-#endif  // RE_STD_HAS_HEADER_NEW
 
-#endif  // floor, for now
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_VALUE_CONSTRUCT_N_HPP

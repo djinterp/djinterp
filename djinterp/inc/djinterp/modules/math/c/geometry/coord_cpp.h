@@ -11,7 +11,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include coord.h, which includes its four parts in order; or this part
+*   Include coord.h, which includes its seven parts in order; or this part
 * alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
@@ -26,29 +26,44 @@
 * path:      /inc/djinterp/modules/math/c/geometry/coord_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-4.  ONE NAME FOR EVERY FAMILY (C++)
+5.  ONE NAME FOR EVERY FAMILY (C++)
     -------------------------------
-5.  ONE NAME FOR EVERY LEVEL, AND ANY TYPE (C++)
+6.  ONE NAME FOR EVERY LEVEL, AND ANY TYPE (C++)
     --------------------------------------------
 */
 
 #ifndef DJINTERP_C_MATH_GEOMETRY_COORD_CPP_H
 #define DJINTERP_C_MATH_GEOMETRY_COORD_CPP_H 1
 
+// std
+#include <float.h>   // LDBL_MAX, LDBL_MANT_DIG, FLT_MIN, ...
+#include <stddef.h>  // NULL
+
 // djinterp
-#include "../real/trigonometric/circular.h"  // d_math_sin_dbl, _cos_dbl and
-                                             // ours, double's
-#include "../real/elementary.h"              // d_math_sqrt_*, _sin_*, _cos_*
-                                             // and ours
-#include "../core/math_common.h"             // D_CONSTEXPR_CPP14_INLINE
-#include "../core/remainder.h"               // d_math_fmod_*
-#include "../real/trigonometric/tangent.h"   // d_math_atan2_* and ours
+#include "../precision/big_functions.h"       // d_internal_math_big_*, the 256
+                                              // bits
+#include "../real/trigonometric/circular.h"   // d_math_sin_dbl, _cos_dbl and
+                                              // ours,
+                                              // double's
+#include "../complex/complex_kernels_pure.h"  // d_internal_complex_part_*,
+                                              // _cis_of_*,
+                                              // _arg_of_*, _quarter_turns_*
+#include "../real/elementary.h"               // d_math_sqrt_*, _sin_*, _cos_*,
+                                              // _asin_*
+                                              // and ours
+#include "../core/float_order.h"              // d_math_next_down_*
+#include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE,
+                                              // D_MATH_FN_KERNEL,
+                                              // D_MATH_FN_COLD
+#include "../real/power.h"                    // d_math_hypot_* and ours, the
+                                              // pairs
+#include "../real/trigonometric/tangent.h"    // d_math_atan2_* and ours
 // the parts before this one whose names it uses
 #include "./coord_f.h"
 #include "./coord_dbl.h"
@@ -67,7 +82,7 @@ TABLE OF CONTENTS
 
 
 //==============================================================================
-// 4.  ONE NAME FOR EVERY FAMILY (C++)
+// 5.  ONE NAME FOR EVERY FAMILY (C++)
 //==============================================================================
 // C++ only: every family's kernels above under one name, the kernel's
 // own without its family, chosen by argument type, so a C++ template
@@ -1036,7 +1051,7 @@ d_coord_spherical_gradient_scale(
 
 
 //==============================================================================
-// 5.  ONE NAME FOR EVERY LEVEL, AND ANY TYPE (C++)
+// 6.  ONE NAME FOR EVERY LEVEL, AND ANY TYPE (C++)
 //==============================================================================
 // C++ only. Each kernel with two bodies under one name, _auto, for every
 // family and level: at run time its one name, which calls the body the

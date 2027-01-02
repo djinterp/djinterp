@@ -3,10 +3,10 @@
 *
 * The C++ face of the database layers: what each layer's face shares.
 *   A layer's face - sqlite_face.hpp, mariadb_face.hpp, postgres_face.hpp,
-* mongodb_face.hpp - is a class that owns the layer's connection, closing it
-* when the object goes, and has every function of the layer as a member of
-* the same name,
-* the connection argument dropped: d_sqlite_has_table(db, schema, table) is
+* mongodb_face.hpp, neo4j_face.hpp - is a class that owns the layer's
+* connection, closing it when the object goes, and has every function of the
+* layer as a member of the same name, the connection argument dropped:
+* d_sqlite_has_table(db, schema, table) is
 * db.has_table(schema, table). The contract of each member is its C
 * function's, which the face neither restates nor changes: the same results,
 * the same NULL for the current schema, and no exceptions. What the face
@@ -21,7 +21,7 @@
 *     NULL apart from '', or a std::string, which cannot;
 *   - scope: transaction and savepoint guards, which roll back what was not
 *     committed or released when the scope is left, however it is left -
-*     a savepoint where the database has them, as MongoDB does not.
+*     a savepoint where the database has them, as MongoDB and Neo4j do not.
 *   The C99 layer is the floor, and the face costs nothing over it: a face is
 * its handle, a list or rows their C struct, text its pointer (section 6
 * asserts each),
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -97,21 +97,22 @@ TABLE OF CONTENTS
     1.  Strings
          1.  DStringArg
     2.  Variadic forms
-         1.  internal::vararg_safe
-         2.  internal::check_varargs
+         1.  vararg_safe
+         2.  check_varargs
     3.  Formats
          1.  DRuntimeFormatText
          2.  runtime_format
-         3.  internal::shared_dialect
-         4.  internal::sqlite_dialect
-         5.  internal::json_dialect
+         3.  shared_dialect
+         4.  sqlite_dialect
+         5.  json_dialect
+         6.  cypher_dialect
     4.  Format checking
-         1.  internal::arg_kind
-         2.  internal::kind_of
-         3.  internal::arg_kinds
-         4.  internal::names_shared
-         5.  internal::check_shared
-         6.  internal::check_mprintf
+         1.  arg_kind
+         2.  kind_of
+         3.  arg_kinds
+         4.  names_shared
+         5.  check_shared
+         6.  check_mprintf
          7.  DCheckedFormat
     5.  Format parameters
          1.  DUncheckedFormat
@@ -157,8 +158,8 @@ TABLE OF CONTENTS
 #include <vector>     // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"           // framework root
-#include "../config/cpp/cfg_db_face.h"                      // D_CFG_DB_FACE_FORMAT_CHECK
-#include "../c/db_common.h"                                        // the vocabulary, the lists
+#include "../config/cpp/cfg_db_face.h"         // D_CFG_DB_FACE_FORMAT_CHECK
+#include "../c/db_common.h"                    // the vocabulary, the lists
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // INT64_MAX: the floor
 
@@ -305,11 +306,13 @@ namespace face
 class DStringArg
 {
 public:
-    D_CONSTEXPR DStringArg() D_NOEXCEPT
+    D_CONSTEXPR
+    DStringArg() D_NOEXCEPT
         : m_text(D_NULLPTR)
     {}
 
-    D_CONSTEXPR DStringArg(
+    D_CONSTEXPR
+    DStringArg(
         const char* _text
     ) D_NOEXCEPT
         : m_text(_text)
@@ -401,11 +404,12 @@ namespace internal
      */
     template<typename... Types>
     inline
-    void check_varargs() noexcept
+    void
+    check_varargs() noexcept
     {
-        static_assert(vararg_safe<Types...>::value,
-                      "an f form takes numbers, enums and pointers; "
-                      "pass a std::string as its c_str()");
+        D_STATIC_ASSERT(vararg_safe<Types...>::value,
+                        "an f form takes numbers, enums and pointers; "
+                        "pass a std::string as its c_str()");
 
         return;
     }
@@ -421,7 +425,9 @@ namespace internal
 // and sqlite3_mprintf's (%q, %Q, %w, with flags and widths) in any other.
 // MongoDB's layer reads JSON's, the shared dialect without %T - a command
 // is JSON, %Q and %I writing a JSON string, NULL as null - since a
-// namespace is one string, which %Q writes. Code written for every SQL face
+// namespace is one string, which %Q writes. Neo4j's reads Cypher's, which has
+// no %T either: %Q writes a Cypher string, and %I a label, a type or another
+// name, in backticks. Code written for every SQL face
 // keeps to the shared dialect and names a name with %I. A format is a
 // literal: from C++20 it is checked against its arguments. A format built
 // at run time goes through runtime_format: a std::string at every level,
@@ -436,7 +442,8 @@ namespace internal
 class DRuntimeFormatText : public DStringArg
 {
 public:
-    explicit DRuntimeFormatText(
+    explicit
+    DRuntimeFormatText(
         DStringArg _format
     ) noexcept
         : DStringArg(_format)
@@ -453,7 +460,8 @@ public:
  * @return the format, marked.
  */
 inline
-DRuntimeFormatText runtime_format(
+DRuntimeFormatText
+runtime_format(
     DStringArg _format
 ) noexcept
 {
@@ -485,6 +493,13 @@ namespace internal
     // C++20, its check.
     // forward declarations
     struct json_dialect;
+
+    // 2.3.6
+    // cypher_dialect
+    //   type: the formats Neo4j's layer reads: the shared dialect without %T,
+    // since Cypher's names take no qualifier; from C++20, its check.
+    // forward declarations
+    struct cypher_dialect;
 
 }  // namespace internal
 
@@ -541,7 +556,8 @@ namespace internal
      */
     template<typename Type>
     consteval
-    arg_kind kind_of() noexcept
+    arg_kind
+    kind_of() noexcept
     {
         using plain = std::remove_cv_t<std::decay_t<Type>>;
 
@@ -640,25 +656,29 @@ namespace internal
     // so that a format that reaches one stops the compile, naming it; never
     // called at run time, since the check runs only at compile time
     inline
-    void the_format_has_too_few_arguments() noexcept
+    void
+    the_format_has_too_few_arguments() noexcept
     {
         return;
     }
 
     inline
-    void the_format_has_too_many_arguments() noexcept
+    void
+    the_format_has_too_many_arguments() noexcept
     {
         return;
     }
 
     inline
-    void the_format_argument_does_not_match_its_conversion() noexcept
+    void
+    the_format_argument_does_not_match_its_conversion() noexcept
     {
         return;
     }
 
     inline
-    void the_format_has_a_conversion_its_dialect_lacks() noexcept
+    void
+    the_format_has_a_conversion_its_dialect_lacks() noexcept
     {
         return;
     }
@@ -686,7 +706,8 @@ namespace internal
      *         reads it.
      */
     consteval
-    bool meets(
+    bool
+    meets(
         arg_want    _want,
         std::size_t _rank,
         arg_kind    _kind
@@ -761,7 +782,8 @@ namespace internal
      * @param[in]     _rank   for an integer, its rank, as meets reads it.
      */
     consteval
-    void take(
+    void
+    take(
         const arg_kind* _kinds,
         std::size_t     _count,
         std::size_t&    _next,
@@ -776,7 +798,9 @@ namespace internal
         }
 
         // of the kind it reads
-        if (!meets(_want, _rank, _kinds[_next]))
+        if (!meets(_want,
+                   _rank,
+                   _kinds[_next]))
         {
             the_format_argument_does_not_match_its_conversion();
         }
@@ -797,7 +821,8 @@ namespace internal
      * @return `true` when a conversion's letter is I or T.
      */
     consteval
-    bool names_shared(
+    bool
+    names_shared(
         const char* _format
     ) noexcept
     {
@@ -855,10 +880,11 @@ namespace internal
      * @param[in] _kinds      the arguments' kinds.
      * @param[in] _count      how many arguments.
      * @param[in] _qualified  whether the dialect has %T, as SQL's does and
-     *                        JSON's does not.
+     *                        JSON's and Cypher's do not.
      */
     consteval
-    void check_shared(
+    void
+    check_shared(
         const char*     _format,
         const arg_kind* _kinds,
         std::size_t     _count,
@@ -920,33 +946,53 @@ namespace internal
                 case 'i':
                 case 'u':
                 {
-                    take(_kinds, _count, next, arg_want::integer, rank);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::integer,
+                         rank);
 
                     break;
                 }
                 case 'f':
                 case 'g':
                 {
-                    take(_kinds, _count, next, arg_want::real, 0u);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::real,
+                         0u);
 
                     break;
                 }
                 case 'c':
                 {
-                    take(_kinds, _count, next, arg_want::character, 0u);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::character,
+                         0u);
 
                     break;
                 }
                 case 's':
                 case 'Q':
                 {
-                    take(_kinds, _count, next, arg_want::text, 0u);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::text,
+                         0u);
 
                     break;
                 }
                 case 'I':
                 {
-                    take(_kinds, _count, next, arg_want::name, 0u);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::name,
+                         0u);
 
                     break;
                 }
@@ -958,8 +1004,16 @@ namespace internal
                         the_format_has_a_conversion_its_dialect_lacks();
                     }
 
-                    take(_kinds, _count, next, arg_want::text, 0u);
-                    take(_kinds, _count, next, arg_want::name, 0u);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::text,
+                         0u);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::name,
+                         0u);
 
                     break;
                 }
@@ -1002,7 +1056,8 @@ namespace internal
      * the format is written as it is.
      */
     consteval
-    void check_mprintf(
+    void
+    check_mprintf(
         const char*     _format,
         const arg_kind* _kinds,
         std::size_t     _count
@@ -1039,7 +1094,11 @@ namespace internal
             // the width, written or an int argument
             if (_format[at] == '*')
             {
-                take(_kinds, _count, next, arg_want::character, 0u);
+                take(_kinds,
+                     _count,
+                     next,
+                     arg_want::character,
+                     0u);
                 ++at;
             }
 
@@ -1057,7 +1116,11 @@ namespace internal
                 // an int argument, or digits
                 if (_format[at] == '*')
                 {
-                    take(_kinds, _count, next, arg_want::character, 0u);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::character,
+                         0u);
                     ++at;
                 }
 
@@ -1096,7 +1159,11 @@ namespace internal
                 case 'x':
                 case 'X':
                 {
-                    take(_kinds, _count, next, arg_want::integer, rank);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::integer,
+                         rank);
 
                     break;
                 }
@@ -1112,7 +1179,11 @@ namespace internal
                         the_format_has_a_conversion_its_dialect_lacks();
                     }
 
-                    take(_kinds, _count, next, arg_want::real, 0u);
+                    take(_kinds,
+                         _count,
+                         next,
+                         arg_want::real,
+                         0u);
 
                     break;
                 }
@@ -1137,19 +1208,35 @@ namespace internal
                     // the argument each reads, if any
                     if (letter == 'c')
                     {
-                        take(_kinds, _count, next, arg_want::character, 0u);
+                        take(_kinds,
+                             _count,
+                             next,
+                             arg_want::character,
+                             0u);
                     }
                     else if (letter == 'p')
                     {
-                        take(_kinds, _count, next, arg_want::pointer, 0u);
+                        take(_kinds,
+                             _count,
+                             next,
+                             arg_want::pointer,
+                             0u);
                     }
                     else if (letter == 'n')
                     {
-                        take(_kinds, _count, next, arg_want::int_pointer, 0u);
+                        take(_kinds,
+                             _count,
+                             next,
+                             arg_want::int_pointer,
+                             0u);
                     }
                     else if (letter != '%')
                     {
-                        take(_kinds, _count, next, arg_want::text, 0u);
+                        take(_kinds,
+                             _count,
+                             next,
+                             arg_want::text,
+                             0u);
                     }
 
                     break;
@@ -1258,6 +1345,25 @@ namespace internal
         }
     };
 
+    // cypher_dialect - 2.3.6's definition: its check
+    struct cypher_dialect
+    {
+        // check - the shared dialect's, without %T
+        template<typename... Args>
+        static consteval
+        void check(
+            const char* _format
+        ) noexcept
+        {
+            check_shared(_format,
+                         arg_kinds<Args...>::values,
+                         sizeof...(Args),
+                         false);
+
+            return;
+        }
+    };
+
 }  // namespace internal
 
 // 2.4.7
@@ -1276,16 +1382,17 @@ public:
     // not a constant: it goes through runtime_format
     template<typename Text>
         requires std::convertible_to<const Text&, const char*>
-    consteval DCheckedFormat(
+    consteval
+    DCheckedFormat(
         const Text& _format
     ) noexcept
         : m_text(_format)
     {
         // what `...` cannot carry, refused first, in the words the forms
         // below C++20 use
-        static_assert(internal::vararg_safe<Args...>::value,
-                      "an f form takes numbers, enums and pointers; "
-                      "pass a std::string as its c_str()");
+        D_STATIC_ASSERT(internal::vararg_safe<Args...>::value,
+                        "an f form takes numbers, enums and pointers; "
+                        "pass a std::string as its c_str()");
 
         Dialect::template check<Args...>(m_text);
     }
@@ -1326,7 +1433,8 @@ private:
 class DUncheckedFormat
 {
 public:
-    D_CONSTEXPR DUncheckedFormat(
+    D_CONSTEXPR
+    DUncheckedFormat(
         const char* _format
     ) D_NOEXCEPT
         : m_text(_format)
@@ -1385,7 +1493,8 @@ using DFormatArg = DUncheckedFormat;
 class DText
 {
 public:
-    D_CONSTEXPR DText() D_NOEXCEPT
+    D_CONSTEXPR
+    DText() D_NOEXCEPT
         : m_text(D_NULLPTR)
     {}
 
@@ -1396,7 +1505,8 @@ public:
      * @post The text releases `_owned` with d_db_free; the caller no longer
      *       does.
      */
-    explicit D_CONSTEXPR DText(
+    explicit D_CONSTEXPR
+    DText(
         char* _owned
     ) D_NOEXCEPT
         : m_text(_owned)
@@ -1420,8 +1530,7 @@ public:
         : m_text(_other.release())
     {}
 
-    DText&
-    operator=(
+    DText& operator=(
         DText&& _other
     ) D_NOEXCEPT
     {
@@ -1512,7 +1621,8 @@ public:
         DText& _other
     ) D_NOEXCEPT
     {
-        std::swap(m_text, _other.m_text);
+        std::swap(m_text,
+                  _other.m_text);
 
         return;
     }
@@ -1546,7 +1656,8 @@ class DNameList
 public:
     typedef const char* const* const_iterator;
 
-    D_CONSTEXPR DNameList() D_NOEXCEPT
+    D_CONSTEXPR
+    DNameList() D_NOEXCEPT
         : m_list()
     {}
 
@@ -1570,8 +1681,7 @@ public:
         swap(_other);
     }
 
-    DNameList&
-    operator=(
+    DNameList& operator=(
         DNameList&& _other
     ) D_NOEXCEPT
     {
@@ -1626,7 +1736,8 @@ public:
         for (std::size_t i = 0u; i < m_list.count; ++i)
         {
             // byte for byte, as the layers match names
-            if (std::strcmp(m_list.names[i], _name.c_str()) == 0)
+            if (std::strcmp(m_list.names[i],
+                            _name.c_str()) == 0)
             {
                 return true;
             }
@@ -1645,7 +1756,8 @@ public:
         std::vector<std::string>& _out
     ) const
     {
-        _out.assign(begin(), end());
+        _out.assign(begin(),
+                    end());
 
         return;
     }
@@ -1692,8 +1804,10 @@ public:
         DNameList& _other
     ) D_NOEXCEPT
     {
-        std::swap(m_list.count, _other.m_list.count);
-        std::swap(m_list.names, _other.m_list.names);
+        std::swap(m_list.count,
+                  _other.m_list.count);
+        std::swap(m_list.names,
+                  _other.m_list.names);
 
         return;
     }
@@ -1718,7 +1832,8 @@ class DColumnList
 public:
     typedef const struct dj_db_column_info* const_iterator;
 
-    D_CONSTEXPR DColumnList() D_NOEXCEPT
+    D_CONSTEXPR
+    DColumnList() D_NOEXCEPT
         : m_list()
     {}
 
@@ -1741,8 +1856,7 @@ public:
         swap(_other);
     }
 
-    DColumnList&
-    operator=(
+    DColumnList& operator=(
         DColumnList&& _other
     ) D_NOEXCEPT
     {
@@ -1765,8 +1879,7 @@ public:
         return (m_list.count == 0u);
     }
 
-    D_NODISCARD const struct dj_db_column_info&
-    operator[](
+    D_NODISCARD const struct dj_db_column_info& operator[](
         std::size_t _index
     ) const D_NOEXCEPT
     {
@@ -1798,7 +1911,8 @@ public:
         for (std::size_t i = 0u; i < m_list.count; ++i)
         {
             // byte for byte, as the layers match names
-            if (std::strcmp(m_list.columns[i].name, _name.c_str()) == 0)
+            if (std::strcmp(m_list.columns[i].name,
+                            _name.c_str()) == 0)
             {
                 return &m_list.columns[i];
             }
@@ -1850,8 +1964,10 @@ public:
         DColumnList& _other
     ) D_NOEXCEPT
     {
-        std::swap(m_list.count, _other.m_list.count);
-        std::swap(m_list.columns, _other.m_list.columns);
+        std::swap(m_list.count,
+                  _other.m_list.count);
+        std::swap(m_list.columns,
+                  _other.m_list.columns);
 
         return;
     }
@@ -1877,7 +1993,8 @@ private:
 class DRows
 {
 public:
-    D_CONSTEXPR DRows() D_NOEXCEPT
+    D_CONSTEXPR
+    DRows() D_NOEXCEPT
         : m_rows()
     {}
 
@@ -1900,8 +2017,7 @@ public:
         swap(_other);
     }
 
-    DRows&
-    operator=(
+    DRows& operator=(
         DRows&& _other
     ) D_NOEXCEPT
     {
@@ -1944,7 +2060,9 @@ public:
         std::size_t _column
     ) const D_NOEXCEPT
     {
-        return d_db_rows_value(&m_rows, _row, _column);
+        return d_db_rows_value(&m_rows,
+                               _row,
+                               _column);
     }
 
     // column_index - a column by its name, as d_db_rows_column_index finds
@@ -1954,7 +2072,9 @@ public:
         std::size_t& _index
     ) const D_NOEXCEPT
     {
-        return d_db_rows_column_index(&m_rows, _name.c_str(), &_index);
+        return d_db_rows_column_index(&m_rows,
+                                      _name.c_str(),
+                                      &_index);
     }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
@@ -1963,7 +2083,8 @@ public:
     ) const D_NOEXCEPT
     {
         std::size_t index  = 0u;
-        const int   result = d_db_rows_column_index(&m_rows, _name.c_str(),
+        const int   result = d_db_rows_column_index(&m_rows,
+                                                    _name.c_str(),
                                                     &index);
 
         // the index, or the result when there is no such column
@@ -2043,39 +2164,47 @@ private:
 // NULL among them; the value written only on success. From C++23, forms that
 // return the value or the result.
 inline
-int value_int64(
+int
+value_int64(
     const struct dj_db_value* _value,
     re_std::int64_t&          _out
 ) D_NOEXCEPT
 {
-    return d_db_value_int64(_value, &_out);
+    return d_db_value_int64(_value,
+                            &_out);
 }
 
 inline
-int value_double(
+int
+value_double(
     const struct dj_db_value* _value,
     double&                   _out
 ) D_NOEXCEPT
 {
-    return d_db_value_double(_value, &_out);
+    return d_db_value_double(_value,
+                             &_out);
 }
 
 inline
-int value_bool(
+int
+value_bool(
     const struct dj_db_value* _value,
     bool&                     _out
 ) D_NOEXCEPT
 {
-    return d_db_value_bool(_value, &_out);
+    return d_db_value_bool(_value,
+                           &_out);
 }
 
 #if D_INTERNAL_DB_FACE_EXPECTED
-D_NODISCARD inline std::expected<re_std::int64_t, int> value_int64(
+D_NODISCARD inline std::expected<re_std::int64_t, int>
+value_int64(
     const struct dj_db_value* _value
 ) D_NOEXCEPT
 {
     re_std::int64_t out    = 0;
-    const int       result = d_db_value_int64(_value, &out);
+    const int       result = d_db_value_int64(_value,
+                                              &out);
 
     // the value, or why it does not convert
     if (result != 0)
@@ -2086,12 +2215,14 @@ D_NODISCARD inline std::expected<re_std::int64_t, int> value_int64(
     return out;
 }
 
-D_NODISCARD inline std::expected<double, int> value_double(
+D_NODISCARD inline std::expected<double, int>
+value_double(
     const struct dj_db_value* _value
 ) D_NOEXCEPT
 {
     double    out    = 0.0;
-    const int result = d_db_value_double(_value, &out);
+    const int result = d_db_value_double(_value,
+                                         &out);
 
     // the value, or why it does not convert
     if (result != 0)
@@ -2102,12 +2233,14 @@ D_NODISCARD inline std::expected<double, int> value_double(
     return out;
 }
 
-D_NODISCARD inline std::expected<bool, int> value_bool(
+D_NODISCARD inline std::expected<bool, int>
+value_bool(
     const struct dj_db_value* _value
 ) D_NOEXCEPT
 {
     bool      out    = false;
-    const int result = d_db_value_bool(_value, &out);
+    const int result = d_db_value_bool(_value,
+                                       &out);
 
     // the value, or why it does not convert
     if (result != 0)
@@ -2123,7 +2256,8 @@ D_NODISCARD inline std::expected<bool, int> value_bool(
 //------------------------------------------------------------------------------
 // descriptions - db_common.h's words for its results, and the name of a
 // dj_db_type; neither is ever NULL, nor to be freed
-D_NODISCARD inline const char* status_message(
+D_NODISCARD inline const char*
+status_message(
     int _status
 ) D_NOEXCEPT
 {
@@ -2170,8 +2304,8 @@ concept transactional =
 // 4.1.2
 // DConnection
 //   concept: a transactional face with savepoints, as face::DSavepoint uses
-// one. Each SQL layer's face is one; MongoDB's, whose server has no
-// savepoints, is not.
+// one. Each SQL layer's face is one; MongoDB's and Neo4j's, whose servers have
+// no savepoints, are not.
 template<typename Database>
 concept connection =
     transactional<Database> &&
@@ -2210,9 +2344,9 @@ template<typename Database>
 class D_INTERNAL_DB_FACE_NODISCARD_GUARD DTransaction
 {
 #if D_INTERNAL_DB_FACE_CONCEPTS
-    static_assert(transactional<Database>,
-                  "face::DTransaction guards a face: a class with the "
-                  "members face::transactional names");
+    D_STATIC_ASSERT(transactional<Database>,
+                    "face::DTransaction guards a face: a class with the "
+                    "members face::transactional names");
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
 public:
@@ -2223,12 +2357,12 @@ public:
      * @post result() is what beginning returned; the guard is active when it
      *       is 0.
      */
-    D_INTERNAL_DB_FACE_NODISCARD_GUARD explicit DTransaction(
+    D_INTERNAL_DB_FACE_NODISCARD_GUARD explicit
+    DTransaction(
         Database& _db
     )
         : m_db(&_db),
-          m_result(_db.begin_transaction(
-                       Database::default_transaction_mode())),
+          m_result(_db.begin_transaction(Database::default_transaction_mode())),
           m_active(m_result == 0)
     {}
 
@@ -2239,7 +2373,8 @@ public:
      * @param[in]     _mode  how the transaction begins.
      * @post As for the constructor above.
      */
-    D_INTERNAL_DB_FACE_NODISCARD_GUARD DTransaction(
+    D_INTERNAL_DB_FACE_NODISCARD_GUARD
+    DTransaction(
         Database&                           _db,
         typename Database::transaction_mode _mode
     )
@@ -2303,8 +2438,7 @@ private:
 
     // m_end - commits or rolls back; the guard stays active only while the
     // face is still in the transaction it began
-    int
-    m_end(
+    int m_end(
         bool _commit
     )
     {
@@ -2343,9 +2477,9 @@ template<typename Database>
 class D_INTERNAL_DB_FACE_NODISCARD_GUARD DSavepoint
 {
 #if D_INTERNAL_DB_FACE_CONCEPTS
-    static_assert(connection<Database>,
-                  "face::DSavepoint guards a face: a class with the "
-                  "members face::connection names");
+    D_STATIC_ASSERT(connection<Database>,
+                    "face::DSavepoint guards a face: a class with the "
+                    "members face::connection names");
 #endif  // D_INTERNAL_DB_FACE_CONCEPTS
 
 public:
@@ -2359,7 +2493,8 @@ public:
      * @post result() is what setting it returned; the guard is active when
      *       it is 0.
      */
-    D_INTERNAL_DB_FACE_NODISCARD_GUARD DSavepoint(
+    D_INTERNAL_DB_FACE_NODISCARD_GUARD
+    DSavepoint(
         Database&   _db,
         const char* _name
     )
@@ -2378,7 +2513,8 @@ public:
      *                       the guard.
      * @post As for the constructor above.
      */
-    D_INTERNAL_DB_FACE_NODISCARD_GUARD DSavepoint(
+    D_INTERNAL_DB_FACE_NODISCARD_GUARD
+    DSavepoint(
         Database&  _db,
         DStringArg _name
     )
@@ -2469,7 +2605,8 @@ private:
     D_DELETED_FN_MSG(DSavepoint& operator=(const DSavepoint&),
                      "a savepoint guard belongs to its scope")
 #if D_MOVE_ENABLED
-    D_DELETED_FN_MSG(DSavepoint(Database& _db, std::string&& _name),
+    D_DELETED_FN_MSG(DSavepoint(Database& _db,
+                                std::string&& _name),
                      "a savepoint borrows its name, which a temporary "
                      "string would not outlive")
 #endif  // D_MOVE_ENABLED
@@ -2488,17 +2625,27 @@ private:
       (D_ENV_CPP_FEATURE_LANG_DEDUCTION_GUIDES) )
 
 template<typename Database>
-DTransaction(Database&) -> DTransaction<Database>;
+DTransaction(
+    Database& _database
+) -> DTransaction<Database>;
 
 template<typename Database>
-DTransaction(Database&,
-             typename Database::transaction_mode) -> DTransaction<Database>;
+DTransaction(
+    Database&                           _database,
+    typename Database::transaction_mode _mode
+) -> DTransaction<Database>;
 
 template<typename Database>
-DSavepoint(Database&, const char*) -> DSavepoint<Database>;
+DSavepoint(
+    Database&   _database,
+    const char* _name
+) -> DSavepoint<Database>;
 
 template<typename Database>
-DSavepoint(Database&, DStringArg) -> DSavepoint<Database>;
+DSavepoint(
+    Database&  _database,
+    DStringArg _name
+) -> DSavepoint<Database>;
 
 #endif  // C++17 deduction guides
 
@@ -2530,10 +2677,9 @@ D_STATIC_ASSERT(sizeof(DUncheckedFormat) == sizeof(const char*),
                 "an unchecked format is its pointer, and no more");
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_INTERNAL_DB_FACE_FORMAT_CHECK
-D_STATIC_ASSERT(
-    sizeof(DCheckedFormat<internal::shared_dialect, int>) ==
-        sizeof(const char*),
-    "a checked format is its pointer, and no more");
+D_STATIC_ASSERT(sizeof(DCheckedFormat<internal::shared_dialect, int>) ==
+                    sizeof(const char*),
+                "a checked format is its pointer, and no more");
 #endif  // D_INTERNAL_DB_FACE_FORMAT_CHECK
 
 // 6.2    Moves
@@ -2545,10 +2691,9 @@ D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DText>::value) &&
 D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DNameList>::value) &&
                    (std::is_nothrow_move_assignable<DNameList>::value) ),
                  "a DNameList moves without throwing");
-D_STATIC_ASSERT(
-    ( (std::is_nothrow_move_constructible<DColumnList>::value) &&
-      (std::is_nothrow_move_assignable<DColumnList>::value) ),
-    "a DColumnList moves without throwing");
+D_STATIC_ASSERT(( (std::is_nothrow_move_constructible<DColumnList>::value) &&
+                  (std::is_nothrow_move_assignable<DColumnList>::value) ),
+                "a DColumnList moves without throwing");
 D_STATIC_ASSERT( ( (std::is_nothrow_move_constructible<DRows>::value) &&
                    (std::is_nothrow_move_assignable<DRows>::value) ),
                  "rows move without throwing");

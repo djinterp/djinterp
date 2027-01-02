@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_settings_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_settings_tests.h"  // corresponding header
 // std
@@ -454,10 +454,10 @@ d_tests_cli_settings_refused(void)
 // 3.  THE USER'S FILE
 //==============================================================================
 
-// FILE_TEXT
+// dj_internal_file_text
 //   constant: a user's file: a comment, a setting, a name that names none,
 // and two statements on one line, the second misspelt.
-static const char FILE_TEXT[] =
+static const char dj_internal_file_text[] =
     "# the user's settings\n"
     "cli.plugin_strict_version = false\n"
     "cli.nosuch = 1\n"
@@ -481,12 +481,13 @@ d_tests_cli_settings_file(void)
 {
     d_internal_cli_settings_unset();
 
-    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
-    bool held = D_TESTS_CLI_CHECK(d_internal_cli_settings_home(path,
-                                                               sizeof(path),
-                                                               FILE_TEXT),
-                                  "F00",
-                                  "a scratch home holding the user's settings");
+    char       path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    const bool made = d_internal_cli_settings_home(path,
+                                                   sizeof(path),
+                                                   dj_internal_file_text);
+    bool       held = D_TESTS_CLI_CHECK(made,
+                                        "F00",
+                                        "a scratch home holding the user's settings");
 
     char said[D_TESTS_CLI_SETTINGS_ROOM * 4u] = {0};
 
@@ -737,10 +738,10 @@ d_internal_cli_settings_make_probe(
                   &dj_internal_tests_cli_settings_probe).is_ok) );
 }
 
-// SHARED_TEXT
+// dj_internal_shared_text
 //   constant: a shared file's lines: a djin's not registered here, a near
 // miss, a known djin's unknown setting, and a setting that refuses the file.
-static const char SHARED_TEXT[] =
+static const char dj_internal_shared_text[] =
     "nosuch.depth = 3\n"
     "cli.plugin_serch = /x\n"
     "cli.nosuch = 1\n"
@@ -916,12 +917,13 @@ d_tests_cli_settings_shared(void)
 
     d_internal_cli_settings_unset();
 
-    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
-    bool held = D_TESTS_CLI_CHECK(d_internal_cli_settings_home(path,
-                                                               sizeof(path),
-                                                               SHARED_TEXT),
-                                  "S00",
-                                  "a scratch home holding the shared file");
+    char       path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    const bool made = d_internal_cli_settings_home(path,
+                                                   sizeof(path),
+                                                   dj_internal_shared_text);
+    bool       held = D_TESTS_CLI_CHECK(made,
+                                        "S00",
+                                        "a scratch home holding the shared file");
 
     struct dj_tests_cli_case cases[7]                                = {0};
     char                     said[7][D_TESTS_CLI_SETTINGS_ROOM * 4u] = {0};
@@ -960,19 +962,19 @@ d_tests_cli_settings_shared(void)
 //==============================================================================
 
 // D_TESTS_CLI_SETTINGS_SEARCHED
-//   constant: `show`'s search after SECTIONS_TEXT: the last line's, where
-// the build takes `cli.plugin_search` from the file.
+//   constant: `show`'s search after dj_internal_sections_text: the last line's,
+// where the build takes `cli.plugin_search` from the file.
 #if (D_INTERNAL_CLI_PLUGIN_VARIABLE == 1)
     #define D_TESTS_CLI_SETTINGS_SEARCHED "/every"
 #else
     #define D_TESTS_CLI_SETTINGS_SEARCHED "default"
 #endif
 
-// SECTIONS_TEXT
+// dj_internal_sections_text
 //   constant: a user's file in sections: every program's line, another
 // program's, the program's own under its name in capitals, a header the kit
 // cannot read and a line under it, then every program's lines again.
-static const char SECTIONS_TEXT[] =
+static const char dj_internal_sections_text[] =
     "cli.plugin_search = /shared\n"
     "[other]\n"
     "cli.plugin_strict_version = maybe\n"
@@ -1082,12 +1084,13 @@ d_tests_cli_settings_sections(void)
 
     d_internal_cli_settings_unset();
 
-    char path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
-    bool held = D_TESTS_CLI_CHECK(d_internal_cli_settings_home(path,
-                                                               sizeof(path),
-                                                               SECTIONS_TEXT),
-                                  "N00",
-                                  "a scratch home holding a file in sections");
+    char       path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    const bool made = d_internal_cli_settings_home(path,
+                                                   sizeof(path),
+                                                   dj_internal_sections_text);
+    bool       held = D_TESTS_CLI_CHECK(made,
+                                        "N00",
+                                        "a scratch home holding a file in sections");
 
     char said[2][D_TESTS_CLI_SETTINGS_ROOM * 8u] = {0};
 
@@ -1207,9 +1210,9 @@ d_internal_cli_settings_make_net(
                   1u).is_ok) );
 }
 
-// UNKNOWN_TEXT
+// dj_internal_unknown_text
 //   constant: a file naming the root's scope, and a djin nothing has.
-static const char UNKNOWN_TEXT[] =
+static const char dj_internal_unknown_text[] =
     "net.depth = 3\n"
     "nosuch.depth = 3\n";
 
@@ -1237,10 +1240,12 @@ d_tests_cli_settings_unknown_djin(void)
     const char* const* const    scopes = root->scopes;
     const uint32_t              scope_count = root->scope_count;
     char                        path[D_TESTS_CLI_SETTINGS_ROOM] = {0};
+    const bool                  made =
+        d_internal_cli_settings_home(path,
+                                     sizeof(path),
+                                     dj_internal_unknown_text);
     bool                        held =
-        D_TESTS_CLI_CHECK(d_internal_cli_settings_home(path,
-                                                       sizeof(path),
-                                                       UNKNOWN_TEXT),
+        D_TESTS_CLI_CHECK(made,
                           "U00",
                           "a scratch home naming an unknown djin");
 
@@ -2040,34 +2045,34 @@ const struct dj_test_case_spec dj_tests_cli_settings[] =
 {
     { "cli_settings_taken",
       "settings taken from the command line, either side",
-      d_tests_cli_settings_taken, 0 },
+      d_tests_cli_settings_taken, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_refused",
       "unknown names, bad values and bad --set refused",
-      d_tests_cli_settings_refused, 0 },
+      d_tests_cli_settings_refused, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_file",
       "the user's file binds; its failures said by line",
-      d_tests_cli_settings_file, 0 },
+      d_tests_cli_settings_file, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_environment",
       "the environment binds; the command line wins",
-      d_tests_cli_settings_environment, 0 },
+      d_tests_cli_settings_environment, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_shared",
       "what the shared file and environment are said for",
-      d_tests_cli_settings_shared, 0 },
+      d_tests_cli_settings_shared, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_sections",
       "the user's file in sections, and read as one part",
-      d_tests_cli_settings_sections, 0 },
+      d_tests_cli_settings_sections, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_unknown_djin",
       "an unknown djin told by reason and by lookup",
-      d_tests_cli_settings_unknown_djin, 0 },
+      d_tests_cli_settings_unknown_djin, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_reads",
       "each setting's knob, the program's say, the sources",
-      d_tests_cli_settings_reads, 0 },
+      d_tests_cli_settings_reads, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_privileged",
       "a privileged run: the caller's sources refused, or trusted",
-      d_tests_cli_settings_privileged, 0 },
+      d_tests_cli_settings_privileged, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_settings_hooked",
       "settings as the parser reads them, through its hook",
-      d_tests_cli_settings_hooked, 0 }
+      d_tests_cli_settings_hooked, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_settings_block
@@ -2081,6 +2086,7 @@ const struct dj_test_block_spec dj_tests_cli_settings_block =
     NULL,
     NULL,
     NULL,
+    NULL,
     NULL
 };
 
@@ -2090,7 +2096,7 @@ const struct dj_test_block_spec dj_tests_cli_settings_block =
 // run's cannot be let go of: the suite has no sections; a table holds one
 // entry, never run
 const struct dj_test_case_spec dj_tests_cli_settings[1] =
-    { { NULL, NULL, NULL, 0 } };
+    { { NULL, NULL, NULL, 0, NULL, NULL, __FILE__, __LINE__ } };
 
 // dj_tests_cli_settings_block
 //   constant: dj_tests_cli_settings as a block of the C face's spec form:
@@ -2101,6 +2107,7 @@ const struct dj_test_block_spec dj_tests_cli_settings_block =
     "the settings the kit keeps (cli_settings.c): none here",
     dj_tests_cli_settings,
     0u,
+    NULL,
     NULL,
     NULL,
     NULL,

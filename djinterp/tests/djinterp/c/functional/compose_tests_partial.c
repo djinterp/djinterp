@@ -6,12 +6,15 @@
 * path:      /tests/djinterp/c/functional/compose_tests_partial.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./compose_tests.h"  // d_tests_partial_consumer_new
 #include "./compose_tests_helpers.h"  // dj_test_consumer_context
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/functional/compose.h"  // dj_partial_consumer
 
 
 /**
@@ -57,22 +60,20 @@ d_internal_tests_partial_consumer_new_part1(
     // test 2: NULL consumer with non-NULL context should return NULL
     partial = d_functional_partial_consumer_new(NULL,
                                                 &ctx);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "partial_consumer_new_null_consumer_with_context",
-            partial == NULL,
-            "NULL consumer with non-NULL context should still return NULL");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "partial_consumer_new_null_consumer_with_context",
+        partial == NULL,
+        "NULL consumer with non-NULL context should still return NULL");
 
     // test 3: successful creation with no context
     partial = d_functional_partial_consumer_new(consumer_double_in_place,
                                                 NULL);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "partial_consumer_new_success_no_context",
-            partial != NULL,
-            "d_functional_partial_consumer_new should succeed with NULL context");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "partial_consumer_new_success_no_context",
+        partial != NULL,
+        "d_functional_partial_consumer_new should succeed with NULL context");
 
     if (partial)
     {
@@ -93,12 +94,11 @@ d_internal_tests_partial_consumer_new_part1(
     // test 4: successful creation with context
     partial = d_functional_partial_consumer_new(consumer_accumulate,
                                                 &ctx);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "partial_consumer_new_success_with_context",
-            partial != NULL,
-            "d_functional_partial_consumer_new should succeed with context");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "partial_consumer_new_success_with_context",
+        partial != NULL,
+        "d_functional_partial_consumer_new should succeed with context");
 
     if (partial)
     {
@@ -118,12 +118,11 @@ d_internal_tests_partial_consumer_new_part1(
     // test 5: creation with different consumer and context
     partial = d_functional_partial_consumer_new(consumer_add_context,
                                                 &addend);
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "partial_consumer_new_add_context",
-            partial != NULL,
-            "d_functional_partial_consumer_new with add_context should succeed");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "partial_consumer_new_add_context",
+        partial != NULL,
+        "d_functional_partial_consumer_new with add_context should succeed");
 
     if (partial)
     {
@@ -398,13 +397,12 @@ d_tests_partial_consumer_apply(
             d_functional_partial_consumer_apply(partial2,
                                                 &value);
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "partial_consumer_apply_shared_context",
-                    ( (ctx.sum == 5) &&
-                      (ctx.count == 2) ),
-                    "Both partial consumers should share context: sum=5, count=2");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "partial_consumer_apply_shared_context",
+                ( (ctx.sum == 5) &&
+                  (ctx.count == 2) ),
+                "Both partial consumers should share context: sum=5, count=2");
 
             d_functional_partial_consumer_free(partial1);
             d_functional_partial_consumer_free(partial2);

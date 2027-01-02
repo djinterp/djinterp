@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -34,7 +34,8 @@ NS_TESTING
 //   - policy + read_lock(), policy + write_lock() classify as locked
 //   - policy alone, or a lock method alone, do NOT
 //   - is_mutex_container_v agrees with is_locked_container_v
-bool tests_predicates_locked()
+bool
+tests_predicates_locked()
 {
     D_CS_CHECK(is_locked_container_v<DTagLocked>);
     D_CS_CHECK(is_locked_container_v<DStLockedRw>);
@@ -52,6 +53,7 @@ bool tests_predicates_locked()
                is_locked_container_v<DStLockedRw>);
     D_CS_CHECK(is_mutex_container_v<DStPlain> ==
                is_locked_container_v<DStPlain>);
+
     return true;
 }
 
@@ -61,7 +63,8 @@ bool tests_predicates_locked()
 //   - the cow tag classifies as cow
 //   - a cow_state_type alias, or a snapshot() method, classifies as cow
 //   - unrelated structure and the empty type do NOT
-bool tests_predicates_cow()
+bool
+tests_predicates_cow()
 {
     D_CS_CHECK(is_cow_container_v<DTagCow>);
     D_CS_CHECK(is_cow_container_v<DStCowState>);
@@ -70,6 +73,7 @@ bool tests_predicates_cow()
     D_CS_CHECK(!is_cow_container_v<DStPlain>);
     D_CS_CHECK(!is_cow_container_v<DStLockedRw>);
     D_CS_CHECK(!is_cow_container_v<DTagRcu>);
+
     return true;
 }
 
@@ -80,7 +84,8 @@ bool tests_predicates_cow()
 //   - an rcu_protected_type alias, or an epoch_counter_type alias, classifies
 //     as rcu
 //   - unrelated structure and the empty type do NOT
-bool tests_predicates_rcu()
+bool
+tests_predicates_rcu()
 {
     D_CS_CHECK(is_rcu_container_v<DTagRcu>);
     D_CS_CHECK(is_rcu_container_v<DStRcuProtected>);
@@ -89,6 +94,7 @@ bool tests_predicates_rcu()
     D_CS_CHECK(!is_rcu_container_v<DStPlain>);
     D_CS_CHECK(!is_rcu_container_v<DStCowState>);
     D_CS_CHECK(!is_rcu_container_v<DTagAtomic>);
+
     return true;
 }
 
@@ -98,7 +104,8 @@ bool tests_predicates_rcu()
 //   - the atomic tag classifies as atomic
 //   - an atomic value_type, or a load(size_t) member, classifies as atomic
 //   - a plain value_type and the empty type do NOT
-bool tests_predicates_atomic()
+bool
+tests_predicates_atomic()
 {
     D_CS_CHECK(is_atomic_container_v<DTagAtomic>);
     D_CS_CHECK(is_atomic_container_v<st_atomic_value>);
@@ -107,6 +114,7 @@ bool tests_predicates_atomic()
     D_CS_CHECK(!is_atomic_container_v<st_value_plain>);
     D_CS_CHECK(!is_atomic_container_v<DStPlain>);
     D_CS_CHECK(!is_atomic_container_v<DTagHazard>);
+
     return true;
 }
 
@@ -116,7 +124,8 @@ bool tests_predicates_atomic()
 //   - the hazard tag classifies as hazard
 //   - a hazard_domain_type alias classifies as hazard
 //   - unrelated structure and the empty type do NOT
-bool tests_predicates_hazard()
+bool
+tests_predicates_hazard()
 {
     D_CS_CHECK(is_hazard_container_v<DTagHazard>);
     D_CS_CHECK(is_hazard_container_v<DStHazard>);
@@ -124,6 +133,7 @@ bool tests_predicates_hazard()
     D_CS_CHECK(!is_hazard_container_v<DStPlain>);
     D_CS_CHECK(!is_hazard_container_v<DStCowState>);
     D_CS_CHECK(!is_hazard_container_v<DTagLocked>);
+
     return true;
 }
 
@@ -135,7 +145,8 @@ bool tests_predicates_hazard()
 //   - cow tag + full locked structure -> cow, and NOT locked
 //   - locked tag + cow structure -> locked, and NOT cow
 //   - none tag + cow structure -> neither cow nor locked (tag suppresses)
-bool tests_predicates_tag_precedence()
+bool
+tests_predicates_tag_precedence()
 {
     // cow tag wins over locked structure
     D_CS_CHECK(is_cow_container_v<DPrCowtagLockstruct>);
@@ -148,6 +159,7 @@ bool tests_predicates_tag_precedence()
     // an explicit none tag suppresses the cow structure
     D_CS_CHECK(!is_cow_container_v<DPrNonetagCowstruct>);
     D_CS_CHECK(!is_locked_container_v<DPrNonetagCowstruct>);
+
     return true;
 }
 

@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -118,11 +118,10 @@ NS_DJINTERP
 // column's alignment.
 //
 // Usage:
-//   DMarkdownDocumentRenderer _r;
-//   _table.render(_r);
-//   const std::string& _bytes = _r.str();
-class DMarkdownDocumentRenderer
-    : public DDocumentRenderer
+//   DMarkdownDocumentRenderer r;
+//   table.render(r);
+//   const std::string& bytes = r.str();
+class DMarkdownDocumentRenderer : public DDocumentRenderer
 {
 public:
     // public type aliases
@@ -184,7 +183,7 @@ public:
         m_ordered.clear();
         m_counter.clear();
         m_list_end = size_type(0);
-        clear_table();
+        m_clear_table();
 
         return;
     }
@@ -205,22 +204,22 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        size_type _l = (_level < size_type(1)) ? size_type(1) : _level;
+        size_type l = (_level < size_type(1)) ? size_type(1) : _level;
 
         // ATX headings stop at six
-        if (_l > size_type(6))
+        if (l > size_type(6))
         {
-            _l = size_type(6);
+            l = size_type(6);
         }
 
-        separate();
+        m_separate();
 
-        m_out += std::string(_l,
+        m_out += std::string(l,
                              '#');
         m_out += ' ';
-        m_out += emphasised(_text,
-                            _attrs,
-                            text_place::heading);
+        m_out += m_emphasised(_text,
+                              _attrs,
+                              text_place::heading);
         m_out += "\n\n";
 
         return;
@@ -238,9 +237,9 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        m_out += emphasised(_text,
-                            _attrs,
-                            text_place::block);
+        m_out += m_emphasised(_text,
+                              _attrs,
+                              text_place::block);
         m_out += "\n\n";
 
         return;
@@ -259,22 +258,22 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        size_type _first = size_type(0);
+        size_type first = size_type(0);
 
         // a blank after the opening asterisks would leave them as they stand
-        while ( (_first < _key.size()) &&
-                (is_blank(_key[_first])) )
+        while ( (first < _key.size()) &&
+                (m_is_blank(_key[first])) )
         {
-            ++_first;
+            ++first;
         }
 
         m_out += "**";
-        m_out += escape(_key.substr(_first),
-                        text_place::inline_text);
+        m_out += m_escape(_key.substr(first),
+                          text_place::inline_text);
         m_out += ":** ";
-        m_out += emphasised(_value,
-                            _attrs,
-                            text_place::inline_text);
+        m_out += m_emphasised(_value,
+                              _attrs,
+                              text_place::inline_text);
         m_out += "\n\n";
 
         return;
@@ -288,7 +287,7 @@ public:
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
-        separate();
+        m_separate();
 
         // a thematic break needs clear air on both sides to not be read as
         // setext underlining of the line above
@@ -318,7 +317,7 @@ public:
      */
     void page_break() D_OVERRIDE
     {
-        separate();
+        m_separate();
 
         // no Markdown spelling exists; the inline-HTML form is what every
         // md-to-PDF converter honours, and a plain reader ignores it
@@ -370,17 +369,17 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        const size_type _depth = m_ordered.size();
+        const size_type depth = m_ordered.size();
 
         // an item outside any list still renders, at depth 0
-        if (_depth > size_type(0))
+        if (depth > size_type(0))
         {
-            m_out += std::string(margin(_depth - size_type(1)),
+            m_out += std::string(m_margin(depth - size_type(1)),
                                  ' ');
         }
 
         // ordered lists number their items; unordered take a hyphen bullet
-        if ( (_depth > size_type(0)) &&
+        if ( (depth > size_type(0)) &&
              (m_ordered.back()) )
         {
             ++m_counter.back();
@@ -392,11 +391,11 @@ public:
             m_out += "- ";
         }
 
-        m_out += emphasised(_text,
-                            _attrs,
-                            text_place::block,
-                            (_depth > size_type(0)) ? margin(_depth)
-                                                    : size_type(2));
+        m_out += m_emphasised(_text,
+                              _attrs,
+                              text_place::block,
+                              (depth > size_type(0)) ? m_margin(depth)
+                                                     : size_type(2));
         m_out += '\n';
 
         return;
@@ -435,8 +434,8 @@ public:
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
-        clear_table();
-        separate();
+        m_clear_table();
+        m_separate();
 
         return;
     }
@@ -453,8 +452,8 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        m_headers.push_back(escape(_header,
-                                   text_place::cell));
+        m_headers.push_back(m_escape(_header,
+                                     text_place::cell));
         m_aligns.push_back(attr_align(_attrs,
                                       DTextAlignment::left));
 
@@ -471,7 +470,7 @@ public:
     {
         // the header and its delimiter row are flushed once, ahead of the
         // first data row - the whole of the lookahead a pipe table needs
-        flush_head();
+        m_flush_head();
 
         m_row.clear();
 
@@ -490,9 +489,9 @@ public:
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        m_row.push_back(emphasised(_text,
-                                   _attrs,
-                                   text_place::cell));
+        m_row.push_back(m_emphasised(_text,
+                                     _attrs,
+                                     text_place::cell));
 
         return;
     }
@@ -509,7 +508,7 @@ public:
             m_row.push_back(std::string());
         }
 
-        emit_row(m_row);
+        m_emit_row(m_row);
         m_row.clear();
 
         return;
@@ -521,9 +520,9 @@ public:
     void end_table() D_OVERRIDE
     {
         // a table declared but never given a row still owes its header
-        flush_head();
+        m_flush_head();
 
-        clear_table();
+        m_clear_table();
 
         m_out += '\n';
 
@@ -573,7 +572,7 @@ private:
      * @return true for a blank.
      */
     D_NODISCARD static
-    bool is_blank(
+    bool m_is_blank(
         char _c
     ) D_NOEXCEPT
     {
@@ -589,7 +588,7 @@ private:
      * @return true for one.
      */
     D_NODISCARD static
-    bool is_alnum(
+    bool m_is_alnum(
         char _c
     ) D_NOEXCEPT
     {
@@ -610,7 +609,7 @@ private:
      *         either bracket, '<' and '~', and in a cell for a pipe.
      */
     D_NODISCARD static
-    bool is_mark(
+    bool m_is_mark(
         char       _c,
         text_place _place
     ) D_NOEXCEPT
@@ -636,26 +635,26 @@ private:
      * @return true if it does.
      */
     D_NODISCARD static
-    bool begins_reference(
+    bool m_begins_reference(
         const std::string& _text,
         size_type          _at
     ) D_NOEXCEPT
     {
-        const size_type _first =
+        const size_type first =
             _at + ( ( (_at + size_type(1) < _text.size()) &&
                       (_text[_at + size_type(1)] == '#') ) ? size_type(2)
                                                            : size_type(1) );
-        size_type _i = _first;
+        size_type       i     = first;
 
-        while ( (_i < _text.size()) &&
-                (is_alnum(_text[_i])) )
+        while ( (i < _text.size()) &&
+                (m_is_alnum(_text[i])) )
         {
-            ++_i;
+            ++i;
         }
 
-        return ( (_i > _first)        &&
-                 (_i < _text.size())  &&
-                 (_text[_i] == ';') );
+        return ( (i > first)         &&
+                 (i < _text.size())  &&
+                 (_text[i] == ';') );
     }
 
     /**
@@ -668,17 +667,17 @@ private:
      * @return true if it is.
      */
     D_NODISCARD static
-    bool is_escaped(
+    bool m_is_escaped(
         const std::string& _text,
         size_type          _at,
         text_place         _place
     ) D_NOEXCEPT
     {
-        return ( (is_mark(_text[_at],
-                          _place)) ||
+        return ( (m_is_mark(_text[_at],
+                            _place)) ||
                  ( (_text[_at] == '&') &&
-                   (begins_reference(_text,
-                                     _at)) ) );
+                   (m_begins_reference(_text,
+                                       _at)) ) );
     }
 
     /**
@@ -693,35 +692,35 @@ private:
      * @return true if it is, or would.
      */
     D_NODISCARD static
-    bool is_ruled(
+    bool m_is_ruled(
         const std::string& _text,
         size_type          _from,
         size_type          _to,
         bool               _first
     ) D_NOEXCEPT
     {
-        size_type _dashes = size_type(0);
-        size_type _equals = size_type(0);
-        size_type _others = size_type(0);
+        size_type dashes = size_type(0);
+        size_type equals = size_type(0);
+        size_type others = size_type(0);
 
-        for (size_type _i = _from; _i < _to; ++_i)
+        for (size_type i = _from; i < _to; ++i)
         {
-            const char _c = _text[_i];
+            const char c = _text[i];
 
-            if (_c == '-')
+            if (c == '-')
             {
-                ++_dashes;
+                ++dashes;
             }
-            else if (_c == '=')
+            else if (c == '=')
             {
-                ++_equals;
+                ++equals;
             }
-            else if ( (_c == ':') ||
-                      (_c == '|') )
+            else if ( (c == ':') ||
+                      (c == '|') )
             {
-                ++_others;
+                ++others;
             }
-            else if (!is_blank(_c))
+            else if (!m_is_blank(c))
             {
                 return false;
             }
@@ -730,18 +729,18 @@ private:
         // three dashes are a rule anywhere
         if (_first)
         {
-            return ( (_dashes >= size_type(3))  &&
-                     (_equals == size_type(0))  &&
-                     (_others == size_type(0)) );
+            return ( (dashes >= size_type(3))  &&
+                     (equals == size_type(0))  &&
+                     (others == size_type(0)) );
         }
 
         // under a line, dashes with or without a table's colons and bars, and
         // equals signs alone, are what it is
-        return ( ( (_dashes > size_type(0)) &&
-                   (_equals == size_type(0)) )  ||
-                 ( (_equals > size_type(0))   &&
-                   (_dashes == size_type(0))  &&
-                   (_others == size_type(0)) ) );
+        return ( ( (dashes > size_type(0)) &&
+                   (equals == size_type(0)) ) ||
+                 ( (equals > size_type(0))   &&
+                   (dashes == size_type(0))  &&
+                   (others == size_type(0)) ) );
     }
 
     /**
@@ -758,64 +757,64 @@ private:
      * @return where the character to escape is; the text's length for none.
      */
     D_NODISCARD static
-    size_type opener(
+    size_type m_opener(
         const std::string& _text,
         size_type          _from,
         bool               _first
     ) D_NOEXCEPT
     {
-        const size_type _break = _text.find('\n',
-                                            _from);
-        const size_type _end   = (_break == std::string::npos) ? _text.size()
-                                                               : _break;
-        size_type _hashes = _from;
-        size_type _digits = _from;
+        const size_type newline = _text.find('\n',
+                                             _from);
+        const size_type end     = (newline == std::string::npos) ? _text.size()
+                                                                 : newline;
+        size_type       hashes  = _from;
+        size_type       digits  = _from;
 
-        while ( (_hashes < _end) &&
-                (_text[_hashes] == '#') )
+        while ( (hashes < end) &&
+                (_text[hashes] == '#') )
         {
-            ++_hashes;
+            ++hashes;
         }
 
-        while ( (_digits < _end)         &&
-                (_text[_digits] >= '0')  &&
-                (_text[_digits] <= '9') )
+        while ( (digits < end)          &&
+                (_text[digits] >= '0')  &&
+                (_text[digits] <= '9') )
         {
-            ++_digits;
+            ++digits;
         }
 
-        const char _c = _text[_from];
+        const char c = _text[_from];
 
         // a quote, a heading, a bullet, a rule or an underline: its first
         // character
-        if ( (_c == '>')                                      ||
-             ( (_hashes > _from)                    &&
-               ((_hashes - _from) <= size_type(6))  &&
-               ( (_hashes == _end) ||
-                 (is_blank(_text[_hashes])) ) )               ||
-             ( ( (_c == '-') ||
-                 (_c == '+') ) &&
-               ( ((_from + size_type(1)) == _end) ||
-                 (is_blank(_text[_from + size_type(1)])) ) )  ||
-             (is_ruled(_text,
-                       _from,
-                       _end,
-                       _first)) )
+        if ( (c == '>')                                         ||
+             ( (hashes > _from)                    &&
+               ((hashes - _from) <= size_type(6))  &&
+               ( (hashes == end) ||
+                 (m_is_blank(_text[hashes])) ) )                ||
+             ( ( (c == '-') ||
+                 (c == '+') ) &&
+               ( ((_from + size_type(1)) == end) ||
+                 (m_is_blank(_text[_from + size_type(1)])) ) )  ||
+             (m_is_ruled(_text,
+                         _from,
+                         end,
+                         _first)) )
         {
             return _from;
         }
 
         // a number, of the nine digits CommonMark allows: the period or the
         // parenthesis after it
-        if ( (_digits > _from)                    &&
-             ((_digits - _from) <= size_type(9))  &&
-             (_digits < _end)                     &&
-             ( (_text[_digits] == '.') ||
-               (_text[_digits] == ')') )          &&
-             ( ((_digits + size_type(1)) == _end) ||
-               (is_blank(_text[_digits + size_type(1)])) ) )
+        if ( (digits > _from)                    &&
+             ((digits - _from) <= size_type(9))  &&
+             (digits < end)                      &&
+             ( (_text[digits] == '.') ||
+               (_text[digits] == ')') )          &&
+             ( ((digits + size_type(1)) == end) ||
+               (m_is_blank(_text[digits + size_type(1)])) ) )
         {
-            return _digits;
+            return digits;
         }
 
         return _text.size();
@@ -829,30 +828,30 @@ private:
      * @return where the run is; the text's length for none.
      */
     D_NODISCARD static
-    size_type closing(
+    size_type m_closing(
         const std::string& _text
     ) D_NOEXCEPT
     {
-        size_type _last = _text.size();
+        size_type last = _text.size();
 
-        while ( (_last > size_type(0)) &&
-                (is_blank(_text[_last - size_type(1)])) )
+        while ( (last > size_type(0)) &&
+                (m_is_blank(_text[last - size_type(1)])) )
         {
-            --_last;
+            --last;
         }
 
-        size_type _first = _last;
+        size_type first = last;
 
-        while ( (_first > size_type(0)) &&
-                (_text[_first - size_type(1)] == '#') )
+        while ( (first > size_type(0)) &&
+                (_text[first - size_type(1)] == '#') )
         {
-            --_first;
+            --first;
         }
 
-        return ( (_first < _last) &&
-                 ( (_first == size_type(0)) ||
-                   (is_blank(_text[_first - size_type(1)])) ) )
-                   ? _first
+        return ( (first < last) &&
+                 ( (first == size_type(0)) ||
+                   (m_is_blank(_text[first - size_type(1)])) ) )
+                   ? first
                    : _text.size();
     }
 
@@ -865,38 +864,38 @@ private:
      * @return its length, 0 for no address.
      */
     D_NODISCARD static
-    size_type scheme(
+    size_type m_scheme(
         const std::string& _text,
         size_type          _at
     ) D_NOEXCEPT
     {
-        static const char* const _schemes[] =
+        static const char* const schemes[] =
         {
             "https://", "http://", "ftp://", "www."
         };
 
-        for (const char* const _scheme : _schemes)
+        for (const char* const scheme : schemes)
         {
-            size_type _i = size_type(0);
+            size_type i = size_type(0);
 
-            for (; ( (_scheme[_i] != '\0') &&
-                     ((_at + _i) < _text.size()) ); ++_i)
+            for (; ( (scheme[i] != '\0') &&
+                     ((_at + i) < _text.size()) ); ++i)
             {
-                const char _c     = _text[_at + _i];
-                const char _lower = ( (_c >= 'A') &&
-                                      (_c <= 'Z') )
-                                        ? static_cast<char>(_c - 'A' + 'a')
-                                        : _c;
+                const char c     = _text[_at + i];
+                const char lower = ( (c >= 'A') &&
+                                     (c <= 'Z') )
+                                       ? static_cast<char>(c - 'A' + 'a')
+                                       : c;
 
-                if (_lower != _scheme[_i])
+                if (lower != scheme[i])
                 {
                     break;
                 }
             }
 
-            if (_scheme[_i] == '\0')
+            if (scheme[i] == '\0')
             {
-                return _i;
+                return i;
             }
         }
 
@@ -920,67 +919,67 @@ private:
      * @return its end; where it begins, for one that needs no brackets.
      */
     D_NODISCARD static
-    size_type address_end(
+    size_type m_address_end(
         const std::string& _text,
         size_type          _at,
         size_type          _scheme,
         text_place         _place
     ) D_NOEXCEPT
     {
-        const size_type _from  = _at + _scheme;
-        bool            _marks = false;
+        const size_type from  = _at + _scheme;
+        bool            marks = false;
 
         // all that GitHub's parser would take, up to a blank; the '<' it stops
         // at is escaped, and its backslash would go with the rest
-        for (size_type _i = _from;
-             ( (_i < _text.size())                              &&
-               (static_cast<unsigned char>(_text[_i]) > 0x20u)  &&
-               (!_marks) );
-             ++_i)
+        for (size_type i = from;
+             ( (i < _text.size())                              &&
+               (static_cast<unsigned char>(_text[i]) > 0x20u)  &&
+               (!marks) );
+             ++i)
         {
-            _marks = is_escaped(_text,
-                                _i,
-                                _place);
+            marks = m_is_escaped(_text,
+                                 i,
+                                 _place);
         }
 
-        if (!_marks)
+        if (!marks)
         {
             return _at;
         }
 
-        size_type _end  = _from;
-        int       _open = 0;
+        size_type end  = from;
+        int       open = 0;
 
         // what may stand in angle brackets
-        for (; ( (_end < _text.size())                              &&
-                 (static_cast<unsigned char>(_text[_end]) > 0x20u)  &&
-                 (_text[_end] != '<')                               &&
-                 (_text[_end] != '>') ); ++_end)
+        for (; ( (end < _text.size())                              &&
+                 (static_cast<unsigned char>(_text[end]) > 0x20u)  &&
+                 (_text[end] != '<')                               &&
+                 (_text[end] != '>') ); ++end)
         {
-            _open += (_text[_end] == '(') ? 1
-                                          : ( (_text[_end] == ')') ? -1 : 0 );
+            open += (_text[end] == '(') ? 1
+                                        : ( (_text[end] == ')') ? -1 : 0 );
         }
 
-        while (_end > _from)
+        while (end > from)
         {
-            const char _c = _text[_end - size_type(1)];
+            const char c = _text[end - size_type(1)];
 
             // a parenthesis closed in the address was opened in it
-            if ( (_c == ')') &&
-                 (_open < 0) )
+            if ( (c == ')') &&
+                 (open < 0) )
             {
-                ++_open;
+                ++open;
             }
-            else if (std::string("?!.,:;*_~'\"`]").find(_c) ==
+            else if (std::string("?!.,:;*_~'\"`]").find(c) ==
                      std::string::npos)
             {
                 break;
             }
 
-            --_end;
+            --end;
         }
 
-        return (_end > _from) ? _end : _at;
+        return (end > from) ? end : _at;
     }
 
     /**
@@ -992,27 +991,27 @@ private:
      * @return the Markdown.
      */
     D_NODISCARD static
-    std::string bracketed(
+    std::string m_bracketed(
         const std::string& _address,
         text_place         _place
     )
     {
-        std::string _out = "<";
+        std::string out = "<";
 
-        for (const char _c : _address)
+        for (const char c : _address)
         {
-            if ( (_c == '|') &&
+            if ( (c == '|') &&
                  (_place == text_place::cell) )
             {
-                _out += '\\';
+                out += '\\';
             }
 
-            _out += _c;
+            out += c;
         }
 
-        _out += '>';
+        out += '>';
 
-        return _out;
+        return out;
     }
 
     /**
@@ -1028,7 +1027,7 @@ private:
      * @return true when an address was written.
      */
     static
-    bool take_address(
+    bool m_take_address(
         const std::string& _text,
         text_place         _place,
         size_type&         _i,
@@ -1037,35 +1036,35 @@ private:
     )
     {
         // an address begins a word
-        const size_type _scheme =
+        const size_type scheme =
             ( (_i > size_type(0)) &&
-              (is_alnum(_text[_i - size_type(1)])) ) ? size_type(0)
-                                                     : scheme(_text,
-                                                              _i);
-        const size_type _end = (_scheme > size_type(0))
-                                   ? address_end(_text,
-                                                 _i,
-                                                 _scheme,
-                                                 _place)
-                                   : _i;
+              (m_is_alnum(_text[_i - size_type(1)])) ) ? size_type(0)
+                                                       : m_scheme(_text,
+                                                                  _i);
+        const size_type end    = (scheme > size_type(0))
+                                     ? m_address_end(_text,
+                                                     _i,
+                                                     scheme,
+                                                     _place)
+                                     : _i;
 
-        if (_end == _i)
+        if (end == _i)
         {
             return false;
         }
 
         // "www." has no scheme
-        if (_scheme == size_type(4))
+        if (scheme == size_type(4))
         {
             _dot = _i + size_type(3);
 
             return false;
         }
 
-        _out += bracketed(_text.substr(_i,
-                                       _end - _i),
-                          _place);
-        _i    = _end;
+        _out += m_bracketed(_text.substr(_i,
+                                         end - _i),
+                            _place);
+        _i    = end;
 
         return true;
     }
@@ -1080,98 +1079,98 @@ private:
      * @return the Markdown.
      */
     D_NODISCARD static
-    std::string escape(
+    std::string m_escape(
         const std::string& _text,
         text_place         _place,
         size_type          _indent = size_type(0)
     )
     {
-        const bool _one_line = ( (_place == text_place::heading) ||
-                                 (_place == text_place::cell) );
-        size_type  _mark     = (_place == text_place::heading)
-                                   ? closing(_text)
-                                   : _text.size();
-        size_type  _dot      = _text.size();
-        size_type  _margin   = size_type(0);
-        size_type  _i        = size_type(0);
-        bool       _opening  = (_place == text_place::block);
-        bool       _first    = true;
+        const bool one_line = ( (_place == text_place::heading) ||
+                                (_place == text_place::cell) );
+        size_type  mark     = (_place == text_place::heading)
+                                  ? m_closing(_text)
+                                  : _text.size();
+        size_type  dot      = _text.size();
+        size_type  margin   = size_type(0);
+        size_type  i        = size_type(0);
+        bool       opening  = (_place == text_place::block);
+        bool       first    = true;
 
-        std::string _out;
+        std::string out;
 
-        _out.reserve(_text.size());
+        out.reserve(_text.size());
 
-        while (_i < _text.size())
+        while (i < _text.size())
         {
-            const char _c = _text[_i];
+            const char c = _text[i];
 
             // a line's own blanks
-            if ( (_opening) &&
-                 (is_blank(_c)) )
+            if ( (opening) &&
+                 (m_is_blank(c)) )
             {
-                ++_i;
+                ++i;
 
                 continue;
             }
 
             // the first character of a line with something on it
-            if ( (_opening) &&
-                 (_c != '\n') )
+            if ( (opening) &&
+                 (c != '\n') )
             {
-                _mark    = opener(_text,
-                                  _i,
-                                  _first);
-                _opening = false;
-                _out.append(_margin,
-                            ' ');
+                mark    = m_opener(_text,
+                                   i,
+                                   first);
+                opening = false;
+                out.append(margin,
+                           ' ');
             }
 
             // the carriage return of a line break is no character of its own
-            if ( (_c == '\r')                          &&
-                 ((_i + size_type(1)) < _text.size())  &&
-                 (_text[_i + size_type(1)] == '\n') )
+            if ( (c == '\r')                          &&
+                 ((i + size_type(1)) < _text.size())  &&
+                 (_text[i + size_type(1)] == '\n') )
             {
-                ++_i;
+                ++i;
 
                 continue;
             }
 
-            if ( (_c == '\n') ||
-                 (_c == '\r') )
+            if ( (c == '\n') ||
+                 (c == '\r') )
             {
-                _out    += (_one_line) ? "<br>" : "\n";
-                _opening = !_one_line;
-                _first   = false;
-                _margin  = _indent;
-                ++_i;
+                out    += (one_line) ? "<br>" : "\n";
+                opening = !one_line;
+                first   = false;
+                margin  = _indent;
+                ++i;
 
                 continue;
             }
 
             // a web address was written whole
-            if (take_address(_text,
-                             _place,
-                             _i,
-                             _dot,
-                             _out))
+            if (m_take_address(_text,
+                               _place,
+                               i,
+                               dot,
+                               out))
             {
                 continue;
             }
 
-            if ( (_i == _mark)  ||
-                 (_i == _dot)   ||
-                 (is_escaped(_text,
-                             _i,
-                             _place)) )
+            if ( (i == mark)  ||
+                 (i == dot)   ||
+                 (m_is_escaped(_text,
+                               i,
+                               _place)) )
             {
-                _out += '\\';
+                out += '\\';
             }
 
-            _out += _c;
-            ++_i;
+            out += c;
+            ++i;
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -1183,25 +1182,25 @@ private:
      * @return where the break is; the text's length for the last paragraph.
      */
     D_NODISCARD static
-    size_type paragraph_end(
+    size_type m_paragraph_end(
         const std::string& _text,
         size_type          _from
     ) D_NOEXCEPT
     {
-        for (size_type _i = _from; _i < _text.size(); ++_i)
+        for (size_type i = _from; i < _text.size(); ++i)
         {
-            if (_text[_i] != '\n')
+            if (_text[i] != '\n')
             {
                 continue;
             }
 
-            const size_type _next = _text.find_first_not_of(" \t\r",
-                                                            _i + size_type(1));
+            const size_type next = _text.find_first_not_of(" \t\r",
+                                                           i + size_type(1));
 
-            if ( (_next != std::string::npos) &&
-                 (_text[_next] == '\n') )
+            if ( (next != std::string::npos) &&
+                 (_text[next] == '\n') )
             {
-                return _i;
+                return i;
             }
         }
 
@@ -1222,14 +1221,14 @@ private:
      * @return the Markdown.
      */
     D_NODISCARD static
-    std::string emphasised(
+    std::string m_emphasised(
         const std::string&    _text,
         const DDocAttributes& _attrs,
         text_place            _place,
         size_type             _indent = size_type(0)
     )
     {
-        const std::string _marks =
+        const std::string marks =
             std::string(attr_flag(_attrs,
                                   doc_attr_bold,
                                   false) ? "**" : "") +
@@ -1237,52 +1236,52 @@ private:
                        doc_attr_italic,
                        false) ? "*" : "");
 
-        if (_marks.empty())
+        if (marks.empty())
         {
-            return escape(_text,
-                          _place,
-                          _indent);
+            return m_escape(_text,
+                            _place,
+                            _indent);
         }
 
-        const bool  _one_line = ( (_place == text_place::heading) ||
-                                  (_place == text_place::cell) );
-        std::string _out;
-        size_type   _at = size_type(0);
+        const bool  one_line = ( (_place == text_place::heading) ||
+                                 (_place == text_place::cell) );
+        std::string out;
+        size_type   at       = size_type(0);
 
-        while (_at < _text.size())
+        while (at < _text.size())
         {
-            const size_type _to = (_one_line) ? _text.size()
-                                              : paragraph_end(_text,
-                                                              _at);
-            const std::string _part  = _text.substr(_at,
-                                                    _to - _at);
-            const size_type   _first = _part.find_first_not_of(" \t\r\n");
+            const size_type   to    = (one_line) ? _text.size()
+                                                 : m_paragraph_end(_text,
+                                                                   at);
+            const std::string part  = _text.substr(at,
+                                                   to - at);
+            const size_type   first = part.find_first_not_of(" \t\r\n");
 
-            _at = _to + size_type(1);
+            at = to + size_type(1);
 
             // emphasising nothing would leave stray delimiters
-            if (_first == std::string::npos)
+            if (first == std::string::npos)
             {
                 continue;
             }
 
-            if (!_out.empty())
+            if (!out.empty())
             {
-                _out += "\n\n";
-                _out.append(_indent,
-                            ' ');
+                out += "\n\n";
+                out.append(_indent,
+                           ' ');
             }
 
-            _out += _marks;
-            _out += escape(_part.substr(_first,
-                                        _part.find_last_not_of(" \t\r\n") -
-                                            _first + size_type(1)),
-                           (_one_line) ? _place : text_place::inline_text,
-                           _indent);
-            _out += _marks;
+            out += marks;
+            out += m_escape(part.substr(first,
+                                        part.find_last_not_of(" \t\r\n") -
+                                            first + size_type(1)),
+                            (one_line) ? _place : text_place::inline_text,
+                            _indent);
+            out += marks;
         }
 
-        return _out;
+        return out;
     }
 
     // list helpers
@@ -1296,23 +1295,23 @@ private:
      * @return how many.
      */
     D_NODISCARD
-    size_type margin(
+    size_type m_margin(
         size_type _lists
     ) const
     {
-        size_type _margin = size_type(0);
+        size_type margin = size_type(0);
 
-        for (size_type _i = size_type(0); _i < _lists; ++_i)
+        for (size_type i = size_type(0); i < _lists; ++i)
         {
-            _margin += size_type(2);
+            margin += size_type(2);
 
-            if (m_ordered[_i])
+            if (m_ordered[i])
             {
-                _margin += std::to_string(m_counter[_i]).size();
+                margin += std::to_string(m_counter[i]).size();
             }
         }
 
-        return _margin;
+        return margin;
     }
 
     // table helpers
@@ -1326,16 +1325,16 @@ private:
      * @return ":---" for left, ":---:" for centre, "---:" for right.
      */
     D_NODISCARD static
-    const char* delimiter_for(
+    const char* m_delimiter_for(
         DTextAlignment _align
     ) D_NOEXCEPT
     {
         switch (_align)
         {
-            case DTextAlignment::center:  { return ":---:"; }
-            case DTextAlignment::right:   { return "---:";  }
-            case DTextAlignment::left:    { return ":---";  }
-            case DTextAlignment::justify: { return ":---";  }
+            case DTextAlignment::center:  return ":---:";
+            case DTextAlignment::right:   return "---:";
+            case DTextAlignment::left:    return ":---";
+            case DTextAlignment::justify: return ":---";
         }
 
         return ":---";
@@ -1347,18 +1346,16 @@ private:
      *
      * @param[in] _cells  the row's cells.
      */
-    void emit_row(
+    void m_emit_row(
         const std::vector<std::string>& _cells
     )
     {
-        size_type _i = size_type(0);
-
         m_out += '|';
 
-        for (_i = size_type(0); _i < _cells.size(); ++_i)
+        for (size_type i = size_type(0); i < _cells.size(); ++i)
         {
             m_out += ' ';
-            m_out += _cells[_i];
+            m_out += _cells[i];
             m_out += " |";
         }
 
@@ -1371,10 +1368,8 @@ private:
      * @brief Writes the header row and its delimiter row, once; a second call
      *        does nothing, so begin_row and end_table may both call it.
      */
-    void flush_head()
+    void m_flush_head()
     {
-        size_type _i = size_type(0);
-
         // already flushed, or a table with no columns at all
         if ( (m_head_open) ||
              (m_headers.empty()) )
@@ -1382,18 +1377,18 @@ private:
             return;
         }
 
-        emit_row(m_headers);
+        m_emit_row(m_headers);
 
         m_out += '|';
 
-        for (_i = size_type(0); _i < m_headers.size(); ++_i)
+        for (size_type i = size_type(0); i < m_headers.size(); ++i)
         {
-            const DTextAlignment _a = (_i < m_aligns.size())
-                                          ? m_aligns[_i]
-                                          : DTextAlignment::left;
+            const DTextAlignment a = (i < m_aligns.size())
+                                         ? m_aligns[i]
+                                         : DTextAlignment::left;
 
             m_out += ' ';
-            m_out += delimiter_for(_a);
+            m_out += m_delimiter_for(a);
             m_out += " |";
         }
 
@@ -1407,7 +1402,7 @@ private:
     /**
      * @brief Drops every buffered column, row and flag.
      */
-    void clear_table()
+    void m_clear_table()
     {
         m_headers.clear();
         m_aligns.clear();
@@ -1422,7 +1417,7 @@ private:
      *        clear air; a block not separated is absorbed into the paragraph
      *        before it by every Markdown parser.
      */
-    void separate()
+    void m_separate()
     {
         // nothing written yet: already in clear air
         if (m_out.empty())

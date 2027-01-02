@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/filesys/file_ops.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_ops.h"  // corresponding header
 // std
@@ -28,19 +28,37 @@
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // remove, rename
 // djinterp
+#include "../../../../inc/djinterp/c/djinterp.h"             // framework root
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
-#include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_open, d_file_close_fd
-#include "../../../../inc/djinterp/c/filesys/file_io.h"      // d_file_read_fd, d_file_write_full_fd
-#include "../../../../inc/djinterp/c/filesys/file_seek.h"    // d_file_truncate_fd64
-#include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_fd64, d_file_chmod, d_file_exists, d_dir_exists
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
+#include "../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd
+#include "../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_fd, d_file_write_full_fd
+#include "../../../../inc/djinterp/c/filesys/file_seek.h"  // d_file_truncate_fd64
+#include "../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_stat_fd64, d_file_chmod, d_file_exists, d_dir_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_ops.h"  // D_INTERNAL_FILE_OPS_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
-// apple
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>     // open, O_CREAT, O_EXCL, O_RDONLY, O_WRONLY
+    #include <sys/stat.h>  // stat, lstat, fchmod, S_ISREG
+    #include <unistd.h>    // unlink, copy_file_range
+#endif  // D_CFG_FILE_HAS_POSIX
 #if ( (D_INTERNAL_FILE_OPS_COPY_NATIVE == 1) &&                                \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_FCOPYFILE)) )
+    // apple
     #include <copyfile.h>  // fcopyfile, COPYFILE_ALL
 #endif
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <fcntl.h>    // O_CREAT, O_EXCL, O_RDONLY, O_WRONLY
+    #include <io.h>       // _get_osfhandle, _wunlink
+    #include <windows.h>  // MoveFileExW, RemoveDirectoryW, GetFileAttributesW
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 //==============================================================================
@@ -1346,7 +1364,23 @@ d_file_remove(
                             "path is NULL",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_REMOVE,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_remove",
+                          -1);
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
     const int result = d_internal_ops_remove(_path);
+
+    D_INTERNAL_IO_QUIET_END;
 
     // report the failure; errno is the platform's
     if (result != 0)
@@ -1382,6 +1416,17 @@ d_file_unlink(
                             NULL,
                             "path is NULL",
                             -1);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_REMOVE,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_unlink",
+                          -1);
 
     const int result = d_internal_ops_unlink(_path);
 
@@ -1429,6 +1474,20 @@ d_file_rename(
                             "destination path is NULL",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_RENAME,
+                          _old,
+                          _new,
+                          -1,
+                          NULL,
+                          "d_file_rename",
+                          -1);
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
     int result = d_internal_ops_move(_old,
                                      _new,
                                      _overwrite);
@@ -1442,6 +1501,8 @@ d_file_rename(
                                             _new,
                                             _overwrite);
     }
+
+    D_INTERNAL_IO_QUIET_END;
 
     // report the failure; errno is the platform's
     if (result != 0)
@@ -1508,9 +1569,28 @@ d_file_copy(
                             "destination path is NULL",
                             -1);
 
-    return d_internal_ops_copy(_src,
-                               _dst,
-                               D_CFG_IS_ON(D_CFG_FILE_OPS_COPY_OVERWRITE));
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_COPY,
+                          _src,
+                          _dst,
+                          -1,
+                          NULL,
+                          "d_file_copy",
+                          -1);
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
+    const int result =
+        d_internal_ops_copy(_src,
+                            _dst,
+                            D_CFG_IS_ON(D_CFG_FILE_OPS_COPY_OVERWRITE));
+
+    D_INTERNAL_IO_QUIET_END;
+
+    return result;
 }
 
 

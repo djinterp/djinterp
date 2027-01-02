@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -361,17 +361,16 @@ d_tests_timer_clock(void)
 
     uint64_t before = d_clock_ns();
 
-    uint64_t now = 0u;
     for (int i = 0; i < 1000; ++i)
     {
-        now = d_clock_ns();
+        uint64_t now = d_clock_ns();
         D_TEST_REQUIRE(now >= before);
         before = now;
     }
 
     before = d_clock_ns();
     uint64_t micro = d_clock_us();
-    now    = d_clock_ns();
+    uint64_t now   = d_clock_ns();
     D_TEST_REQUIRE( (micro >= before / 1000u) &&
                     (micro <= now / 1000u) );
 

@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/registry/hierarchical_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -90,6 +90,7 @@ TABLE OF CONTENTS
 #include <functional>        // std::less
 #include <initializer_list>  // std::initializer_list
 #include <memory>            // std::unique_ptr
+#include <stdexcept>         // std::out_of_range
 #include <type_traits>       // std::false_type, std::true_type
 #include <utility>           // std::move, std::swap
 #include <vector>            // std::vector
@@ -243,7 +244,10 @@ private:
         const Key& _b
     ) const
     {
-        return (!m_cmp(_a, _b)) && (!m_cmp(_b, _a));
+        return ( (!m_cmp(_a,
+                         _b)) &&
+                 (!m_cmp(_b,
+                         _a)) );
     }
 
     // lower_bound over entries by key (const / mutable).
@@ -251,20 +255,28 @@ private:
         const Key& _k
     ) const
     {
-        return std::lower_bound(
-            m_entries.begin(), m_entries.end(), _k,
-            [this](const entry& _e, const Key& _key)
-            { return m_cmp(_e.m_key, _key); });
+        return std::lower_bound(m_entries.begin(),
+                                m_entries.end(),
+                                _k,
+                                [this](const entry& _e, const Key& _key)
+                                {
+                                    return m_cmp(_e.m_key,
+                                                 _key);
+                                });
     }
 
     typename store::iterator m_lb(
         const Key& _k
     )
     {
-        return std::lower_bound(
-            m_entries.begin(), m_entries.end(), _k,
-            [this](const entry& _e, const Key& _key)
-            { return m_cmp(_e.m_key, _key); });
+        return std::lower_bound(m_entries.begin(),
+                                m_entries.end(),
+                                _k,
+                                [this](const entry& _e, const Key& _key)
+                                {
+                                    return m_cmp(_e.m_key,
+                                                 _key);
+                                });
     }
 
     // find_entry - pointer to the entry keyed _k, or nullptr.
@@ -273,7 +285,10 @@ private:
     ) const
     {
         auto it = m_lb(_k);
-        return (it != m_entries.end() && m_eq(it->m_key, _k)) ? &*it : nullptr;
+
+        return ( (it != m_entries.end()) &&
+                 (m_eq(it->m_key,
+                       _k)) ) ? &*it : nullptr;
     }
 
     entry* m_find_entry(
@@ -281,7 +296,10 @@ private:
     )
     {
         auto it = m_lb(_k);
-        return (it != m_entries.end() && m_eq(it->m_key, _k)) ? &*it : nullptr;
+
+        return ( (it != m_entries.end()) &&
+                 (m_eq(it->m_key,
+                       _k)) ) ? &*it : nullptr;
     }
 
 public:
@@ -329,7 +347,7 @@ public:
     }
 
     DHierarchicalRegistry(
-        DHierarchicalRegistry&&
+        DHierarchicalRegistry&& _other
     ) = default;
 
     // copy-and-swap assignment (serves copy AND move: _other is built by the
@@ -339,6 +357,7 @@ public:
     ) noexcept
     {
         swap(_other);
+
         return *this;
     }
 
@@ -349,7 +368,9 @@ public:
     ) noexcept
     {
         m_entries.swap(_other.m_entries);
-        std::swap(m_cmp, _other.m_cmp);
+        std::swap(m_cmp,
+                  _other.m_cmp);
+
         return;
     }
 
@@ -381,7 +402,9 @@ public:
     ) const
     {
         const entry* e = m_find_entry(_k);
-        return (e != nullptr) && (e->m_kind == cell_kind::leaf);
+
+        return ( (e != nullptr) &&
+                 (e->m_kind == cell_kind::leaf) );
     }
 
     D_NODISCARD
@@ -390,7 +413,9 @@ public:
     ) const
     {
         const entry* e = m_find_entry(_k);
-        return (e != nullptr) && (e->m_kind == cell_kind::node);
+
+        return ( (e != nullptr) &&
+                 (e->m_kind == cell_kind::node) );
     }
 
     // local_leaf - pointer to the leaf value at _k, or nullptr (absent, or a
@@ -401,7 +426,9 @@ public:
     ) const
     {
         const entry* e = m_find_entry(_k);
-        return (e != nullptr && e->m_kind == cell_kind::leaf) ? &e->m_leaf
+
+        return ( (e != nullptr) &&
+                 (e->m_kind == cell_kind::leaf) ) ? &e->m_leaf
                                                               : nullptr;
     }
 
@@ -411,7 +438,9 @@ public:
     )
     {
         entry* e = m_find_entry(_k);
-        return (e != nullptr && e->m_kind == cell_kind::leaf) ? &e->m_leaf
+
+        return ( (e != nullptr) &&
+                 (e->m_kind == cell_kind::leaf) ) ? &e->m_leaf
                                                               : nullptr;
     }
 
@@ -423,7 +452,9 @@ public:
     ) const
     {
         const entry* e = m_find_entry(_k);
-        return (e != nullptr && e->m_kind == cell_kind::node) ? e->m_child.get()
+
+        return ( (e != nullptr) &&
+                 (e->m_kind == cell_kind::node) ) ? e->m_child.get()
                                                               : nullptr;
     }
 
@@ -433,7 +464,9 @@ public:
     )
     {
         entry* e = m_find_entry(_k);
-        return (e != nullptr && e->m_kind == cell_kind::node) ? e->m_child.get()
+
+        return ( (e != nullptr) &&
+                 (e->m_kind == cell_kind::node) ) ? e->m_child.get()
                                                               : nullptr;
     }
 
@@ -442,12 +475,14 @@ public:
     // subtree is never dropped implicitly - erase it first).
     bool put_leaf(
         const Key& _k,
-        Value       _v
+        Value      _v
     )
     {
         auto it = m_lb(_k);
 
-        if (it != m_entries.end() && m_eq(it->m_key, _k))
+        if ( (it != m_entries.end()) &&
+             (m_eq(it->m_key,
+                   _k)) )
         {
             if (it->m_kind == cell_kind::node)
             {
@@ -455,6 +490,7 @@ public:
             }
 
             it->m_leaf = static_cast<Value&&>(_v);
+
             return true;
         }
 
@@ -463,7 +499,9 @@ public:
         ne.m_kind = cell_kind::leaf;
         ne.m_leaf = static_cast<Value&&>(_v);
 
-        m_entries.insert(it, std::move(ne));
+        m_entries.insert(it,
+                         std::move(ne));
+
         return true;
     }
 
@@ -483,7 +521,9 @@ public:
     {
         auto it = m_lb(_k);
 
-        if (it != m_entries.end() && m_eq(it->m_key, _k))
+        if ( (it != m_entries.end()) &&
+             (m_eq(it->m_key,
+                   _k)) )
         {
             if (it->m_kind == cell_kind::node)
             {
@@ -491,7 +531,7 @@ public:
             }
 
             return re_std::unexpected<dj_container_status>(
-                D_CONTAINER_STATUS_DUPLICATE);
+                       D_CONTAINER_STATUS_DUPLICATE);
         }
 
         entry ne;
@@ -499,7 +539,9 @@ public:
         ne.m_kind = cell_kind::node;
         ne.m_child.reset(new DHierarchicalRegistry(m_cmp));
 
-        auto ins = m_entries.insert(it, std::move(ne));
+        auto ins = m_entries.insert(it,
+                                    std::move(ne));
+
         return ins->m_child.get();
     }
 
@@ -511,9 +553,12 @@ public:
     {
         auto it = m_lb(_k);
 
-        if (it != m_entries.end() && m_eq(it->m_key, _k))
+        if ( (it != m_entries.end()) &&
+             (m_eq(it->m_key,
+                   _k)) )
         {
             m_entries.erase(it);
+
             return size_type(1);
         }
 
@@ -554,12 +599,14 @@ private:
             {
                 return nullptr;   // missing, or a leaf blocks the descent
             }
+
             cur = child;
             it  = nxt;
             ++nxt;
         }
 
         _out = *it;
+
         return cur;
     }
 
@@ -592,15 +639,18 @@ private:
                 {
                     return nullptr;   // a leaf blocks the descent
                 }
+
                 // the key holds nothing, so make_node cannot fail here
                 child = *cur->make_node(*it);
             }
+
             cur = child;
             it  = nxt;
             ++nxt;
         }
 
         _out = *it;
+
         return cur;
     }
 
@@ -616,15 +666,17 @@ public:
     )
     {
         Key last_key;
-        DHierarchicalRegistry* parent =
-            m_descend_parent_create(_first, _last, last_key);
+        DHierarchicalRegistry* parent = m_descend_parent_create(_first,
+                                                                _last,
+                                                                last_key);
 
         if (parent == nullptr)
         {
             return false;
         }
 
-        return parent->put_leaf(last_key, static_cast<Value&&>(_value));
+        return parent->put_leaf(last_key,
+                                static_cast<Value&&>(_value));
     }
 
     bool set(
@@ -632,7 +684,9 @@ public:
         Value                      _value
     )
     {
-        return set(_path.begin(), _path.end(), static_cast<Value&&>(_value));
+        return set(_path.begin(),
+                   _path.end(),
+                   static_cast<Value&&>(_value));
     }
 
     // get (range) - pointer to the leaf value at the path, or nullptr (path
@@ -645,8 +699,9 @@ public:
     ) const
     {
         Key last_key;
-        const DHierarchicalRegistry* parent =
-            m_descend_parent(_first, _last, last_key);
+        const DHierarchicalRegistry* parent = m_descend_parent(_first,
+                                                               _last,
+                                                               last_key);
 
         return (parent != nullptr) ? parent->local_leaf(last_key) : nullptr;
     }
@@ -656,7 +711,8 @@ public:
         std::initializer_list<Key> _path
     ) const
     {
-        return get(_path.begin(), _path.end());
+        return get(_path.begin(),
+                   _path.end());
     }
 
     // at (range) - the leaf value at the path; throws std::out_of_range if
@@ -668,12 +724,14 @@ public:
         It _last
     ) const
     {
-        const Value* p = get(_first, _last);
+        const Value* p = get(_first,
+                             _last);
         if (p == nullptr)
         {
             internal::container_fail<std::out_of_range>(
                 "hierarchical_registry::at: no leaf at the given path.");
         }
+
         return *p;
     }
 
@@ -682,7 +740,8 @@ public:
         std::initializer_list<Key> _path
     ) const
     {
-        return at(_path.begin(), _path.end());
+        return at(_path.begin(),
+                  _path.end());
     }
 
     // node_at (range) - pointer to the sub-registry at the path (every key
@@ -703,6 +762,7 @@ public:
                 return nullptr;
             }
         }
+
         return cur;
     }
 
@@ -711,7 +771,8 @@ public:
         std::initializer_list<Key> _path
     ) const
     {
-        return node_at(_path.begin(), _path.end());
+        return node_at(_path.begin(),
+                       _path.end());
     }
 
     template<typename It>
@@ -730,6 +791,7 @@ public:
                 return nullptr;
             }
         }
+
         return cur;
     }
 
@@ -738,7 +800,8 @@ public:
         std::initializer_list<Key> _path
     )
     {
-        return node_at(_path.begin(), _path.end());
+        return node_at(_path.begin(),
+                       _path.end());
     }
 
     // contains / is_leaf / is_node (range + list) - classify the path target.
@@ -750,9 +813,12 @@ public:
     ) const
     {
         Key last_key;
-        const DHierarchicalRegistry* parent =
-            m_descend_parent(_first, _last, last_key);
-        return (parent != nullptr) && parent->local_contains(last_key);
+        const DHierarchicalRegistry* parent = m_descend_parent(_first,
+                                                               _last,
+                                                               last_key);
+
+        return ( (parent != nullptr) &&
+                 (parent->local_contains(last_key)) );
     }
 
     D_NODISCARD
@@ -760,7 +826,8 @@ public:
         std::initializer_list<Key> _path
     ) const
     {
-        return contains(_path.begin(), _path.end());
+        return contains(_path.begin(),
+                        _path.end());
     }
 
     template<typename It>
@@ -771,9 +838,12 @@ public:
     ) const
     {
         Key last_key;
-        const DHierarchicalRegistry* parent =
-            m_descend_parent(_first, _last, last_key);
-        return (parent != nullptr) && parent->local_is_leaf(last_key);
+        const DHierarchicalRegistry* parent = m_descend_parent(_first,
+                                                               _last,
+                                                               last_key);
+
+        return ( (parent != nullptr) &&
+                 (parent->local_is_leaf(last_key)) );
     }
 
     D_NODISCARD
@@ -781,7 +851,8 @@ public:
         std::initializer_list<Key> _path
     ) const
     {
-        return is_leaf(_path.begin(), _path.end());
+        return is_leaf(_path.begin(),
+                       _path.end());
     }
 
     template<typename It>
@@ -792,9 +863,12 @@ public:
     ) const
     {
         Key last_key;
-        const DHierarchicalRegistry* parent =
-            m_descend_parent(_first, _last, last_key);
-        return (parent != nullptr) && parent->local_is_node(last_key);
+        const DHierarchicalRegistry* parent = m_descend_parent(_first,
+                                                               _last,
+                                                               last_key);
+
+        return ( (parent != nullptr) &&
+                 (parent->local_is_node(last_key)) );
     }
 
     D_NODISCARD
@@ -802,7 +876,8 @@ public:
         std::initializer_list<Key> _path
     ) const
     {
-        return is_node(_path.begin(), _path.end());
+        return is_node(_path.begin(),
+                       _path.end());
     }
 
     // erase (range + list) - remove the cell (leaf or subtree) at the path;
@@ -820,6 +895,7 @@ public:
         {
             return size_type(0);
         }
+
         It it  = _first;
         It nxt = it;
         ++nxt;
@@ -830,6 +906,7 @@ public:
             {
                 return size_type(0);
             }
+
             it  = nxt;
             ++nxt;
         }
@@ -842,7 +919,8 @@ public:
         std::initializer_list<Key> _path
     )
     {
-        return erase(_path.begin(), _path.end());
+        return erase(_path.begin(),
+                     _path.end());
     }
 
     // --- 5. shape + local traversal ---
@@ -883,11 +961,12 @@ public:
         for (const entry& e : m_entries)
         {
             n = static_cast<size_type>(
-                n + ((e.m_kind == cell_kind::leaf)
-                         ? size_type(1)
-                         : (e.m_child ? e.m_child->leaf_count()
-                                      : size_type(0))));
+                    n + ((e.m_kind == cell_kind::leaf)
+                             ? size_type(1)
+                             : (e.m_child ? e.m_child->leaf_count()
+                                          : size_type(0))));
         }
+
         return n;
     }
 
@@ -923,6 +1002,7 @@ swap(
 ) noexcept
 {
     _a.swap(_b);
+
     return;
 }
 

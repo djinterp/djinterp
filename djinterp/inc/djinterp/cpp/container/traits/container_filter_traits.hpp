@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_filter_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -87,25 +87,16 @@ TABLE OF CONTENTS
                                                      // D_TYPE_TRAIT_VALUE_BOOL
 #include "../../meta/lifetime.hpp"                   // is_compile_time
 #include "./constexpr_container_traits.hpp"          // container_lifetime_of
-                                                     // (filter stage)
-#include "./iterable_container_traits.hpp"           // is_iterable_container
-                                                     // (read)
-#include "./element_relation_traits.hpp"             // element_type_of_t,
-                                                     // has_element_type_helper
-                                                     // (read)
-#include "./read_write_container_traits.hpp"         // build_capable_helper
-                                                     // (build)
+#include "./iterable_container_traits.hpp"  // is_iterable_container (read)
+#include "./element_relation_traits.hpp"  // element_type_of_t,
+                                          // has_element_type_helper (read)
+#include "./read_write_container_traits.hpp"  // build_capable_helper (build)
 #include "./container_multiplicity_traits.hpp"       // is_unique_container
-                                                     // (uniqueness)
-#include "./bounded_container_traits.hpp"            // is_bounded_container
-                                                     // (capacity)
-#include "./ordered_container_traits.hpp"            // is_ordered_container
-                                                     // (order)
-#include "./sorted_container_traits.hpp"             // is_sorted_container
-                                                     // (sortedness)
+#include "./bounded_container_traits.hpp"  // is_bounded_container (capacity)
+#include "./ordered_container_traits.hpp"  // is_ordered_container (order)
+#include "./sorted_container_traits.hpp"  // is_sorted_container (sortedness)
 #include "../iterator/iterator_category_traits.hpp"  // is_*_iterable,
                                                      // iterator_category_of
-                                                     // (moved here)
 
 
 NS_DJINTERP
@@ -126,12 +117,15 @@ NS_INTERNAL
     // taking a bool(const value_type&) test.
     template<typename Container,
              typename = void>
-    struct native_filter_helper : std::false_type {};
+    struct native_filter_helper : std::false_type
+    {};
+
     template<typename Container>
     struct native_filter_helper<Container,
         D_VOID_T<decltype(std::declval<const Container&>().filter(
             std::declval<bool(*)(const typename Container::value_type&)>()))>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
 NS_END  // internal
 
@@ -141,8 +135,8 @@ NS_END  // internal
 template<typename Type>
 struct is_filter_source
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<Type>>::value
-         && internal::has_element_type_helper<clean_t<Type>>::value>
+            ( is_iterable_container<clean_t<Type>>::value &&
+              internal::has_element_type_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_filter_source)
@@ -153,8 +147,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_filter_source)
 template<typename Type>
 struct is_container_filterable
     : std::integral_constant<bool,
-            is_filter_source<clean_t<Type>>::value
-         && internal::build_capable_helper<clean_t<Type>>::value>
+            ( is_filter_source<clean_t<Type>>::value &&
+              internal::build_capable_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_container_filterable)
@@ -166,8 +160,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_container_filterable)
 template<typename Type>
 struct is_filter_input_only
     : std::integral_constant<bool,
-            is_filter_source<clean_t<Type>>::value
-         && !internal::build_capable_helper<clean_t<Type>>::value>
+            ( is_filter_source<clean_t<Type>>::value &&
+              !internal::build_capable_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_filter_input_only)
@@ -233,8 +227,8 @@ public:
               ? DFilterStrategy::native
       : ( !is_container_filterable<clean_type>::value )
               ? DFilterStrategy::external
-      : ( has_data_accessor<clean_type>::value
-       && is_random_access_iterable<clean_type>::value )
+      : ( has_data_accessor<clean_type>::value &&
+          is_random_access_iterable<clean_type>::value )
               ? DFilterStrategy::indexed
       : ( is_bidirectional_iterable<clean_type>::value )
               ? DFilterStrategy::bidirectional
@@ -348,7 +342,8 @@ D_TYPE_TRAIT_VALUE_BOOL(filter_preserves_uniqueness)
 //   trait: the result is no larger than the source, so a capacity ceiling
 // always survives selection - unconditionally true.
 template<typename Type>
-struct filter_preserves_capacity_ceiling : std::true_type {};
+struct filter_preserves_capacity_ceiling : std::true_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>
@@ -362,7 +357,8 @@ struct filter_preserves_capacity_ceiling : std::true_type {};
 //   trait: the constant-false predicate empties the container, so no positive
 // lower bound on size survives - unconditionally false. The single asymmetry.
 template<typename Type>
-struct filter_preserves_capacity_floor : std::false_type {};
+struct filter_preserves_capacity_floor : std::false_type
+{};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>

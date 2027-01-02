@@ -27,6 +27,7 @@
 *     allocate(_n)                          throws bad_alloc on failure, and
 *                                            bad_array_new_length where _n is
 *                                            more than there can be
+*     allocate_at_least(_n)                 allocate(_n), and _n (C++23)
 *     deallocate(_p, _n) noexcept
 *     address(_r) / address(_cr)            (retained from C++98)
 *     max_size() const noexcept              (retained from C++98)
@@ -79,7 +80,7 @@
 * path:      /inc/re_std/cpp/memory/allocator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_HPP
@@ -90,6 +91,7 @@
 // re_std
 #include "../../config.hpp"                 // RE_STD_* configuration
 #include "../type_traits/alignment_of.hpp"  // alignment_of
+#include "./allocation_result.hpp"          // allocation_result
 #include "./addressof.hpp"                  // addressof
 
 #if RE_STD_HAS_HEADER_NEW
@@ -112,7 +114,7 @@
 #endif
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-    #include "../type_traits/is_constant_evaluated.hpp"  // the function
+    #include "../type_traits/is_constant_evaluated.hpp"     // the function
     #include "../type_traits/is_default_constructible.hpp"  // the trait
 #endif
 
@@ -349,6 +351,26 @@ public:
 
             return 0;
         #endif
+    }
+
+    /**
+     * @brief Gets storage for _n objects of T at least: for as many, since
+     *        ::operator new does not say how much more there is.
+     *
+     * @param[in] _n  how many objects.
+     * @return the storage, and _n.
+     */
+    RE_STD_CONSTEXPR_CPP20
+    allocation_result<pointer, size_type>
+    allocate_at_least(
+        size_type _n
+    )
+    {
+        const allocation_result<pointer, size_type> out = {
+            this->allocate(_n),
+            _n };
+
+        return out;
     }
 
     /**

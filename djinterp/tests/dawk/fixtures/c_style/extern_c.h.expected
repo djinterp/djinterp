@@ -1,0 +1,1 @@
+tests/dawk/fixtures/c_style/extern_c.h:23:1: No C typedef may hide a struct, a union, or an enum.

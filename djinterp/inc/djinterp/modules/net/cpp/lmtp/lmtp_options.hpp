@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -50,7 +50,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../smtp/smtp_options.hpp"     // smtp::DClientOptions, its kin
+#include "../smtp/smtp_options.hpp"      // smtp::DClientOptions, its kin
 
 // 64-bit floor: smtp_options.hpp's, whose options these derive from
 #if (D_INTERNAL_NET_HAS_INT64 == 1)

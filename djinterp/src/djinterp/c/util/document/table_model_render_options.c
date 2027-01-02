@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/table_model_render_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/table_model_render_options.h"  // corresponding header
 // std
@@ -32,7 +32,7 @@ d_doc_table_render_options_init
 struct dj_doc_table_render_options
 d_doc_table_render_options_init(void)
 {
-    struct dj_doc_table_render_options options;  // filled below
+    struct dj_doc_table_render_options options;  // filled before it is read
 
     options.spans              = (int32_t)D_DOC_SPAN_FILL;
     options.header_levels      = (int32_t)D_DOC_HEADER_LEVELS_JOIN;

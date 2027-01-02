@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_order_axis.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "ordered_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Order-axis predicates
-// ===========================================================================
+
+//==============================================================================
+// 1.  Order-axis predicates
+//==============================================================================
 //   Two predicates over one signal.  Both gate on iterability first, then
 // split on whether an associative key_type is present: a keyed container's
 // identity is its mapping, so no rearrangement of it is a different container
@@ -38,7 +39,8 @@ tests_has_key_type_helper
   - a non-container carrying the alias is still detected, since the helper runs
     ahead of the iterability gate rather than behind it
 */
-bool tests_has_key_type_helper()
+bool
+tests_has_key_type_helper()
 {
     bool ok = true;
 
@@ -92,7 +94,8 @@ tests_is_ordered_container
   - a type with a private key_type qualifies, the alias being invisible
   - it equals its definition term by term
 */
-bool tests_is_ordered_container()
+bool
+tests_is_ordered_container()
 {
     bool ok = true;
 
@@ -115,14 +118,14 @@ bool tests_is_ordered_container()
     D_OR_CHECK(is_ordered_container<DOrdUmap>::value     == false);
 
     // each conjunct is necessary
-    D_OR_CHECK(   ( is_iterable_container<DOrdKeyed>::value == true )
-               && ( is_ordered_container<DOrdKeyed>::value  == false ));
-    D_OR_CHECK(   ( internal::has_key_type_helper<
-                        DOrdKeyedNotIterable>::value          == true )
-               && ( is_ordered_container<DOrdKeyedNotIterable>::value
-                        == false ));
-    D_OR_CHECK(   ( is_iterable_container<DOrdBeginOnly>::value == false )
-               && ( is_ordered_container<DOrdBeginOnly>::value  == false ));
+    D_OR_CHECK( ( is_iterable_container<DOrdKeyed>::value == true ) &&
+                ( is_ordered_container<DOrdKeyed>::value  == false ) );
+    D_OR_CHECK( ( internal::has_key_type_helper<
+                        DOrdKeyedNotIterable>::value          == true ) &&
+                ( is_ordered_container<DOrdKeyedNotIterable>::value
+                      == false ) );
+    D_OR_CHECK( ( is_iterable_container<DOrdBeginOnly>::value == false ) &&
+                ( is_ordered_container<DOrdBeginOnly>::value  == false ) );
 
     // an invisible key leaves the type a sequence
     D_OR_CHECK(is_ordered_container<DOrdPrivateKey>::value == true);
@@ -135,14 +138,14 @@ bool tests_is_ordered_container()
 
     // the definition, term by term
     D_OR_CHECK(is_ordered_container<DOrdVector>::value
-                   == (    is_iterable_container<DOrdVector>::value
-                        && !internal::has_key_type_helper<DOrdVector>::value ));
+                   == ( (is_iterable_container<DOrdVector>::value) &&
+                        (!internal::has_key_type_helper<DOrdVector>::value) ));
     D_OR_CHECK(is_ordered_container<DOrdSet>::value
-                   == (    is_iterable_container<DOrdSet>::value
-                        && !internal::has_key_type_helper<DOrdSet>::value ));
+                   == ( (is_iterable_container<DOrdSet>::value) &&
+                        (!internal::has_key_type_helper<DOrdSet>::value) ));
     D_OR_CHECK(is_ordered_container<DOrdBare>::value
-                   == (    is_iterable_container<DOrdBare>::value
-                        && !internal::has_key_type_helper<DOrdBare>::value ));
+                   == ( (is_iterable_container<DOrdBare>::value) &&
+                        (!internal::has_key_type_helper<DOrdBare>::value) ));
 
     return ok;
 }
@@ -157,7 +160,8 @@ tests_is_unordered_container
   - iterability is still required, so a keyed non-container does not qualify
   - it equals its definition term by term
 */
-bool tests_is_unordered_container()
+bool
+tests_is_unordered_container()
 {
     bool ok = true;
 
@@ -188,12 +192,12 @@ bool tests_is_unordered_container()
 
     // the definition, term by term
     D_OR_CHECK(is_unordered_container<DOrdSet>::value
-                   == (    is_iterable_container<DOrdSet>::value
-                        && internal::has_key_type_helper<DOrdSet>::value ));
+                   == ( is_iterable_container<DOrdSet>::value &&
+                        internal::has_key_type_helper<DOrdSet>::value ));
     D_OR_CHECK(is_unordered_container<DOrdKeyedNotIterable>::value
-                   == (    is_iterable_container<
-                               DOrdKeyedNotIterable>::value
-                        && internal::has_key_type_helper<
+                   == ( is_iterable_container<
+                               DOrdKeyedNotIterable>::value &&
+                        internal::has_key_type_helper<
                                DOrdKeyedNotIterable>::value ));
 
     return ok;
@@ -211,50 +215,51 @@ tests_order_axis_exclusivity
   - their disjunction is exactly is_iterable_container, which is the precise
     statement of how the axis partitions the world
 */
-bool tests_order_axis_exclusivity()
+bool
+tests_order_axis_exclusivity()
 {
     bool ok = true;
 
     // mutually exclusive
-    D_OR_CHECK(!(    is_ordered_container<DOrdVector>::value
-                  && is_unordered_container<DOrdVector>::value ));
-    D_OR_CHECK(!(    is_ordered_container<DOrdSet>::value
-                  && is_unordered_container<DOrdSet>::value ));
-    D_OR_CHECK(!(    is_ordered_container<DOrdBare>::value
-                  && is_unordered_container<DOrdBare>::value ));
-    D_OR_CHECK(!(    is_ordered_container<DOrdString>::value
-                  && is_unordered_container<DOrdString>::value ));
-    D_OR_CHECK(!(    is_ordered_container<DOrdUmap>::value
-                  && is_unordered_container<DOrdUmap>::value ));
+    D_OR_CHECK(!( is_ordered_container<DOrdVector>::value &&
+                  is_unordered_container<DOrdVector>::value ));
+    D_OR_CHECK(!( is_ordered_container<DOrdSet>::value &&
+                  is_unordered_container<DOrdSet>::value ));
+    D_OR_CHECK(!( is_ordered_container<DOrdBare>::value &&
+                  is_unordered_container<DOrdBare>::value ));
+    D_OR_CHECK(!( is_ordered_container<DOrdString>::value &&
+                  is_unordered_container<DOrdString>::value ));
+    D_OR_CHECK(!( is_ordered_container<DOrdUmap>::value &&
+                  is_unordered_container<DOrdUmap>::value ));
 
     // but not complementary - a non-container is neither
-    D_OR_CHECK(   ( is_ordered_container<DOrdBare>::value   == false )
-               && ( is_unordered_container<DOrdBare>::value == false ));
-    D_OR_CHECK(   ( is_ordered_container<DOrdPair>::value   == false )
-               && ( is_unordered_container<DOrdPair>::value == false ));
-    D_OR_CHECK(   ( is_ordered_container<int>::value   == false )
-               && ( is_unordered_container<int>::value == false ));
-    D_OR_CHECK(   ( is_ordered_container<DOrdKeyedNotIterable>::value
-                        == false )
-               && ( is_unordered_container<DOrdKeyedNotIterable>::value
-                        == false ));
+    D_OR_CHECK( ( is_ordered_container<DOrdBare>::value   == false ) &&
+                ( is_unordered_container<DOrdBare>::value == false ) );
+    D_OR_CHECK( ( is_ordered_container<DOrdPair>::value   == false ) &&
+                ( is_unordered_container<DOrdPair>::value == false ) );
+    D_OR_CHECK( ( is_ordered_container<int>::value   == false ) &&
+                ( is_unordered_container<int>::value == false ) );
+    D_OR_CHECK( ( is_ordered_container<DOrdKeyedNotIterable>::value
+                      == false ) &&
+                ( is_unordered_container<DOrdKeyedNotIterable>::value
+                      == false ) );
 
     // their disjunction is exactly iterability
-    D_OR_CHECK((    is_ordered_container<DOrdVector>::value
-                 || is_unordered_container<DOrdVector>::value )
+    D_OR_CHECK(( is_ordered_container<DOrdVector>::value ||
+                 is_unordered_container<DOrdVector>::value )
                    == is_iterable_container<DOrdVector>::value);
-    D_OR_CHECK((    is_ordered_container<DOrdSet>::value
-                 || is_unordered_container<DOrdSet>::value )
+    D_OR_CHECK(( is_ordered_container<DOrdSet>::value ||
+                 is_unordered_container<DOrdSet>::value )
                    == is_iterable_container<DOrdSet>::value);
-    D_OR_CHECK((    is_ordered_container<DOrdBare>::value
-                 || is_unordered_container<DOrdBare>::value )
+    D_OR_CHECK(( is_ordered_container<DOrdBare>::value ||
+                 is_unordered_container<DOrdBare>::value )
                    == is_iterable_container<DOrdBare>::value);
-    D_OR_CHECK((    is_ordered_container<DOrdKeyedNotIterable>::value
-                 || is_unordered_container<DOrdKeyedNotIterable>::value )
+    D_OR_CHECK(( is_ordered_container<DOrdKeyedNotIterable>::value ||
+                 is_unordered_container<DOrdKeyedNotIterable>::value )
                    == is_iterable_container<
                           DOrdKeyedNotIterable>::value);
-    D_OR_CHECK((    is_ordered_container<DOrdInputOnly>::value
-                 || is_unordered_container<DOrdInputOnly>::value )
+    D_OR_CHECK(( is_ordered_container<DOrdInputOnly>::value ||
+                 is_unordered_container<DOrdInputOnly>::value )
                    == is_iterable_container<DOrdInputOnly>::value);
 
     return ok;
@@ -287,7 +292,8 @@ tests_order_axis_keyed_gap
     to an otherwise identical sequence fixture flips the classification
   - a keyed container has no layout, since layout is a property of positions
 */
-bool tests_order_axis_keyed_gap()
+bool
+tests_order_axis_keyed_gap()
 {
     bool ok = true;
 
@@ -307,18 +313,18 @@ bool tests_order_axis_keyed_gap()
 
     // while a vector, which guarantees no sortedness whatever, is ordered
     D_OR_CHECK(is_ordered_container<DOrdVector>::value == true);
-    D_OR_CHECK(   ( is_ordered_container<DOrdVector>::value == true )
-               && ( is_ordered_container<DOrdMap>::value    == false ));
+    D_OR_CHECK( ( is_ordered_container<DOrdVector>::value == true ) &&
+                ( is_ordered_container<DOrdMap>::value    == false ) );
 
     // the discriminator is the alias alone: two fixtures alike but for it
-    D_OR_CHECK(   ( is_ordered_container<DOrdSequence>::value == true )
-               && ( is_ordered_container<DOrdKeyed>::value    == false ));
-    D_OR_CHECK(   ( is_unordered_container<DOrdSequence>::value == false )
-               && ( is_unordered_container<DOrdKeyed>::value    == true ));
-    D_OR_CHECK(   ( is_iterable_container<DOrdSequence>::value
-                        == is_iterable_container<DOrdKeyed>::value )
-               && ( ordering_kind_of<DOrdSequence>::value
-                        != ordering_kind_of<DOrdKeyed>::value ));
+    D_OR_CHECK( ( is_ordered_container<DOrdSequence>::value == true ) &&
+                ( is_ordered_container<DOrdKeyed>::value    == false ) );
+    D_OR_CHECK( ( is_unordered_container<DOrdSequence>::value == false ) &&
+                ( is_unordered_container<DOrdKeyed>::value    == true ) );
+    D_OR_CHECK( ( is_iterable_container<DOrdSequence>::value
+                      == is_iterable_container<DOrdKeyed>::value ) &&
+                ( ordering_kind_of<DOrdSequence>::value
+                      != ordering_kind_of<DOrdKeyed>::value ) );
 
     // layout is a property of positions, so a keyed container has none
     D_OR_CHECK(sequential_layout_of<DOrdMap>::value
@@ -340,22 +346,43 @@ tests_order_axis_cv_ref
   - the underlying helper is likewise invariant, since it cleans before naming
     the nested alias
 */
-bool tests_order_axis_cv_ref()
+bool
+tests_order_axis_cv_ref()
 {
     bool ok = true;
 
-    D_OR_CV_REF_AGREE(is_ordered_container, DOrdVector, true);
-    D_OR_CV_REF_AGREE(is_ordered_container, DOrdString, true);
-    D_OR_CV_REF_AGREE(is_ordered_container, DOrdSet,    false);
-    D_OR_CV_REF_AGREE(is_ordered_container, DOrdBare,   false);
+    D_OR_CV_REF_AGREE(is_ordered_container,
+                      DOrdVector,
+                      true);
+    D_OR_CV_REF_AGREE(is_ordered_container,
+                      DOrdString,
+                      true);
+    D_OR_CV_REF_AGREE(is_ordered_container,
+                      DOrdSet,
+                      false);
+    D_OR_CV_REF_AGREE(is_ordered_container,
+                      DOrdBare,
+                      false);
 
-    D_OR_CV_REF_AGREE(is_unordered_container, DOrdMap,    true);
-    D_OR_CV_REF_AGREE(is_unordered_container, DOrdUset,   true);
-    D_OR_CV_REF_AGREE(is_unordered_container, DOrdVector, false);
-    D_OR_CV_REF_AGREE(is_unordered_container, DOrdBare,   false);
+    D_OR_CV_REF_AGREE(is_unordered_container,
+                      DOrdMap,
+                      true);
+    D_OR_CV_REF_AGREE(is_unordered_container,
+                      DOrdUset,
+                      true);
+    D_OR_CV_REF_AGREE(is_unordered_container,
+                      DOrdVector,
+                      false);
+    D_OR_CV_REF_AGREE(is_unordered_container,
+                      DOrdBare,
+                      false);
 
-    D_OR_CV_REF_AGREE(internal::has_key_type_helper, DOrdSet,    true);
-    D_OR_CV_REF_AGREE(internal::has_key_type_helper, DOrdVector, false);
+    D_OR_CV_REF_AGREE(internal::has_key_type_helper,
+                      DOrdSet,
+                      true);
+    D_OR_CV_REF_AGREE(internal::has_key_type_helper,
+                      DOrdVector,
+                      false);
 
     // spelled out on one carrier, since a volatile container surviving the
     // probe is the point of writing clean_t
@@ -377,7 +404,8 @@ tests_order_axis_companions
   - gated on variable-template support, since below C++14 the engine emits
     nothing and ::value remains the portable spelling
 */
-bool tests_order_axis_companions()
+bool
+tests_order_axis_companions()
 {
     bool ok = true;
 

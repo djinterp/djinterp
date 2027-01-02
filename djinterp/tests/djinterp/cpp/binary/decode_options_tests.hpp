@@ -23,15 +23,13 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/binary/decode_options_tests.hpp
 * link(s):   TBA
-* author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_DECODE_OPTIONS_TESTS_
 #define DJINTERP_BINARY_DECODE_OPTIONS_TESTS_ 1
 
-// std
-#include <cstddef>  // std::size_t
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // re_std
@@ -61,7 +59,11 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -85,7 +87,10 @@ struct DDoLeaf
         : m_payload(0)
     {}
 
-    explicit DDoLeaf(re_std::uint32_t _p)
+    explicit
+    DDoLeaf(
+        re_std::uint32_t _p
+    )
         : m_payload(_p)
     {}
 
@@ -109,7 +114,8 @@ struct DDoLeaf
     {
         DByte _b[4] = {0, 0, 0, 0};
 
-        if (!_reader.take(_b, 4))
+        if (!_reader.take(_b,
+                          4))
         {
             return decode_failure<DDoLeaf>();
         }
@@ -144,36 +150,62 @@ enum class DDoEnumI32 : re_std::int32_t
 // ===========================================================================
 
 // 1.   parameterised byte readers (direct internal coverage)
-bool tests_decode_options_get_uint();
-bool tests_decode_options_get_varint();
-bool tests_decode_options_get_length();
+bool
+tests_decode_options_get_uint();
+
+bool
+tests_decode_options_get_varint();
+
+bool
+tests_decode_options_get_length();
 
 // 2.   dec_tau<E> leaf families, both byte orders
-bool tests_decode_options_leaf_bool();
-bool tests_decode_options_leaf_integrals();
-bool tests_decode_options_leaf_enums();
-bool tests_decode_options_leaf_floating();
-bool tests_decode_options_leaf_member();
-bool tests_decode_options_leaf_failures();
-bool tests_decode_options_big_matches_decode();
+bool
+tests_decode_options_leaf_bool();
+
+bool
+tests_decode_options_leaf_integrals();
+
+bool
+tests_decode_options_leaf_enums();
+
+bool
+tests_decode_options_leaf_floating();
+
+bool
+tests_decode_options_leaf_member();
+
+bool
+tests_decode_options_leaf_failures();
+
+bool
+tests_decode_options_big_matches_decode();
 
 // round trip: encode_leaf<E> <-> decode_leaf<E>, and put_length <-> get_length
-bool tests_decode_options_roundtrip_scalars();
-bool tests_decode_options_roundtrip_both_orders();
-bool tests_decode_options_roundtrip_length();
+bool
+tests_decode_options_roundtrip_scalars();
+
+bool
+tests_decode_options_roundtrip_both_orders();
+
+bool
+tests_decode_options_roundtrip_length();
 
 // 3.   convenience: decode_leaf<E>(DByteString)
-bool tests_decode_options_convenience();
+bool
+tests_decode_options_convenience();
 
 // ===========================================================================
 // SPEC PROVIDER   (spec face - the runner hands this to run_module)
 // ===========================================================================
 #ifdef DTEST_SPEC_MODE
 inline
-::djinterp::test::DModuleSpec decode_options_spec()
+::djinterp::test::DModuleSpec
+decode_options_spec()
 {
     namespace dt = ::djinterp::test;
     namespace tk = ::djinterp::testing;
+
     return dt::DModuleSpec{
         "decode_options",
         "Unit tests for decode_options.hpp - the parameterised decoder "
@@ -189,7 +221,7 @@ inline
         "/ decode_leaf<E> and put_length / get_length round trips, and the "
         "decode_leaf<E> convenience.",
         {
-            // - I. the parameterised byte readers
+            // - 1. the parameterised byte readers
             //   ----------------------------------
             dt::DBlockSpec{
                 "readers",
@@ -217,7 +249,7 @@ inline
                       &tk::tests_decode_options_get_length },
                 } },
 
-            // - II. the leaf families under both orders
+            // - 2. the leaf families under both orders
             //   ----------------------------
             dt::DBlockSpec{
                 "leaves",
@@ -259,7 +291,7 @@ inline
                       &tk::tests_decode_options_big_matches_decode },
                 } },
 
-            // - III. the round trip
+            // - 3. the round trip
             //   ------------------------------------------------
             dt::DBlockSpec{
                 "roundtrip",
@@ -286,7 +318,7 @@ inline
                       &tk::tests_decode_options_roundtrip_length },
                 } },
 
-            // - IV. the convenience wrapper
+            // - 4. the convenience wrapper
             //   ----------------------------------------
             dt::DBlockSpec{ "convenience",
                             "decode_leaf<E>(byte_string): the wrapper that "

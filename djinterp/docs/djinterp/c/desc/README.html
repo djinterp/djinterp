@@ -174,17 +174,20 @@ type its prose, are in <a href="desc_design.html">desc's design</a>.
 This page is its language half, which was called lingua until
 2026-12-01, when the owner ruled that it merges with desc and supersedes
 it where the two overlap. It reads a sentence into a meaning, a term
-such as <code>(command (clause push (obj 5)))</code>; offers that
-meaning to a module's receiver, which does it, refuses it, or says it is
+such as <code>(command (clause push (obj 5)))</code>; makes every
+sentence that means one thing to a module one logic form,
+<code>(command (push (the stack) 5))</code> for "push 5", "add 5 to it"
+and "could you push a 5?", as the module's pack declares; offers that to
+the module's receiver, which does it, refuses it, or says it is
 not its own; and writes the receiver's reply back as a sentence. Where a
 number stands, a sum may: "push 2 plus 3 times 4" means
 <code>(command (clause push (obj (calc (+ 2 (* 3 4))))))</code>, read by
 djinterp's expression core, worked out exactly by the receiver, and said
 back as "2 plus the product of 3 and 4".
 Languages are data. A generator turns each one's files into C, and a
-rule engine makes its words' forms. There are two: English, with 514
-constructions and some 860 words (and British English, its variant), and
-French, with 229 constructions and some 800 words, whose meanings are
+rule engine makes its words' forms. There are two: English, with 924
+constructions and some 870 words (and British English, its variant), and
+French, with 641 constructions and some 830 words, whose meanings are
 English's, so that a receiver reads either alike (DS120).</p>
 <p><strong>Status.</strong> A prototype, outside djinterp's tree until
 it is ruled in, laid out as djinterp's tree so that it can be laid over
@@ -211,7 +214,9 @@ replaced is kept only as its oracle), sums (<code>desc_calc</code>,
 step 6: parse's expression core reads them, desc works out their values
 and says them), writing, packs (<code>desc_pack</code>, step 7: a
 module's words, constructions, messages and corpus, loaded and unloaded
-while a session runs, each word's sense its receiver's), the English
+while a session runs, each word's sense its receiver's), what a module's
+sentences mean to it (<code>desc_logic</code>: a pack's declarations, and
+the logic forms made and said by them), the English
 and French packs (<code>desc_en.c</code>, <code>desc_fr.c</code>: their
 number words)</td>
 </tr>
@@ -255,13 +260,19 @@ the parts it names</td>
 French</td>
 </tr>
 <tr class="even">
+<td><code>src/djinterp/tools/dawk/dss_desc*</code>,
+<code>dsheet.c</code></td>
+<td>the second: dawk's C style sheet, told its rules in English
+(<code>res/sheets/c_style_en.txt</code>)</td>
+</tr>
+<tr class="odd">
 <td><code>tests/djinterp/c/desc/</code>,
 <code>tests/djinterp/cpp/desc/</code></td>
 <td>the C and C++ suites; <code>probe/</code> holds the talk REPL, the
 corpus and its runner, and the tools a binding is checked with;
 <code>example/</code> the minimum working example</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>docs/djinterp/c/desc/</code></td>
 <td>this page; the bindings guide; the parser plan; the example</td>
 </tr>

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/pop/pop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // corresponding header
 // std
@@ -2554,7 +2554,7 @@ d_pop_body_encode(
 
     // walk the chunk, ending the run wherever an edit is due
     for (size_t i = 0;
-         ( (i < _size)          &&
+         ( (i < _size) &&
            (status == D_POP_OK) );
          ++i)
     {
@@ -2810,7 +2810,7 @@ d_pop_reader_read_line(
 
         // a line too long for the buffer goes as it arrives
         if ( ( (found == D_NET_LINE_FULL) ||
-               (_reader->discarding != 0) )      &&
+               (_reader->discarding != 0) ) &&
              (d_internal_pop_reader_drop(_reader)) )
         {
             return D_POP_ERROR_LINE_TOO_LONG;
@@ -3044,7 +3044,7 @@ d_pop_apop_digest(
     // the digest, then its digits, neither of which can now fail
     if ( (!d_internal_pop_apop_md5(_timestamp,
                                    _secret,
-                                   digest))                      ||
+                                   digest)) ||
          (d_net_hex_encode(octets,
                            D_NET_HEX_LOWER,
                            _out,

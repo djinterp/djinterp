@@ -28,6 +28,8 @@
 *   allocate(a, n)           a.allocate(n)
 *   allocate(a, n, hint)     a.allocate(n, hint) if defined
 *                              else a.allocate(n)
+*   allocate_at_least(a, n)  a.allocate_at_least(n) if defined
+*                              else a.allocate(n), for n
 *   deallocate(a, p, n)      a.deallocate(p, n)
 *   construct(a, p, args...) a.construct(p, args...) if defined
 *                              else ::new ((void*)p) U(args...)
@@ -46,9 +48,7 @@
 *   gated. Code that needs allocator_traits on C++98 must do allocator
 *   member calls directly.
 *
-* not yet implemented:
-*   allocate_at_least  (C++23). Trivial wrapper around allocate; will
-*                      ship alongside the rest of the C++23 surface.
+*   allocate_at_least is C++23's, and here with the rest from C++11 on.
 *
 * HOW TO USE
 * ----------
@@ -69,7 +69,7 @@
 * path:      /inc/re_std/cpp/memory/allocator_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_TRAITS_HPP
@@ -81,6 +81,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #include <cstddef>                               // size_t
+    #include "./allocation_result.hpp"               // allocation_result
     #include "./pointer_traits.hpp"                  // pointer_traits
     #include "./destroy_at.hpp"                      // destroy_at
     #include "../type_traits/integral_constant.hpp"  // integral_constant
@@ -486,6 +487,31 @@ namespace internal
 
 namespace internal
 {
+
+    // ---------- has a.allocate_at_least(n) ----------
+
+    // has_allocate_at_least
+    //   trait: false: A has none.
+    template<typename A,
+             typename Size,
+             typename = void>
+    struct has_allocate_at_least
+        : false_type
+    {};
+
+    // has_allocate_at_least<A, Size, void_t<...> >
+    //   trait: true: it has one.
+    template<typename A,
+             typename Size>
+    struct has_allocate_at_least
+    <
+        A,
+        Size,
+        void_t<decltype(re_std::declval<A&>().allocate_at_least(
+            re_std::declval<Size>()))>
+    >
+        : true_type
+    {};
 
     // ---------- has a.allocate(n, hint) ----------
 
@@ -933,6 +959,53 @@ struct allocator_traits
     }
 
     // -------------------------------------------------------------------------
+    // allocate_at_least(a, n) - a.allocate_at_least(n), else a.allocate(n).
+
+    /**
+     * @brief Allocates storage for _n objects at least through _a, which says
+     *        for how many it is.
+     *
+     * @param[in,out] _a  the allocator.
+     * @param[in]     _n  how many at least.
+     * @return the storage, and the count to deallocate it with.
+     */
+    template<typename A>
+    static
+    RE_STD_CONSTEXPR_CPP20
+    typename enable_if
+    <
+        internal::has_allocate_at_least<A, size_type>::value,
+        allocation_result<pointer, size_type>
+    >::type
+    allocate_at_least(A& _a, size_type _n)
+    {
+        return _a.allocate_at_least(_n);
+    }
+
+    /**
+     * @brief Allocates storage for _n objects through _a, which has no way to
+     *        give more.
+     *
+     * @param[in,out] _a  the allocator.
+     * @param[in]     _n  how many.
+     * @return _a.allocate(_n), and _n.
+     */
+    template<typename A>
+    static
+    RE_STD_CONSTEXPR_CPP20
+    typename enable_if
+    <
+        !internal::has_allocate_at_least<A, size_type>::value,
+        allocation_result<pointer, size_type>
+    >::type
+    allocate_at_least(A& _a, size_type _n)
+    {
+        const allocation_result<pointer, size_type> out = { _a.allocate(_n),
+                                                            _n };
+
+        return out;
+    }
+
     // deallocate
     // -------------------------------------------------------------------------
 

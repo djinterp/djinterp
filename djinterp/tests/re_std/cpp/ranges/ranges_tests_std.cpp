@@ -1,26 +1,27 @@
 /*******************************************************************************
 * djinterp [re_std]                                         ranges_tests_std.cpp
 *
-*   re_std's views against std's: every adaptor, and every adaptor over every
-* other, over the same random vectors and lists; the same elements wanted from
-* the two of them, and the same answers to size() and empty(). And its traits of
-* a range against std's concepts, as the program compiles.
+*   re_std's views against std's: every adaptor over random vectors, lists,
+* forward lists and streams, rows joined, and the views of several ranges. And
+* re_std's traits of a range against std's concepts, as the program compiles.
 *
 *
 * requires:  C++20 <--> C++26
 * path:      /tests/re_std/cpp/ranges/ranges_tests_std.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <forward_list>  // std::forward_list
+#include <list>          // std::list
 #include <ranges>        // std::views
 #include <sstream>       // std::istringstream
-#include <tuple>         // std::tuple, std::apply
+#include <string>        // std::string, std::to_string
 #include <utility>       // std::declval
+#include <vector>        // std::vector
 // djinterp
-#include "./ranges_tests.hpp"  // the values, the walks
+#include "./ranges_tests_std.hpp"  // the adaptors, what is compared
 
 
 NS_DJINTERP
@@ -65,161 +66,157 @@ namespace
     static_assert(asked_alike<std::ranges::istream_view<int> >, "read once");
     static_assert(!re_std::input_range<int>::value, "no range");
 
-    // paired
-    //   struct: one adaptor of re_std's, and the same one of std's.
-    template<typename Ours,
-             typename Theirs>
-    struct paired
-    {
-        Ours   ours;
-        Theirs theirs;
-    };
-
-    // adaptors
-    //   function: every adaptor both have, bound to the same arguments.
-    auto adaptors(
-        int _n,
-        int _k
-    )
-    {
-        const auto odd     = [](int _x) { return (_x % 2) == 1; };
-        const auto small   = [](int _x) { return _x < 3; };
-        const auto squared = [](int _x) { return _x * _x; };
-
-        (void)_k;
-
-#if ( defined(__cpp_lib_ranges_chunk)     && \
-      defined(__cpp_lib_ranges_slide)     && \
-      defined(__cpp_lib_ranges_stride)    && \
-      defined(__cpp_lib_ranges_chunk_by)  && \
-      defined(__cpp_lib_ranges_as_const) )
-        #define D_VIEWS_CXX23 1
-#else
-        #define D_VIEWS_CXX23 0
-#endif
-
-        return std::tuple{
-            paired{ re_std::views::take(_n), std::views::take(_n) },
-            paired{ re_std::views::drop(_n), std::views::drop(_n) },
-            paired{ re_std::views::transform(squared),
-                    std::views::transform(squared) },
-            paired{ re_std::views::filter(odd), std::views::filter(odd) },
-            paired{ re_std::views::take_while(small),
-                    std::views::take_while(small) },
-            paired{ re_std::views::drop_while(small),
-                    std::views::drop_while(small) },
-            paired{ re_std::views::reverse, std::views::reverse },
-            paired{ re_std::views::common, std::views::common },
-            paired{ re_std::views::all, std::views::all }
-#if D_VIEWS_CXX23
-            ,
-            paired{ re_std::views::stride(_k), std::views::stride(_k) },
-            paired{ re_std::views::as_const, std::views::as_const }
-#endif
-        };
-    }
-
-    // row_adaptors
-    //   function: the adaptors that make a range of ranges.
-    auto row_adaptors(
-        int _k
-    )
-    {
-        const auto ascending = [](int _a, int _b) { return _a <= _b; };
-
-        (void)_k;
-        (void)ascending;
-
-        return std::tuple{
-            paired{ re_std::views::split(0), std::views::split(0) }
-#if D_VIEWS_CXX23
-            ,
-            paired{ re_std::views::chunk(_k), std::views::chunk(_k) },
-            paired{ re_std::views::slide(_k), std::views::slide(_k) },
-            paired{ re_std::views::chunk_by(ascending),
-                    std::views::chunk_by(ascending) }
-#endif
-        };
-    }
-
-    // agree
-    //   function: whether the two views give the same.
-    template<typename Ours,
-             typename Theirs>
-    bool agree(
-        Ours   _ours,
-        Theirs _theirs
-    )
-    {
-        bool right = (forward_walk(_ours) == forward_walk(_theirs));
-
-        if constexpr (requires { _ours.empty(); _theirs.empty(); })
-        {
-            right = ( right && (_ours.empty() == _theirs.empty()) );
-        }
-        if constexpr (requires { _ours.size(); _theirs.size(); })
-        {
-            right = ( right &&
-                      (static_cast<std::size_t>(_ours.size()) ==
-                       static_cast<std::size_t>(_theirs.size())) );
-        }
-
-        return right;
-    }
-
-    // each
-    //   function: whether a check holds for every adaptor.
-    template<typename Adaptors,
-             typename Check>
-    bool each(
-        const Adaptors& _adaptors,
-        const Check&    _check
-    )
-    {
-        return std::apply(
-            [&_check](const auto&... _a) { return (_check(_a) && ...); },
-            _adaptors);
-    }
-
+    // alone
+    //   function: every adaptor over a range.
     template<typename Range>
-    bool pipelines(
+    bool
+    alone(
         std::mt19937& _random
     )
     {
-        const std::vector<int> v = random_values(_random, 12u);
+        const std::vector<int> v = random_values(_random, 9u);
         Range                  r(v.begin(), v.end());
-        const int              n    = static_cast<int>(_random() % 7u);
-        const int              k    = 1 + static_cast<int>(_random() % 4u);
-        const auto             flat = adaptors(n, k);
-        const auto             rows = row_adaptors(k);
+        const int              n = static_cast<int>(_random() % 7u);
+        const int              k = 1 + static_cast<int>(_random() % 4u);
 
-        return each(flat, [&](const auto& _first)
-        {
-            auto ours   = r | _first.ours;
-            auto theirs = r | _first.theirs;
-
-            return ( (agree(ours, theirs))  &&
-                     (each(flat, [&](const auto& _second)
-                      {
-                          return agree(ours | _second.ours,
-                                       theirs | _second.theirs);
-                      }))                   &&
-                     (each(rows, [&](const auto& _second)
-                      {
-                          return agree(ours | _second.ours,
-                                       theirs | _second.theirs);
-                      })) );
-        });
+        return ( (over_reads(re_std::views::all(r),
+                             std::views::all(r),
+                             n,
+                             k))                         &&
+                 (over_forwards(re_std::views::all(r),
+                                std::views::all(r),
+                                k)) );
     }
 
-    bool tests_views_as_std()
+    bool
+    tests_views_as_std()
     {
         std::mt19937 random(2031u);
         for (unsigned round = 0u; round < 200u; ++round)
         {
-            D_TEST_REQUIRE(pipelines<std::vector<int> >(random));
-            D_TEST_REQUIRE(pipelines<std::list<int> >(random));
+            D_TEST_REQUIRE(alone<std::vector<int> >(random));
+            D_TEST_REQUIRE(alone<std::list<int> >(random));
+            D_TEST_REQUIRE(alone<std::forward_list<int> >(random));
         }
+
+        return true;
+    }
+
+    // a stream for each of the two views, of the same numbers
+    bool
+    tests_views_of_streams()
+    {
+        std::mt19937 random(2032u);
+        for (unsigned round = 0u; round < 60u; ++round)
+        {
+            const std::vector<int> v = random_values(random, 9u);
+            const int              n = static_cast<int>(random() % 7u);
+            const int              k = 1 + static_cast<int>(random() % 4u);
+            std::string            text;
+            for (int x : v)
+            {
+                text += std::to_string(x) + " ";
+            }
+
+            const auto over = [&](const auto& _next)
+            {
+                std::istringstream one(text);
+                std::istringstream other(text);
+                auto ours   = re_std::views::istream<int>(one) | _next.ours;
+                auto theirs = std::views::istream<int>(other) | _next.theirs;
+
+                static_assert(goes_alike<decltype(ours), decltype(theirs)>,
+                              "goes as std's does");
+
+                return (forward_walk(ours) == forward_walk(theirs));
+            };
+
+            D_TEST_REQUIRE(each(read_adaptors(n, k), over));
+            D_TEST_REQUIRE(each(read_rows(k), over));
+        }
+
+        return true;
+    }
+
+    bool
+    tests_views_of_rows()
+    {
+        std::mt19937 random(2033u);
+        for (unsigned round = 0u; round < 200u; ++round)
+        {
+            std::vector<std::vector<int> > r(random() % 5u);
+            for (std::vector<int>& row : r)
+            {
+                row = random_values(random, 2u);
+            }
+            std::vector<std::list<int> > l;
+            for (const std::vector<int>& row : r)
+            {
+                l.emplace_back(row.begin(), row.end());
+            }
+
+            D_TEST_REQUIRE(agree(r | re_std::views::join,
+                                 r | std::views::join));
+            D_TEST_REQUIRE(agree(l | re_std::views::join,
+                                 l | std::views::join));
+            D_TEST_REQUIRE(agree(
+                r | re_std::views::transform(copied()) | re_std::views::join,
+                r | std::views::transform(copied()) | std::views::join));
+#if D_VIEWS_CXX23
+            const std::vector<int> between = random_values(random, 2u);
+
+            D_TEST_REQUIRE(agree(r | re_std::views::join_with(9),
+                                 r | std::views::join_with(9)));
+            D_TEST_REQUIRE(agree(re_std::views::join_with(l, between),
+                                 std::views::join_with(l, between)));
+            D_TEST_REQUIRE(agree(
+                r | re_std::views::transform(copied())
+                  | re_std::views::join_with(9),
+                r | std::views::transform(copied())
+                  | std::views::join_with(9)));
+#endif
+        }
+
+        return true;
+    }
+
+    bool
+    tests_views_of_several()
+    {
+#if D_VIEWS_CXX23
+        std::mt19937 random(2034u);
+        for (unsigned round = 0u; round < 100u; ++round)
+        {
+            std::vector<int>       v = random_values(random, 4u);
+            const std::vector<int> w = random_values(random, 4u);
+            std::list<int>         l(w.begin(), w.end());
+            std::forward_list<int> f(v.begin(), v.end());
+            const int              n = static_cast<int>(random() % 4u);
+
+            D_TEST_REQUIRE(agree(re_std::views::zip(v, w),
+                                 std::views::zip(v, w)));
+            D_TEST_REQUIRE(agree(re_std::views::zip(v, l, f),
+                                 std::views::zip(v, l, f)));
+            D_TEST_REQUIRE(agree(
+                re_std::views::zip(v, w, re_std::views::iota(1)),
+                std::views::zip(v, w, std::views::iota(1))));
+            D_TEST_REQUIRE(agree(re_std::views::zip_transform(mixed(), v, w),
+                                 std::views::zip_transform(mixed(), v, w)));
+            D_TEST_REQUIRE(agree(re_std::views::zip_transform(mixed(), l, f),
+                                 std::views::zip_transform(mixed(), l, f)));
+            D_TEST_REQUIRE(agree(re_std::views::cartesian_product(v, w),
+                                 std::views::cartesian_product(v, w)));
+            D_TEST_REQUIRE(agree(re_std::views::cartesian_product(l, v, f),
+                                 std::views::cartesian_product(l, v, f)));
+            D_TEST_REQUIRE(agree(re_std::views::cartesian_product(f, l),
+                                 std::views::cartesian_product(f, l)));
+            D_TEST_REQUIRE(agree(re_std::views::repeat(7, n),
+                                 std::views::repeat(7, n)));
+            D_TEST_REQUIRE(agree(
+                re_std::views::repeat(7) | re_std::views::take(n),
+                std::views::repeat(7) | std::views::take(n)));
+        }
+#endif
 
         return true;
     }
@@ -229,7 +226,8 @@ namespace
 NS_END  // testing
 NS_END  // djinterp
 
-int main(
+int
+main(
     int   _argc,
     char* _argv[]
 )
@@ -238,7 +236,10 @@ int main(
 
     static const struct dj_test_case_spec ROWS[] =
     {
-        D_TEST_CASE(tests_views_as_std, "every pair of adaptors")
+        D_TEST_CASE(tests_views_as_std, "every adaptor"),
+        D_TEST_CASE(tests_views_of_streams, "of what is read once"),
+        D_TEST_CASE(tests_views_of_rows, "of a range of ranges"),
+        D_TEST_CASE(tests_views_of_several, "of several ranges")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {

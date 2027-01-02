@@ -30,7 +30,7 @@
 *                   hold a real codec's assertion to what the build compiled.
 *
 *   It is the C face, c/compress/test_compress.h, under C++'s types: the
-* payloads are the C face's fills written into a byte_blob, the corpus is the
+* payloads are the C face's fills written into a DByteBlob, the corpus is the
 * C face's, DRoundtripReport begins with its struct
 * dj_test_compress_roundtrip, and the signature check, the verdicts,
 * decompresses_to and is_valid_stream are its inline functions, at no cost
@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/test/cpp/compress/test_compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // std::size_t
-#include <string>   // std::string (byte_blob)
+#include <string>   // std::string (DByteBlob)
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../cpp/djinterp.hpp"                       // framework root
@@ -129,13 +129,13 @@ NS_TEST
  * @return the bytes.
  */
 inline
-byte_blob
+DByteBlob
 make_repeated(
     char        _c,
     std::size_t _n
 )
 {
-    return byte_blob(_n,
+    return DByteBlob(_n,
                      _c);
 }
 
@@ -149,12 +149,12 @@ make_repeated(
  * @return the bytes.
  */
 inline
-byte_blob
+DByteBlob
 make_pattern(
     std::size_t _n
 )
 {
-    byte_blob out(_n,
+    DByteBlob out(_n,
                   '\0');
 
     d_test_compress_fill_pattern(&out[0],
@@ -174,12 +174,12 @@ make_pattern(
  * @return the bytes.
  */
 inline
-byte_blob
+DByteBlob
 make_text(
     std::size_t _n
 )
 {
-    byte_blob out(_n,
+    DByteBlob out(_n,
                   '\0');
 
     d_test_compress_fill_text(&out[0],
@@ -201,13 +201,13 @@ make_text(
  * @return the bytes.
  */
 inline
-byte_blob
+DByteBlob
 make_incompressible(
     std::size_t      _n,
     re_std::uint32_t _seed = D_TEST_COMPRESS_SEED
 )
 {
-    byte_blob out(_n,
+    DByteBlob out(_n,
                   '\0');
 
     d_test_compress_fill_incompressible(&out[0],
@@ -228,12 +228,12 @@ make_incompressible(
  * @return the bytes: every third a NUL, the rest walking the alphabet.
  */
 inline
-byte_blob
+DByteBlob
 make_with_nuls(
     std::size_t _n
 )
 {
-    byte_blob out(_n,
+    DByteBlob out(_n,
                   '\0');
 
     d_test_compress_fill_with_nuls(&out[0],
@@ -253,10 +253,10 @@ make_with_nuls(
  *         decoders read, so the path of several chunks is covered.
  */
 inline
-std::vector<byte_blob>
+std::vector<DByteBlob>
 standard_corpus()
 {
-    std::vector<byte_blob> corpus(D_TEST_COMPRESS_CORPUS_COUNT);
+    std::vector<DByteBlob> corpus(D_TEST_COMPRESS_CORPUS_COUNT);
     std::size_t            i = 0;
 
     // each of the C face's inputs, filled in place
@@ -298,7 +298,6 @@ using ::djinterp::pack_crc32;
 
 // 2.2    By the codec's tag
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether `_b` starts with the framing `Codec` must write.
  *
@@ -313,7 +312,7 @@ template<typename Codec>
 inline
 bool
 has_expected_signature(
-    const byte_blob& _b
+    const DByteBlob& _b
 )
 {
     return d_test_compress_has_expected_signature(codec_traits<Codec>::id(),
@@ -338,13 +337,12 @@ has_expected_signature(
 // gave the original bytes back.
 struct DRoundtripReport : dj_test_compress_roundtrip
 {
-    byte_blob compressed;  // the compressed bytes
-    byte_blob restored;    // the bytes decompressed
+    DByteBlob compressed;  // the compressed bytes
+    DByteBlob restored;    // the bytes decompressed
 };
 
 // 3.2    The checks
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs `_in` through try_compress<Codec>, then try_decompress<Codec>.
  *
@@ -363,7 +361,7 @@ template<typename Codec>
 inline
 DRoundtripReport
 roundtrip(
-    const byte_blob&        _in,
+    const DByteBlob&        _in,
     const DCompressOptions& _opt = DCompressOptions()
 )
 {
@@ -401,7 +399,7 @@ template<typename Codec>
 inline
 bool
 roundtrips(
-    const byte_blob&        _in,
+    const DByteBlob&        _in,
     const DCompressOptions& _opt = DCompressOptions()
 )
 {
@@ -428,7 +426,7 @@ template<typename Codec>
 inline
 bool
 facade_roundtrip_ok(
-    const byte_blob&        _in,
+    const DByteBlob&        _in,
     const DCompressOptions& _opt = DCompressOptions()
 )
 {
@@ -455,8 +453,8 @@ template<typename Codec>
 inline
 bool
 decompresses_to(
-    const byte_blob& _compressed,
-    const byte_blob& _expected
+    const DByteBlob& _compressed,
+    const DByteBlob& _expected
 )
 {
     return d_test_compress_decompresses_to(codec_traits<Codec>::id(),
@@ -482,7 +480,7 @@ template<typename Codec>
 inline
 bool
 is_valid_stream(
-    const byte_blob& _compressed
+    const DByteBlob& _compressed
 )
 {
     return d_test_compress_is_valid_stream(codec_traits<Codec>::id(),

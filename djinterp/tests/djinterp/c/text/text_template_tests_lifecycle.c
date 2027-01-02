@@ -6,16 +6,16 @@
 * path:      /tests/djinterp/c/text/text_template_tests_lifecycle.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./text_template_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./text_template_tests.h"                               // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template_error
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strdup
-#include "../../../../inc/djinterp/c/memory/dmemory.h"           // d_memset
+#include "../../../../inc/djinterp/c/text/text_template.h"  // dj_text_template_error
+#include "../../../../inc/djinterp/c/string_fn.h"       // d_strdup
+#include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
 
 
 /******************************************************************************
@@ -258,11 +258,10 @@ d_tests_text_template_new_with_markers(
     bool test_not_null = (tmpl != NULL);
 
     // test 2: prefix stored
-    bool        test_prefix = false;
-    const char* pfx         = NULL;
+    bool test_prefix = false;
     if (tmpl)
     {
-        pfx = d_text_template_get_prefix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
         test_prefix = ( (pfx != NULL) &&
                         (d_strequals(pfx,
                                      d_strnlen(pfx,
@@ -272,11 +271,10 @@ d_tests_text_template_new_with_markers(
     }
 
     // test 3: suffix stored
-    bool        test_suffix = false;
-    const char* sfx         = NULL;
+    bool test_suffix = false;
     if (tmpl)
     {
-        sfx = d_text_template_get_suffix(tmpl);
+        const char* sfx = d_text_template_get_suffix(tmpl);
         test_suffix = ( (sfx != NULL) &&
                         (d_strequals(sfx,
                                      d_strnlen(sfx,
@@ -292,8 +290,8 @@ d_tests_text_template_new_with_markers(
     bool test_asymmetric = false;
     if (tmpl)
     {
-        pfx = d_text_template_get_prefix(tmpl);
-        sfx = d_text_template_get_suffix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
+        const char* sfx = d_text_template_get_suffix(tmpl);
         test_asymmetric = ( (pfx != NULL)     &&
                             (sfx != NULL)     &&
                             (d_strequals(pfx,
@@ -315,8 +313,8 @@ d_tests_text_template_new_with_markers(
     bool test_multi_char = false;
     if (tmpl)
     {
-        pfx = d_text_template_get_prefix(tmpl);
-        sfx = d_text_template_get_suffix(tmpl);
+        const char* pfx = d_text_template_get_prefix(tmpl);
+        const char* sfx = d_text_template_get_suffix(tmpl);
         test_multi_char = ( (pfx != NULL)     &&
                             (sfx != NULL)     &&
                             (d_strequals(pfx,

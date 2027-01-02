@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/meta/concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -112,9 +112,12 @@ TABLE OF CONTENTS
 
 // std
 #include <concepts>     // std::same_as, std::convertible_to, ...
-#include <memory>       // std::allocator_traits, std::pointer_traits
-#include <tuple>        // std::tuple_size, std::tuple_element
+#include <cstddef>      // std::size_t
+#include <tuple>        // std::tuple_size, std::tuple
 #include <type_traits>  // std::is_*, std::remove_cvref_t, ...
+#include <utility>      // std::declval
+// djinterp
+#include "./trait_detect.hpp"  // trait_detect_static_member,
 
 
 //==============================================================================
@@ -236,13 +239,21 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 // D_CONCEPT_HAS_STATIC_MEMBER
 //   macro: emits a concept that is satisfied when `Type` has a static
-// member named MEMBER (of any kind). Concept analog of
-// D_TYPE_TRAIT_HAS_STATIC_MEMBER. Renamed from D_CONCEPT_DETECT_STATIC.
+// member named MEMBER, data or function, or an enumerator of that name.
+// Concept analog of D_TYPE_TRAIT_HAS_STATIC_MEMBER, and like it names the
+// member by its address, which refuses a field and a non-static function.
+// Renamed from D_CONCEPT_DETECT_STATIC.
 #define D_CONCEPT_HAS_STATIC_MEMBER(CONCEPT_NAME, MEMBER)                     \
-    template<typename Type>                                                  \
-    concept CONCEPT_NAME = requires {                                         \
-        Type::MEMBER;                                                        \
-    };
+    template<typename Type>                                                   \
+    concept CONCEPT_NAME =                                                    \
+        ( (requires {                                                         \
+              typename ::djinterp::internal::trait_detect_static_member<      \
+                  decltype(&Type::MEMBER)>::type;                             \
+          }) ||                                                               \
+          (requires {                                                         \
+              typename ::djinterp::internal::trait_detect_enumerator<         \
+                  decltype((Type::MEMBER))>::type;                            \
+          }) );
 
 // D_CONCEPT_HAS_BINARY_OP
 //   macro: emits a concept that is satisfied when two (const) `Type` operands
@@ -378,15 +389,15 @@ concept is_enum_c = std::is_enum_v<Type>;
 // (These two were commented out for want of std::is_scoped_enum_v.)
 template<typename Type>
 concept scoped_enum =
-    std::is_enum_v<Type> &&
-    !std::is_convertible_v<Type, std::underlying_type_t<Type>>;
+    ( std::is_enum_v<Type> &&
+      !std::is_convertible_v<Type, std::underlying_type_t<Type>> );
 
 // unscoped_enum
 //   concept: satisfied if `Type` is an unscoped enumeration.
 template<typename Type>
 concept unscoped_enum =
-    std::is_enum_v<Type> &&
-    std::is_convertible_v<Type, std::underlying_type_t<Type>>;
+    ( std::is_enum_v<Type> &&
+      std::is_convertible_v<Type, std::underlying_type_t<Type>> );
 
 // Pointer and reference concepts
 
@@ -493,7 +504,8 @@ concept is_standard_layout_c = std::is_standard_layout_v<Type>;
 // pod_type
 //   concept: satisfied if `Type` is a POD type (trivial + standard layout).
 template<typename Type>
-concept pod_type = std::is_trivial_v<Type> && std::is_standard_layout_v<Type>;
+concept pod_type = ( std::is_trivial_v<Type> &&
+                     std::is_standard_layout_v<Type> );
 
 // Lifetime / structure concepts
 
@@ -529,6 +541,7 @@ concept is_aggregate_c = std::is_aggregate_v<Type>;
 // concepts.hpp independent of type_traits.hpp and dtuple.hpp.
 
 NS_INTERNAL
+
     // is_tuple_impl
     //   trait: detects std::tuple specializations (concept-local helper).
     template<typename Type>
@@ -555,8 +568,8 @@ NS_INTERNAL
              typename... Types>
     struct is_tuple_homogeneous_impl<std::tuple<Type, Type2, Types...>>
         : std::bool_constant<
-            std::is_same_v<Type, Type2> &&
-            is_tuple_homogeneous_impl<std::tuple<Type2, Types...>>::value>
+            ( std::is_same_v<Type, Type2> &&
+              is_tuple_homogeneous_impl<std::tuple<Type2, Types...>>::value )>
     {};
 NS_END  // internal
 
@@ -694,16 +707,28 @@ concept sizeable = requires(const Type& _t)
     requires std::convertible_to<typename Type::size_type, std::size_t>;
 };
 
+NS_INTERNAL
+
+    // names_max_size_c
+    //   concept: satisfied if `Type` has a static member `max_size`.
+    D_CONCEPT_HAS_STATIC_MEMBER(names_max_size_c,
+                                max_size)
+
+NS_END  // internal
+
 // has_max_size_c
 //   concept: satisfied if `Type` has a size_type alias and a max_size
 // static member convertible to it.
 // Parallels djinterp::has_max_size.
 template<typename Type>
-concept has_max_size_c = requires
-{
-    typename Type::size_type;
-    { Type::max_size } -> std::convertible_to<typename Type::size_type>;
-};
+concept has_max_size_c =
+    ( (internal::names_max_size_c<Type>) &&
+      (requires
+       {
+           typename Type::size_type;
+           { Type::max_size } ->
+               std::convertible_to<typename Type::size_type>;
+       }) );
 
 // bounded_c
 //   concept: satisfied if `Type` satisfies the unary concept-like predicate
@@ -715,7 +740,8 @@ concept has_max_size_c = requires
 // `template<typename> class` exposing `::value`).
 template<typename                    Type,
          template<typename> typename Concept>
-concept bounded_c = Concept<Type>::value && has_max_size_c<Type>;
+concept bounded_c = ( Concept<Type>::value &&
+                      has_max_size_c<Type> );
 
 // allocator_c
 //   concept: satisfied if `Type` is an allocator: a value_type, and
@@ -730,7 +756,8 @@ concept allocator_c = requires(Type& _alloc, std::size_t _n)
 {
     typename Type::value_type;
     _alloc.allocate(_n);
-    _alloc.deallocate(_alloc.allocate(_n), _n);
+    _alloc.deallocate(_alloc.allocate(_n),
+                      _n);
 };
 
 // 3.7    Template concepts
@@ -740,6 +767,7 @@ concept allocator_c = requires(Type& _alloc, std::size_t _n)
 // type_traits.hpp.
 
 NS_INTERNAL
+
     // is_template_impl
     //   trait: detects empty class-template instantiations
     // (concept-local helper).
@@ -838,6 +866,7 @@ concept NoneOf = !(... || Bs::value);
 // exactly_one_of is true but xor_of is false; for <T, F> they agree
 // (both true); for <T, T, T> both are false but for different reasons.
 NS_INTERNAL
+
     // exactly_one_of_count
     //   trait: how many of the type predicates in `Bs` are true; 0 for none.
     // A recursive count, not a fold: a fold over `+` has no value for an
@@ -860,6 +889,7 @@ template<typename... Bs>
 concept exactly_one_of = (internal::exactly_one_of_count<Bs...>::value == 1U);
 
 NS_INTERNAL
+
     // xor_of_impl
     //   trait: cumulative pairwise XOR (concept-local helper).  Mirrors
     // djinterp::exclusive_disjunction's recurrence:
@@ -886,8 +916,8 @@ NS_INTERNAL
              typename... Bs>
     struct xor_of_impl<B1, B2, Bs...>
         : std::bool_constant<
-            (bool(B1::value) != bool(B2::value)) &&
-            xor_of_impl<Bs...>::value>
+            ( (bool(B1::value) != bool(B2::value)) &&
+              xor_of_impl<Bs...>::value )>
     {};
 NS_END  // internal
 

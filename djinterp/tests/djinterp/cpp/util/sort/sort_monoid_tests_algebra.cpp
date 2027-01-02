@@ -6,16 +6,15 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_monoid_tests_algebra.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./sort_monoid_tests.hpp"  // corresponding header
 // std
 #include <algorithm>   // std::stable_sort
 #include <cstddef>     // std::size_t
 #include <functional>  // std::less, std::greater
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_monoid_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -46,7 +45,6 @@ bool
 tests_sort_monoid_monoid_registration()
 {
     verdict result;
-    DIntRun identity;
 
     result.check((monoid_traits<DIntRun, void>::is_specialized::value));
     result.check((monoid_traits<DKeyedRun, void>::is_specialized::value));
@@ -61,7 +59,7 @@ tests_sort_monoid_monoid_registration()
 
     //   monoid_traits::empty() and mempty<T>() must agree, and both must be
     // the empty run.
-    identity = monoid_traits<DIntRun, void>::empty();
+    DIntRun identity = monoid_traits<DIntRun, void>::empty();
 
     result.check(identity.empty());
     result.check(identity.size() == 0);
@@ -89,14 +87,12 @@ tests_sort_monoid_mappend_merges()
                           3),
                   std::less<int>(),
                   true);
-    DIntRun combined;
-    DIntRun merged;
 
     //   mappend on runs IS the merge: the algebra's whole claim.
-    combined = semigroup_traits<DIntRun, void>::combine(left,
-                                                        right);
-    merged   = mappend(left,
-                       right);
+    DIntRun combined = semigroup_traits<DIntRun, void>::combine(left,
+                                                                right);
+    DIntRun merged   = mappend(left,
+                               right);
 
     result.check(ranges_equal(combined.data(),
                               ints_of(expected,
@@ -186,32 +182,29 @@ tests_sort_monoid_mempty_is_identity()
 bool
 tests_sort_monoid_identity_laws()
 {
-    verdict          result;
-    std::vector<int> source;
-    DIntRun          run;
-    std::size_t      shape_index;
-    std::size_t      size_index;
-    std::size_t      length;
+    verdict result;
 
     //   The two monoid laws - mempty <> x == x and x <> mempty == x -
     // checked over the whole corpus rather than on one hand-picked run, so a
     // size- or shape-dependent regression cannot hide.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < BATTERY_SIZE_COUNT;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length > 64)
         {
             continue;
         }
 
-        for (shape_index = 0;
-             shape_index < battery_shape_count;
+        for (std::size_t shape_index = 0;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            source = make_shape(shape_index,
-                                length);
-            run    = make_sorted_run(source);
+            std::vector<int> source = make_shape(shape_index,
+                                                 length);
+            DIntRun          run    = make_sorted_run(source);
 
             result.check(ranges_equal(mappend(mempty<DIntRun>(),
                                               run).data(),
@@ -251,24 +244,12 @@ tests_sort_monoid_associativity()
               std::less<int>(),
               true);
 
-    std::vector<DKeyedValue> ka;
-    std::vector<DKeyedValue> kb;
-    std::vector<DKeyedValue> kc;
-
-    DKeyedRun ra;
-    DKeyedRun rb;
-    DKeyedRun rc;
-    DKeyedRun left_grouped;
-    DKeyedRun right_grouped;
-
     DIntRun identity;
 
     static const int shared_keys[] = { 1, 1 };
     static const int a_tags[]      = { 0, 1 };
     static const int b_tags[]      = { 2, 3 };
     static const int c_tags[]      = { 4, 5 };
-
-    std::size_t i;
 
     //   Associativity is the semigroup law, and for a merge it is not
     // obvious: a merge that broke ties inconsistently would still produce
@@ -284,37 +265,37 @@ tests_sort_monoid_associativity()
     //   So the sharp version of the law uses elements that are all
     // equivalent under the comparator but distinguishable to the test.  Both
     // groupings must yield tags 0..5 in order.
-    ka = keyed_of(shared_keys,
-                  a_tags,
-                  2);
-    kb = keyed_of(shared_keys,
-                  b_tags,
-                  2);
-    kc = keyed_of(shared_keys,
-                  c_tags,
-                  2);
+    std::vector<DKeyedValue> ka = keyed_of(shared_keys,
+                                           a_tags,
+                                           2);
+    std::vector<DKeyedValue> kb = keyed_of(shared_keys,
+                                           b_tags,
+                                           2);
+    std::vector<DKeyedValue> kc = keyed_of(shared_keys,
+                                           c_tags,
+                                           2);
 
-    ra = DKeyedRun(ka,
-                   keyed_value_less(),
-                   true);
-    rb = DKeyedRun(kb,
-                   keyed_value_less(),
-                   true);
-    rc = DKeyedRun(kc,
-                   keyed_value_less(),
-                   true);
+    DKeyedRun ra = DKeyedRun(ka,
+                             keyed_value_less(),
+                             true);
+    DKeyedRun rb = DKeyedRun(kb,
+                             keyed_value_less(),
+                             true);
+    DKeyedRun rc = DKeyedRun(kc,
+                             keyed_value_less(),
+                             true);
 
-    left_grouped  = mappend(mappend(ra,
-                                    rb),
-                            rc);
-    right_grouped = mappend(ra,
-                            mappend(rb,
-                                    rc));
+    DKeyedRun left_grouped  = mappend(mappend(ra,
+                                              rb),
+                                      rc);
+    DKeyedRun right_grouped = mappend(ra,
+                                      mappend(rb,
+                                              rc));
 
     result.check(left_grouped.size() == 6);
     result.check(right_grouped.size() == 6);
 
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         result.check(left_grouped.data()[i] == right_grouped.data()[i]);
         result.check(left_grouped.data()[i].tag == static_cast<int>(i));
@@ -347,35 +328,29 @@ tests_sort_monoid_associativity()
 bool
 tests_sort_monoid_mconcat_is_merge_sort()
 {
-    verdict                         result;
-    std::vector<int>                source;
-    std::vector<int>                expected;
-    std::vector<DKeyedBatteryCase> keyed_cases;
-    std::vector<DKeyedValue>        folded;
-    std::size_t                     shape_index;
-    std::size_t                     size_index;
-    std::size_t                     case_index;
-    std::size_t                     length;
+    verdict result;
 
     //   The header's headline claim: folding singleton runs with mconcat is
     // a bottom-up merge sort, expressed entirely through the algebra.  It is
     // checked against std::stable_sort over the whole corpus.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < BATTERY_SIZE_COUNT;
+         ++size_index)
     {
-        length = battery_size_at(size_index);
+        std::size_t length = battery_size_at(size_index);
 
         if (length > 128)
         {
             continue;
         }
 
-        for (shape_index = 0;
-             shape_index < battery_shape_count;
+        for (std::size_t shape_index = 0;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            source   = make_shape(shape_index,
-                                  length);
-            expected = source;
+            std::vector<int> source   = make_shape(shape_index,
+                                                   length);
+            std::vector<int> expected = source;
 
             std::stable_sort(expected.begin(),
                              expected.end(),
@@ -391,12 +366,15 @@ tests_sort_monoid_mconcat_is_merge_sort()
     //   And it is a STABLE merge sort, which the int corpus cannot show.
     // Folding singletons of equivalent elements must leave them in input
     // order.
-    keyed_cases = keyed_battery();
+    std::vector<DKeyedBatteryCase> keyed_cases = keyed_battery();
 
-    for (case_index = 0; case_index < keyed_cases.size(); ++case_index)
+    for (std::size_t case_index = 0;
+         case_index < keyed_cases.size();
+         ++case_index)
     {
-        folded = mconcat(to_singleton_runs(keyed_cases[case_index].data,
-                                           keyed_value_less())).data();
+        std::vector<DKeyedValue> folded =
+            mconcat(to_singleton_runs(keyed_cases[case_index].data,
+                                      keyed_value_less())).data();
 
         result.check(folded.size() == keyed_cases[case_index].data.size());
         result.check(is_sorted_range(folded.begin(),

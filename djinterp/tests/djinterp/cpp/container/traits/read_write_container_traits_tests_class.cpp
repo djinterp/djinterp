@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <cstring>  // std::strcmp
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// IV.  The aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 4.  The aggregate snapshot
+//==============================================================================
 //   DAccessContainerClass restates the whole axis for one type in eight
 // members.  It introduces no new detection, so the tests here are about
 // WIRING - that each member is fed from the trait it claims to restate, and
@@ -32,7 +35,8 @@ tests_access_container_class_bits
   - the three are independent, shown on carriers where they disagree
   - all three are usable in a constant expression
 */
-bool tests_access_container_class_bits()
+bool
+tests_access_container_class_bits()
 {
     bool ok = true;
 
@@ -55,10 +59,10 @@ bool tests_access_container_class_bits()
                    == access_capability_of<DRwInert>::can_write);
 
     // read literally
-    D_RW_CHECK(   ( DAccessContainerClass<DRwObserver>::can_read  == true )
-               && ( DAccessContainerClass<DRwObserver>::can_write == false ));
-    D_RW_CHECK(   ( DAccessContainerClass<DRwSink>::can_read      == false )
-               && ( DAccessContainerClass<DRwSink>::can_write     == true ));
+    D_RW_CHECK( ( DAccessContainerClass<DRwObserver>::can_read  == true ) &&
+                ( DAccessContainerClass<DRwObserver>::can_write == false ) );
+    D_RW_CHECK( ( DAccessContainerClass<DRwSink>::can_read      == false ) &&
+                ( DAccessContainerClass<DRwSink>::can_write     == true ) );
 
     // the tag flag, restated
     D_RW_CHECK(DAccessContainerClass<DRwTagReadOnly>::has_capability_tag
@@ -70,12 +74,12 @@ bool tests_access_container_class_bits()
                           DRwTagOverrides>::has_capability_tag);
 
     // and it is independent of the bits
-    D_RW_CHECK(   ( DAccessContainerClass<DRwVector>::can_read
-                        == DAccessContainerClass<
-                               DRwTagReadWrite>::can_read )
-               && ( DAccessContainerClass<DRwVector>::has_capability_tag
-                        != DAccessContainerClass<
-                               DRwTagReadWrite>::has_capability_tag ));
+    D_RW_CHECK( ( DAccessContainerClass<DRwVector>::can_read
+                      == DAccessContainerClass<
+                               DRwTagReadWrite>::can_read ) &&
+                ( DAccessContainerClass<DRwVector>::has_capability_tag
+                      != DAccessContainerClass<
+                               DRwTagReadWrite>::has_capability_tag ) );
 
     // constexpr
     D_RW_STATIC_CHECK(DAccessContainerClass<DRwVector>::can_read);
@@ -95,7 +99,8 @@ tests_access_container_class_kind
     than assigned separately - shown by re-deriving it
   - both are usable in a constant expression
 */
-bool tests_access_container_class_kind()
+bool
+tests_access_container_class_kind()
 {
     bool ok = true;
 
@@ -118,13 +123,13 @@ bool tests_access_container_class_kind()
                    == access_capability_of<DRwTagOverrides>::value);
 
     // kind_name is derived from kind
-    D_RW_CHECK(std::strcmp(DAccessContainerClass<DRwVector>::kind_name,
-                           access_capability_name(
-                               DAccessContainerClass<DRwVector>::kind))
+    D_RW_CHECK(std::strcmp(
+        DAccessContainerClass<DRwVector>::kind_name,
+        access_capability_name(DAccessContainerClass<DRwVector>::kind))
                    == 0);
-    D_RW_CHECK(std::strcmp(DAccessContainerClass<DRwSink>::kind_name,
-                           access_capability_name(
-                               DAccessContainerClass<DRwSink>::kind))
+    D_RW_CHECK(std::strcmp(
+                   DAccessContainerClass<DRwSink>::kind_name,
+                   access_capability_name(DAccessContainerClass<DRwSink>::kind))
                    == 0);
 
     // read literally
@@ -155,7 +160,8 @@ tests_access_container_class_predicates
     boolean naming `none` and its absence must be read as all three false
   - each is derived from kind rather than recomputed
 */
-bool tests_access_container_class_predicates()
+bool
+tests_access_container_class_predicates()
 {
     bool ok = true;
 
@@ -173,39 +179,33 @@ bool tests_access_container_class_predicates()
     D_RW_CHECK(DAccessContainerClass<DRwVector>::is_write_only   == false);
 
     // `none` is the absence of all three
-    D_RW_CHECK(   ( DAccessContainerClass<DRwInert>::is_read_only  == false )
-               && ( DAccessContainerClass<DRwInert>::is_write_only == false )
-               && ( DAccessContainerClass<DRwInert>::is_read_write
-                        == false ));
-    D_RW_CHECK(   ( DAccessContainerClass<DRwTagNoneBits>::is_read_only
-                        == false )
-               && ( DAccessContainerClass<DRwTagNoneBits>::is_write_only
-                        == false )
-               && ( DAccessContainerClass<DRwTagNoneBits>::is_read_write
-                        == false ));
+    D_RW_CHECK( ( DAccessContainerClass<DRwInert>::is_read_only  == false )  &&
+                ( DAccessContainerClass<DRwInert>::is_write_only == false )  &&
+                ( DAccessContainerClass<DRwInert>::is_read_write
+                      == false ) );
+    D_RW_CHECK( ( DAccessContainerClass<DRwTagNoneBits>::is_read_only
+                      == false )  &&
+                ( DAccessContainerClass<DRwTagNoneBits>::is_write_only
+                      == false )  &&
+                ( DAccessContainerClass<DRwTagNoneBits>::is_read_write
+                      == false ) );
 
     // mutually exclusive, over every carrier
-    D_RW_CHECK(   ( static_cast<int>(
-                        DAccessContainerClass<DRwVector>::is_read_only )
-                  + static_cast<int>(
-                        DAccessContainerClass<DRwVector>::is_write_only )
-                  + static_cast<int>(
-                        DAccessContainerClass<DRwVector>::is_read_write ) )
-               == 1);
-    D_RW_CHECK(   ( static_cast<int>(
-                        DAccessContainerClass<DRwObserver>::is_read_only )
-                  + static_cast<int>(
-                        DAccessContainerClass<DRwObserver>::is_write_only )
-                  + static_cast<int>(
-                        DAccessContainerClass<DRwObserver>::is_read_write ) )
-               == 1);
-    D_RW_CHECK(   ( static_cast<int>(
-                        DAccessContainerClass<DRwInert>::is_read_only )
-                  + static_cast<int>(
-                        DAccessContainerClass<DRwInert>::is_write_only )
-                  + static_cast<int>(
-                        DAccessContainerClass<DRwInert>::is_read_write ) )
-               == 0);
+    D_RW_CHECK(
+        ( static_cast<int>(DAccessContainerClass<DRwVector>::is_read_only)
+        + static_cast<int>(DAccessContainerClass<DRwVector>::is_write_only)
+        + static_cast<int>(DAccessContainerClass<DRwVector>::is_read_write) )
+     == 1);
+    D_RW_CHECK(
+        ( static_cast<int>(DAccessContainerClass<DRwObserver>::is_read_only)
+        + static_cast<int>(DAccessContainerClass<DRwObserver>::is_write_only)
+        + static_cast<int>(DAccessContainerClass<DRwObserver>::is_read_write) )
+     == 1);
+    D_RW_CHECK(
+        ( static_cast<int>(DAccessContainerClass<DRwInert>::is_read_only)
+        + static_cast<int>(DAccessContainerClass<DRwInert>::is_write_only)
+        + static_cast<int>(DAccessContainerClass<DRwInert>::is_read_write) )
+     == 0);
 
     // derived from kind
     D_RW_CHECK(DAccessContainerClass<DRwTagOverrides>::is_read_only
@@ -229,7 +229,8 @@ tests_access_container_class_agreement
   - the agreement holds on the carriers where the two SIGNALS disagree, which
     is where a mis-wiring would most easily hide
 */
-bool tests_access_container_class_agreement()
+bool
+tests_access_container_class_agreement()
 {
     bool ok = true;
 
@@ -295,7 +296,8 @@ tests_access_container_class_cv_ref
   - the spelling likewise
   - the volatile spellings in particular
 */
-bool tests_access_container_class_cv_ref()
+bool
+tests_access_container_class_cv_ref()
 {
     bool ok = true;
 
@@ -339,9 +341,9 @@ bool tests_access_container_class_cv_ref()
                    == DAccessContainerClass<DRwSink>::is_write_only);
 
     // the spelling
-    D_RW_CHECK(std::strcmp(
-                   DAccessContainerClass<const volatile DRwVector&>::kind_name,
-                   DAccessContainerClass<DRwVector>::kind_name) == 0);
+    D_RW_CHECK(
+        std::strcmp(DAccessContainerClass<const volatile DRwVector&>::kind_name,
+                    DAccessContainerClass<DRwVector>::kind_name) == 0);
 
     return ok;
 }

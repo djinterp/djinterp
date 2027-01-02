@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/modules/test/cpp/output/test_report_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.26
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -160,7 +160,7 @@ NS_TEST
 //   macro: the console rule's width, in columns.
 #ifndef D_TEST_REPORT_RULE_COLS
     #define D_TEST_REPORT_RULE_COLS 80
-#endif
+#endif  // D_TEST_REPORT_RULE_COLS
 
 // DTestPredicateFn
 //   type: a boolean unit test the builder runs: a predicate of no arguments,
@@ -187,7 +187,6 @@ public:
 
     // 1.1    Making and configuring
     //--------------------------------------------------------------------------
-
     /**
      * @brief Makes a builder with the framework's default options, the
      *        console on, and output to stdout, or to the options' ostream
@@ -488,7 +487,6 @@ public:
 
     // 1.2    Recording
     //--------------------------------------------------------------------------
-
     /**
      * @brief Opens a new module, prints its banner, and makes it the module
      *        later calls record into.
@@ -813,7 +811,6 @@ public:
 
     // 1.3    Finishing
     //--------------------------------------------------------------------------
-
     /**
      * @brief Prints each module's box of results, the summary across modules
      *        and the overall assessment, then writes the documents the
@@ -882,7 +879,6 @@ public:
 private:
     // 1.4    The console
     //--------------------------------------------------------------------------
-
     /**
      * @brief Prints the heavy banner that opens a module's section of the
      *        console.
@@ -1168,7 +1164,6 @@ private:
 
     // 1.5    The documents
     //--------------------------------------------------------------------------
-
     /**
      * @brief Writes the documents the options ask for, and names each on the
      *        console. The PDF is compiled only on the C++17 gate; below it
@@ -1429,7 +1424,7 @@ private:
          */
         bool write_item(
             const std::string&           _name,
-            const ::djinterp::byte_blob& _bytes
+            const ::djinterp::DByteBlob& _bytes
         ) override
         {
             const bool ok = m_disk.write_item(_name,
@@ -1463,7 +1458,7 @@ private:
      *         not written.
      *
      * Each document keeps its name (its last component alone) as its entry.
-     * It all happens in memory (byte_blob is std::string, and the facade
+     * It all happens in memory (DByteBlob is std::string, and the facade
      * builds the container as one), as the builder writes bytes as they are.
      * DDocumentBundle's add takes an explicit name, so this runner's naming
      * by pattern (module, index, title) survives; test_packaging.hpp's
@@ -1482,11 +1477,11 @@ private:
         // each document, under its name
         for (std::size_t i = 0; i < _docs.size(); ++i)
         {
-            const ::djinterp::byte_blob bytes = _docs[i].bytes;
+            const ::djinterp::DByteBlob bytes = _docs[i].bytes;
 
             bundle.add(m_base_name_of(_docs[i].name),
                        std::string(),
-                       [bytes]() -> ::djinterp::byte_blob
+                       [bytes]() -> ::djinterp::DByteBlob
                        {
                            return bytes;
                        });
@@ -1552,11 +1547,11 @@ private:
         // each document under its own path, which the sink writes as it is
         for (std::size_t i = 0; i < _docs.size(); ++i)
         {
-            const ::djinterp::byte_blob bytes = _docs[i].bytes;
+            const ::djinterp::DByteBlob bytes = _docs[i].bytes;
 
             bundle.add(_docs[i].name,
                        std::string(),
-                       [bytes]() -> ::djinterp::byte_blob
+                       [bytes]() -> ::djinterp::DByteBlob
                        {
                            return bytes;
                        });
@@ -1630,7 +1625,6 @@ private:
 
     // 1.6    Helpers
     //--------------------------------------------------------------------------
-
     /**
      * @brief Opens a default module when none is open, so run and unit work
      *        without a call to module first.
@@ -1680,7 +1674,10 @@ private:
      * @param[in] _status   the status.
      * @param[in] _not_run  whether the run stopped before the row.
      * @return [PASS], [FAIL] (failed or errored), [SKIP], [NOT RUN] for a
-     *         row the run stopped before, or [....] while pending.
+     *         row the run stopped before, or [....] while pending; [XFAIL],
+     *         [XPASS], [FLAKY], [QUARANTINED] and [UNRESOLVED] in a skip's
+     *         colour, as the C face paints them, an unexpected or a flaky
+     *         pass among them.
      */
     std::string m_status_symbol(
         DTestStatus _status,
@@ -1707,6 +1704,41 @@ private:
             case DTestStatus::skipped:
             {
                 return m_paint("[SKIP]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::xpass:
+            {
+                return m_paint("[XPASS]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::flaky:
+            {
+                return m_paint("[FLAKY]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::xfail:
+            {
+                return m_paint("[XFAIL]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::quarantined:
+            {
+                return m_paint("[QUARANTINED]",
+                               false,
+                               true);
+            }
+
+            case DTestStatus::unresolved:
+            {
+                return m_paint("[UNRESOLVED]",
                                false,
                                true);
             }

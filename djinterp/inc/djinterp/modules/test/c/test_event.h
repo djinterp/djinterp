@@ -139,7 +139,7 @@
 * path:      /inc/djinterp/modules/test/c/test_event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -677,7 +677,8 @@ struct dj_test_dispatch
 
     size_t                   fired;       // events accepted and dispatched
     size_t                   delivered;   // listener invocations
-    size_t                   rejected;    // events refused by the signature
+    size_t                   rejected;    // payloads refused: NULL, or a
+                                          // negative kind
     size_t                   consumed;    // fires halted by a listener
     int32_t                  last_kind;   // -1 when nothing has fired
     int32_t                  next_order;
@@ -977,7 +978,8 @@ d_test_dispatch_on(
  * @param[in,out] _dispatch  the table; its totals are updated.
  * @param[in]     _payload   the event.
  * @return D_TEST_DISPATCH_OK, or D_TEST_DISPATCH_INVALID when either argument
- *         is `NULL` or the payload's kind is negative.
+ *         is `NULL` or the payload's kind is negative; a table that refuses a
+ *         payload counts it in `rejected`.
  */
 enum dj_test_dispatch_result
 d_test_dispatch_fire(

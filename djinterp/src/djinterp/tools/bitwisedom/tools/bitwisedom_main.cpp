@@ -10,22 +10,21 @@
 * path:      /src/djinterp/tools/bitwisedom/tools/bitwisedom_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// djinterp
+#include "../../../../../inc/djinterp/env/env.h"  // D_ENV_LANG_*
 // bitwisedom
 #include "../../../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // run_cli
 
+#if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-/**
- * @brief Runs bitwisedom: everything is run_cli's.
- *
- * @param[in]     _argc  the argument count.
- * @param[in,out] _argv  the arguments.
- * @return its exit status.
- *
- * Everything is run_cli's: the arguments go to it, and its exit status is the
- * program's.
- */
+
+/*
+main
+  Everything is run_cli's: the arguments go to it, and its exit status is the
+program's.
+*/
 int
 main(
     int    _argc,
@@ -35,3 +34,6 @@ main(
     return bitwisedom::run_cli(_argc,
                                _argv);
 }
+
+
+#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER

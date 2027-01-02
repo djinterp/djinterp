@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/net/cpp/ftps/ftps.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -115,7 +115,7 @@ public:
      */
     explicit
     DClient(
-        const ftp::DOptions&          _options,
+        const ftp::DOptions& _options,
         const ::dj_tls_context* const _tls = NULL
     ) D_NOEXCEPT
     {

@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/tools/dawk/dnode.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -95,8 +95,9 @@ struct dj_node
 
     uint32_t  parent;
     uint32_t  first_child;
-    uint32_t  last_child;       // so an append is O(1), not a sibling walk
+    uint32_t  last_child;        // so an append is O(1), not a sibling walk
     uint32_t  next_sibling;
+    uint32_t  previous_sibling;  // so a look back is a step, not a walk
     uint32_t  index_in_parent;
 
     uint32_t  first_attribute;

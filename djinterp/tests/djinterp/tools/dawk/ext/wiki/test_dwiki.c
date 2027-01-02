@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/wiki/test_dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -975,7 +975,7 @@ d_tests_markdown(void)
         d_tests_count_is(wiki.problem_count,
                          0u,
                          "nothing odd");
-        d_tests_check( ( (!wiki.bom)  &&
+        d_tests_check( ( (!wiki.bom) &&
                          (!wiki.crlf) ),
                        "LF, no BOM");
         d_wiki_release(&wiki);
@@ -1023,7 +1023,7 @@ d_tests_markdown(void)
                      D_WIKI_MARKDOWN,
                      "CRLF with a BOM"))
     {
-        d_tests_check( ( (wiki.bom)  &&
+        d_tests_check( ( (wiki.bom) &&
                          (wiki.crlf) ),
                        "CRLF and a BOM are seen");
         d_tests_check( (wiki.heading_count == 1u) &&
@@ -1332,7 +1332,7 @@ d_tests_mediawiki_headings(void)
                        "== a ==\n== A ==\n== a_2 ==\n== b ==\n"
                        "== 0 ==\n== &nbsp; X &nbsp; ==\n",
                        D_WIKI_MEDIAWIKI,
-                       "anchors"))  &&
+                       "anchors")) &&
          (wiki.heading_count == 6u) )
     {
         d_tests_is(wiki.headings[1].anchor,
@@ -2980,7 +2980,7 @@ d_tests_sound_blocks(
         // within the text, in order
         if ( (block->start > block->end)   ||
              (block->end > _wiki->length)  ||
-             ( (at > 0u)                                     &&
+             ( (at > 0u) &&
                (block->start < _wiki->blocks[at - 1u].start) ) )
         {
             return "a block lies outside the text, or out of order";
@@ -3058,7 +3058,7 @@ d_tests_sound_headings(
              (heading->end > _wiki->length)                         ||
              (heading->level < 1u)                                  ||
              (heading->level > D_WIKI_MOST_LEVEL)                   ||
-             ( (at > 0u)                                         &&
+             ( (at > 0u) &&
                (heading->start < _wiki->headings[at - 1u].start) )  ||
              (!heading->title)                                      ||
              (!heading->anchor) )
@@ -3121,7 +3121,7 @@ d_tests_sound_links(
         // within the text, in order, with every text it has
         if ( (link->start > link->end)                        ||
              (link->end > _wiki->length)                      ||
-             ( (at > 0u)                                   &&
+             ( (at > 0u) &&
                (link->start < _wiki->links[at - 1u].start) )  ||
              (!link->target)                                  ||
              (!link->page)                                    ||
@@ -4130,7 +4130,7 @@ d_tests_json(
         const unsigned char c = (unsigned char)_text[at];
 
         // a quote and a backslash escaped
-        if ( (c == '"')  ||
+        if ( (c == '"') ||
              (c == '\\') )
         {
             putchar('\\');
@@ -4419,6 +4419,238 @@ d_tests_dump(
 // main
 //==============================================================================
 
+/**
+ * @brief Reads a page of a text, a piece said over and over, and a text after
+ *        it.
+ *
+ * @param[out] _wiki     receives the page; released by the caller.
+ * @param[out] _text     receives its text, which the page borrows; freed by
+ *                       the caller after it.
+ * @param[in]  _dialect  the page's dialect.
+ * @param[in]  _first    what the page begins with.
+ * @param[in]  _piece    the piece.
+ * @param[in]  _count    how often it is said.
+ * @param[in]  _last     what the page ends with.
+ * @return true when it was read; false otherwise, which is a failed check.
+ */
+static
+bool
+d_tests_read_long(
+    struct dj_wiki*        _wiki,
+    struct dj_wiki_buffer* _text,
+    enum dj_wiki_dialect   _dialect,
+    const char*            _first,
+    const char*            _piece,
+    size_t                 _count,
+    const char*            _last
+)
+{
+    char problem[128] = {0};
+
+    memset(_wiki,
+           0,
+           sizeof(*_wiki));
+    memset(_text,
+           0,
+           sizeof(*_text));
+    (void)d_wiki_buffer_add_text(_text,
+                                 _first);
+
+    for (size_t at = 0; at < _count; ++at)
+    {
+        (void)d_wiki_buffer_add_text(_text,
+                                     _piece);
+    }
+
+    (void)d_wiki_buffer_add_text(_text,
+                                 _last);
+
+    const bool read = ( (!_text->failed) &&
+                        (d_wiki_read(_wiki,
+                                     _text->text,
+                                     _text->length,
+                                     _dialect,
+                                     problem,
+                                     sizeof(problem))) );
+
+    d_tests_check(read,
+                  "a long page reads");
+
+    return read;
+}
+
+/*
+d_tests_long_pages
+  Pages with more of one thing than a page is likely to have.
+  Tests the following:
+  - what follows an <includeonly> that holds 1,000 comments is read from
+    where it ends
+  - 20,000 headings of one title are told apart as each dialect does it, and
+    each is its own section's
+  - 20,000 openings that nothing closes are text
+  - 20,000 uses of a definition lead where it does
+  - a destination has as many parentheses open as cmark-gfm allows, 32
+*/
+static
+void
+d_tests_long_pages(void)
+{
+    struct dj_wiki        wiki = {0};
+    struct dj_wiki_buffer text = { NULL, 0u, 0u, false };
+
+    puts("long pages");
+
+    // the record of the element moves as those within it are kept
+    if (d_tests_read_long(&wiki,
+                          &text,
+                          D_WIKI_MEDIAWIKI,
+                          "<includeonly>",
+                          "<!-- c -->",
+                          1000u,
+                          "</includeonly>[[After]] it"))
+    {
+        d_tests_count_is(wiki.link_count,
+                         1u,
+                         "includeonly: one link after it");
+        d_tests_count_is((wiki.link_count > 0u) ? wiki.links[0].start : 0u,
+                         text.length - strlen("[[After]] it"),
+                         "includeonly: and where it is");
+    }
+
+    d_wiki_release(&wiki);
+    d_wiki_buffer_free(&text);
+
+    static const struct
+    {
+        enum dj_wiki_dialect dialect;
+        const char*          piece;
+        const char*          second;
+        const char*          last;
+    }
+    same[2] =
+    {
+        { D_WIKI_MARKDOWN,  "## Fixed\n\n",     "fixed-1", "fixed-19999" },
+        { D_WIKI_MEDIAWIKI, "== Fixed ==\na\n", "Fixed_2", "Fixed_20000" }
+    };
+
+    // a changelog's headings, all of one title
+    for (size_t at = 0; at < 2u; ++at)
+    {
+        if ( (d_tests_read_long(&wiki,
+                                &text,
+                                same[at].dialect,
+                                "",
+                                same[at].piece,
+                                20000u,
+                                ""))         &&
+             (wiki.heading_count == 20000u)  &&
+             (wiki.section_count == 20001u) )
+        {
+            d_tests_is(wiki.headings[1].anchor,
+                       same[at].second,
+                       "one title: the second's anchor");
+            d_tests_is(wiki.headings[19999].anchor,
+                       same[at].last,
+                       "one title: the last's anchor");
+            d_tests_count_is(wiki.sections[19999].end,
+                             wiki.sections[20000].start,
+                             "one title: a section ends at the next");
+        }
+
+        d_wiki_release(&wiki);
+        d_wiki_buffer_free(&text);
+    }
+
+    static const struct
+    {
+        enum dj_wiki_dialect dialect;
+        const char*          piece;
+    }
+    open[7] =
+    {
+        { D_WIKI_MARKDOWN,  "<!-- " },
+        { D_WIKI_MARKDOWN,  "<?a " },
+        { D_WIKI_MARKDOWN,  "<![CDATA[a " },
+        { D_WIKI_MARKDOWN,  "[[a " },
+        { D_WIKI_MARKDOWN,  "[](" },
+        { D_WIKI_MEDIAWIKI, "<nowiki>a " },
+        { D_WIKI_MEDIAWIKI, "[[a|" }
+    };
+
+    for (size_t at = 0; at < 7u; ++at)
+    {
+        if (d_tests_read_long(&wiki,
+                              &text,
+                              open[at].dialect,
+                              "a ",
+                              open[at].piece,
+                              20000u,
+                              "\n"))
+        {
+            d_tests_count_is(wiki.link_count,
+                             0u,
+                             open[at].piece);
+        }
+
+        d_wiki_release(&wiki);
+        d_wiki_buffer_free(&text);
+    }
+
+    // one definition, and its uses
+    if (d_tests_read_long(&wiki,
+                          &text,
+                          D_WIKI_MARKDOWN,
+                          "[a]: https://example.org/\n[a]: other\n\n",
+                          "[A] ",
+                          20000u,
+                          "\n"))
+    {
+        d_tests_count_is(wiki.link_count,
+                         20002u,
+                         "definitions: two, and each use of the first");
+        d_tests_is(wiki.links[wiki.link_count - 1u].target,
+                   "https://example.org/",
+                   "definitions: the first is the one it names");
+    }
+
+    d_wiki_release(&wiki);
+    d_wiki_buffer_free(&text);
+
+    // as many parentheses as cmark-gfm allows, and one more
+    for (size_t open_count = 32u; open_count <= 33u; ++open_count)
+    {
+        char page[80] = {0};
+
+        memcpy(page,
+               "[a](",
+               4u);
+        memset(&page[4],
+               '(',
+               open_count);
+        memset(&page[4u + open_count],
+               ')',
+               open_count + 1u);
+
+        if (d_tests_read_long(&wiki,
+                              &text,
+                              D_WIKI_MARKDOWN,
+                              page,
+                              "",
+                              0u,
+                              "\n"))
+        {
+            d_tests_count_is(wiki.link_count,
+                             (open_count == 32u) ? 1u : 0u,
+                             "a destination's parentheses");
+        }
+
+        d_wiki_release(&wiki);
+        d_wiki_buffer_free(&text);
+    }
+
+    return;
+}
+
 /*
 main
   The unit checks; with --corpus every page under the directories, with
@@ -4512,6 +4744,7 @@ main(
     d_tests_writing_markdown();
     d_tests_writing_mediawiki();
     d_tests_toc();
+    d_tests_long_pages();
     d_tests_documents( (_argc > 1) ? _argv[1] : ".");
 
     printf("\n%d checks, %d failed\n",

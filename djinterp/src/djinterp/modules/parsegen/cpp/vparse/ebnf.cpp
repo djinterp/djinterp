@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/ebnf.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/ebnf.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -174,7 +174,6 @@ negate(
 //------------------------------------------------------------------------------
 // compiler: syntax tree -> PEG program
 //------------------------------------------------------------------------------
-
 // DItem
 //   struct: one instruction or label in the pre-assembly stream. Branch targets
 // are symbolic labels until assemble() resolves them to addresses.
@@ -211,6 +210,8 @@ struct DLabels
 {
     int m_n = 0;
 
+    // next
+    //   method: a label not yet given.
     int next()
     {
         return ++m_n;
@@ -249,8 +250,8 @@ void emit_label(
 // p, then a COMMIT into an unconditional FAIL.
 void emit(
     const DNodePtr&                   _n,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 );
 
@@ -259,8 +260,8 @@ void emit(
 // the last tried under a CHOICE, committed to the end on a match.
 void emit_choice(
     const DNodePtr&                   _n,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -302,8 +303,8 @@ void emit_choice(
 // it on a match.
 void emit_option(
     const DNodePtr&                   _kid,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -332,8 +333,8 @@ void emit_option(
 // COMMIT back to the top after each match.
 void emit_loop(
     const DNodePtr&                   _kid,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -365,8 +366,8 @@ void emit_loop(
 // COMMIT into an unconditional FAIL when it matches.
 void emit_not(
     const DNodePtr&                   _kid,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -397,10 +398,13 @@ void emit_not(
     return;
 }
 
+// emit
+//   function: appends the instructions that match _n, its alternatives and
+// loops by labels of _lab's, and its references by _rule's.
 void emit(
     const DNodePtr&                   _n,
-    std::vector<DItem>&                _out,
-    DLabels&                           _lab,
+    std::vector<DItem>&               _out,
+    DLabels&                          _lab,
     const std::map<std::string, int>& _rule
 )
 {
@@ -564,7 +568,6 @@ peg::DProgram assemble(
 //------------------------------------------------------------------------------
 // tokenizer and recursive-descent parser
 //------------------------------------------------------------------------------
-
 // token kinds
 enum class DTk
 {
@@ -579,7 +582,7 @@ enum class DTk
 //   struct: one lexical token.
 struct DToken
 {
-    DTk          m_kind;
+    DTk         m_kind;
     std::string m_text;
 };
 
@@ -652,7 +655,7 @@ std::string read_string(
             (_src[i] != quote) )
     {
         // an escaped character, as it is
-        if ( (_src[i] == '\\')  &&
+        if ( (_src[i] == '\\') &&
              ((i + 1) < n) )
         {
             body += _src[i + 1];
@@ -738,8 +741,8 @@ std::vector<DToken> tokenize(
 )
 {
     std::vector<DToken> out;
-    std::size_t        i = 0;
-    const std::size_t  n = _src.size();
+    std::size_t         i = 0;
+    const std::size_t   n = _src.size();
 
     auto id_start = [](char _c)
     {
@@ -823,7 +826,7 @@ std::vector<DToken> tokenize(
 struct DParser
 {
     std::vector<DToken> m_t;
-    std::size_t        m_i;
+    std::size_t         m_i;
 
     // DParser
     //   constructor: a parser at the start of _tokens.
@@ -834,9 +837,22 @@ struct DParser
           m_i(0)
     {}
 
-    const DToken& peek() const { return m_t[m_i]; }
-    DToken        next()       { return m_t[m_i++]; }
+    // peek
+    //   method: the token at the cursor.
+    const DToken& peek() const
+    {
+        return m_t[m_i];
+    }
 
+    // next
+    //   method: takes the token at the cursor.
+    DToken next()
+    {
+        return m_t[m_i++];
+    }
+
+    // is_pun
+    //   method: whether the token at the cursor is the punctuation _p.
     bool is_pun(
         const char* _p
     ) const
@@ -844,10 +860,13 @@ struct DParser
         return ( (peek().m_kind == DTk::pun) && (peek().m_text == _p) );
     }
 
+    // expect_pun
+    //   method: takes the punctuation _p, or throws.
     void expect_pun(
         const char* _p
     )
     {
+        // anything else is an error
         if (!is_pun(_p))
         {
             throw std::runtime_error(std::string("expected '") + _p + "'");
@@ -858,11 +877,14 @@ struct DParser
         return;
     }
 
+    // grammar
+    //   method: every rule, and the name of the first.
     std::pair<DRules, std::string> grammar()
     {
-        DRules       parsed;
+        DRules      parsed;
         std::string start;
 
+        // a rule at a time, to the end
         while (peek().m_kind != DTk::end)
         {
             std::pair<std::string, DNodePtr> r = rule();
@@ -879,28 +901,34 @@ struct DParser
         return { parsed, start };
     }
 
+    // rule
+    //   method: one rule, its name and its body.
     std::pair<std::string, DNodePtr> rule()
     {
+        // a rule opens with its name
         if (peek().m_kind != DTk::id)
         {
             throw std::runtime_error("expected a rule name");
         }
 
-        std::string name = next().m_text;
+        const std::string name = next().m_text;
 
         expect_pun("=");
 
-        DNodePtr body = expr();
+        const DNodePtr body = expr();
 
         expect_pun(";");
 
         return { name, body };
     }
 
+    // expr
+    //   method: one alternative, or a choice of several.
     DNodePtr expr()
     {
         std::vector<DNodePtr> alts{ sequence() };
 
+        // each further alternative
         while (is_pun("|"))
         {
             next();
@@ -910,10 +938,13 @@ struct DParser
         return (alts.size() == 1) ? alts[0] : choice(alts);
     }
 
+    // sequence
+    //   method: what is matched in turn, up to the alternative's end.
     DNodePtr sequence()
     {
         std::vector<DNodePtr> items;
 
+        // each item of the alternative
         while (!( (peek().m_kind == DTk::end)  ||
                   is_pun("|")                  ||
                   is_pun(";")                  ||
@@ -931,11 +962,16 @@ struct DParser
         return (items.size() == 1) ? items[0] : seq(items);
     }
 
+    // postfix
+    //   method: a primary, and the repetitions written after it.
     DNodePtr postfix()
     {
         DNodePtr n = primary();
 
-        while (is_pun("?") || is_pun("*") || is_pun("+"))
+        // each repetition wraps what comes before it
+        while ( (is_pun("?"))  ||
+                (is_pun("*"))  ||
+                (is_pun("+")) )
         {
             const std::string p = next().m_text;
 
@@ -947,20 +983,51 @@ struct DParser
         return n;
     }
 
+    // primary
+    //   method: a string, a set, any character, a rule's name, or an
+    // expression in parentheses.
     DNodePtr primary()
     {
         const DToken tok = peek();
 
-        if (tok.m_kind == DTk::str) { next(); return lit(tok.m_text); }
-        if (tok.m_kind == DTk::set) { next(); return set(tok.m_text); }
-        if (is_pun("."))         { next(); return any(); }
-        if (tok.m_kind == DTk::id)  { next(); return ref(tok.m_text); }
+        // a string
+        if (tok.m_kind == DTk::str)
+        {
+            next();
 
+            return lit(tok.m_text);
+        }
+
+        // a set
+        if (tok.m_kind == DTk::set)
+        {
+            next();
+
+            return set(tok.m_text);
+        }
+
+        // any character
+        if (is_pun("."))
+        {
+            next();
+
+            return any();
+        }
+
+        // a rule's name
+        if (tok.m_kind == DTk::id)
+        {
+            next();
+
+            return ref(tok.m_text);
+        }
+
+        // an expression in parentheses
         if (is_pun("("))
         {
             next();
 
-            DNodePtr inner = expr();
+            const DNodePtr inner = expr();
 
             expect_pun(")");
 
@@ -1048,7 +1115,7 @@ Return:
   The program, or an empty one on failure. Never throws.
 */
 peg::DProgram compile(
-    const DRules&       _rules,
+    const DRules&      _rules,
     const std::string& _start,
     bool*              _ok,
     std::string*       _error
@@ -1061,7 +1128,7 @@ peg::DProgram compile(
 
     try
     {
-        DLabels                     lab;
+        DLabels                    lab;
         std::map<std::string, int> rule;
 
         // a repeated name would make every reference to it ambiguous

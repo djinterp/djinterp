@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/util/output/output_packaging.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -77,10 +77,10 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"               // framework root
+#include "../../djinterp.h"  // framework root
 #include "../../dstring.h"                // dj_string
 #include "../../../config/c/util/output/cfg_output_packaging.h"  // D_INTERNAL_OUTPUT_*
-#include "../archive/archive_common.h"    // dj_format_id, dj_archive_options
+#include "../archive/archive_common.h"  // dj_format_id, dj_archive_options
 #include "../compress/compress_common.h"  // dj_codec_id, dj_compress_options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
@@ -97,7 +97,7 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // dj_pack_mode
 //   enum: what a document becomes on its way to the sink. Values are
-// pack_mode's, and D_CFG_OUTPUT_PACK's.
+// DPackMode's, and D_CFG_OUTPUT_PACK's.
 enum dj_pack_mode
 {
     D_PACK_MODE_NONE     = 0,

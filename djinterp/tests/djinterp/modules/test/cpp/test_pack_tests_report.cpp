@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_pack_tests_report.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -36,7 +36,7 @@ bool tests_report_none()
     dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, dt::DTestOutputPack::none);
 
-    dj::byte_blob report = "THE-REPORT", out = "stale";
+    dj::DByteBlob report = "THE-REPORT", out = "stale";
     dj::DPackStatus s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_ok)   && ok;
@@ -55,7 +55,7 @@ bool tests_report_clears_out()
     dt::DTestOptionSet o = dt::default_test_options();
     tp_set_pack(o, static_cast<dt::DTestOutputPack>(99));   // no matching case
 
-    dj::byte_blob report = "R", out = "PRIOR-JUNK";
+    dj::DByteBlob report = "R", out = "PRIOR-JUNK";
     dj::DPackStatus s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_invalid_argument) && ok;
@@ -78,7 +78,7 @@ bool tests_report_compress()
     dj::DCompressOptions co; co.level = 9;
     tp_set_compress_opts(o, co);
 
-    dj::byte_blob report = "RPT", out;
+    dj::DByteBlob report = "RPT", out;
     dj::DPackStatus s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_ok)          && ok;
@@ -102,7 +102,7 @@ bool tests_report_archive()
     tp_set_output_path(o, "out/r.zip");
     tp_set_document(o, dt::test_doc_type::html);
 
-    dj::byte_blob report = "RPT", out;
+    dj::DByteBlob report = "RPT", out;
     dj::DPackStatus s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_ok)        && ok;
@@ -126,7 +126,7 @@ bool tests_report_archive_name_variants()
     tp_set_output_path(o, "logs/run.tar.gz");
     tp_set_document(o, dt::test_doc_type::pdf);
 
-    dj::byte_blob report = "RPT", out;
+    dj::DByteBlob report = "RPT", out;
     dj::DPackStatus s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_ok)       && ok;
@@ -148,7 +148,7 @@ bool tests_report_compress_failure()
     tp_set_pack(o, dt::DTestOutputPack::compress);
     tp_set_compressor(o, dt::DTestCompressor::gzip);
 
-    dj::byte_blob report = "RPT", out = "stale";
+    dj::DByteBlob report = "RPT", out = "stale";
     dj::DPackStatus s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_unavailable) && ok;
@@ -173,7 +173,7 @@ bool tests_report_archive_failure()
     tp_set_output_path(o, "out/r.zip");
     tp_set_document(o, dt::test_doc_type::text);
 
-    dj::byte_blob report = "RPT", out = "stale";
+    dj::DByteBlob report = "RPT", out = "stale";
     dj::DPackStatus s = dt::pack_report(o, report, out);
 
     ok = D_TP_CHECK(s == dj::status_unavailable) && ok;

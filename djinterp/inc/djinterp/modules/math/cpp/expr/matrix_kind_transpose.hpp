@@ -17,15 +17,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the language
-* is (S237).
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) all of it but expr_transpose's declaration is the language's own
+* source's alone. It compiles from C++11, as the language is (S237).
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_transpose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -38,6 +39,7 @@ TABLE OF CONTENTS
          2.  expr_transpose_value
          3.  expr_matrix_each
              expr_matrix_complex_of
+         4.  expr_transpose, defined
     4.  Blocks
          1.  expr_matrix_beside
              expr_matrix_stacked
@@ -51,30 +53,14 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// std
-#include <cstddef>  // std::size_t
-#include <iomanip>  // std::setprecision
-#include <limits>   // std::numeric_limits
-#include <locale>   // std::locale
-#include <memory>   // std::unique_ptr
-#include <new>      // std::bad_alloc
-#include <sstream>  // std::ostringstream
-#include <string>   // std::string, std::to_string
-#include <vector>   // std::vector
 // djinterp
-// d_complex_matrix_determinant,
-#include "../../c/linear_algebra/complex_matrix/complex_matrix.h"
-                                                // _inverse, _solve
-#include "../../c/number/value.h"               // dj_math_boxed_kind,
-                                                // d_math_value_cmp
-#include "../linear_algebra/linalg_common.hpp"  // linalg_kernel
-#include "../math_common.hpp"                   // NS_MATH
-#include "../value.hpp"                         // value
-#include "./complex_kind.hpp"                   // expr_is_complex, expr_conj
-#include "./expr_common.hpp"                    // expr_result
-#include "./quaternion_kind.hpp"                // the quaternion kind, its
-                                                // operands
-#include "./matrix_kind_arithmetic.hpp"         // the part before it
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "../value.hpp"                      // value
+#include "./expr_common.hpp"                 // expr_result
+#include "./matrix_kind_storage.hpp"         // the part before it
+
 
 NS_DJINTERP
 NS_MATH
@@ -97,24 +83,41 @@ NS_MATH
  *         number or a quaternion its conjugate, and of an error the error:
  *         expr_transpose_value.)
  */
-D_NODISCARD inline expr_result<value>
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_transpose(
     const value& _value,
     bool         _conjugate = true
-)
-{
-    // no matrix
-    if (!expr_is_matrix(_value))
-    {
-        return err<value, expr_error>(
-            expr_error(expr_status::bad_shape,
-                       expr_no_offset,
-                       "expr_transpose: the value is no matrix"));
-    }
+);
 
-    return ok<value, expr_error>(internal::expr_matrix_transposed(_value,
-                                                                  _conjugate));
-}
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cstddef>  // std::size_t
+#include <iomanip>  // std::setprecision
+#include <limits>   // std::numeric_limits
+#include <locale>   // std::locale
+#include <memory>   // std::unique_ptr
+#include <new>      // std::bad_alloc
+#include <sstream>  // std::ostringstream
+#include <string>   // std::string, std::to_string
+#include <vector>   // std::vector
+// djinterp
+// d_complex_matrix_determinant,
+#include "../../c/linear_algebra/complex_matrix/complex_matrix.h"
+                                                // _inverse, _solve
+#include "../../c/number/value.h"               // dj_math_boxed_kind,
+                                                // d_math_value_cmp
+#include "../linear_algebra/linalg_common.hpp"  // linalg_kernel
+#include "./complex_kind.hpp"                   // expr_is_complex, expr_conj
+#include "./quaternion_kind.hpp"                // the quaternion kind, its
+                                                // operands
+#include "./matrix_kind_arithmetic.hpp"         // the part before it
+
+NS_DJINTERP
+NS_MATH
 
 NS_INTERNAL
 
@@ -243,6 +246,28 @@ NS_INTERNAL
     }
 
 NS_END  // internal
+
+// 3.3.4
+// expr_transpose, defined
+//   function: 3.3.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_transpose(
+    const value& _value,
+    bool         _conjugate
+)
+{
+    // no matrix
+    if (!expr_is_matrix(_value))
+    {
+        return err<value, expr_error>(
+            expr_error(expr_status::bad_shape,
+                       expr_no_offset,
+                       "expr_transpose: the value is no matrix"));
+    }
+
+    return ok<value, expr_error>(internal::expr_matrix_transposed(_value,
+                                                                  _conjugate));
+}
 
 // 3.4    Blocks
 //------------------------------------------------------------------------------
@@ -428,6 +453,8 @@ NS_END  // internal
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

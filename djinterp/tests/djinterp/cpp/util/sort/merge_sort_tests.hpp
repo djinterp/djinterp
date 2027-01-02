@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -275,7 +275,7 @@ merge_sort_keyed(
 }
 
 // merge_sort_keyed_ordered_ascending
-//   helper: merge_sort_ordered with sort_order::ascending.
+//   helper: merge_sort_ordered with DSortOrder::ascending.
 inline
 void
 merge_sort_keyed_ordered_ascending(
@@ -286,7 +286,7 @@ merge_sort_keyed_ordered_ascending(
     merge_sort_ordered(_first,
                        _last,
                        keyed_value_less(),
-                       sort_order::ascending);
+                       DSortOrder::ascending);
 
     return;
 }
@@ -371,7 +371,8 @@ tests_merge_sort_entry_pointer_iterators();
 // merge_sort_traits_block
 //   provider: the "traits" block of merge_sort_spec.
 inline
-dt::DBlockSpec merge_sort_traits_block()
+dt::DBlockSpec
+merge_sort_traits_block()
 {
     return dt::DBlockSpec
     {
@@ -395,7 +396,8 @@ dt::DBlockSpec merge_sort_traits_block()
 // merge_sort_merge_block
 //   provider: the "merge" block of merge_sort_spec.
 inline
-dt::DBlockSpec merge_sort_merge_block()
+dt::DBlockSpec
+merge_sort_merge_block()
 {
     return dt::DBlockSpec
     {
@@ -434,7 +436,8 @@ dt::DBlockSpec merge_sort_merge_block()
 // merge_sort_pass_block
 //   provider: the "pass" block of merge_sort_spec.
 inline
-dt::DBlockSpec merge_sort_pass_block()
+dt::DBlockSpec
+merge_sort_pass_block()
 {
     return dt::DBlockSpec
     {
@@ -468,7 +471,8 @@ dt::DBlockSpec merge_sort_pass_block()
 // merge_sort_buffered_block
 //   provider: the "buffered" block of merge_sort_spec.
 inline
-dt::DBlockSpec merge_sort_buffered_block()
+dt::DBlockSpec
+merge_sort_buffered_block()
 {
     return dt::DBlockSpec
     {
@@ -507,7 +511,8 @@ dt::DBlockSpec merge_sort_buffered_block()
 // merge_sort_entry_block
 //   provider: the "entry" block of merge_sort_spec.
 inline
-dt::DBlockSpec merge_sort_entry_block()
+dt::DBlockSpec
+merge_sort_entry_block()
 {
     return dt::DBlockSpec
     {
@@ -547,7 +552,8 @@ dt::DBlockSpec merge_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // merge_sort_tests_runner.cpp.
 inline
-dt::DModuleSpec merge_sort_spec()
+dt::DModuleSpec
+merge_sort_spec()
 {
     return dt::DModuleSpec
     {

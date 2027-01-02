@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/tools/cli/cli_operand.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -50,11 +50,12 @@ TABLE OF CONTENTS
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../cpp/djinterp.hpp"                     // framework root
+#include "../../cpp/djinterp.hpp"  // framework root
 #include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DCString,
                                                                   // DStatus
-#include "./c/cli_operand.h"                          // the C call
-#include "./cli_program.hpp"                          // DProgram
+// djinterp [cli]
+#include "./c/cli_operand.h"  // the C call
+#include "./cli_program.hpp"  // DProgram
 
 
 namespace djinterp

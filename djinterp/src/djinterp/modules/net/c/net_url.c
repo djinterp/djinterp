@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/net_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -300,10 +300,10 @@ d_internal_url_is_ipv6(
         {
             return ( ( (compressed) ? (groups <= 5u)
                                     : (groups == 6u) ) &&
-                     (d_internal_url_is_ipv4(d_internal_url_view(
-                                                 _text,
-                                                 start,
-                                                 _text.length))) );
+                     (d_internal_url_is_ipv4(
+                          d_internal_url_view(_text,
+                                              start,
+                                              _text.length))) );
         }
 
         groups += 1u;
@@ -405,14 +405,14 @@ d_internal_url_literal_kind(
                          (d_internal_url_is_ipv6(d_internal_url_view(_inner,
                                                                      0u,
                                                                      zone)))  &&
-                         (d_internal_url_scan(d_internal_url_view(
-                                                  _inner,
+                         (d_internal_url_scan(
+                              d_internal_url_view(_inner,
                                                   zone + 3u,
                                                   _inner.length),
-                                              0u,
-                                              d_internal_url_allows_zone,
-                                              D_NET_URL_ERROR_IP_LITERAL,
-                                              &unused) == D_NET_URL_OK) );
+                              0u,
+                              d_internal_url_allows_zone,
+                              D_NET_URL_ERROR_IP_LITERAL,
+                              &unused) == D_NET_URL_OK) );
 
     return (zoned) ? D_NET_URL_HOST_IPV6
                    : D_NET_URL_HOST_NONE;

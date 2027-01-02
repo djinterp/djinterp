@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -1441,7 +1441,8 @@ d_internal_desc_gen_ways(
  *        reads: "fuse" FORM WORDS, a contraction ("au", "à le"); "elision"
  *        FORM WORD, the form a word takes before a vowel ("l'", "le");
  *        "enclitic" WORD ..., written onto the word before; "vowels" LETTER
- *        ..., what a word elides before besides a e i o u y.
+ *        ..., what a word elides before besides a e i o u y; "link" TEXT WORD
+ *        ..., a hyphen between a vowel and one of the words ("-t-", "il").
  *
  * @param[in,out] _gen    the run.
  * @param[in]     _texts  the line's words, the key's first.
@@ -1476,6 +1477,9 @@ d_internal_desc_gen_orthography(
                                    : (strcmp(key,
                                              "vowels") == 0)
                                                ? &_lang->vowels
+                                   : (strcmp(key,
+                                             "link") == 0)
+                                               ? &_lang->links
                                                : NULL;
     size_t                    i    = 0u;
 
@@ -1501,7 +1505,21 @@ d_internal_desc_gen_orthography(
                                "%s: %s",
                                _where,
                                pair ? "fuse or elision \"FORM\" \"WORDS\""
-                                    : "enclitic or vowels WORD ...");
+                                    : "enclitic, vowels or link WORD ...");
+    }
+
+    // a link: a hyphen and more, and a word it joins
+    if ( (into == &_lang->links) &&
+         ( (_texts->count < 3u)             ||
+           (d_desc_gen_str(_texts,
+                           1u)[0] != '-')   ||
+           (d_desc_gen_str(_texts,
+                           1u)[1] == '\0')  ||
+           (_lang->links.count > 0u) ) )
+    {
+        return d_desc_gen_fail(_gen,
+                               "%s: link \"-TEXT\" WORD ..., once",
+                               _where);
     }
 
     // each word, in order
@@ -1517,6 +1535,86 @@ d_internal_desc_gen_orthography(
                                    key);
         }
 
+        // no memory: said
+        if (d_desc_gen_push_str(_gen,
+                                into,
+                                d_desc_gen_str(_texts,
+                                               i)) != 0)
+        {
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Reads an invert line, of a question that puts its subject's pronoun
+ *        after its verb and a hyphen (DS193 A): "invert before" WORD ..., the
+ *        words that stay before the verb; "invert form" FORM WORD PRONOUN,
+ *        what a verb's word is written before a pronoun put so; or "invert
+ *        never" FEATURES, once, a verb's form no pronoun is put after.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _texts  the line's words, the key's first.
+ * @param[in]     _where  the line's place, for a fault.
+ * @param[in,out] _lang   the language.
+ * @return 0, -1 said, or 1 for another key.
+ */
+static
+int
+d_internal_desc_gen_invert(
+    struct dj_desc_gen*             _gen,
+    const struct dj_desc_gen_array* _texts,
+    const char*                     _where,
+    struct dj_desc_gen_lang*        _lang
+)
+{
+    const char* const         what   = d_desc_gen_str(_texts,
+                                                      1u);
+    const int                 before = (strcmp(what,
+                                               "before") == 0);
+    const int                 form   = (strcmp(what,
+                                               "form") == 0);
+    struct dj_desc_gen_array* into   = before ? &_lang->before
+                                              : &_lang->turned;
+    size_t                    i      = 0u;
+
+    // another key
+    if (strcmp(d_desc_gen_str(_texts,
+                              0u),
+               "invert") != 0)
+    {
+        return 1;
+    }
+
+    // the form no pronoun is put after
+    if ( (strcmp(what,
+                 "never") == 0)  &&
+         (_texts->count == 3u)   &&
+         (_lang->never == NULL) )
+    {
+        _lang->never = d_desc_gen_str(_texts,
+                                      2u);
+
+        return 0;
+    }
+
+    // words, or a form, its word and its pronoun
+    if ( (!( before &&
+             (_texts->count > 2u) )) &&
+         (!( form &&
+             (_texts->count == 5u) )) )
+    {
+        return d_desc_gen_fail(_gen,
+                               "%s: invert before WORD ..., form FORM WORD "
+                               "PRONOUN, or never FEATURES, once",
+                               _where);
+    }
+
+    // each word, in order
+    for (i = 2u; i < _texts->count; ++i)
+    {
         // no memory: said
         if (d_desc_gen_push_str(_gen,
                                 into,
@@ -2228,7 +2326,18 @@ d_internal_desc_gen_language_line(
                                            _lang);
 
     // read as the orthography's (ordinals, fuse, elision, enclitic,
-    // vowels), or refused
+    // vowels, link), or refused
+    if (held != 1)
+    {
+        return held;
+    }
+
+    held = d_internal_desc_gen_invert(_gen,
+                                      &texts,
+                                      _where,
+                                      _lang);
+
+    // read as an inversion's, or refused
     if (held != 1)
     {
         return held;
@@ -2325,6 +2434,12 @@ d_internal_desc_gen_lang_init(
     d_desc_gen_array_init(&_lang->enclitics,
                           sizeof(const char*));
     d_desc_gen_array_init(&_lang->vowels,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&_lang->links,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&_lang->before,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&_lang->turned,
                           sizeof(const char*));
     d_desc_gen_array_init(&_lang->variants,
                           sizeof(struct dj_desc_gen_variant));

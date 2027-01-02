@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/c/desc/desc_core_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./desc_core_contracts_tests.h"  // corresponding header
 
@@ -30,10 +30,10 @@
 #include <stddef.h>  // NULL, size_t
 #include <string.h>  // memcmp, memset, strcmp, strlen, strstr
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc_facts.h"     // tested
-#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // tested
-#include "../../../../inc/djinterp/c/desc/desc_options.h"   // the djin
-#include "../../../../inc/djinterp/c/desc/desc_units.h"     // tested
+#include "../../../../inc/djinterp/c/desc/desc_facts.h"       // tested
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"    // tested
+#include "../../../../inc/djinterp/c/desc/desc_options.h"     // the djin
+#include "../../../../inc/djinterp/c/desc/desc_units.h"       // tested
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -257,6 +257,35 @@ d_internal_dcc_enter(
 }
 
 /**
+ * @brief The recording machine's enter_list: the list's key and depth.
+ *
+ * @param[in,out] _context  the record.
+ * @param[in]     _key      the list's key.
+ * @param[in]     _label    its label, unused.
+ * @param[in]     _depth    its depth.
+ * @return the verdict.
+ */
+static
+int
+d_internal_dcc_enter_list(
+    void*       _context,
+    const char* _key,
+    const char* _label,
+    uint32_t    _depth
+)
+{
+    struct dj_tests_dcc_rec* const rec = (struct dj_tests_dcc_rec*)_context;
+
+    (void)_label;
+    d_internal_dcc_note_op(rec,
+                           'I',
+                           _key,
+                           _depth);
+
+    return d_internal_dcc_verdict(rec);
+}
+
+/**
  * @brief The recording machine's leave: the depth returned to.
  *
  * @param[in,out] _context  the record.
@@ -339,12 +368,13 @@ static const struct dj_desc_machine dj_internal_dcc_machine =
     d_internal_dcc_enter,
     d_internal_dcc_leave,
     d_internal_dcc_text,
-    d_internal_dcc_end
+    d_internal_dcc_end,
+    d_internal_dcc_enter_list
 };
 
 // dj_internal_dcc_no_text
 //   variable: the recording machine without a text operation, so text
-// arrives as a fact.
+// arrives as a fact, and without a list's, so a list opens as a level.
 static const struct dj_desc_machine dj_internal_dcc_no_text =
 {
     d_internal_dcc_begin,
@@ -352,13 +382,15 @@ static const struct dj_desc_machine dj_internal_dcc_no_text =
     d_internal_dcc_enter,
     d_internal_dcc_leave,
     NULL,
-    d_internal_dcc_end
+    d_internal_dcc_end,
+    NULL
 };
 
 // dj_internal_dcc_no_ops
 //   variable: a machine with no operations at all.
 static const struct dj_desc_machine dj_internal_dcc_no_ops =
 {
+    NULL,
     NULL,
     NULL,
     NULL,
@@ -963,7 +995,7 @@ d_tests_dcc_emit(
     D_TEST_CHECK(_suite,
                  ( (d_desc_text(&sink,
                                 "hi",
-                                2u) == 0)          &&
+                                2u) == 0) &&
                    (strcmp(rec.log, "Thi ") == 0) ));
 
     // words with no text operation: one fact, "text"
@@ -1110,6 +1142,97 @@ d_tests_dcc_nest(
 }
 
 /*
+d_tests_dcc_list
+  desc_facts.h 3.3: opening a list.
+  Tests the following:
+  - a list opens with the machine's enter_list, told its key and depth, and
+    leave closes it; with enter, where the machine has no enter_list; and
+    with no call, where it has neither, or there is no machine
+  - it is refused as a level is: contents unwanted, or the sink's limit;
+    and a machine that says stop stops the sink
+*/
+static
+void
+d_tests_dcc_list(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_tests_dcc_rec rec;
+    struct dj_desc_sink     sink;
+
+    (void)d_test_suite_test(_suite,
+                            "a list");
+    (void)d_test_suite_describe(_suite,
+                                "enter_list, desc_facts.h 3.3");
+
+    d_desc_sink_init(&sink,
+                     &dj_internal_dcc_machine,
+                     d_internal_dcc_rec_init(&rec,
+                                             0u));
+    sink.max_depth = 2u;
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      "the a") == 1)  &&
+                   (d_desc_enter_list(&sink,
+                                      "b",
+                                      NULL) == 1)     &&
+                   (d_desc_enter_list(&sink,
+                                      "c",
+                                      NULL) == 0)     &&
+                   (sink.depth == 2u) ));
+    d_desc_leave(&sink);
+    d_desc_leave(&sink);
+    D_TEST_CHECK(_suite,
+                 ( (sink.depth == 0u) &&
+                   (strcmp(rec.log, "I:a@0 I:b@1 L@1 L@0 ") == 0) ));
+
+    // contents unwanted: refused, with no call
+    sink.layers = D_DESC_LAYERS_ALL &
+                  ~((uint32_t)1u << (uint32_t)D_DESC_LAYER_CONTENTS);
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      NULL) == 0) &&
+                   (rec.ops == 4u) ));
+
+    // no enter_list: enter
+    d_desc_sink_init(&sink,
+                     &dj_internal_dcc_no_text,
+                     d_internal_dcc_rec_init(&rec,
+                                             0u));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      NULL) == 1) &&
+                   (strcmp(rec.log, "E:a@0 ") == 0) ));
+
+    // neither operation: open, with no call
+    d_desc_sink_init(&sink,
+                     &dj_internal_dcc_no_ops,
+                     NULL);
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      NULL) == 1) &&
+                   (sink.depth == 1u) ));
+
+    // a machine that says stop
+    d_desc_sink_init(&sink,
+                     &dj_internal_dcc_machine,
+                     d_internal_dcc_rec_init(&rec,
+                                             1u));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_enter_list(&sink,
+                                      "a",
+                                      NULL) == 0)  &&
+                   (sink.depth == 0u)              &&
+                   (sink.stopped == 1u) ));
+
+    return;
+}
+
+/*
 d_tests_dcc_run
   desc_facts.h 3.4: running a describer.
   Tests the following:
@@ -1144,7 +1267,7 @@ d_tests_dcc_run(
     D_TEST_CHECK(_suite,
                  ( (d_desc_run(&sink,
                                d_internal_dcc_nest,
-                               &levels) == 0)  &&
+                               &levels) == 0) &&
                    (strcmp(rec.log,
                            "B F:k@0 E:in@0 F:k@1 E:in@1 F:leaf@2 L@1 L@0 Z ")
                     == 0) ));
@@ -1424,6 +1547,125 @@ d_tests_dcc_json_machine(
 }
 
 /*
+d_tests_dcc_pieces
+  desc_machines.h 2-3: a text whose pieces cut its characters.
+  Tests the following:
+  - the JSON machine and the line write a character cut between two pieces,
+    or among three, whole: two bytes cut one and one, four cut one and
+    three, three and one, and one, one and two; under
+    D_DESC_JSON_UTF8_REFUSE the stream stays well
+  - a character the text never finishes is written as it is when the text
+    closes: one U+FFFD under D_DESC_JSON_UTF8_REPLACE, a failed stream
+    under D_DESC_JSON_UTF8_REFUSE
+*/
+static
+void
+d_tests_dcc_pieces(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "pieces that cut characters");
+#if ( D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)  &&                             \
+      D_DESC_MACHINE_BUILT(D_DESC_FORMAT_TEXT)  &&                             \
+      (D_CFG_DESC_TEXT) )
+    static const char* const two[]   = { "caf", "\xC3", "\xA9!", NULL };
+    static const char* const four[]  = { "a\xF0", "\x9F\x98\x80" "b",
+                                         "\xF0\x9F\x98", "\x80", NULL };
+    static const char* const three[] = { "\xE2", "\x82", "\xAC", NULL };
+    static const char* const never[] = { "ab\xE2\x82", NULL };
+    struct dj_tests_dcc_out   out;
+    struct dj_desc_json_state json;
+    struct dj_desc_text_state line;
+    struct dj_desc_sink       sink;
+    int                       well = 0;
+
+    (void)d_test_suite_describe(_suite,
+                                "the JSON machine's and the line's carry");
+
+    // two bytes, cut one and one
+    d_desc_json_init(&json,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_JSON_UTF8_REFUSE);
+    d_desc_sink_init(&sink,
+                     d_desc_json_machine(),
+                     &json);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          two);
+    well = d_ostream_is_ok(&out.os);
+    D_TEST_CHECK(_suite,
+                 ( (well != 0) &&
+                   (strcmp(d_internal_dcc_out_text(&out),
+                           "{\"text\":\"caf\xC3\xA9!\"}") == 0) ));
+
+    // four bytes, cut one and three, then three and one
+    d_desc_json_init(&json,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_JSON_UTF8_REFUSE);
+    d_desc_sink_init(&sink,
+                     d_desc_json_machine(),
+                     &json);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          four);
+    well = d_ostream_is_ok(&out.os);
+    D_TEST_CHECK(_suite,
+                 ( (well != 0) &&
+                   (strcmp(d_internal_dcc_out_text(&out),
+                           "{\"text\":\"a\xF0\x9F\x98\x80"
+                           "b\xF0\x9F\x98\x80\"}") == 0) ));
+
+    // three bytes among three pieces, on one line
+    d_desc_text_init(&line,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_TEXT_LINE,
+                     0u);
+    d_desc_sink_init(&sink,
+                     d_desc_text_machine(),
+                     &line);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          three);
+    D_TEST_CHECK(_suite,
+                 strstr(d_internal_dcc_out_text(&out),
+                        "\"\xE2\x82\xAC\"") != NULL);
+
+    // never finished: one replacement, or a refusal
+    d_desc_json_init(&json,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_JSON_UTF8_REPLACE);
+    d_desc_sink_init(&sink,
+                     d_desc_json_machine(),
+                     &json);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          never);
+    D_TEST_CHECK(_suite,
+                 strcmp(d_internal_dcc_out_text(&out),
+                        "{\"text\":\"ab\xEF\xBF\xBD\"}") == 0);
+    d_desc_json_init(&json,
+                     d_internal_dcc_out_init(&out),
+                     D_DESC_JSON_UTF8_REFUSE);
+    d_desc_sink_init(&sink,
+                     d_desc_json_machine(),
+                     &json);
+    (void)d_desc_run_text(&sink,
+                          d_internal_dcc_pieces,
+                          never);
+    well = d_ostream_is_ok(&out.os);
+    (void)d_internal_dcc_out_text(&out);
+    D_TEST_CHECK(_suite,
+                 well == 0);
+#else
+    (void)d_test_suite_skip(_suite,
+                            "the JSON and text machines' text is not built");
+#endif
+
+    return;
+}
+
+/*
 d_tests_dcc_collect
   desc_machines.h 4: collecting, and replaying.
   Tests the following:
@@ -1570,7 +1812,7 @@ d_tests_dcc_output(
                                        os,
                                        NULL,
                                        D_DESC_FORMAT_TEXT,
-                                       0u) == -1)          &&
+                                       0u) == -1) &&
                    (d_desc_output_init(&output,
                                        NULL,
                                        NULL,
@@ -2069,9 +2311,11 @@ d_tests_desc_core_contracts(
     d_tests_dcc_sink(_suite);
     d_tests_dcc_emit(_suite);
     d_tests_dcc_nest(_suite);
+    d_tests_dcc_list(_suite);
     d_tests_dcc_run(_suite);
     d_tests_dcc_text_machine(_suite);
     d_tests_dcc_json_machine(_suite);
+    d_tests_dcc_pieces(_suite);
     d_tests_dcc_collect(_suite);
     d_tests_dcc_output(_suite);
     d_tests_dcc_write(_suite);

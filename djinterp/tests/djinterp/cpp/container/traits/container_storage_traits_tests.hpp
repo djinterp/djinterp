@@ -7,11 +7,11 @@
 * here; the runner (in the config tree) calls them.  Every test function is flat
 * in djinterp::testing and returns true on success.
 *
-*   MECHANISM.  The storage traits are compile-time facts, so each check compares
-* a constant trait reading against its expected result.  A failing check prints
-* the offending expression and drives the function's bool result to false, which
-* the runner reports and turns into a non-zero exit code - the runtime contract
-* the DTest runner is built around.
+*   MECHANISM.  The storage traits are compile-time facts, so each check
+* compares a constant trait reading against its expected result.  A failing
+* check prints the offending expression and drives the function's bool result to
+* false, which the runner reports and turns into a non-zero exit code - the
+* runtime contract the DTest runner is built around.
 *
 *   SIGNALS AND SITING.  storage_duration_of resolves a container's siting from
 * two structural signals - static (a member `extent` or a std::tuple_size
@@ -35,37 +35,26 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_storage_traits_tests.hpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_STORAGE_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_STORAGE_TRAITS_TESTS_ 1
 
 // std
-#include <array>
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
-#include <list>
-#include <map>
-#include <memory>
-#include <set>
-#include <string>
-#include <tuple>
-#include <unordered_set>
-#include <utility>
-#include <vector>
+#include <cstdio>   // std::printf
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_storage_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -80,12 +69,12 @@
 #endif  // NS_TESTING
 
 // D_STG_CHECK
-//   macro: the per-suite runtime check (unique letters: STG = SToraGe).  Records
-// a failure into the enclosing function's `_stg_ok` accumulator and prints the
-// offending expression.  Each `_cond` is a compile-time-constant reading, so the
-// check is deterministic.  Always pass the condition already wrapped in
-// parentheses so interior template commas (map<int,int>, array<int,N>,
-// pair<int,int>) survive macro argument splitting.
+//   macro: the per-suite runtime check (unique letters: STG = SToraGe).
+// Records a failure into the enclosing function's `_stg_ok` accumulator and
+// prints the offending expression.  Each `_cond` is a compile-time-constant
+// reading, so the check is deterministic.  Always pass the condition already
+// wrapped in parentheses so interior template commas (map<int,int>,
+// array<int,N>, pair<int,int>) survive macro argument splitting.
 #define D_STG_CHECK(_cond)                                                    \
     do {                                                                      \
         if (!(_cond)) {                                                       \
@@ -97,7 +86,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -115,12 +108,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the duration_name spellings can be
 // checked directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool stg_cstr_eq(
+bool
+stg_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : stg_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : stg_cstr_eq(_a + 1,
+                                               _b + 1)) );
 }
 
 // ===========================================================================
@@ -137,14 +133,27 @@ struct extent_only
 struct reserve_only
 {
     using value_type = int;
-    void reserve(std::size_t) {}
+
+    void reserve(
+        std::size_t /*_n*/
+    )
+    {
+        return;
+    }
 };
 
-// DHybridShape -> hybrid, SYNTHESISED from BOTH shape signals (extent + reserve)
+// DHybridShape -> hybrid, SYNTHESISED from BOTH shape signals (extent +
+// reserve)
 struct DHybridShape
 {
     static constexpr std::size_t extent = 4;
-    void reserve(std::size_t) {}
+
+    void reserve(
+        std::size_t /*_n*/
+    )
+    {
+        return;
+    }
 };
 
 // DOptinDynamicOverride -> dynamic: the opt-in overrides a static shape signal
@@ -183,27 +192,46 @@ struct no_signal
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Storage-shape signals -
-bool tests_has_static_storage_signal();
-bool tests_has_dynamic_storage_signal();
+// - 1.   Storage-shape signals -
+bool
+tests_has_static_storage_signal();
 
-// - II.  The container siting classifier -
-bool tests_storage_duration_of();
-bool tests_storage_duration_of_companions();
+bool
+tests_has_dynamic_storage_signal();
 
-// - III. Container siting predicates -
-bool tests_is_static_storage_container();
-bool tests_is_dynamic_storage_container();
-bool tests_is_hybrid_storage_container();
-bool tests_has_static_storage_component_container();
-bool tests_has_dynamic_storage_component_container();
+// - 2.  The container siting classifier -
+bool
+tests_storage_duration_of();
 
-// - IV.  Cross-axis entailment -
-bool tests_static_storage_implies_constexpr_size();
+bool
+tests_storage_duration_of_companions();
 
-// - V.   Aggregate snapshot + variable-template companions -
-bool tests_container_storage_class();
-bool tests_storage_variable_templates();
+// - 3. Container siting predicates -
+bool
+tests_is_static_storage_container();
+
+bool
+tests_is_dynamic_storage_container();
+
+bool
+tests_is_hybrid_storage_container();
+
+bool
+tests_has_static_storage_component_container();
+
+bool
+tests_has_dynamic_storage_component_container();
+
+// - 4.  Cross-axis entailment -
+bool
+tests_static_storage_implies_constexpr_size();
+
+// - 5.   Aggregate snapshot + variable-template companions -
+bool
+tests_container_storage_class();
+
+bool
+tests_storage_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

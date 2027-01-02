@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_connection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -111,7 +111,8 @@ d_internal_postgres_add
 ignore it anyway.
 */
 static
-void d_internal_postgres_add(
+void
+d_internal_postgres_add(
     struct dj_internal_postgres_params* _params,
     const char*                         _keyword,
     const char*                         _value
@@ -137,13 +138,17 @@ reads it: asked with no buffer, a variable that is set answers ERANGE and
 its length.
 */
 static
-bool d_internal_postgres_unset(
+bool
+d_internal_postgres_unset(
     const char* _name
 )
 {
     size_t length = 0u;
 
-    return ( (d_getenv_copy(_name, NULL, 0u, &length) != ERANGE) ||
+    return ( (d_getenv_copy(_name,
+                            NULL,
+                            0u,
+                            &length) != ERANGE) ||
              (length == 0u) );
 }
 
@@ -154,7 +159,8 @@ a level; and PGOPTIONS after them, whose own -c settings then win. 53200 when
 memory ran out.
 */
 static
-int d_internal_postgres_startup(
+int
+d_internal_postgres_startup(
     char** _startup
 )
 {
@@ -172,12 +178,14 @@ int d_internal_postgres_startup(
     *_startup = NULL;
 
     // PGOPTIONS, copied: it is not set, or it is, or no copy could be made
-    if (d_getenv_dup("PGOPTIONS", &more) == ENOMEM)
+    if (d_getenv_dup("PGOPTIONS",
+                     &more) == ENOMEM)
     {
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    extra = ( (more) && (more[0] != '\0') )
+    extra = ( (more) &&
+              (more[0] != '\0') )
                 ? strlen(more) + 1u
                 : 0u;
     text  = (char*)malloc(length + extra + 1u);
@@ -189,12 +197,16 @@ int d_internal_postgres_startup(
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    memcpy(text, digits, sizeof(digits) - 1u);
+    memcpy(text,
+           digits,
+           sizeof(digits) - 1u);
 
     // the build's level, where it names one
     if (leveled)
     {
-        memcpy(text + sizeof(digits) - 1u, prefix, sizeof(prefix) - 1u);
+        memcpy(text + sizeof(digits) - 1u,
+               prefix,
+               sizeof(prefix) - 1u);
         memcpy(text + sizeof(digits) - 1u + sizeof(prefix) - 1u,
                level,
                strlen(level));
@@ -204,7 +216,9 @@ int d_internal_postgres_startup(
     if (extra)
     {
         text[length] = ' ';
-        memcpy(text + length + 1u, more, extra - 1u);
+        memcpy(text + length + 1u,
+               more,
+               extra - 1u);
     }
 
     free(more);
@@ -220,7 +234,8 @@ d_internal_postgres_defaults
 environment does not already say.
 */
 static
-int d_internal_postgres_defaults(
+int
+d_internal_postgres_defaults(
     struct dj_internal_postgres_params* _params
 )
 {
@@ -240,15 +255,21 @@ int d_internal_postgres_defaults(
                        sizeof(_params->timeout),
                        "%u",
                        D_INTERNAL_POSTGRES_CONNECT_TIMEOUT);
-        d_internal_postgres_add(_params, "connect_timeout", _params->timeout);
+        d_internal_postgres_add(_params,
+                                "connect_timeout",
+                                _params->timeout);
     }
 
     if (d_internal_postgres_unset("PGCLIENTENCODING"))
     {
-        d_internal_postgres_add(_params, "client_encoding", encoding);
+        d_internal_postgres_add(_params,
+                                "client_encoding",
+                                encoding);
     }
 
-    d_internal_postgres_add(_params, "options", _params->startup);
+    d_internal_postgres_add(_params,
+                            "options",
+                            _params->startup);
 
     return 0;
 }
@@ -259,16 +280,27 @@ d_internal_postgres_add_options
 of 0 is libpq's to choose.
 */
 static
-void d_internal_postgres_add_options(
+void
+d_internal_postgres_add_options(
     struct dj_internal_postgres_params* _params,
     const struct dj_postgres_options*   _options
 )
 {
-    d_internal_postgres_add(_params, "host", _options->host);
-    d_internal_postgres_add(_params, "user", _options->user);
-    d_internal_postgres_add(_params, "password", _options->password);
-    d_internal_postgres_add(_params, "dbname", _options->database);
-    d_internal_postgres_add(_params, "sslmode", _options->sslmode);
+    d_internal_postgres_add(_params,
+                            "host",
+                            _options->host);
+    d_internal_postgres_add(_params,
+                            "user",
+                            _options->user);
+    d_internal_postgres_add(_params,
+                            "password",
+                            _options->password);
+    d_internal_postgres_add(_params,
+                            "dbname",
+                            _options->database);
+    d_internal_postgres_add(_params,
+                            "sslmode",
+                            _options->sslmode);
 
     if (_options->port)
     {
@@ -276,7 +308,9 @@ void d_internal_postgres_add_options(
                        sizeof(_params->port),
                        "%u",
                        _options->port);
-        d_internal_postgres_add(_params, "port", _params->port);
+        d_internal_postgres_add(_params,
+                                "port",
+                                _params->port);
     }
 
     return;
@@ -288,7 +322,8 @@ d_internal_postgres_copy_message
 releases with d_db_free; NULL when memory ran out.
 */
 static
-char* d_internal_postgres_copy_message(
+char*
+d_internal_postgres_copy_message(
     const char* _message
 )
 {
@@ -305,7 +340,9 @@ char* d_internal_postgres_copy_message(
 
     if (copy)
     {
-        memcpy(copy, _message, length);
+        memcpy(copy,
+               _message,
+               length);
         copy[length] = '\0';
     }
 
@@ -317,7 +354,8 @@ d_internal_postgres_tell
   A reason, copied out where the caller wants one.
 */
 static
-void d_internal_postgres_tell(
+void
+d_internal_postgres_tell(
     char**      _message,
     const char* _reason
 )
@@ -336,13 +374,51 @@ d_internal_postgres_is_conninfo
 name: a URI, or keywords, which an equals sign marks.
 */
 static
-bool d_internal_postgres_is_conninfo(
+bool
+d_internal_postgres_is_conninfo(
     const char* _text
 )
 {
-    return ( (strchr(_text, '=') != NULL)                 ||
-             (strncmp(_text, "postgresql://", 13u) == 0)  ||
-             (strncmp(_text, "postgres://", 11u) == 0) );
+    return ( (strchr(_text,
+                     '=') != NULL)  ||
+             (strncmp(_text,
+                      "postgresql://",
+                      13u) == 0)    ||
+             (strncmp(_text,
+                      "postgres://",
+                      11u) == 0) );
+}
+
+/*
+d_internal_postgres_refuse_keyword
+  libpq's own words for a keyword it does not know, where they are wanted; a
+want of memory for them leaves none.
+*/
+static
+void
+d_internal_postgres_refuse_keyword(
+    const char* _keyword,
+    char**      _message
+)
+{
+    const size_t length = strlen(_keyword) + 32u;
+
+    if (!_message)
+    {
+        return;
+    }
+
+    *_message = (char*)malloc(length);
+
+    if (*_message)
+    {
+        (void)snprintf(*_message,
+                       length,
+                       "invalid connection option \"%s\"",
+                       _keyword);
+    }
+
+    return;
 }
 
 /*
@@ -353,7 +429,8 @@ libpq's own words; the rest are read by PQconninfoParse, as a string that
 gives each an empty value, which names the first libpq does not know.
 */
 static
-int d_internal_postgres_check_keywords(
+int
+d_internal_postgres_check_keywords(
     const char* const* _keywords,
     size_t             _count,
     char**             _message
@@ -373,8 +450,10 @@ int d_internal_postgres_check_keywords(
             return D_DB_INVALID_ARGUMENT;
         }
 
-        while ( ( (*letter >= 'a') && (*letter <= 'z') )  ||
-                ( (*letter >= '0') && (*letter <= '9') )  ||
+        while ( ( (*letter >= 'a') &&
+                  (*letter <= 'z') )  ||
+                ( (*letter >= '0') &&
+                  (*letter <= '9') )  ||
                 (*letter == '_') )
         {
             ++letter;
@@ -382,20 +461,8 @@ int d_internal_postgres_check_keywords(
 
         if (*letter != '\0')
         {
-            if (_message)
-            {
-                const size_t length = strlen(_keywords[i]) + 32u;
-
-                *_message = (char*)malloc(length);
-
-                if (*_message)
-                {
-                    (void)snprintf(*_message,
-                                   length,
-                                   "invalid connection option \"%s\"",
-                                   _keywords[i]);
-                }
-            }
+            d_internal_postgres_refuse_keyword(_keywords[i],
+                                               _message);
 
             return D_DB_INVALID_ARGUMENT;
         }
@@ -423,15 +490,20 @@ int d_internal_postgres_check_keywords(
     {
         const size_t length = strlen(_keywords[i]);
 
-        memcpy(&probe[used], _keywords[i], length);
-        memcpy(&probe[used + length], "='' ", 4u);
+        memcpy(&probe[used],
+               _keywords[i],
+               length);
+        memcpy(&probe[used + length],
+               "='' ",
+               4u);
         used += length + 4u;
     }
 
     probe[used] = '\0';
 
     char*                   reason = NULL;
-    PQconninfoOption* const parsed = PQconninfoParse(probe, &reason);
+    PQconninfoOption* const parsed = PQconninfoParse(probe,
+                                                     &reason);
     int                     result = 0;
 
     free(probe);
@@ -447,7 +519,8 @@ int d_internal_postgres_check_keywords(
     }
     else
     {
-        d_internal_postgres_tell(_message, reason);
+        d_internal_postgres_tell(_message,
+                                 reason);
         PQfreemem(reason);
         result = D_DB_INVALID_ARGUMENT;
     }
@@ -462,7 +535,8 @@ the caller's argument, its reason copied out where the caller wants it.
 libpq answers no reason at all only when memory ran out.
 */
 static
-int d_internal_postgres_parse(
+int
+d_internal_postgres_parse(
     const char*        _conninfo,
     PQconninfoOption** _parsed,
     char**             _message
@@ -470,7 +544,8 @@ int d_internal_postgres_parse(
 {
     char* reason = NULL;
 
-    *_parsed = PQconninfoParse(_conninfo, &reason);
+    *_parsed = PQconninfoParse(_conninfo,
+                               &reason);
 
     // readable
     if (*_parsed)
@@ -483,7 +558,8 @@ int d_internal_postgres_parse(
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    d_internal_postgres_tell(_message, reason);
+    d_internal_postgres_tell(_message,
+                             reason);
     PQfreemem(reason);
 
     return D_DB_INVALID_ARGUMENT;
@@ -494,7 +570,8 @@ d_internal_postgres_plan_free
   Whatever a plan holds; a plan never filled holds nothing.
 */
 static
-void d_internal_postgres_plan_free(
+void
+d_internal_postgres_plan_free(
     struct dj_internal_postgres_plan* _plan
 )
 {
@@ -523,7 +600,8 @@ d_internal_postgres_plan_options
 options, so the layer's own startup option stands.
 */
 static
-int d_internal_postgres_plan_options(
+int
+d_internal_postgres_plan_options(
     struct dj_internal_postgres_plan* _plan,
     const struct dj_postgres_options* _options
 )
@@ -538,7 +616,8 @@ int d_internal_postgres_plan_options(
 
     if (_options)
     {
-        d_internal_postgres_add_options(&_plan->defaults, _options);
+        d_internal_postgres_add_options(&_plan->defaults,
+                                        _options);
     }
 
     _plan->defaults.keywords[_plan->defaults.count] = NULL;
@@ -561,7 +640,8 @@ packet.
 53200 when memory ran out.
 */
 static
-int d_internal_postgres_digits_ahead(
+int
+d_internal_postgres_digits_ahead(
     struct dj_internal_postgres_plan* _plan,
     size_t                            _count
 )
@@ -572,7 +652,8 @@ int d_internal_postgres_digits_ahead(
     // the options libpq will take: the last given
     for (size_t i = 0u; i < _count; ++i)
     {
-        if (strcmp(_plan->keywords[i], "options") == 0)
+        if (strcmp(_plan->keywords[i],
+                   "options") == 0)
         {
             last = i;
         }
@@ -581,7 +662,8 @@ int d_internal_postgres_digits_ahead(
     // the layer's own, or options that set the digits themselves
     if ( (last == _count)                                  ||
          (_plan->values[last] == _plan->defaults.startup)  ||
-         (strstr(_plan->values[last], "extra_float_digits")) )
+         (strstr(_plan->values[last],
+                 "extra_float_digits")) )
     {
         return 0;
     }
@@ -595,7 +677,9 @@ int d_internal_postgres_digits_ahead(
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    memcpy(_plan->options, digits, sizeof(digits) - 1u);
+    memcpy(_plan->options,
+           digits,
+           sizeof(digits) - 1u);
     memcpy(_plan->options + sizeof(digits) - 1u,
            _plan->values[last],
            length + 1u);
@@ -612,7 +696,8 @@ parts, or the database its single word names, so that the string overrides
 the keywords and both the defaults.
 */
 static
-int d_internal_postgres_plan_fill(
+int
+d_internal_postgres_plan_fill(
     struct dj_internal_postgres_plan* _plan,
     const char*                       _conninfo,
     const char* const*                _keywords,
@@ -629,7 +714,7 @@ int d_internal_postgres_plan_fill(
     // refused before any is read
     if ( (d_ckd_add(&room,
                     _plan->defaults.count,
-                    _count))               ||
+                    _count)) ||
          (d_ckd_add(&room,
                     room,
                     2u)) )
@@ -692,7 +777,8 @@ int d_internal_postgres_plan_fill(
 
     // the string's parts, or the database its single word names
     for (option = _plan->parsed;
-         (option) && (option->keyword);
+         ( (option) &&
+           (option->keyword) );
          ++option)
     {
         if ( (option->val) &&
@@ -716,7 +802,8 @@ int d_internal_postgres_plan_fill(
     _plan->keywords[count] = NULL;
     _plan->values[count]   = NULL;
 
-    return d_internal_postgres_digits_ahead(_plan, count);
+    return d_internal_postgres_digits_ahead(_plan,
+                                            count);
 }
 
 /*
@@ -730,7 +817,8 @@ a string libpq cannot read is checked first, so that its reason is the
 caller's, not a failed connection's.
 */
 static
-int d_internal_postgres_plan_with(
+int
+d_internal_postgres_plan_with(
     struct dj_internal_postgres_plan* _plan,
     const char*                       _conninfo,
     const char* const*                _keywords,
@@ -776,13 +864,15 @@ where the caller wants it, then finished. 08001, libpq giving none of its
 own numbers for the reasons a connection cannot be made.
 */
 static
-int d_internal_postgres_failed(
+int
+d_internal_postgres_failed(
     PGconn*          _native,
     struct pg_conn** _db,
     char**           _message
 )
 {
-    d_internal_postgres_tell(_message, PQerrorMessage(_native));
+    d_internal_postgres_tell(_message,
+                             PQerrorMessage(_native));
     PQfinish(_native);
     *_db = NULL;
 
@@ -796,7 +886,8 @@ not. Nothing follows the handshake: the plan put the layer's settings in the
 startup packet.
 */
 static
-int d_internal_postgres_connected(
+int
+d_internal_postgres_connected(
     PGconn*          _native,
     struct pg_conn** _db,
     char**           _message
@@ -811,7 +902,9 @@ int d_internal_postgres_connected(
     // a connection that failed is not handed back
     if (PQstatus(_native) != CONNECTION_OK)
     {
-        return d_internal_postgres_failed(_native, _db, _message);
+        return d_internal_postgres_failed(_native,
+                                          _db,
+                                          _message);
     }
 
     *_db = _native;
@@ -829,7 +922,8 @@ the seconds round. Text that is no integer is refused, as libpq 12 and later
 refuse it, with their words. 53200 when memory ran out.
 */
 static
-int d_internal_postgres_deadline(
+int
+d_internal_postgres_deadline(
     PGconn*               _native,
     struct dj_db_pending* _pending,
     char**                _message
@@ -847,19 +941,23 @@ int d_internal_postgres_deadline(
     }
 
     for (const PQconninfoOption* option = options;
-         (option) && (option->keyword);
+         ( (option) &&
+           (option->keyword) );
          ++option)
     {
         // the timeout libpq settled on, where there is one
-        if ( (strcmp(option->keyword, "connect_timeout") != 0)  ||
-             (!option->val)                                     ||
+        if ( (strcmp(option->keyword,
+                     "connect_timeout") != 0)  ||
+             (!option->val)                    ||
              (option->val[0] == '\0') )
         {
             continue;
         }
 
         char*      end     = NULL;
-        const long seconds = strtol(option->val, &end, 10);
+        const long seconds = strtol(option->val,
+                                    &end,
+                                    10);
 
         while ( (*end == ' ')   ||
                 (*end == '\t')  ||
@@ -899,7 +997,8 @@ int d_internal_postgres_deadline(
             const bool whole = (PQlibVersion() < 170000);
 
             _pending->deadline = d_internal_postgres_now() +
-                                 (double)( ( (whole) && (seconds < 2) )
+                                 (double)( ( (whole) &&
+                                             (seconds < 2) )
                                                ? 2
                                                : seconds );
         }
@@ -917,7 +1016,8 @@ d_internal_postgres_polled
   What libpq's polling asked for, as dj_db_wait.
 */
 static
-unsigned d_internal_postgres_polled(
+unsigned
+d_internal_postgres_polled(
     PostgresPollingStatusType _polling
 )
 {
@@ -933,7 +1033,8 @@ continuation without a ready socket is the deadline's: past it, the call has
 timed out; before it, it waits again for what it waited for.
 */
 static
-bool d_internal_postgres_held_back(
+bool
+d_internal_postgres_held_back(
     unsigned              _events,
     struct dj_db_pending* _pending,
     bool*                 _expired
@@ -963,7 +1064,8 @@ so the plan can be freed at once. Started, it waits to write, as libpq's
 start leaves it.
 */
 static
-int d_internal_postgres_begin(
+int
+d_internal_postgres_begin(
     struct dj_internal_postgres_plan* _plan,
     struct pg_conn**                  _db,
     struct dj_db_pending*             _pending,
@@ -983,7 +1085,9 @@ int d_internal_postgres_begin(
     // refused at once: an address that does not resolve, say
     if (PQstatus(native) == CONNECTION_BAD)
     {
-        return d_internal_postgres_failed(native, _db, _message);
+        return d_internal_postgres_failed(native,
+                                          _db,
+                                          _message);
     }
 
     const int deadline = d_internal_postgres_deadline(native,
@@ -1010,7 +1114,8 @@ d_internal_postgres_starting
 waits for, both cleared, and the message.
 */
 static
-bool d_internal_postgres_starting(
+bool
+d_internal_postgres_starting(
     struct pg_conn**      _db,
     struct dj_db_pending* _pending,
     char**                _message
@@ -1042,12 +1147,14 @@ d_internal_postgres_cancel_failed
 where the caller wants it. 08001.
 */
 static
-int d_internal_postgres_cancel_failed(
+int
+d_internal_postgres_cancel_failed(
     const char* _reason,
     char**      _message
 )
 {
-    d_internal_postgres_tell(_message, _reason);
+    d_internal_postgres_tell(_message,
+                             _reason);
 
     return D_POSTGRES_SQLSTATE_CANNOT_CONNECT;
 }
@@ -1064,7 +1171,8 @@ d_postgres_connect
   The defaults, then each field the struct gives; libpq takes the rest from
 its environment.
 */
-int d_postgres_connect(
+int
+d_postgres_connect(
     const struct dj_postgres_options* _options,
     struct pg_conn**                  _db,
     char**                            _message
@@ -1085,17 +1193,21 @@ int d_postgres_connect(
     }
 
     *_db = NULL;
-    memset(&plan, 0, sizeof(plan));
+    memset(&plan,
+           0,
+           sizeof(plan));
 
-    int result = d_internal_postgres_plan_options(&plan, _options);
+    int result = d_internal_postgres_plan_options(&plan,
+                                                  _options);
 
     // the plan, then the connection
     if (result == 0)
     {
-        result = d_internal_postgres_connected(
-                     PQconnectdbParams(plan.keywords, plan.values, 0),
-                     _db,
-                     _message);
+        result = d_internal_postgres_connected(PQconnectdbParams(plan.keywords,
+                                                                 plan.values,
+                                                                 0),
+                                               _db,
+                                               _message);
     }
 
     d_internal_postgres_plan_free(&plan);
@@ -1108,20 +1220,27 @@ d_postgres_connect_string
   d_postgres_connect_with with the string alone: its parts, read here,
 override the defaults, and a single word is a database's name.
 */
-int d_postgres_connect_string(
+int
+d_postgres_connect_string(
     const char*      _conninfo,
     struct pg_conn** _db,
     char**           _message
 )
 {
-    return d_postgres_connect_with(_conninfo, NULL, NULL, 0u, _db, _message);
+    return d_postgres_connect_with(_conninfo,
+                                   NULL,
+                                   NULL,
+                                   0u,
+                                   _db,
+                                   _message);
 }
 
 /*
 d_postgres_connect_with
   The plan (d_internal_postgres_plan_with), then the connection.
 */
-int d_postgres_connect_with(
+int
+d_postgres_connect_with(
     const char*        _conninfo,
     const char* const* _keywords,
     const char* const* _values,
@@ -1153,7 +1272,9 @@ int d_postgres_connect_with(
     }
 
     *_db = NULL;
-    memset(&plan, 0, sizeof(plan));
+    memset(&plan,
+           0,
+           sizeof(plan));
 
     int result = d_internal_postgres_plan_with(&plan,
                                                _conninfo,
@@ -1165,10 +1286,11 @@ int d_postgres_connect_with(
     // the plan, then the connection
     if (result == 0)
     {
-        result = d_internal_postgres_connected(
-                     PQconnectdbParams(plan.keywords, plan.values, 0),
-                     _db,
-                     _message);
+        result = d_internal_postgres_connected(PQconnectdbParams(plan.keywords,
+                                                                 plan.values,
+                                                                 0),
+                                               _db,
+                                               _message);
     }
 
     d_internal_postgres_plan_free(&plan);
@@ -1180,7 +1302,8 @@ int d_postgres_connect_with(
 d_postgres_close
   PQfinish, which also frees the connection.
 */
-int d_postgres_close(
+int
+d_postgres_close(
     struct pg_conn* _db
 )
 {
@@ -1201,7 +1324,8 @@ d_postgres_ping
 even inside a failed transaction. A connection libpq already knows is lost
 needs no trip.
 */
-int d_postgres_ping(
+int
+d_postgres_ping(
     struct pg_conn* _db
 )
 {
@@ -1216,14 +1340,17 @@ int d_postgres_ping(
         return D_POSTGRES_SQLSTATE_CONNECTION_FAILURE;
     }
 
-    return d_internal_postgres_send(_db, "", NULL);
+    return d_internal_postgres_send(_db,
+                                    "",
+                                    NULL);
 }
 
 /*
 d_postgres_backend_pid
   libpq's copy, which it reads as 0 for a lost connection.
 */
-int d_postgres_backend_pid(
+int
+d_postgres_backend_pid(
     const struct pg_conn* _db
 )
 {
@@ -1236,7 +1363,8 @@ int d_postgres_backend_pid(
 d_postgres_connect_start
   The plan d_postgres_connect makes, then libpq's start.
 */
-int d_postgres_connect_start(
+int
+d_postgres_connect_start(
     const struct dj_postgres_options* _options,
     struct pg_conn**                  _db,
     struct dj_db_pending*             _pending,
@@ -1246,19 +1374,27 @@ int d_postgres_connect_start(
     struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // parameter validation
-    if (!d_internal_postgres_starting(_db, _pending, _message))
+    if (!d_internal_postgres_starting(_db,
+                                      _pending,
+                                      _message))
     {
         return D_DB_INVALID_ARGUMENT;
     }
 
-    memset(&plan, 0, sizeof(plan));
+    memset(&plan,
+           0,
+           sizeof(plan));
 
-    int result = d_internal_postgres_plan_options(&plan, _options);
+    int result = d_internal_postgres_plan_options(&plan,
+                                                  _options);
 
     // the plan, then the start
     if (result == 0)
     {
-        result = d_internal_postgres_begin(&plan, _db, _pending, _message);
+        result = d_internal_postgres_begin(&plan,
+                                           _db,
+                                           _pending,
+                                           _message);
     }
 
     d_internal_postgres_plan_free(&plan);
@@ -1270,7 +1406,8 @@ int d_postgres_connect_start(
 d_postgres_connect_string_start
   d_postgres_connect_with_start with the string alone.
 */
-int d_postgres_connect_string_start(
+int
+d_postgres_connect_string_start(
     const char*           _conninfo,
     struct pg_conn**      _db,
     struct dj_db_pending* _pending,
@@ -1290,7 +1427,8 @@ int d_postgres_connect_string_start(
 d_postgres_connect_with_start
   The plan d_postgres_connect_with makes, then libpq's start.
 */
-int d_postgres_connect_with_start(
+int
+d_postgres_connect_with_start(
     const char*           _conninfo,
     const char* const*    _keywords,
     const char* const*    _values,
@@ -1303,7 +1441,9 @@ int d_postgres_connect_with_start(
     struct dj_internal_postgres_plan plan;  // filled before it is read
 
     // parameter validation
-    if ( (!d_internal_postgres_starting(_db, _pending, _message)) ||
+    if ( (!d_internal_postgres_starting(_db,
+                                        _pending,
+                                        _message)) ||
          ( (_count != 0u) &&
            ( (!_keywords) ||
              (!_values) ) ) )
@@ -1311,7 +1451,9 @@ int d_postgres_connect_with_start(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    memset(&plan, 0, sizeof(plan));
+    memset(&plan,
+           0,
+           sizeof(plan));
 
     int result = d_internal_postgres_plan_with(&plan,
                                                _conninfo,
@@ -1323,7 +1465,10 @@ int d_postgres_connect_with_start(
     // the plan, then the start
     if (result == 0)
     {
-        result = d_internal_postgres_begin(&plan, _db, _pending, _message);
+        result = d_internal_postgres_begin(&plan,
+                                           _db,
+                                           _pending,
+                                           _message);
     }
 
     d_internal_postgres_plan_free(&plan);
@@ -1336,7 +1481,8 @@ d_postgres_connect_continue
   PQconnectPoll, once the socket is ready; a connection libpq already made
 is done, and one it gave up on is finished.
 */
-int d_postgres_connect_continue(
+int
+d_postgres_connect_continue(
     struct pg_conn**      _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -1373,16 +1519,21 @@ int d_postgres_connect_continue(
     {
         d_internal_postgres_settled(_pending);
 
-        return d_internal_postgres_failed(native, _db, _message);
+        return d_internal_postgres_failed(native,
+                                          _db,
+                                          _message);
     }
 
     // the socket not ready: the deadline passed, or a wait for the rest
-    if (d_internal_postgres_held_back(_events, _pending, &expired))
+    if (d_internal_postgres_held_back(_events,
+                                      _pending,
+                                      &expired))
     {
         if (expired)
         {
             d_internal_postgres_settled(_pending);
-            d_internal_postgres_tell(_message, "timeout expired");
+            d_internal_postgres_tell(_message,
+                                     "timeout expired");
             PQfinish(native);
             *_db = NULL;
 
@@ -1407,7 +1558,9 @@ int d_postgres_connect_continue(
         case PGRES_POLLING_FAILED:
             d_internal_postgres_settled(_pending);
 
-            return d_internal_postgres_failed(native, _db, _message);
+            return d_internal_postgres_failed(native,
+                                              _db,
+                                              _message);
 
         default:
             break;
@@ -1425,7 +1578,8 @@ d_postgres_reconnect
   PQreset, which closes the connection and makes it again with what it was
 made with, its startup packet the layer's settings among them.
 */
-int d_postgres_reconnect(
+int
+d_postgres_reconnect(
     struct pg_conn* _db
 )
 {
@@ -1447,7 +1601,8 @@ d_postgres_reconnect_start
   PQresetStart closes the connection and starts it again, waiting to write,
 as libpq's start leaves it; the deadline as a connect's.
 */
-int d_postgres_reconnect_start(
+int
+d_postgres_reconnect_start(
     struct pg_conn*       _db,
     struct dj_db_pending* _pending
 )
@@ -1473,7 +1628,9 @@ int d_postgres_reconnect_start(
         return D_POSTGRES_SQLSTATE_CANNOT_CONNECT;
     }
 
-    const int deadline = d_internal_postgres_deadline(_db, _pending, NULL);
+    const int deadline = d_internal_postgres_deadline(_db,
+                                                      _pending,
+                                                      NULL);
 
     // a timeout that is no integer cannot have been made with; memory
     if (deadline != 0)
@@ -1491,7 +1648,8 @@ d_postgres_reconnect_continue
   PQresetPoll, once the socket is ready, as d_postgres_connect_continue polls;
 a connection that cannot be made again is left as libpq leaves it, lost.
 */
-int d_postgres_reconnect_continue(
+int
+d_postgres_reconnect_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -1522,7 +1680,9 @@ int d_postgres_reconnect_continue(
     }
 
     // the socket not ready: the deadline passed, or a wait for the rest
-    if (d_internal_postgres_held_back(_events, _pending, &expired))
+    if (d_internal_postgres_held_back(_events,
+                                      _pending,
+                                      &expired))
     {
         if (expired)
         {
@@ -1569,7 +1729,8 @@ its settings - encryption, connect_timeout - and PQcancelBlocking; before
 it, PQcancel, which writes its reason into a buffer of the caller's. A lost
 connection has no backend to reach.
 */
-int d_postgres_cancel(
+int
+d_postgres_cancel(
     struct pg_conn* _db,
     char**          _message
 )
@@ -1624,12 +1785,15 @@ int d_postgres_cancel(
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    const int sent = PQcancel(cancel, reason, (int)sizeof(reason));
+    const int sent = PQcancel(cancel,
+                              reason,
+                              (int)sizeof(reason));
 
     PQfreeCancel(cancel);
 
     return (sent == 1) ? 0
-                       : d_internal_postgres_cancel_failed(reason, _message);
+                       : d_internal_postgres_cancel_failed(reason,
+                                                           _message);
 }
 
 /*
@@ -1638,7 +1802,8 @@ d_postgres_cancel_start
 start leaves it; the deadline from the connection's connect_timeout, which
 the cancel connection carries.
 */
-int d_postgres_cancel_start(
+int
+d_postgres_cancel_start(
     struct pg_conn*         _db,
     struct pg_cancel_conn** _cancel,
     struct dj_db_pending*   _pending,
@@ -1728,7 +1893,8 @@ d_postgres_cancel_continue
 polls; the cancel connection is finished once the request is delivered or
 fails.
 */
-int d_postgres_cancel_continue(
+int
+d_postgres_cancel_continue(
     struct pg_cancel_conn** _cancel,
     unsigned                _events,
     struct dj_db_pending*   _pending,
@@ -1754,7 +1920,9 @@ int d_postgres_cancel_continue(
     bool                expired = false;
 
     // the socket not ready: the deadline passed, or a wait for the rest
-    if (d_internal_postgres_held_back(_events, _pending, &expired))
+    if (d_internal_postgres_held_back(_events,
+                                      _pending,
+                                      &expired))
     {
         if (!expired)
         {
@@ -1783,11 +1951,11 @@ int d_postgres_cancel_continue(
                                         _pending);
     }
 
-    const int result = (polling == PGRES_POLLING_OK)
-                           ? 0
-                           : d_internal_postgres_cancel_failed(
-                                 PQcancelErrorMessage(cancel),
-                                 _message);
+    const int result =
+        (polling == PGRES_POLLING_OK)
+            ? 0
+            : d_internal_postgres_cancel_failed(PQcancelErrorMessage(cancel),
+                                                _message);
 
     d_internal_postgres_settled(_pending);
     PQcancelFinish(cancel);
@@ -1805,7 +1973,8 @@ int d_postgres_cancel_continue(
 d_postgres_cancel_finish
   PQcancelFinish, which closes the request's connection and frees it.
 */
-int d_postgres_cancel_finish(
+int
+d_postgres_cancel_finish(
     struct pg_cancel_conn* _cancel
 )
 {
@@ -1837,7 +2006,8 @@ d_postgres_connect
   Without libpq there is no connection to make: D_DB_UNSUPPORTED, and the
 connection and the message NULL, as a failure leaves them.
 */
-int d_postgres_connect(
+int
+d_postgres_connect(
     const struct dj_postgres_options* _options,
     struct pg_conn**                  _db,
     char**                            _message
@@ -1864,7 +2034,8 @@ d_postgres_connect_string
   Without libpq there is no connection to make: D_DB_UNSUPPORTED, and the
 connection and the message NULL, as a failure leaves them.
 */
-int d_postgres_connect_string(
+int
+d_postgres_connect_string(
     const char*      _conninfo,
     struct pg_conn** _db,
     char**           _message
@@ -1891,7 +2062,8 @@ d_postgres_connect_with
   Without libpq there is no connection to make: D_DB_UNSUPPORTED, and the
 connection and the message NULL, as a failure leaves them.
 */
-int d_postgres_connect_with(
+int
+d_postgres_connect_with(
     const char*        _conninfo,
     const char* const* _keywords,
     const char* const* _values,
@@ -1924,7 +2096,8 @@ d_postgres_close
   Without libpq no connection exists: NULL closes as it always does, and
 anything else is no connection.
 */
-int d_postgres_close(
+int
+d_postgres_close(
     struct pg_conn* _db
 )
 {
@@ -1935,7 +2108,8 @@ int d_postgres_close(
 d_postgres_ping
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_ping(
+int
+d_postgres_ping(
     struct pg_conn* _db
 )
 {
@@ -1948,7 +2122,8 @@ int d_postgres_ping(
 d_postgres_backend_pid
   Without libpq there is no backend: 0.
 */
-int d_postgres_backend_pid(
+int
+d_postgres_backend_pid(
     const struct pg_conn* _db
 )
 {
@@ -1963,7 +2138,8 @@ d_internal_postgres_unsupported
 connection, nothing pending, no message. D_DB_UNSUPPORTED.
 */
 static
-int d_internal_postgres_unsupported(
+int
+d_internal_postgres_unsupported(
     struct pg_conn**      _db,
     struct dj_db_pending* _pending,
     char**                _message
@@ -1995,7 +2171,8 @@ int d_internal_postgres_unsupported(
 d_postgres_connect_start
   Without libpq there is no connection to start: D_DB_UNSUPPORTED.
 */
-int d_postgres_connect_start(
+int
+d_postgres_connect_start(
     const struct dj_postgres_options* _options,
     struct pg_conn**                  _db,
     struct dj_db_pending*             _pending,
@@ -2004,14 +2181,17 @@ int d_postgres_connect_start(
 {
     (void)_options;
 
-    return d_internal_postgres_unsupported(_db, _pending, _message);
+    return d_internal_postgres_unsupported(_db,
+                                           _pending,
+                                           _message);
 }
 
 /*
 d_postgres_connect_string_start
   Without libpq there is no connection to start: D_DB_UNSUPPORTED.
 */
-int d_postgres_connect_string_start(
+int
+d_postgres_connect_string_start(
     const char*           _conninfo,
     struct pg_conn**      _db,
     struct dj_db_pending* _pending,
@@ -2020,14 +2200,17 @@ int d_postgres_connect_string_start(
 {
     (void)_conninfo;
 
-    return d_internal_postgres_unsupported(_db, _pending, _message);
+    return d_internal_postgres_unsupported(_db,
+                                           _pending,
+                                           _message);
 }
 
 /*
 d_postgres_connect_with_start
   Without libpq there is no connection to start: D_DB_UNSUPPORTED.
 */
-int d_postgres_connect_with_start(
+int
+d_postgres_connect_with_start(
     const char*           _conninfo,
     const char* const*    _keywords,
     const char* const*    _values,
@@ -2042,7 +2225,9 @@ int d_postgres_connect_with_start(
     (void)_values;
     (void)_count;
 
-    return d_internal_postgres_unsupported(_db, _pending, _message);
+    return d_internal_postgres_unsupported(_db,
+                                           _pending,
+                                           _message);
 }
 
 /*
@@ -2050,7 +2235,8 @@ d_postgres_connect_continue
   Without libpq no connection was started: D_DB_UNSUPPORTED, the handle
 left as it is, since nothing here made it.
 */
-int d_postgres_connect_continue(
+int
+d_postgres_connect_continue(
     struct pg_conn**      _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -2060,14 +2246,17 @@ int d_postgres_connect_continue(
     (void)_db;
     (void)_events;
 
-    return d_internal_postgres_unsupported(NULL, _pending, _message);
+    return d_internal_postgres_unsupported(NULL,
+                                           _pending,
+                                           _message);
 }
 
 /*
 d_postgres_reconnect
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_reconnect(
+int
+d_postgres_reconnect(
     struct pg_conn* _db
 )
 {
@@ -2080,21 +2269,25 @@ int d_postgres_reconnect(
 d_postgres_reconnect_start
   Without libpq, D_DB_UNSUPPORTED, nothing pending.
 */
-int d_postgres_reconnect_start(
+int
+d_postgres_reconnect_start(
     struct pg_conn*       _db,
     struct dj_db_pending* _pending
 )
 {
     (void)_db;
 
-    return d_internal_postgres_unsupported(NULL, _pending, NULL);
+    return d_internal_postgres_unsupported(NULL,
+                                           _pending,
+                                           NULL);
 }
 
 /*
 d_postgres_reconnect_continue
   Without libpq, D_DB_UNSUPPORTED, nothing pending.
 */
-int d_postgres_reconnect_continue(
+int
+d_postgres_reconnect_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -2103,28 +2296,34 @@ int d_postgres_reconnect_continue(
     (void)_db;
     (void)_events;
 
-    return d_internal_postgres_unsupported(NULL, _pending, NULL);
+    return d_internal_postgres_unsupported(NULL,
+                                           _pending,
+                                           NULL);
 }
 
 /*
 d_postgres_cancel
   Without libpq there is nothing to cancel: D_DB_UNSUPPORTED.
 */
-int d_postgres_cancel(
+int
+d_postgres_cancel(
     struct pg_conn* _db,
     char**          _message
 )
 {
     (void)_db;
 
-    return d_internal_postgres_unsupported(NULL, NULL, _message);
+    return d_internal_postgres_unsupported(NULL,
+                                           NULL,
+                                           _message);
 }
 
 /*
 d_postgres_cancel_start
   Without libpq there is nothing to cancel: D_DB_UNSUPPORTED, no request.
 */
-int d_postgres_cancel_start(
+int
+d_postgres_cancel_start(
     struct pg_conn*         _db,
     struct pg_cancel_conn** _cancel,
     struct dj_db_pending*   _pending,
@@ -2138,14 +2337,17 @@ int d_postgres_cancel_start(
         *_cancel = NULL;
     }
 
-    return d_internal_postgres_unsupported(NULL, _pending, _message);
+    return d_internal_postgres_unsupported(NULL,
+                                           _pending,
+                                           _message);
 }
 
 /*
 d_postgres_cancel_continue
   Without libpq no request was started: D_DB_UNSUPPORTED.
 */
-int d_postgres_cancel_continue(
+int
+d_postgres_cancel_continue(
     struct pg_cancel_conn** _cancel,
     unsigned                _events,
     struct dj_db_pending*   _pending,
@@ -2155,7 +2357,9 @@ int d_postgres_cancel_continue(
     (void)_cancel;
     (void)_events;
 
-    return d_internal_postgres_unsupported(NULL, _pending, _message);
+    return d_internal_postgres_unsupported(NULL,
+                                           _pending,
+                                           _message);
 }
 
 /*
@@ -2163,7 +2367,8 @@ d_postgres_cancel_finish
   Without libpq no request exists: NULL finishes as it always does, and
 anything else is no request.
 */
-int d_postgres_cancel_finish(
+int
+d_postgres_cancel_finish(
     struct pg_cancel_conn* _cancel
 )
 {

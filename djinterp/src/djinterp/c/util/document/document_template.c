@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/document/document_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_template.h"  // corresponding header
 // std
@@ -561,8 +561,8 @@ d_internal_doc_repeat(
     const struct dj_internal_doc_env*     _env
 )
 {
-    struct dj_doc_sequence     sequence;  // filled by the lookup
-    struct dj_internal_doc_env scope;     // filled for each item
+    struct dj_doc_sequence     sequence;  // filled before it is read
+    struct dj_internal_doc_env scope;     // filled before it is read
     size_t                     i = 0u;
 
     if (!d_internal_doc_sequence(_run,
@@ -655,8 +655,8 @@ d_internal_doc_table(
 )
 {
     const struct dj_doc_template_element* column = NULL;
-    struct dj_doc_sequence                sequence;  // filled by the lookup
-    struct dj_internal_doc_env            row;       // filled for each item
+    struct dj_doc_sequence                sequence;  // filled before it is read
+    struct dj_internal_doc_env            row;       // filled before it is read
     size_t                                c = 0u;
     size_t                                i = 0u;
 
@@ -833,6 +833,11 @@ d_internal_doc_simple(
     }
 }
 
+/*
+d_internal_doc_render
+  Each element in order, under the bindings in force; the first call that
+fails ends it.
+*/
 static int32_t
 d_internal_doc_render(
     struct dj_internal_doc_run*       _run,
@@ -908,7 +913,7 @@ d_doc_bindings_over_bag(
     const struct dj_doc_attributes* _bag
 )
 {
-    struct dj_doc_bindings bindings;  // filled below
+    struct dj_doc_bindings bindings;  // filled before it is read
 
     bindings.lookup  = d_internal_doc_bag_lookup;
     bindings.context = (void*)_bag;
@@ -1242,9 +1247,9 @@ d_doc_render_elements(
     const struct dj_doc_renderer*         _renderer
 )
 {
-    struct dj_doc_template_context none;  // filled below
-    struct dj_internal_doc_run     run;   // filled below
-    struct dj_internal_doc_env     env;   // filled below
+    struct dj_doc_template_context none;  // filled before it is read
+    struct dj_internal_doc_run     run;   // filled before it is read
+    struct dj_internal_doc_env     env;   // filled before it is read
     int32_t                        ok = 0;
 
     if ( (_elements == NULL) ||

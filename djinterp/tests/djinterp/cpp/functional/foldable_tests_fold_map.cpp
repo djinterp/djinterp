@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              foldable_tests_fold_map.cpp
 *
-*   Section II.3 of the foldable.hpp suite: fold_map, which maps each element to
+*   Section 2.3 of the foldable.hpp suite: fold_map, which maps each element to
 * a monoid value and combines the images left-associated from an explicit
 * identity.  Covers a numeric monoid (sum of squares), the identity returned
 * unchanged on an empty foldable, a string-concatenation monoid, a mapping that
@@ -13,10 +13,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_map.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -33,27 +37,26 @@ tests_fold_map_sum_of_squares
     [1,2,3,4] gives 1+4+9+16 == 30.
 */
 static
-bool tests_fold_map_sum_of_squares()
+bool
+tests_fold_map_sum_of_squares()
 {
     std::vector<int> xs;
-    int              result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    result = ::djinterp::fold_map(
-        xs,
-        [](int _x) -> int
-        {
-            return _x * _x;
-        },
-        0,
-        [](int _a, int _b) -> int
-        {
-            return _a + _b;
-        });
+    int result = ::djinterp::fold_map(xs,
+                                      [](int _x) -> int
+                                      {
+                                          return _x * _x;
+                                      },
+                                      0,
+                                      [](int _a, int _b) -> int
+                                      {
+                                          return _a + _b;
+                                      });
 
     return (result == 30);
 }
@@ -65,23 +68,32 @@ tests_fold_map_empty_returns_identity
     identity and a non-zero one (7).
 */
 static
-bool tests_fold_map_empty_returns_identity()
+bool
+tests_fold_map_empty_returns_identity()
 {
     std::vector<int> xs;
-    int              zero_identity;
-    int              seven_identity;
 
-    zero_identity = ::djinterp::fold_map(
-        xs,
-        [](int _x) -> int { return _x * _x; },
-        0,
-        [](int _a, int _b) -> int { return _a + _b; });
+    int zero_identity = ::djinterp::fold_map(xs,
+                                             [](int _x) -> int
+                                             {
+                                                 return _x * _x;
+                                             },
+                                             0,
+                                             [](int _a, int _b) -> int
+                                             {
+                                                 return _a + _b;
+                                             });
 
-    seven_identity = ::djinterp::fold_map(
-        xs,
-        [](int _x) -> int { return _x * _x; },
-        7,
-        [](int _a, int _b) -> int { return _a + _b; });
+    int seven_identity = ::djinterp::fold_map(xs,
+                                              [](int _x) -> int
+                                              {
+                                                  return _x * _x;
+                                              },
+                                              7,
+                                              [](int _a, int _b) -> int
+                                              {
+                                                  return _a + _b;
+                                              });
 
     return ( (zero_identity == 0) &&
              (seven_identity == 7) );
@@ -94,7 +106,8 @@ tests_fold_map_string_concat
     from "" yields "123", left-associated.
 */
 static
-bool tests_fold_map_string_concat()
+bool
+tests_fold_map_string_concat()
 {
     std::vector<int> xs;
     std::string      result;
@@ -104,16 +117,17 @@ bool tests_fold_map_string_concat()
     xs.push_back(3);
 
     result = ::djinterp::fold_map(
-        xs,
-        [](int _x) -> std::string
-        {
-            return std::string(1, static_cast<char>('0' + _x));
-        },
-        std::string(),
-        [](std::string _a, std::string _b) -> std::string
-        {
-            return _a + _b;
-        });
+                 xs,
+                 [](int _x) -> std::string
+                 {
+                     return std::string(1,
+                                        static_cast<char>('0' + _x));
+                 },
+                 std::string(),
+                 [](std::string _a, std::string _b) -> std::string
+                 {
+                     return _a + _b;
+                 });
 
     return (result == "123");
 }
@@ -125,27 +139,27 @@ tests_fold_map_length_via_const_map
     elements give 4 (fold_map can express fold_length).
 */
 static
-bool tests_fold_map_length_via_const_map()
+bool
+tests_fold_map_length_via_const_map()
 {
     std::vector<int> xs;
-    std::size_t      result;
 
     xs.push_back(9);
     xs.push_back(9);
     xs.push_back(9);
     xs.push_back(9);
 
-    result = ::djinterp::fold_map(
-        xs,
-        [](int) -> std::size_t
-        {
-            return static_cast<std::size_t>(1);
-        },
-        static_cast<std::size_t>(0),
-        [](std::size_t _a, std::size_t _b) -> std::size_t
-        {
-            return _a + _b;
-        });
+    std::size_t result =
+        ::djinterp::fold_map(xs,
+                             [](int) -> std::size_t
+                             {
+                                 return static_cast<std::size_t>(1);
+                             },
+                             static_cast<std::size_t>(0),
+                             [](std::size_t _a, std::size_t _b) -> std::size_t
+                             {
+                                 return _a + _b;
+                             });
 
     return (result == static_cast<std::size_t>(4));
 }
@@ -158,7 +172,8 @@ tests_fold_map_csv_join
     accumulator as its LEFT operand.
 */
 static
-bool tests_fold_map_csv_join()
+bool
+tests_fold_map_csv_join()
 {
     std::vector<int> xs;
     std::string      result;
@@ -168,16 +183,17 @@ bool tests_fold_map_csv_join()
     xs.push_back(3);
 
     result = ::djinterp::fold_map(
-        xs,
-        [](int _x) -> std::string
-        {
-            return std::string(1, static_cast<char>('0' + _x));
-        },
-        std::string(),
-        [](std::string _a, std::string _b) -> std::string
-        {
-            return _a.empty() ? _b : (_a + "," + _b);
-        });
+                 xs,
+                 [](int _x) -> std::string
+                 {
+                     return std::string(1,
+                                        static_cast<char>('0' + _x));
+                 },
+                 std::string(),
+                 [](std::string _a, std::string _b) -> std::string
+                 {
+                     return _a.empty() ? _b : (_a + "," + _b);
+                 });
 
     return (result == "1,2,3");
 }
@@ -189,26 +205,25 @@ tests_fold_map_left_associated_noncommutative
     map with subtraction combine over [1,2,3] gives ((0-1)-2)-3 == -6.
 */
 static
-bool tests_fold_map_left_associated_noncommutative()
+bool
+tests_fold_map_left_associated_noncommutative()
 {
     std::vector<int> xs;
-    int              result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
 
-    result = ::djinterp::fold_map(
-        xs,
-        [](int _x) -> int
-        {
-            return _x;
-        },
-        0,
-        [](int _a, int _b) -> int
-        {
-            return _a - _b;
-        });
+    int result = ::djinterp::fold_map(xs,
+                                      [](int _x) -> int
+                                      {
+                                          return _x;
+                                      },
+                                      0,
+                                      [](int _a, int _b) -> int
+                                      {
+                                          return _a - _b;
+                                      });
 
     return (result == -6);
 }
@@ -220,24 +235,23 @@ tests_fold_map_single_element
     gives 6.
 */
 static
-bool tests_fold_map_single_element()
+bool
+tests_fold_map_single_element()
 {
     std::vector<int> xs;
-    int              result;
 
     xs.push_back(5);
 
-    result = ::djinterp::fold_map(
-        xs,
-        [](int _x) -> int
-        {
-            return _x + 1;
-        },
-        0,
-        [](int _a, int _b) -> int
-        {
-            return _a + _b;
-        });
+    int result = ::djinterp::fold_map(xs,
+                                      [](int _x) -> int
+                                      {
+                                          return _x + 1;
+                                      },
+                                      0,
+                                      [](int _a, int _b) -> int
+                                      {
+                                          return _a + _b;
+                                      });
 
     return (result == 6);
 }
@@ -249,27 +263,26 @@ tests_fold_map_over_seq
     [1,2,3,4] is 30.
 */
 static
-bool tests_fold_map_over_seq()
+bool
+tests_fold_map_over_seq()
 {
     seq<int> s;
-    int      result;
 
     s.m_data.push_back(1);
     s.m_data.push_back(2);
     s.m_data.push_back(3);
     s.m_data.push_back(4);
 
-    result = ::djinterp::fold_map(
-        s,
-        [](int _x) -> int
-        {
-            return _x * _x;
-        },
-        0,
-        [](int _a, int _b) -> int
-        {
-            return _a + _b;
-        });
+    int result = ::djinterp::fold_map(s,
+                                      [](int _x) -> int
+                                      {
+                                          return _x * _x;
+                                      },
+                                      0,
+                                      [](int _a, int _b) -> int
+                                      {
+                                          return _a + _b;
+                                      });
 
     return (result == 30);
 }
@@ -280,35 +293,40 @@ tests_fold_map_over_seq_empty
   - an empty seq<T> returns the identity (100) unchanged.
 */
 static
-bool tests_fold_map_over_seq_empty()
+bool
+tests_fold_map_over_seq_empty()
 {
     seq<int> s;
-    int      result;
 
-    result = ::djinterp::fold_map(
-        s,
-        [](int _x) -> int
-        {
-            return _x * _x;
-        },
-        100,
-        [](int _a, int _b) -> int
-        {
-            return _a + _b;
-        });
+    int result = ::djinterp::fold_map(s,
+                                      [](int _x) -> int
+                                      {
+                                          return _x * _x;
+                                      },
+                                      100,
+                                      [](int _a, int _b) -> int
+                                      {
+                                          return _a + _b;
+                                      });
 
     return (result == 100);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec foldable_fold_map_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+foldable_fold_map_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+foldable_fold_map_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3 fold_map";
+    block.name       = "2.3 fold_map";
     block.descriptor =
         "map each element then combine over an explicit monoid";
 

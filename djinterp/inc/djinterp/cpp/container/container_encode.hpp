@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/container_encode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -108,8 +108,7 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"                         // framework root
 #include "../meta/trait_detect.hpp"                // D_VOID_T,
                                                    // D_TYPE_TRAIT_VALUE_BOOL
-#include "../binary/encode.hpp"  // DByte, DByteString, enc_tau
-                                                   // (encode_into)
+#include "../binary/encode.hpp"  // DByte, DByteString, enc_tau (encode_into)
 #include "./traits/iterable_container_traits.hpp"  // is_iterable_container
 #include "./traits/element_relation_traits.hpp"    // element_type_of_t
 
@@ -140,9 +139,9 @@ NS_INTERNAL
     template<typename    Type,
              std::size_t Depth,
              bool        Recurse =
-                 ( ( Depth > 0 )
-                && is_iterable_container<Type>::value
-                && !is_leaf_encodable<Type>::value )>
+                 ( ( Depth > 0 )                       &&
+                   is_iterable_container<Type>::value  &&
+                   !is_leaf_encodable<Type>::value )>
     struct encodable_probe
         : std::integral_constant<bool, is_leaf_encodable<Type>::value>
     {};
@@ -176,8 +175,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_encodable)
 template<typename Type>
 struct is_encodable_container
     : std::integral_constant<bool,
-          ( is_iterable_container<clean_t<Type>>::value
-         && is_encodable<clean_t<Type>>::value )>
+          ( is_iterable_container<clean_t<Type>>::value &&
+            is_encodable<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_encodable_container)
@@ -213,7 +212,7 @@ NS_INTERNAL
     std::size_t
     encode_element_count(
         const Container& _container,
-        std::true_type
+        std::true_type   /*_tag*/
     )
     {
         return static_cast<std::size_t>(_container.size());
@@ -223,11 +222,11 @@ NS_INTERNAL
     std::size_t
     encode_element_count(
         const Container& _container,
-        std::false_type
+        std::false_type  /*_tag*/
     )
     {
-        return static_cast<std::size_t>(
-            std::distance(std::begin(_container), std::end(_container)));
+        return static_cast<std::size_t>(std::distance(std::begin(_container),
+                                                      std::end(_container)));
     }
 
     template<typename Container>
@@ -237,7 +236,7 @@ NS_INTERNAL
     )
     {
         return encode_element_count(_container,
-            encode_has_size_method<Container>{});
+                                    encode_has_size_method<Container>{});
     }
 
 NS_END  // internal
@@ -283,7 +282,8 @@ NS_INTERNAL
         )
         {
             // leaf: write through the element encoder of encode.hpp
-            encode_into(_sink, _element);
+            encode_into(_sink,
+                        _element);
 
             return;
         }
@@ -300,7 +300,8 @@ NS_INTERNAL
         )
         {
             // node: recurse into the sub-container
-            encode_container_into(_sink, _element);
+            encode_container_into(_sink,
+                                  _element);
 
             return;
         }
@@ -324,14 +325,15 @@ encode_container_into(
     // 1. the length prefix |c| - a fixed-width leaf, so the component count and
     //    this container's field boundary are recoverable (uniquely decodable)
     encode_into(_sink,
-        static_cast<DEncodeLengthType>(
-            internal::encode_element_count(_container)));
+                static_cast<DEncodeLengthType>(
+                    internal::encode_element_count(_container)));
 
     // 2. the components, in traversal order - each dispatched leaf-or-node
     for (const auto& _element : _container)
     {
         internal::element_encoder<clean_t<element_type_of_t<Container>>>
-            ::into(_sink, _element);
+            ::into(_sink,
+                   _element);
     }
 
     return;
@@ -359,7 +361,8 @@ encode_into(
     const Container& _container
 )
 {
-    encode_container_into(_sink, _container);
+    encode_container_into(_sink,
+                          _container);
 
     return;
 }
@@ -374,7 +377,8 @@ encode_container(
 )
 {
     DByteString _out;
-    encode_container_into(_out, _container);
+    encode_container_into(_out,
+                          _container);
 
     return _out;
 }

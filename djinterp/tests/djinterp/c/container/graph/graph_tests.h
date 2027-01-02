@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -48,16 +48,16 @@ TABLE OF CONTENTS
 3.  SPEC
     ----
     1.  The blocks
-         1.  d_tests_graph_handle_rows
-         2.  d_tests_graph_vertex_rows
-         3.  d_tests_graph_edge_rows
-         4.  d_tests_graph_walk_rows
-         5.  d_tests_graph_traverse_rows
-         6.  d_tests_graph_algo_rows
-         7.  d_tests_graph_path_rows
-         8.  d_tests_graph_blocks
+         1.  dj_internal_graph_handle_rows
+         2.  dj_internal_graph_vertex_rows
+         3.  dj_internal_graph_edge_rows
+         4.  dj_internal_graph_walk_rows
+         5.  dj_internal_graph_traverse_rows
+         6.  dj_internal_graph_algo_rows
+         7.  dj_internal_graph_path_rows
+         8.  dj_internal_graph_blocks
     2.  The provider
-         1.  d_tests_graph_module
+         1.  dj_internal_graph_module
          2.  d_tests_graph_spec
 */
 
@@ -75,8 +75,6 @@ TABLE OF CONTENTS
 #include "../../../../../inc/djinterp/c/container/graph/graph_traverse.h"  // bfs
 #include "../../../../../inc/djinterp/c/container/graph/graph_algo.h"  // order
 #include "../../../../../inc/djinterp/c/container/graph/graph_path.h"  // paths
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN
@@ -229,65 +227,140 @@ d_tests_graph_log_visitor(
 
 // 2.1    Handles and lifetime (graph_tests_handle.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_handle_none(void);
-bool d_tests_graph_handle_options(void);
-bool d_tests_graph_handle_properties(void);
-bool d_tests_graph_handle_hooks(void);
-bool d_tests_graph_handle_copy(void);
-bool d_tests_graph_handle_reserve(void);
+bool
+d_tests_graph_handle_none(void);
+
+bool
+d_tests_graph_handle_options(void);
+
+bool
+d_tests_graph_handle_properties(void);
+
+bool
+d_tests_graph_handle_hooks(void);
+
+bool
+d_tests_graph_handle_copy(void);
+
+bool
+d_tests_graph_handle_reserve(void);
 
 // 2.2    Vertices (graph_tests_vertex.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_vertex_add(void);
-bool d_tests_graph_vertex_remove(void);
-bool d_tests_graph_vertex_data(void);
-bool d_tests_graph_vertex_index(void);
-bool d_tests_graph_vertex_degree(void);
-bool d_tests_graph_vertex_find(void);
+bool
+d_tests_graph_vertex_add(void);
+
+bool
+d_tests_graph_vertex_remove(void);
+
+bool
+d_tests_graph_vertex_data(void);
+
+bool
+d_tests_graph_vertex_index(void);
+
+bool
+d_tests_graph_vertex_degree(void);
+
+bool
+d_tests_graph_vertex_find(void);
 
 // 2.3    Edges (graph_tests_edge.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_edge_add(void);
-bool d_tests_graph_edge_kinds(void);
-bool d_tests_graph_edge_acyclic(void);
-bool d_tests_graph_edge_lookup(void);
-bool d_tests_graph_edge_data(void);
-bool d_tests_graph_edge_labels(void);
-bool d_tests_graph_edge_reconnect(void);
-bool d_tests_graph_edge_reverse(void);
+bool
+d_tests_graph_edge_add(void);
+
+bool
+d_tests_graph_edge_kinds(void);
+
+bool
+d_tests_graph_edge_acyclic(void);
+
+bool
+d_tests_graph_edge_lookup(void);
+
+bool
+d_tests_graph_edge_data(void);
+
+bool
+d_tests_graph_edge_labels(void);
+
+bool
+d_tests_graph_edge_reconnect(void);
+
+bool
+d_tests_graph_edge_reverse(void);
 
 // 2.4    Walks (graph_tests_walk.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_walk_vertices(void);
-bool d_tests_graph_walk_edges(void);
-bool d_tests_graph_walk_directed(void);
-bool d_tests_graph_walk_undirected(void);
+bool
+d_tests_graph_walk_vertices(void);
+
+bool
+d_tests_graph_walk_edges(void);
+
+bool
+d_tests_graph_walk_directed(void);
+
+bool
+d_tests_graph_walk_undirected(void);
 
 // 2.5    Searches (graph_tests_traverse.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_traverse_bfs(void);
-bool d_tests_graph_traverse_dfs(void);
-bool d_tests_graph_traverse_both(void);
-bool d_tests_graph_traverse_all(void);
-bool d_tests_graph_traverse_errors(void);
-bool d_tests_graph_traverse_reach(void);
+bool
+d_tests_graph_traverse_bfs(void);
+
+bool
+d_tests_graph_traverse_dfs(void);
+
+bool
+d_tests_graph_traverse_both(void);
+
+bool
+d_tests_graph_traverse_all(void);
+
+bool
+d_tests_graph_traverse_errors(void);
+
+bool
+d_tests_graph_traverse_reach(void);
 
 // 2.6    Orders, cycles and components (graph_tests_algo.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_algo_order(void);
-bool d_tests_graph_algo_acyclic(void);
-bool d_tests_graph_algo_cycle(void);
-bool d_tests_graph_algo_components(void);
-bool d_tests_graph_algo_strong(void);
+bool
+d_tests_graph_algo_order(void);
+
+bool
+d_tests_graph_algo_acyclic(void);
+
+bool
+d_tests_graph_algo_cycle(void);
+
+bool
+d_tests_graph_algo_components(void);
+
+bool
+d_tests_graph_algo_strong(void);
 
 // 2.7    Shortest paths (graph_tests_path.c)
 //------------------------------------------------------------------------------
-bool d_tests_graph_path_weights(void);
-bool d_tests_graph_path_bfs(void);
-bool d_tests_graph_path_dijkstra(void);
-bool d_tests_graph_path_bellman_ford(void);
-bool d_tests_graph_path_dag(void);
-bool d_tests_graph_path_readers(void);
+bool
+d_tests_graph_path_weights(void);
+
+bool
+d_tests_graph_path_bfs(void);
+
+bool
+d_tests_graph_path_dijkstra(void);
+
+bool
+d_tests_graph_path_bellman_ford(void);
+
+bool
+d_tests_graph_path_dag(void);
+
+bool
+d_tests_graph_path_readers(void);
 
 
 //==============================================================================
@@ -299,9 +372,9 @@ bool d_tests_graph_path_readers(void);
 // 3.1    The blocks
 //------------------------------------------------------------------------------
 // 3.1.1
-// d_tests_graph_handle_rows
+// dj_internal_graph_handle_rows
 //   constant: the handles block's rows.
-static const struct dj_test_case_spec d_tests_graph_handle_rows[] =
+static const struct dj_test_case_spec dj_internal_graph_handle_rows[] =
 {
     D_TEST_CASE(d_tests_graph_handle_none,
                 "the handle of generation 0 names nothing; equal is exact"),
@@ -318,9 +391,9 @@ static const struct dj_test_case_spec d_tests_graph_handle_rows[] =
 };
 
 // 3.1.2
-// d_tests_graph_vertex_rows
+// dj_internal_graph_vertex_rows
 //   constant: the vertices block's rows.
-static const struct dj_test_case_spec d_tests_graph_vertex_rows[] =
+static const struct dj_test_case_spec dj_internal_graph_vertex_rows[] =
 {
     D_TEST_CASE(d_tests_graph_vertex_add,
                 "a payload is copied, or zero-filled; a new vertex is last"),
@@ -337,9 +410,9 @@ static const struct dj_test_case_spec d_tests_graph_vertex_rows[] =
 };
 
 // 3.1.3
-// d_tests_graph_edge_rows
+// dj_internal_graph_edge_rows
 //   constant: the edges block's rows.
-static const struct dj_test_case_spec d_tests_graph_edge_rows[] =
+static const struct dj_test_case_spec dj_internal_graph_edge_rows[] =
 {
     D_TEST_CASE(d_tests_graph_edge_add,
                 "an edge keeps its endpoints and payload; stale ends refused"),
@@ -360,9 +433,9 @@ static const struct dj_test_case_spec d_tests_graph_edge_rows[] =
 };
 
 // 3.1.4
-// d_tests_graph_walk_rows
+// dj_internal_graph_walk_rows
 //   constant: the walks block's rows.
-static const struct dj_test_case_spec d_tests_graph_walk_rows[] =
+static const struct dj_test_case_spec dj_internal_graph_walk_rows[] =
 {
     D_TEST_CASE(d_tests_graph_walk_vertices,
                 "vertices in the order added, both ways, past removals"),
@@ -375,9 +448,9 @@ static const struct dj_test_case_spec d_tests_graph_walk_rows[] =
 };
 
 // 3.1.5
-// d_tests_graph_traverse_rows
+// dj_internal_graph_traverse_rows
 //   constant: the searches block's rows.
-static const struct dj_test_case_spec d_tests_graph_traverse_rows[] =
+static const struct dj_test_case_spec dj_internal_graph_traverse_rows[] =
 {
     D_TEST_CASE(d_tests_graph_traverse_bfs,
                 "breadth-first: depths, tree and non-tree edges, in order"),
@@ -394,9 +467,9 @@ static const struct dj_test_case_spec d_tests_graph_traverse_rows[] =
 };
 
 // 3.1.6
-// d_tests_graph_algo_rows
+// dj_internal_graph_algo_rows
 //   constant: the algorithms block's rows.
-static const struct dj_test_case_spec d_tests_graph_algo_rows[] =
+static const struct dj_test_case_spec dj_internal_graph_algo_rows[] =
 {
     D_TEST_CASE(d_tests_graph_algo_order,
                 "a topological order, the soonest free first; cycles refused"),
@@ -411,9 +484,9 @@ static const struct dj_test_case_spec d_tests_graph_algo_rows[] =
 };
 
 // 3.1.7
-// d_tests_graph_path_rows
+// dj_internal_graph_path_rows
 //   constant: the paths block's rows.
-static const struct dj_test_case_spec d_tests_graph_path_rows[] =
+static const struct dj_test_case_spec dj_internal_graph_path_rows[] =
 {
     D_TEST_CASE(d_tests_graph_path_weights,
                 "the unit weight, and a double read from any payload"),
@@ -430,69 +503,76 @@ static const struct dj_test_case_spec d_tests_graph_path_rows[] =
 };
 
 // 3.1.8
-// d_tests_graph_blocks
+// dj_internal_graph_blocks
 //   constant: the module's blocks.
-static const struct dj_test_block_spec d_tests_graph_blocks[] =
+static const struct dj_test_block_spec dj_internal_graph_blocks[] =
 {
     { "handle",
       "graph.h's handles, options, properties and lifetime",
-      d_tests_graph_handle_rows,
-      sizeof(d_tests_graph_handle_rows) /
-          sizeof(d_tests_graph_handle_rows[0]),
+      dj_internal_graph_handle_rows,
+      sizeof(dj_internal_graph_handle_rows) /
+          sizeof(dj_internal_graph_handle_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
       NULL },
     { "vertex",
       "graph.h's vertices",
-      d_tests_graph_vertex_rows,
-      sizeof(d_tests_graph_vertex_rows) /
-          sizeof(d_tests_graph_vertex_rows[0]),
+      dj_internal_graph_vertex_rows,
+      sizeof(dj_internal_graph_vertex_rows) /
+          sizeof(dj_internal_graph_vertex_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
       NULL },
     { "edge",
       "graph.h's edges",
-      d_tests_graph_edge_rows,
-      sizeof(d_tests_graph_edge_rows) /
-          sizeof(d_tests_graph_edge_rows[0]),
+      dj_internal_graph_edge_rows,
+      sizeof(dj_internal_graph_edge_rows) /
+          sizeof(dj_internal_graph_edge_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
       NULL },
     { "walk",
       "graph.h's iteration",
-      d_tests_graph_walk_rows,
-      sizeof(d_tests_graph_walk_rows) /
-          sizeof(d_tests_graph_walk_rows[0]),
+      dj_internal_graph_walk_rows,
+      sizeof(dj_internal_graph_walk_rows) /
+          sizeof(dj_internal_graph_walk_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
       NULL },
     { "traverse",
       "graph_traverse.h's searches and reachability",
-      d_tests_graph_traverse_rows,
-      sizeof(d_tests_graph_traverse_rows) /
-          sizeof(d_tests_graph_traverse_rows[0]),
+      dj_internal_graph_traverse_rows,
+      sizeof(dj_internal_graph_traverse_rows) /
+          sizeof(dj_internal_graph_traverse_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
       NULL },
     { "algo",
       "graph_algo.h's orders, cycles and components",
-      d_tests_graph_algo_rows,
-      sizeof(d_tests_graph_algo_rows) /
-          sizeof(d_tests_graph_algo_rows[0]),
+      dj_internal_graph_algo_rows,
+      sizeof(dj_internal_graph_algo_rows) /
+          sizeof(dj_internal_graph_algo_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
       NULL },
     { "path",
       "graph_path.h's shortest paths",
-      d_tests_graph_path_rows,
-      sizeof(d_tests_graph_path_rows) /
-          sizeof(d_tests_graph_path_rows[0]),
+      dj_internal_graph_path_rows,
+      sizeof(dj_internal_graph_path_rows) /
+          sizeof(dj_internal_graph_path_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -502,14 +582,15 @@ static const struct dj_test_block_spec d_tests_graph_blocks[] =
 // 3.2    The provider
 //------------------------------------------------------------------------------
 // 3.2.1
-// d_tests_graph_module
+// dj_internal_graph_module
 //   constant: the module spec.
-static const struct dj_test_module_spec d_tests_graph_module =
+static const struct dj_test_module_spec dj_internal_graph_module =
 {
     "graph",
     "c/container/graph: the graph, its searches, algorithms and paths",
-    d_tests_graph_blocks,
-    sizeof(d_tests_graph_blocks) / sizeof(d_tests_graph_blocks[0]),
+    dj_internal_graph_blocks,
+    sizeof(dj_internal_graph_blocks) / sizeof(dj_internal_graph_blocks[0]),
+    NULL,
     NULL,
     NULL
 };
@@ -524,7 +605,7 @@ D_STATIC_INLINE
 const struct dj_test_module_spec*
 d_tests_graph_spec(void)
 {
-    return &d_tests_graph_module;
+    return &dj_internal_graph_module;
 }
 
 #endif  // DTEST_SPEC_MODE

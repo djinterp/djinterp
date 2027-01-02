@@ -9,12 +9,12 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_metadata.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
 #include <string>       // std::string
-#include <type_traits>  // std::is_same, std::is_base_of
+#include <type_traits>  // std::is_base_of
 #include <vector>       // std::vector
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
@@ -34,8 +34,19 @@ struct tb_shape
     std::size_t m_r;
     std::size_t m_c;
 
-    std::size_t row_count()    const { return m_r; }
-    std::size_t column_count() const { return m_c; }
+    // row_count
+    //   method: how many rows there are.
+    std::size_t row_count() const
+    {
+        return m_r;
+    }
+
+    // column_count
+    //   method: how many columns there are.
+    std::size_t column_count() const
+    {
+        return m_c;
+    }
 };
 
 }  // namespace
@@ -50,13 +61,15 @@ tests_table_metadata_headers
     (finest) level's, and an empty stack's is 0
   - has_header_extent detects the overloads
 */
-bool tests_table_metadata_headers()
+bool
+tests_table_metadata_headers()
 {
     DHeaderCell<std::string> blank;
     D_TBL_CHECK(blank.m_span == 1);
     D_TBL_CHECK(blank.m_label.empty());
 
-    DHeaderCell<std::string> wide("coordinate", 3);
+    DHeaderCell<std::string> wide("coordinate",
+                                  3);
     D_TBL_CHECK(wide.m_label == "coordinate");
     D_TBL_CHECK(wide.m_span == 3);
 
@@ -68,8 +81,10 @@ bool tests_table_metadata_headers()
     D_TBL_CHECK(header_extent(leaves) == 4);
 
     DHeaderLevel<std::string> grouped;
-    grouped.push_back(DHeaderCell<std::string>("", 1));
-    grouped.push_back(DHeaderCell<std::string>("coordinate", 3));
+    grouped.push_back(DHeaderCell<std::string>("",
+                                               1));
+    grouped.push_back(DHeaderCell<std::string>("coordinate",
+                                               3));
     D_TBL_CHECK(header_extent(grouped) == 4);
 
     DHeaderStack<std::string> stack;
@@ -92,14 +107,18 @@ tests_table_metadata_entries
   - set, find, at, contains, erase, size, clear over string entries
   - table_metadata is a DContainerMetadata; is_table_metadata
 */
-bool tests_table_metadata_entries()
+bool
+tests_table_metadata_entries()
 {
     DTableMetadata<> m;
     D_TBL_CHECK(m.empty());
 
-    m.set("title", "Results");
-    m.set("units", "cm");
-    m.set("title", "Final results");
+    m.set("title",
+          "Results");
+    m.set("units",
+          "cm");
+    m.set("title",
+          "Final results");
     D_TBL_CHECK(m.size() == 2);
     D_TBL_CHECK(m.contains("units"));
     D_TBL_CHECK(m.at("title") == "Final results");
@@ -130,7 +149,8 @@ tests_table_metadata_conformance
     conforms_to checks both against a table's counts
   - a header type with no extent conforms trivially
 */
-bool tests_table_metadata_conformance()
+bool
+tests_table_metadata_conformance()
 {
     DTableMetadata<> m;
     D_TBL_CHECK(!m.has_column_headers());

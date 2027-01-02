@@ -8,17 +8,18 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_text.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations
 #include <djinterp/cpp/container/tree/radix/text_radix_tree.hpp>  // under test
 
 // std
-#include <map>     // std::map
-#include <new>     // std::bad_alloc
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <map>      // std::map
+#include <new>      // std::bad_alloc
+#include <string>   // std::string
+#include <vector>   // std::vector
 
 
 NS_DJINTERP
@@ -38,14 +39,16 @@ namespace
 
     // filled
     //   fixture: a tree holding every word, each word's index its value.
-    DRxText filled()
+    DRxText
+    filled()
     {
         DRxText     tree;
         std::size_t i;
 
         for (i = 0; i < word_count; ++i)
         {
-            tree.insert(words[i], static_cast<int>(i));
+            tree.insert(words[i],
+                        static_cast<int>(i));
         }
 
         return tree;
@@ -61,7 +64,8 @@ tests_radix_tree_text_insert_find_erase
   - a prefix that was not inserted ("ru", "roma") is not a key
   - erasing "rom" leaves "romane"; erasing "romane" leaves "rom" gone too
 */
-bool tests_radix_tree_text_insert_find_erase()
+bool
+tests_radix_tree_text_insert_find_erase()
 {
     DRxText     tree = filled();
     std::size_t i;
@@ -79,7 +83,8 @@ bool tests_radix_tree_text_insert_find_erase()
     D_RX_CHECK(!tree.contains("romanes"));
     D_RX_CHECK(!tree.contains(""));
 
-    D_RX_CHECK(!tree.try_insert("rom", 99));
+    D_RX_CHECK(!tree.try_insert("rom",
+                                99));
     D_RX_CHECK(tree.at("rom") == 7);
 
     D_RX_CHECK(tree.erase("rom"));
@@ -103,7 +108,8 @@ tests_radix_tree_text_prefixes
   - longest_match is the length of the longest stored key that is a
     prefix of the probe, 0 when none is
 */
-bool tests_radix_tree_text_prefixes()
+bool
+tests_radix_tree_text_prefixes()
 {
     DRxText tree = filled();
 
@@ -130,7 +136,8 @@ tests_radix_tree_text_structure
   - keys() holds every key once, in byte order
   - the tree is compressed and round-trips, before and after erasures
 */
-bool tests_radix_tree_text_structure()
+bool
+tests_radix_tree_text_structure()
 {
     DRxText                        tree = filled();
     const std::vector<std::string> keys = tree.keys();
@@ -164,7 +171,8 @@ tests_radix_tree_text_child_map
   - rank counts the set bytes below
   - erase removes one; sole names the one child that is left
 */
-bool tests_radix_tree_text_child_map()
+bool
+tests_radix_tree_text_child_map()
 {
     int                 a = 1;
     int                 b = 2;
@@ -173,9 +181,12 @@ bool tests_radix_tree_text_child_map()
 
     D_RX_CHECK(map.empty());
 
-    map.set('m', &a);
-    map.set('b', &b);
-    map.set('z', &c);
+    map.set('m',
+            &a);
+    map.set('b',
+            &b);
+    map.set('z',
+            &c);
 
     D_RX_CHECK(map.size() == 3);
     D_RX_CHECK(map.test('m'));
@@ -208,7 +219,8 @@ tests_radix_tree_text_fixed
     of the slab lost)
   - so the last key that fit can be erased and inserted again
 */
-bool tests_radix_tree_text_fixed()
+bool
+tests_radix_tree_text_fixed()
 {
     DFixedTextRadixTree<int, 8> tree;
     std::size_t                 inserted = 0;
@@ -216,11 +228,13 @@ bool tests_radix_tree_text_fixed()
 
     D_RX_CHECK(tree.capacity() == 8);
 
-    while ( (inserted < word_count) && !threw )
+    while ( (inserted < word_count) &&
+            (!threw) )
     {
         try
         {
-            tree.insert(words[inserted], static_cast<int>(inserted));
+            tree.insert(words[inserted],
+                        static_cast<int>(inserted));
             ++inserted;
         }
         catch (const std::bad_alloc&)
@@ -242,7 +256,8 @@ bool tests_radix_tree_text_fixed()
     }
 
     D_RX_CHECK(tree.erase(words[inserted - 1]));
-    D_RX_CHECK(tree.insert(words[inserted - 1], 0));
+    D_RX_CHECK(tree.insert(words[inserted - 1],
+                           0));
     D_RX_CHECK(tree.size() == inserted);
 
     return true;
@@ -258,7 +273,8 @@ tests_radix_tree_text_iterate
   - the empty key is one of them, and comes first
   - keys that are prefixes of others come before them
 */
-bool tests_radix_tree_text_iterate()
+bool
+tests_radix_tree_text_iterate()
 {
     DTextRadixTree<int>        tree;
     std::map<std::string, int> model;
@@ -267,11 +283,13 @@ bool tests_radix_tree_text_iterate()
 
     for (std::size_t i = 0; i < word_count; ++i)
     {
-        tree.insert(words[i], static_cast<int>(i));
+        tree.insert(words[i],
+                    static_cast<int>(i));
         model[words[i]] = static_cast<int>(i);
     }
 
-    tree.insert("", -1);
+    tree.insert("",
+                -1);
     model[""] = -1;
 
     // two letters, at every length from none to six
@@ -284,7 +302,8 @@ bool tests_radix_tree_text_iterate()
             key += ((bits % 2u) == 0u) ? 'a' : 'b';
         }
 
-        tree.insert(key, static_cast<int>(i) + 100);
+        tree.insert(key,
+                    static_cast<int>(i) + 100);
         model[key] = static_cast<int>(i) + 100;
     }
 

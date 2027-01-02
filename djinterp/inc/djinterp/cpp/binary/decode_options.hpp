@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/binary/decode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -53,22 +53,24 @@ TABLE OF CONTENTS
 =================
 1.  PARAMETERISED BYTE READERS
     --------------------------
-    1.  internal::get_uint
-    2.  internal::get_varint
-    3.  internal::get_length
-    4.  internal::decode_integral_leaf_e
-    5.  internal::decode_floating_leaf_e
+    1.  The readers
+         1.  get_uint
+         2.  get_varint
+         3.  get_length
+         4.  decode_integral_leaf_e
+         5.  decode_floating_leaf_e
 2.  THE PARAMETERISED LEAF DECODER
     ------------------------------
-    1.  decode_leaf from a reader
-         1.  the member surface
-         2.  bool
-         3.  integral, non-bool
-         4.  enum
-         5.  floating, 4- or 8-byte
+    1.  A leaf from a reader
+         1.  decode_leaf (the member surface)
+         2.  decode_leaf (bool)
+         3.  decode_leaf (integral, non-bool)
+         4.  decode_leaf (enum)
+         5.  decode_leaf (floating, 4- or 8-byte)
 3.  CONVENIENCE
     -----------
-    1.  decode_leaf from a byte string
+    1.  A leaf from a byte string
+         1.  decode_leaf
 */
 
 #ifndef DJINTERP_BINARY_DECODE_OPTIONS_HPP
@@ -87,8 +89,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean_t
-#include "./decode.hpp"              // DByteReader, DDecodeResult, the member
-                                     // surface
+#include "./decode.hpp"              // DByteReader, DDecodeResult,
+                                     // the member surface
 #include "./encode_options.hpp"      // DSerialEndian, DSerialLength
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
@@ -103,8 +105,10 @@ NS_DJINTERP
 
 NS_INTERNAL
 
-    // 1.1    internal::get_uint
+    // 1.1    The readers
     //--------------------------------------------------------------------------
+    // 1.1.1
+    // get_uint
     /**
      * @brief Reads `_width` bytes from `_reader` in the order `E` names: the
      *        inverse of encode_options.hpp's put_uint<E>.
@@ -162,8 +166,8 @@ NS_INTERNAL
         return true;
     }
 
-    // 1.2    internal::get_varint
-    //--------------------------------------------------------------------------
+    // 1.1.2
+    // get_varint
     /**
      * @brief Reads an unsigned LEB128 varint: the inverse of put_varint.
      *
@@ -219,8 +223,8 @@ NS_INTERNAL
         return true;
     }
 
-    // 1.3    internal::get_length
-    //--------------------------------------------------------------------------
+    // 1.1.3
+    // get_length
     /**
      * @brief Reads a container's element count as `L` says, in byte order `E`
      *        for the fixed widths: the inverse of put_length.
@@ -264,8 +268,8 @@ NS_INTERNAL
         }
     }
 
-    // 1.4    internal::decode_integral_leaf_e
-    //--------------------------------------------------------------------------
+    // 1.1.4
+    // decode_integral_leaf_e
     /**
      * @brief Reads an integral, non-bool value written at its natural width in
      *        `E` order, reversing encode_leaf_into's integral path exactly.
@@ -293,11 +297,11 @@ NS_INTERNAL
         }
 
         return decode_success(
-            static_cast<Integral>(static_cast<unsigned_type>(raw)));
+                   static_cast<Integral>(static_cast<unsigned_type>(raw)));
     }
 
-    // 1.5    internal::decode_floating_leaf_e
-    //--------------------------------------------------------------------------
+    // 1.1.5
+    // decode_floating_leaf_e
     /**
      * @brief Reads a 4- or 8-byte floating value's same-width unsigned pattern
      *        in `E` order, reversing the floating path exactly.
@@ -359,7 +363,7 @@ NS_END  // internal
 // cannot be deduced from a value argument (there is none). A member decoder
 // owns its own byte layout, so `E` does not reach it.
 
-// 2.1    decode_leaf from a reader
+// 2.1    A leaf from a reader
 //------------------------------------------------------------------------------
 // 2.1.1
 // decode_leaf (the member surface)
@@ -502,8 +506,10 @@ decode_leaf(
 // 3.  CONVENIENCE
 //==============================================================================
 
-// 3.1    decode_leaf from a byte string
+// 3.1    A leaf from a byte string
 //------------------------------------------------------------------------------
+// 3.1.1
+// decode_leaf
 /**
  * @brief dec_tau<E> over a whole byte string: reads one leaf `Type` from its
  *        front. The endian-parameterised counterpart to decode.hpp's

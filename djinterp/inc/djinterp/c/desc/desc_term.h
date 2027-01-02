@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/desc/desc_term.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -111,6 +111,13 @@ D_EXTERN_C_BEGIN
 // domain and its sense, as symbols; a receiver is given its own
 // (d_desc_scope_meaning).
 #define D_DESC_TERM_FLAG_SENSES    0x04u
+
+// D_DESC_TERM_FLAG_AS_SAID
+//   constant: a word no lexicon had, read as it was written where its
+// language's rules read it as another word's plural too: written as it was
+// in any number, "five gizmos", not "gizmoses" (DS175 A). A reading's mark,
+// not its text's: a term read from text has none.
+#define D_DESC_TERM_FLAG_AS_SAID   0x08u
 
 // 1.3    Numbers
 //------------------------------------------------------------------------------

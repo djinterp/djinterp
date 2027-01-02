@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/meta/type_info_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -135,7 +135,7 @@ TABLE OF CONTENTS
          6.  D_TYPE_CUSTOM
 7.  PRIMITIVE SIZE / SIGNED TABLES
     ------------------------------
-    1.  dj_type_prim_sizes
+    1.  dj_internal_type_prim_sizes
     2.  D_TYPE_PRIM_SIGNED_MASK
 8.  BUILDER MACROS
     --------------
@@ -359,8 +359,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_META_TYPE_INFO_COMMON_H
 #define DJINTERP_C_META_TYPE_INFO_COMMON_H 1
 
-// std
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../env/env.h"  // d_env_print_compiler_info
 #include "../djinterp.h"    // framework root
@@ -810,12 +808,12 @@ typedef uint64_t dj_type_info64;
 //==============================================================================
 
 // 7.1
-// dj_type_prim_sizes
+// dj_internal_type_prim_sizes
 //   constant: byte sizes indexed by primitive ID. LLONG and ULLONG are 0, as
 // VOID is, where `long long` does not exist (ISO strict C++98); their IDs stay
 // reserved, so every other entry keeps its index.
 D_LONG_LONG_DIAG_PUSH
-static const uint8_t dj_type_prim_sizes[D_TYPE_PRIM_COUNT] =
+static const uint8_t dj_internal_type_prim_sizes[D_TYPE_PRIM_COUNT] =
 {
     0,                          // VOID
     sizeof(_Bool),              // BOOL
@@ -1048,7 +1046,7 @@ D_LONG_LONG_DIAG_POP
 
 
 //==============================================================================
-// 10.  MODIFIER MACROS — POINTER (32-BIT)
+// 10. MODIFIER MACROS — POINTER (32-BIT)
 //==============================================================================
 
 // 10.1
@@ -1118,7 +1116,7 @@ D_LONG_LONG_DIAG_POP
 
 
 //==============================================================================
-// 11.  ACCESSORS / TESTS
+// 11. ACCESSORS / TESTS
 //==============================================================================
 
 // 11.1   Field extractors
@@ -1416,12 +1414,12 @@ D_LONG_LONG_DIAG_POP
     (D_TYPE_IS_POINTER(info)                                                   \
         ? sizeof(void*)                                                        \
         : (D_TYPE_IS_PRIMITIVE(info)                                           \
-            ? dj_type_prim_sizes[D_TYPE_GET_PRIM(info)]                        \
+            ? dj_internal_type_prim_sizes[D_TYPE_GET_PRIM(info)]               \
             : sizeof(void*)))
 
 
 //==============================================================================
-// 12.  PREDEFINED D_TYPE_INFO_*
+// 12. PREDEFINED D_TYPE_INFO_*
 //==============================================================================
 
 // 12.1   Base primitives
@@ -1865,7 +1863,7 @@ D_LONG_LONG_DIAG_POP
 
 
 //==============================================================================
-// 13.  COMPOSITE TYPE BUILDERS
+// 13. COMPOSITE TYPE BUILDERS
 //==============================================================================
 
 // 13.1
@@ -1938,7 +1936,7 @@ D_LONG_LONG_DIAG_POP
 
 
 //==============================================================================
-// 14.  USER TYPE ID (BITS 48-63)
+// 14. USER TYPE ID (BITS 48-63)
 //==============================================================================
 
 // 14.1
@@ -2012,7 +2010,7 @@ D_LONG_LONG_DIAG_POP
 
 
 //==============================================================================
-// 15.  EXTENDED INFO STRUCTURES
+// 15. EXTENDED INFO STRUCTURES
 //==============================================================================
 
 // 15.1
@@ -2062,7 +2060,7 @@ struct dj_type_func_ext
 
 
 //==============================================================================
-// 16.  UTILITY / DEBUG
+// 16. UTILITY / DEBUG
 //==============================================================================
 
 // 16.1   Macros

@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/container/traits/mutable_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -80,8 +80,8 @@ TABLE OF CONTENTS
     ------------------
 6.  FOLDED IN FROM mutable_container_traits_revised.hpp
     ---------------------------------------------------
-    1.  the mutability grade (revised enum)
-    2.  access restriction (from overlays)
+    1.  The mutability grade (revised enum)
+    2.  Access restriction (from overlays)
 */
 
 #ifndef DJINTERP_CONTAINER_TRAITS_MUTABLE_CONTAINER_TRAITS_HPP
@@ -118,30 +118,31 @@ NS_DJINTERP
 
 // has_push_back_signal
 D_TYPE_TRAIT_TRUE(has_push_back_signal,
-    decltype(std::declval<clean_t<Type>&>().push_back(
-        std::declval<typename clean_t<Type>::value_type>())))
+                  decltype(std::declval<clean_t<Type>&>().push_back(
+                      std::declval<typename clean_t<Type>::value_type>())))
 
 // has_push_front_signal
 D_TYPE_TRAIT_TRUE(has_push_front_signal,
-    decltype(std::declval<clean_t<Type>&>().push_front(
-        std::declval<typename clean_t<Type>::value_type>())))
+                  decltype(std::declval<clean_t<Type>&>().push_front(
+                      std::declval<typename clean_t<Type>::value_type>())))
 
 // has_insert_signal
 D_TYPE_TRAIT_TRUE(has_insert_signal,
-    decltype(std::declval<clean_t<Type>&>().insert(
-        std::declval<typename clean_t<Type>::value_type>())))
+                  decltype(std::declval<clean_t<Type>&>().insert(
+                      std::declval<typename clean_t<Type>::value_type>())))
 
 // has_erase_signal
 D_TYPE_TRAIT_TRUE(has_erase_signal,
-    decltype(std::declval<clean_t<Type>&>().erase(
-        std::declval<clean_t<Type>&>().begin())))
+                  decltype(std::declval<clean_t<Type>&>().erase(
+                               std::declval<clean_t<Type>&>().begin())))
 
 // has_clear_signal
 D_TYPE_TRAIT_TRUE(has_clear_signal,
-    decltype(std::declval<clean_t<Type>&>().clear()))
+                  decltype(std::declval<clean_t<Type>&>().clear()))
 
 // has_resize_signal
-D_TYPE_TRAIT_TRUE(has_resize_signal,
+D_TYPE_TRAIT_TRUE(
+    has_resize_signal,
     decltype(std::declval<clean_t<Type>&>().resize(std::size_t{})))
 
 // --- element mutators (overwrite an EXISTING element in place) ---
@@ -149,14 +150,14 @@ D_TYPE_TRAIT_TRUE(has_resize_signal,
 // has_mutable_subscript_signal
 //   trait: operator[] yields a non-const lvalue (the subscript is assignable).
 D_TYPE_TRAIT_TRUE(has_mutable_subscript_signal,
-    decltype(std::declval<clean_t<Type>&>()[std::size_t{}] =
-             std::declval<typename clean_t<Type>::value_type>()))
+                  decltype(std::declval<clean_t<Type>&>()[std::size_t{}] =
+                           std::declval<typename clean_t<Type>::value_type>()))
 
 // has_mutable_data_signal
 //   trait: data() yields a non-const pointer (the pointee is assignable).
 D_TYPE_TRAIT_TRUE(has_mutable_data_signal,
-    decltype(*std::declval<clean_t<Type>&>().data() =
-             std::declval<typename clean_t<Type>::value_type>()))
+                  decltype(*std::declval<clean_t<Type>&>().data() =
+                           std::declval<typename clean_t<Type>::value_type>()))
 
 // --- const observation (the "looks like a container" marker) ---
 //   has_size_signal now has a single owner in bounded_container_traits.hpp
@@ -172,8 +173,8 @@ D_TYPE_TRAIT_TRUE(has_mutable_data_signal,
 template<typename Type>
 struct is_element_mutable_container
     : std::integral_constant<bool,
-          (    has_mutable_subscript_signal<clean_t<Type>>::value
-            || has_mutable_data_signal<clean_t<Type>>::value )>
+          ( has_mutable_subscript_signal<clean_t<Type>>::value ||
+            has_mutable_data_signal<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_element_mutable_container)
@@ -183,12 +184,12 @@ D_TYPE_TRAIT_VALUE_BOOL(is_element_mutable_container)
 template<typename Type>
 struct is_structurally_mutable_container
     : std::integral_constant<bool,
-          (    has_push_back_signal<clean_t<Type>>::value
-            || has_push_front_signal<clean_t<Type>>::value
-            || has_insert_signal<clean_t<Type>>::value
-            || has_erase_signal<clean_t<Type>>::value
-            || has_clear_signal<clean_t<Type>>::value
-            || has_resize_signal<clean_t<Type>>::value )>
+          ( has_push_back_signal<clean_t<Type>>::value   ||
+            has_push_front_signal<clean_t<Type>>::value  ||
+            has_insert_signal<clean_t<Type>>::value      ||
+            has_erase_signal<clean_t<Type>>::value       ||
+            has_clear_signal<clean_t<Type>>::value       ||
+            has_resize_signal<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_structurally_mutable_container)
@@ -198,8 +199,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_structurally_mutable_container)
 template<typename Type>
 struct is_mutable_container
     : std::integral_constant<bool,
-          (    is_element_mutable_container<clean_t<Type>>::value
-            || is_structurally_mutable_container<clean_t<Type>>::value )>
+          ( is_element_mutable_container<clean_t<Type>>::value ||
+            is_structurally_mutable_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_mutable_container)
@@ -210,8 +211,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_mutable_container)
 template<typename Type>
 struct is_immutable_container
     : std::integral_constant<bool,
-          (    has_size_signal<clean_t<Type>>::value
-            && !is_mutable_container<clean_t<Type>>::value )>
+          ( has_size_signal<clean_t<Type>>::value &&
+            !is_mutable_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_immutable_container)
@@ -326,10 +327,11 @@ private:
 
 public:
     static constexpr DMutability value =
-        ( element && structural ) ? DMutability::fully_mutable
-      : ( structural )            ? DMutability::structural_mutable
-      : ( element )               ? DMutability::element_mutable
-      :                             DMutability::immutable;
+        ( element &&
+          structural ) ? DMutability::fully_mutable
+      : ( structural ) ? DMutability::structural_mutable
+      : ( element )    ? DMutability::element_mutable
+      :                  DMutability::immutable;
 
     using type = std::integral_constant<DMutability, value>;
 };
@@ -381,14 +383,14 @@ NS_INTERNAL
     // associative discipline (set / multiset / map / multimap), as against a
     // comparator-less sequence which carries none.
     D_TYPE_TRAIT_TRUE(access_equivalence_helper,
-        typename clean_t<Type>::key_type)
+                      typename clean_t<Type>::key_type)
 
     // access_keyed_value_helper
     //   trait: the value_type is a pair (first_type / second_type) - the keyed
     // mark (map / multimap), mirroring is_keyed_container of the overlay axis.
     D_TYPE_TRAIT_TRUE(access_keyed_value_helper,
-        typename clean_t<Type>::value_type::first_type,
-        typename clean_t<Type>::value_type::second_type)
+                      typename clean_t<Type>::value_type::first_type,
+                      typename clean_t<Type>::value_type::second_type)
 
 NS_END  // internal
 
@@ -557,7 +559,7 @@ public:
 // NOT - it takes has_size_signal from its single owner,
 // bounded_container_traits.hpp, to avoid the duplicate-definition bug.
 
-// 6.1    the mutability grade (revised enum)
+// 6.1    The mutability grade (revised enum)
 //------------------------------------------------------------------------------
 //   Four grades in a chain of increasing freedom:
 //     fixed < value_mutable < fully_mutable
@@ -578,6 +580,7 @@ refined_grade_name(
 ) noexcept
 {
     using G = DRefinedMutabilityGrade;
+
     return ( _g == G::fixed              ? "fixed"
            : _g == G::value_mutable      ? "value_mutable"
            : _g == G::structure_mutable  ? "structure_mutable"
@@ -640,7 +643,7 @@ grade_permits_structural_mutation(
              ( _g == DRefinedMutabilityGrade::fully_mutable ) );
 }
 
-// 6.2    access restriction (from overlays)
+// 6.2    Access restriction (from overlays)
 //------------------------------------------------------------------------------
 //   For keyed and uniqueness-guarded containers, one or more coordinates are
 // forced const by the overlay invariant.  This is orthogonal to grade.
@@ -660,6 +663,7 @@ coordinate_access_restriction_name(
 ) noexcept
 {
     using R = DCoordinateAccessRestriction;
+
     return ( _r == R::none          ? "none"
            : _r == R::element_const ? "element_const"
            : _r == R::key_const     ? "key_const"
@@ -677,8 +681,10 @@ is_coordinate_settable(
 {
     // _coordinate: 0 = element (or key for keyed), 1 = value (for keyed)
     using R = DCoordinateAccessRestriction;
-    return ( ( _r == R::none )
-          || ( _r == R::key_const && _coordinate == 1 ) );
+
+    return ( ( _r == R::none ) ||
+             ( (_r == R::key_const) &&
+               (_coordinate == 1) ) );
 }
 
 // settable_coordinate_of

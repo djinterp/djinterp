@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/net/env/tls/env_tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -460,7 +460,9 @@ TABLE OF CONTENTS
 // 2.3    OpenSSL variant detection
 //------------------------------------------------------------------------------
 // 2.3.1
-// D_ENV_TLS_IS_BORINGSSL / D_ENV_TLS_IS_LIBRESSL / D_ENV_TLS_IS_AWSLC
+// D_ENV_TLS_IS_BORINGSSL
+// D_ENV_TLS_IS_LIBRESSL
+// D_ENV_TLS_IS_AWSLC
 //   feature: distinguish the API-compatible forks from OpenSSL proper, each by
 // the macro it defines of itself. AWS-LC defines OPENSSL_IS_AWSLC and, in
 // every release from 1.10 to 5.11, not OPENSSL_IS_BORINGSSL, with the

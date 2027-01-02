@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/c/container/map/enum_map_entry/enum_map_entry_tests_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 // std
@@ -56,8 +56,9 @@ main(
 
     (void)d_test_suite_module(suite,
                               "enum_map_entry");
-    (void)d_test_suite_describe(suite,
-                                "container/map/enum_map_entry.h: the enum-keyed map entry");
+    (void)d_test_suite_describe(
+              suite,
+              "container/map/enum_map_entry.h: the enum-keyed map entry");
     (void)d_tests_enum_map_entry_run_all(suite);
 
     rc = d_test_suite_run(suite,

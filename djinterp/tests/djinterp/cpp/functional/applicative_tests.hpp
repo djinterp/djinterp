@@ -36,51 +36,69 @@
 * linkage) and exposes exactly one block-provider, declared below.
 *
 *   SECTIONS (mirroring applicative.hpp's table of contents):
-*     0 + I.  protocol & traits ......... applicative_tests_protocol.cpp
+*     0 + 1.  protocol & traits ......... applicative_tests_protocol.cpp
 *     0.      is_applicable / concept ... applicative_tests_applicable.cpp
-*     II.1    pure ..................... applicative_tests_pure.cpp
-*     II.2    ap ....................... applicative_tests_ap.cpp
-*     II.3    lift_a2 .................. applicative_tests_lift_a2.cpp
+*     2.1  pure ..................... applicative_tests_pure.cpp
+*     2.2  ap ....................... applicative_tests_ap.cpp
+*     2.3  lift_a2 .................. applicative_tests_lift_a2.cpp
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/applicative_tests.hpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  MONAD FIXTURE:  box<T>  (maybe-like)
+    ------------------------------------
+2.  DIRECT APPLICATIVE FIXTURE:  ident<T>
+    -------------------------------------
+3.  WRAPPED-FUNCTION FIXTURES  (named callables)
+    --------------------------------------------
+4.  COMPILE-TIME DETECTOR:  has_app_value_type<T>
+    ---------------------------------------------
+5.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+    -----------------------------------------------
+6.  FIXTURE PROTOCOL SPECIALIZATIONS
+    --------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_APPLICATIVE_TESTS_
 #define DJINTERP_FUNCTIONAL_APPLICATIVE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <string>  // std::string, std::to_string
+#include <string>       // std::string, std::to_string
 #include <type_traits>  // std::false_type, std::decay, std::true_type
-#include <utility>  // std::move, std::forward
-#include <vector>  // std::vector
+#include <utility>      // std::move, std::forward
+#include <vector>       // std::vector
 // djinterp
 // djinterp - the header under test (which pulls in monad.hpp + functor.hpp),
 //   plus the DTest authoring + runner surface.  NOTE: these two include paths
 //   are rooted at the djinterp include directory (e.g. -I.../inc); adjust them
 //   to match your build tree.
-#include "djinterp/cpp/functional/applicative.hpp"  // the header under test
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
+#include "../../../../inc/djinterp/cpp/functional/applicative.hpp"  // the header under test
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   MONAD FIXTURE:  box<T>  (maybe-like)                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  MONAD FIXTURE:  box<T>  (maybe-like)
+//==============================================================================
 
 // box
-//   fixture: a maybe-like monad - engaged (holds a value) or empty.  Storage
-// is a 0-or-1-element std::vector so the empty state never default-constructs T
+//   fixture: a maybe-like monad - engaged (holds a value) or empty.  Storage is
+// a 0-or-1-element std::vector so the empty state never default-constructs T
 // (lift_a2's internal binder is not default-constructible, and its empty branch
 // materializes an empty box over that binder type).  Via the monad bridges box
 // is a functor and an applicative for free; its empty state is what makes ap /
-// lift_a2 short-circuit.  Equality is by engagement and, when engaged, by value.
+// lift_a2 short-circuit.  Equality is by engagement and, when engaged, by
+// value.
 template<typename _Type>
 struct box
 {
@@ -98,7 +116,8 @@ struct box
     box(
         const _Type& _v
     )
-        : m_slot(1, _v)
+        : m_slot(1,
+                 _v)
     {
     }
 
@@ -129,7 +148,8 @@ struct box
             return false;
         }
 
-        return ( (!_a.has()) || (_a.get() == _b.get()) );
+        return ( (!_a.has()) ||
+                 (_a.get() == _b.get()) );
     }
 
     // operator!=
@@ -144,9 +164,10 @@ struct box
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  DIRECT APPLICATIVE FIXTURE:  ident<T>               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  DIRECT APPLICATIVE FIXTURE:  ident<T>
+//==============================================================================
 
 // ident
 //   fixture: a total Identity applicative, specialized directly (functor +
@@ -190,9 +211,10 @@ struct ident
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. WRAPPED-FUNCTION FIXTURES  (named callables)         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  WRAPPED-FUNCTION FIXTURES  (named callables)
+//==============================================================================
 //   ap needs the wrapped function to have a nameable type (box<times2>, ...),
 // so these are named function objects rather than lambdas.
 
@@ -233,9 +255,10 @@ struct to_text
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  COMPILE-TIME DETECTOR:  has_app_value_type<T>        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  COMPILE-TIME DETECTOR:  has_app_value_type<T>
+//==============================================================================
 
 // has_app_value_type
 //   detector: true iff applicative_traits<decay<_Type>>::value_type is
@@ -264,22 +287,33 @@ struct has_app_value_type<
 {
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
-///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::DBlockSpec applicative_protocol_block();
-::djinterp::test::DBlockSpec applicative_applicable_block();
-::djinterp::test::DBlockSpec applicative_pure_block();
-::djinterp::test::DBlockSpec applicative_ap_block();
-::djinterp::test::DBlockSpec applicative_lift_a2_block();
+//==============================================================================
+// 5.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+//==============================================================================
+
+::djinterp::test::DBlockSpec
+applicative_protocol_block();
+
+::djinterp::test::DBlockSpec
+applicative_applicable_block();
+
+::djinterp::test::DBlockSpec
+applicative_pure_block();
+
+::djinterp::test::DBlockSpec
+applicative_ap_block();
+
+::djinterp::test::DBlockSpec
+applicative_lift_a2_block();
 
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.  FIXTURE PROTOCOL SPECIALIZATIONS                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  FIXTURE PROTOCOL SPECIALIZATIONS
+//==============================================================================
 //   box registers monad_traits (single-parameter primary) and rides the monad
 // bridges for functor / applicative.  ident registers functor_traits and
 // applicative_traits directly (two-parameter primaries, explicit <F, void>).

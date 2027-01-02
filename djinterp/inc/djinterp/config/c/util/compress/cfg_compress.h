@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/config/c/util/compress/cfg_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -77,8 +77,12 @@ TABLE OF CONTENTS
 3.  RESOLVED VALUES
     ---------------
     1.  Effective values
-         1.  D_INTERNAL_COMPRESS_DEFLATE / _BZIP2 / _LZMA / _ZSTD / _LZ4 /
-              _BROTLI
+         1.  D_INTERNAL_COMPRESS_DEFLATE
+             D_INTERNAL_COMPRESS_BZIP2
+             D_INTERNAL_COMPRESS_LZMA
+             D_INTERNAL_COMPRESS_ZSTD
+             D_INTERNAL_COMPRESS_LZ4
+             D_INTERNAL_COMPRESS_BROTLI
          2.  D_INTERNAL_COMPRESS_ZSTD_LEAF
              D_INTERNAL_COMPRESS_LZ4_LEAF
          3.  D_INTERNAL_COMPRESS_BROTLI_ENCODE
@@ -88,10 +92,10 @@ TABLE OF CONTENTS
          5.  D_INTERNAL_COMPRESS_ZLIB_LEAF
          6.  D_INTERNAL_COMPRESS_PIN_THREADS
              D_INTERNAL_COMPRESS_PIN_DEFAULTS
-             D_INTERNAL_COMPRESS_PIN_VALIDATE
+             D_INTERNAL_COMPRESS_VALIDATE
          7.  D_INTERNAL_COMPRESS_CHUNK
-             D_INTERNAL_DEFAULT_LEVEL
-             D_INTERNAL_GZIP_OS
+             D_INTERNAL_COMPRESS_DEFAULT_LEVEL
+             D_INTERNAL_COMPRESS_GZIP_OS
 */
 
 #ifndef DJINTERP_CONFIG_C_UTIL_COMPRESS_CFG_COMPRESS_H

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // corresponding header
 // std
@@ -1594,10 +1594,10 @@ d_internal_c_char(
     }
 
     // a line ending, which only a raw literal holds: one newline
-    if ( (_raw)  &&
+    if ( (_raw) &&
          (_d->text[_at] == '\r') )
     {
-        const bool paired = ( ((_at + 1u) < _end)  &&
+        const bool paired = ( ((_at + 1u) < _end) &&
                               (_d->text[_at + 1u] == '\n') );
 
         _out->value       = (uint32_t)'\n';

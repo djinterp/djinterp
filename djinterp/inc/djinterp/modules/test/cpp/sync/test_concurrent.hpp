@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -243,17 +243,17 @@ struct DConcurrentRunReport
 NS_INTERNAL
 
     // the C outcomes are the C++ ones, value for value
-    static_assert( (static_cast<int>(DConcurrentRunOutcome::success) ==
-                    D_TEST_CONCURRENT_SUCCESS)      &&
-                   (static_cast<int>(DConcurrentRunOutcome::thread_threw) ==
-                    D_TEST_CONCURRENT_FAILED)       &&
-                   (static_cast<int>(DConcurrentRunOutcome::timed_out) ==
-                    D_TEST_CONCURRENT_TIMED_OUT)    &&
-                   (static_cast<int>(DConcurrentRunOutcome::not_started) ==
-                    D_TEST_CONCURRENT_NOT_STARTED)  &&
-                   (static_cast<int>(DConcurrentRunOutcome::unknown) ==
-                    D_TEST_CONCURRENT_UNKNOWN),
-                   "DConcurrentRunOutcome must match the C outcomes");
+    D_STATIC_ASSERT( (static_cast<int>(DConcurrentRunOutcome::success) ==
+                      D_TEST_CONCURRENT_SUCCESS)      &&
+                     (static_cast<int>(DConcurrentRunOutcome::thread_threw) ==
+                      D_TEST_CONCURRENT_FAILED)       &&
+                     (static_cast<int>(DConcurrentRunOutcome::timed_out) ==
+                      D_TEST_CONCURRENT_TIMED_OUT)    &&
+                     (static_cast<int>(DConcurrentRunOutcome::not_started) ==
+                      D_TEST_CONCURRENT_NOT_STARTED)  &&
+                     (static_cast<int>(DConcurrentRunOutcome::unknown) ==
+                      D_TEST_CONCURRENT_UNKNOWN),
+                     "DConcurrentRunOutcome must match the C outcomes");
 
     // DConcurrentShared
     //   struct: what a run's threads share with the runner: each thread's
@@ -283,11 +283,11 @@ NS_INTERNAL
         DConcurrentCReport() = default;
 
         DConcurrentCReport(
-            const DConcurrentCReport&
+            const DConcurrentCReport& _other
         ) = delete;
 
         DConcurrentCReport& operator=(
-            const DConcurrentCReport&
+            const DConcurrentCReport& _other
         ) = delete;
 
         /**
@@ -544,16 +544,16 @@ public:
     {}
 
     DConcurrentRunner(
-        const DConcurrentRunner&
+        const DConcurrentRunner& _other
     ) = delete;
     DConcurrentRunner& operator=(
-        const DConcurrentRunner&
+        const DConcurrentRunner& _other
     ) = delete;
     DConcurrentRunner(
-        DConcurrentRunner&&
+        DConcurrentRunner&& _other
     ) = default;
     DConcurrentRunner& operator=(
-        DConcurrentRunner&&
+        DConcurrentRunner&& _other
     ) = default;
 
     /**
@@ -951,10 +951,10 @@ public:
     {}
 
     DPipelineRunner(
-        const DPipelineRunner&
+        const DPipelineRunner& _other
     ) = delete;
     DPipelineRunner& operator=(
-        const DPipelineRunner&
+        const DPipelineRunner& _other
     ) = delete;
 
     /**

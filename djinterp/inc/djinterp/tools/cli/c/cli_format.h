@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"                            // framework root
 #include "../../../config/tools/cli/cfg_cli.h"              // D_INTERNAL_CLI_*
-#include "../../../modules/parse/c/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter,
-                                                            // its vtable
+#include "../../../modules/parse/c/cli/arg_parser/arg_formatter.h"  // dj_arg_formatter
+
 
 D_EXTERN_C_BEGIN
 

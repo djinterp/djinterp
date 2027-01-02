@@ -1,6 +1,6 @@
 {
   "header": "<utility>",
-  "subtitle": "Measured 2026-12-26: 45 of 45 rows work (11 from C++98, 29 from C++11, 2 from C++14, 1 from C++20, 2 from C++23). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). move_if_noexcept, piecewise_construct and what makes a tuple of a pair followed; the umbrella brings all of it from 2026-12-25.",
+  "subtitle": "Measured 2026-12-27: 45 of 45 rows work (11 from C++98, 30 from C++11, 2 from C++14, 1 from C++20, 1 from C++23). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). move_if_noexcept, piecewise_construct and what makes a tuple of a pair followed; the umbrella brings all of it from 2026-12-25.",
   "legend_blurb": "Per-symbol coverage of the C++ <utility> header. Foundational symbols shipped 2026-04-30; tail shipped 2026-05-09 (Phase 9). pair as std has it since 2026-12-26.",
   "symbols": [
     {
@@ -106,7 +106,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Made of nothing, of two values, of a pair of other types, of two tuples (piecewise_construct) and of what stands for a pair: a tuple of two, an array of two or a complex number, which std takes from C++23 and re_std from C++11. A constructor is there where both members can be made, and explicit where one of them would have to be asked for by name. Copied and moved trivially if its members are, and from C++20 assigned trivially too, which std's is not. A pair of references is assigned to through them, a const one too (C++23, here from C++11). Passing on the members of a pair that is not const as they are, {} for a value that is moved, and refusing a reference to what is made for it alone change what a call means, and come with C++23, as std's. LLVM's tests of pair pass, but for three that would take std's subrange for a pair. A tuple needs tuple/pair_piecewise.hpp, which <tuple> brings.",
+      "notes": "Made of nothing, of two values, of a pair of other types, of two tuples (piecewise_construct) and of what stands for a pair: a tuple of two, an array of two or a complex number, which std takes from C++23 and re_std from C++11. A constructor is there where both members can be made, and explicit where one of them would have to be asked for by name. Copied and moved trivially if its members are, and from C++20 assigned trivially too, which std's is not. A pair of references is assigned to through them, a const one too (C++23, here from C++11). Passing on the members of a pair that is not const as they are, {} for a value that is moved, and refusing a reference to what is made for it alone change what a call means, and come with C++23, as std's. LLVM's tests of pair pass, but for three that would take std's subrange for a pair. A tuple needs tuple/pair_piecewise.hpp, which <tuple> brings. A pair of references is made of a pair that is not const, and refers to its members: C++23's constructor, which re_std has below as well where nothing else would do.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -259,7 +259,7 @@
       "name": "basic_common_reference<pair, pair>",
       "group": "Pair",
       "primary_in": "C++23",
-      "secondary_min": "C++23",
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -268,9 +268,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "The pair of the references that the members have in common, as an iterator's reference and its value must have one.",
+      "notes": "The pair of the references that the members have in common, as an iterator's reference and its value must have one. From C++11 on; and told to std from C++20 on.",
       "depends_on": [],
-      "failure_reason": "Before C++23 it would change what common_type gives for a pair that has a const member.",
+      "failure_reason": "They are asked by SFINAE through a pack, which is C++11's.",
       "reexport": false
     },
     {
@@ -286,7 +286,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "C++11+ uses perfect forwarding with re_std::decay; C++98 uses pass-by-value. reference_wrapper unwrap pending re_std::reference_wrapper. BACKFILLED 2026-08-25: reference_wrapper unwrap completed via unwrap_ref_decay; make_pair(ref(n),x) now yields pair<int&,X>.",
+      "notes": "From C++11 on by forwarding, each type decayed and a reference_wrapper<T> a T&; at C++98 by value.",
       "depends_on": [],
       "dep_status": "shipped",
       "failure_reason": null,
@@ -433,9 +433,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Replace value, return old. Uses move + perfect-forwarding. constexpr on C++14+ via RE_STD_CONSTEXPR_CPP14. Header gated on rvalue refs (C++11+); a copy-based C++98 form would compile but defeat the purpose, so not provided.",
+      "notes": "Gives an object a new value and returns the old one; exchange(p, {}) too. constexpr from C++14, and noexcept where neither the move nor the assignment throws, which std says from C++23.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "Rvalue references are C++11's.",
       "reexport": false
     },
     {
@@ -794,7 +794,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Range-checked integer fit: cmp_greater_equal(t, R::min) && cmp_less_equal(t, R::max). Built on the cmp_* primitives so the same sign-safety holds.",
+      "notes": "Range-checked integer fit: cmp_greater_equal(t, R::min) && cmp_less_equal(t, R::max). Built on the cmp_* primitives so the same sign-safety holds. 128-bit integers too.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/util/ostream/ostream_file.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -107,9 +107,8 @@ d_ostream_init_file(
  *       flush is one write: a record no larger than the stream's buffer,
  *       written and then flushed, reaches a local file whole, whatever other
  *       processes append to it.  Give the stream a buffer
- *       (d_ostream_set_buffer) as large as the largest record.  On Windows
- *       this holds once c/filesys opens O_APPEND with FILE_APPEND_DATA alone;
- *       where c/filesys has no descriptors, appending goes through stdio and
+ *       (d_ostream_set_buffer) as large as the largest record.  Where
+ *       c/filesys has no descriptors, appending goes through stdio and
  *       promises nothing.
  * @note When the open fails the stream is left D_OSTREAM_FAILED with the
  *       open's errno, readable through d_ostream_last_errno(); a null _path is

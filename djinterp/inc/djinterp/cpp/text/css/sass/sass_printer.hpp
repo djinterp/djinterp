@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -168,8 +168,8 @@ public:
         Sink            _sink,
         DSassRenderMode _mode = DSassRenderMode::scss
     )
-    :   m_sink(std::move(_sink)),
-        m_mode(_mode)
+        : m_sink(std::move(_sink)),
+          m_mode(_mode)
     {}
 
     /**
@@ -329,9 +329,9 @@ public:
         const std::string& _path,
         DSassRenderMode    _mode = DSassRenderMode::scss
     )
-    :   m_file(_path.c_str(),
-               std::ios::out | std::ios::binary),
-        m_mode(_mode)
+        : m_file(_path.c_str(),
+                 std::ios::out | std::ios::binary),
+          m_mode(_mode)
     {}
 
     /**

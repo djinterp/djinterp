@@ -61,18 +61,18 @@
 * path:      /inc/djinterp/cpp/container/array/array_option_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DArrayOptionsConstexprBase (CRTP) - CONSTEXPR LAYER
-    -----------------------------------------------------
+    ---------------------------------------------------
 2.  DArrayOptionsImmutableBase (CRTP) - RUNTIME IMMUTABLE
-    -------------------------------------------------------
+    -----------------------------------------------------
 3.  DArrayOptionsMutableBase (CRTP) - MUTATING LAYER
-    --------------------------------------------------
+    ------------------------------------------------
 4.  FREE-FUNCTION OPTION LOOKUP
     ---------------------------
 5.  FREE-FUNCTION BULK OPTION APPLICATION
@@ -468,7 +468,8 @@ public:
         const value_type* p = m_self().data();
         std::size_t       n = m_self().size();
 
-        return std::vector<value_type>(p, p + n);
+        return std::vector<value_type>(p,
+                                       p + n);
     }
 
     // configured_option_indices
@@ -602,8 +603,8 @@ public:
         Value&&     _val
     )
     {
-        m_self().data()[_index].value =
-            std::forward<Value>(_val);
+        m_self().data()[_index].value = std::forward<Value>(_val);
+
         return;
     }
 
@@ -626,8 +627,8 @@ public:
         {
             if (p[i].key == _key)
             {
-                p[i].value =
-                    std::forward<Value>(_val);
+                p[i].value = std::forward<Value>(_val);
+
                 return true;
             }
         }
@@ -687,7 +688,8 @@ public:
                 ? _count : remaining;
 
         for (std::size_t i = 0;
-             i < actual_count; ++i)
+             i < actual_count;
+             ++i)
         {
             _fn(p[actual_offset + i]);
         }
@@ -720,7 +722,8 @@ public:
         for (std::size_t si = 0; si < sn; ++si)
         {
             for (std::size_t di = 0;
-                 di < dn; ++di)
+                 di < dn;
+                 ++di)
             {
                 if (dp[di].key == sp[si].key)
                 {
@@ -751,7 +754,8 @@ public:
         for (const auto& entry : _src)
         {
             for (std::size_t di = 0;
-                 di < dn; ++di)
+                 di < dn;
+                 ++di)
             {
                 if (dp[di].key == entry.key)
                 {
@@ -774,6 +778,7 @@ public:
     )
     {
         m_self().data()[_index] = value_type{};
+
         return;
     }
 
@@ -788,6 +793,7 @@ public:
         {
             p[i] = value_type{};
         }
+
         return;
     }
 
@@ -890,7 +896,8 @@ array_has_option(
     const Key&       _key
 )
 {
-    return (array_find_option(_src, _key) !=
+    return (array_find_option(_src,
+                              _key) !=
             nullptr);
 }
 
@@ -981,8 +988,8 @@ array_set_option(
     {
         if (p[i].key == _key)
         {
-            p[i].value =
-                std::forward<Value>(_val);
+            p[i].value = std::forward<Value>(_val);
+
             return true;
         }
     }
@@ -1020,7 +1027,8 @@ array_bulk_set_options(
     for (std::size_t si = 0; si < sn; ++si)
     {
         for (std::size_t di = 0;
-             di < dn; ++di)
+             di < dn;
+             ++di)
         {
             if (dp[di].key == sp[si].key)
             {
@@ -1077,6 +1085,8 @@ array_clear_all_options(
     {
         p[i] = V{};
     }
+
+    return;
 }
 
 

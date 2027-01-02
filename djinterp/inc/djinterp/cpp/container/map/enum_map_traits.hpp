@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -98,7 +98,7 @@ TABLE OF CONTENTS
     2.  Enum-map container identity
     3.  Enum-map capabilities
 10. COMBINED CLASSIFICATION (DEnumMapClass)
-    ----------------------------------------
+    ---------------------------------------
 */
 
 #ifndef DJINTERP_CONTAINER_MAP_ENUM_MAP_TRAITS_HPP
@@ -112,9 +112,10 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::false_type, std::true_type, std::void_t
+#include <type_traits>  // std::false_type, std::true_type, std::enable_if
 // djinterp
 #include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_HAS_STATIC_MEMBER
 #include "../../meta/type_traits.hpp"      // clean_t, through type_utility.hpp
 #include "../traits/container_traits.hpp"  // has_hasher_type, has_size_accessor
 #include "./map_traits.hpp"                // is_map_structured
@@ -147,9 +148,9 @@ struct is_scoped_enum : std::false_type
 template<typename E>
 struct is_scoped_enum<E,
     std::enable_if_t<
-        std::is_enum_v<E> &&
-        !std::is_convertible_v<
-            E, std::underlying_type_t<E>>
+        ( std::is_enum_v<E> &&
+          !std::is_convertible_v<
+            E, std::underlying_type_t<E>> )
     >> : std::true_type
 {};
 
@@ -236,21 +237,25 @@ struct enum_info
 
 // --- detection of enum_info specialization ---
 
+NS_INTERNAL
+
+    // enum_info_names_count / enum_info_names_first / enum_info_names_last
+    //   traits: whether Type, an enum_info, has the static member `count`,
+    // `first` or `last`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(enum_info_names_count,
+                                   count)
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(enum_info_names_first,
+                                   first)
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(enum_info_names_last,
+                                   last)
+
+NS_END  // internal
+
 // has_enum_info_count
 //   trait: true if enum_info<E> provides a count member.
-template<typename E,
-         typename = void>
-struct has_enum_info_count : std::false_type
-{};
-
-// has_enum_info_count<E, std::void_t<decltype(enum_info<E>::count)>>
-//   trait: the case where `decltype(enum_info<E>::count)` is well-formed; it
-// reports true.
 template<typename E>
-struct has_enum_info_count<E,
-    std::void_t<
-        decltype(enum_info<E>::count)
-    >> : std::true_type
+struct has_enum_info_count
+    : internal::enum_info_names_count<enum_info<E>>
 {};
 
 template<typename E>
@@ -259,19 +264,9 @@ inline constexpr bool has_enum_info_count_v =
 
 // has_enum_info_first
 //   trait: true if enum_info<E> provides a first member.
-template<typename E,
-         typename = void>
-struct has_enum_info_first : std::false_type
-{};
-
-// has_enum_info_first<E, std::void_t<decltype(enum_info<E>::first)>>
-//   trait: the case where `decltype(enum_info<E>::first)` is well-formed; it
-// reports true.
 template<typename E>
-struct has_enum_info_first<E,
-    std::void_t<
-        decltype(enum_info<E>::first)
-    >> : std::true_type
+struct has_enum_info_first
+    : internal::enum_info_names_first<enum_info<E>>
 {};
 
 template<typename E>
@@ -280,19 +275,9 @@ inline constexpr bool has_enum_info_first_v =
 
 // has_enum_info_last
 //   trait: true if enum_info<E> provides a last member.
-template<typename E,
-         typename = void>
-struct has_enum_info_last : std::false_type
-{};
-
-// has_enum_info_last<E, std::void_t<decltype(enum_info<E>::last)>>
-//   trait: the case where `decltype(enum_info<E>::last)` is well-formed; it
-// reports true.
 template<typename E>
-struct has_enum_info_last<E,
-    std::void_t<
-        decltype(enum_info<E>::last)
-    >> : std::true_type
+struct has_enum_info_last
+    : internal::enum_info_names_last<enum_info<E>>
 {};
 
 template<typename E>
@@ -335,96 +320,36 @@ inline constexpr bool has_full_enum_info_v =
 //   _count / count:   trailing enumerator giving cardinality.
 //   _first / _last:   range boundary sentinels.
 //
-// Detection uses expression SFINAE.  If the enumerator exists,
-// the expression E::_count is well-formed.
+// Detection is D_TYPE_TRAIT_HAS_STATIC_MEMBER's: an enumerator is known by its
+// name's being an enumeration's value.
 
 // --- _count sentinel ---
 
 // has_enum_sentinel_count
 //   trait: true if E has E::_count enumerator.
-template<typename E,
-         typename = void>
-struct has_enum_sentinel_count : std::false_type
-{};
-
-// has_enum_sentinel_count<E, std::void_t< decltype(E::_count) >>
-//   trait: the `std::void_t< decltype(E::_count) >` case; it reports true.
-template<typename E>
-struct has_enum_sentinel_count<E,
-    std::void_t<
-        decltype(E::_count)
-    >> : std::true_type
-{};
-
-template<typename E>
-inline constexpr bool has_enum_sentinel_count_v =
-    has_enum_sentinel_count<E>::value;
+D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_enum_sentinel_count,
+                               _count)
 
 // --- count sentinel (no underscore) ---
 
 // has_enum_sentinel_count_alt
 //   trait: true if E has E::count enumerator.
-template<typename E,
-         typename = void>
-struct has_enum_sentinel_count_alt : std::false_type
-{};
-
-// has_enum_sentinel_count_alt<E, std::void_t< decltype(E::count) >>
-//   trait: the `std::void_t< decltype(E::count) >` case; it reports true.
-template<typename E>
-struct has_enum_sentinel_count_alt<E,
-    std::void_t<
-        decltype(E::count)
-    >> : std::true_type
-{};
-
-template<typename E>
-inline constexpr bool has_enum_sentinel_count_alt_v =
-    has_enum_sentinel_count_alt<E>::value;
+D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_enum_sentinel_count_alt,
+                               count)
 
 // --- _first sentinel ---
 
 // has_enum_sentinel_first
 //   trait: true if E has E::_first enumerator.
-template<typename E,
-         typename = void>
-struct has_enum_sentinel_first : std::false_type
-{};
-
-// has_enum_sentinel_first<E, std::void_t< decltype(E::_first) >>
-//   trait: the `std::void_t< decltype(E::_first) >` case; it reports true.
-template<typename E>
-struct has_enum_sentinel_first<E,
-    std::void_t<
-        decltype(E::_first)
-    >> : std::true_type
-{};
-
-template<typename E>
-inline constexpr bool has_enum_sentinel_first_v =
-    has_enum_sentinel_first<E>::value;
+D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_enum_sentinel_first,
+                               _first)
 
 // --- _last sentinel ---
 
 // has_enum_sentinel_last
 //   trait: true if E has E::_last enumerator.
-template<typename E,
-         typename = void>
-struct has_enum_sentinel_last : std::false_type
-{};
-
-// has_enum_sentinel_last<E, std::void_t< decltype(E::_last) >>
-//   trait: the `std::void_t< decltype(E::_last) >` case; it reports true.
-template<typename E>
-struct has_enum_sentinel_last<E,
-    std::void_t<
-        decltype(E::_last)
-    >> : std::true_type
-{};
-
-template<typename E>
-inline constexpr bool has_enum_sentinel_last_v =
-    has_enum_sentinel_last<E>::value;
+D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_enum_sentinel_last,
+                               _last)
 
 // has_enum_sentinel_range
 //   trait: true if E has both _first and _last sentinels.
@@ -536,8 +461,7 @@ NS_INTERNAL
     struct enum_count_resolver<
         E, false, false, true, B4, B5>
     {
-        static constexpr std::size_t value =
-            static_cast<std::size_t>(E::count);
+        static constexpr std::size_t value = static_cast<std::size_t>(E::count);
     };
 
     // priority 4: sentinel range _first.._last
@@ -557,10 +481,8 @@ NS_INTERNAL
         E, false, false, false, false, true>
     {
         static constexpr std::size_t value =
-            static_cast<std::size_t>(
-                enum_info<E>::last) -
-            static_cast<std::size_t>(
-                enum_info<E>::first) + 1;
+            static_cast<std::size_t>(enum_info<E>::last) -
+            static_cast<std::size_t>(enum_info<E>::first) + 1;
     };
 
 NS_END  // internal
@@ -639,8 +561,7 @@ NS_INTERNAL
     struct enum_first_resolver<E, true, B2>
     {
         static constexpr std::size_t value =
-            static_cast<std::size_t>(
-                enum_info<E>::first);
+            static_cast<std::size_t>(enum_info<E>::first);
     };
 
     template<typename E>
@@ -683,7 +604,7 @@ struct is_dense_enum
     static constexpr bool value =
         ( std::is_enum_v<E>          &&
           has_known_enum_count_v<E>  &&
-          enum_count_of_v<E> > 0     &&
+          (enum_count_of_v<E> > 0)   &&
           ( has_known_enum_first_v<E>     ||
             has_enum_sentinel_count_v<E>  ||
             has_enum_sentinel_count_alt_v<E> ) );
@@ -700,8 +621,8 @@ template<typename E>
 struct is_zero_based_dense_enum
 {
     static constexpr bool value =
-        ( is_dense_enum_v<E>     &&
-          enum_first_of_v<E> == 0 );
+        ( is_dense_enum_v<E> &&
+          (enum_first_of_v<E> == 0) );
 };
 
 template<typename E>
@@ -804,9 +725,9 @@ struct has_known_key_cardinality : std::false_type
 template<typename Map>
 struct has_known_key_cardinality<Map,
     std::enable_if_t<
-        is_enum_keyed_map_v<clean_t<Map>> &&
-        has_known_enum_count_v<
-            typename clean_t<Map>::key_type>
+        ( is_enum_keyed_map_v<clean_t<Map>> &&
+          has_known_enum_count_v<
+            typename clean_t<Map>::key_type> )
     >> : std::true_type
 {};
 
@@ -827,9 +748,9 @@ struct is_dense_enum_map : std::false_type
 template<typename Map>
 struct is_dense_enum_map<Map,
     std::enable_if_t<
-        is_enum_keyed_map_v<clean_t<Map>> &&
-        is_dense_enum_v<
-            typename clean_t<Map>::key_type>
+        ( is_enum_keyed_map_v<clean_t<Map>> &&
+          is_dense_enum_v<
+            typename clean_t<Map>::key_type> )
     >> : std::true_type
 {};
 
@@ -990,7 +911,7 @@ constexpr bool enum_map_does_know_cardinality =
 
 
 //==============================================================================
-// 10.  COMBINED CLASSIFICATION (DEnumMapClass)
+// 10. COMBINED CLASSIFICATION (DEnumMapClass)
 //==============================================================================
 
 // DEnumMapClass

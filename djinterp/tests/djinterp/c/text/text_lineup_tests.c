@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./text_lineup_tests.h"  // corresponding header
 // std
@@ -14,9 +14,9 @@
 #include <stdarg.h>  // va_start
 #include <stdio.h>   // printf
 // djinterp
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"       // DTest's C face
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 #include "../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
-#include "../../../../inc/djinterp/c/text/text_lineup.h"              // dj_string_array
+#include "../../../../inc/djinterp/c/text/text_lineup.h"  // dj_string_array
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 

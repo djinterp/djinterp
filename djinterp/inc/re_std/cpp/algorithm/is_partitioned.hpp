@@ -31,17 +31,8 @@
 * path:      /inc/re_std/cpp/algorithm/is_partitioned.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-0.  COMPATIBILITY MACROS
-    --------------------
-1.  IS_PARTITIONED
-    --------------
-*/
 
 #ifndef RE_STD_ALGORITHM_IS_PARTITIONED_HPP
 #define RE_STD_ALGORITHM_IS_PARTITIONED_HPP 1
@@ -50,17 +41,8 @@ TABLE OF CONTENTS
 #include "../../config.hpp"  // RE_STD_* configuration
 
 
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
-
 namespace re_std
 {
-
-
-//==============================================================================
-// 1.  IS_PARTITIONED
-//==============================================================================
 
 /**
  * @brief Tests whether every element for which _pred holds comes before every
@@ -83,13 +65,18 @@ is_partitioned(
 {
     // skip the leading run of true-elements
     while ( (_first != _last) &&
-            _pred(*_first) )
+            (_pred(*_first)) )
     {
         ++_first;
     }
+    if (_first == _last)
+    {
+        return true;
+    }
 
-    // every subsequent element must be false
-    for (; _first != _last; ++_first)
+    // every element after the first false one, which is not asked again, must
+    // be false
+    for (++_first; _first != _last; ++_first)
     {
         if (_pred(*_first))
         {

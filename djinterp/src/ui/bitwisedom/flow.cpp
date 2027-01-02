@@ -15,7 +15,7 @@
 * path:      /src/ui/bitwisedom/flow.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // corresponding header
 
@@ -428,7 +428,7 @@ draw_bit_numbers(
                                       bit);
 
         // a bit not shown, or not numbered
-        if ( (!shown)              ||
+        if ( (!shown) ||
              ( ((bit % 4) != 0) &&
                (_place.cell < 18.0f) ) )
         {

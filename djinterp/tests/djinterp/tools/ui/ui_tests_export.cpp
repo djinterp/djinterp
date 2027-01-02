@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/tools/ui/ui_tests_export.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "ui_tests.hpp"  // corresponding header
 // std
@@ -61,7 +61,8 @@ tests_svg_export
   Tests the following:
   - every primitive is written, in paint order, with tidy numbers
   - translucent colours carry an opacity; opaque ones do not
-  - text is escaped
+  - text is escaped, and what XML cannot hold is written U+FFFD
+  - text is measured by its characters, not its bytes
   - the background is a rect, or absent when transparent
   - field_svg writes the grid's cells and its labels
 */
@@ -154,6 +155,42 @@ tests_svg_export()
                   "font-family=\"monospace\" font-size=\"12\" "
                   "fill=\"#000000\">&lt;a &amp; b&gt;</text>\n"
                   "</svg>\n")) &&
+             (held) );
+
+    // a title, a font and a label of characters XML has a meaning for, or
+    // cannot hold: a control character, a byte that is not UTF-8, U+FFFF; a
+    // tab keeps its place in the attribute by its number
+    ui::DDrawList odd_list;
+    label.text = "\x1B[1m\xC3\xA9\xFF\xEF\xBF\xBF";
+    odd_list.labels.push_back(label);
+
+    ui::DSvgOptions odd = clear;
+    odd.title       = "a \"b\" & \x01";
+    odd.font_family = "\"My\tSans\", 'Mono'\x02";
+
+    held = ( (djinterp::test::check_text(
+                  "svg: text XML cannot hold",
+                  ui::to_svg(odd_list,
+                             ui::DVec<2, double>(100.0,
+                                                 50.0),
+                             odd),
+                  "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" "
+                  "height=\"50\" viewBox=\"0 0 100 50\">\n"
+                  "<title>a \"b\" &amp; \xEF\xBF\xBD</title>\n"
+                  "<text x=\"2\" y=\"13.8\" xml:space=\"preserve\" "
+                  "font-family=\"&quot;My&#9;Sans&quot;, "
+                  "'Mono'\xEF\xBF\xBD\" font-size=\"12\" "
+                  "fill=\"#000000\">\xEF\xBF\xBD[1m\xC3\xA9\xEF\xBF\xBD"
+                  "\xEF\xBF\xBD</text>\n"
+                  "</svg>\n")) &&
+             (held) );
+
+    // a letter of two bytes and a byte that is none are a character each
+    const ui::DTextMetrics metrics = ui::svg_text_metrics(clear);
+
+    held = ( (D_UI_CHECK(metrics.width("\xC3\xA9\xFFx") ==
+                             metrics.width("abc"),
+                         "text is measured by its characters")) &&
              (held) );
 
     // a transparent background writes no rectangle of its own

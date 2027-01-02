@@ -12,8 +12,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests_applicative.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // djinterp
@@ -32,7 +32,7 @@ struct code_fn_of
 {
     std::function<int(char)> operator()(char) const
     {
-        return std::function<int(char)>([](char _c) { return static_cast<int>(_c); });
+        return std::function<int(char)>(to_code());
     }
 };
 
@@ -70,7 +70,8 @@ bool tests_ap_apply_pure()
 {
     std::function<int(int)> f(DTimes2{});
 
-    dp::DFreeApParser<std::function<int(int)>, char> pf = dp::ap_pure<std::function<int(int)> >(f);
+    dp::DFreeApParser<std::function<int(int)>, char> pf =
+        dp::ap_pure<std::function<int(int)> >(f);
     dp::DFreeApParser<int, char>                     pa = dp::ap_pure<int>(21);
 
     return (run(dp::ap_apply(pf, pa), "").value() == 42);
@@ -84,9 +85,13 @@ tests_ap_apply_over_parsed_arg
 static
 bool tests_ap_apply_over_parsed_arg()
 {
-    std::function<int(char)> f([](char _c) { return static_cast<int>(_c) + 1; });
+    std::function<int(char)> f([](char _c)
+    {
+        return static_cast<int>(_c) + 1;
+    });
 
-    dp::DFreeApParser<std::function<int(char)>, char> pf = dp::ap_pure<std::function<int(char)> >(f);
+    dp::DFreeApParser<std::function<int(char)>, char> pf =
+        dp::ap_pure<std::function<int(char)> >(f);
 
     return (run(dp::ap_apply(pf, dp::ap_lift(atom_any())), "A").value() == 66);
 }
@@ -138,9 +143,10 @@ tests_ap_apply_shortcircuit_pa
 static
 bool tests_ap_apply_shortcircuit_pa()
 {
-    std::function<int(char)> f([](char _c) { return static_cast<int>(_c); });
+    std::function<int(char)> f = to_code();
 
-    dp::DFreeApParser<std::function<int(char)>, char> pf = dp::ap_pure<std::function<int(char)> >(f);
+    dp::DFreeApParser<std::function<int(char)>, char> pf =
+        dp::ap_pure<std::function<int(char)> >(f);
 
     return (!run(dp::ap_apply(pf, dp::ap_lift(atom_char('a'))), "xyz").ok());
 }
@@ -153,7 +159,9 @@ tests_ap_map_transform
 static
 bool tests_ap_map_transform()
 {
-    return (run(dp::ap_map(dp::ap_lift(atom_any()), to_code{}), "A").value() == 65);
+    return (run(dp::ap_map(dp::ap_lift(atom_any()),
+                           to_code{}),
+                "A").value() == 65);
 }
 
 /*
@@ -176,7 +184,9 @@ tests_ap_map_type_change
 static
 bool tests_ap_map_type_change()
 {
-    dp::DFreeApParser<int, char> mapped = dp::ap_map(dp::ap_lift(atom_any()), to_code{});
+    dp::DFreeApParser<int, char> mapped =
+        dp::ap_map(dp::ap_lift(atom_any()),
+                   to_code{});
 
     return (run(mapped, "B").value() == 66);
 }
@@ -193,25 +203,45 @@ dt::DBlockSpec free_applicative_block()
     block.descriptor = "ap_pure / ap_lift / ap_apply / ap_map";
 
     block.tests.push_back(dt::DTestSpec{
-        "ap_pure", "inject a value, no consumption", &tests_ap_pure });
+        "ap_pure",
+        "inject a value, no consumption",
+        &tests_ap_pure });
     block.tests.push_back(dt::DTestSpec{
-        "ap_lift", "wrap an atom", &tests_ap_lift });
+        "ap_lift",
+        "wrap an atom",
+        &tests_ap_lift });
     block.tests.push_back(dt::DTestSpec{
-        "ap_apply: pure", "apply f to arg", &tests_ap_apply_pure });
+        "ap_apply: pure",
+        "apply f to arg",
+        &tests_ap_apply_pure });
     block.tests.push_back(dt::DTestSpec{
-        "ap_apply: parsed arg", "apply f to a parsed value", &tests_ap_apply_over_parsed_arg });
+        "ap_apply: parsed arg",
+        "apply f to a parsed value",
+        &tests_ap_apply_over_parsed_arg });
     block.tests.push_back(dt::DTestSpec{
-        "ap_apply: sequence", "run pf then pa, thread residual", &tests_ap_apply_sequence_consumes });
+        "ap_apply: sequence",
+        "run pf then pa, thread residual",
+        &tests_ap_apply_sequence_consumes });
     block.tests.push_back(dt::DTestSpec{
-        "ap_apply: short-circuit pf", "function-parser failure", &tests_ap_apply_shortcircuit_pf });
+        "ap_apply: short-circuit pf",
+        "function-parser failure",
+        &tests_ap_apply_shortcircuit_pf });
     block.tests.push_back(dt::DTestSpec{
-        "ap_apply: short-circuit pa", "argument-parser failure", &tests_ap_apply_shortcircuit_pa });
+        "ap_apply: short-circuit pa",
+        "argument-parser failure",
+        &tests_ap_apply_shortcircuit_pa });
     block.tests.push_back(dt::DTestSpec{
-        "ap_map: transform", "map the produced value", &tests_ap_map_transform });
+        "ap_map: transform",
+        "map the produced value",
+        &tests_ap_map_transform });
     block.tests.push_back(dt::DTestSpec{
-        "ap_map: short-circuit", "failure propagates", &tests_ap_map_shortcircuit });
+        "ap_map: short-circuit",
+        "failure propagates",
+        &tests_ap_map_shortcircuit });
     block.tests.push_back(dt::DTestSpec{
-        "ap_map: type change", "char -> int", &tests_ap_map_type_change });
+        "ap_map: type change",
+        "char -> int",
+        &tests_ap_map_type_change });
 
     return block;
 }

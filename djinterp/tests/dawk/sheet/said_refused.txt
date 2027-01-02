@@ -1,0 +1,7 @@
+    repair: blank-before 1
+no function may be void
+
+    repair: blank-before 1
+no function may juggle
+file label {
+    start-column: 1;

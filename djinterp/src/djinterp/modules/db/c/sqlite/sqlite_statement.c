@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/c/sqlite/sqlite_statement.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_SQLITE_SOURCE
 //   macro: this file is one of the SQLite layer's own sources, for which
@@ -49,7 +49,8 @@
  *         no statement has.
  */
 static
-int d_internal_sqlite_parameter(
+int
+d_internal_sqlite_parameter(
     size_t _index,
     int*   _out
 )
@@ -76,7 +77,8 @@ int d_internal_sqlite_parameter(
  *         SQLite's int-sized bind cannot take.
  */
 static
-int d_internal_sqlite_bind_text(
+int
+d_internal_sqlite_bind_text(
     sqlite3_stmt* _statement,
     int           _index,
     const char*   _text
@@ -85,8 +87,11 @@ int d_internal_sqlite_bind_text(
     const size_t length = strlen(_text);
 
 #if D_INTERNAL_SQLITE_BIND64
-    return sqlite3_bind_text64(_statement, _index, _text,
-                               (sqlite3_uint64)length, SQLITE_TRANSIENT,
+    return sqlite3_bind_text64(_statement,
+                               _index,
+                               _text,
+                               (sqlite3_uint64)length,
+                               SQLITE_TRANSIENT,
                                SQLITE_UTF8);
 #else
     // a length the int-sized bind would truncate
@@ -95,7 +100,10 @@ int d_internal_sqlite_bind_text(
         return SQLITE_TOOBIG;
     }
 
-    return sqlite3_bind_text(_statement, _index, _text, (int)length,
+    return sqlite3_bind_text(_statement,
+                             _index,
+                             _text,
+                             (int)length,
                              SQLITE_TRANSIENT);
 #endif
 }
@@ -111,7 +119,8 @@ int d_internal_sqlite_bind_text(
  *         int-sized bind cannot take.
  */
 static
-int d_internal_sqlite_bind_blob(
+int
+d_internal_sqlite_bind_blob(
     sqlite3_stmt* _statement,
     int           _index,
     const void*   _bytes,
@@ -119,8 +128,11 @@ int d_internal_sqlite_bind_blob(
 )
 {
 #if D_INTERNAL_SQLITE_BIND64
-    return sqlite3_bind_blob64(_statement, _index, _bytes,
-                               (sqlite3_uint64)_size, SQLITE_TRANSIENT);
+    return sqlite3_bind_blob64(_statement,
+                               _index,
+                               _bytes,
+                               (sqlite3_uint64)_size,
+                               SQLITE_TRANSIENT);
 #else
     // a size the int-sized bind would truncate
     if (_size > (size_t)INT_MAX)
@@ -128,7 +140,10 @@ int d_internal_sqlite_bind_blob(
         return SQLITE_TOOBIG;
     }
 
-    return sqlite3_bind_blob(_statement, _index, _bytes, (int)_size,
+    return sqlite3_bind_blob(_statement,
+                             _index,
+                             _bytes,
+                             (int)_size,
                              SQLITE_TRANSIENT);
 #endif
 }
@@ -145,7 +160,8 @@ d_sqlite_prepare
   sqlite_internal.c prepares the first statement and reads, without compiling
 it, whatever follows.
 */
-int d_sqlite_prepare(
+int
+d_sqlite_prepare(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _sql
@@ -166,7 +182,9 @@ int d_sqlite_prepare(
         return SQLITE_MISUSE;
     }
 
-    return d_internal_sqlite_prepare_one(_db, _statement, _sql);
+    return d_internal_sqlite_prepare_one(_db,
+                                         _statement,
+                                         _sql);
 }
 
 /*
@@ -174,7 +192,8 @@ d_sqlite_preparef
   The format is checked before va_start, so a misuse returns without touching
 the arguments.
 */
-int d_sqlite_preparef(
+int
+d_sqlite_preparef(
     sqlite3*       _db,
     sqlite3_stmt** _statement,
     const char*    _format,
@@ -198,10 +217,13 @@ int d_sqlite_preparef(
 
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result = d_internal_sqlite_vprepare_one(_db, _statement,
-                                                      _format, args);
+    const int result = d_internal_sqlite_vprepare_one(_db,
+                                                      _statement,
+                                                      _format,
+                                                      args);
 
     va_end(args);
 
@@ -215,7 +237,8 @@ d_sqlite_finalize
   sqlite3_finalize answers with the failure of the statement's last step,
 which that step's own caller has already seen; finalizing itself cannot fail.
 */
-int d_sqlite_finalize(
+int
+d_sqlite_finalize(
     sqlite3_stmt* _statement
 )
 {
@@ -231,7 +254,8 @@ d_sqlite_parameter_count
   sqlite3_bind_parameter_count is the highest number, which ?NNN can make
 larger than the count of parameters written.
 */
-size_t d_sqlite_parameter_count(
+size_t
+d_sqlite_parameter_count(
     sqlite3_stmt* _statement
 )
 {
@@ -248,7 +272,8 @@ size_t d_sqlite_parameter_count(
 d_sqlite_parameter_index
   SQLite matches the name with its prefix, exactly as written.
 */
-int d_sqlite_parameter_index(
+int
+d_sqlite_parameter_index(
     sqlite3_stmt* _statement,
     const char*   _name,
     size_t*       _index
@@ -262,7 +287,8 @@ int d_sqlite_parameter_index(
         return SQLITE_MISUSE;
     }
 
-    const int index = sqlite3_bind_parameter_index(_statement, _name);
+    const int index = sqlite3_bind_parameter_index(_statement,
+                                                   _name);
 
     // 0 is SQLite's answer for no such name
     if (index == 0)
@@ -279,7 +305,8 @@ int d_sqlite_parameter_index(
 d_sqlite_statement_connection
   sqlite3_db_handle, NULL-safe.
 */
-sqlite3* d_sqlite_statement_connection(
+sqlite3*
+d_sqlite_statement_connection(
     sqlite3_stmt* _statement
 )
 {
@@ -297,7 +324,8 @@ sqlite3* d_sqlite_statement_connection(
 d_sqlite_bind_null
   sqlite3_bind_null, the number checked first.
 */
-int d_sqlite_bind_null(
+int
+d_sqlite_bind_null(
     sqlite3_stmt* _statement,
     size_t        _index
 )
@@ -310,9 +338,11 @@ int d_sqlite_bind_null(
         return SQLITE_MISUSE;
     }
 
-    const int range = d_internal_sqlite_parameter(_index, &index);
+    const int range = d_internal_sqlite_parameter(_index,
+                                                  &index);
 
-    return (range == SQLITE_OK) ? sqlite3_bind_null(_statement, index)
+    return (range == SQLITE_OK) ? sqlite3_bind_null(_statement,
+                                                    index)
                                 : range;
 }
 
@@ -320,7 +350,8 @@ int d_sqlite_bind_null(
 d_sqlite_bind_bool
   SQLite has no boolean: 1 and 0, as its own TRUE and FALSE are.
 */
-int d_sqlite_bind_bool(
+int
+d_sqlite_bind_bool(
     sqlite3_stmt* _statement,
     size_t        _index,
     bool          _value
@@ -334,10 +365,13 @@ int d_sqlite_bind_bool(
         return SQLITE_MISUSE;
     }
 
-    const int range = d_internal_sqlite_parameter(_index, &index);
+    const int range = d_internal_sqlite_parameter(_index,
+                                                  &index);
 
     return (range == SQLITE_OK)
-               ? sqlite3_bind_int(_statement, index, (_value) ? 1 : 0)
+               ? sqlite3_bind_int(_statement,
+                                  index,
+                                  (_value) ? 1 : 0)
                : range;
 }
 
@@ -345,7 +379,8 @@ int d_sqlite_bind_bool(
 d_sqlite_bind_int64
   sqlite3_bind_int64, the number checked first.
 */
-int d_sqlite_bind_int64(
+int
+d_sqlite_bind_int64(
     sqlite3_stmt* _statement,
     size_t        _index,
     int64_t       _value
@@ -359,10 +394,12 @@ int d_sqlite_bind_int64(
         return SQLITE_MISUSE;
     }
 
-    const int range = d_internal_sqlite_parameter(_index, &index);
+    const int range = d_internal_sqlite_parameter(_index,
+                                                  &index);
 
     return (range == SQLITE_OK)
-               ? sqlite3_bind_int64(_statement, index,
+               ? sqlite3_bind_int64(_statement,
+                                    index,
                                     (sqlite3_int64)_value)
                : range;
 }
@@ -371,7 +408,8 @@ int d_sqlite_bind_int64(
 d_sqlite_bind_double
   sqlite3_bind_double, which stores a NaN as NULL.
 */
-int d_sqlite_bind_double(
+int
+d_sqlite_bind_double(
     sqlite3_stmt* _statement,
     size_t        _index,
     double        _value
@@ -385,10 +423,13 @@ int d_sqlite_bind_double(
         return SQLITE_MISUSE;
     }
 
-    const int range = d_internal_sqlite_parameter(_index, &index);
+    const int range = d_internal_sqlite_parameter(_index,
+                                                  &index);
 
     return (range == SQLITE_OK)
-               ? sqlite3_bind_double(_statement, index, _value)
+               ? sqlite3_bind_double(_statement,
+                                     index,
+                                     _value)
                : range;
 }
 
@@ -396,7 +437,8 @@ int d_sqlite_bind_double(
 d_sqlite_bind_text
   A NULL string binds NULL, as SQLite's own bind would.
 */
-int d_sqlite_bind_text(
+int
+d_sqlite_bind_text(
     sqlite3_stmt* _statement,
     size_t        _index,
     const char*   _text
@@ -410,7 +452,8 @@ int d_sqlite_bind_text(
         return SQLITE_MISUSE;
     }
 
-    const int range = d_internal_sqlite_parameter(_index, &index);
+    const int range = d_internal_sqlite_parameter(_index,
+                                                  &index);
 
     // a parameter the statement cannot have
     if (range != SQLITE_OK)
@@ -418,8 +461,11 @@ int d_sqlite_bind_text(
         return range;
     }
 
-    return (_text) ? d_internal_sqlite_bind_text(_statement, index, _text)
-                   : sqlite3_bind_null(_statement, index);
+    return (_text) ? d_internal_sqlite_bind_text(_statement,
+                                                 index,
+                                                 _text)
+                   : sqlite3_bind_null(_statement,
+                                       index);
 }
 
 /*
@@ -427,7 +473,8 @@ d_sqlite_bind_blob
   A NULL pointer binds NULL, as SQLite's own bind would; a pointer to no
 bytes binds the empty BLOB.
 */
-int d_sqlite_bind_blob(
+int
+d_sqlite_bind_blob(
     sqlite3_stmt* _statement,
     size_t        _index,
     const void*   _bytes,
@@ -442,7 +489,8 @@ int d_sqlite_bind_blob(
         return SQLITE_MISUSE;
     }
 
-    const int range = d_internal_sqlite_parameter(_index, &index);
+    const int range = d_internal_sqlite_parameter(_index,
+                                                  &index);
 
     // a parameter the statement cannot have
     if (range != SQLITE_OK)
@@ -450,9 +498,12 @@ int d_sqlite_bind_blob(
         return range;
     }
 
-    return (_bytes) ? d_internal_sqlite_bind_blob(_statement, index, _bytes,
+    return (_bytes) ? d_internal_sqlite_bind_blob(_statement,
+                                                  index,
+                                                  _bytes,
                                                   _size)
-                    : sqlite3_bind_null(_statement, index);
+                    : sqlite3_bind_null(_statement,
+                                        index);
 }
 
 // 2.2    Clearing
@@ -464,7 +515,8 @@ binds, does not refuse a statement part-way through a run: the run may still
 be reading the values it would release, so the layer refuses it, as the binds
 do.
 */
-int d_sqlite_clear_bindings(
+int
+d_sqlite_clear_bindings(
     sqlite3_stmt* _statement
 )
 {
@@ -496,7 +548,8 @@ int d_sqlite_clear_bindings(
 d_sqlite_execute_update
   The count lands in a local first, so a failure writes nothing.
 */
-int d_sqlite_execute_update(
+int
+d_sqlite_execute_update(
     sqlite3_stmt* _statement,
     int64_t*      _changes
 )
@@ -509,7 +562,8 @@ int d_sqlite_execute_update(
         return SQLITE_MISUSE;
     }
 
-    const int result = d_internal_sqlite_run(_statement, &changes);
+    const int result = d_internal_sqlite_run(_statement,
+                                             &changes);
 
     // the count, when there is one and somewhere to put it
     if ( (result == SQLITE_OK) &&
@@ -527,7 +581,8 @@ int d_sqlite_execute_update(
 d_sqlite_execute_query
   sqlite_internal.c's collector, which the rows query uses too.
 */
-int d_sqlite_execute_query(
+int
+d_sqlite_execute_query(
     sqlite3_stmt*      _statement,
     struct dj_db_rows* _rows
 )
@@ -539,7 +594,8 @@ int d_sqlite_execute_query(
         return SQLITE_MISUSE;
     }
 
-    return d_internal_sqlite_collect_rows(_statement, _rows);
+    return d_internal_sqlite_collect_rows(_statement,
+                                          _rows);
 }
 
 // 3.3    Rows a few at a time
@@ -549,7 +605,8 @@ d_sqlite_open_cursor
   A run is SQLite's own stepping: nothing is run before the first fetch, and
 a reset starts afresh.
 */
-int d_sqlite_open_cursor(
+int
+d_sqlite_open_cursor(
     sqlite3_stmt* _statement
 )
 {
@@ -571,7 +628,8 @@ no read lock outlives it; a fetch never steps further after the rows it was
 asked for, so the run goes on where it stopped. A failure drops what this
 fetch kept, and resets the statement too.
 */
-int d_sqlite_fetch_rows(
+int
+d_sqlite_fetch_rows(
     sqlite3_stmt*      _statement,
     size_t             _max,
     struct dj_db_rows* _rows
@@ -591,7 +649,8 @@ int d_sqlite_fetch_rows(
         return SQLITE_MISUSE;
     }
 
-    int step = d_internal_sqlite_describe_columns(_statement, &builder);
+    int step = d_internal_sqlite_describe_columns(_statement,
+                                                  &builder);
 
     // up to the rows asked for, each kept as it arrives
     while ( (step == SQLITE_OK) &&
@@ -601,7 +660,8 @@ int d_sqlite_fetch_rows(
 
         if (step == SQLITE_ROW)
         {
-            step = d_internal_sqlite_keep_row(_statement, &builder);
+            step = d_internal_sqlite_keep_row(_statement,
+                                              &builder);
             ++fetched;
         }
     }
@@ -622,7 +682,8 @@ int d_sqlite_fetch_rows(
 
     // rows that cannot be handed over end the run too, rather than leave a
     // gap in it
-    if (!d_internal_db_rows_finish(&builder, _rows))
+    if (!d_internal_db_rows_finish(&builder,
+                                   _rows))
     {
         (void)sqlite3_reset(_statement);
 
@@ -636,7 +697,8 @@ int d_sqlite_fetch_rows(
 d_sqlite_close_cursor
   The reset ends the run; what it reports is the run's, already seen.
 */
-int d_sqlite_close_cursor(
+int
+d_sqlite_close_cursor(
     sqlite3_stmt* _statement
 )
 {
@@ -666,7 +728,8 @@ d_sqlite_prepare
   Without SQLite there is nothing to compile: D_DB_UNSUPPORTED, and the
 statement NULL, as a failed prepare leaves it.
 */
-int d_sqlite_prepare(
+int
+d_sqlite_prepare(
     struct sqlite3*       _db,
     struct sqlite3_stmt** _statement,
     const char*           _sql
@@ -688,7 +751,8 @@ int d_sqlite_prepare(
 d_sqlite_preparef
   As d_sqlite_prepare.
 */
-int d_sqlite_preparef(
+int
+d_sqlite_preparef(
     struct sqlite3*       _db,
     struct sqlite3_stmt** _statement,
     const char*           _format,
@@ -711,7 +775,8 @@ int d_sqlite_preparef(
 d_sqlite_finalize
   Without SQLite no statement exists, and releasing none succeeds.
 */
-int d_sqlite_finalize(
+int
+d_sqlite_finalize(
     struct sqlite3_stmt* _statement
 )
 {
@@ -724,7 +789,8 @@ int d_sqlite_finalize(
 d_sqlite_parameter_count
   Without SQLite, 0.
 */
-size_t d_sqlite_parameter_count(
+size_t
+d_sqlite_parameter_count(
     struct sqlite3_stmt* _statement
 )
 {
@@ -737,7 +803,8 @@ size_t d_sqlite_parameter_count(
 d_sqlite_parameter_index
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_parameter_index(
+int
+d_sqlite_parameter_index(
     struct sqlite3_stmt* _statement,
     const char*          _name,
     size_t*              _index
@@ -754,7 +821,8 @@ int d_sqlite_parameter_index(
 d_sqlite_statement_connection
   Without SQLite, NULL.
 */
-struct sqlite3* d_sqlite_statement_connection(
+struct sqlite3*
+d_sqlite_statement_connection(
     struct sqlite3_stmt* _statement
 )
 {
@@ -767,7 +835,8 @@ struct sqlite3* d_sqlite_statement_connection(
 d_sqlite_bind_null
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_bind_null(
+int
+d_sqlite_bind_null(
     struct sqlite3_stmt* _statement,
     size_t               _index
 )
@@ -782,7 +851,8 @@ int d_sqlite_bind_null(
 d_sqlite_bind_bool
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_bind_bool(
+int
+d_sqlite_bind_bool(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     bool                 _value
@@ -799,7 +869,8 @@ int d_sqlite_bind_bool(
 d_sqlite_bind_int64
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_bind_int64(
+int
+d_sqlite_bind_int64(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     int64_t              _value
@@ -816,7 +887,8 @@ int d_sqlite_bind_int64(
 d_sqlite_bind_double
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_bind_double(
+int
+d_sqlite_bind_double(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     double               _value
@@ -833,7 +905,8 @@ int d_sqlite_bind_double(
 d_sqlite_bind_text
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_bind_text(
+int
+d_sqlite_bind_text(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     const char*          _text
@@ -850,7 +923,8 @@ int d_sqlite_bind_text(
 d_sqlite_bind_blob
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_bind_blob(
+int
+d_sqlite_bind_blob(
     struct sqlite3_stmt* _statement,
     size_t               _index,
     const void*          _bytes,
@@ -869,7 +943,8 @@ int d_sqlite_bind_blob(
 d_sqlite_clear_bindings
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_clear_bindings(
+int
+d_sqlite_clear_bindings(
     struct sqlite3_stmt* _statement
 )
 {
@@ -882,7 +957,8 @@ int d_sqlite_clear_bindings(
 d_sqlite_execute_update
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_execute_update(
+int
+d_sqlite_execute_update(
     struct sqlite3_stmt* _statement,
     int64_t*             _changes
 )
@@ -897,7 +973,8 @@ int d_sqlite_execute_update(
 d_sqlite_execute_query
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_execute_query(
+int
+d_sqlite_execute_query(
     struct sqlite3_stmt* _statement,
     struct dj_db_rows*   _rows
 )
@@ -912,7 +989,8 @@ int d_sqlite_execute_query(
 d_sqlite_open_cursor
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_open_cursor(
+int
+d_sqlite_open_cursor(
     struct sqlite3_stmt* _statement
 )
 {
@@ -925,7 +1003,8 @@ int d_sqlite_open_cursor(
 d_sqlite_fetch_rows
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_fetch_rows(
+int
+d_sqlite_fetch_rows(
     struct sqlite3_stmt* _statement,
     size_t               _max,
     struct dj_db_rows*   _rows
@@ -942,7 +1021,8 @@ int d_sqlite_fetch_rows(
 d_sqlite_close_cursor
   Without SQLite, D_DB_UNSUPPORTED.
 */
-int d_sqlite_close_cursor(
+int
+d_sqlite_close_cursor(
     struct sqlite3_stmt* _statement
 )
 {

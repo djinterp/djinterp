@@ -12,12 +12,12 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_module.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
 // std
-#include <string.h>  // strcmp, strlen, strncmp
+#include <string.h>  // strchr, strcmp, strcspn, strlen, strncmp, strrchr
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_exists
 
@@ -42,7 +42,8 @@ TABLE OF CONTENTS
 // dj_internal_desc_gen_module
 //   struct: a module's data: its domain (its files' stem), where its C goes,
 // its C names' prefix, its sentences' constants' prefix, the language it is
-// written in first, its C++ grammar header and namespace, and its name.
+// written in first, its C++ grammar header and namespace, NULL for a module
+// that says no sentence from C++, and its name.
 struct dj_internal_desc_gen_module
 {
     const char* domain;
@@ -71,6 +72,16 @@ static const struct dj_internal_desc_gen_module
         "min_stack"
     },
     {
+        "dawk.c-style",
+        "src/djinterp/tools/dawk/dss_desc_data",
+        "dj_internal_dss",
+        "D_INTERNAL_DSS_SAY",
+        "en",
+        NULL,
+        NULL,
+        "dss"
+    },
+    {
         NULL,
         NULL,
         NULL,
@@ -83,8 +94,44 @@ static const struct dj_internal_desc_gen_module
 };
 
 /**
- * @brief A module's sentences' constants: each its key's place, then their
- *        count.
+ * @brief The name of one of a module's sentences' constants, or past the last
+ *        that of how many they are.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _mod   the module.
+ * @param[in]     _keys  its sentences' keys (const char*).
+ * @param[in]     _i     which.
+ * @param[out]    _name  the name.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_say_name(
+    struct dj_desc_gen*                       _gen,
+    const struct dj_internal_desc_gen_module* _mod,
+    const struct dj_desc_gen_array*           _keys,
+    size_t                                    _i,
+    struct dj_desc_gen_text*                  _name
+)
+{
+    return (_i < _keys->count)
+               ? d_desc_gen_format(_gen,
+                                   _name,
+                                   "%s_%s",
+                                   _mod->says,
+                                   d_desc_gen_ident(_gen,
+                                                    d_desc_gen_str(_keys,
+                                                                   _i),
+                                                    1))
+               : d_desc_gen_format(_gen,
+                                   _name,
+                                   "%sS",
+                                   _mod->says);
+}
+
+/**
+ * @brief A module's sentences' constants, under what they are: each its key's
+ *        place, then their count.
  *
  * @param[in,out] _gen   the run.
  * @param[in]     _mod   the module.
@@ -101,8 +148,24 @@ d_internal_desc_gen_says(
     struct dj_desc_gen_text*                  _out
 )
 {
-    size_t i    = 0u;
-    int    held = 0;
+    struct dj_desc_gen_text first = { NULL, 0u, 0u, 0u };
+    size_t                  i     = 0u;
+    int                     held  = d_internal_desc_gen_say_name(_gen,
+                                                                 _mod,
+                                                                 _keys,
+                                                                 0u,
+                                                                 &first);
+
+    // what they are, by the first's name
+    held = (held == 0) ? d_desc_gen_line(_gen,
+                                         _out,
+                                         "// %s\n//   constants: what the "
+                                         "module says besides what desc "
+                                         "writes from terms, in\n// %s's "
+                                         "order: each the index of its key.",
+                                         first.data,
+                                         _mod->domain)
+                       : -1;
 
     // each sentence's constant, then their count
     for (i = 0u;
@@ -112,19 +175,11 @@ d_internal_desc_gen_says(
     {
         struct dj_desc_gen_text name = { NULL, 0u, 0u, 0u };
 
-        held = (i < _keys->count)
-                   ? d_desc_gen_format(_gen,
-                                       &name,
-                                       "%s_%s",
-                                       _mod->says,
-                                       d_desc_gen_ident(_gen,
-                                                        d_desc_gen_str(_keys,
-                                                                       i),
-                                                        1))
-                   : d_desc_gen_format(_gen,
-                                       &name,
-                                       "%sS",
-                                       _mod->says);
+        held = d_internal_desc_gen_say_name(_gen,
+                                            _mod,
+                                            _keys,
+                                            i,
+                                            &name);
         held = (held == 0) ? d_desc_gen_line(_gen,
                                              _out,
                                              "#define %-44s %2luu",
@@ -166,8 +221,10 @@ d_internal_desc_gen_module_h(
                                                               "%s.h",
                                                               _mod->c);
 
+    // its guard is its path under src/djinterp
     guard = (held == 0) ? d_desc_gen_ident(_gen,
-                                           path.data + 15,
+                                           path.data +
+                                               strlen("src/djinterp/"),
                                            1)
                         : NULL;
     held  = (guard != NULL)
@@ -199,16 +256,10 @@ d_internal_desc_gen_module_h(
     held  = (held == 0)
                 ? d_desc_gen_line(_gen,
                                   &out,
-                                  "\n#ifndef DJINTERP_C_%s\n#define "
-                                  "DJINTERP_C_%s 1\n\n// std\n#include "
-                                  "<stddef.h>  // size_t\n\n// %s_*\n//   "
-                                  "constants: what the module says besides "
-                                  "what desc writes from terms, in\n// %s's "
-                                  "order: each the index of its key.",
+                                  "\n#ifndef DJINTERP_%s\n#define "
+                                  "DJINTERP_%s 1\n",
                                   guard,
-                                  guard,
-                                  _mod->says,
-                                  _mod->domain)
+                                  guard)
                 : -1;
 
     held  = (held == 0) ? d_internal_desc_gen_says(_gen,
@@ -234,7 +285,7 @@ d_internal_desc_gen_module_h(
                                  "constant: each sentence's key in the "
                                  "pack's messages, by its constant.\nextern "
                                  "const char* const %s_keys[%sS];\n\n\n"
-                                 "#endif  // DJINTERP_C_%s\n",
+                                 "#endif  // DJINTERP_%s\n",
                                  _mod->what,
                                  _mod->what,
                                  _mod->prefix,
@@ -293,8 +344,8 @@ d_internal_desc_gen_part_lines(
 
 /**
  * @brief Whether a pack's line names a part, as the pattern
- *        ^(lexicon|grammar|messages|corpus)[ \t]+([a-z0-9.\-]+)[ \t]*(#.*)?$
- *        reads it: the kind and the file.
+ *        ^(lexicon|grammar|messages|corpus|logic)[ \t]+([a-z0-9.\-]+)[
+ *        \t]*(#.*)?$ reads it: the kind and the file.
  *
  * @param[in]  _line  the line.
  * @param[out] _kind  the kind's bytes.
@@ -317,6 +368,7 @@ d_internal_desc_gen_part(
         "grammar",
         "messages",
         "corpus",
+        "logic",
         NULL
     };
     size_t i  = 0u;
@@ -534,9 +586,320 @@ d_internal_desc_gen_same_keys(
 }
 
 /**
+ * @brief Puts a name in a run of names in order, where it is not in it.
+ *
+ * @param[in,out] _gen    the run's memory.
+ * @param[in,out] _names  the names (const char*), in order.
+ * @param[in]     _name   the name.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_in_order(
+    struct dj_desc_gen*       _gen,
+    struct dj_desc_gen_array* _names,
+    const char*               _name
+)
+{
+    size_t       at   = 0u;
+    size_t       i    = 0u;
+    const char** slot = NULL;
+
+    // its place, past the names before it
+    while ( (at < _names->count) &&
+            (strcmp(d_desc_gen_str(_names,
+                                   at),
+                    _name) < 0) )
+    {
+        ++at;
+    }
+
+    // there already
+    if ( (at < _names->count) &&
+         (strcmp(d_desc_gen_str(_names,
+                                at),
+                 _name) == 0) )
+    {
+        return 0;
+    }
+
+    // no memory
+    if (d_desc_gen_push(_gen,
+                        _names) == NULL)
+    {
+        return -1;
+    }
+
+    // the names after it, each one further on
+    for (i = _names->count - 1u; i > at; --i)
+    {
+        slot  = (const char**)d_desc_gen_at(_names,
+                                            i);
+        *slot = d_desc_gen_str(_names,
+                               i - 1u);
+    }
+
+    slot  = (const char**)d_desc_gen_at(_names,
+                                        at);
+    *slot = _name;
+
+    return 0;
+}
+
+/**
+ * @brief What a line of a .logic declares, by name, as a language's others
+ *        must: "kind 01 stack own", by its place among the kinds; and for a
+ *        fact or an action, "fact top", "fact top <stack>" for each slot, and
+ *        "do undo once".
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _line   the line.
+ * @param[in,out] _kinds  how many kinds are declared before it.
+ * @param[in,out] _names  the names, in order.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_declares(
+    struct dj_desc_gen*       _gen,
+    const char*               _line,
+    unsigned*                 _kinds,
+    struct dj_desc_gen_array* _names
+)
+{
+    struct dj_desc_gen_text  name  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_array words;  // filled before it is read
+    const char*              slot  = NULL;
+    int                      held  = 0;
+
+    d_desc_gen_array_init(&words,
+                          sizeof(const char*));
+    held = d_desc_gen_split(_gen,
+                            _line,
+                            &words);
+
+    // too short a line to declare a thing
+    if ( (held != 0) ||
+         (words.count < 3u) )
+    {
+        return held;
+    }
+
+    // a kind, by its place
+    if (strcmp(d_desc_gen_str(&words,
+                              0u),
+               "kind") == 0)
+    {
+        held = d_desc_gen_format(_gen,
+                                 &name,
+                                 "kind %02u %s %s",
+                                 ++*_kinds,
+                                 d_desc_gen_str(&words,
+                                                1u),
+                                 d_desc_gen_str(&words,
+                                                2u));
+
+        return (held == 0) ? d_internal_desc_gen_in_order(_gen,
+                                                          _names,
+                                                          name.data)
+                           : -1;
+    }
+
+    // a word defined, or a refusal: no name of its own
+    if ( (strcmp(d_desc_gen_str(&words,
+                                0u),
+                 "fact") != 0) &&
+         (strcmp(d_desc_gen_str(&words,
+                                0u),
+                 "do") != 0) )
+    {
+        return 0;
+    }
+
+    // its name, and that it is done once
+    held = d_desc_gen_format(_gen,
+                             &name,
+                             "%s %s%s",
+                             d_desc_gen_str(&words,
+                                            0u),
+                             d_desc_gen_str(&words,
+                                            1u),
+                             (strcmp(d_desc_gen_str(&words,
+                                                    2u),
+                                     "once") == 0) ? " once" : "");
+    held = (held == 0) ? d_internal_desc_gen_in_order(_gen,
+                                                      _names,
+                                                      name.data)
+                       : -1;
+
+    // each slot of its template
+    for (slot = strchr(_line,
+                       '<');
+         ( (held == 0) &&
+           (slot != NULL) );
+         slot = strchr(slot + 1,
+                       '<'))
+    {
+        struct dj_desc_gen_text of = { NULL, 0u, 0u, 0u };
+
+        held = d_desc_gen_format(_gen,
+                                 &of,
+                                 "%s %s %.*s>",
+                                 d_desc_gen_str(&words,
+                                                0u),
+                                 d_desc_gen_str(&words,
+                                                1u),
+                                 (int)strcspn(slot,
+                                              ">"),
+                                 slot);
+        held = (held == 0) ? d_internal_desc_gen_in_order(_gen,
+                                                          _names,
+                                                          of.data)
+                           : -1;
+    }
+
+    return held;
+}
+
+/**
+ * @brief What a language's .logic of a module declares, by name, in order; for
+ *        no such file, nothing.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _stem   the language's files' stem, the domain's.
+ * @param[out]    _names  the names (const char*).
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_declared(
+    struct dj_desc_gen*       _gen,
+    const char*               _stem,
+    struct dj_desc_gen_array* _names
+)
+{
+    struct dj_desc_gen_text  file  = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_array lines;  // filled before it is read
+    size_t                   i     = 0u;
+    unsigned                 kinds = 0u;
+    int                      held  = d_desc_gen_format(_gen,
+                                                       &file,
+                                                       "%s.logic",
+                                                       _stem);
+
+    d_desc_gen_array_init(_names,
+                          sizeof(const char*));
+    d_desc_gen_array_init(&lines,
+                          sizeof(struct dj_desc_gen_line));
+
+    // no file, or no memory for its name
+    if ( (held != 0) ||
+         (d_file_exists(file.data) == 0) )
+    {
+        return held;
+    }
+
+    held = d_desc_gen_logical(_gen,
+                              file.data,
+                              &lines);
+
+    // each line
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < lines.count) );
+         ++i)
+    {
+        held = d_internal_desc_gen_declares(
+            _gen,
+            ((const struct dj_desc_gen_line*)d_desc_gen_at(&lines,
+                                                           i))->text,
+            &kinds,
+            _names);
+    }
+
+    return held;
+}
+
+/**
+ * @brief Checks what a language's .logic of a module declares against the first
+ *        language's (DS99 A): the same kinds, in order, and the same facts and
+ *        actions of them, since the module's C knows a form by those names.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _mod   the module.
+ * @param[in]     _stem  the language's files' stem, the domain's.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_same_names(
+    struct dj_desc_gen*                       _gen,
+    const struct dj_internal_desc_gen_module* _mod,
+    const char*                               _stem
+)
+{
+    char                     path[D_DESC_GEN_PATH];  // filled before it is read
+    struct dj_desc_gen_text  first = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_array theirs;  // filled before it is read
+    struct dj_desc_gen_array its;     // filled before it is read
+    size_t                   i     = 0u;
+    int                      held  = d_desc_gen_format(_gen,
+                                                       &first,
+                                                       D_DESC_GEN_RES "/%s/%s",
+                                                       _mod->first,
+                                                       _mod->domain);
+
+    held = (held == 0) ? d_desc_gen_path(_gen,
+                                         path,
+                                         _gen->root,
+                                         first.data)
+                       : -1;
+    held = (held == 0) ? d_internal_desc_gen_declared(_gen,
+                                                      path,
+                                                      &theirs)
+                       : -1;
+    held = (held == 0) ? d_internal_desc_gen_declared(_gen,
+                                                      _stem,
+                                                      &its)
+                       : -1;
+
+    // a name one has and the other does not: said
+    for (i = 0u;
+         ( (held == 0) &&
+           ( (i < theirs.count) ||
+             (i < its.count) ) );
+         ++i)
+    {
+        const int order = (i >= theirs.count) ? 1
+            : (i >= its.count) ? -1
+                               : strcmp(d_desc_gen_str(&theirs,
+                                                       i),
+                                        d_desc_gen_str(&its,
+                                                       i));
+
+        held = (order == 0)
+                   ? 0
+                   : d_desc_gen_fail(_gen,
+                                     (order < 0)
+                                         ? "%s.logic: it has no \"%s\", which "
+                                           "%s's has"
+                                         : "%s.logic: its \"%s\" is not in "
+                                           "%s's",
+                                     d_desc_gen_rel(_gen,
+                                                    _stem),
+                                     d_desc_gen_str((order < 0) ? &theirs
+                                                                : &its,
+                                                    i),
+                                     _mod->first);
+    }
+
+    return held;
+}
+
+/**
  * @brief A language's pack of a module, where its folder has the module's
- *        .pack: its .msg's names checked against the first language's, and
- *        its lines put in the module's C.
+ *        .pack: its .msg's names, and what its .logic declares, checked against
+ *        the first language's, and its lines put in the module's C.
  *
  * @param[in,out] _gen     the run.
  * @param[in]     _mod     the module.
@@ -602,6 +965,10 @@ d_internal_desc_gen_tongue(
                                          _mod,
                                          stem,
                                          _keys);
+    held = (held == 0) ? d_internal_desc_gen_same_names(_gen,
+                                                        _mod,
+                                                        stem)
+                       : -1;
 
     held = ( (held == 0) &&
              (knob != NULL) )
@@ -739,11 +1106,25 @@ d_internal_desc_gen_module_c(
     struct dj_desc_gen_text  what          = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_text  from          = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_text  table         = { NULL, 0u, 0u, 0u };
+    struct dj_desc_gen_text  up            = { NULL, 0u, 0u, 0u };
     const char*              paragraphs[2] = { NULL };
+    const char*              at            = strchr(_mod->c,
+                                                    '/');
     int                      held          = d_desc_gen_format(_gen,
                                                                &path,
                                                                "%s.c",
                                                                _mod->c);
+
+    // the way up from its folder to the root, for each folder it is in
+    while ( (held == 0) &&
+            (at != NULL) )
+    {
+        held = d_desc_gen_format(_gen,
+                                 &up,
+                                 "../");
+        at   = strchr(at + 1,
+                      '/');
+    }
 
     held = (held == 0) ? d_desc_gen_format(_gen,
                                            &what,
@@ -772,11 +1153,13 @@ d_internal_desc_gen_module_c(
                ? d_desc_gen_line(_gen,
                                  &out,
                                  "#include \"./%s.h\"  // corresponding "
-                                 "header\n#include \"../../../../../inc/"
+                                 "header\n// std\n#include <stddef.h>  // "
+                                 "NULL\n// djinterp\n#include \"%sinc/"
                                  "djinterp/config/c/desc/"
                                  "cfg_desc_session.h\"  // D_CFG_DESC_*\n",
                                  strrchr(_mod->c,
-                                         '/') + 1)
+                                         '/') + 1,
+                                 up.data)
                : -1;
     held = (held == 0) ? d_desc_gen_line(_gen,
                                          &table,
@@ -885,14 +1268,16 @@ d_desc_gen_write_module(
                                                           mod,
                                                           &keys)
                            : -1;
-        held = (held == 0) ? d_desc_gen_module_hpp(_gen,
-                                                   _data,
-                                                   mod->first,
-                                                   mod->domain,
-                                                   mod->hpp,
-                                                   mod->ns,
-                                                   mod->what)
-                           : -1;
+        held = ( (held == 0) &&
+                 (mod->hpp != NULL) )
+                   ? d_desc_gen_module_hpp(_gen,
+                                           _data,
+                                           mod->first,
+                                           mod->domain,
+                                           mod->hpp,
+                                           mod->ns,
+                                           mod->what)
+                   : held;
     }
 
     return held;
@@ -926,6 +1311,7 @@ static const struct dj_internal_desc_gen_spec dj_internal_desc_gen_specs[] =
     { "gram",   "gram-file",   "desc_gram.abnf"   },
     { "msg",    "msg-file",    "desc_msg.abnf"    },
     { "corpus", "corpus-file", "desc_corpus.abnf" },
+    { "logic",  "logic-file",  "desc_logic.abnf"  },
     { NULL,     NULL,          NULL               }
 };
 
@@ -952,7 +1338,7 @@ d_internal_desc_gen_specs_h(
                     "text is first read (L48 B, L49 A).";
     paragraphs[1] = d_desc_gen_generated(_gen,
                                          D_DESC_GEN_SPECS "/desc_{pack,lex,"
-                                         "gram,msg,corpus}.abnf");
+                                         "gram,msg,corpus,logic}.abnf");
     held          = (paragraphs[1] != NULL)
                         ? d_desc_gen_banner(_gen,
                                             &out,
@@ -967,8 +1353,7 @@ d_internal_desc_gen_specs_h(
                                           "\n#ifndef DJINTERP_C_DESC_DESC_"
                                           "SPECS_DATA_H\n#define DJINTERP_C_"
                                           "DESC_DESC_SPECS_DATA_H 1\n\n// "
-                                          "std\n#include <stddef.h>  // NULL"
-                                          "\n\n// dj_internal_desc_spec\n//"
+                                          "dj_internal_desc_spec\n//"
                                           "   struct: a spec: the format it "
                                           "is of, the rule a file of it is, "
                                           "and its\n// lines, NULL-ended.\n"
@@ -1105,7 +1490,8 @@ d_desc_gen_write_specs(
     paragraphs[1] = (held == 0)
                         ? d_desc_gen_generated(_gen,
                                                D_DESC_GEN_SPECS "/desc_{pack,"
-                                               "lex,gram,msg,corpus}.abnf")
+                                               "lex,gram,msg,corpus,logic}."
+                                               "abnf")
                         : NULL;
     held = (paragraphs[1] != NULL) ? d_desc_gen_banner(_gen,
                                                        &out,
@@ -1117,7 +1503,8 @@ d_desc_gen_write_specs(
     held = (held == 0) ? d_desc_gen_line(_gen,
                                          &out,
                                          "#include \"./desc_specs_data.h\"  "
-                                         "// corresponding header\n")
+                                         "// corresponding header\n// std\n"
+                                         "#include <stddef.h>  // NULL\n")
                        : -1;
 
     // each spec's lines

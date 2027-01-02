@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/vparse/store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/store.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -115,7 +115,8 @@ std::string run_folder_name(
     int _id
 )
 {
-    char name[32];
+    char name[32] = {};
+
     std::snprintf(name, sizeof(name), "run-%03d", _id);
 
     return name;
@@ -258,7 +259,7 @@ session_name
 std::string session_name()
 {
     const std::time_t now = std::time(nullptr);
-    char              name[40];
+    char              name[40] = {};
 
     std::strftime(name, sizeof(name), "session-%Y%m%d-%H%M%S",
                   std::localtime(&now));
@@ -440,12 +441,12 @@ bool load_request(
     };
 
     request.m_frontend   = (get("frontend", "notation") == "ebnf") ? "ebnf"
-                                                                  : "notation";
+                                                                   : "notation";
     request.m_trace      = (get("trace", "on") != "off");
     request.m_step_limit = std::max(1L, std::atol(get("step_limit",
-                                                    "100000").c_str()));
+                                                      "100000").c_str()));
     request.m_memoize    = get("memoize",
-                             "none");
+                               "none");
     request.m_origin     = utf8_from_path(_folder);
 
     _request = request;
@@ -465,7 +466,7 @@ std::string listing_text(
     if (_listing.m_rows.empty())
     {
         return _listing.m_note.empty() ? std::string("(empty)\n")
-                                     : _listing.m_note + "\n";
+                                       : _listing.m_note + "\n";
     }
 
     const std::size_t        columns = _listing.m_columns.size();

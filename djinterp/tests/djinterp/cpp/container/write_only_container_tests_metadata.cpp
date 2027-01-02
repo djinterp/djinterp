@@ -6,9 +6,17 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_metadata.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_integral
+#include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "write_only_container_tests.hpp"  // the suite's declarations
 
 
@@ -23,23 +31,26 @@ tests_write_only_size_reports_the_count
   - it follows the container the sink was built from, not a default
   - it is a const member, answering on a const sink
 */
-bool tests_write_only_size_reports_the_count()
+bool
+tests_write_only_size_reports_the_count()
 {
     const dj::DWriteOnlyContainer<std::vector<int> > e;
 
     D_WO_CHECK(e.size() == 0u);
 
-    const dj::DWriteOnlyContainer<std::vector<int> > three(
-        std::size_t(3), 7);
+    const dj::DWriteOnlyContainer<std::vector<int> > three(std::size_t(3),
+                                                           7);
 
     D_WO_CHECK(three.size() == 3u);
 
-    const dj::DWriteOnlyContainer<std::vector<int> > one(std::size_t(1), 0);
+    const dj::DWriteOnlyContainer<std::vector<int> > one(std::size_t(1),
+                                                         0);
 
     D_WO_CHECK(one.size() == 1u);
 
     // a node container, where size is not a pointer subtraction
-    const dj::DWriteOnlyContainer<std::list<int> > l(std::size_t(5), 1);
+    const dj::DWriteOnlyContainer<std::list<int> > l(std::size_t(5),
+                                                     1);
 
     D_WO_CHECK(l.size() == 5u);
 
@@ -68,22 +79,24 @@ tests_write_only_empty_agrees_with_size
   - the two agree across every container tried
   - both answer on a const sink
 */
-bool tests_write_only_empty_agrees_with_size()
+bool
+tests_write_only_empty_agrees_with_size()
 {
     const dj::DWriteOnlyContainer<std::vector<int> > e;
 
     D_WO_CHECK(e.empty());
     D_WO_CHECK(e.empty() == (e.size() == 0u));
 
-    const dj::DWriteOnlyContainer<std::vector<int> > full(
-        std::size_t(2), 1);
+    const dj::DWriteOnlyContainer<std::vector<int> > full(std::size_t(2),
+                                                          1);
 
     D_WO_CHECK(!full.empty());
     D_WO_CHECK(full.empty() == (full.size() == 0u));
 
     // a node container
     const dj::DWriteOnlyContainer<std::list<int> > le;
-    const dj::DWriteOnlyContainer<std::list<int> > lf(std::size_t(1), 1);
+    const dj::DWriteOnlyContainer<std::list<int> > lf(std::size_t(1),
+                                                      1);
 
     D_WO_CHECK(le.empty() == (le.size() == 0u));
     D_WO_CHECK(lf.empty() == (lf.size() == 0u));
@@ -111,7 +124,8 @@ tests_write_only_metadata_tracks_appends
   - clear returns both observers to their initial answers
   - the sink is not caching a stale count
 */
-bool tests_write_only_metadata_tracks_appends()
+bool
+tests_write_only_metadata_tracks_appends()
 {
     dj::DWriteOnlyContainer<std::vector<int> > sink;
 
@@ -171,7 +185,8 @@ tests_write_only_metadata_is_value_free
     indistinguishable through this surface, which is the property that
     makes it safe
 */
-bool tests_write_only_metadata_is_value_free()
+bool
+tests_write_only_metadata_is_value_free()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > sink;
     typedef sink::value_type                            element;
@@ -226,15 +241,18 @@ tests_write_only_metadata_is_constexpr
   - a default-constructed sink is itself a constant expression
   - the compile-time answers agree with the run-time ones
 */
-bool tests_write_only_metadata_is_constexpr()
+bool
+tests_write_only_metadata_is_constexpr()
 {
     typedef dj::DWriteOnlyContainer<std::array<int, 3> > sink;
 
     constexpr std::array<int, 3> raw = { { 4, 5, 6 } };
     constexpr sink               s(raw);
 
-    static_assert(s.size() == 3u, "size in a constant expression");
-    static_assert(!s.empty(),     "empty in a constant expression");
+    D_STATIC_ASSERT(s.size() == 3u,
+                    "size in a constant expression");
+    D_STATIC_ASSERT(!s.empty(),
+                    "empty in a constant expression");
 
     D_WO_CHECK(s.size() == 3u);
     D_WO_CHECK(!s.empty());
@@ -242,7 +260,8 @@ bool tests_write_only_metadata_is_constexpr()
     // a default-constructed sink is a constant expression too
     constexpr sink d;
 
-    static_assert(d.size() == 3u, "default ctor is constexpr");
+    D_STATIC_ASSERT(d.size() == 3u,
+                    "default ctor is constexpr");
     D_WO_CHECK(d.size() == 3u);
 
     // an empty fixed-size container really does report empty
@@ -250,8 +269,10 @@ bool tests_write_only_metadata_is_constexpr()
 
     constexpr empty_sink e;
 
-    static_assert(e.size() == 0u, "zero-length array reports zero");
-    static_assert(e.empty(),      "zero-length array reports empty");
+    D_STATIC_ASSERT(e.size() == 0u,
+                    "zero-length array reports zero");
+    D_STATIC_ASSERT(e.empty(),
+                    "zero-length array reports empty");
     D_WO_CHECK(e.empty());
 
     return true;

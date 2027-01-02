@@ -6,7 +6,7 @@
 * path:      /tests/re_std/cpp/move_family_tests_move_iterator.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp [test] : move_family_tests_move_iterator.cpp
 //   re_std::move_iterator — the adaptor whose dereference yields an xvalue so
@@ -259,22 +259,29 @@ tests_move_iterator_make()
 
 /*
 tests_move_iterator_category
-  Verifies the iterator category is preserved and the concept is input.
+  Verifies the iterator category is preserved, and the concept with it.
   Tests the following:
-  - move_iterator<int*>::iterator_category is the base's random-access tag
-  - move_iterator<int*>::iterator_concept is input_iterator_tag (C++20 only)
+  - iterator_traits gives the base's random-access tag, re_std's
+  - move_iterator<int*>::iterator_category is std's, for std's algorithms
+  - move_iterator<int*>::iterator_concept is random-access too (C++20 only), as
+    P2520 has it for every iterator that can be read more than once
 */
 bool
 tests_move_iterator_category()
 {
     bool ok = std::is_same<
-        re_std::move_iterator<int*>::iterator_category,
+        re_std::iterator_traits<
+            re_std::move_iterator<int*> >::iterator_category,
         re_std::random_access_iterator_tag>::value;
+
+    ok = ok && (std::is_same<
+                    re_std::move_iterator<int*>::iterator_category,
+                    std::random_access_iterator_tag>::value);
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     ok = ok && (std::is_same<
                     re_std::move_iterator<int*>::iterator_concept,
-                    re_std::input_iterator_tag>::value);
+                    std::random_access_iterator_tag>::value);
 #endif
 
     return ok;

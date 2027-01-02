@@ -6,12 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_collectors.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <map>  // std::map
-#include <string>
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <map>      // std::map
+#include <vector>   // std::vector
 // djinterp
 #include "accumulator_tests.hpp"  // the suite's declarations
 
@@ -27,7 +27,8 @@ test_collectors_joining
   - a single element produces no separator
   - an empty input produces the empty string
 */
-bool test_collectors_joining()
+bool
+test_collectors_joining()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -56,7 +57,8 @@ test_collectors_to_vector
   - duplicates are retained
   - an empty input yields an empty vector
 */
-bool test_collectors_to_vector()
+bool
+test_collectors_to_vector()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -84,7 +86,8 @@ test_collectors_histogram
   - repeated keys accumulate counts
   - the resulting map size equals the distinct-key count
 */
-bool test_collectors_histogram()
+bool
+test_collectors_histogram()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -111,7 +114,8 @@ test_collectors_to_map_by
   - each element is stored under its key
   - a duplicate key is overwritten by the later element
 */
-bool test_collectors_to_map_by()
+bool
+test_collectors_to_map_by()
 {
     std::vector<point> values;
     values.push_back(point{ 1, 10 });
@@ -134,7 +138,8 @@ test_collectors_group_by
   - elements sharing a key land in one bucket
   - within-bucket order matches arrival order
 */
-bool test_collectors_group_by()
+bool
+test_collectors_group_by()
 {
     std::vector<point> values;
     values.push_back(point{ 1, 10 });
@@ -162,7 +167,8 @@ test_collectors_top_k
   - a smaller-than-k stream is fully retained, still sorted
   - k == 1 reduces to the maximum
 */
-bool test_collectors_top_k()
+bool
+test_collectors_top_k()
 {
     std::vector<int> values;
     values.push_back(3);
@@ -207,14 +213,15 @@ run_collectors_tests
   Tests the following:
   - all joining/to_vector/histogram/to_map_by/group_by/top_k tests pass
 */
-bool run_collectors_tests()
+bool
+run_collectors_tests()
 {
-    return ( test_collectors_joining()    &&
-             test_collectors_to_vector()  &&
-             test_collectors_histogram()  &&
-             test_collectors_to_map_by()  &&
-             test_collectors_group_by()   &&
-             test_collectors_top_k() );
+    return ( (test_collectors_joining())    &&
+             (test_collectors_to_vector())  &&
+             (test_collectors_histogram())  &&
+             (test_collectors_to_map_by())  &&
+             (test_collectors_group_by())   &&
+             (test_collectors_top_k()) );
 }
 
 NS_END  // testing

@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/util/document/document_parity_tests_bundle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "document_parity_tests.hpp"  // the suite's entry points, DTest's face
@@ -106,7 +106,7 @@ public:
     DTestsDocBRecord record;
 
     bool write_item(const std::string&         _name,
-                    const djinterp::byte_blob& _bytes) override
+                    const djinterp::DByteBlob& _bytes) override
     {
         record.emplace_back(_name, _bytes);
 
@@ -257,7 +257,7 @@ struct DTestsDocBCase
         {
             DTestsDocBDoc* d = &doc;
 
-            cpp.add(doc.name, doc.ext, [d]() -> djinterp::byte_blob
+            cpp.add(doc.name, doc.ext, [d]() -> djinterp::DByteBlob
                     {
                         ++d->cpp_calls;
 
@@ -267,11 +267,11 @@ struct DTestsDocBCase
                                    d_tests_doc_b_c_produce, d);
         }
 
-        cpp_config.pack   = static_cast<djinterp::pack_mode>(
+        cpp_config.pack   = static_cast<djinterp::DPackMode>(
             _random.between(0, 2));
         cpp_config.codec  = static_cast<djinterp::DCodecId>(
             _random.between(0, 8));
-        cpp_config.format = static_cast<djinterp::format_id>(
+        cpp_config.format = static_cast<djinterp::DFormatId>(
             _random.between(0, 5));
         archive_name             = archives[_random.next() % 3u];
         cpp_config.archive_name  = archive_name;
@@ -427,7 +427,7 @@ d_tests_doc_b_sinks_group(void)
     k.draw(random, 2);
 
     // each document alone, under the default names the check reads back
-    k.cpp_config.pack   = djinterp::pack_mode::none;
+    k.cpp_config.pack   = djinterp::DPackMode::none;
     k.c_config.pack     = D_PACK_MODE_NONE;
     k.cpp_config.naming = nullptr;
     k.c_config.naming   = NULL;
@@ -484,7 +484,7 @@ d_tests_doc_b_sinks_group(void)
     }
 
     {
-        djinterp::byte_blob cpp_out;
+        djinterp::DByteBlob cpp_out;
         struct dj_string    c_out = { 0u, NULL, 0u };
         const bool cpp_ok = djinterp::write_to_buffer(k.cpp, k.cpp_config,
                                                       cpp_out, "\n--\n");

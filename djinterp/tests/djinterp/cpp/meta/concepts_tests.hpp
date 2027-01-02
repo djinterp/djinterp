@@ -8,28 +8,28 @@
 * concepts_spec(), lists for run_module.
 *
 *   STRUCTURE:
-*     A.  Per-section test-function declarations (one per concepts.hpp
-*         semantic section, in concepts.hpp's order).
-*     B.  Shared assertion macros (DT_CONCEPT / DT_NOT_CONCEPT) that
+*     1.  Shared assertion macros (D_CHECK_IS / D_CHECK_IS_NOT) that
 *         both static_assert and record_assertion the predicate.
-*     C.  Shared helper types - empty / trivial / polymorphic / abstract
+*     2.  Shared helper types - empty / trivial / polymorphic / abstract
 *         / final / aggregate classes; an empty / non-empty struct; a
 *         non-trivial class with user-provided special members; a class
 *         template; a class with all the container-shaped nested types;
 *         a minimal allocator; scoped / unscoped enums; callable types
 *         (throwing and noexcept); etc.
+*     3.  Per-section test-function declarations (one per concepts.hpp
+*         semantic section, in concepts.hpp's order).
 *
 *   ASSERTION PATTERN:
 *     Each predicate is checked twice:
 *       - at compile time via static_assert (build-time guarantee), and
 *       - at run time via record_assertion (report-side mirror).
-*     The two are bundled into DT_CONCEPT / DT_NOT_CONCEPT so the call
+*     The two are bundled into D_CHECK_IS / D_CHECK_IS_NOT so the call
 *     site stays single-line.  The runtime arm is what populates the
 *     framework's test report; the compile-time arm is the hard fence.
 *
 *   NAMING CONVENTION:
 *     Every per-section function keeps its result in a local `verdict`,
-*     because the DT_CONCEPT / DT_NOT_CONCEPT macros record on that name
+*     because the D_CHECK_IS / D_CHECK_IS_NOT macros record on that name
 *     unqualified.  Don't rename it in the .cpp implementations or the
 *     macros will fail to compile.
 *
@@ -44,34 +44,45 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ASSERTION MACROS
+    ----------------
+2.  SHARED HELPER TYPES
+    -------------------
+3.  PER-SECTION TEST FUNCTION DECLARATIONS
+    --------------------------------------
+*/
 
 #ifndef DJINTERP_TESTS_META_CONCEPTS_TESTS_
 #define DJINTERP_TESTS_META_CONCEPTS_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>   // std::printf
 #include <cstddef>  // std::size_t
-#include <memory>
-#include <string>
-#include <tuple>  // std::tuple
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <tuple>    // std::tuple
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>  // framework root
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include <djinterp/cpp/djinterp.hpp>                  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/meta/concepts.hpp>
-#endif
+#include <djinterp/cpp/meta/concepts.hpp>  // the header under test
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -86,7 +97,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -94,7 +106,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -105,7 +118,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -137,7 +151,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -152,7 +167,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -163,36 +179,38 @@ void run_unit_test(
 #define D_CONCEPTS_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-// =============================================================================
-// A.   ASSERTION MACROS
-// =============================================================================
 
-// DT_CONCEPT
+//==============================================================================
+// 1.  ASSERTION MACROS
+//==============================================================================
+
+// D_CHECK_IS
 //   macro: assert `expr` (a constexpr bool, typically a concept evaluation)
 // is true at compile time AND record it on the body's verdict for the
 // runtime report.
-#define DT_CONCEPT(expr)                                                      \
+#define D_CHECK_IS(expr)                                                      \
     do {                                                                      \
-        static_assert((expr), "DT_CONCEPT failed: " #expr);                   \
+        D_STATIC_ASSERT((expr), "D_CHECK_IS failed: " #expr);                 \
         record_assertion(verdict, (expr), #expr);                             \
     } while (0)
 
-// DT_NOT_CONCEPT
+// D_CHECK_IS_NOT
 //   macro: assert `expr` (a constexpr bool, typically a concept evaluation)
 // is false at compile time AND record it on the body's verdict for the
 // runtime report.
-#define DT_NOT_CONCEPT(expr)                                                  \
+#define D_CHECK_IS_NOT(expr)                                                  \
     do {                                                                      \
-        static_assert(!(expr), "DT_NOT_CONCEPT failed: " #expr);              \
+        D_STATIC_ASSERT(!(expr), "D_CHECK_IS_NOT failed: " #expr);            \
         record_assertion(verdict, !(expr), "!(" #expr ")");                   \
     } while (0)
 
 namespace fixtures
 {
 
-// =============================================================================
-// C.   SHARED HELPER TYPES
-// =============================================================================
+
+//==============================================================================
+// 2.  SHARED HELPER TYPES
+//==============================================================================
 // Fixture types used across multiple test sections.  Kept at namespace
 // scope inside djinterp::testing::fixtures so each .cpp can pick what it
 // needs by `using` the names locally.  Comments above each helper say
@@ -202,9 +220,8 @@ namespace fixtures
 // they live in a sub-namespace specifically so they cannot collide with
 // the djinterp:: names they're testing.
 
-// -----------------------------------------------------------------------------
-// C.1  Class fixtures (triviality / polymorphism / abstraction / finality)
-// -----------------------------------------------------------------------------
+// 2.1    Class fixtures (triviality / polymorphism / abstraction / finality)
+//------------------------------------------------------------------------------
 // Consumed by: properties, rules, fundamental, composite.
 
 // empty_class
@@ -231,14 +248,35 @@ struct trivial_class
 class nontrivial_class
 {
 public:
-    nontrivial_class()                                       { }
-    nontrivial_class(const nontrivial_class&)                { }
-    nontrivial_class(nontrivial_class&&) D_NOEXCEPT          { }
-    nontrivial_class& operator=(const nontrivial_class&)
-        { return *this; }
-    nontrivial_class& operator=(nontrivial_class&&) D_NOEXCEPT
-        { return *this; }
-    ~nontrivial_class()                                      { }
+    nontrivial_class()
+    {}
+
+    nontrivial_class(
+        const nontrivial_class&
+    )
+    { }
+
+    nontrivial_class(
+        nontrivial_class &&
+    ) D_NOEXCEPT
+    { }
+
+    nontrivial_class& operator=(
+        const nontrivial_class&
+    )
+        {
+            return *this;
+        }
+
+    nontrivial_class& operator=(
+        nontrivial_class &&
+    ) D_NOEXCEPT
+        {
+            return *this;
+        }
+
+    ~nontrivial_class()
+    {}
 };
 
 // polymorphic_class
@@ -246,8 +284,14 @@ public:
 // Concrete, so is_abstract_v == false.
 struct polymorphic_class
 {
-    virtual void poke() {}
-    virtual ~polymorphic_class() {}
+    virtual void poke()
+    {
+        return;
+    }
+
+    virtual
+    ~polymorphic_class()
+    {}
 };
 
 // abstract_class
@@ -256,7 +300,10 @@ struct abstract_class
 {
     virtual
     void poke() = 0;
-    virtual ~abstract_class() {}
+
+    virtual
+    ~abstract_class()
+    {}
 };
 
 // final_class
@@ -283,7 +330,10 @@ struct derived_from_polymorphic : polymorphic_class
 //   helper: derives from polymorphic_class and provides poke().
 struct DDerivedConcrete : abstract_class
 {
-    void poke() override {}
+    void poke() override
+    {
+        return;
+    }
 };
 
 // rule_of_zero_class
@@ -304,11 +354,23 @@ struct rule_of_zero_class
 class rule_of_three_class
 {
 public:
-    rule_of_three_class()                                       { }
-    rule_of_three_class(const rule_of_three_class&)             { }
-    rule_of_three_class& operator=(const rule_of_three_class&)
-        { return *this; }
-    ~rule_of_three_class()                                      { }
+    rule_of_three_class()
+    {}
+
+    rule_of_three_class(
+        const rule_of_three_class&
+    )
+    { }
+
+    rule_of_three_class& operator=(
+        const rule_of_three_class&
+    )
+        {
+            return *this;
+        }
+
+    ~rule_of_three_class()
+    {}
 };
 
 // rule_of_five_class
@@ -318,14 +380,35 @@ public:
 class rule_of_five_class
 {
 public:
-    rule_of_five_class()                                            { }
-    rule_of_five_class(const rule_of_five_class&)                   { }
-    rule_of_five_class(rule_of_five_class&&) D_NOEXCEPT             { }
-    rule_of_five_class& operator=(const rule_of_five_class&)
-        { return *this; }
-    rule_of_five_class& operator=(rule_of_five_class&&) D_NOEXCEPT
-        { return *this; }
-    ~rule_of_five_class()                                           { }
+    rule_of_five_class()
+    {}
+
+    rule_of_five_class(
+        const rule_of_five_class&
+    )
+    { }
+
+    rule_of_five_class(
+        rule_of_five_class &&
+    ) D_NOEXCEPT
+    { }
+
+    rule_of_five_class& operator=(
+        const rule_of_five_class&
+    )
+        {
+            return *this;
+        }
+
+    rule_of_five_class& operator=(
+        rule_of_five_class &&
+    ) D_NOEXCEPT
+        {
+            return *this;
+        }
+
+    ~rule_of_five_class()
+    {}
 };
 
 // noncopyable_class
@@ -336,24 +419,28 @@ class noncopyable_class
 {
 public:
     noncopyable_class() = default;
+
     noncopyable_class(
-        const noncopyable_class&
+        const noncopyable_class& _other
     ) = delete;
+
     noncopyable_class& operator=(
-        const noncopyable_class&
+        const noncopyable_class& _other
     ) = delete;
+
     noncopyable_class(
-        noncopyable_class&&
+        noncopyable_class&& _other
     ) D_NOEXCEPT = default;
+
     noncopyable_class& operator=(
-        noncopyable_class&&
+        noncopyable_class&& _other
     ) D_NOEXCEPT = default;
+
     ~noncopyable_class() = default;
 };
 
-// -----------------------------------------------------------------------------
-// C.2  Enum fixtures
-// -----------------------------------------------------------------------------
+// 2.2    Enum fixtures
+//------------------------------------------------------------------------------
 // Consumed by: fundamental.
 
 // unscoped_enum_t
@@ -372,9 +459,8 @@ enum class scoped_enum_t
     B
 };
 
-// -----------------------------------------------------------------------------
-// C.3  Union fixture
-// -----------------------------------------------------------------------------
+// 2.3    Union fixture
+//------------------------------------------------------------------------------
 // Consumed by: fundamental.
 
 // union_t
@@ -385,9 +471,8 @@ union union_t
     float m_f;
 };
 
-// -----------------------------------------------------------------------------
-// C.4  Pointer-to-member fixtures
-// -----------------------------------------------------------------------------
+// 2.4    Pointer-to-member fixtures
+//------------------------------------------------------------------------------
 // Consumed by: fundamental.
 
 // pointee_class
@@ -396,18 +481,21 @@ union union_t
 struct pointee_class
 {
     int  data;
-    void member_fn() {}
+
+    void member_fn()
+    {
+        return;
+    }
 };
 
-// -----------------------------------------------------------------------------
-// C.5  Container-shaped fixtures (nested types, size(), max_size, ...)
-// -----------------------------------------------------------------------------
+// 2.5    Container-shaped fixtures (nested types, size(), max_size, ...)
+//------------------------------------------------------------------------------
 // Consumed by: container, templates.
 
 // sized_container
 //   helper: has size_type, value_type, iterator, const_iterator, and a
 // size() member returning size_type.  Matches the container concepts in
-// section II.6.
+// section 2.6.
 struct sized_container
 {
     using value_type     = int;
@@ -415,7 +503,10 @@ struct sized_container
     using iterator       = int*;
     using const_iterator = const int*;
 
-    size_type size() const D_NOEXCEPT { return 0; }
+    size_type size() const D_NOEXCEPT
+    {
+        return 0;
+    }
 };
 
 // bounded_container
@@ -430,7 +521,20 @@ struct bounded_container
 
     static const size_type max_size = 16;
 
-    size_type size() const D_NOEXCEPT { return 0; }
+    size_type size() const D_NOEXCEPT
+    {
+        return 0;
+    }
+};
+
+// max_size_field
+//   helper: a `max_size` that each object has, and not the class.  Negative
+// case for has_max_size_c.
+struct max_size_field
+{
+    using size_type = std::size_t;
+
+    size_type max_size;
 };
 
 // no_size_member
@@ -446,12 +550,14 @@ struct no_size_member
 // `sizeable`.
 struct no_size_type
 {
-    std::size_t size() const D_NOEXCEPT { return 0; }
+    std::size_t size() const D_NOEXCEPT
+    {
+        return 0;
+    }
 };
 
-// -----------------------------------------------------------------------------
-// C.6  Allocator fixture
-// -----------------------------------------------------------------------------
+// 2.6    Allocator fixture
+//------------------------------------------------------------------------------
 // Consumed by: container.  std::allocator<T> is itself an allocator and
 // is also exercised; this fixture is the bare-minimum shape that still
 // satisfies `allocator_c`.
@@ -459,7 +565,7 @@ struct no_size_type
 // minimal_allocator
 //   helper: the minimum surface allocator_c requires - value_type,
 // allocate(n), and deallocate(p, n).  Mirrors the allocator concept
-// requirements at section II.6.
+// requirements at section 2.6.
 template<typename _T>
 struct minimal_allocator
 {
@@ -468,18 +574,45 @@ struct minimal_allocator
     minimal_allocator() = default;
 
     template<typename _U>
-    minimal_allocator(const minimal_allocator<_U>&) D_NOEXCEPT {}
+    minimal_allocator(
+        const minimal_allocator<_U>&
+    ) D_NOEXCEPT
+    {}
 
-    _T*  allocate(std::size_t _n)            { return static_cast<_T*>(::operator new(_n * sizeof(_T))); }
-    void deallocate(_T* _p, std::size_t /*_n*/) D_NOEXCEPT { ::operator delete(_p); }
+    _T* allocate(
+        std::size_t _n
+    )
+    {
+        return static_cast<_T*>(::operator new(_n * sizeof(_T)));
+    }
 
-    bool operator==(const minimal_allocator&) const D_NOEXCEPT { return true; }
-    bool operator!=(const minimal_allocator&) const D_NOEXCEPT { return false; }
+    void deallocate(
+        _T*         _p,
+        std::size_t /*_n*/
+    ) D_NOEXCEPT
+    {
+        ::operator delete(_p);
+
+        return;
+    }
+
+    bool operator==(
+        const minimal_allocator&
+    ) const D_NOEXCEPT
+    {
+        return true;
+    }
+
+    bool operator!=(
+        const minimal_allocator&
+    ) const D_NOEXCEPT
+    {
+        return false;
+    }
 };
 
-// -----------------------------------------------------------------------------
-// C.7  Template fixtures
-// -----------------------------------------------------------------------------
+// 2.7    Template fixtures
+//------------------------------------------------------------------------------
 // Consumed by: templates.
 
 // empty_template
@@ -519,9 +652,8 @@ struct template_with_base_value_type : base_for_value_type
     using value_type = base_for_value_type;
 };
 
-// -----------------------------------------------------------------------------
-// C.8  Tuple fixtures
-// -----------------------------------------------------------------------------
+// 2.8    Tuple fixtures
+//------------------------------------------------------------------------------
 // Consumed by: tuple, pack.
 
 // homogeneous_tuple_t
@@ -540,35 +672,46 @@ using empty_tuple_t = std::tuple<>;
 //   helper: a one-element tuple.
 using single_element_tuple_t = std::tuple<int>;
 
-// -----------------------------------------------------------------------------
-// C.9  Callable fixtures (invocable concepts)
-// -----------------------------------------------------------------------------
+// 2.9    Callable fixtures (invocable concepts)
+//------------------------------------------------------------------------------
 // Consumed by: invocable, std_reexports.
 
 // returns_int
 //   helper: a callable taking int and returning int, NOT noexcept.
 struct returns_int
 {
-    int operator()(int _x) const { return _x + 1; }
+    int operator()(
+        int _x
+    ) const
+    {
+        return _x + 1;
+    }
 };
 
 // returns_int_noexcept
 //   helper: a callable taking int and returning int, declared noexcept.
 struct returns_int_noexcept
 {
-    int operator()(int _x) const D_NOEXCEPT { return _x + 1; }
+    int operator()(
+        int _x
+    ) const D_NOEXCEPT
+    {
+        return _x + 1;
+    }
 };
 
 // returns_void
 //   helper: a callable taking nothing and returning void.
 struct returns_void
 {
-    void operator()() const { }
+    void operator()() const
+    {
+        return;
+    }
 };
 
-// -----------------------------------------------------------------------------
-// C.10  Method-detection fixtures
-// -----------------------------------------------------------------------------
+// 2.10   Method-detection fixtures
+//------------------------------------------------------------------------------
 // Consumed by: macros, container.
 
 // method_haver
@@ -580,10 +723,29 @@ struct method_haver
     using nested = int;
     static const int kStatic = 42;
 
-    void foo()                {}
-    void bar(int /*arg*/)     {}
-    int  baz()                { return 0; }
-    int  qux(int _arg)        { return _arg + 1; }
+    void foo()
+    {
+        return;
+    }
+
+    void bar(
+        int /*arg*/
+    )
+    {
+        return;
+    }
+
+    int baz()
+    {
+        return 0;
+    }
+
+    int qux(
+        int _arg
+    )
+    {
+        return _arg + 1;
+    }
 };
 
 // method_lacker
@@ -593,40 +755,84 @@ struct method_haver
 struct method_lacker
 {};
 
+// kstatic_field / kstatic_method / kstatic_enumerator
+//   helpers: a `kStatic` that is a field, a member function and an enumerator,
+// of which D_CONCEPT_HAS_STATIC_MEMBER admits the last alone.
+struct kstatic_field
+{
+    int kStatic;
+};
+
+struct kstatic_method
+{
+    int kStatic() const;
+};
+
+struct kstatic_enumerator
+{
+    enum { kStatic = 42 };
+};
+
 }  // namespace fixtures
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// =============================================================================
-// B.   PER-SECTION TEST FUNCTION DECLARATIONS
-// =============================================================================
+
+//==============================================================================
+// 3.  PER-SECTION TEST FUNCTION DECLARATIONS
+//==============================================================================
 // Order mirrors concepts.hpp:
 //   0 . macros        - D_CONCEPT_HAS_* family
-//   I . std_reexports - sections I.1 - I.4 standard library re-exports
-//  II . fundamental   - section II.1
-//  II . composite     - section II.2
-//  II . properties    - section II.3
-//  II . tuple         - section II.4
-//  II . rules         - section II.5 class-definition rule concepts
-//  II . container     - section II.6 container / allocator concepts
-//  II . templates     - section II.7 template concepts
-//  II . logical       - section II.8 logical concepts
-//  II . invocable     - section II.9 invocable concepts
-//  II . numeric       - section II.10 size / numeric concepts
-//  II . pack          - section II.11 parameter pack concepts
+//   1.  std_reexports - sections 1.1 - 1.4 standard library re-exports
+//  2.   fundamental   - section 2.1
+//  2.   composite     - section 2.2
+//  2.   properties    - section 2.3
+//  2.   tuple         - section 2.4
+//  2.   rules         - section 2.5 class-definition rule concepts
+//  2.   container     - section 2.6 container / allocator concepts
+//  2.   templates     - section 2.7 template concepts
+//  2.   logical       - section 2.8 logical concepts
+//  2.   invocable     - section 2.9 invocable concepts
+//  2.   numeric       - section 2.10 size / numeric concepts
+//  2.   pack          - section 2.11 parameter pack concepts
 
-bool concepts_tests_macros();
-bool concepts_tests_std_reexports();
-bool concepts_tests_fundamental();
-bool concepts_tests_composite();
-bool concepts_tests_properties();
-bool concepts_tests_tuple();
-bool concepts_tests_rules();
-bool concepts_tests_container();
-bool concepts_tests_templates();
-bool concepts_tests_logical();
-bool concepts_tests_invocable();
-bool concepts_tests_numeric();
-bool concepts_tests_pack();
+bool
+concepts_tests_macros();
+
+bool
+concepts_tests_std_reexports();
+
+bool
+concepts_tests_fundamental();
+
+bool
+concepts_tests_composite();
+
+bool
+concepts_tests_properties();
+
+bool
+concepts_tests_tuple();
+
+bool
+concepts_tests_rules();
+
+bool
+concepts_tests_container();
+
+bool
+concepts_tests_templates();
+
+bool
+concepts_tests_logical();
+
+bool
+concepts_tests_invocable();
+
+bool
+concepts_tests_numeric();
+
+bool
+concepts_tests_pack();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

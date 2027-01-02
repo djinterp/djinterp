@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/test/c/test_env_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -97,13 +97,13 @@ static const struct dj_test_case_spec dj_internal_tests_test_env_base_rows[] =
 {
     { "d_tests_test_env_probe",
       "the __has_include probe finds a standard header and no invented one",
-      d_tests_test_env_probe },
+      d_tests_test_env_probe, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_lang_level",
       "the C99-or-C++11 level agrees with env_lang.h",
-      d_tests_test_env_lang_level },
+      d_tests_test_env_lang_level, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_version_encoding",
       "versions encode in order, and an unknown one is below every release",
-      d_tests_test_env_version_encoding }
+      d_tests_test_env_version_encoding, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_env_framework_rows
@@ -113,16 +113,16 @@ dj_internal_tests_test_env_framework_rows[] =
 {
     { "d_tests_test_env_cpp_frameworks",
       "the C++ frameworks: available is present and the language takes it",
-      d_tests_test_env_cpp_frameworks },
+      d_tests_test_env_cpp_frameworks, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_c_frameworks",
       "the C frameworks: available is present and the language takes it",
-      d_tests_test_env_c_frameworks },
+      d_tests_test_env_c_frameworks, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_versions",
       "each version is its components encoded, and known when not 0",
-      d_tests_test_env_versions },
+      d_tests_test_env_versions, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_lines",
       "Catch2's and cmocka's lines follow their headers and versions",
-      d_tests_test_env_lines }
+      d_tests_test_env_lines, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_env_rollup_rows
@@ -131,13 +131,13 @@ static const struct dj_test_case_spec dj_internal_tests_test_env_rollup_rows[] =
 {
     { "d_tests_test_env_identifiers",
       "each framework has its own bit, and the groups split them",
-      d_tests_test_env_identifiers },
+      d_tests_test_env_identifiers, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_sets",
       "each set holds exactly the frameworks its flag holds for",
-      d_tests_test_env_sets },
+      d_tests_test_env_sets, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_count",
       "the count is the available set's bits, and any is a nonempty set",
-      d_tests_test_env_count }
+      d_tests_test_env_count, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_env_override_rows
@@ -147,13 +147,13 @@ dj_internal_tests_test_env_override_rows[] =
 {
     { "d_tests_test_env_override_taken",
       "a flag pre-defined before the headers is taken as given",
-      d_tests_test_env_override_taken },
+      d_tests_test_env_override_taken, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_override_derived",
       "what derives from a pre-defined flag follows it",
-      d_tests_test_env_override_derived },
+      d_tests_test_env_override_derived, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_env_override_rollup",
       "the roll-up follows the pre-defined flags",
-      d_tests_test_env_override_rollup }
+      d_tests_test_env_override_rollup, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_env_blocks

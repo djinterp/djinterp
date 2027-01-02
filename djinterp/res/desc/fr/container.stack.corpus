@@ -4,6 +4,9 @@
 # (desc_pack.h). Naming the stack is not here: a name is a live word, which
 # only a stack gives, so the conversation tests read it. A question's mark
 # has the narrow no-break space before it that French writes.
+#   Under "each way to say a thing", a line is a sentence, and after "==" the
+# one that says what it means to the stack, which it is said back as (DS99 A;
+# container.stack.logic).
 empilez 5
 empile 5 => empilez 5
 empiler 5 => empilez 5
@@ -19,3 +22,83 @@ la pile est vide
 est-ce que la pile est vide ?
 qu'est-ce qui est au sommet ?
 combien de nombres sont sur la pile ?
+
+# each way to say a thing
+## si elle contient un nombre
+8 est-il sur la pile ? == est-ce que la pile contient 8 ?
+est-ce que 8 est sur la pile ? == est-ce que la pile contient 8 ?
+est-ce que 8 est dans la pile ? == est-ce que la pile contient 8 ?
+la pile contient-elle 8 ? == est-ce que la pile contient 8 ?
+est-ce que le nombre 8 est sur la pile ? == est-ce que la pile contient 8 ?
+
+## ce qu'elle contient
+qu'est-ce qui est sur la pile ? == qu'est-ce que la pile contient ?
+que contient la pile ? == qu'est-ce que la pile contient ?
+quels nombres sont sur la pile ? == qu'est-ce que la pile contient ?
+quels sont les nombres sur la pile ? == qu'est-ce que la pile contient ?
+décrivez la pile == qu'est-ce que la pile contient ?
+montrez-moi la pile == qu'est-ce que la pile contient ?
+montrez les nombres == qu'est-ce que la pile contient ?
+
+## si elle en contient
+la pile est-elle vide ? == est-ce que la pile est vide ?
+est-elle vide ? == est-ce que la pile est vide ?
+y a-t-il des nombres sur la pile ? == est-ce que la pile n'est pas vide ?
+la pile contient-elle des nombres ? == est-ce que la pile n'est pas vide ?
+y a-t-il quelque chose sur la pile ? == est-ce que la pile n'est pas vide ?
+la pile ne contient aucun nombre == la pile est vide
+il n'y a aucun nombre sur la pile == la pile est vide
+il n'y a rien sur la pile == la pile est vide
+
+## combien
+combien de nombres sont sur la pile ? == combien de nombres est-ce que la pile contient ?
+combien de nombres y a-t-il ? == combien de nombres est-ce que la pile contient ?
+combien d'éléments la pile contient-elle ? == combien de nombres est-ce que la pile contient ?
+quelle est la taille de la pile ? == combien de nombres est-ce que la pile contient ?
+quelle est sa taille ? == combien de nombres est-ce que la pile contient ?
+y a-t-il 3 ou 4 nombres sur la pile ? == est-ce que la taille de la pile est 3 ou 4 ?
+quelle est la hauteur de la pile ? == combien de nombres est-ce que la pile contient ?
+comptez les nombres == combien de nombres est-ce que la pile contient ?
+dites-moi la taille de la pile == combien de nombres est-ce que la pile contient ?
+la taille de la pile est-elle supérieure à 3 ? == est-ce que la pile contient plus de 3 nombres ?
+y a-t-il plus de 3 nombres sur la pile ? == est-ce que la pile contient plus de 3 nombres ?
+la pile est-elle plus grande que 3 ? == est-ce que la pile contient plus de 3 nombres ?
+
+## le sommet
+qu'est-ce qui est au sommet de la pile ? == qu'est-ce qui est au sommet ?
+quel est le sommet ? == qu'est-ce qui est au sommet ?
+quel est son sommet ? == qu'est-ce qui est au sommet ?
+quel nombre est au sommet ? == qu'est-ce qui est au sommet ?
+dites-moi le sommet == qu'est-ce qui est au sommet ?
+le sommet est-il 5 ? == est-ce que 5 est au sommet ?
+5 est-il au sommet ? == est-ce que 5 est au sommet ?
+est-ce que 5 est au sommet de la pile ? == est-ce que 5 est au sommet ?
+5 est-il en haut ? == est-ce que 5 est au sommet ?
+y a-t-il 5 au sommet de la pile ? == est-ce que 5 est au sommet ?
+le sommet de la pile est-il inférieur à 5 ? == est-ce que le sommet est inférieur à 5 ?
+le sommet est-il plus petit que 5 ? == est-ce que le sommet est inférieur à 5 ?
+le sommet est-il plus grand que 5 ? == est-ce que le sommet est supérieur à 5 ?
+5 est-il inférieur au sommet ? == est-ce que le sommet est supérieur à 5 ?
+
+## empiler, dépiler, vider et annuler
+empile 5 == empilez 5
+empilez 5 sur la pile == empilez 5
+empilez le nombre 5 == empilez 5
+ajoutez 5 à la pile == empilez 5
+insérez 5 dans la pile == empilez 5
+empilez 5, s'il vous plaît == empilez 5
+pouvez-vous empiler 5 ? == empilez 5
+dépilez == dépilez un nombre
+dépilez le sommet == dépilez un nombre
+dépilez la pile == dépilez un nombre
+dépilez un nombre de la pile == dépilez un nombre
+dépilez du sommet == dépilez un nombre
+dépilez un nombre du haut == dépilez un nombre
+dépilez 2 nombres de la pile == dépilez deux nombres
+dépilez 2 nombres du sommet == dépilez deux nombres
+videz == videz la pile
+videz-la == videz la pile
+annulez la dernière commande == annulez
+
+## avec une condition
+empilez 5 si la pile est vide == si la pile est vide, empilez 5

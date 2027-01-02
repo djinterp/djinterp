@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/traits/ordered_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -61,12 +61,9 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                        // framework root
-#include "../../meta/trait_detect.hpp"               // D_TYPE_TRAIT_* detection
-                                                     // macros
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
 #include "./iterable_container_traits.hpp"           // is_iterable_container
 #include "../iterator/iterator_category_traits.hpp"  // is_*_iterable
-                                                     // (sequential_layout_of
-                                                     // consumes)
 
 
 NS_DJINTERP
@@ -105,8 +102,8 @@ NS_END  // internal
 template<typename Type>
 struct is_ordered_container
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<Type>>::value
-         && !internal::has_key_type_helper<clean_t<Type>>::value>
+            ( is_iterable_container<clean_t<Type>>::value &&
+              !internal::has_key_type_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_ordered_container)
@@ -117,8 +114,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_ordered_container)
 template<typename Type>
 struct is_unordered_container
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<Type>>::value
-         && internal::has_key_type_helper<clean_t<Type>>::value>
+            ( is_iterable_container<clean_t<Type>>::value &&
+              internal::has_key_type_helper<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_unordered_container)

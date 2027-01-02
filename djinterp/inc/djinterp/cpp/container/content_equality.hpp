@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/content_equality.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -80,8 +80,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"                           // framework root
 #include "../meta/trait_detect.hpp"                  // D_VOID_T
-#include "./traits/container_comparison_traits.hpp"  // DContentLevel, native
-                                                     // level
+#include "./traits/container_comparison_traits.hpp"  // DContentLevel,
+                                                     // native level
 #include "./traits/element_relation_traits.hpp"      // element_type_of_t
 #include "./traits/iterable_container_traits.hpp"    // is_iterable_container
 
@@ -100,14 +100,17 @@ NS_INTERNAL
     // frontier treats as a leaf rather than descending into its characters.
     template<typename Elem,
              typename = void>
-    struct content_has_c_str_helper : std::false_type {};
+    struct content_has_c_str_helper : std::false_type
+    {};
+
     // content_has_c_str_helper specialization
     //   helper: the detected case - selected when the type exposes the member
     // function `c_str()`.
     template<typename Elem>
     struct content_has_c_str_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>().c_str())>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
     // recurse_into_element
     //   helper: whether the frontier descends into an element - true for a
@@ -115,8 +118,8 @@ NS_INTERNAL
     template<typename Elem>
     struct recurse_into_element
         : std::integral_constant<bool,
-                is_iterable_container<clean_t<Elem>>::value
-             && !content_has_c_str_helper<clean_t<Elem>>::value>
+                ( is_iterable_container<clean_t<Elem>>::value &&
+                  !content_has_c_str_helper<clean_t<Elem>>::value )>
     {};
 
     // leaf_type_helper
@@ -171,6 +174,7 @@ NS_INTERNAL
             {
                 _out.push_back(_element);
             }
+
             return;
         }
     };
@@ -188,8 +192,10 @@ NS_INTERNAL
             for (const auto& _element : _container)
             {
                 leaf_collector<clean_t<element_type_of_t<Container>>>
-                    ::collect(_element, _out);
+                    ::collect(_element,
+                              _out);
             }
+
             return;
         }
     };
@@ -206,7 +212,9 @@ frontier_of(
 )
 {
     std::vector<leaf_type_of_t<Container>> _leaves;
-    internal::leaf_collector<clean_t<Container>>::collect(_container, _leaves);
+    internal::leaf_collector<clean_t<Container>>::collect(_container,
+                                                          _leaves);
+
     return _leaves;
 }
 
@@ -311,7 +319,9 @@ multiset_content_equal(
     // unmatched value in _fr, so one direction suffices.
     for (const auto& _value : _fl)
     {
-        if (internal::count_of(_fl, _value) != internal::count_of(_fr, _value))
+        if (internal::count_of(_fl,
+                               _value) != internal::count_of(_fr,
+                                                             _value))
         {
             return false;
         }
@@ -336,7 +346,8 @@ set_content_equal(
 
     for (const auto& _value : _fl)
     {
-        if (!internal::contains_of(_fr, _value))
+        if (!internal::contains_of(_fr,
+                                   _value))
         {
             return false;
         }
@@ -344,7 +355,8 @@ set_content_equal(
 
     for (const auto& _value : _fr)
     {
-        if (!internal::contains_of(_fl, _value))
+        if (!internal::contains_of(_fl,
+                                   _value))
         {
             return false;
         }
@@ -385,7 +397,10 @@ NS_INTERNAL
             const auto _el = std::end(_left);
             const auto _er = std::end(_right);
 
-            for (; _il != _el && _ir != _er; ++_il, ++_ir)
+            for (;
+                 ( (_il != _el) &&
+                   (_ir != _er) );
+                 ++_il, ++_ir)
             {
                 if (!(*_il == *_ir))
                 {
@@ -393,7 +408,8 @@ NS_INTERNAL
                 }
             }
 
-            return ( _il == _el && _ir == _er );
+            return ( (_il == _el) &&
+                     (_ir == _er) );
         }
     };
 
@@ -412,18 +428,23 @@ NS_INTERNAL
             const auto _el = std::end(_left);
             const auto _er = std::end(_right);
 
-            for (; _il != _el && _ir != _er; ++_il, ++_ir)
+            for (;
+                 ( (_il != _el) &&
+                   (_ir != _er) );
+                 ++_il, ++_ir)
             {
                 if (!structural_equal_helper<
                         clean_t<element_type_of_t<Left>>,
                         clean_t<element_type_of_t<Right>>>
-                            ::equal(*_il, *_ir))
+                            ::equal(*_il,
+                                    *_ir))
                 {
                     return false;
                 }
             }
 
-            return ( _il == _el && _ir == _er );
+            return ( (_il == _el) &&
+                     (_ir == _er) );
         }
     };
 
@@ -469,7 +490,8 @@ structural_content_equal(
 )
 {
     return internal::structural_equal_helper<
-        clean_t<Left>, clean_t<Right>>::equal(_left, _right);
+        clean_t<Left>, clean_t<Right>>::equal(_left,
+                                              _right);
 }
 
 
@@ -489,7 +511,8 @@ NS_INTERNAL
         std::integral_constant<DContentLevel, DContentLevel::str>
     )
     {
-        return structural_content_equal(_left, _right);
+        return structural_content_equal(_left,
+                                        _right);
     }
 
     template<typename Left,
@@ -501,7 +524,8 @@ NS_INTERNAL
         std::integral_constant<DContentLevel, DContentLevel::seq>
     )
     {
-        return sequential_content_equal(_left, _right);
+        return sequential_content_equal(_left,
+                                        _right);
     }
 
     template<typename Left,
@@ -513,7 +537,8 @@ NS_INTERNAL
         std::integral_constant<DContentLevel, DContentLevel::bag>
     )
     {
-        return multiset_content_equal(_left, _right);
+        return multiset_content_equal(_left,
+                                      _right);
     }
 
     template<typename Left,
@@ -525,7 +550,8 @@ NS_INTERNAL
         std::integral_constant<DContentLevel, DContentLevel::set>
     )
     {
-        return set_content_equal(_left, _right);
+        return set_content_equal(_left,
+                                 _right);
     }
 
     // DContentLevel::none - no shared content rung; not content-equal.
@@ -556,9 +582,10 @@ content_equal(
     const Right& _right
 )
 {
-    return internal::content_equal_helper(_left, _right,
-        std::integral_constant<DContentLevel,
-            content_level_coarser(
+    return internal::content_equal_helper(_left,
+                                          _right,
+                                          std::integral_constant<DContentLevel,
+                                              content_level_coarser(
                 native_content_level_of<clean_t<Left>>::value,
                 native_content_level_of<clean_t<Right>>::value)>{});
 }

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgba_u8_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -47,8 +47,10 @@ NS_TESTING
 //------------------------------------------------------------------------------
 bool
 tests_color_rgba_u8_type();
+
 bool
 tests_color_rgba_u8_asked();
+
 bool
 tests_color_rgba_u8_text();
 

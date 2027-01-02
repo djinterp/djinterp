@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_PARSER_HPP
@@ -170,7 +170,7 @@ NS_INTERNAL
         char _next
     )
     {
-        return ( (_c == '\\')       &&
+        return ( (_c == '\\') &&
                  (!is_newline(_next)) );
     }
 
@@ -219,7 +219,7 @@ NS_INTERNAL
                                     _s.peek_at(2))) );
         }
 
-        return ( (is_ident_start(c))       ||
+        return ( (is_ident_start(c)) ||
                  (starts_escape(c,
                                 next)) );
     }
@@ -306,7 +306,7 @@ NS_INTERNAL
         }
 
         // a carriage return and line feed after them, as one whitespace
-        if ( (_s.peek_at(0) == '\r')  &&
+        if ( (_s.peek_at(0) == '\r') &&
              (_s.peek_at(1) == '\n') )
         {
             _s.advance_tracking(2);
@@ -380,12 +380,12 @@ NS_INTERNAL
     )
     {
         return ( (is_digit(_c))         ||
-                 ( (_c == '.')                  &&
+                 ( (_c == '.') &&
                    (is_digit(_next)) )  ||
-                 ( ( (_c == '+')  ||
-                     (_c == '-') )              &&
-                   ( (is_digit(_next))  ||
-                     ( (_next == '.')        &&
+                 ( ( (_c == '+') ||
+                     (_c == '-') ) &&
+                   ( (is_digit(_next)) ||
+                     ( (_next == '.') &&
                        (is_digit(_after)) ) ) ) );
     }
 
@@ -434,14 +434,14 @@ NS_INTERNAL
             char b = _word[at];
 
             // an upper-case letter of the text, as its lower case
-            if ( (a >= 'A')  &&
+            if ( (a >= 'A') &&
                  (a <= 'Z') )
             {
                 a = static_cast<char>((a - 'A') + 'a');
             }
 
             // and of the word
-            if ( (b >= 'A')  &&
+            if ( (b >= 'A') &&
                  (b <= 'Z') )
             {
                 b = static_cast<char>((b - 'A') + 'a');
@@ -486,7 +486,7 @@ NS_INTERNAL
         for (std::size_t i = 0u; i < out.size(); ++i)
         {
             // an ASCII upper-case letter
-            if ( (out[i] >= 'A')  &&
+            if ( (out[i] >= 'A') &&
                  (out[i] <= 'Z') )
             {
                 out[i] = static_cast<char>((out[i] - 'A') + 'a');
@@ -580,7 +580,7 @@ NS_INTERNAL
             _s.advance_tracking(2);
 
             // to its end, or the input's
-            while ( (!_s.at_end())          &&
+            while ( (!_s.at_end()) &&
                     ( (_s.peek() != '*') ||
                       (_s.peek_at(1) != '/') ) )
             {
@@ -660,7 +660,7 @@ NS_INTERNAL
     )
     {
         std::string out;
-        char        quote;
+        char        quote = '\0';
 
         if (_s.at_end())
         {
@@ -712,11 +712,11 @@ NS_INTERNAL
 
             // a backslash before a line's end continues the string on
             // the next line; one the input ends after is dropped
-            if ( (c == '\\')                                 &&
+            if ( (c == '\\') &&
                  ( (_s.remaining() < 2u) ||
                    (is_newline(_s.peek_at(1))) )              )
             {
-                const bool crlf = ( (_s.peek_at(1) == '\r')  &&
+                const bool crlf = ( (_s.peek_at(1) == '\r') &&
                                     (_s.peek_at(2) == '\n') );
 
                 _s.advance_tracking(crlf ? 3u : 2u);
@@ -764,10 +764,10 @@ NS_INTERNAL
         DTextParseState& _s
     )
     {
-        std::size_t start;
-        bool        saw_digit;
-        char        c;
+        const std::size_t start     = _s.m_offset;
+        bool              saw_digit = false;
 
+        // a number has a character at least
         if (_s.at_end())
         {
             return DParseResult<ast::DCssValue>::make_error(
@@ -777,11 +777,8 @@ NS_INTERNAL
             );
         }
 
-        start     = _s.m_offset;
-        saw_digit = false;
-
         // optional sign
-        c = _s.peek();
+        char c = _s.peek();
 
         if ( (c == '+') ||
              (c == '-') )
@@ -900,9 +897,9 @@ NS_INTERNAL
     inline
     DParseResult<ast::DCssValueList> parse_value_list_until(
         DTextParseState& _s,
-        char              _stop_a,
-        char              _stop_b,
-        int               _depth
+        char             _stop_a,
+        char             _stop_b,
+        int              _depth
     )
     {
         ast::DCssValueList out;
@@ -1153,7 +1150,7 @@ NS_INTERNAL
         }
 
         // an identifier alone
-        if ( (_s.at_end())          ||
+        if ( (_s.at_end()) ||
              (_s.peek() != '(') )
         {
             ast::DCssValue value;
@@ -1173,7 +1170,7 @@ NS_INTERNAL
             skip_ws_and_comments(_s);
 
             // the URL is unquoted, or empty
-            if ( (_s.peek() != '"')   &&
+            if ( (_s.peek() != '"') &&
                  (_s.peek() != '\'') )
             {
                 return parse_url_value(_s,
@@ -1218,7 +1215,7 @@ NS_INTERNAL
         }
 
         // a quoted string
-        if ( (c == '"')   ||
+        if ( (c == '"') ||
              (c == '\'') )
         {
             return parse_string_value(_s);
@@ -1330,7 +1327,7 @@ NS_INTERNAL
 
             auto kw = parse_ident(_s);
 
-            if ( (!kw.ok())                          ||
+            if ( (!kw.ok()) ||
                  (!ascii_iequals(kw.value(),
                                  "important")) )
             {
@@ -1347,7 +1344,7 @@ NS_INTERNAL
         }
 
         // an empty value is no property's value but a custom one's
-        if ( (decl.m_value.empty())                &&
+        if ( (decl.m_value.empty()) &&
              (!is_custom_name(decl.m_property)) )
         {
             return DParseResult<ast::DCssDeclaration>::make_error(
@@ -2001,6 +1998,7 @@ NS_INTERNAL
                                                         _b,
                                                         _c);
                     }
+
                     break;
             }
         }
@@ -2016,9 +2014,9 @@ NS_INTERNAL
         ast::DCssComplexSelector& _cx
     )
     {
-        unsigned a = 0u;
-        unsigned b = 0u;
-        unsigned c = 0u;
+        unsigned    a = 0u;
+        unsigned    b = 0u;
+        unsigned    c = 0u;
         std::size_t i;
 
         accumulate_compound_specificity(_cx.m_head, a, b, c);
@@ -2108,7 +2106,7 @@ NS_INTERNAL
         skip_ws_and_comments(after);
 
         // a quoted URL is a string, which the caller reads
-        if ( (after.peek() == '"')   ||
+        if ( (after.peek() == '"') ||
              (after.peek() == '\'') )
         {
             return;
@@ -2148,7 +2146,7 @@ NS_INTERNAL
 
             // the input, or the declaration, ends
             if ( (_s.at_end())       ||
-                 ( (_s.peek() == ';')  &&
+                 ( (_s.peek() == ';') &&
                    (open.empty()) )  ||
                  ( (_s.peek() == '}')  &&
                    (_in_block)         &&
@@ -2160,7 +2158,7 @@ NS_INTERNAL
             const char c = _s.peek();
 
             // a string, and a name, read whole
-            if ( (c == '"')   ||
+            if ( (c == '"') ||
                  (c == '\'') )
             {
                 (void)parse_string(_s);
@@ -2202,6 +2200,8 @@ NS_INTERNAL
 
             _s.advance_tracking(1);
         }
+
+        return;
     }
 
     // read_declaration
@@ -2357,7 +2357,7 @@ NS_INTERNAL
             const std::size_t from = _s.m_offset;
 
             // a string, whose braces are text
-            if ( (c == '"')   ||
+            if ( (c == '"') ||
                  (c == '\'') )
             {
                 auto skipped = parse_string(_s);
@@ -2374,7 +2374,7 @@ NS_INTERNAL
             }
 
             // a `}` before the rule's block closes the at-rule's
-            if ( (c == '}')     &&
+            if ( (c == '}') &&
                  (depth == 0) )
             {
                 return;
@@ -2493,13 +2493,9 @@ NS_INTERNAL
         // (e.g. @media); otherwise it is a declarations block
         // (e.g. @font-face).  We do this with bounded scanning
         // so the cost stays linear.
-        bool        nested_rules;
-        std::size_t scan;
-        int         depth;
-
-        nested_rules = false;
-        scan         = _s.m_offset + 1u; // skip the '{'
-        depth        = 0;
+        bool        nested_rules = false;
+        std::size_t scan         = _s.m_offset + 1u;  // skip the '{'
+        int         depth        = 0;
 
         while (scan < _s.m_length)
         {
@@ -2521,7 +2517,7 @@ NS_INTERNAL
                 scan += 2u;
 
                 // to its end, or the input's
-                while ( (scan < _s.m_length)          &&
+                while ( (scan < _s.m_length) &&
                         ( (_s.m_data[scan] != '*')    ||
                           (scan + 1u >= _s.m_length)  ||
                           (_s.m_data[scan + 1u] != '/') ) )

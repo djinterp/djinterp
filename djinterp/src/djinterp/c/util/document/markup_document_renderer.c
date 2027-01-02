@@ -17,17 +17,19 @@
 * path:      /src/djinterp/c/util/document/markup_document_renderer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/markup_document_renderer.h"  // corresponding header
 // std
-#include <stddef.h>  // size_t, NULL
-#include <stdio.h>   // snprintf
-#include <stdlib.h>  // malloc, realloc, free
-#include <string.h>  // memcpy, memset, strcmp, strlen
+#include <stdbool.h>  // bool
+#include <stddef.h>   // size_t, NULL
+#include <stdio.h>    // snprintf
+#include <stdlib.h>   // malloc, realloc, free
+#include <string.h>   // memcpy, memset, strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/util/document/document_attributes.h"  // d_doc_attributes_has
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_write
+#include "../../text/xml_internal.h"  // d_internal_xml_letter
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -240,23 +242,31 @@ d_internal_doc_mu_out(
 /**
  * @brief Gives a character's entity under an escape; it cannot fail.
  *
- * @param[in] _escape  the escape.
- * @param[in] _c       the character.
+ * @param[in]  _escape  the escape.
+ * @param[in]  _text    the text; its first character is the one asked about.
+ * @param[in]  _left    its length, at least 1.
+ * @param[in]  _value   whether it goes into an attribute's value.
+ * @param[out] _taken   receives how many of its bytes that is.
  *
  * @return the entity, or NULL for a character written as it is.
  */
 static const char*
 d_internal_doc_mu_entity(
-    int32_t _escape,
-    char    _c
+    int32_t     _escape,
+    const char* _text,
+    size_t      _left,
+    bool        _value,
+    size_t*     _taken
 )
 {
+    *_taken = 1u;
+
     if (_escape == (int32_t)D_DOC_MARKUP_ESCAPE_NONE)
     {
         return NULL;
     }
 
-    switch (_c)
+    switch (_text[0])
     {
         case '&':
             return "&amp;";
@@ -276,8 +286,16 @@ d_internal_doc_mu_entity(
                        : "&apos;";
 
         default:
-            return NULL;
+            break;
     }
+
+    // HTML reads the rest as it is written
+    return (_escape == (int32_t)D_DOC_MARKUP_ESCAPE_XML)
+               ? d_internal_xml_letter(_text,
+                                       _left,
+                                       _value,
+                                       _taken)
+               : NULL;
 }
 
 /**
@@ -288,28 +306,32 @@ d_internal_doc_mu_entity(
  * @param[in,out] _out     the string.
  * @param[in]     _text    the text; NULL for none.
  * @param[in]     _length  its length.
+ * @param[in]     _value   whether it goes into an attribute's value.
  */
 static void
 d_internal_doc_mu_escape(
     struct dj_doc_markup_renderer* _mu,
     struct dj_string*              _out,
     const char*                    _text,
-    size_t                         _length
+    size_t                         _length,
+    bool                           _value
 )
 {
-    const char* entity = NULL;
-    size_t      start  = 0u;
-    size_t      i      = 0u;
+    size_t start = 0u;
+    size_t taken = 1u;
 
     if (_text == NULL)
     {
         return;
     }
 
-    for (i = 0u; i < _length; ++i)
+    for (size_t i = 0u; i < _length; i += taken)
     {
-        entity = d_internal_doc_mu_entity(_mu->escape,
-                                          _text[i]);
+        const char* const entity = d_internal_doc_mu_entity(_mu->escape,
+                                                            _text + i,
+                                                            _length - i,
+                                                            _value,
+                                                            &taken);
 
         if (entity != NULL)
         {
@@ -321,7 +343,7 @@ d_internal_doc_mu_escape(
                                   _out,
                                   entity,
                                   strlen(entity));
-            start = i + 1u;
+            start = i + taken;
         }
     }
 
@@ -336,19 +358,22 @@ d_internal_doc_mu_escape(
 /**
  * @brief Appends a C string escaped to the document.
  *
- * @param[in,out] _mu    the markup renderer.
- * @param[in]     _text  the string.
+ * @param[in,out] _mu     the markup renderer.
+ * @param[in]     _text   the string.
+ * @param[in]     _value  whether it goes into an attribute's value.
  */
 static void
 d_internal_doc_mu_escape_z(
     struct dj_doc_markup_renderer* _mu,
-    const char*                    _text
+    const char*                    _text,
+    bool                           _value
 )
 {
     d_internal_doc_mu_escape(_mu,
                              &_mu->out,
                              _text,
-                             strlen(_text));
+                             strlen(_text),
+                             _value);
 
     return;
 }
@@ -397,7 +422,7 @@ d_internal_doc_mu_hints_of(
     const struct dj_doc_attributes* _bag
 )
 {
-    struct dj_internal_doc_mu_hints hints;  // filled below
+    struct dj_internal_doc_mu_hints hints;  // filled before it is read
 
     memset(&hints,
            0,
@@ -535,7 +560,8 @@ d_internal_doc_mu_attribute(
     d_internal_doc_mu_out(_mu,
                           "=\"");
     d_internal_doc_mu_escape_z(_mu,
-                               value);
+                               value,
+                               true);
     d_internal_doc_mu_out(_mu,
                           "\"");
 
@@ -612,7 +638,8 @@ d_internal_doc_mu_html_attribute(
     d_internal_doc_mu_out(_mu,
                           "=\"");
     d_internal_doc_mu_escape_z(_mu,
-                               value);
+                               value,
+                               true);
     d_internal_doc_mu_out(_mu,
                           "\"");
 
@@ -780,8 +807,11 @@ d_internal_doc_mu_css_attributes(
     {
         d_internal_doc_mu_out(_mu,
                               " style=\"");
-        d_internal_doc_mu_escape(_mu, &_mu->out, _mu->scratch.text,
-                                 _mu->scratch.size);
+        d_internal_doc_mu_escape(_mu,
+                                 &_mu->out,
+                                 _mu->scratch.text,
+                                 _mu->scratch.size,
+                                 true);
         d_internal_doc_mu_out(_mu,
                               "\"");
     }
@@ -1081,7 +1111,8 @@ d_internal_doc_mu_inline_element(
     d_internal_doc_mu_escape(_mu,
                              &_mu->out,
                              _text,
-                             _length);
+                             _length,
+                             false);
 
     if (_name[0] != '\0')
     {
@@ -1132,7 +1163,8 @@ d_internal_doc_mu_block(
         d_internal_doc_mu_escape(_mu,
                                  &_mu->out,
                                  _key,
-                                 _key_length);
+                                 _key_length,
+                                 false);
         d_internal_doc_mu_out(_mu,
                               ": ");
     }
@@ -1140,7 +1172,8 @@ d_internal_doc_mu_block(
     d_internal_doc_mu_escape(_mu,
                              &_mu->out,
                              _text,
-                             _length);
+                             _length,
+                             false);
     d_internal_doc_mu_close_tag(_mu,
                                 _name);
     d_internal_doc_mu_newline(_mu);
@@ -1374,7 +1407,8 @@ d_internal_doc_mu_begin_document(
                               "<title>");
         d_internal_doc_mu_escape_z(mu,
                                    d_internal_doc_mu_or(&hints,
-                                                        "title"));
+                                                        "title"),
+                                   false);
         d_internal_doc_mu_out(mu,
                               "</title>\n</head>\n<body>\n");
         mu->open_shell = 1;
@@ -1447,7 +1481,8 @@ d_internal_doc_mu_heading(
 {
     struct dj_doc_markup_renderer* mu    = d_internal_doc_mu_begin(_context);
     struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
-    char                           name[D_INTERNAL_DOC_MU_NUMBER];  // filled
+    // filled before it is read
+    char                           name[D_INTERNAL_DOC_MU_NUMBER];
     const size_t level = (_level < 1u) ? 1u : ( (_level > 6u) ? 6u : _level );
 
     if (mu->profile.heading_element[0] == '\0')
@@ -1628,7 +1663,8 @@ d_internal_doc_mu_space(
 {
     struct dj_doc_markup_renderer*  mu    = d_internal_doc_mu_begin(_context);
     struct dj_internal_doc_mu_hints hints = d_internal_doc_mu_hints_of(_attrs);
-    char                            amount[D_INTERNAL_DOC_MU_NUMBER];  // filled
+    // filled before it is read
+    char                            amount[D_INTERNAL_DOC_MU_NUMBER];
 
     if (mu->profile.space_element[0] == '\0')
     {
@@ -1795,7 +1831,8 @@ d_internal_doc_mu_list_item(
     d_internal_doc_mu_escape(mu,
                              &mu->out,
                              _text,
-                             _length);
+                             _length,
+                             false);
     mu->lists[mu->list_count - 1u].item_open = 1;
     mu->item_inline                          = 1;
 
@@ -2054,7 +2091,7 @@ d_doc_markup_profile_xml
 struct dj_doc_markup_profile
 d_doc_markup_profile_xml(void)
 {
-    struct dj_doc_markup_profile profile;  // filled below
+    struct dj_doc_markup_profile profile;  // filled before it is read
 
     memset(&profile,
            0,

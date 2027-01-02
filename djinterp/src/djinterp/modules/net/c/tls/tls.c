@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // corresponding header
 // std
@@ -25,6 +25,11 @@
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // d_net_digest_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_hex.h"  // d_net_hex_*
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // connections
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
+                                                             // uint32_t,
+                                                             // uint8_t,
+                                                             // uint16_t
 
 
 //==============================================================================
@@ -1683,7 +1688,7 @@ d_tls_identity_match(
 
     // parameter validation
     if ( ( (_names == NULL) &&
-           (_count > 0) )                 ||
+           (_count > 0) ) ||
          (!d_internal_tls_text_ok(_host)) )
     {
         return false;
@@ -2056,7 +2061,7 @@ d_tls_sniff(
     }
 
     if ( ( (_prefix.size >= 2) &&
-           (data[1] != 3) )      ||
+           (data[1] != 3) ) ||
          ( (_prefix.size >= 3) &&
            (data[2] > 4) ) )
     {
@@ -3087,7 +3092,7 @@ d_internal_tls_fit_engine(
     if ( ( (_plan->verify_chain)        &&
            (_config->use_system_trust)  &&
            (!other_anchor)              &&
-           ((features & D_TLS_ENGINE_SYSTEM_TRUST) == 0) )   ||
+           ((features & D_TLS_ENGINE_SYSTEM_TRUST) == 0) ) ||
          ( (memory_pem) &&
            ((features & D_TLS_ENGINE_MEMORY_PEM) == 0) ) )
     {
@@ -3113,7 +3118,7 @@ d_internal_tls_fit_engine(
     // names and pins are the kernel's to check, with the engine's help
     if ( ( (_plan->verify_hostname)      &&
            (_engine->peer_name == NULL)  &&
-           ((features & D_TLS_ENGINE_HOSTNAME) == 0) )      ||
+           ((features & D_TLS_ENGINE_HOSTNAME) == 0) ) ||
          ( (_plan->check_pins) &&
            (_engine->peer_certificate == NULL) ) )
     {
@@ -4269,7 +4274,7 @@ d_internal_tls_session_host(
 
     // a server names no host; a client that checks names must name one
     if ( ( (_context->plan.role == D_TLS_ROLE_SERVER) &&
-           (_host.length > 0) )                         ||
+           (_host.length > 0) ) ||
          ( (_context->plan.verify_hostname) &&
            (host.length == 0) ) )
     {

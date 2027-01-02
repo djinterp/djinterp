@@ -14,14 +14,14 @@
 * path:      /src/djinterp/c/text/symbol/emoji/emoji.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/text/symbol/emoji/emoji.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
-#include "../../../../../../inc/djinterp/c/text/unicode/utf.h"           // the UTF-8 encoder and its lengths
+#include "../../../../../../inc/djinterp/c/text/unicode/utf.h"  // the UTF-8 encoder and its lengths
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 

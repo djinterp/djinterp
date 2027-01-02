@@ -32,3 +32,28 @@ int dj_guard_plain;
 #if D_ENV_LANG_USING_CPP
 }
 #endif
+
+// negative: the kit's own pair opens a guard, so what lies between keeps its
+// column and is read as declarations
+D_EXTERN_C_BEGIN
+
+int
+d_guard_kit(
+    int _a
+);
+
+D_EXTERN_C_END
+
+/*
+d_guard_hook
+  negative: a linkage before a definition opens no block, only the
+function's body.
+*/
+extern "C"
+int
+d_guard_hook(
+    int _a
+)
+{
+    return _a;
+}

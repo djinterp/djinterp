@@ -1,2 +1,2 @@
-tests/dawk/fixtures/c_style/spacing/order.c:2:1: a source's first include is its corresponding header
-tests/dawk/fixtures/c_style/spacing/order.c:3:1: the corresponding header is summarized // corresponding header
+tests/dawk/fixtures/c_style/spacing/order.c:2:1: Each source that has a corresponding header must include it first.
+tests/dawk/fixtures/c_style/spacing/order.c:3:1: Each corresponding include that is in a source must say "// corresponding header".

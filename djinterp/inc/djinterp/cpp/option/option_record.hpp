@@ -16,7 +16,8 @@
 * ----------
 *   DOptionRecord r{ {{"width", 80L}, {"title", std::string("box")}} };
 * r.set("width", 120); r.as_long("width", 0) reads 120; overlay(defaults,
-* r) cascades.
+* r) cascades. set returns false, and changes nothing, for an integer that a
+* long does not hold, which on Windows is one past 32 bits.
 *
 * OPTIONS
 * -------
@@ -32,7 +33,7 @@
 * path:      /inc/djinterp/cpp/option/option_record.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -59,11 +60,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <climits>      // LONG_MAX, LONG_MIN
 #include <cstddef>      // std::size_t
 #include <map>          // std::map
 #include <string>       // std::string
 #include <type_traits>  // std::is_integral, std::is_floating_point
-#include <utility>      // std::forward
+#include <utility>      // std::forward, std::move
 #include <variant>      // std::variant, std::get_if
 // djinterp
 #include "../djinterp.hpp"  // framework root
@@ -81,7 +83,8 @@ NS_DJINTERP
 // 1.1.1
 // DOptionValue
 //   type: one value in a record. Integers are held as long and reals as double,
-// so a record never has to ask which integer width a writer used.
+// so a record never has to ask which integer width a writer used; one that a
+// long does not hold is refused by DOptionRecord::set, never cut.
 using DOptionValue = std::variant<bool, long, double, std::string>;
 
 
@@ -104,21 +107,31 @@ struct DOptionRecord
     /**
      * @brief Stores _value under _key, replacing any previous value. Every
      *        integer type is stored as long and every floating type as double;
-     *        a string literal is stored as a string, never converted to bool.
+     *        a text is stored as a string, never converted to bool. An integer
+     *        that a long does not hold is refused, and the record left as it
+     *        was: a long has 32 bits on Windows and 64 on most others.
      *
      * @param[in] _key    the key.
      * @param[in] _value  the value; an integer is stored as long, a floating
      *                    value as double, a string literal as a string.
+     * @return true once it is stored; false for an integer that a long does
+     *         not hold.
      */
     template<typename Value>
-    void set(
+    bool set(
         const std::string& _key,
         Value&&            _value
     )
     {
+        // an integer past a long's range
+        if (!m_fits(_value))
+        {
+            return false;
+        }
+
         m_entries[_key] = m_to_value(std::forward<Value>(_value));
 
-        return;
+        return true;
     }
 
     /**
@@ -276,6 +289,41 @@ private:
     }
 
     /**
+     * @brief Whether a value is held whole: an integer, where a long has it in
+     *        its range; any other value, always.
+     *
+     * @param[in] _value  the value.
+     * @return true when it is.
+     */
+    template<typename Value>
+    static
+    bool m_fits(
+        const Value& _value
+    )
+    {
+        (void)_value;
+
+        // only an integer as wide as a long, or wider, can be past it
+        if constexpr (std::is_integral<Value>::value)
+        {
+            if constexpr (std::is_signed<Value>::value)
+            {
+                if constexpr (sizeof(Value) > sizeof(long))
+                {
+                    return ( (_value >= LONG_MIN) &&
+                             (_value <= LONG_MAX) );
+                }
+            }
+            else if constexpr (sizeof(Value) >= sizeof(long))
+            {
+                return (_value <= static_cast<unsigned long>(LONG_MAX));
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * @brief Map a written value onto the four alternatives explicitly, so
      *        overload resolution never picks bool for a pointer or a narrowing
      *        conversion for an integer.
@@ -303,6 +351,21 @@ private:
     )
     {
         return DOptionValue(std::string(_value ? _value : ""));
+    }
+
+    /**
+     * @brief A text that may be written to, a char array among them, as a
+     *        DOptionValue: as one that may not.
+     *
+     * @param[in] _value  the text, or null.
+     * @return the value as a DOptionValue.
+     */
+    static
+    DOptionValue m_to_value(
+        char* _value
+    )
+    {
+        return m_to_value(static_cast<const char*>(_value));
     }
 
     /**
@@ -363,7 +426,7 @@ private:
         D_STATIC_ASSERT(( (std::is_integral<Number>::value) ||
                           (std::is_floating_point<Number>::value) ),
                         "option_record::set: a value must be a bool, a number, "
-                        "a string or an option_value");
+                        "a string or a DOptionValue");
 
         if constexpr (std::is_integral<Number>::value)
         {

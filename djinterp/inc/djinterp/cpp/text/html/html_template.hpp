@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -199,8 +199,7 @@ struct DHtmlDefaultBackend
 // so memory layout is unchanged - `sizeof(DHtmlElement<B>) ==
 // sizeof(DXmlNode<B>)`.
 template<typename Backend>
-class DHtmlElement
-:   public xml::DXmlNode<Backend>
+class DHtmlElement : public xml::DXmlNode<Backend>
 {
 public:
     // base_type
@@ -222,7 +221,7 @@ public:
      */
     D_CONSTEXPR
     DHtmlElement()
-    :   base_type()
+        : base_type()
     {}
 
     /**
@@ -234,7 +233,7 @@ public:
     DHtmlElement(
         node_type* _node
     )
-    :   base_type(_node)
+        : base_type(_node)
     {}
 
     /**
@@ -247,7 +246,7 @@ public:
     DHtmlElement(
         const base_type& _node
     )
-    :   base_type(_node)
+        : base_type(_node)
     {}
 
     /// HTML kind queries
@@ -380,6 +379,7 @@ public:
             {
                 ++i;
             }
+
             if (i >= n)
             {
                 break;
@@ -478,6 +478,7 @@ public:
 
             joined += cs[i];
         }
+
         this->set_attribute(attrs::class_,
                             joined);
 
@@ -635,6 +636,65 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Writes a node that is no element, on a line of its own: text,
+     *        escaped, or a comment, as it stands; any other kind is skipped
+     *        silently.
+     *
+     * @param[in,out] _out   the stream.
+     * @param[in]     _node  the node.
+     */
+    inline
+    void
+    html_emit_leaf_helper(
+        std::ostream&                      _out,
+        const xml::internal::DDefaultNode& _node
+    )
+    {
+        if (_node.kind == ::djinterp::DXmlNodeKind::text)
+        {
+            html_escape_text_helper(_out,
+                                    _node.text);
+            _out << '\n';
+        }
+        else if (_node.kind == ::djinterp::DXmlNodeKind::comment)
+        {
+            _out << "<!--" << _node.text << "-->\n";
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Writes an element's opening tag up to its end: the name and the
+     *        attributes, their values escaped.
+     *
+     * @param[in,out] _out   the stream.
+     * @param[in]     _node  the element.
+     */
+    inline
+    void
+    html_emit_open_tag_helper(
+        std::ostream&                      _out,
+        const xml::internal::DDefaultNode& _node
+    )
+    {
+        _out << '<' << _node.name;
+
+        // each attribute, its value in double quotes
+        for (std::size_t i = 0; i < _node.attributes.size(); ++i)
+        {
+            const ::djinterp::xml::DXmlAttribute& a = _node.attributes[i];
+
+            _out << ' ' << a.name << "=\"";
+            html_escape_attr_helper(_out,
+                                    a.value);
+            _out << '"';
+        }
+
+        return;
+    }
+
+    /**
      * @brief Writes a node tree under HTML's rules.
      *
      * @param[in,out] _out     the stream.
@@ -660,72 +720,33 @@ NS_INTERNAL
                            _depth,
                            _indent);
 
-        if (_node.kind == ::djinterp::DXmlNodeKind::text)
-        {
-            html_escape_text_helper(_out,
-                                    _node.text);
-            _out << '\n';
-
-            return;
-        }
-
-        if (_node.kind == ::djinterp::DXmlNodeKind::comment)
-        {
-            _out << "<!--" << _node.text << "-->\n";
-
-            return;
-        }
-
+        // text, a comment, or what HTML has no form for
         if (_node.kind != ::djinterp::DXmlNodeKind::element)
         {
-            // unsupported / unknown - skip silently.
+            html_emit_leaf_helper(_out,
+                                  _node);
+
             return;
         }
 
-        // open tag.
-        _out << '<' << _node.name;
-        for (std::size_t i = 0; i < _node.attributes.size(); ++i)
-        {
-            const ::djinterp::xml::DXmlAttribute& a = _node.attributes[i];
-            _out << ' ' << a.name << "=\"";
-            html_escape_attr_helper(_out,
-                                    a.value);
-            _out << '"';
-        }
+        html_emit_open_tag_helper(_out,
+                                  _node);
 
-        // void element handling.
-        const bool  void_elem =
-            ::djinterp::html::is_void_element_name(_node.name.c_str());
-        if (void_elem)
+        // a void element has no content and no closing tag
+        if (::djinterp::html::is_void_element_name(_node.name.c_str()))
         {
-            if (_xhtml)
-            {
-                _out << " />\n";
-            }
-            else
-            {
-                _out << ">\n";
-            }
+            _out << ( (_xhtml) ? " />\n" : ">\n" );
 
             return;
         }
 
         // raw-text element handling: emit text without escaping.
-        const bool  raw_text =
+        const bool raw_text =
             ::djinterp::html::is_raw_text_element_name(_node.name.c_str());
-
-        // empty element shortcut.
-        if ( (_node.children.empty()) &&
-             (_node.text.empty()) )
-        {
-            _out << "></" << _node.name << ">\n";
-
-            return;
-        }
 
         _out << ">";
 
-        // text content (if no element children).
+        // text content or none, closed on the same line
         if (_node.children.empty())
         {
             html_emit_text_helper(_out,
@@ -738,6 +759,8 @@ NS_INTERNAL
 
         // mixed content: emit children, then close on its own line.
         _out << '\n';
+
+        // the element's own text comes before its children
         if (!_node.text.empty())
         {
             html_indent_helper(_out,
@@ -749,6 +772,7 @@ NS_INTERNAL
             _out << '\n';
         }
 
+        // each child, a level deeper
         for (std::size_t i = 0; i < _node.children.size(); ++i)
         {
             if (_node.children[i] != D_NULLPTR)
@@ -760,6 +784,7 @@ NS_INTERNAL
                                       _indent);
             }
         }
+
         html_indent_helper(_out,
                            _depth,
                            _indent);
@@ -781,8 +806,7 @@ NS_HTML
 // document semantics (DOCTYPE declaration, version stamping,
 // head/body/title shortcuts, HTML-aware emission).
 template<typename Backend>
-class DHtmlDocument
-:   public xml::DXmlDocument<Backend>
+class DHtmlDocument : public xml::DXmlDocument<Backend>
 {
 public:
     // base_type
@@ -812,9 +836,9 @@ public:
      *        the HTML5 DOCTYPE.
      */
     DHtmlDocument()
-    :   base_type(),
-        m_version(html::DHtmlVersion::html5),
-        m_doctype(D_HTML_DEFAULT_DOCTYPE)
+        : base_type(),
+          m_version(html::DHtmlVersion::html5),
+          m_doctype(D_HTML_DEFAULT_DOCTYPE)
     {}
 
     /**
@@ -826,9 +850,9 @@ public:
     DHtmlDocument(
         html::DHtmlVersion _v
     )
-    :   base_type(),
-        m_version(_v),
-        m_doctype(html_doctype_string(_v))
+        : base_type(),
+          m_version(_v),
+          m_doctype(html_doctype_string(_v))
     {}
 
     /**
@@ -842,9 +866,9 @@ public:
         document_type&&    _doc,
         html::DHtmlVersion _v = html::DHtmlVersion::html5
     )
-    :   base_type(),
-        m_version(_v),
-        m_doctype(html_doctype_string(_v))
+        : base_type(),
+          m_version(_v),
+          m_doctype(html_doctype_string(_v))
     {
         // the base holds the storage document by value: move the
         // given one into it
@@ -1026,6 +1050,7 @@ public:
                 break;
             }
         }
+
         if (head_node == D_NULLPTR)
         {
             std::unique_ptr<node_type> nh(new node_type);
@@ -1049,6 +1074,7 @@ public:
                 break;
             }
         }
+
         if (title_node == D_NULLPTR)
         {
             std::unique_ptr<node_type> nt(new node_type);
@@ -1205,7 +1231,7 @@ make_xhtml_document(
 }
 
 /**
- * @brief Makes a free <div>.
+ * @brief Makes a free div element.
  *
  * @note Like every factory below, it gives the element in a handle,
  *       DHtmlDetached, which frees it unless an element adopts it through
@@ -1245,7 +1271,7 @@ make_div(
 }
 
 /**
- * @brief Makes a free <span>.
+ * @brief Makes a free span element.
  *
  * @tparam    Backend  the document's backend.
  * @param[in] _text    its text.
@@ -1277,7 +1303,7 @@ make_span(
 }
 
 /**
- * @brief Makes a free <a>.
+ * @brief Makes a free anchor, an a element.
  *
  * @tparam    Backend  the document's backend.
  * @param[in] _href    its href.
@@ -1365,10 +1391,10 @@ make_paragraph(
 }
 
 /**
- * @brief Makes a free heading, <h1> to <h6>.
+ * @brief Makes a free heading, an h1 to h6 element.
  *
  * @tparam    Backend  the document's backend.
- * @param[in] _level   the level, 1 to 6; any other gives <h1>.
+ * @param[in] _level   the level, 1 to 6; any other gives h1.
  * @param[in] _text    its text.
  * @return the handle.
  */

@@ -14,13 +14,13 @@
 * path:      /src/djinterp/c/util/ostream/ostream_console.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // corresponding header
 // std
-#include <errno.h>   // errno, EBADF, ENOSYS
 #include <stddef.h>  // size_t
-#if (D_INTERNAL_OSTREAM_CONSOLE != D_CFG_OSTREAM_CONSOLE_NONE)
+#if ( (D_INTERNAL_OSTREAM_CONSOLE != D_CFG_OSTREAM_CONSOLE_NONE) &&            \
+      (D_INTERNAL_OSTREAM_CONSOLE != D_CFG_OSTREAM_CONSOLE_HOST) )
     #include <stdio.h>   // FILE, stdout, stderr, fwrite, fflush, fileno
 #endif
 #if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_POSIX)
@@ -42,6 +42,11 @@
 #include "../../../../../inc/djinterp/config/c/util/ostream/cfg_ostream.h"  // D_INTERNAL_OSTREAM_CONSOLE
 #include "../../../../../inc/djinterp/config/cfg_common.h"   // D_CFG_IS_ON
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_WIN32
+#include "../../../../../inc/djinterp/env/c/env_errno.h"  // errno, EBADF,
+                                                          // ENOSPC, ENOSYS
+#if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_HOST)
+    #include "../../../../../inc/djinterp/modules/wasm/c/host.h"  // d_host_write
+#endif
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -969,6 +974,156 @@ d_internal_console_vt(
 
 #endif  // NATIVE
 
+
+//==============================================================================
+// 5.  BACKEND: HOST (a WebAssembly module's)
+//==============================================================================
+
+#if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_HOST)
+
+// D_INTERNAL_CONSOLE_HOST_CHUNK
+//   constant: the most bytes one d_host_write is given, so that its count fits
+// its int32_t.
+#define D_INTERNAL_CONSOLE_HOST_CHUNK  ((size_t)0x40000000u)
+
+// D_INTERNAL_CONSOLE_HOST_OUT
+//   constant: the host's number for standard output.
+#define D_INTERNAL_CONSOLE_HOST_OUT    1
+
+// D_INTERNAL_CONSOLE_HOST_ERR
+//   constant: the host's number for standard error.
+#define D_INTERNAL_CONSOLE_HOST_ERR    2
+
+/**
+ * @brief Opens nothing: the host's two streams are always there to be asked.
+ *
+ * @param[in] _console  the state, cleared.
+ * @return D_OSTREAM_OK.
+ */
+static
+int32_t
+d_internal_console_open(
+    struct dj_ostream_console* _console
+)
+{
+    (void)_console;
+
+    return D_OSTREAM_OK;
+}
+
+/**
+ * @brief The host's write, on the channel's stream.
+ *
+ * @param[in] _context  the state.
+ * @param[in] _data     the bytes.
+ * @param[in] _size     how many.
+ * @return how many the host took; fewer than _size is a failure, with errno
+ *         ENOSPC for a host with nowhere to put the rest, and EBADF for one
+ *         without the stream.
+ */
+static
+size_t
+d_internal_console_write(
+    void*       _context,
+    const void* _data,
+    size_t      _size
+)
+{
+    const struct dj_ostream_console* const console =
+        (const struct dj_ostream_console*)_context;
+    const unsigned char* const bytes  = (const unsigned char*)_data;
+    const int32_t              stream =
+        (console->channel == D_OSTREAM_CONSOLE_ERR)
+            ? D_INTERNAL_CONSOLE_HOST_ERR
+            : D_INTERNAL_CONSOLE_HOST_OUT;
+    size_t                     done   = 0u;
+
+    while (done < _size)
+    {
+        const size_t   left = _size - done;
+        const uint32_t part = (left > D_INTERNAL_CONSOLE_HOST_CHUNK)
+                                  ? (uint32_t)D_INTERNAL_CONSOLE_HOST_CHUNK
+                                  : (uint32_t)left;
+        const int32_t  took = d_host_write(stream,
+                                           bytes + done,
+                                           part);
+
+        if (took > 0)
+        {
+            done += (size_t)took;
+        }
+
+        // the host said how far it got, and will say no more
+        if ( (took < 0) ||
+             ((uint32_t)took < part) )
+        {
+            errno = (took < 0) ? EBADF : ENOSPC;
+
+            break;
+        }
+    }
+
+    return done;
+}
+
+/**
+ * @brief Nothing is held back.
+ *
+ * @param[in] _context  the state.
+ * @return 1.
+ */
+static
+int32_t
+d_internal_console_flush(
+    void* _context
+)
+{
+    (void)_context;
+
+    return 1;
+}
+
+/**
+ * @brief The host passes bytes on as they are, and does not say what they
+ *        reach.
+ *
+ * @param[in]  _context  the state.
+ * @param[out] _out      the description; arrives zeroed.
+ * @return 1.
+ */
+static
+int32_t
+d_internal_console_query(
+    void*                   _context,
+    struct dj_ostream_info* _out
+)
+{
+    (void)_context;
+
+    _out->is_binary_safe = 1;
+
+    return 1;
+}
+
+/**
+ * @brief Not known of a host, so not claimed.
+ *
+ * @param[in] _console  the state.
+ * @return 0.
+ */
+static
+int32_t
+d_internal_console_vt(
+    struct dj_ostream_console* _console
+)
+{
+    (void)_console;
+
+    return 0;
+}
+
+#endif  // HOST
+
 #if (D_INTERNAL_OSTREAM_CONSOLE != D_CFG_OSTREAM_CONSOLE_NATIVE)
 
 /**
@@ -993,7 +1148,7 @@ d_internal_console_finish(
 
 
 //==============================================================================
-// 5.  THE STREAM
+// 6.  THE STREAM
 //==============================================================================
 
 /**

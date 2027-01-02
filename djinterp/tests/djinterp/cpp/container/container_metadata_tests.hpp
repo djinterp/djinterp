@@ -31,50 +31,51 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    check plumbing        (D_CM_CHECK)
-      ----------------------------------
-
-II.   fixtures
-      --------
-
-III.  test declarations
-      -----------------
-
-IV.   spec provider         (container_metadata_spec)
-      -----------------------------------------------
+1.  check plumbing        (D_CM_CHECK)
+    --------------
+2.  fixtures
+    --------
+3.  test declarations
+    -----------------
+    1.  store     (container_metadata_tests_store.cpp)
+    2.  detection (container_metadata_tests_detection.cpp)
+    3.  carrier   (container_metadata_tests_carrier.cpp)
+4.  spec provider         (container_metadata_spec)
+    -------------
 */
 
 #ifndef DJINTERP_TESTS_CONTAINER_METADATA_TESTS_
 #define DJINTERP_TESTS_CONTAINER_METADATA_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
-#include <list>  // std::list
-#include <map>
-#include <string>  // std::string
-#include <type_traits>
+#include <cstdio>   // std::printf
+#include <list>     // std::list
+#include <string>   // std::string
 #include <utility>  // std::pair
-#include <vector>
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/container/container_metadata.hpp"     // under test
-#include "../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"    // the protocol
-#endif
+#include "../../../../inc/djinterp/cpp/container/container_metadata.hpp"  // under test
+#include "../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"  // the protocol
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -84,9 +85,10 @@ NS_TESTING
 // dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
-// ===========================================================================
-// I.   check plumbing
-// ===========================================================================
+
+//==============================================================================
+// 1.  check plumbing
+//==============================================================================
 
 // D_CM_CHECK
 //   macro: states one claim; on failure names the expression and its
@@ -103,9 +105,10 @@ namespace dt = ::djinterp::test;
         }                                                                     \
     } while (0)
 
-// ===========================================================================
-// II.  fixtures
-// ===========================================================================
+
+//==============================================================================
+// 2.  fixtures
+//==============================================================================
 
 #ifndef DTEST_SPEC_MODE
 
@@ -132,7 +135,10 @@ class DCmCarried
 public:
     DCmCarried() = default;
 
-    explicit DCmCarried(DCmStrings _metadata)
+    explicit
+    DCmCarried(
+        DCmStrings _metadata
+    )
         : DMetadataCarrier<DCmStrings>(static_cast<DCmStrings&&>(_metadata))
     {}
 };
@@ -146,29 +152,51 @@ struct DCmNotCarried
 
 #endif  // !DTEST_SPEC_MODE
 
-// ===========================================================================
-// III. test declarations
-// ===========================================================================
 
-// I.   store     (container_metadata_tests_store.cpp)
-bool tests_container_metadata_construction();
-bool tests_container_metadata_set();
-bool tests_container_metadata_lookup();
-bool tests_container_metadata_erase_clear();
-bool tests_container_metadata_iteration();
-bool tests_container_metadata_custom_store();
+//==============================================================================
+// 3.  test declarations
+//==============================================================================
 
-// II.  detection (container_metadata_tests_detection.cpp)
-bool tests_container_metadata_detection();
-bool tests_container_metadata_equality();
+// 3.1    store     (container_metadata_tests_store.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_container_metadata_construction();
 
-// III. carrier   (container_metadata_tests_carrier.cpp)
-bool tests_container_metadata_carrier();
-bool tests_container_metadata_protocol();
+bool
+tests_container_metadata_set();
 
-// ===========================================================================
-// IV.  spec provider
-// ===========================================================================
+bool
+tests_container_metadata_lookup();
+
+bool
+tests_container_metadata_erase_clear();
+
+bool
+tests_container_metadata_iteration();
+
+bool
+tests_container_metadata_custom_store();
+
+// 3.2    detection (container_metadata_tests_detection.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_container_metadata_detection();
+
+bool
+tests_container_metadata_equality();
+
+// 3.3    carrier   (container_metadata_tests_carrier.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_container_metadata_carrier();
+
+bool
+tests_container_metadata_protocol();
+
+
+//==============================================================================
+// 4.  spec provider
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 
@@ -177,7 +205,8 @@ bool tests_container_metadata_protocol();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::DModuleSpec container_metadata_spec()
+dt::DModuleSpec
+container_metadata_spec()
 {
     return dt::DModuleSpec{
         "container_metadata",

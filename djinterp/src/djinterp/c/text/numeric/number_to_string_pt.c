@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/numeric/number_to_string_pt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/text/numeric/number_to_string_pt.h"  // corresponding header
 // std
@@ -185,9 +185,8 @@ d_internal_whole_utf8(
     size_t      _len
 )
 {
-    size_t   start = _len;
-    unsigned lead  = 0u;
-    size_t   need  = 1u;
+    size_t start = _len;
+    size_t need  = 1u;
 
     // back to the last character's first byte, past its continuation bytes
     while ( (start > 0u) &&
@@ -202,7 +201,7 @@ d_internal_whole_utf8(
     }
 
     --start;
-    lead = (unsigned char)_s[start];
+    const unsigned lead = (unsigned char)_s[start];
 
     if ((lead & 0xE0u) == 0xC0u)
     {

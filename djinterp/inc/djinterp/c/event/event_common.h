@@ -19,19 +19,16 @@
 *   payload    A_e              - struct dj_event_payload (bytes + arity)
 *   occurrence (e, a)           - struct dj_event_occurrence
 *   verdict    P = {pass,consume} - enum dj_verdict; consume is the left zero
-*                                    of handler sequencing (event_handler_
-*                                    common.h)
+*                                    of handler sequencing, whose header is
+*                                    event_handler_common.h
 *
-* Open (AGENT_README.md section 9, questions 1 and 3) - do not treat as
-* settled:
-*   The C++ face derived kappa from the address of a per-type static
-* (event_table.hpp internal::type_key). That value is session-local: it differs
-* between runs, between translation units, and between languages, so any output
-* that names a key breaks the parity law for environmental reasons. This header
-* offers a deterministic content-derived alternative (d_event_key_of_name, an
-* FNV-1a-64 over the declared event name) so that C and C++ can agree, but the
-* choice between session-local handles and content-derived hashes is listed as
-* an open question and belongs in the note, not here.
+*   A key here is the hash of the event's name (d_event_key_of_name, FNV-1a-64
+* over the declared name, or the hash a build names; ruled 2026.11.12), so it
+* is the same in every run, every translation unit and both languages. The C++
+* table keys its own handlers by the address of a per-type static instead
+* (event_table.hpp's internal::type_key), which differs from run to run and
+* means nothing outside the program: output that names an event's key takes it
+* from the name, in C++ too.
 *
 *   Portable across: C99, C11, C17, C23  /  C++11, C++14, C++17, C++20, C++23,
 * C++26
@@ -48,9 +45,9 @@
 *
 * CONFIGURATION
 * -------------
-*   The knobs of cfg_event_common.h it reads - the key policy, the namespace,
-* the arity ceiling, layout assertions and strict arguments - each described
-* where it is defined.
+*   The knobs of cfg_event_common.h it reads - the key policy, the key's hash
+* and where it starts, the namespace, the arity ceiling, layout assertions and
+* strict arguments - each described where it is defined.
 *
 *
 * requires:  C99   <--> C23, or
@@ -58,7 +55,7 @@
 * path:      /inc/djinterp/c/event/event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -92,6 +89,9 @@ TABLE OF CONTENTS
 #include "../dmacro.h"                              // D_FOR_EACH_INDEXED
 #include "../../config/c/event/cfg_event_common.h"  // the knobs, resolved
 #include "../util/dhash.h"                          // d_hash_*
+#ifdef __cplusplus
+    #include "../djinterp_cpp.h"  // C++'s D_CONSTEXPR_INLINE
+#endif  // __cplusplus
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
@@ -134,8 +134,7 @@ typedef uint64_t dj_handler_id;
 // D_EVENT_INDEX_NONE
 //   constant: the null entry index in the table's chains. Chains link by
 // index rather than by pointer so that a table is relocatable, memcpy-able,
-// and fwrite-able (AGENT_README.md section 8, the offsets-not-pointers
-// decision).
+// and fwrite-able.
 #define D_EVENT_INDEX_NONE          ((uint32_t)0xFFFFFFFFu)
 
 
@@ -172,7 +171,7 @@ enum dj_verdict
  *
  * The function form exists for use as a value; the macro, for a hot loop.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 bool
 d_verdict_consumed(
     int32_t _verdict
@@ -197,8 +196,7 @@ d_verdict_consumed(
 //   INVARIANT: the block pointed to by `data` must be a standard-layout
 // aggregate whose representation both languages agree on. std::tuple is NOT
 // an admissible block: libstdc++ stores its elements in reverse declaration
-// order, so a C++ payload lowered as a tuple cannot be read by C. See
-// AGENT_README.md section 5, "things that are defects, not tradeoffs".
+// order, so a C++ payload lowered as a tuple cannot be read by C.
 struct dj_event_payload
 {
     void*    data;   // borrowed pointer to the packed payload block
@@ -232,7 +230,7 @@ struct dj_event_occurrence
  * @param[in] _arity  the value domains the block carries.
  * @return the view, its flags 0.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_event_payload
 d_event_payload_make(
     void*    _data,
@@ -240,12 +238,8 @@ d_event_payload_make(
     uint32_t _arity
 )
 {
-    struct dj_event_payload payload;  // filled below before it is read
-
-    payload.data  = _data;
-    payload.size  = _size;
-    payload.arity = _arity;
-    payload.flags = 0u;
+    // its flags are reserved: 0
+    const struct dj_event_payload payload = { _data, _size, _arity, 0u };
 
     return payload;
 }
@@ -257,17 +251,14 @@ d_event_payload_make(
  * @param[in] _payload  the payload view.
  * @return the occurrence.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_event_occurrence
 d_event_occurrence_make(
     dj_event_key            _key,
     struct dj_event_payload _payload
 )
 {
-    struct dj_event_occurrence occurrence;  // filled below before it is read
-
-    occurrence.key     = _key;
-    occurrence.payload = _payload;
+    const struct dj_event_occurrence occurrence = { _key, _payload };
 
     return occurrence;
 }
@@ -276,10 +267,11 @@ d_event_occurrence_make(
 //==============================================================================
 // 4.  THE ERASURE KAPPA
 //==============================================================================
-// A content-derived key: FNV-1a-64 over the declared event name. Deterministic
-// across runs, translation units, languages, and byte orders, which the
-// address-of-static form is not. Collision-bearing, which is the acknowledged
-// cost of question 3 in AGENT_README.md section 9.
+// A content-derived key: a hash of the declared event name, FNV-1a-64 or the
+// one D_CFG_EVENT_KEY_HASH names. Deterministic across runs, translation
+// units, languages, and byte orders, which the address-of-static form is not.
+// Collision-bearing, which is its acknowledged cost: D_CFG_EVENT_KEY_CHECK
+// says when a key is checked for one.
 
 // D_EVENT_FNV1A64_OFFSET
 //   alias: dhash.h's D_HASH_FNV1A64_BASIS, the FNV-1a 64-bit basis, under the
@@ -291,8 +283,26 @@ d_event_occurrence_make(
 // name programs outside the framework already use.
 #define D_EVENT_FNV1A64_PRIME  D_HASH_FNV1A64_PRIME
 
+#if !defined(D_INTERNAL_EVENT_KEY_HASH_STOCK)
 /**
- * @brief Kappa for a named event summand: FNV-1a-64 over the name's bytes.
+ * @brief The program's own hash, by the name D_CFG_EVENT_KEY_HASH gives it:
+ *        folds a text's bytes into a digest, in order, and takes a text in
+ *        pieces as it takes it whole. The program defines it.
+ *
+ * @param[in] _digest  the digest so far; D_CFG_EVENT_KEY_BASIS to begin.
+ * @param[in] _text    the text; null folds as the empty one.
+ * @return the digest with the text's bytes folded in.
+ */
+uint64_t
+D_CFG_EVENT_KEY_HASH(
+    uint64_t    _digest,
+    const char* _text
+);
+#endif  // D_INTERNAL_EVENT_KEY_HASH_STOCK
+
+/**
+ * @brief Kappa for a named event summand: the name's hash, FNV-1a-64 unless
+ *        D_CFG_EVENT_KEY_HASH names another.
  *
  * @param[in] _name  the event's name.
  * @return the key; never D_EVENT_KEY_NONE.
@@ -300,7 +310,7 @@ d_event_occurrence_make(
  * A name that hashes to zero is remapped to 1, so the reserved value stays
  * reserved.
  */
-D_STATIC_INLINE
+D_INLINE
 dj_event_key
 d_event_key_of_name(
     const char* _name
@@ -312,8 +322,8 @@ d_event_key_of_name(
         return D_EVENT_KEY_NONE;
     }
 
-    const uint64_t hash = d_hash_fnv1a64_text(D_HASH_FNV1A64_BASIS,
-                                              _name);
+    const uint64_t hash = D_CFG_EVENT_KEY_HASH(D_CFG_EVENT_KEY_BASIS,
+                                               _name);
 
     return (dj_event_key)((hash == 0u) ? 1u : hash);
 }
@@ -330,7 +340,7 @@ d_event_key_of_name(
  * iteration order platform dependent, and iteration order is observable in a
  * statistics dump.
  */
-D_STATIC_INLINE
+D_INLINE
 size_t
 d_event_key_hash(
     dj_event_key _key,
@@ -422,7 +432,9 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 #else
 
     // D_INTERNAL_EVENT_ARITY_PICK
-    //   macro: positional selector for the fallback counter and expander.
+    //   macro: positional selector for the fallback counter and expander. Its
+    // callers end with a 0, so that its ellipsis has an argument for an event
+    // of one value too, as C99 asks.
     #define D_INTERNAL_EVENT_ARITY_PICK(                                       \
         _1,                                                                    \
         _2,                                                                    \
@@ -454,7 +466,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                     4,                                         \
                                     3,                                         \
                                     2,                                         \
-                                    1)
+                                    1,                                         \
+                                    0)
 
     // D_INTERNAL_EVENT_FIELDS_1
     //   macro: expands one value domain into one member. Each of the family
@@ -635,7 +648,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                     D_INTERNAL_EVENT_FIELDS_4,                 \
                                     D_INTERNAL_EVENT_FIELDS_3,                 \
                                     D_INTERNAL_EVENT_FIELDS_2,                 \
-                                    D_INTERNAL_EVENT_FIELDS_1)(__VA_ARGS__)
+                                    D_INTERNAL_EVENT_FIELDS_1,                 \
+                                    0)(__VA_ARGS__)
 
 #endif  // D_INTERNAL_EVENT_ITERATION_DMACRO
 
@@ -654,14 +668,12 @@ D_ENV_PP_VARIADIC_QUIET_END
 //   macro: how D_EVENT_DECLARE derives kappa, as selected by
 // D_CFG_EVENT_KEY_POLICY and resolved into D_INTERNAL_EVENT_KEY_FROM_NAME by
 // cfg_event_common.h.
-//   Under the name-hash policy (the default) the key is FNV-1a-64 over the
-// declared name - identical in C and C++, across translation units, runs, and
-// byte orders, at the cost of admitting collisions. Under the explicit policy
-// D_EVENT_DECLARE still compiles and still derives from the name, but the
-// house form becomes D_EVENT_DECLARE_KEYED and the project supplies its own
-// ids. Neither policy removes a macro; framework_goals.md section 13 lists
-// this as OPEN, and an open question is answered with a knob, not a fait
-// accompli in a header.
+//   Under the name-hash policy (the default) the key is d_event_key_of_name of
+// the declared name - identical in C and C++, across translation units, runs,
+// and byte orders, at the cost of admitting collisions. Under the explicit
+// policy D_EVENT_DECLARE still compiles and still derives from the name, but
+// the house form becomes D_EVENT_DECLARE_KEYED and the project supplies its
+// own ids. Neither policy removes a macro.
 #if (D_INTERNAL_EVENT_KEY_FROM_NAME == 1)
     #define D_INTERNAL_EVENT_KEY_EXPR(_name)                                   \
         d_event_key_of_name(D_INTERNAL_EVENT_NAME_OF(_name))
@@ -684,19 +696,44 @@ D_ENV_PP_VARIADIC_QUIET_END
     struct D_CONCAT(d_event_payload_,                                          \
                     _name)
 
+// D_INTERNAL_EVENT_IDENTITY
+//   macro: a declared summand's name and key, as the functions D_EVENT_NAME
+// and D_EVENT_KEY call; the key is the expression given. A source that
+// declares an event and calls neither is no fault, so neither warns.
+#define D_INTERNAL_EVENT_IDENTITY(_id, _name, _key)                            \
+    D_MAYBE_UNUSED D_STATIC_INLINE const char*                                 \
+    D_CONCAT(d_event_name_,                                                    \
+             _id)(void)                                                        \
+    {                                                                          \
+        return D_INTERNAL_EVENT_NAME_OF(_name);                                \
+    }                                                                          \
+                                                                               \
+    D_MAYBE_UNUSED D_STATIC_INLINE dj_event_key                                \
+    D_CONCAT(d_event_key_,                                                     \
+             _id)(void)                                                        \
+    {                                                                          \
+        return (_key);                                                         \
+    }
+
+// D_INTERNAL_EVENT_KEY_GIVEN
+//   macro: a key a project gives, as the key's type. A key that is not a
+// constant, or is D_EVENT_KEY_NONE's 0, fails to compile
+// (D_INTERNAL_EVENT_KEY_CHECKED).
+#define D_INTERNAL_EVENT_KEY_GIVEN(_key)  ((dj_event_key)(_key))
+
+// D_INTERNAL_EVENT_KEY_CHECKED
+//   macro: refuses, as the program compiles, a given key that names no event.
+#define D_INTERNAL_EVENT_KEY_CHECKED(_key)                                     \
+    D_STATIC_ASSERT(((dj_event_key)(_key)) != ((dj_event_key)0),               \
+                    "an event's key is not 0, D_EVENT_KEY_NONE")
+
 #if D_ENV_PP_HAS_VARIADIC_MACROS
-// D_EVENT_DECLARE
-//   macro: declares one summand of the alphabet - its packed block, its
-// arity, its name, its key, and a view constructor. _id is the C handle the
-// generated names use; _name is the event's identity (the event core's
-// decision 15), a string literal, the same one the C++ tag gives, and the
-// source of its key. A name that is not a string literal fails to compile.
-// Usage:
-//     D_EVENT_DECLARE(on_resize, "ui.resize", int, int);
-//     D_EVENT_PAYLOAD_TYPE(on_resize) block = { 800, 600 };
-//     D_EVENT_FIRE(&dispatcher, on_resize, &block);
 D_ENV_PP_VARIADIC_QUIET_BEGIN
-#define D_EVENT_DECLARE(_id, _name, ...)                                       \
+
+// D_INTERNAL_EVENT_BLOCK
+//   macro: a declared summand's packed block, its arity, and its payload's
+// view constructor.
+#define D_INTERNAL_EVENT_BLOCK(_id, ...)                                       \
     D_EVENT_PAYLOAD_TYPE(_id)                                                  \
     {                                                                          \
         D_INTERNAL_EVENT_FIELDS(__VA_ARGS__)                                   \
@@ -709,21 +746,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
             (int)D_INTERNAL_EVENT_ARITY(__VA_ARGS__)                           \
     };                                                                         \
                                                                                \
-    D_STATIC_INLINE const char*                                                \
-    D_CONCAT(d_event_name_,                                                    \
-             _id)(void)                                                        \
-    {                                                                          \
-        return D_INTERNAL_EVENT_NAME_OF(_name);                                \
-    }                                                                          \
-                                                                               \
-    D_STATIC_INLINE dj_event_key                                               \
-    D_CONCAT(d_event_key_,                                                     \
-             _id)(void)                                                        \
-    {                                                                          \
-        return D_INTERNAL_EVENT_KEY_EXPR(_name);                               \
-    }                                                                          \
-                                                                               \
-    D_STATIC_INLINE struct dj_event_payload                                    \
+    D_MAYBE_UNUSED D_STATIC_INLINE struct dj_event_payload                     \
     D_CONCAT(d_event_view_,                                                    \
              _id)(D_EVENT_PAYLOAD_TYPE(_id)* _block)                           \
     {                                                                          \
@@ -732,7 +755,48 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
             sizeof(D_EVENT_PAYLOAD_TYPE(_id)),                                 \
             (uint32_t)D_CONCAT(d_event_arity_,                                 \
                                _id));                                          \
-    }                                                                          \
+    }
+
+// D_EVENT_DECLARE
+//   macro: declares one summand of the alphabet - its packed block, its
+// arity, its name, its key, and a view constructor. _id is the C handle the
+// generated names use; _name is the event's identity (the event core's
+// decision 15), a string literal, the same one the C++ tag gives, and the
+// source of its key. A name that is not a string literal fails to compile.
+// Usage:
+//     D_EVENT_DECLARE(on_resize, "ui.resize", int, int);
+//     D_EVENT_PAYLOAD_TYPE(on_resize) block = { 800, 600 };
+//     d_event_dispatcher_fire(&dispatcher,
+//                             D_EVENT_KEY(on_resize),
+//                             &block);
+#define D_EVENT_DECLARE(_id, _name, ...)                                       \
+    D_INTERNAL_EVENT_BLOCK(_id,                                                \
+                           __VA_ARGS__)                                        \
+                                                                               \
+    D_INTERNAL_EVENT_IDENTITY(_id,                                             \
+                              _name,                                           \
+                              D_INTERNAL_EVENT_KEY_EXPR(_name))                \
+                                                                               \
+    typedef int D_CONCAT(d_event_declared_,                                    \
+                         _id)
+
+// D_EVENT_DECLARE_KEYED
+//   macro: D_EVENT_DECLARE with the key given in place of the name's hash, for
+// a project that keeps a list of its events' numbers: the form
+// D_CFG_EVENT_KEY_EXPLICIT stands for, in every build. _key is an integer
+// constant other than 0; the name is then only what the event is called.
+// Nothing checks that two events' keys differ, as the list is the project's.
+// Usage:
+//     D_EVENT_DECLARE_KEYED(on_resize, "ui.resize", 0x1001u, int, int);
+#define D_EVENT_DECLARE_KEYED(_id, _name, _key, ...)                           \
+    D_INTERNAL_EVENT_KEY_CHECKED(_key);                                        \
+                                                                               \
+    D_INTERNAL_EVENT_BLOCK(_id,                                                \
+                           __VA_ARGS__)                                        \
+                                                                               \
+    D_INTERNAL_EVENT_IDENTITY(_id,                                             \
+                              _name,                                           \
+                              D_INTERNAL_EVENT_KEY_GIVEN(_key))                \
                                                                                \
     typedef int D_CONCAT(d_event_declared_,                                    \
                          _id)
@@ -753,19 +817,29 @@ D_ENV_PP_VARIADIC_QUIET_END
                  _id) = 0                                                      \
     };                                                                         \
                                                                                \
-    D_STATIC_INLINE const char*                                                \
-    D_CONCAT(d_event_name_,                                                    \
-             _id)(void)                                                        \
-    {                                                                          \
-        return D_INTERNAL_EVENT_NAME_OF(_name);                                \
-    }                                                                          \
+    D_INTERNAL_EVENT_IDENTITY(_id,                                             \
+                              _name,                                           \
+                              D_INTERNAL_EVENT_KEY_EXPR(_name))                \
                                                                                \
-    D_STATIC_INLINE dj_event_key                                               \
-    D_CONCAT(d_event_key_,                                                     \
-             _id)(void)                                                        \
+    typedef int D_CONCAT(d_event_declared_,                                    \
+                         _id)
+
+// D_EVENT_DECLARE_EMPTY_KEYED
+//   macro: D_EVENT_DECLARE_EMPTY with the key given, as
+// D_EVENT_DECLARE_KEYED. Usage:
+//     D_EVENT_DECLARE_EMPTY_KEYED(on_close, "ui.close", 0x1002u);
+#define D_EVENT_DECLARE_EMPTY_KEYED(_id, _name, _key)                          \
+    D_INTERNAL_EVENT_KEY_CHECKED(_key);                                        \
+                                                                               \
+    enum                                                                       \
     {                                                                          \
-        return D_INTERNAL_EVENT_KEY_EXPR(_name);                               \
-    }                                                                          \
+        D_CONCAT(d_event_arity_,                                               \
+                 _id) = 0                                                      \
+    };                                                                         \
+                                                                               \
+    D_INTERNAL_EVENT_IDENTITY(_id,                                             \
+                              _name,                                           \
+                              D_INTERNAL_EVENT_KEY_GIVEN(_key))                \
                                                                                \
     typedef int D_CONCAT(d_event_declared_,                                    \
                          _id)
@@ -838,9 +912,9 @@ D_ENV_PP_VARIADIC_QUIET_END
 // 7.  STATUS CODES
 //==============================================================================
 // A formal failure and a mechanical failure are different things and are
-// reported differently (AGENT_README.md section 10). D_EVENT_ERR_CAPACITY is
-// mechanical: the arena is full. D_EVENT_ERR_KEY is formal: the key names no
-// summand of the alphabet in force.
+// reported differently. D_EVENT_ERR_CAPACITY is mechanical: the arena is
+// full. D_EVENT_ERR_KEY is formal: the key names no summand of the alphabet in
+// force.
 
 // dj_event_status
 //   enum: outcome of a table or queue operation. Pinned values; stored as

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests_archive.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "test_report_runner_tests.hpp"  // corresponding header
@@ -66,7 +66,7 @@ bool tests_report_runner_archive_zip_bundles()
     D_RR_CHECK(bytes[3] == '\x04');
 
     // one entry, the whole PDF, whatever method it was written with
-    const ::djinterp::entry_list entries = rr_zip_entries(bytes);
+    const ::djinterp::DEntryList entries = rr_zip_entries(bytes);
 
     D_RR_CHECK(entries.size() == 1u);
     D_RR_CHECK(entries[0].data.compare(0, 5, "%PDF-") == 0);
@@ -216,7 +216,7 @@ bool tests_report_runner_archive_per_module_one_container()
     const std::string bytes = rr_read_file(zip);
 
     // all three entries are inside, in order, under their own names
-    const ::djinterp::entry_list entries = rr_zip_entries(bytes);
+    const ::djinterp::DEntryList entries = rr_zip_entries(bytes);
 
     D_RR_CHECK(entries.size() == 3u);
     D_RR_CHECK(entries[0].name == "dtest_rr_mm_alpha.pdf");
@@ -365,7 +365,7 @@ bool tests_report_runner_archive_store_only_stores()
     D_RR_CHECK(rr_contains(bytes, "%PDF-"));
     D_RR_CHECK(rr_contains(bytes, "kept_as_is"));
 
-    const ::djinterp::entry_list entries = rr_zip_entries(bytes);
+    const ::djinterp::DEntryList entries = rr_zip_entries(bytes);
 
     D_RR_CHECK(entries.size() == 1u);
     D_RR_CHECK(entries[0].data.compare(0, 5, "%PDF-") == 0);
@@ -423,8 +423,8 @@ bool tests_report_runner_archive_deflate_compresses()
     D_RR_CHECK(methods[0] == (can_deflate ? 8 : 0));
 
     // it reads back whole, and is the same document the stored twin holds
-    const ::djinterp::entry_list entries = rr_zip_entries(bytes);
-    const ::djinterp::entry_list twin    = rr_zip_entries(rr_read_file(stored));
+    const ::djinterp::DEntryList entries = rr_zip_entries(bytes);
+    const ::djinterp::DEntryList twin    = rr_zip_entries(rr_read_file(stored));
 
     D_RR_CHECK(entries.size() == 1u);
     D_RR_CHECK(twin.size() == 1u);
@@ -484,7 +484,7 @@ bool tests_report_runner_archive_default_follows_build()
         D_RR_CHECK(methods[0] == expected);
     }
 
-    const ::djinterp::entry_list entries = rr_zip_entries(bytes);
+    const ::djinterp::DEntryList entries = rr_zip_entries(bytes);
 
     D_RR_CHECK(entries.size() == 1u);
     D_RR_CHECK(entries[0].data.compare(0, 5, "%PDF-") == 0);

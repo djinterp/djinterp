@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                template_tests_concepts.cpp
 *
-*   Section V: the C++20 concept parallels, following the module's trait-triple
+*   Section 5: the C++20 concept parallels, following the module's trait-triple
 * convention - where an is_X trait exists, a concept lives alongside it.
 *
 *   A concept is only worth having if it is SOUND: if it admits a type, that
@@ -25,12 +25,14 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::true_type, std::false_type
+#include <utility>      // std::declval
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "template_tests.hpp"  // the suite's declarations
 
 
@@ -61,7 +63,8 @@ namespace
     //   trait: true iff build_system(_Fn{}) is a valid call - i.e. iff the
     // constraint admits _Fn.  Detected, not asserted, so a rejection is an
     // answer rather than a compile error.
-    template<typename _Fn, typename = void>
+    template<typename _Fn,
+             typename = void>
     struct buildable : std::false_type
     {};
 
@@ -82,7 +85,8 @@ tests_concept_transformation_for
   - so does one whose sink is not the carrier, and a lambda of the same shape
   - a unary callable and an uncallable do not
 */
-bool tests_concept_transformation_for()
+bool
+tests_concept_transformation_for()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     auto lambda = [](const carrier& _bound_template, const carrier& _source)
@@ -90,20 +94,20 @@ bool tests_concept_transformation_for()
         return _bound_template + _source;
     };
 
-    static_assert(transformation_for<concat, carrier>,
-                  "concat is a transformation");
-    static_assert(transformation_for<total_len, carrier>,
-                  "sigma need not be tau");
-    static_assert(transformation_for<decltype(lambda), carrier>,
-                  "a lambda qualifies");
+    D_STATIC_ASSERT((transformation_for<concat, carrier>),
+                    "concat is a transformation");
+    D_STATIC_ASSERT((transformation_for<total_len, carrier>),
+                    "sigma need not be tau");
+    D_STATIC_ASSERT((transformation_for<decltype(lambda), carrier>),
+                    "a lambda qualifies");
 
-    static_assert(!transformation_for<DUnaryOnly, carrier>,
-                  "a unary callable does not");
-    static_assert(!transformation_for<not_callable, carrier>,
-                  "nor does an uncallable");
+    D_STATIC_ASSERT((!transformation_for<DUnaryOnly, carrier>),
+                    "a unary callable does not");
+    D_STATIC_ASSERT((!transformation_for<not_callable, carrier>),
+                    "nor does an uncallable");
 
-    return transformation_for<concat, carrier> &&
-           !transformation_for<DUnaryOnly, carrier>;
+    return ( (transformation_for<concat, carrier>) &&
+             (!transformation_for<DUnaryOnly, carrier>) );
 #else
     // no concepts on this dialect; the parallel traits are covered in section
     // 1.
@@ -124,25 +128,26 @@ tests_concept_transformation_for_rejects_non_const_callable
   - the same constrained template IS callable with a const-callable F, so the
     constraint is discriminating rather than merely restrictive
 */
-bool tests_concept_transformation_for_rejects_non_const_callable()
+bool
+tests_concept_transformation_for_rejects_non_const_callable()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(!transformation_for<DMutableBinary, carrier>,
-                  "the algebra invokes F from a const member; the concept must "
-                  "not admit a non-const-callable functor");
-    static_assert(transformation_for<concat, carrier>,
-                  "while the const-callable counterpart is admitted");
+    D_STATIC_ASSERT((!transformation_for<DMutableBinary, carrier>),
+                    "the algebra invokes F from a const member; the concept "
+                    "must not admit a non-const-callable functor");
+    D_STATIC_ASSERT((transformation_for<concat, carrier>),
+                    "while the const-callable counterpart is admitted");
 
     // the constraint really gates the call, and it gates it the right way round
-    static_assert(!buildable<DMutableBinary>::value,
-                  "a constrained template rejects it AT THE CONSTRAINT");
-    static_assert(buildable<concat>::value,
-                  "and accepts a transformation the algebra can hold");
+    D_STATIC_ASSERT(!buildable<DMutableBinary>::value,
+                    "a constrained template rejects it AT THE CONSTRAINT");
+    D_STATIC_ASSERT(buildable<concat>::value,
+                    "and accepts a transformation the algebra can hold");
 
-    return ( !transformation_for<DMutableBinary, carrier>  &&
-              transformation_for<concat, carrier>          &&
-             !buildable<DMutableBinary>::value             &&
-              buildable<concat>::value );
+    return ( (!transformation_for<DMutableBinary, carrier>)  &&
+             (transformation_for<concat, carrier>)           &&
+             (!buildable<DMutableBinary>::value)             &&
+             (buildable<concat>::value) );
 #else
     return true;
 #endif
@@ -156,25 +161,27 @@ tests_concept_source_transformer_for
   - the F_t that instantiate returns satisfies it - the module's own product
   - a binary transformation does not
 */
-bool tests_concept_source_transformer_for()
+bool
+tests_concept_source_transformer_for()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    auto transformer = instantiate(concat(), carrier("greet"));
+    auto transformer = instantiate(concat(),
+                                   carrier("greet"));
 
-    static_assert(source_transformer_for<DUnaryOnly, carrier>,
-                  "a unary callable is an F_t");
-    static_assert(source_transformer_for<measure, carrier>,
-                  "sigma need not be tau");
-    static_assert(source_transformer_for<decltype(transformer), carrier>,
-                  "and instantiate's own product qualifies");
+    D_STATIC_ASSERT((source_transformer_for<DUnaryOnly, carrier>),
+                    "a unary callable is an F_t");
+    D_STATIC_ASSERT((source_transformer_for<measure, carrier>),
+                    "sigma need not be tau");
+    D_STATIC_ASSERT((source_transformer_for<decltype(transformer), carrier>),
+                    "and instantiate's own product qualifies");
 
-    static_assert(!source_transformer_for<concat, carrier>,
-                  "a binary F is not an F_t");
-    static_assert(!source_transformer_for<not_callable, carrier>,
-                  "nor is an uncallable");
+    D_STATIC_ASSERT((!source_transformer_for<concat, carrier>),
+                    "a binary F is not an F_t");
+    D_STATIC_ASSERT((!source_transformer_for<not_callable, carrier>),
+                    "nor is an uncallable");
 
-    return source_transformer_for<decltype(transformer), carrier> &&
-           !source_transformer_for<concat, carrier>;
+    return ( (source_transformer_for<decltype(transformer), carrier>) &&
+             (!source_transformer_for<concat, carrier>) );
 #else
     return true;
 #endif
@@ -189,16 +196,17 @@ tests_concept_source_transformer_for_rejects_non_const_callable
   - DMutableUnary does NOT satisfy source_transformer_for
   - the const-callable counterpart does
 */
-bool tests_concept_source_transformer_for_rejects_non_const_callable()
+bool
+tests_concept_source_transformer_for_rejects_non_const_callable()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(!source_transformer_for<DMutableUnary, carrier>,
-                  "an F_t is stored and invoked from a const member");
-    static_assert(source_transformer_for<DUnaryOnly, carrier>,
-                  "the const-callable counterpart is admitted");
+    D_STATIC_ASSERT((!source_transformer_for<DMutableUnary, carrier>),
+                    "an F_t is stored and invoked from a const member");
+    D_STATIC_ASSERT((source_transformer_for<DUnaryOnly, carrier>),
+                    "the const-callable counterpart is admitted");
 
-    return ( !source_transformer_for<DMutableUnary, carrier> &&
-              source_transformer_for<DUnaryOnly, carrier> );
+    return ( (!source_transformer_for<DMutableUnary, carrier>) &&
+             (source_transformer_for<DUnaryOnly, carrier>) );
 #else
     return true;
 #endif
@@ -212,24 +220,26 @@ tests_concept_parse_outcome_c
   - unrelated types do not
   - the sink a real parser produces satisfies it
 */
-bool tests_concept_parse_outcome_c()
+bool
+tests_concept_parse_outcome_c()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
     using produced = source_transformer_sink_t<DDigitP, carrier>;
 
-    static_assert(parse_outcome_c<DIntOutcome>,
-                  "a parse_outcome satisfies the concept");
-    static_assert(parse_outcome_c<DCharOutcome>,
-                  "for any specialization");
-    static_assert(parse_outcome_c<produced>,
-                  "including the sink a real parser produces");
+    D_STATIC_ASSERT(parse_outcome_c<DIntOutcome>,
+                    "a parse_outcome satisfies the concept");
+    D_STATIC_ASSERT(parse_outcome_c<DCharOutcome>,
+                    "for any specialization");
+    D_STATIC_ASSERT(parse_outcome_c<produced>,
+                    "including the sink a real parser produces");
 
-    static_assert(!parse_outcome_c<int>,
-                  "an unrelated type does not");
-    static_assert(!parse_outcome_c<carrier>,
-                  "nor does the carrier");
+    D_STATIC_ASSERT(!parse_outcome_c<int>,
+                    "an unrelated type does not");
+    D_STATIC_ASSERT(!parse_outcome_c<carrier>,
+                    "nor does the carrier");
 
-    return parse_outcome_c<DIntOutcome> && !parse_outcome_c<int>;
+    return ( (parse_outcome_c<DIntOutcome>) &&
+             (!parse_outcome_c<int>) );
 #else
     return true;
 #endif
@@ -244,28 +254,31 @@ tests_concepts_agree_with_their_traits
   - source_transformer_for agrees with is_source_transformer
   - parse_outcome_c agrees with is_parse_outcome
 */
-bool tests_concepts_agree_with_their_traits()
+bool
+tests_concepts_agree_with_their_traits()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(transformation_for<concat, carrier> ==
-                  is_transformation<concat, carrier>::value,
-                  "transformation_for == is_transformation (positive)");
-    static_assert(transformation_for<DMutableBinary, carrier> ==
-                  is_transformation<DMutableBinary, carrier>::value,
-                  "transformation_for == is_transformation (negative)");
+    D_STATIC_ASSERT((transformation_for<concat, carrier> ==
+                     is_transformation<concat, carrier>::value),
+                    "transformation_for == is_transformation (positive)");
+    D_STATIC_ASSERT((transformation_for<DMutableBinary, carrier> ==
+                     is_transformation<DMutableBinary, carrier>::value),
+                    "transformation_for == is_transformation (negative)");
 
-    static_assert(source_transformer_for<DUnaryOnly, carrier> ==
-                  is_source_transformer<DUnaryOnly, carrier>::value,
-                  "source_transformer_for == is_source_transformer (positive)");
-    static_assert(source_transformer_for<DMutableUnary, carrier> ==
-                  is_source_transformer<DMutableUnary, carrier>::value,
-                  "source_transformer_for == is_source_transformer (negative)");
+    D_STATIC_ASSERT((source_transformer_for<DUnaryOnly, carrier> ==
+                     is_source_transformer<DUnaryOnly, carrier>::value),
+                    "source_transformer_for == is_source_transformer "
+                    "(positive)");
+    D_STATIC_ASSERT((source_transformer_for<DMutableUnary, carrier> ==
+                     is_source_transformer<DMutableUnary, carrier>::value),
+                    "source_transformer_for == is_source_transformer "
+                    "(negative)");
 
-    static_assert(parse_outcome_c<DIntOutcome> ==
-                  is_parse_outcome<DIntOutcome>::value,
-                  "parse_outcome_c == is_parse_outcome (positive)");
-    static_assert(parse_outcome_c<int> == is_parse_outcome<int>::value,
-                  "parse_outcome_c == is_parse_outcome (negative)");
+    D_STATIC_ASSERT(parse_outcome_c<DIntOutcome> ==
+                    is_parse_outcome<DIntOutcome>::value,
+                    "parse_outcome_c == is_parse_outcome (positive)");
+    D_STATIC_ASSERT(parse_outcome_c<int> == is_parse_outcome<int>::value,
+                    "parse_outcome_c == is_parse_outcome (negative)");
 
     return true;
 #else
@@ -285,25 +298,27 @@ tests_concept_constrains_a_template
   - the rejections are detectable (SFINAE-friendly), i.e. they are constraint
     failures rather than hard errors
 */
-bool tests_concept_constrains_a_template()
+bool
+tests_concept_constrains_a_template()
 {
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    static_assert(buildable<concat>::value,
-                  "a transformation passes the constraint");
-    static_assert(buildable<total_len>::value,
-                  "including one whose sink is not the carrier");
+    D_STATIC_ASSERT(buildable<concat>::value,
+                    "a transformation passes the constraint");
+    D_STATIC_ASSERT(buildable<total_len>::value,
+                    "including one whose sink is not the carrier");
 
-    static_assert(!buildable<DUnaryOnly>::value,
-                  "a unary callable is turned away");
-    static_assert(!buildable<not_callable>::value,
-                  "so is an uncallable");
-    static_assert(!buildable<DMutableBinary>::value,
-                  "and so is a non-const-callable functor");
+    D_STATIC_ASSERT(!buildable<DUnaryOnly>::value,
+                    "a unary callable is turned away");
+    D_STATIC_ASSERT(!buildable<not_callable>::value,
+                    "so is an uncallable");
+    D_STATIC_ASSERT(!buildable<DMutableBinary>::value,
+                    "and so is a non-const-callable functor");
 
     // and what passes really does work
     auto sys = build_system(concat());
 
-    return (sys.apply(carrier("greet"), carrier("world")) == "greet:world");
+    return (sys.apply(carrier("greet"),
+                      carrier("world")) == "greet:world");
 #else
     return true;
 #endif

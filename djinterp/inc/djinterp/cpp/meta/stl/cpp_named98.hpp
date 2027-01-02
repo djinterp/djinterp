@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named98.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -79,8 +79,6 @@ TABLE OF CONTENTS
 // is not available; C++11 supersedes these with compiler-intrinsic traits.
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// std
-
 NS_DJINTERP
 D_NAMESPACE(stl)
 
@@ -106,7 +104,7 @@ NS_INTERNAL
         template<typename U>
         static
         yes_type m_test(
-            int (*)[sizeof(new U)]
+            int (*_probe)[sizeof(new U)]
         );
 
         template<typename U>
@@ -132,7 +130,7 @@ NS_INTERNAL
         template<typename U>
         static
         yes_type m_test(
-            int (*)[sizeof(U(m_make_ref()))]
+            int (*_probe)[sizeof(U(m_make_ref()))]
         );
 
         template<typename U>
@@ -161,7 +159,7 @@ NS_INTERNAL
         template<typename U>
         static
         yes_type m_test(
-            int (*)[sizeof(m_make_lref() = m_make_cref(), 1)]
+            int (*_probe)[sizeof(m_make_lref() = m_make_cref(), 1)]
         );
 
         template<typename U>
@@ -187,7 +185,7 @@ NS_INTERNAL
         template<typename U>
         static
         yes_type m_test(
-            int (*)[sizeof(static_cast<U*>(0)->~U(), 1)]
+            int (*_probe)[sizeof(static_cast<U*>(0)->~U(), 1)]
         );
 
         template<typename U>
@@ -445,7 +443,7 @@ NS_INTERNAL
         template<typename U>
         static
         yes_type m_test(
-            int (*)[sizeof(m_make_ref() == m_make_ref(), 1)]
+            int (*_probe)[sizeof(m_make_ref() == m_make_ref(), 1)]
         );
 
         template<typename U>
@@ -471,7 +469,7 @@ NS_INTERNAL
         template<typename U>
         static
         yes_type m_test(
-            int (*)[sizeof(m_make_ref() < m_make_ref(), 1)]
+            int (*_probe)[sizeof(m_make_ref() < m_make_ref(), 1)]
         );
 
         template<typename U>
@@ -529,8 +527,8 @@ NS_INTERNAL
         template<typename U>
         static
         yes_type m_test(
-            int (*)[sizeof( m_make_ref().begin(), m_make_ref().end(),
-                            m_make_ref().size(), 1)]
+            int (*_probe)[sizeof( m_make_ref().begin(), m_make_ref().end(),
+                                  m_make_ref().size(), 1)]
         );
 
         template<typename U>
@@ -578,7 +576,7 @@ NS_INTERNAL
         template<typename U>
         static
         yes_type m_test(
-            int (*)[sizeof(*m_make_ref(), ++m_make_ref(), 1)]
+            int (*_probe)[sizeof(*m_make_ref(), ++m_make_ref(), 1)]
         );
 
         template<typename U>

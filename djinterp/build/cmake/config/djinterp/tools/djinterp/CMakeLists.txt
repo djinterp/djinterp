@@ -29,12 +29,12 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.23
+#                                                            revised: 2026.12.30
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
 project(djinterp_program
-    VERSION     0.9.0
+    VERSION     1.0.0
     DESCRIPTION "The djinterp language's command line: its djins and their settings"
     LANGUAGES   C)
 
@@ -103,7 +103,8 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/interp/c/djin.c"
     "${_djinterp_sources}/modules/interp/c/djin_desc.c"
     # every core djin, by path, until each is a library of its own: parse's,
-    # desc's, the environment printer's and the log's, and awk's frame, the
+    # parsegen's (its settings.c below, beside its other units), desc's, the
+    # environment printer's, event's and the log's, and awk's frame, the
     # frame alone, not the interpreter; and what they write through - the
     # option core's describer, desc's machines, the streams
     "${_djinterp_sources}/modules/parse/c/settings.c"
@@ -113,6 +114,7 @@ add_executable(djinterp
     "${_djinterp_sources}/c/desc/desc_options_give.c"
     "${_djinterp_sources}/c/desc/desc_units.c"
     "${_djinterp_sources}/env/env_printer.c"
+    "${_djinterp_sources}/c/event/event_options.c"
     "${_djinterp_sources}/c/log/log.c"
     "${_djinterp_sources}/c/log/log_writers.c"
     ${DJINTERP_LOG_CODES_SOURCES}
@@ -168,6 +170,9 @@ add_executable(djinterp
     "${_djinterp_sources}/c/desc/desc_lr.c"
     "${_djinterp_sources}/c/desc/desc_calc.c"
     "${_djinterp_sources}/c/desc/desc_pack.c"
+    "${_djinterp_sources}/c/desc/desc_logic.c"
+    "${_djinterp_sources}/c/desc/desc_logic_form.c"
+    "${_djinterp_sources}/c/desc/desc_logic_say.c"
     "${_djinterp_sources}/c/desc/desc_specs_data.c"
     "${_djinterp_sources}/c/desc/desc_frames.c"
     "${_djinterp_sources}/c/desc/desc_object.c"
@@ -187,6 +192,7 @@ add_executable(djinterp
     "${_djinterp_sources}/modules/parsegen/c/lr_ielr.c"
     "${_djinterp_sources}/modules/parsegen/c/lr_io.c"
     "${_djinterp_sources}/modules/parsegen/c/lr_tables.c"
+    "${_djinterp_sources}/modules/parsegen/c/settings.c"
     "${_djinterp_sources}/modules/parsegen/c/termset.c"
     "${_djinterp_sources}/modules/parsegen/c/glr.c"
     "${_djinterp_sources}/modules/parsegen/c/forest.c"
@@ -484,15 +490,19 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     # and awk's frame after them, named by awk's djin where the program has
     # it, after desc's; parse's six rows, in their order: the expression
     # core's three and its diagnostics' three; the first three each read
-    # from every source, and a value each refuses said as the kit says one
+    # from every source, and a value each refuses said as the kit says one;
+    # parsegen's six, in theirs: the slider, its names and its range, the
+    # four caps, and their warnings; and event's one, whether two codes' keys
+    # are compared, true only where the build compares them, so its runs take
+    # a debug build's answer or a release build's
     if(DJINTERP_PROGRAM_HAS_POPEN)
         djinterp_program_test(djinterp_list_core plain
             COMMAND list STATUS 0
-            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nawk +0[.]9[.]0 +awk programs, run by dawk\nparse +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\n")
+            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nawk +0[.]9[.]0 +awk programs, run by dawk\nparse +- +settings only\nparsegen +- +settings only\nenv_printer +- +settings only\nevent +- +settings only\nlog +- +settings only\n")
     else()
         djinterp_program_test(djinterp_list_core plain
             COMMAND list STATUS 0
-            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
+            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nparsegen +- +settings only\nenv_printer +- +settings only\nevent +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
     endif()
     # awk's frame: its four rows and their defaults, a line break written as
     # a settings file's escape; a row set from the command line, and read
@@ -696,6 +706,36 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
                 parse.expr_max_depth
         STATUS 0
         MATCHES "^parse[.]expr_max_depth = 7  [(]command line[)]\n")
+    djinterp_program_test(djinterp_describe_parsegen plain
+        COMMAND describe parsegen STATUS 0
+        MATCHES "\nsettings\n  parsegen[.]glr_binarize_from +int +never +D_CFG_PARSEGEN_GLR_BINARIZE_FROM +the shortest production a GLR parse binarizes: 1 to 4294967295, or all, auto or never\n  parsegen[.]glr_max_stack_nodes +int +4000000 +D_PARSEGEN_PARSE_DEFAULT_NODES +the most stack nodes a GLR parse makes: 1 to 4294967295\n  parsegen[.]glr_max_forest +int +8000000 +D_PARSEGEN_PARSE_DEFAULT_FOREST +the most forest nodes and families a GLR parse makes: 1 to 4294967295\n  parsegen[.]glr_max_empty_values +int +64 +D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES +the most values one symbol's empty derivation takes: 1 to 4294967295\n  parsegen[.]glr_max_partials +int +4000000 +D_PARSEGEN_PARSE_DEFAULT_PARTIALS +the most partial reductions one position of a binarized parse holds: 1 to 4294967295\n  parsegen[.]glr_warnings +bool +true +- +whether a GLR parse warns of a cap far from its stock value\n$")
+    djinterp_program_test(djinterp_get_parsegen plain
+        COMMAND --parsegen.glr_binarize_from=5 --no-parsegen.glr_warnings get
+                parsegen.glr_binarize_from parsegen.glr_max_forest
+                parsegen.glr_warnings
+        STATUS 0
+        MATCHES "^parsegen[.]glr_binarize_from = 5\nparsegen[.]glr_max_forest = 8000000\nparsegen[.]glr_warnings = false\n$")
+    djinterp_program_test(djinterp_parsegen_named plain
+        COMMAND --parsegen.glr_binarize_from=auto get --show-origin
+                parsegen.glr_binarize_from
+        STATUS 0
+        MATCHES "^parsegen[.]glr_binarize_from = auto  [(]command line[)]\n    default    never   [(]D_CFG_PARSEGEN_GLR_BINARIZE_FROM[)]\n$")
+    djinterp_program_test(djinterp_parsegen_range plain
+        COMMAND --parsegen.glr_max_partials=0 list STATUS 2
+        MATCHES "^djinterp: error: --parsegen[.]glr_max_partials: '0' is not a value 'parsegen[.]glr_max_partials' takes\n")
+    djinterp_program_test(djinterp_parsegen_choice plain
+        COMMAND --parsegen.glr_binarize_from=some list STATUS 2
+        MATCHES "^djinterp: error: --parsegen[.]glr_binarize_from: 'some' is not a value 'parsegen[.]glr_binarize_from' takes\n")
+    djinterp_program_test(djinterp_describe_event plain
+        COMMAND describe event STATUS 0
+        MATCHES "\nsettings\n  event[.]key_check +bool +(true|false) +D_CFG_EVENT_KEY_CHECK +compare a code's key with the others' as it registers, where built\n$")
+    djinterp_program_test(djinterp_get_event plain
+        COMMAND --no-event.key_check get --show-origin event.key_check
+        STATUS 0
+        MATCHES "^event[.]key_check = false  [(]command line[)]\n    default    (true|false) +[(]D_CFG_EVENT_KEY_CHECK[)]\n$")
+    djinterp_program_test(djinterp_event_kind plain
+        COMMAND --event.key_check=some list STATUS 2
+        MATCHES "^djinterp: error: --event[.]key_check: 'some' is not a value 'event[.]key_check' takes\n")
 
     # describe as JSON, of the shape it names first; a format it does not
     # write, and a command a djin does not have, refused
@@ -888,11 +928,20 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     djinterp_program_test(djinterp_desc_form_noun plain
         COMMAND desc form box --category=noun STATUS 0
         INPUT_FILE "${_answers}/desc_form_box.txt"
-        MATCHES "\n# lexicon\nnoun box gloss=\"a thing to keep things in\"\n# corpus\na box is here\ntwo boxes are here\nthe box is here\n.*\nyou see it with the box\n.*\nthe box box is here\n.*\nx how much box is here[?]\n# review\n.*\nfound\tdesc reads: much box is here; desc reads: box is here [(]cost 1[)]; not said: some box is here; not said: how much box is here[?]; \n")
+        MATCHES "\n# lexicon\nnoun box gloss=\"a thing to keep things in\"\n# corpus\na box is here\ntwo boxes are here\nthe box is here\n.*\nyou see it with the box\n.*\nthe box box is here\n.*\nx how much box is here[?]\n# review\n.*\nfound\tdesc reads: much box is here; desc reads: box is here [(]cost 1[)]; desc reads: some box is here; not said: how much box is here[?]; \n")
     djinterp_program_test(djinterp_desc_form_verb plain
         COMMAND desc form lift --category=verb STATUS 0
         INPUT_FILE "${_answers}/desc_form_lift.txt"
         MATCHES "\n# lexicon\nverb lift frame=obj[?] gloss=\"make go up\"\n# corpus\nyou lift\nyou lift it\nx you lift that it is empty\n")
+    # parsegen's rows, read by the parses the form's check makes: a cap of
+    # one forest node, from the environment, under which desc reads none of
+    # the noun's sentences, and the check says so of each
+    djinterp_program_test(djinterp_desc_form_capped plain
+        COMMAND desc form box --category=noun STATUS 0
+        INPUT_FILE "${_answers}/desc_form_box.txt"
+        MATCHES "\n# review\n.*\nfound\tdesc does not read: a box is here; desc does not read: two boxes are here; ")
+    set_property(TEST djinterp_desc_form_capped APPEND PROPERTY
+        ENVIRONMENT "DJINTERP_PARSEGEN_GLR_MAX_FOREST=1")
     djinterp_program_test(djinterp_desc_form_taken plain
         COMMAND desc form box --category=noun STATUS 0
         INPUT_FILE "${_answers}/desc_form_taken.txt"
@@ -992,7 +1041,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
                          "${_sheets}/nouns/xl/sharedStrings.xml")
         set_tests_properties(djinterp_desc_sheet_nouns_strings PROPERTIES
             FIXTURES_REQUIRED djinterp_desc_sheet_nouns_opened
-            PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">noun box gloss=&quot;a thing to keep things in&quot;</t></si>.*<si><t xml:space=\"preserve\">desc reads: much box is here; desc reads: box is here [(]cost 1[)]; not said: some box is here; not said: how much box is here[?];</t></si>")
+            PASS_REGULAR_EXPRESSION "<si><t xml:space=\"preserve\">noun box gloss=&quot;a thing to keep things in&quot;</t></si>.*<si><t xml:space=\"preserve\">desc reads: much box is here; desc reads: box is here [(]cost 1[)]; desc reads: some box is here; not said: how much box is here[?];</t></si>")
         djinterp_program_test(djinterp_desc_sheet_again plain
             COMMAND desc form "--sheet=${_sheets}/verbs.xlsx" STATUS 1
             NEEDS djinterp_desc_sheet_ran SETUP djinterp_desc_sheet_again
@@ -1025,9 +1074,9 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         # a Sheet's settled lines into a tree (DS74 A): a Sheet whose third
         # verb, stash, no core has; a tree whose core.lex has carry with
         # another line, left as it was without --replace, then each line put
-        # in its place with it, carry's frame made by hand kept (DS116 B),
-        # and the file read; the run again, every line the same; and a tree
-        # whose domain's file has stash, left to it
+        # in its place with it, carry's frames made by hand and its to=bare
+        # kept (DS116 B, DS207 A), and the file read; the run again, every
+        # line the same; and a tree whose domain's file has stash, left to it
         set(_sheet_trees "${CMAKE_CURRENT_BINARY_DIR}/sheet_trees")
         set(_make_tree "${_answers}/tree/make_tree.cmake")
 
@@ -1060,7 +1109,7 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         set_tests_properties(djinterp_desc_sheet_tree_file PROPERTIES
             FIXTURES_REQUIRED djinterp_desc_sheet_tree_r
             FIXTURES_SETUP    djinterp_desc_sheet_tree_f
-            PASS_REGULAR_EXPRESSION "\r?\n# ---- doings\r?\nverb carry frame=obj[?] frame=\"obj to>to[+]\" refuses=since gloss=\"hold while moving\"\r?\nverb stash frame=obj[?] refuses=since gloss=\"put away to keep\"\r?\n\r?\n# ==== djinterp")
+            PASS_REGULAR_EXPRESSION "\r?\n# ---- doings\r?\nverb carry frame=obj[?] frame=\"obj to>to[+]\" frame=\"obj to\" frame=\"obj comp\" to=bare refuses=since gloss=\"hold while moving\"\r?\nverb stash frame=obj[?] refuses=since gloss=\"put away to keep\"\r?\n\r?\n# ==== djinterp")
         djinterp_program_test(djinterp_desc_sheet_tree_same plain
             COMMAND desc form "--sheet=${_sheets}/tree.xlsx"
                     "--tree=${_sheet_trees}/one" STATUS 1

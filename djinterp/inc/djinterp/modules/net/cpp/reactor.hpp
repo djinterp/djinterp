@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/modules/net/cpp/reactor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -115,6 +115,7 @@ TABLE OF CONTENTS
 #include <unistd.h>       // close, read, write
 // djinterp
 #include "../../../c/sync/dmutex.h"  // dj_mutex_t, for the run flags
+#include "./reactor_codes.hpp"       // its enum's values
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <utility>  // std::move
@@ -136,16 +137,16 @@ NS_NET
 //   enum: the readiness conditions a reactor reports and a caller registers
 // interest in. readable/writable are requested and reported; error/hangup are
 // always reported by the poller and need not be requested. Scoped in a struct
-// (decision 3.4): the type is DEventMask::value.
+// (decision 3.4): the type is DEventMask::value. Values: reactor_codes.hpp, 1.
 struct DEventMask
 {
     enum value
     {
-        none     = 0u,
-        readable = 1u << 0,
-        writable = 1u << 1,
-        error    = 1u << 2,
-        hangup   = 1u << 3
+        none     = D_EVENT_MASK_NONE_V,
+        readable = D_EVENT_MASK_READABLE_V,
+        writable = D_EVENT_MASK_WRITABLE_V,
+        error    = D_EVENT_MASK_ERROR_V,
+        hangup   = D_EVENT_MASK_HANGUP_V
     };
 };
 

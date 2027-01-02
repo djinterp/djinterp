@@ -12,8 +12,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/free/free_tests_monad.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // djinterp
@@ -86,14 +86,18 @@ bool tests_free_bind_sequence()
         }
     };
 
-    const DParseResult<char> ok   = run(dp::free_bind(dp::free_lift(atom_char('a')), then_b()), "ab");
-    const bool               both = ok.ok() && (ok.value() == 'b') &&
-                                    (run_pos(dp::free_bind(dp::free_lift(atom_char('a')), then_b()), "ab") == 2);
+    const dp::DFreeParser<char, char> a_then_b =
+        dp::free_bind(dp::free_lift(atom_char('a')),
+                      then_b());
+    const DParseResult<char>          both     = run(a_then_b,
+                                                     "ab");
 
-    const bool second_fail = !run(dp::free_bind(dp::free_lift(atom_char('a')), then_b()), "ax").ok();
-    const bool first_fail  = !run(dp::free_bind(dp::free_lift(atom_char('a')), then_b()), "xb").ok();
-
-    return (both && second_fail && first_fail);
+    // both are needed, in order
+    return ( (both.ok())                     &&
+             (both.value() == 'b')           &&
+             (run_pos(a_then_b, "ab") == 2)  &&
+             (!run(a_then_b, "ax").ok())     &&
+             (!run(a_then_b, "xb").ok()) );
 }
 
 /*
@@ -133,7 +137,9 @@ bool tests_free_bind_uses_parsed_value()
         }
     };
 
-    return (run(dp::free_bind(dp::free_lift(atom_any()), code_of()), "A").value() == 65);
+    return (run(dp::free_bind(dp::free_lift(atom_any()),
+                              code_of()),
+                "A").value() == 65);
 }
 
 /*
@@ -160,12 +166,15 @@ bool tests_free_bind_nested()
         }
     };
 
-    const DParseResult<char> r =
-        run(dp::free_bind(dp::free_lift(atom_char('a')), then_bc()), "abc");
+    const dp::DFreeParser<char, char> nested =
+        dp::free_bind(dp::free_lift(atom_char('a')),
+                      then_bc());
+    const DParseResult<char>          r      = run(nested,
+                                                   "abc");
 
-    return ( r.ok()              &&
+    return ( (r.ok())            &&
              (r.value() == 'c')  &&
-             (run_pos(dp::free_bind(dp::free_lift(atom_char('a')), then_bc()), "abc") == 3) );
+             (run_pos(nested, "abc") == 3) );
 }
 
 /*
@@ -177,7 +186,9 @@ tests_free_map_transform
 static
 bool tests_free_map_transform()
 {
-    return (run(dp::free_map(dp::free_lift(atom_any()), to_code()), "A").value() == 65);
+    return (run(dp::free_map(dp::free_lift(atom_any()),
+                             to_code()),
+                "A").value() == 65);
 }
 
 /*
@@ -188,7 +199,9 @@ tests_free_map_shortcircuit
 static
 bool tests_free_map_shortcircuit()
 {
-    return (!run(dp::free_map(dp::free_lift(atom_char('a')), to_code()), "x").ok());
+    return (!run(dp::free_map(dp::free_lift(atom_char('a')),
+                              to_code()),
+                 "x").ok());
 }
 
 /*
@@ -246,32 +259,57 @@ dt::DBlockSpec free_monad_block()
 
     block.name       = "III-IV monad stratum";
     block.descriptor =
-        "free_pure / free_lift / free_bind / free_map, lift_to_program / to_parser";
+        "free_pure / free_lift / free_bind / free_map, lift_to_program / "
+        "to_parser";
 
     block.tests.push_back(dt::DTestSpec{
-        "free_pure", "Pure leaf: value, no consumption", &tests_free_pure });
+        "free_pure",
+        "Pure leaf: value, no consumption",
+        &tests_free_pure });
     block.tests.push_back(dt::DTestSpec{
-        "free_lift: match", "lifts an atom, parses + consumes", &tests_free_lift_match });
+        "free_lift: match",
+        "lifts an atom, parses + consumes",
+        &tests_free_lift_match });
     block.tests.push_back(dt::DTestSpec{
-        "free_lift: fail", "non-matching atom fails", &tests_free_lift_fail });
+        "free_lift: fail",
+        "non-matching atom fails",
+        &tests_free_lift_fail });
     block.tests.push_back(dt::DTestSpec{
-        "free_bind: sequence", "a-then-b; both required", &tests_free_bind_sequence });
+        "free_bind: sequence",
+        "a-then-b; both required",
+        &tests_free_bind_sequence });
     block.tests.push_back(dt::DTestSpec{
-        "free_bind: threading", "pure value into continuation", &tests_free_bind_threading });
+        "free_bind: threading",
+        "pure value into continuation",
+        &tests_free_bind_threading });
     block.tests.push_back(dt::DTestSpec{
-        "free_bind: parsed value", "continuation depends on parsed value", &tests_free_bind_uses_parsed_value });
+        "free_bind: parsed value",
+        "continuation depends on parsed value",
+        &tests_free_bind_uses_parsed_value });
     block.tests.push_back(dt::DTestSpec{
-        "free_bind: nested", "a-then-b-then-c", &tests_free_bind_nested });
+        "free_bind: nested",
+        "a-then-b-then-c",
+        &tests_free_bind_nested });
     block.tests.push_back(dt::DTestSpec{
-        "free_map: transform", "map the produced value", &tests_free_map_transform });
+        "free_map: transform",
+        "map the produced value",
+        &tests_free_map_transform });
     block.tests.push_back(dt::DTestSpec{
-        "free_map: short-circuit", "failure propagates", &tests_free_map_shortcircuit });
+        "free_map: short-circuit",
+        "failure propagates",
+        &tests_free_map_shortcircuit });
     block.tests.push_back(dt::DTestSpec{
-        "lift_to_program + to_parser", "free-over-monad identity", &tests_lift_to_program_to_parser });
+        "lift_to_program + to_parser",
+        "free-over-monad identity",
+        &tests_lift_to_program_to_parser });
     block.tests.push_back(dt::DTestSpec{
-        "program(): Pure vs Roll", "inspect the free-monad shape", &tests_free_program_is_pure });
+        "program(): Pure vs Roll",
+        "inspect the free-monad shape",
+        &tests_free_program_is_pure });
     block.tests.push_back(dt::DTestSpec{
-        "default free_parser fails", "uninitialised program fails", &tests_free_default_fails });
+        "default free_parser fails",
+        "uninitialised program fails",
+        &tests_free_default_fails });
 
     return block;
 }

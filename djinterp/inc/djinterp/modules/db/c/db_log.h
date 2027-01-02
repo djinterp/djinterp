@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/db/c/db_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -79,12 +79,16 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_DB_LOG_H
 #define DJINTERP_C_DB_LOG_H 1
 
+// std
+#include <stddef.h>  // size_t
 // djinterp
-#include "../../../c/djinterp.h"     // framework root
-#include "../../../c/log/log.h"      // the tables' kit
+#include "../../../c/djinterp.h"                    // framework root
+#include "../../../c/log/log.h"                     // the tables' kit
 #include "../../../c/option/option_env_registry.h"  // the djin, registering
-#include "db_common.h"               // the tables, kinds
-#include "../config/c/cfg_db_log.h"  // its knob
+#include "db_common.h"                              // the tables, kinds
+#include "../config/c/cfg_db_log.h"                 // its knob
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 D_EXTERN_C_BEGIN
@@ -112,7 +116,8 @@ D_LOG_CODES_DECLARE(db_vendor, D_DB_VENDOR_LOG_CODES)
  * @return 0 when both are registered, or already were; -1 when the log
  *         refuses either.
  */
-int d_db_log_add(void);
+int
+d_db_log_add(void);
 
 
 //==============================================================================
@@ -131,7 +136,8 @@ int d_db_log_add(void);
  * @param[in] _message  the vendor's message; may be NULL.
  * @return `_message`, or NULL.
  */
-const char* d_db_log_vendor_message(
+const char*
+d_db_log_vendor_message(
     const char* _message
 );
 
@@ -162,7 +168,8 @@ const char* d_db_log_vendor_message(
  *         empty text where there is room for it, for PostgreSQL without its
  *         SQLSTATE, or room too small.
  */
-size_t d_db_log_status_code(
+size_t
+d_db_log_status_code(
     const char* _system,
     int32_t     _code,
     const char* _sqlstate,
@@ -224,7 +231,8 @@ D_OPTION_ENV_DJIN_DECLARE(db,
  * @return as d_option_env_registry_add: KEY_DUPLICATE where a djin named
  *         "db" is already listed, db's among them.
  */
-struct dj_option_result d_db_register(
+struct dj_option_result
+d_db_register(
     struct dj_option_env_registry* _registry
 );
 

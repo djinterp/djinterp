@@ -20,10 +20,20 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_traits_tests_method_detection.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
+// std
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set
+#include <string>         // std::string
+#include <unordered_set>  // std::unordered_set
+#include <vector>         // std::vector
 // djinterp
 #include "container_traits_tests.hpp"  // the suite's declarations
 
@@ -33,7 +43,8 @@ NS_TESTING
 
 // tests_size_capacity_detection
 //   data() / size() / max_size() / min_size() / capacity() detection.
-bool tests_size_capacity_detection()
+bool
+tests_size_capacity_detection()
 {
     bool _ct_ok = true;
 
@@ -49,7 +60,8 @@ bool tests_size_capacity_detection()
     D_CT_CHECK( (has_size_accessor<std::vector<int>>::value) );
     D_CT_CHECK( (has_size_accessor<std::map<int, int>>::value) );
     D_CT_CHECK( (has_size_accessor<std::array<int, 4>>::value) );
-    D_CT_CHECK( (!has_size_accessor<std::forward_list<int>>::value) );  // no size()
+    // no size()
+    D_CT_CHECK( (!has_size_accessor<std::forward_list<int>>::value) );
     D_CT_CHECK( (!has_size_accessor<int[4]>::value) );
     D_CT_CHECK( (!has_size_accessor<int>::value) );
 
@@ -57,7 +69,8 @@ bool tests_size_capacity_detection()
     D_CT_CHECK( (has_max_size_accessor<std::vector<int>>::value) );
     D_CT_CHECK( (has_max_size_accessor<std::forward_list<int>>::value) );
     D_CT_CHECK( (has_max_size_accessor<DFixed4>::value) );
-    D_CT_CHECK( (!has_max_size_accessor<DEmptyCt>::value) );   // has size() only
+    // has size() only
+    D_CT_CHECK( (!has_max_size_accessor<DEmptyCt>::value) );
     D_CT_CHECK( (!has_max_size_accessor<int>::value) );
 
     // min_size(): no std container; the custom min5 has it
@@ -76,7 +89,8 @@ bool tests_size_capacity_detection()
 
 // tests_type_member_detection
 //   comparator / hasher / interval / underlying / depth type aliases.
-bool tests_type_member_detection()
+bool
+tests_type_member_detection()
 {
     bool _ct_ok = true;
 
@@ -116,7 +130,8 @@ bool tests_type_member_detection()
 
 // tests_hierarchical_detection
 //   parent() / children() / root() / depth() / max_depth() / min_depth().
-bool tests_hierarchical_detection()
+bool
+tests_hierarchical_detection()
 {
     bool _ct_ok = true;
 
@@ -138,7 +153,8 @@ bool tests_hierarchical_detection()
 
 // tests_mutation_detection
 //   push_back / insert(hint,value) / erase(iterator) / clear.
-bool tests_mutation_detection()
+bool
+tests_mutation_detection()
 {
     bool _ct_ok = true;
 
@@ -153,13 +169,15 @@ bool tests_mutation_detection()
     D_CT_CHECK( (has_insert<std::vector<int>>::value) );
     D_CT_CHECK( (has_insert<std::set<int>>::value) );
     D_CT_CHECK( (has_insert<std::string>::value) );
-    D_CT_CHECK( (!has_insert<std::forward_list<int>>::value) );  // insert_after only
+    // insert_after only
+    D_CT_CHECK( (!has_insert<std::forward_list<int>>::value) );
     D_CT_CHECK( (!has_insert<std::array<int, 4>>::value) );
 
     // erase(const_iterator)
     D_CT_CHECK( (has_erase<std::vector<int>>::value) );
     D_CT_CHECK( (has_erase<std::map<int, int>>::value) );
-    D_CT_CHECK( (!has_erase<std::forward_list<int>>::value) );   // erase_after only
+    // erase_after only
+    D_CT_CHECK( (!has_erase<std::forward_list<int>>::value) );
     D_CT_CHECK( (!has_erase<std::array<int, 4>>::value) );
 
     // clear() : every std container except array
@@ -173,7 +191,8 @@ bool tests_mutation_detection()
 
 // tests_iteration_detection
 //   begin/end/cbegin/cend (forward) + rbegin/rend (reverse).
-bool tests_iteration_detection()
+bool
+tests_iteration_detection()
 {
     bool _ct_ok = true;
 
@@ -200,8 +219,10 @@ bool tests_iteration_detection()
 }
 
 // tests_invariant_detection
-//   unique() / value_comp() / key_comp() / multiplicity_min() / multiplicity_max().
-bool tests_invariant_detection()
+//   unique() / value_comp() / key_comp() / multiplicity_min() /
+// multiplicity_max().
+bool
+tests_invariant_detection()
 {
     bool _ct_ok = true;
 

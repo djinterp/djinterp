@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/meta/kv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -227,7 +227,7 @@ struct is_kv_scalar
 {
     static D_CONSTEXPR bool value =
         ( ( std::is_integral<Type>::value ||
-            std::is_enum<Type>::value )   &&
+            std::is_enum<Type>::value ) &&
           (sizeof(Type) <= 8u) );
 };
 
@@ -348,15 +348,15 @@ kv_load(
     if (std::is_signed<Type>::value)
     {
         return static_cast<Type>(::d_kv_load_signed(_base,
-                                                     _offset,
-                                                     _size,
-                                                     _capacity));
+                                                    _offset,
+                                                    _size,
+                                                    _capacity));
     }
 
     return static_cast<Type>(::d_kv_load_unsigned(_base,
-                                                   _offset,
-                                                   _size,
-                                                   _capacity));
+                                                  _offset,
+                                                  _size,
+                                                  _capacity));
 }
 
 // kv_store
@@ -404,9 +404,9 @@ kv_read(
     Type&            _out
 ) D_NOEXCEPT
 {
-    static_assert(std::is_trivially_copyable<Type>::value,
-                  "kv: only a trivially copyable type may be read "
-                  "byte-wise.");
+    D_STATIC_ASSERT(std::is_trivially_copyable<Type>::value,
+                    "kv: only a trivially copyable type may be read "
+                    "byte-wise.");
 
     return ::d_kv_read(_base,
                        _offset,
@@ -430,22 +430,23 @@ kv_read(
 template<typename Field>
 D_INLINE
 typename std::enable_if<
-    ( Field::has_offset && Field::is_scalar ),
+    ( Field::has_offset &&
+      Field::is_scalar ),
     typename Field::member_type>::type
 kv_load_field(
     const void*      _base,
     re_std::uint32_t _capacity
 ) D_NOEXCEPT
 {
-    static_assert(is_kv_addressable<typename Field::record_type>::value,
-                  "kv: a record whose fields cross to C must be "
-                  "standard-layout and trivially copyable.");
+    D_STATIC_ASSERT(is_kv_addressable<typename Field::record_type>::value,
+                    "kv: a record whose fields cross to C must be "
+                    "standard-layout and trivially copyable.");
 
     return kv_load<typename Field::member_type>(
-        _base,
-        static_cast<re_std::uint32_t>(Field::offset),
-        static_cast<re_std::uint32_t>(Field::size),
-        _capacity);
+               _base,
+               static_cast<re_std::uint32_t>(Field::offset),
+               static_cast<re_std::uint32_t>(Field::size),
+               _capacity);
 }
 
 // kv_store_field
@@ -453,24 +454,25 @@ kv_load_field(
 template<typename Field>
 D_INLINE
 typename std::enable_if<
-    ( Field::has_offset && Field::is_scalar ),
+    ( Field::has_offset &&
+      Field::is_scalar ),
     bool>::type
 kv_store_field(
-    void*                             _base,
-    re_std::uint32_t                  _capacity,
-    typename Field::member_type       _value
+    void*                       _base,
+    re_std::uint32_t            _capacity,
+    typename Field::member_type _value
 ) D_NOEXCEPT
 {
-    static_assert(is_kv_addressable<typename Field::record_type>::value,
-                  "kv: a record whose fields cross to C must be "
-                  "standard-layout and trivially copyable.");
+    D_STATIC_ASSERT(is_kv_addressable<typename Field::record_type>::value,
+                    "kv: a record whose fields cross to C must be "
+                    "standard-layout and trivially copyable.");
 
     return kv_store<typename Field::member_type>(
-        _base,
-        static_cast<re_std::uint32_t>(Field::offset),
-        static_cast<re_std::uint32_t>(Field::size),
-        _capacity,
-        _value);
+               _base,
+               static_cast<re_std::uint32_t>(Field::offset),
+               static_cast<re_std::uint32_t>(Field::size),
+               _capacity,
+               _value);
 }
 
 // kv_field_fits
@@ -494,7 +496,8 @@ kv_field_fits(
 template<typename Lhs,
          typename Rhs>
 D_CONSTEXPR
-typename std::enable_if<( Lhs::has_offset && Rhs::has_offset ), bool>::type
+typename std::enable_if<( Lhs::has_offset &&
+                          Rhs::has_offset ), bool>::type
 kv_fields_disjoint() D_NOEXCEPT
 {
     return ::d_kv_disjoint(static_cast<re_std::uint32_t>(Lhs::offset),

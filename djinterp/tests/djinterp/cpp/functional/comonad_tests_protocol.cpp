@@ -14,12 +14,15 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/comonad_tests_protocol.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <vector>  // std::vector
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -29,9 +32,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                DETECTION:  is_comonad                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// DETECTION: is_comonad
+//==============================================================================
 
 /*
 tests_is_comonad_pair
@@ -39,7 +43,8 @@ tests_is_comonad_pair
   - is_comonad is true for the shipped std::pair Env instance.
 */
 static
-bool tests_is_comonad_pair()
+bool
+tests_is_comonad_pair()
 {
     return ( ::djinterp::is_comonad< std::pair<std::string, int> >::value &&
              ::djinterp::is_comonad< std::pair<int, int> >::value );
@@ -51,7 +56,8 @@ tests_is_comonad_kv
   - is_comonad is true for the shipped DKvPair Env instance.
 */
 static
-bool tests_is_comonad_kv()
+bool
+tests_is_comonad_kv()
 {
     return ::djinterp::is_comonad< ::djinterp::DKvPair<int, int> >::value;
 }
@@ -63,7 +69,8 @@ tests_is_comonad_ident
     on any comonad_traits specialization.
 */
 static
-bool tests_is_comonad_ident()
+bool
+tests_is_comonad_ident()
 {
     return ::djinterp::is_comonad< ident<int> >::value;
 }
@@ -74,7 +81,8 @@ tests_is_comonad_int_false
   - is_comonad is false for a scalar.
 */
 static
-bool tests_is_comonad_int_false()
+bool
+tests_is_comonad_int_false()
 {
     return (!::djinterp::is_comonad<int>::value);
 }
@@ -85,7 +93,8 @@ tests_is_comonad_string_false
   - is_comonad is false for an unrelated class type.
 */
 static
-bool tests_is_comonad_string_false()
+bool
+tests_is_comonad_string_false()
 {
     return (!::djinterp::is_comonad<std::string>::value);
 }
@@ -97,7 +106,8 @@ tests_is_comonad_container_false
     focus): is_comonad<vector<int>> is false.
 */
 static
-bool tests_is_comonad_container_false()
+bool
+tests_is_comonad_container_false()
 {
     return (!::djinterp::is_comonad< std::vector<int> >::value);
 }
@@ -109,22 +119,28 @@ tests_is_comonad_cvref_decays
     shipped instance and the custom one.
 */
 static
-bool tests_is_comonad_cvref_decays()
+bool
+tests_is_comonad_cvref_decays()
 {
-    const bool pair_const_ref = ::djinterp::is_comonad< const std::pair<std::string, int>& >::value;
-    const bool pair_rvalue    = ::djinterp::is_comonad< std::pair<std::string, int>&& >::value;
-    const bool kv_volatile    = ::djinterp::is_comonad< volatile ::djinterp::DKvPair<int, int> >::value;
-    const bool ident_cref     = ::djinterp::is_comonad< const ident<int>& >::value;
+    const bool pair_const_ref =
+        ::djinterp::is_comonad< const std::pair<std::string, int>& >::value;
+    const bool pair_rvalue    =
+        ::djinterp::is_comonad< std::pair<std::string, int>&& >::value;
+    const bool kv_volatile    =
+        ::djinterp::is_comonad< volatile ::djinterp::DKvPair<int, int> >::value;
+    const bool ident_cref     =
+        ::djinterp::is_comonad< const ident<int>& >::value;
 
-    return ( pair_const_ref  &&
-             pair_rvalue     &&
-             kv_volatile     &&
-             ident_cref );
+    return ( (pair_const_ref)  &&
+             (pair_rvalue)     &&
+             (kv_volatile)     &&
+             (ident_cref) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                FOCUS TYPE:  comonad_value_type                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// FOCUS TYPE: comonad_value_type
+//==============================================================================
 
 /*
 tests_value_type_pair_is_second
@@ -134,16 +150,20 @@ tests_value_type_pair_is_second
     ways so position, not type, decides.
 */
 static
-bool tests_value_type_pair_is_second()
+bool
+tests_value_type_pair_is_second()
 {
     const bool a =
-        std::is_same< ::djinterp::comonad_value_type_t< std::pair<std::string, int> >,
+        std::is_same< ::djinterp::comonad_value_type_t< std::pair<std::string,
+                                                                  int> >,
                       int >::value;
     const bool b =
-        std::is_same< ::djinterp::comonad_value_type_t< std::pair<int, std::string> >,
+        std::is_same< ::djinterp::comonad_value_type_t<
+                          std::pair<int, std::string> >,
                       std::string >::value;
 
-    return (a && b);
+    return ( (a) &&
+             (b) );
 }
 
 /*
@@ -153,9 +173,11 @@ tests_value_type_kv_is_value
     DKvPair<K, V> is V.
 */
 static
-bool tests_value_type_kv_is_value()
+bool
+tests_value_type_kv_is_value()
 {
-    return std::is_same< ::djinterp::comonad_value_type_t< ::djinterp::DKvPair<int, double> >,
+    return std::is_same< ::djinterp::comonad_value_type_t<
+                             ::djinterp::DKvPair<int, double> >,
                          double >::value;
 }
 
@@ -165,7 +187,8 @@ tests_value_type_ident
   - the Identity comonad focus is its sole type.
 */
 static
-bool tests_value_type_ident()
+bool
+tests_value_type_ident()
 {
     return std::is_same< ::djinterp::comonad_value_type_t< ident<char> >,
                          char >::value;
@@ -177,7 +200,8 @@ tests_value_type_decays
   - comonad_value_type_t decays its argument.
 */
 static
-bool tests_value_type_decays()
+bool
+tests_value_type_decays()
 {
     return std::is_same<
         ::djinterp::comonad_value_type_t< const std::pair<std::string, int>& >,
@@ -191,18 +215,21 @@ tests_co_value_type_present_absent
     custom) and absent for non-comonads, detected the SFINAE-safe way.
 */
 static
-bool tests_co_value_type_present_absent()
+bool
+tests_co_value_type_present_absent()
 {
-    const bool present_pair  = has_co_value_type< std::pair<std::string, int> >::value;
-    const bool present_kv    = has_co_value_type< ::djinterp::DKvPair<int, int> >::value;
+    const bool present_pair  = has_co_value_type< std::pair<std::string,
+                                                            int> >::value;
+    const bool present_kv    =
+        has_co_value_type< ::djinterp::DKvPair<int, int> >::value;
     const bool present_ident = has_co_value_type< ident<int> >::value;
     const bool absent_int    = has_co_value_type< int >::value;
     const bool absent_vec    = has_co_value_type< std::vector<int> >::value;
 
-    return ( present_pair   &&
-             present_kv     &&
-             present_ident  &&
-             (!absent_int)  &&
+    return ( (present_pair)   &&
+             (present_kv)     &&
+             (present_ident)  &&
+             (!absent_int)    &&
              (!absent_vec) );
 }
 
@@ -215,10 +242,11 @@ tests_is_comonad_v
     instance, the custom one, and a non-comonad.  (C++14+.)
 */
 static
-bool tests_is_comonad_v()
+bool
+tests_is_comonad_v()
 {
-    return ( ::djinterp::is_comonad_v< std::pair<std::string, int> >  &&
-             ::djinterp::is_comonad_v< ident<int> >                   &&
+    return ( (::djinterp::is_comonad_v< std::pair<std::string, int> >)  &&
+             (::djinterp::is_comonad_v< ident<int> >)                   &&
              (!::djinterp::is_comonad_v<int>) );
 }
 
@@ -233,23 +261,33 @@ tests_concept_comonad
     fixture, and not by a scalar.  (C++20.)
 */
 static
-bool tests_concept_comonad()
+bool
+tests_concept_comonad()
 {
     const bool pair_ok  = ::djinterp::Comonad< std::pair<std::string, int> >;
     const bool kv_ok    = ::djinterp::Comonad< ::djinterp::DKvPair<int, int> >;
     const bool ident_ok = ::djinterp::Comonad< ident<int> >;
     const bool int_no   = ::djinterp::Comonad< int >;
 
-    return ( pair_ok && kv_ok && ident_ok && (!int_no) );
+    return ( (pair_ok)   &&
+             (kv_ok)     &&
+             (ident_ok)  &&
+             (!int_no) );
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec comonad_protocol_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+comonad_protocol_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+comonad_protocol_block()
 {
     dt::DBlockSpec block;
 

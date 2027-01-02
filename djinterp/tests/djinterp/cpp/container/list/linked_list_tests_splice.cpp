@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests_splice.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -30,7 +30,8 @@ tests_linked_list_splice_list
   - a list spliced into itself is unchanged
   - the same over the singly-, XOR-linked, circular and fixed shapes
 */
-bool tests_linked_list_splice_list()
+bool
+tests_linked_list_splice_list()
 {
     DDoublyLinkedList<int> list  = { 1, 5 };
     DDoublyLinkedList<int> front = { 0 };
@@ -38,26 +39,36 @@ bool tests_linked_list_splice_list()
     DDoublyLinkedList<int> back  = { 6 };
     DDoublyLinkedList<int> none;
 
-    list.splice(list.cbegin(), front);
+    list.splice(list.cbegin(),
+                front);
 
     auto at = list.cbegin();
 
     ++at;
     ++at;
 
-    list.splice(at, inner);
-    list.splice(list.cend(), back);
-    list.splice(list.cbegin(), none);
-    list.splice(list.cbegin(), list);
+    list.splice(at,
+                inner);
+    list.splice(list.cend(),
+                back);
+    list.splice(list.cbegin(),
+                none);
+    list.splice(list.cbegin(),
+                list);
 
-    D_LL_CHECK(ll_is(list, { 0, 1, 2, 3, 4, 5, 6 }));
-    D_LL_CHECK(front.empty() && inner.empty() && back.empty());
+    D_LL_CHECK(ll_is(list,
+                     { 0, 1, 2, 3, 4, 5, 6 }));
+    D_LL_CHECK( (front.empty())  &&
+                (inner.empty())  &&
+                (back.empty()) );
     D_LL_CHECK(ll_reversed(list) ==
                std::vector<int>({ 6, 5, 4, 3, 2, 1, 0 }));
 
-    none.splice(none.cend(), list);
+    none.splice(none.cend(),
+                list);
 
-    D_LL_CHECK(ll_is(none, { 0, 1, 2, 3, 4, 5, 6 }));
+    D_LL_CHECK(ll_is(none,
+                     { 0, 1, 2, 3, 4, 5, 6 }));
     D_LL_CHECK(list.empty());
 
     DSinglyLinkedList<int> singly = { 1, 4 };
@@ -67,9 +78,11 @@ bool tests_linked_list_splice_list()
 
     ++singly_at;
 
-    singly.splice(singly_at, pair);
+    singly.splice(singly_at,
+                  pair);
 
-    D_LL_CHECK(ll_is(singly, { 1, 2, 3, 4 }));
+    D_LL_CHECK(ll_is(singly,
+                     { 1, 2, 3, 4 }));
 
     DXorLinkedList<int> xor_list  = { 1, 4 };
     DXorLinkedList<int> xor_inner = { 2, 3 };
@@ -78,19 +91,24 @@ bool tests_linked_list_splice_list()
 
     ++xor_at;
 
-    xor_list.splice(xor_at, xor_inner);
+    xor_list.splice(xor_at,
+                    xor_inner);
 
-    D_LL_CHECK(ll_is(xor_list, { 1, 2, 3, 4 }));
+    D_LL_CHECK(ll_is(xor_list,
+                     { 1, 2, 3, 4 }));
     D_LL_CHECK(ll_reversed(xor_list) == std::vector<int>({ 4, 3, 2, 1 }));
 
     DCircularDoublyLinkedList<int> ring       = { 3 };
     DCircularDoublyLinkedList<int> ring_front = { 1, 2 };
     DCircularDoublyLinkedList<int> ring_back  = { 4 };
 
-    ring.splice(ring.cbegin(), ring_front);
-    ring.splice(ring.cend(), ring_back);
+    ring.splice(ring.cbegin(),
+                ring_front);
+    ring.splice(ring.cend(),
+                ring_back);
 
-    D_LL_CHECK(ll_is(ring, { 1, 2, 3, 4 }));
+    D_LL_CHECK(ll_is(ring,
+                     { 1, 2, 3, 4 }));
     D_LL_CHECK(ll_reversed(ring) == std::vector<int>({ 4, 3, 2, 1 }));
 
     DFixedDoublyLinkedList<int, 4> fixed       = { 1, 4 };
@@ -100,9 +118,11 @@ bool tests_linked_list_splice_list()
 
     ++fixed_at;
 
-    fixed.splice(fixed_at, fixed_inner);
+    fixed.splice(fixed_at,
+                 fixed_inner);
 
-    D_LL_CHECK(ll_is(fixed, { 1, 2, 3, 4 }));
+    D_LL_CHECK(ll_is(fixed,
+                     { 1, 2, 3, 4 }));
     D_LL_CHECK(fixed_inner.empty());
 
     return true;
@@ -117,7 +137,8 @@ tests_linked_list_splice_element
   - onto its own place, or the place after it, nothing moves
   - the same over the singly- and XOR-linked and fixed shapes
 */
-bool tests_linked_list_splice_element()
+bool
+tests_linked_list_splice_element()
 {
     DDoublyLinkedList<int> list  = { 1, 3 };
     DDoublyLinkedList<int> other = { 2, 9 };
@@ -126,36 +147,51 @@ bool tests_linked_list_splice_element()
 
     ++at;
 
-    list.splice(at, other, other.cbegin());
+    list.splice(at,
+                other,
+                other.cbegin());
 
-    D_LL_CHECK(ll_is(list, { 1, 2, 3 }));
-    D_LL_CHECK(ll_is(other, { 9 }));
+    D_LL_CHECK(ll_is(list,
+                     { 1, 2, 3 }));
+    D_LL_CHECK(ll_is(other,
+                     { 9 }));
 
     auto last = list.cend();
 
     --last;
 
-    list.splice(list.cbegin(), list, last);
+    list.splice(list.cbegin(),
+                list,
+                last);
 
-    D_LL_CHECK(ll_is(list, { 3, 1, 2 }));
+    D_LL_CHECK(ll_is(list,
+                     { 3, 1, 2 }));
 
-    list.splice(list.cend(), list, list.cbegin());
+    list.splice(list.cend(),
+                list,
+                list.cbegin());
 
-    D_LL_CHECK(ll_is(list, { 1, 2, 3 }));
+    D_LL_CHECK(ll_is(list,
+                     { 1, 2, 3 }));
 
     auto second = list.cbegin();
 
     ++second;
 
-    list.splice(second, list, second);
+    list.splice(second,
+                list,
+                second);
 
     auto next = second;
 
     ++next;
 
-    list.splice(next, list, second);
+    list.splice(next,
+                list,
+                second);
 
-    D_LL_CHECK(ll_is(list, { 1, 2, 3 }));
+    D_LL_CHECK(ll_is(list,
+                     { 1, 2, 3 }));
 
     DSinglyLinkedList<int> singly = { 1, 2, 3 };
 
@@ -164,23 +200,31 @@ bool tests_linked_list_splice_element()
     ++singly_last;
     ++singly_last;
 
-    singly.splice(singly.cbegin(), singly, singly_last);
+    singly.splice(singly.cbegin(),
+                  singly,
+                  singly_last);
 
-    D_LL_CHECK(ll_is(singly, { 3, 1, 2 }));
+    D_LL_CHECK(ll_is(singly,
+                     { 3, 1, 2 }));
 
     DXorLinkedList<int> xor_list  = { 1, 2, 3 };
     DXorLinkedList<int> xor_other = { 4 };
 
-    xor_list.splice(xor_list.cbegin(), xor_other, xor_other.cbegin());
+    xor_list.splice(xor_list.cbegin(),
+                    xor_other,
+                    xor_other.cbegin());
 
     auto xor_mid = xor_list.cbegin();
 
     ++xor_mid;
     ++xor_mid;
 
-    xor_list.splice(xor_list.cend(), xor_list, xor_mid);
+    xor_list.splice(xor_list.cend(),
+                    xor_list,
+                    xor_mid);
 
-    D_LL_CHECK(ll_is(xor_list, { 4, 1, 3, 2 }));
+    D_LL_CHECK(ll_is(xor_list,
+                     { 4, 1, 3, 2 }));
     D_LL_CHECK(ll_reversed(xor_list) == std::vector<int>({ 2, 3, 1, 4 }));
     D_LL_CHECK(xor_other.empty());
 
@@ -190,9 +234,12 @@ bool tests_linked_list_splice_element()
 
     --fixed_last;
 
-    fixed.splice(fixed.cbegin(), fixed, fixed_last);
+    fixed.splice(fixed.cbegin(),
+                 fixed,
+                 fixed_last);
 
-    D_LL_CHECK(ll_is(fixed, { 3, 1, 2 }));
+    D_LL_CHECK(ll_is(fixed,
+                     { 3, 1, 2 }));
 
     return true;
 }
@@ -206,7 +253,8 @@ tests_linked_list_intrusive
   - erase and clear leave the nodes to their owner, unlinked
   - a singly-linked intrusive list erases a node in the middle
 */
-bool tests_linked_list_intrusive()
+bool
+tests_linked_list_intrusive()
 {
     using list_type = DIntrusiveDoublyLinkedList<int>;
 
@@ -219,20 +267,23 @@ bool tests_linked_list_intrusive()
     list.push_front_node(&a);
     list.push_back_node(&c);
 
-    D_LL_CHECK(ll_is(list, { 1, 2, 3 }));
+    D_LL_CHECK(ll_is(list,
+                     { 1, 2, 3 }));
     D_LL_CHECK(list.head() == &a);
     D_LL_CHECK(list.tail() == &c);
 
     list.erase_node(&b);
 
-    D_LL_CHECK(ll_is(list, { 1, 3 }));
+    D_LL_CHECK(ll_is(list,
+                     { 1, 3 }));
     D_LL_CHECK( (b.next == nullptr) &&
                 (b.prev == nullptr) );
 
     list.erase(list.cbegin());
 
     D_LL_CHECK(a.next == nullptr);
-    D_LL_CHECK(ll_is(list, { 3 }));
+    D_LL_CHECK(ll_is(list,
+                     { 3 }));
 
     list.clear();
 
@@ -251,7 +302,8 @@ bool tests_linked_list_intrusive()
     singly.push_front_node(&x);
     singly.erase_node(&y);
 
-    D_LL_CHECK(ll_is(singly, { 1, 3 }));
+    D_LL_CHECK(ll_is(singly,
+                     { 1, 3 }));
     D_LL_CHECK(y.next == nullptr);
 
     return true;

@@ -6,15 +6,14 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_conformance_tests_surface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+#include "./sort_conformance_tests.hpp"  // corresponding header
 // std
 #include <cstddef>     // std::size_t
 #include <functional>  // std::less, std::greater
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_conformance_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -30,8 +29,8 @@ tests_sort_conformance_ordered_surface_is_uniform()
 
     //   A caller swapping one algorithm for another depends on the six
     // *_sort_ordered entry points having the SAME shape: (It, It, Cmp,
-    // sort_order::value).  They did not - bubble, selection and insertion
-    // once took a bool, which no sort_order converts to - and the per-module
+    // DSortOrder::value).  They did not - bubble, selection and insertion
+    // once took a bool, which no DSortOrder converts to - and the per-module
     // *_entry sections each report their own algorithm's half of this.  The
     // claim HERE is the cross-cutting one: the surface is uniform.
     result.check(conf_bubble_ordered_probe<iterator_type,
@@ -56,7 +55,7 @@ tests_sort_conformance_ordered_surface_is_uniform()
 typedef void (*ordered_entry)(std::vector<int>::iterator,
                               std::vector<int>::iterator,
                               std::less<int>,
-                              sort_order::value);
+                              DSortOrder::value);
 
 // plain_entry
 //   type: a pointer to one of the six three-argument entry points,
@@ -69,14 +68,7 @@ typedef void (*plain_entry)(std::vector<int>::iterator,
 bool
 tests_sort_conformance_ordered_means_the_same()
 {
-    verdict          result;
-    std::vector<int> ordered;
-    std::vector<int> reversed;
-    std::vector<int> unspecified;
-    std::vector<int> ascending;
-    std::size_t      algorithm;
-    std::size_t      size_index;
-    std::size_t      shape_index;
+    verdict result;
 
     const ordered_entry ordered_entries[6] =
     {
@@ -104,24 +96,27 @@ tests_sort_conformance_ordered_means_the_same()
     // comparator must give what the three-argument form gives under the
     // reversed comparator, and none must give what ascending gives - on
     // every input of the battery.
-    for (algorithm = 0; algorithm < 6; ++algorithm)
+    for (std::size_t algorithm = 0; algorithm < 6; ++algorithm)
     {
-        for (size_index = 0; size_index < battery_size_count; ++size_index)
+        for (std::size_t size_index = 0;
+             size_index < BATTERY_SIZE_COUNT;
+             ++size_index)
         {
-            for (shape_index = 0;
-                 shape_index < battery_shape_count;
+            for (std::size_t shape_index = 0;
+                 shape_index < BATTERY_SHAPE_COUNT;
                  ++shape_index)
             {
-                ordered = make_shape(shape_index,
-                                     battery_size_at(size_index));
-                reversed    = ordered;
-                unspecified = ordered;
-                ascending   = ordered;
+                std::vector<int> ordered     =
+                    make_shape(shape_index,
+                               battery_size_at(size_index));
+                std::vector<int> reversed    = ordered;
+                std::vector<int> unspecified = ordered;
+                std::vector<int> ascending   = ordered;
 
                 ordered_entries[algorithm](ordered.begin(),
                                            ordered.end(),
                                            std::less<int>(),
-                                           sort_order::descending);
+                                           DSortOrder::descending);
                 plain_entries[algorithm](reversed.begin(),
                                          reversed.end(),
                                          std::greater<int>());
@@ -132,11 +127,11 @@ tests_sort_conformance_ordered_means_the_same()
                 ordered_entries[algorithm](unspecified.begin(),
                                            unspecified.end(),
                                            std::less<int>(),
-                                           sort_order::none);
+                                           DSortOrder::none);
                 ordered_entries[algorithm](ascending.begin(),
                                            ascending.end(),
                                            std::less<int>(),
-                                           sort_order::ascending);
+                                           DSortOrder::ascending);
 
                 result.check(ranges_equal(unspecified,
                                           ascending));

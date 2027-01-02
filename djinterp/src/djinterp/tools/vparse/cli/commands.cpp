@@ -27,7 +27,7 @@
 * path:      /src/djinterp/tools/vparse/cli/commands.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./commands.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -100,17 +100,16 @@ struct DOutcome
 // were saved in, in UTF-8; empty when they were not.
 struct DMatchReport
 {
-    std::string          m_grammar;
-    std::string          m_frontend;
-    std::size_t          m_total = 0u;
+    std::string           m_grammar;
+    std::string           m_frontend;
+    std::size_t           m_total = 0u;
     std::vector<DOutcome> m_outcomes;
-    std::string          m_session;
+    std::string           m_session;
 };
 
 //------------------------------------------------------------------------------
 // options
 //------------------------------------------------------------------------------
-
 /**
  * @brief Works out the parts a run prints.
  *
@@ -150,7 +149,6 @@ std::vector<std::string> parts_of(
 //------------------------------------------------------------------------------
 // saving
 //------------------------------------------------------------------------------
-
 /**
  * @brief Finds the id the next run saved in a session folder takes.
  *
@@ -224,7 +222,6 @@ bool save(
 //------------------------------------------------------------------------------
 // what is printed
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says what check found of an accepted grammar, as text; a refused
  *        one's reason is said as an error (common.hpp's refuse()).
@@ -308,7 +305,7 @@ std::string check_json(
  */
 std::string outcome_json(
     const DOutcome& _outcome,
-    bool           _as_text
+    bool            _as_text
 )
 {
     const wb::DParsePass& pass = _outcome.m_run.m_recognition;
@@ -343,7 +340,7 @@ std::string outcome_json(
  */
 std::string match_text(
     const std::vector<DOutcome>& _outcomes,
-    const std::string&          _session
+    const std::string&           _session
 )
 {
     std::string out;
@@ -382,10 +379,10 @@ std::string match_text(
  * @return the JSON document, and a newline.
  */
 std::string match_json(
-    const std::string&          _grammar,
-    const std::string&          _frontend,
+    const std::string&           _grammar,
+    const std::string&           _frontend,
     const std::vector<DOutcome>& _outcomes,
-    bool                        _as_text
+    bool                         _as_text
 )
 {
     DJsonArray  inputs;
@@ -499,7 +496,7 @@ std::string run_text(
  */
 DJsonObject run_tail(
     const DSource& _over,
-    bool          _as_text
+    bool           _as_text
 )
 {
     DJsonObject out;
@@ -639,9 +636,9 @@ wb::DListing saved_listing(
     for (const wb::DSavedRun& each : _runs)
     {
         out.m_rows.push_back({ wb::utf8_from_path(each.m_folder),
-                             each.m_frontend,
-                             each.m_when,
-                             each.m_result });
+                               each.m_frontend,
+                               each.m_when,
+                               each.m_result });
         out.m_marks.push_back(0);
     }
 
@@ -651,7 +648,6 @@ wb::DListing saved_listing(
 //------------------------------------------------------------------------------
 // the steps match and run take
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs a match's inputs, one run each.
  *
@@ -669,8 +665,8 @@ wb::DListing saved_listing(
  */
 std::string run_inputs(
     const DMatchCommand& _command,
-    const DContext&       _context,
-    const DSources&       _read,
+    const DContext&      _context,
+    const DSources&      _read,
     const fs::path&      _session,
     DMatchReport&        _report
 )
@@ -685,7 +681,7 @@ std::string run_inputs(
     // a run an input, in order
     for (const DSource& input : _read.m_inputs)
     {
-        DOutcome         each;
+        DOutcome        each;
         wb::DRunRequest request = request_for(_report.m_frontend,
                                               _read.m_grammar,
                                               input,
@@ -696,7 +692,7 @@ std::string run_inputs(
         each.m_name       = input.m_name;
         each.m_argument   = input.m_argument;
         each.m_run        = wb::execute(id,
-                                      request);
+                                        request);
 
         // a refused grammar refuses every input alike
         if (!accepted(each.m_run))
@@ -713,7 +709,7 @@ std::string run_inputs(
         {
             request.m_trace = true;
             each.m_run      = wb::execute(id,
-                                        request);
+                                          request);
         }
 
         std::string error;
@@ -779,7 +775,7 @@ fs::path session_of(
 template<typename Command>
 int print_run(
     const Command&        _command,
-    const DContext&        _context,
+    const DContext&       _context,
     const std::string&    _name,
     const DJsonObject&    _head,
     const wb::DRunRecord& _run,
@@ -826,7 +822,7 @@ int print_run(
  */
 int print_match(
     const DMatchCommand& _command,
-    const DContext&       _context,
+    const DContext&      _context,
     const DMatchReport&  _report
 )
 {
@@ -859,7 +855,7 @@ int print_match(
     for (const DOutcome& each : _report.m_outcomes)
     {
         status = (each.m_run.m_recognition.m_matched) ? status
-                                                : DExitStatus::NO_MATCH;
+                                                      : DExitStatus::NO_MATCH;
     }
 
     // the status says it all
@@ -894,7 +890,7 @@ int print_match(
  */
 int write_listing(
     const DCompileCommand& _command,
-    const DContext&         _context,
+    const DContext&        _context,
     const std::string&     _listing
 )
 {
@@ -940,10 +936,10 @@ stops, the model reads the grammar again, traced, to say where.
 */
 int check(
     const DCheckCommand& _command,
-    const DContext&       _context
+    const DContext&      _context
 )
 {
-    DSource            grammar;
+    DSource           grammar;
     const std::string unread = read_grammar(_command.m_source,
                                             _context,
                                             grammar);
@@ -1008,10 +1004,10 @@ reading stopped.
 */
 int compile(
     const DCompileCommand& _command,
-    const DContext&         _context
+    const DContext&        _context
 )
 {
-    DSource            grammar;
+    DSource           grammar;
     const std::string unread = read_grammar(_command.m_source,
                                             _context,
                                             grammar);
@@ -1024,7 +1020,7 @@ int compile(
     }
 
     const std::string        frontend = frontend_of(_command.m_source);
-    vp::DSession              judge;
+    vp::DSession             judge;
     const vp::DCompileResult built    =
         judge.load(grammar.m_bytes,
                    (frontend == "ebnf") ? vp::DFrontend::ebnf
@@ -1058,10 +1054,10 @@ by the first run: a refused grammar refuses every input alike.
 */
 int match(
     const DMatchCommand& _command,
-    const DContext&       _context
+    const DContext&      _context
 )
 {
-    DSources   read;
+    DSources  read;
     const int status = read_all(_command,
                                 _context,
                                 read);
@@ -1079,7 +1075,7 @@ int match(
     report.m_frontend = frontend_of(_command.m_source);
     report.m_total    = read.m_inputs.size();
     report.m_session  = session.empty() ? std::string()
-                                      : wb::utf8_from_path(session);
+                                        : wb::utf8_from_path(session);
 
     const std::string trouble = run_inputs(_command,
                                            _context,
@@ -1106,10 +1102,10 @@ and every part of it but the matches can be looked at.
 */
 int run(
     const DRunCommand& _command,
-    const DContext&     _context
+    const DContext&    _context
 )
 {
-    DSources   read;
+    DSources  read;
     const int status = read_all(_command,
                                 _context,
                                 read);
@@ -1120,8 +1116,8 @@ int run(
         return status;
     }
 
-    const DSource      over     = read.m_inputs.empty() ? DSource()
-                                                     : read.m_inputs[0];
+    const DSource     over     = read.m_inputs.empty() ? DSource()
+                                                       : read.m_inputs[0];
     const std::string frontend = frontend_of(_command.m_source);
     const fs::path    session  = session_of(_command.m_save);
     wb::DRunRequest   request  = request_for(frontend,
@@ -1175,7 +1171,7 @@ but for when it ran, how long it took and where it came from.
 */
 int replay(
     const DReplayCommand& _command,
-    const DContext&        _context
+    const DContext&       _context
 )
 {
     const std::string folder = value_of(_command.m_folder);
@@ -1215,7 +1211,7 @@ an empty root, or none at all, is no runs rather than a failure.
 */
 int saved(
     const DSavedCommand& _command,
-    const DContext&       _context
+    const DContext&      _context
 )
 {
     const std::string                root = value_of(_command.m_root);

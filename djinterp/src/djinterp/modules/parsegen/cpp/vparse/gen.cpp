@@ -7,10 +7,9 @@
 * requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/gen.cpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
+*                                                            revised: 2027.01.01
 *******************************************************************************/
-// djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
@@ -23,9 +22,11 @@ NS_DJINTERP
 NS_PARSEGEN
 NS_VPARSE
 
-namespace gen {
+namespace gen
+{
 
-namespace {
+namespace
+{
 
 // DState
 //   struct: the generator's per-run state.  Output program, rule-address
@@ -33,37 +34,57 @@ namespace {
 // alternative bookkeeping (open CHOICEs + exit COMMITs), and start bookkeeping.
 struct DState
 {
-    struct DFixup { int m_addr; std::string m_name; };
+    // DFixup
+    //   struct: a CALL's address, and the rule it is to reach.
+    struct DFixup
+    {
+        int         m_addr;
+        std::string m_name;
+    };
 
-    peg::DProgram                          m_out;
-    std::unordered_map<std::string, int>  m_labels;
-    std::vector<DFixup>                    m_fixups;
-    std::vector<int>                      m_open;
-    std::vector<int>                      m_alt_choice;
-    std::vector<int>                      m_alt_exits;
-    std::string                           m_start;
-    int                                   m_start_call = -1;
-    const DGenInstr*                      m_cur = nullptr;
+    peg::DProgram                        m_out;
+    std::unordered_map<std::string, int> m_labels;
+    std::vector<DFixup>                  m_fixups;
+    std::vector<int>                     m_open;
+    std::vector<int>                     m_alt_choice;
+    std::vector<int>                     m_alt_exits;
+    std::string                          m_start;
+    int                                  m_start_call = -1;
+    const DGenInstr*                     m_cur = nullptr;
 };
 
-inline DState& self(DMachine& _m) { return *static_cast<DState*>(_m.m_ext); }
+// self
+//   function: the generator's state behind a machine.
+inline
+DState& self(
+    DMachine& _m
+)
+{
+    return *static_cast<DState*>(_m.m_ext);
+}
 
+// emit
+//   function: appends one instruction to the program, and gives its address.
 inline
 int emit(
-    DState&             _s,
+    DState&            _s,
     const peg::DInstr& _ins
 )
 {
-    int addr = static_cast<int>(_s.m_out.size());
+    const int addr = static_cast<int>(_s.m_out.size());
+
     _s.m_out.push_back(_ins);
+
     return addr;
 }
 
+// make_instr
+//   function: an instruction of opcode _op and its operands.
 inline
 peg::DInstr make_instr(
     int                _op,
     int                _arg = -1,
-    char               _ch = 0,
+    char               _ch  = 0,
     const std::string& _set = std::string()
 )
 {
@@ -91,6 +112,7 @@ void op_preamble(
     emit(s, make_instr(peg::COMMIT, 4));
     emit(s, make_instr(peg::FAIL));
     emit(s, make_instr(peg::MATCH));
+
     return;
 }
 
@@ -103,6 +125,7 @@ void op_rule_begin(
     DState& s = self(_m);
     s.m_labels[s.m_cur->m_text] = static_cast<int>(s.m_out.size());
     s.m_alt_exits.clear();
+
     return;
 }
 
@@ -112,11 +135,16 @@ void op_rule_end(
     DMachine& _m
 )
 {
-    DState& s = self(_m);
-    int end = static_cast<int>(s.m_out.size());
-    for (int a : s.m_alt_exits) { s.m_out[a].m_arg = end; }
+    DState& s   = self(_m);
+    int     end = static_cast<int>(s.m_out.size());
+    for (int a : s.m_alt_exits)
+    {
+        s.m_out[a].m_arg = end;
+    }
+
     s.m_alt_exits.clear();
     emit(s, make_instr(peg::RETURN));
+
     return;
 }
 
@@ -128,6 +156,7 @@ void op_alt_choice(
 {
     DState& s = self(_m);
     s.m_alt_choice.push_back(emit(s, make_instr(peg::CHOICE, -1)));
+
     return;
 }
 
@@ -138,15 +167,17 @@ void op_alt_commit(
     DMachine& _m
 )
 {
-    DState& s = self(_m);
-    int commit = emit(s, make_instr(peg::COMMIT, -1));
+    DState& s      = self(_m);
+    int     commit = emit(s, make_instr(peg::COMMIT, -1));
     s.m_alt_exits.push_back(commit);
     int choice = s.m_alt_choice.back(); s.m_alt_choice.pop_back();
     s.m_out[choice].m_arg = static_cast<int>(s.m_out.size());
+
     return;
 }
 
-// op_emit_char / op_emit_set / op_emit_ref
+// op_emit_char
+//   voperator: match the one character the directive names.
 void op_emit_char(
     DMachine& _m
 )
@@ -160,6 +191,9 @@ void op_emit_char(
 
     return;
 }
+
+// op_emit_set
+//   voperator: match any one character of the directive's set.
 void op_emit_set(
     DMachine& _m
 )
@@ -174,55 +208,90 @@ void op_emit_set(
 
     return;
 }
+
+// op_emit_ref
+//   voperator: call a rule, whose address op_finish fills in.
 void op_emit_ref(
     DMachine& _m
 )
 {
-    DState& s = self(_m);
-    int addr = emit(s, make_instr(peg::CALL, -1));
+    DState&   s    = self(_m);
+    const int addr = emit(s,
+                          make_instr(peg::CALL,
+                                     -1));
+
     s.m_fixups.push_back(DState::DFixup{ addr, s.m_cur->m_text });
+
     return;
 }
 
-// op_emit_any - match any one char
+// op_emit_any
+//   voperator: match any one character.
 void op_emit_any(
     DMachine& _m
 )
 {
-    DState& s = self(_m); emit(s, make_instr(peg::ANY)); return;
+    emit(self(_m),
+         make_instr(peg::ANY));
+
+    return;
 }
 
-// op_emit_mark / op_emit_cap - captures in the generated parser
+// op_emit_mark
+//   voperator: open a capture in the generated parser.
 void op_emit_mark(
     DMachine& _m
 )
 {
-    DState& s = self(_m); emit(s, make_instr(peg::MARK)); return;
+    emit(self(_m),
+         make_instr(peg::MARK));
+
+    return;
 }
+
+// op_emit_cap
+//   voperator: close the capture opened last, under the directive's tag.
 void op_emit_cap(
     DMachine& _m
 )
 {
-    DState& s = self(_m); emit(s, make_instr(peg::CAP, s.m_cur->m_tag)); return;
+    DState& s = self(_m);
+
+    emit(s,
+         make_instr(peg::CAP,
+                    s.m_cur->m_tag));
+
+    return;
 }
 
-// op_star_begin / op_star_end - a zero-or-more loop
+// op_star_begin
+//   voperator: open a zero-or-more loop - emit CHOICE(placeholder).
 void op_star_begin(
     DMachine& _m
 )
 {
     DState& s = self(_m);
     s.m_open.push_back(emit(s, make_instr(peg::CHOICE, -1)));
+
     return;
 }
+
+// op_star_end
+//   voperator: close the loop - COMMIT back to its CHOICE, which is patched
+// to leave here.
 void op_star_end(
     DMachine& _m
 )
 {
-    DState& s = self(_m);
-    int choice = s.m_open.back(); s.m_open.pop_back();
-    emit(s, make_instr(peg::COMMIT, choice));
+    DState&   s      = self(_m);
+    const int choice = s.m_open.back();
+
+    s.m_open.pop_back();
+    emit(s,
+         make_instr(peg::COMMIT,
+                    choice));
     s.m_out[choice].m_arg = static_cast<int>(s.m_out.size());
+
     return;
 }
 
@@ -273,6 +342,7 @@ DOpSet make_ops()
     ops.def(G_STAR_BEGIN, "STAR_BEGIN", &op_star_begin);
     ops.def(G_STAR_END,   "STAR_END",   &op_star_end);
     ops.def(G_FINISH,     "FINISH",     &op_finish);
+
     return ops;
 }
 
@@ -282,7 +352,7 @@ DOpSet make_ops()
 static
 void emit_term(
     DGenProgram& _p,
-    const DTerm&  _t
+    const DTerm& _t
 )
 {
     // a capture opens outside the star
@@ -438,10 +508,17 @@ peg::DProgram generate(
         const DGenInstr& d = _plan[pc];
         st.m_cur = &d;
         const DVoperator* h = _ops.find(d.m_op);
-        if (!h) { m.m_halted = true; break; }
+        if (!h)
+        {
+            m.m_halted = true;
+
+            break;
+        }
+
         (*h)(m);
         pc += 1;
     }
+
     return st.m_out;
 }
 
@@ -452,6 +529,7 @@ peg::DProgram compile(
 )
 {
     DOpSet ops = make_ops();
+
     return generate(plan(_grammar), ops);
 }
 

@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_aggregate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <cstring>  // std::strcmp
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 5.  Aggregate snapshot
+//==============================================================================
 //   DMutableContainerClass republishes, as one flat set of members, everything
 // the four sections above compute.  It adds no logic of its own, so the tests
 // that matter most are the AGREEMENT tests: every member must equal the trait
@@ -36,7 +39,8 @@ tests_mutable_container_class_signals
   - can_overwrite_element tracks the element capability rather than any single
     signal
 */
-bool tests_mutable_container_class_signals()
+bool
+tests_mutable_container_class_signals()
 {
     bool ok = true;
 
@@ -104,7 +108,8 @@ tests_mutable_container_class_capabilities
   - is_mutable and is_immutable are not complements: a type that is neither
     mutable nor a container reads false for both
 */
-bool tests_mutable_container_class_capabilities()
+bool
+tests_mutable_container_class_capabilities()
 {
     bool ok = true;
 
@@ -159,7 +164,8 @@ tests_mutable_container_class_grade
     drift apart
   - the grade satisfies its own corner predicate and the matching admissions
 */
-bool tests_mutable_container_class_grade()
+bool
+tests_mutable_container_class_grade()
 {
     bool ok = true;
 
@@ -187,13 +193,11 @@ bool tests_mutable_container_class_grade()
 
     // the two members agree by construction
     D_MC_CHECK(std::strcmp(
-                   DMutableContainerClass<DMcVectorInt>::grade_name,
-                   mutability_name(
-                       DMutableContainerClass<DMcVectorInt>::grade)) == 0);
+        DMutableContainerClass<DMcVectorInt>::grade_name,
+        mutability_name(DMutableContainerClass<DMcVectorInt>::grade)) == 0);
     D_MC_CHECK(std::strcmp(
-                   DMutableContainerClass<DMcMapIi>::grade_name,
-                   mutability_name(
-                       DMutableContainerClass<DMcMapIi>::grade)) == 0);
+        DMutableContainerClass<DMcMapIi>::grade_name,
+        mutability_name(DMutableContainerClass<DMcMapIi>::grade)) == 0);
 
     // and the grade behaves as a grade
     D_MC_CHECK(is_fully_mutable_grade(
@@ -219,7 +223,8 @@ tests_mutable_container_class_access
   - access_name is the spelling of that same restriction
   - the two shadowing members carry the standalone predicates' answers
 */
-bool tests_mutable_container_class_access()
+bool
+tests_mutable_container_class_access()
 {
     bool ok = true;
 
@@ -240,10 +245,9 @@ bool tests_mutable_container_class_access()
                            "key_const") == 0);
 
     // the two members agree by construction
-    D_MC_CHECK(std::strcmp(
-                   DMutableContainerClass<DMcMapIi>::access_name,
-                   access_restriction_name(
-                       DMutableContainerClass<DMcMapIi>::access)) == 0);
+    D_MC_CHECK(std::strcmp(DMutableContainerClass<DMcMapIi>::access_name,
+                           access_restriction_name(
+                               DMutableContainerClass<DMcMapIi>::access)) == 0);
 
     // the shadowing predicate members
     D_MC_CHECK(DMutableContainerClass<DMcSetInt>::constrains_element
@@ -275,7 +279,8 @@ tests_mutable_container_class_agreement
   - can_overwrite_element and is_element_mutable, which are two spellings of
     one capability, agree with each other
 */
-bool tests_mutable_container_class_agreement()
+bool
+tests_mutable_container_class_agreement()
 {
     bool ok = true;
 
@@ -342,9 +347,8 @@ bool tests_mutable_container_class_agreement()
     D_MC_CHECK(DMutableContainerClass<DMcMapIi>::access
                    == access_restriction_of<DMcMapIi>::value);
     D_MC_CHECK(std::strcmp(
-                   DMutableContainerClass<DMcSetInt>::access_name,
-                   access_restriction_name(
-                       access_restriction_of<DMcSetInt>::value)) == 0);
+        DMutableContainerClass<DMcSetInt>::access_name,
+        access_restriction_name(access_restriction_of<DMcSetInt>::value)) == 0);
 
     D_MC_CHECK(DMutableContainerClass<DMcSetInt>::constrains_element
                    == djinterp::constrains_element<DMcSetInt>::value);
@@ -377,7 +381,8 @@ tests_mutable_container_class_cv_ref_invariance
     reference forms
   - checked on carriers from three different cells of the model
 */
-bool tests_mutable_container_class_cv_ref_invariance()
+bool
+tests_mutable_container_class_cv_ref_invariance()
 {
     bool ok = true;
 
@@ -408,9 +413,8 @@ bool tests_mutable_container_class_cv_ref_invariance()
     // set: structural, element frozen
     D_MC_CHECK(DMutableContainerClass<const DMcSetInt&>::grade
                    == DMutableContainerClass<DMcSetInt>::grade);
-    D_MC_CHECK(
-        DMutableContainerClass<const DMcSetInt&>::constrains_element
-            == DMutableContainerClass<DMcSetInt>::constrains_element);
+    D_MC_CHECK(DMutableContainerClass<const DMcSetInt&>::constrains_element
+                   == DMutableContainerClass<DMcSetInt>::constrains_element);
     D_MC_CHECK(DMutableContainerClass<volatile DMcSetInt>::is_immutable
                    == DMutableContainerClass<DMcSetInt>::is_immutable);
 
@@ -431,7 +435,8 @@ tests_mutable_container_class_edge_types
   - the near-miss probes report no capability, so the snapshot does not
     manufacture one where the individual traits found none
 */
-bool tests_mutable_container_class_edge_types()
+bool
+tests_mutable_container_class_edge_types()
 {
     bool ok = true;
 

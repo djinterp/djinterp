@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -41,7 +41,8 @@ TABLE OF CONTENTS
 =================
 1.  THE TREE
     --------
-    1.  DArenaTree
+    1.  The container
+         1.  DArenaTree
 2.  ALIASES
     -------
     1.  Preset trees
@@ -76,8 +77,9 @@ NS_DJINTERP
 // 1.  THE TREE
 //==============================================================================
 
-// 1.1    DArenaTree
+// 1.1    The container
 //------------------------------------------------------------------------------
+// 1.1.1
 // DArenaTree
 //   class: a tree with one root, over a node arena whose every operation it
 // inherits. Payload is the data of a node, LinkPolicy its links (the full

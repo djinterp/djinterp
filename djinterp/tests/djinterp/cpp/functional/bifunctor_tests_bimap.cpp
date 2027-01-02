@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                bifunctor_tests_bimap.cpp
 *
-*   Section II.1 of the bifunctor.hpp suite: bimap, the one obligation, which
+*   Section 2.1 of the bifunctor.hpp suite: bimap, the one obligation, which
 * maps f : A -> C over the first parameter and g : B -> D over the second,
 * yielding F<C, D>.  Covers the both-sides mapping, the f-to-first / g-to-second
 * routing (shown with asymmetric functions), independent type changes on each
@@ -14,10 +14,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_bimap.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair
 // djinterp
 #include "bifunctor_tests.hpp"  // the suite's declarations
 
@@ -27,9 +31,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                bimap OVER std::pair                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// bimap OVER std::pair
+//==============================================================================
 
 /*
 tests_bimap_pair_both
@@ -37,12 +42,16 @@ tests_bimap_pair_both
   - both components are mapped: bimap((3,4), +1, *2) == (4, 8).
 */
 static
-bool tests_bimap_pair_both()
+bool
+tests_bimap_pair_both()
 {
-    const std::pair<int, int> r =
-        ::djinterp::bimap(std::pair<int, int>(3, 4), DIncInt(), DDblInt());
+    const std::pair<int, int> r = ::djinterp::bimap(std::pair<int, int>(3,
+                                                                        4),
+                                                    DIncInt(),
+                                                    DDblInt());
 
-    return (r == std::make_pair(4, 8));
+    return (r == std::make_pair(4,
+                                8));
 }
 
 /*
@@ -52,12 +61,16 @@ tests_bimap_pair_routing
     functions, bimap((10,10), *2, +1) == (20, 11).
 */
 static
-bool tests_bimap_pair_routing()
+bool
+tests_bimap_pair_routing()
 {
-    const std::pair<int, int> r =
-        ::djinterp::bimap(std::pair<int, int>(10, 10), DDblInt(), DIncInt());
+    const std::pair<int, int> r = ::djinterp::bimap(std::pair<int, int>(10,
+                                                                        10),
+                                                    DDblInt(),
+                                                    DIncInt());
 
-    return (r == std::make_pair(20, 11));
+    return (r == std::make_pair(20,
+                                11));
 }
 
 /*
@@ -67,10 +80,14 @@ tests_bimap_pair_type_change_both
     int->double) == ("2", 3.0).
 */
 static
-bool tests_bimap_pair_type_change_both()
+bool
+tests_bimap_pair_type_change_both()
 {
     const std::pair<std::string, double> r =
-        ::djinterp::bimap(std::pair<int, int>(2, 3), DShowInt(), DRealInt());
+        ::djinterp::bimap(std::pair<int, int>(2,
+                                              3),
+                          DShowInt(),
+                          DRealInt());
 
     return ( (r.first == "2") &&
              (r.second == 3.0) );
@@ -82,12 +99,16 @@ tests_bimap_pair_identity
   - mapping both sides with identity leaves the pair unchanged.
 */
 static
-bool tests_bimap_pair_identity()
+bool
+tests_bimap_pair_identity()
 {
-    const std::pair<int, int> r =
-        ::djinterp::bimap(std::pair<int, int>(3, 4), idf(), idf());
+    const std::pair<int, int> r = ::djinterp::bimap(std::pair<int, int>(3,
+                                                                        4),
+                                                    idf(),
+                                                    idf());
 
-    return (r == std::make_pair(3, 4));
+    return (r == std::make_pair(3,
+                                4));
 }
 
 /*
@@ -96,17 +117,25 @@ tests_bimap_pair_forwarding
   - bimap accepts a named lvalue bifunctor and an rvalue (temporary) one.
 */
 static
-bool tests_bimap_pair_forwarding()
+bool
+tests_bimap_pair_forwarding()
 {
-    std::pair<int, int> p(3, 4);
+    std::pair<int, int> p(3,
+                          4);
 
-    const std::pair<int, int> r_lvalue =
-        ::djinterp::bimap(p, DIncInt(), DDblInt());
+    const std::pair<int, int> r_lvalue = ::djinterp::bimap(p,
+                                                           DIncInt(),
+                                                           DDblInt());
     const std::pair<int, int> r_rvalue =
-        ::djinterp::bimap(std::pair<int, int>(3, 4), DIncInt(), DDblInt());
+        ::djinterp::bimap(std::pair<int, int>(3,
+                                              4),
+                          DIncInt(),
+                          DDblInt());
 
-    return ( (r_lvalue == std::make_pair(4, 8)) &&
-             (r_rvalue == std::make_pair(4, 8)) );
+    return ( (r_lvalue == std::make_pair(4,
+                                         8)) &&
+             (r_rvalue == std::make_pair(4,
+                                         8)) );
 }
 
 /*
@@ -116,16 +145,21 @@ tests_bimap_pair_result_type
     mapped (decayed) type.
 */
 static
-bool tests_bimap_pair_result_type()
+bool
+tests_bimap_pair_result_type()
 {
     return std::is_same<
-        decltype(::djinterp::bimap(std::pair<int, int>(1, 2), DShowInt(), DRealInt())),
+        decltype(::djinterp::bimap(std::pair<int, int>(1,
+                                                       2),
+                                   DShowInt(),
+                                   DRealInt())),
         std::pair<std::string, double> >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                bimap OVER DKvPair                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// bimap OVER DKvPair
+//==============================================================================
 
 /*
 tests_bimap_kv_both
@@ -134,10 +168,14 @@ tests_bimap_kv_both
     *2, +1) has key 6, value 5.
 */
 static
-bool tests_bimap_kv_both()
+bool
+tests_bimap_kv_both()
 {
     const ::djinterp::DKvPair<int, int> r =
-        ::djinterp::bimap(::djinterp::DKvPair<int, int>(3, 4), DDblInt(), DIncInt());
+        ::djinterp::bimap(::djinterp::DKvPair<int, int>(3,
+                                                        4),
+                          DDblInt(),
+                          DIncInt());
 
     return ( (r.key == 6) &&
              (r.value == 5) );
@@ -150,10 +188,14 @@ tests_bimap_kv_type_change
     key "1", value 2.0.
 */
 static
-bool tests_bimap_kv_type_change()
+bool
+tests_bimap_kv_type_change()
 {
     const ::djinterp::DKvPair<std::string, double> r =
-        ::djinterp::bimap(::djinterp::DKvPair<int, int>(1, 2), DShowInt(), DRealInt());
+        ::djinterp::bimap(::djinterp::DKvPair<int, int>(1,
+                                                        2),
+                          DShowInt(),
+                          DRealInt());
 
     return ( (r.key == "1") &&
              (r.value == 2.0) );
@@ -165,17 +207,21 @@ tests_bimap_kv_result_type
   - the result type of bimap over DKvPair is DKvPair<mapped_key, mapped_value>.
 */
 static
-bool tests_bimap_kv_result_type()
+bool
+tests_bimap_kv_result_type()
 {
     return std::is_same<
-        decltype(::djinterp::bimap(
-            ::djinterp::DKvPair<int, int>(1, 2), DShowInt(), DRealInt())),
+        decltype(::djinterp::bimap(::djinterp::DKvPair<int, int>(1,
+                                                                 2),
+                                   DShowInt(),
+                                   DRealInt())),
         ::djinterp::DKvPair<std::string, double> >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                bimap OVER THE CUSTOM two<A,B>                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// bimap OVER THE CUSTOM two<A,B>
+//==============================================================================
 
 /*
 tests_bimap_custom_both
@@ -184,12 +230,16 @@ tests_bimap_custom_both
     two(4, 8).
 */
 static
-bool tests_bimap_custom_both()
+bool
+tests_bimap_custom_both()
 {
-    const two<int, int> r =
-        ::djinterp::bimap(two<int, int>(3, 4), DIncInt(), DDblInt());
+    const two<int, int> r = ::djinterp::bimap(two<int, int>(3,
+                                                            4),
+                                              DIncInt(),
+                                              DDblInt());
 
-    return (r == two<int, int>(4, 8));
+    return (r == two<int, int>(4,
+                               8));
 }
 
 /*
@@ -198,24 +248,33 @@ tests_bimap_custom_type_change
   - each side of the custom bifunctor may change type independently.
 */
 static
-bool tests_bimap_custom_type_change()
+bool
+tests_bimap_custom_type_change()
 {
-    const two<std::string, double> r =
-        ::djinterp::bimap(two<int, int>(2, 3), DShowInt(), DRealInt());
+    const two<std::string, double> r = ::djinterp::bimap(two<int, int>(2,
+                                                                       3),
+                                                         DShowInt(),
+                                                         DRealInt());
 
     return ( (r.m_a == "2") &&
              (r.m_b == 3.0) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec bifunctor_bimap_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+bifunctor_bimap_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+bifunctor_bimap_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 bimap";
+    block.name       = "2.1 bimap";
     block.descriptor =
         "map both parameters: routing, type changes, identity, forwarding";
 

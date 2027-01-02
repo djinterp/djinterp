@@ -14,17 +14,22 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "consumer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
 
-namespace {
+namespace
+{
 
     // concrete consumer types produced by the factories, named here so
     // the trait macros can pass them as single template arguments.
@@ -46,9 +51,11 @@ namespace {
     D_TEST_STATIC(!is_consumer< free_sink_t, std::string >::value);
 
     // ---- consumer_result_t ------------------------------------------------
-    D_TEST_STATIC(std::is_same< consumer_result_t<discard_t, int>, void >::value);
+    D_TEST_STATIC(std::is_same< consumer_result_t<discard_t, int>,
+                                void >::value);
     D_TEST_STATIC(std::is_same< consumer_result_t<doubler, int>, int >::value);
-    D_TEST_STATIC(std::is_same< consumer_result_t<to_string_fn, int>, std::string >::value);
+    D_TEST_STATIC(std::is_same< consumer_result_t<to_string_fn, int>,
+                                std::string >::value);
 
     // ---- is_predicate -----------------------------------------------------
     // positive: bool-returning unary callables.
@@ -74,7 +81,8 @@ namespace {
     // ---- contramap_input_t ------------------------------------------------
     // the value type a mapped consumer forwards to its inner consumer.
     D_TEST_STATIC(std::is_same< contramap_input_t<doubler, int>, int >::value);
-    D_TEST_STATIC(std::is_same< contramap_input_t<to_string_fn, int>, std::string >::value);
+    D_TEST_STATIC(std::is_same< contramap_input_t<to_string_fn, int>,
+                                std::string >::value);
 
     // ---- is_boxable -------------------------------------------------------
     // positive: a discard helper and a function pointer both convert to
@@ -86,22 +94,22 @@ namespace {
 
     // ---- variable-template `_v` aliases (C++14+) -------------------------
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_consumer_v<discard_t, int>,
-                  "is_consumer_v should agree with is_consumer");
-    static_assert(!is_consumer_v<doubler, int>,
-                  "is_consumer_v negative case");
-    static_assert(is_predicate_v<is_even, int>,
-                  "is_predicate_v positive case");
-    static_assert(!is_predicate_v<void_returning, int>,
-                  "is_predicate_v negative case");
-    static_assert(is_transformer_v<to_string_fn, int>,
-                  "is_transformer_v positive case");
-    static_assert(!is_transformer_v<void_returning, int>,
-                  "is_transformer_v negative case");
-    static_assert(is_boxable_v<free_sink_t, int>,
-                  "is_boxable_v positive case");
-    static_assert(!is_boxable_v<not_callable, int>,
-                  "is_boxable_v negative case");
+    D_STATIC_ASSERT((is_consumer_v<discard_t, int>),
+                    "is_consumer_v should agree with is_consumer");
+    D_STATIC_ASSERT((!is_consumer_v<doubler, int>),
+                    "is_consumer_v negative case");
+    D_STATIC_ASSERT((is_predicate_v<is_even, int>),
+                    "is_predicate_v positive case");
+    D_STATIC_ASSERT((!is_predicate_v<void_returning, int>),
+                    "is_predicate_v negative case");
+    D_STATIC_ASSERT((is_transformer_v<to_string_fn, int>),
+                    "is_transformer_v positive case");
+    D_STATIC_ASSERT((!is_transformer_v<void_returning, int>),
+                    "is_transformer_v negative case");
+    D_STATIC_ASSERT((is_boxable_v<free_sink_t, int>),
+                    "is_boxable_v positive case");
+    D_STATIC_ASSERT((!is_boxable_v<not_callable, int>),
+                    "is_boxable_v negative case");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
     // ---- concept mirrors (C++20) -----------------------------------------
@@ -137,22 +145,24 @@ consumer_tests_traits
   assertion below is the runtime roll-up.  If this translation unit
   compiled, every compile-time property held.
 */
-bool consumer_tests_traits()
+bool
+consumer_tests_traits()
 {
     bool verdict = true;
 
     DUnitTestTally tally;
 
-    run_unit_test(verdict,
+    run_unit_test(
+        verdict,
         tally,
         "consumer traits + concepts (compile-time suite)",
         [&]()
         {
             record_assertion(verdict,
-                true,
-                "Section 0 predicate traits and concepts compiled",
-                "all static_assert checks held",
-                nullptr);
+                             true,
+                             "Section 0 predicate traits and concepts compiled",
+                             "all static_assert checks held",
+                             nullptr);
         });
 
     return verdict;

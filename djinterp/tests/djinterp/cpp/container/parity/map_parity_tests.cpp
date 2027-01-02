@@ -16,27 +16,28 @@
 * path:      /tests/djinterp/cpp/container/parity/map_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <algorithm>  // std::sort
-#include <cstddef>    // std::size_t
-#include <cstdio>     // std::printf, std::snprintf
-#include <cstdlib>    // std::free
-#include <map>        // std::map
-#include <random>     // std::mt19937
-#include <string>     // std::string
+#include <algorithm>    // std::sort
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf, std::snprintf
+#include <map>          // std::map
+#include <random>       // std::mt19937
+#include <string>       // std::string
 #include <type_traits>  // std::is_same
-#include <utility>    // std::pair
-#include <vector>     // std::vector
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"
-#include "../../../../../inc/djinterp/c/container/registry/registry.h"
-#include "../../../../../inc/djinterp/cpp/container/map/enum_map.hpp"
-#include "../../../../../inc/djinterp/cpp/container/registry/registry.hpp"
+#include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // dj_min_enum_map
+#include "../../../../../inc/djinterp/c/container/registry/registry.h"  // dj_registry
+#include "../../../../../inc/djinterp/cpp/container/map/enum_map.hpp"  // DEnumMap
+#include "../../../../../inc/djinterp/cpp/container/registry/registry.hpp"  // DRegistry
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint8_t
 
 
 NS_DJINTERP
@@ -99,7 +100,8 @@ namespace
 
         if (std::is_same<Map, flat_map>::value)
         {
-            std::sort(out.begin(), out.end());
+            std::sort(out.begin(),
+                      out.end());
         }
 
         return out;
@@ -119,15 +121,16 @@ namespace
     {
         bool case_sensitive;
 
+        // lowered
+        //   method: the text with its ASCII capitals made small.
         static
-        std::string
-        lowered(
+        std::string lowered(
             std::string _text
         )
         {
             for (char& letter : _text)
             {
-                if ( (letter >= 'A')  &&
+                if ( (letter >= 'A') &&
                      (letter <= 'Z') )
                 {
                     letter = static_cast<char>(letter - 'A' + 'a');
@@ -137,8 +140,9 @@ namespace
             return _text;
         }
 
-        bool
-        operator()(
+        // operator()
+        //   method: the order the C face is given, case counted or not.
+        bool operator()(
             const std::string& _a,
             const std::string& _b
         ) const
@@ -163,9 +167,10 @@ namespace
         {
             for (int i = 0; i < 24; ++i)
             {
-                char text[16];
+                char text[16];  // filled before it is read
 
-                std::snprintf(text, sizeof(text),
+                std::snprintf(text,
+                              sizeof(text),
                               ((i % 3) == 2) ? "KEY%d" : "key%d",
                               ((i % 3) == 2) ? (i - 1) : i);
                 out.push_back(text);
@@ -181,12 +186,12 @@ namespace
     // not, what differs is printed.
     bool
     same_records(
-        const struct dj_registry*                      _c,
-        const records&                                 _cpp,
+        const struct dj_registry*                        _c,
+        const records&                                   _cpp,
         const std::map<std::string, std::string, DLess>& _aliases,
-        const char*                                    _after,
-        unsigned                                       _seed,
-        unsigned                                       _step
+        const char*                                      _after,
+        unsigned                                         _seed,
+        unsigned                                         _step
     )
     {
         const char* what = D_NULLPTR;
@@ -200,20 +205,25 @@ namespace
             what = "the number of aliases";
         }
 
-        for (std::size_t i = 0; (!what) && (i < names().size()); ++i)
+        for (std::size_t i = 0;
+             ( (!what) &&
+               (i < names().size()) );
+             ++i)
         {
             const std::string& name  = names()[i];
             const auto         alias = _aliases.find(name);
-            const int* const   value = _cpp.try_get(
-                (alias == _aliases.end()) ? name : alias->second);
+            const int* const   value =
+                _cpp.try_get((alias == _aliases.end()) ? name : alias->second);
             void*              found = D_NULLPTR;
             const bool         has   =
-                (d_container_code(d_registry_get(_c, name.c_str(), &found)) ==
+                (d_container_code(d_registry_get(_c,
+                                                 name.c_str(),
+                                                 &found)) ==
                  D_CONTAINER_STATUS_OK);
 
-            if ( (has != (value != D_NULLPTR))  ||
-                 (has != (d_container_code(
-                              d_registry_contains(_c, name.c_str())) ==
+            if ( (has != (value != D_NULLPTR)) ||
+                 (has != (d_container_code(d_registry_contains(_c,
+                                                               name.c_str())) ==
                           D_CONTAINER_STATUS_OK)) )
             {
                 what = "whether a name is there";
@@ -233,7 +243,9 @@ namespace
         {
             void* at = D_NULLPTR;
 
-            d_registry_at(_c, i, &at);
+            d_registry_at(_c,
+                          i,
+                          &at);
             c_keys.push_back(static_cast<const row*>(at)->key);
         }
 
@@ -242,9 +254,12 @@ namespace
             cpp_keys.push_back(record.key);
         }
 
-        std::sort(c_keys.begin(), c_keys.end(), _aliases.key_comp());
+        std::sort(c_keys.begin(),
+                  c_keys.end(),
+                  _aliases.key_comp());
 
-        if ( (!what) && (c_keys != cpp_keys) )
+        if ( (!what) &&
+             (c_keys != cpp_keys) )
         {
             what = "the keys";
         }
@@ -252,7 +267,10 @@ namespace
         if (what)
         {
             std::printf("  seed %u, step %u, after %s: %s differ\n",
-                        _seed, _step, _after, what);
+                        _seed,
+                        _step,
+                        _after,
+                        what);
         }
 
         return (what == D_NULLPTR);
@@ -277,8 +295,8 @@ namespace
         bool                                      frozen = false;
         bool                                      ok     = true;
 
-        if (d_container_code(
-                d_registry_new(sizeof(row), &c)) != D_CONTAINER_STATUS_OK)
+        if (d_container_code(d_registry_new(sizeof(row),
+                                            &c)) != D_CONTAINER_STATUS_OK)
         {
             return false;
         }
@@ -286,7 +304,7 @@ namespace
         if (!_case_sensitive)
         {
             c->flags = static_cast<uint8_t>(
-                c->flags | D_REGISTRY_FLAG_CASE_INSENSITIVE);
+                           c->flags | D_REGISTRY_FLAG_CASE_INSENSITIVE);
         }
 
         // canonical
@@ -306,8 +324,10 @@ namespace
 
             while (at != aliases.end())
             {
-                const bool its = ( (!less(at->second, _key)) &&
-                                   (!less(_key, at->second)) );
+                const bool its = ( (!less(at->second,
+                                          _key)) &&
+                                   (!less(_key,
+                                          at->second)) );
 
                 if (its)
                 {
@@ -320,7 +340,10 @@ namespace
             }
         };
 
-        for (unsigned step = 0; (ok) && (step < 220u); ++step)
+        for (unsigned step = 0;
+             ( (ok) &&
+               (step < 220u) );
+             ++step)
         {
             const std::string& name  = names()[random() % names().size()];
             const std::string& other = names()[random() % names().size()];
@@ -336,7 +359,8 @@ namespace
             {
                 case 0: case 1: case 2: case 3: case 4:
                     after    = "add";
-                    status   = d_container_code(d_registry_add(c, &given));
+                    status   = d_container_code(d_registry_add(c,
+                                                               &given));
                     expected = (frozen) ? D_CONTAINER_STATUS_FROZEN
                                         : ((taken)
                                                ? D_CONTAINER_STATUS_DUPLICATE
@@ -344,27 +368,33 @@ namespace
 
                     if (expected == D_CONTAINER_STATUS_OK)
                     {
-                        cpp.insert(name, value);
+                        cpp.insert(name,
+                                   value);
                     }
+
                     break;
                 case 5:
                     after    = "set";
-                    status   = d_container_code(
-                                   d_registry_set(c, name.c_str(), &given));
+                    status   = d_container_code(d_registry_set(c,
+                                                               name.c_str(),
+                                                               &given));
                     expected = (frozen) ? D_CONTAINER_STATUS_FROZEN
                                         : ((taken) ? D_CONTAINER_STATUS_OK
                                                    : D_CONTAINER_STATUS_NO);
 
                     if (expected == D_CONTAINER_STATUS_OK)
                     {
-                        cpp.set(canonical(name), value);
+                        cpp.set(canonical(name),
+                                value);
                     }
+
                     break;
                 case 6: case 7:
                     // a name that isn't there is told of first, frozen or not
                     after    = "remove";
-                    status   = d_container_code(
-                                   d_registry_remove(c, name.c_str()));
+                    status   =
+                        d_container_code(d_registry_remove(c,
+                                                           name.c_str()));
                     expected = (!taken) ? D_CONTAINER_STATUS_NO
                                         : ((frozen) ? D_CONTAINER_STATUS_FROZEN
                                                     : D_CONTAINER_STATUS_OK);
@@ -376,6 +406,7 @@ namespace
                         cpp.erase(key);
                         forget(key);
                     }
+
                     break;
                 case 8: case 9: case 10:
                 {
@@ -383,9 +414,10 @@ namespace
                                        (aliases.count(other) != 0u) );
 
                     after    = "add_alias";
-                    status   = d_container_code(
-                                   d_registry_add_alias(
-                                       c, other.c_str(), name.c_str()));
+                    status   =
+                        d_container_code(d_registry_add_alias(c,
+                                                              other.c_str(),
+                                                              name.c_str()));
                     expected = (frozen)
                                    ? D_CONTAINER_STATUS_FROZEN
                                    : ((!has) ? D_CONTAINER_STATUS_NO
@@ -397,12 +429,14 @@ namespace
                     {
                         aliases[name] = canonical(other);
                     }
+
                     break;
                 }
                 case 11:
                     after    = "remove_alias";
-                    status   = d_container_code(
-                                   d_registry_remove_alias(c, name.c_str()));
+                    status   =
+                        d_container_code(d_registry_remove_alias(c,
+                                                                 name.c_str()));
                     expected = (frozen)
                                    ? D_CONTAINER_STATUS_FROZEN
                                    : ((!taken)
@@ -415,6 +449,7 @@ namespace
                     {
                         aliases.erase(name);
                     }
+
                     break;
                 case 12:
                 {
@@ -426,12 +461,13 @@ namespace
 
                     after  = (all) ? "a batch, all or nothing"
                                    : "a batch, one at a time";
-                    status = d_container_code(
-                                 d_registry_add_rows_with(
-                                     c, batch, 2u,
-                                     (all) ? D_CONTAINER_BATCH_ATOMIC
-                                           : D_CONTAINER_BATCH_PARTIAL,
-                                     &added));
+                    status = d_container_code(d_registry_add_rows_with(
+                        c,
+                        batch,
+                        2u,
+                        (all) ? D_CONTAINER_BATCH_ATOMIC
+                              : D_CONTAINER_BATCH_PARTIAL,
+                        &added));
 
                     // the rows go in until one is there already
                     while ( (!frozen)                           &&
@@ -439,7 +475,8 @@ namespace
                             (!tried.contains(batch[good].key))  &&
                             (aliases.count(batch[good].key) == 0u) )
                     {
-                        tried.insert(std::string(batch[good].key), value);
+                        tried.insert(std::string(batch[good].key),
+                                     value);
                         ++good;
                     }
 
@@ -448,7 +485,8 @@ namespace
                                                ? D_CONTAINER_STATUS_OK
                                                : D_CONTAINER_STATUS_DUPLICATE);
 
-                    if ( (all) && (good != 2u) )
+                    if ( (all) &&
+                         (good != 2u) )
                     {
                         good = 0u;
                     }
@@ -461,11 +499,14 @@ namespace
                     {
                         std::printf("  seed %u, step %u: %s added %lu rows, "
                                     "not %lu\n",
-                                    _seed, step, after,
+                                    _seed,
+                                    step,
+                                    after,
                                     static_cast<unsigned long>(added),
                                     static_cast<unsigned long>(good));
                         ok = false;
                     }
+
                     break;
                 }
                 case 13:
@@ -474,7 +515,8 @@ namespace
 
                     // frozen if the first was
                     after  = "a copy";
-                    status = d_container_code(d_registry_new_copy(c, &copy));
+                    status = d_container_code(d_registry_new_copy(c,
+                                                                  &copy));
                     d_registry_free(c);
                     c = copy;
                     break;
@@ -493,6 +535,7 @@ namespace
                         d_registry_freeze(c);
                         frozen = true;
                     }
+
                     break;
                 default:
                     if ((random() % 8u) == 0u)
@@ -522,17 +565,27 @@ namespace
                         d_registry_sort_lookup(c);
                         d_registry_shrink_to_fit(c);
                     }
+
                     break;
             }
 
             if (status != expected)
             {
                 std::printf("  seed %u, step %u: %s gave %d, not %d\n",
-                            _seed, step, after, status, expected);
+                            _seed,
+                            step,
+                            after,
+                            status,
+                            expected);
                 ok = false;
             }
 
-            ok = same_records(c, cpp, aliases, after, _seed, step) && ok;
+            ok = same_records(c,
+                              cpp,
+                              aliases,
+                              after,
+                              _seed,
+                              step) && ok;
         }
 
         d_registry_free(c);
@@ -559,7 +612,10 @@ namespace
             return false;
         }
 
-        for (unsigned step = 0; (ok) && (step < 200u); ++step)
+        for (unsigned step = 0;
+             ( (ok) &&
+               (step < 200u) );
+             ++step)
         {
             const int     key   = static_cast<int>(random() % COLOURS);
             const DColour cpp_k = static_cast<DColour>(key);
@@ -571,14 +627,18 @@ namespace
                 case 0: case 1: case 2:
                     after = "put";
                     ok    = (d_container_code(
-                                 d_min_enum_map_put(c, key, &VALUES[value])) ==
+                                 d_min_enum_map_put(c,
+                                                    key,
+                                                    &VALUES[value])) ==
                              D_CONTAINER_STATUS_OK);
-                    cpp.insert_or_assign(cpp_k, value);
+                    cpp.insert_or_assign(cpp_k,
+                                         value);
                     break;
                 case 3: case 4:
                 {
                     const bool had = (d_container_code(
-                                          d_min_enum_map_remove(c, key)) ==
+                                          d_min_enum_map_remove(c,
+                                                                key)) ==
                                       D_CONTAINER_STATUS_OK);
 
                     after = "remove";
@@ -599,7 +659,9 @@ namespace
                         const int k = static_cast<int>(random() % COLOURS);
                         const int v = static_cast<int>(random() % 64u);
 
-                        d_min_enum_map_put(other, k, &VALUES[v]);
+                        d_min_enum_map_put(other,
+                                           k,
+                                           &VALUES[v]);
                     }
 
                     for (const auto& entry : c_pairs(other))
@@ -608,7 +670,8 @@ namespace
 
                         if (overwrite)
                         {
-                            cpp.insert_or_assign(k, entry.second);
+                            cpp.insert_or_assign(k,
+                                                 entry.second);
                         }
                         else if (!cpp.contains(k))
                         {
@@ -616,8 +679,9 @@ namespace
                         }
                     }
 
-                    ok = (d_container_code(
-                              d_min_enum_map_merge(c, other, overwrite)) ==
+                    ok = (d_container_code(d_min_enum_map_merge(c,
+                                                                other,
+                                                                overwrite)) ==
                           D_CONTAINER_STATUS_OK);
                     d_min_enum_map_free(other);
                     break;
@@ -627,8 +691,8 @@ namespace
                     struct dj_min_enum_map* copy = D_NULLPTR;
 
                     after = "a copy";
-                    ok    = (d_container_code(
-                                 d_min_enum_map_new_copy(c, &copy)) ==
+                    ok    = (d_container_code(d_min_enum_map_new_copy(c,
+                                                                      &copy)) ==
                              D_CONTAINER_STATUS_OK);
                     d_min_enum_map_free(c);
                     c = copy;
@@ -641,40 +705,48 @@ namespace
                         d_min_enum_map_clear(c);
                         cpp.clear();
                     }
+
                     break;
             }
 
             if (!ok)
             {
                 std::printf("  seed %u, step %u: %s answered otherwise\n",
-                            _seed, step, after);
+                            _seed,
+                            step,
+                            after);
                 break;
             }
 
             // the same keys, in the same order, with the same values
-            ok = ( (c_pairs(c) == cpp_pairs(cpp))  &&
+            ok = ( (c_pairs(c) == cpp_pairs(cpp)) &&
                    (d_min_enum_map_count(c) == cpp.size()) );
 
             for (int k = 0; k < COLOURS; ++k)
             {
                 void*      found = D_NULLPTR;
                 const bool has   = (d_container_code(
-                                        d_min_enum_map_get(c, k, &found)) ==
+                                        d_min_enum_map_get(c,
+                                                           k,
+                                                           &found)) ==
                                     D_CONTAINER_STATUS_OK);
                 const auto at    = cpp.find(static_cast<DColour>(k));
 
-                ok = (ok)                              &&
-                     (has == (at != cpp.cend()))       &&
-                     (has == (d_container_code(d_min_enum_map_contains(c, k)) ==
-                              D_CONTAINER_STATUS_OK))  &&
-                     ( (!has) ||
-                       (*static_cast<const int*>(found) == at->second) );
+                ok = ( (ok)                              &&
+                       (has == (at != cpp.cend()))       &&
+                       (has == (d_container_code(d_min_enum_map_contains(c,
+                                                                         k)) ==
+                                D_CONTAINER_STATUS_OK))  &&
+                       ( (!has) ||
+                         (*static_cast<const int*>(found) == at->second) ) );
             }
 
             if (!ok)
             {
                 std::printf("  seed %u, step %u: the maps differ after %s\n",
-                            _seed, step, after);
+                            _seed,
+                            step,
+                            after);
             }
         }
 
@@ -737,8 +809,10 @@ tests_map_parity_registry()
 {
     for (unsigned seed = 1; seed <= 80u; ++seed)
     {
-        D_TEST_REQUIRE(registry_script(seed, true));
-        D_TEST_REQUIRE(registry_script(seed, false));
+        D_TEST_REQUIRE(registry_script(seed,
+                                       true));
+        D_TEST_REQUIRE(registry_script(seed,
+                                       false));
     }
 
     return true;
@@ -747,6 +821,11 @@ tests_map_parity_registry()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,
@@ -774,11 +853,13 @@ main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
+          D_NULLPTR,
           D_NULLPTR },
         { "registry",
           "a dj_registry and a DRegistry, step by step",
           REGISTRIES,
           sizeof(REGISTRIES) / sizeof(REGISTRIES[0]),
+          D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
@@ -790,6 +871,7 @@ main(
         "C's enum map and registry against C++'s",
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
+        D_NULLPTR,
         D_NULLPTR,
         D_NULLPTR
     };

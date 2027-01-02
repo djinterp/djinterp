@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/dio_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DIO_TESTS_H
@@ -72,6 +72,8 @@ bool d_tests_dio_sscanf_s_size_type(void);
 bool d_tests_dio_sscanf_s_constraints(void);
 
 bool d_tests_dio_fscanf_s_stream(void);
+
+bool d_tests_dio_scanf_s_short_char(void);
 
 // 1.2    Formatting onto the heap
 //------------------------------------------------------------------------------
@@ -135,7 +137,10 @@ static const struct dj_test_case_spec d_tests_dio_scanf_rows[] =
       d_tests_dio_sscanf_s_constraints },
     { "d_tests_dio_fscanf_s_stream",
       "the stream form caps a field at its buffer as the string form does",
-      d_tests_dio_fscanf_s_stream }
+      d_tests_dio_fscanf_s_stream },
+    { "d_tests_dio_scanf_s_short_char",
+      "a %c that the input ends before is an input failure, wide or not",
+      d_tests_dio_scanf_s_short_char }
 };
 
 // dj_internal_tests_dio_heap_rows

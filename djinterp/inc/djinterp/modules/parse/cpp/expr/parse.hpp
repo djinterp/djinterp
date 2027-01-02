@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/parse.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -525,8 +525,8 @@ make_source(
 // result; with one, they go there and the result holds no copies.
 inline DResult
 parse(
-    const DSignature&             _signature,
-    ::dj_parse_expr_source&       _source,
+    const DSignature&              _signature,
+    ::dj_parse_expr_source&        _source,
     const ::dj_parse_expr_options* _options = NULL,
     ::dj_parse_diag_sink*          _sink    = NULL
 )
@@ -584,11 +584,11 @@ parse(
 //   function: parses tokens in a vector.
 inline DResult
 parse(
-    const DSignature&                          _signature,
+    const DSignature&                           _signature,
     const std::vector< ::dj_parse_expr_token >& _tokens,
-    re_std::uint32_t                           _end,
-    const ::dj_parse_expr_options*             _options = NULL,
-    ::dj_parse_diag_sink*                      _sink    = NULL
+    re_std::uint32_t                            _end,
+    const ::dj_parse_expr_options*              _options = NULL,
+    ::dj_parse_diag_sink*                       _sink    = NULL
 )
 {
     return parse(_signature,

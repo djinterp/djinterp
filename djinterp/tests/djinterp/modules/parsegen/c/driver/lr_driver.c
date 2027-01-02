@@ -87,7 +87,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/driver/lr_driver.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
@@ -388,12 +388,17 @@ int lr_driver_is_conflict(
         return 0;
     }
 
-    return ( (_diag->code == (uint16_t)D_PARSEGEN_DIAG_FAMILY_CONFLICT)       ||
-             (_diag->code == (uint16_t)D_PARSEGEN_DIAG_FAMILY_TABLE_CONFLICT) ||
-             (_diag->code == (uint16_t)D_PARSEGEN_DIAG_FAMILY_DECLARED)       ||
-             (_diag->code == (uint16_t)D_PARSEGEN_DIAG_FAMILY_EXAMPLE) )
-           ? 1
-           : 0;
+    // the codes a build has for a conflict
+    switch (_diag->code)
+    {
+        case D_PARSEGEN_DIAG_FAMILY_CONFLICT:
+        case D_PARSEGEN_DIAG_FAMILY_TABLE_CONFLICT:
+        case D_PARSEGEN_DIAG_FAMILY_DECLARED:
+        case D_PARSEGEN_DIAG_FAMILY_EXAMPLE:
+            return 1;
+        default:
+            return 0;
+    }
 }
 
 /**
@@ -1023,7 +1028,7 @@ void lr_driver_kind_text(
     struct dj_arena*                _scratch
 )
 {
-    const struct dj_parsegen_tables* const t = _kind->tables;
+    const struct dj_parsegen_tables* const t   = _kind->tables;
     uint32_t                               own = 0u;
 
     for (uint32_t c = 0u; c < t->conflict_count; c++)

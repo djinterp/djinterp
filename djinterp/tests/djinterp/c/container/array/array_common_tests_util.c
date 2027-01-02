@@ -27,9 +27,12 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests_util.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stdio.h>   // printf
+#include <stdlib.h>  // free, malloc
 // djinterp
 #include "./array_common_tests.h"  // d_tests_array_common_alloc
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -71,11 +74,11 @@ d_tests_array_common_alloc(
     (void)d_array_common_alloc(sizeof(int),
                                &result);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "allocates memory for valid element size (int)",
-                       (result != NULL),
-                       "failed with valid element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "allocates memory for valid element size (int)",
+                         (result != NULL),
+                         "failed with valid element size");
 
     // cleanup
     if (result)
@@ -103,11 +106,11 @@ d_tests_array_common_alloc(
     (void)d_array_common_alloc(sizeof(double),
                                &result);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "allocates memory for larger element size (double)",
-                       (result != NULL),
-                       "failed with double element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "allocates memory for larger element size (double)",
+                         (result != NULL),
+                         "failed with double element size");
 
     // cleanup
     if (result)
@@ -123,11 +126,11 @@ d_tests_array_common_alloc(
     (void)d_array_common_alloc(D_TEST_AC_STRUCT_SIZE,
                                &result);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "allocates memory for struct-sized elements",
-                       (result != NULL),
-                       "failed with struct size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "allocates memory for struct-sized elements",
+                         (result != NULL),
+                         "failed with struct size");
 
     // cleanup
     if (result)
@@ -285,11 +288,11 @@ d_tests_array_common_append_element(
                                                               &value));
 
         value = 300;
-        result &= d_container_ok(d_array_common_append_element(
-                                     (void**)&elements,
-                                     &count,
-                                     sizeof(int),
-                                     &value));
+        result &=
+            d_container_ok(d_array_common_append_element((void**)&elements,
+                                                         &count,
+                                                         sizeof(int),
+                                                         &value));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles multiple appends correctly",
@@ -355,12 +358,12 @@ d_internal_tests_array_common_append_elements_part1(
         elements[2] = 3;
         count       = 3;
 
-        result = d_container_ok(d_array_common_append_elements(
-                                    (void**)&elements,
-                                    &count,
-                                    sizeof(int),
-                                    values,
-                                    3));
+        result =
+            d_container_ok(d_array_common_append_elements((void**)&elements,
+                                                          &count,
+                                                          sizeof(int),
+                                                          values,
+                                                          3));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "appends multiple elements correctly",
@@ -389,19 +392,19 @@ d_internal_tests_array_common_append_elements_part1(
         elements[2] = 3;
         count       = 3;
 
-        result = d_container_ok(d_array_common_append_elements(
-                                    (void**)&elements,
-                                    &count,
-                                    sizeof(int),
-                                    values,
-                                    0));
+        result =
+            d_container_ok(d_array_common_append_elements((void**)&elements,
+                                                          &count,
+                                                          sizeof(int),
+                                                          values,
+                                                          0));
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "handles zero count correctly (returns true)",
-                           ( (result == true) &&
-                             (count == 3) ),
-                           "failed with zero count");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "handles zero count correctly (returns true)",
+                             ( (result == true) &&
+                               (count == 3) ),
+                             "failed with zero count");
 
         // cleanup
         free(elements);
@@ -459,12 +462,12 @@ d_internal_tests_array_common_append_elements_part2(
     if (elements)
     {
         count  = 3;
-        bool result = d_container_ok(d_array_common_append_elements(
-                                         (void**)&elements,
-                                         &count,
-                                         sizeof(int),
-                                         NULL,
-                                         3));
+        bool result =
+            d_container_ok(d_array_common_append_elements((void**)&elements,
+                                                          &count,
+                                                          sizeof(int),
+                                                          NULL,
+                                                          3));
 
         test_result &= D_TEST_CHECK_MSG(_suite,
                                         "handles NULL value correctly",
@@ -565,11 +568,11 @@ d_tests_array_common_calc_capacity(
     //=========================================================================
     result = d_array_common_calc_capacity(16);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "returns exact value for power of 2 request",
-                       (result == 16),
-                       "failed with power of 2 request");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "returns exact value for power of 2 request",
+                         (result == 16),
+                         "failed with power of 2 request");
 
     //=========================================================================
     // test 4: Calculate capacity for size just over power of 2 (17)
@@ -577,11 +580,11 @@ d_tests_array_common_calc_capacity(
     //=========================================================================
     result = d_array_common_calc_capacity(17);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "returns next power of 2 for size just over",
-                       (result == 32),
-                       "failed for size just over power of 2");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "returns next power of 2 for size just over",
+                         (result == 32),
+                         "failed for size just over power of 2");
 
     //=========================================================================
     // test 5: Calculate capacity for 1
@@ -599,12 +602,12 @@ d_tests_array_common_calc_capacity(
     //=========================================================================
     result = d_array_common_calc_capacity(100);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "maintains power-of-2 property for larger requests",
-                       ( (result >= 100) &&
-                         ((result & (result - 1)) == 0) ),
-                       "failed power-of-2 property check");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "maintains power-of-2 property for larger requests",
+                         ( (result >= 100) &&
+                           ((result & (result - 1)) == 0) ),
+                         "failed power-of-2 property check");
 
     return test_result;
 }
@@ -649,12 +652,12 @@ d_tests_array_common_contains(
     //=========================================================================
     int search_val = 30;
 
-    bool result = d_container_yes(d_array_common_contains(
-                                      elements,
-                                      5,
-                                      sizeof(int),
-                                      &search_val,
-                                      d_test_int_comparator));
+    bool result =
+        d_container_yes(d_array_common_contains(elements,
+                                                5,
+                                                sizeof(int),
+                                                &search_val,
+                                                d_test_int_comparator));
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "returns true for existing element",
@@ -898,11 +901,11 @@ d_tests_array_common_find(
                          ? (ssize_t)at
                          : -1;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "returns correct index for existing element",
-                       (result == 2),
-                       "returned wrong index");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "returns correct index for existing element",
+                         (result == 2),
+                         "returned wrong index");
 
     //=========================================================================
     // test 2: Not find non-existent element
@@ -1055,13 +1058,13 @@ d_tests_array_common_find_closest(
 
     size_t at = 0;
 
-    ssize_t result = d_container_yes(d_array_common_find_closest(
-                                         elements,
-                                         5,
-                                         sizeof(int),
-                                         &exact,
-                                         d_test_int_comparator,
-                                         &at))
+    ssize_t result = d_container_yes(
+                         d_array_common_find_closest(elements,
+                                                     5,
+                                                     sizeof(int),
+                                                     &exact,
+                                                     d_test_int_comparator,
+                                                     &at))
                          ? (ssize_t)at
                          : -1;
 

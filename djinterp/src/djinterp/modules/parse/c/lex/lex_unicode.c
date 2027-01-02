@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_unicode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // corresponding header
 // std
@@ -226,9 +226,10 @@ d_lex_unicode_nfc_check(
     return D_LEX_NFC_YES;
 }
 
-// D_INTERNAL_S_BASE and the rest
-//   constant: Hangul syllables are composed and decomposed arithmetically,
-// UAX #15 section 3.12, and appear in no table.
+// D_INTERNAL_S_BASE
+//   constant: the first Hangul syllable, U+AC00. Hangul syllables are
+// composed and decomposed arithmetically, UAX #15 section 3.12, and appear in
+// no table.
 #define D_INTERNAL_S_BASE   0xAC00u
 // D_INTERNAL_L_BASE
 //   constant: the first Hangul leading consonant, U+1100.

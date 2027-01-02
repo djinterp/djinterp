@@ -25,7 +25,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSEGEN_LR_INTERNAL_H
@@ -327,6 +327,48 @@ d_parsegen_lr_internal_kernel_find(
 );
 
 /**
+ * @brief Turns a list of (from, to) pairs into CSR form over a node count, each
+ *        node's targets in the order its pairs stand in.
+ *
+ * @note Pairs made target by target come out as sorting them whole would leave
+ *       them: by node, then by target.
+ *
+ * @param[in,out] _build  the generation.
+ * @param[in]     _pairs  the pairs, packed from << 32 | to, each `from` below
+ *                        _nodes.
+ * @param[in]     _nodes  how many nodes.
+ * @param[out]    _index  receives the index, _nodes + 1 entries.
+ * @param[out]    _edges  receives the targets.
+ * @return 0 on success; -1 when the arena refused.
+ */
+int
+d_parsegen_lr_internal_csr(
+    struct dj_parsegen_lr_build*     _build,
+    const struct dj_parsegen_lr_vec* _pairs,
+    uint32_t                         _nodes,
+    uint32_t**                       _index,
+    uint32_t**                       _edges
+);
+
+/**
+ * @brief Orders lookback entries by state, then by item, equals staying as they
+ *        stand: entries made goto by goto end ordered by state, item and goto.
+ *
+ * @param[in,out] _build     the generation; what the order takes of its scratch
+ *                           is given back where the arena has marks.
+ * @param[in,out] _lookback  the entries, each state below _states and each item
+ *                           below the grammar's item count.
+ * @param[in]     _states    how many states the automaton has.
+ * @return 0 on success; -1 when the arena refused.
+ */
+int
+d_parsegen_lr_internal_lookback_sort(
+    struct dj_parsegen_lr_build*     _build,
+    const struct dj_parsegen_lr_vec* _lookback,
+    uint32_t                         _states
+);
+
+/**
  * @brief DeRemer and Pennello's digraph: makes each node's set the union of its
  *        own and every set reachable from it.
  *
@@ -397,6 +439,24 @@ d_parsegen_lr_internal_lookahead(
     uint32_t                          _state,
     uint32_t                          _item,
     struct dj_parsegen_termset*       _out
+);
+
+/**
+ * @brief Whether a terminal is in an item's LALR(1) lookahead in a state
+ *        (d_parsegen_lr_internal_lookahead), without making the set.
+ *
+ * @param[in] _lalr   the lookaheads.
+ * @param[in] _state  the state.
+ * @param[in] _item   the item.
+ * @param[in] _token  the terminal.
+ * @return 1 if it is; 0 otherwise.
+ */
+int
+d_parsegen_lr_internal_lookahead_has(
+    const struct dj_parsegen_lr_lalr* _lalr,
+    uint32_t                          _state,
+    uint32_t                          _item,
+    uint32_t                          _token
 );
 
 // review

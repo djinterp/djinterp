@@ -6,8 +6,15 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_mutation.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <array>    // std::array
+#include <cstddef>  // std::size_t
+#include <deque>    // std::deque
+#include <list>     // std::list
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "read_write_container_tests.hpp"  // the suite's declarations
 
@@ -24,7 +31,8 @@ tests_read_write_push_back_appends
   - the earlier elements keep their values and order
   - it works on every container that offers it
 */
-bool tests_read_write_push_back_appends()
+bool
+tests_read_write_push_back_appends()
 {
     dj::DReadWriteContainer<std::vector<int> > h;
 
@@ -79,7 +87,8 @@ tests_read_write_push_front_prepends
   - it is available for the containers that offer it and absent for those
     that do not
 */
-bool tests_read_write_push_front_prepends()
+bool
+tests_read_write_push_front_prepends()
 {
     dj::DReadWriteContainer<std::list<int> > l;
 
@@ -127,7 +136,8 @@ tests_read_write_emplace_back_forwards_args
   - several arguments reach the ELEMENT's constructor, not the container's
   - the constructed element carries every argument correctly
 */
-bool tests_read_write_emplace_back_forwards_args()
+bool
+tests_read_write_emplace_back_forwards_args()
 {
     dj::DReadWriteContainer<std::vector<int> > h;
 
@@ -141,8 +151,10 @@ bool tests_read_write_emplace_back_forwards_args()
     // several arguments, forwarded to a two-argument element constructor
     dj::DReadWriteContainer<std::vector<rw_probe_type> > objs;
 
-    objs.emplace_back(7, 'q');
-    objs.emplace_back(-3, 'z');
+    objs.emplace_back(7,
+                      'q');
+    objs.emplace_back(-3,
+                      'z');
 
     D_RW_CHECK(objs.size() == 2u);
     D_RW_CHECK(objs[0].m_a == 7);
@@ -151,7 +163,8 @@ bool tests_read_write_emplace_back_forwards_args()
     D_RW_CHECK(objs[1].m_b == 'z');
 
     // the arguments are not transposed
-    objs.emplace_back(1, 'a');
+    objs.emplace_back(1,
+                      'a');
     D_RW_CHECK(objs.back().m_a == 1);
     D_RW_CHECK(objs.back().m_b == 'a');
 
@@ -164,7 +177,8 @@ bool tests_read_write_emplace_back_forwards_args()
     // a node container
     dj::DReadWriteContainer<std::list<rw_probe_type> > l;
 
-    l.emplace_back(5, 'm');
+    l.emplace_back(5,
+                   'm');
     D_RW_CHECK(l.size() == 1u);
     D_RW_CHECK(l.front().m_a == 5);
     D_RW_CHECK(l.front().m_b == 'm');
@@ -180,7 +194,8 @@ tests_read_write_pop_back_removes_last
   - the size drops by one and the remaining elements are untouched
   - popping to empty leaves the handle reporting empty
 */
-bool tests_read_write_pop_back_removes_last()
+bool
+tests_read_write_pop_back_removes_last()
 {
     dj::DReadWriteContainer<std::vector<int> > h;
 
@@ -206,7 +221,8 @@ bool tests_read_write_pop_back_removes_last()
     D_RW_CHECK(h.begin() == h.end());
 
     // a node container
-    dj::DReadWriteContainer<std::list<int> > l(std::size_t(2), 4);
+    dj::DReadWriteContainer<std::list<int> > l(std::size_t(2),
+                                               4);
 
     l.pop_back();
     D_RW_CHECK(l.size() == 1u);
@@ -223,7 +239,8 @@ tests_read_write_pop_front_removes_first
   - the remaining elements keep their order
   - it is available only for the containers that offer it
 */
-bool tests_read_write_pop_front_removes_first()
+bool
+tests_read_write_pop_front_removes_first()
 {
     dj::DReadWriteContainer<std::deque<int> > d;
 
@@ -270,7 +287,8 @@ tests_read_write_insert_places_at_position
   - inserting at begin and at end both behave as the container would
   - the call returns the container's own result
 */
-bool tests_read_write_insert_places_at_position()
+bool
+tests_read_write_insert_places_at_position()
 {
     dj::DReadWriteContainer<std::vector<int> > h;
 
@@ -278,7 +296,8 @@ bool tests_read_write_insert_places_at_position()
     h.push_back(3);
 
     // insert in the middle
-    h.insert(h.cbegin() + 1, 2);
+    h.insert(h.cbegin() + 1,
+             2);
 
     D_RW_CHECK(h.size() == 3u);
     D_RW_CHECK(h[0] == 1);
@@ -286,18 +305,21 @@ bool tests_read_write_insert_places_at_position()
     D_RW_CHECK(h[2] == 3);
 
     // at the front
-    h.insert(h.cbegin(), 0);
+    h.insert(h.cbegin(),
+             0);
     D_RW_CHECK(h.size() == 4u);
     D_RW_CHECK(h[0] == 0);
     D_RW_CHECK(h[1] == 1);
 
     // at the end
-    h.insert(h.cend(), 4);
+    h.insert(h.cend(),
+             4);
     D_RW_CHECK(h.size() == 5u);
     D_RW_CHECK(h.back() == 4);
 
     // the returned iterator names the inserted element
-    std::vector<int>::iterator at = h.insert(h.cbegin(), -1);
+    std::vector<int>::iterator at = h.insert(h.cbegin(),
+                                             -1);
 
     D_RW_CHECK(*at == -1);
     D_RW_CHECK(h.front() == -1);
@@ -307,7 +329,8 @@ bool tests_read_write_insert_places_at_position()
     dj::DReadWriteContainer<std::list<int> > l;
 
     l.push_back(2);
-    l.insert(l.cbegin(), 1);
+    l.insert(l.cbegin(),
+             1);
 
     D_RW_CHECK(l.size() == 2u);
     D_RW_CHECK(l.front() == 1);
@@ -325,7 +348,8 @@ tests_read_write_erase_removes_at_position
   - erasing the first and the last element both behave correctly
   - the call returns the container's own result
 */
-bool tests_read_write_erase_removes_at_position()
+bool
+tests_read_write_erase_removes_at_position()
 {
     dj::DReadWriteContainer<std::vector<int> > h;
 
@@ -379,9 +403,11 @@ tests_read_write_clear_empties_the_container
   - clearing an already-empty container is harmless
   - the handle remains usable afterwards
 */
-bool tests_read_write_clear_empties_the_container()
+bool
+tests_read_write_clear_empties_the_container()
 {
-    dj::DReadWriteContainer<std::vector<int> > h(std::size_t(5), 7);
+    dj::DReadWriteContainer<std::vector<int> > h(std::size_t(5),
+                                                 7);
 
     D_RW_CHECK(h.size() == 5u);
 
@@ -402,12 +428,14 @@ bool tests_read_write_clear_empties_the_container()
     D_RW_CHECK(h[0] == 1);
 
     // a node container and a character container
-    dj::DReadWriteContainer<std::list<int> > l(std::size_t(3), 1);
+    dj::DReadWriteContainer<std::list<int> > l(std::size_t(3),
+                                               1);
 
     l.clear();
     D_RW_CHECK(l.empty());
 
-    dj::DReadWriteContainer<std::string> s(std::size_t(4), 'a');
+    dj::DReadWriteContainer<std::string> s(std::size_t(4),
+                                           'a');
 
     s.clear();
     D_RW_CHECK(s.empty());
@@ -425,7 +453,8 @@ tests_read_write_resize_changes_the_count
   - the surviving elements keep their values
   - the two-argument form fills with the given value
 */
-bool tests_read_write_resize_changes_the_count()
+bool
+tests_read_write_resize_changes_the_count()
 {
     dj::DReadWriteContainer<std::vector<int> > h;
 
@@ -453,7 +482,8 @@ bool tests_read_write_resize_changes_the_count()
     // the two-argument form fills with the given value
     dj::DReadWriteContainer<std::vector<int> > f;
 
-    f.resize(3, 9);
+    f.resize(3,
+             9);
     D_RW_CHECK(f.size() == 3u);
     D_RW_CHECK(f[0] == 9);
     D_RW_CHECK(f[2] == 9);
@@ -479,7 +509,8 @@ tests_read_write_reserve_affects_capacity_only
   - the handle remains usable and the elements remain readable afterwards
   - it is available only for the containers that offer it
 */
-bool tests_read_write_reserve_affects_capacity_only()
+bool
+tests_read_write_reserve_affects_capacity_only()
 {
     dj::DReadWriteContainer<std::vector<int> > h;
 

@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/filesys/file_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -53,7 +53,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "./file_common.h"                         // foundation, D_EXTERN_C_*
+#include "../djinterp.h"                           // framework root
+#include "./file_common.h"                         // foundation
 #include "../../config/c/filesys/cfg_file_path.h"  // module configuration
 
 

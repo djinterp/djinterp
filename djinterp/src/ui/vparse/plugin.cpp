@@ -31,7 +31,7 @@
 * path:      /src/ui/vparse/plugin.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // model, make_model, view,
                                             // update, find_run
@@ -50,16 +50,16 @@
 // imgui
 #include <imgui.h>  // the IO, fonts, style, the workbench's window
 // uxoxo
-#include <uxoxo/element.hpp>                  // event, option_set
-#include <uxoxo/platform/imgui_platform.hpp>  // imgui_platform, imgui_frame
-#include <uxoxo/realize.hpp>                  // realize
+#include <uxoxo/cpp/templates/element.hpp>             // event, option_set
+#include <uxoxo/modules/imgui/cpp/imgui_platform.hpp>  // imgui_platform,
+                                                       // imgui_frame
+#include <uxoxo/cpp/templates/realize.hpp>             // realize
 // vparse
-#include "../../../inc/ui/vparse/elements.hpp"  // install_renderers,
-                                                // apply_theme
-#include "../../../inc/ui/vparse/host.hpp"      // host_open, host_name,
-                                                // host_begin_frame
-#include "../../../inc/djinterp/tools/vparse/run.hpp"    // the frontend a
-                                                         // file names
+#include "../../../inc/ui/vparse/elements.hpp"           // install_renderers,
+                                                         // apply_theme
+#include "../../../inc/ui/vparse/host.hpp"  // host_open, host_name,
+                                            // host_begin_frame
+#include "../../../inc/djinterp/tools/vparse/run.hpp"    // frontend_for_file
 #include "../../../inc/djinterp/tools/vparse/store.hpp"  // list_saved,
                                                          // files by name
 
@@ -226,7 +226,7 @@ add_start
 spelled as the commands spell those they share with it.
 */
 void add_start(
-    kit::DCommand    _root,
+    kit::DCommand   _root,
     window_request& _request
 )
 {
@@ -272,7 +272,7 @@ add_look
 how long it stays and what it leaves, for building and testing.
 */
 void add_look(
-    kit::DCommand    _root,
+    kit::DCommand   _root,
     window_request& _request
 )
 {
@@ -319,9 +319,9 @@ read_into
 binary, its name in UTF-8; one that cannot be read is said as they say it.
 */
 bool read_into(
-    const kit::program& _program,
-    const std::string&  _name,
-    std::string&        _editor
+    const kit::DProgram& _program,
+    const std::string&   _name,
+    std::string&         _editor
 )
 {
     std::string reason;
@@ -337,7 +337,7 @@ bool read_into(
                              _editor,
                              &reason))
     {
-        _program.report(kit::severity::error,
+        _program.report(kit::DSeverity::error,
                         "cannot read '" + _name + "': " + reason);
 
         return false;
@@ -352,7 +352,7 @@ starting_model
 one its name calls for; else the example's.
 */
 bool starting_model(
-    const kit::program&   _program,
+    const kit::DProgram&  _program,
     const window_request& _request,
     wb::model&            _bench
 )
@@ -473,7 +473,7 @@ open_window
 reading runs from the model, and the first run.
 */
 bool open_window(
-    const kit::program&   _program,
+    const kit::DProgram&  _program,
     wb::model&            _bench,
     const window_request& _request
 )
@@ -490,7 +490,7 @@ bool open_window(
     if (!wb::host_open(window,
                        &error))
     {
-        _program.report(kit::severity::error,
+        _program.report(kit::DSeverity::error,
                         error);
 
         return false;
@@ -568,7 +568,7 @@ show
 frame that could not be shown or written is said, and is trouble.
 */
 int show(
-    const kit::program&   _program,
+    const kit::DProgram&  _program,
     wb::model&            _bench,
     const window_request& _request
 )
@@ -593,7 +593,7 @@ int show(
                                 last ? _request.screenshot : std::string(),
                                 &error))
         {
-            _program.report(kit::severity::error,
+            _program.report(kit::DSeverity::error,
                             error);
             status = D_CLI_EXIT_TROUBLE;
         }
@@ -616,7 +616,7 @@ open_workbench
 window where a file it names cannot be read; then the window, run.
 */
 int open_workbench(
-    kit::program&         _program,
+    kit::DProgram&        _program,
     const window_request& _request
 )
 {
@@ -650,7 +650,7 @@ it is that - each a line; a want of memory is kept in the program, which
 its run says.
 */
 void add_window_build(
-    kit::program& _window
+    kit::DProgram& _window
 )
 {
 #if defined(IMGUI_HAS_DOCK)
@@ -680,8 +680,8 @@ int run_gui(
     const char* const*        _argv
 )
 {
-    kit::program window(*_host,
-                        DESCRIPTION);
+    kit::DProgram window(*_host,
+                         DESCRIPTION);
 
     try
     {
@@ -695,7 +695,7 @@ int run_gui(
                  *request);
         add_window_build(window);
         window.set_main(
-            [request](kit::program& _program, kit::command)
+            [request](kit::DProgram& _program, kit::DCommand)
             {
                 return open_workbench(_program,
                                       *request);
@@ -706,12 +706,12 @@ int run_gui(
     }
     catch (const std::bad_alloc&)
     {
-        window.report(kit::severity::error,
+        window.report(kit::DSeverity::error,
                       "out of memory");
     }
     catch (const std::exception& _exception)
     {
-        window.report(kit::severity::error,
+        window.report(kit::DSeverity::error,
                       _exception.what());
     }
 

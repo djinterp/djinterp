@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_test_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -75,19 +75,20 @@ d_tests_of_pass(void)
 
 static const struct dj_test_case_spec dj_internal_tests_of_cases[] =
 {
-    { "d_tests_one", "#1: one holds", d_tests_of_pass, 0 },
-    { "d_tests_two", "", NULL, 0 }
+    { "d_tests_one", "#1: one holds", d_tests_of_pass, 0, NULL, NULL,
+    __FILE__, __LINE__ },
+    { "d_tests_two", "", NULL, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 static const struct dj_test_block_spec dj_internal_tests_of_blocks[] =
 {
     { "register", "the register", dj_internal_tests_of_cases, 2u,
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 };
 
 static const struct dj_test_module_spec dj_internal_tests_of_module =
 {
-    "dtime", "dtime's suite", dj_internal_tests_of_blocks, 1u, NULL, NULL
+    "dtime", "dtime's suite", dj_internal_tests_of_blocks, 1u, NULL, NULL, NULL
 };
 
 /*
@@ -683,6 +684,8 @@ d_tests_desc_of_test_specs
   - a module's facts count its blocks and, across them, its tests; its
     contents are each block, keyed by its name, with the block's tests'
     names a level further down
+  - where the sink allows one level, the blocks' facts are left out, and
+    the describer does not say that the sink stopped
   - a module's, a block's and a test's prose; a test without its
     function is unbound
 */
@@ -714,18 +717,44 @@ d_tests_desc_of_test_specs(
                                   2u))             &&
                    (d_tests_of_is(&keep,
                                   "test_count",
-                                  1u,
+                                  2u,
                                   2u)) ));
     const struct dj_desc_fact* fact = d_tests_of_find(&keep,
                                                       "test",
-                                                      2u);
+                                                      3u);
     D_TESTS_FACT(_suite,
                  ( (fact != NULL)                &&
                    (fact->value.text != NULL)    &&
                    (strcmp(fact->value.text,
                            "d_tests_one") == 0)  &&
-                   (keep.enters == 2u) ));
+                   (keep.enters == 3u) ));
+    D_TESTS_FACT(_suite,
+                 ( (d_tests_of_facts_within(D_DESC_OF(dj_test_module_spec),
+                                            &dj_internal_tests_of_module,
+                                            1u,
+                                            &keep) == 0) &&
+                   (keep.enters == 1u) ));
 #if D_TESTS_OF_FULL_BUILD
+    #if D_TESTS_OF_JSON
+    {
+        // the blocks and their tests, each an array
+        char json[1024] = { 0 };
+
+        (void)d_tests_of_json(D_DESC_OF(dj_test_module_spec),
+                              &dj_internal_tests_of_module,
+                              json,
+                              sizeof(json));
+        D_TEST_CHECK_MSG(_suite,
+                         "a module, in JSON",
+                         ( (strstr(json,
+                                   "\"blocks\":[{\"type\":"
+                                   "\"test block\"") != NULL) &&
+                           (strstr(json,
+                                   "\"tests\":[\"d_tests_one\",") != NULL) ),
+                         json);
+    }
+    #endif  // D_TESTS_OF_JSON
+
     (void)d_tests_of_say(D_DESC_OF(dj_test_module_spec),
                          &dj_internal_tests_of_module,
                          D_DESC_RING_DETAILED,

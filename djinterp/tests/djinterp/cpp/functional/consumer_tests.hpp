@@ -9,12 +9,12 @@
 *     section in consumer.hpp           test .cpp file
 *     -------------------------------   ------------------------------
 *     0.  predicate traits / concepts   consumer_tests_traits.cpp
-*     II. primitives (print/write/...)  consumer_tests_primitives.cpp
-*     II. adapters (filtered/mapped)    consumer_tests_adapters.cpp
-*     II. tee (broadcast)               consumer_tests_tee.cpp
-*     II. flow (batched/take/drop)      consumer_tests_flow.cpp
-*     II. branching (conditional/...)   consumer_tests_branching.cpp
-*     III.type erasure (boxed/box)      consumer_tests_erasure.cpp
+*     2.  primitives (print/write/...)  consumer_tests_primitives.cpp
+*     2.  adapters (filtered/mapped)    consumer_tests_adapters.cpp
+*     2.  tee (broadcast)               consumer_tests_tee.cpp
+*     2.  flow (batched/take/drop)      consumer_tests_flow.cpp
+*     2.  branching (conditional/...)   consumer_tests_branching.cpp
+*     3. type erasure (boxed/box)      consumer_tests_erasure.cpp
 *
 *   The compile-time trait/concept checks (section 0) live in
 * static_asserts within consumer_tests_traits.cpp; the section function
@@ -35,15 +35,25 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SHARED HELPER CALLABLES & PROBES
+    --------------------------------
+2.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+3.  MODULE WIRING
+    -------------
+*/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_CONSUMER_
 #define DJINTERP_TESTING_FUNCTIONAL_CONSUMER_ 1
 
 // std
 #include <cstdio>  // std::printf
-#include <cstddef>
 #include <string>  // std::string, std::to_string
 #include <vector>  // std::vector
 // djinterp
@@ -51,15 +61,19 @@
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/consumer.hpp"  // the header under test
 #include "../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // D_TEST_STATIC
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -74,7 +88,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -82,7 +97,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -93,7 +109,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -125,7 +142,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -140,7 +158,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -151,9 +170,10 @@ void run_unit_test(
 #define D_CONSUMER_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED HELPER CALLABLES & PROBES                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED HELPER CALLABLES & PROBES
+//==============================================================================
 //   Small header-only function objects and probe sinks used across the
 // section translation units.  Every entity is a type or an `inline`
 // function so multiple .cpp files may include this header without
@@ -243,7 +263,8 @@ struct not_callable
 // free_int_sink
 //   function: a free-function consumer of int (void(const int&)).
 inline
-void free_int_sink(
+void
+free_int_sink(
     const int&
 )
 {
@@ -257,7 +278,8 @@ void free_int_sink(
 class probe_sink
 {
 public:
-    explicit probe_sink(
+    explicit
+    probe_sink(
         std::vector<int>& _log
     )
         : m_log(&_log)
@@ -298,24 +320,39 @@ public:
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 //   One section function per like-group semantic section of
 // consumer.hpp.  Each matches the framework's section signature
 // `void(test::DTestHandler&)`.
 
-bool consumer_tests_traits();
-bool consumer_tests_primitives();
-bool consumer_tests_adapters();
-bool consumer_tests_tee();
-bool consumer_tests_flow();
-bool consumer_tests_branching();
-bool consumer_tests_erasure();
+bool
+consumer_tests_traits();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. MODULE WIRING                                        ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+consumer_tests_primitives();
+
+bool
+consumer_tests_adapters();
+
+bool
+consumer_tests_tee();
+
+bool
+consumer_tests_flow();
+
+bool
+consumer_tests_branching();
+
+bool
+consumer_tests_erasure();
+
+
+//==============================================================================
+// 3.  MODULE WIRING
+//==============================================================================
 //   The module identity constant and the run_all entry point that
 // schedules every section in document order.  Defined in
 // consumer_tests_runner.cpp.
@@ -354,7 +391,7 @@ consumer_spec()
                 "Primitives",
                 {
                     { "consumer_tests_primitives",
-                      "Exercises consumer.hpp Section II primitives",
+                      "Exercises consumer.hpp Section 2 primitives",
                       &consumer_tests_primitives },
                 }
             },
@@ -363,7 +400,7 @@ consumer_spec()
                 "Adapters",
                 {
                     { "consumer_tests_adapters",
-                      "Exercises consumer.hpp Section II adapters (filtered, "
+                      "Exercises consumer.hpp Section 2 adapters (filtered, "
                       "mapped)",
                       &consumer_tests_adapters },
                 }
@@ -373,7 +410,7 @@ consumer_spec()
                 "Tee",
                 {
                     { "consumer_tests_tee",
-                      "Exercises consumer.hpp Section II tee (broadcast)",
+                      "Exercises consumer.hpp Section 2 tee (broadcast)",
                       &consumer_tests_tee },
                 }
             },
@@ -382,7 +419,7 @@ consumer_spec()
                 "Flow",
                 {
                     { "consumer_tests_flow",
-                      "Exercises consumer.hpp Section II flow combinators "
+                      "Exercises consumer.hpp Section 2 flow combinators "
                       "(batched/take/drop)",
                       &consumer_tests_flow },
                 }
@@ -392,7 +429,7 @@ consumer_spec()
                 "Branching",
                 {
                     { "consumer_tests_branching",
-                      "Exercises consumer.hpp Section II branching "
+                      "Exercises consumer.hpp Section 2 branching "
                       "(conditional, fallback)",
                       &consumer_tests_branching },
                 }
@@ -402,7 +439,7 @@ consumer_spec()
                 "Erasure",
                 {
                     { "consumer_tests_erasure",
-                      "Exercises consumer.hpp Section III (DBoxedConsumer, "
+                      "Exercises consumer.hpp Section 3 (DBoxedConsumer, "
                       "box)",
                       &consumer_tests_erasure },
                 }

@@ -2,7 +2,7 @@
   {
     "priority": 0,
     "header": "<algorithm>",
-    "summary": "SHIPPED 2026-05-13 (Phase 10). 89 algorithms across non-modifying / modifying / rearrangement / sort / binary search / partition + stable_partition / heap / set ops / min-max-clamp / comparison / permutation. Three external deferrals tracked in HEADER_SUBTITLES, not here: ranges:: overloads (await <ranges>'s tuple-dependent views), parallel-execution-policy overloads (await <execution>), lexicographical_compare_three_way (awaits <compare> Phase C6's FP total order).",
+    "summary": "SHIPPED 2026-05-13, those of ranges 2026-12-27. Every algorithm that takes two iterators, from C++98 on, and every one of ranges through C++26 with the folds, from C++11 on, as objects, with projections and with std's requirements; those of <numeric>, <memory> and <random> too. The sorts, the partial sorts and nth_element stand on common steps, the heap algorithms on others, and all are constexpr from C++14 on. LEFT: the overloads that take an execution policy, which await <execution>.",
     "blockers": "—",
     "est_min_cpp": "C++98 / C++11 / C++14 / C++17 / C++20"
   },
@@ -72,14 +72,14 @@
   {
     "priority": 0,
     "header": "<expected>",
-    "summary": "SHIPPED 2026-05-20. All 14 catalogued symbols: expected<T,E> + expected<void,E> partial specialisation (anonymous-union discriminated storage, ten ctor flavours each including the in_place/unexpect/initializer_list family, full assignment + emplace + member swap, every observer overload ref-qualified), unexpected<E> wrapper with C++17 deduction guide, the bad_expected_access<void> base + bad_expected_access<E> payload exception family (three inheritance fallbacks: std::bad_cast / std::exception / standalone), unexpect_t tag, the five operator== overloads (expected/expected, expected/value, expected/unexpected, unexpected/unexpected, void variants), explicit operator!= overloads gated on pre-C++20, non-member swap for expected and unexpected, plus the four monadic operations (and_then, or_else, transform, transform_error) each in three ref-qualified overloads. RE_STD AHEAD OF STD: 12-year back-port — std::expected ships in C++23, re_std::expected ships from C++11. Constexpr from C++20 (3-year lead vs std's C++23). Two language-feature ceilings tracked on the per-symbol sheet's Coverage Failures column: the deduction guide requires C++17 CTAD, and the whole module requires C++11 variadic templates + rvalue refs + union-with-non-trivial-members (no C++98 path exists). Monadic ops use direct call syntax rather than re_std::invoke (blocked on <functional>) — function objects, lambdas, free function pointers all work; pointer-to-member-function does NOT (same limitation std::expected has without invoke). Reference specialisation expected<T&, E> deferred to a dedicated phase. Conditional triviality not implemented — re_std always emits user-defined special members (correctness over optimisation, documented limitation).",
+    "summary": "SHIPPED 2026-05-20, and made anew 2026-12-26 as C++26 has it, from C++11: trivial where its types are, and in constant expressions; at C++98 a class of its own that copies. An expected<T&, E> is in no standard.",
     "blockers": "—",
     "est_min_cpp": "C++11 / C++17 / C++20"
   },
   {
     "priority": 0,
     "header": "<functional>",
-    "summary": "SHIPPED 2026-07-25. 34 of 44 symbols. First batch (33): the 19 function objects (arithmetic / comparison / logical plus the C++11 bitwise set, bit_not back-ported from C++14), reference_wrapper / ref / cref / unwrap_reference / unwrap_ref_decay, invoke / invoke_r / mem_fn / not_fn, identity (back-ported from C++20), the is_bind_expression / is_placeholder primaries, bad_function_call, and hash (integer / float / pointer / nullptr_t specialisations). Plus re_std::function: a type-erased R(Args...) wrapper over a heap holder behind an abstract base, dispatching through re_std::invoke so PMF / PMD / reference_wrapper / function-pointer / functor targets work uniformly; RTTI-free target<T>() via an address-based type id, target_type() gated on RE_STD_HAS_RTTI; null function / member-pointer constructs empty; CopyConstructible target required (as std); never constexpr; validated on C++11/14/17/20, -Wall -Wextra -Wpedantic clean, incl. negative SFINAE tests (wrong arity + non-convertible return rejected). Constexpr-maximised: the invoke family and function objects are constexpr from C++11, ahead of std's C++14 / C++20. Ceilings floor the non-function-object surface at C++11 (variadic templates + rvalue references); the bitwise objects and is_bind_expression / is_placeholder are C++98-capable primaries deliberately floored at C++11 to mirror std (optional C++98 back-port tracked). Deferred (10): move_only_function / copyable_function / function_ref (type-erasure infra now exists; blocked on cv/ref/noexcept signature-qualifier parsing and, for function_ref, a non-owning representation), bind / bind_front / bind_back / placeholders::_N (re_std::tuple), and the default / boyer_moore / boyer_moore_horspool searchers (re_std::algorithm). function SBO and a C++98 fixed-arity function are follow-ons.",
+    "summary": "SHIPPED 2026-07-25. 45 of 45 symbols. First batch (33): the 19 function objects (arithmetic / comparison / logical plus the C++11 bitwise set, bit_not back-ported from C++14), reference_wrapper / ref / cref / unwrap_reference / unwrap_ref_decay, invoke / invoke_r / mem_fn / not_fn, identity (back-ported from C++20), the is_bind_expression / is_placeholder primaries, bad_function_call, and hash (integer / float / pointer / nullptr_t specialisations). Plus re_std::function: a type-erased R(Args...) wrapper over a heap holder behind an abstract base, dispatching through re_std::invoke so PMF / PMD / reference_wrapper / function-pointer / functor targets work uniformly; RTTI-free target<T>() via an address-based type id, target_type() gated on RE_STD_HAS_RTTI; null function / member-pointer constructs empty; CopyConstructible target required (as std); never constexpr; validated on C++11/14/17/20, -Wall -Wextra -Wpedantic clean, incl. negative SFINAE tests (wrong arity + non-convertible return rejected). Constexpr-maximised: the invoke family and function objects are constexpr from C++11, ahead of std's C++14 / C++20. Ceilings floor the non-function-object surface at C++11 (variadic templates + rvalue references); the bitwise objects and is_bind_expression / is_placeholder are C++98-capable primaries deliberately floored at C++11 to mirror std (optional C++98 back-port tracked). Since then: move_only_function, copyable_function and function_ref; bind, bind_front, bind_back and the placeholders; and the three searchers.",
     "blockers": "—",
     "est_min_cpp": "C++98 / C++11"
   },
@@ -114,7 +114,7 @@
   {
     "priority": 0,
     "header": "<optional>",
-    "summary": "SHIPPED 2026-08-25. <optional> comparisons/swap/hash/<=>. optional<T> container itself, plus make_optional, comparisons, swap, hash specialisation. Tag types and exception have already shipped. NOTE: the implementation files already existed; what was missing was the module umbrella include, so the symbols were unreachable and catalogued as unimplemented. Found by a corpus-wide orphan sweep -- see the entry at priority 43.",
+    "summary": "SHIPPED 2026-08-25, and made anew 2026-12-26 as C++26 has it, from C++11: trivial where its value is, and_then, transform and or_else, the range of one element or of none that an optional is, and optional<T&>.",
     "blockers": "—",
     "est_min_cpp": "C++11"
   },
@@ -135,7 +135,7 @@
   {
     "priority": 0,
     "header": "<span>",
-    "summary": "SHIPPED 2026-06-04. All 7 catalogued symbols across 5 granular headers. span<T,Extent> (fixed-extent stays pointer-sized via internal::span_storage; dynamic_extent specialisation tracks a run-time size) ships on C++11+ with the full accessor/observer/subview surface and is constexpr from C++11 — ahead of std, which made span constexpr only in C++20; the lone exception is rbegin/rend, constexpr from C++17 (reverse_iterator constexpr-ness). dynamic_extent is an inline constexpr var on C++17+, plain constexpr below. as_bytes / as_writable_bytes are C++17+ (need std::byte) and non-constexpr everywhere (reinterpret_cast). CTAD deduction guides are C++17. DEFERRED pending re_std::ranges: the contiguous-range constructor span(R&&) and the ranges::enable_borrowed_range / enable_view opt-ins (tracked on Pending Dependencies). No dependency on <string_view>.",
+    "summary": "SHIPPED 2026-06-04, and made anew 2026-12-27 on the checks of a range, as C++26 has it, from C++11.",
     "blockers": "—",
     "est_min_cpp": "C++11 / C++17 / C++20"
   },
@@ -205,7 +205,7 @@
   {
     "priority": 0,
     "header": "<variant>",
-    "summary": "SHIPPED 2026-05-20. 12 granular headers, 12 of 15 catalogued symbols complete. variant<Ts...> with recursive-union storage (libc++/MSVC pattern), all 6 ctor flavours (default, copy, move, forwarding-from-U via two-pass best_match with exact-match preference, in_place_type, in_place_index, all with initializer_list variants where applicable), complete assignment + emplace + member swap + observers (index, valueless_by_exception), monostate, bad_variant_access (three-fallback inheritance chain), variant_npos, variant_size + variant_alternative traits with cv-qualified passthrough, holds_alternative<T> with exactly-once enforcement, get<I>/get<T> (8 ref-qualified overloads each), get_if<I>/get_if<T> (4 each, pointer-style non-throwing), single-variant visit (recursive index dispatch — works for void and non-void return), six legacy relational operators with proper valueless-state semantics per [variant.relops], non-member swap. RE_STD AHEAD OF STD: 6-year back-port to C++11. THREE DEFERRED SYMBOLS tracked on Coverage Failures: operator<=> (interacts with deferred <compare> Phase C6 floating-point work), multi-variant visit + visit<R> (N-ary cartesian-product index dispatch, planned follow-up phase), hash<variant> (blocked on <functional>). DOCUMENTED DIVERGENCES: (1) Forwarding ctor uses simplified two-pass best_match (exact-match-after-decay preferred, falls back to first-constructible) instead of std's full P0608 imaginary-function rule — handles the common narrowing-rejection cases correctly (variant<int,double,string> v=3.14 -> double; variant<int,string> v=\"lit\" -> string); diverges only when multiple alternatives are convertible from the same source with no exact match. (2) Conditional triviality NOT implemented — re_std always emits user-defined SMFs (correctness over optimisation). (3) Full constexpr surface NOT shipped — placement-new lifetime management isn't constexpr-friendly pre-C++20. (4) Allocator-aware ctors and reference alternatives both deferred.",
+    "summary": "SHIPPED 2026-05-20, and made anew 2026-12-26 as C++26 has it, from C++11: trivial where its alternatives are, the alternative of a value by P0608, visit of any number of variants and as a member, and all of it in constant expressions from C++20.",
     "blockers": "—",
     "est_min_cpp": "C++11"
   },
@@ -352,65 +352,44 @@
   {
     "priority": 0,
     "header": "<map>",
-    "summary": "SHIPPED 2026-12-25. map<Key, T, Compare, Allocator> and multimap, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, try_emplace, insert_or_assign, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. <set>'s tree and members, with a pair for an element (memory/container_pairs.hpp). pmr::map came with <memory_resource>. lookup, C++29's, waits for an optional of a reference.",
+    "summary": "SHIPPED 2026-12-25. map<Key, T, Compare, Allocator> and multimap, their comparisons with <=>, swap and erase_if, from C++98; moves, lists in braces, ranges, emplace, try_emplace, insert_or_assign, node handles and merge from C++11; constexpr throughout from C++20, six years ahead of std. <set>'s tree and members, with a pair for an element (memory/container_pairs.hpp). pmr::map came with <memory_resource>. lookup, C++29's, since 2026-12-26.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
   {
-    "priority": 2,
-    "header": "<algorithm> min, max, equal",
-    "summary": "Catalogued as shipped until 2026-12-21, and not in the tree.",
-    "blockers": "—",
-    "est_min_cpp": "C++98"
-  },
-  {
-    "priority": 3,
-    "header": "defect: <type_traits> answers",
-    "summary": "is_nothrow_destructible and is_trivially_destructible with GCC; function types with a cv-qualifier; make_signed and make_unsigned on an enumeration.",
-    "blockers": "—",
-    "est_min_cpp": "C++98"
-  },
-  {
-    "priority": 3,
-    "header": "std::tuple_size and std::tuple_element for re_std::tuple and re_std::array",
-    "summary": "Structured bindings ask std for them.",
-    "blockers": "—",
-    "est_min_cpp": "C++17"
-  },
-  {
-    "priority": 12,
+    "priority": 0,
     "header": "<compare>",
-    "summary": "FIRST: strong_order, weak_order and partial_order refuse every type, two ints included; they need their fallback to the built-in <=>. Also missing: is_eq, is_neq, is_lt, is_lteq, is_gt, is_gteq. Then: Phase C6 — the only remaining work after Phases C1-C5 shipped 2026-05-17 (all 17 catalogued symbols delivered). C6 covers the floating-point special case in the strong_order / weak_order niebloids: per [cmp.alg], for `float`, `double`, `long double` inputs the niebloid must produce a deterministic total order even across NaN (treating NaN as ordered relative to all finite values, distinguishing +NaN from -NaN, distinguishing -0 from +0). The standard's algorithm operates on the bit pattern; implementations typically use bit_cast (C++20+) or memcpy. Deferred because the rest of the module is functionally complete without it — FP inputs currently route through path (c) of the niebloid and return their built-in partial_ordering, which fails to convert to strong/weak ordering for NaN (compile or runtime mismatch).",
-    "blockers": "Per-platform IEEE-754 sign-and-bit-pattern manipulation, ideally via re_std::bit_cast (not yet shipped) or std::memcpy.",
+    "summary": "SHIPPED 2026-05-17, and completed 2026-12-26: the total order of floating-point numbers, from C++11 and in constant expressions, the three fallbacks, is_eq and its kin, and P2404's common type. type_order (C++26) asks the compiler, and none here has it.",
+    "blockers": "",
     "est_min_cpp": "C++20 (refinement)"
   },
   {
-    "priority": 17,
+    "priority": 0,
     "header": "<iterator>",
-    "summary": "The stream iterators (istream_iterator, ostream_iterator, istreambuf_iterator, ostreambuf_iterator) and iter_concept. counted_iterator, common_iterator and the iterator base class are shipped, measured 2026-12-21. The module has no umbrella.",
-    "blockers": "<iostream> for stream iterators; <ranges> for the C++20 adaptors.",
+    "summary": "SHIPPED 2026-05-09, and completed 2026-12-26: everything in <iterator> through C++26, its concepts and the objects of ranges among it, the stream iterators on std's streams and re_std's stream buffers, and an umbrella.",
+    "blockers": "",
     "est_min_cpp": "C++11 / C++20"
   },
   {
     "priority": 18,
     "header": "<memory>",
-    "summary": "Phase 6d follow-ups: atomic shared_ptr ops + std::atomic<shared_ptr<T>>; shared_ptr<T[N]> <-> shared_ptr<U[N]> qualification-only conversions. MEASURED 2026-12-26: of LLVM's 210 tests of <memory>, 183 ask nothing of std's ranges or of a later level at C++20, and 90 of these pass with re_std's; most of the others stop at the smart pointers.",
-    "blockers": "<atomic> for atomic shared_ptr.",
-    "est_min_cpp": "C++11 / C++17 / C++20"
+    "summary": "Smart pointers, raw memory and allocators SHIPPED; made anew 2026-12-27 as C++26 has them, from C++11: a unique_ptr as long as its pointer, <=>, owner_equal and owner_hash, operator<<, atomic_load and its kin for shared_ptr, allocate_at_least. Left: atomic<shared_ptr<T>>, atomic<weak_ptr<T>> and the forms of atomic_load that take a memory_order; C++26's constexpr shared_ptr.",
+    "blockers": "<atomic> for the first three.",
+    "est_min_cpp": "C++20 / C++26"
   },
   {
     "priority": 19,
     "header": "<numeric>",
-    "summary": "Parallel-execution-policy overloads alone. The floating-point midpoint and the saturation arithmetic are shipped, measured 2026-12-21, and missing from the umbrella.",
-    "blockers": "<execution> for parallel; focused phase for sat arith.",
+    "summary": "Parallel-execution-policy overloads alone.",
+    "blockers": "<execution>.",
     "est_min_cpp": "C++20 / C++17 / C++26"
   },
   {
-    "priority": 20,
+    "priority": 0,
     "header": "<ranges>",
-    "summary": "UPDATE 2026-12-25: ranges::to works, from C++11. UPDATE 2026-12-21: common_view, enumerate_view, zip_view, zip_transform_view, adjacent_view and adjacent_transform_view work as classes. Still to write: their views:: adaptors, one namespace for the module, filter then transform, join over arrays, elements_view over a pair, cartesian_product_view, concat_view, generator. Phase R30+ — remaining work after Phases R1-R29 shipped 2026-05-13. Every remaining catalogued <ranges> symbol is blocked on an external module being unfinished: range_common_reference_t (needs full common_reference chain — basic common_reference is shipped, but the chain handling needs completion); basic_istream_view (needs re_std::<iostream>); common_view (blocked on common_iterator from iterator Phase 7c); the seven tuple-dependent C++23 views — elements_view / keys_view / values_view, enumerate_view, zip_view, zip_transform_view, adjacent_view, adjacent_transform_view, cartesian_product_view (all need re_std::<tuple>); concat_view (C++26, needs re_std::<variant>); generator (needs re_std::<coroutine>). No <ranges>-internal work remains.",
-    "blockers": "<concepts> syntax for the proper concept-form versions; <tuple> for the 7 tuple-dependent views; <variant> for concat_view; <coroutine> for generator; <iostream> for basic_istream_view; common_iterator from <iterator> for common_view; full common_reference for range_common_reference_t.",
-    "est_min_cpp": "C++20 (remaining) / C++23 (remaining) / C++26"
+    "summary": "SHIPPED 2026-05-13, and made anew 2026-12-27 as C++26 has it, from C++11: every factory and every adaptor, the views that waited for tuple, variant, optional and common_iterator among them, with range_adaptor_closure for a program's own, view_interface, subrange, the checks of a range and ranges::to. std's algorithms and views take re_std's, and the other way round, from C++20 on.",
+    "blockers": "—",
+    "est_min_cpp": "C++11"
   },
   {
     "priority": 37,
@@ -438,7 +417,7 @@
     "priority": 43,
     "blockers": "—",
     "est_min_cpp": "n/a",
-    "summary": "MEASURED 2026-12-21. 50 headers are in a module that has an umbrella and are not reached by it: functional 12, ranges 9, optional 8, utility 6, tuple 4, memory 3, variant 3, numeric 2, span 2, typeindex 1. 179 more are in the eight modules that have no umbrella: algorithm, any, concepts, exception, ios, iterator, stdexception, streambuf. At C++98 the umbrellas of functional, memory, ranges and type_traits bring in nothing, though 97 of their headers work there. re_std_modules.html lists them."
+    "summary": "MEASURED 2026-12-27. scripts/ci/check_umbrellas.py finds no header of a module that its umbrella does not reach, but those that are left out on purpose, with why. Each module has an umbrella since 2026-12-27, <algorithm> the last."
   },
   {
     "priority": 0,
@@ -548,14 +527,14 @@
   {
     "priority": 76,
     "header": "<ios>",
-    "summary": "PARTLY THERE: ios/ has streamoff, streamsize, fpos and an ios_base, from C++11. ios_base, basic_ios, fmtflags / iostate / openmode / seekdir / streamoff / streampos, manipulators (boolalpha, showpoint, etc.). Foundational for the whole I/O subsystem.",
+    "summary": "PARTLY THERE: ios/ has streamoff, streamsize, fpos, io_errc and ios_base, with failure, iword, pword, xalloc and the callbacks since 2026-12-26, from C++11, and an umbrella. Still to write: basic_ios and the manipulators (boolalpha, showpoint, etc.). Foundational for the whole I/O subsystem.",
     "blockers": "<locale> for imbue; <system_error> for io_errc.",
     "est_min_cpp": "C++98 / C++11"
   },
   {
     "priority": 77,
     "header": "<streambuf>",
-    "summary": "PARTLY THERE: streambuf/basic_streambuf.hpp is the class, from C++11, held to std's by a suite; it has no umbrella and no page in the catalogue. basic_streambuf<CharT, Traits>. The buffer ABC that every iostream sits on. Virtual interface; concrete derived buffers live in <fstream>, <sstream>, <syncstream>, <spanstream>.",
+    "summary": "PARTLY THERE: streambuf/basic_streambuf.hpp is the class, from C++11, held to std's by a suite; it has no page in the catalogue. basic_streambuf<CharT, Traits>. The buffer ABC that every iostream sits on. Virtual interface; concrete derived buffers live in <fstream>, <sstream>, <syncstream>, <spanstream>.",
     "blockers": "<ios>, <locale>.",
     "est_min_cpp": "C++98"
   },
@@ -714,11 +693,11 @@
     "est_min_cpp": "C++26"
   },
   {
-    "priority": 103,
+    "priority": 0,
     "header": "<generator>",
-    "summary": "std::generator<Ref, V, Allocator>. C++23 coroutine-based input range view. Anchor for the deferred <ranges>::generator dependency.",
-    "blockers": "<coroutine> (shipped 2026-12-22), <ranges>.",
-    "est_min_cpp": "C++23"
+    "summary": "SHIPPED 2026-12-27. generator and pmr::generator, from C++20: elements_of of a generator and of any range, exceptions, and allocators.",
+    "blockers": "—",
+    "est_min_cpp": "C++20"
   },
   {
     "priority": 104,
@@ -905,7 +884,7 @@
   {
     "priority": 9999,
     "header": "(meta)",
-    "summary": "REMINDER: deferred Master and Index sheets. Add when ~5+ headers are covered. Master concatenates every per-header sheet body with header rows reprinted between sections; Index lists every (symbol, header) pair flattened and sorted alphabetically by symbol. ALSO: in-tree stub status — internal::iter_value (<memory> Phase 5 stub) was retired in 2026-05-09, replaced by re_std::iterator_traits across the 10 uninitialized memory algorithms. lexicographical_compare_three_way.hpp shipped as an empty placeholder pending <compare>. No other stubs currently in tree. SEPARATE: RE_STD_CONSTEXPR_CPP14 macro is now locally redefined in dozens of files across <iterator>, <numeric>, <utility>, <array>, and the bulk of <algorithm> (Phase 10) pending a global qualifier-macro-table entry. Not a stub — these are the canonical implementations — but the duplication is a growing refactor opportunity. ALGORITHM-SPECIFIC: <algorithm> has its own internal duplication tickets — private _sift_down_ helpers appear in 4 files (sort, partial_sort, partial_sort_copy, nth_element); private _median_of_3_/_lomuto_partition_/_insertion_sort_ in 2-3 files (sort, nth_element, stable_sort); private _lower_bound_/_upper_bound_ in stable_sort. Cleanup tickets: (a) refactor sort/partial_sort/partial_sort_copy/nth_element to call re_std::make_heap+sort_heap; (b) refactor stable_sort to call re_std::lower_bound/upper_bound (and ideally re_std::inplace_merge, which is now the public source of truth for the no-buffer merge); (c) optional _detail/ convention for shared sort helpers.",
+    "summary": "REMINDER: deferred Master and Index sheets. Add when ~5+ headers are covered. Master concatenates every per-header sheet body with header rows reprinted between sections; Index lists every (symbol, header) pair flattened and sorted alphabetically by symbol.",
     "blockers": "—",
     "est_min_cpp": "—"
   }

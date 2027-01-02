@@ -3,36 +3,36 @@
 *
 * The runtime packaging vocabulary the document-output stack consumes:
 * document_bundle collects a run's documents and drives them through this
-* header's DOutputConfig to a sink. Content production (state -> byte_blob) and
+* header's DOutputConfig to a sink. Content production (state -> DByteBlob) and
 * assembly (bytes -> files / archive) are the two composing halves of the
 * pipeline; this header owns the configuration and destination vocabulary that
 * sits between them:
 *
 *     DTest state
-*        -> [ binding_env + format skeleton ]   one byte_blob per document
+*        -> [ binding_env + format skeleton ]   one DByteBlob per document
 *        -> [ document_bundle: collate + name ]
-*        -> [ output_packaging: pack_mode + DOutputConfig + sink ]   this layer
+*        -> [ output_packaging: DPackMode + DOutputConfig + sink ]   this layer
 *        -> sink (disk or in-memory buffer)
 *
-*   What this header owns (and what it does not). It defines pack_mode (none /
+*   What this header owns (and what it does not). It defines DPackMode (none /
 * compress / archive), DOutputConfig (the whole packaging decision), the
 * DOutputSink hierarchy, and the naming / suffix helpers. It does not define
-* DCodecId / format_id or the dispatch leaves - those are the compression and
+* DCodecId / DFormatId or the dispatch leaves - those are the compression and
 * archive facades' vocabulary; this header pulls them in from compress.hpp /
 * archive.hpp and re-uses them, so there is exactly one definition of each and
 * no risk of a redefinition when a translation unit includes both this header
-* and a facade. (The facades own DCodecId / format_id precisely because
+* and a facade. (The facades own DCodecId / DFormatId precisely because
 * compress.cpp / archive.cpp - which are C++98 - dispatch on them; keeping them
 * there is what lets the facades stay below the C++11 floor while this header
 * stays at C++17.)
 *
-*   The mappings are not casts. DCodecId / format_id here are the facades' own;
+*   The mappings are not casts. DCodecId / DFormatId here are the facades' own;
 * the test layer's DTestCompressor / DTestArchiveFormat map into them by value
 * (see DTest's output/test_packaging.hpp), never by static_cast - tar_gz / gz
 * sit at different ordinals in the two enums.
 *
 *   Portability. C++17 (DOutputConfig's naming policy is std::function,
-* pack_mode is a scoped enum); self-suppresses below the floor, exactly as
+* DPackMode is a scoped enum); self-suppresses below the floor, exactly as
 * document_bundle does, so a pre-C++17 translation unit that reaches this header
 * contributes nothing rather than failing to compile.
 *
@@ -44,7 +44,7 @@
 *
 *     DOutputConfig cfg;
 *
-*     cfg.pack = pack_mode::archive;
+*     cfg.pack = DPackMode::archive;
 *     cfg.format = format_id_zip;
 *
 * OPTIONS
@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -91,10 +91,10 @@ TABLE OF CONTENTS
 #include <string>      // std::string
 // djinterp
 #include "../../djinterp.hpp"                // framework root
-#include "../compress/compress.hpp"          // byte_blob, DPackStatus,
+#include "../compress/compress.hpp"          // DByteBlob, DPackStatus,
                                              // DCodecId, leaves
-#include "../archive/archive.hpp"            // DArchiveEntry, entry_list,
-                                             // format_id, leaves
+#include "../archive/archive.hpp"            // DArchiveEntry, DEntryList,
+                                             // DFormatId, leaves
 #include "../compress/compress_options.hpp"  // DCompressOptions
 #include "../archive/archive_options.hpp"    // DArchiveOptions
 #include "../../../config/cpp/util/output/cfg_output_packaging.h"  // D_INTERNAL_OUTPUT_*: the defaults
@@ -111,11 +111,11 @@ NS_DJINTERP
 // 1.  PACK MODE
 //==============================================================================
 
-// pack_mode
+// DPackMode
 //   enum: how a run's documents are packaged on the way to the sink.  A scoped
 // enum so none / compress / archive do NOT leak into djinterp:: (an unscoped
 // `none` would collide with other enumerators in the namespace).
-enum class pack_mode
+enum class DPackMode
 {
     none,       // emit each document verbatim
     compress,   // compress each document with DOutputConfig::codec
@@ -196,7 +196,7 @@ D_NODISCARD
 inline
 std::string
 format_extension(
-    format_id _f
+    DFormatId _f
 )
 {
     switch (_f)
@@ -257,11 +257,11 @@ default_base_name(
     }
 
     {
-        std::ostringstream _oss;
+        std::ostringstream oss;
 
-        _oss << _name << "_" << _index << _ext;
+        oss << _name << "_" << _index << _ext;
 
-        return _oss.str();
+        return oss.str();
     }
 }
 
@@ -289,13 +289,13 @@ struct DOutputConfig
                                       std::size_t)> naming_fn;
 
     // pack: none / compress / archive.
-    pack_mode         pack;
+    DPackMode         pack;
 
     // codec: the codec used in `compress` mode.
     DCodecId          codec;
 
     // format: the container used in `archive` mode.
-    format_id         format;
+    DFormatId         format;
 
     // compress_opts: codec tuning for `compress` mode.
     DCompressOptions  compress_opts;
@@ -315,9 +315,9 @@ struct DOutputConfig
      *        compress or archive, unless the build chose otherwise.
      */
     DOutputConfig()
-        : pack(static_cast<pack_mode>(D_INTERNAL_OUTPUT_PACK)),
+        : pack(static_cast<DPackMode>(D_INTERNAL_OUTPUT_PACK)),
           codec(static_cast<DCodecId>(D_INTERNAL_OUTPUT_CODEC)),
-          format(static_cast<format_id>(D_INTERNAL_OUTPUT_FORMAT)),
+          format(static_cast<DFormatId>(D_INTERNAL_OUTPUT_FORMAT)),
           archive_name("archive")
     {}
 };
@@ -354,7 +354,7 @@ public:
     D_NODISCARD virtual
     bool write_item(
         const std::string& _name,
-        const byte_blob&   _bytes
+        const DByteBlob&   _bytes
     ) = 0;
 };
 
@@ -393,26 +393,26 @@ public:
      */
     bool write_item(
         const std::string& _name,
-        const byte_blob&   _bytes
+        const DByteBlob&   _bytes
     ) D_OVERRIDE
     {
-        const std::string _dest = m_path ? m_path(_name) : _name;
+        const std::string dest = m_path ? m_path(_name) : _name;
 
-        std::ofstream _os(_dest.c_str(),
-                          std::ios::out | std::ios::binary | std::ios::trunc);
+        std::ofstream os(dest.c_str(),
+                         std::ios::out | std::ios::binary | std::ios::trunc);
 
-        if (!_os.is_open())
+        if (!os.is_open())
         {
             return false;
         }
 
         if (!_bytes.empty())
         {
-            _os.write(_bytes.data(),
-                      static_cast<std::streamsize>(_bytes.size()));
+            os.write(_bytes.data(),
+                     static_cast<std::streamsize>(_bytes.size()));
         }
 
-        return static_cast<bool>(_os);
+        return static_cast<bool>(os);
     }
 
 private:
@@ -420,7 +420,7 @@ private:
 };
 
 // DBufferOutputSink
-//   class: concatenates every payload into one in-memory byte_blob, placing
+//   class: concatenates every payload into one in-memory DByteBlob, placing
 // an optional separator between successive payloads (relevant only in `none` /
 // `compress` mode; `archive` mode delivers a single payload).  Names are
 // ignored.  Always succeeds.
@@ -434,7 +434,7 @@ public:
      * @param[in]     _separator  what goes between payloads; empty for nothing.
      */
     DBufferOutputSink(
-        byte_blob&         _out,
+        DByteBlob&         _out,
         const std::string& _separator = std::string()
     )
         : m_out(_out),
@@ -452,7 +452,7 @@ public:
      */
     bool write_item(
         const std::string& _name,
-        const byte_blob&   _bytes
+        const DByteBlob&   _bytes
     ) D_OVERRIDE
     {
         (void)_name;
@@ -470,7 +470,7 @@ public:
     }
 
 private:
-    byte_blob&      m_out;
+    DByteBlob&      m_out;
     const std::string m_separator;
     std::size_t       m_count;
 };

@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_CONFIG_TESTS_H
@@ -554,11 +554,15 @@ d_tests_arg_config_defaults(void);
 bool
 d_tests_arg_config_stream_nulls(void);
 
+// 67. TEXT PARSED AS A FILE, FAILING
+bool
+d_tests_arg_config_stream_failed(void);
+
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 0)
 
-// 67. WITHOUT CONFIGURATION FILES
+// 68. WITHOUT CONFIGURATION FILES
 bool
 d_tests_arg_config_unbuilt(void);
 

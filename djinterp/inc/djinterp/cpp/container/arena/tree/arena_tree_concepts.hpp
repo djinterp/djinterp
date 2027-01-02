@@ -30,8 +30,8 @@
 * requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/container/arena/tree/arena_tree_concepts.hpp
 * link(s):   TBA
-* author(s): OpenAI ChatGPT                                  created: 2026.04.07
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -65,8 +65,7 @@ TABLE OF CONTENTS
                                                    // has_is_root_method,
                                                    // has_remove_subtree_method
 #include "../arena.hpp"                            // DNodeId
-#include "./arena_tree_traits.hpp"                 // the traits each concept
-                                                   // asks
+#include "./arena_tree_traits.hpp"  // the traits each concept asks
 
 
 // below C++20 concepts this header is empty: a facility above its tier is

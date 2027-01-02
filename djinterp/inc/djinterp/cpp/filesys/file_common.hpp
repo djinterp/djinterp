@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/filesys/file_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 #include <cerrno>   // errno
 #include <cstring>  // std::strerror
 // djinterp
-#include "../djinterp.hpp"             // framework root
+#include "../djinterp.hpp"                // framework root
 #include "../../c/filesys/file_common.h"  // the C common this layer builds on
 
 

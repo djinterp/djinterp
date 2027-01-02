@@ -3,14 +3,15 @@
 *
 * Expression core v2's C suite: the fixtures every section uses - the
 * checks, the test lexer, terms written as s-expressions, a parse made
-* whole, and the four languages, each a table built on the core.
+* whole, the settings the tests are written against, and the four languages,
+* each a table built on the core.
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_fixtures.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -42,6 +43,51 @@ d_tests_expr_expect(
     }
 
     return _held;
+}
+
+/**
+ * @brief The settings the suite's cases are written against, whatever the
+ *        build's knobs.
+ *
+ * @param[out] _settings  the settings.
+ */
+static void
+d_internal_settled(
+    struct dj_parse_expr_settings* _settings
+)
+{
+    memset(_settings,
+           0,
+           sizeof(*_settings));
+    _settings->max_depth   = 1000u;
+    _settings->max_errors  = 16u;
+    _settings->error_order = (uint8_t)D_PARSE_EXPR_ORDER_LEFTMOST;
+
+    return;
+}
+
+/*
+d_tests_expr_settle
+  Installs d_internal_settled as the reader of the settings in force.
+*/
+bool
+d_tests_expr_settle(void)
+{
+    d_parse_expr_settings_from(d_internal_settled);
+
+    return true;
+}
+
+/*
+d_tests_expr_unsettle
+  Takes the reader off, which leaves the knobs.
+*/
+bool
+d_tests_expr_unsettle(void)
+{
+    d_parse_expr_settings_from(NULL);
+
+    return true;
 }
 
 // dj_internal_op_names
@@ -524,11 +570,11 @@ d_tests_expr_parse(
 )
 {
     struct dj_parse_expr_source       source = {0};
-    struct dj_parse_expr_array_source state = {0};
-    const int                         count = d_tests_expr_lex(_text,
-                                                               _lexer,
-                                                               _run->tokens,
-                                                               4096);
+    struct dj_parse_expr_array_source state  = {0};
+    const int                         count  = d_tests_expr_lex(_text,
+                                                                _lexer,
+                                                                _run->tokens,
+                                                                4096);
 
     d_parse_diag_sink_init(&_run->sink,
                            _run->items,
@@ -1384,7 +1430,7 @@ d_internal_lvalue(
     }
 
     return ( ( (node->kind == D_PARSE_EXPR_NODE_LEAF) &&
-               (node->op == C_NAME) )                        ||
+               (node->op == C_NAME) ) ||
              ( (node->kind == D_PARSE_EXPR_NODE_APPLY) &&
                ( (node->op == O_FIELD) ||
                  (node->op == O_INDEX) ) ) );
@@ -1501,10 +1547,10 @@ d_internal_dawk_pipe(
     uint32_t*                         _out
 )
 {
-    struct dj_parse_expr_term* term = d_parse_expr_parser_term(_parser);
-    struct dj_parse_expr_token next = {0};
+    struct dj_parse_expr_term* term    = d_parse_expr_parser_term(_parser);
+    struct dj_parse_expr_token next    = {0};
     uint32_t                   kids[2] = {0};
-    uint32_t                   count = 0u;
+    uint32_t                   count   = 0u;
 
     (void)_ctx;
     (void)_token;
@@ -2014,7 +2060,7 @@ d_tests_expr_cases(
     for (size_t i = 0u; i < _count; ++i)
     {
         static struct dj_tests_expr_run run = {0};
-        struct dj_tests_expr_text       b = {0};
+        struct dj_tests_expr_text       b   = {0};
 
         memset(&run,
                0,
@@ -2207,7 +2253,7 @@ d_internal_gen_list(
     uint32_t                   _kind
 )
 {
-    uint32_t       c[4] = {0};
+    uint32_t       c[4]  = {0};
     const uint32_t lead  = (_kind <= 1u) ? 1u : 0u;
     const uint32_t items = (_kind == 1u) ? 1u + d_tests_expr_random(_rng,
                                                                     2u)
@@ -2235,8 +2281,8 @@ d_internal_gen_list(
         for (uint32_t r = 0u; r < rows; ++r)
         {
             uint32_t       e[3] = {0};
-            const uint32_t n = 1u + d_tests_expr_random(_rng,
-                                                        3u);
+            const uint32_t n    = 1u + d_tests_expr_random(_rng,
+                                                           3u);
 
             // each item of the row
             for (uint32_t i = 0u; i < n; ++i)

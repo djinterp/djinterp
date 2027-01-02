@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/util/color/color_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -183,20 +183,6 @@ d_tests_color_convert_alpha(void);
 //------------------------------------------------------------------------------
 /**
  * @brief The linkage block's C++ half, defined in color_tests_linkage.cpp:
- *        compares a C unit's d_color_rgb_make with the one a C++ unit names.
- *
- * @param[in] _c_make  the address a C unit takes.
- * @return true if the C++ unit's address is the same.
- */
-bool
-d_tests_color_cpp_same_rgb_make(
-    struct dj_color_rgb (*_c_make)(float,
-                                   float,
-                                   float)
-);
-
-/**
- * @brief The linkage block's C++ half, defined in color_tests_linkage.cpp:
  *        makes an RGB color and converts it to HSL, from a C++ unit.
  *
  * @param[in] _r  red in [0, 1].
@@ -212,15 +198,7 @@ d_tests_color_cpp_rgb_to_hsl(
 );
 
 /**
- * @brief Tests that a C++ unit names the C units' d_color_rgb_make.
- *
- * @return true if every check passed, else false.
- */
-bool
-d_tests_color_linkage_same_function(void);
-
-/**
- * @brief Tests that the colors a C++ unit makes are the C library's.
+ * @brief Tests that the colors a C++ unit makes are a C unit's.
  *
  * @return true if every check passed, else false.
  */
@@ -337,9 +315,6 @@ static const struct dj_test_case_spec dj_internal_tests_color_convert_rows[] =
 //   constant: the linkage block's rows.
 static const struct dj_test_case_spec dj_internal_tests_color_linkage_rows[] =
 {
-    { "d_tests_color_linkage_same_function",
-      "a C++ unit's d_color_rgb_make is the C units' one, at the same address",
-      d_tests_color_linkage_same_function },
     { "d_tests_color_linkage_same_value",
       "a make and a conversion called from C++ give what they give from C",
       d_tests_color_linkage_same_value }

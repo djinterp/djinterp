@@ -32,29 +32,26 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests.hpp
-*                                        bounded_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CHECK MACRO
-      -----------
-
-II.   FIXTURES
-      --------
-      i.    extent shapes
-      ii.   static-bound shapes
-      iii.  capacity / reserve shapes
-      iv.   size / max_size shapes
-      v.    tuple_size conformers
-      vi.   combinations
-
-III.  TEST DECLARATIONS
-      -----------------
+1.  CHECK MACRO
+    -----------
+2.  FIXTURES
+    --------
+    1.  extent shapes
+    2.  static-bound shapes
+    3.  capacity / reserve shapes
+    4.  size / max_size shapes
+    5.  tuple_size conformers
+    6.  combinations
+3.  TEST DECLARATIONS
+    -----------------
 */
 
 #ifndef DJINTERP_TESTING_BOUNDED_CONTAINER_TRAITS_TESTS_
@@ -62,24 +59,25 @@ III.  TEST DECLARATIONS
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstdio>   // std::printf
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/bounded_container_traits.hpp"      // the header under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit
-#endif
+#include "../../../../../inc/djinterp/cpp/container/traits/bounded_container_traits.hpp"  // the header under test
+#include "djinterp/modules/test/cpp/test_traits.hpp"  // the trait-testing toolkit
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -102,9 +100,10 @@ using ::djinterp::test::trait_ignores_cvref;
 using ::djinterp::test::is_bool_trait;
 using ::djinterp::test::trait_is_well_formed;
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   CHECK MACRO                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CHECK MACRO
+//==============================================================================
 
 // bct_report_failure
 //   function: prints one failed check, naming the assertion, its file and its
@@ -112,7 +111,8 @@ using ::djinterp::test::trait_is_well_formed;
 // the reader re-derive which of its twenty assertions broke; this makes the
 // report say so.
 D_INLINE
-void bct_report_failure(
+void
+bct_report_failure(
     const char* _file,
     int         _line,
     const char* _expression
@@ -149,12 +149,13 @@ void bct_report_failure(
         ok = (ok && bct_result);                                              \
     } while (false)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  FIXTURES                                             ///
-///////////////////////////////////////////////////////////////////////////////
 
-// i.   extent shapes
-//////////////////////////////////////////
+//==============================================================================
+// 2.  FIXTURES
+//==============================================================================
+
+// 2.1    Extent shapes
+//------------------------------------------------------------------------------
 //   has_fixed_extent_signal probes `decltype(clean_t<_Type>::extent)`.  That
 // expression is well-formed for considerably more than the "static extent
 // constant" the convention intends, and these fixtures span the difference.
@@ -232,9 +233,8 @@ struct extent_enumerator
     };
 };
 
-// ii.  static-bound shapes
-//////////////////////////////////////////
-
+// 2.2    Static-bound shapes
+//------------------------------------------------------------------------------
 // DBoundsLowerOnly
 //   struct: half an interval.  has_static_bounds_signal requires BOTH
 // endpoints, so this must not fire.
@@ -280,8 +280,8 @@ struct DIntervalContainer
     std::size_t size() const;
 };
 
-// iii. capacity / reserve shapes
-//////////////////////////////////////////
+// 2.3    Capacity / reserve shapes
+//------------------------------------------------------------------------------
 //   The fourth promoting disjunct is `capacity() && !reserve()`: a capacity
 // you cannot grow is a fixed capacity.  Both halves of that conjunction are
 // syntactic probes with their own edges.
@@ -345,6 +345,7 @@ struct DReserveConst
 struct DFixedCapacity
 {
     std::size_t capacity() const;
+
     std::size_t size() const;
 };
 
@@ -354,6 +355,7 @@ struct DFixedCapacity
 struct DGrowable
 {
     std::size_t capacity() const;
+
     std::size_t size() const;
 
     void reserve(
@@ -368,6 +370,7 @@ struct DGrowable
 struct DGrowableNullaryReserve
 {
     std::size_t capacity() const;
+
     std::size_t size() const;
 
     void reserve();
@@ -385,9 +388,8 @@ struct DReserveWithoutCapacity
     );
 };
 
-// iv.  size / max_size shapes
-//////////////////////////////////////////
-
+// 2.4    Size / max_size shapes
+//------------------------------------------------------------------------------
 // DSizeConst
 //   struct: size() alone - "looks like a container", with no bounding
 // evidence.  The canonical unbounded type.
@@ -419,12 +421,12 @@ struct DMaxSizeOnly
 struct DSizedAndMaxed
 {
     std::size_t size() const;
+
     std::size_t max_size() const;
 };
 
-// v.   tuple_size conformers
-//////////////////////////////////////////
-
+// 2.5    tuple_size conformers
+//------------------------------------------------------------------------------
 // DTupleSizeConformer
 //   struct: a fixed-size aggregate that says so the canonical way, by
 // specializing std::tuple_size (below).  It has no size(), no capacity and no
@@ -433,9 +435,8 @@ struct DTupleSizeConformer
 {
 };
 
-// vi.  combinations
-//////////////////////////////////////////
-
+// 2.6    Combinations
+//------------------------------------------------------------------------------
 // extent_and_growable
 //   struct: a static extent AND a growable capacity.  The disjunction is not
 // a vote: the first promoting signal wins, so this is bounded despite being
@@ -445,6 +446,7 @@ struct extent_and_growable
     static constexpr std::size_t extent = 4;
 
     std::size_t capacity() const;
+
     std::size_t size() const;
 
     void reserve(
@@ -461,6 +463,7 @@ struct DBoundsAndGrowable
     static constexpr int upper_bound = 9;
 
     std::size_t capacity() const;
+
     std::size_t size() const;
 
     void reserve(
@@ -479,7 +482,9 @@ struct DEverySignal
     static constexpr int         upper_bound = 9;
 
     std::size_t capacity() const;
+
     std::size_t max_size() const;
+
     std::size_t size() const;
 
     void reserve(
@@ -496,9 +501,10 @@ struct no_signal
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.v  TUPLE_SIZE SPECIALIZATIONS                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.5 TUPLE_SIZE SPECIALIZATIONS
+//==============================================================================
 //   has_tuple_size_signal probes std::tuple_size, whose primary template is
 // declared and never defined - which is exactly why the probe is SFINAE-clean
 // for std::vector and friends.  A conforming fixed-size aggregate opts in by
@@ -530,70 +536,158 @@ NS_DJINTERP
 NS_TESTING
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. TEST DECLARATIONS                                    ///
-///////////////////////////////////////////////////////////////////////////////
 
-// I.   structural signals
-bool tests_signal_fixed_extent();
-bool tests_signal_fixed_extent_shapes();
-bool tests_signal_tuple_size();
-bool tests_signal_static_bounds();
-bool tests_signal_capacity();
-bool tests_signal_reserve();
-bool tests_signal_max_size();
-bool tests_signal_size();
-bool tests_signal_value_companions();
+//==============================================================================
+// 3.  TEST DECLARATIONS
+//==============================================================================
 
-// II.  capacity classification
-bool tests_bounded_extent_disjunct();
-bool tests_bounded_tuple_size_disjunct();
-bool tests_bounded_static_bounds_disjunct();
-bool tests_bounded_capacity_disjunct();
-bool tests_bounded_negative();
-bool tests_bounded_ignores_size();
-bool tests_bounded_first_signal_wins();
-bool tests_unbounded_truth_table();
-bool tests_bounded_unbounded_exclusive();
-bool tests_capacity_value_companions();
+// 1.  structural signals
+bool
+tests_signal_fixed_extent();
 
-// III. domain classification
-bool tests_domain_bounded();
-bool tests_domain_implies_bounded();
-bool tests_domain_orthogonal();
-bool tests_domain_value_companion();
+bool
+tests_signal_fixed_extent_shapes();
 
-// IV.  capacity-bound summary
-bool tests_capacity_bound_enumerators();
-bool tests_capacity_bound_name();
-bool tests_capacity_bound_name_out_of_range();
-bool tests_capacity_bound_of();
-bool tests_capacity_bound_of_type();
-bool tests_capacity_bound_of_agrees();
-bool tests_capacity_bound_of_value_companion();
+bool
+tests_signal_tuple_size();
 
-// V.   aggregate snapshot
-bool tests_class_signals();
-bool tests_class_verdicts();
-bool tests_class_summary();
-bool tests_class_agrees_with_traits();
-bool tests_class_is_constexpr();
+bool
+tests_signal_static_bounds();
 
-// VI.  robustness  (cross-cutting)
-bool tests_cvref_signals();
-bool tests_cvref_verdicts();
-bool tests_hostile_types_rejected();
-bool tests_hostile_types_survived();
-bool tests_incomplete_type();
-bool tests_trait_shape();
+bool
+tests_signal_capacity();
 
-// VII. standard library
-bool tests_stdlib_array();
-bool tests_stdlib_vector();
-bool tests_stdlib_node_containers();
-bool tests_stdlib_string();
-bool tests_stdlib_tuple_pair();
-bool tests_stdlib_associative();
+bool
+tests_signal_reserve();
+
+bool
+tests_signal_max_size();
+
+bool
+tests_signal_size();
+
+bool
+tests_signal_value_companions();
+
+// 2.  capacity classification
+bool
+tests_bounded_extent_disjunct();
+
+bool
+tests_bounded_tuple_size_disjunct();
+
+bool
+tests_bounded_static_bounds_disjunct();
+
+bool
+tests_bounded_capacity_disjunct();
+
+bool
+tests_bounded_negative();
+
+bool
+tests_bounded_ignores_size();
+
+bool
+tests_bounded_first_signal_wins();
+
+bool
+tests_unbounded_truth_table();
+
+bool
+tests_bounded_unbounded_exclusive();
+
+bool
+tests_capacity_value_companions();
+
+// 3.  domain classification
+bool
+tests_domain_bounded();
+
+bool
+tests_domain_implies_bounded();
+
+bool
+tests_domain_orthogonal();
+
+bool
+tests_domain_value_companion();
+
+// 4.  capacity-bound summary
+bool
+tests_capacity_bound_enumerators();
+
+bool
+tests_capacity_bound_name();
+
+bool
+tests_capacity_bound_name_out_of_range();
+
+bool
+tests_capacity_bound_of();
+
+bool
+tests_capacity_bound_of_type();
+
+bool
+tests_capacity_bound_of_agrees();
+
+bool
+tests_capacity_bound_of_value_companion();
+
+// 5.  aggregate snapshot
+bool
+tests_class_signals();
+
+bool
+tests_class_verdicts();
+
+bool
+tests_class_summary();
+
+bool
+tests_class_agrees_with_traits();
+
+bool
+tests_class_is_constexpr();
+
+// 6.  robustness  (cross-cutting)
+bool
+tests_cvref_signals();
+
+bool
+tests_cvref_verdicts();
+
+bool
+tests_hostile_types_rejected();
+
+bool
+tests_hostile_types_survived();
+
+bool
+tests_incomplete_type();
+
+bool
+tests_trait_shape();
+
+// 7.  standard library
+bool
+tests_stdlib_array();
+
+bool
+tests_stdlib_vector();
+
+bool
+tests_stdlib_node_containers();
+
+bool
+tests_stdlib_string();
+
+bool
+tests_stdlib_tuple_pair();
+
+bool
+tests_stdlib_associative();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

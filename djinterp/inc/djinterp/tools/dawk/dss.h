@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/tools/dawk/dss.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -214,6 +214,7 @@ struct dj_dss_simple
     int32_t   nth_a;           // :nth-child(An+B) and :nth-last-child
     int32_t   nth_b;
     uint8_t   pseudo;          // dj_dss_pseudo, resolved once at parse
+    bool      looks;           // :has, or holds one: it may walk far
     uint32_t  symbol;          // the name in the bound symbol table, or
                                // NO_INDEX until d_dss_bind
 };

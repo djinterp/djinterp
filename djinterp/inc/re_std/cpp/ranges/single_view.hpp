@@ -1,33 +1,13 @@
 /*******************************************************************************
 * djinterp [re_std]                                              single_view.hpp
 *
-* single_view header:
-*   Provides the C++20 single-element view. single_view<T> wraps one
-* value of T and presents it as a range of size 1. Useful for
-* injecting a scalar into a range pipeline, or as a unit element in
-* concatenations.
-*
-*   PORTABILITY:
-*   - Requires CRTP + view_interface, available C++11+.
-*   - Stores the wrapped value by direct member rather than the C++20
-*     'movable-box' wrapper. The movable-box exists to satisfy the
-*     C++20 'movable' requirement on view types that may contain
-*     non-default-constructible objects; re_std's view trait already
-*     simplifies the movable/default-init checks, so the direct-
-*     storage form is consistent with the rest of the back-port.
-*   - Does NOT specialise enable_borrowed_range — single_view owns
-*     its element and dereferencing an iterator into a destroyed
-*     single_view would be a use-after-free.
-*
-*   COLOCATED:
-*   re_std::views::single(t) — function template returning
-* single_view<decay_t<T>>{static_cast<T&&>(t)}. Mirrors C++20
-* std::views::single as a constructor function.
+* single_view, and views::single:
+*   A view of one element, which is in the view.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::single_view and re_std::views::single, part
-* of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::single_view and
+* re_std::views::single, part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -42,18 +22,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/single_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.11
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  SINGLE_VIEW
-    -----------
-2.  VIEWS::SINGLE (COLOCATED CPO-LIKE HELPER)
-    -----------------------------------------
-*/
 
 #ifndef RE_STD_RANGES_SINGLE_VIEW_HPP
 #define RE_STD_RANGES_SINGLE_VIEW_HPP 1
@@ -65,186 +36,254 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // size_t
-
-#include "../type_traits/type_traits.hpp"  // decay
+// re_std
+#include "../memory/addressof.hpp"         // addressof
+#include "../optional/in_place.hpp"        // in_place, in_place_t
+#include "../type_traits/type_traits.hpp"  // conditional, enable_if, is_...
+#include "../utility/forward.hpp"          // forward
+#include "../utility/move.hpp"             // move
+#include "./movable_box.hpp"               // movable_box
 #include "./view_interface.hpp"            // view_interface
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  SINGLE_VIEW
-//==============================================================================
-
-// single_view<Type>
-//   class: holds one Type by value and exposes the standard range
-// interface over it. Type must be a non-reference, non-cv object
-// type — same constraint as the C++20 std::ranges::single_view.
-template<typename Type>
-class single_view : public view_interface<single_view<Type> >
+namespace ranges
 {
+
+// single_view
+//   class: a view of the one element that is in it.
+template<typename Type>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((is_object<Type>::value) &&
+              (is_move_constructible<Type>::value))
+#endif
+class single_view
+    : public view_interface<single_view<Type> >
+{
+    static_assert( ( (is_object<Type>::value) &&
+                     (is_move_constructible<Type>::value) ),
+        "re_std::ranges::single_view<Type>: Type is an object's that can be "
+        "moved");
+
 public:
     /**
-     * @brief Constructs the view holding a value-initialized Type, which must
-     *        be default-constructible.
+     * @brief Makes one of nothing.
      */
+    template<typename Held = Type,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    single_view()
+    single_view() noexcept(is_nothrow_default_constructible<Held>::value)
         : m_value()
     {}
 
     /**
-     * @brief Constructs the view holding a copy of _t.
+     * @brief Makes one of a copy of a value.
      *
-     * @param[in] _t  the value to hold.
+     * @param[in] _value  the value.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     single_view(
-        Type const& _t
-    )
-        : m_value(_t)
+        const Type& _value
+    ) noexcept(is_nothrow_copy_constructible<Type>::value)
+        : m_value(_value)
     {}
 
-    // value ctor (&&)
-    //   function: moves _t into the held value.
-#if RE_STD_LANG_HAS_RVALUE_REFERENCES
     /**
-     * @brief Constructs the view holding _t, moved. Where the language has
-     *        rvalue references.
+     * @brief Makes one of a value, by moving it.
      *
-     * @param[in] _t  the value to hold, moved from.
+     * @param[in] _value  the value.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     single_view(
-        Type&& _t
-    )
-        : m_value(static_cast<Type&&>(_t))
+        Type&& _value
+    ) noexcept(is_nothrow_move_constructible<Type>::value)
+        : m_value(re_std::move(_value))
     {}
-#endif
 
     /**
-     * @brief Returns a pointer to the held value.
+     * @brief Makes one of what its value is made of.
      *
-     * @return the address of the value.
+     * @param[in] _args  that, forwarded.
+     */
+    template<typename... Args,
+             typename enable_if<is_constructible<Type, Args...>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR explicit
+    single_view(
+        in_place_t,
+        Args&&... _args
+    ) noexcept(is_nothrow_constructible<Type, Args...>::value)
+        : m_value(in_place, re_std::forward<Args>(_args)...)
+    {}
+
+    /**
+     * @brief Gives where the element is.
+     *
+     * @return a pointer to it.
      */
     RE_STD_CONSTEXPR_CPP14
-    Type* begin() RE_STD_NOEXCEPT
+    Type*
+    begin() RE_STD_NOEXCEPT
     {
-        return &m_value;
+        return data();
     }
 
     /**
-     * @brief Returns a pointer to the held value.
+     * @brief Gives where the element is, of a const one.
      *
-     * @return the address of the value.
+     * @return a pointer to it.
      */
     RE_STD_CONSTEXPR
-    Type const* begin() const RE_STD_NOEXCEPT
+    const Type*
+    begin() const RE_STD_NOEXCEPT
     {
-        return &m_value;
+        return data();
     }
 
     /**
-     * @brief Returns a pointer one past the held value.
+     * @brief Gives where the view ends.
      *
-     * @return the address of the value, plus one.
+     * @return a pointer past the element.
      */
     RE_STD_CONSTEXPR_CPP14
-    Type* end() RE_STD_NOEXCEPT
+    Type*
+    end() RE_STD_NOEXCEPT
     {
-        return (&m_value) + 1;
+        return data() + 1;
     }
 
     /**
-     * @brief Returns a pointer one past the held value.
+     * @brief Gives where the view ends, of a const one.
      *
-     * @return the address of the value, plus one.
+     * @return a pointer past the element.
      */
     RE_STD_CONSTEXPR
-    Type const* end() const RE_STD_NOEXCEPT
+    const Type*
+    end() const RE_STD_NOEXCEPT
     {
-        return (&m_value) + 1;
+        return data() + 1;
     }
 
     /**
-     * @brief Returns a pointer to the held value.
-     *
-     * @return the address of the value.
-     */
-    RE_STD_CONSTEXPR_CPP14
-    Type* data() RE_STD_NOEXCEPT
-    {
-        return &m_value;
-    }
-
-    /**
-     * @brief Returns a pointer to the held value.
-     *
-     * @return the address of the value.
-     */
-    RE_STD_CONSTEXPR
-    Type const* data() const RE_STD_NOEXCEPT
-    {
-        return &m_value;
-    }
-
-    /**
-     * @brief Returns 1. Static: no instance is needed.
+     * @brief Says how many elements there are.
      *
      * @return 1.
      */
     static RE_STD_CONSTEXPR
-    std::size_t size() RE_STD_NOEXCEPT
+    std::size_t
+    size() RE_STD_NOEXCEPT
     {
         return 1;
     }
 
     /**
-     * @brief Returns false. Hides view_interface's empty() with the constant
-     *        answer.
+     * @brief Says whether there is none.
      *
      * @return false.
      */
     static RE_STD_CONSTEXPR
-    bool empty() RE_STD_NOEXCEPT
+    bool
+    empty() RE_STD_NOEXCEPT
     {
         return false;
     }
 
+    /**
+     * @brief Gives where the element is.
+     *
+     * @return a pointer to it.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    Type*
+    data() RE_STD_NOEXCEPT
+    {
+        return re_std::addressof(*m_value);
+    }
+
+    /**
+     * @brief Gives where the element is, of a const one.
+     *
+     * @return a pointer to it.
+     */
+    RE_STD_CONSTEXPR
+    const Type*
+    data() const RE_STD_NOEXCEPT
+    {
+        return re_std::addressof(*m_value);
+    }
+
 private:
-    Type m_value;
+    RE_STD_NO_UNIQUE_ADDRESS re_std::internal::movable_box<Type> m_value;
 };
 
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-//==============================================================================
-// 2.  VIEWS::SINGLE (COLOCATED CPO-LIKE HELPER)
-//==============================================================================
+template<typename Type>
+single_view(
+    Type
+) -> single_view<Type>;
+
+#endif
+
+}  // ranges
+
+using ranges::single_view;
+
+namespace internal
+{
+
+    // single_fn
+    //   struct: views::single.
+    struct single_fn
+    {
+        /**
+         * @brief Makes a view of one element.
+         *
+         * @param[in] _value  the element, forwarded.
+         * @return the view.
+         */
+        template<typename Type,
+                 typename enable_if<
+                     ( (is_object<typename decay<Type>::type>::value)  &&
+                       (is_move_constructible<
+                            typename decay<Type>::type>::value)        &&
+                       (is_constructible<typename decay<Type>::type,
+                                         Type>::value) ),
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        ranges::single_view<typename decay<Type>::type>
+        operator()(
+            Type&& _value
+        ) const
+        {
+            return ranges::single_view<typename decay<Type>::type>(
+                re_std::forward<Type>(_value));
+        }
+    };
+
+}  // internal
+
+namespace ranges
+{
 
 namespace views
 {
-    /**
-     * @brief Returns a view of the one element _t, as views::single does.
-     *
-     * @note The element type is _t's, decayed: references and cv go, and arrays
-     *       and functions become pointers, so the view holds a plain object.
-     *
-     * @param[in] _t  the value, copied or moved into the view.
-     * @return a single_view holding _t.
-     */
-    template<typename T>
-    RE_STD_CONSTEXPR_INLINE
-    single_view<typename decay<T>::type>
-    single(
-        T&& _t
-    )
-    {
-        return single_view<typename decay<T>::type>(
-            static_cast<T&&>(_t)
-        );
-    }
-}  // namespace views
+
+    // single
+    //   object: makes a view of one element.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::single_fn single{};
+
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

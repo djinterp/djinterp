@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_query.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -109,13 +109,15 @@ D_EXTERN_C_BEGIN
 // a %T), or no current database where the database is NULL. A reply with
 // ok 0 is a failure; a write's errors are its failures too, the first
 // reported.
-int d_mongodb_exec(
+int
+d_mongodb_exec(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _command
 ) D_NOTHROW;
 
-int d_mongodb_execf(
+int
+d_mongodb_execf(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _format,
@@ -130,14 +132,16 @@ int d_mongodb_execf(
 // findAndModify's one document, and 0 for any other command, which writes
 // none, count's n notwithstanding. Written only on success. Every form of
 // section 1 counts a write so, for d_mongodb_changes (mongodb_connection.h)
-int d_mongodb_exec_changes(
+int
+d_mongodb_exec_changes(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _changes,
     const char*        _command
 ) D_NOTHROW;
 
-int d_mongodb_execf_changes(
+int
+d_mongodb_execf_changes(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _changes,
@@ -162,7 +166,8 @@ int d_mongodb_execf_changes(
  *         could not be written.
  * @post On success the caller releases `*_reply` with d_db_free.
  */
-int d_mongodb_command(
+int
+d_mongodb_command(
     struct dj_mongodb* _db,
     const char*        _database,
     char**             _reply,
@@ -182,7 +187,8 @@ int d_mongodb_command(
  * @return as d_mongodb_command.
  * @post As for d_mongodb_command.
  */
-int d_mongodb_commandf(
+int
+d_mongodb_commandf(
     struct dj_mongodb* _db,
     const char*        _database,
     char**             _reply,
@@ -207,7 +213,8 @@ int d_mongodb_commandf(
  *         built.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_query_rows(
+int
+d_mongodb_query_rows(
     struct dj_mongodb* _db,
     const char*        _database,
     struct dj_db_rows* _rows,
@@ -227,7 +234,8 @@ int d_mongodb_query_rows(
  * @return as d_mongodb_query_rows.
  * @post As for d_mongodb_query_rows.
  */
-int d_mongodb_query_rowsf(
+int
+d_mongodb_query_rowsf(
     struct dj_mongodb* _db,
     const char*        _database,
     struct dj_db_rows* _rows,

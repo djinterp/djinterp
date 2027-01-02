@@ -10,7 +10,7 @@
 *   This is a property of the framework, not of the module under test, and it
 * applies to every DTest runner rather than to this suite alone.  A runner
 * includes test_defaults.hpp to reach run_module; test_defaults.hpp includes
-* output/test_report_runner.hpp; and that header spells `byte_blob` in two
+* output/test_report_runner.hpp; and that header spells `DByteBlob` in two
 * places - DPendingDoc::bytes and write_bytes_to_file's parameter - which is a
 * typedef reachable only through the archive include guarded by
 * D_TEST_REPORT_ENABLE_ARCHIVE.  Without the macro the runner does not compile
@@ -51,8 +51,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/compress/test_compress_tests.hpp
 * link(s):   TBA
-* author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ IV.   VERIFICATION  (test_compress_tests_verification.cpp)
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../../inc/djinterp/modules/test/cpp/compress/test_compress.hpp"  // byte_blob
+#include "../../../../../../inc/djinterp/modules/test/cpp/compress/test_compress.hpp"  // DByteBlob
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
@@ -149,12 +149,12 @@ namespace dj = ::djinterp;
 //   function: builds a buffer from an explicit unsigned byte list, so a test
 // can hand a signature predicate an exact header without escaping games.
 inline
-dj::byte_blob tc_bytes(
+dj::DByteBlob tc_bytes(
     const unsigned char* _p,
     std::size_t          _n
 )
 {
-    dj::byte_blob out;
+    dj::DByteBlob out;
     std::size_t     i = 0;
 
     out.reserve(_n);
@@ -172,13 +172,13 @@ dj::byte_blob tc_bytes(
 // are documented to be lenient about everything past the header, so the
 // filler proves they really do stop reading where they say they do.
 inline
-dj::byte_blob tc_prefix(
+dj::DByteBlob tc_prefix(
     const unsigned char* _magic,
     std::size_t          _magic_n,
     std::size_t          _tail_n
 )
 {
-    dj::byte_blob out = tc_bytes(_magic, _magic_n);
+    dj::DByteBlob out = tc_bytes(_magic, _magic_n);
     std::size_t     i   = 0;
 
     for (i = 0; i < _tail_n; ++i)
@@ -194,11 +194,11 @@ dj::byte_blob tc_prefix(
 // length-guard test needs to prove a predicate rejects short buffers rather
 // than reading past the end.
 inline
-std::vector<dj::byte_blob> tc_truncations(
-    const dj::byte_blob& _b
+std::vector<dj::DByteBlob> tc_truncations(
+    const dj::DByteBlob& _b
 )
 {
-    std::vector<dj::byte_blob> out;
+    std::vector<dj::DByteBlob> out;
     std::size_t                  i = 0;
 
     for (i = 0; i < _b.size(); ++i)
@@ -214,17 +214,17 @@ std::vector<dj::byte_blob> tc_truncations(
 // the first _n flipped - so a magic test can prove EVERY byte of the
 // signature is checked, not just the first.
 inline
-std::vector<dj::byte_blob> tc_corruptions(
-    const dj::byte_blob& _b,
+std::vector<dj::DByteBlob> tc_corruptions(
+    const dj::DByteBlob& _b,
     std::size_t          _n
 )
 {
-    std::vector<dj::byte_blob> out;
+    std::vector<dj::DByteBlob> out;
     std::size_t                  i = 0;
 
     for (i = 0; (i < _n) && (i < _b.size()); ++i)
     {
-        dj::byte_blob c = _b;
+        dj::DByteBlob c = _b;
 
         c[i] = static_cast<char>(
             static_cast<unsigned char>(c[i]) ^ 0xFFu);
@@ -238,7 +238,7 @@ std::vector<dj::byte_blob> tc_corruptions(
 //   function: a well-formed two-byte zlib header - DEFLATE in the low nibble
 // of CMF, and a FLG chosen so the pair is a multiple of 31.
 inline
-dj::byte_blob tc_zlib_header(
+dj::DByteBlob tc_zlib_header(
     unsigned int _cmf = 0x78u
 )
 {
@@ -253,7 +253,7 @@ dj::byte_blob tc_zlib_header(
         }
     }
 
-    dj::byte_blob out;
+    dj::DByteBlob out;
 
     out.push_back(static_cast<char>(static_cast<unsigned char>(_cmf)));
     out.push_back(static_cast<char>(static_cast<unsigned char>(flg)));
@@ -267,7 +267,7 @@ dj::byte_blob tc_zlib_header(
 // without asserting on specific generator output.
 inline
 std::size_t tc_distinct_bytes(
-    const dj::byte_blob& _b
+    const dj::DByteBlob& _b
 )
 {
     bool        seen[256];
@@ -297,7 +297,7 @@ std::size_t tc_distinct_bytes(
 //   function: how many bytes of _b equal _c.
 inline
 std::size_t tc_count_byte(
-    const dj::byte_blob& _b,
+    const dj::DByteBlob& _b,
     char                 _c
 )
 {
@@ -322,7 +322,7 @@ std::size_t tc_count_byte(
 template<typename _Codec>
 inline
 bool tc_facade_contract_holds(
-    const dj::byte_blob& _in,
+    const dj::DByteBlob& _in,
     const char*          _name
 )
 {

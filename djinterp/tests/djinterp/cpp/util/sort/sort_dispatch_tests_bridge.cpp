@@ -6,13 +6,12 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_dispatch_tests_bridge.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./sort_dispatch_tests.hpp"  // corresponding header
 // std
 #include <type_traits>  // std::is_base_of, std::is_same
-// djinterp
-// djinterp [test]
-#include "./sort_dispatch_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -126,12 +125,11 @@ tests_sort_dispatch_algorithm_tag_alias()
 bool
 tests_sort_dispatch_properties_of()
 {
-    verdict     result;
-    sort_traits properties;
+    verdict result;
 
     //   properties_of is the run-time face of the same table.  Every
     // enumerator must produce exactly its tag's values.
-    properties = properties_of(DSortAlgorithm::bubble);
+    sort_traits properties = properties_of(DSortAlgorithm::bubble);
     result.check(properties.is_stable == DBubbleSortTag::is_stable);
     result.check(properties.is_in_place == DBubbleSortTag::is_in_place);
     result.check(properties.is_adaptive == DBubbleSortTag::is_adaptive);
@@ -193,8 +191,7 @@ tests_sort_dispatch_name_of()
 bool
 tests_sort_dispatch_unrecognised_enumerator()
 {
-    verdict     result;
-    sort_traits properties;
+    verdict result;
 
     //   None of the three switches in this header carries a default label,
     // so an enumerator outside the six falls straight through and each
@@ -204,7 +201,7 @@ tests_sort_dispatch_unrecognised_enumerator()
     // whether the author intended it or not.
     //
     //   properties_of: all three flags false.
-    properties = properties_of(unrecognised_algorithm());
+    sort_traits properties = properties_of(unrecognised_algorithm());
 
     result.check(!properties.is_stable);
     result.check(!properties.is_in_place);

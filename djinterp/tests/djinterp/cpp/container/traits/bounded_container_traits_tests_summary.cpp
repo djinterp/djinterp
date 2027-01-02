@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_summary.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <cstring>  // std::strcmp
-#include <list>  // std::list
-#include <tuple>  // std::tuple
+#include <array>        // std::array
+#include <cstring>      // std::strcmp
+#include <list>         // std::list
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::underlying_type, std::is_enum
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
@@ -34,7 +34,8 @@ tests_capacity_bound_enumerators
     a reordering would silently change every recorded value.  If the enumerators
     are ever reordered, this is the check that says so
 */
-bool tests_capacity_bound_enumerators()
+bool
+tests_capacity_bound_enumerators()
 {
     bool ok = true;
 
@@ -64,7 +65,8 @@ tests_capacity_bound_name
     merely computable at run time
   - the function is noexcept
 */
-bool tests_capacity_bound_name()
+bool
+tests_capacity_bound_name()
 {
     bool ok = true;
 
@@ -85,7 +87,8 @@ bool tests_capacity_bound_name()
     D_CONSTEXPR const char* bounded_name =
         capacity_bound_name(DCapacityBound::bounded);
 
-    D_BCT_CHECK(std::strcmp(bounded_name, "bounded") == 0);
+    D_BCT_CHECK(std::strcmp(bounded_name,
+                            "bounded") == 0);
 
     // noexcept
     D_BCT_CHECK(noexcept(capacity_bound_name(DCapacityBound::bounded)));
@@ -107,7 +110,8 @@ tests_capacity_bound_name_out_of_range
   should be the one that means "I do not know".  Pinned so that swapping the
   chain to `_b == unbounded ? "unbounded" : "unknown"` is a visible change.
 */
-bool tests_capacity_bound_name_out_of_range()
+bool
+tests_capacity_bound_name_out_of_range()
 {
     bool ok = true;
 
@@ -134,7 +138,8 @@ tests_capacity_bound_of
                 const-callable
   - every branch of the nested conditional is exercised
 */
-bool tests_capacity_bound_of()
+bool
+tests_capacity_bound_of()
 {
     bool ok = true;
 
@@ -190,7 +195,8 @@ tests_capacity_bound_of_type
   a bool trait, and that is a deliberate difference - but it means
   `capacity_bound_of<T>{}` converts to nothing.  See tests_trait_shape.
 */
-bool tests_capacity_bound_of_type()
+bool
+tests_capacity_bound_of_type()
 {
     bool ok = true;
 
@@ -238,10 +244,14 @@ tests_capacity_bound_of_agrees
   alongside them - and they are the checks that break if a fourth promoting
   signal is ever added to is_bounded_container but not threaded through here.
 */
-bool tests_capacity_bound_of_agrees()
+bool
+tests_capacity_bound_of_agrees()
 {
     bool ok = true;
 
+    // D_BCT_AGREES
+    //   macro: a type's capacity_bound_of and the two classification traits say
+    // the same.
     #define D_BCT_AGREES(...)                                                 \
         D_BCT_CHECK((capacity_bound_of<__VA_ARGS__>::value ==                        \
                      DCapacityBound::bounded) ==                              \
@@ -287,7 +297,8 @@ tests_capacity_bound_of_value_companion
     that is not a boolean, so a caller cannot fold it into a boolean expression
     by accident
 */
-bool tests_capacity_bound_of_value_companion()
+bool
+tests_capacity_bound_of_value_companion()
 {
     bool ok = true;
 

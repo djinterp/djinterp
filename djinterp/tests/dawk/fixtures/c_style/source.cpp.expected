@@ -1,9 +1,12 @@
-tests/dawk/fixtures/c_style/source.cpp:2:1: the corresponding header is summarized // corresponding header
-tests/dawk/fixtures/c_style/source.cpp:9:1: exactly two empty lines follow the last #include
-tests/dawk/fixtures/c_style/source.cpp:33:1: a definition carries a comment opening with its name
-tests/dawk/fixtures/c_style/source.cpp:65:1: a file-local definition carries its contract, or a comment opening with its name
-tests/dawk/fixtures/c_style/source.cpp:83:5: a file-local definition carries its contract, or a comment opening with its name
-tests/dawk/fixtures/c_style/source.cpp:96:1: a #define carries a // NAME comment above it
-tests/dawk/fixtures/c_style/source.cpp:96:1: two consecutive empty lines only after the last #include
-tests/dawk/fixtures/c_style/source.cpp:100:9: a macro djinterp defines is D_-prefixed
-tests/dawk/fixtures/c_style/source.cpp:108:1: a function-like macro outside c/util/macro/ needs a reason
+tests/dawk/fixtures/c_style/source.cpp:2:1: Each corresponding include that is in a source must say "// corresponding header".
+tests/dawk/fixtures/c_style/source.cpp:11:1: Two empty lines must follow the last include of each source.
+tests/dawk/fixtures/c_style/source.cpp:35:1: Each definition that is in a source that is not file-local must have a comment that names it.
+tests/dawk/fixtures/c_style/source.cpp:60:34: Each local variable must be initialized.
+tests/dawk/fixtures/c_style/source.cpp:61:34: Each local variable must be initialized.
+tests/dawk/fixtures/c_style/source.cpp:82:1: Each definition that is in a source that is not file-local must have a comment that names it.
+tests/dawk/fixtures/c_style/source.cpp:112:1: Each file-local definition that is in a source must have a contract or a comment that names it.
+tests/dawk/fixtures/c_style/source.cpp:130:5: Each file-local definition that is in a source must have a contract or a comment that names it.
+tests/dawk/fixtures/c_style/source.cpp:143:1: Each define must have a comment that names it.
+tests/dawk/fixtures/c_style/source.cpp:143:1: No source may have two empty lines together.
+tests/dawk/fixtures/c_style/source.cpp:147:9: Each macro that djinterp defines must start with "D_", "DJINTERP_", "NS_", or "_".
+tests/dawk/fixtures/c_style/source.cpp:155:1: Each function-like define must be in "c/util/macro/".

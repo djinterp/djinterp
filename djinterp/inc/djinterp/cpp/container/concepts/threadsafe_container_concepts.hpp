@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/concepts/threadsafe_container_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -72,7 +72,8 @@ NS_DJINTERP
 // threadsafe_container is a class in this namespace.
 template<typename Type>
 concept ThreadsafeContainer =
-    has_lock_method_v<clean_t<Type>> && has_unlock_method_v<clean_t<Type>>;
+    ( has_lock_method_v<clean_t<Type>> &&
+      has_unlock_method_v<clean_t<Type>> );
 
 // SharedLockableContainer
 //   concept: exposes lock_shared() - many readers, one writer.

@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_single_op.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_take_first
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // dj_contiguous_filter_result
 
 
 //==============================================================================
@@ -89,11 +92,11 @@ d_tests_array_filter_take_first(
                                          sizeof(int),
                                          100);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "take_first_overflow",
-                  res.count == D_TEST_ARRAY_FILTER_DATA_SIZE,
-                  "take_first(100) on 10 elements should return all 10");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "take_first_overflow",
+                         res.count == D_TEST_ARRAY_FILTER_DATA_SIZE,
+                         "take_first(100) on 10 elements should return all 10");
 
     d_contiguous_filter_result_free(&res);
 
@@ -117,11 +120,11 @@ d_tests_array_filter_take_first(
                                          sizeof(int),
                                          3);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "take_first_empty_array",
-                  res.count == 0,
-                  "take_first on empty array should produce 0 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "take_first_empty_array",
+                         res.count == 0,
+                         "take_first on empty array should produce 0 elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -199,11 +202,11 @@ d_tests_array_filter_take_last(
                                         sizeof(int),
                                         999);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "take_last_overflow",
-                  res.count == D_TEST_ARRAY_FILTER_DATA_SIZE,
-                  "take_last(999) on 10 elements should return all 10");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "take_last_overflow",
+                         res.count == D_TEST_ARRAY_FILTER_DATA_SIZE,
+                         "take_last(999) on 10 elements should return all 10");
 
     d_contiguous_filter_result_free(&res);
 
@@ -217,14 +220,13 @@ d_tests_array_filter_take_last(
                                             1);
         out = (int*)res.data;
 
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "take_last_single",
-                ( (res.count == 1)  &&
-                  (out)             &&
-                  (out[0] == 42) ),
-                "take_last(1) on single element should yield that element");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "take_last_single",
+            ( (res.count == 1)  &&
+              (out)             &&
+              (out[0] == 42) ),
+            "take_last(1) on single element should yield that element");
 
         d_contiguous_filter_result_free(&res);
     }
@@ -240,6 +242,8 @@ d_tests_array_filter_take_nth
   - n=1 returns all elements
   - n=count returns only the first element
   - n > count returns only the first element
+  - n=SIZE_MAX does too; its count wrapped to 0, and the element was written
+    past the memory
   - n=0 is handled safely (edge case)
 */
 bool
@@ -325,7 +329,23 @@ d_tests_array_filter_take_nth(
 
     d_contiguous_filter_result_free(&res);
 
-    // test 5: n=0 edge case
+    // test 5: the greatest n does too
+    res = d_contiguous_filter_take_nth(data,
+                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                       sizeof(int),
+                                       (size_t)-1);
+
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "take_nth_greatest_n",
+                  ( (res.count == 1)    &&
+                    (res.data != NULL)  &&
+                    (((int*)res.data)[0] == 0) ),
+                  "take_nth(SIZE_MAX) should return the first element");
+
+    d_contiguous_filter_result_free(&res);
+
+    // test 6: n=0 edge case
     res = d_contiguous_filter_take_nth(data,
                                        D_TEST_ARRAY_FILTER_DATA_SIZE,
                                        sizeof(int),
@@ -507,12 +527,12 @@ d_tests_array_filter_skip_first(
     if ( (out) &&
          (res.count == 7) )
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "skip_first_values",
-                      ( (out[0] == 3) &&
-                        (out[6] == 9) ),
-                      "skip_first(3) should start at 3 and end at 9");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "skip_first_values",
+                             ( (out[0] == 3) &&
+                               (out[6] == 9) ),
+                             "skip_first(3) should start at 3 and end at 9");
     }
 
     d_contiguous_filter_result_free(&res);
@@ -536,11 +556,11 @@ d_tests_array_filter_skip_first(
                                          sizeof(int),
                                          100);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "skip_first_overflow",
-                  res.count == 0,
-                  "skip_first(100) on 10 elements should produce 0");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "skip_first_overflow",
+                         res.count == 0,
+                         "skip_first(100) on 10 elements should produce 0");
 
     d_contiguous_filter_result_free(&res);
 
@@ -550,11 +570,11 @@ d_tests_array_filter_skip_first(
                                          sizeof(int),
                                          3);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "skip_first_null",
-                  res.status < 0,
-                  "skip_first with NULL should return error status");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "skip_first_null",
+                         res.status < 0,
+                         "skip_first with NULL should return error status");
 
     d_contiguous_filter_result_free(&res);
 
@@ -864,12 +884,12 @@ d_tests_array_filter_range(
                                     5,
                                     2);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "range_inverted",
-                  ( (res.count == 0) ||
-                    (res.status < 0) ),
-                  "range [5,2) should produce 0 elements or error");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "range_inverted",
+                         ( (res.count == 0) ||
+                           (res.status < 0) ),
+                         "range [5,2) should produce 0 elements or error");
 
     d_contiguous_filter_result_free(&res);
 
@@ -932,13 +952,13 @@ d_tests_array_filter_slice(
     if ( (out) &&
          (res.count == 5) )
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "slice_step2_values",
-                      ( (out[0] == 0)  &&
-                        (out[2] == 4)  &&
-                        (out[4] == 8) ),
-                      "slice [0:10:2] should yield {0, 2, 4, 6, 8}");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "slice_step2_values",
+                             ( (out[0] == 0)  &&
+                               (out[2] == 4)  &&
+                               (out[4] == 8) ),
+                             "slice [0:10:2] should yield {0, 2, 4, 6, 8}");
     }
 
     d_contiguous_filter_result_free(&res);
@@ -994,11 +1014,11 @@ d_tests_array_filter_slice(
                                     6,
                                     100);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "slice_large_step",
-                  res.count == 1,
-                  "slice with step > range should return 1 element");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slice_large_step",
+                         res.count == 1,
+                         "slice with step > range should return 1 element");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1037,24 +1057,24 @@ d_tests_array_filter_where(
                                   d_test_af_is_even,
                                   NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "where_even_count",
-                  res.count == 5,
-                  "where(is_even) on {0..9} should produce 5 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "where_even_count",
+                         res.count == 5,
+                         "where(is_even) on {0..9} should produce 5 elements");
 
     int* out = (int*)res.data;
 
     if ( (out) &&
          (res.count == 5) )
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "where_even_values",
-                      ( (out[0] == 0)  &&
-                        (out[1] == 2)  &&
-                        (out[4] == 8) ),
-                      "where(is_even) should yield {0, 2, 4, 6, 8}");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "where_even_values",
+                             ( (out[0] == 0)  &&
+                               (out[1] == 2)  &&
+                               (out[4] == 8) ),
+                             "where(is_even) should yield {0, 2, 4, 6, 8}");
     }
 
     d_contiguous_filter_result_free(&res);
@@ -1164,11 +1184,11 @@ d_tests_array_filter_where_not(
                                         d_test_af_always_true,
                                         NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "where_not_always_true",
-                  res.count == 0,
-                  "where_not(always_true) should return 0 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "where_not_always_true",
+                         res.count == 0,
+                         "where_not(always_true) should return 0 elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1179,11 +1199,11 @@ d_tests_array_filter_where_not(
                                         d_test_af_always_false,
                                         NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "where_not_always_false",
-                  res.count == D_TEST_ARRAY_FILTER_DATA_SIZE,
-                  "where_not(always_false) should return all elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "where_not_always_false",
+                         res.count == D_TEST_ARRAY_FILTER_DATA_SIZE,
+                         "where_not(always_false) should return all elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1238,13 +1258,13 @@ d_tests_array_filter_at_indices(
     if ( (out) &&
          (res.count == 3) )
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "at_indices_values",
-                      ( (out[0] == 0)  &&
-                        (out[1] == 4)  &&
-                        (out[2] == 9) ),
-                      "at_indices({0,4,9}) should yield {0, 4, 9}");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "at_indices_values",
+                             ( (out[0] == 0)  &&
+                               (out[1] == 4)  &&
+                               (out[2] == 9) ),
+                             "at_indices({0,4,9}) should yield {0, 4, 9}");
     }
 
     d_contiguous_filter_result_free(&res);
@@ -1256,11 +1276,11 @@ d_tests_array_filter_at_indices(
                                          indices,
                                          0);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "at_indices_empty",
-                  res.count == 0,
-                  "at_indices with 0 indices should return 0 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "at_indices_empty",
+                         res.count == 0,
+                         "at_indices with 0 indices should return 0 elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1271,11 +1291,11 @@ d_tests_array_filter_at_indices(
                                          NULL,
                                          3);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "at_indices_null",
-                  res.status < 0,
-                  "at_indices with NULL indices should return error");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "at_indices_null",
+                         res.status < 0,
+                         "at_indices with NULL indices should return error");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1291,12 +1311,11 @@ d_tests_array_filter_at_indices(
                                          dup_indices,
                                          4);
 
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "at_indices_duplicates",
-            res.count == 4,
-            "at_indices with duplicate indices should honour all of them");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "at_indices_duplicates",
+        res.count == 4,
+        "at_indices with duplicate indices should honour all of them");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1335,12 +1354,11 @@ d_tests_array_filter_distinct(
                                      sizeof(int),
                                      d_test_af_compare_int);
 
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "distinct_dup_count",
-            res.count == 7,
-            "distinct on data with duplicates should yield 7 unique elements");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "distinct_dup_count",
+        res.count == 7,
+        "distinct on data with duplicates should yield 7 unique elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1386,11 +1404,11 @@ d_tests_array_filter_distinct(
                                        sizeof(int),
                                        d_test_af_compare_int);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "distinct_empty",
-                  res.count == 0,
-                  "distinct on empty array should yield 0 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "distinct_empty",
+                         res.count == 0,
+                         "distinct on empty array should yield 0 elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1436,13 +1454,13 @@ d_tests_array_filter_reverse(
     if ( (out) &&
          (res.count == D_TEST_ARRAY_FILTER_DATA_SIZE) )
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "reverse_values",
-                      ( (out[0] == 9)  &&
-                        (out[9] == 0)  &&
-                        (out[4] == 5) ),
-                      "reverse of {0..9} should yield {9,8,...,0}");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "reverse_values",
+                             ( (out[0] == 9)  &&
+                               (out[9] == 0)  &&
+                               (out[4] == 5) ),
+                             "reverse of {0..9} should yield {9,8,...,0}");
     }
 
     struct dj_contiguous_filter_result res2 = {0};
@@ -1477,11 +1495,11 @@ d_tests_array_filter_reverse(
                                       1,
                                       sizeof(int));
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "reverse_single",
-                  res.count == 1,
-                  "reverse of single element should return 1 element");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "reverse_single",
+                         res.count == 1,
+                         "reverse of single element should return 1 element");
 
     d_contiguous_filter_result_free(&res);
 
@@ -1490,11 +1508,11 @@ d_tests_array_filter_reverse(
                                       0,
                                       sizeof(int));
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "reverse_empty",
-                  res.count == 0,
-                  "reverse of empty array should return 0 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "reverse_empty",
+                         res.count == 0,
+                         "reverse of empty array should return 0 elements");
 
     d_contiguous_filter_result_free(&res);
 

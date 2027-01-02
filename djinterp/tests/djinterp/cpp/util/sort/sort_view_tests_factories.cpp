@@ -6,16 +6,15 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_view_tests_factories.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./sort_view_tests.hpp"  // corresponding header
 // std
 #include <algorithm>   // std::stable_sort
 #include <cstddef>     // std::size_t
 #include <functional>  // std::less, std::greater
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_view_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -24,12 +23,10 @@ NS_TESTING
 bool
 tests_sort_view_sorted_default_algorithm()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
+    verdict result;
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -58,22 +55,17 @@ tests_sort_view_sorted_default_algorithm()
 bool
 tests_sort_view_sorted_explicit_algorithm()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
-    std::size_t      i;
+    verdict result;
 
-    DSortAlgorithm every[6];
+    const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
+                                      DSortAlgorithm::selection,
+                                      DSortAlgorithm::insertion,
+                                      DSortAlgorithm::merge,
+                                      DSortAlgorithm::quick,
+                                      DSortAlgorithm::heap };
 
-    every[0] = DSortAlgorithm::bubble;
-    every[1] = DSortAlgorithm::selection;
-    every[2] = DSortAlgorithm::insertion;
-    every[3] = DSortAlgorithm::merge;
-    every[4] = DSortAlgorithm::quick;
-    every[5] = DSortAlgorithm::heap;
-
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -82,7 +74,7 @@ tests_sort_view_sorted_explicit_algorithm()
     //   The one-argument overload lets a caller pin the algorithm.  All six
     // must produce the same ordered result - the choice is a performance
     // decision, never a semantic one.
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         result.check(ranges_equal(source | sorted(every[i]),
                                   expected));
@@ -95,13 +87,11 @@ tests_sort_view_sorted_explicit_algorithm()
 bool
 tests_sort_view_sorted_by_comparator()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
-    std::greater<int>     named;
+    verdict           result;
+    std::greater<int> named;
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -138,22 +128,17 @@ tests_sort_view_sorted_by_comparator()
 bool
 tests_sort_view_sorted_by_explicit_algorithm()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
-    std::size_t      i;
+    verdict result;
 
-    DSortAlgorithm every[6];
+    const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
+                                      DSortAlgorithm::selection,
+                                      DSortAlgorithm::insertion,
+                                      DSortAlgorithm::merge,
+                                      DSortAlgorithm::quick,
+                                      DSortAlgorithm::heap };
 
-    every[0] = DSortAlgorithm::bubble;
-    every[1] = DSortAlgorithm::selection;
-    every[2] = DSortAlgorithm::insertion;
-    every[3] = DSortAlgorithm::merge;
-    every[4] = DSortAlgorithm::quick;
-    every[5] = DSortAlgorithm::heap;
-
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -163,7 +148,7 @@ tests_sort_view_sorted_by_explicit_algorithm()
     // trailing DSortAlgorithm would be ambiguous against a comparator, since
     // the comparator parameter is a forwarding reference that would happily
     // bind it.
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         result.check(ranges_equal(source | sorted_by(every[i],
                                                      std::greater<int>()),
@@ -184,13 +169,11 @@ bool
 tests_sort_view_pipe_from_container()
 {
     verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
     std::vector<int> empty;
     std::vector<int> single;
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),

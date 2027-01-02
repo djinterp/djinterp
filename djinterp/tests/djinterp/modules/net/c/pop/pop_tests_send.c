@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_send.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp
@@ -121,8 +121,8 @@ d_tests_pop_from_net(
            D_POP_ERROR_WOULD_BLOCK)  &&
           (d_pop_error_from_net(d_pop_error_to_net(D_POP_ERROR_CLOSED)) ==
            D_POP_ERROR_CLOSED)       &&
-          (d_pop_error_from_net(d_pop_error_to_net(
-                                    D_POP_ERROR_INVALID_ARGUMENT)) ==
+          (d_pop_error_from_net(
+               d_pop_error_to_net(D_POP_ERROR_INVALID_ARGUMENT)) ==
            D_POP_ERROR_INVALID_ARGUMENT) );
 
     result = D_TESTS_NET_ASSERT(table,

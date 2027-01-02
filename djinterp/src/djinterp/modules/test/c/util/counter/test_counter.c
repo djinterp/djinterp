@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/test/c/util/counter/test_counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/test/c/util/counter/test_counter.h"  // corresponding header
 // std
@@ -637,10 +637,10 @@ d_test_tally_merge(
 
 // the abstract machine, only when a build opts in (test_counter.h, section 4)
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
-    // WHEN_FULL_NAMES
+    // dj_internal_counter_when_full_names
     //   constant: the names tally_when_full takes, with their values.
     static const struct dj_option_env_name
-    WHEN_FULL_NAMES[] =
+    dj_internal_counter_when_full_names[] =
     {
         { "refuse",   (int64_t)D_TEST_TALLY_FULL_REFUSE },
         { "overflow", (int64_t)D_TEST_TALLY_FULL_OVERFLOW }
@@ -657,7 +657,7 @@ d_test_tally_merge(
                                     D_CFG_TEST_TALLY_CAPACITY,
                                     "keys one tally tracks at most"),
         D_OPTION_ENV_CHOICE_KNOB("tally_when_full",
-                                 WHEN_FULL_NAMES,
+                                 dj_internal_counter_when_full_names,
                                  D_CFG_TEST_TALLY_WHEN_FULL,
                                  "a full tally refuses another key, or "
                                  "counts it in its overflow"),

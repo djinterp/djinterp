@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -64,7 +64,7 @@ TABLE OF CONTENTS
          2.  DGraphValueWeight
     2.  What a search makes
          1.  DGraphPathsData
-    3.  DGraphPaths
+    3.  The paths a search finds
          1.  DGraphPaths
 2.  INTERNALS
     ---------
@@ -288,7 +288,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.3    DGraphPaths
+// 1.3    The paths a search finds
 //------------------------------------------------------------------------------
 // 1.3.1
 // DGraphPaths
@@ -1430,8 +1430,7 @@ graph_paths_bellman_ford(
         // a path still shortened: a negative cycle the source reaches
         if (changed)
         {
-            return re_std::unexpected<DGraphError::value>(
-                       DGraphError::cycle);
+            return re_std::unexpected<DGraphError::value>(DGraphError::cycle);
         }
     }
 
@@ -1507,12 +1506,12 @@ graph_paths_dag(
     // the finishing order backwards: each vertex before all it leads to
     for (std::size_t left = order.size(); left > 0u; --left)
     {
-        if (!internal::graph_relax_from(_graph,
-                                        _weight,
-                                        _direction,
-                                        _graph.vertex_of_index(
-                                            order[left - 1u]),
-                                        data))
+        if (!internal::graph_relax_from(
+                 _graph,
+                 _weight,
+                 _direction,
+                 _graph.vertex_of_index(order[left - 1u]),
+                 data))
         {
             return re_std::unexpected<DGraphError::value>(
                        DGraphError::invalid_weight);

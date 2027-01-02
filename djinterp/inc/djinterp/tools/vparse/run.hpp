@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/tools/vparse/run.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -107,7 +107,7 @@ namespace workbench
 namespace vp = ::djinterp::parsegen::vparse;
 
 // DHeatSpace
-//   struct: where a run spent its work; defined in workbench_heat.hpp.
+//   struct: where a run spent its work; defined in heat.hpp.
 struct DHeatSpace;
 
 
@@ -167,17 +167,17 @@ struct DFrontier
 // its trace shows.
 struct DParsePass
 {
-    bool                          m_ran      = false;
-    bool                          m_matched  = false;
-    std::size_t                   m_consumed = 0;
-    long                          m_steps    = 0;
-    std::string                   m_error;
+    bool                           m_ran      = false;
+    bool                           m_matched  = false;
+    std::size_t                    m_consumed = 0;
+    long                           m_steps    = 0;
+    std::string                    m_error;
     std::vector<vp::peg::DCapture> m_captures;
     vp::peg::DProfile              m_counts;
-    std::vector<DTraceStep>       m_trace;
+    std::vector<DTraceStep>        m_trace;
     std::vector<DSpan>             m_matches;   // pre-order: parents first
     DFrontier                      m_far;
-    double                        m_ms = 0.0;
+    double                         m_ms = 0.0;
 };
 
 // 1.5    listing
@@ -235,19 +235,19 @@ struct DRunRecord
     bool                     m_read_ok = false;
     std::string              m_read_error;
     DParsePass               m_reading;       // notation: the meta-grammar run
-    vp::peg::DProgram         m_reader;        // notation: the meta-program
+    vp::peg::DProgram        m_reader;        // notation: the meta-program
     std::vector<std::string> m_reader_entry;  // its rule names by address
-    vp::DRuleset              m_rules;         // notation
+    vp::DRuleset             m_rules;         // notation
     std::vector<std::string> m_rule_names;    // both front ends, in order
     std::vector<std::string> m_ebnf_rules;    // EBNF: "name = definition"
     std::vector<std::string> m_ebnf_tree;     // EBNF: the syntax tree, indented
     double                   m_read_ms = 0.0;
 
     // building the program
-    bool                     m_built = false;
+    bool                     m_built    = false;
     std::string              m_build_error;
     vp::gen::DGenProgram     m_plan;          // notation only
-    vp::peg::DProgram         m_program;
+    vp::peg::DProgram        m_program;
     std::vector<std::string> m_entry;         // rule name by address, or ""
     double                   m_build_ms = 0.0;
 
@@ -334,6 +334,7 @@ std::string headline(
 // part_names / part_title
 //   functions: the parts of a run in display order, and each one's title.
 const std::vector<std::string>& part_names();
+
 std::string part_title(
     const std::string& _part
 );
@@ -369,6 +370,7 @@ std::size_t trace_rows(
 std::string escape(
     const std::string& _text
 );
+
 std::pair<int, int> line_col(
     const std::string& _text,
     int                _offset

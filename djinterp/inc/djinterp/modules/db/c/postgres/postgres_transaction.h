@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_transaction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -116,16 +116,19 @@ enum dj_postgres_transaction_mode
 // does, and returns D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION (25P02), so
 // that the caller knows nothing was committed. A commit or rollback with no
 // transaction open succeeds, sending nothing.
-int d_postgres_begin_transaction(
+int
+d_postgres_begin_transaction(
     struct pg_conn*                   _db,
     enum dj_postgres_transaction_mode _mode
 ) D_NOTHROW;
 
-int d_postgres_commit(
+int
+d_postgres_commit(
     struct pg_conn* _db
 ) D_NOTHROW;
 
-int d_postgres_rollback(
+int
+d_postgres_rollback(
     struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -151,17 +154,20 @@ enum dj_postgres_transaction_state
 
 // state - whether a transaction is open, failed or not; and whether it is
 // open and failed, so that only a rollback can end it. False for NULL.
-bool d_postgres_in_transaction(
+bool
+d_postgres_in_transaction(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
-bool d_postgres_in_failed_transaction(
+bool
+d_postgres_in_failed_transaction(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
 // the state - every state libpq knows, as above; D_POSTGRES_STATE_UNKNOWN
 // for NULL
-enum dj_postgres_transaction_state d_postgres_transaction_status(
+enum dj_postgres_transaction_state
+d_postgres_transaction_status(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -178,17 +184,20 @@ enum dj_postgres_transaction_state d_postgres_transaction_status(
 // releasing one forgets it and those after it, keeping what they did. Each
 // returns 0, the SQLSTATE of a failure (3B001, no such savepoint), or
 // D_DB_INVALID_ARGUMENT for a NULL argument or an empty name.
-int d_postgres_create_savepoint(
+int
+d_postgres_create_savepoint(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;
 
-int d_postgres_release_savepoint(
+int
+d_postgres_release_savepoint(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;
 
-int d_postgres_rollback_to_savepoint(
+int
+d_postgres_rollback_to_savepoint(
     struct pg_conn* _db,
     const char*     _name
 ) D_NOTHROW;

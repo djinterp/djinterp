@@ -1,0 +1,48 @@
+Adobe's font metrics, and their notice
+
+djinterp's PDF module measures text by the glyph widths of the fonts that
+every PDF reader has. The widths in these two files are those of ten of
+Adobe's 14 AFM files, so Adobe's notice, below, has to go with them:
+
+  inc/djinterp/cpp/util/pdf/pdf_metrics.hpp
+  src/djinterp/c/util/pdf/pdf_metrics.c
+
+The ten are the Helvetica four, the Times four, Symbol and ZapfDingbats.
+What is changed: the widths alone are kept, in a table for each font with
+a place for each byte. The bytes are WinAnsiEncoding's for Helvetica and
+Times, and the font's own for Symbol and ZapfDingbats. A byte that
+WinAnsiEncoding does not use has the bullet's width, as PDF has it.
+
+------------------------------------------------------------------------
+
+Helvetica, Helvetica-Bold, Helvetica-Oblique and Helvetica-BoldOblique:
+
+  Copyright (c) 1985, 1987, 1989, 1990, 1997 Adobe Systems
+  Incorporated. All Rights Reserved. Helvetica is a trademark of
+  Linotype-Hell AG and/or its subsidiaries.
+
+Times-Roman, Times-Bold, Times-Italic and Times-BoldItalic:
+
+  Copyright (c) 1985, 1987, 1989, 1990, 1993, 1997 Adobe Systems
+  Incorporated. All Rights Reserved. Times is a trademark of
+  Linotype-Hell AG and/or its subsidiaries.
+
+Symbol:
+
+  Copyright (c) 1985, 1987, 1989, 1990, 1997 Adobe Systems
+  Incorporated. All rights reserved.
+
+ZapfDingbats:
+
+  Copyright (c) 1985, 1987, 1988, 1989, 1997 Adobe Systems
+  Incorporated. All Rights Reserved. ITC Zapf Dingbats is a registered
+  trademark of International Typeface Corporation.
+
+This file and the 14 PostScript(R) AFM files it accompanies may be used,
+copied, and distributed for any purpose and without charge, with or
+without modification, provided that all copyright notices are retained;
+that the AFM files are not distributed without this file; that all
+modifications to this file or any of the AFM files are prominently noted
+in the modified file(s); and that this paragraph is not modified. Adobe
+Systems has no responsibility or obligation to support the use of the
+AFM files.

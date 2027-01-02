@@ -40,6 +40,8 @@
 *        wins even when it declares the bottom value `none`.
 *
 *   THE FIXTURE VOCABULARY (normal mode only)
+*     opt_field / opt_method
+*                     types whose `lifetime_category` is not static: no opt-in.
 *     opt_ct / opt_rt / opt_both / opt_none
 *                     types declaring each of the four values via a
 *                     `lifetime_category` member.  opt_rt and opt_none are also
@@ -55,18 +57,18 @@
 *   trait_detect.hpp and the core prelude.
 *
 * CONTENTS
-*   I.    ALGEBRA          (lifetime_tests_algebra.cpp)
-*   II.   LITERAL PROBE    (lifetime_tests_literal_probe.cpp)
-*   III.  OPT-IN           (lifetime_tests_opt_in.cpp)
-*   IV.   CLASSIFICATION   (lifetime_tests_classification.cpp)
-*   V.    DERIVED          (lifetime_tests_derived.cpp)
+*   1.  ALGEBRA          (lifetime_tests_algebra.cpp)
+*   2.  LITERAL PROBE    (lifetime_tests_literal_probe.cpp)
+*   3.  OPT-IN           (lifetime_tests_opt_in.cpp)
+*   4.  CLASSIFICATION   (lifetime_tests_classification.cpp)
+*   5.  DERIVED          (lifetime_tests_derived.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/lifetime_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_LIFETIME_TESTS_
@@ -74,23 +76,24 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>
-#include <string>
-#include <type_traits>
+#include <cstdio>   // std::printf
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/lifetime.hpp"                         // the header under test (normal)
-#endif
+#include "../../../../inc/djinterp/cpp/meta/lifetime.hpp"  // the header under test (normal)
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
-#endif
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -102,7 +105,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_LT_CHECK evaluation.  Prints the failing expression
 // and its location and hands the condition back.  Self-contained (<cstdio>).
 inline
-bool lifetime_check(
+bool
+lifetime_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -111,7 +115,10 @@ bool lifetime_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -135,9 +142,10 @@ bool lifetime_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   OPT-IN TYPES                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// OPT-IN TYPES
+//==============================================================================
 //   Each declares its own lifetime via the opt-in static member.  opt_rt and
 // opt_none are ALSO structurally literal types, so they double as the override
 // probes: the opt-in must beat the literal-type default.
@@ -146,7 +154,8 @@ bool lifetime_check(
 //   struct: declares the compile-time-only lifetime.
 struct opt_ct
 {
-    static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
+    static constexpr DLifetime::value lifetime_category =
+        DLifetime::compile_time;
 };
 
 // opt_rt
@@ -172,9 +181,23 @@ struct opt_none
     static constexpr DLifetime::value lifetime_category = DLifetime::none;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   STRUCTURAL FIXTURES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+// opt_field / opt_method
+//   structs: a member named lifetime_category that is not static declares
+// nothing about the type.
+struct opt_field
+{
+    DLifetime::value lifetime_category;
+};
+
+struct opt_method
+{
+    DLifetime::value lifetime_category() const;
+};
+
+
+//==============================================================================
+// STRUCTURAL FIXTURES
+//==============================================================================
 
 // DLiteralNoopt
 //   struct: a literal type with NO opt-in - classifies as both via
@@ -189,18 +212,21 @@ struct DLiteralNoopt
 // classifies via the conservative runtime fallback.
 struct nonliteral
 {
-    ~nonliteral() {}
+    ~nonliteral()
+    {}
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   LATTICE SWEEP HELPER                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// LATTICE SWEEP HELPER
+//==============================================================================
 
 // all_lifetimes
 //   function: the four lattice values in a fixed order, so the algebra tests
 // can iterate the whole lattice without restating the list.
 inline
-const DLifetime::value* all_lifetimes(
+const DLifetime::value*
+all_lifetimes(
     std::size_t& _count
 )
 {
@@ -213,6 +239,7 @@ const DLifetime::value* all_lifetimes(
     };
 
     _count = 4;
+
     return values;
 }
 
@@ -220,45 +247,100 @@ const DLifetime::value* all_lifetimes(
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   ALGEBRA   (lifetime_tests_algebra.cpp)
-bool tests_algebra_enum_bit_values();
-bool tests_algebra_meet_is_bitwise_and();
-bool tests_algebra_join_is_bitwise_or();
-bool tests_algebra_meet_lattice_laws();
-bool tests_algebra_join_lattice_laws();
-bool tests_algebra_make_lifetime_from_stage_facts();
-bool tests_algebra_stage_predicates();
-bool tests_algebra_exclusive_stage_predicates();
-bool tests_algebra_lifetime_name_spellings();
+// 1.  ALGEBRA   (lifetime_tests_algebra.cpp)
+bool
+tests_algebra_enum_bit_values();
 
-// II.  LITERAL PROBE   (lifetime_tests_literal_probe.cpp)
-bool tests_literal_probe_scalars_are_literal();
-bool tests_literal_probe_trivial_class_is_literal();
-bool tests_literal_probe_nonliteral_is_not();
-bool tests_literal_probe_strips_cv_ref();
-bool tests_literal_probe_value_companion();
+bool
+tests_algebra_meet_is_bitwise_and();
 
-// III. OPT-IN   (lifetime_tests_opt_in.cpp)
-bool tests_opt_in_detects_category_member();
-bool tests_opt_in_absent_is_false();
-bool tests_opt_in_strips_cv_ref();
-bool tests_opt_in_member_reads_declared_value();
+bool
+tests_algebra_join_is_bitwise_or();
 
-// IV.  CLASSIFICATION   (lifetime_tests_classification.cpp)
-bool tests_classification_opt_in_takes_priority();
-bool tests_classification_opt_in_overrides_literal();
-bool tests_classification_literal_without_opt_in_is_both();
-bool tests_classification_nonliteral_falls_back_to_runtime();
-bool tests_classification_carrier_type();
-bool tests_classification_strips_cv_ref();
-bool tests_classification_value_companion();
+bool
+tests_algebra_meet_lattice_laws();
 
-// V.   DERIVED   (lifetime_tests_derived.cpp)
-bool tests_derived_is_constexpr_lifetime();
-bool tests_derived_is_runtime_only_lifetime();
-bool tests_derived_is_dual_lifetime();
-bool tests_derived_predicates_agree_with_classifier();
-bool tests_derived_trait_shape_and_companions();
+bool
+tests_algebra_join_lattice_laws();
+
+bool
+tests_algebra_make_lifetime_from_stage_facts();
+
+bool
+tests_algebra_stage_predicates();
+
+bool
+tests_algebra_exclusive_stage_predicates();
+
+bool
+tests_algebra_lifetime_name_spellings();
+
+// 2.  LITERAL PROBE   (lifetime_tests_literal_probe.cpp)
+bool
+tests_literal_probe_scalars_are_literal();
+
+bool
+tests_literal_probe_trivial_class_is_literal();
+
+bool
+tests_literal_probe_nonliteral_is_not();
+
+bool
+tests_literal_probe_strips_cv_ref();
+
+bool
+tests_literal_probe_value_companion();
+
+// 3.  OPT-IN   (lifetime_tests_opt_in.cpp)
+bool
+tests_opt_in_detects_category_member();
+
+bool
+tests_opt_in_absent_is_false();
+
+bool
+tests_opt_in_strips_cv_ref();
+
+bool
+tests_opt_in_member_reads_declared_value();
+
+// 4.  CLASSIFICATION   (lifetime_tests_classification.cpp)
+bool
+tests_classification_opt_in_takes_priority();
+
+bool
+tests_classification_opt_in_overrides_literal();
+
+bool
+tests_classification_literal_without_opt_in_is_both();
+
+bool
+tests_classification_nonliteral_falls_back_to_runtime();
+
+bool
+tests_classification_carrier_type();
+
+bool
+tests_classification_strips_cv_ref();
+
+bool
+tests_classification_value_companion();
+
+// 5.  DERIVED   (lifetime_tests_derived.cpp)
+bool
+tests_derived_is_constexpr_lifetime();
+
+bool
+tests_derived_is_runtime_only_lifetime();
+
+bool
+tests_derived_is_dual_lifetime();
+
+bool
+tests_derived_predicates_agree_with_classifier();
+
+bool
+tests_derived_trait_shape_and_companions();
 
 // - (part 3) the spec provider - spec mode only ----------------------------
 #ifdef DTEST_SPEC_MODE
@@ -267,7 +349,8 @@ bool tests_derived_trait_shape_and_companions();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::DModuleSpec lifetime_spec()
+dt::DModuleSpec
+lifetime_spec()
 {
     return dt::DModuleSpec{
         "lifetime",

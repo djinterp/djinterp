@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/c/functional/free.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -114,14 +114,11 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t, offsetof
-#include <string.h>  // memcpy, memmove
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // bool, size_t, fn_transformer
 #include "./reducer.h"            // bool, dj_reducer, dj_reducing_state
 #include "./functor.h"            // bool, D_STATIC_ASSERT
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

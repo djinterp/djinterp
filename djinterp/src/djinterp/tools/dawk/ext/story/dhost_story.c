@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_story.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_story.h"  // corresponding header
 // std
@@ -258,7 +258,7 @@ d_internal_same_text(
 {
     // the strings are walked together to the first difference
     for (;
-         ( (*_left != '\0')  &&
+         ( (*_left != '\0') &&
            (*_right != '\0') );
          ++_left, ++_right)
     {
@@ -1378,7 +1378,7 @@ d_internal_audio(
     size_t                                seen  = 0;
 
     for (size_t at = 0;
-         ( (slide)                   &&
+         ( (slide) &&
            (at < slide->media_count) );
          ++at)
     {
@@ -1410,7 +1410,7 @@ d_story_audio_count(
     size_t                                count = 0;
 
     for (size_t at = 0;
-         ( (slide)                   &&
+         ( (slide) &&
            (at < slide->media_count) );
          ++at)
     {
@@ -1773,7 +1773,7 @@ d_internal_fold(
             step  = 2u;
         }
         // oe, OE, Y with diaeresis
-        else if ( (at[0] == 0xC5u)     &&
+        else if ( (at[0] == 0xC5u) &&
                   ( (at[1] == 0x92u)  ||
                     (at[1] == 0x93u)  ||
                     (at[1] == 0xB8u) ) )
@@ -2247,7 +2247,7 @@ d_internal_key(
         }
 
         // the last digit of the match ends the run
-        while ( (at > _groups[0].start)    &&
+        while ( (at > _groups[0].start) &&
                 ( (_name[at - 1u] < '0') ||
                   (_name[at - 1u] > '9') ) )
         {
@@ -3643,7 +3643,7 @@ d_internal_story_add_audio(
                           d_internal_index(_args[0]),
                           d_internal_layer_index(_args[1]),
                           d_internal_text(_args[2]),
-                          ( (start >= 1.0)         &&
+                          ( (start >= 1.0) &&
                             (start < 2147483647.0) )
                               ? (long)start
                               : 0L,

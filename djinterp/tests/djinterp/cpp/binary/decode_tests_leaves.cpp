@@ -6,9 +6,18 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_leaves.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                           // re_std::uint16_t,
+                                                           // re_std::uint32_t,
+                                                           // re_std::uint64_t,
+                                                           // re_std::int8_t,
+                                                           // re_std::int16_t,
+                                                           // re_std::int32_t,
+                                                           // re_std::int64_t
 
 
 NS_DJINTERP
@@ -22,7 +31,8 @@ tests_decode_bool
   - a nonzero byte other than 1 (0xFF) also decodes to true
   - a successful bool decode consumes exactly one byte
 */
-bool tests_decode_bool()
+bool
+tests_decode_bool()
 {
     {
         const DByteString _b = { 0x00 };
@@ -58,7 +68,8 @@ tests_decode_unsigned_integrals
   - 16-/32-/64-bit fields reassemble most-significant byte first
   - the decoded value equals the big-endian field exactly
 */
-bool tests_decode_unsigned_integrals()
+bool
+tests_decode_unsigned_integrals()
 {
     {
         const DByteString _b = { 0xFF };
@@ -102,7 +113,8 @@ tests_decode_signed_integrals
   - int32_t 0x80 00 00 00 is INT32_MIN
   - int64_t eight 0xFF bytes is -1
 */
-bool tests_decode_signed_integrals()
+bool
+tests_decode_signed_integrals()
 {
     {
         const DByteString _b = { 0x80 };
@@ -156,7 +168,8 @@ tests_decode_enums
   - an int32_t-backed enum reads a negative two's-complement field correctly
   - the enum path consumes exactly the underlying width
 */
-bool tests_decode_enums()
+bool
+tests_decode_enums()
 {
     {
         const DByteString _b = { 0x12, 0x34 };
@@ -185,7 +198,8 @@ tests_decode_floating
   - double 1.0 / -2.0 / 0.5 reassemble from their IEEE-754 double patterns
   - both the 4- and 8-byte branches of the floating reader are exercised
 */
-bool tests_decode_floating()
+bool
+tests_decode_floating()
 {
     {
         const DByteString _b = { 0x3F, 0x80, 0x00, 0x00 };
@@ -236,7 +250,8 @@ tests_decode_member_surface
   - the decoded payload equals the field that was laid down
   - a successful member decode consumes exactly its four bytes
 */
-bool tests_decode_member_surface()
+bool
+tests_decode_member_surface()
 {
     const DByteString _b = { 0x00, 0x00, 0x00, 0x2A };
     DByteReader _r(_b);
@@ -257,7 +272,8 @@ tests_decode_failure_paths
   - an underflowing decode leaves the reader bad
   - a second decode after a failure also fails (sticky bad propagates)
 */
-bool tests_decode_failure_paths()
+bool
+tests_decode_failure_paths()
 {
     // truncated unsigned integral
     {
@@ -312,7 +328,8 @@ tests_decode_byte_string_convenience
   - only the leading leaf is consumed; trailing bytes are ignored
   - a too-short buffer fails with ok = false
 */
-bool tests_decode_byte_string_convenience()
+bool
+tests_decode_byte_string_convenience()
 {
     // whole-buffer decode
     D_DE_CHECK(decode<re_std::uint16_t>(DByteString{ 0x12, 0x34 }).m_value ==

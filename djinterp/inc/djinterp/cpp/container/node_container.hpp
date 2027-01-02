@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/node_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -83,7 +83,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t, std::ptrdiff_t
 #include <memory>       // std::unique_ptr, std::shared_ptr, std::allocator
-#include <type_traits>  // std::enable_if, std::enable_if_t, std::is_same
+#include <type_traits>  // std::enable_if_t, std::is_same, std::is_void
+#include <utility>      // std::move
 // djinterp
 #include "../djinterp.hpp"  // framework root
 
@@ -331,11 +332,10 @@ struct DUniqueOwningPolicy
         const std::unique_ptr<N>& /* _src */
     )
     {
-        static_assert(
-            sizeof(N) == 0,
-            "unique_owning_policy does not support cloning. "
-            "Provide a deep_copy function on the derived type, "
-            "or use shared_owning_policy.");
+        D_STATIC_ASSERT(sizeof(N) == 0,
+                        "unique_owning_policy does not support cloning. "
+                        "Provide a deep_copy function on the derived type, "
+                        "or use shared_owning_policy.");
 
         return std::unique_ptr<N>(nullptr);
     }
@@ -531,10 +531,9 @@ public:
     DNodeContainer(
         const allocator_type& _alloc
     ) noexcept(noexcept(entry_storage{}))
-        : m_entry(
-                OwnershipPolicy::template make_null<NodeType>()),
-            m_size(0),
-            m_allocator(_alloc)
+        : m_entry(OwnershipPolicy::template make_null<NodeType>()),
+          m_size(0),
+          m_allocator(_alloc)
     {}
 
     // DNodeContainer
@@ -542,8 +541,8 @@ public:
     //   Only participates if the ownership policy supports copying.
     template<typename Dummy = void,
              std::enable_if_t<
-                 OwnershipPolicy::copyable  &&
-                 std::is_void<Dummy>::value,
+                 ( OwnershipPolicy::copyable &&
+                   std::is_void<Dummy>::value ),
                  int> = 0>
     D_CONSTEXPR
     DNodeContainer(
@@ -551,9 +550,8 @@ public:
     )
         : m_entry(OwnershipPolicy::clone(_other.m_entry)),
           m_size(_other.m_size),
-          m_allocator(
-              allocator_select_on_container_copy_construction(
-                  _other.m_allocator))
+          m_allocator(allocator_select_on_container_copy_construction(
+                          _other.m_allocator))
     {}
 
     // DNodeContainer
@@ -562,15 +560,14 @@ public:
     DNodeContainer(
         DNodeContainer&& _other
     ) noexcept
-            : m_entry(
-                  OwnershipPolicy::template make_null<NodeType>()),
-              m_size(_other.m_size),
-              m_allocator(
-                  static_cast<allocator_type&&>(_other.m_allocator))
-        {
-            OwnershipPolicy::move_from(_other.m_entry, m_entry);
-            _other.m_size = 0;
-        }
+        : m_entry(OwnershipPolicy::template make_null<NodeType>()),
+          m_size(_other.m_size),
+          m_allocator(static_cast<allocator_type&&>(_other.m_allocator))
+    {
+        OwnershipPolicy::move_from(_other.m_entry,
+                                   m_entry);
+        _other.m_size = 0;
+    }
 
     // ~DNodeContainer
     //   destructor: if the ownership policy owns, destruction is handled by
@@ -582,8 +579,8 @@ public:
     //   assignment: copy. Only participates if copyable.
     template<typename Dummy = void,
              std::enable_if_t<
-                 OwnershipPolicy::copyable  &&
-                 std::is_void<Dummy>::value,
+                 ( OwnershipPolicy::copyable &&
+                   std::is_void<Dummy>::value ),
                  int> = 0>
     D_CONSTEXPR
     DNodeContainer& operator=(
@@ -615,15 +612,15 @@ public:
         if (this != &_other)
         {
             OwnershipPolicy::reset(m_entry);
-            OwnershipPolicy::move_from(_other.m_entry, m_entry);
+            OwnershipPolicy::move_from(_other.m_entry,
+                                       m_entry);
 
             m_size = _other.m_size;
 
             if constexpr (
                 allocator_traits::propagate_on_container_move_assignment::value)
             {
-                m_allocator = static_cast<allocator_type&&>(
-                    _other.m_allocator);
+                m_allocator = static_cast<allocator_type&&>(_other.m_allocator);
             }
 
             _other.m_size = 0;
@@ -701,7 +698,8 @@ public:
         node_type* _node
     ) noexcept(!OwnershipPolicy::owns)
     {
-        OwnershipPolicy::adopt(m_entry, _node);
+        OwnershipPolicy::adopt(m_entry,
+                               _node);
 
         return;
     }
@@ -717,7 +715,8 @@ public:
         std::unique_ptr<node_type> _node
     )
     {
-        OwnershipPolicy::adopt(m_entry, std::move(_node));
+        OwnershipPolicy::adopt(m_entry,
+                               std::move(_node));
 
         return;
     }
@@ -733,7 +732,8 @@ public:
         std::shared_ptr<node_type> _node
     )
     {
-        OwnershipPolicy::adopt(m_entry, std::move(_node));
+        OwnershipPolicy::adopt(m_entry,
+                               std::move(_node));
 
         return;
     }
@@ -799,13 +799,15 @@ public:
         DNodeContainer& _other
     ) noexcept
     {
-        djinterp::constexpr_swap(m_entry, _other.m_entry);
-        djinterp::constexpr_swap(m_size, _other.m_size);
+        djinterp::constexpr_swap(m_entry,
+                                 _other.m_entry);
+        djinterp::constexpr_swap(m_size,
+                                 _other.m_size);
 
         if constexpr (allocator_traits::propagate_on_container_swap::value)
         {
             djinterp::constexpr_swap(m_allocator,
-                                      _other.m_allocator);
+                                     _other.m_allocator);
         }
 
         return;
@@ -827,8 +829,8 @@ public:
         const DNodeContainer& _b
     ) noexcept
     {
-        return ( _a.entry_point() == _b.entry_point() &&
-                 _a.m_size        == _b.m_size );
+        return ( (_a.entry_point() == _b.entry_point()) &&
+                 (_a.m_size        == _b.m_size) );
     }
 
     friend D_CONSTEXPR

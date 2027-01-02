@@ -9,12 +9,16 @@
 * path:      /tests/djinterp/c/container/array/array_tests_creation.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stdio.h>   // printf
+#include <stdlib.h>  // free
 // djinterp
 #include "./array_tests.h"  // d_tests_array_new, d_tests_array_new_default_size
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array.h"  // dj_array
 
 
 /*
@@ -42,11 +46,11 @@ d_tests_array_new(
                       10,
                       &arr);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new` creates array with valid parameters",
-                       arr != NULL,
-                       "`d_array_new` failed with valid parameters");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new` creates array with valid parameters",
+                         arr != NULL,
+                         "`d_array_new` failed with valid parameters");
 
     if (arr)
     {
@@ -56,11 +60,11 @@ d_tests_array_new(
                            arr->count == 0,
                            "`d_array_new` did not initialize count correctly");
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "`d_array_new` allocates elements storage",
-                           arr->elements != NULL,
-                           "`d_array_new` did not allocate elements storage");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "`d_array_new` allocates elements storage",
+                             arr->elements != NULL,
+                             "`d_array_new` did not allocate elements storage");
 
         d_array_free(arr);
     }
@@ -116,21 +120,19 @@ d_tests_array_new_default_size(
     (void)d_array_new_default_size(sizeof(int),
                                    &arr);
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_default_size` creates array with valid element size",
-            arr != NULL,
-            "`d_array_new_default_size` failed with valid element size");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_default_size` creates array with valid element size",
+        arr != NULL,
+        "`d_array_new_default_size` failed with valid element size");
 
     if (arr)
     {
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "`d_array_new_default_size` initializes count to 0",
-                arr->count == 0,
-                "`d_array_new_default_size` did not initialize count correctly");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_new_default_size` initializes count to 0",
+            arr->count == 0,
+            "`d_array_new_default_size` did not initialize count correctly");
 
         d_array_free(arr);
     }
@@ -176,12 +178,11 @@ d_tests_array_new_from_arr(
 
     if (!test_data)
     {
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "test data creation succeeded",
-                false,
-                "failed to create test data for `d_array_new_from_arr`");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "test data creation succeeded",
+            false,
+            "failed to create test data for `d_array_new_from_arr`");
 
         return test_result;
     }
@@ -208,14 +209,13 @@ d_tests_array_new_from_arr(
                            arr->count == test_count,
                            "`d_array_new_from_arr` did not set correct count");
 
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "`d_array_new_from_arr` copies data correctly",
-                d_test_arrays_equal_int(arr->elements,
-                                        test_data,
-                                        test_count),
-                "`d_array_new_from_arr` did not copy data correctly");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_new_from_arr` copies data correctly",
+            d_test_arrays_equal_int(arr->elements,
+                                    test_data,
+                                    test_count),
+            "`d_array_new_from_arr` did not copy data correctly");
 
         d_array_free(arr);
     }
@@ -226,11 +226,11 @@ d_tests_array_new_from_arr(
                                test_count,
                                &arr);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_from_arr` rejects NULL source data",
-                       arr == NULL,
-                       "`d_array_new_from_arr` accepted NULL source data");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_from_arr` rejects NULL source data",
+                         arr == NULL,
+                         "`d_array_new_from_arr` accepted NULL source data");
 
     // test zero element size
     (void)d_array_new_from_arr(0,
@@ -238,11 +238,11 @@ d_tests_array_new_from_arr(
                                test_count,
                                &arr);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_from_arr` rejects zero element size",
-                       arr == NULL,
-                       "`d_array_new_from_arr` accepted zero element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_from_arr` rejects zero element size",
+                         arr == NULL,
+                         "`d_array_new_from_arr` accepted zero element size");
 
     // test zero count
     (void)d_array_new_from_arr(sizeof(int),
@@ -250,20 +250,19 @@ d_tests_array_new_from_arr(
                                0,
                                &arr);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_from_arr` accepts zero count",
-                       arr != NULL,
-                       "`d_array_new_from_arr` rejected zero count");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_from_arr` accepts zero count",
+                         arr != NULL,
+                         "`d_array_new_from_arr` rejected zero count");
 
     if (arr)
     {
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "`d_array_new_from_arr` with zero count sets count to 0",
-                arr->count == 0,
-                "`d_array_new_from_arr` with zero count did not set count to 0");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_new_from_arr` with zero count sets count to 0",
+            arr->count == 0,
+            "`d_array_new_from_arr` with zero count did not set count to 0");
 
         d_array_free(arr);
     }
@@ -306,12 +305,11 @@ d_tests_array_new_from_args(
                                 4,
                                 5);
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_from_args` creates array from variadic arguments",
-            arr != NULL,
-            "`d_array_new_from_args` failed with variadic arguments");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_from_args` creates array from variadic arguments",
+        arr != NULL,
+        "`d_array_new_from_args` failed with variadic arguments");
 
     if (arr)
     {
@@ -321,14 +319,13 @@ d_tests_array_new_from_args(
                            arr->count == expected_count,
                            "`d_array_new_from_args` did not set correct count");
 
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "`d_array_new_from_args` stores arguments correctly",
-                d_test_arrays_equal_int(arr->elements,
-                                        expected,
-                                        expected_count),
-                "`d_array_new_from_args` did not store arguments correctly");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_new_from_args` stores arguments correctly",
+            d_test_arrays_equal_int(arr->elements,
+                                    expected,
+                                    expected_count),
+            "`d_array_new_from_args` did not store arguments correctly");
 
         d_array_free(arr);
     }
@@ -343,11 +340,11 @@ d_tests_array_new_from_args(
                                 4,
                                 5);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_from_args` rejects zero element size",
-                       arr == NULL,
-                       "`d_array_new_from_args` accepted zero element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_from_args` rejects zero element size",
+                         arr == NULL,
+                         "`d_array_new_from_args` accepted zero element size");
 
     // test zero argument count
     (void)d_array_new_from_args(sizeof(int),
@@ -362,12 +359,11 @@ d_tests_array_new_from_args(
 
     if (arr)
     {
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "`d_array_new_from_args` with zero args sets count to 0",
-                arr->count == 0,
-                "`d_array_new_from_args` with zero args did not set count to 0");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_new_from_args` with zero args sets count to 0",
+            arr->count == 0,
+            "`d_array_new_from_args` with zero args did not set count to 0");
 
         d_array_free(arr);
     }
@@ -421,12 +417,11 @@ d_tests_array_new_copy(
 
     if (!original)
     {
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "original array creation succeeded",
-                false,
-                "failed to create original array for `d_array_new_copy` test");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "original array creation succeeded",
+            false,
+            "failed to create original array for `d_array_new_copy` test");
 
         free(test_data);
 
@@ -447,27 +442,26 @@ d_tests_array_new_copy(
 
     if (copy)
     {
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "`d_array_new_copy` copies count correctly",
-                           copy->count == original->count,
-                           "`d_array_new_copy` did not copy count correctly");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "`d_array_new_copy` copies count correctly",
+                             copy->count == original->count,
+                             "`d_array_new_copy` did not copy count correctly");
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "`d_array_new_copy` copies data correctly",
-                           d_test_arrays_equal_int(copy->elements,
-                                                   original->elements,
-                                                   test_count),
-                           "`d_array_new_copy` did not copy data correctly");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "`d_array_new_copy` copies data correctly",
+                             d_test_arrays_equal_int(copy->elements,
+                                                     original->elements,
+                                                     test_count),
+                             "`d_array_new_copy` did not copy data correctly");
 
         // verify independence of copies
-        test_result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "`d_array_new_copy` creates independent data copy",
-                copy->elements != original->elements,
-                "`d_array_new_copy` did not create independent data copy");
+        test_result &= D_TEST_CHECK_MSG(
+            _suite,
+            "`d_array_new_copy` creates independent data copy",
+            copy->elements != original->elements,
+            "`d_array_new_copy` did not create independent data copy");
 
         d_array_free(copy);
     }
@@ -477,22 +471,22 @@ d_tests_array_new_copy(
                            sizeof(int),
                            &copy);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_copy` rejects NULL source array",
-                       copy == NULL,
-                       "`d_array_new_copy` accepted NULL source array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_copy` rejects NULL source array",
+                         copy == NULL,
+                         "`d_array_new_copy` accepted NULL source array");
 
     // test zero element size
     (void)d_array_new_copy(original,
                            0,
                            &copy);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_copy` rejects zero element size",
-                       copy == NULL,
-                       "`d_array_new_copy` accepted zero element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_copy` rejects zero element size",
+                         copy == NULL,
+                         "`d_array_new_copy` accepted zero element size");
 
     d_array_free(original);
     free(test_data);
@@ -547,15 +541,14 @@ d_tests_array_new_copy_through_reverse_full(
                                            &copy);
     int* int_elements = copy ? (int*)copy->elements : NULL;
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_copy_through_reverse` creates reversed copy",
-            ( (copy != NULL)          &&
-              (copy->count == 5)      &&
-              (int_elements[0] == 5)  &&
-              (int_elements[4] == 1) ),
-            "`d_array_new_copy_through_reverse` failed to create reversed copy");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_copy_through_reverse` creates reversed copy",
+        ( (copy != NULL)          &&
+          (copy->count == 5)      &&
+          (int_elements[0] == 5)  &&
+          (int_elements[4] == 1) ),
+        "`d_array_new_copy_through_reverse` failed to create reversed copy");
 
     if (copy)
     {
@@ -570,15 +563,14 @@ d_tests_array_new_copy_through_reverse_full(
                                            &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_copy_through_reverse` handles negative indices",
-            ( (copy != NULL)          &&
-              (copy->count == 3)      &&
-              (int_elements[0] == 5)  &&
-              (int_elements[2] == 3) ),
-            "`d_array_new_copy_through_reverse` failed with negative indices");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_copy_through_reverse` handles negative indices",
+        ( (copy != NULL)          &&
+          (copy->count == 3)      &&
+          (int_elements[0] == 5)  &&
+          (int_elements[2] == 3) ),
+        "`d_array_new_copy_through_reverse` failed with negative indices");
 
     if (copy)
     {
@@ -592,12 +584,11 @@ d_tests_array_new_copy_through_reverse_full(
                                            4,
                                            &copy);
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_copy_through_reverse` rejects NULL source",
-            copy == NULL,
-            "`d_array_new_copy_through_reverse` accepted NULL source");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_copy_through_reverse` rejects NULL source",
+        copy == NULL,
+        "`d_array_new_copy_through_reverse` accepted NULL source");
 
     d_array_free(original);
 
@@ -650,15 +641,14 @@ d_tests_array_new_copy_through(
                                    &copy);
     int* int_elements = copy ? (int*)copy->elements : NULL;
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_copy_through` creates range copy",
-            ( (copy != NULL)          &&
-              (copy->count == 3)      &&
-              (int_elements[0] == 2)  &&
-              (int_elements[2] == 4) ),
-            "`d_array_new_copy_through` failed to create range copy");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_copy_through` creates range copy",
+        ( (copy != NULL)          &&
+          (copy->count == 3)      &&
+          (int_elements[0] == 2)  &&
+          (int_elements[2] == 4) ),
+        "`d_array_new_copy_through` failed to create range copy");
 
     if (copy)
     {
@@ -673,15 +663,14 @@ d_tests_array_new_copy_through(
                                    &copy);
     int_elements = copy ? (int*)copy->elements : NULL;
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_copy_through` handles negative indices",
-            ( (copy != NULL)          &&
-              (copy->count == 3)      &&
-              (int_elements[0] == 3)  &&
-              (int_elements[2] == 5) ),
-            "`d_array_new_copy_through` failed with negative indices");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_copy_through` handles negative indices",
+        ( (copy != NULL)          &&
+          (copy->count == 3)      &&
+          (int_elements[0] == 3)  &&
+          (int_elements[2] == 5) ),
+        "`d_array_new_copy_through` failed with negative indices");
 
     if (copy)
     {
@@ -695,11 +684,11 @@ d_tests_array_new_copy_through(
                                    2,
                                    &copy);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_copy_through` rejects NULL source",
-                       copy == NULL,
-                       "`d_array_new_copy_through` accepted NULL source");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_copy_through` rejects NULL source",
+                         copy == NULL,
+                         "`d_array_new_copy_through` accepted NULL source");
 
     d_array_free(original);
 
@@ -752,15 +741,14 @@ d_tests_array_new_copy_through_reverse(
                                            &copy);
     int* int_elements = copy ? (int*)copy->elements : NULL;
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_copy_through_reverse` creates reversed range copy",
-            ( (copy != NULL)          &&
-              (copy->count == 3)      &&
-              (int_elements[0] == 4)  &&
-              (int_elements[2] == 2) ),
-            "`d_array_new_copy_through_reverse` failed");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_copy_through_reverse` creates reversed range copy",
+        ( (copy != NULL)          &&
+          (copy->count == 3)      &&
+          (int_elements[0] == 4)  &&
+          (int_elements[2] == 2) ),
+        "`d_array_new_copy_through_reverse` failed");
 
     if (copy)
     {
@@ -774,12 +762,11 @@ d_tests_array_new_copy_through_reverse(
                                            2,
                                            &copy);
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_copy_through_reverse` rejects NULL source",
-            copy == NULL,
-            "`d_array_new_copy_through_reverse` accepted NULL source");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_copy_through_reverse` rejects NULL source",
+        copy == NULL,
+        "`d_array_new_copy_through_reverse` accepted NULL source");
 
     d_array_free(original);
 
@@ -815,12 +802,12 @@ d_tests_array_new_fill(
                            &arr);
     int* int_elements = arr ? (int*)arr->elements : NULL;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_fill` creates filled array",
-                       ( (arr != NULL) &&
-                         (arr->count == 5) ),
-                       "`d_array_new_fill` failed to create filled array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_fill` creates filled array",
+                         ( (arr != NULL) &&
+                           (arr->count == 5) ),
+                         "`d_array_new_fill` failed to create filled array");
 
     if (arr)
     {
@@ -835,11 +822,11 @@ d_tests_array_new_fill(
             }
         }
 
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "`d_array_new_fill` fills all elements correctly",
-                           all_filled,
-                           "`d_array_new_fill` did not fill all elements");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "`d_array_new_fill` fills all elements correctly",
+                             all_filled,
+                             "`d_array_new_fill` did not fill all elements");
 
         d_array_free(arr);
     }
@@ -850,11 +837,11 @@ d_tests_array_new_fill(
                            &fill_value,
                            &arr);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_fill` rejects zero element size",
-                       arr == NULL,
-                       "`d_array_new_fill` accepted zero element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_fill` rejects zero element size",
+                         arr == NULL,
+                         "`d_array_new_fill` accepted zero element size");
 
     // test NULL value with non-zero size
     (void)d_array_new_fill(sizeof(int),
@@ -862,12 +849,11 @@ d_tests_array_new_fill(
                            NULL,
                            &arr);
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_fill` rejects NULL value for non-zero size",
-            arr == NULL,
-            "`d_array_new_fill` accepted NULL value for non-zero size");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_fill` rejects NULL value for non-zero size",
+        arr == NULL,
+        "`d_array_new_fill` accepted NULL value for non-zero size");
 
     return test_result;
 }
@@ -909,19 +895,19 @@ d_tests_array_new_merge(
                             &arr1,
                             &arr2);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_merge` creates merged array",
-                       merged != NULL,
-                       "`d_array_new_merge` failed to create merged array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_merge` creates merged array",
+                         merged != NULL,
+                         "`d_array_new_merge` failed to create merged array");
 
     if (merged)
     {
-        test_result &= D_TEST_CHECK_MSG(
-                           _suite,
-                           "`d_array_new_merge` sets correct count",
-                           merged->count == expected_count,
-                           "`d_array_new_merge` did not set correct count");
+        test_result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "`d_array_new_merge` sets correct count",
+                             merged->count == expected_count,
+                             "`d_array_new_merge` did not set correct count");
 
         test_result &= D_TEST_CHECK_MSG(
                            _suite,
@@ -941,29 +927,27 @@ d_tests_array_new_merge(
                             &arr1,
                             &arr2);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_merge` rejects zero element size",
-                       merged == NULL,
-                       "`d_array_new_merge` accepted zero element size");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_merge` rejects zero element size",
+                         merged == NULL,
+                         "`d_array_new_merge` accepted zero element size");
 
     // test zero count: a merge of no arrays is an empty array
     test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_merge` of no arrays succeeds",
-                       d_container_code(d_array_new_merge(
-                                            sizeof(int),
-                                            0,
-                                            &merged)) == D_CONTAINER_STATUS_OK,
-                       "`d_array_new_merge` refused zero array count");
+        _suite,
+        "`d_array_new_merge` of no arrays succeeds",
+        d_container_code(d_array_new_merge(sizeof(int),
+                                           0,
+                                           &merged)) == D_CONTAINER_STATUS_OK,
+        "`d_array_new_merge` refused zero array count");
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_merge` of no arrays is empty",
-            ( (merged != NULL) &&
-              (merged->count == 0) ),
-            "`d_array_new_merge` of no arrays is not an empty array");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_merge` of no arrays is empty",
+        ( (merged != NULL) &&
+          (merged->count == 0) ),
+        "`d_array_new_merge` of no arrays is not an empty array");
 
     if (merged)
     {
@@ -1088,11 +1072,11 @@ d_tests_array_new_slice_reverse(
                                     0,
                                     &slice);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_slice_reverse` creates reversed slice",
-                       slice != NULL,
-                       "`d_array_new_slice_reverse` failed");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_slice_reverse` creates reversed slice",
+                         slice != NULL,
+                         "`d_array_new_slice_reverse` failed");
 
     if (slice)
     {
@@ -1105,11 +1089,11 @@ d_tests_array_new_slice_reverse(
                                     0,
                                     &slice);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_slice_reverse` rejects NULL source",
-                       slice == NULL,
-                       "`d_array_new_slice_reverse` accepted NULL source");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_slice_reverse` rejects NULL source",
+                         slice == NULL,
+                         "`d_array_new_slice_reverse` accepted NULL source");
 
     d_array_free(original);
 
@@ -1160,11 +1144,11 @@ d_tests_array_new_slice_through(
                                     3,
                                     &slice);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_slice_through` creates range slice",
-                       slice != NULL,
-                       "`d_array_new_slice_through` failed");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_slice_through` creates range slice",
+                         slice != NULL,
+                         "`d_array_new_slice_through` failed");
 
     if (slice)
     {
@@ -1178,11 +1162,11 @@ d_tests_array_new_slice_through(
                                     2,
                                     &slice);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "`d_array_new_slice_through` rejects NULL source",
-                       slice == NULL,
-                       "`d_array_new_slice_through` accepted NULL source");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "`d_array_new_slice_through` rejects NULL source",
+                         slice == NULL,
+                         "`d_array_new_slice_through` accepted NULL source");
 
     d_array_free(original);
 
@@ -1233,12 +1217,11 @@ d_tests_array_new_slice_through_reverse(
                                             3,
                                             &slice);
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_slice_through_reverse` creates reversed range slice",
-            slice != NULL,
-            "`d_array_new_slice_through_reverse` failed");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_slice_through_reverse` creates reversed range slice",
+        slice != NULL,
+        "`d_array_new_slice_through_reverse` failed");
 
     if (slice)
     {
@@ -1252,12 +1235,11 @@ d_tests_array_new_slice_through_reverse(
                                             2,
                                             &slice);
 
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "`d_array_new_slice_through_reverse` rejects NULL source",
-            slice == NULL,
-            "`d_array_new_slice_through_reverse` accepted NULL source");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "`d_array_new_slice_through_reverse` rejects NULL source",
+        slice == NULL,
+        "`d_array_new_slice_through_reverse` accepted NULL source");
 
     d_array_free(original);
 

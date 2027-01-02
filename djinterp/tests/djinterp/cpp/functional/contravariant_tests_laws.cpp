@@ -6,8 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_laws.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "contravariant_tests.hpp"  // the suite's declarations
 
@@ -24,14 +29,20 @@ tests_contravariant_law_identity_serializer
   - including boundary values (zero, negatives)
   - applying identity twice changes nothing further
 */
-bool tests_contravariant_law_identity_serializer()
+bool
+tests_contravariant_law_identity_serializer()
 {
     to_string_of<long> show_long = make_show_long();
 
-    auto identity = [](const long& _value) { return _value; };
+    auto identity = [](const long& _value)
+    {
+        return _value;
+    };
 
-    auto once  = contramap(identity, show_long);
-    auto twice = contramap(identity, once);
+    auto once  = contramap(identity,
+                           show_long);
+    auto twice = contramap(identity,
+                           once);
 
     // the type is preserved, which is what makes the law statable
     D_CV_CHECK((std::is_same<decltype(once), to_string_of<long> >::value));
@@ -59,14 +70,23 @@ tests_contravariant_law_identity_predicate
   - it agrees on both sides of the decision boundary
   - a second identity contramap still agrees
 */
-bool tests_contravariant_law_identity_predicate()
+bool
+tests_contravariant_law_identity_predicate()
 {
-    predicate_of<long> is_big{ [](const long& _value) { return _value > 10; } };
+    predicate_of<long> is_big{ [](const long& _value)
+                               {
+                                   return _value > 10;
+                               } };
 
-    auto identity = [](const long& _value) { return _value; };
+    auto identity = [](const long& _value)
+    {
+        return _value;
+    };
 
-    auto once  = contramap(identity, is_big);
-    auto twice = contramap(identity, once);
+    auto once  = contramap(identity,
+                           is_big);
+    auto twice = contramap(identity,
+                           once);
 
     D_CV_CHECK((std::is_same<decltype(once), predicate_of<long> >::value));
 
@@ -95,21 +115,32 @@ tests_contravariant_law_identity_hook_instance
   - the count of recorded lines matches
   - the two sinks remain interchangeable across several accepts
 */
-bool tests_contravariant_law_identity_hook_instance()
+bool
+tests_contravariant_law_identity_hook_instance()
 {
     std::vector<std::string> direct_log;
     std::vector<std::string> mapped_log;
 
     sink_of<long> direct{
         &direct_log,
-        [](const long& _value) { return "<" + long_to_text(_value) + ">"; } };
+        [](const long& _value)
+        {
+            return "<" + long_to_text(_value) + ">";
+        } };
 
     sink_of<long> source{
         &mapped_log,
-        [](const long& _value) { return "<" + long_to_text(_value) + ">"; } };
+        [](const long& _value)
+        {
+            return "<" + long_to_text(_value) + ">";
+        } };
 
-    auto identity = [](const long& _value) { return _value; };
-    auto mapped   = contramap(identity, source);
+    auto identity = [](const long& _value)
+    {
+        return _value;
+    };
+    auto mapped   = contramap(identity,
+                              source);
 
     D_CV_CHECK((std::is_same<decltype(mapped), sink_of<long> >::value));
 
@@ -146,7 +177,8 @@ tests_contravariant_law_composition_serializer
   - both sides end up consuming the same domain
   - the fused arrow really is f AFTER g, matching the reversed composition
 */
-bool tests_contravariant_law_composition_serializer()
+bool
+tests_contravariant_law_composition_serializer()
 {
     to_string_of<long> show_long = make_show_long();
 
@@ -159,16 +191,21 @@ bool tests_contravariant_law_composition_serializer()
     // g : std::vector<int> -> std::string
     auto g = [](const std::vector<int>& _items)
              {
-                 return std::string(_items.size() * 4, 'x');
+                 return std::string(_items.size() * 4,
+                                    'x');
              };
 
     // contramap(g) . contramap(f)
-    auto stepwise = contramap(g, contramap(f, show_long));
+    auto stepwise = contramap(g,
+                              contramap(f,
+                                        show_long));
 
     // contramap(f . g)
-    auto fused = contramap(
-        [f, g](const std::vector<int>& _items) { return f(g(_items)); },
-        show_long);
+    auto fused = contramap([f, g](const std::vector<int>& _items)
+                           {
+                               return f(g(_items));
+                           },
+                           show_long);
 
     // both consume the same domain
     D_CV_CHECK((std::is_same<decltype(stepwise),
@@ -180,14 +217,16 @@ bool tests_contravariant_law_composition_serializer()
 
     for (size = 0; size <= 5; ++size)
     {
-        std::vector<int> items(size, 0);
+        std::vector<int> items(size,
+                               0);
 
         D_CV_CHECK(stepwise.run(items) == fused.run(items));
         D_CV_CHECK(stepwise.run(items) == show_long.run(f(g(items))));
     }
 
     // a concrete anchor: 3 items -> 12 characters -> "12"
-    std::vector<int> three(3, 0);
+    std::vector<int> three(3,
+                           0);
 
     D_CV_CHECK(stepwise.run(three) == "12");
 
@@ -203,9 +242,13 @@ tests_contravariant_law_composition_predicate
   - both sides agree with applying the arrows by hand
   - the two sides share one result type
 */
-bool tests_contravariant_law_composition_predicate()
+bool
+tests_contravariant_law_composition_predicate()
 {
-    predicate_of<long> is_big{ [](const long& _value) { return _value > 10; } };
+    predicate_of<long> is_big{ [](const long& _value)
+                               {
+                                   return _value > 10;
+                               } };
 
     auto f = [](const std::string& _text)
              {
@@ -214,13 +257,18 @@ bool tests_contravariant_law_composition_predicate()
 
     auto g = [](const std::vector<int>& _items)
              {
-                 return std::string(_items.size() * 4, 'x');
+                 return std::string(_items.size() * 4,
+                                    'x');
              };
 
-    auto stepwise = contramap(g, contramap(f, is_big));
-    auto fused    = contramap(
-        [f, g](const std::vector<int>& _items) { return f(g(_items)); },
-        is_big);
+    auto stepwise = contramap(g,
+                              contramap(f,
+                                        is_big));
+    auto fused    = contramap([f, g](const std::vector<int>& _items)
+                              {
+                                  return f(g(_items));
+                              },
+                              is_big);
 
     D_CV_CHECK((std::is_same<decltype(stepwise), decltype(fused)>::value));
 
@@ -230,13 +278,16 @@ bool tests_contravariant_law_composition_predicate()
 
     for (size = 0; size <= 5; ++size)
     {
-        std::vector<int> items(size, 0);
+        std::vector<int> items(size,
+                               0);
 
         D_CV_CHECK(stepwise.run(items) == fused.run(items));
         D_CV_CHECK(stepwise.run(items) == is_big.run(f(g(items))));
 
-        saw_true  = saw_true || stepwise.run(items);
-        saw_false = saw_false || !stepwise.run(items);
+        saw_true  = ( (saw_true) ||
+                      (stepwise.run(items)) );
+        saw_false = ( (saw_false) ||
+                      (!stepwise.run(items)) );
     }
 
     // the battery genuinely straddles the boundary
@@ -256,18 +307,33 @@ tests_contravariant_law_composition_reverses_arrows
   - the two fused arrows are themselves different functions
   - the same distinction shows up on a second instance
 */
-bool tests_contravariant_law_composition_reverses_arrows()
+bool
+tests_contravariant_law_composition_reverses_arrows()
 {
     to_string_of<long> show_long = make_show_long();
 
-    auto f = [](const long& _value) { return _value + 1; };   // long -> long
-    auto g = [](const long& _value) { return _value * 2; };   // long -> long
+    auto f = [](const long& _value)
+    {
+        return _value + 1;
+    };   // long -> long
+    auto g = [](const long& _value)
+    {
+        return _value * 2;
+    };   // long -> long
 
-    auto stepwise   = contramap(g, contramap(f, show_long));
-    auto fused_f_g  = contramap(
-        [f, g](const long& _value) { return f(g(_value)); }, show_long);
-    auto fused_g_f  = contramap(
-        [f, g](const long& _value) { return g(f(_value)); }, show_long);
+    auto stepwise   = contramap(g,
+                                contramap(f,
+                                          show_long));
+    auto fused_f_g  = contramap([f, g](const long& _value)
+                                {
+                                    return f(g(_value));
+                                },
+                                show_long);
+    auto fused_g_f  = contramap([f, g](const long& _value)
+                                {
+                                    return g(f(_value));
+                                },
+                                show_long);
 
     // the arrows really do differ at the probe point
     D_CV_CHECK(f(g(3)) == 7);
@@ -282,11 +348,19 @@ bool tests_contravariant_law_composition_reverses_arrows()
     D_CV_CHECK(fused_g_f.run(3) == "8");
 
     // the same distinction on the predicate instance
-    predicate_of<long> is_big{ [](const long& _value) { return _value > 7; } };
+    predicate_of<long> is_big{ [](const long& _value)
+                               {
+                                   return _value > 7;
+                               } };
 
-    auto pred_stepwise = contramap(g, contramap(f, is_big));
-    auto pred_fused_gf =
-        contramap([f, g](const long& _value) { return g(f(_value)); }, is_big);
+    auto pred_stepwise = contramap(g,
+                                   contramap(f,
+                                             is_big));
+    auto pred_fused_gf = contramap([f, g](const long& _value)
+                                   {
+                                       return g(f(_value));
+                                   },
+                                   is_big);
 
     D_CV_CHECK(!pred_stepwise.run(3));      // 3 -> 6 -> 7, not > 7
     D_CV_CHECK(pred_fused_gf.run(3));       // 3 -> 4 -> 8, > 7
@@ -303,7 +377,8 @@ tests_contravariant_law_identity_composition_interaction
   - inserting it on both sides changes nothing
   - every variant keeps the same result type
 */
-bool tests_contravariant_law_identity_composition_interaction()
+bool
+tests_contravariant_law_identity_composition_interaction()
 {
     to_string_of<long> show_long = make_show_long();
 
@@ -311,16 +386,31 @@ bool tests_contravariant_law_identity_composition_interaction()
                       {
                           return static_cast<long>(_text.size());
                       };
-    auto id_long    = [](const long& _value) { return _value; };
-    auto id_string  = [](const std::string& _text) { return _text; };
+    auto id_long    = [](const long& _value)
+    {
+        return _value;
+    };
+    auto id_string  = [](const std::string& _text)
+    {
+        return _text;
+    };
 
-    auto plain      = contramap(f, show_long);
-    auto id_after   = contramap(id_string, contramap(f, show_long));
-    auto id_before  = contramap(f, contramap(id_long, show_long));
-    auto id_both    = contramap(id_string, contramap(f, contramap(id_long, show_long)));
+    auto plain      = contramap(f,
+                                show_long);
+    auto id_after   = contramap(id_string,
+                                contramap(f,
+                                          show_long));
+    auto id_before  = contramap(f,
+                                contramap(id_long,
+                                          show_long));
+    auto id_both    = contramap(id_string,
+                                contramap(f,
+                                          contramap(id_long,
+                                                    show_long)));
 
     // one type throughout
-    D_CV_CHECK((std::is_same<decltype(plain), to_string_of<std::string> >::value));
+    D_CV_CHECK((std::is_same<decltype(plain),
+                             to_string_of<std::string> >::value));
     D_CV_CHECK((std::is_same<decltype(plain), decltype(id_after)>::value));
     D_CV_CHECK((std::is_same<decltype(plain), decltype(id_before)>::value));
     D_CV_CHECK((std::is_same<decltype(plain), decltype(id_both)>::value));
@@ -353,7 +443,8 @@ tests_contravariant_law_composition_associative_three_stage
   - they share one result type
   - the chain really is being exercised (the anchor value is non-trivial)
 */
-bool tests_contravariant_law_composition_associative_three_stage()
+bool
+tests_contravariant_law_composition_associative_three_stage()
 {
     to_string_of<long> show_long = make_show_long();
 
@@ -365,23 +456,36 @@ bool tests_contravariant_law_composition_associative_three_stage()
              };
     auto g = [](const std::vector<int>& _items)
              {
-                 return std::string(_items.size() * 4, 'x');
+                 return std::string(_items.size() * 4,
+                                    'x');
              };
     auto h = [](const int& _count)
              {
-                 return std::vector<int>(static_cast<std::size_t>(_count), 0);
+                 return std::vector<int>(static_cast<std::size_t>(_count),
+                                         0);
              };
 
-    auto stepwise   = contramap(h, contramap(g, contramap(f, show_long)));
-    auto fuse_inner = contramap(
-        h,
-        contramap([f, g](const std::vector<int>& _items) { return f(g(_items)); },
-                  show_long));
-    auto fuse_outer =
-        contramap([g, h](const int& _count) { return g(h(_count)); },
-                  contramap(f, show_long));
+    auto stepwise   = contramap(h,
+                                contramap(g,
+                                          contramap(f,
+                                                    show_long)));
+    auto fuse_inner = contramap(h,
+                                contramap([f, g](const std::vector<int>& _items)
+                                          {
+                                              return f(g(_items));
+                                          },
+                                          show_long));
+    auto fuse_outer = contramap([g, h](const int& _count)
+                                {
+                                    return g(h(_count));
+                                },
+                                contramap(f,
+                                          show_long));
     auto fuse_all   =
-        contramap([f, g, h](const int& _count) { return f(g(h(_count))); },
+        contramap([f, g, h](const int& _count)
+                  {
+                      return f(g(h(_count)));
+                  },
                   show_long);
 
     // one type for every bracketing
@@ -416,15 +520,22 @@ tests_contravariant_law_composition_result_types_agree
   - and on the hook-registered sink
   - and that type is F<B> for the outermost adapter's domain
 */
-bool tests_contravariant_law_composition_result_types_agree()
+bool
+tests_contravariant_law_composition_result_types_agree()
 {
     to_string_of<long> show_long = make_show_long();
-    predicate_of<long> is_big{ [](const long& _value) { return _value > 10; } };
+    predicate_of<long> is_big{ [](const long& _value)
+                               {
+                                   return _value > 10;
+                               } };
 
     std::vector<std::string> log;
     sink_of<long>            raw{
         &log,
-        [](const long& _value) { return long_to_text(_value); } };
+        [](const long& _value)
+        {
+            return long_to_text(_value);
+        } };
 
     auto f = [](const std::string& _text)
              {
@@ -432,28 +543,44 @@ bool tests_contravariant_law_composition_result_types_agree()
              };
     auto g = [](const std::vector<int>& _items)
              {
-                 return std::string(_items.size() * 4, 'x');
+                 return std::string(_items.size() * 4,
+                                    'x');
              };
-    auto fused = [f, g](const std::vector<int>& _items) { return f(g(_items)); };
+    auto fused = [f, g](const std::vector<int>& _items)
+    {
+        return f(g(_items));
+    };
 
     // the serializer
-    D_CV_CHECK((std::is_same<decltype(contramap(g, contramap(f, show_long))),
-                             decltype(contramap(fused, show_long))>::value));
+    D_CV_CHECK((std::is_same<decltype(contramap(g,
+                                                contramap(f,
+                                                          show_long))),
+                             decltype(contramap(fused,
+                                                show_long))>::value));
 
     // the predicate
-    D_CV_CHECK((std::is_same<decltype(contramap(g, contramap(f, is_big))),
-                             decltype(contramap(fused, is_big))>::value));
+    D_CV_CHECK((std::is_same<decltype(contramap(g,
+                                                contramap(f,
+                                                          is_big))),
+                             decltype(contramap(fused,
+                                                is_big))>::value));
 
     // the hook-registered sink
-    D_CV_CHECK((std::is_same<decltype(contramap(g, contramap(f, raw))),
-                             decltype(contramap(fused, raw))>::value));
+    D_CV_CHECK((std::is_same<decltype(contramap(g,
+                                                contramap(f,
+                                                          raw))),
+                             decltype(contramap(fused,
+                                                raw))>::value));
 
     // and the shared type is F<B> for the outermost domain
-    D_CV_CHECK((std::is_same<decltype(contramap(fused, show_long)),
+    D_CV_CHECK((std::is_same<decltype(contramap(fused,
+                                                show_long)),
                              to_string_of< std::vector<int> > >::value));
-    D_CV_CHECK((std::is_same<decltype(contramap(fused, is_big)),
+    D_CV_CHECK((std::is_same<decltype(contramap(fused,
+                                                is_big)),
                              predicate_of< std::vector<int> > >::value));
-    D_CV_CHECK((std::is_same<decltype(contramap(fused, raw)),
+    D_CV_CHECK((std::is_same<decltype(contramap(fused,
+                                                raw)),
                              sink_of< std::vector<int> > >::value));
 
     return true;

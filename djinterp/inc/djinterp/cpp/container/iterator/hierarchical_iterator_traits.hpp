@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -74,11 +74,13 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::false_type, std::true_type, std::void_t
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                           // framework root
 #include "../../meta/type_traits.hpp"                   // clean_t
 #include "../traits/container_traits.hpp"               // D_TYPE_TRAIT_DETECTED
 #include "../traits/hierarchical_container_traits.hpp"  // the hierarchy trait
+#include "./hierarchical_iterator_traits_codes.hpp"     // its enum's values
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -101,26 +103,26 @@ NS_TRAITS
 
 // has_first_child_accessor
 D_TYPE_TRAIT_DETECTED(has_first_child_accessor,
-    decltype(std::declval<const Type&>()
-        .first_child()))
+                      decltype(std::declval<const Type&>()
+                          .first_child()))
 
 // has_last_child_accessor
 D_TYPE_TRAIT_DETECTED(has_last_child_accessor,
-    decltype(std::declval<const Type&>()
-        .last_child()))
+                      decltype(std::declval<const Type&>()
+                          .last_child()))
 
 // has_value_accessor
 //   node has .value() to access the stored datum (distinct from the node
 // structure itself).
 D_TYPE_TRAIT_DETECTED(has_node_value_accessor,
-    decltype(std::declval<const Type&>()
-        .value()))
+                      decltype(std::declval<const Type&>()
+                          .value()))
 
 // has_key_accessor
 //   node has .key() for keyed trees (e.g. JSON, XML).
 D_TYPE_TRAIT_DETECTED(has_node_key_accessor,
-    decltype(std::declval<const Type&>()
-        .key()))
+                      decltype(std::declval<const Type&>()
+                          .key()))
 
 // is_navigable_node
 //   type trait: true if the type supports basic tree navigation (has parent +
@@ -241,8 +243,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_child_at_check<Type,
         std::void_t<decltype(
-            std::declval<const Type&>().child_at(
-                std::declval<std::size_t>()))>>
+            std::declval<const Type&>().child_at(std::declval<std::size_t>()))>>
         : std::true_type
     {};
 
@@ -465,15 +466,16 @@ enum class DTraversalOrder
 };
 
 // DTraversalCapability
-//   enum: bit flags for supported traversal orders.
+//   enum: bit flags for supported traversal orders. Values:
+// hierarchical_iterator_traits_codes.hpp, 1.
 enum class DTraversalCapability : re_std::uint8_t
 {
-    none        = 0x00,
-    pre_order   = 0x01,
-    post_order  = 0x02,
-    in_order    = 0x04,
-    level_order = 0x08,
-    leaf_only   = 0x10
+    none        = D_TRAVERSAL_CAPABILITY_NONE_V,
+    pre_order   = D_TRAVERSAL_CAPABILITY_PRE_ORDER_V,
+    post_order  = D_TRAVERSAL_CAPABILITY_POST_ORDER_V,
+    in_order    = D_TRAVERSAL_CAPABILITY_IN_ORDER_V,
+    level_order = D_TRAVERSAL_CAPABILITY_LEVEL_ORDER_V,
+    leaf_only   = D_TRAVERSAL_CAPABILITY_LEAF_ONLY_V
 };
 
 inline constexpr
@@ -483,9 +485,8 @@ operator|(
     DTraversalCapability _b
 ) noexcept
 {
-    return static_cast<DTraversalCapability>(
-        static_cast<re_std::uint8_t>(_a) |
-        static_cast<re_std::uint8_t>(_b));
+    return static_cast<DTraversalCapability>(static_cast<re_std::uint8_t>(_a) |
+                                             static_cast<re_std::uint8_t>(_b));
 }
 
 inline constexpr
@@ -528,30 +529,25 @@ NS_INTERNAL
         static constexpr DTraversalCapability value =
             static_cast<DTraversalCapability>(
                 ( has_children
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              pre_order)
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       pre_order)
                     : 0 ) |
                 ( has_children
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              post_order)
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       post_order)
                     : 0 ) |
                 ( has_indexed
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              in_order)
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       in_order)
                     : 0 ) |
                 ( has_bfs
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              level_order)
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       level_order)
                     : 0 ) |
                 ( has_leaf_test
-                    ? static_cast<re_std::uint8_t>(
-                          DTraversalCapability::
-                              leaf_only)
-                    : 0 ) );
+                    ? static_cast<re_std::uint8_t>(DTraversalCapability::
+                                                       leaf_only)
+                    : 0 ));
     };
 
 NS_END  // internal
@@ -647,10 +643,10 @@ template<typename Type>
 struct is_tree_iterable
 {
     static constexpr bool value =
-        ( container_hierarchical_strategy_v<Type> !=
-              DHierarchicalStrategy::unsupported &&
-          container_hierarchical_strategy_v<Type> !=
-              DHierarchicalStrategy::flat );
+        ( (container_hierarchical_strategy_v<Type> !=
+              DHierarchicalStrategy::unsupported) &&
+          (container_hierarchical_strategy_v<Type> !=
+              DHierarchicalStrategy::flat) );
 };
 
 template<typename Type>

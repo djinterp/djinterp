@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [container]                      constexpr_container_traits_tests.hpp
 *
-*   Declarations, fixtures and the check macro for the constexpr_container_traits
-* suite.  The section TUs define the tests_* functions declared at the bottom;
-* the runner calls them.
+*   Declarations, fixtures and the check macro for the
+* constexpr_container_traits suite.  The section TUs define the tests_*
+* functions declared at the bottom; the runner calls them.
 *
 *   WHAT THIS HEADER IS TESTING.
 *   constexpr_container_traits.hpp answers one question - "is this container
@@ -62,54 +62,48 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests.hpp
-*                                      constexpr_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CHECK MACRO
-      -----------
-
-II.   HAZARD GATE
-      -----------
-
-III.  FIXTURES
-      --------
-      i.    opt-in tag shapes
-      ii.   extent shapes
-      iii.  size-expression shapes
-      iv.   tuple_size conformers
-      v.    constexpr-iteration shapes
-      vi.   lifetime_category drivers  (to steer the meet)
-      vii.  plain / negative
-
-IV.   TEST DECLARATIONS
-      -----------------
+1.  CHECK MACRO
+    -----------
+2.  HAZARD GATE
+    -----------
+3.  FIXTURES
+    --------
+    1.  opt-in tag shapes
+    2.  extent shapes
+    3.  size-expression shapes
+    4.  tuple_size conformers
+    5.  constexpr-iteration shapes
+    6.  lifetime_category drivers  (to steer the meet)
+    7.  plain / negative
+4.  TEST DECLARATIONS
+    -----------------
 */
 
 #ifndef DJINTERP_TESTING_CONSTEXPR_CONTAINER_TRAITS_TESTS_
 #define DJINTERP_TESTING_CONSTEXPR_CONTAINER_TRAITS_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <string>  // std::string
-#include <tuple>
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <string>       // std::string
 #include <type_traits>  // std::true_type, std::false_type
-#include <utility>
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp"    // the header under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit
-#endif
+#include "../../../../../inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp"  // the header under test
+#include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // the trait-testing toolkit
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -130,7 +124,11 @@ IV.   TEST DECLARATIONS
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -154,16 +152,18 @@ using ::djinterp::test::trait_ignores_cvref;
 using ::djinterp::test::is_bool_trait;
 using ::djinterp::test::trait_is_well_formed;
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   CHECK MACRO                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CHECK MACRO
+//==============================================================================
 
 // cct_report_failure
 //   function: prints one failed check, naming the assertion, its file and its
 // line, so a red line in the report identifies the assertion rather than only
 // the function that contained it.
 D_INLINE
-void cct_report_failure(
+void
+cct_report_failure(
     const char* _file,
     int         _line,
     const char* _expression
@@ -223,12 +223,13 @@ void cct_report_failure(
         ok = ( ok && (cct_actual == (EXPECTED)) );                            \
     } while (false)
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. FIXTURES                                             ///
-///////////////////////////////////////////////////////////////////////////////
 
-// i.   opt-in tag shapes
-//////////////////////////////////////////
+//==============================================================================
+// 3.  FIXTURES
+//==============================================================================
+
+// 3.1    Opt-in tag shapes
+//------------------------------------------------------------------------------
 //   has_constexpr_container_tag detects `typename clean_t<_Type>::
 // is_constexpr_container` and then INHERITS FROM IT.  The inheritance is the
 // whole mechanism - it is how present-and-false_type comes out false - and it
@@ -326,8 +327,8 @@ struct tag_valueless_base
 
 #endif  // D_CCT_HAZARD_TESTS
 
-// ii.  extent shapes
-//////////////////////////////////////////
+// 3.2    Extent shapes
+//------------------------------------------------------------------------------
 //   has_constexpr_extent probes `decltype(clean_t<_Type>::extent)` - the same
 // expression bounded_container_traits.hpp probes under the name
 // has_fixed_extent_signal, and it inherits the same over-detection.
@@ -413,8 +414,8 @@ struct extent_nonliteral
     std::string m_payload;
 };
 
-// iii. size-expression shapes
-//////////////////////////////////////////
+// 3.3    Size-expression shapes
+//------------------------------------------------------------------------------
 //   has_constexpr_size_expression probes `std::integral_constant<std::size_t,
 // clean_t<_Type>{}.size()>`.  Three things must hold at once: T is
 // default-constructible, T{} is a constant expression (construction AND
@@ -633,9 +634,8 @@ struct DSizeWithStringMember
     }
 };
 
-// iv.  tuple_size conformers
-//////////////////////////////////////////
-
+// 3.4    tuple_size conformers
+//------------------------------------------------------------------------------
 // tuple_conformer
 //   struct: a fixed-size aggregate that says so the canonical way, by
 // specializing std::tuple_size (below).  It has NO tag, NO extent, NO size(),
@@ -655,8 +655,8 @@ struct tuple_conformer_nonliteral
     std::string m_payload;
 };
 
-// v.   constexpr-iteration shapes
-//////////////////////////////////////////
+// 3.5    Constexpr-iteration shapes
+//------------------------------------------------------------------------------
 //   has_constexpr_iteration (constexpr_iterator_traits.hpp) is the fifth
 // disjunct.  It wants a nested `DConstexprIterator` alias OR a
 // constexpr_begin()/constexpr_end() PAIR - either half alone is not enough.
@@ -708,8 +708,8 @@ struct DIterEndOnly
     }
 };
 
-// vi.  lifetime_category drivers
-//////////////////////////////////////////
+// 3.6    lifetime_category drivers
+//------------------------------------------------------------------------------
 //   DContainerLifetime is the MEET of two lattice values, and the only way to
 // exercise the meet table is to steer both operands independently.  These four
 // pin lifetime_of via the opt-in `lifetime_category` member (lifetime.hpp's
@@ -733,7 +733,8 @@ struct life_both_sized
 struct life_compile_sized
 {
     static constexpr std::size_t extent           = 4;
-    static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
+    static constexpr DLifetime::value lifetime_category =
+        DLifetime::compile_time;
 };
 
 // life_runtime_sized
@@ -758,17 +759,18 @@ struct life_none_sized
 //   struct: lifetime_category = compile_time and NO size signal at all.
 //           ->  meet(runtime, compile_time) = NONE.
 // The second, and much less obvious, route to the bottom: contents that exist
-// only at compile time, in a container whose size does not.  The two stages have
-// no overlap, so the composite has none - which is exactly what the lattice is
-// for, and exactly what a boolean "is it constexpr?" could never have said.
+// only at compile time, in a container whose size does not.  The two stages
+// have no overlap, so the composite has none - which is exactly what the
+// lattice is for, and exactly what a boolean "is it constexpr?" could never
+// have said.
 struct life_compile_unsized
 {
-    static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
+    static constexpr DLifetime::value lifetime_category =
+        DLifetime::compile_time;
 };
 
-// vii. plain / negative
-//////////////////////////////////////////
-
+// 3.7    Plain / negative
+//------------------------------------------------------------------------------
 // no_signal
 //   struct: fires nothing.  Note the verdict: its CONTENTS are literal (an
 // empty struct is trivially constructible and destructible, so lifetime_of is
@@ -790,9 +792,10 @@ struct no_signal_nonliteral
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                III.iv  TUPLE_SIZE SPECIALIZATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.4 TUPLE_SIZE SPECIALIZATIONS
+//==============================================================================
 //   The std::tuple_size primary template is declared and never defined, which
 // is exactly what makes has_tuple_size SFINAE-clean for std::vector.  A
 // conforming fixed-size aggregate opts in by specializing it.
@@ -822,66 +825,146 @@ NS_DJINTERP
 NS_TESTING
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  TEST DECLARATIONS                                    ///
-///////////////////////////////////////////////////////////////////////////////
 
-// I.   compile-time-expressible-size signals
-bool tests_tag_basic();
-bool tests_tag_access();
-bool tests_extent_basic();
-bool tests_extent_shapes();
-bool tests_size_expression_basic();
-bool tests_size_expression_constness();
-bool tests_size_expression_return_value();
-bool tests_size_expression_constructibility();
-bool tests_size_expression_destructor();
-bool tests_tuple_size();
-bool tests_constexpr_iteration();
-bool tests_signal_value_companions();
+//==============================================================================
+// 4.  TEST DECLARATIONS
+//==============================================================================
 
-// II.  lifetime of a container
-bool tests_size_lifetime_disjuncts();
-bool tests_size_lifetime_negative();
-bool tests_size_lifetime_is_binary();
-bool tests_size_lifetime_opt_out_ignored();
-bool tests_container_lifetime_meet();
-bool tests_container_lifetime_lattice();
-bool tests_container_lifetime_tag_bypass();
-bool tests_container_lifetime_type();
-bool tests_container_lifetime_value_companion();
+// 1.  compile-time-expressible-size signals
+bool
+tests_tag_basic();
 
-// III. classification umbrella
-bool tests_is_constexpr_positive();
-bool tests_is_constexpr_negative();
-bool tests_is_constexpr_is_the_compile_time_bit();
-bool tests_is_not_constexpr();
-bool tests_classification_exhaustive();
-bool tests_classification_value_companions();
+bool
+tests_tag_access();
 
-// IV.  aggregate snapshot
-bool tests_class_members();
-bool tests_class_agrees_with_traits();
-bool tests_class_tuple_size_gap();
-bool tests_class_is_constexpr_and_empty();
+bool
+tests_extent_basic();
 
-// V.   robustness  (cross-cutting)
-bool tests_cvref_signals();
-bool tests_cvref_verdicts();
-bool tests_hostile_types_rejected();
-bool tests_hostile_types_survived();
-bool tests_incomplete_type();
-bool tests_trait_shape();
+bool
+tests_extent_shapes();
 
-// VI.  standard library
-bool tests_stdlib_array();
-bool tests_stdlib_vector_string();
-bool tests_stdlib_node_containers();
-bool tests_stdlib_tuple_pair();
+bool
+tests_size_expression_basic();
 
-// VII. hazards  (the hard-error boundary)
-bool tests_hazard_destructor();
-bool tests_hazard_tag_base();
+bool
+tests_size_expression_constness();
+
+bool
+tests_size_expression_return_value();
+
+bool
+tests_size_expression_constructibility();
+
+bool
+tests_size_expression_destructor();
+
+bool
+tests_tuple_size();
+
+bool
+tests_constexpr_iteration();
+
+bool
+tests_signal_value_companions();
+
+// 2.  lifetime of a container
+bool
+tests_size_lifetime_disjuncts();
+
+bool
+tests_size_lifetime_negative();
+
+bool
+tests_size_lifetime_is_binary();
+
+bool
+tests_size_lifetime_opt_out_ignored();
+
+bool
+tests_container_lifetime_meet();
+
+bool
+tests_container_lifetime_lattice();
+
+bool
+tests_container_lifetime_tag_bypass();
+
+bool
+tests_container_lifetime_type();
+
+bool
+tests_container_lifetime_value_companion();
+
+// 3.  classification umbrella
+bool
+tests_is_constexpr_positive();
+
+bool
+tests_is_constexpr_negative();
+
+bool
+tests_is_constexpr_is_the_compile_time_bit();
+
+bool
+tests_is_not_constexpr();
+
+bool
+tests_classification_exhaustive();
+
+bool
+tests_classification_value_companions();
+
+// 4.  aggregate snapshot
+bool
+tests_class_members();
+
+bool
+tests_class_agrees_with_traits();
+
+bool
+tests_class_tuple_size_gap();
+
+bool
+tests_class_is_constexpr_and_empty();
+
+// 5.  robustness  (cross-cutting)
+bool
+tests_cvref_signals();
+
+bool
+tests_cvref_verdicts();
+
+bool
+tests_hostile_types_rejected();
+
+bool
+tests_hostile_types_survived();
+
+bool
+tests_incomplete_type();
+
+bool
+tests_trait_shape();
+
+// 6.  standard library
+bool
+tests_stdlib_array();
+
+bool
+tests_stdlib_vector_string();
+
+bool
+tests_stdlib_node_containers();
+
+bool
+tests_stdlib_tuple_pair();
+
+// 7.  hazards  (the hard-error boundary)
+bool
+tests_hazard_destructor();
+
+bool
+tests_hazard_tag_base();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

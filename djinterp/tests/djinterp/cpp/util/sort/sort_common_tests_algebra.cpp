@@ -6,15 +6,14 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_common_tests_algebra.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./sort_common_tests.hpp"  // corresponding header
 // std
 #include <cstddef>     // std::size_t
 #include <functional>  // std::less, std::greater
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_common_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -60,24 +59,16 @@ tests_sort_common_natural_matches_less()
 {
     verdict        result;
     std::less<int> primitive;
-    std::size_t    i;
-    std::size_t    j;
-    int            values[6];
 
     //   The algorithm headers default to std::less<T>, and the algebra's
     // natural<T>() is meant to be the same ordering.  That is a behavioural
     // claim, so it is checked behaviourally, over every ordered pair of a set
     // that contains duplicates and negatives.
-    values[0] = -7;
-    values[1] = -1;
-    values[2] = 0;
-    values[3] = 4;
-    values[4] = 4;
-    values[5] = 11;
+    const int values[6] = { -7, -1, 0, 4, 4, 11 };
 
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
-        for (j = 0; j < 6; ++j)
+        for (std::size_t j = 0; j < 6; ++j)
         {
             result.check(::djinterp::natural<int>()(values[i], values[j]) ==
                          primitive(values[i],
@@ -97,22 +88,14 @@ tests_sort_common_reversed_matches_greater()
 {
     verdict           result;
     std::greater<int> primitive;
-    std::size_t       i;
-    std::size_t       j;
-    int               values[6];
 
-    values[0] = -7;
-    values[1] = -1;
-    values[2] = 0;
-    values[3] = 4;
-    values[4] = 4;
-    values[5] = 11;
+    const int values[6] = { -7, -1, 0, 4, 4, 11 };
 
     //   The matching claim for descending order: natural<T>() | reversed()
     // is std::greater<T>.
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
-        for (j = 0; j < 6; ++j)
+        for (std::size_t j = 0; j < 6; ++j)
         {
             result.check(
                 (::djinterp::natural<int>() |
@@ -131,7 +114,6 @@ tests_sort_common_composed_comparator_sorts()
 {
     verdict                  result;
     std::vector<DKeyedValue> data;
-    std::size_t              i;
 
     //   The point of the functional integration: a comparator built from the
     // algebra drops into a sort entry point with no glue.  by_key extracts
@@ -172,7 +154,7 @@ tests_sort_common_composed_comparator_sorts()
                    ::djinterp::by_key(DIntKeyOf()) |
                        ::djinterp::reversed());
 
-    for (i = 1; i < data.size(); ++i)
+    for (std::size_t i = 1; i < data.size(); ++i)
     {
         result.check(data[i - 1].key >= data[i].key);
     }

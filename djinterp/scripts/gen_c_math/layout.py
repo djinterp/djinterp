@@ -24,7 +24,8 @@ import re
 FOLDERS = {
     "core": ["math_common.h", "float_order.h", "exact_arithmetic.h",
              "sqrt.h", "scalar.h", "nearest_integer.h", "remainder.h"],
-    "precision": ["dd.h", "fixed_point.h", "big_float.h"],
+    "precision": ["dd.h", "fixed_point.h", "big_float.h",
+                  "big_functions.h", "exact_sum.h"],
     "real": ["elementary.h", "elementary_cpp.h", "power.h", "hyperbolic.h",
              "stumpff.h", "self_test.h", "power_kernels.h", "power_f.h",
              "power_dbl.h", "power_ldbl.h", "power_cpp.h"],
@@ -38,8 +39,11 @@ FOLDERS = {
                            "reduction_options.h", "wrap.h",
                            "sin_table.h", "sin_cos_dbl.h", "tan_dbl.h",
                            "circular_cpp.h"],
-    "complex": ["complex_number.h", "complex_arith.h",
-                "complex_kernels_pure.h", "complex_kernels_pure_functions.h"] +
+    "complex": ["complex_number.h", "complex_types.h", "complex_arith_f.h",
+                "complex_arith_dbl.h", "complex_arith_ldbl.h", "complex_big.h",
+                "complex_kernels_pure.h", "complex_kernels_pure_powers.h",
+                "complex_kernels_pure_functions.h",
+                "complex_kernels_pure_functions_dbl.h"] +
                ["complex_kernels_lib_%s.h" % s for s in ("f", "dbl", "ldbl")] +
                ["complex_functions_%s.h" % s
                 for s in ("f", "dbl", "ldbl", "c99")] + ["complex_cpp.h"],
@@ -56,10 +60,16 @@ FOLDERS = {
         "complex_matrix.h", "complex_matrix_cpp.h"] + [
         "complex_matrix_%s%s.h" % (s, p) for s in ("f", "dbl", "ldbl")
         for p in ("", "_eigensystem_pure", "_eigensystem")],
-    "quaternion": ["quaternion.h", "quaternion_kernels.h", "quaternion_f.h",
+    "quaternion": ["quaternion.h", "quaternion_kernels.h",
+                   "quaternion_functions.h", "quaternion_big.h",
+                   "quaternion_kernels_dbl.h", "quaternion_functions_dbl.h",
+                   "quaternion_f.h",
                    "quaternion_dbl.h", "quaternion_ldbl.h", "quaternion_cpp.h"],
-    "geometry": ["coord.h", "coord_f.h", "coord_dbl.h", "coord_ldbl.h",
-                 "coord_cpp.h", "plane.h", "isect.h"],
+    "geometry": ["coord.h", "coord_kernels.h", "coord_big.h",
+                 "coord_kernels_dbl.h", "coord_f.h", "coord_dbl.h",
+                 "coord_ldbl.h", "coord_cpp.h"] + [
+                 "%s%s.h" % (stem, part) for stem in ("plane", "isect")
+                 for part in ("", "_kernels", "_f", "_dbl", "_ldbl", "_cpp")],
     "number": ["rational.h", "decimal.h", "wide.h", "literal.h", "value.h",
                "value_wide.h"],
     "interval": ["interval.h", "interval_float.h"] +
@@ -96,8 +106,10 @@ UMBRELLAS = {
                    "math_common.h", "float_order.h", "exact_arithmetic.h",
                    "sqrt.h", "scalar.h", "nearest_integer.h", "remainder.h"]),
     "precision.h": ("precision", "arithmetic past double: double-double, "
-                    "the fixed point and the big float",
-                    ["dd.h", "fixed_point.h", "big_float.h"]),
+                    "the fixed point, the big float and the elementary "
+                    "functions in it, and exact sums of products",
+                    ["dd.h", "fixed_point.h", "big_float.h",
+                     "big_functions.h", "exact_sum.h"]),
     "real.h": ("real", "the real elementary functions: square root, "
                "exponentials and logarithms, the circular functions and "
                "their inverses, hyperbolic functions, powers and roots, the "

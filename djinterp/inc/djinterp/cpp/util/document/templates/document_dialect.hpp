@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -111,13 +111,13 @@ NS_DJINTERP
 // renderer lives on the heap, so the bound accessors stay valid across a move.
 //
 // Usage:
-//   DDocumentDialect _d = make_document_dialect(DDocumentFormat::html);
+//   DDocumentDialect d = make_document_dialect(DDocumentFormat::html);
 //
-//   if (_d.valid())
+//   if (d.valid())
 //   {
-//       _table.render(_d.renderer());
+//       table.render(d.renderer());
 //
-//       const std::string& _bytes = _d.str();
+//       const std::string& bytes = d.str();
 //   }
 class DDocumentDialect
 {
@@ -270,18 +270,18 @@ bind_dialect_helper(
     DDocumentFormat _format
 )
 {
-    std::unique_ptr<Renderer> _owned(new Renderer());
-    Renderer*                 _raw = _owned.get();
+    std::unique_ptr<Renderer> owned(new Renderer());
+    Renderer*                 raw = owned.get();
 
     return DDocumentDialect(
-               std::unique_ptr<DDocumentRenderer>(_owned.release()),
-               [_raw]() -> const std::string&
+               std::unique_ptr<DDocumentRenderer>(owned.release()),
+               [raw]() -> const std::string&
                {
-                   return _raw->str();
+                   return raw->str();
                },
-               [_raw]() -> void
+               [raw]() -> void
                {
-                   _raw->clear();
+                   raw->clear();
                },
                _format);
 }
@@ -375,21 +375,21 @@ render_to_string(
     const DDocAttributes& _frame = DDocAttributes()
 )
 {
-    DDocumentDialect _dialect = make_document_dialect(_format);
+    DDocumentDialect dialect = make_document_dialect(_format);
 
     // an unserved format renders to nothing, not to a wrong dialect
-    if (!_dialect.valid())
+    if (!dialect.valid())
     {
         return std::string();
     }
 
-    _dialect.renderer().begin_document(_frame);
+    dialect.renderer().begin_document(_frame);
 
-    _template.render(_dialect.renderer());
+    _template.render(dialect.renderer());
 
-    _dialect.renderer().end_document();
+    dialect.renderer().end_document();
 
-    return _dialect.str();
+    return dialect.str();
 }
 
 NS_END  // djinterp

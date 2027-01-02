@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests_nary_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "tree_floor_tests.hpp"  // D_TF_CHECK, the fixtures, the declarations
@@ -28,7 +28,8 @@ tests_tree_floor_nary_traits_access
   - children() iterable; edges() and edge_count()
   - nothing on a type without any of them
 */
-bool tests_tree_floor_nary_traits_access()
+bool
+tests_tree_floor_nary_traits_access()
 {
     D_TF_CHECK(has_first_child_field<DTfLcrsFields>::value);
     D_TF_CHECK(has_first_child_access<DTfLcrsFields>::value);
@@ -63,7 +64,8 @@ tests_tree_floor_nary_traits_classification
   - is_nary_tree_node holds for every model, not for none
   - is_nary_tree asks for root() as well
 */
-bool tests_tree_floor_nary_traits_classification()
+bool
+tests_tree_floor_nary_traits_classification()
 {
     D_TF_CHECK(child_access_strategy<DTfLcrsFields>::value ==
                DNaryChildAccess::lcrs);

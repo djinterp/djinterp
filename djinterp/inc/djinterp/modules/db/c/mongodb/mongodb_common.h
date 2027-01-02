@@ -54,7 +54,8 @@
 * `has` answer so.
 *   VERSIONS. The driver floor is 1.21, and both of the driver's lines are
 * supported through the calls they share; the servers written and tested
-* for are 4.2 and later. What a server can do is worked out once, when the
+* for are 4.2 and later, or 4.4 and later over a driver from 2.6 on, which
+* connects to none older. What a server can do is worked out once, when the
 * handle is made, from its version and its deployment, and checked before
 * each request that needs it: a transaction needs a replica set, a sharded
 * cluster or a load balancer.
@@ -96,7 +97,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -229,7 +230,8 @@ enum dj_mongodb_feature
     D_MONGODB_FEATURE_TRANSACTIONS = 0,  // multi-document transactions
                                          //   [a replica set from 4.0, a
                                          //   sharded cluster from 4.2, a
-                                         //   load balancer]
+                                         //   load balancer; a driver built
+                                         //   with cryptography]
     D_MONGODB_FEATURE_CHANGE_STREAMS,    // change streams [not standalone]
     D_MONGODB_FEATURE_TIME_SERIES,       // time series collections [5.0]
     D_MONGODB_FEATURE_CLUSTERED,         // clustered collections [5.3]
@@ -342,19 +344,23 @@ enum dj_mongodb_feature
 // connection that broke or could not be made, or no server to use - after
 // which the driver connects again by itself for the next request. None can
 // fail
-bool d_mongodb_result_is_client(
+bool
+d_mongodb_result_is_client(
     int _result
 ) D_NOTHROW;
 
-unsigned d_mongodb_result_domain(
+unsigned
+d_mongodb_result_domain(
     int _result
 ) D_NOTHROW;
 
-unsigned d_mongodb_result_code(
+unsigned
+d_mongodb_result_code(
     int _result
 ) D_NOTHROW;
 
-bool d_mongodb_result_is_unreachable(
+bool
+d_mongodb_result_is_unreachable(
     int _result
 ) D_NOTHROW;
 
@@ -365,7 +371,8 @@ bool d_mongodb_result_is_unreachable(
 // and for a server's code or the driver's a note that d_mongodb_error_message
 // describes it, since only the handle keeps that text. Never NULL, and never
 // to be freed.
-const char* d_mongodb_result_message(
+const char*
+d_mongodb_result_message(
     int _result
 ) D_NOTHROW;
 
@@ -379,11 +386,14 @@ const char* d_mongodb_result_message(
 // driver - the driver's version string and number, MAJOR*10000 + MINOR*100
 // + PATCH, as the program loaded it; libbson's string; "" and 0 in a build
 // without the driver. None can fail
-const char* d_mongodb_client_version(void) D_NOTHROW;
+const char*
+d_mongodb_client_version(void) D_NOTHROW;
 
-unsigned long d_mongodb_client_version_number(void) D_NOTHROW;
+unsigned long
+d_mongodb_client_version_number(void) D_NOTHROW;
 
-const char* d_mongodb_bson_version(void) D_NOTHROW;
+const char*
+d_mongodb_bson_version(void) D_NOTHROW;
 
 // 3.2    The driver's log
 //------------------------------------------------------------------------------
@@ -398,11 +408,13 @@ const char* d_mongodb_bson_version(void) D_NOTHROW;
 // knob's until then - -1 for a knob of -1 too, which installs no handler of
 // the layer's at all. In a build without the driver, setting is
 // D_DB_UNSUPPORTED and the level -1
-int d_mongodb_set_log_level(
+int
+d_mongodb_set_log_level(
     int _level
 ) D_NOTHROW;
 
-int d_mongodb_get_log_level(void) D_NOTHROW;
+int
+d_mongodb_get_log_level(void) D_NOTHROW;
 
 
 //==============================================================================
@@ -420,22 +432,26 @@ int d_mongodb_get_log_level(void) D_NOTHROW;
 // to a connection that has not signed in - has its number reckoned from its
 // wire version, the oldest release that speaks it, MAJOR.MINOR.0, and its
 // string empty
-const char* d_mongodb_server_version(
+const char*
+d_mongodb_server_version(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
-unsigned long d_mongodb_server_version_number(
+unsigned long
+d_mongodb_server_version_number(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
-bool d_mongodb_server_at_least(
+bool
+d_mongodb_server_at_least(
     const struct dj_mongodb* _db,
     unsigned                 _major,
     unsigned                 _minor,
     unsigned                 _patch
 ) D_NOTHROW;
 
-int d_mongodb_server_wire_version(
+int
+d_mongodb_server_wire_version(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
@@ -443,11 +459,13 @@ int d_mongodb_server_wire_version(
 //------------------------------------------------------------------------------
 // deployment - what the handle reached, and the replica set's name, NULL
 // where there is none
-enum dj_mongodb_topology d_mongodb_server_topology(
+enum dj_mongodb_topology
+d_mongodb_server_topology(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
-const char* d_mongodb_server_replica_set(
+const char*
+d_mongodb_server_replica_set(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
@@ -455,7 +473,8 @@ const char* d_mongodb_server_replica_set(
 //------------------------------------------------------------------------------
 // features - whether the server, its deployment and the driver can do it;
 // `false` for a value outside enum dj_mongodb_feature
-bool d_mongodb_supports(
+bool
+d_mongodb_supports(
     const struct dj_mongodb* _db,
     enum dj_mongodb_feature  _feature
 ) D_NOTHROW;
@@ -471,7 +490,8 @@ bool d_mongodb_supports(
 // calls: cast it where mongoc.h is included. It stays the layer's: close the
 // handle with d_mongodb_close, never with mongoc_client_destroy. NULL for
 // NULL.
-void* d_mongodb_native(
+void*
+d_mongodb_native(
     struct dj_mongodb* _db
 ) D_NOTHROW;
 
@@ -487,19 +507,23 @@ void* d_mongodb_native(
 // "RetryableWriteError"), which says whether a transaction may be retried. A
 // function that succeeds leaves them as they were. A NULL handle answers 0,
 // "" and false.
-int d_mongodb_error_code(
+int
+d_mongodb_error_code(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
-const char* d_mongodb_error_message(
+const char*
+d_mongodb_error_message(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
-const char* d_mongodb_error_name(
+const char*
+d_mongodb_error_name(
     const struct dj_mongodb* _db
 ) D_NOTHROW;
 
-bool d_mongodb_error_has_label(
+bool
+d_mongodb_error_has_label(
     const struct dj_mongodb* _db,
     const char*              _label
 ) D_NOTHROW;
@@ -518,7 +542,8 @@ bool d_mongodb_error_has_label(
  *         `NULL` argument; D_DB_UNSUPPORTED in a build without the driver.
  * @post On success the caller releases `*_reply` with d_db_free.
  */
-int d_mongodb_error_reply(
+int
+d_mongodb_error_reply(
     const struct dj_mongodb* _db,
     char**                   _reply
 ) D_NOTHROW;

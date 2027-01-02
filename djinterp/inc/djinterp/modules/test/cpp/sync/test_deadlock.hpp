@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -338,10 +338,10 @@ public:
     }
 
     DDeadlockWatchdog(
-        const DDeadlockWatchdog&
+        const DDeadlockWatchdog& _other
     ) D_DELETE;
     DDeadlockWatchdog& operator=(
-        const DDeadlockWatchdog&
+        const DDeadlockWatchdog& _other
     ) D_DELETE;
 
     /**
@@ -646,10 +646,10 @@ public:
     }
 
     DLockOrderTracker(
-        const DLockOrderTracker&
+        const DLockOrderTracker& _other
     ) D_DELETE;
     DLockOrderTracker& operator=(
-        const DLockOrderTracker&
+        const DLockOrderTracker& _other
     ) D_DELETE;
 
     /**
@@ -841,10 +841,10 @@ public:
     }
 
     DScopedDeadlockWatchdog(
-        const DScopedDeadlockWatchdog&
+        const DScopedDeadlockWatchdog& _other
     ) D_DELETE;
     DScopedDeadlockWatchdog& operator=(
-        const DScopedDeadlockWatchdog&
+        const DScopedDeadlockWatchdog& _other
     ) D_DELETE;
 
 private:

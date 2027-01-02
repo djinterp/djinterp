@@ -6,11 +6,16 @@
 * path:      /tests/djinterp/c/container/array/circular_array_tests_constructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./circular_array_tests.h"  // d_tests_circular_array_new
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // dj_circular_array
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 //==============================================================================
@@ -296,13 +301,12 @@ d_tests_circular_array_new_from_arr(
     // test 5: from an empty array, the ring is empty
     result &= D_TEST_CHECK_MSG(_suite,
                                "from_arr_zero_count",
-                               d_container_code(
-                                   d_circular_array_new_from_arr(
-                                       5,
-                                       sizeof(int),
-                                       test_data,
-                                       0,
-                                       &arr)) == D_CONTAINER_STATUS_OK,
+                               d_container_code(d_circular_array_new_from_arr(
+                                   5,
+                                   sizeof(int),
+                                   test_data,
+                                   0,
+                                   &arr)) == D_CONTAINER_STATUS_OK,
                                "Zero source count should make an empty ring");
 
     result &= D_TEST_CHECK_MSG(_suite,
@@ -416,12 +420,11 @@ d_tests_circular_array_new_from_args(
     // test 3: from no arguments, the ring is empty
     result &= D_TEST_CHECK_MSG(_suite,
                                "from_args_zero_count",
-                               d_container_code(
-                                   d_circular_array_new_from_args(
-                                       5,
-                                       sizeof(int),
-                                       0,
-                                       &arr)) == D_CONTAINER_STATUS_OK,
+                               d_container_code(d_circular_array_new_from_args(
+                                   5,
+                                   sizeof(int),
+                                   0,
+                                   &arr)) == D_CONTAINER_STATUS_OK,
                                "Zero arg count should make an empty ring");
 
     result &= D_TEST_CHECK_MSG(_suite,
@@ -685,11 +688,11 @@ d_tests_circular_array_new_copy_resized(
         (void)d_circular_array_new_copy_resized(source,
                                                 3,
                                                 &copy);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "copy_resized_smaller",
-                      copy == NULL,
-                      "Smaller capacity than count should return NULL");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "copy_resized_smaller",
+                             copy == NULL,
+                             "Smaller capacity than count should return NULL");
 
         d_circular_array_free(source);
     }

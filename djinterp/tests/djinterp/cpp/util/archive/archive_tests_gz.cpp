@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests_gz.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_tests.hpp"  // corresponding header
@@ -40,20 +40,20 @@ tests_gz_requires_single_entry()
     bool _ok = true;
 
     {
-        entry_list  empty;
-        byte_blob blob;
+        DEntryList  empty;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<gz>(empty,
                                           blob),
                           status_invalid_argument);
     }
     {
-        entry_list two;
+        DEntryList two;
         two.push_back(::djinterp::test::make_text_entry("a",
                                                         "aaa"));
         two.push_back(::djinterp::test::make_text_entry("b",
                                                         "bbb"));
 
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<gz>(two,
                                           blob),
                           status_invalid_argument);
@@ -79,7 +79,7 @@ tests_gz_roundtrip()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list one;
+    DEntryList one;
 
     one.push_back(
         ::djinterp::test::make_file_entry("payload",
@@ -88,13 +88,13 @@ tests_gz_roundtrip()
 
     if (format_is_writable<gz>())
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<gz>(one,
                                           blob),
                           status_ok);
         D_AR_CHECK(::djinterp::test::looks_like_gzip(blob));
 
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(try_extract<gz>(blob,
                                           out),
                           status_ok);
@@ -104,7 +104,7 @@ tests_gz_roundtrip()
     }
     else
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<gz>(one,
                                           blob),
                           status_unavailable);
@@ -129,7 +129,7 @@ tests_targz_roundtrip_files()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(::djinterp::test::make_text_entry("one.txt",
                                                       "first file"));
@@ -143,13 +143,13 @@ tests_targz_roundtrip_files()
 
     if (format_is_writable<tar_gz>())
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<tar_gz>(items,
                                               blob),
                           status_ok);
         D_AR_CHECK(::djinterp::test::looks_like_gzip(blob));
 
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(::djinterp::test::roundtrip<tar_gz>(items,
                                                               out),
                           status_ok);
@@ -159,7 +159,7 @@ tests_targz_roundtrip_files()
     }
     else
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<tar_gz>(items,
                                               blob),
                           status_unavailable);
@@ -183,17 +183,17 @@ tests_targz_empty_archive()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list empty;
+    DEntryList empty;
 
     if (format_is_writable<tar_gz>())
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<tar_gz>(empty,
                                               blob),
                           status_ok);
         D_AR_CHECK(::djinterp::test::looks_like_gzip(blob));
 
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(try_extract<tar_gz>(blob,
                                               out),
                           status_ok);
@@ -201,7 +201,7 @@ tests_targz_empty_archive()
     }
     else
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<tar_gz>(empty,
                                               blob),
                           status_unavailable);
@@ -233,13 +233,13 @@ tests_gz_extract_corrupt()
         return _ok;   // no gzip codec to produce or read a stream here
     }
 
-    entry_list one;
+    DEntryList one;
     one.push_back(
         ::djinterp::test::make_file_entry("p",
                                           repeat_bytes('Q',
                                                        2000)));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<gz>(one,
                                       blob),
                       status_ok);
@@ -252,7 +252,7 @@ tests_gz_extract_corrupt()
     blob[11] = (char)0xFF;
     blob[12] = (char)0xFF;
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(try_extract<gz>(blob,
                                       out),
                       status_corrupt_input);
@@ -284,7 +284,7 @@ tests_targz_extract_corrupt()
         return _ok;   // no gzip codec to produce or read a stream here
     }
 
-    entry_list items;
+    DEntryList items;
     items.push_back(::djinterp::test::make_text_entry("a.txt",
                                                       "first"));
     items.push_back(
@@ -292,7 +292,7 @@ tests_targz_extract_corrupt()
                                           repeat_bytes('T',
                                                        800)));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<tar_gz>(items,
                                           blob),
                       status_ok);
@@ -305,7 +305,7 @@ tests_targz_extract_corrupt()
     blob[11] = (char)0xFF;
     blob[12] = (char)0xFF;
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(try_extract<tar_gz>(blob,
                                           out),
                       status_corrupt_input);

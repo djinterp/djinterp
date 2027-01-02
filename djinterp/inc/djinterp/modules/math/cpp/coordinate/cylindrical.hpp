@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/math/cpp/coordinate/cylindrical.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -259,7 +259,8 @@ struct cylindrical
     // ---- metric -------------------------------------------------------------
 
     // distance
-    //   the Euclidean distance, √(ρ₁² + ρ₂² - 2 ρ₁ ρ₂ cos(φ₁ - φ₂) + Δz²).
+    //   the Euclidean distance, √(ρ₁² + ρ₂² - 2 ρ₁ ρ₂ cos(φ₁ - φ₂) + Δz²),
+    // computed as polar<T>'s is: every digit of points close together.
     static D_CONSTEXPR_CPP20 value_type
     distance(
         const point_type& _a,
@@ -280,7 +281,7 @@ struct cylindrical
     // ---- canonical forms ----------------------------------------------------
 
     // normalize_angle
-    //   _phi in [0, 2π) (exact).
+    //   _phi less whole turns, in [0, 2π): the exact angle, rounded once.
     static D_CONSTEXPR_CPP14 value_type
     normalize_angle(value_type _phi) D_NOEXCEPT
     {
@@ -288,7 +289,8 @@ struct cylindrical
     }
 
     // canonicalize
-    //   the same point with ρ >= 0 and φ in [0, 2π).
+    //   the same point with ρ >= 0 and φ in [0, 2π), the exact angle rounded
+    // once.
     static D_CONSTEXPR_CPP14 point_type
     canonicalize(const point_type& _point) D_NOEXCEPT
     {

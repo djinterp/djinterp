@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_higher_order.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./functional_common_tests.h"  // d_tests_fc_map, d_tests_fc_filter
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -422,8 +424,8 @@ d_tests_fc_filter(
                                "2 of the 5 are even");
     result &= D_TEST_CHECK_MSG(_suite,
                                "filter_output_values",
-                               (output[0] == 2) &&
-                               (output[1] == 4),
+                               ( (output[0] == 2) &&
+                                 (output[1] == 4) ),
                                "the output is [2, 4]");
 
     // test 4: every element kept

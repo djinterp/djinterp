@@ -6,13 +6,14 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <type_traits>  // std::declval
-#include <utility>  // std::declval
-#include <vector>  // std::vector
+#include <array>        // std::array
+#include <cstddef>      // std::nullptr_t
+#include <cstdio>       // std::printf
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
@@ -20,9 +21,10 @@
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                PROBES                                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PROBES
+//==============================================================================
 //   The four members the standard's UnaryTypeTrait contract obliges a trait to
 // carry.  Each is probed rather than named, because the question is whether the
 // member is THERE - and naming a member that is not there is a hard error, not
@@ -30,11 +32,13 @@ NS_TESTING
 
 // p_trait_value_type
 //   probe: does the instantiated trait carry `value_type`?
-D_TEST_TYPE_PROBE(p_trait_value_type, typename Type::value_type)
+D_TEST_TYPE_PROBE(p_trait_value_type,
+                  typename Type::value_type)
 
 // p_trait_type
 //   probe: does it carry `type`?
-D_TEST_TYPE_PROBE(p_trait_type, typename Type::type)
+D_TEST_TYPE_PROBE(p_trait_type,
+                  typename Type::type)
 
 // p_trait_to_bool
 //   probe: is it convertible to bool - i.e. does `if (is_foo<T>{})` compile?
@@ -43,11 +47,13 @@ D_TEST_EXPR_PROBE(p_trait_to_bool,
 
 // p_trait_call
 //   probe: is it callable - i.e. does `is_foo<T>{}()` compile?
-D_TEST_EXPR_PROBE(p_trait_call, std::declval<const Type&>()())
+D_TEST_EXPR_PROBE(p_trait_call,
+                  std::declval<const Type&>()())
 
-///////////////////////////////////////////////////////////////////////////////
-///                BUILD-TIME PINS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// BUILD-TIME PINS
+//==============================================================================
 //   The invariants whose regression should stop the line rather than produce a
 // red line.  All three are properties of the PROBES, not of any one answer: if
 // a signal trait ever stops being SFINAE-friendly, or ever starts caring about
@@ -78,10 +84,14 @@ tests_cvref_signals
   per probe, seven probes, and a single omission is invisible to every test that
   only ever passes a bare type.  This is that test.
 */
-bool tests_cvref_signals()
+bool
+tests_cvref_signals()
 {
     bool ok = true;
 
+    // D_BCT_CVREF
+    //   macro: TRAIT gives one answer across the cv-ref forms of a type; the
+    // first form that disagrees is printed.
     #define D_BCT_CVREF(TRAIT, ...)                                           \
         do                                                                    \
         {                                                                     \
@@ -100,22 +110,36 @@ bool tests_cvref_signals()
         } while (false)
 
     // positive subjects: all eight cells must be TRUE
-    D_BCT_CVREF(has_fixed_extent_signal,  extent_static_member);
-    D_BCT_CVREF(has_tuple_size_signal,    std::array<int, 3>);
-    D_BCT_CVREF(has_static_bounds_signal, DBoundsBoth);
-    D_BCT_CVREF(has_capacity_signal,      DCapacityConst);
-    D_BCT_CVREF(has_reserve_signal,       DReserveSized);
-    D_BCT_CVREF(has_max_size_signal,      DMaxSizeOnly);
-    D_BCT_CVREF(has_size_signal,          DSizeConst);
+    D_BCT_CVREF(has_fixed_extent_signal,
+                extent_static_member);
+    D_BCT_CVREF(has_tuple_size_signal,
+                std::array<int, 3>);
+    D_BCT_CVREF(has_static_bounds_signal,
+                DBoundsBoth);
+    D_BCT_CVREF(has_capacity_signal,
+                DCapacityConst);
+    D_BCT_CVREF(has_reserve_signal,
+                DReserveSized);
+    D_BCT_CVREF(has_max_size_signal,
+                DMaxSizeOnly);
+    D_BCT_CVREF(has_size_signal,
+                DSizeConst);
 
     // negative subjects: all eight cells must be FALSE
-    D_BCT_CVREF(has_fixed_extent_signal,  no_signal);
-    D_BCT_CVREF(has_tuple_size_signal,    std::vector<int>);
-    D_BCT_CVREF(has_static_bounds_signal, no_signal);
-    D_BCT_CVREF(has_capacity_signal,      no_signal);
-    D_BCT_CVREF(has_reserve_signal,       no_signal);
-    D_BCT_CVREF(has_max_size_signal,      no_signal);
-    D_BCT_CVREF(has_size_signal,          no_signal);
+    D_BCT_CVREF(has_fixed_extent_signal,
+                no_signal);
+    D_BCT_CVREF(has_tuple_size_signal,
+                std::vector<int>);
+    D_BCT_CVREF(has_static_bounds_signal,
+                no_signal);
+    D_BCT_CVREF(has_capacity_signal,
+                no_signal);
+    D_BCT_CVREF(has_reserve_signal,
+                no_signal);
+    D_BCT_CVREF(has_max_size_signal,
+                no_signal);
+    D_BCT_CVREF(has_size_signal,
+                no_signal);
 
     #undef D_BCT_CVREF
 
@@ -138,7 +162,8 @@ tests_cvref_verdicts
     through trait_across_cvref and is checked cell by cell
   - DBoundedContainerClass does the same
 */
-bool tests_cvref_verdicts()
+bool
+tests_cvref_verdicts()
 {
     bool ok = true;
 
@@ -162,7 +187,9 @@ bool tests_cvref_verdicts()
     D_BCT_CHECK((trait_across_cvref<is_bounded_container,
                                     no_signal>().none()));
 
-    // capacity_bound_of is a VALUE trait, so it is checked by hand
+    // D_BCT_CB_CVREF
+    //   macro: capacity_bound_of, a value trait and so checked by hand, gives
+    // EXPECTED for each cv-ref form of a type.
     #define D_BCT_CB_CVREF(EXPECTED, ...)                                     \
         D_BCT_CHECK(capacity_bound_of<__VA_ARGS__>::value == EXPECTED);              \
         D_BCT_CHECK(capacity_bound_of<const __VA_ARGS__>::value == EXPECTED);        \
@@ -176,9 +203,12 @@ bool tests_cvref_verdicts()
         D_BCT_CHECK(DBoundedContainerClass<const __VA_ARGS__&>::capacity ==         \
                     EXPECTED)
 
-    D_BCT_CB_CVREF(DCapacityBound::bounded,   std::array<int, 3>);
-    D_BCT_CB_CVREF(DCapacityBound::unbounded, std::vector<int>);
-    D_BCT_CB_CVREF(DCapacityBound::unknown,   no_signal);
+    D_BCT_CB_CVREF(DCapacityBound::bounded,
+                   std::array<int, 3>);
+    D_BCT_CB_CVREF(DCapacityBound::unbounded,
+                   std::vector<int>);
+    D_BCT_CB_CVREF(DCapacityBound::unknown,
+                   no_signal);
 
     #undef D_BCT_CB_CVREF
 
@@ -188,22 +218,23 @@ bool tests_cvref_verdicts()
 /*
 tests_hostile_types_rejected
   Every trait must answer FALSE for every type in the toolkit's adversarial zoo:
-  void, const void, function types, function pointers and references, bounded and
-  unbounded arrays, lvalue and rvalue references, member pointers, nullptr_t,
-  enums, and the class-type adversaries - an abstract class, a final class, a
-  class whose members are private, one whose members are ambiguously inherited,
-  one that converts to anything, one that overloads operator& and operator,, and
-  an incomplete type.
+  void, const void, function types, function pointers and references, bounded
+  and unbounded arrays, lvalue and rvalue references, member pointers,
+  nullptr_t, enums, and the class-type adversaries - an abstract class, a final
+  class, a class whose members are private, one whose members are ambiguously
+  inherited, one that converts to anything, one that overloads operator& and
+  operator,, and an incomplete type.
   Tests the following:
   - all ten traits reject all twenty-six of them
 
   A note on the raw array: `int[3]` has a compile-time extent, and is rejected -
   it has no MEMBER named `extent` and no std::tuple_size specialization, so
   nothing promotes it.  The archetypal fixed-extent object classifies as
-  `unknown`.  Whether that is a gap or a deliberate scoping to class types, it is
-  pinned here.
+  `unknown`.  Whether that is a gap or a deliberate scoping to class types, it
+  is pinned here.
 */
-bool tests_hostile_types_rejected()
+bool
+tests_hostile_types_rejected()
 {
     bool ok = true;
 
@@ -248,11 +279,12 @@ tests_hostile_types_survived
   This is the one property that cannot be observed at run time: a trait that
   hard-errors takes the translation unit with it, so a failure here is a failed
   BUILD, not a failed check.  The function returns true if it was compiled at
-  all; the work it does is forcing the instantiations.  count_holds is what makes
-  that reliable - it does not short-circuit, so a trait that explodes on the
-  twentieth of twenty-six types is still reached.
+  all; the work it does is forcing the instantiations.  count_holds is what
+  makes that reliable - it does not short-circuit, so a trait that explodes on
+  the twentieth of twenty-six types is still reached.
 */
-bool tests_hostile_types_survived()
+bool
+tests_hostile_types_survived()
 {
     bool ok = true;
 
@@ -296,14 +328,16 @@ tests_incomplete_type
   Tests the following:
   - every trait answers false for a type that is declared and never defined
 
-  This is the probe property that is easiest to lose.  `std::tuple_size<T>::value`
-  on an incomplete T, or `declval<const T&>().size()` on one, is an error in the
-  IMMEDIATE context of the substitution - which is what makes it a substitution
-  failure rather than a diagnostic.  A probe rewritten to complete the type first
-  (say, by taking sizeof, or by inheriting from it) would compile against every
-  other fixture in this suite and fail only here.
+  This is the probe property that is easiest to lose.
+  `std::tuple_size<T>::value` on an incomplete T, or `declval<const
+  T&>().size()` on one, is an error in the IMMEDIATE context of the substitution
+  - which is what makes it a substitution failure rather than a diagnostic.  A
+  probe rewritten to complete the type first (say, by taking sizeof, or by
+  inheriting from it) would compile against every other fixture in this suite
+  and fail only here.
 */
-bool tests_incomplete_type()
+bool
+tests_incomplete_type()
 {
     bool ok = true;
 
@@ -366,13 +400,14 @@ tests_trait_shape
       static_assert(is_bounded_container<T>{})         DOES NOT (wants a bool)
 
   and any generic code that treats the framework's traits uniformly - a
-  trait-composition combinator, a concept face forwarding to `::type` - breaks on
-  exactly these two and on nothing else in the header.  The fix is one line each:
-  derive from `bool_constant<...>` instead of declaring `value`.  The checks below
-  pin the CURRENT shape, so that fix flips the four negative assertions and the
-  suite tells you it worked.
+  trait-composition combinator, a concept face forwarding to `::type` - breaks
+  on exactly these two and on nothing else in the header.  The fix is one line
+  each: derive from `bool_constant<...>` instead of declaring `value`.  The
+  checks below pin the CURRENT shape, so that fix flips the four negative
+  assertions and the suite tells you it worked.
 */
-bool tests_trait_shape()
+bool
+tests_trait_shape()
 {
     bool ok = true;
 

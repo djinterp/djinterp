@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing_dos.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -290,16 +290,15 @@ d_ftp_internal_parse_dos(
                                                                 kind_end);
 
     // the time of day, the kind, a name, and a date that exists
-    if ( (!d_internal_read_dos_clock(
-               d_ftp_internal_span_at(_line,
-                                      clock_start,
-                                      clock_end),
-               &time))                 ||
+    if ( (!d_internal_read_dos_clock(d_ftp_internal_span_at(_line,
+                                                            clock_start,
+                                                            clock_end),
+                                     &time))  ||
          (!d_internal_dos_kind(d_ftp_internal_span_at(_line,
                                                       kind_start,
                                                       kind_end),
-                               _out))  ||
-         (name_start >= _line.length)  ||
+                               _out))         ||
+         (name_start >= _line.length)         ||
          (!d_ftp_time_is_valid(&time)) )
     {
         return D_FTP_LINE_MALFORMED;

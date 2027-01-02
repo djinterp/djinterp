@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/table_model_render_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -167,13 +167,13 @@ table_render_defaults(
     DDocumentFormat _format
 )
 {
-    DTableRenderOptions _opts;
+    DTableRenderOptions opts;
 
     // xml / html carry colspan / rowspan; the rest cannot
-    _opts.spans = format_is_markup(_format) ? DSpanPolicy::hint
-                                            : DSpanPolicy::fill;
+    opts.spans = format_is_markup(_format) ? DSpanPolicy::hint
+                                           : DSpanPolicy::fill;
 
-    return _opts;
+    return opts;
 }
 
 NS_END  // djinterp

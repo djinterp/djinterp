@@ -28,7 +28,8 @@
 *                           filter_preserves_sortedness TRUE (a std::set is
 *                           `monotone`, not `sorted`, on the sortedness axis).
 *     - value_only          exposes a value_type but is NOT iterable, so it is
-*                           not a filter source (the iterability conjunct fails).
+*                           not a filter source (the iterability conjunct
+*                           fails).
 *     - DIterableNoValue   iterable (begin()/end()) but exposes NO value_type,
 *                           so it is not a source either (the value_type
 *                           conjunct fails) - isolating the other half of the
@@ -38,36 +39,29 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests.hpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.07.15
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_FILTER_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_FILTER_TRAITS_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
+#include <cstddef>        // std::size_t
+#include <cstdio>         // std::printf
 #include <iterator>  // std::bidirectional_iterator_tag, std::iterator_traits
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>  // std::is_base_of
+#include <type_traits>    // std::is_base_of
 #include <unordered_set>  // std::unordered_set
-#include <vector>
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_filter_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -100,7 +94,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -115,7 +113,8 @@ namespace dt = ::djinterp::test;
 // bidirectional one. The strategy a std::unordered_set earns follows its
 // iterator, so the checks expect it from the library in use.
 D_CONSTEXPR
-bool unordered_set_is_bidirectional()
+bool
+unordered_set_is_bidirectional()
 {
     return std::is_base_of<
         std::bidirectional_iterator_tag,
@@ -134,12 +133,15 @@ bool unordered_set_is_bidirectional()
 // directly (std::strcmp is not constexpr before C++23).  Single-return
 // recursive form, valid under the C++11 constexpr rules.
 constexpr
-bool cf_cstr_eq(
+bool
+cf_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : cf_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : cf_cstr_eq(_a + 1,
+                                              _b + 1)) );
 }
 
 // ===========================================================================
@@ -161,17 +163,48 @@ struct DNativeFilterable
     int         m_buf[4];
     std::size_t m_size = 0;
 
-    ~DNativeFilterable() noexcept {}
+    ~DNativeFilterable() noexcept
+    {}
 
-    std::size_t size() const noexcept { return m_size; }
+    std::size_t size() const noexcept
+    {
+        return m_size;
+    }
 
-    int*        begin()       noexcept { return m_buf; }
-    int*        end()         noexcept { return m_buf + m_size; }
-    const int*  begin() const noexcept { return m_buf; }
-    const int*  end()   const noexcept { return m_buf + m_size; }
+    int* begin() noexcept
+    {
+        return m_buf;
+    }
 
-    void        push_back(const int&) {}                     // build capability
-    void        filter(bool(*)(const int&)) const {}         // native primitive (exact shape)
+    int* end() noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    const int* begin() const noexcept
+    {
+        return m_buf;
+    }
+
+    const int* end() const noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    void push_back(
+        const int&
+    )
+    {  // build capability
+        return;
+    }
+
+    // native primitive (exact shape)
+    void filter(
+        bool (*)(const int&)
+    ) const
+    {
+        return;
+    }
 };
 
 // DNativeWrongSig
@@ -186,18 +219,54 @@ struct DNativeWrongSig
     int         m_buf[4];
     std::size_t m_size = 0;
 
-    ~DNativeWrongSig() noexcept {}
+    ~DNativeWrongSig() noexcept
+    {}
 
-    std::size_t size() const noexcept { return m_size; }
+    std::size_t size() const noexcept
+    {
+        return m_size;
+    }
 
-    int*        begin()       noexcept { return m_buf; }
-    int*        end()         noexcept { return m_buf + m_size; }
-    const int*  begin() const noexcept { return m_buf; }
-    const int*  end()   const noexcept { return m_buf + m_size; }
-    const int*  data()  const noexcept { return m_buf; }     // -> indexed with random-access iterator
+    int* begin() noexcept
+    {
+        return m_buf;
+    }
 
-    void        push_back(const int&) {}
-    void        filter(int) const {}                         // WRONG signature: not detected as native
+    int* end() noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    const int* begin() const noexcept
+    {
+        return m_buf;
+    }
+
+    const int* end() const noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    // -> indexed with random-access iterator
+    const int* data() const noexcept
+    {
+        return m_buf;
+    }
+
+    void push_back(
+        const int&
+    )
+    {
+        return;
+    }
+
+    // WRONG signature: not detected as native
+    void filter(
+        int
+    ) const
+    {
+        return;
+    }
 };
 
 // DSortedSeq
@@ -215,17 +284,45 @@ struct DSortedSeq
     int         m_buf[4];
     std::size_t m_size = 0;
 
-    ~DSortedSeq() noexcept {}
+    ~DSortedSeq() noexcept
+    {}
 
-    std::size_t size() const noexcept { return m_size; }
+    std::size_t size() const noexcept
+    {
+        return m_size;
+    }
 
-    int*        begin()       noexcept { return m_buf; }
-    int*        end()         noexcept { return m_buf + m_size; }
-    const int*  begin() const noexcept { return m_buf; }
-    const int*  end()   const noexcept { return m_buf + m_size; }
-    const int*  data()  const noexcept { return m_buf; }
+    int* begin() noexcept
+    {
+        return m_buf;
+    }
 
-    void        push_back(const int&) {}
+    int* end() noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    const int* begin() const noexcept
+    {
+        return m_buf;
+    }
+
+    const int* end() const noexcept
+    {
+        return m_buf + m_size;
+    }
+
+    const int* data() const noexcept
+    {
+        return m_buf;
+    }
+
+    void push_back(
+        const int&
+    )
+    {
+        return;
+    }
 };
 
 // value_only
@@ -246,10 +343,25 @@ struct DIterableNoValue
 {
     int m_buf[4];
 
-    int*        begin()       noexcept { return m_buf; }
-    int*        end()         noexcept { return m_buf + 4; }
-    const int*  begin() const noexcept { return m_buf; }
-    const int*  end()   const noexcept { return m_buf + 4; }
+    int* begin() noexcept
+    {
+        return m_buf;
+    }
+
+    int* end() noexcept
+    {
+        return m_buf + 4;
+    }
+
+    const int* begin() const noexcept
+    {
+        return m_buf;
+    }
+
+    const int* end() const noexcept
+    {
+        return m_buf + 4;
+    }
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
@@ -257,32 +369,56 @@ struct DIterableNoValue
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Capability detection -
-bool tests_is_filter_source();
-bool tests_is_container_filterable();
-bool tests_is_filter_input_only();
-bool tests_has_native_filter();
+// - 1.   Capability detection -
+bool
+tests_is_filter_source();
 
-// - II.  Strategy (the realization) -
-bool tests_filter_strategy_name();
-bool tests_container_filter_strategy();
+bool
+tests_is_container_filterable();
 
-// - III. Stage (when a selection may run) -
-bool tests_filter_stage_name();
-bool tests_filter_stage_of();
+bool
+tests_is_filter_input_only();
 
-// - IV.  Preservation -
-bool tests_filter_preserves_order();
-bool tests_filter_preserves_sortedness();
-bool tests_filter_preserves_uniqueness();
-bool tests_filter_preserves_capacity_bounds();
+bool
+tests_has_native_filter();
 
-// - V.   Result type -
-bool tests_filter_result_type();
+// - 2.  Strategy (the realization) -
+bool
+tests_filter_strategy_name();
 
-// - VI.  Combined classification + variable-template companions -
-bool tests_container_filter_class();
-bool tests_filter_variable_templates();
+bool
+tests_container_filter_strategy();
+
+// - 3. Stage (when a selection may run) -
+bool
+tests_filter_stage_name();
+
+bool
+tests_filter_stage_of();
+
+// - 4.  Preservation -
+bool
+tests_filter_preserves_order();
+
+bool
+tests_filter_preserves_sortedness();
+
+bool
+tests_filter_preserves_uniqueness();
+
+bool
+tests_filter_preserves_capacity_bounds();
+
+// - 5.   Result type -
+bool
+tests_filter_result_type();
+
+// - 6.  Combined classification + variable-template companions -
+bool
+tests_container_filter_class();
+
+bool
+tests_filter_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

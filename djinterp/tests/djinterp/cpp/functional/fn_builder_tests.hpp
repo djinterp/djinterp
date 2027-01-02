@@ -20,20 +20,18 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SHARED HELPER CALLABLES
-      -----------------------
-
-II.   SECTION FUNCTION DECLARATIONS
-      -----------------------------
-
-III.  MODULE ENTRY POINTS
-      -------------------
+1.  SHARED HELPER CALLABLES
+    -----------------------
+2.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+3.  MODULE ENTRY POINTS
+    -------------------
 */
 
 #ifndef DJINTERP_TEST_FN_BUILDER_TESTS_
@@ -41,22 +39,25 @@ III.  MODULE ENTRY POINTS
 
 // std
 #include <cstdio>  // std::printf
-#include <cstddef>
 #include <string>  // std::string, std::to_string
 #include <vector>  // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/fn_builder.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -71,7 +72,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -79,7 +81,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -90,7 +93,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -122,7 +126,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -137,7 +142,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -148,9 +154,10 @@ void run_unit_test(
 #define D_FN_BUILDER_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED HELPER CALLABLES                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED HELPER CALLABLES
+//==============================================================================
 //   Named function objects (rather than lambdas) so the same types can be used
 // in both runtime invocations and unevaluated trait/concept contexts at every
 // supported language standard. int is the canonical builder element type.
@@ -260,6 +267,7 @@ struct DFnExplode
         std::vector<int> v;
         v.push_back(_x);
         v.push_back(_x + 100);
+
         return v;
     }
 };
@@ -278,34 +286,54 @@ struct DFnStringOnly
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
 
-bool test_creation();
+//==============================================================================
+// 2.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 
-bool test_map();
-bool test_filter();
-bool test_flat_map();
+bool
+test_creation();
 
-bool test_take_skip();
-bool test_distinct();
-bool test_reverse_sort();
+bool
+test_map();
 
-bool test_execute();
+bool
+test_filter();
 
-bool test_fold();
-bool test_count_any();
+bool
+test_flat_map();
 
-bool test_boxed();
+bool
+test_take_skip();
 
-bool test_traits();
+bool
+test_distinct();
 
-bool test_parity_c_kernel();
+bool
+test_reverse_sort();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. MODULE ENTRY POINTS                                  ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+test_execute();
+
+bool
+test_fold();
+
+bool
+test_count_any();
+
+bool
+test_boxed();
+
+bool
+test_traits();
+
+bool
+test_parity_c_kernel();
+
+
+//==============================================================================
+// 3.  MODULE ENTRY POINTS
+//==============================================================================
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

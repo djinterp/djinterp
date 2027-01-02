@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_equality.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -28,7 +28,13 @@
 NS_DJINTERP
 NS_TESTING
 
-bool test_equality()
+/*
+test_equality
+  Maybe == / != maybe across present/absent combinations, plus the two
+maybe/nothing_t overloads.
+*/
+bool
+test_equality()
 {
     bool verdict = true;
 
@@ -39,35 +45,48 @@ bool test_equality()
     DMaybe<int> e2;
 
     // both present, equal values
-    record_assertion(verdict, a == a2,
-        "eq: equal present values compare equal");
+    record_assertion(verdict,
+                     a == a2,
+                     "eq: equal present values compare equal");
 
     // both present, differing values
-    record_assertion(verdict, !(a == b) && (a != b),
-        "eq: differing present values compare unequal");
+    record_assertion(verdict,
+                     ( (!(a == b)) &&
+                       (a != b) ),
+                     "eq: differing present values compare unequal");
 
     // both empty
-    record_assertion(verdict, e1 == e2,
-        "eq: two empties compare equal");
+    record_assertion(verdict,
+                     e1 == e2,
+                     "eq: two empties compare equal");
 
     // one present, one empty
-    record_assertion(verdict, !(a == e1) && (a != e1),
-        "eq: present vs empty compare unequal");
+    record_assertion(verdict,
+                     ( (!(a == e1)) &&
+                       (a != e1) ),
+                     "eq: present vs empty compare unequal");
 
     // operator!= mirrors operator== for the maybe/maybe overload
-    record_assertion(verdict, !(a != a2) && (e1 != b),
-        "eq: operator!= negates operator== for maybe/maybe");
+    record_assertion(verdict,
+                     ( (!(a != a2)) &&
+                       (e1 != b) ),
+                     "eq: operator!= negates operator== for maybe/maybe");
 
     // nothing_t == maybe : true iff the maybe is empty
-    record_assertion(verdict, (nothing_v == e1),
-        "eq: nothing_v == empty is true");
-    record_assertion(verdict, !(nothing_v == a),
-        "eq: nothing_v == present is false");
+    record_assertion(verdict,
+                     (nothing_v == e1),
+                     "eq: nothing_v == empty is true");
+    record_assertion(verdict,
+                     !(nothing_v == a),
+                     "eq: nothing_v == present is false");
 
     // maybe == nothing_t : hard-coded false (documented asymmetry)
-    record_assertion(verdict, !(a == nothing_v),
-        "eq: present == nothing_v is false");
-    record_assertion(verdict, !(e1 == nothing_v),
+    record_assertion(verdict,
+                     !(a == nothing_v),
+                     "eq: present == nothing_v is false");
+    record_assertion(
+        verdict,
+        !(e1 == nothing_v),
         "eq: empty == nothing_v is false (asymmetric, as implemented)");
 
     return verdict;

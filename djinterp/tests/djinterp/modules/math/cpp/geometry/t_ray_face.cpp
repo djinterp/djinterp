@@ -4,8 +4,9 @@
 *   Tests for geometry/ray.hpp, at every level from C++98: points along a
 * ray; the box test as the C core's - the answer and the parameters - for
 * corners and for an aabb; the triangle test likewise; an integer ray
-* through double; from C++11 std::array corners and vertices, and from C++14
-* the tests as constant expressions.
+* through double; rays at the edge of two triangles that share it; from C++11
+* std::array corners and vertices, and from C++14 the tests as constant
+* expressions.
 *
 *   Build (from the repo root), at any level from C++98:
 *     c++ -std=c++98 -Wall -Wextra -Werror -pedantic-errors -Iinc              \
@@ -16,7 +17,7 @@
 * path:      /tests/djinterp/modules/math/cpp/geometry/t_ray_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // tested
 #include "../../../../../../inc/djinterp/modules/math/cpp/geometry/ray.hpp"
@@ -176,6 +177,38 @@ namespace
         return;
     }
 #endif
+
+    // two triangles that share an edge, and rays at that edge, as near as the
+    // type has it: each meets one of them
+    template<typename T>
+    void
+    d_tests_shared_edge()
+    {
+        typedef typename dm::ray<T>::point_type p3;
+
+        const p3 a(static_cast<T>(0.1), static_cast<T>(-1.3), 2);
+        const p3 b(static_cast<T>(-0.7), static_cast<T>(1.9), 3);
+        const p3 c(-3, static_cast<T>(0.3), static_cast<T>(2.2));
+        const p3 d(3, static_cast<T>(-0.2), static_cast<T>(2.7));
+        const p3 o(static_cast<T>(0.3), static_cast<T>(0.1),
+                   static_cast<T>(-1.1));
+
+        for (int i = 1; i < 1000; ++i)
+        {
+            const T  w = static_cast<T>(i) / 1000;
+            const p3 to((a[0] + (w * (b[0] - a[0]))) - o[0],
+                        (a[1] + (w * (b[1] - a[1]))) - o[1],
+                        (a[2] + (w * (b[2] - a[2]))) - o[2]);
+            const dm::ray<T> r(o, to);
+            T                t = static_cast<T>(0);
+
+            D_TESTS_EXPECT( (dm::intersect_triangle(r, a, b, c, t))  ||
+                            (dm::intersect_triangle(r, b, a, d, t)),
+                            "no ray passes between two triangles");
+        }
+
+        return;
+    }
 }  // namespace
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
@@ -200,6 +233,27 @@ d_tests_entry()
 
 static_assert(d_tests_entry() == 2.0,
               "a box test as a constant expression, from C++14");
+
+constexpr double
+d_tests_at_edge()
+{
+    const djinterp::math::ray<double> r(
+        djinterp::math::ray<double>::point_type(0.0, 0.0, 0.0),
+        djinterp::math::ray<double>::point_type(1.0, 1.0, 4.0));
+    double t = 0.0;
+
+    return djinterp::math::intersect_triangle(
+               r,
+               djinterp::math::ray<double>::point_type(0.0, 0.0, 2.0),
+               djinterp::math::ray<double>::point_type(2.0, 2.0, 2.0),
+               djinterp::math::ray<double>::point_type(2.0, 0.0, 2.0),
+               t)
+               ? t
+               : -1.0;
+}
+
+static_assert(d_tests_at_edge() == 0.5,
+              "a ray at a triangle's edge as a constant expression");
 #endif
 
 int
@@ -209,6 +263,15 @@ main()
     d_tests_family<double>();
     d_tests_family<long double>();
     d_tests_generic();
+
+    // the plain formulas may miss both
+#if (D_CFG_MATH_GEOMETRY == D_CFG_MATH_GEOMETRY_EXACT)
+    d_tests_shared_edge<float>();
+    d_tests_shared_edge<double>();
+    d_tests_shared_edge<long double>();
+#else
+    (void)&d_tests_shared_edge<double>;
+#endif
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     d_tests_cpp11();
 #endif

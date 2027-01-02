@@ -1,21 +1,16 @@
 /*******************************************************************************
 * djinterp [re_std]                                              make_shared.hpp
 *
-* single-allocation factory for shared_ptr.
-*
-* overloads provided:
-*   make_shared<T>(_args...)         non-array, value-init from args
-*   make_shared<T[]>(_n)             unbounded array, value-init
-*   make_shared<T[]>(_n, _u)         unbounded array, copy-init from _u
-*   make_shared<T[N]>()             bounded array, value-init
-*   make_shared<T[N]>(_u)           bounded array, copy-init from _u
-*
-* see make_shared_for_overwrite.hpp for the default-init variants.
+* make_shared:
+*   new and shared_ptr in one: the object and what counts its owners are in
+* one piece of memory, so that memory is asked for once, and nothing is lost
+* where something else in the same expression throws. make_shared<T[]>(n) and
+* make_shared<T[N]>() make arrays, whose elements have the value that their
+* type has by itself, or are copies of one that is given.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::cb_t, part of re_std's <memory>; it needs
-* C++11 or later.
+*   make_shared<int>(5), make_shared<int[]>(3), make_shared<int[3]>(7).
 *
 * OPTIONS
 * -------
@@ -30,8 +25,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/make_shared.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.03
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_MAKE_SHARED_HPP
@@ -42,333 +37,129 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <cstddef>  // size_t
-    #include <new>      // placement new
-
-    #include "./shared_ptr.hpp"  // shared_ptr, cb_t
-    #include "./sp_control_block.hpp"  // sp_cb_inplace, sp_cb_inplace_array
-    #include "../type_traits/enable_if.hpp"  // enable_if
-    #include "../type_traits/is_array.hpp"  // is_array
-    #include "../type_traits/is_bounded_array.hpp"  // is_bounded_array
-    #include "../type_traits/is_unbounded_array.hpp"  // is_unbounded_array
-    #include "../type_traits/remove_extent.hpp"  // remove_extent
-    #include "../utility/forward.hpp"  // forward
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_convertible
+#include "./shared_ptr.hpp"                // shared_ptr
+#include "./sp_array.hpp"                  // sp_array
+#include "./sp_control_block.hpp"          // the blocks that count
+#include "../utility/forward.hpp"          // forward
 
 
 namespace re_std
 {
-namespace internal
-{
 
-    // array_extent
-    //   trait: the extent N of an array type T[N]; 0 for a non-array or an
-    // array of unknown bound. Used by the bounded make_shared overloads.
-    template<typename T>
-    struct array_extent
-    {
-        static RE_STD_CONSTEXPR const std::size_t value = 0;
-    };
-
-    // array_extent<T[N]>
-    //   trait: the extent of T[N]: N.
-    template<typename T,
-             std::size_t N>
-    struct array_extent<T[N]>
-    {
-        static RE_STD_CONSTEXPR const std::size_t value = N;
-    };
-
-}  // internal
 /**
- * @brief Makes a shared_ptr<T> owning a T built from _args.
+ * @brief Makes an object, and its first owner.
  *
- * @note    One allocation holds the control block and the object.
- *
- * @param[in] _args  T's constructor's arguments, forwarded.
- * @return the shared_ptr.
+ * @param[in] _args  what its constructor is given.
+ * @return the owner.
  */
-template<typename T,
+template<typename    Type,
          typename... Args>
-typename enable_if
-<
-    !is_array<T>::value,
-    shared_ptr<T>
->::type
+typename enable_if<!is_array<Type>::value, shared_ptr<Type> >::type
 make_shared(
     Args&&... _args
 )
 {
-    typedef internal::sp_cb_inplace<T> cb_t;
-    cb_t* cb = new cb_t(re_std::forward<Args>(_args)...);
+    typedef internal::sp_cb_objects<Type,
+                                    internal::sp_by_new,
+                                    internal::sp_by_new> block;
 
-    return shared_ptr<T>::_sp_internal_from_cb(cb->get(),
-                                               cb);
+    internal::sp_control_block_base* control = nullptr;
+    typename remove_cv<Type>::type* const object = block::make_one(
+        control,
+        internal::sp_by_new(),
+        re_std::forward<Args>(_args)...);
+
+    return internal::sp_access::made<Type>(object, control);
 }
 
 /**
- * @brief Makes a shared_ptr<T[]> owning _n value-initialized elements.
+ * @brief Makes an array of so many elements, and its first owner.
  *
- * @note    One allocation holds the control block and the object.
- *
- * @param[in] _n  how many elements.
- * @return the shared_ptr.
+ * @param[in] _count  how many elements.
+ * @return the owner.
  */
-template<typename T>
-typename enable_if
-<
-    is_unbounded_array<T>::value,
-    shared_ptr<T>
->::type
+template<typename Type>
+typename enable_if<is_unbounded_array<Type>::value, shared_ptr<Type> >::type
 make_shared(
-    std::size_t _n
+    std::size_t _count
 )
 {
-    typedef typename remove_extent<T>::type             element_type;
-    typedef internal::sp_cb_inplace_array<element_type> cb_t;
+    typedef internal::sp_array<Type,
+                               internal::sp_by_new,
+                               internal::sp_by_new> array;
 
-    void* const mem = cb_t::take(_n);
-
-    cb_t*         cb  = 0;
-    element_type* arr = 0;
-    std::size_t   i   = 0;
-
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb = ::new (mem) cb_t(_n);
-            arr = cb->data();
-            for (; i < _n; ++i)
-            {
-                ::new (static_cast<void*>(arr + i)) element_type();
-            }
-        }
-        catch (...)
-        {
-            while (i > 0)
-            {
-                --i;
-                arr[i].~element_type();
-            }
-            if (cb)
-            {
-                cb->~cb_t();
-            }
-
-            cb_t::give(mem);
-            throw;
-        }
-    #else
-        cb = ::new (mem) cb_t(_n);
-        arr = cb->data();
-        for (; i < _n; ++i)
-        {
-            ::new (static_cast<void*>(arr + i)) element_type();
-        }
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(arr,
-                                               cb);
+    return array::make(internal::sp_by_new(),
+                       _count,
+                       internal::sp_each_by_itself());
 }
 
 /**
- * @brief Makes a shared_ptr<T[]> owning _n copies of _u.
+ * @brief Makes an array of so many elements that are copies of a value, and its
+ *        first owner.
  *
- * @note    One allocation holds the control block and the object.
- *
- * @param[in] _n  how many elements.
- * @param[in] _u  the value to copy.
- * @return the shared_ptr.
+ * @param[in] _count  how many elements.
+ * @param[in] _value  the value of each element.
+ * @return the owner.
  */
-template<typename T>
-typename enable_if
-<
-    is_unbounded_array<T>::value,
-    shared_ptr<T>
->::type
+template<typename Type>
+typename enable_if<is_unbounded_array<Type>::value, shared_ptr<Type> >::type
 make_shared(
-    std::size_t                            _n,
-    const typename remove_extent<T>::type& _u
+    std::size_t                               _count,
+    const typename remove_extent<Type>::type& _value
 )
 {
-    typedef typename remove_extent<T>::type             element_type;
-    typedef internal::sp_cb_inplace_array<element_type> cb_t;
+    typedef internal::sp_array<Type,
+                               internal::sp_by_new,
+                               internal::sp_by_new> array;
 
-    void* const mem = cb_t::take(_n);
-
-    cb_t*         cb  = 0;
-    element_type* arr = 0;
-    std::size_t   i   = 0;
-
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb = ::new (mem) cb_t(_n);
-            arr = cb->data();
-            for (; i < _n; ++i)
-            {
-                // copy-init
-                ::new (static_cast<void*>(arr + i)) element_type(_u);
-            }
-        }
-        catch (...)
-        {
-            while (i > 0)
-            {
-                --i;
-                arr[i].~element_type();
-            }
-            if (cb)
-            {
-                cb->~cb_t();
-            }
-
-            cb_t::give(mem);
-            throw;
-        }
-    #else
-        cb = ::new (mem) cb_t(_n);
-        arr = cb->data();
-        for (; i < _n; ++i)
-        {
-            ::new (static_cast<void*>(arr + i)) element_type(_u);
-        }
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(arr,
-                                               cb);
+    return array::make(internal::sp_by_new(), _count, array::like(_value));
 }
 
 /**
- * @brief Makes a shared_ptr<T[N]> owning N value-initialized elements.
+ * @brief Makes an array whose length its type says, and its first owner.
  *
- * @note    One allocation holds the control block and the object.
- *
- * @return the shared_ptr.
+ * @return the owner.
  */
-template<typename T>
-typename enable_if
-<
-    is_bounded_array<T>::value,
-    shared_ptr<T>
->::type
+template<typename Type>
+typename enable_if<is_bounded_array<Type>::value, shared_ptr<Type> >::type
 make_shared()
 {
-    typedef typename remove_extent<T>::type             element_type;
-    typedef internal::sp_cb_inplace_array<element_type> cb_t;
+    typedef internal::sp_array<Type,
+                               internal::sp_by_new,
+                               internal::sp_by_new> array;
 
-    const std::size_t n     = internal::array_extent<T>::value;
-    void* const mem = cb_t::take(n);
-
-    cb_t*         cb  = 0;
-    element_type* arr = 0;
-    std::size_t   i   = 0;
-
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb = ::new (mem) cb_t(n);
-            arr = cb->data();
-            for (; i < n; ++i)
-            {
-                ::new (static_cast<void*>(arr + i)) element_type();
-            }
-        }
-        catch (...)
-        {
-            while (i > 0)
-            {
-                --i;
-                arr[i].~element_type();
-            }
-            if (cb)
-            {
-                cb->~cb_t();
-            }
-
-            cb_t::give(mem);
-            throw;
-        }
-    #else
-        cb = ::new (mem) cb_t(n);
-        arr = cb->data();
-        for (; i < n; ++i)
-        {
-            ::new (static_cast<void*>(arr + i)) element_type();
-        }
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(arr,
-                                               cb);
+    return array::make(internal::sp_by_new(),
+                       extent<Type>::value,
+                       internal::sp_each_by_itself());
 }
 
 /**
- * @brief Makes a shared_ptr<T[N]> owning N copies of _u.
+ * @brief Makes one whose elements are copies of a value, and its first owner.
  *
- * @note    One allocation holds the control block and the object.
- *
- * @param[in] _u  the value to copy.
- * @return the shared_ptr.
+ * @param[in] _value  the value of each element.
+ * @return the owner.
  */
-template<typename T>
-typename enable_if
-<
-    is_bounded_array<T>::value,
-    shared_ptr<T>
->::type
+template<typename Type>
+typename enable_if<is_bounded_array<Type>::value, shared_ptr<Type> >::type
 make_shared(
-    const typename remove_extent<T>::type& _u
+    const typename remove_extent<Type>::type& _value
 )
 {
-    typedef typename remove_extent<T>::type             element_type;
-    typedef internal::sp_cb_inplace_array<element_type> cb_t;
+    typedef internal::sp_array<Type,
+                               internal::sp_by_new,
+                               internal::sp_by_new> array;
 
-    const std::size_t n     = internal::array_extent<T>::value;
-    void* const mem = cb_t::take(n);
-
-    cb_t*         cb  = 0;
-    element_type* arr = 0;
-    std::size_t   i   = 0;
-
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb = ::new (mem) cb_t(n);
-            arr = cb->data();
-            for (; i < n; ++i)
-            {
-                ::new (static_cast<void*>(arr + i)) element_type(_u);
-            }
-        }
-        catch (...)
-        {
-            while (i > 0)
-            {
-                --i;
-                arr[i].~element_type();
-            }
-            if (cb)
-            {
-                cb->~cb_t();
-            }
-
-            cb_t::give(mem);
-            throw;
-        }
-    #else
-        cb = ::new (mem) cb_t(n);
-        arr = cb->data();
-        for (; i < n; ++i)
-        {
-            ::new (static_cast<void*>(arr + i)) element_type(_u);
-        }
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(arr,
-                                               cb);
+    return array::make(internal::sp_by_new(),
+                       extent<Type>::value,
+                       array::like(_value));
 }
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

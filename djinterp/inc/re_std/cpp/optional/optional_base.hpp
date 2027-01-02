@@ -1,50 +1,24 @@
 /*******************************************************************************
 * djinterp [re_std]                                            optional_base.hpp
 *
-* optional_base class header:
-*   internal storage layers for re_std::optional.
+* What optional<T> keeps, and how it is copied, moved, assigned and destroyed:
+*   A union of the value and a byte, so that a T without a default constructor
+* costs nothing while there is none, and a flag that says which of the two it
+* is. Nothing here asks whether there is a value where the standard says that
+* there has to be one; optional.hpp says where that is.
 *
-*   Not a public header.  optional<T> is assembled from two base layers whose
-* only job is to make the SPECIAL MEMBER FUNCTIONS of optional<T> inherit their
-* triviality from T.  That cannot be done in one class: a special member is
-* trivial only if it is not user-provided, so the class that provides a
-* non-trivial one must be a DIFFERENT class from the one that defaults it.
-* Hence the layering.
+*   TRIVIAL WHERE T IS.
+*   The destructor is trivial where T's is, and each of the four members that
+* copy and assign where all that it would use of T is: a flag that has to be
+* asked stands in the way of nothing that the compiler can do in one step. The
+* layers of utility/special_members.hpp have the other forms.
 *
-*     optional_storage<T, trivially_destructible>   union + engaged flag
-*         layer 1: declares a destructor only when T needs one.
-*
-*     optional_base<T, trivially_copyable>          copy / move plumbing
-*         layer 2: user-provides copy/move ctor and assignment only when T
-*         needs them; otherwise defaults all four.
-*
-*     optional<T>                                   the public interface
-*         declares NO copy/move ctor or assignment at all, so all four are
-*         implicitly defaulted and their triviality falls straight through
-*         from the layers below.
-*
-*   WHY THIS MATTERS, CONCRETELY.
-*   With the layering, optional<int> is trivially copyable, trivially
-* destructible, passable in registers, memcpy-able by a container reallocating
-* its buffer, and USABLE IN A CONSTANT EXPRESSION - including copy-construction,
-* because a defaulted copy constructor is constexpr when the underlying copy is.
-* Without it, every one of those is lost for every T.
-*
-*   THE UNION IS NOT AN OPTIMISATION.
-*   Storage is a union with a char alternative, not an aligned buffer plus a
-* reinterpret_cast, because a union member can be initialised in a constexpr
-* constructor and a placement-new into a byte buffer cannot.  The union is what
-* makes constexpr optional possible at all.  The `char m_empty` alternative
-* gives the disengaged state something to activate so the union is never
-* wholly uninitialised.
-*
-*   STD IS C++17; re_std IS C++11 - a six-year back-port, and constexpr six
-* years early with it.
+*   A CONSTANT EXPRESSION from C++20 on, all of it: construct_at begins a
+* value's life there, where placement new could not.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <optional> at once: it
-* includes each header of its folder, optional/.
+*   Internal to re_std: include re_std's <optional> instead.
 *
 * OPTIONS
 * -------
@@ -60,8 +34,19 @@
 * path:      /inc/re_std/cpp/optional/optional_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  THE UNION AND THE FLAG
+    ----------------------
+2.  WHAT IS DONE WITH THEM
+    ----------------------
+3.  WHICH MEMBERS THERE ARE
+    -----------------------
+*/
 
 #ifndef RE_STD_OPTIONAL_BASE_HPP
 #define RE_STD_OPTIONAL_BASE_HPP 1
@@ -71,15 +56,16 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // is_trivially_destructible,
-                                           // is_trivially_copyable,
-                                           // is_nothrow_move_constructible,
-                                           // is_nothrow_move_assignable
-#include "../utility/special_member_param.hpp"  // copy_param, move_param
-#include "../utility/utility.hpp"               // operator
-#include "../memory/addressof.hpp"              // addressof
-#include "./in_place.hpp"                       // in_place_t
-#include "./nullopt.hpp"                        // nullopt
+// re_std
+#include "../functional/invoke.hpp"        // invoke
+#include "../memory/addressof.hpp"         // addressof
+#include "../memory/construct_at.hpp"      // construct_at
+#include "../type_traits/type_traits.hpp"  // is_...
+#include "../utility/forward.hpp"          // forward
+#include "../utility/made_by_call.hpp"     // made_by_call
+#include "../utility/move.hpp"             // move
+#include "../utility/special_members.hpp"  // special_members
+#include "./in_place.hpp"                  // in_place_t
 
 
 namespace re_std
@@ -88,393 +74,385 @@ namespace re_std
 namespace internal
 {
 
-// =============================================================================
-// LAYER 1 - storage, and destructor triviality
-// =============================================================================
 
-// optional_storage
-//   struct: union storage plus the engaged flag.  Primary template is the
-// NON-trivially-destructible case and declares a destructor.
-template<typename Type,
-         bool TriviallyDestructible = is_trivially_destructible<Type>::value>
-struct optional_storage
-{
-    // anonymous union
-    //   union: the value, or an empty char while disengaged.
-    union
+//==============================================================================
+// 1.  THE UNION AND THE FLAG
+//==============================================================================
+
+    // optional_room
+    //   class: room for a Type, and whether one is there; here of a Type whose
+    // destructor is trivial, as this class's then is.
+    template<typename Type,
+             bool     IsTrivial = is_trivially_destructible<Type>::value>
+    class optional_room
     {
-        char m_empty;
-        Type m_value;
+    public:
+        /**
+         * @brief Makes room, with nothing in it.
+         */
+        RE_STD_CONSTEXPR
+        optional_room() RE_STD_NOEXCEPT
+            : m_nothing(),
+              m_engaged(false)
+        {}
+
+        /**
+         * @brief Makes a value of _args.
+         *
+         * @param[in] _args  what it is made of, forwarded.
+         */
+        template<typename... Args>
+        RE_STD_CONSTEXPR explicit
+        optional_room(
+            in_place_t,
+            Args&&... _args
+        )
+            : m_value(re_std::forward<Args>(_args)...),
+              m_engaged(true)
+        {}
+
+        /**
+         * @brief Makes a value of what _function gives of _value, without
+         *        moving it from C++17 on.
+         *
+         * @param[in] _function  what is called.
+         * @param[in] _value     what it is called with.
+         */
+        template<typename Function,
+                 typename Value>
+        RE_STD_CONSTEXPR
+        optional_room(
+            made_by_call,
+            Function&& _function,
+            Value&&    _value
+        )
+            : m_value(re_std::invoke(re_std::forward<Function>(_function),
+                                     re_std::forward<Value>(_value))),
+              m_engaged(true)
+        {}
+
+        union
+        {
+            char m_nothing;
+            Type m_value;
+        };
+
+        bool m_engaged;
     };
-    bool m_engaged;
 
-    /**
-     * @brief Makes empty storage: disengaged.
-     */
-    RE_STD_CONSTEXPR
-    optional_storage() RE_STD_NOEXCEPT
-        : m_empty(),
-          m_engaged(false)
-    {}
-
-    /**
-     * @brief Makes storage holding a value built in place from _args.
-     *
-     * @param[in] _args  the constructor's arguments, forwarded.
-     */
-    template<typename... Args>
-    RE_STD_CONSTEXPR explicit
-    optional_storage(
-        in_place_t,
-        Args&&... _args
-    )
-        : m_value(static_cast<Args&&>(_args)...),
-          m_engaged(true)
-    {}
-
-    /**
-     * @brief Destroys the value, if there is one.
-     */
-    ~optional_storage()
+    // optional_room<Type, false>
+    //   class: the same of any other Type: the destructor ends the value.
+    template<typename Type>
+    class optional_room<Type, false>
     {
-        destroy();
+    public:
+        /**
+         * @brief Makes room, with nothing in it.
+         */
+        RE_STD_CONSTEXPR
+        optional_room() RE_STD_NOEXCEPT
+            : m_nothing(),
+              m_engaged(false)
+        {}
 
-        return;
-    }
+        /**
+         * @brief Makes a value of _args.
+         *
+         * @param[in] _args  what it is made of, forwarded.
+         */
+        template<typename... Args>
+        RE_STD_CONSTEXPR explicit
+        optional_room(
+            in_place_t,
+            Args&&... _args
+        )
+            : m_value(re_std::forward<Args>(_args)...),
+              m_engaged(true)
+        {}
 
-    /**
-     * @brief Copies the storage member by member; defaulted, as the copy above
-     *        it does the work.
-     */
-    optional_storage(
-        const optional_storage&
-    ) = default;
+        /**
+         * @brief Makes a value of what _function gives of _value, without
+         *        moving it from C++17 on.
+         *
+         * @param[in] _function  what is called.
+         * @param[in] _value     what it is called with.
+         */
+        template<typename Function,
+                 typename Value>
+        RE_STD_CONSTEXPR
+        optional_room(
+            made_by_call,
+            Function&& _function,
+            Value&&    _value
+        )
+            : m_value(re_std::invoke(re_std::forward<Function>(_function),
+                                     re_std::forward<Value>(_value))),
+              m_engaged(true)
+        {}
 
-    /**
-     * @brief Moves the storage member by member; defaulted.
-     */
-    optional_storage(
-        optional_storage&&
-    ) = default;
+        optional_room(
+            const optional_room&
+        ) = default;
 
-    /**
-     * @brief Copy-assigns the storage member by member; defaulted.
-     *
-     * @return *this.
-     */
-    optional_storage& operator=(
-        const optional_storage&
-    ) = default;
+        optional_room(
+            optional_room&&
+        ) = default;
 
-    /**
-     * @brief Move-assigns the storage member by member; defaulted.
-     *
-     * @return *this.
-     */
-    optional_storage& operator=(
-        optional_storage&&
-    ) = default;
+        optional_room&
+        operator=(
+            const optional_room&
+        ) = default;
 
-    /**
-     * @brief Ends the value's lifetime, if there is one.
-     *
-     * @post The storage is disengaged.
-     */
-    void destroy() RE_STD_NOEXCEPT
-    {
-        if (m_engaged)
+        optional_room&
+        operator=(
+            optional_room&&
+        ) = default;
+
+        /**
+         * @brief Ends the value, if there is one.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        ~optional_room()
         {
-            m_value.~Type();
-            m_engaged = false;
+            if (m_engaged)
+            {
+                m_value.~Type();
+            }
         }
 
-        return;
-    }
+        union
+        {
+            char m_nothing;
+            Type m_value;
+        };
 
-    /**
-     * @brief Begins a value's lifetime, built in place from _args.
-     *
-     * @param[in] _args  the constructor's arguments, forwarded.
-     * @pre    The storage is disengaged.
-     * @post   The storage is engaged.
-     */
-    template<typename... Args>
-    void construct(
-        Args&&... _args
-    )
-    {
-        ::new (static_cast<void*>(re_std::addressof(m_value)))
-            Type(static_cast<Args&&>(_args)...);
-        m_engaged = true;
-
-        return;
-    }
-};
-
-// optional_storage<Type, true>
-//   struct: trivially-destructible Type.  Declares NO destructor, so
-// optional<Type> keeps a trivial one and stays a literal type.
-template<typename Type>
-struct optional_storage<Type, true>
-{
-    // anonymous union
-    //   union: the value, or an empty char while disengaged.
-    union
-    {
-        char m_empty;
-        Type m_value;
+        bool m_engaged;
     };
-    bool m_engaged;
 
-    /**
-     * @brief Makes empty storage for a trivially destructible Type: disengaged.
-     */
-    RE_STD_CONSTEXPR
-    optional_storage() RE_STD_NOEXCEPT
-        : m_empty(),
-          m_engaged(false)
-    {}
 
-    /**
-     * @brief Makes storage for a trivially destructible Type, holding a value
-     *        built in place from _args.
-     *
-     * @param[in] _args  the constructor's arguments, forwarded.
-     */
-    template<typename... Args>
-    RE_STD_CONSTEXPR explicit
-    optional_storage(
-        in_place_t,
-        Args&&... _args
-    )
-        : m_value(static_cast<Args&&>(_args)...),
-          m_engaged(true)
-    {}
+//==============================================================================
+// 2.  WHAT IS DONE WITH THEM
+//==============================================================================
 
-    //   no ~optional_storage() here.  That omission is the entire point of the
-    // specialisation - declaring even an empty one would make the destructor
-    // non-trivial and cost optional<int> its literal-type status.
-
-    /**
-     * @brief Marks the storage disengaged; a trivially destructible value needs
-     *        no destructor call.
-     *
-     * @post The storage is disengaged.
-     */
-    void destroy() RE_STD_NOEXCEPT
+    // optional_storage
+    //   class: the room, and what makes and ends a value in it.
+    template<typename Type>
+    class optional_storage
+        : public optional_room<Type>
     {
-        m_engaged = false;
+    public:
+        using optional_room<Type>::optional_room;
 
-        return;
-    }
+        // copies_nothrow ... assigns_move_nothrow
+        //   constant: whether each of the four never throws.
+        static constexpr bool copies_nothrow =
+            is_nothrow_copy_constructible<Type>::value;
+        static constexpr bool moves_nothrow =
+            is_nothrow_move_constructible<Type>::value;
+        static constexpr bool assigns_copy_nothrow =
+            ( (is_nothrow_copy_constructible<Type>::value) &&
+              (is_nothrow_copy_assignable<Type>::value) );
+        static constexpr bool assigns_move_nothrow =
+            ( (is_nothrow_move_constructible<Type>::value) &&
+              (is_nothrow_move_assignable<Type>::value) );
 
-    /**
-     * @brief Begins a value's lifetime, built in place from _args.
-     *
-     * @param[in] _args  the constructor's arguments, forwarded.
-     * @pre    The storage is disengaged.
-     * @post   The storage is engaged.
-     */
-    template<typename... Args>
-    void construct(
-        Args&&... _args
-    )
-    {
-        ::new (static_cast<void*>(re_std::addressof(m_value)))
-            Type(static_cast<Args&&>(_args)...);
-        m_engaged = true;
-
-        return;
-    }
-};
-
-// =============================================================================
-// LAYER 2 - copy / move triviality
-// =============================================================================
-
-// optional_base
-//   struct: primary template, for types that need real copy/move plumbing.
-// Every one of the four is user-provided here, so none is trivial - which is
-// correct, because Type's own are not either.
-template<typename Type,
-         bool TriviallyCopyable = is_trivially_copyable<Type>::value>
-struct optional_base : optional_storage<Type>
-{
-    // storage_type
-    //   type: optional_storage<Type>.
-    typedef optional_storage<Type> storage_type;
-
-    using storage_type::storage_type;
-
-    /**
-     * @brief Makes a disengaged base.
-     */
-    RE_STD_CONSTEXPR
-    optional_base() RE_STD_NOEXCEPT
-    {}
-
-    /**
-     * @brief Copies _other: engaged with a copy of its value when it has one.
-     *
-     * @param[in] _other  the base to copy.
-     */
-    optional_base(
-        typename copy_param<optional_base,
-                            is_copy_constructible<Type>::value>::type _other
-    )
-        : storage_type()
-    {
-        if (_other.m_engaged)
+        /**
+         * @brief Begins a value made of _args.
+         *
+         * @param[in] _args  what it is made of, forwarded.
+         * @pre   There is none.
+         * @post  There is one.
+         */
+        template<typename... Args>
+        RE_STD_CONSTEXPR_CPP20
+        void
+        construct(
+            Args&&... _args
+        )
         {
-            this->construct(_other.m_value);
+            re_std::construct_at(re_std::addressof(this->m_value),
+                                 re_std::forward<Args>(_args)...);
+            this->m_engaged = true;
+
+            return;
         }
 
-        return;
-    }
-
-    /**
-     * @brief Moves from _other: engaged with its value moved when it has one.
-     *
-     * @param[in] _other  the base to move from.
-     */
-    optional_base(
-        optional_base&& _other
-    ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<Type>::value)
-        : storage_type()
-    {
-        if (_other.m_engaged)
+        /**
+         * @brief Ends the value, if there is one.
+         *
+         * @post  There is none.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        void
+        destroy() RE_STD_NOEXCEPT
         {
-            this->construct(static_cast<Type&&>(_other.m_value));
+            if (this->m_engaged)
+            {
+                this->m_engaged = false;
+                this->m_value.~Type();
+
+            #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+                // a union that is copied in a constant expression has to have
+                // a member that is alive
+                if (re_std::is_constant_evaluated())
+                {
+                    re_std::construct_at(re_std::addressof(this->m_nothing));
+                }
+            #endif
+            }
+
+            return;
         }
 
-        return;
-    }
+        /**
+         * @brief Assigns _value to the value, or makes one of it where there is
+         *        none.
+         *
+         * @param[in] _value  what is assigned, forwarded.
+         */
+        template<typename Other>
+        RE_STD_CONSTEXPR_CPP20
+        void
+        assign_value(
+            Other&& _value
+        )
+        {
+            if (this->m_engaged)
+            {
+                this->m_value = re_std::forward<Other>(_value);
+            }
+            else
+            {
+                construct(re_std::forward<Other>(_value));
+            }
 
-    /**
-     * @brief Copy-assigns from _other: assigning value to value, building,
-     *        destroying, or nothing, as the two are engaged.
-     *
-     * @note    Engaged to engaged assigns, not destroys and rebuilds:
-     *          assignment is what Type's author chose for it.
-     *
-     * @param[in] _other  the base to copy.
-     * @return *this.
-     */
-    optional_base& operator=(
-        typename copy_param<optional_base,
-                            ( is_copy_constructible<Type>::value &&
-                              is_copy_assignable<Type>::value )>::type _other
-    )
-    {
-        //   four cases, and the engaged-to-engaged one must ASSIGN rather than
-        // destroy-and-reconstruct: assignment is what Type's own operator=
-        // exists for, and reconstructing would lose the strong guarantee a
-        // throwing copy assignment might otherwise provide.
-        if (this->m_engaged && _other.m_engaged)
-        {
-            this->m_value = _other.m_value;
-        }
-        else if (_other.m_engaged)
-        {
-            this->construct(_other.m_value);
-        }
-        else
-        {
-            this->destroy();
+            return;
         }
 
-        return *this;
-    }
+        /**
+         * @brief Makes a copy of _other's value, if it has one.
+         *
+         * @param[in] _other  the other one.
+         * @pre  There is none here.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        void
+        copy_from(
+            const optional_storage& _other
+        )
+        {
+            if (_other.m_engaged)
+            {
+                construct(_other.m_value);
+            }
 
-    /**
-     * @brief Move-assigns from _other, in the same four cases as the copy.
-     *
-     * @param[in] _other  the base to move from.
-     * @return *this.
-     */
-    optional_base& operator=(
-        typename move_param<optional_base,
-                            ( is_move_constructible<Type>::value &&
-                              is_move_assignable<Type>::value )>::type _other
-    ) RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
-                    && is_nothrow_move_assignable<Type>::value)
-    {
-        if (this->m_engaged && _other.m_engaged)
-        {
-            this->m_value = static_cast<Type&&>(_other.m_value);
-        }
-        else if (_other.m_engaged)
-        {
-            this->construct(static_cast<Type&&>(_other.m_value));
-        }
-        else
-        {
-            this->destroy();
+            return;
         }
 
-        return *this;
-    }
-};
+        /**
+         * @brief Makes a value by moving _other's, if it has one.
+         *
+         * @param[in] _other  the other one, which keeps its value, moved from.
+         * @pre  There is none here.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        void
+        move_from(
+            optional_storage&& _other
+        )
+        {
+            if (_other.m_engaged)
+            {
+                construct(re_std::move(_other.m_value));
+            }
 
-// optional_base<Type, true>
-//   struct: trivially-copyable Type.  All four special members are defaulted,
-// so optional<Type> is itself trivially copyable - and copy-construction
-// works in a constant expression, which a user-provided copy never could
-// before C++20.
-template<typename Type>
-struct optional_base<Type, true> : optional_storage<Type>
-{
-    // storage_type
-    //   type: optional_storage<Type>.
-    typedef optional_storage<Type> storage_type;
+            return;
+        }
 
-    using storage_type::storage_type;
+        /**
+         * @brief Assigns _other's value, or ends the one here where it has
+         *        none.
+         *
+         * @param[in] _other  the other one.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        void
+        assign_copy(
+            const optional_storage& _other
+        )
+        {
+            if (_other.m_engaged)
+            {
+                assign_value(_other.m_value);
+            }
+            else
+            {
+                destroy();
+            }
 
-    /**
-     * @brief Makes a disengaged base for a trivially copyable Type.
-     */
-    RE_STD_CONSTEXPR
-    optional_base() RE_STD_NOEXCEPT
-    {}
+            return;
+        }
 
-    /**
-     * @brief Copies the base; defaulted, trivial for a trivially copyable Type.
-     */
-    optional_base(
-        const optional_base&
-    ) = default;
+        /**
+         * @brief Assigns _other's value by moving it, or ends the one here
+         *        where it has none.
+         *
+         * @param[in] _other  the other one, which keeps its value, moved from.
+         */
+        RE_STD_CONSTEXPR_CPP20
+        void
+        assign_move(
+            optional_storage&& _other
+        )
+        {
+            if (_other.m_engaged)
+            {
+                assign_value(re_std::move(_other.m_value));
+            }
+            else
+            {
+                destroy();
+            }
 
-    /**
-     * @brief Moves the base; defaulted, trivial for a trivially copyable Type.
-     */
-    optional_base(
-        optional_base&&
-    ) = default;
+            return;
+        }
+    };
 
-    /**
-     * @brief Copy-assigns the base; defaulted, trivial for a trivially copyable
-     *        Type.
-     *
-     * @return *this.
-     */
-    optional_base& operator=(
-        const optional_base&
-    ) = default;
 
-    /**
-     * @brief Move-assigns the base; defaulted, trivial for a trivially copyable
-     *        Type.
-     *
-     * @return *this.
-     */
-    optional_base& operator=(
-        optional_base&&
-    ) = default;
-};
+//==============================================================================
+// 3.  WHICH MEMBERS THERE ARE
+//==============================================================================
+
+    // optional_base
+    //   type: the storage of a Type with those of the four members that it has:
+    // to be assigned a Type has to be there to be made too, and an assignment
+    // is trivial where making and ending are so as well.
+    template<typename Type>
+    using optional_base = special_members<
+        optional_storage<typename remove_cv<Type>::type>,
+        member_way_of<
+            is_copy_constructible<Type>::value,
+            is_trivially_copy_constructible<Type>::value>::value,
+        member_way_of<
+            is_move_constructible<Type>::value,
+            is_trivially_move_constructible<Type>::value>::value,
+        member_way_of<
+            ( (is_copy_constructible<Type>::value) &&
+              (is_copy_assignable<Type>::value) ),
+            ( (is_trivially_copy_constructible<Type>::value)  &&
+              (is_trivially_copy_assignable<Type>::value)     &&
+              (is_trivially_destructible<Type>::value) )>::value,
+        member_way_of<
+            ( (is_move_constructible<Type>::value) &&
+              (is_move_assignable<Type>::value) ),
+            ( (is_trivially_move_constructible<Type>::value)  &&
+              (is_trivially_move_assignable<Type>::value)     &&
+              (is_trivially_destructible<Type>::value) )>::value>;
 
 }  // internal
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

@@ -4,13 +4,16 @@
 * The text_source suite: every block. A helper asks a source for a line's
 * span and compares it with what is expected; another for an offset's line
 * and column.
+*   A write is asked to fail through the fault hook of dio.h, which c/filesys
+* asks before each of its operations; that ISO C has no way to replace a file is
+* why some checks are for the other backends alone.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/text/text_source_tests_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./text_source_tests.h"  // corresponding header
 
@@ -19,7 +22,13 @@
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp, strcmp, strlen, strstr
 // djinterp
+#include "../../../../inc/djinterp/c/dio.h"  // the fault hook
+#include "../../../../inc/djinterp/c/filesys/dfile.h"  // d_file_write_all,
+                                                       // d_file_access,
+                                                       // d_file_chmod,
+                                                       // d_file_mode
 #include "../../../../inc/djinterp/c/text/text_source.h"  // dj_text_source
+#include "../../../../inc/djinterp/env/c/env_errno.h"  // the reasons a write fails for
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 #if defined(_MSC_VER)
     #include <share.h>  // _SH_DENYNO
@@ -29,6 +38,25 @@
 // D_TESTS_TEXT_SOURCE_FILE
 //   constant: the file the file tests write, in the working directory.
 #define D_TESTS_TEXT_SOURCE_FILE "d_tests_text_source.tmp"
+
+// D_TESTS_TEXT_SOURCE_PART
+//   constant: a name of the user's beside it, which a write must leave alone
+// where it does not need it.
+#define D_TESTS_TEXT_SOURCE_PART D_TESTS_TEXT_SOURCE_FILE ".part"
+
+// D_TESTS_TEXT_SOURCE_DIRECTORY
+//   constant: the directory the file tests make beside it.
+#define D_TESTS_TEXT_SOURCE_DIRECTORY "d_tests_text_source_directory.tmp"
+
+// dj_internal_tests_text_source_fault
+//   struct: a fault hook's context: the operation it fails, the errno value it
+// fails it with, and how often it was asked about it.
+struct dj_internal_tests_text_source_fault
+{
+    int op;
+    int reason;  // 0 lets the operation run
+    int asked;
+};
 
 /**
  * @brief Whether line _line of _source spans [_start, _end).
@@ -118,6 +146,102 @@ d_tests_text_source_exists(
 
     return (handle != NULL);
 }
+
+/**
+ * @brief Whether a file holds a text and nothing else, as d_text_read reads it.
+ *
+ * @param[in] _path  the file's path.
+ * @param[in] _text  the text expected, terminated.
+ * @return true when it does.
+ */
+static
+bool
+d_tests_text_source_holds(
+    const char* _path,
+    const char* _text
+)
+{
+    size_t      length = 0u;
+    char* const text   = d_text_read(_path,
+                                     &length);
+    const bool  held   = ( (text != NULL)             &&
+                           (length == strlen(_text))  &&
+                           (memcmp(text,
+                                   _text,
+                                   length + 1u) == 0) );
+
+    free(text);
+
+    return held;
+}
+
+#if ( (!D_FILE_BACKEND_IS_STDC) &&                                             \
+      (D_IO_HAS_FAULTS) )
+
+/**
+ * @brief The fault hook: counts one operation, and fails it when told to.
+ *
+ * @param[in,out] _context  a struct dj_internal_tests_text_source_fault.
+ * @param[in]     _call     the operation c/filesys is about to make.
+ * @return the errno value it fails with, or 0 to run it.
+ */
+static
+int
+d_tests_text_source_ask(
+    void*                    _context,
+    struct dj_io_fault_call* _call
+)
+{
+    struct dj_internal_tests_text_source_fault* const fault =
+        (struct dj_internal_tests_text_source_fault*)_context;
+
+    if (_call->op != fault->op)
+    {
+        return 0;
+    }
+
+    ++fault->asked;
+
+    return fault->reason;
+}
+
+/**
+ * @brief Writes a text to the tests' file while one operation is watched, or
+ *        fails.
+ *
+ * @param[in,out] _fault     the operation and its fault; receives the count.
+ * @param[in]     _text      the text, terminated.
+ * @param[out]    _problem   receives why it failed.
+ * @param[in]     _capacity  _problem's size.
+ * @return what d_text_write returned.
+ */
+static
+bool
+d_tests_text_source_write_under(
+    struct dj_internal_tests_text_source_fault* _fault,
+    const char*                                 _text,
+    char*                                       _problem,
+    size_t                                      _capacity
+)
+{
+    struct dj_io_fault_hook hook = {0};
+
+    hook.ask     = &d_tests_text_source_ask;
+    hook.context = _fault;
+
+    const struct dj_io_fault_hook* const before = d_io_fault_set(&hook);
+    const bool written = d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                                      _text,
+                                      strlen(_text),
+                                      _problem,
+                                      _capacity);
+
+    (void)d_io_fault_set(before);
+
+    return written;
+}
+
+#endif  // !D_FILE_BACKEND_IS_STDC && D_IO_HAS_FAULTS
 
 /*
 d_tests_text_source_new
@@ -592,6 +716,207 @@ d_tests_text_source_write_replaces(void)
     (void)remove(D_TESTS_TEXT_SOURCE_FILE);
 
     return true;
+}
+
+/*
+d_tests_text_source_write_new_file
+  The new text takes the old one's place as a file of its own.
+  Tests the following:
+  - a reader that holds the old file open still reads the old text, whole
+  - the new file has the old one's permission bits
+  - a file of the user's named <path>.part is neither written nor removed
+*/
+bool
+d_tests_text_source_write_new_file(void)
+{
+#if D_FILE_BACKEND_IS_STDC
+    D_TEST_SKIP("ISO C alone goes through <path>.part, under the umask");
+#else
+    char problem[128] = "";
+
+    D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                                "the old text",
+                                12u,
+                                problem,
+                                sizeof(problem)));
+    D_TEST_REQUIRE(d_file_write_all(D_TESTS_TEXT_SOURCE_PART,
+                                    "mine",
+                                    4u) == 0);
+
+    #if !D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+        char     old[32] = {0};
+        uint32_t mode    = 0u;
+
+        // Windows' runtime opens a file so that it cannot be replaced, and
+        // has the one bit
+        const int reader = d_file_open(D_TESTS_TEXT_SOURCE_FILE,
+                                       O_RDONLY);
+
+        D_TEST_REQUIRE(reader >= 0);
+        D_TEST_EXPECT(d_file_chmod(D_TESTS_TEXT_SOURCE_FILE,
+                                   S_IRUSR | S_IWUSR) == 0);
+    #endif  // !D_CFG_FILE_HAS_WIN32
+
+    D_TEST_EXPECT(d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                               "new",
+                               3u,
+                               problem,
+                               sizeof(problem)));
+    D_TEST_EXPECT(d_tests_text_source_holds(D_TESTS_TEXT_SOURCE_FILE,
+                                            "new"));
+    D_TEST_EXPECT(d_tests_text_source_holds(D_TESTS_TEXT_SOURCE_PART,
+                                            "mine"));
+
+    #if !D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+        D_TEST_EXPECT(d_file_read_full_fd(reader,
+                                          old,
+                                          sizeof(old)) == 12);
+        D_TEST_EXPECT(strcmp(old,
+                             "the old text") == 0);
+        D_TEST_EXPECT(d_file_close_fd(reader) == 0);
+        D_TEST_EXPECT( (d_file_mode(D_TESTS_TEXT_SOURCE_FILE,
+                                    &mode) == 0) &&
+                       ((mode & 0777u) == (uint32_t)(S_IRUSR | S_IWUSR)) );
+    #endif  // !D_CFG_FILE_HAS_WIN32
+
+    (void)remove(D_TESTS_TEXT_SOURCE_FILE);
+    (void)remove(D_TESTS_TEXT_SOURCE_PART);
+
+    return true;
+#endif  // D_FILE_BACKEND_IS_STDC
+}
+
+/*
+d_tests_text_source_write_closed_directory
+  A directory that may be written in and not read, which cannot be opened to be
+synced. A superuser reads it all the same, and so does Windows, whose
+directories have no such bit.
+  Tests the following:
+  - a text is written there, and another in its place, and both calls say so
+*/
+bool
+d_tests_text_source_write_closed_directory(void)
+{
+#if D_FILE_BACKEND_IS_STDC
+    D_TEST_SKIP("ISO C has no directories");
+#else
+    char problem[128] = "";
+
+    // one that a run cut short has left
+    (void)d_file_chmod(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                       0700u);
+    (void)d_dir_remove_all(D_TESTS_TEXT_SOURCE_DIRECTORY);
+
+    D_TEST_REQUIRE(d_dir_create(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                                0700u) == 0);
+    D_TEST_REQUIRE(d_file_chmod(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                                0300u) == 0);
+
+    // it is not closed to this user
+    if (d_file_access(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                      R_OK) == 0)
+    {
+        (void)d_dir_remove(D_TESTS_TEXT_SOURCE_DIRECTORY);
+        D_TEST_SKIP("the user reads every directory");
+    }
+
+    D_TEST_EXPECT(d_text_write(D_TESTS_TEXT_SOURCE_DIRECTORY "/text",
+                               "old",
+                               3u,
+                               problem,
+                               sizeof(problem)));
+    D_TEST_EXPECT(d_text_write(D_TESTS_TEXT_SOURCE_DIRECTORY "/text",
+                               "new",
+                               3u,
+                               problem,
+                               sizeof(problem)));
+    D_TEST_EXPECT(problem[0] == '\0');
+    D_TEST_EXPECT(d_tests_text_source_holds(D_TESTS_TEXT_SOURCE_DIRECTORY
+                                            "/text",
+                                            "new"));
+
+    // read again, so that it can be emptied
+    (void)d_file_chmod(D_TESTS_TEXT_SOURCE_DIRECTORY,
+                       0700u);
+    D_TEST_EXPECT(d_dir_remove_all(D_TESTS_TEXT_SOURCE_DIRECTORY) == 0);
+
+    return true;
+#endif  // D_FILE_BACKEND_IS_STDC
+}
+
+/*
+d_tests_text_source_write_faults
+  A write that fails part of the way.
+  Tests the following:
+  - whichever of its open, its write, its sync and its rename fails, the file
+    holds its old text and the problem names it
+  - memory that ran out, and a path that is too long, are told apart
+  - the text is synced and the file replaced, whatever the build chose
+*/
+bool
+d_tests_text_source_write_faults(void)
+{
+#if ( (!D_FILE_BACKEND_IS_STDC) &&                                             \
+      (D_IO_HAS_FAULTS) )
+    static const struct
+    {
+        int         op;
+        int         reason;
+        const char* problem;
+    }
+    rows[] =
+    {
+        { D_IO_OP_OPEN,   EACCES,       "cannot write: " },
+        { D_IO_OP_OPEN,   ENOMEM,       "out of memory: " },
+        { D_IO_OP_OPEN,   ENAMETOOLONG, "path too long: " },
+        { D_IO_OP_WRITE,  ENOSPC,       "cannot write: " },
+        { D_IO_OP_SYNC,   EIO,          "cannot write: " },
+        { D_IO_OP_RENAME, EACCES,       "cannot write: " }
+    };
+
+    char problem[128] = "";
+
+    D_TEST_REQUIRE(d_text_write(D_TESTS_TEXT_SOURCE_FILE,
+                                "old",
+                                3u,
+                                problem,
+                                sizeof(problem)));
+
+    for (size_t at = 0u; at < (sizeof(rows) / sizeof(rows[0])); ++at)
+    {
+        struct dj_internal_tests_text_source_fault fault = { rows[at].op,
+                                                             rows[at].reason,
+                                                             0 };
+
+        problem[0] = '\0';
+        D_TEST_EXPECT(!d_tests_text_source_write_under(&fault,
+                                                       "new",
+                                                       problem,
+                                                       sizeof(problem)));
+        D_TEST_EXPECT(fault.asked == 1);
+        D_TEST_EXPECT(strstr(problem,
+                             rows[at].problem) == problem);
+        D_TEST_EXPECT(strstr(problem,
+                             D_TESTS_TEXT_SOURCE_FILE) != NULL);
+        D_TEST_EXPECT(d_tests_text_source_holds(D_TESTS_TEXT_SOURCE_FILE,
+                                                "old"));
+
+        // the same write with the operation let through, and seen
+        fault.reason = 0;
+        fault.asked  = 0;
+        D_TEST_EXPECT(d_tests_text_source_write_under(&fault,
+                                                      "old",
+                                                      problem,
+                                                      sizeof(problem)));
+        D_TEST_EXPECT(fault.asked == 1);
+    }
+
+    (void)remove(D_TESTS_TEXT_SOURCE_FILE);
+
+    return true;
+#else
+    D_TEST_SKIP("no fault points, or no replacement to fail");
+#endif  // !D_FILE_BACKEND_IS_STDC && D_IO_HAS_FAULTS
 }
 
 /*

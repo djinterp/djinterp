@@ -7,25 +7,28 @@
 * here; the runner (in the config tree) calls them.  Every test function is flat
 * in djinterp::testing and returns true on success.
 *
-*   MECHANISM.  The overlay traits are compile-time facts, so each check compares
-* a constant trait reading against its expected result.  A failing check prints
-* the offending expression and drives the function's bool result to false, which
-* the runner reports and turns into a non-zero exit code - the runtime contract
-* the DTest runner is built around.
+*   MECHANISM.  The overlay traits are compile-time facts, so each check
+* compares a constant trait reading against its expected result.  A failing
+* check prints the offending expression and drives the function's bool result to
+* false, which the runner reports and turns into a non-zero exit code - the
+* runtime contract the DTest runner is built around.
 *
-*   OVERLAY SYNTHESIS.  overlay_of assembles five restrictions: mu (multiplicity,
-* from the multiplicity axis), gamma / delta (capacity / domain, from
-* boundedness), eta (keyed - a pair-shaped value_type, local), and sigma (sorted
+*   OVERLAY SYNTHESIS.  overlay_of assembles five restrictions: mu
+* (multiplicity, from the multiplicity axis), gamma / delta (capacity / domain,
+* from boundedness), eta (keyed - a pair-shaped value_type, local), and sigma
+* (sorted
 * - an opt-in `sorted_invariant`, local).  The standard containers cover the
 * canonical set / multiset / map / multimap overlays and the unkeyed/keyed and
-* unique/repeatable splits, but not the bounded_multiset kind, the domain / opt-in
-* capacity signals, the sigma opt-in, or the keyed-conjunction edge, so custom
-* types supply them:
+* unique/repeatable splits, but not the bounded_multiset kind, the domain /
+* opt-in capacity signals, the sigma opt-in, or the keyed-conjunction edge, so
+* custom types supply them:
 *     - DSortedSeq            opt-in sorted_invariant = true    -> sorted (NOT order-blind)
 *     - DBoundedMultisetSeq  multiplicity = 5, unkeyed         -> bounded_multiset / multiset
-*     - DBoundedMultimapSeq  multiplicity = 5, pair value_type -> bounded_multiset / multimap
+*     - DBoundedMultimapSeq  multiplicity = 5, pair value_type ->
+*       bounded_multiset / multimap
 *     - DDomainBoundedSeq    static lower/upper bounds          -> unique (interval), capacity
-*                             AND domain bounded (an interval carrier: a bounded set)
+*                             AND domain bounded (an interval carrier: a bounded
+*                             set)
 *     - capacity_bounded_seq  capacity() but no reserve()        -> capacity bounded, sequence
 *     - keyed_half            value_type has first_type but NO second_type
 *                             -> NOT keyed (eta requires the full pair shape)
@@ -36,47 +39,37 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests.hpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_OVERLAY_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_OVERLAY_TRAITS_TESTS_ 1
 
 // std
-#include <array>
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <unordered_set>
+#include <cstdio>   // std::printf
 #include <utility>  // std::pair
-#include <vector>
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/container/buffer/byte_buffer.hpp>
-#include <djinterp/cpp/container/traits/container_overlay_traits.hpp>
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
-#endif
+#include <djinterp/cpp/container/traits/container_overlay_traits.hpp>  // the header under test
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 
 // D_OVL_CHECK
-//   macro: the per-suite runtime check (unique letters: OVL = OVerLay).  Records
-// a failure into the enclosing function's `_ovl_ok` accumulator and prints the
-// offending expression.  Each `_cond` is a compile-time-constant reading, so the
-// check is deterministic.  Always pass the condition already wrapped in
-// parentheses so interior template commas (map<int,int>, array<int,N>,
-// pair<int,int>) survive macro argument splitting.
+//   macro: the per-suite runtime check (unique letters: OVL = OVerLay).
+// Records a failure into the enclosing function's `_ovl_ok` accumulator and
+// prints the offending expression.  Each `_cond` is a compile-time-constant
+// reading, so the check is deterministic.  Always pass the condition already
+// wrapped in parentheses so interior template commas (map<int,int>,
+// array<int,N>, pair<int,int>) survive macro argument splitting.
 #define D_OVL_CHECK(_cond)                                                    \
     do {                                                                      \
         if (!(_cond)) {                                                       \
@@ -88,7 +81,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -106,12 +103,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the *_name spellings can be checked
 // directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool ovl_cstr_eq(
+bool
+ovl_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : ovl_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : ovl_cstr_eq(_a + 1,
+                                               _b + 1)) );
 }
 
 // ===========================================================================
@@ -123,7 +123,11 @@ struct DSortedSeq
 {
     using value_type = int;
     static constexpr bool sorted_invariant = true;   // opt-in sigma
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DBoundedMultisetSeq -> bounded_multiset kind, unkeyed -> canonical multiset
@@ -131,7 +135,11 @@ struct DBoundedMultisetSeq
 {
     using value_type = int;
     static constexpr std::size_t multiplicity = 5;   // 1 < m < inf
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DBoundedMultimapSeq -> bounded_multiset kind, keyed -> canonical multimap
@@ -139,7 +147,11 @@ struct DBoundedMultimapSeq
 {
     using value_type = std::pair<int, int>;          // pair value_type -> eta
     static constexpr std::size_t multiplicity = 5;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // DDomainBoundedSeq -> static interval bounds: unique (interval) + capacity AND
@@ -149,7 +161,11 @@ struct DDomainBoundedSeq
     using value_type = int;
     static constexpr int lower_bound = 0;
     static constexpr int upper_bound = 9;
-    std::size_t size() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
 };
 
 // capacity_bounded_seq -> capacity() without reserve(): capacity bounded, a
@@ -157,8 +173,17 @@ struct DDomainBoundedSeq
 struct capacity_bounded_seq
 {
     using value_type = int;
-    std::size_t size()     const noexcept { return 0; }
-    std::size_t capacity() const noexcept { return 0; }
+
+    std::size_t size() const noexcept
+    {
+        return 0;
+    }
+
+    std::size_t capacity() const noexcept
+    {
+        return 0;
+    }
+
     // no reserve() -> the capacity is a FIXED bound
 };
 
@@ -180,33 +205,59 @@ struct keyed_half
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Restriction vocabulary -
-bool tests_restriction_scope_name();
-bool tests_restriction_kind_name();
-bool tests_scope_of_restriction();
+// - 1.   Restriction vocabulary -
+bool
+tests_restriction_scope_name();
 
-// - II.  Overlay-specific signals (eta) -
-bool tests_is_keyed_container();
+bool
+tests_restriction_kind_name();
 
-// - III. Overlay descriptor + algebra -
-bool tests_overlay_top();
-bool tests_is_order_blind();
-bool tests_overlay_subsumes();
-bool tests_overlay_meet();
+bool
+tests_scope_of_restriction();
 
-// - IV.  The overlay a container wears -
-bool tests_overlay_of();
-bool tests_is_order_blind_overlay();
-bool tests_wears_overlay();
+// - 2.  Overlay-specific signals (eta) -
+bool
+tests_is_keyed_container();
 
-// - V.   Canonical overlays -
-bool tests_canonical_overlay_name();
-bool tests_classify_canonical();
-bool tests_canonical_overlay_of();
+// - 3. Overlay descriptor + algebra -
+bool
+tests_overlay_top();
 
-// - VI.  Aggregate snapshot + variable-template companions -
-bool tests_overlay_container_class();
-bool tests_overlay_variable_templates();
+bool
+tests_is_order_blind();
+
+bool
+tests_overlay_subsumes();
+
+bool
+tests_overlay_meet();
+
+// - 4.  The overlay a container wears -
+bool
+tests_overlay_of();
+
+bool
+tests_is_order_blind_overlay();
+
+bool
+tests_wears_overlay();
+
+// - 5.   Canonical overlays -
+bool
+tests_canonical_overlay_name();
+
+bool
+tests_classify_canonical();
+
+bool
+tests_canonical_overlay_of();
+
+// - 6.  Aggregate snapshot + variable-template companions -
+bool
+tests_overlay_container_class();
+
+bool
+tests_overlay_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

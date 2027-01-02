@@ -28,7 +28,7 @@
 * path:      /inc/re_std/cpp/algorithm/iter_swap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -46,7 +46,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "../utility/swap.hpp"  // swap
+#include "../iterator/iterator_traits.hpp"  // iterator_traits, for swap_at
+#include "../utility/swap.hpp"              // internal::swap_at
 
 
 //==============================================================================

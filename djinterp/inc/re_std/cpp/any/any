@@ -1,0 +1,28 @@
+/*******************************************************************************
+* djinterp [re_std]                                                          any
+*
+* <any>, whole:
+*   Includes each header of its folder: any itself, its casts, make_any, swap
+* and bad_any_cast.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/any/any
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
+*                                                            revised: 2026.12.26
+*******************************************************************************/
+
+#ifndef RE_STD_ANY_ANY_UMBRELLA
+#define RE_STD_ANY_ANY_UMBRELLA 1
+
+// re_std
+#include "../../config.hpp"    // RE_STD_* configuration
+#include "./any.hpp"           // any
+#include "./any_cast.hpp"      // any_cast
+#include "./any_swap.hpp"      // swap
+#include "./bad_any_cast.hpp"  // bad_any_cast
+#include "./make_any.hpp"      // make_any
+
+
+#endif  // RE_STD_ANY_ANY_UMBRELLA

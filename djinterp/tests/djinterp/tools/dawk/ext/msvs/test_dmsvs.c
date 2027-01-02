@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/msvs/test_dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -1360,7 +1360,7 @@ d_tests_dump(
 
     // each element of the tree, as Python's printer prints it
     for (size_t at = 0;
-         ( (read)                    &&
+         ( (read) &&
            (at < msvs.element_count) );
          ++at)
     {

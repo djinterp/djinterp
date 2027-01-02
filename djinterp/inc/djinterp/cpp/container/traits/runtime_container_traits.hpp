@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/traits/runtime_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -90,19 +90,20 @@ NS_DJINTERP
 //   trait: structural detection of any size() accessor (constexpr or not). The
 // "is a container" signal for this module.
 D_TYPE_TRAIT_TRUE(has_size_accessor_signal,
-    decltype(std::declval<const clean_t<Type>&>().size()))
+                  decltype(std::declval<const clean_t<Type>&>().size()))
 
 // has_allocator_alias
 //   trait: detects an `allocator_type` member alias - a strong signal of
 // heap-backed dynamic storage.
-D_TYPE_TRAIT_HAS_TYPE(has_allocator_alias, allocator_type)
+D_TYPE_TRAIT_HAS_TYPE(has_allocator_alias,
+                      allocator_type)
 
 // has_reserve_method_signal
 //   trait: detects `reserve(size_type)`, present on growable runtime
 // containers.
 D_TYPE_TRAIT_TRUE(has_reserve_method_signal,
-    decltype(std::declval<clean_t<Type>&>().reserve(
-        std::declval<std::size_t>())))
+                  decltype(std::declval<clean_t<Type>&>().reserve(
+                               std::declval<std::size_t>())))
 
 
 //==============================================================================
@@ -137,8 +138,8 @@ private:
 
 public:
     static constexpr bool value =
-        (    has_allocator_alias<clean_type>::value
-          || has_reserve_method_signal<clean_type>::value );
+        ( has_allocator_alias<clean_type>::value ||
+          has_reserve_method_signal<clean_type>::value );
 };
 
 D_TYPE_TRAIT_VALUE_BOOL(requires_runtime_storage)

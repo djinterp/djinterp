@@ -32,8 +32,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/notation.hpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_NOTATION_HPP
@@ -60,17 +60,29 @@ NS_VPARSE
 
 // notation
 //   namespace: the grammar language and its front-end.
-namespace notation {
+namespace notation
+{
 
 // tags
 //   enum: the capture tags the grammar-of-grammars emits.
-enum { NAME = 1, SETBODY, REF, STAR, PLUS, LITCH, BAR };
+enum
+{
+    NAME = 1,
+    SETBODY,
+    REF,
+    STAR,
+    PLUS,
+    LITCH,
+    BAR
+};
 
 DRuleset meta_grammar();
+
 DRuleset read_ruleset(
     const std::vector<peg::DCapture>& _caps,
-    const std::string&               _text
+    const std::string&                _text
 );
+
 /**
  * @brief The step limit the reader runs under, for a text of a given length.
  *
@@ -87,6 +99,7 @@ DRuleset read_ruleset(
 long read_limit(
     std::size_t _length
 );
+
 /**
  * @brief Reads grammar text in the notation into a ruleset.
  *

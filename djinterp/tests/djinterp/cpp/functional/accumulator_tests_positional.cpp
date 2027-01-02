@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_positional.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <vector>  // std::vector
@@ -24,7 +24,8 @@ test_positional_first
   - the first value is retained
   - later values do not overwrite it
 */
-bool test_positional_first()
+bool
+test_positional_first()
 {
     std::vector<int> values;
     values.push_back(10);
@@ -43,7 +44,8 @@ test_positional_last
   - the final value overwrites all earlier ones
   - a single value reduces to itself
 */
-bool test_positional_last()
+bool
+test_positional_last()
 {
     std::vector<int> values;
     values.push_back(10);
@@ -68,7 +70,8 @@ test_positional_nth
   - an interior index yields the matching element
   - the "seen" counter advances past consumed elements
 */
-bool test_positional_nth()
+bool
+test_positional_nth()
 {
     std::vector<int> values;
     values.push_back(10);
@@ -89,7 +92,8 @@ test_positional_empty_edges
   - first/last over no elements yield the value-initialised default (0)
   - nth with an out-of-range index yields the default (value never set)
 */
-bool test_positional_empty_edges()
+bool
+test_positional_empty_edges()
 {
     std::vector<int> empty_vec;
 
@@ -113,12 +117,13 @@ run_positional_tests
   Tests the following:
   - all first/last/nth tests pass
 */
-bool run_positional_tests()
+bool
+run_positional_tests()
 {
-    return ( test_positional_first()  &&
-             test_positional_last()   &&
-             test_positional_nth()    &&
-             test_positional_empty_edges() );
+    return ( (test_positional_first())  &&
+             (test_positional_last())   &&
+             (test_positional_nth())    &&
+             (test_positional_empty_edges()) );
 }
 
 NS_END  // testing

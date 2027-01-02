@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // corresponding header
 // std
@@ -280,7 +280,7 @@ d_internal_skip_extended(
 
     // each pair is two strings
     for (uint32_t index = 0u;
-         ( (ok)            &&
+         ( (ok) &&
            (index < count) );
          index++)
     {

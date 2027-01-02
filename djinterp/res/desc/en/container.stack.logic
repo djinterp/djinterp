@@ -1,0 +1,124 @@
+# What a stack's sentences mean, in English (desc_logic.abnf; DS99 A): the ways
+# each thing is said, asked and told of it. Whatever way it is said, it is one
+# fact or one action to the stack, and the first line here that says it is how
+# the stack says it back: "The stack holds 8." for each of the ways there are to
+# say so. min_stack_desc.c takes the facts and the actions by their names.
+
+# ---- what they are said of ---------------------------------------------------
+
+kind stack  own    : a stack
+kind number number : a number, an item, a thing
+kind count  whole  : 2
+kind name   word   : xyzzy
+kind other  any    : a file
+
+# ---- what is so ----------------------------------------------------------------
+
+# empty, by what it holds: "the stack is not empty" says that it holds some
+define <stack> is empty = <stack> does not hold a number
+define <stack> has {no numbers|nothing} {in|on} {it|the stack} = <stack> does not hold a number
+
+# whether it holds a number; what it holds, where none is said
+fact holds : <stack> {holds|has|contains} <number>
+fact holds : <stack> {has|holds|contains} <number> in it
+fact holds : <stack> {has|holds} <number> on it
+fact holds : <stack> {has|holds} <number> {in|on} the stack
+fact holds : <number> is {on|in} <stack>
+fact holds : there is <number> [{on|in} <stack>]
+fact holds : <number> is one of the numbers [{on|in|of} <stack>]
+fact holds : <number> {is left|remains} [{on|in} <stack>]
+fact holds : what are [all] the numbers [{on|in} <stack>]?
+fact holds : {describe|show} [<stack>]
+fact holds : tell me about <stack>
+fact holds : {describe|show} [the] numbers [{on|in|of} <stack>]
+fact holds : {describe|show} all [the] numbers
+
+# how many it holds
+fact size : <stack> {holds|has|contains} <count> numbers
+fact size : <stack> {has|holds|contains} <count> numbers in it
+fact size : <stack> {has|holds} <count> numbers on it
+fact size : <stack> {has|holds} <count> numbers {in|on} the stack
+fact size : there are <count> numbers [{on|in} <stack>]
+fact size : <count> numbers are {on|in} <stack>
+fact size : <count> numbers {are left|remain} [{on|in} <stack>]
+fact size : the {size|length|depth|height} [of <stack>] is <count>
+fact size : how many numbers does <stack> have {in|on} the stack?
+fact size : how {big|large|long|tall|high|deep|full|short|small} is <stack>?
+fact size : how {big|large|long|tall|high|deep} is the {size|length|depth|height} of <stack>?
+fact size : count [the] numbers [{on|in|of} <stack>]
+fact size : count all [the] numbers
+fact size : count [<stack>]
+define <stack> is {bigger|larger|longer|deeper|taller|higher} than <count> = <stack> holds more than <count> numbers
+define <stack> is {smaller|shorter} than <count> = <stack> holds fewer than <count> numbers
+
+# what is on top
+fact top : <number> is on top
+fact top : the top is <number>
+fact top : <number> is {on top|on the top|at the top} of <stack>
+fact top : <number> is {on|at} the top
+fact top : there is <number> {on top|on the top|at the top} [of <stack>]
+fact top : the top of <stack> is <number>
+fact top : peek [at {<stack>|the top [of <stack>]}]
+define the top [of <stack>] is {bigger than|larger than|higher than|above|over} <number> = the top of <stack> is greater than <number>
+define the top [of <stack>] is {smaller than|lower than|below|under} <number> = the top of <stack> is less than <number>
+define <number> is less than the top [of <stack>] = the top of <stack> is greater than <number>
+define <number> is greater than the top [of <stack>] = the top of <stack> is less than <number>
+
+# ---- what is done to it ----------------------------------------------------------
+
+do push : push <number>
+do push : push <number> onto {<stack>|[the] top [of <stack>]}
+do push : add <number> to {<stack>|[the] top [of <stack>]}
+do push : insert <number> {into|on} {<stack>|[the] top [of <stack>]}
+
+do pop : pop <count> numbers
+do pop : pop <count> numbers {from|off} {<stack>|the top [of <stack>]}
+do pop : take <count> numbers {away|off|out}
+define pop [a number|the top] [off] = pop 1 number
+define pop [it|a number|the top] {from|off} {<stack>|the top [of <stack>]} = pop 1 number from <stack>
+define pop the top of <stack> = pop 1 number from <stack>
+define pop <stack> = pop 1 number from <stack>
+define take {<stack>|a number|the top|the top of <stack>} {away|off|out} = pop 1 number
+
+do clear once : clear [<stack>]
+define pop {everything|all numbers|all the numbers|every number} [{from|off} {<stack>|the top [of <stack>]}] = clear <stack>
+define take {everything|all numbers|all the numbers|every number} {away|off|out} = clear <stack>
+
+do call once : call <stack> <name>
+
+do undo once : undo
+do undo once : undo {it|that|this}
+do undo once : undo the last {command|change|thing|one}
+
+# ---- what it does not do ----------------------------------------------------------
+
+refuse push-what    : push [onto <stack>]
+refuse push-what    : add to <stack>
+refuse onto-only    : push <number> onto <other>
+refuse onto-only    : add <number> to <other>
+refuse onto-only    : insert <number> into <other>
+refuse numbers-only : push <other>
+refuse numbers-only : push <other> onto <other 2>
+refuse numbers-only : add <other> to <other 2>
+refuse numbers-only : insert <other> into <other 2>
+refuse from-top     : pop <number> [{from|off} <stack>]
+refuse from-top     : take <number> {away|off|out}
+refuse one-stack    : pop {<number>|<count> numbers} {from|off} <other>
+refuse pop-numbers  : pop <other> [{from|off} <other 2>]
+refuse one-stack    : clear <other>
+refuse one-stack    : {describe|show|count} <other>
+refuse one-stack    : tell me about <other>
+refuse one-stack    : peek at <other>
+refuse call-what    : call <stack>
+refuse one-stack    : call <other> <name>
+
+refuse can-say   question
+refuse tell-me   statement
+refuse tell-me   command
+refuse now-only  time
+refuse once-now  more
+refuse or-which  or
+refuse no-rule   not
+refuse keep-none rule
+refuse none-done none
+refuse not-stack other

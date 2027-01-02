@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_settings.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -127,7 +127,8 @@ enum dj_sqlite_synchronous
  *         a transaction, or in a library built without foreign keys; the
  *         SQLite result code of a failure; or SQLITE_MISUSE.
  */
-int d_sqlite_set_foreign_keys(
+int
+d_sqlite_set_foreign_keys(
     struct sqlite3* _db,
     bool            _enabled
 ) D_NOTHROW;
@@ -140,7 +141,8 @@ int d_sqlite_set_foreign_keys(
  * @return SQLITE_OK; D_DB_UNSUPPORTED in a library built without foreign
  *         keys; the SQLite result code of a failure; or SQLITE_MISUSE.
  */
-int d_sqlite_get_foreign_keys(
+int
+d_sqlite_get_foreign_keys(
     struct sqlite3* _db,
     bool*           _enabled
 ) D_NOTHROW;
@@ -152,12 +154,14 @@ int d_sqlite_get_foreign_keys(
 // Each returns SQLITE_OK, the SQLite result code of a failure, or
 // SQLITE_MISUSE for a NULL argument or a negative timeout; get writes only on
 // success.
-int d_sqlite_set_busy_timeout(
+int
+d_sqlite_set_busy_timeout(
     struct sqlite3* _db,
     int             _milliseconds
 ) D_NOTHROW;
 
-int d_sqlite_get_busy_timeout(
+int
+d_sqlite_get_busy_timeout(
     struct sqlite3* _db,
     int*            _milliseconds
 ) D_NOTHROW;
@@ -177,13 +181,15 @@ int d_sqlite_get_busy_timeout(
 // mode (an in-memory database takes only MEMORY and OFF); SQLite refuses
 // with SQLITE_ERROR to leave or enter WAL inside a transaction. Get answers
 // D_DB_UNSUPPORTED for a mode this enumeration does not name.
-int d_sqlite_set_journal_mode(
+int
+d_sqlite_set_journal_mode(
     struct sqlite3*             _db,
     const char*                 _schema,
     enum dj_sqlite_journal_mode _mode
 ) D_NOTHROW;
 
-int d_sqlite_get_journal_mode(
+int
+d_sqlite_get_journal_mode(
     struct sqlite3*              _db,
     const char*                  _schema,
     enum dj_sqlite_journal_mode* _mode
@@ -194,13 +200,15 @@ int d_sqlite_get_journal_mode(
 // synchronous - set answers D_DB_UNSUPPORTED for EXTRA before 3.11.0, which
 // an older library stores and reads back but treats as FULL, and when the
 // value did not take
-int d_sqlite_set_synchronous(
+int
+d_sqlite_set_synchronous(
     struct sqlite3*            _db,
     const char*                _schema,
     enum dj_sqlite_synchronous _value
 ) D_NOTHROW;
 
-int d_sqlite_get_synchronous(
+int
+d_sqlite_get_synchronous(
     struct sqlite3*             _db,
     const char*                 _schema,
     enum dj_sqlite_synchronous* _value
@@ -211,25 +219,29 @@ int d_sqlite_get_synchronous(
 // version numbers - two integers in the database header that SQLite stores
 // and never interprets: user_version, for an application's schema version,
 // and application_id, which identifies the file format to tools like file(1)
-int d_sqlite_set_user_version(
+int
+d_sqlite_set_user_version(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t         _version
 ) D_NOTHROW;
 
-int d_sqlite_get_user_version(
+int
+d_sqlite_get_user_version(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t*        _version
 ) D_NOTHROW;
 
-int d_sqlite_set_application_id(
+int
+d_sqlite_set_application_id(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t         _id
 ) D_NOTHROW;
 
-int d_sqlite_get_application_id(
+int
+d_sqlite_get_application_id(
     struct sqlite3* _db,
     const char*     _schema,
     int32_t*        _id
@@ -257,7 +269,8 @@ int d_sqlite_get_application_id(
  * @return SQLITE_OK, the SQLite result code of the failure, or SQLITE_MISUSE
  *         for a `NULL` argument or a name that is not a PRAGMA's.
  */
-int d_sqlite_set_pragma(
+int
+d_sqlite_set_pragma(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _pragma,
@@ -276,7 +289,8 @@ int d_sqlite_set_pragma(
  *         unknown one does; the SQLite result code of a failure; or
  *         SQLITE_MISUSE.
  */
-int d_sqlite_get_pragma(
+int
+d_sqlite_get_pragma(
     struct sqlite3* _db,
     const char*     _schema,
     const char*     _pragma,

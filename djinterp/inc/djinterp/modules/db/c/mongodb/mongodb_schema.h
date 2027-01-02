@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -130,13 +130,15 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // existence - whether the database has a collection of the name, a view
 // not counting; has_x_s reports a failure and writes false on one
-bool d_mongodb_has_collection(
+bool
+d_mongodb_has_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name
 ) D_NOTHROW;
 
-int d_mongodb_has_collection_s(
+int
+d_mongodb_has_collection_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -152,7 +154,8 @@ int d_mongodb_has_collection_s(
 // true}}; D_DB_IF_NOT_EXISTS leaves one that is there as it is.
 // drop_collection drops a collection and its indexes, or a view;
 // D_DB_IF_EXISTS succeeds where there is neither
-int d_mongodb_create_collection(
+int
+d_mongodb_create_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -160,7 +163,8 @@ int d_mongodb_create_collection(
     unsigned           _flags
 ) D_NOTHROW;
 
-int d_mongodb_drop_collection(
+int
+d_mongodb_drop_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -173,7 +177,8 @@ int d_mongodb_drop_collection(
 // (_to_database NULL keeps it in its own), its indexes with it; one onto a
 // collection that is there is 48 unless _flags has D_MONGODB_DROP_TARGET; a
 // collection that is not there is 26
-int d_mongodb_rename_collection(
+int
+d_mongodb_rename_collection(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _from,
@@ -194,7 +199,8 @@ int d_mongodb_rename_collection(
  * @return 0, the failure, or D_MONGODB_LAYER_NO_MEMORY.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_mongodb_list_collections(
+int
+d_mongodb_list_collections(
     struct dj_mongodb*      _db,
     const char*             _database,
     struct dj_db_name_list* _names
@@ -217,7 +223,8 @@ int d_mongodb_list_collections(
  *         the failure; D_MONGODB_LAYER_NO_MEMORY.
  * @post On success the caller releases `*_info` with d_db_free.
  */
-int d_mongodb_collection_info(
+int
+d_mongodb_collection_info(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -233,13 +240,15 @@ int d_mongodb_collection_info(
 //------------------------------------------------------------------------------
 // existence - whether the database has a view of the name; has_x_s reports
 // a failure and writes false on one
-bool d_mongodb_has_view(
+bool
+d_mongodb_has_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name
 ) D_NOTHROW;
 
-int d_mongodb_has_view_s(
+int
+d_mongodb_has_view_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -255,7 +264,8 @@ int d_mongodb_has_view_s(
 // drop_view drops a view, and never a collection: a name with no view is 26,
 // as for a drop_collection of nothing, a collection of the name or not, and
 // D_DB_IF_EXISTS succeeds there, leaving any collection as it is
-int d_mongodb_create_view(
+int
+d_mongodb_create_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -265,7 +275,8 @@ int d_mongodb_create_view(
     unsigned           _flags
 ) D_NOTHROW;
 
-int d_mongodb_drop_view(
+int
+d_mongodb_drop_view(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _name,
@@ -283,7 +294,8 @@ int d_mongodb_drop_view(
  * @return 0, the failure, or D_MONGODB_LAYER_NO_MEMORY.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_mongodb_list_views(
+int
+d_mongodb_list_views(
     struct dj_mongodb*      _db,
     const char*             _database,
     struct dj_db_name_list* _names
@@ -299,14 +311,16 @@ int d_mongodb_list_views(
 // existence - whether the collection has an index of the name; has_x_s
 // reports a failure, and writes false on one: a collection that is not
 // there has no indexes, and answers false without failing
-bool d_mongodb_has_index(
+bool
+d_mongodb_has_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
     const char*        _name
 ) D_NOTHROW;
 
-int d_mongodb_has_index_s(
+int
+d_mongodb_has_index_s(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -326,7 +340,8 @@ int d_mongodb_has_index_s(
 // drop_index drops the index of the name, "_id_"
 // refused by the server; D_DB_IF_EXISTS succeeds where there is none, or no
 // collection
-int d_mongodb_create_index(
+int
+d_mongodb_create_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -336,7 +351,8 @@ int d_mongodb_create_index(
     unsigned           _flags
 ) D_NOTHROW;
 
-int d_mongodb_drop_index(
+int
+d_mongodb_drop_index(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -356,7 +372,8 @@ int d_mongodb_drop_index(
  * @return 0, the failure, or D_MONGODB_LAYER_NO_MEMORY.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_mongodb_list_indexes(
+int
+d_mongodb_list_indexes(
     struct dj_mongodb*      _db,
     const char*             _database,
     const char*             _collection,
@@ -376,7 +393,8 @@ int d_mongodb_list_indexes(
  * @return 0, the failure, or D_MONGODB_LAYER_NO_MEMORY.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_describe_indexes(
+int
+d_mongodb_describe_indexes(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,

@@ -29,14 +29,12 @@
 * path:      /inc/re_std/cpp/algorithm/all_of.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  COMPATIBILITY MACROS
-    --------------------
 1.  ALL_OF
     ------
 */
@@ -47,13 +45,6 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
-// RE_STD_CONSTEXPR_CPP14: constexpr from C++14 onward; empty on C++98/03/11.
-// Required by every loop-bodied algorithm in this module. Local
-// redefinition pending a global qualifier-macro-table entry.
 
 namespace re_std
 {

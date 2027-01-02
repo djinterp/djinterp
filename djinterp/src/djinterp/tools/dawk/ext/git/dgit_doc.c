@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/git/dgit_doc.h"  // corresponding header
 // std
@@ -1497,7 +1497,7 @@ d_internal_line_text_start(
 {
     const size_t start = _doc->records.lines[_line].start;
 
-    return ( (_line == 0u)       &&
+    return ( (_line == 0u) &&
              (_doc->records.bom) ) ? (start + 3u) : start;
 }
 
@@ -1809,7 +1809,7 @@ d_git_doc_remove_line(
                                                         _line),
                              _doc->records.lines[_line].next,
                              "",
-                             0u))                                      &&
+                             0u)) &&
                         ( (_doc->records.line_count == (count - 1u)) ||
                           (!d_internal_fail(_doc,
                                             "the line would not go "
@@ -1993,8 +1993,8 @@ d_git_doc_set_state(
         return d_internal_fail(_doc,
                                "not a name git allows an attribute");
     }
-    else if ( (_state == D_GIT_TEXT_VALUE)       &&
-              ( (!_value)                      ||
+    else if ( (_state == D_GIT_TEXT_VALUE) &&
+              ( (!_value) ||
                 (d_internal_has_blank(_value)) ) )
     {
         return d_internal_fail(_doc,
@@ -2109,7 +2109,7 @@ d_git_doc_remove_state(
     for (size_t at = d_internal_last_state(&_doc->records,
                                            _pattern,
                                            _name);
-         ( (kept)                  &&
+         ( (kept) &&
            (at != D_GIT_TEXT_NONE) );
          at = d_internal_last_state(&_doc->records,
                                     _pattern,
@@ -2394,7 +2394,7 @@ d_internal_header_text(
                                           subsection.text);
         (void)d_git_buffer_add_char(_out,
                                     '"');
-        _out->failed = ( (_out->failed)      ||
+        _out->failed = ( (_out->failed) ||
                          (subsection.failed) );
         d_git_buffer_free(&subsection);
     }
@@ -3415,7 +3415,7 @@ d_internal_unset(
          (d_internal_count_key(&_doc->records,
                                _key,
                                &last)
-              != ( ( (_all)        ||
+              != ( ( (_all) ||
                      (count == 1u) ) ? 0u : (count - 1u) )) )
     {
         return d_internal_fail(_doc,
@@ -3639,7 +3639,7 @@ d_internal_rename(
     // each header of the prefix, the last first
     for (size_t at = d_internal_last_section(&_doc->records,
                                              _from->prefix.text);
-         ( (kept)                  &&
+         ( (kept) &&
            (at != D_GIT_TEXT_NONE) );
          at = d_internal_last_section(&_doc->records,
                                       _from->prefix.text))
@@ -3836,7 +3836,7 @@ d_git_doc_remove_section(
     // each section of the name, the last first
     for (size_t at = d_internal_last_section(&_doc->records,
                                              name.prefix.text);
-         ( (kept)                  &&
+         ( (kept) &&
            (at != D_GIT_TEXT_NONE) );
          at = d_internal_last_section(&_doc->records,
                                       name.prefix.text))
@@ -3877,7 +3877,7 @@ d_git_doc_save(
     size_t                   _capacity
 )
 {
-    const char* const path = ( (_path)            &&
+    const char* const path = ( (_path) &&
                                (_path[0] != '\0') )
                              ? _path
                              : ( (_doc) ? _doc->path : NULL );

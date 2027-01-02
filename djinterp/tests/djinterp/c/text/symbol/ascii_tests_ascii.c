@@ -9,14 +9,14 @@
 * path:      /tests/djinterp/c/text/symbol/ascii_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./ascii_tests.h"  // corresponding header
 
 // std
 #include <ctype.h>  // the "C" locale's classes
 // djinterp
-#include "../../../../../inc/djinterp/c/text/symbol/ascii.h"        // d_ascii_char_is_numeric
+#include "../../../../../inc/djinterp/c/text/symbol/ascii.h"  // d_ascii_char_is_numeric
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_require
 
 

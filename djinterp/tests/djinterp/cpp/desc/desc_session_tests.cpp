@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -453,6 +453,48 @@ d_tests_desc_face_terms(
     return;
 }
 
+/*
+d_tests_desc_face_scratch
+  A session that only writes, through the face (DS188 A).
+  Tests the following:
+  - a term written 1500 times by a session that reads nothing, each the
+    same; clear_scratch gives back the rest, and a term read after it is
+    written
+*/
+static void
+d_tests_desc_face_scratch(
+    struct dj_test_suite* _suite
+)
+{
+    DSession session(english());
+    DTerm    push = session.term("(command (clause push (obj 5)))");
+    bool     each = true;
+
+    (void)d_test_suite_test(_suite,
+                            "a session that only writes lasts; "
+                            "clear_scratch gives back the rest");
+
+    // the term, written again and again with nothing read
+    for (unsigned i = 0u;
+         ( (each) &&
+           (i < 1500u) );
+         ++i)
+    {
+        each = (session.say(push) == "Push 5.");
+    }
+
+    D_TEST_CHECK(_suite,
+                 each);
+    D_TEST_CHECK(_suite,
+                 session.clear_scratch() == 0);
+    check_text(_suite,
+               "read after it",
+               session.say(session.term("(command (clause pop))")),
+               "Pop.");
+
+    return;
+}
+
 
 //==============================================================================
 // 3.  LEXICONS, STYLES AND ENGLISH
@@ -463,7 +505,8 @@ d_tests_desc_face_lexicons
   Lexicons, styles and English's words through the face.
   Tests the following:
   - lexicons load, find, merge and split back, by hash
-  - a verb's frames, one string each
+  - a verb's frames, one string each, the phrases it refuses, its to=, its
+    se= (DS170 A) and its obj= (DS168 A)
   - a style is its C struct, set in one expression
   - English numbers and articles as strings
 */
@@ -528,7 +571,7 @@ d_tests_desc_face_lexicons(
 
     (void)d_test_suite_test(_suite,
                             "a verb's frames, one string each, the phrases "
-                            "it refuses, and its to=");
+                            "it refuses, its to=, its se= and its obj=");
     {
         DLexicon verbs(english(),
                        "verbs");
@@ -537,6 +580,8 @@ d_tests_desc_face_lexicons(
                      verbs.load("verb call frame=\"obj? as?\" frame=obj\n"
                                 "verb wait frame=\"\" refuses=\"at during\"\n"
                                 "verb try frame=to? to=de\n"
+                                "verb remember se=yes\n"
+                                "verb allow frame=\"obj to?\" obj=to\n"
                                 "verb go\n") == 0);
         std::vector<std::string> call =
             verbs.find("call",
@@ -569,6 +614,21 @@ d_tests_desc_face_lexicons(
                                    D_DESC_CATEGORY_VERB).to() == "de") &&
                        (verbs.find("go",
                                    D_DESC_CATEGORY_VERB).to().empty()) ));
+        D_TEST_CHECK(_suite,
+                     ( (verbs.find("remember",
+                                   D_DESC_CATEGORY_VERB).se() ==
+                        D_DESC_SE_YES)                    &&
+                       (verbs.find("go",
+                                   D_DESC_CATEGORY_VERB).se() ==
+                        D_DESC_SE_NONE)                   &&
+                       (DEntry().se() == D_DESC_SE_NONE)  &&
+                       (verbs.find("allow",
+                                   D_DESC_CATEGORY_VERB).obj() ==
+                        D_DESC_OBJ_TO)                    &&
+                       (verbs.find("go",
+                                   D_DESC_CATEGORY_VERB).obj() ==
+                        D_DESC_OBJ_DIRECT)                &&
+                       (DEntry().obj() == D_DESC_OBJ_DIRECT) ));
     }
 
     (void)d_test_suite_test(_suite,
@@ -624,6 +684,11 @@ d_tests_desc_face_french
   - what it reads it writes back in French, its meaning English's
   - a style addresses with tu and asks inverted: "Empile 5.", "La pile
     est-elle vide ?" (DS123 B)
+  - an -ayer verb's form in its other spelling, other_form(), "paye" where
+    form() is "paie"; a style's other spelling, "Je paye 5." (DS173 A)
+  - an infinitive after a verb's past, asked inverted, read, and written
+    "Est-ce que vous avez essayé d'empiler 5 ?", "As-tu essayé d'empiler
+    5 ?" (DS169 A)
   - French numbers as strings, in either gender
 */
 static void
@@ -688,6 +753,86 @@ d_tests_desc_face_french(
     }
 
     (void)d_test_suite_test(_suite,
+                            "an infinitive after a verb's past, asked "
+                            "inverted, read and written (DS169 A)");
+    {
+        DStyle  inverted;
+        DReport tried = session.read("avez-vous essayé d'empiler 5 ?");
+
+        (void)inverted.address(DAddress::familiar)
+                      .asking(DAsking::inverted);
+        D_TEST_CHECK(_suite,
+                     tried.ok());
+        check_text(_suite,
+                   "avez-vous essayé d'empiler 5 ?",
+                   tried.reading().write(),
+                   "(question (clause try (subj (pronoun you)) (tense past) "
+                   "(to (clause push (obj 5)))))");
+        check_text(_suite,
+                   "avez-vous essayé d'empiler 5 ?",
+                   session.say(tried.reading()),
+                   "Est-ce que vous avez essayé d'empiler 5 ?");
+        check_text(_suite,
+                   "avez-vous essayé d'empiler 5 ?",
+                   session.say(tried.reading(),
+                               inverted),
+                   "As-tu essayé d'empiler 5 ?");
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "an -ayer verb's form in its other spelling; a "
+                            "style's other spelling (DS173 A)");
+    {
+        DLexicon verbs(french(),
+                       "verbs");
+        unsigned je = D_DESC_FORMS;
+
+        // je's form, by its name
+        for (const ::dj_desc_form_spec* f = french().forms;
+             ( (f != D_NULLPTR) &&
+               (f->category != 0u) );
+             ++f)
+        {
+            if ( (f->category == D_DESC_CATEGORY_VERB) &&
+                 (std::string(f->name) == "je") )
+            {
+                je = f->form;
+            }
+        }
+
+        D_TEST_CHECK(_suite,
+                     verbs.load("verb payer sense=pay\n"
+                                "verb empiler sense=push\n") == 0);
+        DEntry pay  = verbs.find("payer",
+                                 D_DESC_CATEGORY_VERB);
+        DEntry push = verbs.find("empiler",
+                                 D_DESC_CATEGORY_VERB);
+        D_TEST_CHECK(_suite,
+                     ( (pay.form(je) == "paie")        &&
+                       (pay.other_form(je) == "paye")  &&
+                       (push.form(je) == "empile")     &&
+                       (push.other_form(je).empty())   &&
+                       (DEntry().other_form(je).empty()) ));
+
+        DStyle  other;
+        DReport paid = session.read("je paie 5");
+
+        (void)other.spelling(DSpelling::other);
+        D_TEST_CHECK(_suite,
+                     ( (paid.ok()) &&
+                       (other.core().spelling == D_DESC_SPELLING_OTHER) ));
+        check_text(_suite,
+                   "je paie 5",
+                   session.say(paid.reading(),
+                               other),
+                   "Je paye 5.");
+        check_text(_suite,
+                   "je paie 5",
+                   session.say(paid.reading()),
+                   "Je paie 5.");
+    }
+
+    (void)d_test_suite_test(_suite,
                             "French numbers as strings, in either gender");
     D_TEST_CHECK(_suite,
                  ( (french_cardinal(21) == "vingt et un")     &&
@@ -714,6 +859,7 @@ d_tests_desc_face
   - d_tests_desc_face_ties
   - d_tests_desc_face_reader
   - d_tests_desc_face_terms
+  - d_tests_desc_face_scratch
   - d_tests_desc_face_lexicons
   - d_tests_desc_face_french
 */
@@ -734,6 +880,7 @@ d_tests_desc_face(
     d_tests_desc_face_ties(_suite);
     d_tests_desc_face_reader(_suite);
     d_tests_desc_face_terms(_suite);
+    d_tests_desc_face_scratch(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_lexicon.hpp, desc_style.hpp, "

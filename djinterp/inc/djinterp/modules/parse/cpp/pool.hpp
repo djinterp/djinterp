@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/pool.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_POOL_HPP
@@ -87,10 +87,10 @@ public:
     }
 
     DPool(
-        const DPool&
+        const DPool& _other
     ) = delete;
     DPool& operator=(
-        const DPool&
+        const DPool& _other
     ) = delete;
 
     // DPool
@@ -135,7 +135,7 @@ public:
     //   function: replaces this pool's storage with storage it allocates and
     // owns, which then grows on demand.  Returns false if refused.
     D_NODISCARD bool reserve(
-        re_std::uint32_t _byte_capacity = 0u,
+        re_std::uint32_t _byte_capacity  = 0u,
         re_std::uint32_t _entry_capacity = 0u
     ) noexcept
     {
@@ -233,6 +233,8 @@ public:
     void clear() noexcept
     {
         d_parse_pool_reset(this);
+
+        return;
     }
 
     // size
@@ -268,17 +270,17 @@ public:
     }
 
 private:
-    char               m_bytes[Bytes];
+    char                m_bytes[Bytes];
     dj_parse_pool_entry m_entries[Entries];
 };
 
 //   The claim this header makes is that its type costs nothing over the C one.
-static_assert(sizeof(DPool) == sizeof(dj_parse_pool),
-              "parse::pool must add no data member");
-static_assert(alignof(DPool) == alignof(dj_parse_pool),
-              "parse::pool must add no data member");
-static_assert(std::is_standard_layout<DPool>::value,
-              "parse::pool must remain standard-layout");
+D_STATIC_ASSERT(sizeof(DPool) == sizeof(dj_parse_pool),
+                "parse::pool must add no data member");
+D_STATIC_ASSERT(alignof(DPool) == alignof(dj_parse_pool),
+                "parse::pool must add no data member");
+D_STATIC_ASSERT(std::is_standard_layout<DPool>::value,
+                "parse::pool must remain standard-layout");
 
 NS_END  // parse
 NS_END  // djinterp

@@ -36,8 +36,8 @@
 *     DPtDirect       inherits DPassthroughMarker publicly (the ordinary case).
 *     DPtChild        a grandchild - inherits DPtDirect, so the marker is two
 *                     levels up; pins transitivity.
-*     DPtPrivate      inherits DPassthroughMarker PRIVATELY; pins that is_base_of
-*                     ignores access.
+*     DPtPrivate      inherits DPassthroughMarker PRIVATELY; pins that
+*                     is_base_of ignores access.
 *     DPtMulti        inherits the marker alongside an unrelated base; pins that
 *                     a mixed base list still counts.
 *     plain           inherits nothing; the negative control.
@@ -47,16 +47,16 @@
 *   BUILD PREREQUISITE: none.  passthrough.hpp compiles as shipped.
 *
 * CONTENTS
-*   I.    MARKER      (passthrough_tests_marker.cpp)
-*   II.   SEMANTICS   (passthrough_tests_semantics.cpp)
-*   III.  CONCEPT     (passthrough_tests_concept.cpp)
+*   1.  MARKER      (passthrough_tests_marker.cpp)
+*   2.  SEMANTICS   (passthrough_tests_semantics.cpp)
+*   3.  CONCEPT     (passthrough_tests_concept.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/passthrough_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PASSTHROUGH_TESTS_
@@ -64,21 +64,23 @@
 
 // std
 #include <cstdio>  // std::printf
-#include <string>
-#include <type_traits>
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/passthrough.hpp"                      // the header under test (normal)
-#endif
+#include "../../../../inc/djinterp/cpp/meta/passthrough.hpp"  // the header under test (normal)
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
-#endif
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -90,7 +92,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_PT_CHECK evaluation.  Prints the failing expression
 // and its location and hands the condition back.  Self-contained (<cstdio>).
 inline
-bool passthrough_check(
+bool
+passthrough_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -99,7 +102,10 @@ bool passthrough_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -123,9 +129,10 @@ bool passthrough_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   PASSTHROUGH FIXTURES                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PASSTHROUGH FIXTURES
+//==============================================================================
 
 // DPtDirect
 //   struct: the ordinary case - inherits DPassthroughMarker publicly.
@@ -173,9 +180,10 @@ struct DDerivesUnrelated
     : DUnrelatedBase
 {};
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   OVERLOAD-RESOLUTION PROBES (C++20)                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// OVERLOAD-RESOLUTION PROBES (C++20)
+//==============================================================================
 
 #if defined(__cpp_concepts)
 
@@ -184,7 +192,8 @@ struct DDerivesUnrelated
     // more constrained of the pair.
     template<Passthrough _Type>
     inline
-    const char* taken_by(
+    const char*
+    taken_by(
         const _Type&
     )
     {
@@ -195,7 +204,8 @@ struct DDerivesUnrelated
     //   function: the fallback, selected for everything else.
     template<typename _Type>
     inline
-    const char* taken_by(
+    const char*
+    taken_by(
         const _Type&
     )
     {
@@ -208,28 +218,57 @@ struct DDerivesUnrelated
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   MARKER   (passthrough_tests_marker.cpp)
-bool tests_marker_is_empty_and_inheritable();
-bool tests_marker_direct_inheritor_is_passthrough();
-bool tests_marker_non_inheritor_is_not_passthrough();
-bool tests_marker_fundamentals_and_void_are_not_passthrough();
-bool tests_marker_variable_companion_agrees();
+// 1.  MARKER   (passthrough_tests_marker.cpp)
+bool
+tests_marker_is_empty_and_inheritable();
 
-// II.  SEMANTICS   (passthrough_tests_semantics.cpp)
-bool tests_semantics_strip_cv_ref();
-bool tests_semantics_inheritance_is_transitive();
-bool tests_semantics_private_inheritance_still_counts();
-bool tests_semantics_multiple_inheritance_counts();
-bool tests_semantics_marker_is_its_own_base();
-bool tests_semantics_pointer_to_passthrough_is_not();
-bool tests_semantics_trait_shape_is_integral_constant();
+bool
+tests_marker_direct_inheritor_is_passthrough();
 
-// III. CONCEPT   (passthrough_tests_concept.cpp)
+bool
+tests_marker_non_inheritor_is_not_passthrough();
+
+bool
+tests_marker_fundamentals_and_void_are_not_passthrough();
+
+bool
+tests_marker_variable_companion_agrees();
+
+// 2.  SEMANTICS   (passthrough_tests_semantics.cpp)
+bool
+tests_semantics_strip_cv_ref();
+
+bool
+tests_semantics_inheritance_is_transitive();
+
+bool
+tests_semantics_private_inheritance_still_counts();
+
+bool
+tests_semantics_multiple_inheritance_counts();
+
+bool
+tests_semantics_marker_is_its_own_base();
+
+bool
+tests_semantics_pointer_to_passthrough_is_not();
+
+bool
+tests_semantics_trait_shape_is_integral_constant();
+
+// 3.  CONCEPT   (passthrough_tests_concept.cpp)
 #if defined(__cpp_concepts)
-bool tests_concept_accepts_passthroughs();
-bool tests_concept_rejects_non_passthroughs();
-bool tests_concept_agrees_with_trait();
-bool tests_concept_constrains_overload_resolution();
+bool
+tests_concept_accepts_passthroughs();
+
+bool
+tests_concept_rejects_non_passthroughs();
+
+bool
+tests_concept_agrees_with_trait();
+
+bool
+tests_concept_constrains_overload_resolution();
 #endif
 
 // - (part 3) the spec provider - spec mode only ----------------------------
@@ -239,7 +278,8 @@ bool tests_concept_constrains_overload_resolution();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::DModuleSpec passthrough_spec()
+dt::DModuleSpec
+passthrough_spec()
 {
     return dt::DModuleSpec{
         "passthrough",

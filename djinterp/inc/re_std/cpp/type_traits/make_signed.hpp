@@ -6,8 +6,9 @@
 * [meta.trans.sign]:
 *   - if Type is a signed integer, Type is yielded;
 *   - if Type is an unsigned integer, the corresponding signed type;
-*   - if Type is char or bool, the corresponding signed integer type
-*     of the same size;
+*   - if Type is an enumeration, char, wchar_t, char8_t, char16_t or
+*     char32_t, the signed integer type of the same size, the one of
+*     smallest rank;
 *   - cv-qualifiers on the input are preserved on the output.
 *
 *     make_signed<unsigned int>::type     -> int
@@ -18,15 +19,10 @@
 *
 *   PORTABILITY:
 *   Implementation maps the standard unsigned integers to their signed
-* counterparts via internal explicit specializations. Floating-point
-* types and bool are not handled (per the standard, applying make_signed
-* to them is ill-formed; this implementation simply provides no `type`
-* member in those cases, causing a substitution failure suitable for
-* SFINAE).
-*   Enumeration types are not handled here. The standard requires
-* yielding the underlying integer type's signed counterpart; that path
-* depends on the `__underlying_type` intrinsic (see underlying_type.hpp)
-* and is left to a future refinement.
+* counterparts via internal explicit specializations, and __int128's where
+* the compiler has it. Floating-point types and bool are not handled: per the
+* standard, applying make_signed to them is ill-formed, and here it has no
+* `type` to give.
 *
 * HOW TO USE
 * ----------
@@ -47,7 +43,7 @@
 * path:      /inc/re_std/cpp/type_traits/make_signed.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -63,7 +59,8 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_MAKE_SIGNED_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"        // RE_STD_* configuration
+#include "./integers_by_size.hpp"  // internal::signed_by_size
 
 
 namespace re_std
@@ -78,10 +75,13 @@ namespace internal
 {
 
     // make_signed_unqualified
-    //   trait: maps the unqualified integral type. No primary template
-    // body, so non-integrals trigger SFINAE.
+    //   trait: maps the unqualified integral type. An enumeration and a
+    // character type go by their size; for what has no counterpart there is no
+    // type.
     template<typename Type>
-    struct make_signed_unqualified;
+    struct make_signed_unqualified
+        : signed_by_size<Type, goes_by_size<Type>::value>
+    {};
 
     // make_signed_unqualified<signed char>
     //   trait: signed char is signed already; it maps to itself.
@@ -196,6 +196,28 @@ namespace internal
         typedef signed char type;
     };
 
+    #if defined(__SIZEOF_INT128__)
+        // make_signed_unqualified<int128>
+        //   trait: maps the compiler's signed integer of 128 bits.
+        template<>
+        struct make_signed_unqualified<int128>
+        {
+            // type
+            //   type: int128.
+            typedef int128 type;
+        };
+
+        // make_signed_unqualified<uint128>
+        //   trait: maps the compiler's unsigned integer of 128 bits.
+        template<>
+        struct make_signed_unqualified<uint128>
+        {
+            // type
+            //   type: int128.
+            typedef int128 type;
+        };
+    #endif
+
 }  // internal
 
 // make_signed
@@ -229,7 +251,8 @@ struct make_signed<volatile Type>
 {
     // type
     //   type: the signed counterpart of Type, volatile.
-    typedef volatile typename internal::make_signed_unqualified<Type>::type type;
+    typedef volatile
+        typename internal::make_signed_unqualified<Type>::type type;
 };
 
 // make_signed<const volatile Type>

@@ -4,25 +4,31 @@
 * Text source: the text, whether the source owns it, and the offset where each
 * line starts, found in one pass when the source is made.
 *   A line is found from an offset by binary search over those starts.
-*   Files are opened and closed through c/filesys's streams (d_file_open_stream,
-* d_file_close_stream), which share a file as fopen does on every platform,
-* MSVC's included, and report a failed close.
+*   Whole files are c/filesys's: d_file_read_all reads one, and
+* d_file_write_all_with replaces one in one step and waits for the device. ISO C
+* can do neither of those two, so where it is all there is, a part file is
+* renamed over the target here.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/text_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_source.h"  // corresponding header
 // std
-#include <stdio.h>   // FILE, fread, fwrite, ferror, rename, remove, snprintf
-#include <stdlib.h>  // malloc, realloc, free
+#include <stdio.h>   // snprintf
+#include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, memchr, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
-#include "../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
+#include "../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all, d_file_write_all_with
+#include "../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename,
+                                                          // d_file_unlink
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_FREE, D_FILE_BACKEND_IS_STDC
+#include "../../../../inc/djinterp/env/c/env_errno.h"  // errno, ENOMEM,
+                                                       // ENAMETOOLONG
 
 
 // dj_text_source
@@ -414,9 +420,10 @@ d_text_source_locate(
 
 /*
 d_text_read
-  Reads in doubling chunks rather than asking the file's size, so that a
-file whose size cannot be told - a pipe - still reads. A read error is a
-failure, not an end.
+  c/filesys reads the file, whole, into a block of its own allocator's, which
+a build may choose, as it may choose to leave the terminator off. The caller
+frees the text with free and may read it as a string, so it is given a block of
+malloc's: the text's length exactly, and the terminator.
 */
 char*
 d_text_read(
@@ -424,86 +431,47 @@ d_text_read(
     size_t*     _out_length
 )
 {
-    size_t capacity = 4096u;
-    size_t used     = 0u;
+    size_t length = 0u;
 
     if (_out_length)
     {
         *_out_length = 0u;
     }
 
-    FILE* handle = (_path) ? d_file_open_stream(_path,
-                                                "rb") : NULL;
+    char* const whole = (_path) ? (char*)d_file_read_all(_path,
+                                                         &length)
+                                : NULL;
 
-    // a file that cannot be opened has no text
-    if (!handle)
+    // a file that cannot be opened, or read through, has no text
+    if (!whole)
     {
         return NULL;
     }
 
-    char* text = (char*)malloc(capacity + 1u);
-
-    while (text)
+    char*  text = NULL;
+    size_t bytes;  // filled before it is read
+    if (!d_ckd_add(&bytes,
+                   length,
+                   1u))
     {
-        used += fread(&text[used],
-                      1u,
-                      capacity - used,
-                      handle);
-
-        // a short read is the end of the file, or an error
-        if (used < capacity)
-        {
-            if (ferror(handle))
-            {
-                free(text);
-                text = NULL;
-            }
-
-            break;
-        }
-
-        size_t grown;  // filled before it is read
-        size_t bytes;  // filled before it is read
-        if ( (d_ckd_mul(&grown,
-                        capacity,
-                        2u)) ||
-             (d_ckd_add(&bytes,
-                        grown,
-                        1u)) )
-        {
-            free(text);
-            text = NULL;
-
-            break;
-        }
-
-        char* larger = (char*)realloc(text,
-                                      bytes);
-
-        if (!larger)
-        {
-            free(text);
-            text = NULL;
-
-            break;
-        }
-
-        text     = larger;
-        capacity = grown;
+        text = (char*)malloc(bytes);
     }
-
-    (void)d_file_close_stream(handle);
 
     // the text is terminated, so a part of it can be given as a string
     if (text)
     {
-        text[used] = '\0';
+        memcpy(text,
+               whole,
+               length);
+        text[length] = '\0';
 
         if (_out_length)
         {
-            *_out_length = used;
+            *_out_length = length;
         }
     }
+
+    D_CFG_FILE_FREE(whole);
 
     return text;
 }
@@ -538,54 +506,208 @@ d_internal_text_problem(
     return;
 }
 
+#if D_FILE_BACKEND_IS_STDC
+
 /**
- * @brief Writes text to a file, whole: opened, written and closed.
+ * @brief Writes a text to a part file, and renames that over its target.
  *
- * @param[in] _path    the file's path; made or emptied.
- * @param[in] _text    the text; may be NULL when _length is 0.
- * @param[in] _length  its length in bytes.
- * @return true when every byte was written and the file closed, else false.
+ * @param[in]  _part      the part file's path.
+ * @param[in]  _path      the target's path.
+ * @param[in]  _text      the text; may be NULL when _length is 0.
+ * @param[in]  _length    its length in bytes.
+ * @param[out] _problem   receives why it failed; may be NULL.
+ * @param[in]  _capacity  _problem's size.
+ * @return true when the target holds the text, else false.
  *
- * A stream that fails to close has not written what it held, so the close
- * is part of the answer.
+ * ISO C leaves open whether a rename replaces a file. Where it does not, the
+ * old text is removed to let the new one through. The part file goes when the
+ * target still holds its old text; once that is removed, the part file is the
+ * only copy of either, and is left where it is.
  */
 static
 bool
-d_internal_text_write_file(
+d_internal_text_promote(
+    const char* _part,
     const char* _path,
     const char* _text,
-    size_t      _length
+    size_t      _length,
+    char*       _problem,
+    size_t      _capacity
 )
 {
-    FILE* const out = d_file_open_stream(_path,
-                                         "wb");
-    bool        ok  = (out != NULL);
-
-    if ( (ok) &&
-         (_length > 0u) )
+    // the new file replaces the old only once it is whole
+    if (d_file_write_all_with(_part,
+                              _text,
+                              _length,
+                              D_FILE_WRITE_IN_PLACE |
+                                  D_FILE_WRITE_NO_SYNC) != 0)
     {
-        ok = (fwrite(_text,
-                     1u,
-                     _length,
-                     out) == _length);
+        (void)d_file_unlink(_part);
+        d_internal_text_problem(_problem,
+                                _capacity,
+                                "cannot write",
+                                _part);
+
+        return false;
     }
 
-    // a stream that fails to close has not written what it held
-    if ( (out) &&
-         (d_file_close_stream(out) != 0) )
+    // a rename that replaces is all there is to do
+    if (d_file_rename(_part,
+                      _path,
+                      1) == 0)
     {
-        ok = false;
+        return true;
     }
 
-    return ok;
+    if (d_file_unlink(_path) != 0)
+    {
+        (void)d_file_unlink(_part);
+        d_internal_text_problem(_problem,
+                                _capacity,
+                                "cannot replace",
+                                _path);
+
+        return false;
+    }
+
+    if (d_file_rename(_part,
+                      _path,
+                      1) != 0)
+    {
+        d_internal_text_problem(_problem,
+                                _capacity,
+                                "old text removed; new text left in",
+                                _part);
+
+        return false;
+    }
+
+    return true;
 }
+
+/**
+ * @brief Replaces a file's text by way of `<path>.part`
+ *        (d_internal_text_promote).
+ *
+ * @param[in]  _path      the file's path.
+ * @param[in]  _text      the text; may be NULL when _length is 0.
+ * @param[in]  _length    its length in bytes.
+ * @param[out] _problem   receives why it failed; may be NULL.
+ * @param[in]  _capacity  _problem's size.
+ * @return true when the file holds the text, else false.
+ */
+static
+bool
+d_internal_text_replace(
+    const char* _path,
+    const char* _text,
+    size_t      _length,
+    char*       _problem,
+    size_t      _capacity
+)
+{
+    size_t span;  // filled before it is read
+    if (d_ckd_add(&span,
+                  strlen(_path),
+                  sizeof(".part")))
+    {
+        d_internal_text_problem(_problem,
+                                _capacity,
+                                "path too long",
+                                _path);
+
+        return false;
+    }
+
+    char* const part = (char*)malloc(span);
+
+    // the part file's name needs room of its own
+    if (!part)
+    {
+        d_internal_text_problem(_problem,
+                                _capacity,
+                                "out of memory",
+                                _path);
+
+        return false;
+    }
+
+    (void)snprintf(part,
+                   span,
+                   "%s.part",
+                   _path);
+
+    const bool written = d_internal_text_promote(part,
+                                                 _path,
+                                                 _text,
+                                                 _length,
+                                                 _problem,
+                                                 _capacity);
+
+    free(part);
+
+    return written;
+}
+
+#else
+
+/**
+ * @brief Replaces a file's text in one step, and waits for the device.
+ *
+ * @param[in]  _path      the file's path.
+ * @param[in]  _text      the text; may be NULL when _length is 0.
+ * @param[in]  _length    its length in bytes.
+ * @param[out] _problem   receives why it failed; may be NULL.
+ * @param[in]  _capacity  _problem's size.
+ * @return true when the file holds the text, else false.
+ *
+ * What the build chose for d_file_write_all is not asked: the call says that
+ * the file is replaced and that its bytes are on the device.
+ */
+static
+bool
+d_internal_text_replace(
+    const char* _path,
+    const char* _text,
+    size_t      _length,
+    char*       _problem,
+    size_t      _capacity
+)
+{
+    if (d_file_write_all_with(_path,
+                              _text,
+                              _length,
+                              D_FILE_WRITE_ATOMIC | D_FILE_WRITE_SYNC) == 0)
+    {
+        return true;
+    }
+
+    const char* what = "cannot write";
+
+    // the two reasons that are not the file's
+    if (errno == ENOMEM)
+    {
+        what = "out of memory";
+    }
+    else if (errno == ENAMETOOLONG)
+    {
+        what = "path too long";
+    }
+
+    d_internal_text_problem(_problem,
+                            _capacity,
+                            what,
+                            _path);
+
+    return false;
+}
+
+#endif  // D_FILE_BACKEND_IS_STDC
 
 /*
 d_text_write
-  Writes the text beside its target, then renames it into place. The part
-file is removed when the target still holds its old text; where the old text
-had been removed to let the rename through, the part file is the only copy
-of either, and is left where it is.
+  The old text is replaced and never rewritten (d_internal_text_replace), so
+that no reader and no crash sees a part of either.
 */
 bool
 d_text_write(
@@ -609,80 +731,9 @@ d_text_write(
         return false;
     }
 
-    size_t span;  // filled before it is read
-    if (d_ckd_add(&span,
-                  strlen(_path),
-                  sizeof(".part")))
-    {
-        d_internal_text_problem(_problem,
-                                _capacity,
-                                "path too long",
-                                _path);
-
-        return false;
-    }
-
-    char* part = (char*)malloc(span);
-
-    // the temporary's name needs room of its own
-    if (!part)
-    {
-        d_internal_text_problem(_problem,
-                                _capacity,
-                                "out of memory",
-                                _path);
-
-        return false;
-    }
-
-    (void)snprintf(part,
-                   span,
-                   "%s.part",
-                   _path);
-    if (!d_internal_text_write_file(part,
-                                    _text,
-                                    _length))
-    {
-        (void)remove(part);
-        d_internal_text_problem(_problem,
-                                _capacity,
-                                "cannot write",
-                                part);
-        free(part);
-
-        return false;
-    }
-
-    // the new file replaces the old only once it is whole
-    if (rename(part,
-               _path) != 0)
-    {
-        if (remove(_path) != 0)
-        {
-            (void)remove(part);
-            d_internal_text_problem(_problem,
-                                    _capacity,
-                                    "cannot replace",
-                                    _path);
-            free(part);
-
-            return false;
-        }
-
-        if (rename(part,
-                   _path) != 0)
-        {
-            d_internal_text_problem(_problem,
-                                    _capacity,
-                                    "old text removed; new text left in",
-                                    part);
-            free(part);
-
-            return false;
-        }
-    }
-
-    free(part);
-
-    return true;
+    return d_internal_text_replace(_path,
+                                   _text,
+                                   _length,
+                                   _problem,
+                                   _capacity);
 }

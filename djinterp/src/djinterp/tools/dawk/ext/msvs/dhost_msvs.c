@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dhost_msvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_msvs.h"  // corresponding header
 // std
@@ -23,10 +23,10 @@
 #include <string.h>  // memcpy, memset, strcmp, strlen, strpbrk
 // djinterp
 #include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names
-#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"                   // dj_awk_host_function
-#include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"          // d_msvs_guid
-#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"                  // d_awk_value_text
-#include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"      // dj_host_sln
+#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
+#include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // d_msvs_guid
+#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"  // d_awk_value_text
+#include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h"  // dj_host_sln
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dhost_vcxproj.h"  // dj_host_vcxproj
 
 
@@ -135,14 +135,14 @@ d_internal_match(
                  (at[2] != ']')  &&
                  (at[2] != '\0') )
             {
-                matched = ( (matched)             ||
+                matched = ( (matched) ||
                             ( (*_name >= at[0]) &&
                               (*_name <= at[2]) ) );
                 at     += 3;
             }
             else
             {
-                matched = ( (matched)       ||
+                matched = ( (matched) ||
                             (*_name == *at) );
                 at++;
             }
@@ -163,8 +163,8 @@ d_internal_match(
                                    _name + 1)) );
     }
 
-    return ( ( (*_pattern == '?')    ||
-               (*_pattern == *_name) )     &&
+    return ( ( (*_pattern == '?') ||
+               (*_pattern == *_name) ) &&
              (d_internal_match(_pattern + 1,
                                _name + 1)) );
 }
@@ -243,7 +243,7 @@ d_internal_join(
 )
 {
     const size_t directory = strlen(_directory);
-    const bool   between   = ( (directory > 0u)                    &&
+    const bool   between   = ( (directory > 0u) &&
                                (_directory[directory - 1u] != '/') );
     char* const  path      = malloc(directory + _name_length + 2u);
 
@@ -333,7 +333,7 @@ d_internal_glob(
     for (size_t at = 0; at < count; ++at)
     {
         // a hidden name is matched only by a part that begins with `.`
-        if ( (wild)                   &&
+        if ( (wild) &&
              ( (!d_internal_match(part,
                                   names[at])) ||
                ( (names[at][0] == '.') &&

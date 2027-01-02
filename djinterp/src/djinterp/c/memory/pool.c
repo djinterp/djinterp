@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/memory/pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/pool.h"  // corresponding header
@@ -853,7 +853,7 @@ d_pool_config_default(
     dj_mem_size _slot_align
 )
 {
-    struct dj_pool_config config;  // filled field by field below
+    struct dj_pool_config config;  // filled before it is read
 
     config.slot_size       = _slot_size;
     config.slot_align      = _slot_align;
@@ -1632,7 +1632,7 @@ build it alike.
 struct dj_pool_handle
 d_pool_handle_null(void)
 {
-    struct dj_pool_handle handle;
+    struct dj_pool_handle handle;  // filled before it is read
 
     handle.index      = D_POOL_INDEX_NONE;
     handle.generation = 0;
@@ -1982,7 +1982,7 @@ d_pool_first(
     const struct dj_pool* _pool
 )
 {
-    struct dj_pool_cursor cursor;  // filled field by field below
+    struct dj_pool_cursor cursor;  // filled before it is read
 
     cursor.block  = NULL;
     cursor.index  = 0;
@@ -2323,16 +2323,17 @@ d_pool_owns(
 
 #endif  // D_INTERNAL_POOL_OWNS
 
-///////////////////////////////////////////////////////////////////////////////
-///                  XI.   THE ABSTRACT MACHINE (OPT-IN)                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 11. THE ABSTRACT MACHINE (OPT-IN)
+//==============================================================================
 
 #if (D_INTERNAL_POOL_MACHINE == 1)
 
-// d_internal_pool_readings
+// dj_internal_pool_readings
 //   constant: the readings this build can make, by name, with their values;
 // with neither check built, "none", which is the only reading there is.
-static const struct dj_option_env_name d_internal_pool_readings[] =
+static const struct dj_option_env_name dj_internal_pool_readings[] =
 {
 #   if (D_INTERNAL_MEM_REDZONE == 1) && (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
     { "bands_first",     (int64_t)D_POOL_DOUBLE_RELEASE_BANDS_FIRST },
@@ -2392,9 +2393,9 @@ dj_internal_pool_env_vars[D_POOL_ENV_VAR_COUNT] =
 {
     D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_CHOICE,
                               "double_release",
-                              d_internal_pool_readings,
-                              sizeof(d_internal_pool_readings) /
-                                  sizeof(d_internal_pool_readings[0]),
+                              dj_internal_pool_readings,
+                              sizeof(dj_internal_pool_readings) /
+                                  sizeof(dj_internal_pool_readings[0]),
                               D_INTERNAL_POOL_UNBUILT,
                               D_INTERNAL_POOL_UNBUILT_COUNT,
                               NULL,

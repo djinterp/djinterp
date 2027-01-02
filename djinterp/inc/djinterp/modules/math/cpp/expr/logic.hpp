@@ -28,7 +28,8 @@
 * holds. A condition that is an error, or no boolean, as a value, or a NaN
 * in a type, gives its error, a domain error or a NaN, there; where no
 * branch holds, piecewise is a domain error as a value and a NaN in a type,
-* its arguments outside its domain.
+* its arguments outside its domain. A fold, and a compiled term, compute no
+* branch but the one taken (evaluate.hpp), and call no evaluator of these.
 *   ONE HEADER FOR THEM. Until chunk 48 this was section 4 of function.hpp,
 * with the tables and the arithmetic (S401).
 *   STEPS. Step 16 (2d) gave the relations' and logic's arithmetic, and
@@ -47,15 +48,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) it is the language's own source's alone, and empty for a program.
+* It compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/logic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -80,18 +82,19 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_LOGIC_HPP 1
 
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
+#include "../../../../cpp/djinterp.hpp"      // framework root
+#include "../../config/cpp/expr/cfg_expr.h"  // D_INTERNAL_MATH_EXPR_DEFINED
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 // std
 #include <cstddef>  // std::size_t
 // djinterp
 #include "../math_common.hpp"     // NS_MATH
 #include "../value.hpp"           // value
-#include "./arithmetic.hpp"       // expr_nan_of, expr_is_nan_of
+#include "./arithmetic.hpp"       // a complex number's expr_nan_of
 #include "./complex_kind.hpp"     // expr_is_complex
-#include "./expr_common.hpp"      // expr_context
+#include "./expr_common.hpp"      // expr_context, expr_nan_of
 #include "./matrix_kind.hpp"      // expr_is_matrix
 #include "./operator.hpp"         // expr_op_kind
 #include "./quaternion_kind.hpp"  // expr_is_quaternion
@@ -565,7 +568,7 @@ NS_END  // internal
 NS_END  // math
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // C++11, where the language is defined
 
 
 #endif  // DJINTERP_MATH_EXPR_LOGIC_HPP

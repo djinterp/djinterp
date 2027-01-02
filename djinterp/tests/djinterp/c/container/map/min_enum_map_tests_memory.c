@@ -9,12 +9,20 @@
 * path:      /tests/djinterp/c/container/map/min_enum_map_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <limits.h>  // INT_MIN, INT_MAX
+#include <stdlib.h>  // free
+#include <string.h>  // strcmp
 // djinterp
 #include "./min_enum_map_tests.h"  // d_tests_min_enum_map_clear
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/map/enum_map_entry.h"  // dj_enum_map_entry
+#include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // d_min_enum_map_clear
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // intptr_t
 
 
 //==============================================================================
@@ -333,10 +341,10 @@ d_tests_min_enum_map_merge(
                                                      src,
                                                      false));
         bool count_ok = (dest->count == 2);
-        bool has_both = d_container_yes(d_min_enum_map_contains(dest,
-                                                                1)) &&
-                       d_container_yes(d_min_enum_map_contains(dest,
-                                                               2));
+        bool has_both = ( (d_container_yes(d_min_enum_map_contains(dest,
+                                                                   1))) &&
+                          (d_container_yes(d_min_enum_map_contains(dest,
+                                                                   2))) );
         test_no_overlap = ( (result)    &&
                             (count_ok)  &&
                             (has_both) );
@@ -435,10 +443,10 @@ d_tests_min_enum_map_merge(
              (dest->entries)  &&
              (dest->count == 4) )
         {
-            test_sorted_after_merge = (dest->entries[0].key == 10)  &&
-                                      (dest->entries[1].key == 20)  &&
-                                      (dest->entries[2].key == 30)  &&
-                                      (dest->entries[3].key == 40);
+            test_sorted_after_merge = ( (dest->entries[0].key == 10)  &&
+                                        (dest->entries[1].key == 20)  &&
+                                        (dest->entries[2].key == 30)  &&
+                                        (dest->entries[3].key == 40) );
         }
     }
     else
@@ -867,13 +875,13 @@ d_tests_min_enum_map_edge_cases(
                            0,
                            val);
 
-        test_extreme_keys = ( (d_min_enum_map_count(map) == 3)               &&
-                              (d_container_yes(d_min_enum_map_contains(map,
-                                                                       INT_MIN +
-                                                                       1)))  &&
-                              (d_container_yes(d_min_enum_map_contains(
-                                                   map,
-                                                   INT_MAX))) );
+        test_extreme_keys =
+            ( (d_min_enum_map_count(map) == 3)               &&
+              (d_container_yes(d_min_enum_map_contains(map,
+                                                       INT_MIN +
+                                                       1)))  &&
+              (d_container_yes(d_min_enum_map_contains(map,
+                                                       INT_MAX))) );
     }
     else
     {

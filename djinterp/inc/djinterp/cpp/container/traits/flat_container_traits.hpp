@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/traits/flat_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -65,10 +65,8 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::integral_constant
 // djinterp
 #include "../../djinterp.hpp"                   // framework root
-#include "../../meta/trait_detect.hpp"          // D_TYPE_TRAIT_* detection
-                                                // macros
-#include "../../meta/flat.hpp"                  // DFlat tag (structure_category
-                                                // opt-in)
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
+#include "../../meta/flat.hpp"  // DFlat tag (structure_category opt-in)
 #include "./hierarchical_container_traits.hpp"  // is_container_shape,
                                                 // is_hierarchical_container,
                                                 // container_depth,
@@ -91,8 +89,8 @@ NS_DJINTERP
 template<typename Type>
 struct is_flat_container
     : std::integral_constant<bool,
-            is_container_shape<clean_t<Type>>::value
-         && !is_hierarchical_container<clean_t<Type>>::value>
+            ( is_container_shape<clean_t<Type>>::value &&
+              !is_hierarchical_container<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_flat_container)
@@ -106,8 +104,8 @@ D_TYPE_TRAIT_VALUE_BOOL(is_flat_container)
 template<typename Type>
 struct is_strictly_flat_container
     : std::integral_constant<bool,
-            is_flat_container<clean_t<Type>>::value
-         && (container_depth<clean_t<Type>>::value == 1)>
+            ( is_flat_container<clean_t<Type>>::value &&
+              (container_depth<clean_t<Type>>::value == 1) )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_strictly_flat_container)

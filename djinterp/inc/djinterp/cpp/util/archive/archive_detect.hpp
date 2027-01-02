@@ -39,7 +39,7 @@
 * ----------
 *   Ask what framing a blob carries, or what its ZIP directory claims:
 *
-*     format_id f;
+*     DFormatId f;
 *
 *     if (detect_format(blob, &f))
 *     {
@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive_detect.hpp
 * link(s):   archive_common.c, archive_detect.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -367,7 +367,6 @@ zip_local_methods(
 )
 {
     std::size_t count = 0;
-    bool        whole = false;
 
     // count, then fill: the C probe keeps at most what it is given room for
     (void)d_archive_zip_local_methods(_blob.data(),
@@ -377,11 +376,12 @@ zip_local_methods(
                                       &count);
     _out.assign(count,
                 0u);
-    whole = d_archive_zip_local_methods(_blob.data(),
-                                        _blob.size(),
-                                        _out.empty() ? NULL : &_out[0],
-                                        _out.size(),
-                                        &count);
+    const bool whole =
+        d_archive_zip_local_methods(_blob.data(),
+                                    _blob.size(),
+                                    _out.empty() ? NULL : &_out[0],
+                                    _out.size(),
+                                    &count);
     _out.resize(count);
 
     return whole;

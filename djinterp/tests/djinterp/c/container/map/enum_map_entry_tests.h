@@ -10,15 +10,29 @@
 * path:      /tests/djinterp/c/container/map/enum_map_entry_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TEST ENUMERATIONS
+    -----------------
+2.  ENTRY CREATION MACRO TESTS
+    --------------------------
+3.  ENTRY COMPARISON MACRO TESTS
+    ----------------------------
+4.  SENTINEL MARKER TESTS
+    ---------------------
+5.  MASTER TEST RUNNER
+    ------------------
+*/
 
 #ifndef DJINTERP_ENUM_MAP_ENTRY_TESTS_STANDALONE_
 #define DJINTERP_ENUM_MAP_ENTRY_TESTS_STANDALONE_ 1
 
 // djinterp
-#include "../../../../../inc/djinterp/c/container/map/enum_map_entry.h"  // dj_enum_map_entry (the suite's)
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"       // DTest's C face
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 //==============================================================================

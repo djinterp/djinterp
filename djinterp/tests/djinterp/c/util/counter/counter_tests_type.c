@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_type.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -20,7 +20,7 @@
 #include <string.h>  // memset
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
-#include "../../../../../inc/djinterp/c/util/counter/counter.h"     // d_internal_counter_bits
+#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // d_internal_counter_bits
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT8_MIN
 

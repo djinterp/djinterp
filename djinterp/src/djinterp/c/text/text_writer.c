@@ -9,13 +9,14 @@
 * path:      /src/djinterp/c/text/text_writer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.29
 *******************************************************************************/
-#include "../../../../inc/djinterp/c/text/text_writer.h"  // its header
+#include "../../../../inc/djinterp/c/text/text_writer.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memcpy, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/text/float_text.h"  // its writers
+#include "./xml_internal.h"  // d_internal_xml_letter
 
 
 //==============================================================================
@@ -250,11 +251,12 @@ d_text_writer_put_spelled(
 }
 
 /**
- * @brief How a byte is spelled in XML.
+ * @brief How a letter is spelled in XML: as in an attribute, since nothing here
+ *        says that the text is no attribute's.
  *
- * @param[in]  _at     the byte.
+ * @param[in]  _at     its first byte.
  * @param[in]  _left   how many there are.
- * @param[out] _taken  untouched: it is always one.
+ * @param[out] _taken  receives how many of them it is.
  * @return its spelling, or NULL where it is its own.
  */
 static
@@ -265,8 +267,7 @@ d_internal_text_writer_xml(
     size_t*     _taken
 )
 {
-    (void)_left;
-    (void)_taken;
+    *_taken = 1u;
 
     switch (*_at)
     {
@@ -283,13 +284,17 @@ d_internal_text_writer_xml(
             return "&quot;";
 
         default:
-            return NULL;
+            return d_internal_xml_letter(_at,
+                                         _left,
+                                         true,
+                                         _taken);
     }
 }
 
 /*
 d_text_writer_put_xml
-  Four characters by their names.
+  Four characters by their names, three by their numbers, and U+FFFD for what
+XML cannot hold.
 */
 void
 d_text_writer_put_xml(

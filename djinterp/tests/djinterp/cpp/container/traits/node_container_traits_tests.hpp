@@ -24,35 +24,28 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests.hpp
-*                                              node_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Shape fixtures          (the realistic node container silhouettes)
-      ------------------------------------------------------------------
-
-III.  Entry marker isolators  (one entry signal each, and the near-misses)
-      --------------------------------------------------------------------
-
-IV.   Method shape probes     (what counts as "has a method")
-      -------------------------------------------------------
-
-V.    Ownership fixtures      (policies, entry_owns spellings)
-      --------------------------------------------------------
-
-VI.   Shape precedence probes (types that answer to several shapes at once)
-      ---------------------------------------------------------------------
-
-VII.  Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Shape fixtures          (the realistic node container silhouettes)
+    --------------
+3.  Entry marker isolators  (one entry signal each, and the near-misses)
+    ----------------------
+4.  Method shape probes     (what counts as "has a method")
+    -------------------
+5.  Ownership fixtures      (policies, entry_owns spellings)
+    ------------------
+6.  Shape precedence probes (types that answer to several shapes at once)
+    -----------------------
+7.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_NODE_CONTAINER_TRAITS_
@@ -60,21 +53,24 @@ VII.  Test declarations
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <type_traits>
+#include <cstdio>   // std::printf
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/node_container_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -85,20 +81,24 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // nc_check_failed
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = nc_check_failed(...)` on the failing path only.
 inline
-bool nc_check_failed(
+bool
+nc_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -124,7 +124,7 @@ bool nc_check_failed(
 //   macro: compile-time assertion, for properties a run-time read cannot
 // witness - constant-expression usability and type identity.
 #define D_NC_STATIC_CHECK(...)                                                \
-    static_assert((__VA_ARGS__), #__VA_ARGS__)
+    D_STATIC_ASSERT((__VA_ARGS__), #__VA_ARGS__)
 
 //   THE THREE CV/REF CONTRACTS
 //     The header under test does not answer cv- and reference-qualified types
@@ -195,7 +195,8 @@ bool nc_check_failed(
 // which count each fixture is expected to produce.
 template<typename _Type>
 inline
-int nc_shape_predicate_count()
+int
+nc_shape_predicate_count()
 {
     return ( ( is_tree_shaped_container<_Type>::value    ? 1 : 0 )
            + ( is_list_shaped_container<_Type>::value    ? 1 : 0 )
@@ -204,7 +205,7 @@ int nc_shape_predicate_count()
 }
 
 // ===========================================================================
-// II.  SHAPE FIXTURES
+// 2.  SHAPE FIXTURES
 // ===========================================================================
 //   The realistic silhouettes: what a tree, a list, a graph and the bare
 // DNodeContainer base actually expose.  These mirror the production types
@@ -231,9 +232,13 @@ struct DNctTree
     static constexpr bool entry_owns = true;
 
     const DNctNode* root() const;
+
     bool has_root() const;
+
     const DNctNode* entry_point() const;
+
     bool has_entry() const;
+
     DNctNode* release_entry();
 };
 
@@ -244,7 +249,9 @@ struct DNctList
     using node_type = DNctNode;
 
     const DNctNode* head() const;
+
     const DNctNode* tail() const;
+
     const DNctNode* entry_point() const;
 };
 
@@ -264,6 +271,7 @@ struct DNctGraph
     using node_type = DNctNode;
 
     const DNctNode* entries() const;
+
     std::size_t entry_count() const;
 };
 
@@ -275,7 +283,9 @@ struct DNctGeneric
     using node_type = DNctNode;
 
     const DNctNode* entry_point() const;
+
     bool has_entry() const;
+
     DNctNode* release_entry();
 };
 
@@ -287,7 +297,7 @@ struct DNctBare
 };
 
 // ===========================================================================
-// III. ENTRY MARKER ISOLATORS
+// 3.  ENTRY MARKER ISOLATORS
 // ===========================================================================
 //   One entry signal each, so a regression names the detector at fault, plus
 // the near-misses that must NOT promote a type to a shape.
@@ -349,6 +359,7 @@ struct DNctRootedTailNoHead
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     const DNctNode* tail() const;
 };
 
@@ -424,7 +435,7 @@ struct nct_nonesuch_node_type
 };
 
 // ===========================================================================
-// IV.  METHOD SHAPE PROBES
+// 4.  METHOD SHAPE PROBES
 // ===========================================================================
 //   The detectors ask whether `x.root()` compiles on a suitably qualified x.
 // These fixtures pin what that admits and what it rejects - the answer is
@@ -529,6 +540,7 @@ struct DNctOverloadedRoot
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     DNctNode* root();
 };
 
@@ -563,11 +575,12 @@ struct DNctConstRelease
     using node_type = DNctNode;
 
     const DNctNode* entry_point() const;
+
     DNctNode* release_entry() const;
 };
 
 // ===========================================================================
-// V.   OWNERSHIP FIXTURES
+// 5.  OWNERSHIP FIXTURES
 // ===========================================================================
 
 // DNctPolicyOwning
@@ -757,7 +770,7 @@ struct DNctEntryOwnsMethod
 };
 
 // ===========================================================================
-// VI.  SHAPE PRECEDENCE PROBES
+// 6.  SHAPE PRECEDENCE PROBES
 // ===========================================================================
 //   The shape predicates overlap by construction; node_container_shape_of
 // resolves the overlap by a fixed order.  These fixtures occupy the
@@ -770,6 +783,7 @@ struct DNctTreeAndList
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     const DNctNode* head() const;
 };
 
@@ -780,6 +794,7 @@ struct DNctListAndGraph
     using node_type = DNctNode;
 
     const DNctNode* head() const;
+
     const DNctNode* entries() const;
 };
 
@@ -790,6 +805,7 @@ struct DNctTreeAndGraph
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     const DNctNode* entries() const;
 };
 
@@ -801,79 +817,179 @@ struct DNctAllShapes
     using node_type = DNctNode;
 
     const DNctNode* root() const;
+
     const DNctNode* head() const;
+
     const DNctNode* tail() const;
+
     const DNctNode* entries() const;
+
     const DNctNode* entry_point() const;
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VII. TEST DECLARATIONS
+// 7.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Ownership policy detection     (..._tests_ownership_detect.cpp)
-bool tests_has_ownership_policy();
-bool tests_has_entry_storage_type();
-bool tests_has_entry_owns_constant();
-bool tests_ownership_detect_cv_ref();
-bool tests_ownership_detect_companions();
+// 1.  Ownership policy detection     (..._tests_ownership_detect.cpp)
+bool
+tests_has_ownership_policy();
 
-// II.  Entry point detection          (..._tests_entry_point.cpp)
-bool tests_has_entry_point_method();
-bool tests_has_root_method();
-bool tests_has_has_root_method();
-bool tests_has_head_method();
-bool tests_has_tail_method();
-bool tests_has_entries_method();
-bool tests_has_entry_count_method();
-bool tests_has_has_entry_method();
-bool tests_has_release_entry_method();
-bool tests_entry_point_method_shapes();
-bool tests_has_any_entry_point();
-bool tests_entry_point_probe_qualification();
-bool tests_entry_point_companions();
+bool
+tests_has_entry_storage_type();
 
-// III. Node type extraction           (..._tests_node_type.cpp)
-bool tests_has_node_type();
-bool tests_node_type_of_t();
-bool tests_node_type_of_t_fallback();
-bool tests_node_type_cv_ref();
+bool
+tests_has_entry_owns_constant();
 
-// IV.  Ownership model classification (..._tests_ownership_model.cpp)
-bool tests_ownership_model_enum();
-bool tests_ownership_model_of();
-bool tests_ownership_model_absent_policy();
-bool tests_is_owning_container();
-bool tests_is_owning_container_completeness();
-bool tests_is_unique_owning_container();
-bool tests_is_shared_owning_container();
-bool tests_ownership_model_orthogonality();
-bool tests_ownership_model_cv_ref();
-bool tests_ownership_model_companions();
+bool
+tests_ownership_detect_cv_ref();
 
-// V.   Node container identity        (..._tests_identity.cpp)
-bool tests_is_node_container();
-bool tests_is_tree_shaped_container();
-bool tests_is_list_shaped_container();
-bool tests_is_doubly_linked_container();
-bool tests_is_graph_shaped_container();
-bool tests_identity_composition_shape();
-bool tests_identity_overlap();
-bool tests_node_container_cv_ref_divergence();
-bool tests_identity_companions();
+bool
+tests_ownership_detect_companions();
 
-// VI.  Combined classification        (..._tests_classification.cpp)
-bool tests_node_container_shape_enum();
-bool tests_node_container_shape_of();
-bool tests_node_container_shape_precedence();
-bool tests_node_container_shape_companions();
-bool tests_node_container_class_identity();
-bool tests_node_container_class_ownership();
-bool tests_node_container_class_entry();
-bool tests_node_container_class_node();
-bool tests_node_container_class_agreement();
-bool tests_node_container_class_edge_types();
+// 2.  Entry point detection          (..._tests_entry_point.cpp)
+bool
+tests_has_entry_point_method();
+
+bool
+tests_has_root_method();
+
+bool
+tests_has_has_root_method();
+
+bool
+tests_has_head_method();
+
+bool
+tests_has_tail_method();
+
+bool
+tests_has_entries_method();
+
+bool
+tests_has_entry_count_method();
+
+bool
+tests_has_has_entry_method();
+
+bool
+tests_has_release_entry_method();
+
+bool
+tests_entry_point_method_shapes();
+
+bool
+tests_has_any_entry_point();
+
+bool
+tests_entry_point_probe_qualification();
+
+bool
+tests_entry_point_companions();
+
+// 3.  Node type extraction           (..._tests_node_type.cpp)
+bool
+tests_has_node_type();
+
+bool
+tests_node_type_of_t();
+
+bool
+tests_node_type_of_t_fallback();
+
+bool
+tests_node_type_cv_ref();
+
+// 4.  Ownership model classification (..._tests_ownership_model.cpp)
+bool
+tests_ownership_model_enum();
+
+bool
+tests_ownership_model_of();
+
+bool
+tests_ownership_model_absent_policy();
+
+bool
+tests_is_owning_container();
+
+bool
+tests_is_owning_container_completeness();
+
+bool
+tests_is_unique_owning_container();
+
+bool
+tests_is_shared_owning_container();
+
+bool
+tests_ownership_model_orthogonality();
+
+bool
+tests_ownership_model_cv_ref();
+
+bool
+tests_ownership_model_companions();
+
+// 5.  Node container identity        (..._tests_identity.cpp)
+bool
+tests_is_node_container();
+
+bool
+tests_is_tree_shaped_container();
+
+bool
+tests_is_list_shaped_container();
+
+bool
+tests_is_doubly_linked_container();
+
+bool
+tests_is_graph_shaped_container();
+
+bool
+tests_identity_composition_shape();
+
+bool
+tests_identity_overlap();
+
+bool
+tests_node_container_cv_ref_divergence();
+
+bool
+tests_identity_companions();
+
+// 6.  Combined classification        (..._tests_classification.cpp)
+bool
+tests_node_container_shape_enum();
+
+bool
+tests_node_container_shape_of();
+
+bool
+tests_node_container_shape_precedence();
+
+bool
+tests_node_container_shape_companions();
+
+bool
+tests_node_container_class_identity();
+
+bool
+tests_node_container_class_ownership();
+
+bool
+tests_node_container_class_entry();
+
+bool
+tests_node_container_class_node();
+
+bool
+tests_node_container_class_agreement();
+
+bool
+tests_node_container_class_edge_types();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -904,14 +1020,14 @@ node_container_traits_spec()
                       "Verifies the probe for a static entry_owns constant",
                       &tests_has_entry_owns_constant },
                     { "tests_ownership_detect_cv_ref",
-                      "Verifies that all three section I probes honour the "
+                      "Verifies that all three section 1 probes honour the "
                       "clean_t contract: each writes clean_t<_Type> before "
                       "asking its question, so cv-qualification and "
                       "reference-ness are stripped and every spelling of a "
                       "type answers alike",
                       &tests_ownership_detect_cv_ref },
                     { "tests_ownership_detect_companions",
-                      "Verifies the `_v` companions of the section I probes",
+                      "Verifies the `_v` companions of the section 1 probes",
                       &tests_ownership_detect_companions },
                 }
             },
@@ -965,12 +1081,12 @@ node_container_traits_spec()
                       "holds a root at all",
                       &tests_has_any_entry_point },
                     { "tests_entry_point_probe_qualification",
-                      "Verifies the qualification contract of section II, "
+                      "Verifies the qualification contract of section 2, "
                       "which differs from the clean_t contract the rest of "
                       "the header keeps",
                       &tests_entry_point_probe_qualification },
                     { "tests_entry_point_companions",
-                      "Verifies the `_v` companions of the section II probes",
+                      "Verifies the `_v` companions of the section 2 probes",
                       &tests_entry_point_companions },
                 }
             },
@@ -991,7 +1107,7 @@ node_container_traits_spec()
                       "supplies nonesuch",
                       &tests_node_type_of_t_fallback },
                     { "tests_node_type_cv_ref",
-                      "Verifies that the section III probe honours the "
+                      "Verifies that the section 3 probe honours the "
                       "clean_t contract",
                       &tests_node_type_cv_ref },
                 }
@@ -1035,12 +1151,12 @@ node_container_traits_spec()
                       "fixture for each combination that can exist",
                       &tests_ownership_model_orthogonality },
                     { "tests_ownership_model_cv_ref",
-                      "Verifies that section IV honours the clean_t contract "
+                      "Verifies that section 4 honours the clean_t contract "
                       "throughout - both the identity classifier and the "
                       "member read strip qualification before asking",
                       &tests_ownership_model_cv_ref },
                     { "tests_ownership_model_companions",
-                      "Verifies the `_v` companions of the section IV traits",
+                      "Verifies the `_v` companions of the section 4 traits",
                       &tests_ownership_model_companions },
                 }
             },
@@ -1083,7 +1199,7 @@ node_container_traits_spec()
                       "differently",
                       &tests_node_container_cv_ref_divergence },
                     { "tests_identity_companions",
-                      "Verifies the `_v` companions of the section V traits",
+                      "Verifies the `_v` companions of the section 5 traits",
                       &tests_identity_companions },
                 }
             },

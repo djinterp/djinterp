@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -102,12 +102,12 @@ d_tests_smtp_server_script(
                                  TEST,
                                  "the session ends cleanly at QUIT",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_net_peer_sent(
-                                      peer,
-                                      dj_internal_scripted_replies)),
-                                 TEST,
-                                 "every reply is exactly as expected",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 (d_tests_net_peer_sent(peer,
+                                        dj_internal_scripted_replies)),
+                 TEST,
+                 "every reply is exactly as expected",
+                 _suite) && result;
     result =
         D_TESTS_NET_ASSERT(( (inbox.messages == 1u)              &&
                              (inbox.recipients == 1u)            &&
@@ -199,7 +199,7 @@ d_tests_smtp_serve_text(
 
         // what must be there, and what must not
         for (size_t i = 0;
-             ( (_present)    &&
+             ( (_present) &&
                (_present[i]) );
              ++i)
         {
@@ -209,7 +209,7 @@ d_tests_smtp_serve_text(
         }
 
         for (size_t i = 0;
-             ( (_absent)    &&
+             ( (_absent) &&
                (_absent[i]) );
              ++i)
         {

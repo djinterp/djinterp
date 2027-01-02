@@ -10,13 +10,14 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./smtp_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
 #include <stdbool.h>  // bool
+#include <stddef.h>   // size_t
 
 
 // dj_internal_cases

@@ -19,15 +19,15 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_tree.c
 * link(s):   https://link.springer.com/chapter/10.1007/3-540-36151-0_32
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./graph_layout_internal.h"  // corresponding header
 // std
 #include <math.h>     // acos, asin, cos, sin, fmax, fmin, sqrt
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t, NULL
+#include <stddef.h>   // size_t
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"      // framework root
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // dj_arena
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -245,9 +245,11 @@ d_internal_layout_tree_roots(
     }
 
     // those no link leads to, where links have a direction
-    for (uint32_t node = 0u; ( (count == 0u)  &&
-                               (!undirected)  &&
-                               (node < _part->node_count) ); ++node)
+    for (uint32_t node = 0u;
+         ( (count == 0u)  &&
+           (!undirected)  &&
+           (node < _part->node_count) );
+         ++node)
     {
         if (_in->first[node] == _in->first[node + 1u])
         {
@@ -384,14 +386,14 @@ d_internal_layout_tree_make(
     const uint32_t              nodes = _part->node_count;
     struct dj_graph_layout_ends out;  // filled before it is read
     struct dj_graph_layout_ends in;   // filled before it is read
-    uint32_t*                   found = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                            _part->arena,
-                                            uint32_t,
-                                            (size_t)nodes + 1u);
-    bool*                       met   = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                            _part->arena,
-                                            bool,
-                                            nodes);
+    uint32_t*                   found =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_part->arena,
+                                      uint32_t,
+                                      (size_t)nodes + 1u);
+    bool*                       met   =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_part->arena,
+                                      bool,
+                                      nodes);
 
     _tree->part        = _part;
     _tree->level_count = 0u;
@@ -552,9 +554,8 @@ d_internal_layout_walk_push(
         const double apart =
             ((d_internal_layout_tree_breadth(tree,
                                              facing) +
-              d_internal_layout_tree_breadth(
-                                                           tree,
-                                                           inner)) / 2.0) +
+              d_internal_layout_tree_breadth(tree,
+                                             inner)) / 2.0) +
             tree->part->options->gap;
         const double move  =
             ((_walk->prelim[facing] + facing_sum) + apart) -
@@ -668,12 +669,10 @@ d_internal_layout_walk_node(
         tree->children.link[eldest + _walk->number[_node] - 1u];
 
     _walk->prelim[_node] = _walk->prelim[before] +
-                           ((d_internal_layout_tree_breadth(
-                                                         tree,
-                                                         before) +
-                             d_internal_layout_tree_breadth(
-                                                                       tree,
-                                                                       _node)) /
+                           ((d_internal_layout_tree_breadth(tree,
+                                                            before) +
+                             d_internal_layout_tree_breadth(tree,
+                                                            _node)) /
                             2.0) + tree->part->options->gap;
     _walk->mod[_node]    = _walk->prelim[_node] - middle;
     d_internal_layout_walk_push(_walk,
@@ -777,10 +776,10 @@ d_internal_layout_tree_along(
     double*        depth   = D_INTERNAL_GRAPH_LAYOUT_ARRAY(_part->arena,
                                                            double,
                                                            _tree->level_count);
-    double*        start   = D_INTERNAL_GRAPH_LAYOUT_ARRAY(
-                                 _part->arena,
-                                 double,
-                                 (size_t)_tree->level_count + 1u);
+    double*        start   =
+        D_INTERNAL_GRAPH_LAYOUT_ARRAY(_part->arena,
+                                      double,
+                                      (size_t)_tree->level_count + 1u);
 
     if ( (!depth) ||
          (!start) )

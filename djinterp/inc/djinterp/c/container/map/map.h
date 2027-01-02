@@ -21,7 +21,7 @@
 * path:      /inc/djinterp/c/container/map/map.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -47,9 +47,13 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_CONTAINER_MAP_H
 #define DJINTERP_C_CONTAINER_MAP_H 1
 
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "../../djinterp.h"  // framework root
 #include "../container.h"    // dj_merge_conflict_flag, dj_container_batch
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // INT64_MIN
 
 
 //==============================================================================

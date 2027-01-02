@@ -6,10 +6,20 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_adaptivity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "read_write_container_tests.hpp"  // the suite's declarations
+#include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // DWriteOnlyContainer
+#include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"  // DReadOnlyContainer
 
 
 NS_DJINTERP
@@ -21,17 +31,20 @@ NS_TESTING
 // every member they disagree on rather than merely returning false.
 template<typename _Container>
 static
-bool rw_check_mirror(
+bool
+rw_check_mirror(
     const char* _what
 )
 {
-    const rw_caps wrapped =
-        rw_probe<dj::DReadWriteContainer<_Container> >();
+    const rw_caps wrapped = rw_probe<dj::DReadWriteContainer<_Container> >();
     const rw_caps raw = rw_probe<_Container>();
 
-    if (!rw_rows_match(wrapped, raw))
+    if (!rw_rows_match(wrapped,
+                       raw))
     {
-        rw_report_mismatch(_what, wrapped, raw);
+        rw_report_mismatch(_what,
+                           wrapped,
+                           raw);
 
         return false;
     }
@@ -50,7 +63,8 @@ tests_read_write_mirrors_the_container_exactly
   - a mismatch names the offending member rather than reporting a bare
     false
 */
-bool tests_read_write_mirrors_the_container_exactly()
+bool
+tests_read_write_mirrors_the_container_exactly()
 {
     D_RW_CHECK(rw_check_mirror<std::vector<int> >("vector"));
     D_RW_CHECK(rw_check_mirror<std::list<int> >("list"));
@@ -83,7 +97,8 @@ tests_read_write_array_gains_no_mutator
   - the non-const element accessors are still available, since a fixed-size
     container's elements are writable even though its size is not
 */
-bool tests_read_write_array_gains_no_mutator()
+bool
+tests_read_write_array_gains_no_mutator()
 {
     typedef dj::DReadWriteContainer<std::array<int, 3> > handle;
 
@@ -136,7 +151,8 @@ tests_read_write_list_keeps_both_ends
   - the members a list lacks are still absent from the handle
   - the handle behaves correctly at both ends at run time
 */
-bool tests_read_write_list_keeps_both_ends()
+bool
+tests_read_write_list_keeps_both_ends()
 {
     typedef dj::DReadWriteContainer<std::list<int> > handle;
 
@@ -184,7 +200,8 @@ tests_read_write_deque_and_string_surfaces
   - a string keeps the full contiguous surface including data and reserve
   - both mirror their containers exactly
 */
-bool tests_read_write_deque_and_string_surfaces()
+bool
+tests_read_write_deque_and_string_surfaces()
 {
     typedef dj::DReadWriteContainer<std::deque<int> > deque_handle;
     typedef dj::DReadWriteContainer<std::string>      string_handle;
@@ -235,7 +252,8 @@ tests_read_write_is_the_unrestricted_sibling
   - the three overlays therefore partition one surface three ways
   - read_write's row is the union: nothing the container has is missing
 */
-bool tests_read_write_is_the_unrestricted_sibling()
+bool
+tests_read_write_is_the_unrestricted_sibling()
 {
     typedef std::vector<int> held;
 
@@ -245,9 +263,12 @@ bool tests_read_write_is_the_unrestricted_sibling()
     const rw_caps wo  = rw_probe<dj::DWriteOnlyContainer<held> >();
 
     // read_write is the only one that mirrors the container
-    D_RW_CHECK(rw_rows_match(rw, raw));
-    D_RW_CHECK(!rw_rows_match(ro, raw));
-    D_RW_CHECK(!rw_rows_match(wo, raw));
+    D_RW_CHECK(rw_rows_match(rw,
+                             raw));
+    D_RW_CHECK(!rw_rows_match(ro,
+                              raw));
+    D_RW_CHECK(!rw_rows_match(wo,
+                              raw));
 
     // read_only seals the mutating side; read_write keeps it
     D_RW_CHECK(!ro.m_push_back);
@@ -268,8 +289,12 @@ bool tests_read_write_is_the_unrestricted_sibling()
     D_RW_CHECK(rw.m_begin);
 
     // all three agree on the value-free metadata
-    D_RW_CHECK(ro.m_size && rw.m_size && wo.m_size);
-    D_RW_CHECK(ro.m_empty && rw.m_empty && wo.m_empty);
+    D_RW_CHECK( (ro.m_size)  &&
+                (rw.m_size)  &&
+                (wo.m_size) );
+    D_RW_CHECK( (ro.m_empty)  &&
+                (rw.m_empty)  &&
+                (wo.m_empty) );
 
     // and all three hold the identical container type
     D_RW_CHECK((std::is_same<
@@ -291,19 +316,26 @@ tests_read_write_const_surface_is_constexpr
   - size, empty, subscript and front all answer in a constant expression
   - the compile-time answers agree with the run-time ones
 */
-bool tests_read_write_const_surface_is_constexpr()
+bool
+tests_read_write_const_surface_is_constexpr()
 {
     typedef dj::DReadWriteContainer<std::array<int, 3> > handle;
 
     constexpr std::array<int, 3> raw = { { 4, 5, 6 } };
     constexpr handle             h(raw);
 
-    static_assert(h.size() == 3u, "size in a constant expression");
-    static_assert(!h.empty(),     "empty in a constant expression");
-    static_assert(h[0] == 4,      "subscript in a constant expression");
-    static_assert(h[2] == 6,      "subscript in a constant expression");
-    static_assert(h.front() == 4, "front in a constant expression");
-    static_assert(h.back() == 6,  "back in a constant expression");
+    D_STATIC_ASSERT(h.size() == 3u,
+                    "size in a constant expression");
+    D_STATIC_ASSERT(!h.empty(),
+                    "empty in a constant expression");
+    D_STATIC_ASSERT(h[0] == 4,
+                    "subscript in a constant expression");
+    D_STATIC_ASSERT(h[2] == 6,
+                    "subscript in a constant expression");
+    D_STATIC_ASSERT(h.front() == 4,
+                    "front in a constant expression");
+    D_STATIC_ASSERT(h.back() == 6,
+                    "back in a constant expression");
 
     // the same values at run time
     D_RW_CHECK(h.size() == 3u);
@@ -314,7 +346,8 @@ bool tests_read_write_const_surface_is_constexpr()
     // the default constructor is constexpr too
     constexpr handle d;
 
-    static_assert(d.size() == 3u, "default ctor is constexpr");
+    D_STATIC_ASSERT(d.size() == 3u,
+                    "default ctor is constexpr");
     D_RW_CHECK(d.size() == 3u);
 
     // a constexpr handle is const, so it offers only the const surface -
@@ -334,7 +367,8 @@ tests_read_write_detection_battery_is_sound
   - they report FALSE for members those containers genuinely lack
   - the row comparison distinguishes rows that really do differ
 */
-bool tests_read_write_detection_battery_is_sound()
+bool
+tests_read_write_detection_battery_is_sound()
 {
     // a vector really has these
     D_RW_CHECK(rw_has_push_back<std::vector<int> >::value);

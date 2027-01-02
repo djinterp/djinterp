@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_formatter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -100,11 +100,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t
 // djinterp
-#include "../../../../../c/djinterp.h"       // framework root
+#include "../../../../../c/djinterp.h"          // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
-#include "./arg_common.h"                    // dj_arg_buffer, lists, statuses
-#include "./arg_command.h"                   // dj_arg_command
-#include "./arg_option.h"                    // dj_arg_option
+#include "./arg_common.h"  // dj_arg_buffer, lists, statuses
+#include "./arg_command.h"                      // dj_arg_command
+#include "./arg_option.h"                       // dj_arg_option
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -182,14 +182,14 @@ TABLE OF CONTENTS
 // value, and `_name` the command's name as help shows it.
 struct dj_arg_formatter_vtable
 {
-    int (*make_help)(const struct dj_arg_formatter*    _formatter,
-                     const struct dj_arg_command*      _command,
-                     struct dj_pack_text               _name,
-                     int                              _mode,
-                     struct dj_arg_buffer*             _out);
+    int (*make_help)(const struct dj_arg_formatter* _formatter,
+                     const struct dj_arg_command*   _command,
+                     struct dj_pack_text            _name,
+                     int                            _mode,
+                     struct dj_arg_buffer*          _out);
     int (*make_group)(const struct dj_arg_formatter*   _formatter,
                       struct dj_pack_text              _group,
-                      bool                            _positional,
+                      bool                             _positional,
                       const struct dj_arg_option_list* _options,
                       struct dj_arg_buffer*            _out);
     int (*make_positionals)(const struct dj_arg_formatter* _formatter,
@@ -197,14 +197,14 @@ struct dj_arg_formatter_vtable
                             struct dj_arg_buffer*          _out);
     int (*make_subcommands)(const struct dj_arg_formatter* _formatter,
                             const struct dj_arg_command*   _command,
-                            int                           _mode,
+                            int                            _mode,
                             struct dj_arg_buffer*          _out);
     int (*make_subcommand)(const struct dj_arg_formatter* _formatter,
                            const struct dj_arg_command*   _command,
                            struct dj_arg_buffer*          _out);
     int (*make_expanded)(const struct dj_arg_formatter* _formatter,
                          const struct dj_arg_command*   _command,
-                         int                           _mode,
+                         int                            _mode,
                          struct dj_arg_buffer*          _out);
     int (*make_footer)(const struct dj_arg_formatter* _formatter,
                        const struct dj_arg_command*   _command,
@@ -218,11 +218,11 @@ struct dj_arg_formatter_vtable
                       struct dj_arg_buffer*          _out);
     int (*make_option)(const struct dj_arg_formatter* _formatter,
                        const struct dj_arg_option*    _option,
-                       bool                          _positional,
+                       bool                           _positional,
                        struct dj_arg_buffer*          _out);
     int (*make_option_name)(const struct dj_arg_formatter* _formatter,
                             const struct dj_arg_option*    _option,
-                            bool                          _positional,
+                            bool                           _positional,
                             struct dj_arg_buffer*          _out);
     int (*make_option_opts)(const struct dj_arg_formatter* _formatter,
                             const struct dj_arg_option*    _option,

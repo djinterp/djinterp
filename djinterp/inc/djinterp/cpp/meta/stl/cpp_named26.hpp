@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named26.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -90,7 +90,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP26_OR_HIGHER
 
 // std
-#include <type_traits>  // std::is_trivially_destructible
+#include <type_traits>  // std::is_trivially_move_constructible_v
+// the feature-tested header, at file scope: a standard header inside a
+// namespace declares the library in it
+#if D_ENV_CPP_FEATURE_STL_RANGES
+    #include <ranges>  // std::ranges::range_value_t
+#endif  // D_ENV_CPP_FEATURE_STL_RANGES
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -317,31 +322,31 @@ NS_END  // concepts
 //   macro: static_assert that T is trivially relocatable with a
 // descriptive error message.
 #define D_STATIC_ASSERT_TRIVIALLY_RELOCATABLE(T)                          \
-    static_assert(                                                         \
-        is_trivially_relocatable_v<T>,                                    \
+    D_STATIC_ASSERT(                                                       \
+        is_trivially_relocatable_v<T>,                                     \
         "Type " #T " is not trivially relocatable")
 
 // D_STATIC_ASSERT_TRIVIAL_VALUE_TYPE
 //   macro: static_assert that T is a trivial value type with
 // individual error messages for each failed requirement.
 #define D_STATIC_ASSERT_TRIVIAL_VALUE_TYPE(T)                             \
-    static_assert(                                                         \
-        std::is_trivially_default_constructible_v<T>,                     \
-        "Type " #T " is not trivially default-constructible");            \
-    static_assert(                                                         \
-        std::is_trivially_copy_constructible_v<T>,                        \
-        "Type " #T " is not trivially copy-constructible");               \
-    static_assert(                                                         \
-        std::is_trivially_move_constructible_v<T>,                        \
-        "Type " #T " is not trivially move-constructible");               \
-    static_assert(                                                         \
-        std::is_trivially_copy_assignable_v<T>,                           \
-        "Type " #T " is not trivially copy-assignable");                  \
-    static_assert(                                                         \
-        std::is_trivially_move_assignable_v<T>,                           \
-        "Type " #T " is not trivially move-assignable");                  \
-    static_assert(                                                         \
-        std::is_trivially_destructible_v<T>,                              \
+    D_STATIC_ASSERT(                                                       \
+        std::is_trivially_default_constructible_v<T>,                      \
+        "Type " #T " is not trivially default-constructible");             \
+    D_STATIC_ASSERT(                                                       \
+        std::is_trivially_copy_constructible_v<T>,                         \
+        "Type " #T " is not trivially copy-constructible");                \
+    D_STATIC_ASSERT(                                                       \
+        std::is_trivially_move_constructible_v<T>,                         \
+        "Type " #T " is not trivially move-constructible");                \
+    D_STATIC_ASSERT(                                                       \
+        std::is_trivially_copy_assignable_v<T>,                            \
+        "Type " #T " is not trivially copy-assignable");                   \
+    D_STATIC_ASSERT(                                                       \
+        std::is_trivially_move_assignable_v<T>,                            \
+        "Type " #T " is not trivially move-assignable");                   \
+    D_STATIC_ASSERT(                                                       \
+        std::is_trivially_destructible_v<T>,                               \
         "Type " #T " is not trivially destructible")
 
 

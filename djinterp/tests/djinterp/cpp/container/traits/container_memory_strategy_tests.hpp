@@ -27,33 +27,51 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_memory_strategy_tests.hpp
-*                                        container_memory_strategy_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  Check macro
+    -----------
+2.  Fixtures - strategies (alias targets)
+    -------------------------------------
+3.  Fixtures - container shapes
+    ---------------------------
+4.  Test declarations   (visible in BOTH faces)
+    -------------------------------------------
+5.  Spec provider   (spec mode only)
+    --------------------------------
+*/
 
 #ifndef DJINTERP_TESTING_CONTAINER_MEMORY_STRATEGY_TESTS_
 #define DJINTERP_TESTING_CONTAINER_MEMORY_STRATEGY_TESTS_ 1
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <memory>  // std::allocator
+#include <cstdio>   // std::printf
+#include <memory>   // std::allocator
 // djinterp
 // - mode-gated includes ----------------------------------------------------
 // djinterp core is always first and unconditional (NS_*, D_* qualifiers), so
 // both faces have it.
-#include <djinterp/cpp/djinterp.hpp>  // framework root
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/cpp/djinterp.hpp>                    // framework root
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
 #ifndef DTEST_SPEC_MODE
 // normal mode (the section TUs): the header under test + the fixtures.
-#include <djinterp/cpp/container/traits/container_memory_strategy.hpp>
+#include <djinterp/cpp/container/traits/container_memory_strategy.hpp>  // the header under test
 #endif  // !DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -65,9 +83,10 @@ NS_TESTING
 // Declared unconditionally because the spec provider builds a dt::DModuleSpec.
 namespace dt = ::djinterp::test;
 
-// ===========================================================================
-// I.   Check macro
-// ===========================================================================
+
+//==============================================================================
+// 1.  Check macro
+//==============================================================================
 
 // D_CN_CHECK
 //   macro: evaluate the argument once; on failure print the stringized
@@ -90,9 +109,10 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only (they name types from
                          // the header under test, absent in spec mode)
 
-// ===========================================================================
-// II.  Fixtures - strategies (alias targets)
-// ===========================================================================
+
+//==============================================================================
+// 2.  Fixtures - strategies (alias targets)
+//==============================================================================
 
 // DCnElementDynamic
 //   struct: the canonical operational element strategy - dynamic, unstable,
@@ -109,6 +129,7 @@ struct DCnElementDynamic
     value_type* allocate(
         std::size_t _n
     );
+
     void deallocate(
         value_type* _p,
         std::size_t _n
@@ -131,15 +152,17 @@ struct DCnElementStaticMonotonic
     value_type* allocate(
         std::size_t _n
     );
+
     void deallocate(
         value_type* _p,
         std::size_t _n
     );
 };
 
-// ===========================================================================
-// III. Fixtures - container shapes
-// ===========================================================================
+
+//==============================================================================
+// 3.  Fixtures - container shapes
+//==============================================================================
 
 // DCnContainerExplicit
 //   struct: names its strategy outright - precedence step 1.  The member alias
@@ -196,6 +219,7 @@ struct DCnContainerGrowable
     using value_type = int;
 
     std::size_t capacity() const;
+
     void reserve(
         std::size_t _n
     );
@@ -218,26 +242,38 @@ struct DCnContainerOpaque
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// IV.  Test declarations   (visible in BOTH faces)
-// ===========================================================================
 
-bool tests_container_shape_detection();
-bool tests_container_strategy_resolution();
-bool tests_container_strategy_precedence();
-bool tests_container_kind_inference();
-bool tests_container_strategy_concepts();
+//==============================================================================
+// 4.  Test declarations   (visible in BOTH faces)
+//==============================================================================
 
-// ===========================================================================
-// V.   Spec provider   (spec mode only)
-// ===========================================================================
+bool
+tests_container_shape_detection();
+
+bool
+tests_container_strategy_resolution();
+
+bool
+tests_container_strategy_precedence();
+
+bool
+tests_container_kind_inference();
+
+bool
+tests_container_strategy_concepts();
+
+
+//==============================================================================
+// 5.  Spec provider   (spec mode only)
+//==============================================================================
 #ifdef DTEST_SPEC_MODE
 
 // container_memory_strategy_spec
 //   the suite as data: one block per section TU, one row per test, each row
 // carrying the address of its declaration and a descriptor of what it verifies.
 inline
-dt::DModuleSpec container_memory_strategy_spec()
+dt::DModuleSpec
+container_memory_strategy_spec()
 {
     return dt::DModuleSpec{
         "container_memory_strategy",

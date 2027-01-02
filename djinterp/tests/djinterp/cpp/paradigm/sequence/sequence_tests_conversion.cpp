@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_conversion.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -22,6 +22,7 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "sequence_tests.hpp"  // the suite's declarations
 
 
@@ -36,23 +37,29 @@ tests_vec
   - it holds the same elements, in the same order
   - an empty sequence yields an empty vector
 */
-bool tests_vec()
+bool
+tests_vec()
 {
     DIntSequence s{ 1, 2, 3 };
 
-    static_assert(std::is_same<decltype(s.vec()),
-                               const std::vector<int>&>::value,
-                  "vec yields a const vector reference");
+    D_STATIC_ASSERT((std::is_same<decltype(s.vec()),
+                                  const std::vector<int>&>::value),
+                    "vec yields a const vector reference");
 
     const std::vector<int>& v = s.vec();
 
     bool ok = true;
 
-    ok = ok && (v.size() == 3);
-    ok = ok && (v[0] == 1 && v[1] == 2 && v[2] == 3);
+    ok = ( (ok) &&
+           (v.size() == 3) );
+    ok = ( (ok) &&
+           ( (v[0] == 1)  &&
+             (v[1] == 2)  &&
+             (v[2] == 3) ) );
 
     DIntSequence none;
-    ok = ok && (none.vec().empty());
+    ok = ( (ok) &&
+           (none.vec().empty()) );
 
     return ok;
 }
@@ -64,7 +71,8 @@ tests_vec_reflects_contents
   - a reference obtained from vec sees elements appended afterwards
   - it sees the sequence cleared
 */
-bool tests_vec_reflects_contents()
+bool
+tests_vec_reflects_contents()
 {
     DIntSequence s{ 1, 2 };
 
@@ -73,10 +81,13 @@ bool tests_vec_reflects_contents()
     bool ok = (v.size() == 2);
 
     s.push_back(3);
-    ok = ok && (v.size() == 3 && v.back() == 3);
+    ok = ( (ok) &&
+           ( (v.size() == 3) &&
+             (v.back() == 3) ) );
 
     s.clear();
-    ok = ok && (v.empty());
+    ok = ( (ok) &&
+           (v.empty()) );
 
     return ok;
 }
@@ -88,20 +99,25 @@ tests_release
   - release yields a vector by value, holding the sequence's elements in order
   - the elements survive the transfer intact
 */
-bool tests_release()
+bool
+tests_release()
 {
     DIntSequence s{ 1, 2, 3 };
 
-    static_assert(std::is_same<decltype(s.release()),
-                               std::vector<int> >::value,
-                  "release yields a vector by value");
+    D_STATIC_ASSERT((std::is_same<decltype(s.release()),
+                                  std::vector<int> >::value),
+                    "release yields a vector by value");
 
     std::vector<int> out = s.release();
 
     bool ok = true;
 
-    ok = ok && (out.size() == 3);
-    ok = ok && (out[0] == 1 && out[1] == 2 && out[2] == 3);
+    ok = ( (ok) &&
+           (out.size() == 3) );
+    ok = ( (ok) &&
+           ( (out[0] == 1)  &&
+             (out[1] == 2)  &&
+             (out[2] == 3) ) );
 
     return ok;
 }
@@ -116,7 +132,8 @@ tests_release_empties_source
   - the released elements are intact, so the transfer was a move of the storage
     and not a move of the elements out of a retained buffer
 */
-bool tests_release_empties_source()
+bool
+tests_release_empties_source()
 {
     DStringSequence s(
         std::string("a-long-string-defeating-small-string-optimisation"),
@@ -126,16 +143,23 @@ bool tests_release_empties_source()
 
     bool ok = true;
 
-    ok = ok && (out.size() == 2);
-    ok = ok && (out[0] == "a-long-string-defeating-small-string-optimisation");
-    ok = ok && (!out[1].empty()); // the elements themselves were not gutted
+    ok = ( (ok) &&
+           (out.size() == 2) );
+    ok = ( (ok) &&
+           (out[0] == "a-long-string-defeating-small-string-optimisation") );
+    ok = ( (ok) &&
+           (!out[1].empty()) );  // the elements themselves were not gutted
 
-    ok = ok && (s.empty());                // the source was emptied
-    ok = ok && (s.size() == 0);
+    ok = ( (ok) &&
+           (s.empty()) );  // the source was emptied
+    ok = ( (ok) &&
+           (s.size() == 0) );
 
     // and it remains a usable sequence
     s.push_back(std::string("fresh"));
-    ok = ok && (s.size() == 1 && s[0] == "fresh");
+    ok = ( (ok) &&
+           ( (s.size() == 1) &&
+             (s[0] == "fresh") ) );
 
     return ok;
 }

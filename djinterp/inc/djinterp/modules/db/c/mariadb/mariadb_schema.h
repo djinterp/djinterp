@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_schema.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -167,13 +167,15 @@ D_EXTERN_C_BEGIN
 // not one, nor a temporary table). The plain form answers false for any
 // failure; the _s form returns 0 and writes the answer, or the failure, the
 // answer then false.
-bool d_mariadb_has_table(
+bool
+d_mariadb_has_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
 ) D_NOTHROW;
 
-int d_mariadb_has_table_s(
+int
+d_mariadb_has_table_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -206,7 +208,8 @@ int d_mariadb_has_table_s(
  *         AUTO_INCREMENT without a sole primary key, or key places that
  *         skip, repeat, or fall outside the key.
  */
-int d_mariadb_create_table(
+int
+d_mariadb_create_table(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
@@ -228,7 +231,8 @@ int d_mariadb_create_table(
  * @param[in] _flags       0, or D_DB_IF_NOT_EXISTS.
  * @return as d_mariadb_create_table.
  */
-int d_mariadb_create_table_sql(
+int
+d_mariadb_create_table_sql(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -239,7 +243,8 @@ int d_mariadb_create_table_sql(
 // drops a table, with its indexes and triggers; D_DB_IF_EXISTS makes a
 // missing one a success. 0, the client's error number (1051, unknown table),
 // or D_DB_INVALID_ARGUMENT.
-int d_mariadb_drop_table(
+int
+d_mariadb_drop_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -250,7 +255,8 @@ int d_mariadb_drop_table(
 //------------------------------------------------------------------------------
 // renames a table within its database. 0, the client's error number (1146, no
 // such table; 1050, the new name is taken), or D_DB_INVALID_ARGUMENT.
-int d_mariadb_rename_table(
+int
+d_mariadb_rename_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -263,13 +269,15 @@ int d_mariadb_rename_table(
 // restarts its AUTO_INCREMENT; _count_rows counts its rows into _count,
 // written only on success. 0, the client's error number (1146, no such
 // table), or D_DB_INVALID_ARGUMENT.
-int d_mariadb_truncate_table(
+int
+d_mariadb_truncate_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
 ) D_NOTHROW;
 
-int d_mariadb_count_rows(
+int
+d_mariadb_count_rows(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -290,7 +298,8 @@ int d_mariadb_count_rows(
  *         an empty schema.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_mariadb_list_tables(
+int
+d_mariadb_list_tables(
     struct dj_mariadb*      _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -305,14 +314,16 @@ int d_mariadb_list_tables(
 //------------------------------------------------------------------------------
 // existence - whether a table has a column of that name. A table that does
 // not exist has none. As for tables, the _s form reports a failure.
-bool d_mariadb_has_column(
+bool
+d_mariadb_has_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
     const char*        _column
 ) D_NOTHROW;
 
-int d_mariadb_has_column_s(
+int
+d_mariadb_has_column_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -326,14 +337,16 @@ int d_mariadb_has_column_s(
 // the table. 0, the client's error number (1060, the name is taken; 1146, no
 // such table), CR_OUT_OF_MEMORY (2008), or D_DB_INVALID_ARGUMENT, as
 // d_mariadb_create_table judges a column.
-int d_mariadb_add_column(
+int
+d_mariadb_add_column(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
     const struct dj_db_column* _column
 ) D_NOTHROW;
 
-int d_mariadb_add_column_sql(
+int
+d_mariadb_add_column_sql(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -348,7 +361,8 @@ int d_mariadb_add_column_sql(
 // and allowing AUTO_INCREMENT; neither adds a key. 0, the client's error
 // number (1054, no such column; 1146, no such table), CR_OUT_OF_MEMORY
 // (2008), or D_DB_INVALID_ARGUMENT, as d_mariadb_add_column judges a column.
-int d_mariadb_modify_column(
+int
+d_mariadb_modify_column(
     struct dj_mariadb*         _db,
     const char*                _schema,
     const char*                _table,
@@ -360,7 +374,8 @@ int d_mariadb_modify_column(
 // layer restate the column's whole definition. 0, the client's error number
 // (1054 renaming and 1091 dropping a column that is not there; 1090, the
 // table's last column), or D_DB_INVALID_ARGUMENT.
-int d_mariadb_rename_column(
+int
+d_mariadb_rename_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -368,7 +383,8 @@ int d_mariadb_rename_column(
     const char*        _new_name
 ) D_NOTHROW;
 
-int d_mariadb_drop_column(
+int
+d_mariadb_drop_column(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -398,7 +414,8 @@ int d_mariadb_drop_column(
  * @post On success the caller releases `_columns` with
  *       d_db_column_list_free.
  */
-int d_mariadb_list_columns(
+int
+d_mariadb_list_columns(
     struct dj_mariadb*        _db,
     const char*               _schema,
     const char*               _table,
@@ -414,14 +431,16 @@ int d_mariadb_list_columns(
 //------------------------------------------------------------------------------
 // existence - whether a table has an index of that name; its primary key is
 // the index named PRIMARY. As for tables, the _s form reports a failure.
-bool d_mariadb_has_index(
+bool
+d_mariadb_has_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
     const char*        _table
 ) D_NOTHROW;
 
-int d_mariadb_has_index_s(
+int
+d_mariadb_has_index_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -450,7 +469,8 @@ int d_mariadb_has_index_s(
  *         (2008), or D_DB_INVALID_ARGUMENT for a `NULL` argument, an empty
  *         name or another flag.
  */
-int d_mariadb_create_index(
+int
+d_mariadb_create_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -462,7 +482,8 @@ int d_mariadb_create_index(
 // drops an index from its table; D_DB_IF_EXISTS makes a missing one a
 // success. 0, the client's error number (1091, no such index), or
 // D_DB_INVALID_ARGUMENT.
-int d_mariadb_drop_index(
+int
+d_mariadb_drop_index(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _index,
@@ -475,7 +496,8 @@ int d_mariadb_drop_index(
 // lists a table's indexes, its primary key left out, sorted by name. 0, the
 // client's error number, CR_OUT_OF_MEMORY (2008), or D_DB_INVALID_ARGUMENT;
 // the caller releases the list with d_db_name_list_free.
-int d_mariadb_list_indexes(
+int
+d_mariadb_list_indexes(
     struct dj_mariadb*      _db,
     const char*             _schema,
     const char*             _table,
@@ -491,13 +513,15 @@ int d_mariadb_list_indexes(
 //------------------------------------------------------------------------------
 // existence - whether the database has a view of that name. As for tables,
 // the _s form reports a failure.
-bool d_mariadb_has_view(
+bool
+d_mariadb_has_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view
 ) D_NOTHROW;
 
-int d_mariadb_has_view_s(
+int
+d_mariadb_has_view_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -512,7 +536,8 @@ int d_mariadb_has_view_s(
 // a success. Each returns 0, the client's error number (1050,
 // the name is taken; 4092 or 1051, no such view), CR_OUT_OF_MEMORY (2008), or
 // D_DB_INVALID_ARGUMENT.
-int d_mariadb_create_view(
+int
+d_mariadb_create_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -520,7 +545,8 @@ int d_mariadb_create_view(
     unsigned           _flags
 ) D_NOTHROW;
 
-int d_mariadb_drop_view(
+int
+d_mariadb_drop_view(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _view,
@@ -530,7 +556,8 @@ int d_mariadb_drop_view(
 // 5.3    Listing
 //------------------------------------------------------------------------------
 // lists a database's views, sorted by name; as d_mariadb_list_tables.
-int d_mariadb_list_views(
+int
+d_mariadb_list_views(
     struct dj_mariadb*      _db,
     const char*             _schema,
     struct dj_db_name_list* _names
@@ -545,13 +572,15 @@ int d_mariadb_list_views(
 //------------------------------------------------------------------------------
 // existence - whether the database has a trigger of that name. As for
 // tables, the _s form reports a failure.
-bool d_mariadb_has_trigger(
+bool
+d_mariadb_has_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger
 ) D_NOTHROW;
 
-int d_mariadb_has_trigger_s(
+int
+d_mariadb_has_trigger_s(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -568,7 +597,8 @@ int d_mariadb_has_trigger_s(
 // D_DB_IF_EXISTS makes a missing one a success. Each returns 0, the client's
 // error number (1359, the name is taken; 1360, no such trigger),
 // CR_OUT_OF_MEMORY (2008), or D_DB_INVALID_ARGUMENT.
-int d_mariadb_create_trigger(
+int
+d_mariadb_create_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -576,7 +606,8 @@ int d_mariadb_create_trigger(
     unsigned           _flags
 ) D_NOTHROW;
 
-int d_mariadb_drop_trigger(
+int
+d_mariadb_drop_trigger(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _trigger,
@@ -587,7 +618,8 @@ int d_mariadb_drop_trigger(
 //------------------------------------------------------------------------------
 // lists a database's triggers, or only those on one table when _table is not
 // NULL, sorted by name; as d_mariadb_list_tables.
-int d_mariadb_list_triggers(
+int
+d_mariadb_list_triggers(
     struct dj_mariadb*      _db,
     const char*             _schema,
     const char*             _table,

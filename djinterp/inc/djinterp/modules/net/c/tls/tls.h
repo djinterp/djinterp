@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/net/c/tls/tls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -337,32 +337,33 @@ D_EXTERN_C_BEGIN
 //                        (RFC 8996). Added 2026.10.31; it was UNSUPPORTED.
 //     WANT_READ          an engine needs more ciphertext. It passes only from
 //                        an engine to the kernel; no session call returns it.
+// Values: tls_codes.h, 4.
 enum dj_tls_error
 {
-    D_TLS_OK                     = 0,
+    D_TLS_OK                     = D_TLS_OK_V,
 
     // formal: the exchange, the peer, or the configuration is at fault
-    D_TLS_ERROR_INVALID_ARGUMENT = 0x001,
-    D_TLS_ERROR_MALFORMED        = 0x002,
-    D_TLS_ERROR_NOT_FOUND        = 0x003,
-    D_TLS_ERROR_UNSUPPORTED      = 0x004,
-    D_TLS_ERROR_CONFIG           = 0x005,
-    D_TLS_ERROR_STATE            = 0x006,
-    D_TLS_ERROR_NOT_TLS          = 0x007,
-    D_TLS_ERROR_HANDSHAKE        = 0x008,
-    D_TLS_ERROR_VERIFY           = 0x009,
-    D_TLS_ERROR_PROTOCOL         = 0x00A,
-    D_TLS_ERROR_TRUNCATED        = 0x00B,
-    D_TLS_ERROR_INSECURE         = 0x00C,
+    D_TLS_ERROR_INVALID_ARGUMENT = D_TLS_ERROR_INVALID_ARGUMENT_V,
+    D_TLS_ERROR_MALFORMED        = D_TLS_ERROR_MALFORMED_V,
+    D_TLS_ERROR_NOT_FOUND        = D_TLS_ERROR_NOT_FOUND_V,
+    D_TLS_ERROR_UNSUPPORTED      = D_TLS_ERROR_UNSUPPORTED_V,
+    D_TLS_ERROR_CONFIG           = D_TLS_ERROR_CONFIG_V,
+    D_TLS_ERROR_STATE            = D_TLS_ERROR_STATE_V,
+    D_TLS_ERROR_NOT_TLS          = D_TLS_ERROR_NOT_TLS_V,
+    D_TLS_ERROR_HANDSHAKE        = D_TLS_ERROR_HANDSHAKE_V,
+    D_TLS_ERROR_VERIFY           = D_TLS_ERROR_VERIFY_V,
+    D_TLS_ERROR_PROTOCOL         = D_TLS_ERROR_PROTOCOL_V,
+    D_TLS_ERROR_TRUNCATED        = D_TLS_ERROR_TRUNCATED_V,
+    D_TLS_ERROR_INSECURE         = D_TLS_ERROR_INSECURE_V,
 
     // mechanical: the machinery ran short
-    D_TLS_ERROR_BUFFER_TOO_SMALL = 0x100,
-    D_TLS_ERROR_WOULD_BLOCK      = 0x101,
-    D_TLS_ERROR_TRANSPORT        = 0x102,
-    D_TLS_ERROR_CLOSED           = 0x103,
-    D_TLS_ERROR_WANT_READ        = 0x104,
-    D_TLS_ERROR_OUT_OF_MEMORY    = 0x105,
-    D_TLS_ERROR_BACKEND          = 0x106
+    D_TLS_ERROR_BUFFER_TOO_SMALL = D_TLS_ERROR_BUFFER_TOO_SMALL_V,
+    D_TLS_ERROR_WOULD_BLOCK      = D_TLS_ERROR_WOULD_BLOCK_V,
+    D_TLS_ERROR_TRANSPORT        = D_TLS_ERROR_TRANSPORT_V,
+    D_TLS_ERROR_CLOSED           = D_TLS_ERROR_CLOSED_V,
+    D_TLS_ERROR_WANT_READ        = D_TLS_ERROR_WANT_READ_V,
+    D_TLS_ERROR_OUT_OF_MEMORY    = D_TLS_ERROR_OUT_OF_MEMORY_V,
+    D_TLS_ERROR_BACKEND          = D_TLS_ERROR_BACKEND_V
 };
 
 // 2.1.2
@@ -479,16 +480,17 @@ enum dj_tls_role
 //   enum: the TLS library behind an engine. Values equal env_tls.h's
 // D_ENV_TLS_BACKEND_* identifiers, so a run-time answer compares with a
 // compile-time one; OTHER covers test doubles and out-of-tree engines.
+// Values: tls_codes.h, 5.
 enum dj_tls_backend
 {
-    D_TLS_BACKEND_NONE            = 0,
-    D_TLS_BACKEND_OPENSSL         = 1,
-    D_TLS_BACKEND_MBEDTLS         = 2,
-    D_TLS_BACKEND_GNUTLS          = 3,
-    D_TLS_BACKEND_WOLFSSL         = 4,
-    D_TLS_BACKEND_SCHANNEL        = 5,
-    D_TLS_BACKEND_SECURETRANSPORT = 6,
-    D_TLS_BACKEND_OTHER           = 0x7F
+    D_TLS_BACKEND_NONE            = D_TLS_BACKEND_NONE_V,
+    D_TLS_BACKEND_OPENSSL         = D_TLS_BACKEND_OPENSSL_V,
+    D_TLS_BACKEND_MBEDTLS         = D_TLS_BACKEND_MBEDTLS_V,
+    D_TLS_BACKEND_GNUTLS          = D_TLS_BACKEND_GNUTLS_V,
+    D_TLS_BACKEND_WOLFSSL         = D_TLS_BACKEND_WOLFSSL_V,
+    D_TLS_BACKEND_SCHANNEL        = D_TLS_BACKEND_SCHANNEL_V,
+    D_TLS_BACKEND_SECURETRANSPORT = D_TLS_BACKEND_SECURETRANSPORT_V,
+    D_TLS_BACKEND_OTHER           = D_TLS_BACKEND_OTHER_V
 };
 
 // 3.3    Records and alerts
@@ -704,21 +706,22 @@ enum dj_tls_verify_mode
 // marks a peer that was never authenticated - verification off, or an
 // optional client certificate that did not arrive - and is not a failure by
 // itself. OTHER stands for any library reason without a flag of its own.
+// Values: tls_codes.h, 6.
 enum dj_tls_verify_flag
 {
-    D_TLS_VERIFY_FLAG_NONE              = 0x0000,
-    D_TLS_VERIFY_FLAG_NOT_PERFORMED     = 0x0001,
-    D_TLS_VERIFY_FLAG_NO_CERTIFICATE    = 0x0002,
-    D_TLS_VERIFY_FLAG_UNTRUSTED         = 0x0004,
-    D_TLS_VERIFY_FLAG_SELF_SIGNED       = 0x0008,
-    D_TLS_VERIFY_FLAG_EXPIRED           = 0x0010,
-    D_TLS_VERIFY_FLAG_NOT_YET_VALID     = 0x0020,
-    D_TLS_VERIFY_FLAG_REVOKED           = 0x0040,
-    D_TLS_VERIFY_FLAG_BAD_SIGNATURE     = 0x0080,
-    D_TLS_VERIFY_FLAG_WRONG_PURPOSE     = 0x0100,
-    D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH = 0x0200,
-    D_TLS_VERIFY_FLAG_PIN_MISMATCH      = 0x0400,
-    D_TLS_VERIFY_FLAG_OTHER             = 0x8000
+    D_TLS_VERIFY_FLAG_NONE              = D_TLS_VERIFY_FLAG_NONE_V,
+    D_TLS_VERIFY_FLAG_NOT_PERFORMED     = D_TLS_VERIFY_FLAG_NOT_PERFORMED_V,
+    D_TLS_VERIFY_FLAG_NO_CERTIFICATE    = D_TLS_VERIFY_FLAG_NO_CERTIFICATE_V,
+    D_TLS_VERIFY_FLAG_UNTRUSTED         = D_TLS_VERIFY_FLAG_UNTRUSTED_V,
+    D_TLS_VERIFY_FLAG_SELF_SIGNED       = D_TLS_VERIFY_FLAG_SELF_SIGNED_V,
+    D_TLS_VERIFY_FLAG_EXPIRED           = D_TLS_VERIFY_FLAG_EXPIRED_V,
+    D_TLS_VERIFY_FLAG_NOT_YET_VALID     = D_TLS_VERIFY_FLAG_NOT_YET_VALID_V,
+    D_TLS_VERIFY_FLAG_REVOKED           = D_TLS_VERIFY_FLAG_REVOKED_V,
+    D_TLS_VERIFY_FLAG_BAD_SIGNATURE     = D_TLS_VERIFY_FLAG_BAD_SIGNATURE_V,
+    D_TLS_VERIFY_FLAG_WRONG_PURPOSE     = D_TLS_VERIFY_FLAG_WRONG_PURPOSE_V,
+    D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH = D_TLS_VERIFY_FLAG_HOSTNAME_MISMATCH_V,
+    D_TLS_VERIFY_FLAG_PIN_MISMATCH      = D_TLS_VERIFY_FLAG_PIN_MISMATCH_V,
+    D_TLS_VERIFY_FLAG_OTHER             = D_TLS_VERIFY_FLAG_OTHER_V
 };
 
 // 4.2    Verification operations
@@ -1561,17 +1564,17 @@ d_tls_config_plan(
 //     HOSTNAME      checks the peer's name itself during the handshake. An
 //                   engine without peer_name must have it; one with both is
 //                   checked by the kernel as well.
-//     LEGACY        can negotiate TLS 1.0 and 1.1.
+//     LEGACY        can negotiate TLS 1.0 and 1.1. Values: tls_codes.h, 7.
 enum dj_tls_engine_feature
 {
-    D_TLS_ENGINE_TLS1_3       = 0x0001,
-    D_TLS_ENGINE_ALPN         = 0x0002,
-    D_TLS_ENGINE_SYSTEM_TRUST = 0x0004,
-    D_TLS_ENGINE_MEMORY_PEM   = 0x0008,
-    D_TLS_ENGINE_CLIENT_AUTH  = 0x0010,
-    D_TLS_ENGINE_KEYLOG       = 0x0020,
-    D_TLS_ENGINE_HOSTNAME     = 0x0040,
-    D_TLS_ENGINE_LEGACY       = 0x0080
+    D_TLS_ENGINE_TLS1_3       = D_TLS_ENGINE_TLS1_3_V,
+    D_TLS_ENGINE_ALPN         = D_TLS_ENGINE_ALPN_V,
+    D_TLS_ENGINE_SYSTEM_TRUST = D_TLS_ENGINE_SYSTEM_TRUST_V,
+    D_TLS_ENGINE_MEMORY_PEM   = D_TLS_ENGINE_MEMORY_PEM_V,
+    D_TLS_ENGINE_CLIENT_AUTH  = D_TLS_ENGINE_CLIENT_AUTH_V,
+    D_TLS_ENGINE_KEYLOG       = D_TLS_ENGINE_KEYLOG_V,
+    D_TLS_ENGINE_HOSTNAME     = D_TLS_ENGINE_HOSTNAME_V,
+    D_TLS_ENGINE_LEGACY       = D_TLS_ENGINE_LEGACY_V
 };
 
 // 9.1.2
@@ -1770,7 +1773,7 @@ struct dj_tls_engine
 
 
 //==============================================================================
-// 10.  CONTEXTS AND SESSIONS
+// 10. CONTEXTS AND SESSIONS
 //==============================================================================
 // A context is a configuration made live in an engine: trust loaded, keys
 // parsed, the plan fixed. A session is one TLS connection over one

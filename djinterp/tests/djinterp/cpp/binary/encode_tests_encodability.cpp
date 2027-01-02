@@ -6,9 +6,14 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_encodability.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                           // re_std::int16_t,
+                                                           // re_std::uint32_t,
+                                                           // re_std::int64_t
 
 
 NS_DJINTERP
@@ -25,7 +30,8 @@ tests_encode_is_leaf_encodable
   - a wide floating type is encodable iff its width is 4 or 8 (the width gate)
   - the trait strips cv / reference qualifiers before deciding
 */
-bool tests_encode_is_leaf_encodable()
+bool
+tests_encode_is_leaf_encodable()
 {
     // member surface
     D_EN_CHECK(is_leaf_encodable<DEncCustomLeaf>::value);
@@ -53,7 +59,8 @@ bool tests_encode_is_leaf_encodable()
     // a wide float is a leaf only at width 4 or 8 (false on platforms where
     // long double is 10/12/16 bytes; true where it is 8)
     D_EN_CHECK(is_leaf_encodable<long double>::value
-               == (sizeof(long double) == 4 || sizeof(long double) == 8));
+               == ( (sizeof(long double) == 4) ||
+                    (sizeof(long double) == 8) ));
 
     // cv / reference stripping
     D_EN_CHECK(is_leaf_encodable<const int>::value);
@@ -70,7 +77,8 @@ tests_encode_is_leaf_encodable_v
   - _v equals ::value on encodable leaves (bool, integral, float, enum, member)
   - _v equals ::value on non-encodable types (void, plain aggregate)
 */
-bool tests_encode_is_leaf_encodable_v()
+bool
+tests_encode_is_leaf_encodable_v()
 {
     D_EN_CHECK(is_leaf_encodable_v<bool> == is_leaf_encodable<bool>::value);
     D_EN_CHECK(is_leaf_encodable_v<re_std::uint32_t> == true);

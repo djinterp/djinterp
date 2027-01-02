@@ -13,12 +13,15 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_protocol.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <vector>  // std::vector
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "bifunctor_tests.hpp"  // the suite's declarations
 
@@ -28,9 +31,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                DETECTION:  is_bifunctor                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// DETECTION: is_bifunctor
+//==============================================================================
 
 /*
 tests_is_bifunctor_pair
@@ -38,7 +42,8 @@ tests_is_bifunctor_pair
   - is_bifunctor is true for the shipped std::pair instance.
 */
 static
-bool tests_is_bifunctor_pair()
+bool
+tests_is_bifunctor_pair()
 {
     return ( ::djinterp::is_bifunctor< std::pair<int, int> >::value &&
              ::djinterp::is_bifunctor< std::pair<int, std::string> >::value );
@@ -50,7 +55,8 @@ tests_is_bifunctor_kv
   - is_bifunctor is true for the shipped DKvPair instance.
 */
 static
-bool tests_is_bifunctor_kv()
+bool
+tests_is_bifunctor_kv()
 {
     return ::djinterp::is_bifunctor< ::djinterp::DKvPair<int, int> >::value;
 }
@@ -62,7 +68,8 @@ tests_is_bifunctor_custom
     detection keys on any bifunctor_traits specialization.
 */
 static
-bool tests_is_bifunctor_custom()
+bool
+tests_is_bifunctor_custom()
 {
     return ::djinterp::is_bifunctor< two<int, int> >::value;
 }
@@ -73,7 +80,8 @@ tests_is_bifunctor_int_false
   - is_bifunctor is false for a scalar.
 */
 static
-bool tests_is_bifunctor_int_false()
+bool
+tests_is_bifunctor_int_false()
 {
     return (!::djinterp::is_bifunctor<int>::value);
 }
@@ -84,7 +92,8 @@ tests_is_bifunctor_string_false
   - is_bifunctor is false for an unrelated standard class type.
 */
 static
-bool tests_is_bifunctor_string_false()
+bool
+tests_is_bifunctor_string_false()
 {
     return (!::djinterp::is_bifunctor<std::string>::value);
 }
@@ -96,7 +105,8 @@ tests_is_bifunctor_container_false
     false (being a functor does not make a type a bifunctor here).
 */
 static
-bool tests_is_bifunctor_container_false()
+bool
+tests_is_bifunctor_container_false()
 {
     return (!::djinterp::is_bifunctor< std::vector<int> >::value);
 }
@@ -108,22 +118,29 @@ tests_is_bifunctor_cvref_decays
     a shipped instance (std::pair) and a custom one (two).
 */
 static
-bool tests_is_bifunctor_cvref_decays()
+bool
+tests_is_bifunctor_cvref_decays()
 {
-    const bool pair_const_ref = ::djinterp::is_bifunctor< const std::pair<int, int>& >::value;
-    const bool pair_rvalue    = ::djinterp::is_bifunctor< std::pair<int, int>&& >::value;
-    const bool kv_volatile    = ::djinterp::is_bifunctor< volatile ::djinterp::DKvPair<int, int> >::value;
-    const bool two_const_ref  = ::djinterp::is_bifunctor< const two<int, int>& >::value;
+    const bool pair_const_ref =
+        ::djinterp::is_bifunctor< const std::pair<int, int>& >::value;
+    const bool pair_rvalue    =
+        ::djinterp::is_bifunctor< std::pair<int, int>&& >::value;
+    const bool kv_volatile    =
+        ::djinterp::is_bifunctor< volatile ::djinterp::DKvPair<int,
+                                                               int> >::value;
+    const bool two_const_ref  =
+        ::djinterp::is_bifunctor< const two<int, int>& >::value;
 
-    return ( pair_const_ref  &&
-             pair_rvalue     &&
-             kv_volatile     &&
-             two_const_ref );
+    return ( (pair_const_ref)  &&
+             (pair_rvalue)     &&
+             (kv_volatile)     &&
+             (two_const_ref) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                PARAMETER TYPES:  first_type / second_type                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// PARAMETER TYPES: first_type / second_type
+//==============================================================================
 
 /*
 tests_first_second_type_pair
@@ -131,17 +148,21 @@ tests_first_second_type_pair
   - the two parameter types of std::pair are recovered.
 */
 static
-bool tests_first_second_type_pair()
+bool
+tests_first_second_type_pair()
 {
     const bool first_ok =
-        std::is_same< ::djinterp::bifunctor_first_type_t< std::pair<int, std::string> >,
+        std::is_same< ::djinterp::bifunctor_first_type_t<
+                          std::pair<int, std::string> >,
                       int >::value;
 
     const bool second_ok =
-        std::is_same< ::djinterp::bifunctor_second_type_t< std::pair<int, std::string> >,
+        std::is_same< ::djinterp::bifunctor_second_type_t<
+                          std::pair<int, std::string> >,
                       std::string >::value;
 
-    return (first_ok && second_ok);
+    return ( (first_ok) &&
+             (second_ok) );
 }
 
 /*
@@ -150,17 +171,21 @@ tests_first_second_type_kv
   - the two parameter types of DKvPair are recovered.
 */
 static
-bool tests_first_second_type_kv()
+bool
+tests_first_second_type_kv()
 {
     const bool first_ok =
-        std::is_same< ::djinterp::bifunctor_first_type_t< ::djinterp::DKvPair<char, double> >,
+        std::is_same< ::djinterp::bifunctor_first_type_t<
+                          ::djinterp::DKvPair<char, double> >,
                       char >::value;
 
     const bool second_ok =
-        std::is_same< ::djinterp::bifunctor_second_type_t< ::djinterp::DKvPair<char, double> >,
+        std::is_same< ::djinterp::bifunctor_second_type_t<
+                          ::djinterp::DKvPair<char, double> >,
                       double >::value;
 
-    return (first_ok && second_ok);
+    return ( (first_ok) &&
+             (second_ok) );
 }
 
 /*
@@ -169,17 +194,21 @@ tests_first_second_type_custom
   - the two parameter types of the custom two<A,B> fixture are recovered.
 */
 static
-bool tests_first_second_type_custom()
+bool
+tests_first_second_type_custom()
 {
     const bool first_ok =
-        std::is_same< ::djinterp::bifunctor_first_type_t< two<int, std::string> >,
+        std::is_same< ::djinterp::bifunctor_first_type_t< two<int,
+                                                              std::string> >,
                       int >::value;
 
     const bool second_ok =
-        std::is_same< ::djinterp::bifunctor_second_type_t< two<int, std::string> >,
+        std::is_same< ::djinterp::bifunctor_second_type_t< two<int,
+                                                               std::string> >,
                       std::string >::value;
 
-    return (first_ok && second_ok);
+    return ( (first_ok) &&
+             (second_ok) );
 }
 
 /*
@@ -188,17 +217,21 @@ tests_first_second_type_decays
   - the parameter-type traits decay their argument.
 */
 static
-bool tests_first_second_type_decays()
+bool
+tests_first_second_type_decays()
 {
     const bool first_ok =
-        std::is_same< ::djinterp::bifunctor_first_type_t< const std::pair<double, int>& >,
+        std::is_same< ::djinterp::bifunctor_first_type_t<
+                          const std::pair<double, int>& >,
                       double >::value;
 
     const bool second_ok =
-        std::is_same< ::djinterp::bifunctor_second_type_t< const std::pair<double, int>& >,
+        std::is_same< ::djinterp::bifunctor_second_type_t<
+                          const std::pair<double, int>& >,
                       int >::value;
 
-    return (first_ok && second_ok);
+    return ( (first_ok) &&
+             (second_ok) );
 }
 
 /*
@@ -209,18 +242,20 @@ tests_bi_types_present_absent
     way (probing the undefined primary trait).
 */
 static
-bool tests_bi_types_present_absent()
+bool
+tests_bi_types_present_absent()
 {
     const bool present_pair = has_bi_types< std::pair<int, int> >::value;
-    const bool present_kv   = has_bi_types< ::djinterp::DKvPair<int, int> >::value;
+    const bool present_kv   = has_bi_types< ::djinterp::DKvPair<int,
+                                                                int> >::value;
     const bool present_two  = has_bi_types< two<int, int> >::value;
     const bool absent_int   = has_bi_types< int >::value;
     const bool absent_vec   = has_bi_types< std::vector<int> >::value;
 
-    return ( present_pair   &&
-             present_kv     &&
-             present_two    &&
-             (!absent_int)  &&
+    return ( (present_pair)  &&
+             (present_kv)    &&
+             (present_two)   &&
+             (!absent_int)   &&
              (!absent_vec) );
 }
 
@@ -233,10 +268,11 @@ tests_is_bifunctor_v
     shipped instance, a custom instance, and a non-bifunctor.  (C++14+.)
 */
 static
-bool tests_is_bifunctor_v()
+bool
+tests_is_bifunctor_v()
 {
-    return ( ::djinterp::is_bifunctor_v< std::pair<int, int> >  &&
-             ::djinterp::is_bifunctor_v< two<int, int> >        &&
+    return ( (::djinterp::is_bifunctor_v< std::pair<int, int> >)  &&
+             (::djinterp::is_bifunctor_v< two<int, int> >)        &&
              (!::djinterp::is_bifunctor_v<int>) );
 }
 
@@ -251,23 +287,33 @@ tests_concept_bifunctor
     fixture, and not by a scalar.  (C++20.)
 */
 static
-bool tests_concept_bifunctor()
+bool
+tests_concept_bifunctor()
 {
     const bool pair_ok = ::djinterp::Bifunctor< std::pair<int, int> >;
     const bool kv_ok   = ::djinterp::Bifunctor< ::djinterp::DKvPair<int, int> >;
     const bool two_ok  = ::djinterp::Bifunctor< two<int, int> >;
     const bool int_no  = ::djinterp::Bifunctor< int >;
 
-    return ( pair_ok && kv_ok && two_ok && (!int_no) );
+    return ( (pair_ok)  &&
+             (kv_ok)    &&
+             (two_ok)   &&
+             (!int_no) );
 }
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec bifunctor_protocol_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+bifunctor_protocol_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+bifunctor_protocol_block()
 {
     dt::DBlockSpec block;
 

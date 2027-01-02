@@ -106,6 +106,24 @@ d_spacing_filled(
 }
 
 /*
+d_spacing_const
+  positive: a const object, which C leaves uninitialized, and a pointer to
+const.
+*/
+size_t
+d_spacing_const(
+    void
+)
+{
+    const size_t limit;
+    const char*  text;
+
+    (void)text;
+
+    return limit;
+}
+
+/*
 d_spacing_table
   negative: the members of a struct the function defines for itself.
 */
@@ -134,7 +152,7 @@ d_spacing_undocumented(
 // positive: a static definition with neither its contract nor a comment
 // opening with its name above it
 static int
-d_spacing_static(
+d_internal_spacing_static(
     void
 )
 {
@@ -147,7 +165,7 @@ d_spacing_static(
  * @return zero.
  */
 static int
-d_spacing_static_contract(
+d_internal_spacing_static_contract(
     void
 )
 {
@@ -162,7 +180,7 @@ d_spacing_static_contract(
  */
 D_STATIC
 int
-d_spacing_d_static(
+d_internal_spacing_d_static(
     void
 )
 {
@@ -173,7 +191,7 @@ d_spacing_d_static(
 // opening with its name above it
 D_STATIC
 int
-d_spacing_d_static_bare(
+d_internal_spacing_d_static_bare(
     void
 )
 {
@@ -188,7 +206,7 @@ d_spacing_d_static_bare(
  */
 D_STATIC_INLINE
 int
-d_spacing_static_inline(
+d_internal_spacing_static_inline(
     void
 )
 {
@@ -199,7 +217,7 @@ d_spacing_static_inline(
 // comment opening with its name above it
 D_STATIC_INLINE
 int
-d_spacing_static_inline_bare(
+d_internal_spacing_static_inline_bare(
     void
 )
 {

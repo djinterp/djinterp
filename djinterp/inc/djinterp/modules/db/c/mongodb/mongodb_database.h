@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_database.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -72,12 +72,14 @@ D_EXTERN_C_BEGIN
 // (MongoDB refuses two that differ only in case); has_x_s reports a failure
 // - the server's, the driver's, or D_DB_INVALID_ARGUMENT for a NULL
 // argument - and writes false on one
-bool d_mongodb_has_database(
+bool
+d_mongodb_has_database(
     struct dj_mongodb* _db,
     const char*        _name
 ) D_NOTHROW;
 
-int d_mongodb_has_database_s(
+int
+d_mongodb_has_database_s(
     struct dj_mongodb* _db,
     const char*        _name,
     bool*              _exists
@@ -91,7 +93,8 @@ int d_mongodb_has_database_s(
 // (13, unauthorized), the driver's, D_DB_INVALID_ARGUMENT for a NULL
 // argument, D_DB_UNSUPPORTED inside a transaction, which holds no drop and
 // which the layer leaves open by refusing before it sends
-int d_mongodb_drop_database(
+int
+d_mongodb_drop_database(
     struct dj_mongodb* _db,
     const char*        _name,
     unsigned           _flags
@@ -109,7 +112,8 @@ int d_mongodb_drop_database(
  *         argument.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_mongodb_list_databases(
+int
+d_mongodb_list_databases(
     struct dj_mongodb*      _db,
     struct dj_db_name_list* _names
 ) D_NOTHROW;
@@ -123,7 +127,8 @@ int d_mongodb_list_databases(
 // with D_MONGODB_ERROR_INVALID_NAMESPACE (73), the server's code for it, as
 // the server would at the first operation; D_MONGODB_LAYER_NO_MEMORY;
 // D_DB_INVALID_ARGUMENT for a NULL handle
-int d_mongodb_use_database(
+int
+d_mongodb_use_database(
     struct dj_mongodb* _db,
     const char*        _name
 ) D_NOTHROW;
@@ -139,7 +144,8 @@ int d_mongodb_use_database(
  *         argument.
  * @post On success the caller releases `*_name` with d_db_free.
  */
-int d_mongodb_current_database(
+int
+d_mongodb_current_database(
     const struct dj_mongodb* _db,
     char**                   _name
 ) D_NOTHROW;

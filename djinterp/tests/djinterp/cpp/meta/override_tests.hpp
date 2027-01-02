@@ -22,14 +22,14 @@
 *        touches it for a key base already carries, and that the alias and
 *        its assert_extension helper exist and can be NAMED (bound to a
 *        template template parameter) without being instantiated.  Section
-*        III states all three; `assert_extension::type` is the one line in
+*        3 states all three; `assert_extension::type` is the one line in
 *        the module that is unreachable BY DESIGN.
 *
 *     2. Out-of-contract policies (a missing on_both, an ill-formed hook)
 *        are stated as concept negatives, since the concept is the only
 *        place the module makes a checkable claim about them.
 *
-*   THE MINIATURE ENGINE (section V of this header):
+*   THE MINIATURE ENGINE (section 5 of this header):
 *   override.hpp defines policies but no engine - by design, the engine
 * belongs to whichever module owns a container shape.  Reading a policy's
 * aliases back therefore only half-tests it; the other half is that the
@@ -47,51 +47,50 @@
 * path:      /tests/djinterp/cpp/meta/override_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    check plumbing            (D_OV_CHECK)
-      --------------------------------------
-
-II.   element fixtures          (ov_base, ov_delta, ov_entry, ...)
-      ------------------------------------------------------------
-
-III.  policy fixtures           (concept negatives, hostile hooks, trampolines)
-      -------------------------------------------------------------------------
-
-IV.   hook readers              (ov_hooks, ov_probed_hooks, ov_binds_*)
-      -----------------------------------------------------------------
-
-V.    the miniature engine      (ov_list, ov_apply)
-      ---------------------------------------------
-
-VI.   test declarations
-      -----------------
+1.  check plumbing            (D_OV_CHECK)
+    --------------
+2.  element fixtures          (ov_base, ov_delta, ov_entry, ...)
+    ----------------
+3.  policy fixtures           (concept negatives, hostile hooks, trampolines)
+    ---------------
+4.  hook readers              (ov_hooks, ov_probed_hooks, ov_binds_*)
+    ------------
+5.  the miniature engine      (ov_list, ov_apply)
+    --------------------
+6.  test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTING_OVERRIDE_TESTS_
 #define DJINTERP_TESTING_OVERRIDE_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
+#include <cstdio>       // std::printf
 #include <type_traits>  // std::is_same, std::true_type, std::false_type
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/override.hpp"                    // the module under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"   // hostile type zoo + quantifiers
-#endif
+#include "../../../../inc/djinterp/cpp/meta/override.hpp"  // the module under test
+#include "../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo + quantifiers
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -101,9 +100,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-// ===========================================================================
-// I.   check plumbing
-// ===========================================================================
+
+//==============================================================================
+// 1.  check plumbing
+//==============================================================================
 
 // override_check
 //   function: records one assertion.  Clears _all on failure and emits a
@@ -111,7 +111,8 @@ namespace dt = ::djinterp::test;
 // says WHICH claim broke without a debugger.  Returns the outcome so a
 // caller may also branch on it.
 D_INLINE
-bool override_check(
+bool
+override_check(
     bool&       _all,
     bool        _ok,
     const char* _expression,
@@ -122,7 +123,9 @@ bool override_check(
     // not mask the state of every claim after it
     if (!_ok)
     {
-        std::printf("      ! line %d: %s\n", _line, _expression);
+        std::printf("      ! line %d: %s\n",
+                    _line,
+                    _expression);
         _all = false;
     }
 
@@ -139,9 +142,10 @@ bool override_check(
                                         #__VA_ARGS__,                         \
                                         __LINE__)
 
-// ===========================================================================
-// II.  element fixtures
-// ===========================================================================
+
+//==============================================================================
+// 2.  element fixtures
+//==============================================================================
 
 // ov_base
 //   type: stand-in for an element sourced from the BASE side.
@@ -181,9 +185,10 @@ struct ov_entry
     using payload = _Payload;
 };
 
-// ===========================================================================
-// III. policy fixtures
-// ===========================================================================
+
+//==============================================================================
+// 3.  policy fixtures
+//==============================================================================
 
 // ov_no_hooks
 //   struct: a policy-shaped type carrying no hooks at all - the baseline
@@ -204,7 +209,8 @@ struct ov_base_only_hook
 //   struct: exposes on_both but not on_base_only - the other half.
 struct ov_both_only_hook
 {
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = _D;
 };
 
@@ -217,7 +223,8 @@ struct ov_lenient_pair
     template<typename _B>
     using on_base_only = _B;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = _D;
 };
 
@@ -231,7 +238,8 @@ struct ov_ill_formed_both
     template<typename _B>
     using on_base_only = _B;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = typename _D::type;
 };
 
@@ -243,7 +251,8 @@ struct ov_ill_formed_base_only
     template<typename _B>
     using on_base_only = typename _B::type;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = _D;
 };
 
@@ -261,7 +270,8 @@ struct ov_hostile_delta
     template<typename _D>
     using on_delta_only = typename _D::no_such_member;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = _D;
 };
 
@@ -275,7 +285,8 @@ struct ov_int_only
     template<typename _B>
     using on_base_only = std::enable_if_t<std::is_integral_v<_B>, _B>;
 
-    template<typename _B, typename _D>
+    template<typename _B,
+             typename _D>
     using on_both = std::enable_if_t<std::is_integral_v<_D>, _D>;
 };
 
@@ -335,9 +346,10 @@ struct ov_merge_payloads<ov_entry<_Key, _BPayload>,
     using type = ov_entry<_Key, ov_merged<_BPayload, _DPayload>>;
 };
 
-// ===========================================================================
-// IV.  hook readers
-// ===========================================================================
+
+//==============================================================================
+// 4.  hook readers
+//==============================================================================
 
 // ov_hooks
 //   trait: reads a policy's three hooks for a chosen pair of element types.
@@ -545,7 +557,8 @@ struct ov_is_policy : std::bool_constant<OverridePolicy<_Policy>>
 // `template<OverridePolicy _Policy> struct engine`.
 template<typename _Policy>
 D_CONSTEXPR
-int ov_constrained_call()
+int
+ov_constrained_call()
 {
     return 0;
 }
@@ -554,7 +567,8 @@ int ov_constrained_call()
 //   function: the more-constrained overload.
 template<OverridePolicy _Policy>
 D_CONSTEXPR
-int ov_constrained_call()
+int
+ov_constrained_call()
 {
     return 1;
 }
@@ -597,9 +611,10 @@ struct ov_lazy_delta_only<true, _Policy, _D>
     using type = DDropped;
 };
 
-// ===========================================================================
-// V.   the miniature engine
-// ===========================================================================
+
+//==============================================================================
+// 5.  the miniature engine
+//==============================================================================
 
 // ov_list
 //   type: a list of ov_entry, standing in for a keyed container.  The
@@ -805,47 +820,94 @@ template<typename _Policy,
 using ov_apply_t = typename ov_apply<_Policy, _Base, _Delta>::type;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// VI.  test declarations
-// ===========================================================================
 
-// section I - the dropped sentinel (override_tests_dropped.cpp)
-bool tests_override_dropped_shape();
-bool tests_override_is_dropped_trait();
-bool tests_override_is_dropped_cvref();
-bool tests_override_is_dropped_hostile();
+//==============================================================================
+// 6.  test declarations
+//==============================================================================
 
-// section II - the OverridePolicy concept (override_tests_concept.cpp)
-bool tests_override_concept_primitives();
-bool tests_override_concept_negatives();
-bool tests_override_concept_laziness();
-bool tests_override_concept_as_constraint();
+// section 1 - the dropped sentinel (override_tests_dropped.cpp)
+bool
+tests_override_dropped_shape();
 
-// section III - the atomic primitives (override_tests_primitives.cpp)
-bool tests_override_keep_base();
-bool tests_override_keep_delta();
-bool tests_override_drop_extras();
-bool tests_override_strict_subset();
-bool tests_override_drop_unmatched_base();
-bool tests_override_primitive_shapes();
+bool
+tests_override_is_dropped_trait();
 
-// section IV - the combinators (override_tests_combinators.cpp)
-bool tests_override_with_on_both();
-bool tests_override_with_on_base_only();
-bool tests_override_with_on_delta_only();
-bool tests_override_combinator_stacking();
-bool tests_override_combinator_equivalences();
+bool
+tests_override_is_dropped_cvref();
 
-// section V - the misc helpers (override_tests_helpers.cpp)
-bool tests_override_identity_t();
-bool tests_override_always_drop();
-bool tests_override_always_keep_left();
-bool tests_override_always_keep_right();
+bool
+tests_override_is_dropped_hostile();
+
+// section 2 - the OverridePolicy concept (override_tests_concept.cpp)
+bool
+tests_override_concept_primitives();
+
+bool
+tests_override_concept_negatives();
+
+bool
+tests_override_concept_laziness();
+
+bool
+tests_override_concept_as_constraint();
+
+// section 3 - the atomic primitives (override_tests_primitives.cpp)
+bool
+tests_override_keep_base();
+
+bool
+tests_override_keep_delta();
+
+bool
+tests_override_drop_extras();
+
+bool
+tests_override_strict_subset();
+
+bool
+tests_override_drop_unmatched_base();
+
+bool
+tests_override_primitive_shapes();
+
+// section 4 - the combinators (override_tests_combinators.cpp)
+bool
+tests_override_with_on_both();
+
+bool
+tests_override_with_on_base_only();
+
+bool
+tests_override_with_on_delta_only();
+
+bool
+tests_override_combinator_stacking();
+
+bool
+tests_override_combinator_equivalences();
+
+// section 5 - the misc helpers (override_tests_helpers.cpp)
+bool
+tests_override_identity_t();
+
+bool
+tests_override_always_drop();
+
+bool
+tests_override_always_keep_left();
+
+bool
+tests_override_always_keep_right();
 
 // integration - policies driven by a real walk (override_tests_engine.cpp)
-bool tests_override_engine_primitives();
-bool tests_override_engine_edge_cases();
-bool tests_override_engine_custom_policies();
+bool
+tests_override_engine_primitives();
+
+bool
+tests_override_engine_edge_cases();
+
+bool
+tests_override_engine_custom_policies();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

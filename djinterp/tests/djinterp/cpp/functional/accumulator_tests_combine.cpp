@@ -6,11 +6,12 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_combine.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <tuple>  // std::tuple, std::get
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <tuple>    // std::tuple, std::get
+#include <vector>   // std::vector
 // djinterp
 #include "accumulator_tests.hpp"  // the suite's declarations
 
@@ -25,7 +26,8 @@ test_combine_single
   - combine of one accumulator yields a 1-tuple
   - the lone result matches the standalone fold
 */
-bool test_combine_single()
+bool
+test_combine_single()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -46,7 +48,8 @@ test_combine_pair
   - both accumulators see every element
   - the tuple carries each result in declaration order
 */
-bool test_combine_pair()
+bool
+test_combine_pair()
 {
     std::vector<int> values;
     values.push_back(3);
@@ -55,7 +58,9 @@ bool test_combine_pair()
     values.push_back(1);
     values.push_back(5);
 
-    std::tuple<int, int> result = combine(accumulate_sum<int>(), accumulate_max<int>()).run(values);
+    std::tuple<int,
+               int> result = combine(accumulate_sum<int>(),
+                                     accumulate_max<int>()).run(values);
 
     D_INTERNAL_ACC_CHECK(std::get<0>(result) == 14);
     D_INTERNAL_ACC_CHECK(std::get<1>(result) == 5);
@@ -70,7 +75,8 @@ test_combine_heterogeneous
   - int (sum), double (mean), and size_t (count) coexist in the tuple
   - each slot holds the correct typed result
 */
-bool test_combine_heterogeneous()
+bool
+test_combine_heterogeneous()
 {
     std::vector<int> values;
     values.push_back(2);
@@ -78,10 +84,13 @@ bool test_combine_heterogeneous()
     values.push_back(6);
 
     std::tuple<int, double, std::size_t> result =
-        combine(accumulate_sum<int>(), mean<int>(), count<int>()).run(values);
+        combine(accumulate_sum<int>(),
+                mean<int>(),
+                count<int>()).run(values);
 
     D_INTERNAL_ACC_CHECK(std::get<0>(result) == 12);
-    D_INTERNAL_ACC_CHECK(approx_eq(std::get<1>(result), 4.0));
+    D_INTERNAL_ACC_CHECK(approx_eq(std::get<1>(result),
+                                   4.0));
     D_INTERNAL_ACC_CHECK(std::get<2>(result) == 3);
 
     return true;
@@ -94,7 +103,8 @@ test_combine_run_iterator_range
   - the iterator-range run overload feeds all combined accumulators
   - a sub-range is respected
 */
-bool test_combine_run_iterator_range()
+bool
+test_combine_run_iterator_range()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -103,8 +113,9 @@ bool test_combine_run_iterator_range()
     values.push_back(99);
 
     std::tuple<int, std::size_t> result =
-        combine(accumulate_sum<int>(), count<int>()).run(values.begin(),
-                                              values.begin() + 3);
+        combine(accumulate_sum<int>(),
+                count<int>()).run(values.begin(),
+                                  values.begin() + 3);
 
     D_INTERNAL_ACC_CHECK(std::get<0>(result) == 6);
     D_INTERNAL_ACC_CHECK(std::get<1>(result) == 3);
@@ -119,12 +130,13 @@ test_combine_empty
   - every combined accumulator finalises its initial state
   - sum and count both report zero
 */
-bool test_combine_empty()
+bool
+test_combine_empty()
 {
     std::vector<int> empty_vec;
 
-    std::tuple<int, std::size_t> result =
-        combine(accumulate_sum<int>(), count<int>()).run(empty_vec);
+    std::tuple<int, std::size_t> result = combine(accumulate_sum<int>(),
+                                                  count<int>()).run(empty_vec);
 
     D_INTERNAL_ACC_CHECK(std::get<0>(result) == 0);
     D_INTERNAL_ACC_CHECK(std::get<1>(result) == 0);
@@ -138,13 +150,14 @@ run_combine_tests
   Tests the following:
   - all single/pair/heterogeneous/range/empty combine tests pass
 */
-bool run_combine_tests()
+bool
+run_combine_tests()
 {
-    return ( test_combine_single()              &&
-             test_combine_pair()                &&
-             test_combine_heterogeneous()       &&
-             test_combine_run_iterator_range()  &&
-             test_combine_empty() );
+    return ( (test_combine_single())              &&
+             (test_combine_pair())                &&
+             (test_combine_heterogeneous())       &&
+             (test_combine_run_iterator_range())  &&
+             (test_combine_empty()) );
 }
 
 NS_END  // testing

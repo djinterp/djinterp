@@ -33,7 +33,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/log/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -118,6 +118,11 @@ set(_sources
     ${_core}
     "${_parse}/diagnostic.c"
     "${_parse}/storage.c"
+    # parse.core's own emitters, and what they stand on
+    "${_parse}/machine.c"
+    "${_parse}/program.c"
+    "${_parse}/pool.c"
+    "${_parse}/charset.c"
     "${_c}/log/log.c"
     "${_c}/log/log_writers.c"
     ${DJINTERP_LOG_CODES_SOURCES}

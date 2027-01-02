@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -93,10 +93,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>  // std::void_t, std::enable_if, std::enable_if_t
+#include <type_traits>  // std::void_t, std::enable_if_t, std::false_type
 #include <utility>      // std::declval, std::pair
 // djinterp
 #include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_HAS_STATIC_MEMBER
 #include "../../meta/type_traits.hpp"      // clean_t, through type_utility.hpp
 #include "../traits/container_traits.hpp"  // has_hasher_type, has_key_compare
 
@@ -149,10 +150,21 @@ using map_value_compare_expr_t = typename Type::value_compare;
 template<typename Type>
 using map_hasher_expr_t = typename Type::hasher;
 
+NS_INTERNAL
+
+    // map_names_overlay_strategy
+    //   trait: whether Type has a static member `overlay_strategy`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(map_names_overlay_strategy,
+                                   overlay_strategy)
+
+NS_END  // internal
+
 // map_overlay_strategy_expr_t
 //   detector: overlay_strategy static member.
 template<typename Type>
-using map_overlay_strategy_expr_t = decltype(Type::overlay_strategy);
+using map_overlay_strategy_expr_t = typename std::enable_if<
+    internal::map_names_overlay_strategy<Type>::value,
+    decltype(Type::overlay_strategy)>::type;
 
 // map_backing_type_expr_t
 //   detector: backing_container_type nested alias.
@@ -166,47 +178,43 @@ using map_backing_type_expr_t =
 //   detector: find(key_type const&) const method.
 template<typename Type>
 using map_find_expr_t = decltype(std::declval<const Type&>().find(
-                            std::declval<typename Type::key_type const&>()));
+    std::declval<typename Type::key_type const&>()));
 
 // map_count_expr_t
 //   detector: count(key_type const&) const method.
 template<typename Type>
 using map_count_expr_t = decltype(std::declval<const Type&>().count(
-                             std::declval<typename Type::key_type const&>()));
+    std::declval<typename Type::key_type const&>()));
 
 // map_contains_expr_t
 //   detector: contains(key_type const&) const method.
 template<typename Type>
-using map_contains_expr_t =
-    decltype(std::declval<const Type&>().contains(
-        std::declval<typename Type::key_type const&>()));
+using map_contains_expr_t = decltype(std::declval<const Type&>().contains(
+    std::declval<typename Type::key_type const&>()));
 
 // map_lower_bound_expr_t
 //   detector: lower_bound(key_type const&) const method.
 template<typename Type>
-using map_lower_bound_expr_t =
-    decltype(std::declval<const Type&>().lower_bound(
-        std::declval<typename Type::key_type const&>()));
+using map_lower_bound_expr_t = decltype(std::declval<const Type&>().lower_bound(
+    std::declval<typename Type::key_type const&>()));
 
 // map_upper_bound_expr_t
 //   detector: upper_bound(key_type const&) const method.
 template<typename Type>
-using map_upper_bound_expr_t =
-    decltype(std::declval<const Type&>().upper_bound(
-        std::declval<typename Type::key_type const&>()));
+using map_upper_bound_expr_t = decltype(std::declval<const Type&>().upper_bound(
+    std::declval<typename Type::key_type const&>()));
 
 // map_equal_range_expr_t
 //   detector: equal_range(key_type const&) const method.
 template<typename Type>
-using map_equal_range_expr_t =
-    decltype(std::declval<const Type&>().equal_range(
-        std::declval<typename Type::key_type const&>()));
+using map_equal_range_expr_t = decltype(std::declval<const Type&>().equal_range(
+    std::declval<typename Type::key_type const&>()));
 
 // map_at_expr_t
 //   detector: at(key_type const&) const method.
 template<typename Type>
 using map_at_expr_t = decltype(std::declval<const Type&>().at(
-                          std::declval<typename Type::key_type const&>()));
+    std::declval<typename Type::key_type const&>()));
 
 // map_subscript_expr_t
 //   detector: operator[](key_type const&) method.
@@ -221,28 +229,27 @@ using map_subscript_expr_t =
 //   detector: insert(value_type) method.
 template<typename Type>
 using map_insert_pair_expr_t = decltype(std::declval<Type&>().insert(
-                                   std::declval<typename Type::value_type>()));
+    std::declval<typename Type::value_type>()));
 
 // map_insert_or_assign_expr_t
 //   detector: insert_or_assign(key, value) method.
 template<typename Type>
 using map_insert_or_assign_expr_t =
     decltype(std::declval<Type&>().insert_or_assign(
-        std::declval<typename Type::key_type>(),
-        std::declval<typename Type::mapped_type>()));
+                 std::declval<typename Type::key_type>(),
+                 std::declval<typename Type::mapped_type>()));
 
 // map_try_emplace_expr_t
 //   detector: try_emplace(key, args...) method.
 template<typename Type>
 using map_try_emplace_expr_t = decltype(std::declval<Type&>().try_emplace(
-                                   std::declval<typename Type::key_type>()));
+    std::declval<typename Type::key_type>()));
 
 // map_erase_key_expr_t
 //   detector: erase(key_type const&) method.
 template<typename Type>
-using map_erase_key_expr_t =
-    decltype(std::declval<Type&>().erase(
-        std::declval<typename Type::key_type const&>()));
+using map_erase_key_expr_t = decltype(std::declval<Type&>().erase(
+    std::declval<typename Type::key_type const&>()));
 
 // map_key_comp_expr_t
 //   detector: key_comp() const method.
@@ -296,13 +303,13 @@ NS_INTERNAL
     template<typename Type>
     struct map_pair_check<Type,
         std::enable_if_t<
-            is_map_structured_v<Type>                   &&
-            has_value_type_v<clean_t<Type>>              &&
-            std::is_same_v<
+            ( is_map_structured_v<Type>        &&
+              has_value_type_v<clean_t<Type>>  &&
+              std::is_same_v<
                 typename clean_t<Type>::value_type,
                 std::pair<
                     const typename clean_t<Type>::key_type,
-                    typename clean_t<Type>::mapped_type>>
+                    typename clean_t<Type>::mapped_type>> )
         >> : std::true_type
     {};
 
@@ -581,9 +588,9 @@ struct has_enum_key : std::false_type
 template<typename Type>
 struct has_enum_key<Type,
     std::enable_if_t<
-        has_key_type_v<clean_t<Type>>  &&
-        std::is_enum_v<
-            typename clean_t<Type>::key_type>
+        ( has_key_type_v<clean_t<Type>> &&
+          std::is_enum_v<
+            typename clean_t<Type>::key_type> )
     >> : std::true_type
 {};
 
@@ -603,8 +610,8 @@ NS_INTERNAL
     template<typename E>
     struct is_scoped_enum_check<E,
         std::enable_if_t<
-            std::is_enum_v<E> &&
-            !std::is_convertible_v<E, std::underlying_type_t<E>>
+            ( std::is_enum_v<E> &&
+              !std::is_convertible_v<E, std::underlying_type_t<E>> )
         >> : std::true_type
     {};
 
@@ -620,9 +627,9 @@ struct has_scoped_enum_key : std::false_type
 template<typename Type>
 struct has_scoped_enum_key<Type,
     std::enable_if_t<
-        has_key_type_v<clean_t<Type>>  &&
-        internal::is_scoped_enum_check<
-            typename clean_t<Type>::key_type>::value
+        ( has_key_type_v<clean_t<Type>> &&
+          internal::is_scoped_enum_check<
+            typename clean_t<Type>::key_type>::value )
     >> : std::true_type
 {};
 
@@ -660,9 +667,9 @@ struct has_homogeneous_values : std::false_type
 template<typename Type>
 struct has_homogeneous_values<Type,
     std::enable_if_t<
-        has_mapped_type_v<clean_t<Type>>    &&
-        !internal::is_variant_type<
-            typename clean_t<Type>::mapped_type>::value
+        ( has_mapped_type_v<clean_t<Type>> &&
+          !internal::is_variant_type<
+            typename clean_t<Type>::mapped_type>::value )
     >> : std::true_type
 {};
 

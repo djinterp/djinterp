@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/event/event_dispatcher_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./event_dispatcher_contracts_tests.h"  // corresponding header
 
@@ -440,7 +440,7 @@ d_tests_disp_queue_init(
     D_TEST_CHECK_MSG(_suite,
                      "fixed: no storage",
                      ( (d_event_queue_init_fixed(&queue, NULL, 0u, NULL,
-                                                 0u) == D_EVENT_OK)        &&
+                                                 0u) == D_EVENT_OK) &&
                        (d_event_queue_enqueue(&queue, D_TESTS_DISP_KEY_A,
                                               d_event_payload_make(NULL, 0u,
                                                                    0u)) ==
@@ -555,7 +555,7 @@ d_tests_disp_enqueue(
                                               d_event_payload_make(&value,
                                                                    SIZE_MAX,
                                                                    1u)) ==
-                        D_EVENT_ERR_CAPACITY)  &&
+                        D_EVENT_ERR_CAPACITY) &&
                        (d_event_queue_is_empty(&queue)) ),
                      "a payload too large to pad is D_EVENT_ERR_CAPACITY");
 
@@ -769,7 +769,7 @@ d_tests_disp_process(
     D_TEST_CHECK_MSG(_suite,
                      "nothing pending",
                      ( (d_event_dispatcher_process(&f.dispatcher, 0u,
-                                                   &run) == 0u)  &&
+                                                   &run) == 0u) &&
                        (run.occurrences == 0u) ),
                      "an empty queue processes nothing, and zeroes the "
                      "result");
@@ -888,7 +888,7 @@ d_tests_disp_ring(
                      ( (d_event_queue_enqueue(&queue, D_TESTS_DISP_KEY_A,
                                               d_event_payload_make(
                                                   block, sizeof(block),
-                                                  1u)) == D_EVENT_OK)  &&
+                                                  1u)) == D_EVENT_OK) &&
                        (queue.slots[(queue.head + 2u) % 8u].offset ==
                         0u) ),
                      "with no bytes left after the live ones, a payload "
@@ -913,7 +913,7 @@ d_tests_disp_ring(
                      ( (d_event_queue_enqueue(&queue, D_TESTS_DISP_KEY_A,
                                               d_event_payload_make(
                                                   block, 1u, 1u)) ==
-                        D_EVENT_ERR_CAPACITY)                          &&
+                        D_EVENT_ERR_CAPACITY) &&
                        (d_event_queue_pending(&queue) == 4u) ),
                      "with the gap closed, a payload is refused");
 
@@ -934,7 +934,7 @@ d_tests_disp_ring(
                      ( (d_event_queue_enqueue(&queue, D_TESTS_DISP_KEY_A,
                                               d_event_payload_make(
                                                   block, sizeof(block),
-                                                  1u)) == D_EVENT_OK)  &&
+                                                  1u)) == D_EVENT_OK) &&
                        (d_event_queue_pending(&queue) == 4u) ),
                      "with the gap closed, the oldest is dropped to make "
                      "room");
@@ -1135,7 +1135,7 @@ d_tests_disp_init(
                                                       (unsigned char*)
                                                           f.bytes,
                                                       128u) ==
-                        D_EVENT_ERR_NULL)                                  &&
+                        D_EVENT_ERR_NULL) &&
                        (d_event_dispatcher_init_fixed(&f.dispatcher,
                                                       f.entries, 8u,
                                                       f.head, f.tail, 0u,
@@ -1155,7 +1155,7 @@ d_tests_disp_init(
                                                       (unsigned char*)
                                                           f.bytes,
                                                       128u) ==
-                        D_EVENT_ERR_NULL)                                  &&
+                        D_EVENT_ERR_NULL) &&
                        (f.dispatcher.registry.table.entries == NULL) ),
                      "a queue that fails takes the registry down with it");
 #else
@@ -1164,7 +1164,7 @@ d_tests_disp_init(
                      ( (d_event_dispatcher_init_fixed(NULL, f.entries, 8u,
                                                       f.head, f.tail,
                                                       4u) ==
-                        D_EVENT_ERR_NULL)                                  &&
+                        D_EVENT_ERR_NULL) &&
                        (d_event_dispatcher_init_fixed(&f.dispatcher,
                                                       f.entries, 8u,
                                                       f.head, f.tail,
@@ -1178,7 +1178,7 @@ d_tests_disp_init(
     D_TEST_CHECK_MSG(_suite,
                      "allocating: refusals",
                      ( (d_event_dispatcher_init(NULL, 0u, 0u, 0u, 0u) ==
-                        D_EVENT_ERR_NULL)                                  &&
+                        D_EVENT_ERR_NULL) &&
                        (d_event_dispatcher_init(&d, 0u, SIZE_MAX, 0u,
                                                 0u) ==
                         D_EVENT_ERR_ALLOC) ),
@@ -1191,7 +1191,7 @@ d_tests_disp_init(
                      "allocating: the queue fails",
                      ( (d_event_dispatcher_init(&d, 0u, 0u, SIZE_MAX,
                                                 0u) ==
-                        D_EVENT_ERR_ALLOC)                       &&
+                        D_EVENT_ERR_ALLOC) &&
                        (d.registry.table.entries == NULL) ),
                      "a queue too large to size takes the registry down "
                      "with it");
@@ -1200,7 +1200,7 @@ d_tests_disp_init(
     D_TEST_CHECK_MSG(_suite,
                      "allocating",
                      ( (d_event_dispatcher_init(&d, 0u, 0u, 0u, 0u) ==
-                        D_EVENT_OK)                                        &&
+                        D_EVENT_OK) &&
                        (d_event_dispatcher_footprint(&d) >
                         sizeof(struct dj_event_dispatcher)) ),
                      "zero takes the defaults, and the footprint counts "
@@ -1210,7 +1210,7 @@ d_tests_disp_init(
     d_event_dispatcher_dispose(NULL);
     D_TEST_CHECK_MSG(_suite,
                      "dispose",
-                     ( (d.registry.table.entries == NULL)  &&
+                     ( (d.registry.table.entries == NULL) &&
                        (d_event_dispatcher_footprint(&d) ==
                         sizeof(struct dj_event_dispatcher)) ),
                      "disposal releases the storage; a null dispatcher is "
@@ -1297,7 +1297,7 @@ d_tests_disp_subscription(
                                      &value);
     D_TEST_CHECK_MSG(_suite,
                      "disabled is not run",
-                     ( (result.invoked == 0u)  &&
+                     ( (result.invoked == 0u) &&
                        (log.length == 0u) ),
                      "a disabled handler is not run");
 
@@ -1509,7 +1509,7 @@ d_tests_disp_staging_and_merge(
                      "compile: null",
                      ( (d_event_dispatcher_compile(NULL, D_TESTS_DISP_KEY_A,
                                                    &word) ==
-                        D_EVENT_ERR_NULL)                                  &&
+                        D_EVENT_ERR_NULL) &&
                        (d_event_dispatcher_compile(&f.dispatcher,
                                                    D_TESTS_DISP_KEY_A,
                                                    NULL) ==
@@ -1574,13 +1574,18 @@ d_tests_disp_staging_and_merge(
 #if (D_INTERNAL_EVENT_QUEUE == 1)
     D_TEST_CHECK_MSG(_suite,
                      "queues not merged",
-                     ( (d_event_dispatcher_pending(&f.dispatcher) == 0u)  &&
+                     ( (d_event_dispatcher_pending(&f.dispatcher) == 0u) &&
                        (d_event_dispatcher_pending(&other.dispatcher) ==
                         1u) ),
                      "a pending occurrence stays with the dispatcher that "
                      "took it");
 #endif  // D_INTERNAL_EVENT_QUEUE
 #endif  // D_INTERNAL_EVENT_DISPATCHER_MERGE
+#if ( (D_INTERNAL_EVENT_REGISTRY_STAGING != 1) &&                              \
+      (D_INTERNAL_EVENT_DISPATCHER_MERGE != 1) )
+    (void)d_test_suite_skip(_suite,
+                            "neither staging nor the merge is built");
+#endif
 
     d_event_dispatcher_dispose(&other.dispatcher);
     d_event_dispatcher_dispose(&f.dispatcher);

@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/traits/element_relation_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -123,64 +123,86 @@ NS_INTERNAL
     // element from ever reaching these, so each may assume a usable type.
     template<typename Elem,
              typename = void>
-    struct element_equality_helper : std::false_type {};
+    struct element_equality_helper : std::false_type
+    {};
+
     template<typename Elem>
     struct element_equality_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
-                       == std::declval<const Elem&>())>> : std::true_type {};
+                       == std::declval<const Elem&>())>> : std::true_type
+    {};
 
     template<typename Elem,
              typename = void>
-    struct element_inequality_helper : std::false_type {};
+    struct element_inequality_helper : std::false_type
+    {};
+
     template<typename Elem>
     struct element_inequality_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
-                       != std::declval<const Elem&>())>> : std::true_type {};
+                       != std::declval<const Elem&>())>> : std::true_type
+    {};
 
     template<typename Elem,
              typename = void>
-    struct element_less_helper : std::false_type {};
+    struct element_less_helper : std::false_type
+    {};
+
     template<typename Elem>
     struct element_less_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
-                       <  std::declval<const Elem&>())>> : std::true_type {};
+                       <  std::declval<const Elem&>())>> : std::true_type
+    {};
 
     template<typename Elem,
              typename = void>
-    struct element_less_equal_helper : std::false_type {};
+    struct element_less_equal_helper : std::false_type
+    {};
+
     template<typename Elem>
     struct element_less_equal_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
-                       <= std::declval<const Elem&>())>> : std::true_type {};
+                       <= std::declval<const Elem&>())>> : std::true_type
+    {};
 
     template<typename Elem,
              typename = void>
-    struct element_greater_helper : std::false_type {};
+    struct element_greater_helper : std::false_type
+    {};
+
     template<typename Elem>
     struct element_greater_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
-                       >  std::declval<const Elem&>())>> : std::true_type {};
+                       >  std::declval<const Elem&>())>> : std::true_type
+    {};
 
     template<typename Elem,
              typename = void>
-    struct element_greater_equal_helper : std::false_type {};
+    struct element_greater_equal_helper : std::false_type
+    {};
+
     template<typename Elem>
     struct element_greater_equal_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
-                       >= std::declval<const Elem&>())>> : std::true_type {};
+                       >= std::declval<const Elem&>())>> : std::true_type
+    {};
 
 #if D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
     template<typename Elem,
              typename = void>
-    struct element_three_way_helper : std::false_type {};
+    struct element_three_way_helper : std::false_type
+    {};
+
     template<typename Elem>
     struct element_three_way_helper<Elem,
         D_VOID_T<decltype(std::declval<const Elem&>()
-                       <=> std::declval<const Elem&>())>> : std::true_type {};
+                       <=> std::declval<const Elem&>())>> : std::true_type
+    {};
 #else
     template<typename Elem,
              typename = void>
-    struct element_three_way_helper : std::false_type {};
+    struct element_three_way_helper : std::false_type
+    {};
 #endif
 
     // element_relation_gate
@@ -191,15 +213,17 @@ NS_INTERNAL
              typename Container,
              typename Elem    = DElementTypeOfHelper<Container>,
              bool     HasElem = !std::is_void<Elem>::value>
-    struct element_relation_gate : std::false_type {};
+    struct element_relation_gate : std::false_type
+    {};
 
     // element_relation_gate<Probe, Container, Elem, true>
     //   helper: the case where `!std::is_void<Elem>::value` is true.
     template<template<typename, typename> class Probe,
-             typename Container,
-             typename Elem>
+             typename                           Container,
+             typename                           Elem>
     struct element_relation_gate<Probe, Container, Elem, true>
-        : Probe<Elem, void> {};
+        : Probe<Elem, void>
+    {};
 
 NS_END  // internal
 
@@ -262,16 +286,16 @@ D_TYPE_TRAIT_VALUE_BOOL(has_less_than_comparable_elements)
 template<typename Type>
 struct has_totally_ordered_elements
     : std::integral_constant<bool,
-            internal::element_relation_gate<
-                internal::element_equality_helper, clean_t<Type>>::value
-         && internal::element_relation_gate<
-                internal::element_less_helper, clean_t<Type>>::value
-         && internal::element_relation_gate<
-                internal::element_less_equal_helper, clean_t<Type>>::value
-         && internal::element_relation_gate<
-                internal::element_greater_helper, clean_t<Type>>::value
-         && internal::element_relation_gate<
-                internal::element_greater_equal_helper, clean_t<Type>>::value>
+            ( internal::element_relation_gate<
+                internal::element_equality_helper, clean_t<Type>>::value    &&
+              internal::element_relation_gate<
+                internal::element_less_helper, clean_t<Type>>::value        &&
+              internal::element_relation_gate<
+                internal::element_less_equal_helper, clean_t<Type>>::value  &&
+              internal::element_relation_gate<
+                internal::element_greater_helper, clean_t<Type>>::value     &&
+              internal::element_relation_gate<
+                internal::element_greater_equal_helper, clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(has_totally_ordered_elements)
@@ -377,53 +401,66 @@ struct element_comparison_degree_of
 // has_container_equality
 //   trait: the container itself admits == as a whole.
 D_TYPE_TRAIT_TRUE(has_container_equality,
-    decltype(std::declval<const clean_t<Type>&>()
-          == std::declval<const clean_t<Type>&>()))
+                  decltype(std::declval<const clean_t<Type>&>()
+                        == std::declval<const clean_t<Type>&>()))
 
 // has_container_less
 //   trait: the container itself admits < as a whole.
 D_TYPE_TRAIT_TRUE(has_container_less,
-    decltype(std::declval<const clean_t<Type>&>()
-          <  std::declval<const clean_t<Type>&>()))
+                  decltype(std::declval<const clean_t<Type>&>()
+                        <  std::declval<const clean_t<Type>&>()))
 
 NS_INTERNAL
 
     // container relational probes, for the total-order rung.
-    template<typename Type, typename = void>
-    struct container_less_equal_helper : std::false_type {};
+    template<typename Type,
+             typename = void>
+    struct container_less_equal_helper : std::false_type
+    {};
     template<typename Type>
     struct container_less_equal_helper<Type,
         D_VOID_T<decltype(std::declval<const Type&>()
-                       <= std::declval<const Type&>())>> : std::true_type {};
+                       <= std::declval<const Type&>())>> : std::true_type
+    {};
 
     template<typename Type,
              typename = void>
-    struct container_greater_helper : std::false_type {};
+    struct container_greater_helper : std::false_type
+    {};
+
     template<typename Type>
     struct container_greater_helper<Type,
         D_VOID_T<decltype(std::declval<const Type&>()
-                       >  std::declval<const Type&>())>> : std::true_type {};
+                       >  std::declval<const Type&>())>> : std::true_type
+    {};
 
     template<typename Type,
              typename = void>
-    struct container_greater_equal_helper : std::false_type {};
+    struct container_greater_equal_helper : std::false_type
+    {};
+
     template<typename Type>
     struct container_greater_equal_helper<Type,
         D_VOID_T<decltype(std::declval<const Type&>()
-                       >= std::declval<const Type&>())>> : std::true_type {};
+                       >= std::declval<const Type&>())>> : std::true_type
+    {};
 
 #if D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
     template<typename Type,
              typename = void>
-    struct container_three_way_helper : std::false_type {};
+    struct container_three_way_helper : std::false_type
+    {};
+
     template<typename Type>
     struct container_three_way_helper<Type,
         D_VOID_T<decltype(std::declval<const Type&>()
-                       <=> std::declval<const Type&>())>> : std::true_type {};
+                       <=> std::declval<const Type&>())>> : std::true_type
+    {};
 #else
     template<typename Type,
              typename = void>
-    struct container_three_way_helper : std::false_type {};
+    struct container_three_way_helper : std::false_type
+    {};
 #endif
 
     // container_declared_degree_helper
@@ -437,11 +474,11 @@ NS_INTERNAL
         static constexpr DComparisonDegree value =
             ( container_three_way_helper<Type>::value )
                   ? DComparisonDegree::three_way
-          : ( has_container_equality<Type>::value
-           && has_container_less<Type>::value
-           && container_less_equal_helper<Type>::value
-           && container_greater_helper<Type>::value
-           && container_greater_equal_helper<Type>::value )
+          : ( has_container_equality<Type>::value       &&
+              has_container_less<Type>::value           &&
+              container_less_equal_helper<Type>::value  &&
+              container_greater_helper<Type>::value     &&
+              container_greater_equal_helper<Type>::value )
                   ? DComparisonDegree::total_order
           : ( has_container_less<Type>::value )
                   ? DComparisonDegree::partial_order
@@ -475,10 +512,9 @@ private:
     using clean_type = clean_t<Type>;
 
 public:
-    static constexpr DComparisonDegree value =
-        comparison_degree_weaker(
-            internal::container_declared_degree_helper<clean_type>::value,
-            element_comparison_degree_of<clean_type>::value );
+    static constexpr DComparisonDegree value = comparison_degree_weaker(
+        internal::container_declared_degree_helper<clean_type>::value,
+        element_comparison_degree_of<clean_type>::value);
 };
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
@@ -545,8 +581,8 @@ template<typename Left,
          typename Right>
 struct elements_mutually_convertible
     : std::integral_constant<bool,
-            elements_convertible<Left, Right>::value
-         && elements_convertible<Right, Left>::value>
+            ( elements_convertible<Left, Right>::value &&
+              elements_convertible<Right, Left>::value )>
 {};
 
 NS_INTERNAL
@@ -557,22 +593,28 @@ NS_INTERNAL
     template<typename ElemL,
              typename ElemR,
              typename = void>
-    struct cross_equality_helper : std::false_type {};
+    struct cross_equality_helper : std::false_type
+    {};
+
     template<typename ElemL,
              typename ElemR>
     struct cross_equality_helper<ElemL, ElemR,
         D_VOID_T<decltype(std::declval<const ElemL&>()
-                       == std::declval<const ElemR&>())>> : std::true_type {};
+                       == std::declval<const ElemR&>())>> : std::true_type
+    {};
 
     template<typename ElemL,
              typename ElemR,
              typename = void>
-    struct cross_less_helper : std::false_type {};
+    struct cross_less_helper : std::false_type
+    {};
+
     template<typename ElemL,
              typename ElemR>
     struct cross_less_helper<ElemL, ElemR,
         D_VOID_T<decltype(std::declval<const ElemL&>()
-                       <  std::declval<const ElemR&>())>> : std::true_type {};
+                       <  std::declval<const ElemR&>())>> : std::true_type
+    {};
 
     // cross_relation_gate: apply an unlike-element probe, false unless both
     // containers carry an element type.
@@ -581,17 +623,19 @@ NS_INTERNAL
              typename Right,
              typename ElemL = DElementTypeOfHelper<clean_t<Left>>,
              typename ElemR = DElementTypeOfHelper<clean_t<Right>>,
-             bool     Both   = ( !std::is_void<ElemL>::value
-                              && !std::is_void<ElemR>::value )>
-    struct cross_relation_gate : std::false_type {};
+             bool     Both   = ( !std::is_void<ElemL>::value &&
+                                 !std::is_void<ElemR>::value )>
+    struct cross_relation_gate : std::false_type
+    {};
 
     template<template<typename, typename, typename> class Probe,
-             typename Left,
-             typename Right,
-             typename ElemL,
-             typename ElemR>
+             typename                                     Left,
+             typename                                     Right,
+             typename                                     ElemL,
+             typename                                     ElemR>
     struct cross_relation_gate<Probe, Left, Right, ElemL, ElemR, true>
-        : Probe<ElemL, ElemR, void> {};
+        : Probe<ElemL, ElemR, void>
+    {};
 
 NS_END  // internal
 
@@ -616,35 +660,45 @@ struct DCrossElementsOrdered
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     inline constexpr bool elements_same_type_v =
         elements_same_type<Left, Right>::value;
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     inline constexpr bool elements_convertible_v =
         elements_convertible<Left, Right>::value;
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     inline constexpr bool elements_mutually_convertible_v =
         elements_mutually_convertible<Left, Right>::value;
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     inline constexpr bool cross_elements_equality_comparable_v =
         DCrossElementsEqualityComparable<Left, Right>::value;
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     inline constexpr bool cross_elements_ordered_v =
         DCrossElementsOrdered<Left, Right>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     constexpr bool elements_same_type_v =
         elements_same_type<Left, Right>::value;
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     constexpr bool elements_convertible_v =
         elements_convertible<Left, Right>::value;
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     constexpr bool elements_mutually_convertible_v =
         elements_mutually_convertible<Left, Right>::value;
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     constexpr bool cross_elements_equality_comparable_v =
         DCrossElementsEqualityComparable<Left, Right>::value;
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     constexpr bool cross_elements_ordered_v =
         DCrossElementsOrdered<Left, Right>::value;
 #endif

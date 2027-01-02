@@ -16,7 +16,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/color/color/color_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #define DTEST_SPEC_MODE 1
@@ -30,7 +30,8 @@
 // main
 //   entry point: hands the module spec to the framework runner, configured to
 // emit a PDF report alongside the console summary.
-int main()
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

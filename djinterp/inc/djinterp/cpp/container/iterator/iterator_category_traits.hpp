@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/iterator_category_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -69,10 +69,8 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                       // framework root
-#include "../../meta/trait_detect.hpp"              // D_TYPE_TRAIT_* detection
-                                                    // macros
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros
 #include "../traits/iterable_container_traits.hpp"  // is_iterable_container
-                                                    // (the gate)
 
 
 NS_DJINTERP
@@ -160,7 +158,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_random_access_iterable)
 // has_data_accessor
 //   trait: detects a data() accessor - the mark of contiguous storage.
 D_TYPE_TRAIT_TRUE(has_data_accessor,
-    decltype(std::declval<const clean_t<Type>&>().data()))
+                  decltype(std::declval<const clean_t<Type>&>().data()))
 
 // is_contiguous_iterable
 //   trait: true iff the container is random-access AND exposes contiguous
@@ -169,8 +167,8 @@ D_TYPE_TRAIT_TRUE(has_data_accessor,
 template<typename Type>
 struct is_contiguous_iterable
     : std::integral_constant<bool,
-            has_data_accessor<clean_t<Type>>::value
-         && is_random_access_iterable<clean_t<Type>>::value>
+            ( has_data_accessor<clean_t<Type>>::value &&
+              is_random_access_iterable<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_contiguous_iterable)

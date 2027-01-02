@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/functional/filter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -259,16 +259,11 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t
-#include <stdio.h>   // snprintf (the source's)
-#include <stdlib.h>  // size_t
-#include <string.h>  // memset, memcpy, memmove (the source's)
 // djinterp
 #include "../djinterp.h"        // framework root
 #include "../memory/dmemory.h"  // d_memcpy_s, d_memdup
-#include "../dio.h"             // d_sscanf_s (the source's)
 #include "./functional.h"       // D_FUNCTIONAL_MAP, D_FUNCTIONAL_FOLD_LEFT
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // fixed-width types, for users
+#include "./filter_codes.h"     // its enum's values
 
 
 D_EXTERN_C_BEGIN
@@ -318,14 +313,14 @@ enum dj_filter_op_type
 
 // 2.2
 // dj_filter_result_type
-//   enum: result type of filter operation.
+//   enum: result type of filter operation. Values: filter_codes.h, 1.
 enum dj_filter_result_type
 {
-    D_FILTER_RESULT_SUCCESS    =  0,  // operation succeeded
-    D_FILTER_RESULT_EMPTY      =  1,  // no elements matched
-    D_FILTER_RESULT_ERROR      = -1,  // operation failed
-    D_FILTER_RESULT_INVALID    = -2,  // invalid parameters
-    D_FILTER_RESULT_NO_MEMORY  = -3   // allocation failed
+    D_FILTER_RESULT_SUCCESS   = D_FILTER_RESULT_SUCCESS_V,
+    D_FILTER_RESULT_EMPTY     = D_FILTER_RESULT_EMPTY_V,
+    D_FILTER_RESULT_ERROR     = D_FILTER_RESULT_ERROR_V,
+    D_FILTER_RESULT_INVALID   = D_FILTER_RESULT_INVALID_V,
+    D_FILTER_RESULT_NO_MEMORY = D_FILTER_RESULT_NO_MEMORY_V
 };
 
 // 2.3
@@ -831,7 +826,8 @@ d_filter_chain_add_where_context(
 //------------------------------------------------------------------------------
 // 4.4.1
 /**
- * @brief Creates a new chain by concatenating two chains.
+ * @brief Creates a new chain by concatenating two chains. It holds copies of
+ *        their operations, so the three are freed each on its own.
  *
  * @param[in] _first   the first chain.
  * @param[in] _second  the second chain to append after the first.
@@ -846,11 +842,14 @@ d_filter_chain_concat(
 
 // 4.4.2
 /**
- * @brief Appends all operations from a source chain to a destination chain.
+ * @brief Appends copies of all operations of a source chain to a destination
+ *        chain.
  *
  * @param[in,out] _dest    the destination chain to append to.
- * @param[in]     _source  the source chain to copy operations from.
- * @return A boolean value; true if all operations were appended.
+ * @param[in]     _source  the source chain to copy operations from; it may be
+ *                         _dest itself.
+ * @return A boolean value; true if all operations were appended. When one of
+ *         them cannot be, _dest is left as it was.
  */
 bool
 d_filter_chain_append(
@@ -1272,7 +1271,8 @@ d_filter_all_match(
  * @param[in] _input         the source array.
  * @param[in] _count         the number of elements.
  * @param[in] _element_size  the size in bytes of each element.
- * @return true if no elements match.
+ * @return true if no elements match; false if one does, or if applying the
+ *         chain fails.
  */
 bool
 d_filter_none_match(
@@ -1295,8 +1295,8 @@ d_filter_none_match(
  * @param[in]  _count         the number of elements.
  * @param[in]  _element_size  the size in bytes of each element.
  * @param[out] _out_count     output parameter for the number of indices.
- * @return A newly allocated array of indices, or NULL on error. Caller must
- *         free the result.
+ * @return A newly allocated array of indices, or NULL on error and when no
+ *         element remains. Caller must free the result.
  */
 size_t*
 d_filter_get_indices(
@@ -1318,7 +1318,9 @@ d_filter_get_indices(
  * @param[in]     _count         the number of elements in the array.
  * @param[in]     _element_size  the size in bytes of each element.
  * @return The number of elements remaining after filtering. Returns 0 if any
- *         parameter is invalid or the operation fails.
+ *         parameter is invalid or the operation fails, which it does too when
+ *         more would remain than the array holds: a list of indices may name an
+ *         element more than once. The array is then as it was.
  */
 size_t
 d_filter_apply_in_place(
@@ -1444,11 +1446,14 @@ d_filter_operation_from_string(
 
 // 7.3.2
 /**
- * @brief Parses a string into a filter chain. Operations are separated by " ->
- *        ". Each operation is parsed by d_filter_operation_from_string.
+ * @brief Parses a string into a filter chain. Operations are separated by
+ *        "->", as d_filter_chain_to_string writes them, or by "|". Each is
+ *        parsed as d_filter_operation_from_string does; a part that names no
+ *        operation is left out.
  *
  * @param[in] _str  the string to parse.
- * @return A pointer to a newly allocated chain, or NULL on failure.
+ * @return A pointer to a newly allocated chain, or NULL when _str is NULL or an
+ *         allocation fails.
  */
 struct dj_filter_chain*
 d_filter_chain_from_string(
@@ -1461,7 +1466,8 @@ d_filter_chain_from_string(
 /**
  * @brief Creates an optimized copy of a filter chain. Current optimizations: -
  *        Adjacent take_first ops are merged to the smaller count - Adjacent
- *        skip_first ops are merged to the sum - Remove no-ops.
+ *        skip_first ops are merged to the sum, which stops at SIZE_MAX -
+ *        Remove no-ops. The two chains are freed each on its own.
  *
  * @param[in] _chain  the chain to optimize.
  * @return A pointer to a newly allocated optimized chain, or NULL on failure.
@@ -1845,7 +1851,9 @@ d_filter_builder_at_indices(
  *        no longer owns the chain after this call.
  *
  * @param[in,out] _builder  the builder to finalize.
- * @return The constructed filter chain, or NULL on error.
+ * @return The constructed filter chain, or NULL on error. A builder that could
+ *         not add an operation gives none, and keeps what it has until it is
+ *         freed.
  */
 struct dj_filter_chain*
 d_filter_builder_build(
@@ -1860,7 +1868,8 @@ d_filter_builder_build(
  * @param[in]     _input         the source array.
  * @param[in]     _count         the number of elements.
  * @param[in]     _element_size  the size in bytes of each element.
- * @return A dj_filter_result containing the filtered output.
+ * @return A dj_filter_result containing the filtered output; its status is
+ *         D_FILTER_RESULT_ERROR if the builder could not add an operation.
  */
 struct dj_filter_result*
 d_filter_builder_apply(
@@ -1923,7 +1932,7 @@ d_filter_builder_free(
 
 
 //==============================================================================
-// 10.  CONVENIENCE MACROS
+// 10. CONVENIENCE MACROS
 //==============================================================================
 
 // 10.1
@@ -2048,7 +2057,7 @@ d_filter_builder_free(
 
 
 //==============================================================================
-// 11.  TYPED FILTER WRAPPERS (C11+)
+// 11. TYPED FILTER WRAPPERS (C11+)
 //==============================================================================
 
 #if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)

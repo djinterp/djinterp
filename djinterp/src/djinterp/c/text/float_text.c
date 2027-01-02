@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/text/float_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/float_text.h"  // corresponding header
 
@@ -238,7 +238,7 @@ d_internal_float_text_translate(
     for (size_t at = 0u; at < _length; ++at)
     {
         // a NUL ends no number; the locale's own point is not C's
-        if ( (_text[at] == '\0')                        ||
+        if ( (_text[at] == '\0') ||
              ( (!dot)                             &&
                (_point_length <= (_length - at))  &&
                (memcmp(_text + at,
@@ -612,7 +612,7 @@ d_internal_float_text_write(
         errno = saved;
 
         // read back as the value, in the same locale it was printed in
-        if ( (_precision > 0)          ||
+        if ( (_precision > 0) ||
              ( (*end == '\0') &&
                (d_internal_float_text_same(_kind,
                                            &back,
@@ -727,7 +727,7 @@ d_internal_float_text_scaled(
     }
 
     int64_t digits = (int64_t)whole + ((part > 0.5) ? 1 : 0);
-    char    text[32];  // the digits, the last one first
+    char    text[32];  // filled before it is read, the last digit first
     int     count  = 0;
     size_t  length = 0u;
 

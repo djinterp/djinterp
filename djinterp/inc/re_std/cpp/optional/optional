@@ -1,52 +1,53 @@
 /*******************************************************************************
 * djinterp [re_std]                                                     optional
 *
-* <optional> umbrella header:
-*   Convenience aggregator that pulls in every granular module of the
-* re_std optional implementation. Users may include this header to get
-* the full optional surface (matching the experience of std's
-* `#include <optional>`), or include individual granular headers from
-* the `optional/` subdirectory for more precise dependency control.
+* <optional>:
+*   All of it, std's as it is in C++26, from C++11 on: optional<T> with
+* and_then, transform and or_else, the range of one element or of none that it
+* is, and optional<T&>; nullopt, bad_optional_access and make_optional; the
+* comparisons, with <=> from C++20; swap and hash.
 *
-*   FILES PULLED IN:
-*     optional/nullopt.hpp              -- nullopt_t, nullopt
-*     optional/bad_optional_access.hpp  -- the exception type
-*     optional/optional.hpp             -- the optional<T> class template
-*     optional/make_optional.hpp        -- make_optional factories
-*     optional/optional_swap.hpp        -- non-member swap overload
-*     optional/optional_equal.hpp and the five beside it, and
-*     optional/optional_three_way.hpp   -- the comparisons
-*     optional/optional_hash.hpp        -- hash<optional<T>>
+* HOW TO USE
+* ----------
+*   Include this umbrella for re_std's <optional>, or one of its headers for the
+* one thing that it has.
 *
-*   The in_place_t / in_place tag (which optional consumes) is
-* technically a <utility> symbol and is included transitively via
-* optional.hpp; it is not exposed here as a top-level optional concern.
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
 *
-*   STANDARD STATUS:
-*   Mirrors std::<optional> from C++17. re_std provides on C++11+.
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
 *
 *
-* path:      /inc/re_std/optional/optional
+* requires:  C++11 <--> C++26
+* path:      /inc/re_std/cpp/optional/optional
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_OPTIONAL
 #define RE_STD_OPTIONAL_OPTIONAL 1
 
-#include "./nullopt.hpp"
-#include "./bad_optional_access.hpp"
-#include "./optional.hpp"
-#include "./make_optional.hpp"
-#include "./optional_swap.hpp"
-#include "./optional_equal.hpp"
-#include "./optional_not_equal.hpp"
-#include "./optional_less.hpp"
-#include "./optional_less_equal.hpp"
-#include "./optional_greater.hpp"
-#include "./optional_greater_equal.hpp"
-#include "./optional_three_way.hpp"  // C++20 operator<=>; self-gated
-#include "./optional_hash.hpp"
+// re_std
+#include "./bad_optional_access.hpp"     // bad_optional_access
+#include "./in_place.hpp"                // in_place, in_place_t
+#include "./make_optional.hpp"           // make_optional
+#include "./nullopt.hpp"                 // nullopt, nullopt_t
+#include "./optional.hpp"                // optional
+#include "./optional_equal.hpp"          // ==
+#include "./optional_greater.hpp"        // >
+#include "./optional_greater_equal.hpp"  // >=
+#include "./optional_hash.hpp"           // hash
+#include "./optional_less.hpp"           // <
+#include "./optional_less_equal.hpp"     // <=
+#include "./optional_not_equal.hpp"      // !=
+#include "./optional_reference.hpp"      // optional<T&>
+#include "./optional_swap.hpp"           // swap
+#include "./optional_three_way.hpp"      // <=>, from C++20
+
 
 #endif  // RE_STD_OPTIONAL_OPTIONAL

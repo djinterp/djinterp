@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/math/cpp/coordinate/spherical.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -278,7 +278,8 @@ struct spherical
     // ---- metric -------------------------------------------------------------
 
     // distance
-    //   the Euclidean distance, through the cartesian forms.
+    //   the Euclidean distance, √((r₁ - r₂)² + 4 r₁ r₂ sin²(γ / 2)), γ the
+    // angle between the directions: every digit of points close together.
     static D_CONSTEXPR_CPP20 value_type
     distance(
         const point_type& _a,
@@ -297,8 +298,8 @@ struct spherical
     }
 
     // angular_distance
-    //   the angle between two directions, by Vincenty's arc-tangent form,
-    // accurate at every angle.
+    //   the angle between two directions, in [0, π], by the sine and the
+    // cosine of its half, accurate at every angle.
     static D_CONSTEXPR_CPP20 value_type
     angular_distance(
         const point_type& _a,
@@ -311,7 +312,9 @@ struct spherical
     // ---- canonical forms ----------------------------------------------------
 
     // canonicalize
-    //   the same point with r >= 0, θ in [0, π] and φ in [0, 2π) (exact).
+    //   the same point with r >= 0, θ in [0, π] and φ in [0, 2π), each angle
+    // the exact one rounded once; of a negative r both angles turn, as through
+    // the origin.
     static D_CONSTEXPR_CPP14 point_type
     canonicalize(const point_type& _point) D_NOEXCEPT
     {

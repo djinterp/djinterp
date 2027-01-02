@@ -226,24 +226,31 @@ and storage, a sticky status, integers, cursors, a fixed array, a
 <td><code>ostream_console.c</code>, listed by its users</td>
 </tr>
 <tr class="odd">
+<td><code>c/util/ostream/ostream_console_codes.h</code></td>
+<td>the channels' values, <code>D_OSTREAM_CONSOLE_OUT_V</code> and
+<code>D_OSTREAM_CONSOLE_ERR_V</code>, for a program that wants them
+without the stream</td>
+<td>none: it holds #defines alone</td>
+</tr>
+<tr class="even">
 <td><code>c/text/ostream_format.h</code></td>
 <td>a double in the C form whatever the locale, a double in a locale the
 caller names, and printf</td>
 <td><code>ostream_format.c</code>, in the runtime</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>c/text/ostream_template.h</code></td>
 <td>values, the format spec, and templates compiled once</td>
 <td><code>ostream_template.c</code>, listed by its users</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>cpp/util/output/output_stream.hpp</code></td>
 <td>the C++ face: <code>DOutputStream</code>,
 <code>DOutputCursor</code>, <code>DBufferedOutputStream</code>,
 <code>DOutputStreamSink</code>, <code>DConsoleChannel</code></td>
 <td>header only</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>cpp/util/output/output_stream_std.hpp</code></td>
 <td>the standard library both ways: a stream onto a
 <code>std::string</code> or a <code>std::ostream</code>, and
@@ -255,7 +262,8 @@ caller names, and printf</td>
 <p>The knobs, each fixed when compiling:</p>
 <ul>
 <li><code>config/c/util/ostream/cfg_ostream.h</code>: the console's
-backend (POSIX, Windows' native console, ISO C, or none).</li>
+backend (POSIX, Windows' native console, ISO C, a WebAssembly module's
+host, or none).</li>
 <li><code>config/c/text/cfg_ostream_format.h</code>: how a locale is
 applied to one call (POSIX 2008 locale objects, the Windows CRT's, or
 rewriting the decimal point).</li>
@@ -386,11 +394,11 @@ the program does.</li>
 <li>A build whose file layer has no descriptors (the ISO C one) appends
 through stdio, and promises nothing.</li>
 </ul></li>
-<li><strong>On Windows,</strong> the guarantee needs the file layer's
-<code>d_file_open</code> to open <code>O_APPEND</code> with
-<code>FILE_APPEND_DATA</code> alone. Until it does, Windows appends as
-the C runtime does: it moves to the end, then writes, and another
-process can come between the two.</li>
+<li><strong>On Windows</strong> it is the file layer's
+<code>d_file_open</code> that opens the file so: the C runtime's own
+append moves to the end and then writes, and another process can come
+between the two. The file can be renamed or deleted while the stream has
+it open, as on POSIX.</li>
 <li>A file opened to append is created, when it doesn't exist, with
 <code>D_CFG_FILE_WRITE_CREATE_MODE</code> (0644 under the umask), as
 every file the file layer writes.</li>
@@ -502,6 +510,12 @@ is the value's choice (<code>"!json!refuse"</code>), else its stream's
 <code>D_CFG_OSTREAM_TEMPLATE_UTF8</code>: a log can replace on its
 stream and still refuse one field that must be exact. XML's conversion
 does the same; raw text, CSV and Markdown pass every byte.</li>
+<li><strong>XML gets back what it is given, where it can hold it.</strong>
+A tab, a newline and a carriage return are written
+<code>&amp;#9;</code>, <code>&amp;#10;</code> and
+<code>&amp;#13;</code>, since a reader changes them where they stand as
+they are. The other controls, U+FFFE and U+FFFF have no character in
+XML, and U+FFFD stands for each, refused or replaced.</li>
 <li><strong>Padding is outside the value.</strong> A width pads around
 it with the fill, so the output stays JSON only when the fill is
 whitespace.</li>

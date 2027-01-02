@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  Sortedness classification
-// ===========================================================================
+
+//==============================================================================
+// 2.  Sortedness classification
+//==============================================================================
 //   Five states over two arms.  The cascade asks the ORDER axis first and only
 // then consults a signal, so which signal is even looked at depends on the
 // answer: an unordered container is read for its comparator, an ordered one
@@ -38,7 +42,8 @@ tests_sortedness_enum
   - the underlying type is deliberately not asserted, this enumeration fixing
     none; the consequence pinned instead is the 0..7 value range
 */
-bool tests_sortedness_enum()
+bool
+tests_sortedness_enum()
 {
     bool ok = true;
 
@@ -84,16 +89,22 @@ tests_sortedness_name
     states
   - the function is constexpr and usable in a constant expression
 */
-bool tests_sortedness_name()
+bool
+tests_sortedness_name()
 {
     bool ok = true;
 
     // each state's spelling
-    D_SR_CHECK(srt_name_is(DSortedness::non_container,   "non_container"));
-    D_SR_CHECK(srt_name_is(DSortedness::unordered,       "unordered"));
-    D_SR_CHECK(srt_name_is(DSortedness::monotone,        "monotone"));
-    D_SR_CHECK(srt_name_is(DSortedness::order_dependent, "order_dependent"));
-    D_SR_CHECK(srt_name_is(DSortedness::sorted,          "sorted"));
+    D_SR_CHECK(srt_name_is(DSortedness::non_container,
+                           "non_container"));
+    D_SR_CHECK(srt_name_is(DSortedness::unordered,
+                           "unordered"));
+    D_SR_CHECK(srt_name_is(DSortedness::monotone,
+                           "monotone"));
+    D_SR_CHECK(srt_name_is(DSortedness::order_dependent,
+                           "order_dependent"));
+    D_SR_CHECK(srt_name_is(DSortedness::sorted,
+                           "sorted"));
 
     // pairwise distinct spellings
     for (int i = 0; i < srt_state_count; ++i)
@@ -127,7 +138,8 @@ tests_sortedness_of_cascade
   - the classification is total, every carrier landing on exactly one state
   - the cascade re-derived term by term, on a carrier for each arm
 */
-bool tests_sortedness_of_cascade()
+bool
+tests_sortedness_of_cascade()
 {
     bool ok = true;
 
@@ -159,9 +171,9 @@ bool tests_sortedness_of_cascade()
                                     ? DSortedness::monotone
                                     : DSortedness::unordered )
                       : is_ordered_container<DSrtKeyedCompare>::value
-                            ? ( (    internal::has_interval_bounds_helper<
-                                         DSrtKeyedCompare>::value
-                                  || internal::sorted_invariant_helper<
+                            ? ( ( internal::has_interval_bounds_helper<
+                                         DSrtKeyedCompare>::value ||
+                                  internal::sorted_invariant_helper<
                                          DSrtKeyedCompare>::value )
                                     ? DSortedness::sorted
                                     : DSortedness::order_dependent )
@@ -173,9 +185,9 @@ bool tests_sortedness_of_cascade()
                                     ? DSortedness::monotone
                                     : DSortedness::unordered )
                       : is_ordered_container<DSrtBounds>::value
-                            ? ( (    internal::has_interval_bounds_helper<
-                                         DSrtBounds>::value
-                                  || internal::sorted_invariant_helper<
+                            ? ( ( internal::has_interval_bounds_helper<
+                                         DSrtBounds>::value ||
+                                  internal::sorted_invariant_helper<
                                          DSrtBounds>::value )
                                     ? DSortedness::sorted
                                     : DSortedness::order_dependent )
@@ -187,9 +199,9 @@ bool tests_sortedness_of_cascade()
                                     ? DSortedness::monotone
                                     : DSortedness::unordered )
                       : is_ordered_container<DSrtBare>::value
-                            ? ( (    internal::has_interval_bounds_helper<
-                                         DSrtBare>::value
-                                  || internal::sorted_invariant_helper<
+                            ? ( ( internal::has_interval_bounds_helper<
+                                         DSrtBare>::value ||
+                                  internal::sorted_invariant_helper<
                                          DSrtBare>::value )
                                     ? DSortedness::sorted
                                     : DSortedness::order_dependent )
@@ -217,39 +229,40 @@ tests_sortedness_of_precedence
   - within the ordered arm the two signals are joined by a disjunction, so
     either alone reaches `sorted`
 */
-bool tests_sortedness_of_precedence()
+bool
+tests_sortedness_of_precedence()
 {
     bool ok = true;
 
     // bounds on the unordered arm are never consulted
-    D_SR_CHECK(   ( internal::has_interval_bounds_helper<
-                        DSrtKeyedBounds>::value == true )
-               && ( sortedness_of<DSrtKeyedBounds>::value
-                        == DSortedness::unordered ));
+    D_SR_CHECK( ( internal::has_interval_bounds_helper<
+                        DSrtKeyedBounds>::value == true ) &&
+                ( sortedness_of<DSrtKeyedBounds>::value
+                      == DSortedness::unordered ) );
     D_SR_CHECK(sortedness_of<DSrtKeyedBounds>::value != DSortedness::sorted);
 
     // ... and the same declaration on the ordered arm does reach sorted
     D_SR_CHECK(sortedness_of<DSrtBounds>::value == DSortedness::sorted);
-    D_SR_CHECK(   ( is_unordered_container<DSrtKeyedBounds>::value == true )
-               && ( is_ordered_container<DSrtBounds>::value         == true )
-               && ( sortedness_of<DSrtKeyedBounds>::value
-                        != sortedness_of<DSrtBounds>::value ));
+    D_SR_CHECK( ( is_unordered_container<DSrtKeyedBounds>::value == true )   &&
+                ( is_ordered_container<DSrtBounds>::value         == true )  &&
+                ( sortedness_of<DSrtKeyedBounds>::value
+                      != sortedness_of<DSrtBounds>::value ) );
 
     // a comparator on the ordered arm is never consulted
-    D_SR_CHECK(   ( internal::has_key_compare_helper<
-                        DSrtSequenceCompare>::value == true )
-               && ( sortedness_of<DSrtSequenceCompare>::value
-                        == DSortedness::order_dependent ));
+    D_SR_CHECK( ( internal::has_key_compare_helper<
+                        DSrtSequenceCompare>::value == true ) &&
+                ( sortedness_of<DSrtSequenceCompare>::value
+                      == DSortedness::order_dependent ) );
     D_SR_CHECK(sortedness_of<DSrtSequenceCompare>::value
                    != DSortedness::monotone);
 
     // ... and the same declaration on the unordered arm does reach monotone
     D_SR_CHECK(sortedness_of<DSrtKeyedCompare>::value
                    == DSortedness::monotone);
-    D_SR_CHECK(   ( is_ordered_container<DSrtSequenceCompare>::value == true )
-               && ( is_unordered_container<DSrtKeyedCompare>::value  == true )
-               && ( sortedness_of<DSrtSequenceCompare>::value
-                        != sortedness_of<DSrtKeyedCompare>::value ));
+    D_SR_CHECK( ( is_ordered_container<DSrtSequenceCompare>::value == true )  &&
+                ( is_unordered_container<DSrtKeyedCompare>::value  == true )  &&
+                ( sortedness_of<DSrtSequenceCompare>::value
+                      != sortedness_of<DSrtKeyedCompare>::value ) );
 
     // an ordered container carrying a comparator is indistinguishable from one
     // carrying nothing at all
@@ -257,13 +270,13 @@ bool tests_sortedness_of_precedence()
                    == sortedness_of<DSrtSequence>::value);
 
     // within the ordered arm, either signal alone suffices
-    D_SR_CHECK(   ( internal::sorted_invariant_helper<DSrtBounds>::value
-                        == false )
-               && ( sortedness_of<DSrtBounds>::value == DSortedness::sorted ));
-    D_SR_CHECK(   ( internal::has_interval_bounds_helper<
-                        DSrtInvariantTrue>::value == false )
-               && ( sortedness_of<DSrtInvariantTrue>::value
-                        == DSortedness::sorted ));
+    D_SR_CHECK( ( internal::sorted_invariant_helper<DSrtBounds>::value
+                      == false ) &&
+                ( sortedness_of<DSrtBounds>::value == DSortedness::sorted ) );
+    D_SR_CHECK( ( internal::has_interval_bounds_helper<
+                        DSrtInvariantTrue>::value == false ) &&
+                ( sortedness_of<DSrtInvariantTrue>::value
+                      == DSortedness::sorted ) );
 
     return ok;
 }
@@ -285,7 +298,8 @@ tests_sortedness_of_std_types
     that explicitly opt in - so a suite testing only the standard library would
     never exercise it
 */
-bool tests_sortedness_of_std_types()
+bool
+tests_sortedness_of_std_types()
 {
     bool ok = true;
 
@@ -351,7 +365,8 @@ tests_sortedness_out_of_range
   - a value-initialised state is non_container, so default construction is safe
     even though the fall-through is not
 */
-bool tests_sortedness_out_of_range()
+bool
+tests_sortedness_out_of_range()
 {
     bool ok = true;
 
@@ -360,9 +375,12 @@ bool tests_sortedness_out_of_range()
     const DSortedness seven = static_cast<DSortedness>(7);
 
     // the fall-through answers the strongest claim
-    D_SR_CHECK(srt_name_is(five,  "sorted"));
-    D_SR_CHECK(srt_name_is(six,   "sorted"));
-    D_SR_CHECK(srt_name_is(seven, "sorted"));
+    D_SR_CHECK(srt_name_is(five,
+                           "sorted"));
+    D_SR_CHECK(srt_name_is(six,
+                           "sorted"));
+    D_SR_CHECK(srt_name_is(seven,
+                           "sorted"));
     D_SR_CHECK(std::strcmp(sortedness_name(five),
                            sortedness_name(DSortedness::sorted)) == 0);
 
@@ -387,7 +405,8 @@ bool tests_sortedness_out_of_range()
 
     // the default remains the state that claims nothing
     D_SR_CHECK(DSortedness{} == DSortedness::non_container);
-    D_SR_CHECK(srt_name_is(DSortedness{}, "non_container"));
+    D_SR_CHECK(srt_name_is(DSortedness{},
+                           "non_container"));
 
     return ok;
 }
@@ -400,20 +419,35 @@ tests_sortedness_cv_ref
     qualified spellings, on a carrier for each of the five states
   - the volatile spellings in particular
 */
-bool tests_sortedness_cv_ref()
+bool
+tests_sortedness_cv_ref()
 {
     bool ok = true;
 
-    D_SR_CV_REF_AGREE(sortedness_of, DSrtSet,   DSortedness::monotone);
-    D_SR_CV_REF_AGREE(sortedness_of, DSrtMap,   DSortedness::monotone);
-    D_SR_CV_REF_AGREE(sortedness_of, DSrtUset,  DSortedness::unordered);
-    D_SR_CV_REF_AGREE(sortedness_of, DSrtVector,
+    D_SR_CV_REF_AGREE(sortedness_of,
+                      DSrtSet,
+                      DSortedness::monotone);
+    D_SR_CV_REF_AGREE(sortedness_of,
+                      DSrtMap,
+                      DSortedness::monotone);
+    D_SR_CV_REF_AGREE(sortedness_of,
+                      DSrtUset,
+                      DSortedness::unordered);
+    D_SR_CV_REF_AGREE(sortedness_of,
+                      DSrtVector,
                       DSortedness::order_dependent);
-    D_SR_CV_REF_AGREE(sortedness_of, DSrtString,
+    D_SR_CV_REF_AGREE(sortedness_of,
+                      DSrtString,
                       DSortedness::order_dependent);
-    D_SR_CV_REF_AGREE(sortedness_of, DSrtBounds, DSortedness::sorted);
-    D_SR_CV_REF_AGREE(sortedness_of, DSrtInvariantTrue, DSortedness::sorted);
-    D_SR_CV_REF_AGREE(sortedness_of, DSrtBare, DSortedness::non_container);
+    D_SR_CV_REF_AGREE(sortedness_of,
+                      DSrtBounds,
+                      DSortedness::sorted);
+    D_SR_CV_REF_AGREE(sortedness_of,
+                      DSrtInvariantTrue,
+                      DSortedness::sorted);
+    D_SR_CV_REF_AGREE(sortedness_of,
+                      DSrtBare,
+                      DSortedness::non_container);
 
     // spelled out on one carrier
     D_SR_CHECK(sortedness_of<volatile DSrtSet>::value
@@ -435,7 +469,8 @@ tests_sortedness_companions
   - the `_v` half is gated on variable-template support, since below C++14 the
     engine emits nothing and ::value remains the portable spelling
 */
-bool tests_sortedness_companions()
+bool
+tests_sortedness_companions()
 {
     bool ok = true;
 
@@ -444,14 +479,12 @@ bool tests_sortedness_companions()
         std::is_same<sortedness_of_t<DSrtSet>,
                      std::integral_constant<DSortedness,
                                             DSortedness::monotone> >::value);
-    D_SR_STATIC_CHECK(
-        std::is_same<sortedness_of_t<DSrtVector>,
-                     std::integral_constant<
+    D_SR_STATIC_CHECK(std::is_same<sortedness_of_t<DSrtVector>,
+                                   std::integral_constant<
                          DSortedness,
                          DSortedness::order_dependent> >::value);
-    D_SR_STATIC_CHECK(
-        std::is_same<sortedness_of_t<DSrtBare>,
-                     std::integral_constant<
+    D_SR_STATIC_CHECK(std::is_same<sortedness_of_t<DSrtBare>,
+                                   std::integral_constant<
                          DSortedness,
                          DSortedness::non_container> >::value);
 

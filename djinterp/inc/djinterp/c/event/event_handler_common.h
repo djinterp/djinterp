@@ -20,7 +20,7 @@
 *   left zero  consume               - a step returning D_VERDICT_CONSUME
 *                                       short-circuits the remainder
 *
-* Monoid laws (each has a conformance test; see the note in section V):
+* Monoid laws (each has a conformance test; see section 5):
 *   associativity  seq(seq(a,b),c)  == seq(a,seq(b,c))
 *   left unit      seq(skip,a)      == a
 *   right unit     seq(a,skip)      == a
@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/event/event_handler_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -75,6 +75,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, NULL, offsetof
 // djinterp
 #include "../djinterp.h"                             // framework root
+#include "../dmacro.h"  // first: the knobs look for it
 #include "../../config/c/event/cfg_event_handler.h"  // the handlers' knobs
 #include "./event_common.h"                          // keys, payloads, verdicts
 // re_std
@@ -124,17 +125,14 @@ struct dj_event_step
  * @param[in] _state  the step's state, borrowed.
  * @return the step.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_event_step
 d_event_step_make(
     fn_event_step _fn,
     void*         _state
 )
 {
-    struct dj_event_step step;  // filled below before it is read
-
-    step.fn    = _fn;
-    step.state = _state;
+    const struct dj_event_step step = { _fn, _state };
 
     return step;
 }
@@ -148,7 +146,7 @@ d_event_step_make(
  * Folding a word is invariant under inserting or removing skip, which is the
  * algebraic reason masking a handler is well defined.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_event_step
 d_event_step_skip(void)
 {
@@ -162,7 +160,7 @@ d_event_step_skip(void)
  * @param[in] _step  the step.
  * @return true when it is.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_INLINE
 bool
 d_event_step_is_skip(
     const struct dj_event_step* _step
@@ -183,7 +181,7 @@ d_event_step_is_skip(
  * seq all route through it, so instrumentation and the unit convention have a
  * single definition.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 int32_t
 d_event_step_invoke(
     const struct dj_event_step* _step,
@@ -249,7 +247,7 @@ d_event_callback_step_fn(
  * @param[in]  _fn       the callback.
  * @param[in]  _context  passed to the callback.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 void
 d_event_callback_state_init(
     struct dj_event_callback_state* _state,
@@ -274,7 +272,7 @@ d_event_callback_state_init(
  * @param[in] _state  the state, borrowed.
  * @return the step.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_event_step
 d_event_step_from_callback(
     struct dj_event_callback_state* _state
@@ -342,7 +340,7 @@ d_event_seq_step_fn(
  * With skip as unit and consume as left zero, repeated application folds a
  * whole word into a single step.
  */
-D_STATIC_INLINE
+D_CONSTEXPR_CPP14_INLINE
 struct dj_event_step
 d_event_step_seq(
     struct dj_event_seq_state* _node,
@@ -402,10 +400,9 @@ d_event_step_fold(
 //==============================================================================
 // the monoid laws are not asserted here - they are universally quantified and
 // therefore sampled, not checked. They belong in the conformance suite
-// (property-based, over a shared generator, per AGENT_README.md section 6
-// step 7), including the stated NON-property: seq(consume, a) must leave `a`
-// UNINVOKED, so a test that only compares verdicts would pass against a wrong
-// implementation.
+// (property-based, over a shared generator), including the stated
+// NON-property: seq(consume, a) must leave `a` UNINVOKED, so a test that only
+// compares verdicts would pass against a wrong implementation.
 
 #if (D_INTERNAL_EVENT_ASSERT_SIZES == 1)
 

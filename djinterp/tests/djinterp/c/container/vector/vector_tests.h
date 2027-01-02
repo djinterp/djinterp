@@ -12,21 +12,51 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CONSTRUCTOR FUNCTION TESTS
+    --------------------------
+    1.  aggregation function
+2.  CAPACITY MANAGEMENT FUNCTION TESTS
+    ----------------------------------
+    1.  aggregation function
+3.  ELEMENT MANIPULATION FUNCTION TESTS
+    -----------------------------------
+    1.  aggregation function
+4.  APPEND/PREPEND FUNCTION TESTS
+    -----------------------------
+    1.  aggregation function
+5.  RESIZE FUNCTION TESTS
+    ---------------------
+    1.  aggregation function
+6.  ACCESS FUNCTION TESTS
+    ---------------------
+    1.  aggregation function
+7.  QUERY FUNCTION TESTS
+    --------------------
+    1.  aggregation function
+8.  SEARCH FUNCTION TESTS
+    ---------------------
+    1.  aggregation function
+9.  UTILITY FUNCTION TESTS
+    ----------------------
+    1.  aggregation function
+10. DESTRUCTOR FUNCTION TESTS
+    -------------------------
+    1.  aggregation function
+11. MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_TESTS_VECTOR_
 #define DJINTERP_TESTS_VECTOR_ 1
 
-// std
-#include <stddef.h>  // NULL, size_t (the suite's)
-#include <stdlib.h>  // NULL, size_t, free (the suite's)
-#include <string.h>  // memset (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/container/vector/vector.h"  // dj_vector (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
 //==============================================================================
@@ -63,7 +93,8 @@ d_tests_vector_new_fill(
     struct dj_test_suite* _suite
 );
 
-// I.   aggregation function
+// 1.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_constructor_all(
     struct dj_test_suite* _suite
@@ -94,7 +125,8 @@ d_tests_vector_available(
     struct dj_test_suite* _suite
 );
 
-// II.  aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_capacity_all(
     struct dj_test_suite* _suite
@@ -150,7 +182,8 @@ d_tests_vector_clear(
     struct dj_test_suite* _suite
 );
 
-// III. aggregation function
+// 3.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_element_all(
     struct dj_test_suite* _suite
@@ -191,7 +224,8 @@ d_tests_vector_prepend_vector(
     struct dj_test_suite* _suite
 );
 
-// IV.  aggregation function
+// 4.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_append_all(
     struct dj_test_suite* _suite
@@ -212,7 +246,8 @@ d_tests_vector_resize_fill(
     struct dj_test_suite* _suite
 );
 
-// V.   aggregation function
+// 5.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_resize_all(
     struct dj_test_suite* _suite
@@ -253,7 +288,8 @@ d_tests_vector_set(
     struct dj_test_suite* _suite
 );
 
-// VI.  aggregation function
+// 6.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_access_all(
     struct dj_test_suite* _suite
@@ -289,7 +325,8 @@ d_tests_vector_element_size(
     struct dj_test_suite* _suite
 );
 
-// VII. aggregation function
+// 7.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_query_all(
     struct dj_test_suite* _suite
@@ -320,7 +357,8 @@ d_tests_vector_count_value(
     struct dj_test_suite* _suite
 );
 
-// VIII. aggregation function
+// 8.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_search_all(
     struct dj_test_suite* _suite
@@ -351,7 +389,8 @@ d_tests_vector_copy_to(
     struct dj_test_suite* _suite
 );
 
-// IX.  aggregation function
+// 9.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_utility_all(
     struct dj_test_suite* _suite
@@ -359,7 +398,7 @@ d_tests_vector_utility_all(
 
 
 //==============================================================================
-// 10.  DESTRUCTOR FUNCTION TESTS
+// 10. DESTRUCTOR FUNCTION TESTS
 //==============================================================================
 
 bool
@@ -372,7 +411,8 @@ d_tests_vector_free_deep(
     struct dj_test_suite* _suite
 );
 
-// X.   aggregation function
+// 10.1   aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_vector_destructor_all(
     struct dj_test_suite* _suite
@@ -385,7 +425,7 @@ d_tests_vector_storage_all(
 
 
 //==============================================================================
-// 11.  MODULE-LEVEL AGGREGATION
+// 11. MODULE-LEVEL AGGREGATION
 //==============================================================================
 
 bool

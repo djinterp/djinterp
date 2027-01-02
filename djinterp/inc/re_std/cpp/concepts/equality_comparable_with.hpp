@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/concepts/equality_comparable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_EQUALITY_COMPARABLE_WITH_HPP
@@ -52,7 +52,7 @@
 // re_std
 #include "../type_traits/type_traits.hpp"  // remove_reference, common_reference
 #include "equality_comparable.hpp"         // equality_comparable
-#include "common_reference_with.hpp"       // common_reference_with
+#include "comparison_common_type_with.hpp"  // comparison_common_type_with
 
 
 namespace re_std
@@ -66,9 +66,7 @@ template<typename TypeA,
 concept equality_comparable_with
     =  equality_comparable<TypeA>
     && equality_comparable<TypeB>
-    && common_reference_with<
-           const typename remove_reference<TypeA>::type&,
-           const typename remove_reference<TypeB>::type&>
+    && internal::comparison_common_type_with<TypeA, TypeB>
     && equality_comparable<
            typename common_reference<
                const typename remove_reference<TypeA>::type&,

@@ -1,16 +1,16 @@
 /*******************************************************************************
 * djinterp [container]                 mutable_container_traits_tests_runner.cpp
 *
-*   The runner for mutable_container_traits.hpp's suite: it selects the suite header's spec
-* face (DTEST_SPEC_MODE) and hands the spec to run_module, which runs the
-* tests and reports them (docs/djinterp_testing.html, section 5).
+*   The runner for mutable_container_traits.hpp's suite: it selects the suite
+* header's spec face (DTEST_SPEC_MODE) and hands the spec to run_module, which
+* runs the tests and reports them (docs/djinterp_testing.html, section 5).
 *
 *
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/traits/mutable_container_traits/mutable_container_traits_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -37,9 +37,9 @@ main()
         std::string("mutable_container_traits_tests.pdf"));
 
     return dt::run_module(
-        tt::mutable_container_traits_spec(),
-        "mutable_container_traits.hpp unit tests",
-        "SFINAE structural traits for mutability classification - WHAT "
-        "mutation a container's public...",
-        opts);
+               tt::mutable_container_traits_spec(),
+               "mutable_container_traits.hpp unit tests",
+               "SFINAE structural traits for mutability classification - WHAT "
+               "mutation a container's public...",
+               opts);
 }

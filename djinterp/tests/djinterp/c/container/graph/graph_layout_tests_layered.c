@@ -10,12 +10,16 @@
 * path:      /tests/djinterp/c/container/graph/graph_layout_tests_layered.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./graph_layout_tests.h"  // corresponding header
 
 // std
-#include <math.h>  // fabs
+#include <math.h>    // fabs
+#include <stddef.h>  // NULL, size_t
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, uint32_t,
+                                                          // UINT32_MAX
 
 
 /*
@@ -57,10 +61,10 @@ d_tests_layout_layered_forward(void)
                 d_graph_layout_position(layout,
                                         to).x - (graph.nodes[to].width / 2.0);
 
-            D_TEST_REQUIRE(d_graph_layout_layer(layout,
-                                                to) > d_graph_layout_layer(
-                                                          layout,
-                                                          from));
+            D_TEST_REQUIRE(
+                d_graph_layout_layer(layout,
+                                     to) > d_graph_layout_layer(layout,
+                                                                from));
             D_TEST_REQUIRE((right - left) >= (64.0 - 1e-9));
         }
 
@@ -154,9 +158,8 @@ d_tests_layout_layered_shortest(void)
             total +=
                 d_graph_layout_layer(layout,
                                      graph.links[link].to) -
-                d_graph_layout_layer(
-                    layout,
-                    graph.links[link].from);
+                d_graph_layout_layer(layout,
+                                     graph.links[link].from);
         }
 
         D_TEST_REQUIRE(total == d_internal_layout_least(&graph));
@@ -202,8 +205,8 @@ d_tests_layout_layered_cycle(void)
         back +=
             (d_graph_layout_layer(layout,
                                   graph.links[link].to) < d_graph_layout_layer(
-                layout,
-                graph.links[link].from)) ? 1u : 0u;
+                                      layout,
+                                      graph.links[link].from)) ? 1u : 0u;
     }
 
     D_TEST_EXPECT(d_graph_layout_layer_count(layout) == 5u);
@@ -323,9 +326,8 @@ d_internal_layout_back(
         back +=
             (d_graph_layout_layer(_layout,
                                   _graph->links[link].to) <
-             d_graph_layout_layer(
-                _layout,
-                _graph->links[link].from)) ? 1u : 0u;
+             d_graph_layout_layer(_layout,
+                                  _graph->links[link].from)) ? 1u : 0u;
     }
 
     return back;
@@ -511,18 +513,28 @@ d_internal_layout_meets(
                                                                      _link,
                                                                      &count);
 
+    // kept in memory, so that two sums of the same two numbers are equal
+    // where the processor holds more than a double
+    volatile double down = 0.0;
+
+    // at one of its ends, or at the bend between them
     if (_layer == first)
     {
-        return d_graph_layout_position(_layout,
+        down = d_graph_layout_position(_layout,
                                        link->from).y + link->from_at;
     }
+    else if (_layer == d_graph_layout_layer(_layout,
+                                            link->to))
+    {
+        down = d_graph_layout_position(_layout,
+                                       link->to).y + link->to_at;
+    }
+    else
+    {
+        down = bends[2u * (_layer - first - 1u)].y;
+    }
 
-    return (_layer == d_graph_layout_layer(_layout,
-                                           link->to))
-           ? (d_graph_layout_position(
-                                                             _layout,
-                                                             link->to).y +
-              link->to_at) : bends[2u * (_layer - first - 1u)].y;
+    return down;
 }
 
 /*
@@ -571,12 +583,12 @@ d_tests_layout_layered_crossings(void)
         {
             for (uint32_t b = 0u; b < a; ++b)
             {
-                const uint32_t from_a = d_graph_layout_layer(
-                                            layout,
-                                            graph.links[a].from);
-                const uint32_t from_b = d_graph_layout_layer(
-                                            layout,
-                                            graph.links[b].from);
+                const uint32_t from_a =
+                    d_graph_layout_layer(layout,
+                                         graph.links[a].from);
+                const uint32_t from_b =
+                    d_graph_layout_layer(layout,
+                                         graph.links[b].from);
                 const uint32_t to_a   = d_graph_layout_layer(layout,
                                                              graph.links[a].to);
                 const uint32_t to_b   = d_graph_layout_layer(layout,
@@ -592,21 +604,19 @@ d_tests_layout_layered_crossings(void)
                                                 layout,
                                                 a,
                                                 layer) -
-                        d_internal_layout_meets(
-                                                             &graph,
-                                                             layout,
-                                                             b,
-                                                             layer);
+                        d_internal_layout_meets(&graph,
+                                                layout,
+                                                b,
+                                                layer);
                     const double after  =
                         d_internal_layout_meets(&graph,
                                                 layout,
                                                 a,
                                                 layer + 1u) -
-                        d_internal_layout_meets(
-                                                                  &graph,
-                                                                  layout,
-                                                                  b,
-                                                                  layer + 1u);
+                        d_internal_layout_meets(&graph,
+                                                layout,
+                                                b,
+                                                layer + 1u);
 
                     crossings += ( ( (before < 0.0) &&
                                      (after > 0.0) ) ||
@@ -664,8 +674,10 @@ d_tests_layout_layered_routes(void)
                               &graph);
 
         // a few links turned round, to close cycles
-        for (uint32_t link = 0u; ( (round >= 15u) &&
-                                   (link < graph.link_count) ); link += 7u)
+        for (uint32_t link = 0u;
+             ( (round >= 15u) &&
+               (link < graph.link_count) );
+             link += 7u)
         {
             d_tests_layout_join(&state,
                                 &graph,
@@ -690,10 +702,10 @@ d_tests_layout_layered_routes(void)
             const double                        sign  =
                 (to > from) ? 1.0 : -1.0;
             size_t                              count = 0u;
-            const struct dj_graph_layout_point* bends = d_graph_layout_route(
-                                                            layout,
-                                                            link,
-                                                            &count);
+            const struct dj_graph_layout_point* bends =
+                d_graph_layout_route(layout,
+                                     link,
+                                     &count);
             double                              last  = from;
 
             D_TEST_REQUIRE((count % 2u) == 0u);

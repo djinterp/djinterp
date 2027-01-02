@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/functional/predicate_tests_eval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./predicate_tests.h"  // d_tests_predicate_and_eval
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "./predicate_tests_helpers.h"  // pred_always_true, pred_always_false
 
 
 /**
@@ -225,12 +228,12 @@ d_internal_tests_predicate_and_eval_part2(
 
         // -4 is even but negative (positive fails)
         value  = -4;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "and_eval_even_and_positive_neg4",
-                      d_predicate_and_eval(combo,
-                                           &value) == false,
-                      "-4 is negative, so even AND positive = false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "and_eval_even_and_positive_neg4",
+                             d_predicate_and_eval(combo,
+                                                  &value) == false,
+                             "-4 is negative, so even AND positive = false");
 
         free(combo);
     }
@@ -308,13 +311,12 @@ d_internal_tests_predicate_and_eval_part3(
 
     if (combo)
     {
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "and_eval_null_element",
-                d_predicate_and_eval(combo,
-                                     NULL) == false,
-                "NULL element should return false (predicates check for NULL)");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "and_eval_null_element",
+            d_predicate_and_eval(combo,
+                                 NULL) == false,
+            "NULL element should return false (predicates check for NULL)");
 
         free(combo);
     }
@@ -328,12 +330,12 @@ d_internal_tests_predicate_and_eval_part3(
     if (combo)
     {
         value  = 0;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "and_eval_zero_boundary",
-                      d_predicate_and_eval(combo,
-                                           &value) == false,
-                      "0 is even but not positive, so AND = false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "and_eval_zero_boundary",
+                             d_predicate_and_eval(combo,
+                                                  &value) == false,
+                             "0 is even but not positive, so AND = false");
 
         free(combo);
     }
@@ -645,12 +647,12 @@ d_internal_tests_predicate_or_eval_part3(
     {
         // 10 > 5 = true
         value  = 10;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "or_eval_context_10",
-                      d_predicate_or_eval(combo,
-                                          &value) == true,
-                      "10 > 5, so greater_than OR negative = true");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "or_eval_context_10",
+                             d_predicate_or_eval(combo,
+                                                 &value) == true,
+                             "10 > 5, so greater_than OR negative = true");
 
         // -2 is negative = true
         value  = -2;
@@ -680,13 +682,12 @@ d_internal_tests_predicate_or_eval_part3(
 
     if (combo)
     {
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "or_eval_null_element",
-                d_predicate_or_eval(combo,
-                                    NULL) == false,
-                "NULL element should return false (both predicates return false)");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "or_eval_null_element",
+            d_predicate_or_eval(combo,
+                                NULL) == false,
+            "NULL element should return false (both predicates return false)");
 
         free(combo);
     }
@@ -1020,12 +1021,12 @@ d_internal_tests_predicate_xor_eval_part3(
 
         // -3 is neither = false
         value  = -3;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "xor_eval_even_xor_positive_neg3",
-                      d_predicate_xor_eval(combo,
-                                           &value) == false,
-                      "-3 is neither even nor positive, XOR = false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "xor_eval_even_xor_positive_neg3",
+                             d_predicate_xor_eval(combo,
+                                                  &value) == false,
+                             "-3 is neither even nor positive, XOR = false");
 
         free(combo);
     }
@@ -1106,12 +1107,12 @@ d_internal_tests_predicate_xor_eval_part4(
 
     if (combo)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "xor_eval_null_element",
-                      d_predicate_xor_eval(combo,
-                                           NULL) == false,
-                      "NULL element: both return false, XOR = false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "xor_eval_null_element",
+                             d_predicate_xor_eval(combo,
+                                                  NULL) == false,
+                             "NULL element: both return false, XOR = false");
 
         free(combo);
     }

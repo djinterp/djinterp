@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dtoken_node.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dtoken_node.h"  // corresponding header
 // std
@@ -84,14 +84,18 @@
 // 1.1.7
 // dj_internal_scope_open, dj_internal_scope_close, dj_internal_scope_macros
 //   table: djinterp's namespace macros, for parse to read as a namespace's
-// opening and closing in C++.  c/djinterp_cpp.h defines D_NAMESPACE, NS_END
-// and the framework's own; a module defines its own beside its code, as
+// opening and closing in C++, and its linkage macros, which it reads so in
+// both languages.  c/djinterp_cpp.h defines D_NAMESPACE, NS_END and the
+// framework's own; a module defines its own beside its code, as
 // net_common.hpp does NS_NET, so a module that adds one adds it here too.
+// Each is an item of its own, so the definition after it begins at its own
+// first line.
 // The list is djinterp's; a sheet setting can give another project its own
 // when one needs it (ruled 2026.11.11).
 static const char* const dj_internal_scope_open[] =
 {
     "D_NAMESPACE",
+    "D_EXTERN_C_BEGIN",
     // c/djinterp_cpp.h
     "NS_CONCEPTS",  "NS_CONTAINER", "NS_CSS",       "NS_DB",
     "NS_DJINTERP",  "NS_EXCEPTION", "NS_HTML",      "NS_INTERNAL",
@@ -110,6 +114,7 @@ static const char* const dj_internal_scope_open[] =
 static const char* const dj_internal_scope_close[] =
 {
     "NS_END",
+    "D_EXTERN_C_END",
     NULL
 };
 static const struct dj_syntax_options dj_internal_scope_macros =
@@ -155,6 +160,8 @@ struct dj_internal_build
                                             // its #else or an #elif is passed
     uint32_t                   cond_depth;  // open conditionals
     bool                       corresponding;  // its header is included
+    uint32_t                   goes_on;     // the last comment beside code,
+                                            // or that goes on from one
 };
 
 // 1.2.2
@@ -282,7 +289,7 @@ d_internal_first_line_width(
     size_t width = 0u;
 
     // the first line only
-    while ( (width < _length)      &&
+    while ( (width < _length) &&
             (_text[width] != '\n') )
     {
         ++width;
@@ -319,7 +326,7 @@ d_internal_kind_attribute(
 
     name += strlen("D_TOKEN_");
 
-    while ( (name[length] != '\0')  &&
+    while ( (name[length] != '\0') &&
             ((length + 1u) < _size) )
     {
         const char c = name[length];
@@ -732,7 +739,7 @@ d_internal_comment_names(
 
     // every place the name stands as a whole word
     for (size_t at = 0u;
-         ( (size > 0u)           &&
+         ( (size > 0u) &&
            (at + size <= length) );
          ++at)
     {
@@ -854,7 +861,7 @@ d_internal_comment_line_is(
         size_t end = at;
 
         // to the line's end
-        while ( (end < size)        &&
+        while ( (end < size) &&
                 (text[end] != '\n') )
         {
             ++end;
@@ -864,7 +871,7 @@ d_internal_comment_line_is(
         size_t last  = end;
 
         // comment punctuation and space on either side of the words
-        while ( (first < last)            &&
+        while ( (first < last) &&
                 ( (text[first] == '/')  ||
                   (text[first] == '*')  ||
                   (text[first] == '!')  ||
@@ -875,7 +882,7 @@ d_internal_comment_line_is(
         }
 
         // its closing slashes, stars and spaces aside
-        while ( (last > first)                &&
+        while ( (last > first) &&
                 ( (text[last - 1u] == '/')  ||
                   (text[last - 1u] == '*')  ||
                   (text[last - 1u] == ' ')  ||
@@ -899,8 +906,8 @@ d_internal_comment_line_is(
             size_t stop = piece;
 
             // to the next ` / `, or the line's end
-            while ( (stop < last)                        &&
-                    ( (stop + 3u > last)               ||
+            while ( (stop < last) &&
+                    ( (stop + 3u > last) ||
                       (memcmp(text + stop,
                               " / ",
                               3u) != 0) ) )
@@ -941,7 +948,7 @@ d_internal_comment_line_is(
                      _name,
                      _length) == 0)              &&
              (text[last - _length - 1u] == '~')  &&
-             ( (last - first == _length + 1u)          ||
+             ( (last - first == _length + 1u) ||
                ( (last - first > _length + 3u)       &&
                  (text[last - _length - 2u] == ':')  &&
                  (text[last - _length - 3u] == ':') ) ) )
@@ -1049,13 +1056,14 @@ d_internal_documented(
  *
  * @note Groups within the declarator (`[3]`, a parameter list) are passed
  *       over whole; a top-level `,` or `;`, or a closer, ends the declarator.
- *       In C++ a `(` or `{` right after the name initializes it too:
- *       `const DClient c(_key);`, `DSpan s{data, size};`.
+ *       In C++ a `(` or `{` right after the name, or after its bounds,
+ *       initializes it too: `const DClient c(_key);`, `DSpan s{data, size};`,
+ *       `char buf[16]{};`.
  *
  * @param[in] _build  the build.
  * @param[in] _at     the declared name's token.
  * @return `true` if a top-level `=` follows before the declarator ends, or,
- *         in C++, a group opens right after the name.
+ *         in C++, a group opens right after the name or its bounds.
  */
 static
 bool
@@ -1064,6 +1072,7 @@ d_internal_initialized(
     uint32_t                        _at
 )
 {
+    // true while only the name and its bounds have been read
     bool first = true;
 
     for (uint32_t at = _at + 1u; at < (uint32_t)_build->count; ++at)
@@ -1084,7 +1093,8 @@ d_internal_initialized(
             return false;
         }
 
-        // in C++, parentheses or a brace right after the name initialize it
+        // in C++, parentheses or a brace right after the name or its
+        // bounds initialize it
         if ( (first)                 &&
              (spelled)               &&
              ( (strcmp(spelled,
@@ -1096,25 +1106,30 @@ d_internal_initialized(
             return true;
         }
 
-        first = false;
-
-        // a nested group is part of the declarator
+        // a nested group is part of the declarator; past a bound, what
+        // follows is still right after the bounds
         if ( (d_syntax_is_opener(token->kind)) &&
              (_build->groups.match[at] != D_SYNTAX_NONE) )
         {
-            at = _build->groups.match[at];
+            first = ( (first)    &&
+                      (spelled)  &&
+                      (strcmp(spelled,
+                              "[") == 0) );
+            at    = _build->groups.match[at];
 
             continue;
         }
 
-        if ( (spelled)          &&
+        first = false;
+
+        if ( (spelled) &&
              (strcmp(spelled,
                      "=") == 0) )
         {
             return true;
         }
 
-        if ( (spelled)              &&
+        if ( (spelled) &&
              ( (strcmp(spelled,
                        ",") == 0) ||
                (strcmp(spelled,
@@ -1257,7 +1272,7 @@ d_internal_emit_directive(
         }
 
         // and its header's
-        if ( (header == D_SYNTAX_NONE)            &&
+        if ( (header == D_SYNTAX_NONE) &&
              (token->kind == D_TOKEN_HEADER_NAME) )
         {
             header = at;
@@ -1327,7 +1342,7 @@ d_internal_emit_directive(
                         d_token_spelling(_build->tokens[at].kind);
 
                     // a function-like macro's parameters end at )
-                    if ( (spelt)            &&
+                    if ( (spelt) &&
                          (strcmp(spelt,
                                  ")") == 0) )
                     {
@@ -1622,7 +1637,7 @@ d_internal_namespace_indents(
              (inner->pp_total == item->pp_total) )
         {
             return ( ((_build->tokens[inner->first].flags &
-                       D_TOKEN_FLAG_LINE_START) != 0u)            &&
+                       D_TOKEN_FLAG_LINE_START) != 0u) &&
                      (_build->tokens[inner->first].span.column >
                       _build->tokens[item->first].span.column) );
         }
@@ -1710,7 +1725,7 @@ d_internal_lift(
     uint32_t at   = _k;
 
     // out through braceless bodies and the scopes that hold them
-    while ( (at != D_SYNTAX_NONE)                &&
+    while ( (at != D_SYNTAX_NONE) &&
             (at < (uint32_t)_build->items.count) )
     {
         const struct dj_syntax_item* const item = &_build->items.items[at];
@@ -1914,7 +1929,7 @@ d_internal_keyword_since(
 
     // the dialect's keyword rows
     for (size_t at = 0u;
-         ( (dialect)                     &&
+         ( (dialect) &&
            (at < dialect->keyword_count) );
          ++at)
     {
@@ -1924,7 +1939,7 @@ d_internal_keyword_since(
              (row->since != D_LEX_NEVER)      &&
              (strcmp(row->text,
                      _build->spelling) == 0)  &&
-             ( (since == 0u)        ||
+             ( (since == 0u) ||
                (row->since < since) ) )
         {
             since = row->since;
@@ -1963,8 +1978,8 @@ d_internal_comment_is_rule(
     size_t            size = token->span.length;
 
     // trailing blanks aside
-    while ( (size > 0u)                   &&
-            ( (text[size - 1u] == ' ')  ||
+    while ( (size > 0u) &&
+            ( (text[size - 1u] == ' ') ||
               (text[size - 1u] == '\r') ) )
     {
         --size;
@@ -1973,13 +1988,13 @@ d_internal_comment_is_rule(
     size_t at = 0u;
 
     // the slashes
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == '/') )
     {
         ++at;
     }
 
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == ' ') )
     {
         ++at;
@@ -2048,7 +2063,7 @@ d_internal_roman_value(
         }
     }
 
-    return ( (at > 0u)           &&
+    return ( (at > 0u) &&
              (_text[at] == '\0') ) ? total : 0u;
 }
 
@@ -2085,8 +2100,8 @@ d_internal_rule_above(
     size_t                       size = rule->span.length;
 
     // a delimiter ends in the character it is drawn in
-    while ( (size > 1u)                   &&
-            ( (text[size - 1u] == ' ')  ||
+    while ( (size > 1u) &&
+            ( (text[size - 1u] == ' ') ||
               (text[size - 1u] == '\r') ) )
     {
         --size;
@@ -2119,14 +2134,14 @@ d_internal_ordinal_span(
 {
     size_t at = 0u;
 
-    while ( (_size > 0u)                    &&
-            ( (_text[_size - 1u] == ' ')  ||
+    while ( (_size > 0u) &&
+            ( (_text[_size - 1u] == ' ') ||
               (_text[_size - 1u] == '\r') ) )
     {
         --_size;
     }
 
-    while ( (at < _size)       &&
+    while ( (at < _size) &&
             (_text[at] == '/') )
     {
         ++at;
@@ -2134,7 +2149,7 @@ d_internal_ordinal_span(
 
     const size_t slashes = at;
 
-    while ( (at < _size)       &&
+    while ( (at < _size) &&
             (_text[at] == ' ') )
     {
         ++at;
@@ -2142,7 +2157,7 @@ d_internal_ordinal_span(
 
     const size_t first = at;
 
-    while ( (at < _size)                             &&
+    while ( (at < _size) &&
             (isalpha((unsigned char)_text[at]) != 0) )
     {
         ++at;
@@ -2155,15 +2170,15 @@ d_internal_ordinal_span(
          (at == first)       ||
          (at >= _size)       ||
          (_text[at] != '.')  ||
-         ( ((at + 1u) < _size)     &&
+         ( ((at + 1u) < _size) &&
            (_text[at + 1u] != ' ') ) )
     {
         return 0u;
     }
 
     *_out_first = first;
-    *_out_apart = ( ((at + 1u) >= _size)        ||
-                    ( ((at + 2u) < _size)     &&
+    *_out_apart = ( ((at + 1u) >= _size) ||
+                    ( ((at + 2u) < _size) &&
                       (_text[at + 2u] == ' ') ) );
 
     return (at - first);
@@ -2215,7 +2230,7 @@ d_internal_letter_ordinal(
                                                        &apart);
 
     // an ordinal of one letter to a few
-    if ( (length == 0u)                    ||
+    if ( (length == 0u) ||
          (length > D_INTERNAL_ORDINAL_MAX) )
     {
         return 0u;
@@ -2230,7 +2245,7 @@ d_internal_letter_ordinal(
 
     // one letter or a numeral; and with no delimiter above, apart from its
     // name
-    if ( ( (length > 1u)                        &&
+    if ( ( (length > 1u) &&
            (d_internal_roman_value(_out) == 0u) ) ||
          ( (*_out_rule == '\0') &&
            (!apart) ) )
@@ -2436,7 +2451,7 @@ d_internal_comment_marker(
                                          token->span.offset;
     size_t                       size  = token->span.length;
 
-    while ( (size > 0u)                  &&
+    while ( (size > 0u) &&
             ( (text[size - 1u] == ' ')   ||
               (text[size - 1u] == '\r')  ||
               (text[size - 1u] == '/') ) )
@@ -2446,7 +2461,7 @@ d_internal_comment_marker(
 
     size_t at = 0u;
 
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == '/') )
     {
         ++at;
@@ -2454,7 +2469,7 @@ d_internal_comment_marker(
 
     const size_t slashes = at;
 
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == ' ') )
     {
         ++at;
@@ -2499,7 +2514,7 @@ d_internal_comment_marker(
             dotted = false;
 
             // a period after them
-            if ( (at < size)       &&
+            if ( (at < size) &&
                  (text[at] == '.') )
             {
                 dotted = true;
@@ -2544,7 +2559,7 @@ d_internal_comment_marker(
 
     const size_t after = at;
 
-    while ( (at < size)       &&
+    while ( (at < size) &&
             (text[at] == ' ') )
     {
         ++at;
@@ -2557,7 +2572,7 @@ d_internal_comment_marker(
                                                         _at - 1u))  &&
                             (_build->tokens[_at - 1u].end_line + 1u
                              == token->span.line) );
-    const bool   over   = ( ((size_t)_at + 1u < _build->count)     &&
+    const bool   over   = ( ((size_t)_at + 1u < _build->count) &&
                             (d_internal_comment_is_rule(_build,
                                                         _at + 1u)) );
     const char*  marker = NULL;
@@ -2660,7 +2675,7 @@ d_internal_comment_toc(
     size_t                       at    = 0u;
 
     // the opener and the space after it
-    while ( (at < size)            &&
+    while ( (at < size) &&
             ( (text[at] == '/')   ||
               (text[at] == '*')   ||
               (text[at] == ' ')   ||
@@ -2696,7 +2711,7 @@ d_internal_comment_toc(
         size_t end = at;
 
         // to the line's end
-        while ( (end < size)        &&
+        while ( (end < size) &&
                 (text[end] != '\n') )
         {
             ++end;
@@ -2705,8 +2720,8 @@ d_internal_comment_toc(
         size_t first = at;
 
         // blanks before the text aside
-        while ( (first < end)             &&
-                ( (text[first] == ' ')  ||
+        while ( (first < end) &&
+                ( (text[first] == ' ') ||
                   (text[first] == '\r') ) )
         {
             ++first;
@@ -2719,7 +2734,7 @@ d_internal_comment_toc(
         at = end + 1u;
 
         // the closer's line holds no entry
-        if ( (first < end)        &&
+        if ( (first < end) &&
              (text[first] == '*') )
         {
             continue;
@@ -2764,13 +2779,13 @@ d_internal_comment_toc(
 
         for (size_t which = first; which < scan; ++which)
         {
-            upper = ( (upper)                       &&
+            upper = ( (upper) &&
                       (strchr("IVXLC",
                               text[which]) != NULL) );
-            lower = ( (lower)                       &&
+            lower = ( (lower) &&
                       (strchr("ivx",
                               text[which]) != NULL) );
-            alpha = ( (alpha)                                    &&
+            alpha = ( (alpha) &&
                       (isalpha((unsigned char)text[which]) != 0) );
         }
 
@@ -2781,7 +2796,7 @@ d_internal_comment_toc(
         unsigned value                             = 0u;
 
         if ( ( (upper) ||
-               (lower) )                        &&
+               (lower) ) &&
              (length <= D_INTERNAL_ORDINAL_MAX) )
         {
             memcpy(word,
@@ -2840,6 +2855,136 @@ d_internal_comment_toc(
                       blank);
 
     return;
+}
+
+/**
+ * @brief Reports whether two tokens are spelled alike.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _a      one token's index.
+ * @param[in] _b      the other's.
+ * @return true when their byte ranges hold the same text, false otherwise.
+ */
+static
+bool
+d_internal_same_spelling(
+    const struct dj_internal_build* _build,
+    uint32_t                        _a,
+    uint32_t                        _b
+)
+{
+    const struct dj_token* const a = &_build->tokens[_a];
+    const struct dj_token* const b = &_build->tokens[_b];
+
+    return ( (a->span.length == b->span.length) &&
+             (memcmp(_build->source->text + a->span.offset,
+                     _build->source->text + b->span.offset,
+                     a->span.length) == 0) );
+}
+
+/**
+ * @brief Reports whether a token in a macro's definition is one of the
+ *        macro's own parameters, whose name the macro's caller gives.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _at     the token's index, inside a directive.
+ * @return true when the directive is a `#define` whose parenthesis touches
+ *         the macro's name and lists a parameter with the token's spelling;
+ *         false otherwise.
+ */
+static
+bool
+d_internal_is_macro_parameter(
+    const struct dj_internal_build* _build,
+    uint32_t                        _at
+)
+{
+    const unsigned both  = D_TOKEN_FLAG_IN_DIRECTIVE |
+                           D_TOKEN_FLAG_MACRO_NAME;
+    uint32_t       macro = _at;
+
+    // back to the name the directive defines, inside the directive alone
+    while ( (macro > 0u) &&
+            ((_build->tokens[macro].flags & both) == D_TOKEN_FLAG_IN_DIRECTIVE) )
+    {
+        --macro;
+    }
+
+    // its name, its `(`, and a `define` before it
+    if ( ((_build->tokens[macro].flags & both) != both)           ||
+         (macro == 0u)                                            ||
+         (macro + 1u >= _at)                                      ||
+         (!d_internal_directive_is(_build,
+                                   macro - 1u,
+                                   "define"))                     ||
+         (_build->tokens[macro + 1u].kind != D_TOKEN_PAREN_OPEN)  ||
+         ((_build->tokens[macro + 1u].flags & D_TOKEN_FLAG_LEADING_SPACE)
+          != 0u) )
+    {
+        return false;
+    }
+
+    for (uint32_t at = macro + 2u;
+         ( (at < _at) &&
+           (_build->tokens[at].kind != D_TOKEN_PAREN_CLOSE) );
+         ++at)
+    {
+        if ( (_build->tokens[at].kind == D_TOKEN_IDENTIFIER) &&
+             (d_internal_same_spelling(_build,
+                                       at,
+                                       _at)) )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Whether a line comment goes on from the one on the line above it: one
+ *        that stands beside code, or goes on itself, and starts in the same
+ *        column.
+ *
+ * @param[in,out] _build  the build; remembers the comment where the next may
+ *                        go on from it.
+ * @param[in]     _at     the line comment's token index.
+ * @return true if so; false otherwise.
+ *
+ * The guide's "additional-line" form: a summary beside an include, a member or
+ * a line of code, continued beneath itself.  The comments come in order, so
+ * the last one remembered answers for a run of any length.
+ */
+static
+bool
+d_internal_comment_goes_on(
+    struct dj_internal_build* _build,
+    uint32_t                  _at
+)
+{
+    const struct dj_token* const token   = &_build->tokens[_at];
+    const bool                   begins  =
+        ((token->flags & D_TOKEN_FLAG_LINE_START) != 0u);
+    bool                         goes_on = false;
+
+    // beneath the one remembered, with nothing between them
+    if ( (begins)    &&
+         (_at > 0u)  &&
+         (_build->goes_on == _at - 1u) )
+    {
+        const struct dj_token* const above = &_build->tokens[_at - 1u];
+
+        goes_on = ( (token->span.line == above->span.line + 1u) &&
+                    (token->span.column == above->span.column) );
+    }
+
+    if ( (goes_on) ||
+         (!begins) )
+    {
+        _build->goes_on = _at;
+    }
+
+    return goes_on;
 }
 
 /**
@@ -2934,6 +3079,17 @@ d_internal_emit_leaf(
                                    "case",
                                    d_internal_case_of(_build->spelling,
                                                       length));
+
+        // in a macro's body, a name that its caller gives
+        if ( ((token->flags & D_TOKEN_FLAG_IN_DIRECTIVE) != 0u) &&
+             (d_internal_is_macro_parameter(_build,
+                                            _at)) )
+        {
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "parameter",
+                                       NULL);
+        }
     }
 
     // a comment carries its form
@@ -2960,6 +3116,17 @@ d_internal_emit_leaf(
             d_internal_comment_marker(_build,
                                       _at,
                                       node);
+        }
+
+        // a summary or a remark carried on to this line
+        if ( ((token->flags & D_TOKEN_FLAG_COMMENT_LINE) != 0u) &&
+             (d_internal_comment_goes_on(_build,
+                                         _at)) )
+        {
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "goes-on",
+                                       NULL);
         }
     }
 
@@ -3351,15 +3518,15 @@ d_internal_contract(
 
         const size_t word = end - at - 1u;
 
-        if ( ( (word == 6u)      &&
+        if ( ( (word == 6u) &&
                (memcmp(text + at + 1u,
                        "return",
                        6u) == 0) )  ||
-             ( (word == 7u)      &&
+             ( (word == 7u) &&
                (memcmp(text + at + 1u,
                        "returns",
                        7u) == 0) )  ||
-             ( (word == 6u)      &&
+             ( (word == 6u) &&
                (memcmp(text + at + 1u,
                        "retval",
                        6u) == 0) ) )
@@ -3368,7 +3535,7 @@ d_internal_contract(
         }
 
         // only @param names a parameter
-        if ( (word != 5u)      ||
+        if ( (word != 5u) ||
              (memcmp(text + at + 1u,
                      "param",
                      5u) != 0) )
@@ -3377,7 +3544,7 @@ d_internal_contract(
         }
 
         // `[in]`, `[out]` or `[in,out]`, hard against the tag
-        if ( (end < size)       &&
+        if ( (end < size) &&
              (text[end] == '[') )
         {
             while ( (end < size)        &&
@@ -3387,7 +3554,7 @@ d_internal_contract(
                 ++end;
             }
 
-            end += ( (end < size)       &&
+            end += ( (end < size) &&
                      (text[end] == ']') ) ? 1u : 0u;
         }
         else
@@ -3395,7 +3562,7 @@ d_internal_contract(
             ++undirected;
         }
 
-        while ( (end < size)       &&
+        while ( (end < size) &&
                 (text[end] == ' ') )
         {
             ++end;
@@ -3403,7 +3570,7 @@ d_internal_contract(
 
         const size_t name = end;
 
-        while ( (end < size)               &&
+        while ( (end < size) &&
                 ( (text[end] == '_')      ||
                   ( (text[end] >= 'a') &&
                     (text[end] <= 'z') )  ||
@@ -3415,7 +3582,7 @@ d_internal_contract(
             ++end;
         }
 
-        if ( (end > name)                     &&
+        if ( (end > name) &&
              (tags < D_INTERNAL_CONTRACT_MAX) )
         {
             tag_at[tags]     = name;
@@ -3577,31 +3744,6 @@ d_internal_fn_no_return(
 }
 
 /**
- * @brief Reports whether two tokens are spelled alike.
- *
- * @param[in] _build  the build.
- * @param[in] _a      one token's index.
- * @param[in] _b      the other's.
- * @return true when their byte ranges hold the same text, false otherwise.
- */
-static
-bool
-d_internal_same_spelling(
-    const struct dj_internal_build* _build,
-    uint32_t                        _a,
-    uint32_t                        _b
-)
-{
-    const struct dj_token* const a = &_build->tokens[_a];
-    const struct dj_token* const b = &_build->tokens[_b];
-
-    return ( (a->span.length == b->span.length) &&
-             (memcmp(_build->source->text + a->span.offset,
-                     _build->source->text + b->span.offset,
-                     a->span.length) == 0) );
-}
-
-/**
  * @brief Steps back over a template argument list that ends at a token.
  *
  * @param[in] _build  the build.
@@ -3649,16 +3791,125 @@ d_internal_before_angles(
 }
 
 /**
+ * @brief Reports whether a name is a macro of djinterp's, as D_CONSTEXPR and
+ *        D_INLINE are where they stand for a specifier.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _at     the token's index.
+ * @return true for an identifier that begins with `D_` and has no small
+ *         letter; false for any other token.
+ */
+static
+bool
+d_internal_is_project_macro(
+    const struct dj_internal_build* _build,
+    uint32_t                        _at
+)
+{
+    const struct dj_token* const token = &_build->tokens[_at];
+    const char* const            text  = _build->source->text +
+                                         token->span.offset;
+
+    return ( (token->kind == D_TOKEN_IDENTIFIER)  &&
+             (token->span.length > 2u)            &&
+             (text[0] == 'D')                     &&
+             (text[1] == '_')                     &&
+             (strcmp(d_internal_case_of(text,
+                                        token->span.length),
+                     "upper") == 0) );
+}
+
+/**
+ * @brief Finds the name of the class a member stands in.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _k      the member's item index.
+ * @return the index of the class's name, or D_SYNTAX_NONE for an item in no
+ *         class's body.
+ *
+ * The name is the last one between the class's own keyword and what ends its
+ * head: its body, its base list, a specialization's arguments, or `final`.
+ */
+static
+uint32_t
+d_internal_class_name(
+    const struct dj_internal_build* _build,
+    uint32_t                        _k
+)
+{
+    const uint32_t body  = _build->items.items[_k].scope;
+    const uint32_t owner = (body == D_SYNTAX_NONE)
+                         ? D_SYNTAX_NONE
+                         : _build->items.item_of[body];
+
+    // at file scope, or in what is no item's body
+    if ( (owner == D_SYNTAX_NONE) ||
+         (_build->items.items[owner].body != body) )
+    {
+        return D_SYNTAX_NONE;
+    }
+
+    const uint32_t scope = _build->groups.parent[body];
+    uint32_t       name  = D_SYNTAX_NONE;
+    bool           keyed = false;
+
+    for (uint32_t at = _build->items.items[owner].first; at < body; ++at)
+    {
+        const int kind = _build->tokens[at].kind;
+
+        // the head's own tokens: a group's are the group's
+        if (_build->groups.parent[at] != scope)
+        {
+            continue;
+        }
+
+        // the class's keyword, the last of them where a template head has
+        // its own
+        if ( (kind == D_TOKEN_KW_STRUCT)  ||
+             (kind == D_TOKEN_KW_CLASS)   ||
+             (kind == D_TOKEN_KW_UNION) )
+        {
+            keyed = true;
+            name  = D_SYNTAX_NONE;
+
+            continue;
+        }
+
+        // past the name: its arguments, its bases, or `final`; before the
+        // keyword a `<` opens the template head and ends nothing
+        if ( (name != D_SYNTAX_NONE) &&
+             ( (kind == D_TOKEN_LESS)   ||
+               (kind == D_TOKEN_COLON)  ||
+               (d_internal_directive_is(_build,
+                                        at,
+                                        "final")) ) )
+        {
+            break;
+        }
+
+        if ( (keyed) &&
+             (kind == D_TOKEN_IDENTIFIER) )
+        {
+            name = at;
+        }
+    }
+
+    return name;
+}
+
+/**
  * @brief Reports whether a C++ function is a constructor or a destructor,
  *        which has no return type.
  *
  * @param[in] _build  the build.
  * @param[in] _k      the function's item index.
  * @return true when the name follows `~`; when the class that qualifies it
- *         has its spelling (`d_holder<Type>::d_holder`); or when the head
- *         before it holds no type: a template head, and the specifiers that
- *         may stand before a constructor, alone. An operator is never one: a
- *         conversion function returns what it names.
+ *         has its spelling (`d_holder<Type>::d_holder`), or the class it
+ *         stands in does; or when the head before it holds no type: a
+ *         template head, and the specifiers that may stand before a
+ *         constructor, alone, whether a keyword or a macro of djinterp's
+ *         spells them. An operator is never one: a conversion function
+ *         returns what it names.
  */
 static
 bool
@@ -3701,17 +3952,29 @@ d_internal_fn_special(
         }
     }
 
+    const uint32_t around = d_internal_class_name(_build,
+                                                  _k);
+
+    // `d_holder` in the body of d_holder
+    if ( (around != D_SYNTAX_NONE) &&
+         (d_internal_same_spelling(_build,
+                                   around,
+                                   name)) )
+    {
+        return true;
+    }
+
     for (uint32_t at = item->first; at < name; ++at)
     {
         const int kind = _build->tokens[at].kind;
 
         // a template head's arguments, and an attribute's brackets
-        if ( (kind == D_TOKEN_LESS)         ||
+        if ( (kind == D_TOKEN_LESS) ||
              (kind == D_TOKEN_BRACKET_OPEN) )
         {
             int open = 1;
 
-            while ( (open > 0)    &&
+            while ( (open > 0) &&
                     (++at < name) )
             {
                 const int inner = _build->tokens[at].kind;
@@ -3733,7 +3996,9 @@ d_internal_fn_special(
              (kind != D_TOKEN_KW_INLINE)     &&
              (kind != D_TOKEN_KW_CONSTEXPR)  &&
              (kind != D_TOKEN_KW_CONSTEVAL)  &&
-             (kind != D_TOKEN_KW_FRIEND) )
+             (kind != D_TOKEN_KW_FRIEND)     &&
+             (!d_internal_is_project_macro(_build,
+                                           at)) )
         {
             return false;
         }
@@ -3792,6 +4057,164 @@ d_internal_void_outside_angles(
 }
 
 /**
+ * @brief Reports whether an enable_if in a function's head gives `void`.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _at     the index of the name `enable_if` or `enable_if_t`.
+ * @param[in] _end    the head's end: the function's name.
+ * @return true when the type it gives, the second of its arguments, is `void`
+ *         or is left out, which is the same, and nothing after it makes that
+ *         a pointer to `void` or a member of something else; false otherwise.
+ *
+ * A `<` that compares stands in parentheses in such a condition, as the guide
+ * writes one, so each `<` outside them opens a list.
+ */
+static
+bool
+d_internal_enable_if_void(
+    const struct dj_internal_build* _build,
+    uint32_t                        _at,
+    uint32_t                        _end
+)
+{
+    const uint32_t scope = _build->groups.parent[_at];
+    uint32_t       given = D_SYNTAX_NONE;
+    uint32_t       past  = D_SYNTAX_NONE;
+    size_t         names = 0u;
+    int            open  = 0;
+
+    for (uint32_t at = _at + 1u; at < _end; ++at)
+    {
+        const int kind = _build->tokens[at].kind;
+
+        // a group's tokens are its own
+        if ( (_build->groups.parent[at] != scope) ||
+             (kind == D_TOKEN_COMMENT) )
+        {
+            continue;
+        }
+
+        open += (kind == D_TOKEN_LESS)        ? 1
+              : (kind == D_TOKEN_GREATER)     ? -1
+              : (kind == D_TOKEN_SHIFT_RIGHT) ? -2
+                                              : 0;
+
+        // the list is closed
+        if (open <= 0)
+        {
+            past = at + 1u;
+
+            break;
+        }
+
+        // the comma before the type it gives
+        if ( (open == 1) &&
+             (kind == D_TOKEN_COMMA) )
+        {
+            given = at;
+            names = 0u;
+        }
+        else if (given != D_SYNTAX_NONE)
+        {
+            names += (kind == D_TOKEN_KW_VOID) ? 1u : 2u;
+        }
+    }
+
+    // a list that did not close, or a type other than `void`
+    if ( (past == D_SYNTAX_NONE) ||
+         ( (given != D_SYNTAX_NONE) &&
+           (names != 1u) ) )
+    {
+        return false;
+    }
+
+    for (uint32_t at = past; at < _end; ++at)
+    {
+        const int kind = _build->tokens[at].kind;
+
+        // `::type`, and nothing else, may follow it
+        if ( (kind != D_TOKEN_COMMENT)  &&
+             (kind != D_TOKEN_SCOPE)    &&
+             (!d_internal_directive_is(_build,
+                                       at,
+                                       "type")) )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief Reports whether a function's head spells `void` in another way: as
+ *        an enable_if that gives it, or as Windows' own `VOID`.
+ *
+ * @param[in] _build  the build.
+ * @param[in] _k      the function's item index.
+ * @return true when it does; false otherwise. Only the head's own tokens
+ *         outside every template argument list are read.
+ */
+static
+bool
+d_internal_void_by_name(
+    const struct dj_internal_build* _build,
+    uint32_t                        _k
+)
+{
+    const struct dj_syntax_item* const item = &_build->items.items[_k];
+    const uint32_t                     end  =
+        (item->name != D_SYNTAX_NONE) ? item->name : item->last;
+    int                                open = 0;
+
+    for (uint32_t at = item->first; at < end; ++at)
+    {
+        const int kind = _build->tokens[at].kind;
+
+        // only the declaration's own tokens
+        if (_build->groups.parent[at] != item->scope)
+        {
+            continue;
+        }
+
+        open += (kind == D_TOKEN_LESS)        ? 1
+              : (kind == D_TOKEN_GREATER)     ? -1
+              : (kind == D_TOKEN_SHIFT_RIGHT) ? -2
+                                              : 0;
+        open  = (open < 0) ? 0 : open;
+
+        // template arguments name no return type
+        if (open > 0)
+        {
+            continue;
+        }
+
+        if ( (d_internal_directive_is(_build,
+                                      at,
+                                      "enable_if")) ||
+             (d_internal_directive_is(_build,
+                                      at,
+                                      "enable_if_t")) )
+        {
+            return d_internal_enable_if_void(_build,
+                                             at,
+                                             end);
+        }
+
+        // <windows.h>'s name for it, before a callback's WINAPI, and no
+        // pointer to it
+        if (d_internal_directive_is(_build,
+                                    at,
+                                    "VOID"))
+        {
+            return (_build->tokens[at + 1u].kind != D_TOKEN_STAR);
+        }
+    }
+
+    return false;
+}
+
+/**
  * @brief Says what a function gives back.
  *
  * @param[in] _build  the build.
@@ -3799,7 +4222,8 @@ d_internal_void_outside_angles(
  * @return `none` for a function that never returns, and for a C++
  *         constructor or destructor, which has nothing to give back; `void`
  *         when parse found a `void` return type that stands outside every
- *         template argument list; `value` otherwise.
+ *         template argument list, or the head spells one another way;
+ *         `value` otherwise.
  */
 static
 const char*
@@ -3819,9 +4243,11 @@ d_internal_fn_returns(
         return "none";
     }
 
-    return ( ((item->flags & D_SYNTAX_ITEM_FLAG_RETURNS_VOID) != 0u) &&
-             (d_internal_void_outside_angles(_build,
-                                             _k)) )
+    return ( ( ((item->flags & D_SYNTAX_ITEM_FLAG_RETURNS_VOID) != 0u) &&
+               (d_internal_void_outside_angles(_build,
+                                               _k)) ) ||
+             (d_internal_void_by_name(_build,
+                                      _k)) )
            ? "void"
            : "value";
 }
@@ -4342,7 +4768,7 @@ d_internal_macro_scopes(
               (item->parent == D_SYNTAX_NONE) );
 
         // a new scope starts with nothing open
-        if ( (k == 0u)              ||
+        if ( (k == 0u) ||
              (item->scope != scope) )
         {
             scope = item->scope;
@@ -4522,8 +4948,9 @@ d_internal_release(
 /**
  * @brief Recognizes a grouped build's items.
  *
- * In C++, djinterp's namespace macros open and close namespaces as the
- * keyword does, so parse is told their spellings (dj_internal_scope_macros).
+ * djinterp's namespace macros open and close namespaces as the keyword does,
+ * and its linkage macros open and close an `extern "C"`, so parse is told
+ * their spellings (dj_internal_scope_macros).
  *
  * @param[in,out] _build  the build, lexed and grouped.
  * @return true when the items were recognized, false if memory ran out.
@@ -4538,9 +4965,7 @@ d_internal_recognize(
                                      _build->count,
                                      &_build->groups,
                                      _build->source->text,
-                                     (d_internal_is_cpp(_build))
-                                         ? &dj_internal_scope_macros
-                                         : NULL,
+                                     &dj_internal_scope_macros,
                                      &_build->items);
 }
 
@@ -4624,7 +5049,8 @@ d_token_node_build(
     build.tree    = _tree;
     build.source  = source;
     build.dialect = _dialect;
-    build.stats  = _out_stats ? _out_stats : &scratch;
+    build.stats   = _out_stats ? _out_stats : &scratch;
+    build.goes_on = D_SYNTAX_NONE;
 
     memset(build.stats,
            0,
@@ -4740,7 +5166,7 @@ d_token_node_build(
         }
 
         // a paired closer is represented by its group
-        if ( (d_syntax_is_closer(token->kind))         &&
+        if ( (d_syntax_is_closer(token->kind)) &&
              (build.groups.match[at] != D_SYNTAX_NONE) )
         {
             continue;

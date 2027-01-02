@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/sync/lock_guard.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -117,18 +117,18 @@ public:
     ~DScopedReadLock() = default;
 
     DScopedReadLock(
-        const DScopedReadLock&
+        const DScopedReadLock& _other
     ) D_DELETE;
     DScopedReadLock& operator=(
-        const DScopedReadLock&
+        const DScopedReadLock& _other
     ) D_DELETE;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     DScopedReadLock(
-        DScopedReadLock&&
+        DScopedReadLock&& _other
     ) = default;
     DScopedReadLock& operator=(
-        DScopedReadLock&&
+        DScopedReadLock&& _other
     ) = default;
 #endif
 
@@ -170,18 +170,18 @@ public:
     ~DScopedWriteLock() = default;
 
     DScopedWriteLock(
-        const DScopedWriteLock&
+        const DScopedWriteLock& _other
     ) D_DELETE;
     DScopedWriteLock& operator=(
-        const DScopedWriteLock&
+        const DScopedWriteLock& _other
     ) D_DELETE;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     DScopedWriteLock(
-        DScopedWriteLock&&
+        DScopedWriteLock&& _other
     ) = default;
     DScopedWriteLock& operator=(
-        DScopedWriteLock&&
+        DScopedWriteLock&& _other
     ) = default;
 #endif
 
@@ -237,10 +237,10 @@ public:
     }
 
     DScopedTryLock(
-        const DScopedTryLock&
+        const DScopedTryLock& _other
     ) D_DELETE;
     DScopedTryLock& operator=(
-        const DScopedTryLock&
+        const DScopedTryLock& _other
     ) D_DELETE;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -343,10 +343,10 @@ public:
     }
 
     DScopedTimedLock(
-        const DScopedTimedLock&
+        const DScopedTimedLock& _other
     ) = delete;
     DScopedTimedLock& operator=(
-        const DScopedTimedLock&
+        const DScopedTimedLock& _other
     ) = delete;
 
     /**
@@ -450,13 +450,13 @@ public:
     ~DUpgradeLock() = default;
 
     DUpgradeLock(
-        const DUpgradeLock&
+        const DUpgradeLock& _other
     ) = delete;
     DUpgradeLock& operator=(
-        const DUpgradeLock&
+        const DUpgradeLock& _other
     ) = delete;
     DUpgradeLock(
-        DUpgradeLock&&
+        DUpgradeLock&& _other
     ) = default;
 
     /**

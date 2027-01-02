@@ -6,10 +6,8 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_common_tests_header.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
-// djinterp
-// djinterp [test]
 #include "./sort_common_tests.hpp"  // corresponding header
 
 

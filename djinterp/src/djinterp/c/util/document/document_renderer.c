@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/document_renderer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_renderer.h"  // corresponding header
 // std
@@ -827,7 +827,7 @@ d_internal_doc_plain_run(
     size_t                        _count
 )
 {
-    char   chunk[64];  // filled by memset
+    char   chunk[64];  // filled before it is read: by memset
     size_t left = _count;
     size_t take = 0u;
 
@@ -1094,7 +1094,7 @@ d_internal_doc_plain_list_item(
     const size_t indent = (depth > 0u)
                               ? ((depth - 1u) * D_INTERNAL_DOC_PLAIN_INDENT)
                               : 0u;
-    char         number[32];  // filled by snprintf
+    char         number[32];  // filled before it is read: by snprintf
     int          written = 0;
 
     (void)_attrs;

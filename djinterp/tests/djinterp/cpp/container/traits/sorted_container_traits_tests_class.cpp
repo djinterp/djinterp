@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
+// std
+#include <cstring>  // std::strcmp
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Aggregate snapshot
-// ===========================================================================
+
+//==============================================================================
+// 5.  Aggregate snapshot
+//==============================================================================
 //   DSortedContainerClass collects the whole axis into one instantiation, so
 // a diagnostic or a dispatch site can read every answer without naming eight
 // traits.  It must therefore agree with those traits exactly: the aggregate is
@@ -38,7 +41,8 @@ tests_sorted_container_class_signals
     the bounds having been declared but never consulted
   - all three are usable in a constant expression
 */
-bool tests_sorted_container_class_signals()
+bool
+tests_sorted_container_class_signals()
 {
     bool ok = true;
 
@@ -51,27 +55,25 @@ bool tests_sorted_container_class_signals()
     // interval_domain
     D_SR_CHECK(DSortedContainerClass<DSrtBounds>::interval_domain == true);
     D_SR_CHECK(DSortedContainerClass<DSrtVector>::interval_domain == false);
-    D_SR_CHECK(
-        DSortedContainerClass<DSrtBoundsLowerOnly>::interval_domain
-            == false);
+    D_SR_CHECK(DSortedContainerClass<DSrtBoundsLowerOnly>::interval_domain
+                   == false);
 
     // sorted_invariant - a value, not a presence flag
     D_SR_CHECK(
         DSortedContainerClass<DSrtInvariantTrue>::sorted_invariant == true);
-    D_SR_CHECK(
-        DSortedContainerClass<DSrtInvariantFalse>::sorted_invariant
-            == false);
+    D_SR_CHECK(DSortedContainerClass<DSrtInvariantFalse>::sorted_invariant
+                   == false);
     D_SR_CHECK(DSortedContainerClass<DSrtVector>::sorted_invariant == false);
 
     // signals are independent of the conclusion
-    D_SR_CHECK(   ( DSortedContainerClass<
-                        DSrtKeyedBounds>::interval_domain == true )
-               && ( DSortedContainerClass<DSrtKeyedBounds>::kind
-                        == DSortedness::unordered ));
-    D_SR_CHECK(   ( DSortedContainerClass<
-                        DSrtSequenceCompare>::has_comparator == true )
-               && ( DSortedContainerClass<DSrtSequenceCompare>::kind
-                        == DSortedness::order_dependent ));
+    D_SR_CHECK( ( DSortedContainerClass<
+                        DSrtKeyedBounds>::interval_domain == true ) &&
+                ( DSortedContainerClass<DSrtKeyedBounds>::kind
+                      == DSortedness::unordered ) );
+    D_SR_CHECK( ( DSortedContainerClass<
+                        DSrtSequenceCompare>::has_comparator == true ) &&
+                ( DSortedContainerClass<DSrtSequenceCompare>::kind
+                      == DSortedness::order_dependent ) );
 
     // usable in a constant expression
     D_SR_STATIC_CHECK(DSortedContainerClass<DSrtSet>::has_comparator);
@@ -91,7 +93,8 @@ tests_sorted_container_class_kind
     `kind` rather than recomputed - so the two can never disagree
   - both are usable in a constant expression
 */
-bool tests_sorted_container_class_kind()
+bool
+tests_sorted_container_class_kind()
 {
     bool ok = true;
 
@@ -120,14 +123,14 @@ bool tests_sorted_container_class_kind()
                            "sorted") == 0);
 
     // ... and cannot disagree with it
-    D_SR_CHECK(std::strcmp(
-                   DSortedContainerClass<DSrtSet>::kind_name,
-                   sortedness_name(DSortedContainerClass<DSrtSet>::kind))
-                   == 0);
-    D_SR_CHECK(std::strcmp(
-                   DSortedContainerClass<DSrtUmap>::kind_name,
-                   sortedness_name(DSortedContainerClass<DSrtUmap>::kind))
-                   == 0);
+    D_SR_CHECK(
+        std::strcmp(DSortedContainerClass<DSrtSet>::kind_name,
+                    sortedness_name(DSortedContainerClass<DSrtSet>::kind))
+            == 0);
+    D_SR_CHECK(
+        std::strcmp(DSortedContainerClass<DSrtUmap>::kind_name,
+                    sortedness_name(DSortedContainerClass<DSrtUmap>::kind))
+            == 0);
 
     // usable in a constant expression
     D_SR_STATIC_CHECK(DSortedContainerClass<DSrtSet>::kind
@@ -148,7 +151,8 @@ tests_sorted_container_class_predicates
     predicates do
   - all three are usable in a constant expression
 */
-bool tests_sorted_container_class_predicates()
+bool
+tests_sorted_container_class_predicates()
 {
     bool ok = true;
 
@@ -177,10 +181,10 @@ bool tests_sorted_container_class_predicates()
                    == false);
 
     // the monotone reading survives aggregation
-    D_SR_CHECK(   ( DSortedContainerClass<DSrtSet>::is_sorted_type
-                        == false )
-               && ( DSortedContainerClass<DSrtSet>::sorted_enumeration
-                        == true ));
+    D_SR_CHECK( ( DSortedContainerClass<DSrtSet>::is_sorted_type
+                      == false ) &&
+                ( DSortedContainerClass<DSrtSet>::sorted_enumeration
+                      == true ) );
 
     // usable in a constant expression
     D_SR_STATIC_CHECK(DSortedContainerClass<DSrtBounds>::is_sorted_type);
@@ -203,10 +207,14 @@ tests_sorted_container_class_agreement
     with bounds separates interval_domain from is_sorted_type, and a monotone
     one separates is_sorted_type from sorted_enumeration
 */
-bool tests_sorted_container_class_agreement()
+bool
+tests_sorted_container_class_agreement()
 {
     bool ok = true;
 
+// D_SR_AGREES
+//   macro: each member of a type's DSortedContainerClass is the answer of the
+// trait it stands for.
 #define D_SR_AGREES(T)                                                        \
     do                                                                        \
     {                                                                         \
@@ -262,10 +270,14 @@ tests_sorted_container_class_cv_ref
     spellings, on carriers spanning several states
   - the volatile spellings in particular
 */
-bool tests_sorted_container_class_cv_ref()
+bool
+tests_sorted_container_class_cv_ref()
 {
     bool ok = true;
 
+// D_SR_CLASS_AGREE
+//   macro: a type's DSortedContainerClass gives one kind across its cv-ref
+// forms.
 #define D_SR_CLASS_AGREE(TYPE)                                                \
     do                                                                        \
     {                                                                         \

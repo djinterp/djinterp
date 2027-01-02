@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/env_printer_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./env_printer_contracts_tests.h"  // corresponding header
 
@@ -426,7 +426,7 @@ d_tests_epc_making(
                  d_env_printer_var_id(&child, D_ENV_PRINTER_TITLE) ==
                  d_env_printer_var_id(&alone, D_ENV_PRINTER_TITLE));
     D_TEST_CHECK(_suite,
-                 ( (d_internal_epc_text(&child, NULL, "title") != NULL)  &&
+                 ( (d_internal_epc_text(&child, NULL, "title") != NULL) &&
                    (strcmp(d_internal_epc_text(&child, NULL, "title"),
                            "Parent") == 0) ));
     D_TEST_CHECK(_suite,
@@ -558,7 +558,7 @@ d_tests_epc_reset(
                  strcmp(d_internal_epc_text(&parent, NULL, "title"),
                         "Bound") != 0);
     D_TEST_CHECK(_suite,
-                 ( (d_internal_epc_text(&parent, NULL, "marker") != NULL)  &&
+                 ( (d_internal_epc_text(&parent, NULL, "marker") != NULL) &&
                    (strcmp(d_internal_epc_text(&parent, NULL, "marker"),
                            "=>") == 0) ));
 
@@ -762,7 +762,7 @@ d_tests_epc_setting(
                  (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
     D_TEST_CHECK(_suite,
                  ( (d_env_printer_last_error(&printer)->part ==
-                    D_ENV_TEMPLATE_ENTRY)                          &&
+                    D_ENV_TEMPLATE_ENTRY) &&
                    (d_env_printer_last_error(&printer)->status !=
                     D_OSTREAM_TEMPLATE_OK) ));
     D_TEST_CHECK(_suite,
@@ -957,7 +957,7 @@ d_tests_epc_printing(
            0,
            sizeof(os));
     D_TEST_CHECK(_suite,
-                 ( (d_ostream_init(&os, sink, NULL, 0) == 1)            &&
+                 ( (d_ostream_init(&os, sink, NULL, 0) == 1) &&
                    (d_ostream_set_buffer(&os, buffer, sizeof(buffer)) == 1) ));
     D_TEST_CHECK(_suite,
                  d_env_printer_print(&printer,

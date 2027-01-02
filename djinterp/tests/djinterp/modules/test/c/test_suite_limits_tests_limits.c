@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./test_suite_limits_tests.h"  // corresponding header
 // std
@@ -289,11 +289,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "hang", "hangs", rows, 1, NULL, NULL, NULL, NULL }
+            { "hang", "hangs", rows, 1, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "limits", "the watchdog", blocks, 1, NULL, NULL
+            "limits", "the watchdog", blocks, 1, NULL, NULL, NULL
         };
 
         int            fds[2]  = { -1, -1 };
@@ -402,11 +402,12 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "quick", "keeps to its limit", rows, 2, NULL, NULL, NULL, NULL }
+            { "quick", "keeps to its limit", rows, 2, NULL, NULL, NULL, NULL,
+            NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "watched", "the watchdog, quiet", blocks, 1, NULL, NULL
+            "watched", "the watchdog, quiet", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary = {0};
@@ -492,11 +493,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "kill", "killed", rows, 2, NULL, NULL, NULL, NULL }
+            { "kill", "killed", rows, 2, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child killed", blocks, 1, NULL, NULL
+            "isolated", "a child killed", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary = {0};
@@ -536,11 +537,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "crash", "crashes", rows, 2, NULL, NULL, NULL, NULL }
+            { "crash", "crashes", rows, 2, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child crashed", blocks, 1, NULL, NULL
+            "isolated", "a child crashed", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary = {0};
@@ -587,11 +588,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "results", "sent back", rows, 3, NULL, NULL, NULL, NULL }
+            { "results", "sent back", rows, 3, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child's results", blocks, 1, NULL, NULL
+            "isolated", "a child's results", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_tests_test_suite_limits_heard heard   = {0};
@@ -623,16 +624,16 @@ d_internal_tests_test_suite_limits_has(
         return true;
     }
 
-    // the marks are written and read with fopen, off Windows, where no
-    // child process runs a test
-    #if !defined(_WIN32)
     // dj_internal_tests_test_suite_limits_marks
     //   variable: the outer test's directory, where the inner tests' child
     // processes leave what the parent then reads.
     static char dj_internal_tests_test_suite_limits_marks[1200];
 
     /**
-     * @brief Writes a file in the outer test's directory, from a child.
+     * @brief Writes a file in the outer test's directory, from a child, by
+     *        the C library's own fopen; Microsoft's runtime is given
+     *        fopen_s, since it deprecates fopen (C4996), which /sdl makes an
+     *        error.
      *
      * @param[in] _name  the file's name.
      * @param[in] _text  what it holds.
@@ -651,8 +652,18 @@ d_internal_tests_test_suite_limits_has(
                        "%s/%s",
                        dj_internal_tests_test_suite_limits_marks,
                        _name);
+#if defined(_MSC_VER)
+        // fopen_s answers with the reason; the stream is NULL on failure
+        if (fopen_s(&file,
+                    path,
+                    "wb") != 0)
+        {
+            file = NULL;
+        }
+#else
         file = fopen(path,
                      "wb");
+#endif  // _MSC_VER
 
         // a mark that could not be written is missed by the outer test
         if (file)
@@ -666,7 +677,7 @@ d_internal_tests_test_suite_limits_has(
     }
 
     /**
-     * @brief Reads a small file whole.
+     * @brief Reads a small file whole, as the marks are written.
      *
      * @param[in] _path  the file.
      * @return its text, the caller's to free; or `NULL`.
@@ -676,9 +687,21 @@ d_internal_tests_test_suite_limits_has(
         const char* _path
     )
     {
-        char         text[1300] = {0};
-        FILE* const  file       = fopen(_path,
-                                        "rb");
+        char  text[1300] = {0};
+        FILE* file       = NULL;
+
+#if defined(_MSC_VER)
+        // fopen_s answers with the reason; the stream is NULL on failure
+        if (fopen_s(&file,
+                    _path,
+                    "rb") != 0)
+        {
+            file = NULL;
+        }
+#else
+        file = fopen(_path,
+                     "rb");
+#endif  // _MSC_VER
 
         // no file
         if (!file)
@@ -777,8 +800,6 @@ d_internal_tests_test_suite_limits_has(
         return true;
     }
 
-    #endif  // !defined(_WIN32)
-
     /*
     d_tests_test_suite_limits_isolate_scope
       A test's scope, in a child process.
@@ -799,11 +820,12 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "scope", "a child's scope", rows, 2, NULL, NULL, NULL, NULL }
+            { "scope", "a child's scope", rows, 2, NULL, NULL, NULL, NULL,
+            NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child's scope", blocks, 1, NULL, NULL
+            "isolated", "a child's scope", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary  = {0};
@@ -866,11 +888,11 @@ d_internal_tests_test_suite_limits_has(
         };
         static const struct dj_test_block_spec blocks[] =
         {
-            { "leaks", "a child's leak", rows, 1, NULL, NULL, NULL, NULL }
+            { "leaks", "a child's leak", rows, 1, NULL, NULL, NULL, NULL, NULL }
         };
         static const struct dj_test_module_spec module =
         {
-            "isolated", "a child's leak", blocks, 1, NULL, NULL
+            "isolated", "a child's leak", blocks, 1, NULL, NULL, NULL
         };
 
         struct dj_test_summary summary = {0};

@@ -11,15 +11,15 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_linkage.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./str_interp_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./str_interp_tests.h"                                  // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/text/str_interp.h"          // D_STR_INTERP_SUCCESS
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals, d_strnlen
+#include "../../../../inc/djinterp/c/text/str_interp.h"  // D_STR_INTERP_SUCCESS
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strequals, d_strnlen
 
 
 /******************************************************************************

@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -160,7 +160,7 @@ TABLE OF CONTENTS
          1.  DGraphRange
 5.  THE GRAPH
     ---------
-    1.  DGraph
+    1.  The container
          1.  DGraph
     2.  Kinds
          1.  DDigraph
@@ -479,8 +479,8 @@ NS_INTERNAL
     {
         D_STATIC_ASSERT((!std::numeric_limits<Index>::is_signed),
                         "a graph's index type is unsigned");
-        D_STATIC_ASSERT( ( (std::numeric_limits<Index>::digits >= 8) &&
-                           (std::numeric_limits<Index>::digits <= 32) ),
+        D_STATIC_ASSERT(( (std::numeric_limits<Index>::digits >= 8) &&
+                          (std::numeric_limits<Index>::digits <= 32) ),
                         "a graph's index type has 8 to 32 bits");
 
         // the index that names no slot, ending every list
@@ -867,10 +867,9 @@ NS_INTERNAL
             // to it cannot throw
             if (m_blocks.capacity() < needed)
             {
-                m_blocks.reserve(
-                    (needed > (2u * m_blocks.capacity()))
-                        ? needed
-                        : (2u * m_blocks.capacity()));
+                m_blocks.reserve((needed > (2u * m_blocks.capacity()))
+                                     ? needed
+                                     : (2u * m_blocks.capacity()));
             }
 
             // each block still missing
@@ -1826,8 +1825,10 @@ NS_INTERNAL
             _single = DGraphIndexTraits<Index>::nil;
 
             // each entry for the neighbour, but the edge left out
-            for (; ( (at != list.end()) &&
-                     (at->m_neighbour == _to) ); ++at)
+            for (;
+                 ( (at != list.end()) &&
+                   (at->m_neighbour == _to) );
+                 ++at)
             {
                 if (at->m_edge == _ignored)
                 {
@@ -1940,15 +1941,16 @@ NS_INTERNAL
             Index      _edge
         ) D_NOEXCEPT
         {
-            typename list_type::iterator at =
-                std::lower_bound(_list.begin(),
-                                 _list.end(),
-                                 _neighbour,
-                                 entry_less());
+            typename list_type::iterator at = std::lower_bound(_list.begin(),
+                                                               _list.end(),
+                                                               _neighbour,
+                                                               entry_less());
 
             // the entry for the neighbour that names the edge
-            for (; ( (at != _list.end()) &&
-                     (at->m_neighbour == _neighbour) ); ++at)
+            for (;
+                 ( (at != _list.end()) &&
+                   (at->m_neighbour == _neighbour) );
+                 ++at)
             {
                 if (at->m_edge == _edge)
                 {
@@ -2056,7 +2058,9 @@ public:
      *
      * @return a copy of this iterator before it moved.
      */
-    DGraphVertexIterator operator++(int) D_NOEXCEPT
+    DGraphVertexIterator operator++(
+        int
+    ) D_NOEXCEPT
     {
         const DGraphVertexIterator before = *this;
 
@@ -2176,7 +2180,9 @@ public:
      *
      * @return a copy of this iterator before it moved.
      */
-    DGraphEdgeIterator operator++(int) D_NOEXCEPT
+    DGraphEdgeIterator operator++(
+        int
+    ) D_NOEXCEPT
     {
         const DGraphEdgeIterator before = *this;
 
@@ -2320,7 +2326,9 @@ public:
      *
      * @return a copy of this iterator before it moved.
      */
-    DGraphIncidentIterator operator++(int) D_NOEXCEPT
+    DGraphIncidentIterator operator++(
+        int
+    ) D_NOEXCEPT
     {
         const DGraphIncidentIterator before = *this;
 
@@ -2459,7 +2467,9 @@ public:
      *
      * @return a copy of this iterator before it moved.
      */
-    DGraphChildIterator operator++(int) D_NOEXCEPT
+    DGraphChildIterator operator++(
+        int
+    ) D_NOEXCEPT
     {
         const DGraphChildIterator before = *this;
 
@@ -2573,7 +2583,7 @@ private:
 // 5.  THE GRAPH
 //==============================================================================
 
-// 5.1    DGraph
+// 5.1    The container
 //------------------------------------------------------------------------------
 // 5.1.1
 // DGraph
@@ -2631,10 +2641,10 @@ private:
 
     // a bound on depth needs paths that end, which only an acyclic kind
     // fixed in the type promises
-    D_STATIC_ASSERT( ( (Options::max_depth == 0u) ||
-                       ( (kind_helper::fixed) &&
-                         ((kind_helper::flags &
-                           kind_helper::acyclic) != 0u) ) ),
+    D_STATIC_ASSERT(( (Options::max_depth == 0u) ||
+                      ( (kind_helper::fixed) &&
+                        ((kind_helper::flags &
+                          kind_helper::acyclic) != 0u) ) ),
                     "a bound on a graph's depth needs a type fixed acyclic");
 
 public:
@@ -3042,7 +3052,8 @@ public:
      */
     DGraph& operator=(
         DGraph&& _other
-    ) D_NOEXCEPT_IF(propagation::on_move || propagation::always_equal)
+    ) D_NOEXCEPT_IF( propagation::on_move ||
+                     propagation::always_equal )
     {
         // what this graph held goes with the temporary
         if (this != &_other)
@@ -3115,8 +3126,8 @@ public:
      *         and DGraphFlag::undirected (two edges joining the same two
      *         vertices are a cycle there).
      */
-    D_NODISCARD
-    static unsigned int normalize_flags(
+    D_NODISCARD static
+    unsigned int normalize_flags(
         unsigned int _flags
     ) D_NOEXCEPT
     {
@@ -3147,8 +3158,8 @@ public:
      *
      * @return `true` if Options fixes it.
      */
-    D_NODISCARD
-    static bool fixes_kind() D_NOEXCEPT
+    D_NODISCARD static
+    bool fixes_kind() D_NOEXCEPT
     {
         return kind_helper::fixed;
     }
@@ -3318,8 +3329,8 @@ public:
      *
      * @return the count: at most 2^32 - 2, for 32-bit indices.
      */
-    D_NODISCARD
-    static size_type max_vertex_count() D_NOEXCEPT
+    D_NODISCARD static
+    size_type max_vertex_count() D_NOEXCEPT
     {
         return bound_helper::vertices;
     }
@@ -3330,8 +3341,8 @@ public:
      *
      * @return the count: 2^32 - 2, for 32-bit indices.
      */
-    D_NODISCARD
-    static size_type max_edge_count() D_NOEXCEPT
+    D_NODISCARD static
+    size_type max_edge_count() D_NOEXCEPT
     {
         return bound_helper::limit;
     }
@@ -3342,8 +3353,8 @@ public:
      *
      * @return the count; 0 for no bound.
      */
-    D_NODISCARD
-    static size_type max_parallel_edges() D_NOEXCEPT
+    D_NODISCARD static
+    size_type max_parallel_edges() D_NOEXCEPT
     {
         return bound_helper::parallel;
     }
@@ -3353,8 +3364,8 @@ public:
      *
      * @return the count; 0 for no bound.
      */
-    D_NODISCARD
-    static size_type max_depth() D_NOEXCEPT
+    D_NODISCARD static
+    size_type max_depth() D_NOEXCEPT
     {
         return bound_helper::depth;
     }
@@ -3459,12 +3470,11 @@ public:
     {
         write_lock_type guard(m_mutex);
 
-        return m_add_vertex(
-                   [&](vertex_store& _store, re_std::uint32_t _index)
-                   {
-                       _store.construct(_index,
-                                        std::move(_value));
-                   });
+        return m_add_vertex([&](vertex_store& _store, re_std::uint32_t _index)
+                            {
+                                _store.construct(_index,
+                                                 std::move(_value));
+                            });
     }
 
     /**
@@ -3483,12 +3493,11 @@ public:
     {
         write_lock_type guard(m_mutex);
 
-        return m_add_vertex(
-                   [&](vertex_store& _store, re_std::uint32_t _index)
-                   {
-                       _store.construct(_index,
-                                        std::forward<Args>(_args)...);
-                   });
+        return m_add_vertex([&](vertex_store& _store, re_std::uint32_t _index)
+                            {
+                                _store.construct(_index,
+                                                 std::forward<Args>(_args)...);
+                            });
     }
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -3819,14 +3828,13 @@ public:
     {
         write_lock_type guard(m_mutex);
 
-        return m_add_edge(
-                   _from,
-                   _to,
-                   [&](edge_store& _store, re_std::uint32_t _index)
-                   {
-                       _store.construct(_index,
-                                        std::move(_value));
-                   });
+        return m_add_edge(_from,
+                          _to,
+                          [&](edge_store& _store, re_std::uint32_t _index)
+                          {
+                              _store.construct(_index,
+                                               std::move(_value));
+                          });
     }
 
     /**
@@ -3850,14 +3858,13 @@ public:
     {
         write_lock_type guard(m_mutex);
 
-        return m_add_edge(
-                   _from,
-                   _to,
-                   [&](edge_store& _store, re_std::uint32_t _index)
-                   {
-                       _store.construct(_index,
-                                        std::forward<Args>(_args)...);
-                   });
+        return m_add_edge(_from,
+                          _to,
+                          [&](edge_store& _store, re_std::uint32_t _index)
+                          {
+                              _store.construct(_index,
+                                               std::forward<Args>(_args)...);
+                          });
     }
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -4251,8 +4258,7 @@ public:
         // a live edge to turn
         if (!m_contains(_edge))
         {
-            return re_std::unexpected<error_type>(
-                       DGraphError::invalid_handle);
+            return re_std::unexpected<error_type>(DGraphError::invalid_handle);
         }
 
         // an undirected edge has no direction to turn
@@ -4309,8 +4315,7 @@ public:
         read_lock_type guard(m_mutex);
 
         return (m_contains(_vertex))
-                   ? m_vertex_id_or_none(
-                         m_vertex_slots[m_at(_vertex)].m_next)
+                   ? m_vertex_id_or_none(m_vertex_slots[m_at(_vertex)].m_next)
                    : vertex_id();
     }
 
@@ -4329,8 +4334,7 @@ public:
         read_lock_type guard(m_mutex);
 
         return (m_contains(_vertex))
-                   ? m_vertex_id_or_none(
-                         m_vertex_slots[m_at(_vertex)].m_prev)
+                   ? m_vertex_id_or_none(m_vertex_slots[m_at(_vertex)].m_prev)
                    : vertex_id();
     }
 
@@ -4651,7 +4655,7 @@ public:
 
         return (m_contains(_vertex))
                    ? m_edge_id_or_none(m_skip_child_loops(
-                         m_vertex_slots[m_at(_vertex)].m_out_first))
+                       m_vertex_slots[m_at(_vertex)].m_out_first))
                    : edge_id();
     }
 
@@ -4680,8 +4684,8 @@ public:
             return edge_id();
         }
 
-        return m_edge_id_or_none(m_skip_child_loops(
-                   m_edge_slots[m_at(_edge)].m_out_next));
+        return m_edge_id_or_none(
+                   m_skip_child_loops(m_edge_slots[m_at(_edge)].m_out_next));
     }
 
     /**
@@ -4703,8 +4707,7 @@ public:
         // what is not there has no depth
         if (!m_contains(_vertex))
         {
-            return re_std::unexpected<error_type>(
-                       DGraphError::invalid_handle);
+            return re_std::unexpected<error_type>(DGraphError::invalid_handle);
         }
 
         bool            cyclic = false;
@@ -4744,8 +4747,7 @@ public:
         if ( (!m_contains(_vertex)) ||
              (!m_contains(_from)) )
         {
-            return re_std::unexpected<error_type>(
-                       DGraphError::invalid_handle);
+            return re_std::unexpected<error_type>(DGraphError::invalid_handle);
         }
 
         const index_type                sought = m_at(_vertex);
@@ -5146,8 +5148,7 @@ private:
              (!m_contains(_from))  ||
              (!m_contains(_to)) )
         {
-            return re_std::unexpected<error_type>(
-                       DGraphError::invalid_handle);
+            return re_std::unexpected<error_type>(DGraphError::invalid_handle);
         }
 
         const index_type index = m_at(_edge);
@@ -5488,8 +5489,7 @@ private:
         else
         {
             _pool.m_free      = slot.m_next;
-            slot.m_generation =
-                static_cast<index_type>(slot.m_generation + 1u);
+            slot.m_generation = static_cast<index_type>(slot.m_generation + 1u);
         }
 
         slot.m_state = internal::GRAPH_LIVE;
@@ -5633,8 +5633,7 @@ private:
         if ( (!m_contains(_from)) ||
              (!m_contains(_to)) )
         {
-            return re_std::unexpected<error_type>(
-                       DGraphError::invalid_handle);
+            return re_std::unexpected<error_type>(DGraphError::invalid_handle);
         }
 
         const void_result accepted = m_check_edge(m_at(_from),
@@ -5716,8 +5715,7 @@ private:
         }
 
         to_end.m_in_last  = _edge;
-        to_end.m_in_count =
-            static_cast<index_type>(to_end.m_in_count + 1u);
+        to_end.m_in_count = static_cast<index_type>(to_end.m_in_count + 1u);
 
         // and in the index
         m_adjacency.link(slot.m_source,
@@ -5783,8 +5781,7 @@ private:
             to_end.m_in_last = slot.m_in_prev;
         }
 
-        to_end.m_in_count =
-            static_cast<index_type>(to_end.m_in_count - 1u);
+        to_end.m_in_count = static_cast<index_type>(to_end.m_in_count - 1u);
 
         // and out of the index
         m_adjacency.unlink(slot.m_source,
@@ -5981,7 +5978,7 @@ private:
      * @param[out] _first       receives the first edge found, or nil.
      * @return the edges found: at most 1 where _first_only is set.
      *
-     * As the C graph's d_graph_internal_between: a directed graph walks the
+     * As the C graph's d_internal_graph_between: a directed graph walks the
      * shorter of the source's out-list and the target's in-list; an undirected
      * one walks both lists of the endpoint with fewer edges.
      */
@@ -6583,6 +6580,7 @@ using DPropertyGraph = DSimpleGraph<Vertex, Edge, Allocator, Options>;
 // 5.3    Free functions
 //------------------------------------------------------------------------------
 // 5.3.1
+// swap
 /**
  * @brief Exchanges two graphs' contents, as DGraph::swap does: the swap that
  *        `using std::swap; swap(a, b);` finds.

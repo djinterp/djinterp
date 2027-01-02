@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/unicode/utf_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -29,7 +29,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // tested
-#include "../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_*, d_utf16_*
+#include "../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_*,
+                                                             // d_utf16_*
 D_EXTERN_C_BEGIN
 
 

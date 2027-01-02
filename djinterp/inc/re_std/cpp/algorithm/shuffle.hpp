@@ -16,19 +16,17 @@
 *   (std::mt19937 et al.) work out of the box.
 *
 *   PORTABILITY:
-*   - std::shuffle is C++11. re_std back-ports to C++98 by relaxing the
-*     URBG parameter from forwarding reference to lvalue reference;
-*     callers on C++98 supply a named URBG object (no temporaries).
-*   - constexpr in std from C++26; re_std does NOT add constexpr (URBG
-*     state mutation is the canonical constexpr-hostile operation).
+*   - std::shuffle is C++11. re_std back-ports to C++98, where the URBG has
+*     to be a named object: a temporary is taken from C++11 on.
+*   - constexpr from C++14, for a generator that is; std lifts it in C++26.
 *   - Requires RandomAccessIterator (uses indexed access via subtraction
 *     and operator+).
-*   - UNBIASED INDEX GENERATION: rejection sampling against the largest
-*     multiple of the desired bound that fits in the URBG range. The
-*     modulo-bias trap (g() % bound) is avoided.
-*   - Assumes URBG::min() == 0 (true for every C++11 standard engine
-*     and the overwhelming majority of custom URBGs); a non-zero min is
-*     subtracted from each draw to normalise.
+*   - UNBIASED INDEX GENERATION: the draws are uniform_int_distribution's
+*     (random_internal.hpp), which draws again rather than favour a number,
+*     and several times where a generator's numbers are fewer than the
+*     elements: a coin that gives 0 or 1 does. Until 2026-12-27 such a one
+*     was asked for once, and most orders were never given.
+*   - URBG::min() may be any number.
 *
 * HOW TO USE
 * ----------
@@ -48,17 +46,8 @@
 * path:      /inc/re_std/cpp/algorithm/shuffle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  INTERNAL: UNIFORM INTEGER IN [0, BOUND)
-    ---------------------------------------
-2.  SHUFFLE
-    -------
-*/
 
 #ifndef RE_STD_ALGORITHM_SHUFFLE_HPP
 #define RE_STD_ALGORITHM_SHUFFLE_HPP 1
@@ -68,100 +57,46 @@ TABLE OF CONTENTS
 // re_std
 #include "./iter_swap.hpp"                  // iter_swap
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../random/random_internal.hpp"    // random_below
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  INTERNAL: UNIFORM INTEGER IN [0, BOUND)
-//==============================================================================
-
 /**
- * @brief Draws an unbiased integer in [0, _bound) from _g, by rejection.
- *
- * @note    Assumes _g.min() is 0; the caller subtracts any other minimum.
- *
- * @param[in,out] _g      the generator.
- * @param[in]     _bound  one past the largest value.
- * @pre    _bound > 0; the caller guards against 0.
- * @return the integer.
- */
-template<typename URBG>
-typename URBG::result_type
-_shuffle_uniform_index_(
-    URBG&                      _g,
-    typename URBG::result_type _bound
-)
-{
-    typedef typename URBG::result_type result_type;
-
-    const result_type u_min = (URBG::min)();
-    const result_type u_max = (URBG::max)();
-
-    // shift the URBG range to [0, span]
-    const result_type span = u_max - u_min;  // M = size - 1
-
-    // residue of (span + 1) modulo bound, computed without overflow:
-    // (span + 1) mod B = (span mod B + 1) mod B
-    const result_type residue = (span % _bound + 1) % _bound;
-
-    // accept x iff x <= span - residue (no rejection when residue == 0)
-    const result_type max_accept = span - residue;
-
-    result_type x;
-    do
-    {
-        x = _g() - u_min;
-    }
-    while (x > max_accept);
-
-    return x % _bound;
-}
-
-
-//==============================================================================
-// 2.  SHUFFLE
-//==============================================================================
-
-/**
- * @brief Permutes the range uniformly at random, with _g as the source; N
- *        draws.
+ * @brief Puts the elements in an order that is any with the same chance: each
+ *        is exchanged with one of those up to it.
  *
  * @param[in]     _first  the first element.
  * @param[in]     _last   one past the last element.
- * @param[in,out] _g      the uniform random bit generator.
+ * @param[in,out] _g      where the random numbers come from.
  */
 template<typename RandomIt,
          typename URBG>
+RE_STD_CONSTEXPR_CPP14
 void
 shuffle(
     RandomIt _first,
     RandomIt _last,
+#if RE_STD_LANG_HAS_RVALUE_REFERENCES
+    URBG&&   _g
+#else
     URBG&    _g
+#endif
 )
 {
     typedef typename iterator_traits<RandomIt>::difference_type difference_type;
-    typedef typename URBG::result_type                          result_type;
 
-    difference_type n = _last - _first;
-    if (n <= 1)
+    const difference_type length = _last - _first;
+    for (difference_type i = 1; i < length; ++i)
     {
-        return;
-    }
+        const difference_type j = static_cast<difference_type>(
+            internal::random_below(_g, static_cast<internal::random_word>(i)));
 
-    // Fisher-Yates: from the back, swap each element with a uniformly
-    // random earlier (or self) position
-    for (difference_type i = n - 1; i > 0; --i)
-    {
-        // _bound = _i + 1 in URBG result_type
-        const result_type bound = static_cast<result_type>(i) +
-                                  static_cast<result_type>(1);
-        const result_type j     = _shuffle_uniform_index_(_g,
-                                                          bound);
-        re_std::iter_swap(_first + i,
-                          _first + static_cast<difference_type>(j));
+        if (j != i)
+        {
+            re_std::iter_swap(_first + i, _first + j);
+        }
     }
 
     return;

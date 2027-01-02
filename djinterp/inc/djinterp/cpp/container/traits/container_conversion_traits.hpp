@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_conversion_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -94,8 +94,7 @@ TABLE OF CONTENTS
 #include "./element_relation_traits.hpp"      // elements_same /
                                               // elements_convertible
 #include "./bounded_container_traits.hpp"     // is_bounded_container (capacity)
-#include "./ordered_container_traits.hpp"     // sequential_layout_of (backing
-                                              // proxy)
+#include "./ordered_container_traits.hpp"     // sequential_layout_of
 
 
 NS_DJINTERP
@@ -144,7 +143,9 @@ NS_INTERNAL
     template<typename To,
              typename From,
              typename = void>
-    struct range_constructible_helper : std::false_type {};
+    struct range_constructible_helper : std::false_type
+    {};
+
     // range_constructible_helper specialization
     //   helper: the detected case - selected when the type exposes the
     // expression `To(...)`.
@@ -153,14 +154,17 @@ NS_INTERNAL
     struct range_constructible_helper<To, From,
         D_VOID_T<decltype(To(
             std::begin(std::declval<const From&>()),
-            std::end  (std::declval<const From&>())))>> : std::true_type {};
+            std::end  (std::declval<const From&>())))>> : std::true_type
+    {};
 
     // range_insertable_helper
     //   helper: To accepts From's range through insert(begin, end).
     template<typename To,
              typename From,
              typename = void>
-    struct range_insertable_helper : std::false_type {};
+    struct range_insertable_helper : std::false_type
+    {};
+
     // range_insertable_helper specialization
     //   helper: the detected case - selected when the type exposes the member
     // function `insert()`.
@@ -169,7 +173,8 @@ NS_INTERNAL
     struct range_insertable_helper<To, From,
         D_VOID_T<decltype(std::declval<To&>().insert(
             std::begin(std::declval<const From&>()),
-            std::end  (std::declval<const From&>())))>> : std::true_type {};
+            std::end  (std::declval<const From&>())))>> : std::true_type
+    {};
 
 NS_END  // internal
 
@@ -179,9 +184,9 @@ template<typename From,
          typename To>
 struct is_range_constructible
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<From>>::value
-         && internal::range_constructible_helper<
-                clean_t<To>, clean_t<From>>::value>
+            ( is_iterable_container<clean_t<From>>::value &&
+              internal::range_constructible_helper<
+                clean_t<To>, clean_t<From>>::value )>
 {};
 
 // is_range_insertable
@@ -190,9 +195,9 @@ template<typename From,
          typename To>
 struct is_range_insertable
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<From>>::value
-         && internal::range_insertable_helper<
-                clean_t<To>, clean_t<From>>::value>
+            ( is_iterable_container<clean_t<From>>::value &&
+              internal::range_insertable_helper<
+                clean_t<To>, clean_t<From>>::value )>
 {};
 
 // has_constructive_path
@@ -201,8 +206,8 @@ template<typename From,
          typename To>
 struct has_constructive_path
     : std::integral_constant<bool,
-            is_range_constructible<From, To>::value
-         || is_range_insertable<From, To>::value>
+            ( is_range_constructible<From, To>::value ||
+              is_range_insertable<From, To>::value )>
 {};
 
 
@@ -217,8 +222,8 @@ template<typename From,
          typename To>
 struct elements_compatible
     : std::integral_constant<bool,
-            elements_same_type<From, To>::value
-         || elements_convertible<From, To>::value>
+            ( elements_same_type<From, To>::value ||
+              elements_convertible<From, To>::value )>
 {};
 
 NS_INTERNAL
@@ -273,9 +278,9 @@ NS_INTERNAL
              typename To>
     struct static_extents_agree
         : std::integral_constant<bool,
-              !( static_extent_helper<clean_t<From>>::present
-              && static_extent_helper<clean_t<To>>::present
-              && ( static_extent_helper<clean_t<From>>::value
+              !( static_extent_helper<clean_t<From>>::present  &&
+                 static_extent_helper<clean_t<To>>::present    &&
+                 ( static_extent_helper<clean_t<From>>::value
                 != static_extent_helper<clean_t<To>>::value ) )>
     {};
 
@@ -285,9 +290,9 @@ NS_INTERNAL
              typename To>
     struct static_extent_narrows
         : std::integral_constant<bool,
-              ( static_extent_helper<clean_t<From>>::present
-             && static_extent_helper<clean_t<To>>::present
-             && ( static_extent_helper<clean_t<To>>::value
+              ( static_extent_helper<clean_t<From>>::present  &&
+                static_extent_helper<clean_t<To>>::present    &&
+                ( static_extent_helper<clean_t<To>>::value
                 < static_extent_helper<clean_t<From>>::value ) )>
     {};
 
@@ -303,14 +308,13 @@ template<typename From,
          typename To>
 struct conversion_forgets_content
     : std::integral_constant<bool,
-            ( native_content_level_of<clean_t<From>>::value
-                  != DContentLevel::none )
-         && ( native_content_level_of<clean_t<To>>::value
-                  != DContentLevel::none )
-         && ( content_level_rank(
-                  native_content_level_of<clean_t<To>>::value )
-            < content_level_rank(
-                  native_content_level_of<clean_t<From>>::value ) )>
+            ( ( native_content_level_of<clean_t<From>>::value
+                  != DContentLevel::none )    &&
+              ( native_content_level_of<clean_t<To>>::value
+                    != DContentLevel::none )  &&
+              ( content_level_rank(native_content_level_of<clean_t<To>>::value)
+              < content_level_rank(
+                    native_content_level_of<clean_t<From>>::value) ) )>
 {};
 
 // conversion_clamps_capacity
@@ -321,9 +325,9 @@ template<typename From,
          typename To>
 struct conversion_clamps_capacity
     : std::integral_constant<bool,
-            ( !is_bounded_container<clean_t<From>>::value
-           &&  is_bounded_container<clean_t<To>>::value )
-         || internal::static_extent_narrows<From, To>::value>
+            ( ( !is_bounded_container<clean_t<From>>::value &&
+                is_bounded_container<clean_t<To>>::value ) ||
+              internal::static_extent_narrows<From, To>::value )>
 {};
 
 // conversion_changes_topology
@@ -359,28 +363,28 @@ NS_INTERNAL
              typename To>
     struct is_reinterpretation_helper
         : std::integral_constant<bool,
-                ( std::is_same<clean_t<From>, clean_t<To>>::value
-               || ( native_content_level_of<clean_t<From>>::value
-                        != DContentLevel::none
-                 && native_content_level_of<clean_t<To>>::value
-                        != DContentLevel::none ) )
-             && elements_same_type<From, To>::value
-             && static_extents_agree<From, To>::value
-             && ( native_content_level_of<clean_t<From>>::value
-               == native_content_level_of<clean_t<To>>::value )
-             && !conversion_changes_topology<From, To>::value
-             && ( sequential_layout_of<clean_t<From>>::value
-               == sequential_layout_of<clean_t<To>>::value )
-             && ( lifetime_relation<From, To>::value
-                      == DOrderRelation::equivalent )
-             && ( storage_relation<From, To>::value
-                      == DOrderRelation::equivalent )
-             && ( DIterabilityRelation<From, To>::value
-                      == DOrderRelation::equivalent )
-             && (    discipline_relation<From, To>::value
-                         == DOrderRelation::equivalent
-                  || discipline_relation<From, To>::value
-                         == DOrderRelation::greater )>
+                ( ( std::is_same<clean_t<From>, clean_t<To>>::value ||
+                    ( (native_content_level_of<clean_t<From>>::value
+                          != DContentLevel::none) &&
+                      (native_content_level_of<clean_t<To>>::value
+                          != DContentLevel::none) ) )              &&
+                  elements_same_type<From, To>::value              &&
+                  static_extents_agree<From, To>::value            &&
+                  ( native_content_level_of<clean_t<From>>::value
+                 == native_content_level_of<clean_t<To>>::value )  &&
+                  !conversion_changes_topology<From, To>::value    &&
+                  ( sequential_layout_of<clean_t<From>>::value
+                 == sequential_layout_of<clean_t<To>>::value )     &&
+                  ( lifetime_relation<From, To>::value
+                        == DOrderRelation::equivalent )            &&
+                  ( storage_relation<From, To>::value
+                        == DOrderRelation::equivalent )            &&
+                  ( DIterabilityRelation<From, To>::value
+                        == DOrderRelation::equivalent )            &&
+                  ( (discipline_relation<From, To>::value
+                        == DOrderRelation::equivalent) ||
+                    (discipline_relation<From, To>::value
+                        == DOrderRelation::greater) ) )>
     {};
 
 NS_END  // internal
@@ -412,8 +416,8 @@ public:
               ? DConversionTier::structural
       : ( !elements_compatible<from_type, to_type>::value )
               ? DConversionTier::none
-      : ( conversion_forgets_content<from_type, to_type>::value
-       || conversion_clamps_capacity<from_type, to_type>::value )
+      : ( conversion_forgets_content<from_type, to_type>::value ||
+          conversion_clamps_capacity<from_type, to_type>::value )
               ? DConversionTier::lossy
       : ( internal::is_reinterpretation_helper<from_type, to_type>::value )
               ? DConversionTier::view
@@ -423,11 +427,13 @@ public:
 };
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     inline constexpr DConversionTier conversion_tier_of_v =
         conversion_tier_of<From, To>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     constexpr DConversionTier conversion_tier_of_v =
         conversion_tier_of<From, To>::value;
 #endif
@@ -456,9 +462,9 @@ template<typename From,
          typename To>
 struct is_lossless_conversion
     : std::integral_constant<bool,
-            conversion_tier_of<From, To>::value == DConversionTier::view
-         || conversion_tier_of<From, To>::value ==
-                DConversionTier::constructive>
+            ( (conversion_tier_of<From, To>::value == DConversionTier::view) ||
+              (conversion_tier_of<From, To>::value ==
+                  DConversionTier::constructive) )>
 {};
 
 // is_lossy_conversion
@@ -480,35 +486,45 @@ struct conversion_requires_restructuring
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     inline constexpr bool is_convertible_between_v =
         is_convertible_between<From, To>::value;
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     inline constexpr bool is_view_conversion_v =
         is_view_conversion<From, To>::value;
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     inline constexpr bool is_lossless_conversion_v =
         is_lossless_conversion<From, To>::value;
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     inline constexpr bool is_lossy_conversion_v =
         is_lossy_conversion<From, To>::value;
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     inline constexpr bool conversion_requires_restructuring_v =
         conversion_requires_restructuring<From, To>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     constexpr bool is_convertible_between_v =
         is_convertible_between<From, To>::value;
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     constexpr bool is_view_conversion_v =
         is_view_conversion<From, To>::value;
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     constexpr bool is_lossless_conversion_v =
         is_lossless_conversion<From, To>::value;
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     constexpr bool is_lossy_conversion_v =
         is_lossy_conversion<From, To>::value;
-    template<typename From, typename To>
+    template<typename From,
+             typename To>
     constexpr bool conversion_requires_restructuring_v =
         conversion_requires_restructuring<From, To>::value;
 #endif
@@ -536,9 +552,8 @@ public:
     static constexpr bool lossless =
         is_lossless_conversion<from_type, to_type>::value;
     static constexpr DContentLevel shared_content_level =
-        content_level_coarser(
-            native_content_level_of<from_type>::value,
-            native_content_level_of<to_type>::value );
+        content_level_coarser(native_content_level_of<from_type>::value,
+                              native_content_level_of<to_type>::value);
 };
 
 NS_END  // djinterp

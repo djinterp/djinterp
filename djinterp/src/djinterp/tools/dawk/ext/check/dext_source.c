@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dext_source.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_source.h"  // corresponding header
 // std
@@ -60,7 +60,7 @@ d_internal_read(
     size_t got         = 0u;
 
     // read to the end, doubling as needed
-    while ( (text)                       &&
+    while ( (text) &&
             ((got = fread(chunk,
                           1u,
                           sizeof(chunk),
@@ -196,7 +196,7 @@ d_ext_source_build(
                                          &length);
 
     // unreadable, or generated: the file node alone
-    if ( (!text)                          ||
+    if ( (!text) ||
          (d_ext_source_generated(text,
                                  length)) )
     {

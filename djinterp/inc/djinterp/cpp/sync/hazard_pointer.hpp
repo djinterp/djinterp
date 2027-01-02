@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/sync/hazard_pointer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "hazard_pointer.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // D_HAS_STD_HAZARD_POINTER
 //   feature: 1 where the standard library has <hazard_pointer> (C++23),
@@ -104,16 +104,16 @@ TABLE OF CONTENTS
         #include <hazard_pointer>  // std::hazard_pointer
         #ifndef D_HAS_STD_HAZARD_POINTER
             #define D_HAS_STD_HAZARD_POINTER 1
-        #endif
+        #endif  // D_HAS_STD_HAZARD_POINTER
     #else
         #ifndef D_HAS_STD_HAZARD_POINTER
             #define D_HAS_STD_HAZARD_POINTER 0
-        #endif
+        #endif  // D_HAS_STD_HAZARD_POINTER
     #endif
 #else
     #ifndef D_HAS_STD_HAZARD_POINTER
         #define D_HAS_STD_HAZARD_POINTER 0
-    #endif
+    #endif  // D_HAS_STD_HAZARD_POINTER
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -839,7 +839,6 @@ public:
 
     // 6.2    Observers
     //--------------------------------------------------------------------------
-
     /**
      * @brief Gives how many retired nodes wait to be reclaimed.
      *
@@ -1147,7 +1146,6 @@ public:
 
     // 7.6    Observers
     //--------------------------------------------------------------------------
-
     /**
      * @brief Gives how many threads the domain holds records for.
      *

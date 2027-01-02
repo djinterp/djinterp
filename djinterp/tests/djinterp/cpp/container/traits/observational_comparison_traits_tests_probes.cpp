@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_probes.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_void
 // djinterp
 #include "observational_comparison_traits_tests.hpp"  // the suite
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Interface-operation probes
-// ===========================================================================
+
+//==============================================================================
+// 1.  Interface-operation probes
+//==============================================================================
 //   One SFINAE probe per inspection operation of the interface I.  All of them
 // strip cv-ref through clean_t and read on a CONST lvalue, which is the
 // operative constraint: observation must leave the container invariant, so an
@@ -37,7 +40,8 @@ tests_has_size_member
   - a raw array is not detected either: it has a bound, but no member
   - non-containers are not detected, and void does not hard-error
 */
-bool tests_has_size_member()
+bool
+tests_has_size_member()
 {
     bool ok = true;
 
@@ -53,8 +57,8 @@ bool tests_has_size_member()
 
     // a fully iterable container that has no size()
     D_OC_CHECK(has_size_member<DOctFlist>::value == false);
-    D_OC_CHECK(   ( is_iterable_container<DOctFlist>::value == true )
-               && ( has_size_member<DOctFlist>::value       == false ));
+    D_OC_CHECK( ( is_iterable_container<DOctFlist>::value == true ) &&
+                ( has_size_member<DOctFlist>::value       == false ) );
 
     // a bound is not a member
     D_OC_CHECK(has_size_member<DOctRawArray>::value == false);
@@ -82,7 +86,8 @@ tests_has_subscript_index
   - a std::set is not detected: it has no subscript at all
   - the probe is independent of at(), witnessed in both directions
 */
-bool tests_has_subscript_index()
+bool
+tests_has_subscript_index()
 {
     bool ok = true;
 
@@ -109,10 +114,10 @@ bool tests_has_subscript_index()
     D_OC_CHECK(has_subscript_index<void>::value          == false);
 
     // independent of at(), in both directions
-    D_OC_CHECK(   ( has_subscript_index<DOctSubscriptOnly>::value == true )
-               && ( has_at_index<DOctSubscriptOnly>::value        == false ));
-    D_OC_CHECK(   ( has_subscript_index<DOctAtOnly>::value == false )
-               && ( has_at_index<DOctAtOnly>::value        == true ));
+    D_OC_CHECK( ( has_subscript_index<DOctSubscriptOnly>::value == true ) &&
+                ( has_at_index<DOctSubscriptOnly>::value        == false ) );
+    D_OC_CHECK( ( has_subscript_index<DOctAtOnly>::value == false ) &&
+                ( has_at_index<DOctAtOnly>::value        == true ) );
 
     return ok;
 }
@@ -132,7 +137,8 @@ tests_has_at_index
   - a raw array is not detected: the built-in subscript is not a member at()
   - an at() taking an unrelated parameter type is not detected
 */
-bool tests_has_at_index()
+bool
+tests_has_at_index()
 {
     bool ok = true;
 
@@ -179,7 +185,8 @@ tests_has_indexed_access
   - a non-const subscript promotes neither operand and so leaves it dark
   - it holds for a raw array, through the built-in subscript
 */
-bool tests_has_indexed_access()
+bool
+tests_has_indexed_access()
 {
     bool ok = true;
 
@@ -209,17 +216,17 @@ bool tests_has_indexed_access()
 
     // term-by-term agreement with the definition
     D_OC_CHECK(has_indexed_access<DOctSubscriptOnly>::value
-                   == (    has_subscript_index<DOctSubscriptOnly>::value
-                        || has_at_index<DOctSubscriptOnly>::value ));
+                   == ( has_subscript_index<DOctSubscriptOnly>::value ||
+                        has_at_index<DOctSubscriptOnly>::value ));
     D_OC_CHECK(has_indexed_access<DOctAtOnly>::value
-                   == (    has_subscript_index<DOctAtOnly>::value
-                        || has_at_index<DOctAtOnly>::value ));
+                   == ( has_subscript_index<DOctAtOnly>::value ||
+                        has_at_index<DOctAtOnly>::value ));
     D_OC_CHECK(has_indexed_access<DOctMapInt>::value
-                   == (    has_subscript_index<DOctMapInt>::value
-                        || has_at_index<DOctMapInt>::value ));
+                   == ( has_subscript_index<DOctMapInt>::value ||
+                        has_at_index<DOctMapInt>::value ));
     D_OC_CHECK(has_indexed_access<DOctSet>::value
-                   == (    has_subscript_index<DOctSet>::value
-                        || has_at_index<DOctSet>::value ));
+                   == ( has_subscript_index<DOctSet>::value ||
+                        has_at_index<DOctSet>::value ));
 
     return ok;
 }
@@ -238,7 +245,8 @@ tests_has_count_member
     not detected
   - the probe is independent of contains(), witnessed in both directions
 */
-bool tests_has_count_member()
+bool
+tests_has_count_member()
 {
     bool ok = true;
 
@@ -265,10 +273,10 @@ bool tests_has_count_member()
     D_OC_CHECK(has_count_member<void>::value                 == false);
 
     // independent of contains(), in both directions
-    D_OC_CHECK(   ( has_count_member<DOctCountOnly>::value    == true )
-               && ( has_contains_member<DOctCountOnly>::value == false ));
-    D_OC_CHECK(   ( has_count_member<DOctContainsOnly>::value    == false )
-               && ( has_contains_member<DOctContainsOnly>::value == true ));
+    D_OC_CHECK( ( has_count_member<DOctCountOnly>::value    == true ) &&
+                ( has_contains_member<DOctCountOnly>::value == false ) );
+    D_OC_CHECK( ( has_count_member<DOctContainsOnly>::value    == false ) &&
+                ( has_contains_member<DOctContainsOnly>::value == true ) );
 
     return ok;
 }
@@ -289,7 +297,8 @@ tests_has_contains_member
   - a contains() taking an unrelated type, or not const-callable, is not
     detected
 */
-bool tests_has_contains_member()
+bool
+tests_has_contains_member()
 {
     bool ok = true;
 
@@ -316,9 +325,9 @@ bool tests_has_contains_member()
     // through iteration - so the probe's dialect-dependence cannot move it
     D_OC_CHECK(observational_level_of<DOctSet>::value
                    == DObservationalLevel::seq);
-    D_OC_CHECK(   ( is_iterable_container<DOctSet>::value == true )
-               && ( observational_level_of<DOctSet>::value
-                        == DObservationalLevel::seq ));
+    D_OC_CHECK( ( is_iterable_container<DOctSet>::value == true ) &&
+                ( observational_level_of<DOctSet>::value
+                      == DObservationalLevel::seq ) );
 
     return ok;
 }
@@ -337,7 +346,8 @@ tests_probe_method_shapes
   - a static member function DOES count, being callable through an object
   - the admitted shapes propagate to the level, and the rejected ones do not
 */
-bool tests_probe_method_shapes()
+bool
+tests_probe_method_shapes()
 {
     bool ok = true;
 
@@ -353,8 +363,8 @@ bool tests_probe_method_shapes()
     D_OC_CHECK(has_size_member<DOctNonconstSize>::value == false);
 
     // the distinction between the two parameter lists is the nullary call
-    D_OC_CHECK(   ( has_size_member<DOctDefaultArgSize>::value == true )
-               && ( has_size_member<DOctArgSize>::value         == false ));
+    D_OC_CHECK( ( has_size_member<DOctDefaultArgSize>::value == true ) &&
+                ( has_size_member<DOctArgSize>::value         == false ) );
 
     // and every admitted shape carries through to the level
     D_OC_CHECK(observational_level_of<DOctVoidSize>::value
@@ -379,7 +389,7 @@ bool tests_probe_method_shapes()
 
 /*
 tests_probe_const_observation
-  Verifies the rule that unifies section I: an operation is an observation only
+  Verifies the rule that unifies section 1: an operation is an observation only
   if it is callable on a CONST lvalue.  Observation must leave the container
   invariant, so a mutating operation of the right name is not an inspection
   surface.
@@ -390,7 +400,8 @@ tests_probe_const_observation
     at() alone
   - a type whose whole interface is non-const resolves none, not size
 */
-bool tests_probe_const_observation()
+bool
+tests_probe_const_observation()
 {
     bool ok = true;
 
@@ -402,9 +413,9 @@ bool tests_probe_const_observation()
     D_OC_CHECK(has_contains_member<DOctContainsNonconst>::value   == false);
 
     // the map's inserting subscript, excluded by the same rule
-    D_OC_CHECK(   ( has_subscript_index<DOctMapInt>::value == false )
-               && ( has_at_index<DOctMapInt>::value        == true )
-               && ( has_indexed_access<DOctMapInt>::value  == true ));
+    D_OC_CHECK( ( has_subscript_index<DOctMapInt>::value == false )  &&
+                ( has_at_index<DOctMapInt>::value        == true )   &&
+                ( has_indexed_access<DOctMapInt>::value  == true ) );
 
     // an interface that is entirely non-const observes nothing
     D_OC_CHECK(observational_level_of<DOctNonconstSubscript>::value
@@ -440,7 +451,8 @@ tests_probe_void_element_safety
   - the level of such a type falls through to whatever its non-element
     operations support
 */
-bool tests_probe_void_element_safety()
+bool
+tests_probe_void_element_safety()
 {
     bool ok = true;
 
@@ -466,16 +478,16 @@ bool tests_probe_void_element_safety()
                    == DObservationalLevel::none);
 
     // a type WITH a value_type is detected, all else equal
-    D_OC_CHECK(   ( has_count_member<DOctCountOnly>::value == true )
-               && ( has_count_member<oct_count_no_value_type>::value
-                        == false ));
+    D_OC_CHECK( ( has_count_member<DOctCountOnly>::value == true ) &&
+                ( has_count_member<oct_count_no_value_type>::value
+                      == false ) );
 
     return ok;
 }
 
 /*
 tests_probe_cv_ref
-  Verifies that every section I probe honours the clean_t contract.  Each
+  Verifies that every section 1 probe honours the clean_t contract.  Each
   writes clean_t<_Type> before forming its const lvalue, so cv-qualification
   and reference-ness are stripped and all seven spellings of a type answer
   alike - including the volatile ones, which a probe phrased on the unstripped
@@ -486,29 +498,58 @@ tests_probe_cv_ref
   - a volatile container is still fully observable, since clean_t removes the
     qualifier before the const lvalue is formed
 */
-bool tests_probe_cv_ref()
+bool
+tests_probe_cv_ref()
 {
     bool ok = true;
 
-    D_OC_CV_REF_AGREE(has_size_member, DOctSizeOnly, true);
-    D_OC_CV_REF_AGREE(has_size_member, DOctVector,    true);
-    D_OC_CV_REF_AGREE(has_size_member, DOctBare,      false);
+    D_OC_CV_REF_AGREE(has_size_member,
+                      DOctSizeOnly,
+                      true);
+    D_OC_CV_REF_AGREE(has_size_member,
+                      DOctVector,
+                      true);
+    D_OC_CV_REF_AGREE(has_size_member,
+                      DOctBare,
+                      false);
 
-    D_OC_CV_REF_AGREE(has_subscript_index, DOctVector,   true);
-    D_OC_CV_REF_AGREE(has_subscript_index, DOctSet,      false);
+    D_OC_CV_REF_AGREE(has_subscript_index,
+                      DOctVector,
+                      true);
+    D_OC_CV_REF_AGREE(has_subscript_index,
+                      DOctSet,
+                      false);
 
-    D_OC_CV_REF_AGREE(has_at_index, DOctAtOnly, true);
-    D_OC_CV_REF_AGREE(has_at_index, DOctSet,     false);
+    D_OC_CV_REF_AGREE(has_at_index,
+                      DOctAtOnly,
+                      true);
+    D_OC_CV_REF_AGREE(has_at_index,
+                      DOctSet,
+                      false);
 
-    D_OC_CV_REF_AGREE(has_indexed_access, DOctSubscriptOnly, true);
-    D_OC_CV_REF_AGREE(has_indexed_access, DOctAtOnly,        true);
-    D_OC_CV_REF_AGREE(has_indexed_access, DOctSet,            false);
+    D_OC_CV_REF_AGREE(has_indexed_access,
+                      DOctSubscriptOnly,
+                      true);
+    D_OC_CV_REF_AGREE(has_indexed_access,
+                      DOctAtOnly,
+                      true);
+    D_OC_CV_REF_AGREE(has_indexed_access,
+                      DOctSet,
+                      false);
 
-    D_OC_CV_REF_AGREE(has_count_member, DOctCountOnly, true);
-    D_OC_CV_REF_AGREE(has_count_member, DOctVector,     false);
+    D_OC_CV_REF_AGREE(has_count_member,
+                      DOctCountOnly,
+                      true);
+    D_OC_CV_REF_AGREE(has_count_member,
+                      DOctVector,
+                      false);
 
-    D_OC_CV_REF_AGREE(has_contains_member, DOctContainsOnly, true);
-    D_OC_CV_REF_AGREE(has_contains_member, DOctVector,        false);
+    D_OC_CV_REF_AGREE(has_contains_member,
+                      DOctContainsOnly,
+                      true);
+    D_OC_CV_REF_AGREE(has_contains_member,
+                      DOctVector,
+                      false);
 
     // spelled out on one carrier, since a volatile container surviving the
     // probe is the point of writing clean_t
@@ -522,7 +563,7 @@ bool tests_probe_cv_ref()
 
 /*
 tests_probe_companions
-  Verifies the `_v` companions of the section I probes.
+  Verifies the `_v` companions of the section 1 probes.
   Tests the following:
   - each of the six companions agrees with its trait's ::value on a positive
     and a negative carrier
@@ -530,7 +571,8 @@ tests_probe_companions
   - gated on variable-template support, since below C++14 the engine emits
     nothing and ::value remains the portable spelling
 */
-bool tests_probe_companions()
+bool
+tests_probe_companions()
 {
     bool ok = true;
 

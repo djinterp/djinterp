@@ -1004,6 +1004,15 @@ character or a wide emoji takes two columns, a combining mark, a
 variation selector or a zero-width joiner none, and anything else one.
 Both faces count alike, through the C face's
 <code>d_internal_test_suite_display_width</code>.</p>
+<p>A test's <code>RESULT</code> cell is the C face's word for it:
+<code>PASS</code>, <code>FAIL</code>, <code>SKIP</code> or
+<code>NOT RUN</code>, and for a marked, retried, quarantined or
+unresolved test <code>XFAIL</code>, <code>XPASS</code>,
+<code>FLAKY</code>, <code>QUARANTINED</code> or
+<code>UNRESOLVED</code>, as <code>DTestStatus</code> has it (added
+2027-01-01, by the owner's ruling of 2026-12-24). The report table's
+cell also takes <code>ERROR</code> and <code>PENDING</code>. A parser
+reads each word back as the string it is.</p>
 <h3 id="83-the-report-model-the-data-the-pipeline-builds">8.3 The report
 model (the data the pipeline builds)</h3>
 <p><code>test_report.hpp</code> defines the tree the builder fills and
@@ -1424,8 +1433,13 @@ event substrate under <code>inc/djinterp/cpp/event/</code>.</p>
 every other module builds on: <code>test_type_id</code> (the kind id),
 <code>test_callable_id</code> (1-based, <code>k_no_callable = 0</code>
 sentinel), the <code>DTestStatus</code> enum (<code>passed</code> /
-<code>failed</code> / <code>skipped</code> / <code>error</code> /
-<code>pending</code>), the <code>test_event</code> record, and the
+<code>failed</code> / <code>skipped</code> / <code>pending</code> /
+<code>error</code>, and from 2027-01-01 <code>xfail</code> /
+<code>xpass</code> / <code>flaky</code> / <code>quarantined</code> /
+<code>unresolved</code>, the C face's outcomes, which
+<code>test_status_skips</code> and <code>test_status_passes</code> sort
+into the skips and the passes), the <code>test_event</code> record, and
+the
 <code>D_TEST_CONSTEXPR</code> / <code>D_TEST_STATIC_CONSTEXPR</code>
 language-level macros.</p></li>
 <li><p><strong><code>test_kind.hpp</code></strong> — the ranked
@@ -1925,7 +1939,8 @@ compare line by line. A program prints the same with
 2026-11-16)</h3>
 <p>A text check compares what a test produced with what it should be,
 and when they differ, its note says where. Each side is a
-<code>struct dj_test_text</code>:</p>
+<code>struct dj_test_text</code>, which patterns (12.36) take too, to
+match a text loosely:</p>
 <table>
 <thead>
 <tr class="header">
@@ -2292,14 +2307,16 @@ passes its limit, names it on stderr, <code>[TIMEOUT]
 module/block/test ran 55 ms, over its 50 ms limit: the run ends</code>,
 and ends the process with <code>D_TEST_SUITE_EXIT_TIMEOUT</code>
 (3), so a CI job that hangs fails in time and says where. The
-<code>isolate</code> mode (built with <code>D_CFG_TEST_ISOLATE</code>,
-where <code>fork</code> exists) runs each test in a child process: its
-checks, notes, skips and a stop it asks for come back as if it had run
-in the parent; past its limit it is killed and fails, <code>timed out:
-killed at its 50 ms limit</code>; a crash fails it, <code>crashed:
-signal 6</code>; and the run goes on. Hooks run in the parent. Both
-faces share the watchdog, <code>dj_test_watchdog</code>, and the
-messages.</p>
+<code>isolate</code> mode (built with <code>D_CFG_TEST_ISOLATE</code>)
+runs each test in a child process of its own, a fork where the system
+has one, or the program run again for the test (12.32), as on Windows:
+its checks, notes, skips and a stop it asks for come back as if it had
+run in the parent; past its limit it is killed and fails, <code>timed
+out: killed at its 50 ms limit</code>; a crash fails it,
+<code>crashed: signal 6</code>, on Windows by its exception's name,
+<code>crashed: an access violation (exception 0xC0000005)</code>; and
+the run goes on. Hooks run in the parent. Both faces share the
+watchdog, <code>dj_test_watchdog</code>, and the messages.</p>
 <p><strong>Hooks.</strong> A block spec's <code>setup</code> runs as
 the block opens, <code>before_each</code> and <code>after_each</code>
 around each of its tests, and <code>teardown</code> as it closes; a
@@ -2467,18 +2484,21 @@ the signal, or by any. Each has an <code>EXPECT</code> form and a
 code or signal comes first, and the expression may hold commas where
 the preprocessor has variadic macros. A failure says how the child did
 end: <code>it returned</code>, <code>it exited with N</code>,
-<code>it ended with signal N</code>, or <code>it threw an
-exception</code>. In C++11 and up with exceptions, an exception that
+<code>it ended with signal N</code>, on Windows <code>it ended with an
+access violation (exception 0xC0000005)</code> and its kin, or <code>it
+threw an exception</code>. In C++11 and up with exceptions, an exception that
 leaves the expression ends the child there, so the child never goes on
 into the test; in C++98 the expression must not throw. What the child
 wrote is kept: <code>d_test_ending_output(stream)</code> gives the last
 check's, until the next. Its standard output goes to a file, so it is
 fully buffered: a child that ends by a signal keeps only what it
-flushed. An ending check needs no <code>isolate</code> mode, since it
-forks for its expression alone. Where fork does not exist, as on
-Windows, the expression is not run: the check notes <code>not checked:
-... (no child process to run it in)</code> and counts nothing, or, with
-<code>D_CFG_TEST_ENDINGS_UNCHECKED</code> 1, fails.</p>
+flushed. An ending check needs no <code>isolate</code> mode: its child
+is a fork for its expression alone, or the program run again as far as
+the check, as on Windows (12.32). Where neither can be had, as for an
+imperative suite's test run again, the expression is not run: the check
+notes <code>not checked: ... (no child process to run it in)</code> and
+counts nothing, or, with <code>D_CFG_TEST_ENDINGS_UNCHECKED</code> 1,
+fails.</p>
 <p><strong>Leaks.</strong> With <code>--leak-check</code>
 (<code>leak_check</code>, <code>D_CFG_TEST_LEAK_CHECK</code> 1), each
 test is checked for memory it leaked, from just before its
@@ -2495,8 +2515,14 @@ With LeakSanitizer (<code>-fsanitize=address</code> or
 is lost now, the first test that leaks fails and the tests after it in
 the same process are not judged, since each would find the same block;
 run with <code>--timeout-mode=isolate</code> and each test is judged in
-its own child, where its leaks die with it. With neither, no test is
-checked, and the summary says so:
+its own child, where its leaks die with it. With MSVC's debug C
+runtime (<code>/MDd</code> or <code>/MTd</code>), each test is judged by
+the bytes its code holds on the debug heap past what it held as it
+started, DTest's own blocks passed by (<code>it leaked N bytes (the C
+runtime's debug heap; ...)</code>): a block the code keeps for later, as
+a cache keeps one, reads as leaked, so make it before the test or free
+it in the test. With none of them, no test is checked, and the summary
+says so:
 <code>leaks:   not checked: no leak checker</code>. A runner that is
 neither face's calls <code>d_test_leak_mark</code> before a test and
 <code>d_test_leak_found</code> after it, and
@@ -2728,7 +2754,8 @@ line: the file by its name first and its folders after, so the order is
 the same on every toolchain. A registered test lands in the module and
 block trees both faces already run, so filters, hooks, isolation,
 listeners, the streams and the state file see it as a row; registered
-blocks have no hooks of their own.</p>
+blocks have no hooks of their own, save a contract's instance's
+(12.29).</p>
 <p><strong>The main.</strong> <code>D_TEST_MAIN</code> defines a main
 that runs every registered test, reading the command line as
 <code>d_test_run_modules</code> does; a program that links
@@ -2756,6 +2783,1930 @@ is named for its block, its name and its line, so two files of one
 program that write one block and name at one line do not link; rename
 one. <code>d_test_registered</code> gives every record in the run's
 order, and <code>d_test_register</code> hands one over by hand.</p>
+<h3 id="1214-checks-that-keep-both-values">12.14 Checks that keep both
+values</h3>
+<p>A comparison written as a check of its own keeps both sides' values,
+and the report shows them beneath it.
+<code>test_compare.h</code>, which <code>test_suite.h</code> includes,
+gives six operators, <code>_EQ</code>, <code>_NE</code>,
+<code>_LT</code>, <code>_LE</code>, <code>_GT</code> and
+<code>_GE</code>, each in the three forms the other checks have:
+<code>D_TEST_REQUIRE_EQ_INT(a, b)</code> returns false from the test
+when it fails, <code>D_TEST_EXPECT_EQ_INT(a, b)</code> gives the
+result and goes on, and <code>D_TEST_CHECK_EQ_INT(suite, a, b)</code>
+records in the suite given (or, given <code>NULL</code>, as
+<code>EXPECT</code> does). Each side is evaluated once.
+<code>D_TEST_REQUIRE(expr)</code> is unchanged.</p>
+<pre><code>D_TEST_REQUIRE_EQ_INT(parse_count(&quot;42&quot;, &amp;end), 42);
+D_TEST_REQUIRE_EQ_STR(end, &quot;&quot;);
+D_TEST_EXPECT_LT_SIZE(strlen(buffer), sizeof(buffer));</code></pre>
+<p>When the first fails, the report shows</p>
+<pre><code>          FAIL tests.c:12: parse_count(&quot;42&quot;, &amp;end) == 42
+               parse_count(&quot;42&quot;, &amp;end): 4</code></pre>
+<p><strong>The types.</strong> A typed name says how both sides are
+compared and shown: <code>_INT</code> (signed), <code>_UINT</code>,
+<code>_SIZE</code>, <code>_PTR</code> (by address),
+<code>_STR</code> (by <code>strcmp</code>, <code>NULL</code> before any
+string), <code>_BOOL</code>, <code>_DBL</code> (a NaN is unordered, so
+only <code>_NE</code> holds) and <code>_MEM</code>, which takes a count
+of bytes after the two sides and compares by <code>memcmp</code>. In
+C11 the untyped name, <code>D_TEST_REQUIRE_EQ(a, b)</code>, chooses by
+the type of the two sides together, as <code>1 ? a : b</code> has it: a
+signed or unsigned integer, a floating type, a string (a string
+compared with <code>NULL</code> stays one), a bool on the left, else a
+pointer. Below C11 only the typed names exist.</p>
+<p><strong>C++.</strong> In C++11 the untyped names compare with the
+operator itself, as <code>a == b</code> would, so any type with the
+operator can be checked, and show each side by
+<code>to_test_text</code>; two C strings compare by
+<code>strcmp</code>, as in C. <code>D_TEST_REQUIRE_THAT(a == b)</code>,
+<code>D_TEST_EXPECT_THAT</code> and <code>D_TEST_CHECK_THAT</code> read
+one comparison, <code>==</code>, <code>!=</code>, <code>&lt;</code>,
+<code>&lt;=</code>, <code>&gt;</code> or <code>&gt;=</code>, and show
+both of its sides, labelled as written; or one value, which holds when
+it converts to true, shown unless it is a bool. The expression keeps
+its meaning: it is the test's own operator on its own operands. A bare
+<code>a &amp;&amp; b</code> or <code>a || b</code> does not compile,
+since the check could not keep its short circuit; in parentheses it is
+one value. <code>to_test_text</code> shows a number, a character, a
+string, a pointer, <code>nullptr</code> or an enumeration as C does,
+else by the type's <code>operator&lt;&lt;</code>, else as
+<code>{?}</code>. A type of one's own is shown by a
+<code>to_test_text(const T&amp;)</code> beside it, found by
+argument-dependent lookup, or by a specialisation of
+<code>DTestText&lt;T&gt;</code>.</p>
+<p><strong>What is shown.</strong> A side whose value reads as it is
+written, a literal, is left out; a string's or bytes' two sides are
+always shown, and a caret beneath them marks where they first differ. A
+value longer than the run's <code>value_width</code>
+(<code>--value-width=N</code>, the knob
+<code>D_CFG_TEST_VALUE_WIDTH</code>, 72 by default; 0 shows it all) is
+cut around that place, the same way on both sides, with
+<code>...</code> where it lost text. A passing check's values are
+shown at <code>--checks</code>, and not made otherwise. The values are
+kept as data on the check, apart from its words: a listener's
+<code>check_failed</code> event carries them
+(<code>dj_test_check_values</code>), the JSON stream as a
+<code>values</code> object, the TAP stream as <code>found</code>,
+<code>wanted</code> and <code>compare</code>, and the JUnit report as
+lines beneath the check; a check sink with a
+<code>check_values</code> function takes them too. In C the options'
+<code>value_format</code> shows a value in place of
+<code>d_test_value_text</code>, as <code>snprintf</code> writes, given
+<code>value_context</code>.</p>
+<h3 id="1215-the-assertion-kit">12.15 The assertion kit</h3>
+<p><code>test_kit.h</code>, which <code>test_suite.h</code> includes,
+gives three checks that look further than one expression, each in the
+three forms (<code>REQUIRE</code> returns false from the test,
+<code>EXPECT</code> goes on, <code>CHECK(suite, ...)</code> records in
+the suite given). Each is a statement: a check that loops, or does an
+action between two readings, has no value to give.</p>
+<pre><code>D_TEST_PLAN(3);
+D_TEST_REQUIRE_CHANGES_BY(queue_length(q), 1, queue_put(q, 7));
+worker_start(q);
+D_TEST_REQUIRE_EVENTUALLY(queue_length(q) == 0, 1000);
+D_TEST_REQUIRE_UNCHANGED(queue_length(q), queue_peek(q));</code></pre>
+<p><strong>Eventually.</strong>
+<code>D_TEST_REQUIRE_EVENTUALLY(expr, ms)</code> looks at
+<code>expr</code>, and again every <code>D_CFG_TEST_POLL_MS</code> (10
+by default) until it holds or <code>ms</code> have passed, one last time
+at the limit, and makes one check, <code>expr, within ms ms</code>. A
+failure says how long it waited and how many times it looked. It is for
+work another thread or process finishes; within one thread a plain check
+says the same, sooner.</p>
+<p><strong>A plan.</strong> <code>D_TEST_PLAN(n)</code> says a test is
+to make <code>n</code> checks, and <code>D_TEST_SUITE_PLAN(suite,
+n)</code> plans the suite's open test. When the test ends, having run
+and not been skipped, another count fails it with a check of its own,
+<code>the test planned n checks - it made m</code>. A plan catches a
+loop that ran fewer times than it should, or a callback that was never
+called. A test that stops early on a failed <code>REQUIRE</code> fails
+already, and the plan says so too. Under the C++ face, and in an
+isolated child, the plan reaches the runner through the check sink's
+<code>plan</code>.</p>
+<p><strong>Changes.</strong>
+<code>D_TEST_REQUIRE_CHANGES_BY(value, by, action)</code> reads
+<code>value</code> as a signed integer, does <code>action</code>, reads
+it again, and holds when it moved by exactly <code>by</code>;
+<code>D_TEST_REQUIRE_UNCHANGED(value, action)</code> holds when it did
+not move. A failure shows the change and both readings, as 12.14's
+checks show their values: <code>change: -1, from 4 to 3</code>.</p>
+<h3 id="1216-static-checks">12.16 Static checks</h3>
+<p><code>test_static.h</code>, which <code>test_suite.h</code> includes,
+gives <code>D_TEST_STATIC_REQUIRE(expr)</code>, <code>_EXPECT</code> and
+<code>_CHECK(suite, expr)</code>: a check of an integer constant
+expression that is also recorded at run time, as
+<code>D_TEST_REQUIRE</code> records one, so a static fact counts and
+reports like any other. Its text is <code>static:</code> and the
+expression. <code>D_CFG_TEST_STATIC_DEFER</code> chooses when a false one
+fails: at 0, the default, the build stops there, as
+<code>static_assert</code> does, naming the expression where the language
+has a static assertion; at 1 the build goes on and the check fails when
+the test runs, so one false fact in a kit of them fails one test and the
+rest still run. A value known only at run time is refused at compile
+time in either mode. A comma inside template arguments needs no
+parentheses.</p>
+<pre><code>D_TEST_STATIC_REQUIRE(sizeof(struct header) == 16);
+D_TEST_STATIC_REQUIRE(std::is_trivially_copyable&lt;header&gt;::value);</code></pre>
+<h3 id="1217-tests-beside-the-code">12.17 Tests beside the code</h3>
+<p><code>D_TEST_BESIDE(block, name, "what it verifies")</code> writes a
+registered test beside the code it tests, in a production source, as
+<code>D_TEST</code> writes one in a test file. It registers where
+<code>D_CFG_TEST_BESIDE</code> says: 0 never, 1 (the default) in a build
+that defines <code>D_TESTING</code> to a value other than 0, as every
+djinterp test build does, and 2 always. Elsewhere its body is still
+checked by the compiler, so it cannot rot, but it is an inline function
+nothing calls: nothing is registered, nothing is emitted, and a release
+build needs DTest's headers and not its library.
+<code>D_TEST_BESIDE_TIMEOUT</code> gives it a time limit.
+<code>D_CFG_TEST_ENABLED</code> 0 does the same to every
+<code>D_TEST</code> in a unit, for a build that keeps test files but
+builds none of them.</p>
+<pre><code>int
+twice(int _value)
+{
+    return 2 * _value;
+}
+
+D_TEST_BESIDE(twice, doubles, &quot;twice doubles a number&quot;)
+{
+    D_TEST_REQUIRE_EQ_INT(twice(21), 42);
+
+    return true;
+}</code></pre>
+<p>A library's tests run where a test build of the library is linked
+whole into a program of registered tests (12.13): a test in a static
+library that nothing else reaches is left out by the linker.</p>
+<h3 id="1218-marks-and-tags">12.18 Marks and tags</h3>
+<p><code>test_marks.h</code>, which <code>test_suite.h</code> includes,
+lets a test say what its checks cannot: that it is expected to fail,
+that it does not apply here, and the tags a run picks it by.</p>
+<pre><code>static bool
+tests_round_half(void)
+{
+    D_TEST_XFAIL(&quot;issue 41: rounds half down&quot;);
+    D_TEST_REQUIRES(have_rounding_control(), &quot;no rounding control&quot;);
+    D_TEST_REQUIRE_EQ_DBL(round_half(2.5), 3.0);
+
+    return true;
+}
+
+static const struct dj_test_case_spec rows[] =
+{
+    D_TEST_CASE_TAGS(tests_round_half, &quot;half rounds up&quot;, &quot;fast math&quot;)
+};</code></pre>
+<p><strong>Expected failures.</strong> <code>D_TEST_XFAIL(reason)</code>
+marks the test being run as expected to fail
+(<code>d_test_suite_xfail(suite, reason)</code> in an imperative suite).
+When it ends, a failure is what was expected: the test is an expected
+failure, <code>[XFAIL]</code> in the report with its reason, counted as
+neither passed nor failed (as skipped, and apart in the summary), its
+failed checks still shown. A pass is unexpected: by default
+(<code>--xpass=fail</code>, <code>D_CFG_TEST_XPASS_FAILS</code> 1) it
+fails the test with a check that gives the reason, so a fix is noticed
+and the mark taken off; <code>--xpass=pass</code> lets it pass with a
+note. The TAP stream writes an expected failure as TAP's
+<code>TODO</code>, the JSON stream gives a test's <code>outcome</code>
+(<code>xfail</code>, <code>xpass</code> or <code>unsupported</code>),
+and the JUnit report a skip with the reason.</p>
+<p><strong>Unsupported.</strong> <code>D_TEST_REQUIRES(condition,
+why)</code> ends the test when the condition is false, as
+<code>D_TEST_SKIP</code> does, its reason <code>unsupported:</code> and
+the words given, and the summary counts it apart from other skips
+(<code>d_test_suite_unsupported</code> by hand). It is for a platform, a
+device or a build that lacks what the test needs, where a skip would
+hide a test that should have run.</p>
+<p><strong>Tags.</strong> A tag is a word; a test has its own, its
+block's and its module's, separated by spaces or commas. A spec row takes
+them by <code>D_TEST_CASE_TAGS(fn, "what", "fast math")</code> (and
+<code>_TAGS_TIMEOUT</code>), a block or module by its last member,
+<code>tags</code>; a registered test by <code>D_TEST_TAGGED(block, name,
+"what", "tags")</code>; the C++ face's <code>DTestSpec</code>,
+<code>DBlockSpec</code> and <code>DModuleSpec</code> by
+<code>tags</code>; and an imperative suite's node by
+<code>d_test_suite_tags(suite, "tags")</code>, the tests opened after it
+inheriting it. The filter's <code>tag:NAME</code> picks the tests that
+have a tag, whole, and <code>-tag:NAME</code> leaves them out:
+<code>--filter=tag:fast,-tag:net</code>. The JSON stream gives a
+test's tags.</p>
+<h3 id="1219-cases-from-a-table">12.19 Cases from a table</h3>
+<p><code>test_each.h</code>, which <code>test_suite.h</code> includes,
+runs one test function for each case of a table. A
+<code>struct dj_test_each</code> says where the cases come from:</p>
+<pre><code>struct add_case { int a; int b; int sum; };
+
+static const struct add_case add_cases[] =
+{
+    { 1, 2, 3 }, { 2, 2, 4 }, { -1, 1, 0 }
+};
+
+D_TEST_TABLE(adds, add_cases);          // each element, named by index
+D_TEST_RANGE(widths, 8, 64, 8);         // 8, 16, ... 64, named by value
+
+static const struct dj_test_each* const both[] = { &amp;adds, &amp;widths };
+D_TEST_PRODUCT(adds_by_width, both);    // every add with every width
+
+D_TEST_EACH(math, add, &quot;adds each pair&quot;, adds)
+{
+    const struct add_case* const c = D_TEST_PARAM(struct add_case);
+
+    D_TEST_REQUIRE_EQ_INT(add(c-&gt;a, c-&gt;b), c-&gt;sum);
+
+    return true;
+}</code></pre>
+<p><strong>Sources.</strong> <code>D_TEST_TABLE(name, array)</code> is a
+table over an array, its cases named by their index;
+<code>D_TEST_TABLE_NAMED</code> takes a function that names each case.
+<code>D_TEST_RANGE(name, first, last, step)</code> is the integers from
+<code>first</code> to <code>last</code>, both counted, by
+<code>step</code> (negative to count down), each a
+<code>dj_test_int</code> named by its value.
+<code>D_TEST_PRODUCT(name, parts)</code> is every case of each part with
+every case of the rest, the last part changing fastest, each case named by
+its parts' names joined with <code>-</code>; a part is a table, a range or
+a container, at most <code>D_TEST_EACH_PARTS_MAX</code> (8) of them. In
+C++11 and later, <code>test_each_of(c)</code> (<code>cpp/test_each.hpp</code>)
+makes a source of any container or array, counted when the run starts, and
+<code>D_TEST_EACH</code> takes the container itself. A source of one's own
+fills <code>dj_test_each</code>'s members: a function that gives case
+<code>i</code>, one that names it, one that counts the cases.</p>
+<p><strong>Reading the case.</strong> <code>D_TEST_PARAM(type)</code> is the
+case being run as a <code>type const*</code>;
+<code>D_TEST_PARAM_PART(i, type)</code> part <code>i</code> of a product's
+case; <code>d_test_param_int()</code> and
+<code>d_test_param_part_int(i)</code> a range's value;
+<code>d_test_param_index()</code> and <code>d_test_param_name()</code> its
+index and name. In C++, <code>test_param&lt;T&gt;()</code> gives a
+<code>const T&amp;</code>.</p>
+<p><strong>Rows and registered tests.</strong> A spec row takes a source by
+<code>D_TEST_CASE_EACH(fn, &quot;what&quot;, source)</code> (and
+<code>_EACH_TAGS</code>); a registered test by <code>D_TEST_EACH(block,
+name, &quot;what&quot;, source)</code>; a C++ <code>DTestSpec</code> by its
+<code>each</code>. By default each case is a test of its own,
+<code>add[2]</code>, listed, filtered, timed and reported alone:
+<code>--filter=add[2]</code> runs one case. A run asks for every case in
+one test instead with <code>--each=loop</code> (the option
+<code>each</code>, <code>D_TEST_EACH_LOOP</code>; the djin's
+<code>each</code>; <code>D_CFG_TEST_EACH 0</code>): the row is one test,
+and each failed check says which case it failed in, <code>FAIL
+file:12: expr - case 2</code>. A case that returns false fails with a
+check of its own. A table with no case is one test, skipped: no
+cases.</p>
+<p><strong>A loop inside a test.</strong> <code>D_TEST_FOR_EACH(type, var,
+source)</code> walks a source inside one test, <code>var</code> a
+<code>type const*</code> to the case, and labels each check made in it
+with the case; loops nest, and a check in an inner loop is labelled with
+every case it is in, <code>case 1/16</code>. A <code>return</code> ends the
+test; <code>break</code> and <code>continue</code> go on to the next
+case.</p>
+<h3 id="1220-snapshots">12.20 Snapshots</h3>
+<p><code>test_snapshot.h</code>, which <code>test_suite.h</code> includes,
+checks a test's output against a file the check names for itself, writes
+it the first time, and keeps a changed one for review.</p>
+<pre><code>static bool
+tests_render(void)
+{
+    char* const text = render(&amp;document);
+
+    D_TEST_EXPECT_SNAPSHOT(text);
+    D_TEST_EXPECT_SNAPSHOT_NAMED(summary_of(&amp;document), &quot;summary&quot;);
+    free(text);
+
+    return true;
+}</code></pre>
+<pre><code>$ ./tests --snapshot=pending --snapshot-redact='0x@=ADDR;# ms=N ms'
+$ python3 scripts/dtest/dtest_snapshots.py tests/</code></pre>
+<p><strong>Names.</strong> A snapshot's path is made from a template, by
+default <code>{dir}/snapshots/{module}.{block}.{name}.snap</code>, beside
+the test's source: <code>{dir}</code> is the source's directory,
+<code>{file}</code> its name without its extension, <code>{module}</code>,
+<code>{block}</code> and <code>{test}</code> the test's path, and
+<code>{name}</code> the snapshot's name: the one given
+(<code>_NAMED</code>), or the test's, <code>-2</code>, <code>-3</code>
+added for the second and third left unnamed. A character a file name
+cannot hold is made <code>_</code>. The template is the options'
+<code>snapshot_path</code> (<code>--snapshot-path=TEMPLATE</code>, the
+djin's <code>snapshot_path</code>, <code>D_CFG_TEST_SNAPSHOT_PATH</code>);
+the C++ face names a snapshot after the test it runs, through its check
+sink.</p>
+<p><strong>Modes.</strong> What a run does with a snapshot that is missing
+or differs is its mode, the options' <code>snapshot</code>
+(<code>--snapshot=MODE</code>, the djin's <code>snapshot</code>,
+<code>D_CFG_TEST_SNAPSHOT</code>):</p>
+<ul>
+<li><code>check</code>, the default: the check fails, a missing snapshot
+saying how to have one;</li>
+<li><code>new</code>: a missing snapshot is written and the check holds;
+one that differs fails;</li>
+<li><code>pending</code>: the new text is written beside the snapshot,
+<code>NAME.new</code>, and the check fails, showing the difference, for
+<code>scripts/dtest/dtest_snapshots.py</code> to show each diff and accept
+or drop it (<code>--list</code>, <code>--diff</code>,
+<code>--accept-all</code>, <code>--drop-all</code>), a transcript's
+<code>NAME.t.new</code> (12.37) among them;</li>
+<li><code>rewrite</code>: the snapshot is written in place and the check
+fails as updated, as <code>--update</code> rewrites an expected text file;
+<code>--update</code> makes a <code>check</code> run a rewrite.</li>
+</ul>
+<p><strong>Redaction.</strong> Before it is compared or written, a text is
+redacted: each rule's pattern, wherever it matches, is replaced. A pattern
+matches itself but for <code>#</code>, every digit there is;
+<code>@</code>, every hex digit; <code>?</code>, one character;
+<code>*</code>, the shortest run within a line that lets the rest match;
+and <code>\</code>, which makes the next character itself. The options'
+<code>snapshot_redact</code> (<code>--snapshot-redact=RULES</code>, the
+djin's <code>snapshot_redact</code>,
+<code>D_CFG_TEST_SNAPSHOT_REDACT</code>) holds rules
+<code>PATTERN=REPLACEMENT</code>, separated by <code>;</code> or new lines;
+<code>d_test_snapshot_redact(pattern, replacement)</code> adds one for every
+snapshot after them, and <code>d_test_snapshot_redact_clear</code> forgets
+those added.</p>
+<h3 id="1221-tolerances-and-matchers">12.21 Tolerances and matchers</h3>
+<p><code>test_match.h</code>, which <code>test_suite.h</code> includes,
+checks a value within a tolerance or of a shape, each check showing its
+values beneath a failure as the checks of 12.14 do and saying its
+condition in its text, <code>FAIL file:12: area near 3.14159 within 1e-08
+(off by 2.5e-06)</code>.</p>
+<pre><code>D_TEST_EXPECT_NEAR_DBL(area(&amp;circle), 3.14159265, 1e-8);
+D_TEST_EXPECT_NEAR_REL_DBL(mean, 100.0, 0.01);
+D_TEST_EXPECT_NEAR_ULP_DBL(sqrt(2.0) * sqrt(2.0), 2.0, 4);
+D_TEST_EXPECT_IN_RANGE_INT(rank, 1, 10);
+D_TEST_EXPECT_STR_CONTAINS(message, &quot;timeout&quot;);
+D_TEST_EXPECT_STR_GLOB(name, &quot;page-?.snap*&quot;);</code></pre>
+<p><strong>Near.</strong> <code>_NEAR_DBL</code> holds when
+<code>|a - b|</code> is at most the tolerance; <code>_NEAR_REL_DBL</code>
+when it is at most the tolerance times the larger of <code>|a|</code> and
+<code>|b|</code>; <code>_NEAR_ULP_DBL</code> and <code>_NEAR_ULP_FLT</code>
+when the two are at most that many doubles (floats) apart, as their ordered
+bit patterns count them. Equal values are near at any tolerance, +0 and -0
+and infinities of one sign included; a NaN is near nothing.
+<code>d_test_is_near</code>, <code>d_test_ulps_dbl</code> and
+<code>_flt</code> answer without a check.</p>
+<p><strong>Ranges and strings.</strong> <code>_IN_RANGE_INT</code>,
+<code>_UINT</code>, <code>_SIZE</code> and <code>_DBL</code> hold from the
+low bound to the high one, both included; a failure shows the bound the
+value crossed. <code>_STR_CONTAINS</code>, <code>_STR_STARTS</code>,
+<code>_STR_ENDS</code> and <code>_STR_GLOB</code> take a string and a
+pattern; a glob matches the whole string, <code>*</code> any run of
+characters, <code>?</code> any one, a backslash the next character
+itself; <code>NULL</code> matches nothing. Each comes as
+<code>D_TEST_CHECK_*</code> (a suite given), <code>D_TEST_EXPECT_*</code>
+and <code>D_TEST_REQUIRE_*</code>.</p>
+<p><strong>C++ matchers.</strong> In C++11 and later,
+<code>cpp/test_match.hpp</code> adds matcher objects, checked by
+<code>D_TEST_EXPECT_MATCH(value, matcher)</code> (and
+<code>_REQUIRE_</code>, <code>_CHECK_</code>): <code>near_abs</code>,
+<code>near_rel</code>, <code>near_ulps</code>; <code>eq</code>,
+<code>ne</code>, <code>lt</code>, <code>le</code>, <code>gt</code>,
+<code>ge</code>, <code>in_range</code>; <code>contains</code> (a string's
+text, or a container's element), <code>starts_with</code>,
+<code>ends_with</code>, <code>matches_glob</code>; <code>is_empty</code>,
+<code>size_is</code>, <code>each</code>, <code>elements_are</code>; and
+<code>all_of</code>, <code>any_of</code> and <code>not_</code>. A
+matcher of one's own is any object with <code>bool matches(const T&amp;)
+const</code> and <code>std::string describe() const</code>. A failure
+shows the value, a container by its elements, beside what the matcher
+wanted.</p>
+<pre><code>D_TEST_EXPECT_MATCH(message, all_of(contains(&quot;timeout&quot;),
+                                    not_(ends_with(&quot;.&quot;))));
+D_TEST_REQUIRE_MATCH(ranks, each(in_range(1, 10)));</code></pre>
+<h3 id="1222-retries-flaky-tests-and-quarantine">12.22 Retries, flaky tests
+and quarantine</h3>
+<p>A run can try a failing test again, and can hold failures it already
+knows of apart, so that a test that fails now and then does not fail a
+build, and is still seen. <code>test_marks.h</code> has the outcomes; both
+faces' runners do the rest.</p>
+<pre><code>tests --retries=2                    # a failing test runs up to 3 times
+tests --retries=2 --flaky=fail       # and a flaky test still fails the run
+tests --quarantine=net/*,tag:known   # these failures do not fail it</code></pre>
+<p><strong>Retries.</strong> With <code>--retries=N</code> (0 to 100,
+<code>retries</code> in the options and the djin,
+<code>D_CFG_TEST_RETRIES</code> its default, 0) a spec test whose attempt
+fails, by a check, by a crash or a kill in a child process, or by
+returning past its time limit, runs again, up to N more times. Each
+attempt is a fresh one: the failed attempt's <code>after_each</code>
+runs and its scope ends (its directory kept as a failure's, and named in
+a note), then the next attempt's scope opens, with a new leak mark, and
+its <code>before_each</code> runs, and its checks, notes, snapshots and
+plan start over; its time is its own, under its own limit. A test that
+was skipped, is expected to fail, or ran in a run that has stopped is
+not run again, nor is one whose <code>after_each</code> or
+<code>before_each</code> fails between attempts: its last failure
+stands, and a note says which hook. A test that fails on every attempt
+fails, its report its last attempt's, with a note: <code>failed on each
+of its 3 attempts; its first failure: ...</code>.</p>
+<p><strong>Flaky.</strong> A test that fails and then passes is
+<code>FLAKY</code> (<code>D_TEST_OUTCOME_FLAKY</code>), and by default
+passes the run, said apart: a note, <code>flaky: the test failed, then
+passed on attempt 2 of 3; its first failure: x &gt; 0 at
+parse.c:41</code>, and the summary's <code>1 flaky, 0
+quarantined</code>. With <code>--flaky=fail</code>
+(<code>flaky_fails</code>, <code>D_CFG_TEST_FLAKY_FAILS</code>) it fails
+the run instead, with a failed check of its own whose message is its
+first failure.</p>
+<p><strong>Quarantine.</strong> <code>--quarantine=LIST</code>
+(<code>quarantine</code>, <code>D_CFG_TEST_QUARANTINE</code>, none by
+default) takes patterns as <code>--filter</code> does, paths and
+<code>tag:NAME</code> alike. A test it names that fails is
+<code>QUARANTINED</code> (<code>D_TEST_OUTCOME_QUARANTINED</code>): told
+as skipped, its reason <code>quarantined:</code> and its first failed
+check, its checks still shown, and counted apart; it fails nothing, nor
+counts toward <code>--max-failures</code>. One that passes, passes.</p>
+<p><strong>Reports.</strong> The JSON stream's <code>test_end</code>
+has <code>&quot;outcome&quot;:&quot;flaky&quot;</code> or
+<code>&quot;quarantined&quot;</code> and, for a test run more than once,
+<code>&quot;attempts&quot;</code>. TAP writes a flaky pass
+<code>ok</code> with a comment, <code># flaky: passed on attempt
+2</code>, and a failure in quarantine <code>not ok ... # TODO
+quarantined: ...</code> with its checks beneath it. JUnit writes a flaky
+pass as Maven Surefire does, a passing <code>testcase</code> holding a
+<code>flakyFailure</code> with the failed attempts' checks. The streams
+and JUnit, which hear each check as it fails, keep every attempt's; the
+text report keeps the last attempt's. The state file (12.12), now
+<code>djinterp-test-state 2</code>, keeps <code>flaky</code> as a
+test's result (<code>D_TEST_STATE_FLAKY</code>); a failure in the run
+holds against it, and it against a pass. A flaky test is no failure:
+<code>--rerun-failed</code> leaves it out. A version 1 file reads as
+before.</p>
+<h3 id="1223-fakes">12.23 Fakes</h3>
+<p><code>test_fake.h</code>, which <code>test_suite.h</code> includes,
+makes fakes of functions in the manner of fff: a test defines, at file
+scope, a function of the name the code under test calls, and the fake
+counts its calls, keeps their arguments, and returns what the test
+says. Told beforehand which calls to expect, a fake is a mock
+(12.33).</p>
+<pre><code>D_TEST_FAKE_VALUE(int, uart_send, const char*, size_t)
+D_TEST_FAKE_VOID(led_set, int)
+
+D_TEST(report, sends_once, &quot;a report goes out once&quot;)
+{
+    uart_send_fake.return_val = 0;
+
+    D_TEST_REQUIRE(report_flush() == 0);
+    D_TEST_EXPECT_EQ_SIZE(uart_send_fake.call_count, 1u);
+    D_TEST_EXPECT_EQ_SIZE(uart_send_fake.arg1_val, 12u);
+    D_TEST_EXPECT(D_TEST_FAKE_CALLED_AT(0, uart_send));
+
+    return true;
+}</code></pre>
+<p><strong>Making one.</strong> <code>D_TEST_FAKE_VOID(name,
+types...)</code> fakes a void function, <code>D_TEST_FAKE_VALUE(type,
+name, types...)</code> one that returns a value, each of up to ten
+parameters (<code>D_TEST_FAKE_PARAMETERS_MAX</code>). A fake that several
+sources share is declared in a header with
+<code>D_TEST_FAKE_VOID_DECLARE</code> or <code>_VALUE_DECLARE</code> and
+defined in one source with <code>_DEFINE</code>. A type with a comma in
+it takes a typedef first; a variadic function is not faked. The forms are
+variadic macros, absent under ISO C++98.</p>
+<p><strong>Its record.</strong> Each fake has a record,
+<code>name_fake</code>: <code>call_count</code>;
+<code>arg0_val</code> to <code>arg9_val</code>, the last call's
+arguments; <code>arg0_history</code> on, the first
+<code>D_TEST_FAKE_HISTORY</code> calls'
+(<code>D_CFG_TEST_FAKE_HISTORY</code>, 50), with
+<code>arg_history_len</code> kept and
+<code>arg_histories_dropped</code> past the room; and
+<code>custom_fake</code>, a function of the fake's own type that it calls
+with its arguments. A value fake returns <code>custom_fake</code>'s
+result when it is set, else the next of its sequence
+(<code>D_TEST_FAKE_RETURN_SEQ(name, values, count)</code>, the last again
+once they run out), else <code>return_val</code>; and keeps what it
+returned in <code>return_val_history</code>. The order of calls across
+the fakes is kept too (<code>D_CFG_TEST_FAKE_CALL_HISTORY</code>, 50):
+<code>d_test_fake_calls()</code> counts them, and
+<code>D_TEST_FAKE_CALLED_AT(i, name)</code> says whether call
+<code>i</code> was the fake's.</p>
+<p><strong>Resets.</strong> Every fake enters a list as the program
+starts, by a static object in C++ and a constructor in C (on a toolchain
+with neither, at its first call), and the runners of both faces reset
+every fake in it before each test, before the test's
+<code>before_each</code>, so a hook may set them; between attempts of a
+test run again (12.22); and in a suite run inside another test as well.
+<code>D_CFG_TEST_FAKE_RESET</code> 0 leaves the resets to the tests:
+<code>D_TEST_FAKE_RESET(name)</code> resets one,
+<code>d_test_fakes_reset()</code> every one. A reset zeroes the record,
+so the types are C's, in C++ too; and the fakes are not thread-safe.</p>
+<h3 id="1224-fixtures">12.24 Fixtures</h3>
+<p><code>test_fixture.h</code>, which <code>test_suite.h</code> includes,
+gives tests named fixtures: a value a test asks for by name, set up the
+first time it is asked for in its scope and torn down as the scope
+ends.</p>
+<pre><code>static bool
+db_open(void** _value, void* _context)
+{
+    *_value = db_connect((const char*)_context);
+
+    return (*_value != NULL);
+}
+
+static void
+db_close(void* _value, void* _context)
+{
+    (void)_context;
+    db_disconnect((struct db*)_value);
+}
+
+D_TEST_FIXTURE(db, D_TEST_FIXTURE_MODULE, db_open, db_close,
+               (void*)&quot;test.sqlite&quot;)
+
+D_TEST(query, counts, &quot;the users table holds three&quot;)
+{
+    D_TEST_USE(db);
+
+    struct db* const db = (struct db*)D_TEST_FIXTURE_VALUE(db);
+
+    D_TEST_REQUIRE(db_count(db, &quot;users&quot;) == 3);
+
+    return true;
+}</code></pre>
+<p><strong>Defining one.</strong> <code>D_TEST_FIXTURE(name, scope, setup,
+teardown, context)</code> defines one at file scope,
+<code>name_fixture</code>, entered as the program starts; one made at run
+time, or on a toolchain with no constructor form, is entered with
+<code>d_test_fixture_add</code>, which refuses a name another fixture
+has. Its setup makes its value and says whether it held; its teardown
+takes the value back; either may be <code>NULL</code>. The scopes are
+<code>D_TEST_FIXTURE_TEST</code>, <code>_BLOCK</code>,
+<code>_MODULE</code> and <code>_RUN</code>.</p>
+<p><strong>Asking for one.</strong> <code>D_TEST_USE(name)</code> sets it
+up when it is not yet up in its scope, and
+<code>D_TEST_FIXTURE_VALUE(name)</code> reads its value; in plain code,
+<code>d_test_fixture_use(name, &amp;value)</code> does both. A scope's
+later asks share the value. The scope's end tears it down, the fixtures
+set up last first: a test's after its <code>after_each</code>, before its
+scope and leaks are judged; a block's and a module's before their
+<code>teardown</code> hooks; the run's as it ends; and a test's between
+attempts of a test run again (12.22). A fixture's setup may ask for
+another of its own scope or a wider one, which is then set up first and
+torn down after it.</p>
+<p><strong>Unresolved.</strong> When a setup fails, the test that asked
+is unresolved (<code>D_TEST_OUTCOME_UNRESOLVED</code>,
+<code>[UNRESOLVED]</code>, counted apart in the summary): its
+<code>D_TEST_USE</code> ends it, skipped with the fixture's reason, or
+failed, or stopping the run, as <code>--hook-failure</code> says of a
+hook. The rest of the scope finds the failure without a second setup, so
+every test that depends on the fixture is unresolved too, as is a fixture
+whose setup asks for it; the scope's end forgets it. A name no fixture
+has, a fixture that needs itself, and a fixture whose setup asks for a
+narrower one are failures too. A failed setup cleans up after itself:
+its teardown is not called.</p>
+<p><strong>Isolation.</strong> In a test run in a child process
+(<code>--timeout-mode=isolate</code>), the fixtures the child sets up are
+torn down as its test ends, since nothing outlives the child; a wider
+fixture is then set up in each child that asks. The fixtures are not
+thread-safe: a test's threads leave the asking to it.</p>
+<h3 id="1225-capability-probes">12.25 Capability probes</h3>
+<p><code>test_probe.h</code>, which <code>test_suite.h</code> includes,
+gives a run named questions about what the build and its host can do,
+each answered once in a run, which tests ask before they run.</p>
+<pre><code>static bool
+probe_gpu(void* _context, char* _why, size_t _size)
+{
+    (void)_context;
+
+    return gpu_open_any(_why, _size);
+}
+
+D_TEST_PROBE(gpu, probe_gpu, NULL, &quot;a GPU this process can open&quot;)
+
+D_TEST(render, frame, &quot;a frame renders&quot;)
+{
+    D_TEST_REQUIRES_PROBE(gpu);
+    D_TEST_REQUIRE(render_frame() == 0);
+
+    return true;
+}
+
+static const struct dj_test_case_spec rows[] =
+{
+    D_TEST_CASE_TAGS(tests_dual_stack, &quot;both families&quot;,
+                     &quot;requires:ipv6 requires:!windows&quot;)
+};</code></pre>
+<p><strong>DTest's own.</strong> <code>threads</code>, <code>fork</code>,
+<code>isolate</code> (the isolate mode is built), <code>ipv4</code> and
+<code>ipv6</code> (a TCP socket binds to <code>127.0.0.1</code>, or to
+<code>::1</code>), <code>symlinks</code>, <code>case_sensitive_fs</code>
+and <code>temp_dir</code> (a link, two names that differ by case, and a
+file, in the temporary directory), <code>root</code> (root, or an
+elevated administrator), <code>terminal</code> (the standard output)
+and <code>debugger</code>; and the build's own facts:
+<code>windows</code>, <code>posix</code>, <code>linux</code>,
+<code>macos</code>, <code>bsd</code>, <code>gcc</code>,
+<code>clang</code>, <code>msvc</code>, <code>x86</code>,
+<code>x86_64</code>, <code>arm</code>, <code>arm64</code>,
+<code>32bit</code>, <code>64bit</code>, <code>little_endian</code> and
+<code>big_endian</code>. On Windows the sockets and the token are asked
+through Winsock and advapi32, loaded for the ask, so a program links
+neither.</p>
+<p><strong>A test's own.</strong> <code>D_TEST_PROBE(name, fn, context,
+brief)</code> defines one at file scope, <code>name_probe</code>,
+entered as the program starts; one made at run time, or on a toolchain
+with no constructor form, is entered with <code>d_test_probe_add</code>,
+which refuses a name another probe has, DTest's own among them. Its
+question, an <code>fn_test_probe</code>, says whether the capability is
+here, and may say why into the room it is given.</p>
+<p><strong>Asking.</strong> A tag on a test, its block or its module,
+<code>requires:NAME</code>, or <code>requires:!NAME</code> for a probe
+that must not hold, is asked as the test starts: where it does not hold
+the test is unsupported (12.18), skipped before its hooks run, its reason
+<code>unsupported: requires NAME:</code> and the probe's. In a body,
+<code>D_TEST_REQUIRES_PROBE(name)</code> ends the test the same way; in
+plain code, <code>d_test_probe_holds(&quot;name&quot;)</code> and
+<code>d_test_probe_answer</code> say what a probe answers. Each probe's
+question runs once in a run, at its first ask, and its answer is kept;
+<code>d_test_probes_forget</code> forgets every answer. An imperative
+suite's test, whose code runs whatever its tags say, counts none of its
+checks.</p>
+<p><strong>Forcing answers.</strong> <code>--assume=LIST</code>
+(<code>assume</code>, <code>D_CFG_TEST_ASSUME</code>) holds the probes it
+names to hold, and <code>--deny=LIST</code> (<code>deny</code>,
+<code>D_CFG_TEST_DENY</code>) not to, before their questions run; a name
+no probe has may be among them, so a CI job can say what it knows, and
+<code>--deny</code> wins where both name one. A name no probe has, and
+neither list names, does not hold; with <code>--unknown-probe=fail</code>
+(<code>unknown_probe_fails</code>,
+<code>D_CFG_TEST_UNKNOWN_PROBE_FAILS</code>, 0 by default) the test that
+asks for it fails instead, so a typed name is caught.</p>
+<p><strong>Listing.</strong> <code>--list-probes</code>
+(<code>list_probes</code>) prints each probe's name, its answer
+(<code>yes</code>, <code>no</code>, <code>assumed</code> or
+<code>denied</code>) and why, DTest's own first, then the tests', then
+the names a list holds that no probe has, and runs no test. The C++
+face's runner asks the same probes the same way. The probes are not
+thread-safe: a test's threads leave the asking to it.</p>
+<h3 id="1226-jobs-tests-side-by-side">12.26 Jobs: tests side by side</h3>
+<p><code>test_jobs.h</code>, which <code>test_suite.h</code> includes,
+runs a run's spec tests side by side, in worker processes or worker
+threads, and reports them as one run.</p>
+<pre><code>./my_tests --jobs=auto
+./my_tests --jobs=4 --jobs-mode=child --jobs-report=ended
+
+static const struct dj_test_case_spec rows[] =
+{
+    D_TEST_CASE_TAGS(tests_port_bind, &quot;binds the fixed port&quot;,
+                     &quot;serial&quot;)
+};</code></pre>
+<p><strong>How many.</strong> <code>--jobs=N</code> (<code>jobs</code>,
+<code>D_CFG_TEST_JOBS</code>, 1 by default) runs N tests at a time, at
+most 256, and <code>--jobs=auto</code> (<code>D_TEST_JOBS_CORES</code>,
+0) as many as the machine has cores, <code>d_test_cores()</code>. One is
+the default, so a run is as it was until it asks; a build that wants more
+by default sets the knob. <code>d_test_jobs</code> says how many a run's
+options take, in which mode, and why one when they ask for more: a
+listing (<code>--list</code>, <code>--list-probes</code>),
+<code>--break</code>, a mode the build leaves out, or on Windows a run
+inside a test that asks for processes. Such a run says so first and runs
+one test at a time.</p>
+<p><strong>How they run.</strong> <code>--jobs-mode=</code>
+(<code>jobs_mode</code>, <code>D_CFG_TEST_JOBS_MODE</code>):
+<code>pool</code> (<code>D_TEST_JOBS_POOL</code>), worker processes started
+once, each handed a test at a time; <code>child</code>
+(<code>D_TEST_JOBS_CHILD</code>), a process for each test, N at a time,
+which costs a process and its module's and block's hooks for every test;
+<code>thread</code> (<code>D_TEST_JOBS_THREAD</code>), threads of the one
+process, where the build has them (below); and <code>auto</code>, the
+default, a pool.
+Worker processes are built on a system that forks: the Unix, Apple and
+BSD systems, and Android; and on Windows (<code>D_TEST_SUITE_HAS_JOBS</code>;
+<code>D_CFG_TEST_JOBS_PROCESSES</code> 0 leaves them out). On WebAssembly
+a run takes one job.</p>
+<p><strong>Workers run again.</strong> A worker process is a fork of the
+run, or the program run again as a worker for it (12.32): always on
+Windows, and elsewhere where the run asks it (<code>--child=exec</code>).
+The program run again, the same program with the same arguments, plans
+nothing of its own: it passes by the runs before its own, and takes each
+test its parent hands it by where the test was written, its module's,
+block's and row's places, so a shuffled or failures-first run hands it the
+same tests a fork's worker would take. It makes its directory in the
+run's, as a fork's worker does. On Windows a worker is ended with its
+job, so what its tests started ends with it; a crash fails its test by
+its exception's name, and an abort, which the worker tells its parent
+first, as POSIX's signal (<code>crashed: signal 22 (abort)</code>). A
+run inside a test does not take such workers, as the program run again
+would find the program's own run, not the test's: it forks them where it
+can, and on Windows takes one job.</p>
+<p><strong>Hooks.</strong> Any test goes to any worker. A worker runs a
+module's and a block's setup before the first test it takes from them,
+and their teardown when it is done with them, so each runs once in each
+worker that takes a test of theirs; each worker holds its own run
+fixtures (12.24); a test's <code>before_each</code> and
+<code>after_each</code> run around it, as ever. A teardown's failure
+fails the last test its worker ran under it. A test, a block or a module
+tagged <code>serial</code> (<code>D_TEST_JOBS_SERIAL</code>) runs alone:
+it waits for every other test to end, and none starts beside it.</p>
+<p><strong>Files.</strong> Tests side by side share the machine, so a
+test that writes a fixed path, takes a fixed port or changes the process
+beyond its scope is tagged <code>serial</code>, or writes under its own
+directory: <code>d_test_temp_dir()</code> (12.9) is a test's own in every
+mode, since each worker makes its tests' directories in one of its own,
+inside the run's. <code>--keep-temp</code> keeps them as a run of one
+does; when a worker is lost, its directory is kept with the test it lost
+where the run keeps a failure's, and the test's note names it.</p>
+<p><strong>The order.</strong> Tests are handed out a module and a block
+at a time, in the run's order (its shuffle and its failures first
+included), so a worker never goes back to a block it has left. Within a
+block, <code>--jobs-order=longest</code> (<code>jobs_order</code>,
+<code>D_CFG_TEST_JOBS_ORDER</code>, the default) hands out the longest
+first by the state file's last times (12.12), where the run keeps one,
+and <code>run</code> keeps the run's order.</p>
+<p><strong>The report.</strong> <code>--jobs-report=ordered</code>
+(<code>jobs_report</code>, <code>D_CFG_TEST_JOBS_REPORT</code>, the
+default) tells each test to the report, the listeners and the streams in
+the run's order, once those before it are told, so a run of jobs reads,
+compares and parses as a run of one does; <code>ended</code> tells each
+as it ends, its block's heading again wherever its tests are told apart.
+A test's checks, notes, skips, marks, outcome, attempts and time are its
+worker's, carried back as the isolate mode carries a child's; a note its
+module's or block's setup made in a worker is the first test's that
+worker ran under it.</p>
+<p><strong>Limits, crashes and stops.</strong> A worker tells the run
+when its test's function, and each attempt of it, starts and returns, so
+a test past its limit is killed with its worker process (<code>timed out:
+killed at its N ms limit</code>), on Windows with its job, its own
+children with it; and a crash ends one test (<code>crashed: signal
+N</code>, on Windows by its exception's name); a new worker takes the
+next. A worker
+thread's are below. A worker that cannot be
+started leaves its tests to the others, and a test none could take
+fails (<code>no worker could be started for it</code>). A stop
+(<code>--stop-on-failure</code>, <code>--max-failures</code>, or a test
+that stops the run) hands out no more: the tests already running end and
+are told, and those it did not reach are not run. Imperative suites,
+whose code opens its own tests, take one job.</p>
+<p><strong>The C++ face.</strong> The same flags fill
+<code>DTestOption::jobs</code>, <code>jobs_mode</code>
+(<code>DTestJobsMode</code>: <code>automatic</code>, <code>pool</code>,
+<code>child</code>, <code>thread</code>), <code>jobs_report</code>
+(<code>DTestJobsReport</code>: <code>ordered</code>, <code>ended</code>)
+and <code>jobs_order</code> (<code>DTestJobsOrder</code>:
+<code>longest</code>, <code>run</code>), read by <code>run_jobs</code> and
+its kin. <code>run_module_tests</code> runs a module's tests side by side,
+a module at a time: its workers start with it, take its tests a block at a
+time and run its hooks as the C face's do, and end with it. Each worker's
+tests tell what they tell to listeners of its own, and the run tells the
+caller's listeners the same, in the run's order or as each test ends; the
+<code>DModuleRun</code> it gives back, and every view built from it, is a
+run one at a time's. A crash or a test past its limit ends one test, as in
+the C face. A runner of its own that forks workers keeps their directories
+apart as both faces do: <code>d_test_scope_worker_begin</code> in each
+worker just after the fork and <code>d_test_scope_worker_end</code> at its
+end, <code>d_test_scope_worker_lost</code> in the parent when a worker is
+gone, and <code>d_test_scope_workers_ended</code> once they all are
+(<code>test_scope.h</code>). Its workers run again as the C face's do: a
+run counts itself with <code>d_test_child_run_begins</code>, starts a
+worker with <code>d_test_child_worker_start</code> and ends it with
+<code>d_test_child_worker_end</code>; in the program run again,
+<code>d_test_child_worker_for</code> names the run and the module it works
+for, and <code>d_test_child_worker</code> gives its lines and makes its
+directory (<code>test_child.h</code>). A task names its test by where it
+was written, which a run's arranged copies remember
+(<code>DTestArranged</code>), so only a run the face's runners make has
+workers run again: a module run of the caller's own,
+<code>run_module_tests</code> called itself, forks its workers, and on
+Windows runs one at a time unless its workers are threads.</p>
+<p><strong>Threads.</strong> A build that sets
+<code>D_CFG_TEST_JOBS_THREADS</code> to 1 (0 by default) links c/sync's
+threads, as the watchdog's build does, and has worker threads where its
+compiler can give each thread a variable of its own
+(<code>D_THREAD_LOCAL</code>); <code>D_TEST_SUITE_HAS_JOB_THREADS</code>
+says whether it has them. Elsewhere a run that asks for threads takes one
+job and says why. In threads, DTest's own state is each thread's own: its
+suite, the test it runs, where that test's checks go, its scopes and
+their directories (a worker thread's own is <code>t</code> and its
+number, in the run's), and its stack of fixtures set up. What is the
+whole process's stays shared: fakes, fixtures' values, captured output
+and ending checks, snapshot redactions, the defaults a runner sets for
+checks made with no suite, a test's clock made the process's
+(12.30), a test's faults made the process's (12.31), the environment
+and the working directory. A
+test that uses them is tagged <code>serial</code>, and runs alone; a test
+beside others is refused them, and fails, saying why (<code>it changes
+the environment, which is the whole process's: in a run of worker
+threads, a test that does so is tagged serial</code>). Probes are asked
+one thread at a time. A run that asks for leak checks or isolation, or
+runs under LeakSanitizer, takes worker processes where they are built
+(<code>jobs:    in worker processes: leak checks count the whole
+process</code>), else one job, and says why: LeakSanitizer checks a child
+process, such as an ending check's, as a process of one thread, and would
+count what the other threads hold as leaked. No one can kill a thread: a
+test past its limit fails when it returns, as in the <code>after</code>
+mode, or, in the <code>watchdog</code> mode, ends the run as the watchdog
+does (12.8); a crash ends the run. A test's own counters, kept in a
+static, count apart in threads only if they are a thread's own too. Both
+faces' runners run them, the C++ face's in <code>std::thread</code>s; a
+runner of its own that starts worker threads says what each is
+(<code>d_test_jobs_thread_set</code> with
+<code>D_TEST_JOBS_BESIDE</code>, or <code>D_TEST_JOBS_ALONE</code> for a
+serial test; <code>d_test_jobs_thread</code> reads it), and gives each a
+directory of its own with <code>d_test_scope_run_dir</code>,
+<code>d_test_scope_thread_begin</code> and
+<code>d_test_scope_thread_end</code>; <code>d_test_jobs_refuses</code> is
+the refusal the process's things make.</p>
+<h3 id="1227-the-developer-loop">12.27 The developer loop</h3>
+<p>Four things for a developer who runs the tests again and again: a line
+of marks as they end, the slowest of them, focus, and a watch that runs
+them again after a change. Each is a flag, a knob, an option and a djin
+row (<code>test_suite.h</code>, 3.17).</p>
+<pre><code>./my_tests --progress=dots --durations=10
+./my_tests --watch
+./my_tests --watch=src,inc --watch-run=&quot;cmake --build build&quot;
+
+static const struct dj_test_case_spec rows[] =
+{
+    D_TEST_CASE_TAGS(tests_parse_edge, &quot;the edge case at hand&quot;,
+                     &quot;focus&quot;)
+};</code></pre>
+<p><strong>Marks.</strong> <code>--progress=dots</code>
+(<code>progress</code>, <code>D_CFG_TEST_PROGRESS</code>;
+<code>none</code> by default) shows a mark as each test ends:
+<code>.</code> a pass, <code>F</code> a failure, <code>s</code> a skip,
+<code>x</code> an expected failure, <code>X</code> an unexpected pass,
+<code>f</code> a flaky pass, <code>q</code> a failure in quarantine and
+<code>u</code> an unresolved test, and none for a test the run did not
+reach. A line holds 64 marks and ends with how many tests have ended; the
+last is filled out, so its count stands under the others'; then the
+report. The marks go where the report goes, into its file too, each as it
+is made; a run with no report (<code>--output=none</code>) has none. A
+teardown that fails a test after its mark gives it an <code>F</code> of
+its own. A run of jobs marks each test as it is told, in the run's order
+or as it ends (12.26).</p>
+<p><strong>The slowest.</strong> <code>--durations=N</code>
+(<code>durations</code>, <code>D_CFG_TEST_DURATIONS</code>, 0 to 1000,
+0 by default) lists the run's N slowest tests, slowest first, the run's
+order breaking ties, each with its time and its path: the C face's
+before its summary, the C++ face's after its report. A run that lists
+them times its tests, as <code>--timing</code> does.</p>
+<p><strong>Focus.</strong> A test tagged <code>focus</code>
+(<code>D_TEST_SUITE_FOCUS_TAG</code>), or one in a block or module tagged
+so, focuses a spec run: when a test the run picks, by its filter and a
+rerun, is tagged so, only such tests run; the summary says how many
+others it left out (<code>focus:   2 tests left out: only the tests tagged
+focus ran</code>), and <code>--list</code> names only them. A run whose
+filter picks no focused test runs as it would. Focus is for a developer's
+own runs: a run that forbids it (<code>--no-focus</code>,
+<code>focus_fails</code>; <code>D_CFG_TEST_FOCUS_FAILS</code> for a
+build, or <code>DJINTERP_TEST_FOCUS_FAILS=true</code> where the build has
+<code>D_CFG_TEST_MACHINE</code>) runs every test, says how many are
+tagged (<code>focus:   1 test tagged focus, which this run forbids: it
+fails</code>) and fails, so a tag left in a commit fails CI instead of
+hiding the rest; <code>--focus</code> allows it again. An imperative suite,
+which opens its tests as its code reaches them, is never focused, but
+fails as a spec run does where focus is forbidden.</p>
+<p><strong>A watch.</strong> <code>--watch</code> (<code>watch</code>,
+<code>D_CFG_TEST_WATCH</code>, off by default) reports the run, then waits
+until what it watches changes, and runs the program again in its place,
+last time's failures first (12.12): through the run's state file, or,
+where it names none, one of the watch's own in the temporary directory,
+<code>dtest-watch-PID.state</code>, which outlasts the watch. Ctrl-C ends
+it. It watches the program's own file, so a build that writes the program
+again starts the next run, and that run is the new program's;
+<code>--watch=PATHS</code> (<code>watch_paths</code>,
+<code>D_CFG_TEST_WATCH_PATHS</code>) watches files and directories
+instead, separated by commas, each directory with what is under it, at
+most 32 deep and 100,000 files in all, but for names that begin with a
+dot. <code>--watch-run=CMD</code> (<code>watch_run</code>,
+<code>D_CFG_TEST_WATCH_RUN</code>) runs a command after a change and
+before the program runs again, the build, say; one that fails says so and
+waits for the next change. A watch looks every
+<code>--watch-interval=MS</code> (<code>watch_interval</code>,
+<code>D_CFG_TEST_WATCH_INTERVAL</code>, 10 to 60000, 500 by default) and
+takes a change once what changed has stood still for one look, so a
+program a build is still writing is not run half written. A change made
+while the tests run counts; the files the run writes itself (its report,
+its streams and its state file) do not. A run inside another run's test
+never watches, nor does a list. A watch needs a system that runs a
+program again in a process's place (<code>D_TEST_SUITE_HAS_WATCH</code>:
+the Unix, Apple and BSD systems, and Android); on Windows, where a running
+program's file cannot be written, and on WebAssembly, it says why, names
+the watcher script, and the run goes on once.</p>
+<p><strong>The watcher script.</strong>
+<code>scripts/dtest/dtest_watch.py</code> keeps the watch from outside the
+program, on every system, Windows among them. It runs the program, waits
+for a change, runs a command first when asked, and runs the program
+again, as the program's own watch does. It holds none of the program's
+files open, so a build can write the program between runs.</p>
+<pre><code>python3 scripts/dtest/dtest_watch.py build/bin/my_tests.exe --filter=parse
+python3 scripts/dtest/dtest_watch.py --watch=src,inc \
+    --run=&quot;cmake --build build&quot; build/bin/my_tests</code></pre>
+<p>Its options come before the program: <code>--watch=PATHS</code>,
+<code>--run=CMD</code> (run by the system's shell),
+<code>--interval=MS</code>, and <code>--runs=N</code>, which stops the
+watch after the Nth run, as a script that drives the watcher may want.
+What follows the program goes to the program. To those arguments the
+watcher adds <code>--state=PATH</code> unless they name a state file;
+<code>--failed-first</code> unless they say <code>--failed-first</code>
+or <code>--no-failed-first</code>; and <code>--no-watch</code>. It passes
+over the files they name for the report, the streams and the state. It
+looks as the program's watch does: 32 deep, at most 100,000 files, names
+beginning with a dot passed over, and a change taken once it stands still
+for one look. Ctrl-C ends the watch with exit code 130.</p>
+<p><strong>The C++ face.</strong> The same flags fill
+<code>DTestOption::progress</code>, <code>durations</code>,
+<code>focus_fails</code>, <code>watch</code>, <code>watch_paths</code>,
+<code>watch_run</code> and <code>watch_interval</code>, read by
+<code>run_progress</code> and its kin. Its runs mark their tests, list the
+slowest and focus as the C face's do, saying the slowest and focus after
+the report, and its argv runners watch. Both faces' runners call
+<code>test_suite.h</code>'s functions: <code>d_test_progress_begin</code>,
+<code>d_test_progress_mark</code>, <code>d_test_progress_end</code> and
+<code>d_test_progress_mark_of</code> for a line of marks
+(<code>dj_test_progress</code>), and <code>d_test_watch_begin</code>,
+<code>d_test_watch_end</code> and <code>d_test_watch_free</code> for a
+watch (<code>dj_test_watch</code>), which a runner of its own calls too:
+the first before its run, the second with the run's exit code.</p>
+<h3 id="1228-shards-and-lists">12.28 Shards and lists</h3>
+<p>A run split across machines runs one shard of it on each, the Kth of
+N, from 1: each shard takes its share of the tests the run picks, by its
+filter, a rerun and focus, so the N shards together run each such test
+once. A list names a shard's tests, a path a line or as one JSON document,
+for a tool that runs what it names (<code>test_suite.h</code>, 3.18).</p>
+<pre><code>./my_tests --shard=2/4                  # the second of four, by hash
+./my_tests --shard=2/4 --shard-by=order # dealt in turn, as written
+./my_tests --shard=2/4 --shard-by=time --state=ci.state
+./my_tests --list=json                  # one document, a test a line
+./my_tests --filter=path:parse/edges/tests_parse_utf8</code></pre>
+<p><strong>How the tests are shared</strong>
+(<code>--shard-by</code>): by each test's path, hashed (the default),
+so a test keeps its shard as others come and go, and the shards' counts
+are even on average; dealt in turn in the order the tests are written,
+so the counts differ by one at most; or by the times the state file
+holds, the longest first, each to the shard with the least time so far,
+so the shards end together. Every shard must pick the same tests, and a
+shard by time must read the same state file, or a test may run twice or
+not at all. A run shared out by time with a state file times its tests,
+so the file keeps the times the next run shares by; with no state file,
+or no time in it, it shares by hash, and says so. An imperative suite,
+whose code opens its tests, is shared by hash, or dealt in turn as the
+tests open, never by time. A sharded run's summary says which shard it
+was and how many tests were the other shards'; <code>--no-shard</code>
+runs them all.</p>
+<p><strong>A split run's state.</strong> Each shard reads the same state
+file and writes its own tests' results into its copy. The shards' copies
+fold back into one with the script:</p>
+<pre><code>python3 scripts/dtest/dtest_state_merge.py --base=ci.state \
+    --output=ci.state shard1.state shard2.state shard3.state</code></pre>
+<p>With the file the shards started from (<code>--base</code>), a test
+takes the line its shard changed or added, and a test no shard ran keeps
+the base's; with no base, every line of every file is kept, a later
+file's over an earlier one's.</p>
+<p><strong>Bazel.</strong> A run that names no shard takes Bazel's
+(<code>TEST_TOTAL_SHARDS</code>, and <code>TEST_SHARD_INDEX</code> from
+0), and touches the file Bazel names (<code>TEST_SHARD_STATUS_FILE</code>),
+as Bazel asks a runner that shards to. A shard the run names wins over
+Bazel's. <code>--no-shard-env</code>, the environment and
+<code>D_CFG_TEST_SHARD_ENV</code> leave Bazel's variables alone; variables
+that name no shard end the run with an error, as a refused
+<code>--shard</code> does. Elsewhere a CI system's own numbers make the
+flag, or the environment's <code>DJINTERP_TEST_SHARD</code>, a shard
+from 1 as GitLab numbers its parallel jobs:</p>
+<pre><code>./my_tests --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL</code></pre>
+<p><strong>A list as JSON</strong> (<code>--list=json</code>) is one
+document, a test a line:</p>
+<pre><code>{&quot;format&quot;: &quot;djinterp-test-list&quot;, &quot;version&quot;: 1, &quot;tests&quot;: [
+{&quot;path&quot;: &quot;parse/edges/tests_parse_utf8&quot;, &quot;module&quot;: &quot;parse&quot;, &quot;block&quot;: &quot;edges&quot;, &quot;name&quot;: &quot;tests_parse_utf8&quot;, &quot;descriptor&quot;: &quot;...&quot;, &quot;tags&quot;: [&quot;fast&quot;], &quot;timeout_ms&quot;: 0, &quot;file&quot;: null, &quot;line&quot;: null},
+...
+]}</code></pre>
+<p>Each test's object holds its path, module, block and name (a case's,
+<code>name[case]</code>), its descriptor, its tags (its own, its
+block's and its module's, each once), its own time limit (0 for the
+run's), and its place, the file and line it is written at:
+<code>__FILE__</code> and <code>__LINE__</code> where a row macro writes
+the row (<code>D_TEST_CASE</code> and its kin), the function's where
+<code>D_TEST</code> registers the test, and <code>null</code> where a row
+written by hand gives none. The case spec ends with the place, its
+<code>file</code> and <code>line</code>, in both faces
+(<code>dj_test_case_spec</code>, <code>DTestSpec</code>); a row written by
+hand gives <code>__FILE__, __LINE__</code>, or <code>NULL, 0</code>.
+The filter's pattern <code>path:PATH</code> picks the
+test whose path is <code>PATH</code> exactly, where a plain pattern picks
+every test it is a part of, so a tool runs the one test it listed. A
+shard's list names its own tests only. Each setting is a flag, a knob
+(<code>D_CFG_TEST_SHARD</code>, <code>_SHARD_BY</code>,
+<code>_SHARD_ENV</code>, <code>_LIST_FORMAT</code>), an option and a djin
+row.</p>
+<p><strong>CTest.</strong> <code>dtest_discover_tests</code>, in
+<code>build/cmake/djinterp/dtest_discover.cmake</code>, which
+<code>test.cmake</code> includes, makes each test a program lists a CTest
+test of its own, as CMake's <code>gtest_discover_tests</code> makes
+GoogleTest's. Once the program is built it is listed as JSON, and each test
+runs the program with <code>--filter=path:PATH</code>: named its path, after
+<code>PREFIX</code>; labelled with its tags; skipped where DTest skips it;
+and placed, where the list knows its file and line, by the property
+<code>DEF_SOURCE_LINE</code>, <code>FILE:LINE</code>, which CMake's
+<code>gtest_discover_tests</code> sets for an IDE to go to a test's source.
+The program reads DTest's flags, as a <code>main</code> does that passes its
+arguments to <code>d_test_run_modules</code> or the C++ face's
+<code>run_registered</code>, or that <code>D_TEST_MAIN</code> or
+<code>D_TEST_CPP_MAIN</code> writes.</p>
+<pre><code>dtest_discover_tests(my_tests PREFIX &quot;my_tests/&quot;
+                     EXTRA_ARGS --color=never)
+
+ctest -R parse/edges    # the tests of one block
+ctest -L fast           # the tests tagged fast</code></pre>
+<p>It takes <code>EXTRA_ARGS</code> for every run of the program, the
+list's too, <code>WORKING_DIRECTORY</code>, <code>PROPERTIES</code> for
+every test, and <code>DISCOVERY_TIMEOUT</code>, 30 seconds by default.
+A program whose code opens its tests (an imperative suite) runs them,
+quietly, to list them, as <code>--list</code> does.
+Until the program is first built, CTest has one test,
+<code>my_tests_NOT_BUILT</code> (the target's name and
+<code>_NOT_BUILT</code>), which fails.</p>
+<p><strong>The C++ face.</strong> The same flags fill
+<code>DTestOption::shard</code>, <code>shard_by</code>,
+<code>shard_env</code> and <code>list_format</code>, read by
+<code>run_shard</code> and its kin. Its runs and lists share their tests
+out as the C face's do, through <code>test_suite.h</code>'s functions:
+<code>d_test_shard_parse</code>; <code>d_test_shard_begin</code>, which
+readies a run's shard (<code>dj_test_shard</code>);
+<code>d_test_shard_add</code> and <code>d_test_shard_plan</code>, which
+share the tests out by order or time; <code>d_test_shard_takes</code>,
+<code>d_test_shard_describe</code> and <code>d_test_shard_free</code>;
+and <code>d_test_list_json</code>, a test's line of a JSON list.</p>
+<h3 id="1229-typed-tests-and-contracts">12.29 Typed tests and
+contracts</h3>
+<p>A typed test runs one body for each type of a list, in C++. A contract
+is tests written once against an interface, which each of its
+implementations runs as a block of its own, in both faces
+(<code>test_contract.h</code>, which <code>test_suite.h</code>
+includes).</p>
+<pre><code>D_TEST_TYPE_NAME(std::string, &quot;string&quot;);
+
+D_TEST_TYPED(values, zero, &quot;a value made empty compares equal&quot;,
+             int, double, std::string)
+{
+    D_TEST_EXPECT(TypeParam{} == TypeParam());
+
+    return true;
+}</code></pre>
+<p><strong>Typed tests.</strong> <code>D_TEST_TYPED(block, name,
+&quot;what&quot;, types...)</code> (<code>cpp/test_each.hpp</code>, C++11
+and later) registers a test whose body, a <code>bool ()</code> over
+<code>TypeParam</code>, follows it. Each type is a case of its own, as a
+table's are (12.19): <code>zero[int]</code>, <code>zero[double]</code>
+and <code>zero[string]</code>, listed, filtered, timed and reported
+alone, and <code>--each=loop</code> runs them in one test. A spec row
+takes one that <code>D_TEST_TYPED_DEFINE(name, types...)</code> makes,
+its body following it too: in C by <code>D_TEST_CASE_TYPED(name,
+&quot;what&quot;)</code>, and in a C++ <code>DTestSpec</code> by the test
+<code>d_test_each_type_run</code> with <code>&amp;name_types</code> as its
+<code>each</code>. Underneath, a list of types is a table of
+<code>dj_test_type_case</code>s, each a type's name and its run
+(<code>test_each.h</code>), named by <code>d_test_each_type_name</code>
+and run by <code>d_test_each_type_run</code>.</p>
+<p><strong>A type's name.</strong> <code>DTestTypeName&lt;T&gt;::name()</code>
+names a case: by default the type as the compiler names it, its
+<code>typeid</code> demangled where the C++ library can, its
+cv-qualifiers and references kept (<code>long const&amp;</code>). A
+filter's patterns have commas between them, so a comma in a name is
+written <code>;</code>, with no space after it:
+<code>pairs[std::pair&lt;int;long&gt;]</code>. Compilers name types
+differently, so a suite that several build names its own types:
+<code>D_TEST_TYPE_NAME(type, &quot;name&quot;)</code>, at file scope
+outside any namespace, specializes <code>DTestTypeName</code>. A build
+without <code>typeid</code> names each case by its index,
+<code>zero[0]</code>, and a run asks for indices everywhere with
+<code>--no-type-names</code>, so a state file or a CI's history keeps one
+name across compilers: the option <code>type_names</code>, the djin's
+<code>type_names</code> and <code>D_CFG_TEST_TYPE_NAMES 0</code>, and in
+the C++ face <code>DTestOption::type_names</code>, read by
+<code>run_type_names</code>. <code>--type-names</code> asks for names
+again.</p>
+<pre><code>struct stack_ops { void* (*make)(void); void (*push)(void*, int);
+                   int (*pop)(void*); void (*free)(void*); };
+
+static bool
+stack_push_pop(void)
+{
+    const struct stack_ops* const ops =
+        D_TEST_CONTRACT_TABLE(struct stack_ops);
+    void* const                   s   = ops-&gt;make();
+
+    ops-&gt;push(s, 7);
+    D_TEST_EXPECT(ops-&gt;pop(s) == 7);
+    ops-&gt;free(s);
+
+    return true;
+}
+
+static const struct dj_test_case_spec stack[] =
+{
+    D_TEST_CASE(stack_push_pop, &quot;a value pushed is the one popped&quot;)
+};
+
+D_TEST_CONTRACT_RUN(stack, array, &quot;an array's stack&quot;, &amp;array_ops,
+                    NULL);
+D_TEST_CONTRACT_RUN(stack, list, &quot;a list's stack&quot;, &amp;list_ops, NULL);</code></pre>
+<p><strong>Contracts.</strong> A contract's tests are spec rows in an
+array, written once. Each test reaches the implementation it runs for
+through <code>D_TEST_CONTRACT_TABLE(type)</code>, the implementation's
+table of functions as a <code>type const*</code>
+(<code>d_test_contract_table()</code>);
+<code>d_test_contract_context()</code>, the context it was given; and
+<code>d_test_contract_name()</code>. Each implementation's instance is a
+block of its own, <code>contract[implementation]</code>, so
+<code>stack[array]/stack_push_pop</code> and
+<code>stack[list]/stack_push_pop</code> are listed, timed and reported
+apart, a failure names the implementation it failed for, and
+<code>--filter=stack[list]</code> runs one implementation's.
+<code>D_TEST_CONTRACT_RUN(contract, impl, &quot;what&quot;, table,
+context)</code> makes an instance and registers it in the file's module,
+as <code>D_TEST</code> registers a test (12.13).
+<code>D_TEST_CONTRACT_IMPL</code>, with the same arguments, makes one for
+<code>D_TEST_CONTRACT_BLOCK(contract, impl)</code> to put in a module's
+array of blocks, and <code>D_TEST_CONTRACT_IMPL_HOOKS</code> gives it a
+setup and a teardown of its own, after the context. The table and the
+context are constant addresses, or <code>NULL</code>. With
+<code>D_CFG_TEST_ENABLED 0</code>, <code>D_TEST_CONTRACT_RUN</code> makes
+and registers nothing.</p>
+<p><strong>The current implementation.</strong> While an instance's block
+runs, its implementation is the current one: the block's setup makes it
+so, then runs the instance's own setup, and the block's teardown runs the
+instance's teardown, then makes none current. A setup that fails leaves
+none current, and the block's tests do not run, as any block's failed
+setup does (12.24). Each thread has its own current implementation; a
+run's worker threads each run a block's setup before the first test they
+take from it (12.26), so each has the instance current.
+<code>d_test_contract_current()</code> is the instance, a <code>struct
+dj_test_contract_instance</code>, or <code>NULL</code> outside a
+contract's block; <code>d_test_contract_enter</code> and
+<code>d_test_contract_leave</code> are the hooks, for a block made by
+hand. An instance's block is the one registered block with hooks of its
+own, and a registration (<code>dj_test_registration</code>) names its
+instance in its last member, <code>contract</code>.</p>
+<p><strong>The C++ face.</strong> A contract may be a class template over
+the implementation, whose static rows, <code>tests</code>, are its tests:
+each instance is the template for one type, so its tests need no table.
+<code>D_TEST_CONTRACT_TYPE(contract, type, impl, &quot;what&quot;)</code>
+registers one, in C++11 and later; the type is one token or a name with
+no comma, and a type alias names any other.</p>
+<pre><code>template&lt;typename Stack&gt;
+struct stack_contract
+{
+    static bool push_pop()
+    {
+        Stack s;
+
+        s.push(7);
+        D_TEST_EXPECT(s.pop() == 7);
+
+        return true;
+    }
+
+    static constexpr dj_test_case_spec tests[] =
+    {
+        D_TEST_CASE(push_pop, &quot;a value pushed is the one popped&quot;)
+    };
+};
+
+D_TEST_CONTRACT_TYPE(stack_contract, array_stack, array,
+                     &quot;an array's stack&quot;);</code></pre>
+<p>Before C++17 the template defines <code>tests</code> outside the class
+as well: <code>template&lt;typename Stack&gt; constexpr
+dj_test_case_spec stack_contract&lt;Stack&gt;::tests[];</code>. The C++
+face runs registered instances as blocks too
+(<code>run_registered</code>), and <code>contract_block(instance)</code>
+makes an instance's <code>DBlockSpec</code> for a
+<code>DModuleSpec</code>'s blocks, its setup and teardown the instance's:
+<code>contract_block(D_TEST_CONTRACT_INSTANCE(stack, array))</code>, where
+<code>D_TEST_CONTRACT_INSTANCE(contract, impl)</code> names the instance
+that <code>D_TEST_CONTRACT_IMPL</code>, <code>_RUN</code> or
+<code>_TYPE</code> made.</p>
+<h3 id="1230-a-tests-clock">12.30 A test's clock</h3>
+<p>A test's clock is a time the test holds, which the code's
+clocks read and its sleeps move, so a test of a timeout takes no time and
+reads the same times in every run (<code>test_clock.h</code>, which
+<code>test_suite.h</code> includes).</p>
+<pre><code>D_TEST(cache, expires, &quot;an entry expires after its lifetime&quot;)
+{
+    D_TEST_REQUIRE(d_test_clock_begin());
+    cache_put(c, &quot;k&quot;, 1, 30000);         // a 30 second lifetime
+    d_test_clock_advance_ms(29999);
+    D_TEST_EXPECT(cache_get(c, &quot;k&quot;) != NULL);
+    d_test_clock_advance_ms(1);
+    D_TEST_EXPECT(cache_get(c, &quot;k&quot;) == NULL);
+
+    return true;
+}</code></pre>
+<p><strong>On and off.</strong> <code>d_test_clock_begin</code> turns the
+test's clock on, or the tag <code>clock</code> starts the test with
+it on, before its <code>before_each</code>; the clock is off again when
+the test ends, after its <code>after_each</code>, and between a retried
+test's attempts. It starts frozen at the moment it is turned on: the
+monotonic clocks at the platform's reading, the calendar at the
+platform's date. <code>d_test_clock_on</code> says whether the
+calling thread reads one; <code>d_test_clock_end</code> turns it off
+early.</p>
+<p><strong>Moving it.</strong> It moves when the test moves it,
+<code>d_test_clock_advance_ns</code> and <code>_ms</code>, forward only,
+the calendar with it, and <code>d_test_clock_set_wall_ns</code>, the
+calendar alone, back too; and when the code sleeps:
+<code>d_nanosleep</code>, <code>d_usleep</code> and
+<code>d_sleep_ms</code> return at once, the clock moved by their length,
+which <code>d_test_clock_sleeps</code> and
+<code>d_test_clock_slept_ns</code> count. Code that polls a clock without
+sleeping sees no time pass under a frozen clock, and spins until its time
+limit, so a clock may also move by itself: by a step at each reading
+(<code>--clock-step=US</code>, the option <code>clock_step_us</code>,
+<code>D_CFG_TEST_CLOCK_STEP_US</code>; <code>d_test_clock_step_us</code>
+for one test), or at a rate of real time (<code>--clock-rate=R</code>, R
+a multiple with at most three places, the option <code>clock_rate</code>
+in thousandths, <code>D_CFG_TEST_CLOCK_RATE</code>;
+<code>d_test_clock_rate</code>). <code>d_test_clock_now_ns</code> reads it
+without stepping it, and <code>d_test_clock_readings</code> counts the
+code's readings.</p>
+<p><strong>Whose clock.</strong> The clock is the thread's
+(<code>D_TEST_CLOCK_THREAD</code>, the default), so tests side by side in
+threads keep apart, and a thread the test starts reads the
+platform's. For code that starts threads of its own, it may be the
+whole process's (<code>D_TEST_CLOCK_PROCESS</code>), by
+<code>--clock-scope=process</code> (the option <code>clock_scope</code>,
+<code>D_CFG_TEST_CLOCK_SCOPE</code>), the tag <code>clock:process</code>
+or <code>d_test_clock_begin_in</code>. A test with the process's
+clock runs alone under jobs: beside others in threads it fails, as a test
+that changes anything else of the process's does (12.26). Where
+DTest is built with worker threads, the process's clock is moved
+and read under a lock; elsewhere, two of the code's threads that
+sleep at the same moment may lose one sleep's move.</p>
+<p><strong>What reaches it.</strong> djinterp's clocks read it through
+dtime's time source (<code>dtime.h</code>, section 10):
+<code>d_clock_gettime</code>, <code>d_timespec_get</code> and the
+<code>d_monotonic_time_</code> functions, and through them
+<code>d_clock_ns</code> and every timer; the CPU-time clocks stay the
+platform's. A program may set a source of its own:
+<code>d_time_source_set</code> for the calling thread,
+<code>d_time_source_set_process</code> for every thread without one, each
+a <code>struct dj_time_source</code> of a <code>gettime</code> and a
+<code>sleep</code>, either of which may hand a call on to the platform
+with <code>D_TIME_SOURCE_PASS</code>; <code>d_clock_gettime_platform</code>,
+<code>d_timespec_get_platform</code> and <code>d_nanosleep_platform</code>
+go past any, and <code>D_CFG_TIME_SOURCE 0</code> builds the sources out.
+DTest's own limits, timings, deadlines and waits read and sleep the
+platform's clock, past any test's:
+<code>d_test_clock_real_ns</code>, <code>d_test_clock_real_wall_ns</code>
+and <code>d_test_clock_real_sleep_ms</code>, which a test may call too.
+Waits whose limit the platform keeps, such as a condition variable's
+timed wait, <code>poll</code> and <code>select</code>, are not
+reached.</p>
+<p><strong>The C library's calls.</strong> Code that calls the C
+library directly is reached where its program's link wraps the
+calls, on an ELF system, with GNU ld or lld:</p>
+<pre><code>dtest_wrap_libc(my_tests TIME)</code></pre>
+<p><code>dtest_wrap_libc</code>, in
+<code>build/cmake/djinterp/dtest_wrap.cmake</code>, which
+<code>test.cmake</code> includes, links <code>djinterp_c_test_wrap</code>
+(<code>test_wrap.c</code>) and wraps <code>clock_gettime</code>,
+<code>gettimeofday</code>, <code>time</code>, <code>timespec_get</code>,
+<code>nanosleep</code>, <code>clock_nanosleep</code>, <code>usleep</code>
+and <code>sleep</code>, each of which then asks the time source first, and
+defines <code>D_TEST_WRAPPED_TIME 1</code> for the program's sources,
+which <code>test_wrap.h</code> makes 0 where the program is not wrapped;
+elsewhere it says so and leaves the program as it is. A wrap reaches the
+calls the program's own objects and static libraries make; the C
+library's calls inside itself, and a shared library's, stay
+the platform's, as do C++'s <code>std::chrono</code>
+clocks.</p>
+<p><strong>The C++ face.</strong> Tags and flags work as in C:
+<code>DTestOption::clock_step</code>, <code>clock_rate</code> and
+<code>clock_scope</code>, read by <code>run_clock_step</code> and its
+kin, make each test's clock. <code>d_test_clock_configure</code>
+sets how a thread's tests make their clocks where no C suite runs to
+say, as the face's runs and worker threads do, and
+<code>d_test_clock_settings</code> reads what the next clock is made
+with (<code>struct dj_test_clock_settings</code>).</p>
+<h3 id="1231-a-tests-faults">12.31 A test's faults</h3>
+<p>A test's faults are failures the test arms in djinterp's I/O, so the
+code's error paths run on cue: a refused open, a full disk, a short
+read or write, a rename that fails, in every run and on every platform
+(<code>test_fault.h</code>, which <code>test_suite.h</code>
+includes).</p>
+<pre><code>D_TEST(save, full_disk, &quot;a save that runs out of room keeps the old&quot;)
+{
+    D_TEST_REQUIRE(d_test_fault_every(D_IO_OP_WRITE,
+                                      &quot;*settings.cfg&quot;,
+                                      ENOSPC) &gt;= 0);
+    D_TEST_EXPECT(!settings_save(path, &amp;settings));
+    D_TEST_EXPECT(settings_load(path, &amp;loaded));
+
+    return true;
+}</code></pre>
+<p><strong>Arming.</strong> A fault names an operation
+(<code>D_IO_OP_OPEN</code>, <code>_CLOSE</code>, <code>_READ</code>,
+<code>_WRITE</code>, <code>_SEEK</code>, <code>_SYNC</code>,
+<code>_STAT</code>, <code>_RENAME</code>, <code>_REMOVE</code>,
+<code>_MKDIR</code>, <code>_RMDIR</code>, <code>_LINK</code>,
+<code>_LOCK</code>, <code>_TRUNCATE</code>, <code>_CHMOD</code>,
+<code>_COPY</code>, <code>_TEMP</code>, <code>_DUP</code>,
+<code>_CHDIR</code>, <code>_SPACE</code> and <code>_PIPE</code>, in
+<code>dio.h</code>), the paths it matches, a glob with <code>*</code> and
+<code>?</code> over the whole path or <code>NULL</code> for every file,
+and which of the matching calls it fails: the Nth alone
+(<code>d_test_fault</code>), from the Nth on
+(<code>d_test_fault_from</code>), every one
+(<code>d_test_fault_every</code>), or a stretch, a first call and a count
+(<code>d_test_fault_arm</code> with a <code>struct dj_test_fault</code>).
+It fails a call with its errno, and the call does nothing; an errno of 0
+counts the calls and fails none. <code>d_test_fault_short</code> makes the
+Nth read or write short: the call moves no more bytes than it allows, and
+returns what it moved; a call that must move everything,
+<code>d_file_write_all</code> and its kin, fails at its fault point
+instead, with ENOSPC for a write and EIO for a read. A test may arm
+<code>D_CFG_TEST_FAULT_MAX</code> faults (16); an arm past that, or of a
+fault it cannot keep, is refused with -1.</p>
+<p><strong>Matching files.</strong> A call that names a path matches by
+it; a rename, a copy or a link by either of its paths. A call on a
+descriptor, a stream or a directory matches by the path it was opened
+with, where it was opened after the test armed its first fault: from
+then on the files the code opens are followed, a stream with its
+descriptor. A descriptor duplicated, or opened before, matches only a
+fault on every file.</p>
+<p><strong>What a call does.</strong> A close still closes, and the
+descriptor or stream is gone, as it is when a close fails; a reopen that
+fails leaves its stream closed. A call that does its work through other
+calls asks once, at its head, for each operation it makes:
+<code>d_file_write_all</code> asks an open, a write, a sync where the
+build syncs and a rename where it replaces, and the calls it makes for
+them are not asked again; <code>d_file_read_all</code> asks the open,
+read and close it makes. The failure sets errno whatever the build
+reports through, and raises the notice the platform's own would.</p>
+<p><strong>Counting and the report.</strong> <code>d_test_fault_calls</code>
+counts the calls a fault matched, <code>d_test_fault_fired</code> those it
+failed or made short, and <code>d_test_faults_fired</code> all of the
+test's; <code>d_test_fault_disarm</code> and
+<code>d_test_faults_disarm</code> stop faults matching, their counts
+kept. As the test's body ends, before its <code>after_each</code>, its
+runner ends its faults: a note for each one armed, what it was and how
+many it fired of the calls it matched (<code>fault: write
+&quot;*settings.cfg&quot;, every call: No space left on device (errno 28);
+fired 1 of the 1 calls it matched</code>), then every one disarmed and
+the fault hook taken away, so the <code>after_each</code>, the fixtures'
+ends and the scope's cleanup meet none. Between a retried test's attempts
+the same happens. <code>d_test_faults_close</code> does it for a runner of
+another's, a line at a time.</p>
+<p><strong>Whose faults.</strong> They are the thread's
+(<code>D_TEST_FAULT_THREAD</code>, the default), so tests side by side in
+threads keep apart, and a thread the test starts meets none. For code
+that does its I/O in threads of its own, they may be the whole process's
+(<code>D_TEST_FAULT_PROCESS</code>), by the tag
+<code>faults:process</code> or <code>d_test_faults_scope</code> before the
+first fault. Such a test runs alone under jobs: beside others in threads
+it fails, as a test that changes anything else of the process's does
+(12.26). DTest's own I/O goes past every test's faults: its report, its
+text, file and snapshot checks, captured output, its temporary
+directories and its working directory change, and its watchdog;
+<code>d_test_faults_bypass</code> takes a thread's own past them too.</p>
+<p><strong>What reaches them.</strong> Every operation of
+<code>c/filesys</code> that reaches the platform asks dio's fault hook
+(<code>dio.h</code>, section 5), and so do dio's stream calls,
+<code>d_fgets</code>, <code>d_fputs</code>, <code>d_fscanf</code>,
+<code>d_fscanf_s</code> and <code>d_gets_s</code>. A program may set a
+hook of its own: <code>d_io_fault_set</code> for the calling thread,
+<code>d_io_fault_set_process</code> for every thread without one, each a
+<code>struct dj_io_fault_hook</code> whose <code>ask</code> decides each
+call (a <code>struct dj_io_fault_call</code>: its operation, its paths,
+its descriptor or stream, a read's or a write's count) and whose
+<code>opened</code> and <code>closed</code> follow the files the calls
+open. <code>d_io_fault_quiet</code> quiets the points while a call does
+what it asked about at its head, and <code>D_CFG_TEST_FAULTS 0</code>
+builds the points out, when every arm here is refused and
+<code>d_test_faults_available</code> says so.</p>
+<p><strong>The C library's calls.</strong> Code that calls the C
+library directly is reached where its program's link wraps the
+calls, as for a test's clock (12.30):</p>
+<pre><code>dtest_wrap_libc(my_tests FILES)</code></pre>
+<p>With <code>FILES</code>, or with neither <code>TIME</code> nor
+<code>FILES</code>, <code>dtest_wrap_libc</code> wraps the opens, closes,
+reads, writes, seeks, syncs and truncates of descriptors and streams and
+the calls on paths (<code>open</code>, <code>openat</code>,
+<code>creat</code>, <code>close</code>, <code>read</code>,
+<code>pread</code>, <code>write</code>, <code>pwrite</code>,
+<code>lseek</code>, <code>fsync</code>, <code>fdatasync</code>,
+<code>ftruncate</code>, <code>truncate</code>, <code>dup</code>,
+<code>dup2</code>, <code>rename</code>, <code>renameat</code>,
+<code>unlink</code>, <code>unlinkat</code>, <code>remove</code>,
+<code>mkdir</code>, <code>rmdir</code>, <code>fopen</code>,
+<code>fdopen</code>, <code>fclose</code>, <code>fread</code>,
+<code>fwrite</code>, <code>fflush</code>, <code>fseek</code>,
+<code>fseeko</code>, <code>fgets</code> and <code>fputs</code>, with
+glibc's <code>*64</code> forms and its fortified reads), each of which
+then asks the fault hook (<code>test_wrap_files.c</code>), and defines
+<code>D_TEST_WRAPPED_FILES 1</code> for the program's sources, which
+<code>test_wrap.h</code> makes 0 where the program is not wrapped. A call
+through <code>c/filesys</code> is asked once, at filesys's own point: the
+C library calls it makes are not asked again. The formatted calls
+(<code>fprintf</code> and its kin) and C++'s streams are not reached;
+their failures come through <code>fflush</code> and
+<code>fclose</code>.</p>
+<p><strong>The C++ face.</strong> The functions are the C face's, and
+the tag works as in C; the face's runner ends a test's faults as its body
+ends, its notes in the test's report.</p>
+<h3 id="1232-a-tests-child">12.32 A test's child</h3>
+<p>A test's child is the process an ending check runs its expression in
+(12.9), and the isolate mode its test (12.8): a fork of the run where
+the system has fork, or the program run again for the test
+(<code>test_child.h</code>, which <code>test_suite.h</code> includes).
+Windows has no fork, so its child is always the program run again;
+elsewhere fork is the default, and <code>--child=exec</code> (the option
+<code>child</code>, <code>D_CFG_TEST_CHILD</code> 1) runs the program
+again there too, a child with none of the run's threads or state. The
+same choice makes <code>--jobs</code>' worker processes (12.26).</p>
+<p><strong>The program run again.</strong> It is the same program with
+the same arguments, which a runner keeps
+(<code>d_test_run_modules</code>, <code>run_argv</code>, or
+<code>d_test_child_args</code> for a runner of another's). A variable
+tells it what it is for: the path of the test the run began with,
+<code>module/block/test</code>, and which of its children it is for:
+the ending checks and isolated tests under that test, counted in the
+order the test reaches them, inner suites' and nested tests' among
+them. It runs that test alone, quietly, with no report, file or list of
+its own, as one job with no retries, watch or limit; passes the events
+before its own by as the parent had them, each ending check giving the
+verdict and the output the parent's had and each isolated test its
+results, or running here where the parent's child ran it, so the test
+goes on as it did there; and runs its own: an ending check's
+expression, telling the parent on a pipe how it went, its output in the
+parent's files; or an isolated test, sending what it recorded on the
+pipe, as a fork's child does, its output where the run writes. A test
+must take the same way there, its code before the event running again:
+one whose way depends on the time, on chance or on being run again
+(<code>d_test_child_again</code>) may not reach the check, which then
+fails: <code>the program run again did not reach this check: its test
+went another way there</code>. A test of an imperative suite has no path
+to be found by: its ending checks are not checked (12.9), and its
+isolated tests run in place.</p>
+<p><strong>Its directories.</strong> The program run again takes the
+run's directory and the numbers of the scopes open as its test began (a
+test's scope, 12.9), so the test's directory, and each its scopes make
+after, is the one the parent's has: what the child writes in its
+test's directory, or an outer test's, the parent finds there, as a
+fork's child's; and the directory of an isolated test that crashed is
+removed, or kept, by the parent, by its name, as a fork's is. It
+removes only the directories it made itself, never the run's, and
+leaves the parent's alone however it ends.</p>
+<p><strong>On Windows.</strong> DTest starts the child itself
+(<code>CreateProcessW</code> on the program's own file, its handles
+passed alone), in a job object, so the test's own children end with it,
+an isolated test's past its limit too, and with no error dialog to wait
+on. A crash ends it with its structured
+exception's code, which the check names as POSIX's signal is named
+(<code>d_test_exception_name</code>): <code>D_TEST_EXPECT_SIGNAL</code>'s
+signals match their exceptions
+(<code>d_test_exception_signal</code>): <code>SIGSEGV</code> an access
+violation, a stack overflow, an in-page error or an array bound
+exceeded; <code>SIGFPE</code> an integer divide by zero or overflow and
+the floating-point exceptions; <code>SIGILL</code> an illegal or a
+privileged instruction; <code>SIGABRT</code> <code>abort</code>, which
+the child tells the parent of, a fast fail, a corrupted heap, an invalid
+parameter or an unhandled C++ exception, and an exit with 3, abort's
+code, where the child could not tell; and <code>SIGINT</code> Ctrl+C.
+<code>D_TEST_EXPECT_EXCEPTION_CODE(code, expr)</code>, with its
+<code>REQUIRE</code> and <code>CHECK</code> forms, checks the code
+itself, or any for <code>D_TEST_ENDS_ANY</code>; off Windows no child
+ends so, and the check fails, saying how it did end.</p>
+<pre><code>D_TEST(driver, bad_pointer, &quot;a bad pointer is an access violation&quot;)
+{
+    D_TEST_EXPECT_SIGNAL(SIGSEGV, driver_poke(NULL));
+    D_TEST_EXPECT_EXCEPTION_CODE(0xC0000005ul, driver_poke(NULL));
+
+    return true;
+}</code></pre>
+<p><strong>Leaks on Windows.</strong> With MSVC's debug C runtime, the
+leak check judges each test by its debug heap (12.9,
+<code>D_TEST_LEAK_CRT</code>); what DTest itself takes there, its
+records and the C++ face's, is the heap's ignore blocks, which the check
+passes by.</p>
+<p><strong>The C++ face.</strong> The option is <code>child</code>, read
+by <code>run_child</code>; the face's runner keeps the arguments, finds
+the test by its path, and runs a child's run as the C face's does, with
+no document, route or report of its own; its isolated tests take their
+turns through <code>d_test_child_isolate_turn</code> and its kin, which
+a runner of another's uses too.</p>
+<h3 id="1233-mocks">12.33 Mocks</h3>
+<p>A mock is a fake (12.23) told beforehand which calls to expect
+(<code>test_mock.h</code>, which <code>test_suite.h</code> includes).
+A test makes an expectation of a fake's calls: what each argument must
+be, how many calls it takes, where it stands in an order beside others,
+and what each call does. The code under test calls the fake as before,
+and the fake asks the test's expectations first: a call that meets one
+is answered as it says; a call that meets none of its fake's fails the
+test there; and as the test's function returns, each expectation that
+took fewer calls than it wants fails the test, at the line it was
+made. The C++ face's mocks are classes (12.35).</p>
+<pre><code>D_TEST_FAKE_VALUE(int, uart_send, const char*, size_t)
+D_TEST_FAKE_VOID(led_set, int)
+
+D_TEST(report, ready, &quot;a ready report sends its line, then lights&quot;)
+{
+    struct dj_test_mock_sequence* const order = D_TEST_MOCK_SEQUENCE();
+    struct dj_test_mock_expect* const   sent  = D_TEST_MOCK_EXPECT(uart_send);
+    struct dj_test_mock_expect* const   lit   = D_TEST_MOCK_EXPECT(led_set);
+
+    D_TEST_MOCK_ARG_STR(sent, 0, &quot;ready&quot;);
+    D_TEST_MOCK_ARG_SIZE(sent, 1, D_TEST_OP_EQ, 5u);
+    D_TEST_MOCK_RETURNS(sent, int, 0);
+    D_TEST_MOCK_ARG_INT(lit, 0, D_TEST_OP_GT, 0);
+    D_TEST_MOCK_IN(sent, order);
+    D_TEST_MOCK_IN(lit, order);
+    D_TEST_REQUIRE(report_ready() == 0);
+
+    return true;
+}</code></pre>
+<p><strong>Arguments.</strong> <code>D_TEST_MOCK_EXPECT(name)</code>
+makes an expectation of the fake <code>name</code>'s calls, each of
+whose arguments meets any value until the test sets its matcher, by the
+argument's index from 0. <code>D_TEST_MOCK_ARG_INT</code>,
+<code>_UINT</code>, <code>_SIZE</code>, <code>_PTR</code>,
+<code>_BOOL</code> and <code>_DBL(e, i, op, value)</code> compare the
+argument as that kind of value, by an operator of 12.14
+(<code>D_TEST_OP_*</code>); <code>_NULL</code> and
+<code>_NOT_NULL</code> check a pointer; <code>_STR(e, i, value)</code>
+a string's equality and <code>_STR_IS(e, i, how, pattern)</code> its
+pattern (<code>D_TEST_STR_*</code>, 12.21);
+<code>_NEAR(e, i, value, tolerance)</code> a double within an absolute
+tolerance (<code>d_test_mock_arg_near</code> takes the other
+<code>D_TEST_NEAR_*</code>); <code>_BYTES(e, i, bytes, size)</code> the
+argument's own bytes, a structure passed by value, and
+<code>_MEM</code> the bytes a pointer points to;
+<code>_THAT(e, i, function, context)</code> the test's own function
+(<code>fn_test_mock_arg</code>), given where the argument is and its
+size; and <code>_ANY</code> any value again. An argument is read as its
+matcher's kind by its size, an integer of 1, 2, 4 or 8 bytes, a float
+or a double: one of another size meets no such matcher.</p>
+<p><strong>Counts and answers.</strong> An expectation takes exactly one
+call unless told: <code>D_TEST_MOCK_TIMES(e, n)</code>,
+<code>_AT_LEAST</code>, <code>_AT_MOST</code>, <code>_BETWEEN(e, least,
+most)</code> and <code>_ANY_TIMES</code>. Of the expectations a call
+meets, the last made answers it, so a test can make a broad one first
+and narrower ones after; a call past an expectation's most fails the
+test. <code>D_TEST_MOCK_RETURNS(e, type, value)</code> gives a result,
+and given more than one the calls return them in turn, the last again
+past them, an expectation not told its count taking as many calls as it
+has results; <code>D_TEST_MOCK_SETS(e, i, type, value)</code> sets what
+an argument, a pointer, points to; and
+<code>D_TEST_MOCK_DOES(e, function)</code> calls a function of the
+fake's own type with the call's arguments, a value fake returning what
+it returns. A call an expectation gives no result answers as the fake
+always has (12.23), and every call goes in the fake's record, met or
+not.</p>
+<p><strong>Sequences.</strong> <code>D_TEST_MOCK_SEQUENCE()</code> makes
+an order, and <code>D_TEST_MOCK_IN(e, sequence)</code> puts an
+expectation next in it: a call that meets one before those ahead of it
+took their least fails the test, and once a later one has met a call,
+the earlier ones meet no more. An expectation may be in several
+sequences, and those in none keep no order.</p>
+<p><strong>Mocks and uninteresting calls.</strong> A mock is one or
+more fakes taken as one interface: <code>D_TEST_MOCK(name)</code> makes
+one of a fake, <code>D_TEST_MOCK_ADD(mock, name)</code> adds another,
+and an expectation of a fake in no mock makes a mock of that fake
+alone. A call to one of a mock's fakes with no expectation at all is
+uninteresting: noted on the test by default, eight notes a mock at
+most; allowed quietly; or failing the test; as the mock chooses
+(<code>D_TEST_MOCK_NAGGY</code>, <code>_NICE</code>,
+<code>_STRICT</code>), else as the run does
+(<code>--mock-calls=note|allow|fail</code>, the option
+<code>mock_calls</code>, <code>D_CFG_TEST_MOCK_CALLS</code> 0, 1 or 2).
+A fake in no mock answers as a fake always has.</p>
+<p><strong>What a failure says.</strong> A fake does not know where it
+was called from, so a failure stands at the line of the expectation, or
+the mock, it is about, and names the call by its arguments and each
+expectation by its matchers, as written:</p>
+<pre><code>FAIL report_tests.c:41: uart_send(&quot;quit&quot;, 4) was not expected - its expectations: uart_send(arg0 == &quot;ready&quot;, arg1 == 5u) at line 41, 0 calls
+FAIL report_tests.c:41: uart_send(arg0 == &quot;ready&quot;, arg1 == 5u) was called less often than expected - 0 calls of its 1</code></pre>
+<p><strong>Each test's own.</strong> Both faces' runners open a frame
+of mocks as a test's function begins and close it as the function
+returns, so a test sees only its own: a suite run inside a test sees
+none of the outer test's, which come back when it ends. A test of an
+imperative suite (12.3) has no function of its own to frame, and checks
+its expectations with <code>D_TEST_MOCK_VERIFY()</code>, which fails
+those short of their least and lets the frame's mocks go, returning how
+many failed; a spec test may call it too, to check before it goes on.
+Mocks are the program's, as fakes are: a test that makes one beside
+other tests in worker threads fails (12.26), and the code under test's
+own threads meet them as the test does.</p>
+<h3 id="1234-fakes-of-a-header">12.34 Fakes of a header</h3>
+<p><code>scripts/dtest/dtest_fakes.py</code> writes the fakes (12.23) of
+the functions a C header declares, and CMake's
+<code>dtest_fakes</code> (<code>dtest_fakes.cmake</code>) runs it as a
+test program builds: <code>NAME_fakes.h</code>, which the program's
+sources include, declares each fake and its record,
+<code>name_fake</code>, and <code>NAME_fakes.c</code>, compiled into the
+program, defines them. A test sets their results, reads their records
+and makes mocks of them (12.33), as of fakes written by hand.</p>
+<pre><code>djinterp_add_test_executable(report_tests
+    SOURCES report_tests.c report.c uart.c
+    LIBRARIES djinterp_c_test_main)
+dtest_fakes(report_tests HEADER uart.h REPLACES uart.c)</code></pre>
+<p><strong>What is faked.</strong> The header is read through the C
+compiler's preprocessor, with the program's include directories and
+definitions, and only its own declarations are taken: a function's
+result's type and each parameter's, its name dropped and the
+qualifiers at its top too. A parameter of a function pointer's type is
+given a typedef first, <code>name_fake_argN_t</code>, as the fakes'
+macros take a type whole; an array parameter is its pointer. Left out,
+and said so in the written header and as it builds: a variadic
+function, one of more than ten parameters, one that does not return,
+one the header defines (static or inline), one of a calling convention
+not the default, one that returns a function pointer, and one whose
+declaration it reads no type of. <code>FUNCTIONS</code> names the ones
+to fake, any of these failing the build, and <code>EXCEPT</code> leaves
+some out; <code>NAME</code> is the files' stem, the header's by
+default, and <code>INCLUDE</code> how they include the header, by its
+path by default.</p>
+<p><strong>In place of the unit.</strong> By default the fakes are the
+functions themselves, for a program that leaves out the unit defining
+them: <code>REPLACES</code> takes its sources out of the target. This
+works on every system.</p>
+<p><strong>In front of it.</strong> With <code>WRAP</code> the fakes are
+the link's wrappers, for a program that needs the unit's other
+functions: the unit stays linked, the link wraps each faked name (GNU
+ld's and lld's <code>--wrap</code>, from <code>NAME_fakes.wrap</code>),
+the calls the program's other units make reach the fakes, and
+<code>D_TEST_FAKE_REAL(name)</code> is the real function, to call or to
+set as a fake's <code>custom_fake</code>, so the fake records each call
+and the real function answers it. Only on an ELF system:
+elsewhere the helper says so, compiles the fakes in and wraps nothing,
+and <code>D_TEST_WRAPPED_FAKES</code> (<code>test_wrap.h</code>), 1 where
+the link wraps them, is 0, for the tests that need the wrap to skip. A
+wrap reaches calls between units: the unit's calls among its own
+functions stay its own. <code>test_fake.h</code>'s
+<code>D_TEST_FAKE_VOID_WRAP</code> and <code>_VALUE_WRAP</code>, with
+their <code>_WRAP_DEFINE</code> forms, are the same wrappers by
+hand.</p>
+<p><strong>By hand.</strong> <code>python3 scripts/dtest/dtest_fakes.py
+[options] HEADER</code> writes the files where <code>--out-dir</code>
+says: <code>--function</code>, <code>--except</code>,
+<code>--wrap</code>, <code>--name</code> and <code>--include</code> as
+above; <code>--cc</code> and <code>--cc-style=gnu|msvc</code> for the
+preprocessor, with <code>-I</code>, <code>-D</code>, <code>-U</code> and
+<code>--cflag</code>; <code>--also=HEADER</code> takes another header's
+declarations too; <code>--no-preprocess</code> reads the header as it is
+written, <code>--ignore=WORD</code> dropping a macro that would have
+expanded to nothing; and <code>--list</code> names the functions it
+would fake and writes nothing.</p>
+<h3 id="1235-mock-classes">12.35 Mock classes</h3>
+<p>The C++ face's mocks are classes (<code>cpp/test_mock.hpp</code>,
+C++11 and later): a class derived from an interface, each of whose
+virtual methods <code>D_TEST_MOCK_METHOD</code> writes, so that a call of
+it is checked against the expectations a test set and answered by them,
+as 12.33's mocks of C functions are.</p>
+<pre><code>class MockTurtle : public Turtle
+{
+public:
+    D_TEST_MOCK_METHOD(int, forward, (int), (override));
+    D_TEST_MOCK_METHOD(void, turn, (double), (override));
+    D_TEST_MOCK_METHOD(std::string, name, (), (const, override));
+};
+
+static bool
+tests_square_walks_four_sides()
+{
+    MockTurtle turtle;
+
+    D_TEST_EXPECT_CALL(turtle, forward(10)).times(4).returns(10);
+    D_TEST_EXPECT_CALL(turtle, turn(near_abs(90.0, 1e-9))).times(4);
+    D_TEST_EXPECT(draw_square(turtle, 10));
+
+    return true;
+}</code></pre>
+<p><strong>Methods.</strong> <code>D_TEST_MOCK_METHOD(type, name,
+(types...), (specs...))</code> writes the method, of up to ten
+parameters, its specs as they follow its parameters
+(<code>const</code>, <code>override</code>, <code>noexcept</code>,
+<code>final</code>), and they may be left out with their parentheses. An
+overload is written as any method is. A type with a comma in it is given
+an alias first, and a method's mock is not copied, so neither is the
+class.</p>
+<p><strong>Expectations.</strong> <code>D_TEST_EXPECT_CALL(mock,
+name(matchers...))</code> makes one, a matcher for each argument: one of
+12.21's, <code>anything()</code>, <code>that(predicate,
+text)</code>, or a value, which an equal argument meets (a C
+string's by its text). An overload's expectation names its matchers'
+types where a value would fit either, as
+<code>DTestMockArg&lt;int&gt;(1)</code>. Its calls set it, each returning
+it: <code>times</code>, <code>at_least</code>, <code>at_most</code>,
+<code>between</code> and <code>any_times</code> its count, exactly one
+call unless told; <code>returns</code> a result each call in turn, the
+last again past them, taking as many calls as it has results unless
+told, and for a method that returns a reference, what it refers to;
+<code>does</code> a function of the method's own kind, its result the
+call's; <code>throws</code> a copy of what it is given (a build without
+exceptions refuses it); <code>sets&lt;N&gt;(value)</code> what the Nth
+argument, a pointer or a reference, points or refers to, before the call
+returns; and <code>in(sequence)</code> its place in a
+<code>DTestMockSequence</code>, across methods and mocks, one in several
+coming after the ones ahead of it in each.</p>
+<p><strong>Failures.</strong> As in C: a call none of its method's
+expectations meets, past an expectation's most, or before those ahead of
+it in a sequence took their least, fails the test there; an expectation
+short of its least fails it as its mock is destroyed, as the test's body
+returns (the runners' frames of 12.33, each method watching the frame it
+took an expectation in), or when the test checks it first,
+<code>verify_mock(mock)</code>, which lets the mock's expectations go.
+A call no expectation answers returns its type's default; a type with
+none, or a reference, fails the test and throws
+<code>std::logic_error</code>.</p>
+<p><strong>Kinds.</strong> A call of a method with no expectation at
+all is uninteresting: noted by default, allowed or failed as the mock
+chooses, <code>DTestNaggyMock&lt;M&gt;</code>,
+<code>DTestNiceMock&lt;M&gt;</code> or
+<code>DTestStrictMock&lt;M&gt;</code>, else as the run does
+(<code>mock_calls</code>, 12.33). A mock's bookkeeping is locked, so the
+code under test's own threads may call it; an action runs outside the
+lock.</p>
+<p><strong>Mocks of a header.</strong>
+<code>scripts/dtest/dtest_mocks.py</code> writes the mock classes of a
+C++ header's interfaces, read by libclang, and CMake's
+<code>dtest_mocks</code> (<code>dtest_mocks.cmake</code>) runs it as a
+test program builds: <code>NAME_mocks.hpp</code> holds, for each class
+named (<code>CLASSES</code>) or each with a virtual method the header
+defines, <code>MockX</code> (<code>PREFIX</code>) in its namespace, its
+constructors inherited, a <code>D_TEST_MOCK_METHOD</code> of each virtual
+method it has or inherits, and an alias for a type with a comma. Left
+out, and said so: a final method, a variadic one, one of more than ten
+parameters, one with a ref qualifier, and a final class. libclang is the
+clang package's Python bindings and the library they load
+(<code>DTEST_LIBCLANG</code> or <code>--libclang</code> names one): where
+the configure step finds none, the helper says so and writes nothing, and
+<code>D_TEST_WRITTEN_MOCKS</code> is 0 for the program's sources, 1 where
+the mocks were written.</p>
+<h3 id="1236-patterns">12.36 Patterns</h3>
+<p>A text can be checked against a script of directives, as LLVM's
+FileCheck checks one, where an exact text (12.6) or a snapshot (12.20)
+would churn on addresses, times or order
+(<code>modules/test/c/test_pattern.h</code>, in
+<code>djinterp_c_test_text</code>, which a program that uses them links).
+The text is any a test has, as a <code>dj_test_text</code> gives it: what
+it captured (12.9), a file or a string; so are the patterns.</p>
+<pre><code>D_TEST(router, ports, "the report lists each port up")
+{
+    D_TEST_REQUIRE(d_test_capture(D_TEST_STDOUT));
+    print_ports(&amp;router);
+    D_TEST_EXPECT_MATCHES(d_test_captured(D_TEST_STDOUT),
+                          d_test_text_cstr("CHECK: ports: [[N:[0-9]+]]\n"
+                                           "CHECK-NEXT: eth0 up\n"
+                                           "CHECK-NOT: down\n"
+                                           "CHECK: eth1 up"));
+
+    return true;
+}</code></pre>
+<p><strong>Directives.</strong> A line of the patterns holding the prefix
+(CHECK by default), then a colon, is a directive, wherever it stands in
+the line, so patterns may sit in a source file's comments; every other
+line is passed over. <code>CHECK:</code> matches first at or after the
+last match's end; <code>CHECK-NEXT:</code> on the line right after the
+last match's; <code>CHECK-SAME:</code> on that line, after it;
+<code>CHECK-EMPTY:</code> holds when the line after it is empty;
+<code>CHECK-NOT:</code> holds when nothing matches between the last match
+and the next, or the text's end; a run of <code>CHECK-DAG:</code> lines
+match after the last match in any order, no two of their matches
+overlapping, and the next directive goes on after the farthest;
+<code>CHECK-COUNT-n:</code> matches n times, each after the one before;
+and the <code>CHECK-LABEL:</code> lines are found first, in order,
+cutting the text into pieces, the directives after each keeping to the
+piece it begins.</p>
+<p><strong>Patterns.</strong> The rest of the line after the colon, its
+spaces trimmed, is the pattern, and it matches within one line. Its text
+matches itself, a run of spaces and tabs any run of them unless the
+check's options make spaces strict. <code>{{regex}}</code> is a POSIX
+extended regular expression (<code>c/util/dregex.h</code>), which ends at
+the first <code>}}</code>; <code>[[NAME:regex]]</code> matches as its
+regex does, which ends at the first <code>]]</code> outside its brackets,
+and defines NAME as what it matched; and <code>[[NAME]]</code> matches
+what NAME holds, for the directives after it. With whole lines, a pattern
+matches a line from its start to its end, spaces around it allowed unless
+they are strict.</p>
+<p><strong>Failures.</strong> A failed check says which directive failed,
+by its line in the patterns, and where its search began in the text;
+beneath it, the text's line nearest what the directive wanted (by edit
+distance, the pattern's regexes and variables left out), or the line
+that should have matched, beside the pattern. Patterns that cannot be
+read as patterns fail the check, saying why: no directive, a word that is
+no directive's (<code>CHECK-NXT:</code>), a NEXT, SAME or EMPTY with no
+match before it, an empty pattern, a count of 0, a variable used before
+any directive defines it, a regex <code>dregex</code> does not compile,
+and a label or a NOT that defines one.</p>
+<p><strong>Checks and options.</strong>
+<code>D_TEST_EXPECT_MATCHES(text, patterns)</code> and
+<code>D_TEST_REQUIRE_MATCHES</code> in a spec test, and
+<code>D_TEST_CHECK_MATCHES(suite, name, text, patterns)</code> against a
+suite, each with a <code>_WITH</code> form taking a
+<code>dj_test_pattern_options</code>: the prefix, strict spaces and whole
+lines, which <code>d_test_pattern_options_init</code> fills from
+<code>D_CFG_TEST_PATTERN_PREFIX</code>, <code>_STRICT</code> and
+<code>_WHOLE_LINES</code>; <code>D_CFG_TEST_PATTERN_VARIABLES</code> is
+the room for one check's variables. <code>d_test_pattern_match</code>
+matches without a check, its <code>dj_test_pattern_result</code> keeping
+the outcome, the directive at fault, its lines and the words. In C++11 and
+later, <code>matches_patterns(patterns)</code> and
+<code>matches_patterns_in(path)</code> (<code>cpp/test_pattern.hpp</code>)
+are matchers for 12.21's <code>D_TEST_EXPECT_MATCH</code>, a failure's
+description saying the fault.</p>
+<hr />
+<h3 id="1237-transcripts">12.37 Transcripts</h3>
+<p>A program's command line can be tested as a user runs it, by a
+transcript: a file of commands and the output each should print, as
+cram's and lit's tests are (<code>modules/test/c/test_transcript.h</code>,
+in <code>djinterp_c_test_text</code>, which a program that runs them
+links). DTest runs each transcript as a test in a directory of its own,
+so it is listed, filtered, sharded, retried, run in jobs, remembered and
+reported like any test, with no C written for it.</p>
+<pre><code>The tool says how it is used, and fails on a file that is not there.
+
+  $ tool --help
+  usage: tool [-v] FILE
+  $ tool missing.txt
+  tool: missing.txt: * (glob)
+  [2]
+  $ tool -v "$TESTDIR/sample.txt"
+  sample.txt: [0-9]+ lines (re)</code></pre>
+<pre><code>D_TEST_TRANSCRIPT(cli, usage, "cli/usage.t")
+D_TEST_TRANSCRIPTS(cli, each, "cli")</code></pre>
+<p><strong>The format.</strong> A line of two spaces and <code>$ </code>
+is a command; a line of two spaces and <code>&gt; </code> (or
+<code>&gt;</code> alone) right after it goes on with it, as a here
+document's lines do. The lines of two spaces after a command are what it
+should print, its standard output and standard error together, in the
+order they reach the pipe, each a line as it stands unless its last word
+says otherwise: <code>(re)</code>, a POSIX extended regular expression
+(<code>c/util/dregex.h</code>) the whole line matches; <code>(glob)</code>,
+in which <code>*</code> is any run of characters, <code>?</code> any one
+and <code>\</code> the next itself; and <code>(esc)</code>, a line with
+escapes as Python's string-escape reads them (<code>\\</code>,
+<code>\t</code>, <code>\r</code>, <code>\n</code>, <code>\xHH</code>,
+octal and the rest). <code>(no-eol)</code>, before or after another mark,
+says no newline ended the last line. A command whose status is not 0
+prints <code>[N]</code> after its output, which matches as any line does.
+An empty line printed is two spaces alone; where an editor would trim
+that, it can be written escaped, three spaces and <code>(esc)</code>.
+Every other line is prose, kept as it is; a line of
+output with no command before it makes the transcript not well
+formed.</p>
+<p><strong>Running.</strong> One shell runs the commands in turn, so what
+one sets, a variable or a directory, holds for the next. Each transcript
+starts in an empty directory of the test's own (12.9's), its standard
+input the null device, with <code>TESTDIR</code> (the transcript's
+directory, absolute) and <code>TESTFILE</code> (its name) in the
+environment, and <code>LC_ALL</code>, <code>LANG</code> and
+<code>LANGUAGE</code> C, <code>TZ</code> GMT, <code>COLUMNS</code> 80 and
+<code>CDPATH</code> unset; a check's options add variables of its own,
+each exported as written, nothing in it expanded. The shell is the run's,
+the options' <code>transcript_shell</code>
+(<code>--transcript-shell=SHELL</code>, the djin's row of the same name,
+<code>D_CFG_TEST_TRANSCRIPT_SHELL</code>): empty, the default, is sh where
+the system has one (always on POSIX; on Windows, a <code>sh.exe</code> on
+the <code>PATH</code>, as Git's, MSYS2's and Cygwin's are), else cmd. A
+shell whose program is <code>cmd</code> is given a batch file, any other a
+script for sh. A program whose transcripts are written for sh can ask for
+a probe of its own (12.25) by the tagged forms, as DTest's own tests do
+(<code>requires:dtest_sh</code>), so a run whose shell is cmd skips them
+as unsupported. A build without process pipes skips every transcript,
+saying so.</p>
+<p><strong>Failures.</strong> Each command is a check, made at its line in
+the transcript. It holds when its lines match what it printed, line for
+line; one that differs fails as a text check does (12.6), its first
+differing line shown, what it printed beside what is written, the lines
+that still matched counted as written. A command the shell ended in (an
+<code>exit</code>) has the shell's status; the commands after it fail, not
+run. A transcript that cannot be read, holds no command, or is not well
+formed (a stray line of output, an escape or a regex that does not read)
+fails one check, saying why at its line, and runs nothing; so does a
+variable given that is not <code>NAME=VALUE</code>, a shell that never
+began the script (its status and the first of what it printed said), and
+a shell that printed past 64 MiB, the rest dropped.</p>
+<p><strong>Updating.</strong> A transcript that differs is settled as a
+snapshot is, by the run's mode (12.20): <code>--update</code>, or
+<code>--snapshot=rewrite</code>, writes into the file what each command
+that differs printed and counts each such check as updated;
+<code>pending</code> writes the transcript so changed beside itself as
+<code>NAME.t.new</code>, for <code>scripts/dtest/dtest_snapshots.py</code>
+to show and accept or drop; <code>new</code> writes what a command printed
+where it has no line written, and passes it, failing one that differs. A
+line that still matched is written back as it was, its marks with it; a
+line printed is written as it stands, or escaped with <code>(esc)</code>
+where it could not be read back plainly (a control byte or a tab, a byte
+of no UTF-8, a start that reads as a command, an end that reads as a
+mark); the file's lines end as its first did. Prose and commands are kept;
+a command that did not run keeps its lines.</p>
+<p><strong>Checks and forms.</strong>
+<code>D_TEST_TRANSCRIPT(block, name, path)</code> registers a test of one
+transcript, and <code>D_TEST_TRANSCRIPTS(block, name, folder)</code> a
+test run for each <code>.t</code> file in a folder, in the order of their
+names, each a case of 12.19's kind named for its file
+(<code>each[usage]</code>; files whose names begin with a dot left out; a
+folder that cannot be read is one case, <code>none</code>, which fails
+saying why); a relative path is read from the source's directory, and
+each has a <code>_TAGGED</code> form. In a test,
+<code>D_TEST_EXPECT_TRANSCRIPT(path)</code>,
+<code>D_TEST_REQUIRE_TRANSCRIPT</code> and
+<code>D_TEST_CHECK_TRANSCRIPT(suite, path)</code>, each with a
+<code>_WITH</code> form taking a <code>dj_test_transcript_options</code>
+(<code>test_transcript_options.h</code>): the check's own shell, and the
+variables it exports, <code>NAME=VALUE</code> texts with a
+<code>NULL</code> after the last. <code>d_test_transcript_shell</code>
+says which shell a check would run, and
+<code>d_test_transcript_dialect</code> which script it would be given. The
+C++ face's runner gives a transcript checked with no suite the run's
+shell and update mode, as it does a snapshot; a C++ test calls the same
+forms.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -2907,7 +4858,384 @@ and <code>D_TEST_REGISTER_FORM</code>; <code>dj_test_registration</code>,
 <code>d_test_registered_module</code>,
 <code>d_test_program_name</code> and
 <code>d_test_run_registered</code>; <code>D_CFG_TEST_REGISTER</code>;
-and the library <code>djinterp_c_test_main</code>.</p>
+and the library <code>djinterp_c_test_main</code>.
+Added 2027-01-01 (12.14), by the owner's ruling of 2026-12-23:
+<code>test_compare.h</code>'s checks,
+<code>D_TEST_CHECK_</code>, <code>D_TEST_EXPECT_</code> and
+<code>D_TEST_REQUIRE_</code> with <code>EQ</code>, <code>NE</code>,
+<code>LT</code>, <code>LE</code>, <code>GT</code> or <code>GE</code>,
+typed by <code>_INT</code>, <code>_UINT</code>, <code>_SIZE</code>,
+<code>_PTR</code>, <code>_STR</code>, <code>_BOOL</code>,
+<code>_DBL</code> or <code>_MEM</code>, or untyped;
+<code>D_TEST_OP_*</code> and <code>D_TEST_VALUE_*</code>;
+<code>dj_test_operand</code>, <code>dj_test_check_values</code> and
+<code>dj_test_format_fn</code>; <code>d_test_compare</code> and its
+typed forms, <code>d_test_op_text</code>, <code>d_test_value_text</code>,
+<code>d_test_values_lines</code>, <code>d_test_suite_check_values</code>,
+<code>d_test_suite_wants_values</code> and
+<code>d_test_suite_set_value_width_default</code>; the options'
+<code>value_width</code>, <code>value_format</code> and
+<code>value_context</code>, and the djin's <code>value_width</code>;
+the check sink's <code>check_values</code> and the check event's
+<code>values</code>; <code>--value-width</code>; and
+<code>D_CFG_TEST_VALUE_WIDTH</code>.
+Added 2027-01-01 (12.15), by the owner's word of 2026-12-23:
+<code>test_kit.h</code>'s <code>D_TEST_CHECK_</code>,
+<code>D_TEST_EXPECT_</code> and <code>D_TEST_REQUIRE_</code> with
+<code>EVENTUALLY</code>, <code>CHANGES_BY</code> or
+<code>UNCHANGED</code>, <code>D_TEST_PLAN</code> and
+<code>D_TEST_SUITE_PLAN</code>; <code>dj_test_poll</code>,
+<code>d_test_poll_start</code>, <code>_again</code> and
+<code>_check</code>, <code>d_test_suite_plan</code> and
+<code>d_test_changed_by</code>; the check sink's <code>plan</code>; and
+<code>D_CFG_TEST_POLL_MS</code>.
+Added 2027-01-01 (12.16), by the same word: <code>test_static.h</code>'s
+<code>D_TEST_STATIC_REQUIRE</code>, <code>_EXPECT</code> and
+<code>_CHECK</code>, and <code>D_CFG_TEST_STATIC_DEFER</code>.
+Added 2027-01-01 (12.17), by the owner's ruling of 2026-12-23:
+<code>D_TEST_BESIDE</code> and <code>D_TEST_BESIDE_TIMEOUT</code>,
+<code>D_CFG_TEST_BESIDE</code> and <code>D_CFG_TEST_ENABLED</code>.
+Added 2027-01-01 (12.18), by the owner's ruling of 2026-12-23:
+<code>test_marks.h</code>'s <code>D_TEST_XFAIL</code>,
+<code>D_TEST_REQUIRES</code>, <code>D_TEST_CASE_TAGS</code> and
+<code>_TAGS_TIMEOUT</code>, <code>D_TEST_MARK_*</code> and
+<code>D_TEST_OUTCOME_*</code>, <code>d_test_suite_xfail</code>,
+<code>_unsupported</code> and <code>_tags</code>,
+<code>d_test_has_tag</code> and <code>d_test_selects_tagged</code>;
+<code>D_TEST_TAGGED</code>; the spec structs' and the registration's
+<code>tags</code>, the summary's <code>tests_xfail</code>,
+<code>tests_xpass</code> and <code>tests_unsup</code>, the event
+node's <code>outcome</code> and <code>tags</code>, and the check
+sink's <code>mark</code>; the options' <code>xpass_fails</code>, the
+djin's <code>xpass_fails</code>, <code>--xpass</code> and
+<code>D_CFG_TEST_XPASS_FAILS</code>.
+Added 2027-01-01 (12.19), by the owner's ruling of 2026-12-23:
+<code>test_each.h</code>'s <code>struct dj_test_each</code>,
+<code>dj_test_range</code>, <code>dj_test_product</code> and
+<code>dj_test_each_cursor</code>, <code>fn_test_each_at</code>,
+<code>_name</code> and <code>_count</code>,
+<code>D_TEST_EACH_*</code>, <code>D_TEST_TABLE</code>,
+<code>_TABLE_NAMED</code>, <code>D_TEST_RANGE</code>,
+<code>D_TEST_PRODUCT</code>, <code>D_TEST_CASE_EACH</code> and
+<code>_EACH_TAGS</code>, <code>D_TEST_PARAM</code> and
+<code>_PARAM_PART</code>, <code>D_TEST_FOR_EACH</code>, the
+<code>d_test_each_*</code> and <code>d_test_param*</code> functions;
+<code>D_TEST_EACH</code>; the case spec's and the registration's
+<code>each</code>; the options' <code>each</code>, the djin's
+<code>each</code>, <code>--each</code> and
+<code>D_CFG_TEST_EACH</code>.
+Added 2027-01-01 (12.20), by the owner's ruling of 2026-12-23:
+<code>test_snapshot.h</code>'s <code>D_TEST_SNAPSHOT_*</code>,
+<code>D_TEST_CHECK_SNAPSHOT</code>, <code>_REQUIRE_SNAPSHOT</code> and
+<code>_EXPECT_SNAPSHOT</code> and their <code>_NAMED</code> forms,
+<code>d_test_suite_check_snapshot</code>,
+<code>d_test_snapshot_path</code>, <code>d_test_snapshot_redact</code>,
+<code>_redact_clear</code> and <code>_redacted</code>,
+<code>d_test_suite_set_snapshot_default</code> and its three readers; the
+check sink's <code>snapshot</code>; the options' <code>snapshot</code>,
+<code>snapshot_path</code> and <code>snapshot_redact</code>, the djin's
+rows of those names, <code>--snapshot</code>,
+<code>--snapshot-path</code> and <code>--snapshot-redact</code>, and
+<code>D_CFG_TEST_SNAPSHOT</code>, <code>_SNAPSHOT_PATH</code> and
+<code>_SNAPSHOT_REDACT</code>; <code>scripts/dtest/dtest_snapshots.py</code>.
+Added 2027-01-01 (12.21), by the owner's ruling of 2026-12-23:
+<code>test_match.h</code>'s <code>D_TEST_NEAR_*</code> and
+<code>D_TEST_STR_*</code>; <code>D_TEST_CHECK_</code>,
+<code>_EXPECT_</code> and <code>_REQUIRE_</code> with
+<code>NEAR_DBL</code>, <code>NEAR_REL_DBL</code>,
+<code>NEAR_ULP_DBL</code>, <code>NEAR_ULP_FLT</code>,
+<code>IN_RANGE_INT</code>, <code>_UINT</code>, <code>_SIZE</code>,
+<code>_DBL</code>, <code>STR_CONTAINS</code>, <code>STR_STARTS</code>,
+<code>STR_ENDS</code> and <code>STR_GLOB</code>;
+<code>d_test_near_dbl</code>, <code>_near_flt</code>,
+<code>d_test_in_range_int</code>, <code>_uint</code>, <code>_dbl</code>,
+<code>d_test_str_match</code>, <code>d_test_is_near</code>,
+<code>d_test_ulps_dbl</code>, <code>_flt</code>,
+<code>d_test_glob</code> and <code>d_test_str_is</code>.
+Added 2027-01-01 (12.22), by the owner's ruling of 2026-12-23:
+<code>test_marks.h</code>'s <code>D_TEST_OUTCOME_FLAKY</code> and
+<code>D_TEST_OUTCOME_QUARANTINED</code>; <code>D_TEST_STATE_FLAKY</code>
+and the state file's version 2; the summary's <code>tests_flaky</code>
+and <code>tests_quarantined</code>; the event node's
+<code>attempts</code>; the options' <code>retries</code>,
+<code>flaky_fails</code> and <code>quarantine</code>, the djin's rows of
+those names, <code>--retries</code>, <code>--flaky</code> and
+<code>--quarantine</code>, and <code>D_CFG_TEST_RETRIES</code>,
+<code>_FLAKY_FAILS</code> and <code>_QUARANTINE</code>.
+Added 2027-01-01 (12.23), by the same ruling: <code>test_fake.h</code>'s
+<code>D_TEST_FAKE_VOID</code>, <code>D_TEST_FAKE_VALUE</code> and their
+<code>_DECLARE</code> and <code>_DEFINE</code> forms, the record
+<code>name_fake</code> and its fields of 12.23, the entry
+<code>name_fake_entry</code> and <code>struct
+dj_test_fake_entry</code>, <code>D_TEST_FAKE_HISTORY</code>,
+<code>D_TEST_FAKE_PARAMETERS_MAX</code>,
+<code>D_TEST_FAKE_RESET</code>, <code>D_TEST_FAKE_RETURN_SEQ</code>,
+<code>D_TEST_FAKE_CALLED_AT</code>, <code>d_test_fake_enter</code>,
+<code>_called</code>, <code>_calls</code>, <code>_call</code> and
+<code>_reset</code>, <code>d_test_fakes_reset</code> and
+<code>_reset_for_test</code>; and <code>D_CFG_TEST_FAKE_HISTORY</code>,
+<code>_FAKE_CALL_HISTORY</code> and <code>_FAKE_RESET</code>.
+Added 2027-01-01 (12.24), by the same ruling: <code>test_fixture.h</code>'s
+<code>D_TEST_FIXTURE_TEST</code>, <code>_BLOCK</code>,
+<code>_MODULE</code> and <code>_RUN</code>,
+<code>fn_test_fixture_setup</code>,
+<code>fn_test_fixture_teardown</code>, <code>struct
+dj_test_fixture</code> and <code>name_fixture</code>,
+<code>D_TEST_FIXTURE</code>, <code>D_TEST_USE</code>,
+<code>D_TEST_FIXTURE_VALUE</code>, <code>d_test_fixture_add</code>,
+<code>_find</code>, <code>_use</code> and <code>_value</code>, and
+<code>d_test_fixtures_end</code>, <code>_top</code> and
+<code>_unwind</code>; <code>test_marks.h</code>'s
+<code>D_TEST_MARK_UNRESOLVED</code> and
+<code>D_TEST_OUTCOME_UNRESOLVED</code>; and the summary's
+<code>tests_unresolved</code>.
+Added 2027-01-01 (12.25), by the owner's ruling of 2026-12-23:
+<code>test_probe.h</code>'s <code>D_TEST_PROBE_UNASKED</code>,
+<code>_NO</code> and <code>_YES</code>, <code>D_TEST_PROBE_ASKED</code>,
+<code>_ASSUMED</code> and <code>_DENIED</code>,
+<code>D_TEST_PROBE_WHY_SIZE</code>, the built-in probes' names of 12.25,
+<code>fn_test_probe</code>, <code>struct dj_test_probe</code> and
+<code>name_probe</code>, <code>D_TEST_PROBE</code>,
+<code>D_TEST_REQUIRES_PROBE</code>, <code>d_test_probe_add</code>,
+<code>_find</code>, <code>_next</code>, <code>_answer</code>,
+<code>_holds</code> and <code>_require</code>, and
+<code>d_test_probes_forget</code>, <code>_configure</code> and
+<code>_met</code>; the options' <code>assume</code>, <code>deny</code>,
+<code>unknown_probe_fails</code> and <code>list_probes</code>, the djin's
+rows of those names, <code>--assume</code>, <code>--deny</code>,
+<code>--unknown-probe</code> and <code>--list-probes</code>, and
+<code>D_CFG_TEST_ASSUME</code>, <code>_DENY</code> and
+<code>_UNKNOWN_PROBE_FAILS</code>.
+Added 2027-01-01 (12.26), by the owner's ruling of 2026-12-24:
+<code>test_jobs.h</code>'s <code>D_TEST_JOBS_CORES</code>,
+<code>_MAX</code>, <code>_AUTO</code>, <code>_POOL</code>,
+<code>_CHILD</code>, <code>_THREAD</code>, <code>_ORDERED</code>,
+<code>_ENDED</code>, <code>_LONGEST</code>, <code>_RUN</code> and
+<code>_SERIAL</code>, <code>d_test_cores</code> and
+<code>d_test_jobs</code>; <code>D_TEST_SUITE_HAS_JOBS</code> and
+<code>D_TEST_SUITE_HAS_JOB_THREADS</code>; the options'
+<code>jobs</code>, <code>jobs_mode</code>, <code>jobs_report</code> and
+<code>jobs_order</code>, the djin's rows of those names,
+<code>--jobs</code>, <code>--jobs-mode</code>, <code>--jobs-report</code>
+and <code>--jobs-order</code>, and <code>D_CFG_TEST_JOBS</code>,
+<code>_JOBS_MODE</code>, <code>_JOBS_REPORT</code>,
+<code>_JOBS_ORDER</code> and <code>_JOBS_PROCESSES</code>.
+Added 2027-01-01 (12.26), with the C++ face's jobs:
+<code>test_scope.h</code>'s <code>d_test_scope_worker_begin</code>,
+<code>d_test_scope_worker_end</code>,
+<code>d_test_scope_worker_lost</code> and
+<code>d_test_scope_workers_ended</code>.
+Added 2027-01-01 (12.26), by the owner's ruling of 2026-12-24 on worker
+threads: <code>test_jobs.h</code>'s <code>D_TEST_JOBS_NO_THREAD</code>,
+<code>_BESIDE</code> and <code>_ALONE</code>,
+<code>d_test_jobs_thread</code>, <code>d_test_jobs_thread_set</code> and
+<code>d_test_jobs_refuses</code>; <code>test_scope.h</code>'s
+<code>d_test_scope_run_dir</code>, <code>d_test_scope_thread_begin</code>
+and <code>d_test_scope_thread_end</code>; and
+<code>D_CFG_TEST_JOBS_THREADS</code>.
+Added 2027-01-01 (12.27), by the owner's ruling of 2026-12-24:
+<code>test_suite.h</code>'s <code>D_TEST_SUITE_PROGRESS_NONE</code> and
+<code>_DOTS</code>, <code>D_TEST_SUITE_FOCUS_TAG</code> and
+<code>D_TEST_SUITE_HAS_WATCH</code>; <code>dj_test_progress</code>,
+<code>d_test_progress_begin</code>, <code>_mark</code>,
+<code>_end</code> and <code>_mark_of</code>; <code>dj_test_watch</code>,
+<code>d_test_watch_begin</code>, <code>_end</code> and
+<code>_free</code>; the summary's <code>tests_unfocused</code> and
+<code>tests_focus_forbidden</code>; the options' <code>progress</code>,
+<code>durations</code>, <code>focus_fails</code>, <code>watch</code>,
+<code>watch_paths</code>, <code>watch_run</code> and
+<code>watch_interval_ms</code>, the djin's rows <code>progress</code>,
+<code>durations</code>, <code>focus_fails</code>, <code>watch</code>,
+<code>watch_paths</code>, <code>watch_run</code> and
+<code>watch_interval</code>, <code>--progress</code>,
+<code>--durations</code>, <code>--focus</code>, <code>--no-focus</code>,
+<code>--watch</code>, <code>--no-watch</code>, <code>--watch-run</code>
+and <code>--watch-interval</code>, and <code>D_CFG_TEST_PROGRESS</code>,
+<code>_DURATIONS</code>, <code>_FOCUS_FAILS</code>, <code>_WATCH</code>,
+<code>_WATCH_PATHS</code>, <code>_WATCH_RUN</code> and
+<code>_WATCH_INTERVAL</code>.
+Added 2027-01-01 (12.27), by the owner's ruling of 2026-12-25:
+<code>scripts/dtest/dtest_watch.py</code> and its options.
+Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25:
+<code>test_suite.h</code>'s <code>D_TEST_SUITE_SHARD_BY_HASH</code>,
+<code>_ORDER</code> and <code>_TIME</code>,
+<code>D_TEST_SUITE_SHARD_MOST</code>,
+<code>D_TEST_SUITE_LIST_TEXT</code> and <code>_JSON</code>, and
+<code>D_TEST_SUITE_LIST_JSON_HEAD</code> and <code>_TAIL</code>;
+<code>dj_test_shard</code>, <code>d_test_shard_parse</code>,
+<code>_begin</code>, <code>_add</code>, <code>_plan</code>,
+<code>_takes</code>, <code>_describe</code> and <code>_free</code>, and
+<code>d_test_list_json</code>; the summary's
+<code>tests_other_shards</code>; the options' <code>shard</code>,
+<code>shard_by</code>, <code>shard_env</code> and
+<code>list_format</code>, the djin's rows of the same names,
+<code>--shard</code>, <code>--no-shard</code>, <code>--shard-by</code>,
+<code>--shard-env</code>, <code>--no-shard-env</code> and
+<code>--list=FORMAT</code>, the filter's pattern <code>path:PATH</code>,
+and <code>D_CFG_TEST_SHARD</code>, <code>_SHARD_BY</code>,
+<code>_SHARD_ENV</code> and <code>_LIST_FORMAT</code>; and
+<code>scripts/dtest/dtest_state_merge.py</code>.
+Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25:
+<code>dj_test_case_spec</code>'s <code>file</code> and
+<code>line</code>, which every row macro fills and a registered test takes
+from its function.
+Added 2027-01-01 (12.29), by the owner's ruling of 2026-12-26:
+<code>test_contract.h</code>'s <code>dj_test_contract_instance</code>,
+<code>d_test_contract_enter</code>, <code>_leave</code>,
+<code>_current</code>, <code>_table</code>, <code>_context</code> and
+<code>_name</code>, and <code>D_TEST_CONTRACT_IMPL</code>,
+<code>_IMPL_HOOKS</code>, <code>_BLOCK</code>, <code>_RUN</code>,
+<code>_TABLE</code> and <code>_INSTANCE</code>;
+<code>dj_test_registration</code>'s <code>contract</code>;
+<code>test_each.h</code>'s <code>dj_test_type_case</code>,
+<code>d_test_each_type_name</code>, <code>d_test_each_type_run</code>,
+<code>d_test_each_set_type_names</code> and
+<code>d_test_each_type_names</code>, and <code>D_TEST_CASE_TYPED</code>;
+the options' <code>type_names</code>, the djin's row of the same name,
+<code>--type-names</code> and <code>--no-type-names</code>, and
+<code>D_CFG_TEST_TYPE_NAMES</code>.
+Added 2027-01-01 (12.30), by the owner's ruling of 2026-12-26:
+<code>test_clock.h</code>'s <code>D_TEST_CLOCK_THREAD</code> and
+<code>_PROCESS</code>, <code>D_TEST_CLOCK_TAG</code> and
+<code>_PROCESS_TAG</code>, <code>dj_test_clock_settings</code>,
+<code>d_test_clock_begin</code>, <code>_begin_in</code>,
+<code>_end</code>, <code>_on</code>, <code>_advance_ns</code>,
+<code>_advance_ms</code>, <code>_set_wall_ns</code>,
+<code>_now_ns</code>, <code>_step_us</code>, <code>_rate</code>,
+<code>_slept_ns</code>, <code>_sleeps</code>, <code>_readings</code>,
+<code>_real_ns</code>, <code>_real_wall_ns</code>,
+<code>_real_sleep_ms</code>, <code>_configure</code> and
+<code>_settings</code>; the options' <code>clock_step_us</code>,
+<code>clock_rate</code> and <code>clock_scope</code>, the djin's rows
+<code>clock_step</code>, <code>clock_rate</code> and
+<code>clock_scope</code>, <code>--clock-step</code>,
+<code>--clock-rate</code> and <code>--clock-scope</code>, and
+<code>D_CFG_TEST_CLOCK_STEP_US</code>, <code>_RATE</code> and
+<code>_SCOPE</code>; and <code>djinterp_c_test_wrap</code>,
+<code>dtest_wrap_libc</code>, <code>test_wrap.h</code> and
+<code>D_TEST_WRAPPED_TIME</code>.
+Added 2027-01-01 (12.31), by the owner's ruling of 2026-12-26:
+<code>test_fault.h</code>'s <code>D_TEST_FAULT_THREAD</code> and
+<code>_PROCESS</code>, <code>D_TEST_FAULT_PROCESS_TAG</code>,
+<code>D_TEST_FAULT_EVERY</code>, <code>D_TEST_FAULT_NOT_SHORT</code>,
+<code>dj_test_fault</code>, <code>fn_test_fault_note</code>,
+<code>d_test_fault_arm</code>, <code>d_test_fault</code>,
+<code>_from</code>, <code>_every</code>, <code>_short</code>,
+<code>_fired</code>, <code>_calls</code> and <code>_disarm</code>, and
+<code>d_test_faults_fired</code>, <code>_disarm</code>,
+<code>_scope</code>, <code>_available</code>, <code>_bypass</code> and
+<code>_close</code>; <code>D_CFG_TEST_FAULT_MAX</code>;
+<code>dio.h</code>'s section 5, <code>D_CFG_TEST_FAULTS</code>,
+<code>D_IO_HAS_FAULTS</code>, <code>D_IO_OP_*</code>,
+<code>dj_io_fault_call</code>, <code>dj_io_fault_hook</code> and the
+<code>d_io_fault_*</code> functions; and <code>test_wrap_files.c</code>
+and <code>D_TEST_WRAPPED_FILES</code>.
+Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27:
+<code>test_child.h</code>'s <code>D_TEST_CHILD_FORK</code> and
+<code>_EXEC</code>, <code>D_TEST_ENDS_EXCEPTION</code>,
+<code>d_test_child_how</code>, <code>_can_exec</code>,
+<code>_again</code>, <code>_isolates</code>, <code>_prepare</code>,
+<code>_args</code>, <code>_target</code>, <code>_top_begin</code> and
+<code>_top_end</code>;
+<code>D_TEST_CHILD_TURN_FORK</code>, <code>_EXEC</code>,
+<code>_MINE</code>, <code>_SKIP</code> and <code>_HERE</code>,
+<code>d_test_child_isolate_turn</code>, <code>_isolate_given</code>,
+<code>_isolate_note</code>, <code>_isolate_mine</code> and
+<code>_isolate_start</code>,
+<code>d_test_child_tell</code> and <code>_send</code>, and on Windows
+<code>d_test_child_collect</code>, <code>_kill</code> and
+<code>_wait</code>; <code>d_test_child_run_begins</code>,
+<code>d_test_child_worker_start</code>, <code>_worker_for</code>,
+<code>_worker</code>, <code>_worker_end</code> and
+<code>_worker_ended</code>, and on Windows <code>d_test_child_held</code>
+and <code>_nap</code>; <code>d_test_exception_name</code> and
+<code>_signal</code>, and
+<code>D_TEST_EXPECT_EXCEPTION_CODE</code>, <code>_REQUIRE_</code> and
+<code>_CHECK_</code>; <code>D_TEST_LEAK_CRT</code>; and the options'
+<code>child</code>, the djin's row of the same name,
+<code>--child</code>, and <code>D_CFG_TEST_CHILD</code>.
+Added 2027-01-01 (12.33), by the owner's ruling of 2026-12-27:
+<code>test_mock.h</code>'s <code>D_TEST_MOCK_CALLS_NOTE</code>,
+<code>_ALLOW</code>, <code>_FAIL</code> and <code>_RUN</code>,
+<code>D_TEST_MOCK_MANY</code>, <code>dj_test_mock</code>,
+<code>dj_test_mock_expect</code>, <code>dj_test_mock_sequence</code>
+and <code>fn_test_mock_arg</code>; <code>d_test_mock_new</code>,
+<code>_add</code>, <code>_calls</code>, <code>_expect</code>,
+<code>_arg_any</code>, <code>_arg_value</code>, <code>_arg_int</code>,
+<code>_arg_uint</code>, <code>_arg_size</code>, <code>_arg_ptr</code>,
+<code>_arg_str</code>, <code>_arg_bool</code>, <code>_arg_dbl</code>,
+<code>_arg_str_is</code>, <code>_arg_near</code>,
+<code>_arg_bytes</code>, <code>_arg_that</code>, <code>_times</code>,
+<code>_returns</code>, <code>_does</code>, <code>_sets</code>,
+<code>_sequence</code> and <code>_in</code>, and
+<code>d_test_mocks_open</code>, <code>_close</code>,
+<code>_verify</code> and <code>_calls</code>; the macros
+<code>D_TEST_MOCK</code>, <code>_ADD</code>, <code>_NAGGY</code>,
+<code>_NICE</code>, <code>_STRICT</code>, <code>_EXPECT</code>,
+<code>_ARG_ANY</code>, <code>_ARG_INT</code>, <code>_ARG_UINT</code>,
+<code>_ARG_SIZE</code>, <code>_ARG_PTR</code>, <code>_ARG_NULL</code>,
+<code>_ARG_NOT_NULL</code>, <code>_ARG_STR</code>,
+<code>_ARG_STR_IS</code>, <code>_ARG_BOOL</code>,
+<code>_ARG_DBL</code>, <code>_ARG_NEAR</code>, <code>_ARG_BYTES</code>,
+<code>_ARG_MEM</code>, <code>_ARG_THAT</code>, <code>_TIMES</code>,
+<code>_AT_LEAST</code>, <code>_AT_MOST</code>, <code>_BETWEEN</code>,
+<code>_ANY_TIMES</code>, <code>_RETURNS</code>, <code>_SETS</code>,
+<code>_DOES</code>, <code>_SEQUENCE</code>, <code>_IN</code> and
+<code>_VERIFY</code>; <code>test_fake.h</code>'s
+<code>dj_test_mock_answer</code> and <code>d_test_mock_answer</code>,
+which a fake asks before it answers; and the options'
+<code>mock_calls</code>, the djin's row of the same name,
+<code>--mock-calls</code>, and <code>D_CFG_TEST_MOCK_CALLS</code>.
+Added 2027-01-01 (12.34), by the same ruling: <code>test_fake.h</code>'s
+<code>D_TEST_FAKE_VOID_WRAP</code>, <code>_VALUE_WRAP</code>,
+<code>_VOID_WRAP_DEFINE</code>, <code>_VALUE_WRAP_DEFINE</code> and
+<code>D_TEST_FAKE_REAL</code>; <code>test_wrap.h</code>'s
+<code>D_TEST_WRAPPED_FAKES</code>; <code>scripts/dtest/dtest_fakes.py</code>
+with its options and the files it writes, <code>NAME_fakes.h</code>,
+<code>NAME_fakes.c</code> and <code>NAME_fakes.wrap</code>, and the
+typedefs <code>name_fake_argN_t</code>; and CMake's
+<code>dtest_fakes</code>.
+Added 2027-01-01 (12.35), by the same ruling: <code>test_mock.h</code>'s
+<code>fn_test_mock_watch</code>, <code>d_test_mocks_watch</code> and
+<code>_unwatch</code>, by which the C++ face's mock methods watch a
+frame.
+Added 2027-01-01 (12.36), by the owner's ruling of 2026-12-27:
+<code>test_pattern.h</code>'s <code>dj_test_pattern_options</code>,
+<code>D_TEST_PATTERN_OPTIONS_INIT</code> and
+<code>d_test_pattern_options_init</code>;
+<code>dj_test_pattern_result</code> and the <code>D_TEST_PATTERN_*</code>
+directives and outcomes; <code>d_test_pattern_match</code>,
+<code>d_test_pattern_name</code> and <code>d_test_pattern_check</code>;
+<code>D_TEST_CHECK_MATCHES</code>, <code>D_TEST_EXPECT_MATCHES</code> and
+<code>D_TEST_REQUIRE_MATCHES</code>, each with its <code>_WITH</code>
+form; the knobs <code>D_CFG_TEST_PATTERN_PREFIX</code>,
+<code>_STRICT</code>, <code>_WHOLE_LINES</code> and
+<code>_VARIABLES</code>; and the library
+<code>djinterp_c_test_text</code>.
+Added 2027-01-01 (12.37), by the same ruling:
+<code>test_transcript.h</code>'s <code>dj_test_transcripts</code> and the
+<code>D_TEST_TRANSCRIPT_DIALECT_*</code> constants;
+<code>d_test_transcript_check</code>, <code>d_test_transcript_shell</code>,
+<code>d_test_transcript_dialect</code>,
+<code>d_test_transcripts_count</code>, <code>_at</code>,
+<code>_name</code> and <code>_check</code>;
+<code>D_TEST_CHECK_TRANSCRIPT</code>, <code>D_TEST_EXPECT_TRANSCRIPT</code>
+and <code>D_TEST_REQUIRE_TRANSCRIPT</code>, each with its
+<code>_WITH</code> form, and <code>D_TEST_TRANSCRIPT</code> and
+<code>D_TEST_TRANSCRIPTS</code>, each with its <code>_TAGGED</code> form;
+<code>test_transcript_options.h</code>'s
+<code>dj_test_transcript_options</code>,
+<code>D_TEST_TRANSCRIPT_OPTIONS_INIT</code> and
+<code>d_test_transcript_options_init</code>; <code>test_suite.h</code>'s
+<code>d_test_suite_transcript_shell</code> and
+<code>d_test_suite_set_transcript_shell_default</code>;
+<code>test_snapshot.h</code>'s <code>d_test_suite_snapshot_mode</code>;
+the options' <code>transcript_shell</code>, the djin's row of the same
+name, <code>--transcript-shell</code> and
+<code>D_CFG_TEST_TRANSCRIPT_SHELL</code>; the transcript's format, its
+script's setting and its rewritten lines as 12.37 gives them; and
+<code>scripts/dtest/dtest_snapshots.py</code>'s default suffixes,
+<code>.snap</code> and <code>.t</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -2951,10 +5279,122 @@ Added 2026-12-28 (12.12), by the same ruling: the keys
 <code>run_rerun_failed</code> and <code>run_failed_first</code>.
 Added 2026-12-28 (12.13), by the same ruling:
 <code>run_registered</code>, <code>D_TEST_CPP_RUN_REGISTERED</code> and
-<code>D_TEST_CPP_MAIN</code>.</p>
+<code>D_TEST_CPP_MAIN</code>.
+Added 2027-01-01 (12.14), by the same ruling:
+<code>cpp/test_compare.hpp</code>'s <code>to_test_text</code> and
+<code>DTestText</code>, <code>D_TEST_REQUIRE_THAT</code>,
+<code>D_TEST_EXPECT_THAT</code> and <code>D_TEST_CHECK_THAT</code>; the
+option <code>value_width</code> and <code>run_value_width</code>.
+Added 2027-01-01 (12.18), by the same ruling: the specs'
+<code>tags</code>, <code>DTestRun</code>'s <code>outcome</code>, the
+option <code>xpass_fails</code> and <code>run_xpass_fails</code>.
+Added 2027-01-01 (12.19), by the same ruling:
+<code>cpp/test_each.hpp</code>'s <code>test_each_of</code>,
+<code>test_param</code> and <code>test_param_part</code>; the specs'
+<code>each</code> and <code>each_index</code>; the option
+<code>each</code> and <code>run_each</code>.
+Added 2027-01-01 (12.20), by the same ruling: the options
+<code>snapshot</code>, <code>snapshot_path</code> and
+<code>snapshot_redact</code>, and <code>run_snapshot</code>,
+<code>run_snapshot_path</code> and <code>run_snapshot_redact</code>.
+Added 2027-01-01 (12.21), by the same ruling:
+<code>cpp/test_match.hpp</code>'s matchers, <code>near_abs</code>,
+<code>near_rel</code>, <code>near_ulps</code>, <code>eq</code>,
+<code>ne</code>, <code>lt</code>, <code>le</code>, <code>gt</code>,
+<code>ge</code>, <code>in_range</code>, <code>contains</code>,
+<code>starts_with</code>, <code>ends_with</code>,
+<code>matches_glob</code>, <code>is_empty</code>, <code>size_is</code>,
+<code>each</code>, <code>elements_are</code>, <code>all_of</code>,
+<code>any_of</code> and <code>not_</code>, their classes, and
+<code>D_TEST_CHECK_MATCH</code>, <code>_EXPECT_MATCH</code> and
+<code>_REQUIRE_MATCH</code>.
+Added 2027-01-01 (12.22), by the same ruling: <code>DTestRun</code>'s
+<code>attempts</code>; the options <code>retries</code>,
+<code>flaky_fails</code> and <code>quarantine</code>, and
+<code>run_retries</code>, <code>run_flaky_fails</code> and
+<code>run_quarantine</code>.
+Added 2027-01-01 (12.25), by the owner's ruling of 2026-12-23: the
+options <code>assume</code>, <code>deny</code>,
+<code>unknown_probe_fails</code> and <code>list_probes</code>, and
+<code>run_assume</code>, <code>run_deny</code>,
+<code>run_unknown_probe_fails</code> and
+<code>run_list_probes</code>.
+Added 2027-01-01 (10.1), by the owner's ruling of 2026-12-24:
+<code>DTestStatus</code>'s <code>xfail</code>, <code>xpass</code>,
+<code>flaky</code>, <code>quarantined</code> and
+<code>unresolved</code>, and <code>test_status_skips</code> and
+<code>test_status_passes</code>.
+Added 2027-01-01 (12.26), by the owner's ruling of 2026-12-24:
+<code>DTestJobsMode</code>, <code>DTestJobsReport</code> and
+<code>DTestJobsOrder</code>; the options <code>jobs</code>,
+<code>jobs_mode</code>, <code>jobs_report</code> and
+<code>jobs_order</code>, and <code>run_jobs</code>,
+<code>run_jobs_mode</code>, <code>run_jobs_report</code> and
+<code>run_jobs_order</code>.
+Added 2027-01-01 (12.27), by the owner's ruling of 2026-12-24: the
+options <code>progress</code>, <code>durations</code>,
+<code>focus_fails</code>, <code>watch</code>, <code>watch_paths</code>,
+<code>watch_run</code> and <code>watch_interval</code>, and
+<code>run_progress</code>, <code>run_durations</code>,
+<code>run_focus_fails</code>, <code>run_watch</code>,
+<code>run_watch_paths</code>, <code>run_watch_run</code> and
+<code>run_watch_interval</code>.
+Added 2027-01-01 (12.28), by the owner's ruling of 2026-12-25: the
+options <code>shard</code>, <code>shard_by</code>, <code>shard_env</code>
+and <code>list_format</code>, and <code>run_shard</code>,
+<code>run_shard_by</code>, <code>run_shard_env</code> and
+<code>run_list_format</code>; and <code>DTestSpec</code>'s
+<code>file</code> and <code>line</code>, before its
+<code>each_index</code>.
+Added 2027-01-01 (12.29), by the owner's ruling of 2026-12-26:
+<code>cpp/test_each.hpp</code>'s <code>DTestTypeName</code>,
+<code>D_TEST_TYPE_NAME</code>, <code>D_TEST_TYPED</code> and
+<code>D_TEST_TYPED_DEFINE</code>; <code>test_contract.h</code>'s
+<code>D_TEST_CONTRACT_TYPE</code>; <code>contract_block</code>; and the
+option <code>type_names</code> and <code>run_type_names</code>.
+Added 2027-01-01 (12.30), by the owner's ruling of 2026-12-26: the
+options <code>clock_step</code>, <code>clock_rate</code> and
+<code>clock_scope</code>, and <code>run_clock_step</code>,
+<code>run_clock_rate</code> and <code>run_clock_scope</code>.
+Added 2027-01-01 (12.31), by the same ruling: a test's faults, the C
+face's functions, ended by the face's runner as a test's body ends.
+Added 2027-01-01 (12.32), by the owner's ruling of 2026-12-27: the
+option <code>child</code> and <code>run_child</code>; and
+<code>DTestArranged</code>, which a run's arranged copies keep for its
+workers run again (12.26).
+Added 2027-01-01 (12.33), by the same ruling: the option
+<code>mock_calls</code>, <code>run_mock_calls</code> and
+<code>DTestRunControl</code>'s <code>mock_calls</code>; and each test's
+frame of mocks, which the runner opens as its body begins and closes as
+it returns.
+Added 2027-01-01 (12.35), by the same ruling:
+<code>cpp/test_mock.hpp</code>'s <code>D_TEST_MOCK_METHOD</code> and
+<code>D_TEST_EXPECT_CALL</code>; <code>anything</code>,
+<code>that</code>, <code>DTestAnything</code>, <code>DTestThat</code> and
+<code>DTestMockArg</code>; <code>DTestMockSequence</code>;
+<code>DTestMockExpect</code> with <code>times</code>,
+<code>at_least</code>, <code>at_most</code>, <code>between</code>,
+<code>any_times</code>, <code>returns</code>, <code>does</code>,
+<code>throws</code>, <code>sets</code> and <code>in</code>;
+<code>DTestMockMethod</code>, <code>DTestMockSpec</code>,
+<code>verify_mock</code> and <code>unmocked_call</code>;
+<code>DTestNaggyMock</code>, <code>DTestNiceMock</code> and
+<code>DTestStrictMock</code>; <code>D_TEST_WRITTEN_MOCKS</code>; and
+<code>scripts/dtest/dtest_mocks.py</code> with its options and the file
+it writes, <code>NAME_mocks.hpp</code>, and CMake's
+<code>dtest_mocks</code>.
+Added 2027-01-01 (12.36), by the same ruling:
+<code>cpp/test_pattern.hpp</code>'s <code>DTestPatterns</code>,
+<code>matches_patterns</code> and <code>matches_patterns_in</code>.
+Added 2027-01-01 (12.37), by the same ruling: the option
+<code>transcript_shell</code> and <code>run_transcript_shell</code>; and a
+run's shell and update mode given to the transcripts it checks with no
+suite.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
-with C++'s <code>DTestStatus</code> over the same values), and the
+with C++'s <code>DTestStatus</code> over the same values; its values
+from 5 on are the C face's outcomes, which the C vocabulary leaves to
+<code>D_TEST_OUTCOME_*</code>), and the
 counters of 13.1. The field-form tally that stood here until 2026-11-09
 (<code>dj_test_counter</code> with four <code>size_t</code> fields,
 <code>d_test_counter_reset</code> and <code>_add</code>, style #79) is

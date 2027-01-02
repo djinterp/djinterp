@@ -16,9 +16,8 @@
 * retired with the actual<> option carrier, so Extract is a required
 * template parameter, with no default.
 *
-*   Every trait goes through DOptionSet's normalized, flat tuple, so
-* opposing_unary_pair and any other multi-expander take part as they
-* should.
+*   Every trait goes through DOptionSet's normalized, flat tuple, so an entry
+* that expands to several options takes part by each of them.
 *
 * HOW TO USE
 * ----------
@@ -39,7 +38,7 @@
 * path:      /inc/djinterp/cpp/option/option_set_compare.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -272,15 +271,29 @@ template<typename... AOpts,
 struct option_set_type_congruent<DOptionSet<AOpts...>, B>
 {
 private:
+    using flat = typename DOptionSet<AOpts...>::flat_options_t;
+
     template<typename Opt>
     static constexpr bool matches_in_b =
         ( (option_set_contains_v<B, Opt::key>) &&
           (std::is_same_v<Opt, option_set_find_t<B, Opt::key>>) );
 
+    // apply<...>
+    //   trait: the flat options unpacked.
+    template<typename Tuple>
+    struct apply;
+
+    // apply<...>
+    //   trait: the flat options unpacked.
+    template<typename... Opts>
+    struct apply<std::tuple<Opts...>> :
+        std::integral_constant<bool, (matches_in_b<Opts> && ...)>
+    {};
+
 public:
     static constexpr bool value =
         ( (option_set_key_congruent_v<DOptionSet<AOpts...>, B>) &&
-          ((matches_in_b<AOpts> && ...)) );
+          (apply<flat>::value) );
 };
 
 // 3.1.3.1
@@ -399,6 +412,8 @@ template<typename... AOpts,
 struct option_set_value_eq<DOptionSet<AOpts...>, B, Extract>
 {
 private:
+    using flat = typename DOptionSet<AOpts...>::flat_options_t;
+
     template<typename AOpt>
     static constexpr bool at_key =
         internal::carriers_match<AOpt,
@@ -406,17 +421,29 @@ private:
                                  Extract,
                                  option_set_contains_v<B, AOpt::key>>::value;
 
+    // apply<...>
+    //   trait: the flat options unpacked.
+    template<typename Tuple>
+    struct apply;
+
+    // apply<...>
+    //   trait: the flat options unpacked.
+    template<typename... Opts>
+    struct apply<std::tuple<Opts...>> :
+        std::integral_constant<bool, (at_key<Opts> && ...)>
+    {};
+
 public:
     static constexpr bool value =
         ( (option_set_key_congruent_v<DOptionSet<AOpts...>, B>) &&
-          (at_key<AOpts> && ...) );
+          (apply<flat>::value) );
 };
 
-template<typename                 A,
-         typename                 B,
 // 5.1.2.1
 // option_set_value_eq_v
 //   constant: option_set_value_eq's value.
+template<typename                 A,
+         typename                 B,
          template<typename> typename Extract>
 D_CONSTEXPR bool option_set_value_eq_v =
     option_set_value_eq<A, B, Extract>::value;

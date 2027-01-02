@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/functional/filter_tests_macros.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_macros_single
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -178,12 +180,12 @@ d_tests_filter_macros_single(
          (res->count == 2) )
     {
         elems  = (int*)res->elements;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "macro_first_n_values",
-                      ( (elems[0] == 10) &&
-                        (elems[1] == 20) ),
-                      "D_FILTER_FIRST_N(2) should return {10, 20}");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "macro_first_n_values",
+                             ( (elems[0] == 10) &&
+                               (elems[1] == 20) ),
+                             "D_FILTER_FIRST_N(2) should return {10, 20}");
     }
 
     d_filter_result_free(res);
@@ -249,11 +251,11 @@ d_tests_filter_macros_single(
                          sizeof(int),
                          pred_is_even);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "macro_where_all_even",
-                  res->count == 6,
-                  "D_FILTER_WHERE(is_even) on all-even should return 6");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "macro_where_all_even",
+                         res->count == 6,
+                         "D_FILTER_WHERE(is_even) on all-even should return 6");
 
     d_filter_result_free(res);
     free(res);
@@ -280,7 +282,7 @@ d_tests_filter_macros_single(
                       "D_FILTER_WHERE(is_positive) on negatives should be 0");
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
     }
 
     // test 8: D_FILTER_CHAIN_BEGIN / ADD / END
@@ -305,17 +307,17 @@ d_tests_filter_macros_single(
 
         chain = D_FILTER_CHAIN_END(chain);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "macro_chain_end",
-                      chain != NULL,
-                      "D_FILTER_CHAIN_END should return the chain");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "macro_chain_end",
+                             chain != NULL,
+                             "D_FILTER_CHAIN_END should return the chain");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "macro_chain_count",
-                      chain->count == 2,
-                      "chain should have 2 operations after ADD calls");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "macro_chain_count",
+                             chain->count == 2,
+                             "chain should have 2 operations after ADD calls");
 
         // verify the chain actually works
         res = d_filter_apply_chain(chain,
@@ -338,7 +340,7 @@ d_tests_filter_macros_single(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_chain_free(chain);
     }
 
@@ -428,11 +430,11 @@ d_tests_filter_macros_fluent(
                                    res->status == D_FILTER_RESULT_SUCCESS,
                                    "fluent pipeline should return SUCCESS");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "macro_fluent_pipeline_count",
-                      res->count == 2,
-                      "skip(2)->where(even)->take(2) should produce 2");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "macro_fluent_pipeline_count",
+                             res->count == 2,
+                             "skip(2)->where(even)->take(2) should produce 2");
 
         if ( (res->elements) &&
              (res->count == 2) )
@@ -446,7 +448,7 @@ d_tests_filter_macros_fluent(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_builder_free(builder);
     }
 
@@ -481,7 +483,7 @@ d_tests_filter_macros_fluent(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_builder_free(builder);
     }
 
@@ -507,16 +509,16 @@ d_tests_filter_macros_fluent(
              (res->count == 5) )
         {
             elems  = (int*)res->elements;
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "macro_fluent_skip_last_values",
-                          ( (elems[0] == 1) &&
-                            (elems[4] == 5) ),
-                          "skip_last(3) should return {1,2,3,4,5}");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "macro_fluent_skip_last_values",
+                                 ( (elems[0] == 1) &&
+                                   (elems[4] == 5) ),
+                                 "skip_last(3) should return {1,2,3,4,5}");
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_builder_free(builder);
     }
 
@@ -544,18 +546,18 @@ d_tests_filter_macros_fluent(
              (res->count == 4) )
         {
             elems  = (int*)res->elements;
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "macro_fluent_where_not_values",
-                          ( (elems[0] == 1)  &&
-                            (elems[1] == 3)  &&
-                            (elems[2] == 5)  &&
-                            (elems[3] == 7) ),
-                          "where_not(even) should return {1, 3, 5, 7}");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "macro_fluent_where_not_values",
+                                 ( (elems[0] == 1)  &&
+                                   (elems[1] == 3)  &&
+                                   (elems[2] == 5)  &&
+                                   (elems[3] == 7) ),
+                                 "where_not(even) should return {1, 3, 5, 7}");
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_builder_free(builder);
     }
 
@@ -592,7 +594,7 @@ d_tests_filter_macros_fluent(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_builder_free(builder);
     }
 
@@ -620,18 +622,18 @@ d_tests_filter_macros_fluent(
              (res->count == 4) )
         {
             elems  = (int*)res->elements;
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "macro_fluent_reverse_values",
-                          ( (elems[0] == 4)  &&
-                            (elems[1] == 3)  &&
-                            (elems[2] == 2)  &&
-                            (elems[3] == 1) ),
-                          "take(4)->reverse should return {4,3,2,1}");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "macro_fluent_reverse_values",
+                                 ( (elems[0] == 4)  &&
+                                   (elems[1] == 3)  &&
+                                   (elems[2] == 2)  &&
+                                   (elems[3] == 1) ),
+                                 "take(4)->reverse should return {4,3,2,1}");
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_builder_free(builder);
     }
 
@@ -669,18 +671,18 @@ d_tests_filter_macros_fluent(
                  (res->count == 4) )
             {
                 elems  = (int*)res->elements;
-                result &= D_TEST_CHECK_MSG(
-                              _suite,
-                              "macro_fluent_distinct_values",
-                              ( (elems[0] == 1)  &&
-                                (elems[1] == 2)  &&
-                                (elems[2] == 3)  &&
-                                (elems[3] == 4) ),
-                              "distinct should return {1, 2, 3, 4}");
+                result &=
+                    D_TEST_CHECK_MSG(_suite,
+                                     "macro_fluent_distinct_values",
+                                     ( (elems[0] == 1)  &&
+                                       (elems[1] == 2)  &&
+                                       (elems[2] == 3)  &&
+                                       (elems[3] == 4) ),
+                                     "distinct should return {1, 2, 3, 4}");
             }
 
             d_filter_result_free(res);
-    free(res);
+            free(res);
             d_filter_builder_free(builder);
         }
     }
@@ -708,17 +710,17 @@ d_tests_filter_macros_fluent(
                                                           8,
                                                           sizeof(int));
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "macro_fluent_coexist_a_count",
-                          res_a->count == 2,
-                          "pipeline A (take_first 2) should produce 2");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "macro_fluent_coexist_a_count",
+                                 res_a->count == 2,
+                                 "pipeline A (take_first 2) should produce 2");
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "macro_fluent_coexist_b_count",
-                          res_b->count == 2,
-                          "pipeline B (take_last 2) should produce 2");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "macro_fluent_coexist_b_count",
+                                 res_b->count == 2,
+                                 "pipeline B (take_last 2) should produce 2");
 
             if ( (res_a->elements)    &&
                  (res_b->elements)    &&

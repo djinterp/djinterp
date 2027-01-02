@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -778,7 +778,7 @@ d_internal_read_records(
                 d_parsegen_lr_internal_vec_push(_build,
                                                 _records);
 
-            if ( (!record)                                              ||
+            if ( (!record) ||
                  (d_internal_record(_build,
                                     _names,
                                     _rhs,

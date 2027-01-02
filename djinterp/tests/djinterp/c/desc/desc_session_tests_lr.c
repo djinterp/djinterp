@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -439,8 +439,8 @@ d_tests_desc_lr_core(
     }
 
     // 29 groups, 12 more where a phrase may go with a relative clause's verb
-    // with frames (L32 B), 2 where "the" is a superlative's (DS62 A), 4 where
-    // "the", "this" or "that" begins a thing's possessive (DS91 A), and 12 of
+    // with frames (L32 B), 2 where "the" is a superlative's (DS62 A), 14 where
+    // a thing said as another's ends or goes on (DS91 A, DS217 A), and 12 of
     // DS97 A's shapes: a receiver said first, 4 where a thing named by its
     // value or a noun before a noun ends or goes on, and 7 where a question's
     // word left in place ends; and 6 of the French line's shapes (DS105 C):
@@ -452,10 +452,18 @@ d_tests_desc_lr_core(
     // command's range or its times begin (DS118 A); and 2 where a phrase may
     // go with the verb of a clause about what is not done to a thing (DS152
     // A); and 1 where a clause after its verb may begin with an adverb
-    // (DS165 A)
+    // (DS165 A); and 3 where "whose" asks of a thing, as "what" does, or a
+    // question's complement or subject goes on as a list (DS210 A); and 3
+    // more where few, most, none of or not every begins a thing (DS213 A);
+    // and 104 of a clause about a thing with a not, a modal, the perfect or
+    // one's own doer, and of what is left out; 14 where a bound, one of them,
+    // not all or only begins a thing; and 6 where two clauses or complements
+    // are joined; 3 where a clause or a question is told; and 3 where now is
+    // said otherwise, a question follows a command or a thing is summed
+    // (DS217 A)
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 95u) ));
+                   (declared == 241u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 
@@ -552,7 +560,7 @@ d_tests_desc_lr_like(
     D_TEST_CHECK(_suite,
                  ( (lr != NULL)                   &&
                    (d_desc_lr_failing(lr) == 0u)  &&
-                   (liked == 2u)                  &&
+                   (liked == 4u)                  &&
                    (own == 1u) ));
     d_desc_lr_free(lr);
     d_desc_free(session);

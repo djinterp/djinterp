@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_plugin_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_plugin_tests.h"  // corresponding header
 // std
@@ -1386,39 +1386,39 @@ d_internal_cli_refused_case(
                              "the module refused, and why");
 }
 
-// PROBE_PLAIN
+// dj_internal_probe_plain
 //   constant: what PROBE reports run as `prog probe report.txt 3 a --b`.
-static const char PROBE_PLAIN[] =
+static const char dj_internal_probe_plain[] =
     "abi=1 size=whole program=prog version=1.2 command=prog probe\n"
     "module=" D_TESTS_CLI_MODULE("prog-probe") " executable=given "
     "verbosity=0 colour=0 flags=0\n"
     "argc=5 argv=[prog probe] [report.txt] [3] [a] [--b]\n"
     "ended=NULL\n";
 
-// PROBE_LOUD
+// dj_internal_probe_loud
 //   constant: what it reports run as `prog -vv --color=always probe
 // report.txt`.
-static const char PROBE_LOUD[] =
+static const char dj_internal_probe_loud[] =
     "abi=1 size=whole program=prog version=1.2 command=prog probe\n"
     "module=" D_TESTS_CLI_MODULE("prog-probe") " executable=given "
     "verbosity=2 colour=1 flags=0\n"
     "argc=2 argv=[prog probe] [report.txt]\n"
     "ended=NULL\n";
 
-// PROBE_STYLED
+// dj_internal_probe_styled
 //   constant: what it reports run through STYLED as `prog probe
 // report.txt`: the host's flags that shape what is read and written.
-static const char PROBE_STYLED[] =
+static const char dj_internal_probe_styled[] =
     "abi=1 size=whole program=prog version=1.2 command=prog probe\n"
     "module=" D_TESTS_CLI_MODULE("prog-probe") " executable=given "
     "verbosity=0 colour=0 flags=60\n"
     "argc=2 argv=[prog probe] [report.txt]\n"
     "ended=NULL\n";
 
-// PROBE_OWN
+// dj_internal_probe_own
 //   constant: what it reports run as `prog probe report.txt 0 --help -v
 // - x`: every argument after the command's name is the module's.
-static const char PROBE_OWN[] =
+static const char dj_internal_probe_own[] =
     "abi=1 size=whole program=prog version=1.2 command=prog probe\n"
     "module=" D_TESTS_CLI_MODULE("prog-probe") " executable=given "
     "verbosity=0 colour=0 flags=0\n"
@@ -1457,20 +1457,20 @@ d_tests_cli_plugin_running(void)
                                      d_internal_cli_make_host,
                                      "prog probe report.txt 3 a --b",
                                      3,
-                                     PROBE_PLAIN);
+                                     dj_internal_probe_plain);
     held = ( (d_internal_cli_probe_case("U02",
                                         d_internal_cli_make_host,
                                         "prog -vv --color=always probe "
                                         "report.txt",
                                         0,
-                                        PROBE_LOUD)) &&
+                                        dj_internal_probe_loud)) &&
              (held) );
     held =
         ( (d_internal_cli_probe_case("U03",
                                      d_internal_cli_make_host,
                                      "prog probe report.txt 0 --help -v -- x",
                                      0,
-                                     PROBE_OWN)) &&
+                                     dj_internal_probe_own)) &&
           (held) );
 
     char first[D_TESTS_CLI_PATH_MAX + 128u] = {0};
@@ -1505,7 +1505,7 @@ d_tests_cli_plugin_running(void)
                                         d_internal_cli_make_styled,
                                         "prog probe report.txt",
                                         0,
-                                        PROBE_STYLED)) &&
+                                        dj_internal_probe_styled)) &&
              (held) );
     d_tests_arg_files_leave(&files);
 
@@ -1599,10 +1599,10 @@ d_internal_cli_kit_case(
     return held;
 }
 
-// KIT_HELP
+// dj_internal_kit_help
 //   constant: KIT's help, its usage under the host's command.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char KIT_HELP[] =
+static const char dj_internal_kit_help[] =
     "Usage: prog kit [OPTION]... NAME\n"
     "Say hello from a module.\n"
     "\n"
@@ -1627,7 +1627,7 @@ static const char KIT_HELP[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char KIT_HELP[] =
+static const char dj_internal_kit_help[] =
     "say hello from a module\n"
     "\n"
     "\n"
@@ -1648,10 +1648,10 @@ static const char KIT_HELP[] =
     "          --shout             say it in capitals\n";
 #endif
 
-// KIT_HELP_PARSER
+// dj_internal_kit_help_parser
 //   constant: KIT's help through STYLED: the argument parser's own layout,
 // as its host keeps.
-static const char KIT_HELP_PARSER[] =
+static const char dj_internal_kit_help_parser[] =
     "say hello from a module\n"
     "\n"
     "\n"
@@ -1671,12 +1671,12 @@ static const char KIT_HELP_PARSER[] =
     "always or never\n"
     "          --shout             say it in capitals\n";
 
-// KIT_HELP_RESPONDING / KIT_HELP_PARSER_RESPONDING
+// dj_internal_kit_help_responding / dj_internal_kit_help_parser_responding
 //   constants: KIT's help through RESPONDING: `@FILE` among its options, its
 // host having read them; and through STYLED reading response files, the
 // argument parser's layout, `@FILE` last among its OPTIONS.
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
-static const char KIT_HELP_PARSER_RESPONDING[] =
+static const char dj_internal_kit_help_parser_responding[] =
     "say hello from a module\n"
     "\n"
     "\n"
@@ -1699,7 +1699,7 @@ static const char KIT_HELP_PARSER_RESPONDING[] =
     "place\n";
 
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char KIT_HELP_RESPONDING[] =
+static const char dj_internal_kit_help_responding[] =
     "Usage: prog kit [OPTION]... NAME\n"
     "Say hello from a module.\n"
     "\n"
@@ -1725,7 +1725,7 @@ static const char KIT_HELP_RESPONDING[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char KIT_HELP_RESPONDING[] =
+static const char dj_internal_kit_help_responding[] =
     "say hello from a module\n"
     "\n"
     "\n"
@@ -1749,9 +1749,9 @@ static const char KIT_HELP_RESPONDING[] =
 #endif
 #endif
 
-// KIT_BUILD
+// dj_internal_kit_build
 //   constant: what KIT says of its build, and its own line.
-static const char KIT_BUILD[] =
+static const char dj_internal_kit_build[] =
     "compiler: Probe CC 4.5.6\n"
     "language: C99\n"
     "system: Probe OS, probe-64\n"
@@ -1793,7 +1793,7 @@ d_internal_cli_kit_version(
                               d_internal_cli_probe_path("kit",
                                                         path,
                                                         sizeof(path)),
-                              KIT_BUILD,
+                              dj_internal_kit_build,
                               kit);
     d_cli_free(exe);
 
@@ -1838,7 +1838,7 @@ d_internal_cli_kit_responding(void)
                                       d_internal_cli_make_responding,
                                       "prog kit --help",
                                       0,
-                                      KIT_HELP_RESPONDING,
+                                      dj_internal_kit_help_responding,
                                       "")) &&
              (held) );
     held = ( (d_internal_cli_kit_case("K13",
@@ -1859,7 +1859,7 @@ d_internal_cli_kit_responding(void)
                                       d_internal_cli_make_styled_responding,
                                       "prog kit --help",
                                       0,
-                                      KIT_HELP_PARSER_RESPONDING,
+                                      dj_internal_kit_help_parser_responding,
                                       "")) &&
              (held) );
     (void)remove("args.txt");
@@ -1918,7 +1918,7 @@ d_tests_cli_plugin_kit(void)
                                       d_internal_cli_make_host,
                                       "prog kit --help",
                                       0,
-                                      KIT_HELP,
+                                      dj_internal_kit_help,
                                       "")) &&
              (held) );
     held = ( (d_internal_cli_kit_case(
@@ -1970,7 +1970,7 @@ d_tests_cli_plugin_kit(void)
                                       d_internal_cli_make_styled,
                                       "prog kit --help",
                                       0,
-                                      KIT_HELP_PARSER,
+                                      dj_internal_kit_help_parser,
                                       "")) &&
              (held) );
     held = ( (d_internal_cli_kit_case("K11",
@@ -2918,33 +2918,33 @@ const struct dj_test_case_spec dj_tests_cli_plugin[] =
 {
     { "cli_plugin_executable",
       "the runner's own file, by absolute path",
-      d_tests_cli_plugin_executable, 0 },
+      d_tests_cli_plugin_executable, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_finding",
       "modules found by the list and by the program's file",
-      d_tests_cli_plugin_finding, 0 },
+      d_tests_cli_plugin_finding, 0, NULL, NULL, __FILE__, __LINE__ },
 #if (D_INTERNAL_CLI_PLUGINS == 1)
     { "cli_plugin_loading",
       "probes taken and refused, with the system's words",
-      d_tests_cli_plugin_loading, 0 },
+      d_tests_cli_plugin_loading, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_running",
       "modules run through the host, and refused",
-      d_tests_cli_plugin_running, 0 },
+      d_tests_cli_plugin_running, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_kit",
       "a kit module's work, notes, help, failures and version",
-      d_tests_cli_plugin_kit, 0 },
+      d_tests_cli_plugin_kit, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_settings",
       "the versions a program takes, and where it looks",
-      d_tests_cli_plugin_settings, 0 },
+      d_tests_cli_plugin_settings, 0, NULL, NULL, __FILE__, __LINE__ },
 #endif
     { "cli_plugin_version",
       "the host's --version, plain and verbose",
-      d_tests_cli_plugin_version, 0 },
+      d_tests_cli_plugin_version, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_module_side",
       "a module's program under its host's verbosity",
-      d_tests_cli_plugin_module_side, 0 },
+      d_tests_cli_plugin_module_side, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_plugin_nulls",
       "every pointer not given",
-      d_tests_cli_plugin_nulls, 0 }
+      d_tests_cli_plugin_nulls, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_plugin_block
@@ -2955,6 +2955,7 @@ const struct dj_test_block_spec dj_tests_cli_plugin_block =
     "the modules the kit loads (cli_plugin.c)",
     dj_tests_cli_plugin,
     sizeof(dj_tests_cli_plugin) / sizeof(dj_tests_cli_plugin[0]),
+    NULL,
     NULL,
     NULL,
     NULL,

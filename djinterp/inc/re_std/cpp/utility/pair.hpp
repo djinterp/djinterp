@@ -56,7 +56,7 @@
 * path:      /inc/re_std/cpp/utility/pair.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -82,14 +82,14 @@ TABLE OF CONTENTS
     #include "../type_traits/is_copy_assignable.hpp"  // is_copy_assignable
     #include "../type_traits/is_move_assignable.hpp"  // is_move_assignable
     #include "../type_traits/is_nothrow_default_constructible.hpp"  // the trait
-    #include "../type_traits/is_reference.hpp"      // is_reference
-    #include "../type_traits/is_swappable.hpp"      // is_swappable
-    #include "../type_traits/remove_reference.hpp"  // remove_reference
-    #include "forward.hpp"                          // forward
-    #include "make_integer_sequence.hpp"            // make_index_sequence
-    #include "pair_param.hpp"                       // pair_from, _takes
-    #include "piecewise_construct.hpp"              // the tag
-    #include "special_member_param.hpp"             // copy_, move_param
+    #include "../type_traits/is_reference.hpp"        // is_reference
+    #include "../type_traits/is_swappable.hpp"        // is_swappable
+    #include "../type_traits/remove_reference.hpp"    // remove_reference
+    #include "forward.hpp"                            // forward
+    #include "make_integer_sequence.hpp"              // make_index_sequence
+    #include "pair_param.hpp"                         // pair_from, _takes
+    #include "piecewise_construct.hpp"                // the tag
+    #include "special_member_param.hpp"               // copy_, move_param
     // std
     #include <cstddef>  // size_t
 #endif
@@ -384,19 +384,17 @@ struct pair
           second(static_cast<U2&&>(_other.second))
     {}
 
-#if RE_STD_LANG_IS_CPP23_OR_HIGHER
-
     /**
      * @brief Makes a pair of a pair that is not const, passing on each member
      *        as it is: a pair of references to what a pair has is made so
-     *        (C++23).
+     *        (C++23). Below C++23 it is there where nothing else makes one.
      *
      * @param[in,out] _other  the pair.
      */
     template<typename U1,
              typename U2,
              typename enable_if<
-                 internal::pair_from<T1, T2, U1&, U2&>::implicitly,
+                 internal::pair_from_lvalue<T1, T2, U1, U2>::implicitly,
                  int>::type = 0>
     RE_STD_CONSTEXPR
     pair(
@@ -415,7 +413,7 @@ struct pair
     template<typename U1,
              typename U2,
              typename enable_if<
-                 internal::pair_from<T1, T2, U1&, U2&>::explicitly,
+                 internal::pair_from_lvalue<T1, T2, U1, U2>::explicitly,
                  int>::type = 0>
     RE_STD_CONSTEXPR explicit
     pair(
@@ -425,6 +423,8 @@ struct pair
         : first(_other.first),
           second(_other.second)
     {}
+
+#if RE_STD_LANG_IS_CPP23_OR_HIGHER
 
     /**
      * @brief Makes a pair of a const pair that is given away, passing on each

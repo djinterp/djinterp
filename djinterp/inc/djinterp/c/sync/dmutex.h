@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/sync/dmutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -87,9 +87,9 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t
+#include <time.h>    // struct timespec
 // djinterp
 #include "../djinterp.h"  // framework root
-#include "../dtime.h"     // struct timespec
 
 
 //==============================================================================
@@ -151,27 +151,21 @@ TABLE OF CONTENTS
 
 // 1.2    Includes
 //------------------------------------------------------------------------------
-// the backend's own headers
+// the backend's own headers, for the types below; dmutex.c includes what its
+// calls need
 #if D_MUTEX_HAS_C11_THREADS
     // std
     #include <threads.h>  // mtx_t, thrd_t, cnd_t, tss_t, once_flag
 #endif  // D_MUTEX_HAS_C11_THREADS
 #if D_MUTEX_HAS_PTHREAD
     // posix
-    #include <pthread.h>   // pthread_*
-    #include <errno.h>     // the error codes: EBUSY, ETIMEDOUT
-    #include <unistd.h>    // sysconf, _POSIX_TIMEOUTS
-    #include <sys/time.h>  // gettimeofday
+    #include <pthread.h>  // pthread_mutex_t, pthread_cond_t, pthread_t
 #endif  // D_MUTEX_HAS_PTHREAD
 #if D_MUTEX_HAS_WINDOWS_THREADS
-    // WIN32_LEAN_AND_MEAN
-    //   macro: keeps <windows.h> to its core, unless the user chose first.
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif  // WIN32_LEAN_AND_MEAN
+    // djinterp
+    #include "./sync_windows.h"  // <windows.h> lean
     // windows
-    #include <windows.h>  // the synchronization API
-    #include <process.h>  // _beginthreadex
+    #include <windows.h>  // SRWLOCK, CRITICAL_SECTION, HANDLE, DWORD
 #endif  // D_MUTEX_HAS_WINDOWS_THREADS
 
 // D_MUTEX_HAS_WINDOWS_SRWLOCK

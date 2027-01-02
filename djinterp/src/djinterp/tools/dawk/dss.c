@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dss.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dss.h"  // corresponding header
 // std
@@ -157,7 +157,7 @@ d_internal_intern_text(
 )
 {
     // an id the table never gave reads as empty
-    if ( (!_table->offsets)     ||
+    if ( (!_table->offsets) ||
          (_id >= _table->count) )
     {
         return "";
@@ -247,7 +247,7 @@ d_internal_intern_add(
 )
 {
     // the first insertion sizes the table
-    if ( (_table->bucket_mask == 0)        &&
+    if ( (_table->bucket_mask == 0) &&
          (!d_internal_intern_grow(_table)) )
     {
         return D_DSS_NO_INDEX;
@@ -472,7 +472,7 @@ d_internal_skip(
             ++_parser->line;
             _parser->line_start = (uint32_t)_parser->at;
         }
-        else if ( (c == '#')                              &&
+        else if ( (c == '#') &&
                   (_parser->dialect == D_DSS_DIALECT_DSS) )
         {
             // DSS comments run to the line's end
@@ -1944,7 +1944,7 @@ d_internal_declaration(
 
     // the terminator may be omitted before a closing brace
     if ( (!d_internal_eat(_parser,
-                          ";"))            &&
+                          ";")) &&
          (d_internal_peek(_parser) != '}') )
     {
         return d_internal_fail(_parser,
@@ -2254,7 +2254,7 @@ d_internal_specificity(
                                                                      _selector);
 
     // no selector, or one nested too deep to follow
-    if ( (!selector)    ||
+    if ( (!selector) ||
          (_depth > 64u) )
     {
         return 0u;
@@ -2276,7 +2276,7 @@ d_internal_specificity(
                               compound_index);
 
         for (uint32_t k = 0u;
-             ( (compound)                   &&
+             ( (compound) &&
                (k < compound->simple_count) );
              ++k)
         {
@@ -2322,8 +2322,69 @@ d_internal_specificity(
 }
 
 /**
+ * @brief Whether a simple selector is a :has or holds one among its
+ *        arguments.
+ *
+ * @param[in] _sheet   the sheet, each simple before this one marked.
+ * @param[in] _simple  the simple selector, its kind resolved.
+ * @return true if so; false otherwise.
+ *
+ * An argument's simples are stored before the simple that holds them, so their
+ * own marks answer for whatever is nested deeper.
+ */
+static
+bool
+d_internal_looks(
+    const struct dj_dss_sheet*  _sheet,
+    const struct dj_dss_simple* _simple
+)
+{
+    if (_simple->pseudo == D_DSS_PSEUDO_HAS)
+    {
+        return true;
+    }
+
+    // each argument's compounds, the head and each step's
+    for (uint32_t arg = 0u; arg < _simple->argument_count; ++arg)
+    {
+        const struct dj_dss_selector* const selector =
+            d_dss_selector_at(_sheet,
+                              _simple->first_argument + arg);
+
+        for (uint32_t part = 0u;
+             ( (selector) &&
+               (part <= selector->step_count) );
+             ++part)
+        {
+            const uint32_t which = (part == 0u)
+                ? selector->head
+                : d_dss_step_at(_sheet,
+                                selector->first_step + part - 1u)->compound;
+            const struct dj_dss_compound* const compound =
+                d_dss_compound_at(_sheet,
+                                  which);
+
+            for (uint32_t k = 0u;
+                 ( (compound) &&
+                   (k < compound->simple_count) );
+                 ++k)
+            {
+                if (d_dss_simple_at(_sheet,
+                                    compound->first_simple + k)->looks)
+                {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+/**
  * @brief The facts a parsed sheet can know without a symbol table: each
- *        pseudo-class's kind and each selector's specificity.
+ *        pseudo-class's kind, whether it looks around the node, and each
+ *        selector's specificity.
  *
  * @param[in] _sheet  the sheet.
  *
@@ -2345,6 +2406,8 @@ d_internal_finish(
                          ? d_internal_pseudo_kind(d_dss_text(_sheet,
                                                              simple->name))
                          : (uint8_t)D_DSS_PSEUDO_UNKNOWN;
+        simple->looks  = d_internal_looks(_sheet,
+                                          simple);
     }
 
     for (size_t at = 0u; at < _sheet->declarations.count; ++at)
@@ -2378,7 +2441,7 @@ d_dss_bind(
     struct dj_text_intern* _symbols
 )
 {
-    if ( (!_sheet)   ||
+    if ( (!_sheet) ||
          (!_symbols) )
     {
         return false;
@@ -2780,7 +2843,7 @@ d_dss_set_rule_layer(
     uint32_t             _layer
 )
 {
-    if ( (!_sheet)                    ||
+    if ( (!_sheet) ||
          (_at >= _sheet->rules.count) )
     {
         return false;

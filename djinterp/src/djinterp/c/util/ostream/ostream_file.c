@@ -12,11 +12,10 @@
 * path:      /src/djinterp/c/util/ostream/ostream_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // corresponding header
 // std
-#include <errno.h>   // errno, EINTR, EIO, ENOMEM, ENOSYS
 #include <stdio.h>   // FILE, fwrite, fflush
 #include <stdlib.h>  // malloc, free
 // djinterp
@@ -29,6 +28,8 @@
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_io.h"  // D_CFG_FILE_WRITE_CREATE_MODE
 #include "../../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_POSIX
 #include "../../../../../inc/djinterp/config/cfg_common.h"   // D_CFG_IS_ON
+#include "../../../../../inc/djinterp/env/c/env_errno.h"  // errno, EINTR, EIO,
+                                                          // ENOMEM, ENOSYS
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 // platform

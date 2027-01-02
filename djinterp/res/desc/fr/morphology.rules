@@ -5,8 +5,11 @@
 # how a rule reads). A verb is of the first group (-er), the second (-ir:
 # finir, finissons) or the third (-re: vendre); a verb of the third group in
 # -ir, -oir or another ending lists its forms, and so does one whose stem
-# changes (appeler, acheter, préférer, essayer), its rules made from what it
-# lists: its nous, its future's je, its participle.
+# changes (appeler, acheter), its rules made from what it lists: its nous,
+# its future's je, its participle; an -é?er, -oyer or -uyer verb's stem is
+# the rules' (gérer, gère; renvoyer, renvoie: DS176 A). An -ayer verb's
+# (payer, essayer) are its rules', in both its spellings (DS173 A): "paie",
+# its own, and "paye", its other (the lines that begin with other, below).
 
 class V = a e i o u y é è ê à â î ô û
 class C = !V
@@ -50,8 +53,80 @@ det f                :                                 => keep
 det fplural          : listed=plural                   => =plural
 det plural, det fplural, det el :                      => none
 
-# ---- a verb's present: -er (pousse, poussons, mangeons, plaçons), -ir
-# (finis, finissons), -re (vends, vend, vendons)
+# ---- a verb's present: -er (pousse, poussons, mangeons, plaçons), -ayer's
+# i before a mute e (paie, paies, paient; payons), -ir (finis, finissons),
+# -re (vends, vend, vendons); and the stems that change before a mute e
+# (gère, renvoie: DS176 A)
+verb je, verb il     : ends=ayer                       => -3 +ie
+verb tu              : ends=ayer                       => -3 +ies
+verb ils             : ends=ayer                       => -3 +ient
+# an é before the consonants of its last syllable is è where a mute e
+# follows, in the present, the imperative and so the subjunctive (DS176
+# A): "je gère", "tu préfères", "ils règlent", "gère 5"; nous's and
+# vous's keep it, and so does the future, "je gérerai". -oyer's and
+# -uyer's y is i there, "je renvoie", "j'essuie", and in the future,
+# "je nettoierai", as -ayer's is (envoyer's and renvoyer's future is
+# their own, listed: enverrai, renverrai)
+verb je, verb il, verb imptu : ends=érer               => -4 +ère
+verb tu              : ends=érer                       => -4 +ères
+verb ils             : ends=érer                       => -4 +èrent
+verb je, verb il, verb imptu : ends=éder               => -4 +ède
+verb tu              : ends=éder                       => -4 +èdes
+verb ils             : ends=éder                       => -4 +èdent
+verb je, verb il, verb imptu : ends=éter               => -4 +ète
+verb tu              : ends=éter                       => -4 +ètes
+verb ils             : ends=éter                       => -4 +ètent
+verb je, verb il, verb imptu : ends=éger               => -4 +ège
+verb tu              : ends=éger                       => -4 +èges
+verb ils             : ends=éger                       => -4 +ègent
+verb je, verb il, verb imptu : ends=éler               => -4 +èle
+verb tu              : ends=éler                       => -4 +èles
+verb ils             : ends=éler                       => -4 +èlent
+verb je, verb il, verb imptu : ends=émer               => -4 +ème
+verb tu              : ends=émer                       => -4 +èmes
+verb ils             : ends=émer                       => -4 +èment
+verb je, verb il, verb imptu : ends=éner               => -4 +ène
+verb tu              : ends=éner                       => -4 +ènes
+verb ils             : ends=éner                       => -4 +ènent
+verb je, verb il, verb imptu : ends=éser               => -4 +èse
+verb tu              : ends=éser                       => -4 +èses
+verb ils             : ends=éser                       => -4 +èsent
+verb je, verb il, verb imptu : ends=écer               => -4 +èce
+verb tu              : ends=écer                       => -4 +èces
+verb ils             : ends=écer                       => -4 +ècent
+verb je, verb il, verb imptu : ends=écher              => -5 +èche
+verb tu              : ends=écher                      => -5 +èches
+verb ils             : ends=écher                      => -5 +èchent
+verb je, verb il, verb imptu : ends=égler              => -5 +ègle
+verb tu              : ends=égler                      => -5 +ègles
+verb ils             : ends=égler                      => -5 +èglent
+verb je, verb il, verb imptu : ends=égner              => -5 +ègne
+verb tu              : ends=égner                      => -5 +ègnes
+verb ils             : ends=égner                      => -5 +ègnent
+verb je, verb il, verb imptu : ends=égrer              => -5 +ègre
+verb tu              : ends=égrer                      => -5 +ègres
+verb ils             : ends=égrer                      => -5 +ègrent
+verb je, verb il, verb imptu : ends=éguer              => -5 +ègue
+verb tu              : ends=éguer                      => -5 +ègues
+verb ils             : ends=éguer                      => -5 +èguent
+verb je, verb il, verb imptu : ends=ébrer              => -5 +èbre
+verb tu              : ends=ébrer                      => -5 +èbres
+verb ils             : ends=ébrer                      => -5 +èbrent
+verb je, verb il, verb imptu : ends=écrer              => -5 +ècre
+verb tu              : ends=écrer                      => -5 +ècres
+verb ils             : ends=écrer                      => -5 +ècrent
+verb je, verb il, verb imptu : ends=étrer              => -5 +ètre
+verb tu              : ends=étrer                      => -5 +ètres
+verb ils             : ends=étrer                      => -5 +ètrent
+verb je, verb il, verb imptu : ends=évrer              => -5 +èvre
+verb tu              : ends=évrer                      => -5 +èvres
+verb ils             : ends=évrer                      => -5 +èvrent
+verb je, verb il, verb imptu : ends=équer              => -5 +èque
+verb tu              : ends=équer                      => -5 +èques
+verb ils             : ends=équer                      => -5 +èquent
+verb je, verb il, verb imptu : ends=oyer|uyer          => -3 +ie
+verb tu              : ends=oyer|uyer                  => -3 +ies
+verb ils             : ends=oyer|uyer                  => -3 +ient
 verb je, verb il     : ends=er                         => -2 +e
 verb tu              : ends=er                         => -2 +es
 verb nous            : ends=ger                        => -2 +eons
@@ -86,9 +161,11 @@ verb ivous           : ends=ir                         => -2 +issiez
 verb ivous           : ends=er|re                      => -2 +iez
 
 # ---- its future and conditional: the infinitive (less a final -e) and
-# -ai, -as, -a, -ons, -ez, -ont; -ais, -ais, -ait, -ions, -iez, -aient. A
+# -ai, -as, -a, -ons, -ez, -ont; -ais, -ais, -ait, -ions, -iez, -aient;
+# -ayer's, -oyer's and -uyer's with i (paierai, nettoierai: DS176 A). A
 # verb whose future's stem is its own lists its future's je (ferai)
 verb fje, aux fje    : listed=fje                      => =fje
+verb fje             : ends=ayer|oyer|uyer             => -3 +ierai
 verb fje             : ends=er|ir                      => +ai
 verb fje             : ends=re                         => -1 +ai
 verb ftu, aux ftu    : listed=fje                      => =fje -1 +s
@@ -112,8 +189,9 @@ verb cvous           :                                 => as=fje -2 +iez
 verb cils, aux cils  : listed=fje                      => =fje -2 +aient
 verb cils            :                                 => as=fje -2 +aient
 
-# ---- its imperative: tu's form, less its -s for -er (pousse); nous's and
-# vous's forms
+# ---- its imperative: tu's form, less its -s for -er (pousse, paie); nous's
+# and vous's forms
+verb imptu           : ends=ayer                       => -3 +ie
 verb imptu           : ends=er                         => -2 +e
 verb imptu, aux imptu : listed=tu                      => =tu
 verb imptu           :                                 => as=tu
@@ -157,6 +235,18 @@ verb snous           :                                 => as=inous
 verb svous           :                                 => as=ivous
 aux sje, aux stu, aux sil, aux snous, aux svous, aux sils : => none
 
+# ---- an -ayer verb's other spelling (DS173 A): its y kept before a mute e,
+# "je paye", "ils essayent", "paye 5", where its own is i, above ("je paie");
+# written where a style asks for the language's other spelling
+# (D_DESC_SPELLING_OTHER), read whatever it asks. A form made of another's
+# (as=fje, as=ils) is made of that one's other spelling, so its future,
+# conditional and subjunctive need no line of their own: "tu payeras", "que
+# je paye"
+other verb je, verb il, verb imptu : ends=ayer          => -2 +e
+other verb tu        : ends=ayer                       => -2 +es
+other verb ils       : ends=ayer                       => -2 +ent
+other verb fje       : ends=ayer                       => +ai
+
 # ---- an auxiliary lists its present, and the rest is made from what it
 # lists, as an irregular verb's is (être, avoir)
 aux je, aux tu, aux il, aux nous, aux vous, aux ils :  => none
@@ -165,6 +255,8 @@ aux je, aux tu, aux il, aux nous, aux vous, aux ils :  => none
 # word list theirs
 pronoun f, pronoun acc, pronoun facc :    => none
 pronoun disj, pronoun fdisj, pronoun el, pronoun accel :  => none
+pronoun refl, pronoun frefl :                          => none
+pronoun dat, pronoun datel :                           => none
 prep el, conj el, particle el, wh el, wh f :           => none
 
 # ---- the lemma an unknown plural would have

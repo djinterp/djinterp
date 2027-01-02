@@ -12,25 +12,25 @@
 * path:      /tests/djinterp/cpp/util/color/color_tests_beside.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_tests.hpp"  // corresponding header
 
 
 // djinterp: two of the headers the umbrella gathers, BEFORE it ...
 // std
-#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
+#include <type_traits>  // std::is_same, std::is_base_of
 // djinterp
 #include "../../../../../inc/djinterp/cpp/util/color/color_cmyk.hpp"  // DCmyk
 #include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"  // the facade
 // ... the umbrella, through the suite header ...
 // ... and three more, AFTER it
-#include "../../../../../inc/djinterp/cpp/util/color/color_hsl.hpp"  // DHsl
+#include "../../../../../inc/djinterp/cpp/util/color/color_hsl.hpp"    // DHsl
 #include "../../../../../inc/djinterp/cpp/util/color/color_ycbcr.hpp"  // DYcbcr
 #include "../../../../../inc/djinterp/c/util/color/color.h"  // the C operations
 // the two layers that include the umbrella (each empty below C++17)
 #include "../../../../../inc/djinterp/cpp/util/pdf/pdf_primitives.hpp"  // DPdfColor
-#include "../../../../../inc/djinterp/cpp/text/css/css.hpp"             // css::to_css_color
+#include "../../../../../inc/djinterp/cpp/text/css/css.hpp"  // css::to_css_color
 
 NS_DJINTERP
 NS_TESTING
@@ -199,9 +199,9 @@ tests_color_umbrella_reads_what_the_pdf_and_css_write()
     D_CU_CHECK(cu_near(channel_t(printed.b),
                        channel_t(129.0 / 255.0)));
 
-    static_assert(d_color_rgb_to_hex(d_color_rgb_from_hex(0x336699u)) ==
-                      0x336699u,
-                  "hex must be read and written in a constant expression");
+    D_STATIC_ASSERT(d_color_rgb_to_hex(d_color_rgb_from_hex(0x336699u)) ==
+                        0x336699u,
+                    "hex must be read and written in a constant expression");
 #endif
 
     return true;

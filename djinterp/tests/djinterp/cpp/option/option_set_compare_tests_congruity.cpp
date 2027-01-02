@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_congruity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -98,6 +98,37 @@ bool congruity_type_stronger_than_key()
     return ok;
 }
 
+// congruity_type_expander
+//   option_set_type_congruent reads the options an entry expands to, whichever
+// of the two sets holds it: an expander and a marker that adds nothing are
+// congruent to the direct options, and are not where an option's type, or a
+// key, differs.
+bool congruity_type_expander()
+{
+    using direct   = DOptionSet<DOption<cmp_key::b>,
+                                DOption<cmp_key::c, int>,
+                                DOption<cmp_key::a>>;
+    using expanded = DOptionSet<DCmpMarker,
+                                DCmpExpanderAb,
+                                DOption<cmp_key::c, int>>;
+    using typed    = DOptionSet<DOption<cmp_key::a, int>,
+                                DOption<cmp_key::b>,
+                                DOption<cmp_key::c, int>>;
+
+    constexpr bool ok =
+        option_set_type_congruent_v<expanded, direct>   &&
+        option_set_type_congruent_v<direct, expanded>   &&
+        option_set_type_congruent_v<expanded, expanded> &&
+        !option_set_type_congruent_v<expanded, typed>   &&
+        !option_set_type_congruent_v<typed, expanded>   &&
+        !option_set_type_congruent_v<expanded,
+                                     DOptionSet<DCmpExpanderAb>>;
+
+    static_assert(ok,
+                  "type-congruent: an expander's options compared, on either side");
+    return ok;
+}
+
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -117,6 +148,9 @@ bool congruity_type_stronger_than_key()
         { "congruity_type_stronger_than_key",
           "type-congruent strictly refines key-congruent",
           &congruity_type_stronger_than_key },
+        { "congruity_type_expander",
+          "an expander's options are compared, on either side",
+          &congruity_type_expander },
     };
     return b;
 }

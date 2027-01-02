@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/math/c/core/float_order.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -151,15 +151,18 @@ d_internal_math_veltkamp_f(void)
 
 // d_internal_math_binade_of_f
 //   the binade of _x, which must be normal and positive: FLT_MIN <= _x <=
-// FLT_MAX. A binary search over the squares 2^(2^k) - below 1, scaling _x
-// itself up toward 1 and dividing once at the end; no value it forms leaves
-// the normal range, so every step is exact and, from C++14, a constant
-// expression.
+// FLT_MAX. A binary search over the squares 2^(2^k), six of them from 2^-64 to
+// 2^64 - below 1, scaling _x itself up toward 1 and dividing once at the
+// end; no value it forms leaves the normal range, so every step is exact and,
+// from C++14, a constant expression.
 D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_binade_f
 d_internal_math_binade_of_f(
     float _x
 )
 {
+    const float far_up = (float)18446744073709551616.0L;  // 2^64
+    const int most   = ( (_x < far_up) &&
+                         (_x >= ((float)1 / far_up)) ) ? 6 : 16;
     struct dj_internal_math_binade_f result = { 0, (float)1 };
     float squares[16] = { 0 };
     int count       = 1;
@@ -168,7 +171,7 @@ d_internal_math_binade_of_f(
     squares[0] = (float)2;
 
     // 2^(2^k) for every k with 2^k at most the largest exponent
-    while ( (count < 16) &&
+    while ( (count < most) &&
             ((1 << count) <= (FLT_MAX_EXP - 1)) )
     {
         squares[count] = squares[count - 1] * squares[count - 1];
@@ -740,15 +743,18 @@ d_internal_math_veltkamp_dbl(void)
 
 // d_internal_math_binade_of_dbl
 //   the binade of _x, which must be normal and positive: DBL_MIN <= _x <=
-// DBL_MAX. A binary search over the squares 2^(2^k) - below 1, scaling _x
-// itself up toward 1 and dividing once at the end; no value it forms leaves
-// the normal range, so every step is exact and, from C++14, a constant
-// expression.
+// DBL_MAX. A binary search over the squares 2^(2^k), six of them from 2^-64 to
+// 2^64 - below 1, scaling _x itself up toward 1 and dividing once at the
+// end; no value it forms leaves the normal range, so every step is exact and,
+// from C++14, a constant expression.
 D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_binade_dbl
 d_internal_math_binade_of_dbl(
     double _x
 )
 {
+    const double far_up = (double)18446744073709551616.0L;  // 2^64
+    const int most   = ( (_x < far_up) &&
+                         (_x >= ((double)1 / far_up)) ) ? 6 : 16;
     struct dj_internal_math_binade_dbl result = { 0, (double)1 };
     double squares[16] = { 0 };
     int count       = 1;
@@ -757,7 +763,7 @@ d_internal_math_binade_of_dbl(
     squares[0] = (double)2;
 
     // 2^(2^k) for every k with 2^k at most the largest exponent
-    while ( (count < 16) &&
+    while ( (count < most) &&
             ((1 << count) <= (DBL_MAX_EXP - 1)) )
     {
         squares[count] = squares[count - 1] * squares[count - 1];
@@ -1329,15 +1335,18 @@ d_internal_math_veltkamp_ldbl(void)
 
 // d_internal_math_binade_of_ldbl
 //   the binade of _x, which must be normal and positive: LDBL_MIN <= _x <=
-// LDBL_MAX. A binary search over the squares 2^(2^k) - below 1, scaling _x
-// itself up toward 1 and dividing once at the end; no value it forms leaves
-// the normal range, so every step is exact and, from C++14, a constant
-// expression.
+// LDBL_MAX. A binary search over the squares 2^(2^k), six of them from 2^-64 to
+// 2^64 - below 1, scaling _x itself up toward 1 and dividing once at the
+// end; no value it forms leaves the normal range, so every step is exact and,
+// from C++14, a constant expression.
 D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_binade_ldbl
 d_internal_math_binade_of_ldbl(
     long double _x
 )
 {
+    const long double far_up = (long double)18446744073709551616.0L;  // 2^64
+    const int most   = ( (_x < far_up) &&
+                         (_x >= ((long double)1 / far_up)) ) ? 6 : 16;
     struct dj_internal_math_binade_ldbl result = { 0, (long double)1 };
     long double squares[16] = { 0 };
     int count       = 1;
@@ -1346,7 +1355,7 @@ d_internal_math_binade_of_ldbl(
     squares[0] = (long double)2;
 
     // 2^(2^k) for every k with 2^k at most the largest exponent
-    while ( (count < 16) &&
+    while ( (count < most) &&
             ((1 << count) <= (LDBL_MAX_EXP - 1)) )
     {
         squares[count] = squares[count - 1] * squares[count - 1];

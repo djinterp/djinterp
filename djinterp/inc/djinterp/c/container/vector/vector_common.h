@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/container/vector/vector_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -88,15 +88,13 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_VECTOR_COMMON_H 1
 
 // std
-#include <math.h>    // fabs, sqrt
 #include <stdarg.h>  // va_list
-#include <stdlib.h>  // size_t
+#include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
-#include "../../memory/dmemory.h"  // d_memset (the source's)
+#include "../../djinterp.h"         // framework root
 #include "../container.h"  // dj_merge_conflict_flag, dj_container_batch
 #include "../array/array_common.h"  // d_array_common_init_sized
-#include "../container_codes.h"  // dj_container_status_t
+#include "../container_codes.h"     // dj_container_status_t
 
 
 D_EXTERN_C_BEGIN
@@ -154,19 +152,17 @@ D_EXTERN_C_BEGIN
     // -pedantic from calling the condition non-integral. Elsewhere the
     // derivation above applies.
     #if ( defined(D_ENV_LANG_DETECTED_CPP) && D_ENV_LANG_IS_CPP11_OR_HIGHER )
-        static_assert(
+        D_STATIC_ASSERT(
             D_INTERNAL_VECTOR_GROWTH_FACTOR_OK,
             "D_VECTOR_GROWTH_FACTOR must be over 1 and under SIZE_MAX/1024.");
-    #elif ( !defined(D_ENV_LANG_DETECTED_CPP)                &&              \
-            ( defined(__clang__)                             ||              \
-              ( defined(__GNUC__)                            &&              \
+    #elif ( !defined(D_ENV_LANG_DETECTED_CPP) &&                             \
+            ( defined(__clang__) ||                                          \
+              ( defined(__GNUC__) &&                                         \
                 ( (__GNUC__ > 4) ||                                          \
                   ( (__GNUC__ == 4) && (__GNUC_MINOR__ >= 6) ) ) ) ) )
-        __extension__
-        _Static_assert(
-             D_INTERNAL_VECTOR_GROWTH_FACTOR_OK,
-            "D_VECTOR_GROWTH_FACTOR must be over 1 and under SIZE_MAX/1024."
-        );
+        __extension__ D_STATIC_ASSERT(
+            D_INTERNAL_VECTOR_GROWTH_FACTOR_OK,
+            "D_VECTOR_GROWTH_FACTOR must be over 1 and under SIZE_MAX/1024.");
     #endif
 #else
     #ifndef D_VECTOR_GROWTH_NUM

@@ -34,41 +34,56 @@
 * linkage) and exposes exactly one block-provider, declared below.
 *
 *   SECTIONS (mirroring bifunctor.hpp's table of contents):
-*     0 + I.  protocol & traits ......... bifunctor_tests_protocol.cpp
-*     II.1    bimap .................... bifunctor_tests_bimap.cpp
-*     II.2-3  map_first / map_second ... bifunctor_tests_onesided.cpp
-*     III.    instances (pair, DKvPair)  bifunctor_tests_instances.cpp
+*     0 + 1.  protocol & traits ......... bifunctor_tests_protocol.cpp
+*     2.1  bimap .................... bifunctor_tests_bimap.cpp
+*     2.2-3  map_first / map_second ... bifunctor_tests_onesided.cpp
+*     3.  instances (pair, DKvPair)  bifunctor_tests_instances.cpp
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests.hpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CUSTOM BIFUNCTOR FIXTURE:  two<A, B>
+    ------------------------------------
+2.  NAMED MAPPING FUNCTORS
+    ----------------------
+3.  COMPILE-TIME DETECTOR:  has_bi_types<T>
+    ---------------------------------------
+4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+    -----------------------------------------------
+5.  CUSTOM FIXTURE PROTOCOL SPECIALIZATION
+    --------------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_BIFUNCTOR_TESTS_
 #define DJINTERP_FUNCTIONAL_BIFUNCTOR_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <string>  // std::string, std::to_string
+#include <string>       // std::string, std::to_string
 #include <type_traits>  // std::false_type, std::decay, std::true_type
-#include <utility>  // std::declval
+#include <utility>      // std::declval
 // djinterp
 // djinterp - the header under test (which pulls in meta/kv_pair.hpp), plus the
 //   DTest authoring + runner surface.  NOTE: these two include paths are rooted
 //   at the djinterp include directory (e.g. -I.../inc); adjust them to match
 //   your build tree.
-#include "djinterp/cpp/functional/bifunctor.hpp"  // the header under test
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
+#include "../../../../inc/djinterp/cpp/functional/bifunctor.hpp"  // the header under test
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   CUSTOM BIFUNCTOR FIXTURE:  two<A, B>                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CUSTOM BIFUNCTOR FIXTURE:  two<A, B>
+//==============================================================================
 
 // two
 //   fixture: a minimal user-defined two-parameter product, distinct from
@@ -117,9 +132,10 @@ struct two
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  NAMED MAPPING FUNCTORS                               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  NAMED MAPPING FUNCTORS
+//==============================================================================
 
 // idf
 //   functor: generic identity (mirrors the header's DBifunctorIdentityHelper),
@@ -185,16 +201,17 @@ struct DRealInt
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. COMPILE-TIME DETECTOR:  has_bi_types<T>              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  COMPILE-TIME DETECTOR:  has_bi_types<T>
+//==============================================================================
 
 // has_bi_types
 //   detector: true iff both bifunctor_traits<decay<_Type>>::first_type and
 // ::second_type are well-formed - i.e. iff _Type carries the Bifunctor
 // protocol's parameter types.  SFINAE-safe: the primary bifunctor_traits is
-// declared but undefined, so for a non-bifunctor the member access soft-fails in
-// the immediate context (false) rather than a hard error.  Deliberately NOT
+// declared but undefined, so for a non-bifunctor the member access soft-fails
+// in the immediate context (false) rather than a hard error.  Deliberately NOT
 // written in terms of bifunctor_first_type<T>::type, which declares its member
 // unconditionally.
 template<typename _Type,
@@ -218,21 +235,30 @@ struct has_bi_types<
 {
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
-///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::DBlockSpec bifunctor_protocol_block();
-::djinterp::test::DBlockSpec bifunctor_bimap_block();
-::djinterp::test::DBlockSpec bifunctor_onesided_block();
-::djinterp::test::DBlockSpec bifunctor_instances_block();
+//==============================================================================
+// 4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+//==============================================================================
+
+::djinterp::test::DBlockSpec
+bifunctor_protocol_block();
+
+::djinterp::test::DBlockSpec
+bifunctor_bimap_block();
+
+::djinterp::test::DBlockSpec
+bifunctor_onesided_block();
+
+::djinterp::test::DBlockSpec
+bifunctor_instances_block();
 
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   CUSTOM FIXTURE PROTOCOL SPECIALIZATION              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  CUSTOM FIXTURE PROTOCOL SPECIALIZATION
+//==============================================================================
 //   Specialized in namespace djinterp (where the primary lives), in the same
 // explicit <F, void> form and declval-based return-type style the shipped
 // std::pair / DKvPair instances use.
@@ -256,8 +282,7 @@ struct bifunctor_traits< ::djinterp::testing::two<_A, _B>, void >
         typename std::decay<decltype(std::declval<_First&>()(
             std::declval<const _A&>()))>::type,
         typename std::decay<decltype(std::declval<_Second&>()(
-            std::declval<const _B&>()))>::type>
-    bimap(
+            std::declval<const _B&>()))>::type> bimap(
         const ::djinterp::testing::two<_A, _B>& _t,
         _First                                  _f,
         _Second                                 _g
@@ -269,7 +294,8 @@ struct bifunctor_traits< ::djinterp::testing::two<_A, _B>, void >
             std::declval<_Second&>()(std::declval<const _B&>()))>::type;
 
         return ::djinterp::testing::two<mapped_first_t, mapped_second_t>(
-            _f(_t.m_a), _g(_t.m_b));
+                   _f(_t.m_a),
+                   _g(_t.m_b));
     }
 };
 

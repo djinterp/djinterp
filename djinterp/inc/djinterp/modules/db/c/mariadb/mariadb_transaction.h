@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_transaction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -89,16 +89,19 @@ enum dj_mariadb_transaction_mode
 // failure, or D_DB_INVALID_ARGUMENT for a NULL handle or a mode outside the
 // enum. A commit or rollback with no transaction open succeeds, as on the
 // servers themselves.
-int d_mariadb_begin_transaction(
+int
+d_mariadb_begin_transaction(
     struct dj_mariadb*               _db,
     enum dj_mariadb_transaction_mode _mode
 ) D_NOTHROW;
 
-int d_mariadb_commit(
+int
+d_mariadb_commit(
     struct dj_mariadb* _db
 ) D_NOTHROW;
 
-int d_mariadb_rollback(
+int
+d_mariadb_rollback(
     struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -106,7 +109,8 @@ int d_mariadb_rollback(
 //------------------------------------------------------------------------------
 // state - whether a transaction is open, by the status the server sent with
 // its last reply; false for NULL
-bool d_mariadb_in_transaction(
+bool
+d_mariadb_in_transaction(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -122,17 +126,20 @@ bool d_mariadb_in_transaction(
 // followed it and keeps it; releasing one forgets it and those after it. Each
 // returns 0, the client's error number (1305, no such savepoint), or
 // D_DB_INVALID_ARGUMENT for a NULL argument or an empty name.
-int d_mariadb_create_savepoint(
+int
+d_mariadb_create_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;
 
-int d_mariadb_release_savepoint(
+int
+d_mariadb_release_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;
 
-int d_mariadb_rollback_to_savepoint(
+int
+d_mariadb_rollback_to_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 ) D_NOTHROW;

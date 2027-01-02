@@ -40,7 +40,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/run_foundation_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-#                                                            revised: 2026.12.26
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -437,6 +437,9 @@ if [[ "${matrix}" -eq 1 ]]; then
             "-DD_CFG_PARSEGEN_ALL=0"
             "-DD_CFG_PARSEGEN_GRAMMAR_HEAP=0"
             "-DD_CFG_PARSEGEN_REGISTRY_HEAP=0"
+            "-DD_CFG_PARSEGEN_GLR_BINARIZED=0"
+            "-DD_CFG_PARSEGEN_GLR_BINARIZE_FROM=D_PARSEGEN_BINARIZE_ALL"
+            "-DD_CFG_PARSEGEN_GLR_BINARIZE_FROM=D_PARSEGEN_BINARIZE_AUTO"
             "-DD_CFG_PARSE_POOL_HEAP=0"
             "-DD_CFG_PARSE_PROGRAM_HEAP=0"
             "-DD_CFG_PARSE_PROGRAM_TRANSPORT=0"

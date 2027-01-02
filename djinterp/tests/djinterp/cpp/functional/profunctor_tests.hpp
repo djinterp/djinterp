@@ -4,11 +4,12 @@
 *   Unit-test declarations for core/functional/profunctor.hpp.  One declaration
 * group per section of the module under test:
 *
-*     profunctor_tests_arrow.cpp       - I.   profn<F> + make_profn
-*     profunctor_tests_protocol.cpp    - II.  profunctor_traits, is_profunctor,
-*                                               the internal helpers, the concept
-*     profunctor_tests_operations.cpp  - III. dimap / lmap / rmap and the laws
-*     profunctor_tests_instance.cpp    - IV.  the profn<F> instance
+*     profunctor_tests_arrow.cpp       - 1.   profn<F> + make_profn
+*     profunctor_tests_protocol.cpp    - 2.  profunctor_traits, is_profunctor,
+*                                               the internal helpers, the
+*                                               concept
+*     profunctor_tests_operations.cpp  - 3. dimap / lmap / rmap and the laws
+*     profunctor_tests_instance.cpp    - 4.  the profn<F> instance
 *
 *   FIXTURES.  The generic operations dispatch through profunctor_traits, so to
 * prove they are not hard-wired to profn the suite also defines a SECOND,
@@ -31,48 +32,47 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (constexpr functors, negatives, the second instance, traits)
-      ----------------------------------------------------------------------
-
-I.    ARROW WRAPPER
-      -------------
-
-II.   PROTOCOL + DETECTION
-      --------------------
-
-III.  OPERATIONS (dimap / lmap / rmap)
-      --------------------------------
-
-IV.   INSTANCE (profn<F>)
-      -------------------
+0.  FIXTURES  (constexpr functors, negatives, the second instance, traits)
+    --------
+1.  ARROW WRAPPER
+    -------------
+2.  PROTOCOL + DETECTION
+    --------------------
+3.  OPERATIONS (dimap / lmap / rmap)
+    --------------------------------
+4.  INSTANCE (profn<F>)
+    -------------------
 */
 
 #ifndef DJINTERP_TEST_PROFUNCTOR_TESTS_
 #define DJINTERP_TEST_PROFUNCTOR_TESTS_ 1
 
 // std
-#include <string>
 #include <type_traits>  // std::decay, std::false_type, std::true_type
-#include <utility>  // std::forward
+#include <utility>      // std::forward
 // djinterp
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/profunctor.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -82,38 +82,64 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 
 // - constexpr function objects (drive the constexpr paths) ---------------
 
 // doubler / add_one / add_ten: int -> int, constexpr.
 struct doubler
 {
-    constexpr int operator()(int _x) const { return _x * 2; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x * 2;
+    }
 };
 
 struct add_one
 {
-    constexpr int operator()(int _x) const { return _x + 1; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x + 1;
+    }
 };
 
 struct add_ten
 {
-    constexpr int operator()(int _x) const { return _x + 10; }
+    constexpr int operator()(
+        int _x
+    ) const
+    {
+        return _x + 10;
+    }
 };
 
 // DEvenP: int -> bool, constexpr - a covariant (output) type change.
 struct DEvenP
 {
-    constexpr bool operator()(int _x) const { return (_x % 2) == 0; }
+    constexpr bool operator()(
+        int _x
+    ) const
+    {
+        return (_x % 2) == 0;
+    }
 };
 
 // b2i: bool -> int, constexpr - a contravariant (input) type change.
 struct DB2i
 {
-    constexpr int operator()(bool _b) const { return _b ? 10 : 0; }
+    constexpr int operator()(
+        bool _b
+    ) const
+    {
+        return _b ? 10 : 0;
+    }
 };
 
 // - negatives ------------------------------------------------------------
@@ -152,7 +178,8 @@ struct DPfArrow
 
 template<typename _Fn>
 D_CONSTEXPR
-DPfArrow<typename std::decay<_Fn>::type> make_pf_arrow(
+DPfArrow<typename std::decay<_Fn>::type>
+make_pf_arrow(
     _Fn&& _f
 )
 {
@@ -199,60 +226,135 @@ struct is_profn_type<DProfn<_Fn> > : std::true_type
 // profn's perfect-forwarding of the argument can be observed.
 struct DFwdProbe
 {
-    int operator()(int& ) const       { return 1; }   // lvalue
-    int operator()(int&&) const       { return 2; }   // rvalue
-    int operator()(const int&) const  { return 3; }   // const lvalue
+    int operator()(
+        int&
+    ) const
+    {
+        return 1;
+    }   // lvalue
+
+    int operator()(
+        int &&
+    ) const
+    {
+        return 2;
+    }   // rvalue
+
+    int operator()(
+        const int&
+    ) const
+    {
+        return 3;
+    }   // const lvalue
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    ARROW WRAPPER                                         ///
-///////////////////////////////////////////////////////////////////////////////
 
-bool tests_profn_construct();
-bool tests_profn_call();
-bool tests_make_profn_decay();
-bool tests_profn_forwarding();
-bool tests_profn_constexpr();
-bool tests_profn_return_type();
+//==============================================================================
+// 1.  ARROW WRAPPER
+//==============================================================================
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   PROTOCOL + DETECTION                                  ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_profn_construct();
 
-bool tests_is_profunctor_positive();
-bool tests_is_profunctor_negative();
-bool tests_is_profunctor_cvref();
-bool tests_is_profunctor_requires_marker();
-bool tests_profunctor_traits_members();
-bool tests_profunctor_concept();
-bool tests_internal_helpers();
+bool
+tests_profn_call();
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  OPERATIONS (dimap / lmap / rmap)                      ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_make_profn_decay();
 
-bool tests_dimap_both_ends();
-bool tests_dimap_type_change();
-bool tests_lmap_input_only();
-bool tests_rmap_output_only();
-bool tests_law_identity();
-bool tests_law_composition();
-bool tests_rmap_covariant_composition();
-bool tests_lmap_contravariant_composition();
-bool tests_dimap_equals_lmap_rmap();
-bool tests_operations_constexpr();
+bool
+tests_profn_forwarding();
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   INSTANCE (profn<F>)                                   ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_profn_constexpr();
 
-bool tests_instance_composition_order();
-bool tests_instance_returns_profn();
-bool tests_instance_composable();
-bool tests_instance_preserves_original();
-bool tests_instance_is_specialized();
-bool tests_instance_generic_dispatch();
+bool
+tests_profn_return_type();
+
+
+//==============================================================================
+// 2.  PROTOCOL + DETECTION
+//==============================================================================
+
+bool
+tests_is_profunctor_positive();
+
+bool
+tests_is_profunctor_negative();
+
+bool
+tests_is_profunctor_cvref();
+
+bool
+tests_is_profunctor_requires_marker();
+
+bool
+tests_profunctor_traits_members();
+
+bool
+tests_profunctor_concept();
+
+bool
+tests_internal_helpers();
+
+
+//==============================================================================
+// 3.  OPERATIONS (dimap / lmap / rmap)
+//==============================================================================
+
+bool
+tests_dimap_both_ends();
+
+bool
+tests_dimap_type_change();
+
+bool
+tests_lmap_input_only();
+
+bool
+tests_rmap_output_only();
+
+bool
+tests_law_identity();
+
+bool
+tests_law_composition();
+
+bool
+tests_rmap_covariant_composition();
+
+bool
+tests_lmap_contravariant_composition();
+
+bool
+tests_dimap_equals_lmap_rmap();
+
+bool
+tests_operations_constexpr();
+
+
+//==============================================================================
+// 4.  INSTANCE (profn<F>)
+//==============================================================================
+
+bool
+tests_instance_composition_order();
+
+bool
+tests_instance_returns_profn();
+
+bool
+tests_instance_composable();
+
+bool
+tests_instance_preserves_original();
+
+bool
+tests_instance_is_specialized();
+
+bool
+tests_instance_generic_dispatch();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -413,9 +515,10 @@ profunctor_spec()
 
 NS_END  // testing
 
-///////////////////////////////////////////////////////////////////////////////
-///             FIXTURE PROFUNCTOR INSTANCES  (djinterp scope)              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// FIXTURE PROFUNCTOR INSTANCES (djinterp scope)
+//==============================================================================
 
 // profunctor_traits<DPfArrow<_Fn>>  - the second instance: dimap composes a
 // fresh DPfArrow around post . fn . pre, exactly as profn does for itself.

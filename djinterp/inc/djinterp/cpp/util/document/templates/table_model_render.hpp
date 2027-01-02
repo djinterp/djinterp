@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/table_model_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -137,22 +137,21 @@ NS_INTERNAL
         std::size_t  _pos
     )
     {
-        std::size_t _seen = 0;
-        std::size_t _i    = 0;
+        std::size_t seen = 0;
 
         // walk the run, accumulating spans until _pos is covered
-        for (_i = 0; _i < _level.size(); ++_i)
+        for (std::size_t i = 0; i < _level.size(); ++i)
         {
-            const std::size_t _span = (_level[_i].span > std::size_t(0))
-                                          ? _level[_i].span
-                                          : std::size_t(1);
+            const std::size_t span = (_level[i].span > std::size_t(0))
+                                         ? _level[i].span
+                                         : std::size_t(1);
 
-            if (_pos < (_seen + _span))
+            if (_pos < (seen + span))
             {
-                return std::string(_level[_i].label);
+                return std::string(_level[i].label);
             }
 
-            _seen += _span;
+            seen += span;
         }
 
         return std::string();
@@ -178,29 +177,28 @@ NS_INTERNAL
         const std::string& _sep
     )
     {
-        std::string _out;
-        std::size_t _l = 0;
+        std::string out;
 
-        for (_l = 0; _l < _stack.size(); ++_l)
+        for (std::size_t l = 0; l < _stack.size(); ++l)
         {
-            const std::string _label = header_label_at_helper(_stack[_l],
-                                                              _pos);
+            const std::string label = header_label_at_helper(_stack[l],
+                                                             _pos);
 
             // a level with nothing over this position adds no separator either
-            if (_label.empty())
+            if (label.empty())
             {
                 continue;
             }
 
-            if (!_out.empty())
+            if (!out.empty())
             {
-                _out += _sep;
+                out += _sep;
             }
 
-            _out += _label;
+            out += label;
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -217,16 +215,16 @@ NS_INTERNAL
         std::size_t                        _index
     )
     {
-        DDocAttributes _attrs;
+        DDocAttributes attrs;
 
         // an unhinted column stays unhinted - the model carries no presentation
         if (_index < _aligns.size())
         {
-            _attrs.set(doc_attr_align,
-                       align_to_string(_aligns[_index]));
+            attrs.set(doc_attr_align,
+                      align_to_string(_aligns[_index]));
         }
 
-        return _attrs;
+        return attrs;
     }
 
     /**
@@ -252,8 +250,7 @@ NS_INTERNAL
         bool                       _row_heads
     )
     {
-        const std::size_t _cols = static_cast<std::size_t>(_model.cols());
-        std::size_t       _c    = 0;
+        const std::size_t cols = static_cast<std::size_t>(_model.cols());
 
         // the corner cell above a row-header column carries no label
         if (_row_heads)
@@ -262,36 +259,36 @@ NS_INTERNAL
                                    DDocAttributes());
         }
 
-        for (_c = 0; _c < _cols; ++_c)
+        for (std::size_t c = 0; c < cols; ++c)
         {
-            const DDocAttributes _attrs =
+            const DDocAttributes attrs =
                 internal::align_attrs_helper(_opts.column_aligns,
-                                             _c);
+                                             c);
 
             if (_opts.header_levels == DHeaderLevelPolicy::join)
             {
                 _renderer.table_column(
                               internal::joined_header_helper(
                                             _model.metadata().column_headers(),
-                                            _c,
+                                            c,
                                             _opts.level_separator),
-                              _attrs);
+                              attrs);
             }
             else
             {
-                const std::size_t _levels =
+                const std::size_t levels =
                     _model.metadata().column_headers().size();
 
                 // the finest level is the one that addresses columns
-                const std::string _label =
-                    (_levels > std::size_t(0))
+                const std::string label =
+                    (levels > std::size_t(0))
                         ? internal::header_label_at_helper(
-                              _model.metadata().column_headers()[_levels - 1],
-                              _c)
+                              _model.metadata().column_headers()[levels - 1],
+                              c)
                         : std::string();
 
-                _renderer.table_column(_label,
-                                       _attrs);
+                _renderer.table_column(label,
+                                       attrs);
             }
         }
 
@@ -319,11 +316,10 @@ NS_INTERNAL
         bool                       _row_heads
     )
     {
-        const std::size_t _cols   = static_cast<std::size_t>(_model.cols());
-        const std::size_t _levels = _model.metadata().column_headers().size();
-        std::size_t       _l      = 0;
+        const std::size_t cols   = static_cast<std::size_t>(_model.cols());
+        const std::size_t levels = _model.metadata().column_headers().size();
 
-        for (_l = 0; (_l + std::size_t(1)) < _levels; ++_l)
+        for (std::size_t l = 0; (l + std::size_t(1)) < levels; ++l)
         {
             _renderer.begin_row(DDocAttributes());
 
@@ -334,47 +330,44 @@ NS_INTERNAL
                                DDocAttributes());
             }
 
-            std::size_t _pos = 0;
-            std::size_t _k   = 0;
+            std::size_t pos = 0;
 
-            for (_k = 0;
-                 ( (_k < _model.metadata().column_headers()[_l].size()) &&
-                   (_pos < _cols) );
-                 ++_k)
+            for (std::size_t k = 0;
+                 ( (k < _model.metadata().column_headers()[l].size()) &&
+                   (pos < cols) );
+                 ++k)
             {
-                const std::size_t _span =
-                    (_model.metadata().column_headers()[_l][_k].span >
+                const std::size_t span =
+                    (_model.metadata().column_headers()[l][k].span >
                      std::size_t(0))
-                        ? _model.metadata().column_headers()[_l][_k].span
+                        ? _model.metadata().column_headers()[l][k].span
                         : std::size_t(1);
-                const std::string _label(
-                    _model.metadata().column_headers()[_l][_k].label);
+                const std::string label(
+                    _model.metadata().column_headers()[l][k].label);
 
-                DDocAttributes _attrs;
+                DDocAttributes attrs;
 
                 // a grouping label spans the finer positions beneath it
-                if (_span > std::size_t(1))
+                if (span > std::size_t(1))
                 {
-                    _attrs.set(doc_attr_colspan,
-                               std::to_string(_span));
+                    attrs.set(doc_attr_colspan,
+                              std::to_string(span));
                 }
 
-                _renderer.cell(_label,
-                               _attrs);
+                _renderer.cell(label,
+                               attrs);
 
                 // under `fill` the covered positions still need their cells
                 if (_opts.spans == DSpanPolicy::fill)
                 {
-                    std::size_t _f = 1;
-
-                    for (_f = 1; _f < _span; ++_f)
+                    for (std::size_t f = 1; f < span; ++f)
                     {
                         _renderer.cell(std::string(),
                                        DDocAttributes());
                     }
                 }
 
-                _pos += _span;
+                pos += span;
             }
 
             _renderer.end_row();
@@ -405,23 +398,23 @@ NS_INTERNAL
         DDocAttributes     _attrs
     )
     {
-        const std::size_t _sr =
+        const std::size_t sr =
             static_cast<std::size_t>(_model.layout().owner_of(_r,
                                                               _c).rows);
-        const std::size_t _sc =
+        const std::size_t sc =
             static_cast<std::size_t>(_model.layout().owner_of(_r,
                                                               _c).cols);
 
-        if (_sc > std::size_t(1))
+        if (sc > std::size_t(1))
         {
             _attrs.set(doc_attr_colspan,
-                       std::to_string(_sc));
+                       std::to_string(sc));
         }
 
-        if (_sr > std::size_t(1))
+        if (sr > std::size_t(1))
         {
             _attrs.set(doc_attr_rowspan,
-                       std::to_string(_sr));
+                       std::to_string(sr));
         }
 
         _renderer.cell(std::string(_model.raw_at(_r,
@@ -453,8 +446,7 @@ NS_INTERNAL
         std::size_t                _r
     )
     {
-        const std::size_t _cols = static_cast<std::size_t>(_model.cols());
-        std::size_t       _c    = 0;
+        const std::size_t cols = static_cast<std::size_t>(_model.cols());
 
         _renderer.begin_row(DDocAttributes());
 
@@ -468,35 +460,35 @@ NS_INTERNAL
                            DDocAttributes());
         }
 
-        for (_c = 0; _c < _cols; ++_c)
+        for (std::size_t c = 0; c < cols; ++c)
         {
             // the layout cell owning this position; a singleton owns itself
-            const std::size_t _ar =
+            const std::size_t ar =
                 static_cast<std::size_t>(
                     _model.layout().owner_of(_r,
-                                             _c).anchor_row());
-            const std::size_t _ac =
+                                             c).anchor_row());
+            const std::size_t ac =
                 static_cast<std::size_t>(
                     _model.layout().owner_of(_r,
-                                             _c).anchor_col());
+                                             c).anchor_col());
 
-            const bool _is_anchor = ( (_ar == _r) &&
-                                      (_ac == _c) );
+            const bool is_anchor = ( (ar == _r) &&
+                                     (ac == c) );
 
-            const DDocAttributes _attrs =
+            const DDocAttributes attrs =
                 internal::align_attrs_helper(_opts.column_aligns,
-                                             _c);
+                                             c);
 
             if (_opts.spans == DSpanPolicy::hint)
             {
                 // a covered position was already emitted, at its anchor
-                if (_is_anchor)
+                if (is_anchor)
                 {
                     internal::render_spanned_cell_helper(_model,
                                                          _renderer,
                                                          _r,
-                                                         _c,
-                                                         _attrs);
+                                                         c,
+                                                         attrs);
                 }
 
                 continue;
@@ -504,13 +496,13 @@ NS_INTERNAL
 
             // fill: the anchor carries the value, covered positions are blank,
             // so the grid keeps its column count
-            const std::string _value = _is_anchor
-                                           ? std::string(_model.raw_at(_r,
-                                                                       _c))
-                                           : std::string();
+            const std::string value = is_anchor
+                                          ? std::string(_model.raw_at(_r,
+                                                                      c))
+                                          : std::string();
 
-            _renderer.cell(_value,
-                           _attrs);
+            _renderer.cell(value,
+                           attrs);
         }
 
         _renderer.end_row();
@@ -525,8 +517,8 @@ NS_END  // internal
  *        model's merges and headers as the options say.
  *
  * @note The renderer decides how it is realised; this decides only the sequence
- *       of semantic calls. For example: DHtmlDocumentRenderer _r;
- *       render_table_model(_model, _r,
+ *       of semantic calls. For example: DHtmlDocumentRenderer r;
+ *       render_table_model(model, r,
  *       table_render_defaults(DDocumentFormat::html));
  *
  * @tparam        Model      the table model's type.
@@ -543,10 +535,9 @@ render_table_model(
     const DTableRenderOptions& _opts = DTableRenderOptions()
 )
 {
-    const std::size_t _rows      = static_cast<std::size_t>(_model.rows());
-    const bool        _row_heads = ( (_opts.emit_row_headers) &&
-                                     (_model.metadata().has_row_headers()) );
-    std::size_t       _r         = 0;
+    const std::size_t rows      = static_cast<std::size_t>(_model.rows());
+    const bool        row_heads = ( (_opts.emit_row_headers) &&
+                                    (_model.metadata().has_row_headers()) );
 
     _renderer.begin_table(DDocAttributes());
 
@@ -556,7 +547,7 @@ render_table_model(
         internal::render_column_headers_helper(_model,
                                                _renderer,
                                                _opts,
-                                               _row_heads);
+                                               row_heads);
     }
 
     // grouping levels as leading rows
@@ -567,17 +558,17 @@ render_table_model(
         internal::render_grouping_rows_helper(_model,
                                               _renderer,
                                               _opts,
-                                              _row_heads);
+                                              row_heads);
     }
 
     // body
-    for (_r = 0; _r < _rows; ++_r)
+    for (std::size_t r = 0; r < rows; ++r)
     {
         internal::render_body_row_helper(_model,
                                          _renderer,
                                          _opts,
-                                         _row_heads,
-                                         _r);
+                                         row_heads,
+                                         r);
     }
 
     _renderer.end_table();

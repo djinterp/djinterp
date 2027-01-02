@@ -9,10 +9,12 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests_vertex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #include "./graph_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL, size_t
 
 
 /**
@@ -161,10 +163,10 @@ d_tests_graph_vertex_remove(void)
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_contains_vertex(graph,
                                                             reused),
                                     D_CONTAINER_STATUS_OK));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_contains_vertex(
-                                        graph,
-                                        d_graph_vertex_none()),
-                                    D_CONTAINER_STATUS_NO));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_contains_vertex(graph,
+                                                 d_graph_vertex_none()),
+                         D_CONTAINER_STATUS_NO));
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_remove_vertex(NULL,
                                                           b),
                                     D_CONTAINER_STATUS_NULL_ARGUMENT));
@@ -435,20 +437,18 @@ d_tests_graph_vertex_find(void)
                                                          &v[at])));
     }
 
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_vertex(
-                                        graph,
-                                        d_tests_graph_vertex_is,
-                                        &sought,
-                                        &found),
+    D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_vertex(graph,
+                                                        d_tests_graph_vertex_is,
+                                                        &sought,
+                                                        &found),
                                     D_CONTAINER_STATUS_OK));
     D_TEST_REQUIRE(d_graph_vertex_equal(found,
                                         v[1]));
     sought = 4;
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_vertex(
-                                        graph,
-                                        d_tests_graph_vertex_is,
-                                        &sought,
-                                        &found),
+    D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_vertex(graph,
+                                                        d_tests_graph_vertex_is,
+                                                        &sought,
+                                                        &found),
                                     D_CONTAINER_STATUS_NO));
     D_TEST_REQUIRE(d_graph_vertex_is_none(found));
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_vertex(graph,

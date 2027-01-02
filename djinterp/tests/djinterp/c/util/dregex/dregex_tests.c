@@ -13,13 +13,14 @@
 * path:      /tests/djinterp/c/util/dregex/dregex_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./dregex_tests.h"  // corresponding header
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stdio.h>   // vsnprintf
-#include <string.h>  // strlen, strcmp
+#include <stdlib.h>  // malloc, free
+#include <string.h>  // memcpy, strlen, strcmp
 // djinterp
 #include "../../../../../inc/djinterp/c/util/dregex.h"  // the engine under test
 
@@ -135,7 +136,7 @@ d_tests_expect(
                                       0,
                                       &match);
     const bool ok    = ( (found == _expect) &&
-                         ( (!_expect)                  ||
+                         ( (!_expect) ||
                            ((match.start == _start) &&
                             (match.length == _length)) ) );
 
@@ -773,9 +774,8 @@ d_tests_captures
   Tests the following:
   - group extents are reported for simple and nested groups
   - a group inside an unmatched alternative is reported as absent
-  - the last iteration of a repeated group is the one reported
-  - POSIX preference is applied, not the first parse a greedy walk finds
   - a pattern with no groups still reports the whole match at index zero
+  - an unmatched pattern reports OK with an absent whole match
 */
 static
 void
@@ -809,6 +809,50 @@ d_tests_captures(void)
                           "xxabc",
                           whole,
                           1);
+
+    // an unmatched pattern reports OK with an absent whole match
+    enum dj_regex_status  status    = D_REGEX_OK;
+    struct dj_regex*      regex     = d_regex_compile("(z)",
+                                                      &status);
+    struct dj_regex_match groups[2] = {0};
+
+    // the pattern must compile before the absent case can be probed
+    if (!d_tests_dregex_check((regex != NULL),
+                              __LINE__,
+                              "/(z)/ compiles"))
+    {
+        return;
+    }
+
+    (void)d_tests_dregex_check((d_regex_search_groups(regex,
+                                                      "ab",
+                                                      2,
+                                                      0,
+                                                      groups,
+                                                      2) == D_REGEX_OK) &&
+                               (groups[0].start == D_REGEX_NO_MATCH),
+                               __LINE__,
+                               "/(z)/ on \"ab\": OK, with no match");
+
+    d_regex_free(regex);
+
+    return;
+}
+
+/*
+d_tests_preferences
+  Tests the following:
+  - the earlier alternative is preferred, as GNU prefers it, not the longest
+  - the last iteration of a repeated group is the one reported
+  - an iteration that consumes nothing ends its loop
+  - an empty iteration is kept only when no iteration consumed
+  - a bounded repetition's copies are GNU's
+*/
+static
+void
+d_tests_preferences(void)
+{
+    d_tests_dregex_start("capture preferences");
 
     // GNU regex, which gawk uses, prefers the earlier alternative rather than
     // the longest one, so /(a|ab)(b?)/ on "ab" gives ("a", "b").  Strict POSIX
@@ -856,13 +900,14 @@ d_tests_captures(void)
                           plus_last,
                           2);
 
-    // bounded repetition around a group that can match empty is the one place
-    // this engine and GNU regex still part company, and GNU is not itself
-    // consistent there: it skips the empty optional copy of
-    // /(b{0,0}[^c]?){1,2}/ but takes one in /[^c](b|a?){1,3}c/.  These two pin
-    // the present behaviour so that a change is noticed rather than assumed.
+    // a bounded repetition is written out as GNU writes it, copies of the
+    // group with the optional ones nested, and of those only the first copy
+    // marked optional.  So in /(b{0,0}[^c]?){1,2}b*/ on "accacc" that copy's
+    // empty match puts the first copy's (0,1) back, while in
+    // /[^c](b|a?){1,3}c/ on "abbccb" the last copy, unmarked, keeps its own
+    // empty match, (3,0).
     static const size_t bounded_skip[] = { 0, 1,  0, 1 };
-    static const size_t bounded_take[] = { 0, 4,  2, 1 };
+    static const size_t bounded_take[] = { 0, 4,  3, 0 };
 
     d_tests_expect_groups("(b{0,0}[^c]?){1,2}b*",
                           "accacc",
@@ -873,31 +918,21 @@ d_tests_captures(void)
                           bounded_take,
                           2);
 
-    // an unmatched pattern reports OK with an absent whole match
-    enum dj_regex_status  status    = D_REGEX_OK;
-    struct dj_regex*      regex     = d_regex_compile("(z)",
-                                                      &status);
-    struct dj_regex_match groups[2] = {0};
+    // the last of two or more copies that every match takes is marked too, and
+    // no copy before it: in /((b|)|[ab]){2,3}/ on "ba" the second copy matches
+    // empty by (b|), which is undone, and in /((b|)|[ab]){3,4}/ on "baa" it
+    // does the same and is not
+    static const size_t last_needed[]   = { 0, 2,  1, 1,  0, 1 };
+    static const size_t before_needed[] = { 0, 3,  2, 1,  1, 0 };
 
-    // the pattern must compile before the absent case can be probed
-    if (!d_tests_dregex_check((regex != NULL),
-                              __LINE__,
-                              "/(z)/ compiles"))
-    {
-        return;
-    }
-
-    (void)d_tests_dregex_check((d_regex_search_groups(regex,
-                                                      "ab",
-                                                      2,
-                                                      0,
-                                                      groups,
-                                                      2) == D_REGEX_OK) &&
-                               (groups[0].start == D_REGEX_NO_MATCH),
-                               __LINE__,
-                               "/(z)/ on \"ab\": OK, with no match");
-
-    d_regex_free(regex);
+    d_tests_expect_groups("((b|)|[ab]){2,3}",
+                          "ba",
+                          last_needed,
+                          3);
+    d_tests_expect_groups("((b|)|[ab]){3,4}",
+                          "baa",
+                          before_needed,
+                          3);
 
     return;
 }
@@ -993,6 +1028,303 @@ d_tests_groups(void)
     return;
 }
 
+/*
+d_tests_walk
+  GNU's walk through its own automaton decides every group; each case is one
+  where a simpler rule gives another answer, checked against glibc's.
+  Tests the following:
+  - an empty first branch loses to one that consumes, in a star
+  - a plus's first iteration takes its branches in order, an empty one too
+  - an empty group in a star keeps its first iteration's match
+  - the walk ends at GNU's own end node, which an anchored branch's is not
+  - a group that is the whole of another reports the outer one's extent
+  - after a newline the line-start context holds, as GNU's matcher has it
+  - a window far past the backtracking budget is assigned
+  - a pattern too large for the automaton still has its groups
+*/
+static
+void
+d_tests_walk(void)
+{
+    d_tests_dregex_start("GNU's walk");
+
+    static const size_t empty_first[] = { 0, 4,  1, 3,  3, 1 };
+    static const size_t plus_first[]  = { 0, 4,  1, 3,  1, 0,  1, 3 };
+    static const size_t empty_group[] = { 0, 2,  1, 1,  0, 0 };
+    static const size_t own_end[]     = { 0, 0,  D_REGEX_NO_MATCH, 0 };
+    static const size_t folded[]      = { 0, 1,  0, 1,  0, 1,  0, 1 };
+    static const size_t restored[]    = { 0, 2,  1, 1,  1, 1 };
+    static const size_t newline[]     = { 0, 2,  1, 0 };
+    static const size_t too_large[]   = { 0, 2,  0, 2,  1, 1 };
+
+    d_tests_expect_groups("(.(c{0}|b)*)*",
+                          "cabb",
+                          empty_first,
+                          3);
+    d_tests_expect_groups("c((c*|b)+(.+)*)",
+                          "cbbb",
+                          plus_first,
+                          4);
+    d_tests_expect_groups("(()|b)*",
+                          "bb",
+                          empty_group,
+                          3);
+    d_tests_expect_groups("^(b*)|c*",
+                          "ac",
+                          own_end,
+                          2);
+    d_tests_expect_groups("(((a)))",
+                          "a",
+                          folded,
+                          4);
+    d_tests_expect_groups("((a?))*",
+                          "aa",
+                          restored,
+                          3);
+    d_tests_expect_groups("\n(^)?y",
+                          "\ny",
+                          newline,
+                          2);
+    d_tests_expect_groups("((a|b){1,200}){1,20}",
+                          "ab",
+                          too_large,
+                          3);
+
+    static char long_text[100001];
+
+    // a window of 100,000 bytes: the backtracking pass's budget ran out
+    for (size_t at = 0; at < (sizeof(long_text) - 1u); ++at)
+    {
+        long_text[at] = ((at % 3u) == 0u) ? 'b' : 'a';
+    }
+
+    enum dj_regex_status  status    = D_REGEX_OK;
+    struct dj_regex*      regex     = d_regex_compile("(a|b)*",
+                                                      &status);
+    struct dj_regex_match groups[2] = {0};
+
+    // the pattern must compile before the window can be assigned
+    if (!d_tests_dregex_check((regex != NULL),
+                              __LINE__,
+                              "/(a|b)*/ compiles"))
+    {
+        return;
+    }
+
+    const size_t               length = sizeof(long_text) - 1u;
+    const enum dj_regex_status walked = d_regex_search_groups(regex,
+                                                              long_text,
+                                                              length,
+                                                              0,
+                                                              groups,
+                                                              2);
+
+    (void)d_tests_dregex_check((walked == D_REGEX_OK)              &&
+                               (groups[0].length == length)        &&
+                               (groups[1].start == (length - 1u))  &&
+                               (groups[1].length == 1u),
+                               __LINE__,
+                               "/(a|b)*/ on 100,000 bytes: the last byte");
+
+    d_regex_free(regex);
+
+    return;
+}
+
+/**
+ * @brief Makes a pattern of a text, a piece said over and over, and a text
+ *        after it.
+ *
+ * @param[in] _first  what the pattern begins with.
+ * @param[in] _piece  the piece.
+ * @param[in] _count  how often it is said.
+ * @param[in] _last   what the pattern ends with.
+ * @return the pattern, which the caller frees; NULL when memory ran out.
+ */
+static
+char*
+d_tests_repeated(
+    const char* _first,
+    const char* _piece,
+    size_t      _count,
+    const char* _last
+)
+{
+    const size_t first = strlen(_first);
+    const size_t piece = strlen(_piece);
+    const size_t last  = strlen(_last);
+    char*        text  = malloc(first + (piece * _count) + last + 1u);
+
+    // the caller checks what it was given
+    if (!text)
+    {
+        return NULL;
+    }
+
+    memcpy(text,
+           _first,
+           first);
+
+    for (size_t at = 0; at < _count; ++at)
+    {
+        memcpy(text + first + (at * piece),
+               _piece,
+               piece);
+    }
+
+    memcpy(text + first + (_count * piece),
+           _last,
+           last + 1u);
+
+    return text;
+}
+
+/**
+ * @brief Checks that a pattern made by d_tests_repeated compiles and matches a
+ *        whole subject, with its first group where it is expected.
+ *
+ * @param[in] _pattern  the pattern, which is freed here.
+ * @param[in] _subject  the subject, all of which must match.
+ * @param[in] _start    where group 1 must begin.
+ * @param[in] _length   how long it must be.
+ * @param[in] _what     what the check is called.
+ */
+static
+void
+d_tests_expect_long(
+    char*       _pattern,
+    const char* _subject,
+    size_t      _start,
+    size_t      _length,
+    const char* _what
+)
+{
+    enum dj_regex_status  status    = D_REGEX_ERR_MEMORY;
+    struct dj_regex*      regex     = d_regex_compile(_pattern,
+                                                      &status);
+    struct dj_regex_match groups[2] = {0};
+    const size_t          length    = strlen(_subject);
+
+    free(_pattern);
+
+    const enum dj_regex_status found = (regex)
+                                       ? d_regex_search_groups(regex,
+                                                               _subject,
+                                                               length,
+                                                               0,
+                                                               groups,
+                                                               2)
+                                       : status;
+
+    (void)d_tests_dregex_check((found == D_REGEX_OK)         &&
+                               (groups[0].start == 0u)       &&
+                               (groups[0].length == length)  &&
+                               (groups[1].start == _start)   &&
+                               (groups[1].length == _length),
+                               __LINE__,
+                               "%s",
+                               _what);
+    d_regex_free(regex);
+
+    return;
+}
+
+/*
+d_tests_lengths
+  A pattern may be as long as memory allows; what it nests is bounded, and so
+is the work its groups' automaton costs.
+  Tests the following:
+  - 200,000 pieces in a row, and as many alternatives, compile and match
+  - a group before or among them has its extent
+  - thousands of optional pieces, whose closures hold one another, compile
+  - groups and repetitions nest as deep as D_REGEX_NEST_MAX, and no deeper
+  - repeated empty pieces inside one another compile, and soon
+*/
+static
+void
+d_tests_lengths(void)
+{
+    d_tests_dregex_start("long and deep patterns");
+
+    const size_t pieces  = 200000u;
+    char*        subject = d_tests_repeated("x",
+                                            "b",
+                                            pieces,
+                                            "");
+
+    // the subject is the longest text here
+    if (!d_tests_dregex_check((subject != NULL),
+                              __LINE__,
+                              "the subject is made"))
+    {
+        return;
+    }
+
+    d_tests_expect_long(d_tests_repeated("(x)", "b", pieces, ""),
+                        subject,
+                        0u,
+                        1u,
+                        "200,000 pieces after a group");
+    d_tests_expect_long(d_tests_repeated("x", "b", pieces - 1u, "(b)"),
+                        subject,
+                        pieces,
+                        1u,
+                        "200,000 pieces before a group");
+    free(subject);
+    d_tests_expect_long(d_tests_repeated("(", "a|", pieces, "z)"),
+                        "z",
+                        0u,
+                        1u,
+                        "the last of 200,000 alternatives");
+    d_tests_expect_long(d_tests_repeated("(a)", "b?", 5000u, ""),
+                        "abbb",
+                        0u,
+                        1u,
+                        "5,000 optional pieces after a group");
+    d_tests_expect_long(d_tests_repeated("(a", "*", D_REGEX_NEST_MAX - 1u, ")"),
+                        "aaa",
+                        0u,
+                        3u,
+                        "D_REGEX_NEST_MAX levels");
+
+    const char* const deeper[2] = { "(a", "a" };
+    const char* const after[2]  = { ")",  "*" };
+
+    // one level more is refused, be it a group or a repetition
+    for (size_t at = 0; at < 2u; ++at)
+    {
+        enum dj_regex_status status  = D_REGEX_OK;
+        char*                pattern = d_tests_repeated(deeper[at],
+                                                        "*",
+                                                        D_REGEX_NEST_MAX,
+                                                        after[at]);
+        struct dj_regex*     regex   = d_regex_compile(pattern,
+                                                       &status);
+
+        (void)d_tests_dregex_check((regex == NULL) &&
+                                   (status == D_REGEX_ERR_RANGE),
+                                   __LINE__,
+                                   "one level past it, a %s, is refused",
+                                   (at == 0u) ? "group"
+                                              : "repetition");
+        d_regex_free(regex);
+        free(pattern);
+    }
+
+    // the closures of this one doubled with every copy of its empty pieces
+    d_tests_expect_long(d_tests_repeated("(a)((|b|b+*^*^c*+)^c*c*()|(^*)"
+                                         "(ba^?)a|)",
+                                         "{1,2}",
+                                         2u,
+                                         "{2,}"),
+                        "a",
+                        0u,
+                        1u,
+                        "repeated empty pieces, one inside another");
+
+    return;
+}
+
 
 //==============================================================================
 // 3.  RUN
@@ -1006,7 +1338,8 @@ d_tests_dregex
   - the basics, classes, intervals and escapes
   - the errors a pattern can raise
   - iteration over matches, and their offsets
-  - groups, and the captures they make
+  - groups, and the captures they make, by GNU's walk
+  - patterns of any length, and how deep one may nest
 */
 void
 d_tests_dregex(
@@ -1032,6 +1365,9 @@ d_tests_dregex(
     d_tests_offsets();
     d_tests_groups();
     d_tests_captures();
+    d_tests_preferences();
+    d_tests_walk();
+    d_tests_lengths();
 
     dj_internal_suite = NULL;
 

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_detection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -27,7 +27,8 @@ tests_encode_has_push_back_byte
   - it is false for a fundamental type (int) that cannot be a sink
   - the has_push_back_byte_v companion mirrors the trait's value
 */
-bool tests_encode_has_push_back_byte()
+bool
+tests_encode_has_push_back_byte()
 {
     // positive: the default medium and a minimal hand-rolled sink
     D_EN_CHECK(has_push_back_byte<DByteString>::value);
@@ -56,7 +57,8 @@ tests_encode_has_member_encode_into
   - it is false for a fundamental type (int)
   - the probe inspects a const object (a const value can still encode itself)
 */
-bool tests_encode_has_member_encode_into()
+bool
+tests_encode_has_member_encode_into()
 {
     // positive: the custom leaf writes itself into either sink type
     D_EN_CHECK((has_member_encode_into<DEncCustomLeaf, DByteString>::value));

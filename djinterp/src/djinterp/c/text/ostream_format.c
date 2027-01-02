@@ -10,11 +10,10 @@
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std
-#include <errno.h>   // errno, EINVAL, EILSEQ, ENOENT, ENOMEM, ERANGE
 #include <float.h>   // DBL_MAX
 #include <locale.h>  // localeconv, localeconv_l, struct lconv; newlocale,
                      // uselocale, freelocale or _create_locale,
@@ -32,7 +31,10 @@
 #include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_NORM
 #include "../../../../inc/djinterp/c/memory/mem_common.h"  // dj_mem_size
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../inc/djinterp/c/text/float_text.h"    // d_float_text_point
+#include "../../../../inc/djinterp/c/text/float_text.h"  // d_float_text_point
+#include "../../../../inc/djinterp/env/c/env_errno.h"  // errno, EINVAL, EILSEQ,
+                                                       // ENOENT, ENOMEM,
+                                                       // ENOTSUP, ERANGE
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 // platform
@@ -95,14 +97,6 @@
     #define D_INTERNAL_FORMAT_SHARED  0
 #endif
 
-// D_INTERNAL_FORMAT_ENOTSUP
-//   constant: the errno for a named locale the build cannot make.
-#if defined(ENOTSUP)
-    #define D_INTERNAL_FORMAT_ENOTSUP  ENOTSUP
-#else
-    #define D_INTERNAL_FORMAT_ENOTSUP  EINVAL
-#endif
-
 // D_INTERNAL_FORMAT_PRECISION_MAX
 //   constant: the largest precision a double is formatted with.
 #define D_INTERNAL_FORMAT_PRECISION_MAX  64
@@ -141,7 +135,7 @@ d_internal_format_c_point(
     size_t _length
 )
 {
-    char         point[D_FLOAT_TEXT_POINT_MAX];
+    char         point[D_FLOAT_TEXT_POINT_MAX];  // filled before it is read
     const size_t width = d_float_text_point(point);
 
     // the C locale's point already
@@ -1118,9 +1112,7 @@ d_ostream_locale_init(
         // where the build makes no objects
         if (errno != ENOMEM)
         {
-            errno = (D_INTERNAL_FORMAT_OBJECTS == 1)
-                        ? ENOENT
-                        : D_INTERNAL_FORMAT_ENOTSUP;
+            errno = (D_INTERNAL_FORMAT_OBJECTS == 1) ? ENOENT : ENOTSUP;
         }
 
         return 0;
@@ -1598,7 +1590,7 @@ d_internal_grouping_named(
  *
  * @param[out] _grouping  the record; untouched.
  * @param[in]  _name      the locale's name.
- * @return D_INTERNAL_FORMAT_ENOTSUP.
+ * @return ENOTSUP.
  */
 static
 int32_t
@@ -1610,7 +1602,7 @@ d_internal_grouping_named(
     (void)_grouping;
     (void)_name;
 
-    return D_INTERNAL_FORMAT_ENOTSUP;
+    return ENOTSUP;
 }
 
 #endif  // D_INTERNAL_OSTREAM_FORMAT_LOCALE

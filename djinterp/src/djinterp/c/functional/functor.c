@@ -8,9 +8,11 @@
 * path:      /src/djinterp/c/functional/functor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/functor.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
 
 
 /**
@@ -136,7 +138,7 @@ d_internal_applicative_map2_maybe(
     }
 
     // absence on either side propagates
-    if ( (!d_maybe_is_just(first))  ||
+    if ( (!d_maybe_is_just(first)) ||
          (!d_maybe_is_just(second)) )
     {
         d_maybe_nothing(out);

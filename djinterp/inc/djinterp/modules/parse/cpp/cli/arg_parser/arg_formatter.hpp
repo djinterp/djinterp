@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_formatter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -204,15 +204,15 @@ public:
     cli::DStatus make_help(
         const cli::DCommand& _command,
         const DText&         _name,
-        DHelpMode::value    _mode,
+        DHelpMode::value     _mode,
         DBuffer&             _out
     ) const;
     virtual
     cli::DStatus make_group(
-        const DText&        _group,
+        const DText&       _group,
         bool               _positional,
         const DOptionList& _options,
-        DBuffer&            _out
+        DBuffer&           _out
     ) const;
     virtual
     cli::DStatus make_positionals(
@@ -221,13 +221,13 @@ public:
     ) const;
     cli::DStatus make_groups(
         const cli::DCommand& _command,
-        DHelpMode::value    _mode,
+        DHelpMode::value     _mode,
         DBuffer&             _out
     ) const;
     virtual
     cli::DStatus make_subcommands(
         const cli::DCommand& _command,
-        DHelpMode::value    _mode,
+        DHelpMode::value     _mode,
         DBuffer&             _out
     ) const;
     virtual
@@ -238,7 +238,7 @@ public:
     virtual
     cli::DStatus make_expanded(
         const cli::DCommand& _command,
-        DHelpMode::value    _mode,
+        DHelpMode::value     _mode,
         DBuffer&             _out
     ) const;
     virtual
@@ -260,13 +260,13 @@ public:
     virtual
     cli::DStatus make_option(
         const cli::DOption& _option,
-        bool               _positional,
+        bool                _positional,
         DBuffer&            _out
     ) const;
     virtual
     cli::DStatus make_option_name(
         const cli::DOption& _option,
-        bool               _positional,
+        bool                _positional,
         DBuffer&            _out
     ) const;
     virtual
@@ -319,7 +319,7 @@ public:
     cli::DStatus make_help(
         const cli::DCommand& _command,
         const DText&         _name,
-        DHelpMode::value    _mode,
+        DHelpMode::value     _mode,
         DBuffer&             _out
     ) const D_OVERRIDE;
 
@@ -347,12 +347,12 @@ NS_INTERNAL
     public:
         typedef int result_type;
         typedef cli::DStatus (DFormatter::*method_type)(First,
-                                                      DBuffer&) const;
+                                                        DBuffer&) const;
 
         DStepCall2(
             const DFormatter& _self,
-            method_type      _method,
-            First            _first,
+            method_type       _method,
+            First             _first,
             DBuffer&          _out
         ) D_NOEXCEPT;
 
@@ -360,8 +360,8 @@ NS_INTERNAL
 
     private:
         const DFormatter& m_self;
-        method_type      m_method;
-        First            m_first;
+        method_type       m_method;
+        First             m_first;
         DBuffer&          m_out;
     };
 
@@ -372,14 +372,14 @@ NS_INTERNAL
     public:
         typedef int result_type;
         typedef cli::DStatus (DFormatter::*method_type)(First,
-                                                      Second,
-                                                      DBuffer&) const;
+                                                        Second,
+                                                        DBuffer&) const;
 
         DStepCall3(
             const DFormatter& _self,
-            method_type      _method,
-            First            _first,
-            Second           _second,
+            method_type       _method,
+            First             _first,
+            Second            _second,
             DBuffer&          _out
         ) D_NOEXCEPT;
 
@@ -387,9 +387,9 @@ NS_INTERNAL
 
     private:
         const DFormatter& m_self;
-        method_type      m_method;
-        First            m_first;
-        Second           m_second;
+        method_type       m_method;
+        First             m_first;
+        Second            m_second;
         DBuffer&          m_out;
     };
 
@@ -401,16 +401,16 @@ NS_INTERNAL
     public:
         typedef int result_type;
         typedef cli::DStatus (DFormatter::*method_type)(First,
-                                                      Second,
-                                                      Third,
-                                                      DBuffer&) const;
+                                                        Second,
+                                                        Third,
+                                                        DBuffer&) const;
 
         DStepCall4(
             const DFormatter& _self,
-            method_type      _method,
-            First            _first,
-            Second           _second,
-            Third            _third,
+            method_type       _method,
+            First             _first,
+            Second            _second,
+            Third             _third,
             DBuffer&          _out
         ) D_NOEXCEPT;
 
@@ -418,10 +418,10 @@ NS_INTERNAL
 
     private:
         const DFormatter& m_self;
-        method_type      m_method;
-        First            m_first;
-        Second           m_second;
-        Third            m_third;
+        method_type       m_method;
+        First             m_first;
+        Second            m_second;
+        Third             m_third;
         DBuffer&          m_out;
     };
 
@@ -444,6 +444,7 @@ NS_INTERNAL
         int                       _mode,
         ::dj_arg_buffer*          _out
     );
+
     int step_group(
         const ::dj_arg_formatter*   _formatter,
         ::dj_pack_text              _group,
@@ -451,66 +452,78 @@ NS_INTERNAL
         const ::dj_arg_option_list* _options,
         ::dj_arg_buffer*            _out
     );
+
     int step_positionals(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_arg_buffer*          _out
     );
+
     int step_subcommands(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         int                       _mode,
         ::dj_arg_buffer*          _out
     );
+
     int step_subcommand(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_arg_buffer*          _out
     );
+
     int step_expanded(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         int                       _mode,
         ::dj_arg_buffer*          _out
     );
+
     int step_footer(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_arg_buffer*          _out
     );
+
     int step_description(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_arg_buffer*          _out
     );
+
     int step_usage(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_command*   _command,
         ::dj_pack_text            _name,
         ::dj_arg_buffer*          _out
     );
+
     int step_option(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
         bool                      _positional,
         ::dj_arg_buffer*          _out
     );
+
     int step_option_name(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
         bool                      _positional,
         ::dj_arg_buffer*          _out
     );
+
     int step_option_opts(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
         ::dj_arg_buffer*          _out
     );
+
     int step_option_desc(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
         ::dj_arg_buffer*          _out
     );
+
     int step_option_usage(
         const ::dj_arg_formatter* _formatter,
         const ::dj_arg_option*    _option,
@@ -530,7 +543,7 @@ NS_INTERNAL
     template<typename Result>
     cli::DStatus lambda_append(
         const Result& _result,
-        DBuffer&       _out
+        DBuffer&      _out
     );
 
 NS_END  // internal
@@ -624,7 +637,7 @@ std::string DFormatter::get_label(
 ) const
 {
     return DText(d_arg_formatter_label(this,
-                                      DText(_key.get()))).str();
+                                       DText(_key.get()))).str();
 }
 
 // formatter::column_width and kin
@@ -830,23 +843,23 @@ inline
 cli::DStatus DFormatter::make_help(
     const cli::DCommand& _command,
     const DText&         _name,
-    DHelpMode::value    _mode,
+    DHelpMode::value     _mode,
     DBuffer&             _out
 ) const
 {
     return cli::DStatus(d_arg_format_help_default(this,
-                                                 _command.get(),
-                                                 _name,
-                                                 static_cast<int>(_mode),
-                                                 &_out.get()));
+                                                  _command.get(),
+                                                  _name,
+                                                  static_cast<int>(_mode),
+                                                  &_out.get()));
 }
 
 inline
 cli::DStatus DFormatter::make_group(
-    const DText&        _group,
+    const DText&       _group,
     bool               _positional,
     const DOptionList& _options,
-    DBuffer&            _out
+    DBuffer&           _out
 ) const
 {
     const ::dj_arg_option_list options =
@@ -857,10 +870,10 @@ cli::DStatus DFormatter::make_group(
     };
 
     return cli::DStatus(d_arg_format_group_default(this,
-                                                  _group,
-                                                  _positional,
-                                                  &options,
-                                                  &_out.get()));
+                                                   _group,
+                                                   _positional,
+                                                   &options,
+                                                   &_out.get()));
 }
 
 inline
@@ -870,27 +883,27 @@ cli::DStatus DFormatter::make_positionals(
 ) const
 {
     return cli::DStatus(d_arg_format_positionals_default(this,
-                                                        _command.get(),
-                                                        &_out.get()));
+                                                         _command.get(),
+                                                         &_out.get()));
 }
 
 inline
 cli::DStatus DFormatter::make_groups(
     const cli::DCommand& _command,
-    DHelpMode::value    _mode,
+    DHelpMode::value     _mode,
     DBuffer&             _out
 ) const
 {
     return cli::DStatus(d_arg_format_groups(this,
-                                           _command.get(),
-                                           static_cast<int>(_mode),
-                                           &_out.get()));
+                                            _command.get(),
+                                            static_cast<int>(_mode),
+                                            &_out.get()));
 }
 
 inline
 cli::DStatus DFormatter::make_subcommands(
     const cli::DCommand& _command,
-    DHelpMode::value    _mode,
+    DHelpMode::value     _mode,
     DBuffer&             _out
 ) const
 {
@@ -908,21 +921,21 @@ cli::DStatus DFormatter::make_subcommand(
 ) const
 {
     return cli::DStatus(d_arg_format_subcommand_default(this,
-                                                       _command.get(),
-                                                       &_out.get()));
+                                                        _command.get(),
+                                                        &_out.get()));
 }
 
 inline
 cli::DStatus DFormatter::make_expanded(
     const cli::DCommand& _command,
-    DHelpMode::value    _mode,
+    DHelpMode::value     _mode,
     DBuffer&             _out
 ) const
 {
     return cli::DStatus(d_arg_format_expanded_default(this,
-                                                     _command.get(),
-                                                     static_cast<int>(_mode),
-                                                     &_out.get()));
+                                                      _command.get(),
+                                                      static_cast<int>(_mode),
+                                                      &_out.get()));
 }
 
 inline
@@ -932,8 +945,8 @@ cli::DStatus DFormatter::make_footer(
 ) const
 {
     return cli::DStatus(d_arg_format_footer_default(this,
-                                                   _command.get(),
-                                                   &_out.get()));
+                                                    _command.get(),
+                                                    &_out.get()));
 }
 
 inline
@@ -943,8 +956,8 @@ cli::DStatus DFormatter::make_description(
 ) const
 {
     return cli::DStatus(d_arg_format_description_default(this,
-                                                        _command.get(),
-                                                        &_out.get()));
+                                                         _command.get(),
+                                                         &_out.get()));
 }
 
 inline
@@ -955,35 +968,35 @@ cli::DStatus DFormatter::make_usage(
 ) const
 {
     return cli::DStatus(d_arg_format_usage_default(this,
-                                                  _command.get(),
-                                                  _name,
-                                                  &_out.get()));
+                                                   _command.get(),
+                                                   _name,
+                                                   &_out.get()));
 }
 
 inline
 cli::DStatus DFormatter::make_option(
     const cli::DOption& _option,
-    bool               _positional,
+    bool                _positional,
     DBuffer&            _out
 ) const
 {
     return cli::DStatus(d_arg_format_option_default(this,
-                                                   _option.get(),
-                                                   _positional,
-                                                   &_out.get()));
+                                                    _option.get(),
+                                                    _positional,
+                                                    &_out.get()));
 }
 
 inline
 cli::DStatus DFormatter::make_option_name(
     const cli::DOption& _option,
-    bool               _positional,
+    bool                _positional,
     DBuffer&            _out
 ) const
 {
     return cli::DStatus(d_arg_format_option_name_default(this,
-                                                        _option.get(),
-                                                        _positional,
-                                                        &_out.get()));
+                                                         _option.get(),
+                                                         _positional,
+                                                         &_out.get()));
 }
 
 inline
@@ -993,8 +1006,8 @@ cli::DStatus DFormatter::make_option_opts(
 ) const
 {
     return cli::DStatus(d_arg_format_option_opts_default(this,
-                                                        _option.get(),
-                                                        &_out.get()));
+                                                         _option.get(),
+                                                         &_out.get()));
 }
 
 inline
@@ -1004,8 +1017,8 @@ cli::DStatus DFormatter::make_option_desc(
 ) const
 {
     return cli::DStatus(d_arg_format_option_desc_default(this,
-                                                        _option.get(),
-                                                        &_out.get()));
+                                                         _option.get(),
+                                                         &_out.get()));
 }
 
 inline
@@ -1015,8 +1028,8 @@ cli::DStatus DFormatter::make_option_usage(
 ) const
 {
     return cli::DStatus(d_arg_format_option_usage_default(this,
-                                                         _option.get(),
-                                                         &_out.get()));
+                                                          _option.get(),
+                                                          &_out.get()));
 }
 
 // formatter::set_flag / has_flag
@@ -1061,7 +1074,7 @@ inline
 cli::DStatus DFormatterLambda<Function>::make_help(
     const cli::DCommand& _command,
     const DText&         _name,
-    DHelpMode::value    _mode,
+    DHelpMode::value     _mode,
     DBuffer&             _out
 ) const
 {
@@ -1080,8 +1093,8 @@ template<typename First>
 inline
 internal::DStepCall2<First>::DStepCall2(
     const DFormatter& _self,
-    method_type      _method,
-    First            _first,
+    method_type       _method,
+    First             _first,
     DBuffer&          _out
 ) D_NOEXCEPT
     : m_self(_self),
@@ -1103,9 +1116,9 @@ template<typename First,
 inline
 internal::DStepCall3<First, Second>::DStepCall3(
     const DFormatter& _self,
-    method_type      _method,
-    First            _first,
-    Second           _second,
+    method_type       _method,
+    First             _first,
+    Second            _second,
     DBuffer&          _out
 ) D_NOEXCEPT
     : m_self(_self),
@@ -1131,10 +1144,10 @@ template<typename First,
 inline
 internal::DStepCall4<First, Second, Third>::DStepCall4(
     const DFormatter& _self,
-    method_type      _method,
-    First            _first,
-    Second           _second,
-    Third            _third,
+    method_type       _method,
+    First             _first,
+    Second            _second,
+    Third             _third,
     DBuffer&          _out
 ) D_NOEXCEPT
     : m_self(_self),
@@ -1517,7 +1530,7 @@ template<typename Result>
 inline
 cli::DStatus internal::lambda_append(
     const Result& _result,
-    DBuffer&       _out
+    DBuffer&      _out
 )
 {
     return _out.append(DText(_result));

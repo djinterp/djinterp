@@ -12,7 +12,7 @@
 * path:      /tests/re_std/cpp/deque/deque_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <algorithm>  // std::reverse, std::sort
@@ -967,7 +967,8 @@ int main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR },
+          D_NULLPTR,
+          NULL },
         { "others",
           "ranges, companions",
           OTHERS,
@@ -975,7 +976,8 @@ int main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR }
+          D_NULLPTR,
+          NULL }
     };
     static const struct dj_test_module_spec MODULE =
     {
@@ -984,7 +986,8 @@ int main(
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
         D_NULLPTR,
-        D_NULLPTR
+        D_NULLPTR,
+        NULL
     };
     const struct dj_test_module_spec* modules[1] = { &MODULE };
 

@@ -8,7 +8,7 @@
 * so wherever a unit reaches the facade it has the double, and never both. It
 * keeps an include guard of its own, from its path.
 *
-*   It gives exactly the surface test_pack.hpp uses (byte_blob, status, the
+*   It gives exactly the surface test_pack.hpp uses (DByteBlob, status, the
 * codecs:: tags, try_compress<> and codec_is_available<>), but records rather
 * than compresses: try_compress<Tag> writes the line
 *
@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/cpp/pack_facade/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -88,10 +88,10 @@ NS_DJINTERP
 // 1.  THE SHARED TYPES
 //==============================================================================
 
-// byte_blob
+// DByteBlob
 //   type: a binary blob: std::string, as in the production facade, so the
 // recorded surface matches to the byte.
-typedef std::string byte_blob;
+typedef std::string DByteBlob;
 
 // DPackStatus
 //   enum: what each call that does not throw returns. The values mirror the
@@ -418,8 +418,8 @@ reset_codec_hooks()
 template<typename Codec>
 DPackStatus
 try_compress(
-    const byte_blob&        _in,
-    byte_blob&              _out,
+    const DByteBlob&        _in,
+    DByteBlob&              _out,
     const DCompressOptions& _opt = DCompressOptions()
 )
 {
@@ -626,7 +626,7 @@ NS_INTERNAL
         const char*             _in,
         std::size_t             _n,
         const DCompressOptions& _opt,
-        byte_blob&              _out
+        DByteBlob&              _out
     )
     {
         DPackStatus s = status_ok;
@@ -687,7 +687,7 @@ NS_INTERNAL
         DCodecId    _id,
         const char* _in,
         std::size_t _n,
-        byte_blob&  _out
+        DByteBlob&  _out
     )
     {
         DPackStatus s = status_ok;

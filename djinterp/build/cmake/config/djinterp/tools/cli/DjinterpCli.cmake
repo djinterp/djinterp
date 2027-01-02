@@ -69,7 +69,7 @@
 # path:      /build/cmake/config/djinterp/tools/cli/DjinterpCli.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-#                                                            revised: 2026.12.10
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -171,6 +171,17 @@ function(djinterp_cli_c_target _target)
     endif()
 endfunction()
 
+# djinterp_cli_link_math
+#   function: the math library, to the library that holds the parser's
+# sources: float_text.c, one of them, rounds through floor, which a UNIX
+# keeps in libm apart from C's own library. PUBLIC, so that each program
+# linked with the parser or the kit has it.
+function(djinterp_cli_link_math _target)
+    if(UNIX)
+        target_link_libraries(${_target} PUBLIC m)
+    endif()
+endfunction()
+
 if( (DJINTERP_CLI_LINKAGE STREQUAL "SHARED_CORE") AND
     (NOT TARGET djinterp::arg_parser) AND
     (NOT TARGET djinterp::cli) )
@@ -202,12 +213,14 @@ if( (DJINTERP_CLI_LINKAGE STREQUAL "SHARED_CORE") AND
         PUBLIC  D_ARG_PARSER_SHARED   D_CLI_SHARED)
 
     target_link_libraries(djinterp_cli PUBLIC ${CMAKE_DL_LIBS})
+    djinterp_cli_link_math(djinterp_cli)
 endif()
 
 if(NOT TARGET djinterp::arg_parser)
     add_library(djinterp_arg_parser STATIC ${DJINTERP_ARG_PARSER_SOURCES})
     add_library(djinterp::arg_parser ALIAS djinterp_arg_parser)
     djinterp_cli_c_target(djinterp_arg_parser)
+    djinterp_cli_link_math(djinterp_arg_parser)
 endif()
 
 if(NOT TARGET djinterp::cli)

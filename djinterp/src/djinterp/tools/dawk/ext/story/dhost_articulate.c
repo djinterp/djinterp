@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_articulate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // corresponding header
 // std
@@ -39,7 +39,8 @@
 #include "../../../../../../inc/djinterp/tools/dawk/dxml.h"  // d_xml_next
 #include "../../../../../../inc/djinterp/tools/dawk/dzip.h"  // d_zip_open
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"  // d_audio_facts
-#include "../../../../../../inc/djinterp/c/util/dhash.h"     // d_hash_splitmix64_next
+#include "../../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_splitmix64_next
+#include "../../../../c/text/xml_internal.h"  // d_internal_xml_letter
 
 
 //==============================================================================
@@ -435,8 +436,8 @@ d_internal_resolve(
 
             used = (used > 0) ? (used - 1u) : 0u;
         }
-        else if ( (span > 0)                            &&
-                  (!( (span == 1u)   &&
+        else if ( (span > 0) &&
+                  (!( (span == 1u) &&
                       (at[0] == '.') )) )
         {
             // a segment is joined to what is there with a `/`
@@ -796,17 +797,17 @@ d_internal_each_media(
         if ( (type)                                &&
              (target)                              &&
              ( (strcmp(type,
-                       "media") == 0)           ||
+                       "media") == 0) ||
                (d_internal_ends_with(type,
                                      "/media")) )  &&
-             ( (!mode)                   ||
+             ( (!mode) ||
                (strcmp(mode,
                        "External") != 0) ) )
         {
             char* const part = d_internal_resolve(_directory,
                                                   target);
 
-            ok = ( (part)         &&
+            ok = ( (part) &&
                    (_visit(_user,
                            part)) );
             free(part);
@@ -2051,8 +2052,55 @@ d_internal_apply_edits(
 }
 
 /**
- * @brief A value as XML text in an attribute: the five characters that would
- *        end or confuse it, as entities.
+ * @brief Gives what stands for a letter in an attribute's value.
+ *
+ * @param[in]  _text   the text; its first letter is the one asked about.
+ * @param[in]  _left   its length, at least 1.
+ * @param[out] _taken  receives how many of its bytes are answered for.
+ * @return an entity for a character that would end or confuse the value; for
+ *         any other, a reference by its number, U+FFFD where XML has no such
+ *         letter, or NULL for one that is written as it is.
+ */
+static
+const char*
+d_internal_reference(
+    const char* _text,
+    size_t      _left,
+    size_t*     _taken
+)
+{
+    *_taken = 1u;
+
+    switch (*_text)
+    {
+        case '&':
+            return "&amp;";
+
+        case '<':
+            return "&lt;";
+
+        case '>':
+            return "&gt;";
+
+        case '"':
+            return "&quot;";
+
+        case '\'':
+            return "&apos;";
+
+        default:
+            return d_internal_xml_letter(_text,
+                                         _left,
+                                         true,
+                                         _taken);
+    }
+}
+
+/**
+ * @brief A value as XML text in an attribute, each letter that would not read
+ *        back as itself as what stands for it. A file's name may hold any
+ *        byte, and one that XML has no letter for would end the reading of the
+ *        whole part.
  *
  * @param[in] _value  the value, as written.
  * @return the value, for the caller to free; NULL when memory ran out.
@@ -2063,17 +2111,18 @@ d_internal_escaped(
     const char* _value
 )
 {
-    size_t size = 1u;
+    const size_t length = strlen(_value);
+    size_t       size   = 1u;
+    size_t       taken  = 0;
 
-    // the size once &, <, > and quotes are entities
-    for (const char* at = _value; *at != '\0'; ++at)
+    // the size once each letter is what stands for it
+    for (size_t at = 0; at < length; at += taken)
     {
-        size += (*at == '&') ? 5u
-              : ( (*at == '<') ||
-                  (*at == '>') ) ? 4u
-              : ( (*at == '"')  ||
-                  (*at == '\'') ) ? 6u
-              : 1u;
+        const char* const reference = d_internal_reference(&_value[at],
+                                                           length - at,
+                                                           &taken);
+
+        size += (reference) ? strlen(reference) : taken;
     }
 
     char* const out = malloc(size);
@@ -2085,27 +2134,17 @@ d_internal_escaped(
 
     size_t used = 0;
 
-    for (const char* at = _value; *at != '\0'; ++at)
+    for (size_t at = 0; at < length; at += taken)
     {
-        const char* const entity = (*at == '&')  ? "&amp;"
-                                 : (*at == '<')  ? "&lt;"
-                                 : (*at == '>')  ? "&gt;"
-                                 : (*at == '"')  ? "&quot;"
-                                 : (*at == '\'') ? "&apos;"
-                                                 : NULL;
+        const char* const reference = d_internal_reference(&_value[at],
+                                                           length - at,
+                                                           &taken);
+        const size_t      span      = (reference) ? strlen(reference) : taken;
 
-        // an entity in the character's place
-        if (entity)
-        {
-            memcpy(&out[used],
-                   entity,
-                   strlen(entity));
-            used += strlen(entity);
-        }
-        else
-        {
-            out[used++] = *at;
-        }
+        memcpy(&out[used],
+               (reference) ? reference : &_value[at],
+               span);
+        used += span;
     }
 
     out[used] = '\0';
@@ -2926,10 +2965,10 @@ d_internal_read_assets(
         }
         else if (token.kind == D_XML_CLOSE)
         {
-            stream = ( (stream)              &&
+            stream = ( (stream) &&
                        (!d_xml_is(&token,
                                   "stream")) );
-            inside = ( (inside)             &&
+            inside = ( (inside) &&
                        (!d_xml_is(&token,
                                   "audio")) );
         }
@@ -3022,7 +3061,7 @@ d_internal_caption_of(
 )
 {
     for (size_t at = 0;
-         ( (_guid[0] != '\0')           &&
+         ( (_guid[0] != '\0') &&
            (at < _state->caption_count) );
          ++at)
     {
@@ -3187,7 +3226,7 @@ d_internal_digest_media(
 
             for (size_t at = 0; at < _state->digest_count; ++at)
             {
-                known = ( (known)             ||
+                known = ( (known) ||
                           (strcmp(_state->digests[at].part,
                                   part) == 0) );
             }
@@ -3342,11 +3381,11 @@ d_internal_build_layers(
     struct dj_internal_articulate* _state
 )
 {
-    bool ok = ( (d_internal_read_assets(_state))  &&
+    bool ok = ( (d_internal_read_assets(_state)) &&
                 (d_internal_digest_media(_state)) );
 
     for (size_t slide = 0;
-         ( (ok)                               &&
+         ( (ok) &&
            (slide < _state->slide_part_count) );
          ++slide)
     {
@@ -3371,7 +3410,7 @@ d_internal_build_layers(
         }
 
         for (size_t layer = 0;
-             ( (ok)                      &&
+             ( (ok) &&
                (layer < map.layer_count) );
              ++layer)
         {
@@ -3384,7 +3423,7 @@ d_internal_build_layers(
                                     each->length) != D_STORY_NONE);
 
             for (size_t k = 0;
-                 ( (ok)                    &&
+                 ( (ok) &&
                    (k < each->timed_count) );
                  ++k)
             {
@@ -3400,7 +3439,7 @@ d_internal_build_layers(
                     d_internal_asset_of(_state,
                                         timed->asset);
                 const char* const media =
-                    ( (asset)          &&
+                    ( (asset) &&
                       (asset->has_md5) )
                         ? d_internal_part_of_digest(_state,
                                                     asset->md5)
@@ -3425,7 +3464,7 @@ d_internal_build_layers(
                 }
 
                 const char* const label =
-                    ( (asset->display)            &&
+                    ( (asset->display) &&
                       (asset->display[0] != '\0') )
                         ? asset->display
                         : (timed->name) ? timed->name : "";
@@ -3440,7 +3479,7 @@ d_internal_build_layers(
                                       (timed->start >= 0L) ? timed->start : 0L,
                                       (timed->timed) ? timed->duration : -1L);
 
-                ok = ( (sound != D_STORY_NONE)                  &&
+                ok = ( (sound != D_STORY_NONE) &&
                        (d_internal_place(_state,
                                          slide,
                                          layer,
@@ -4147,7 +4186,7 @@ d_internal_write_assets(
     bool ok = true;
 
     for (size_t index = 0;
-         ( (ok)                               &&
+         ( (ok) &&
            (index < d_zip_count(_state->zip)) );
          ++index)
     {
@@ -4262,7 +4301,7 @@ d_internal_write_assets(
             }
             else if (token.kind == D_XML_CLOSE)
             {
-                in_stream = ( (in_stream)           &&
+                in_stream = ( (in_stream) &&
                               (!d_xml_is(&token,
                                          "stream")) );
 
@@ -4275,7 +4314,7 @@ d_internal_write_assets(
                     last   = token.end;
 
                     for (size_t which = 0;
-                         ( (has_md5)                      &&
+                         ( (has_md5) &&
                            (which < _state->change_count) );
                          ++which)
                     {
@@ -4300,9 +4339,9 @@ d_internal_write_assets(
 
                         for (size_t at = 0; at < *_count; ++at)
                         {
-                            known = ( (known)                        ||
+                            known = ( (known) ||
                                       ( (strcmp((*_guids)[at],
-                                                guid) == 0)        &&
+                                                guid) == 0) &&
                                         ((*_changes)[at] == which) ) );
                         }
 
@@ -4467,7 +4506,7 @@ d_internal_write_assets(
 
         // the added clips' assets, in a part that lists media
         for (size_t at = 0;
-             ( (has_list)                    &&
+             ( (has_list) &&
                (at < _state->addition_count) );
              ++at)
         {
@@ -4496,7 +4535,7 @@ d_internal_write_assets(
             free(asset);
         }
 
-        ok = ( (!edits.failed)                  &&
+        ok = ( (!edits.failed) &&
                (d_internal_apply_edits(_state->zip,
                                        index,
                                        text,
@@ -4731,7 +4770,7 @@ d_internal_write_slide(
         }
     }
 
-    const bool ok = ( (!edits.failed)                  &&
+    const bool ok = ( (!edits.failed) &&
                       (d_internal_apply_edits(_state->zip,
                                               index,
                                               text,
@@ -4764,7 +4803,7 @@ d_internal_write_relationships(
     bool ok = true;
 
     for (size_t at = 0;
-         ( (ok)                          &&
+         ( (ok) &&
            (at < _state->addition_count) );
          ++at)
     {
@@ -4857,7 +4896,7 @@ d_internal_write_relationships(
                 }
             }
 
-            ok = ( (edits.count == 1u)              &&
+            ok = ( (edits.count == 1u) &&
                    (d_internal_apply_edits(_state->zip,
                                            index,
                                            text,
@@ -4891,7 +4930,7 @@ d_internal_write_content_types(
 
     for (size_t at = 0; at < _state->addition_count; ++at)
     {
-        needed = ( (needed)                         ||
+        needed = ( (needed) ||
                    (!_state->additions[at].applied) );
     }
 
@@ -4947,7 +4986,7 @@ d_internal_write_content_types(
             char* const extension = d_internal_attribute(&token,
                                                          "Extension");
 
-            known = ( (known)                       ||
+            known = ( (known) ||
                       ( (extension)                    &&
                         (d_internal_ends_with(extension,
                                               "mp3"))  &&
@@ -4966,7 +5005,7 @@ d_internal_write_content_types(
                         "/>");
     }
 
-    const bool ok = ( (!edits.failed)                  &&
+    const bool ok = ( (!edits.failed) &&
                       (d_internal_apply_edits(_state->zip,
                                               index,
                                               text,
@@ -5015,7 +5054,7 @@ d_internal_write_sounds(
                                       &count);
 
     for (size_t slide = 0;
-         ( (ok)                               &&
+         ( (ok) &&
            (slide < _state->slide_part_count) );
          ++slide)
     {
@@ -5035,7 +5074,7 @@ d_internal_write_sounds(
 
     // what was written is not written again
     for (size_t at = 0;
-         ( (ok)                          &&
+         ( (ok) &&
            (at < _state->addition_count) );
          ++at)
     {
@@ -5212,14 +5251,14 @@ d_internal_open(
                            "order before saving");
     }
 
-    ok = ( (ok)                      &&
+    ok = ( (ok) &&
            (d_internal_build(state,
                              parts,
                              count)) );
 
     // the slide parts are kept, in story order, for the layers and a save
     state->slide_parts = (ok) ? malloc((count + 1u) * sizeof(char*)) : NULL;
-    ok                 = ( (ok)                         &&
+    ok                 = ( (ok) &&
                            (state->slide_parts != NULL) );
 
     for (size_t at = 0; at < count; ++at)
@@ -5236,7 +5275,7 @@ d_internal_open(
 
     free(parts);
 
-    ok = ( (ok)                             &&
+    ok = ( (ok) &&
            (d_internal_build_layers(state)) );
 
     // a package that could not be read leaves no state
@@ -5685,7 +5724,7 @@ d_internal_apply_checksums(
     bool ok = true;
 
     for (size_t at = 0;
-         ( (ok)                            &&
+         ( (ok) &&
            (at < d_zip_count(_state->zip)) );
          ++at)
     {
@@ -5709,7 +5748,7 @@ d_internal_apply_checksums(
                         _capacity);
 
         for (size_t which = 0;
-             ( (ok)                           &&
+             ( (ok) &&
                (which < _state->change_count) );
              ++which)
         {
@@ -5740,7 +5779,7 @@ d_internal_apply_checksums(
     }
 
     for (size_t which = 0;
-         ( (ok)                           &&
+         ( (ok) &&
            (which < _state->change_count) );
          ++which)
     {

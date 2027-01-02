@@ -9,16 +9,29 @@
 *
 *   A point here is a caller's array; the faces' point type is
 * linalg::vector, whose storage it is. What needs a root, a sine or an
-* arc-tangent has two bodies, as the elementary functions do: the pure body a
-* constant expression from C++14, the library one on the C library's. The
-* angles' canonical forms are exact, so one form serves.
+* arc-tangent has two bodies, as the elementary functions do: the pure
+* body a constant expression from C++14, the library one on the C
+* library's. The angles' canonical forms need none of these and have one.
 *
-*   Its text is in 4 parts, each a header that stands alone, included
+*   Each value of a pure body, and each angle of a canonical form, is the
+* exact one correctly rounded, the same bits whatever long double is:
+* computed as a pair, in double for float and double and in long double
+* for long double (math_common.h, section 4.3), and where that leaves in
+* doubt which of two values is the nearer in 256 bits (S838). A distance
+* takes no difference of two nearly equal products, so that two points
+* that lie close together have every digit of theirs: it is sqrt((r - s)^2
+* + 4 r s sin^2(g / 2)), g the angle between their directions, whose
+* sin^2(g / 2) is a sum of two terms that are not negative. The library
+* bodies are the same formulas in the family's type, or ours where a
+* square or a difference of angles leaves what the type holds: within a
+* few steps at any point.
+*
+*   Its text is in 7 parts, each a header that stands alone, included
 * below in order (S436).
 *
 * HOW TO USE
 * ----------
-*   Include it from C or C++; it includes its four parts. A point is the
+*   Include it from C or C++; it includes its seven parts. A point is the
 * caller's array: d_coord_polar_from_cartesian_dbl and the other conversions,
 * then each system's distances, norms and canonical forms, with _f and _ld
 * beside them; in C++ d_coord_polar_from_cartesian_dbl and the rest are
@@ -33,55 +46,77 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. The knob that reaches it is
-* math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole program the
-* body each function's name calls: undefined, each as ruling 12 left it; 0, the
-* pure ones, the same bits on every platform; 1, the C library's wherever it
-* has the function; in C++ the pure one in a constant evaluation wherever the
-* compiler can tell one. It compiles as C, and as C++ from ISO strict C++98;
-* its pure bodies and kernels are constant expressions from C++14 (the root's
-* D_CONSTEXPR_CPP14_INLINE).
+*   None: no knob of its own changes it. Two knobs reach it: cfg_precision.h's
+* D_CFG_MATH_LAST_PHASE, which says when a pure body works a value out again in
+* 256 bits: where its pair leaves the nearer of two values in doubt, the
+* default; never; or always; and math_common.h's D_CFG_MATH_LIBRARY, which
+* picks for the whole program the body each function's name calls: undefined,
+* each as ruling 12 left it; 0, the pure ones, the same bits on every platform;
+* 1, the C library's wherever it has the function; in C++ the pure one in a
+* constant evaluation wherever the compiler can tell one. It compiles as C, and
+* as C++ from ISO strict C++98; its pure bodies and kernels are constant
+* expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE).
 *
 *
 * path:      /inc/djinterp/modules/math/c/geometry/coord.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE FLOAT FAMILY (_f)
+1.  THE KERNELS (long double and double)
+    ------------------------------------
+    1.  Terms
+    2.  Points
+    3.  Distances
+    4.  The functions in 256 bits
+    5.  Terms, in double
+    6.  Points, in double
+    7.  Distances, in double
+2.  THE FLOAT FAMILY (_f)
     ---------------------
-    1.  Angles and canonical forms
-    2.  Conversions, distances, measures
-2.  THE DOUBLE FAMILY (_d)
+    1.  Helpers
+    2.  Angles and canonical forms
+    3.  Conversions, distances, measures
+3.  THE DOUBLE FAMILY (_d)
     ----------------------
-    1.  Angles and canonical forms
-    2.  Conversions, distances, measures
-3.  THE LONG DOUBLE FAMILY (_ld)
+    1.  Helpers
+    2.  Angles and canonical forms
+    3.  Conversions, distances, measures
+4.  THE LONG DOUBLE FAMILY (_ld)
     ----------------------------
-    1.  Angles and canonical forms
-    2.  Conversions, distances, measures
-4.  ONE NAME FOR EVERY FAMILY (C++)
+    1.  Helpers
+    2.  Angles and canonical forms
+    3.  Conversions, distances, measures
+5.  ONE NAME FOR EVERY FAMILY (C++)
     -------------------------------
-5.  ONE NAME FOR EVERY LEVEL, AND ANY TYPE (C++)
+6.  ONE NAME FOR EVERY LEVEL, AND ANY TYPE (C++)
     --------------------------------------------
 */
 
 /*
 THE PARTS
 =========
-coord_f.h     the float family
-coord_dbl.h   the double family
-coord_ldbl.h  the long double family
-coord_cpp.h   one name for every family, and for every level and any type (C++)
+coord_kernels.h      the kernels every family shares
+coord_big.h          the functions in 256 bits, which settle a value that its
+                     pair leaves in doubt
+coord_kernels_dbl.h  the kernels every family shares, in double
+coord_f.h            the float family
+coord_dbl.h          the double family
+coord_ldbl.h         the long double family
+coord_cpp.h          one name for every family, and for every level and any
+                     type (C++)
 */
 
 #ifndef DJINTERP_C_MATH_GEOMETRY_COORD_H
 #define DJINTERP_C_MATH_GEOMETRY_COORD_H 1
 
+#include "./coord_kernels.h"
+#include "./coord_big.h"
+#include "./coord_kernels_dbl.h"
 #include "./coord_f.h"
 #include "./coord_dbl.h"
 #include "./coord_ldbl.h"

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                            foldable_tests_predicates.cpp
 *
-*   Section II.7 of the foldable.hpp suite: fold_any (existential) and fold_all
+*   Section 2.7 of the foldable.hpp suite: fold_any (existential) and fold_all
 * (universal).  Covers a matching element, no match, the empty foldable (any is
 * false; all is vacuously true), the bool-conversion of a non-bool predicate
 * result, the non-std seq<T> fixture, and the visitation behaviour.
@@ -20,10 +20,12 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/foldable_tests_predicates.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <vector>  // std::vector
 // djinterp
 #include "foldable_tests.hpp"  // the suite's declarations
 
@@ -33,9 +35,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                fold_any                                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// fold_any
+//==============================================================================
 
 /*
 tests_any_true_when_one_matches
@@ -43,7 +46,8 @@ tests_any_true_when_one_matches
   - fold_any is true when at least one element satisfies the predicate.
 */
 static
-bool tests_any_true_when_one_matches()
+bool
+tests_any_true_when_one_matches()
 {
     std::vector<int> xs;
 
@@ -52,12 +56,11 @@ bool tests_any_true_when_one_matches()
     xs.push_back(3);
     xs.push_back(4);
 
-    return ::djinterp::fold_any(
-        xs,
-        [](int _x) -> bool
-        {
-            return _x > 3;
-        });
+    return ::djinterp::fold_any(xs,
+                                [](int _x) -> bool
+                                {
+                                    return _x > 3;
+                                });
 }
 
 /*
@@ -66,7 +69,8 @@ tests_any_false_when_none_match
   - fold_any is false when no element satisfies the predicate.
 */
 static
-bool tests_any_false_when_none_match()
+bool
+tests_any_false_when_none_match()
 {
     std::vector<int> xs;
 
@@ -74,12 +78,11 @@ bool tests_any_false_when_none_match()
     xs.push_back(2);
     xs.push_back(3);
 
-    return (!::djinterp::fold_any(
-        xs,
-        [](int _x) -> bool
-        {
-            return _x > 10;
-        }));
+    return (!::djinterp::fold_any(xs,
+                                  [](int _x) -> bool
+                                  {
+                                      return _x > 10;
+                                  }));
 }
 
 /*
@@ -88,16 +91,16 @@ tests_any_false_on_empty
   - fold_any of an empty foldable is false (the false seed is never disturbed).
 */
 static
-bool tests_any_false_on_empty()
+bool
+tests_any_false_on_empty()
 {
     std::vector<int> xs;
 
-    return (!::djinterp::fold_any(
-        xs,
-        [](int) -> bool
-        {
-            return true;
-        }));
+    return (!::djinterp::fold_any(xs,
+                                  [](int) -> bool
+                                  {
+                                      return true;
+                                  }));
 }
 
 /*
@@ -107,7 +110,8 @@ tests_any_bool_conversion
     via static_cast<bool>: (x % 2) over [2,4,5] is true (5 is odd).
 */
 static
-bool tests_any_bool_conversion()
+bool
+tests_any_bool_conversion()
 {
     std::vector<int> xs;
 
@@ -115,17 +119,17 @@ bool tests_any_bool_conversion()
     xs.push_back(4);
     xs.push_back(5);
 
-    return ::djinterp::fold_any(
-        xs,
-        [](int _x) -> int
-        {
-            return _x % 2;
-        });
+    return ::djinterp::fold_any(xs,
+                                [](int _x) -> int
+                                {
+                                    return _x % 2;
+                                });
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                fold_all                                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// fold_all
+//==============================================================================
 
 /*
 tests_all_true_when_all_match
@@ -133,7 +137,8 @@ tests_all_true_when_all_match
   - fold_all is true when every element satisfies the predicate.
 */
 static
-bool tests_all_true_when_all_match()
+bool
+tests_all_true_when_all_match()
 {
     std::vector<int> xs;
 
@@ -141,12 +146,11 @@ bool tests_all_true_when_all_match()
     xs.push_back(4);
     xs.push_back(6);
 
-    return ::djinterp::fold_all(
-        xs,
-        [](int _x) -> bool
-        {
-            return (_x % 2) == 0;
-        });
+    return ::djinterp::fold_all(xs,
+                                [](int _x) -> bool
+                                {
+                                    return (_x % 2) == 0;
+                                });
 }
 
 /*
@@ -155,7 +159,8 @@ tests_all_false_when_one_fails
   - fold_all is false when some element fails the predicate.
 */
 static
-bool tests_all_false_when_one_fails()
+bool
+tests_all_false_when_one_fails()
 {
     std::vector<int> xs;
 
@@ -163,12 +168,11 @@ bool tests_all_false_when_one_fails()
     xs.push_back(4);
     xs.push_back(5);
 
-    return (!::djinterp::fold_all(
-        xs,
-        [](int _x) -> bool
-        {
-            return (_x % 2) == 0;
-        }));
+    return (!::djinterp::fold_all(xs,
+                                  [](int _x) -> bool
+                                  {
+                                      return (_x % 2) == 0;
+                                  }));
 }
 
 /*
@@ -177,16 +181,16 @@ tests_all_true_on_empty_vacuous
   - fold_all of an empty foldable is vacuously true (the true seed survives).
 */
 static
-bool tests_all_true_on_empty_vacuous()
+bool
+tests_all_true_on_empty_vacuous()
 {
     std::vector<int> xs;
 
-    return ::djinterp::fold_all(
-        xs,
-        [](int) -> bool
-        {
-            return false;
-        });
+    return ::djinterp::fold_all(xs,
+                                [](int) -> bool
+                                {
+                                    return false;
+                                });
 }
 
 /*
@@ -196,7 +200,8 @@ tests_all_bool_conversion
     [1,3,5] is true (every element is odd -> non-zero -> true).
 */
 static
-bool tests_all_bool_conversion()
+bool
+tests_all_bool_conversion()
 {
     std::vector<int> xs;
 
@@ -204,17 +209,17 @@ bool tests_all_bool_conversion()
     xs.push_back(3);
     xs.push_back(5);
 
-    return ::djinterp::fold_all(
-        xs,
-        [](int _x) -> int
-        {
-            return _x % 2;
-        });
+    return ::djinterp::fold_all(xs,
+                                [](int _x) -> int
+                                {
+                                    return _x % 2;
+                                });
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                EDGE CASES + GENERICITY                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// EDGE CASES + GENERICITY
+//==============================================================================
 
 /*
 tests_any_all_single
@@ -222,24 +227,27 @@ tests_any_all_single
   - single-element edges: any([5], x>9) is false; all([5], x>0) is true.
 */
 static
-bool tests_any_all_single()
+bool
+tests_any_all_single()
 {
     std::vector<int> xs;
-    bool             any_false;
-    bool             all_true;
 
     xs.push_back(5);
 
-    any_false = ::djinterp::fold_any(
-        xs,
-        [](int _x) -> bool { return _x > 9; });
+    bool any_false = ::djinterp::fold_any(xs,
+                                          [](int _x) -> bool
+                                          {
+                                              return _x > 9;
+                                          });
 
-    all_true = ::djinterp::fold_all(
-        xs,
-        [](int _x) -> bool { return _x > 0; });
+    bool all_true = ::djinterp::fold_all(xs,
+                                         [](int _x) -> bool
+                                         {
+                                             return _x > 0;
+                                         });
 
     return ( (!any_false) &&
-             all_true );
+             (all_true) );
 }
 
 /*
@@ -249,30 +257,35 @@ tests_any_all_over_seq
     all(>0) is true over [3,4,5].
 */
 static
-bool tests_any_all_over_seq()
+bool
+tests_any_all_over_seq()
 {
     seq<int> s;
-    bool     any_ok;
-    bool     all_ok;
 
     s.m_data.push_back(3);
     s.m_data.push_back(4);
     s.m_data.push_back(5);
 
-    any_ok = ::djinterp::fold_any(
-        s,
-        [](int _x) -> bool { return _x > 2; });
+    bool any_ok = ::djinterp::fold_any(s,
+                                       [](int _x) -> bool
+                                       {
+                                           return _x > 2;
+                                       });
 
-    all_ok = ::djinterp::fold_all(
-        s,
-        [](int _x) -> bool { return _x > 0; });
+    bool all_ok = ::djinterp::fold_all(s,
+                                       [](int _x) -> bool
+                                       {
+                                           return _x > 0;
+                                       });
 
-    return (any_ok && all_ok);
+    return ( (any_ok) &&
+             (all_ok) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                VISITATION  (loop vs predicate short-circuit)             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// VISITATION (loop vs predicate short-circuit)
+//==============================================================================
 
 /*
 tests_any_visits_all_while_undetermined
@@ -281,20 +294,19 @@ tests_any_visits_all_while_undetermined
     (call count == element count) and returns false.
 */
 static
-bool tests_any_visits_all_while_undetermined()
+bool
+tests_any_visits_all_while_undetermined()
 {
     std::vector<int> xs;
-    int              calls;
-    bool             result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    calls = 0;
+    int calls = 0;
 
-    result = ::djinterp::fold_any(
+    bool result = ::djinterp::fold_any(
         xs,
         [&calls](int _x) -> bool
         {
@@ -314,20 +326,19 @@ tests_all_visits_all_while_undetermined
     element (call count == element count) and returns true.
 */
 static
-bool tests_all_visits_all_while_undetermined()
+bool
+tests_all_visits_all_while_undetermined()
 {
     std::vector<int> xs;
-    int              calls;
-    bool             result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    calls = 0;
+    int calls = 0;
 
-    result = ::djinterp::fold_all(
+    bool result = ::djinterp::fold_all(
         xs,
         [&calls](int _x) -> bool
         {
@@ -348,27 +359,26 @@ tests_any_predicate_short_circuits_after_match
     four yields exactly 3 predicate calls, and a true result.
 */
 static
-bool tests_any_predicate_short_circuits_after_match()
+bool
+tests_any_predicate_short_circuits_after_match()
 {
     std::vector<int> xs;
-    int              calls;
-    bool             result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    calls = 0;
+    int calls = 0;
 
-    result = ::djinterp::fold_any(
-        xs,
-        [&calls](int _x) -> bool
-        {
-            ++calls;
+    bool result = ::djinterp::fold_any(
+                      xs,
+                      [&calls](int _x) -> bool
+                      {
+                          ++calls;
 
-            return _x == 3;   // matches at index 2 (the third element)
-        });
+                          return _x == 3;  // matches at index 2, the third
+                      });
 
     return ( (result == true) &&
              (calls == 3) );
@@ -382,41 +392,46 @@ tests_all_predicate_short_circuits_after_failure
     four yields exactly 3 predicate calls, and a false result.
 */
 static
-bool tests_all_predicate_short_circuits_after_failure()
+bool
+tests_all_predicate_short_circuits_after_failure()
 {
     std::vector<int> xs;
-    int              calls;
-    bool             result;
 
     xs.push_back(1);
     xs.push_back(2);
     xs.push_back(3);
     xs.push_back(4);
 
-    calls = 0;
+    int calls = 0;
 
-    result = ::djinterp::fold_all(
-        xs,
-        [&calls](int _x) -> bool
-        {
-            ++calls;
+    bool result =
+        ::djinterp::fold_all(xs,
+                             [&calls](int _x) -> bool
+                             {
+                                 ++calls;
 
-            return _x != 3;   // fails at index 2 (the third element)
-        });
+                                 return _x != 3;  // fails at index 2, the third
+                             });
 
     return ( (result == false) &&
              (calls == 3) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec foldable_predicate_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+foldable_predicate_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+foldable_predicate_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.7 fold_any / fold_all";
+    block.name       = "2.7 fold_any / fold_all";
     block.descriptor =
         "existential / universal reductions, empties, and visitation";
 

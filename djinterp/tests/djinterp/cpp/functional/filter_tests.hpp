@@ -7,13 +7,13 @@
 * shared between the per-section translation units. Each semantic section of
 * filter.hpp maps to one .cpp file and one section runner declared here:
 *
-*   filter_tests_result.cpp       -> run_result_tests        (III)
-*   filter_tests_chain.cpp        -> run_chain_tests         (I, II, IV)
+*   filter_tests_result.cpp       -> run_result_tests        (3)
+*   filter_tests_chain.cpp        -> run_chain_tests         (1, 2, 4)
 *   filter_tests_combinators.cpp  -> run_combinators_tests   (V)
-*   filter_tests_iterator.cpp     -> run_iterator_tests      (VI)
-*   filter_tests_builder.cpp      -> run_builder_tests       (VII)
-*   filter_tests_typed.cpp        -> run_typed_tests         (VIII)
-*   filter_tests_filterable.cpp   -> run_filterable_tests    (IX)
+*   filter_tests_iterator.cpp     -> run_iterator_tests      (6)
+*   filter_tests_builder.cpp      -> run_builder_tests       (7)
+*   filter_tests_typed.cpp        -> run_typed_tests         (8)
+*   filter_tests_filterable.cpp   -> run_filterable_tests    (9)
 *   filter_tests_traits.cpp       -> run_traits_tests        (X)
 *
 *   Every test is a parameterless predicate returning true on success and
@@ -28,7 +28,7 @@
 *   SPEC PROVIDER (DTEST_SPEC_MODE):
 *   Defining DTEST_SPEC_MODE before including this header additionally pulls in
 * the DTest authoring surface (test_defaults.hpp) and exposes filter_spec()
-* (section IV) - the eight sections as a DModuleSpec: one block per section, one
+* (section 4) - the eight sections as a DModuleSpec: one block per section, one
 * DTestSpec per predicate, each stamped with a name and the one-line descriptor
 * lifted from its section .cpp. run_module() lowers that spec into the six-kind
 * tree and projects it onto the report / PDF, so the &&-folded section runners
@@ -42,30 +42,27 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    HELPERS
-      -------
-      1.    D_INTERNAL_FLT_CHECK            (early-return assertion)
-      2.    predicates                      (is_even / is_positive / gt3 ...)
-      3.    equality functors               (DIntEq / DMod3Eq)
-      4.    native_filter_type              (.filter() member, for detection)
-      5.    DRawOp                           (DFilterOpFn-shaped functor)
-      6.    DNotAFilter                     (negative fixture)
-      7.    ints                             (vector<int> builder)
-
-II.   PER-SECTION TEST DECLARATIONS
-      -----------------------------
-
-III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
-      -------------------------------------
-
-IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: filter_spec)
-      ------------------------------------------------------------------
+1.  HELPERS
+    -------
+    1.  D_INTERNAL_FLT_CHECK            (early-return assertion)
+    2.  predicates                      (is_even / is_positive / gt3 ...)
+    3.  equality functors               (DIntEq / DMod3Eq)
+    4.  native_filter_type              (.filter() member, for detection)
+    5.  DRawOp                           (DFilterOpFn-shaped functor)
+    6.  DNotAFilter                     (negative fixture)
+    7.  ints                             (vector<int> builder)
+2.  PER-SECTION TEST DECLARATIONS
+    -----------------------------
+3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+    -------------------------------------
+4.  SPEC PROVIDER                       (DTEST_SPEC_MODE: filter_spec)
+    ------------------------------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_FUNCTIONAL_FILTER_
@@ -73,24 +70,25 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: filter_spec)
 
 // std
 #include <cstddef>  // std::size_t
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/functional/filter.hpp"  // the header under test
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes filter_spec()
-    // (section IV). Pull in the DTest authoring surface: DModuleSpec /
+    // (section 4). Pull in the DTest authoring surface: DModuleSpec /
     // DBlockSpec / DTestSpec, build_enriched_tree, run_module, and the
     // DTestOptionSet the runner configures. Resolved via the djinterp include
     // root, the same root the runners' <djinterp/cpp/djinterp.hpp> resolves
     // against. Gated so the plain sectional builds - which never define
     // DTEST_SPEC_MODE - do not pull in the framework.
-#   include <djinterp/modules/test/cpp/test_defaults.hpp>
-#endif
+#   include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
+#endif  // DTEST_SPEC_MODE
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   HELPERS                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
 
 // D_INTERNAL_FLT_CHECK
 //   macro: returns false from the enclosing test the moment a condition
@@ -107,7 +105,11 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: filter_spec)
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -207,6 +209,7 @@ struct DRawOp
         {
             out.push_back(i);
         }
+
         return out;
     }
 };
@@ -225,131 +228,241 @@ struct DNotAFilter
 // use brace-init directly; this is provided for the few that build from an
 // array.
 inline
-std::vector<int> ints(
+std::vector<int>
+ints(
     const int*  _data,
     std::size_t _n
 )
 {
-    return std::vector<int>(_data, _data + _n);
+    return std::vector<int>(_data,
+                            _data + _n);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  PER-SECTION TEST DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
 
-// III. result
-//////////////////////////////////////////
-bool test_result_success();
-bool test_result_empty_status();
-bool test_result_error_ctor();
-bool test_result_take_elements();
-bool test_result_iteration();
+//==============================================================================
+// 2.  PER-SECTION TEST DECLARATIONS
+//==============================================================================
 
-// I/II/IV. chain + op factories
-//////////////////////////////////////////
-bool test_chain_empty_passthrough();
-bool test_chain_single_op();
-bool test_chain_sequential_ops();
-bool test_chain_length_and_clear();
-bool test_chain_op_factories_positional();
-bool test_chain_op_factories_edges();
-bool test_chain_op_where_and_indices();
-bool test_chain_op_distinct_reverse();
+// 2.1    Result
+//------------------------------------------------------------------------------
+bool
+test_result_success();
 
-// V. combinators
-//////////////////////////////////////////
-bool test_combinators_union();
-bool test_combinators_union_empty_list();
-bool test_combinators_intersection();
-bool test_combinators_intersection_zero_chains();
-bool test_combinators_difference();
+bool
+test_result_empty_status();
 
-// VI. iterator
-//////////////////////////////////////////
-bool test_iterator_traversal();
-bool test_iterator_reset();
-bool test_iterator_empty();
+bool
+test_result_error_ctor();
 
-// VII. builder
-//////////////////////////////////////////
-bool test_builder_take_skip();
-bool test_builder_aliases();
-bool test_builder_nth_range_slice();
-bool test_builder_where_variants();
-bool test_builder_at_variants();
-bool test_builder_distinct_reverse();
-bool test_builder_chained();
-bool test_builder_apply_container();
-bool test_builder_match_queries();
-bool test_builder_build_chain();
-bool test_builder_empty_input();
+bool
+test_result_take_elements();
 
-// VIII. typed fast-path
-//////////////////////////////////////////
-bool test_typed_identity();
-bool test_typed_where();
-bool test_typed_take_skip();
-bool test_typed_composed();
-bool test_typed_to_chain();
+bool
+test_result_iteration();
 
-// IX. filterable container traits
-//////////////////////////////////////////
-bool test_filterable_member_detection();
-bool test_filterable_iterable();
-bool test_filterable_output_capable();
-bool test_filterable_composite();
-bool test_filterable_native_method();
-bool test_filterable_value_type();
+// 2.2    Chain + op factories
+//------------------------------------------------------------------------------
+bool
+test_chain_empty_passthrough();
 
-// X. filter structural traits & concepts
-//////////////////////////////////////////
-bool test_traits_is_filter_operation();
-bool test_traits_is_filter_applicable();
-bool test_traits_is_filter_result();
-bool test_traits_value_aliases();
-bool test_traits_concepts();
+bool
+test_chain_single_op();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. SECTION RUNNERS + TOP-LEVEL AGGREGATE                ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+test_chain_sequential_ops();
 
-bool run_result_tests();
-bool run_chain_tests();
-bool run_combinators_tests();
-bool run_iterator_tests();
-bool run_builder_tests();
-bool run_typed_tests();
-bool run_filterable_tests();
-bool run_traits_tests();
+bool
+test_chain_length_and_clear();
 
-bool test_parity_c_kernel();
+bool
+test_chain_op_factories_positional();
+
+bool
+test_chain_op_factories_edges();
+
+bool
+test_chain_op_where_and_indices();
+
+bool
+test_chain_op_distinct_reverse();
+
+// 2.3    Combinators
+//------------------------------------------------------------------------------
+bool
+test_combinators_union();
+
+bool
+test_combinators_union_empty_list();
+
+bool
+test_combinators_intersection();
+
+bool
+test_combinators_intersection_zero_chains();
+
+bool
+test_combinators_difference();
+
+// 2.4    Iterator
+//------------------------------------------------------------------------------
+bool
+test_iterator_traversal();
+
+bool
+test_iterator_reset();
+
+bool
+test_iterator_empty();
+
+// 2.5    Builder
+//------------------------------------------------------------------------------
+bool
+test_builder_take_skip();
+
+bool
+test_builder_aliases();
+
+bool
+test_builder_nth_range_slice();
+
+bool
+test_builder_where_variants();
+
+bool
+test_builder_at_variants();
+
+bool
+test_builder_distinct_reverse();
+
+bool
+test_builder_chained();
+
+bool
+test_builder_apply_container();
+
+bool
+test_builder_match_queries();
+
+bool
+test_builder_build_chain();
+
+bool
+test_builder_empty_input();
+
+// 2.6    Typed fast-path
+//------------------------------------------------------------------------------
+bool
+test_typed_identity();
+
+bool
+test_typed_where();
+
+bool
+test_typed_take_skip();
+
+bool
+test_typed_composed();
+
+bool
+test_typed_to_chain();
+
+// 2.7    Filterable container traits
+//------------------------------------------------------------------------------
+bool
+test_filterable_member_detection();
+
+bool
+test_filterable_iterable();
+
+bool
+test_filterable_output_capable();
+
+bool
+test_filterable_composite();
+
+bool
+test_filterable_native_method();
+
+bool
+test_filterable_value_type();
+
+// 2.8    Filter structural traits & concepts
+//------------------------------------------------------------------------------
+bool
+test_traits_is_filter_operation();
+
+bool
+test_traits_is_filter_applicable();
+
+bool
+test_traits_is_filter_result();
+
+bool
+test_traits_value_aliases();
+
+bool
+test_traits_concepts();
+
+
+//==============================================================================
+// 3.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
+//==============================================================================
+
+bool
+run_result_tests();
+
+bool
+run_chain_tests();
+
+bool
+run_combinators_tests();
+
+bool
+run_iterator_tests();
+
+bool
+run_builder_tests();
+
+bool
+run_typed_tests();
+
+bool
+run_filterable_tests();
+
+bool
+run_traits_tests();
+
+bool
+test_parity_c_kernel();
 
 // run_all_filter_tests
 //   function: drives every section runner. Returns true only when all
 // sections pass. Inlined here so the entry point is header-resident and the
 // .cpp files stay purely sectional.
 inline
-bool run_all_filter_tests()
+bool
+run_all_filter_tests()
 {
-    return ( run_result_tests()       &&
-             run_chain_tests()        &&
-             run_combinators_tests()  &&
-             run_iterator_tests()     &&
-             run_builder_tests()      &&
-             run_typed_tests()        &&
-             run_filterable_tests()   &&
-             run_traits_tests() );
+    return ( (run_result_tests())       &&
+             (run_chain_tests())        &&
+             (run_combinators_tests())  &&
+             (run_iterator_tests())     &&
+             (run_builder_tests())      &&
+             (run_typed_tests())        &&
+             (run_filterable_tests())   &&
+             (run_traits_tests()) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  SPEC PROVIDER  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  SPEC PROVIDER (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 
 // filter_spec
 //   function: the suite as plain data for the enriched runner. Each of the
-// eight sections becomes one DBlockSpec; each predicate declared in section II
+// eight sections becomes one DBlockSpec; each predicate declared in section 2
 // becomes one DTestSpec carrying a name (the predicate's identifier minus the
 // test_ prefix) and the one-line descriptor lifted verbatim from its section
 // .cpp. Block order matches the section runners' document order. run_module()
@@ -358,7 +471,8 @@ bool run_all_filter_tests()
 namespace dt = ::djinterp::test;
 
 inline
-dt::DModuleSpec filter_spec()
+dt::DModuleSpec
+filter_spec()
 {
     return dt::DModuleSpec{
         "filter.hpp",
@@ -386,14 +500,18 @@ dt::DModuleSpec filter_spec()
                     { "chain_op_factories_positional", "Verifies the positional op factories (take/skip first/last, nth).",        &test_chain_op_factories_positional },
                     { "chain_op_factories_edges",      "Exercises the boundary behaviour of the positional / range / slice ops.",  &test_chain_op_factories_edges },
                     { "chain_op_where_and_indices",    "Verifies the predicate and index op factories (where / where_not / indices).", &test_chain_op_where_and_indices },
-                    { "chain_op_distinct_reverse",     "Verifies the distinct and reverse op factories.",                          &test_chain_op_distinct_reverse }
+                    { "chain_op_distinct_reverse",
+                      "Verifies the distinct and reverse op factories.",
+                      &test_chain_op_distinct_reverse }
                 }
             },
             dt::DBlockSpec{ "combinators",
                 "filter_union / filter_intersection / filter_difference",
                 {
                     { "combinators_union",                 "Verifies filter_union includes an element passing ANY chain, in input order.", &test_combinators_union },
-                    { "combinators_union_empty_list",      "Verifies a union over no chains includes nothing.",                    &test_combinators_union_empty_list },
+                    { "combinators_union_empty_list",
+                      "Verifies a union over no chains includes nothing.",
+                      &test_combinators_union_empty_list },
                     { "combinators_intersection",          "Verifies filter_intersection includes an element only if it passes EVERY chain.", &test_combinators_intersection },
                     { "combinators_intersection_zero_chains", "Pins the zero-chains edge: with no chains, all elements are included.", &test_combinators_intersection_zero_chains },
                     { "combinators_difference",            "Verifies filter_difference includes elements passing include but not exclude.", &test_combinators_difference }
@@ -413,7 +531,9 @@ dt::DModuleSpec filter_spec()
                     { "builder_take_skip",       "Verifies the take/skip family on the fluent builder.",                &test_builder_take_skip },
                     { "builder_aliases",         "Verifies the head/tail/init/rest convenience aliases.",               &test_builder_aliases },
                     { "builder_nth_range_slice", "Verifies take_nth, range, and slice on the builder.",                 &test_builder_nth_range_slice },
-                    { "builder_where_variants",  "Verifies where and where_not on the builder.",                        &test_builder_where_variants },
+                    { "builder_where_variants",
+                      "Verifies where and where_not on the builder.",
+                      &test_builder_where_variants },
                     { "builder_at_variants",     "Verifies at and at_indices, including out-of-range handling.",        &test_builder_at_variants },
                     { "builder_distinct_reverse", "Verifies distinct (default and custom equality) and reverse.",       &test_builder_distinct_reverse },
                     { "builder_chained",         "Verifies multi-stage fluent chaining preserves left-to-right order.", &test_builder_chained },
@@ -438,18 +558,30 @@ dt::DModuleSpec filter_spec()
                 {
                     { "filterable_member_detection", "Exercises the low-level member detectors at run time.",     &test_filterable_member_detection },
                     { "filterable_iterable",         "Exercises the iteration is_filterable reads.",              &test_filterable_iterable },
-                    { "filterable_output_capable",   "Exercises the is_output_capable composite.",                &test_filterable_output_capable },
+                    { "filterable_output_capable",
+                      "Exercises the is_output_capable composite.",
+                      &test_filterable_output_capable },
                     { "filterable_composite",        "Exercises the top-level is_filterable contract, incl. the array edge.", &test_filterable_composite },
-                    { "filterable_native_method",    "Exercises has_filter_method.",                              &test_filterable_native_method },
-                    { "filterable_value_type",       "Exercises filterable_value_t.",                             &test_filterable_value_type }
+                    { "filterable_native_method",
+                      "Exercises has_filter_method.",
+                      &test_filterable_native_method },
+                    { "filterable_value_type",
+                      "Exercises filterable_value_t.",
+                      &test_filterable_value_type }
                 }
             },
             dt::DBlockSpec{ "traits",
                 "filter structural traits & concepts",
                 {
-                    { "traits_is_filter_operation",  "Exercises is_filter_operation at run time.",                 &test_traits_is_filter_operation },
-                    { "traits_is_filter_applicable", "Exercises is_filter_applicable at run time.",                &test_traits_is_filter_applicable },
-                    { "traits_is_filter_result",     "Exercises is_filter_result at run time.",                    &test_traits_is_filter_result },
+                    { "traits_is_filter_operation",
+                      "Exercises is_filter_operation at run time.",
+                      &test_traits_is_filter_operation },
+                    { "traits_is_filter_applicable",
+                      "Exercises is_filter_applicable at run time.",
+                      &test_traits_is_filter_applicable },
+                    { "traits_is_filter_result",
+                      "Exercises is_filter_result at run time.",
+                      &test_traits_is_filter_result },
                     { "traits_value_aliases",        "Exercises the C++14 *_v variable-template shorthands (new and folded).", &test_traits_value_aliases },
                     { "traits_concepts",             "Exercises the C++20 concepts (new and folded).",            &test_traits_concepts }
                 }

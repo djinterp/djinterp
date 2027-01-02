@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/override_tests_engine.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same_v
 // djinterp
 #include "override_tests.hpp"  // the suite's declarations
 
@@ -52,12 +54,14 @@ tests_override_engine_primitives
     both survive a delta that introduces no new key: the engine's lazy
     lookup never consults them, and this function compiling is that claim
 */
-bool tests_override_engine_primitives()
+bool
+tests_override_engine_primitives()
 {
     bool ok = true;
 
     // DKeepBase: base wins on the overlap, delta's extension discarded
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepBase, ov_std_base, ov_std_delta>,
                        ov_list<ov_entry<1, ov_base>,
                                ov_entry<2, ov_base>,
@@ -65,7 +69,8 @@ bool tests_override_engine_primitives()
 
     // DKeepDelta: delta wins on the overlap and may extend.  Note the
     // extension lands last, after the whole base pass
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepDelta, ov_std_base, ov_std_delta>,
                        ov_list<ov_entry<1, ov_base>,
                                ov_entry<2, ov_delta>,
@@ -73,7 +78,8 @@ bool tests_override_engine_primitives()
                                ov_entry<3, ov_delta>>>);
 
     // DDropExtras: DKeepDelta's overlap, DKeepBase's refusal to extend
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropExtras, ov_std_base, ov_std_delta>,
                        ov_list<ov_entry<1, ov_base>,
                                ov_entry<2, ov_delta>,
@@ -81,7 +87,8 @@ bool tests_override_engine_primitives()
 
     // DDropUnmatchedBase: filter to delta - only delta's keys survive,
     // and they carry delta's payloads
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropUnmatchedBase,
                                   ov_std_base, ov_std_delta>,
                        ov_list<ov_entry<2, ov_delta>,
@@ -89,13 +96,15 @@ bool tests_override_engine_primitives()
 
     // DStrictSubset over a genuine subset: same answer as DDropExtras,
     // and the assert is never reached
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DStrictSubset,
                                   ov_std_base, ov_std_subset>,
                        ov_list<ov_entry<1, ov_base>,
                                ov_entry<2, ov_delta>,
                                ov_entry<4, ov_base>>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DStrictSubset,
                                   ov_std_base, ov_std_subset>,
                        ov_apply_t<DDropExtras,
@@ -104,7 +113,8 @@ bool tests_override_engine_primitives()
     // the same laziness, stated without a static_assert in play: this
     // policy's on_delta_only is ill-formed for EVERY argument, so the
     // walk touching it even once would fail the build
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<ov_hostile_delta,
                                   ov_std_base, ov_std_subset>,
                        ov_list<ov_entry<1, ov_base>,
@@ -112,10 +122,12 @@ bool tests_override_engine_primitives()
                                ov_entry<4, ov_base>>>);
 
     // no two primitives agree on this scenario except where documented
-    D_OV_CHECK(ok, !std::is_same_v<
+    D_OV_CHECK(ok,
+               !std::is_same_v<
                        ov_apply_t<DKeepBase, ov_std_base, ov_std_delta>,
                        ov_apply_t<DKeepDelta, ov_std_base, ov_std_delta>>);
-    D_OV_CHECK(ok, !std::is_same_v<
+    D_OV_CHECK(ok,
+               !std::is_same_v<
                        ov_apply_t<DDropExtras, ov_std_base, ov_std_delta>,
                        ov_apply_t<DKeepDelta, ov_std_base, ov_std_delta>>);
 
@@ -135,7 +147,8 @@ tests_override_engine_edge_cases
   - applying DKeepDelta twice with the same delta is idempotent, which is
     the property that makes a chain of overrides well behaved
 */
-bool tests_override_engine_edge_cases()
+bool
+tests_override_engine_edge_cases()
 {
     bool ok = true;
 
@@ -145,64 +158,84 @@ bool tests_override_engine_edge_cases()
     using dup_1  = ov_list<ov_entry<1, ov_delta>>;
 
     // both sides empty - every policy yields nothing
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepDelta, empty, empty>, ov_list<>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepBase, empty, empty>, ov_list<>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DStrictSubset, empty, empty>, ov_list<>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropUnmatchedBase, empty, empty>,
                        ov_list<>>);
 
     // empty delta: the identity on base, except for the filter
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepDelta, ov_std_base, empty>,
                        ov_std_base>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepBase, ov_std_base, empty>,
                        ov_std_base>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropExtras, ov_std_base, empty>,
                        ov_std_base>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DStrictSubset, ov_std_base, empty>,
                        ov_std_base>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropUnmatchedBase, ov_std_base, empty>,
                        ov_list<>>);
 
     // empty base: only the extension-allowing policies produce anything
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepDelta, empty, only_2>, only_2>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropUnmatchedBase, empty, only_2>,
                        only_2>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepBase, empty, only_2>, ov_list<>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropExtras, empty, only_2>, ov_list<>>);
 
     // fully disjoint keys - the overlap hook is never used
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepDelta, only_1, only_2>,
                        ov_list<ov_entry<1, ov_base>,
                                ov_entry<2, ov_delta>>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropExtras, only_1, only_2>, only_1>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropUnmatchedBase, only_1, only_2>,
                        only_2>);
 
     // fully overlapping keys - no hook but on_both is ever used, so even
     // DStrictSubset is safe
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepDelta, only_1, dup_1>, dup_1>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DKeepBase, only_1, dup_1>, only_1>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DStrictSubset, only_1, dup_1>, dup_1>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropUnmatchedBase, only_1, dup_1>,
                        dup_1>);
 
@@ -210,13 +243,15 @@ bool tests_override_engine_edge_cases()
     using once  = ov_apply_t<DKeepDelta, ov_std_base, ov_std_delta>;
     using twice = ov_apply_t<DKeepDelta, once, ov_std_delta>;
 
-    D_OV_CHECK(ok, std::is_same_v<once, twice>);
+    D_OV_CHECK(ok,
+               std::is_same_v<once, twice>);
 
     // and the filtering policy is idempotent for the same reason
     using filtered = ov_apply_t<DDropUnmatchedBase,
                                 ov_std_base, ov_std_delta>;
 
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DDropUnmatchedBase, filtered,
                                   ov_std_delta>,
                        filtered>);
@@ -238,14 +273,16 @@ tests_override_engine_custom_policies
     is the case that would fire the base policy's assert if the derived
     alias merely hid it instead of replacing it
 */
-bool tests_override_engine_custom_policies()
+bool
+tests_override_engine_custom_policies()
 {
     bool ok = true;
 
     // a custom merge on the overlap, extensions still allowed
     using merging = DWithOnBoth<DKeepDelta, ov_merge_payloads>;
 
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<merging, ov_std_base, ov_std_delta>,
                        ov_list<ov_entry<1, ov_base>,
                                ov_entry<2, ov_merged<ov_base, ov_delta>>,
@@ -253,19 +290,22 @@ bool tests_override_engine_custom_policies()
                                ov_entry<3, ov_delta>>>);
 
     // equal at the hooks implies equal through the engine
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DWithOnDeltaOnly<DKeepDelta,
                                                      always_drop>,
                                   ov_std_base, ov_std_delta>,
                        ov_apply_t<DDropExtras, ov_std_base,
                                   ov_std_delta>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DWithOnBaseOnly<DKeepDelta,
                                                     always_drop>,
                                   ov_std_base, ov_std_delta>,
                        ov_apply_t<DDropUnmatchedBase, ov_std_base,
                                   ov_std_delta>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DWithOnDeltaOnly<
                                       DWithOnBoth<DKeepDelta,
                                                    always_keep_left>,
@@ -278,7 +318,8 @@ bool tests_override_engine_custom_policies()
     // extension hook, so its result differs from DKeepBase's by exactly
     // delta's new key.  This isolates which hook contributes which part
     // of the walk's output
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<DWithOnBoth<DKeepDelta,
                                                always_keep_left>,
                                   ov_std_base, ov_std_delta>,
@@ -286,7 +327,8 @@ bool tests_override_engine_custom_policies()
                                ov_entry<2, ov_base>,
                                ov_entry<4, ov_base>,
                                ov_entry<3, ov_delta>>>);
-    D_OV_CHECK(ok, !std::is_same_v<
+    D_OV_CHECK(ok,
+               !std::is_same_v<
                        ov_apply_t<DWithOnBoth<DKeepDelta,
                                                always_keep_left>,
                                   ov_std_base, ov_std_delta>,
@@ -298,13 +340,15 @@ bool tests_override_engine_custom_policies()
     // alias, not the base's assert
     using relaxed = DWithOnDeltaOnly<DStrictSubset, identity_t>;
 
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<relaxed, ov_std_base, ov_std_delta>,
                        ov_list<ov_entry<1, ov_base>,
                                ov_entry<2, ov_delta>,
                                ov_entry<4, ov_base>,
                                ov_entry<3, ov_delta>>>);
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<relaxed, ov_std_base, ov_std_delta>,
                        ov_apply_t<DKeepDelta, ov_std_base, ov_std_delta>>);
 
@@ -316,7 +360,8 @@ bool tests_override_engine_custom_policies()
                 always_drop>,
             identity_t>;
 
-    D_OV_CHECK(ok, std::is_same_v<
+    D_OV_CHECK(ok,
+               std::is_same_v<
                        ov_apply_t<stacked, ov_std_base, ov_std_delta>,
                        ov_apply_t<DDropUnmatchedBase, ov_std_base,
                                   ov_std_delta>>);

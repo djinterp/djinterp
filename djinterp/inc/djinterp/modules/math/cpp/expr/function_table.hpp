@@ -8,9 +8,11 @@
 * arguments it takes; an evaluator for each type a fold computes in, float,
 * double and long double from the C core's kernels, and math::value exactly
 * where it can be, each given the arguments and the fold's context
-* (expr_context, S340); and a slot for the rule of its partial derivatives,
-* which the derivative (Phase 4, derivative.hpp) asks of it. A call names
-* its function, and its function is the table's entry of that name.
+* (expr_context, S340), and one in pairs of doubles, which a series computes
+* its terms in (pair_function.hpp); and a slot for the rule of its partial
+* derivatives, which the derivative (Phase 4, derivative.hpp) asks of it. A
+* call names its function, and its function is the table's entry of that
+* name.
 *   THE CONTEXT's real_results is an option of each evaluator (S340): where
 * it is set, every standard function's evaluator as a value gives a domain
 * error where its real arguments' value is complex alone or a quaternion -
@@ -32,22 +34,24 @@
 *   THE TABLES are one kind, expr_table, of entries kept by name. The
 * standard ones are the language's own; a caller may build others.
 *   THE STANDARD FUNCTIONS are the C core's: sqrt, cbrt, sin, cos, tan, asin,
-* acos, atan, atan2, sinh, cosh, tanh, exp, exp2, log, log2, log10, pow,
-* hypot, fmod, remainder, floor, ceil, round and trunc, each of the number of
+* acos, atan, atan2, sinh, cosh, tanh, exp, exp2, log, log2, log10, pow, hypot,
+* fmod, remainder, floor, ceil, round and trunc, each of the number of
 * arguments C gives it, and log1p, expm1, asinh, acosh and atanh, which the C
 * core has from chunk 37 (S203); the language's abs, factorial and sign, and
 * min and max of any number of arguments from 1 (S338); the complex numbers'
 * complex(x, y), real, imag, conj and arg (S271, complex_kind.hpp); from the
 * vocabulary of math/function/function.hpp, piecewise, all_of and any_of, each
-* of any number of arguments from 1; and linear algebra's, transpose, det,
-* inv, trace, norm and eig of one argument and dot, cross and solve of two
-* (S256, S350); and the quaternions' quat(w, x, y, z), parts of one argument
-* and rotate of two (S275, quaternion_kind.hpp), and rotmat and rotquat of one
-* and slerp of three (S391, rotation.hpp): 58 in all. log is the natural
-* logarithm, as in C (gate G5). The constants are pi and e, as G5 says, and
-* the booleans true and false; im, the imaginary unit, so that 3 + 4im is a
-* complex number (S271); and jm and km, the quaternions' units, so that 1 +
-* 2jm - km is a quaternion (S275).
+* of any number of arguments from 1; and linear algebra's, transpose, det, inv,
+* trace, norm and eig of one argument and dot, cross and solve of two (S256,
+* S350); and the quaternions' quat(w, x, y, z), parts of one argument and
+* rotate of two (S275, quaternion_kind.hpp), and rotmat and rotquat of one and
+* slerp of three (S391, rotation.hpp); and the calls that bind a variable, sum,
+* product, series, limit, taylor and integral (binder.hpp), of an arity and no
+* evaluator: 64 in all. log is the natural logarithm, as in C (gate G5). The
+* constants are pi and e, as G5 says, inf, infinity, and the booleans true and
+* false; im, the imaginary unit, so that 3 + 4im is a complex number (S271);
+* and jm and km, the quaternions' units, so that 1 + 2jm - km is a quaternion
+* (S275).
 *   WHERE THEY ARE COMPUTED. A standard function's evaluators in a type and
 * as a value are arithmetic.hpp's, beside the operators' ^ and mod; the
 * relations', logic's and piecewise's are logic.hpp's; linear algebra's and
@@ -93,9 +97,13 @@
 * algebra's functions of complex numbers in each type (S350, S351); step 24
 * (3f), its second part, in chunk 45, jm's and km's values, quat, parts and
 * rotate (S275), and its third, in chunk 46, linear algebra's functions of
-* quaternions, rotmat, rotquat and slerp (S386 to S391); step 25 (4a) brings
-* the rules of the derivatives. A function that binds a variable of its own,
-* as sum(f, k, a, b) does, is step 27's (4c) to shape.
+* quaternions, rotmat, rotquat and slerp (S386 to S391); step 25 (4a), its
+* third part, gave each scalar function its rule of partial derivatives
+* (partial.hpp), factorial, min and max apart; linear algebra's and the
+* quaternions' have none, the derivative's own rules giving theirs
+* (derivative.hpp); step 27 (4c), its second part, the calls that bind a
+* variable of their own, sum(f, k, a, b) and the rest, and inf, and its
+* third each function's evaluator and each constant in pairs of doubles.
 *
 * HOW TO USE
 * ----------
@@ -111,15 +119,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 4 and 5 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/function_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -140,7 +149,12 @@ TABLE OF CONTENTS
          1.  expr_table
          2.  expr_function_table
              expr_constant_table
-3.  LINEAR ALGEBRA
+3.  THE STANDARD TABLES
+    -------------------
+    1.  The language's own
+         1.  expr_standard_functions
+         2.  expr_standard_constants
+4.  LINEAR ALGEBRA
     --------------
     1.  In a floating-point type
          1.  expr_itself_in, expr_reciprocal_in, expr_magnitude_in,
@@ -158,8 +172,8 @@ TABLE OF CONTENTS
          3.  expr_rotmat_value
              expr_rotquat_value
              expr_slerp_value
-4.  THE STANDARD TABLES
-    -------------------
+5.  THE STANDARD TABLES, DEFINED
+    ----------------------------
     1.  The functions
          1.  expr_standard_functions
     2.  The constants
@@ -175,23 +189,18 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cmath>    // std::fabs
 #include <cstddef>  // std::size_t
-#include <limits>   // std::numeric_limits
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../math_common.hpp"        // NS_MATH
-#include "../value.hpp"              // value
-#include "./arithmetic.hpp"          // expr_fn, expr_fn_in, expr_value_fn
-#include "./complex_kind.hpp"        // expr_complex
-#include "./expr_common.hpp"         // expr_result, expr_context
-#include "./logic.hpp"               // expr_all_of_in, expr_piecewise_in, ...
-#include "./matrix_function.hpp"     // expr_matrix_det, _inv, _eig, ...
-#include "./matrix_kind.hpp"         // expr_transpose_value
-#include "./quaternion_kind.hpp"     // expr_quaternion, _inverse
-#include "./rotation.hpp"            // parts, rotate, rotmat, rotquat, slerp
-#include "./term.hpp"                // expr_term
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../complex.hpp"                    // math::complex<T>
+#include "../math_common.hpp"                // NS_MATH
+#include "../value.hpp"                      // value
+#include "./expr_common.hpp"                 // expr_result, expr_context
+#include "./pair.hpp"                        // expr_pair
+#include "./term.hpp"                        // expr_term
 
 
 NS_DJINTERP
@@ -235,15 +244,19 @@ typedef expr_result<expr_term> (*expr_partial)(
 // 1.1.4
 // expr_function
 //   struct: a function of the table: its name; the least and the greatest
-// number of arguments it takes (expr_variadic for no greatest); its
-// evaluators in float, double, long double, the math::complex of each, and
-// math::value, each given the fold's context (S340); and the rule of its
-// partial derivatives. A slot that is null
-// is one the function has not; a complex type's that is null takes the
-// real type's evaluator where every argument is real, and is a NaN
-// otherwise, as a function of the real line is there (S339). Each standard
-// function has its seven evaluators, which the folds call, and its rule
-// from step 25 (4a).
+// number of arguments it takes (expr_variadic for no greatest); its evaluators
+// in float, double, long double, the math::complex of each, math::value and
+// expr_pair, each given the fold's context (S340); the rule of its partial
+// derivatives; and whether its value of complex numbers is a real one, as a
+// magnitude is. A slot that is null is one the function has not; a complex
+// type's that is null takes the real type's evaluator where every argument is
+// real, and is a NaN otherwise, as a function of the real line is there
+// (S339); and a series whose terms call a function with none in pairs computes
+// them in a floating-point type (program.hpp). Each standard function has its
+// seven evaluators, which the folds call, one in pairs where a number has a
+// value of it, and, where its derivative is a sum of partials, its rule
+// (partial.hpp); but the calls that bind a variable, which have an arity alone
+// (binder.hpp).
 struct expr_function
 {
     std::string                                 name;
@@ -256,7 +269,9 @@ struct expr_function
     expr_evaluator<math::complex<double> >      evaluate_complex_double;
     expr_evaluator<math::complex<long double> > evaluate_complex_long_double;
     expr_evaluator<value>                       evaluate_value;
+    expr_evaluator<expr_pair>                   evaluate_pair;
     expr_partial                                partial;
+    bool                                        real_valued;
 
     // no name, no argument, every slot null.
     expr_function()
@@ -270,7 +285,9 @@ struct expr_function
           evaluate_complex_double(D_NULLPTR),
           evaluate_complex_long_double(D_NULLPTR),
           evaluate_value(D_NULLPTR),
-          partial(D_NULLPTR)
+          evaluate_pair(D_NULLPTR),
+          partial(D_NULLPTR),
+          real_valued(false)
     {}
 
     // the name and the arity, every slot null.
@@ -289,7 +306,9 @@ struct expr_function
           evaluate_complex_double(D_NULLPTR),
           evaluate_complex_long_double(D_NULLPTR),
           evaluate_value(D_NULLPTR),
-          partial(D_NULLPTR)
+          evaluate_pair(D_NULLPTR),
+          partial(D_NULLPTR),
+          real_valued(false)
     {}
 
     // takes
@@ -308,11 +327,12 @@ struct expr_function
 //------------------------------------------------------------------------------
 // 1.2.1
 // expr_named_constant
-//   struct: a constant of the table: its name, and its value in float,
-// double, long double, the math::complex of each, and math::value; or, where
-// not_yet is not empty, the message of the expr_status::not_yet a fold
-// answers it with, its step not come, its values then unread. A real
-// constant's complex values are its real ones and +0 (S339).
+//   struct: a constant of the table: its name, and its value in float, double,
+// long double, the math::complex of each, math::value and expr_pair, by
+// default the long double's, a NaN for one that is no real number; or, where
+// not_yet is not empty, the message of the expr_status::not_yet a fold answers
+// it with, its step not come, its values then unread. A real constant's
+// complex values are its real ones and +0 (S339).
 struct expr_named_constant
 {
     std::string                name;
@@ -323,6 +343,7 @@ struct expr_named_constant
     math::complex<double>      as_complex_double;
     math::complex<long double> as_complex_long_double;
     value                      as_value;
+    expr_pair                  as_pair;
     std::string                not_yet;
 
     // no name; 0 in each type, and none as a value.
@@ -335,6 +356,7 @@ struct expr_named_constant
           as_complex_double(),
           as_complex_long_double(),
           as_value(),
+          as_pair(),
           not_yet()
     {}
 
@@ -355,6 +377,7 @@ struct expr_named_constant
           as_complex_double(_as_double),
           as_complex_long_double(_as_long_double),
           as_value(_as_value),
+          as_pair(internal::expr_pair_of_long(_as_long_double)),
           not_yet()
     {}
 
@@ -372,6 +395,7 @@ struct expr_named_constant
           as_complex_double(),
           as_complex_long_double(),
           as_value(),
+          as_pair(),
           not_yet(_not_yet)
     {}
 };
@@ -465,7 +489,53 @@ typedef expr_table<expr_named_constant> expr_constant_table;
 
 
 //==============================================================================
-// 3.  LINEAR ALGEBRA
+// 3.  THE STANDARD TABLES
+//==============================================================================
+
+// 3.1    The language's own
+//------------------------------------------------------------------------------
+// 3.1.1
+// expr_standard_functions
+//   function: the language's functions, the banner's 64, built once.
+D_MATH_EXPR_FN const expr_function_table&
+expr_standard_functions();
+
+// 3.1.2
+// expr_standard_constants
+//   function: the language's named constants: pi and e, from the literals
+// of constants::of<T>; inf, infinity; true and false; im, the imaginary
+// unit, exact, and a NaN in each floating-point type (S271); and jm and km,
+// the quaternions' units, exact, and a NaN in each floating-point type, real
+// or complex (S275). Built once.
+D_MATH_EXPR_FN const expr_constant_table&
+expr_standard_constants();
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cmath>   // std::fabs
+#include <limits>  // std::numeric_limits
+// djinterp
+#include "./arithmetic.hpp"       // expr_fn, expr_fn_in, expr_value_fn
+#include "./binder.hpp"           // expr_binding, expr_binding_arity
+#include "./complex_kind.hpp"     // expr_complex
+#include "./logic.hpp"            // expr_all_of_in, expr_piecewise_in, ...
+#include "./matrix_function.hpp"  // expr_matrix_det, _inv, _eig, ...
+#include "./matrix_kind.hpp"      // expr_transpose_value
+#include "./pair_function.hpp"    // expr_pair_fn, expr_pair_extreme
+#include "./partial.hpp"          // expr_partial_rule
+#include "./quaternion_kind.hpp"  // expr_quaternion, _inverse
+#include "./rotation.hpp"         // parts, rotate, rotmat, rotquat, slerp
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 4.  LINEAR ALGEBRA
 //==============================================================================
 // The functions of linear algebra (S256): in a type, where every value is a
 // number, a scalar's, as in Julia: transpose, det, trace and eig of x are
@@ -473,11 +543,11 @@ typedef expr_table<expr_named_constant> expr_constant_table;
 // b) b / a, and cross a NaN, as it takes no number; as a value,
 // matrix_function.hpp's, of complex elements too (S350, S351).
 
-// 3.1    In a floating-point type
+// 4.1    In a floating-point type
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 3.1.1
+    // 4.1.1
     // expr_itself_in, expr_reciprocal_in, expr_magnitude_in,
     // expr_product_in, expr_quotient_in, expr_no_scalar_in
     //   functions: x; 1 / x; |x|; conj(x) y; the second over the first; a
@@ -625,11 +695,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 3.2    As a value
+// 4.2    As a value
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 3.2.1
+    // 4.2.1
     // expr_transpose_fn_value, expr_det_value, expr_inv_value,
     // expr_trace_value, expr_norm_value, expr_eig_value, expr_dot_value,
     // expr_cross_value, expr_solve_value
@@ -773,11 +843,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 3.3    The quaternions' own
+// 4.3    The quaternions' own
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 3.3.1
+    // 4.3.1
     // expr_quat_in, expr_quat_complex, expr_quat_value
     //   functions: quat(w, x, y, z), the quaternion of four real parts
     // (S275): in a real type w where x, y and z are 0, of either sign, and a
@@ -853,7 +923,7 @@ NS_INTERNAL
                                _arguments[3]);
     }
 
-    // 3.3.2
+    // 4.3.2
     // expr_parts_value, expr_rotate_value
     //   functions: parts(q), a number's four parts, the vector [w, x, y, z],
     // and rotate(q, v), a 3-vector rotated by q, q v q^-1 (S275), as values:
@@ -887,7 +957,7 @@ NS_INTERNAL
                                       _arguments[1]);
     }
 
-    // 3.3.3
+    // 4.3.3
     // expr_rotmat_value, expr_rotquat_value, expr_slerp_value
     //   functions: rotmat(q), the 3 by 3 matrix of the rotation q names;
     // rotquat(R), the unit quaternion of a rotation's matrix, w >= 0, the
@@ -941,11 +1011,11 @@ NS_END  // internal
 
 
 //==============================================================================
-// 4.  THE STANDARD TABLES
+// 5.  THE STANDARD TABLES, DEFINED
 //==============================================================================
 // The language's own tables, each built once.
 
-// 4.1    The functions
+// 5.1    The functions
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -1007,10 +1077,42 @@ NS_INTERNAL
                               answer);
     }
 
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    // expr_entry_pair, expr_entry_pair_extreme
+    //   functions: the evaluators in pairs of the operation Fn, and of the
+    // least or the greatest of any number of arguments.
+    template<expr_fn Fn>
+    expr_pair
+    expr_entry_pair(
+        const expr_pair*    _arguments,
+        std::size_t         _count,
+        const expr_context& _context
+    )
+    {
+        static_cast<void>(_count);
+        static_cast<void>(_context);
+
+        return expr_pair_fn(Fn, _arguments);
+    }
+
+    template<bool Greatest>
+    expr_pair
+    expr_entry_pair_extreme(
+        const expr_pair*    _arguments,
+        std::size_t         _count,
+        const expr_context& _context
+    )
+    {
+        static_cast<void>(_context);
+
+        return expr_pair_extreme(_arguments, _count, Greatest);
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+
     // expr_entry
     //   function: the standard function of Fn: its name, the number of
-    // arguments it takes, and its seven evaluators; no rule of its partial
-    // derivatives before step 25 (4a).
+    // arguments it takes, its seven evaluators and the one in pairs, and the
+    // rule of its partial derivatives where it has one (partial.hpp).
     template<expr_fn Fn>
     expr_function
     expr_entry(
@@ -1028,14 +1130,24 @@ NS_INTERNAL
         entry.evaluate_complex_long_double =
             &expr_entry_complex<Fn, long double>;
         entry.evaluate_value               = &expr_entry_value<Fn>;
+#if D_INTERNAL_MATH_EXPR_PAIRS
+        entry.evaluate_pair                = &expr_entry_pair<Fn>;
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
+        entry.partial                      = ( (expr_has_partial(Fn))
+                                                   ? &expr_partial_rule<Fn>
+                                                   : D_NULLPTR );
+        entry.real_valued                  = ( (Fn == expr_fn::abs)   ||
+                                               (Fn == expr_fn::arg)   ||
+                                               (Fn == expr_fn::real)  ||
+                                               (Fn == expr_fn::imag) );
 
         return entry;
     }
 
     // expr_entry_any
     //   function: a standard function of any number of arguments from 1, of
-    // its seven evaluators; no rule of its partial derivatives before step 25
-    // (4a).
+    // its seven evaluators; no rule of partial derivatives, as the
+    // derivative gives min, max and piecewise their own (derivative.hpp).
     inline expr_function
     expr_entry_any(
         const char*                                 _name,
@@ -1064,8 +1176,8 @@ NS_INTERNAL
     // expr_entry_algebra
     //   function: a function of linear algebra (S256), or of the
     // quaternions' own (S275), of its name, its number of arguments and its
-    // seven evaluators; no rule of its partial derivatives before step 25
-    // (4a).
+    // seven evaluators; no rule of partial derivatives, as the derivative
+    // gives those it can differentiate their own (derivative.hpp).
     inline expr_function
     expr_entry_algebra(
         const char*                                 _name,
@@ -1253,6 +1365,12 @@ NS_INTERNAL
                                          &expr_quotient_in<complex_ld>,
                                          &expr_solve_value));
 
+        // a norm is real, a complex number's too
+        expr_function norm = *_table.find("norm");
+
+        norm.real_valued = true;
+        _table.define(norm);
+
         return;
     }
 
@@ -1308,6 +1426,84 @@ NS_INTERNAL
 
         return;
     }
+
+    // expr_define_bindings
+    //   function: the calls that bind a variable (binder.hpp), each with its
+    // arity and no evaluator: a fold computes one of its body, not of its
+    // arguments' values, and never asks its entry for one.
+    inline void
+    expr_define_bindings(
+        expr_function_table& _table
+    )
+    {
+        static const struct
+        {
+            const char*  name;
+            expr_binding binding;
+        } calls[] = { { "sum",      expr_binding::sum      },
+                      { "product",  expr_binding::product  },
+                      { "series",   expr_binding::series   },
+                      { "limit",    expr_binding::limit    },
+                      { "taylor",   expr_binding::taylor   },
+                      { "integral", expr_binding::integral } };
+
+        for (std::size_t i = 0; i < 6; ++i)
+        {
+            std::size_t least    = 0;
+            std::size_t greatest = 0;
+
+            expr_binding_arity(calls[i].binding, least, greatest);
+            _table.define(expr_function(calls[i].name, least, greatest));
+        }
+
+        return;
+    }
+
+#if D_INTERNAL_MATH_EXPR_PAIRS
+    // expr_define_pairs
+    //   function: into _table's entries, the evaluators in pairs of the
+    // functions of any number of arguments, and of linear algebra's and the
+    // quaternions' that have a value of numbers alone.
+    inline void
+    expr_define_pairs(
+        expr_function_table& _table
+    )
+    {
+        static const struct
+        {
+            const char*               name;
+            expr_evaluator<expr_pair> evaluate;
+        } calls[] = { { "min",       &expr_entry_pair_extreme<false>  },
+                      { "max",       &expr_entry_pair_extreme<true>   },
+                      { "piecewise", &expr_piecewise_in<expr_pair>    },
+                      { "all_of",    &expr_all_of_in<expr_pair>       },
+                      { "any_of",    &expr_any_of_in<expr_pair>       },
+                      { "transpose", &expr_itself_in<expr_pair>       },
+                      { "det",       &expr_itself_in<expr_pair>       },
+                      { "trace",     &expr_itself_in<expr_pair>       },
+                      { "eig",       &expr_itself_in<expr_pair>       },
+                      { "inv",       &expr_reciprocal_in<expr_pair>   },
+                      { "norm",      &expr_entry_pair<expr_fn::abs>   },
+                      { "dot",       &expr_product_in<expr_pair>      },
+                      { "solve",     &expr_quotient_in<expr_pair>     },
+                      { "quat",      &expr_quat_in<expr_pair>         } };
+
+        for (std::size_t i = 0; i < 14; ++i)
+        {
+            const expr_function* found = _table.find(calls[i].name);
+
+            if (found != D_NULLPTR)
+            {
+                expr_function entry = *found;
+
+                entry.evaluate_pair = calls[i].evaluate;
+                _table.define(entry);
+            }
+        }
+
+        return;
+    }
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
 
     // expr_build_functions
     //   function: the standard function table, in the banner's order: the
@@ -1377,16 +1573,20 @@ NS_INTERNAL
         expr_define_extensions(table);
         expr_define_algebra(table);
         expr_define_rotations(table);
+        expr_define_bindings(table);
+#if D_INTERNAL_MATH_EXPR_PAIRS
+        expr_define_pairs(table);
+#endif  // D_INTERNAL_MATH_EXPR_PAIRS
 
         return table;
     }
 
 NS_END  // internal
 
-// 4.1.1
+// 5.1.1
 // expr_standard_functions
-//   function: the language's functions, the banner's 58, built once.
-inline const expr_function_table&
+//   function: 3.1.1's, defined.
+D_MATH_EXPR_FN const expr_function_table&
 expr_standard_functions()
 {
     static const expr_function_table table = internal::expr_build_functions();
@@ -1394,25 +1594,45 @@ expr_standard_functions()
     return table;
 }
 
-// 4.2    The constants
+// 5.2    The constants
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
     // expr_constant_entry
     //   function: a constant of the table from its long double: each type's
     // value that long double rounded to it, as constants::of<T> rounds its
-    // literal, and as a value the long double itself.
+    // literal, and as a value the long double itself; and from its pair of
+    // doubles.
     inline expr_named_constant
     expr_constant_entry(
-        const char* _name,
-        long double _nearest
+        const char*      _name,
+        long double      _nearest,
+        const expr_pair& _pair
     )
     {
-        return expr_named_constant(_name,
-                                   static_cast<float>(_nearest),
-                                   static_cast<double>(_nearest),
-                                   _nearest,
-                                   value(_nearest));
+        expr_named_constant entry(_name,
+                                  static_cast<float>(_nearest),
+                                  static_cast<double>(_nearest),
+                                  _nearest,
+                                  value(_nearest));
+
+        entry.as_pair = _pair;
+
+        return entry;
+    }
+
+    // expr_infinity_entry
+    //   function: inf, infinity: a sum's last index and a limit's point,
+    // infinity in each floating-point type, and as a value a double's.
+    inline expr_named_constant
+    expr_infinity_entry()
+    {
+        return expr_named_constant(
+            "inf",
+            std::numeric_limits<float>::infinity(),
+            std::numeric_limits<double>::infinity(),
+            std::numeric_limits<long double>::infinity(),
+            value(std::numeric_limits<double>::infinity()));
     }
 
     // expr_unit_entry
@@ -1486,24 +1706,25 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 4.2.1
+// 5.2.1
 // expr_standard_constants
-//   function: the language's named constants: pi and e, from the literals
-// of constants::of<T>; true and false; im, the imaginary unit, exact, and a
-// NaN in each floating-point type (S271); and jm and km, the quaternions'
-// units, exact, and a NaN in each floating-point type, real or complex
-// (S275). Built once.
-inline const expr_constant_table&
+//   function: 3.1.2's, defined.
+D_MATH_EXPR_FN const expr_constant_table&
 expr_standard_constants()
 {
     static const expr_constant_table table =
         expr_constant_table()
             .define(internal::expr_constant_entry(
                         "pi",
-                        3.141592653589793238462643383279502884197L))
+                        3.141592653589793238462643383279502884197L,
+                        internal::expr_pair_of(3.141592653589793,
+                                               1.2246467991473532e-16)))
             .define(internal::expr_constant_entry(
                         "e",
-                        2.718281828459045235360287471352662497757L))
+                        2.718281828459045235360287471352662497757L,
+                        internal::expr_pair_of(2.718281828459045,
+                                               1.4456468917292502e-16)))
+            .define(internal::expr_infinity_entry())
             .define(internal::expr_boolean_entry("true", true))
             .define(internal::expr_boolean_entry("false", false))
             .define(internal::expr_unit_entry())
@@ -1515,6 +1736,8 @@ expr_standard_constants()
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

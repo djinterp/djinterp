@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/container/traits/node_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -67,7 +67,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <type_traits>  // std::is_same, std::enable_if, std::enable_if_t
+#include <type_traits>  // std::is_same, std::enable_if_t, std::false_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_*
@@ -97,7 +98,8 @@ D_TYPE_TRAIT_TRUE(has_entry_storage_type,
                   typename clean_t<Type>::entry_storage)
 
 // has_entry_owns_constant
-//   trait: true if Type exposes `entry_owns` as a static bool.
+//   trait: true if Type exposes `entry_owns` as a static const bool, which it
+// names by its address: a field's is a pointer to member.
 template<typename Type,
          typename = void>
 struct has_entry_owns_constant : std::false_type
@@ -108,8 +110,8 @@ struct has_entry_owns_constant : std::false_type
 template<typename Type>
 struct has_entry_owns_constant<Type,
     std::enable_if_t<std::is_same<
-        decltype(clean_t<Type>::entry_owns),
-        const bool>::value>>
+        decltype(&clean_t<Type>::entry_owns),
+        const bool*>::value>>
     : std::true_type
 {};
 
@@ -133,17 +135,17 @@ struct has_entry_owns_constant<Type,
 // has_entry_point_method
 //   trait: true if Type has an entry_point() method.
 D_TYPE_TRAIT_TRUE(has_entry_point_method,
-    decltype(std::declval<const Type&>().entry_point()))
+                  decltype(std::declval<const Type&>().entry_point()))
 
 // has_root_method
 //   trait: true if Type has a root() method.
 D_TYPE_TRAIT_TRUE(has_root_method,
-    decltype(std::declval<const Type&>().root()))
+                  decltype(std::declval<const Type&>().root()))
 
 // has_has_root_method
 //   trait: true if Type has a has_root() method.
 D_TYPE_TRAIT_TRUE(has_has_root_method,
-    decltype(std::declval<const Type&>().has_root()))
+                  decltype(std::declval<const Type&>().has_root()))
 
 // has_parent_method
 //   in node_probes.hpp, from C++11.
@@ -151,34 +153,34 @@ D_TYPE_TRAIT_TRUE(has_has_root_method,
 // has_head_method
 //   trait: true if Type has a head() method.
 D_TYPE_TRAIT_TRUE(has_head_method,
-    decltype(std::declval<const Type&>().head()))
+                  decltype(std::declval<const Type&>().head()))
 
 // has_tail_method
 //   trait: true if Type has a tail() method.
 D_TYPE_TRAIT_TRUE(has_tail_method,
-    decltype(std::declval<const Type&>().tail()))
+                  decltype(std::declval<const Type&>().tail()))
 
 // has_entries_method
 //   trait: true if Type has an entries() method - the entry SET rho of a
 // graph-shaped container (the graph_container interface).
 D_TYPE_TRAIT_TRUE(has_entries_method,
-    decltype(std::declval<const Type&>().entries()))
+                  decltype(std::declval<const Type&>().entries()))
 
 // has_entry_count_method
 //   trait: true if Type has an entry_count() method - the cardinality of the
 // entry set rho.
 D_TYPE_TRAIT_TRUE(has_entry_count_method,
-    decltype(std::declval<const Type&>().entry_count()))
+                  decltype(std::declval<const Type&>().entry_count()))
 
 // has_has_entry_method
 //   trait: true if Type has a has_entry() method.
 D_TYPE_TRAIT_TRUE(has_has_entry_method,
-    decltype(std::declval<const Type&>().has_entry()))
+                  decltype(std::declval<const Type&>().has_entry()))
 
 // has_release_entry_method
 //   trait: true if Type has a release_entry() method.
 D_TYPE_TRAIT_TRUE(has_release_entry_method,
-    decltype(std::declval<Type&>().release_entry()))
+                  decltype(std::declval<Type&>().release_entry()))
 
 // --- the tree methods, their arguments given at the use ---
 //   Each tree calls these methods with its own arguments: is_root takes a node
@@ -194,7 +196,8 @@ D_TYPE_TRAIT_TRUE(has_release_entry_method,
 //   trait: has_is_root_method<Type, Args...> is true if `is_root(Args...)` can
 // be called on an lvalue Type - has_is_root_method<const Tree, node_id> for
 // an arena tree, has_is_root_method<const Tree> for an n-ary one.
-D_TYPE_TRAIT_HAS_METHOD_WITH(has_is_root_method, is_root)
+D_TYPE_TRAIT_HAS_METHOD_WITH(has_is_root_method,
+                             is_root)
 
 // has_add_child_method
 //   in node_probes.hpp, from C++11.
@@ -202,7 +205,8 @@ D_TYPE_TRAIT_HAS_METHOD_WITH(has_is_root_method, is_root)
 // has_remove_subtree_method
 //   trait: has_remove_subtree_method<Type, Args...> is true if
 // `remove_subtree(Args...)` can be called on an lvalue Type.
-D_TYPE_TRAIT_HAS_METHOD_WITH(has_remove_subtree_method, remove_subtree)
+D_TYPE_TRAIT_HAS_METHOD_WITH(has_remove_subtree_method,
+                             remove_subtree)
 
 // has_name_method
 //   in node_probes.hpp, from C++11.
@@ -235,6 +239,7 @@ struct has_any_entry_point
 //   in node_probes.hpp, from C++11.
 
 NS_INTERNAL
+
     // node_type_helper
     //   trait: safely extracts `node_type` or falls back to nonesuch.
     template<typename Type,
@@ -354,8 +359,8 @@ struct is_owning_container : std::false_type
 template<typename Type>
 struct is_owning_container<Type,
     std::enable_if_t<
-        has_ownership_policy<Type>::value &&
-        clean_t<Type>::ownership_policy::owns
+        ( has_ownership_policy<Type>::value &&
+          clean_t<Type>::ownership_policy::owns )
     >>
     : std::true_type
 {};

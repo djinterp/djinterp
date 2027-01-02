@@ -13,7 +13,7 @@
 * path:      /tests/re_std/cpp/map/map_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <cstddef>    // std::size_t, std::ptrdiff_t
@@ -449,6 +449,16 @@ namespace
         D_TEST_REQUIRE( (same->second == 5) && (same == bee) );
         D_TEST_REQUIRE( (zoo.erase(same)->first == "cat") &&
                         (zoo.erase(zoo.find("cat"))->first == "dog") );
+
+    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        // or what is found as an optional that refers to it
+        *zoo.lookup("ant") = 3;
+        D_TEST_REQUIRE(view.at("ant") == 3);
+        D_TEST_REQUIRE(view.lookup("ant").value_or(9) == 3);
+        D_TEST_REQUIRE(view.lookup("owl").value_or(9) == 9);
+        D_TEST_REQUIRE(&*view.lookup('d') == &view.at("dog"));
+        D_TEST_REQUIRE(!zoo.lookup('e').has_value());
+    #endif
 
     #if RE_STD_LANG_IS_CPP23_OR_HIGHER
         D_TEST_REQUIRE(zoo.extract('d').mapped() == 4);
@@ -1241,7 +1251,8 @@ int main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR },
+          D_NULLPTR,
+          NULL },
         { "others",
           "ranges, finding, companions",
           OTHERS,
@@ -1249,7 +1260,8 @@ int main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR }
+          D_NULLPTR,
+          NULL }
     };
     static const struct dj_test_module_spec MODULE =
     {
@@ -1258,7 +1270,8 @@ int main(
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
         D_NULLPTR,
-        D_NULLPTR
+        D_NULLPTR,
+        NULL
     };
     const struct dj_test_module_spec* modules[1] = { &MODULE };
 

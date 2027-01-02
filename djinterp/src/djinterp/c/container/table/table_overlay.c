@@ -1,19 +1,22 @@
 /*******************************************************************************
 * djinterp [container]                                           table_overlay.c
 *
-*   The out-of-line half of table_overlay.h. Every definition here is D_INLINE
-* while its declaration in the header is not, so C11 6.7.4p7 makes each an
-* EXTERNAL definition: one symbol, linkable from both languages, and free to be
-* inlined within this translation unit.
+*   The out-of-line half of table_overlay.h: what an overlay admits, holds and
+* knows of its key. Each is an ordinary external function, linkable from both
+* languages; table_common.h's banner says why none is defined inline.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/container/table/table_overlay.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_overlay.h"  // corresponding header
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+// std
+#include <stddef.h>  // size_t, NULL
 
 
 /*
@@ -110,11 +113,11 @@ d_table_overlay_admits_row(
 
         for (size_t r = 0; r < (size_t)_table->extent[0]; ++r)
         {
-            const void* existing = d_table_overlay_key(_overlay,
-                                                       d_table_cell_const(
-                                                           _table,
-                                                           r,
-                                                           0));
+            const void* existing =
+                d_table_overlay_key(_overlay,
+                                    d_table_cell_const(_table,
+                                                       r,
+                                                       0));
 
             if (_overlay->compare(existing,
                                   candidate,
@@ -221,11 +224,11 @@ d_table_overlay_holds(
 
             for (c = 0; c < (size_t)_table->extent[0]; ++c)
             {
-                const void* other = d_table_overlay_key(_overlay,
-                                                        d_table_cell_const(
-                                                            _table,
-                                                            c,
-                                                            0));
+                const void* other =
+                    d_table_overlay_key(_overlay,
+                                        d_table_cell_const(_table,
+                                                           c,
+                                                           0));
 
                 if (_overlay->compare(key,
                                       other,
@@ -444,7 +447,7 @@ d_table_overlay_stronger_than(
 d_table_overlay_wears
   whether the bundle declares a given restriction.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 int
 d_table_overlay_wears(
     const struct dj_table_overlay* _overlay,
@@ -459,7 +462,7 @@ d_table_overlay_capacity_of
   kappa, or the largest representable extent when the bundle declares no
 capacity - an undeclared ceiling does not bind.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 size_t
 d_table_overlay_capacity_of(
     const struct dj_table_overlay* _overlay
@@ -480,7 +483,7 @@ d_table_overlay_in_domain
 the restriction is absent, and also when the bundle carries no comparator, since
 an unreadable restriction is not a failed one.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 int
 d_table_overlay_in_domain(
     const struct dj_table_overlay* _overlay,
@@ -509,7 +512,7 @@ d_table_overlay_key
   eta's projection of a cell, or the cell itself when the bundle is not keyed -
 an unkeyed duplicate-equivalence is over whole values.
 */
-D_NODISCARD D_INLINE_DEF
+D_NODISCARD
 const void*
 d_table_overlay_key(
     const struct dj_table_overlay* _overlay,

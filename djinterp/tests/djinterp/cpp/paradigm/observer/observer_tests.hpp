@@ -35,127 +35,295 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_OBSERVER_TESTS_
 #define DJINTERP_TEST_OBSERVER_TESTS_ 1
 
+// std
+#include <vector>  // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/observer/observer.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: signature decomposition (observer_tests_sig_decompose.cpp)
-bool tests_sig_decompose_return_type();
-bool tests_sig_decompose_arity();
-bool tests_sig_decompose_fn_ptr_type();
-bool tests_sig_decompose_void_and_multi();
+bool
+tests_sig_decompose_return_type();
+
+bool
+tests_sig_decompose_arity();
+
+bool
+tests_sig_decompose_fn_ptr_type();
+
+bool
+tests_sig_decompose_void_and_multi();
 
 // - section: connection handles (observer_tests_connection.cpp)
-bool tests_connection_default();
-bool tests_connection_disconnect();
-bool tests_connection_reset();
-bool tests_scoped_connection_raii();
-bool tests_scoped_connection_move_ctor();
-bool tests_scoped_connection_move_assign();
-bool tests_scoped_connection_release();
-bool tests_scoped_connection_default();
-bool tests_scoped_connections_add();
-bool tests_scoped_connections_plus_equals();
-bool tests_scoped_connections_raii();
+bool
+tests_connection_default();
+
+bool
+tests_connection_disconnect();
+
+bool
+tests_connection_reset();
+
+bool
+tests_scoped_connection_raii();
+
+bool
+tests_scoped_connection_move_ctor();
+
+bool
+tests_scoped_connection_move_assign();
+
+bool
+tests_scoped_connection_release();
+
+bool
+tests_scoped_connection_default();
+
+bool
+tests_scoped_connections_add();
+
+bool
+tests_scoped_connections_plus_equals();
+
+bool
+tests_scoped_connections_raii();
 
 // - section: tier 0 delegate (observer_tests_delegate.cpp)
-bool tests_delegate_default_state();
-bool tests_delegate_connect_replace();
-bool tests_delegate_disconnect();
-bool tests_delegate_disconnect_all();
-bool tests_delegate_notify_void();
-bool tests_delegate_notify_nonvoid();
-bool tests_delegate_operator_call();
-bool tests_delegate_get();
-bool tests_delegate_implicit_ctor();
-bool tests_delegate_capacity();
-bool tests_delegate_stdfunction_captures();
-bool tests_delegate_multi_arg();
-bool tests_observer_ptr_alias();
+bool
+tests_delegate_default_state();
+
+bool
+tests_delegate_connect_replace();
+
+bool
+tests_delegate_disconnect();
+
+bool
+tests_delegate_disconnect_all();
+
+bool
+tests_delegate_notify_void();
+
+bool
+tests_delegate_notify_nonvoid();
+
+bool
+tests_delegate_operator_call();
+
+bool
+tests_delegate_get();
+
+bool
+tests_delegate_implicit_ctor();
+
+bool
+tests_delegate_capacity();
+
+bool
+tests_delegate_stdfunction_captures();
+
+bool
+tests_delegate_multi_arg();
+
+bool
+tests_observer_ptr_alias();
 
 // - section: tier 1 event (observer_tests_event.cpp)
-bool tests_event_default_state();
-bool tests_event_connect_slot_ids();
-bool tests_event_connect_full_no_slot();
-bool tests_event_disconnect_and_reuse();
-bool tests_event_disconnect_all();
-bool tests_event_slot_connected();
-bool tests_event_full_empty();
-bool tests_event_notify_order();
-bool tests_event_at();
-bool tests_event_compact();
-bool tests_event_operator_call();
-bool tests_event_stdfunction();
-bool tests_event_multi_arg();
+bool
+tests_event_default_state();
+
+bool
+tests_event_connect_slot_ids();
+
+bool
+tests_event_connect_full_no_slot();
+
+bool
+tests_event_disconnect_and_reuse();
+
+bool
+tests_event_disconnect_all();
+
+bool
+tests_event_slot_connected();
+
+bool
+tests_event_full_empty();
+
+bool
+tests_event_notify_order();
+
+bool
+tests_event_at();
+
+bool
+tests_event_compact();
+
+bool
+tests_event_operator_call();
+
+bool
+tests_event_stdfunction();
+
+bool
+tests_event_multi_arg();
 
 // - section: tier 2 observer (observer_tests_observer.cpp)
-bool tests_observer_default_state();
-bool tests_observer_connect_notify();
-bool tests_observer_operator_plus_equals();
-bool tests_observer_disconnect_via_connection();
-bool tests_observer_disconnect_all();
-bool tests_observer_size_including_dead();
-bool tests_observer_notify_skips_dead();
-bool tests_observer_compact_keeps_live();
-bool tests_observer_reserve();
-bool tests_observer_scoped_raii();
-bool tests_observer_connection_outlives_safe();
-bool tests_observer_fn_ptr_override();
-bool tests_observer_multi_arg();
+bool
+tests_observer_default_state();
+
+bool
+tests_observer_connect_notify();
+
+bool
+tests_observer_operator_plus_equals();
+
+bool
+tests_observer_disconnect_via_connection();
+
+bool
+tests_observer_disconnect_all();
+
+bool
+tests_observer_size_including_dead();
+
+bool
+tests_observer_notify_skips_dead();
+
+bool
+tests_observer_compact_keeps_live();
+
+bool
+tests_observer_reserve();
+
+bool
+tests_observer_scoped_raii();
+
+bool
+tests_observer_connection_outlives_safe();
+
+bool
+tests_observer_fn_ptr_override();
+
+bool
+tests_observer_multi_arg();
 
 // - section: edits during a notify (observer_tests_reentrant.cpp)
-bool tests_reentrant_delegate_replace_self();
-bool tests_reentrant_delegate_clear_self();
-bool tests_reentrant_event_connect_waits();
-bool tests_reentrant_event_disconnect_self();
-bool tests_reentrant_event_disconnect_later_skipped();
-bool tests_reentrant_event_reused_slot_waits();
-bool tests_reentrant_event_compact_during();
-bool tests_reentrant_observer_connect_waits();
-bool tests_reentrant_observer_disconnect_all_during();
-bool tests_reentrant_observer_scoped_guard_mid_notify();
-bool tests_reentrant_observer_compact_during();
-bool tests_reentrant_move_only_tiers();
+bool
+tests_reentrant_delegate_replace_self();
+
+bool
+tests_reentrant_delegate_clear_self();
+
+bool
+tests_reentrant_event_connect_waits();
+
+bool
+tests_reentrant_event_disconnect_self();
+
+bool
+tests_reentrant_event_disconnect_later_skipped();
+
+bool
+tests_reentrant_event_reused_slot_waits();
+
+bool
+tests_reentrant_event_compact_during();
+
+bool
+tests_reentrant_event_filled_by_at();
+
+bool
+tests_reentrant_observer_connect_waits();
+
+bool
+tests_reentrant_observer_disconnect_all_during();
+
+bool
+tests_reentrant_observer_scoped_guard_mid_notify();
+
+bool
+tests_reentrant_observer_compact_during();
+
+bool
+tests_reentrant_move_only_tiers();
 
 // - section: capability traits (observer_tests_traits.cpp)
-bool tests_trait_has_connect();
-bool tests_trait_has_notify();
-bool tests_trait_has_disconnect_all();
-bool tests_trait_has_count();
-bool tests_trait_has_compact();
-bool tests_trait_type_alias_detectors();
-bool tests_trait_has_static_capacity();
-bool tests_trait_disconnect_detectors();
-bool tests_trait_connect_return_detectors();
-bool tests_trait_is_observable();
-bool tests_trait_is_delegate();
-bool tests_trait_is_event();
-bool tests_trait_is_observer();
-bool tests_trait_is_bounded();
-bool tests_trait_has_connection_tracking();
-bool tests_trait_observable_arity();
+bool
+tests_trait_has_connect();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_trait_has_notify();
+
+bool
+tests_trait_has_disconnect_all();
+
+bool
+tests_trait_has_count();
+
+bool
+tests_trait_has_compact();
+
+bool
+tests_trait_type_alias_detectors();
+
+bool
+tests_trait_has_static_capacity();
+
+bool
+tests_trait_disconnect_detectors();
+
+bool
+tests_trait_connect_return_detectors();
+
+bool
+tests_trait_is_observable();
+
+bool
+tests_trait_is_delegate();
+
+bool
+tests_trait_is_event();
+
+bool
+tests_trait_is_observer();
+
+bool
+tests_trait_is_bounded();
+
+bool
+tests_trait_has_connection_tracking();
+
+bool
+tests_trait_observable_arity();
+
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 
@@ -163,7 +331,8 @@ bool tests_trait_observable_arity();
 //   function: assembles the DModuleSpec - one block per semantic section of
 // observer.hpp, one test per tests_* predicate. Compiled only in the runner TU.
 inline
-::djinterp::test::DModuleSpec observer_spec()
+::djinterp::test::DModuleSpec
+observer_spec()
 {
     namespace dt = ::djinterp::test;
 
@@ -377,6 +546,9 @@ inline
                 { "event compact during",
                   "a compact moves no slot out of its turn.",
                   &tests_reentrant_event_compact_during },
+                { "event filled by at",
+                  "two slots filled through at() are told apart.",
+                  &tests_reentrant_event_filled_by_at },
                 { "observer connect waits",
                   "a slot connected mid-notify waits for the next.",
                   &tests_reentrant_observer_connect_waits },

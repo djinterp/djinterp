@@ -15,6 +15,11 @@
 #     transcript    transcript.mjs over the same module: its transcript is
 #                   the one a native tool would write, and a transcript
 #                   that differs is named at its first differing line.
+#     ostream       probe_ostream.c, built as a module with c/util/ostream's
+#                   console stream and driven by ostream.mjs: the bytes of
+#                   either stream reach the host as they are and in order
+#                   with printf's, and a host that is full, or that lacks a
+#                   stream, is told apart.
 # A line per check, PASS or FAIL, then the count.
 #   Until env names a module whose only system is its host
 # (D_ENV_OS_FLAG_WASM_HOST), the module's build here defines that name and
@@ -32,7 +37,7 @@
 # path:      /tests/djinterp/modules/wasm/c/check/module.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.11.18
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 set -u
 
@@ -148,6 +153,32 @@ if [ -f "$out/console.wasm" ]; then
     result "transcript" "$?"
 else
     result "transcript: there is no module" 1
+fi
+
+# the console stream, which writes through the host's d_host_write
+ostream_objects=""
+status=0
+for unit in util/ostream/ostream util/ostream/ostream_console \
+            util/sink_common; do
+    object=$out/$(basename "$unit").o
+    # shellcheck disable=SC2086
+    $cc $cflags $simulate -c "$tree/src/djinterp/c/$unit.c" -o "$object" ||
+        status=1
+    ostream_objects="$ostream_objects $object"
+done
+# shellcheck disable=SC2086
+if [ "$status" = 0 ] &&
+   $cc $cflags $simulate -c "$here/probe_ostream.c" \
+       -o "$out/probe_ostream.o" &&
+   $ld $ldflags "$out/probe_ostream.o" $ostream_objects \
+       "$out/lib/libdjinterp_wasm_libc.a" -o "$out/ostream.wasm"
+then
+    node "$here/ostream.mjs" "$out/ostream.wasm" > "$out/ostream.out" 2>&1
+    status=$?
+    sed 's/^/    /' "$out/ostream.out"
+    result "ostream" "$status"
+else
+    result "ostream: it does not build" 1
 fi
 
 echo "module.sh: $passed passed, $failed failed"

@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_common_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -46,7 +46,8 @@ TABLE OF CONTENTS
 =================
 1.  IDENTIFIERS
     -----------
-    1.  backtick_quote
+    1.  Quoting
+         1.  backtick_quote
 2.  MYSQL-FAMILY TABLE
     ------------------
     1.  The class
@@ -63,6 +64,8 @@ TABLE OF CONTENTS
 
 // std
 #include <algorithm>  // std::find
+#include <cstddef>    // std::size_t
+#include <optional>   // std::optional
 #include <string>     // std::string
 #include <utility>    // std::move
 #include <vector>     // std::vector
@@ -83,13 +86,15 @@ NS_MYSQL
 // 1.  IDENTIFIERS
 //==============================================================================
 
-// 1.1    backtick_quote
+// 1.1    Quoting
 //------------------------------------------------------------------------------
+// 1.1.1
 // backtick_quote
 //   function: an identifier quoted as MariaDB and MySQL quote one, in
 // backticks, each backtick inside doubled.
 inline
-std::string backtick_quote(
+std::string
+backtick_quote(
     const std::string& _id
 )
 {
@@ -151,52 +156,70 @@ public:
           m_engine()
     {}
 
-    explicit DMysqlCommonTable(
+    explicit
+    DMysqlCommonTable(
         Connection& _conn,
         std::string _table_name,
         DTableKind  _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_table_name), _kind),
+        : base_type(_conn,
+                    std::move(_table_name),
+                    _kind),
           m_engine()
     {}
 
-    explicit DMysqlCommonTable(
+    explicit
+    DMysqlCommonTable(
         Connection&  _conn,
         DTableSchema _schema,
         DTableKind   _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_schema), _kind),
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind),
           m_engine()
     {}
 
-    explicit DMysqlCommonTable(
+    explicit
+    DMysqlCommonTable(
         Connection&        _conn,
         DTableSchema       _schema,
         DTableKind         _kind,
         const DSyncConfig& _sync
     )
-        : base_type(_conn, std::move(_schema), _kind, _sync),
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind,
+                    _sync),
           m_engine()
     {}
 
     ~DMysqlCommonTable() = default;
 
-    DMysqlCommonTable(const DMysqlCommonTable&)            = delete;
-    DMysqlCommonTable& operator=(const DMysqlCommonTable&) = delete;
+    DMysqlCommonTable(
+        const DMysqlCommonTable& _other
+    ) = delete;
 
-    DMysqlCommonTable(DMysqlCommonTable&&) noexcept            = default;
-    DMysqlCommonTable& operator=(DMysqlCommonTable&&) noexcept = default;
+    DMysqlCommonTable& operator=(
+        const DMysqlCommonTable& _other
+    ) = delete;
+
+    DMysqlCommonTable(
+        DMysqlCommonTable&& _other
+    ) noexcept = default;
+
+    DMysqlCommonTable& operator=(
+        DMysqlCommonTable&& _other
+    ) noexcept = default;
 
     // engine - the storage engine create_table uses, "" for the server's
     // default
-    const std::string&
-    get_engine() const noexcept
+    const std::string& get_engine() const noexcept
     {
         return m_engine;
     }
 
-    void
-    set_engine(
+    void set_engine(
         std::string _engine
     )
     {
@@ -216,8 +239,7 @@ public:
      * @post The session's default engine is what it was, whether the table
      *       was created or not.
      */
-    D_NODISCARD DResult<void>
-    create_table(
+    D_NODISCARD DResult<void> create_table(
         bool _if_not_exists = true
     )
     {
@@ -264,11 +286,12 @@ public:
 
         // the session's default, kept, then the engine named
         ready = this->m_connection->ask_layer(
-            "create_table",
-            [&previous](const auto& _db) -> int
-            {
-                return _db.get_variable("default_storage_engine", previous);
-            });
+                    "create_table",
+                    [&previous](const auto& _db) -> int
+                    {
+                        return _db.get_variable("default_storage_engine",
+                                                previous);
+                    });
 
         if (!ready)
         {
@@ -301,8 +324,7 @@ public:
      *         column the schema lacks breaks a precondition,
      *         std::out_of_range.
      */
-    D_NODISCARD DResult<void>
-    alter_modify_column(
+    D_NODISCARD DResult<void> alter_modify_column(
         const DColumnInfo& _column
     )
     {
@@ -321,7 +343,8 @@ public:
         }
 
         const size_type                 col    =
-            this->resolve_column(_column.m_name, "alter_modify_column");
+            this->resolve_column(_column.m_name,
+                                 "alter_modify_column");
         DResult<std::vector<size_type>> listed = this->key_columns();
 
         if (!listed)
@@ -330,7 +353,9 @@ public:
         }
 
         const bool            key       =
-            (std::find(listed->begin(), listed->end(), col) != listed->end());
+            (std::find(listed->begin(),
+                       listed->end(),
+                       col) != listed->end());
         DResult<dj_db_column> described =
             db::internal::to_layer_column(_column,
                                           key,
@@ -346,10 +371,9 @@ public:
             "modify_column",
             [this, &described](auto& _db) -> int
             {
-                return _db.modify_column(
-                    this->layer_scope(),
-                    face::DStringArg(this->table_name()),
-                    *described);
+                return _db.modify_column(this->layer_scope(),
+                                         face::DStringArg(this->table_name()),
+                                         *described);
             });
 
         if (!ready)
@@ -376,8 +400,7 @@ public:
      *
      * @return the statement; a failure as DDatabaseTable's members'.
      */
-    D_NODISCARD DResult<std::string>
-    show_create_table() const
+    D_NODISCARD DResult<std::string> show_create_table() const
     {
         DResult<std::string> name = this->m_connected_name("show_create_table");
 
@@ -418,25 +441,25 @@ protected:
 private:
     // m_set_default_engine - the session's default storage engine, the
     // name given as a quoted string, which the server reads as the engine's
-    DResult<void>
-    m_set_default_engine(
+    DResult<void> m_set_default_engine(
         const std::string& _engine
     )
     {
         return this->m_connection->run_layer(
-            "create_table",
-            [&_engine](auto& _db) -> int
-            {
-                const std::string quoted = _db.quote_literal(_engine);
+                   "create_table",
+                   [&_engine](auto& _db) -> int
+                   {
+                       const std::string quoted = _db.quote_literal(_engine);
 
-                // quoting fails only for want of memory
-                if (quoted.empty())
-                {
-                    return D_DB_INVALID_ARGUMENT;
-                }
+                       // quoting fails only for want of memory
+                       if (quoted.empty())
+                       {
+                           return D_DB_INVALID_ARGUMENT;
+                       }
 
-                return _db.set_variable("default_storage_engine", quoted);
-            });
+                       return _db.set_variable("default_storage_engine",
+                                               quoted);
+                   });
     }
 };
 

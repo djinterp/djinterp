@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/render/c/stage3d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/stage3d.h"  // its header
 // std
@@ -462,20 +462,20 @@ d_internal_stage3d_ring(
     {
         for (long dx = -reach; dx <= reach; ++dx)
         {
-            const double far = (_width + 0.5) - hypot((double)dx,
-                                                      (double)dy);
-            const long   x   = _x + dx;
-            const long   y   = _y + dy;
+            const double within = (_width + 0.5) - hypot((double)dx,
+                                                         (double)dy);
+            const long   x      = _x + dx;
+            const long   y      = _y + dy;
 
-            if ( (far > 0.0)  &&
-                 (x >= 0)     &&
-                 (x < _wide)  &&
-                 (y >= 0)     &&
+            if ( (within > 0.0)  &&
+                 (x >= 0)        &&
+                 (x < _wide)     &&
+                 (y >= 0)        &&
                  (y < _high) )
             {
                 float*      to   = &_line[(y * _wide) + x];
                 const float much = (float)fmin(1.0,
-                                               far) * _here;
+                                               within) * _here;
 
                 *to = (much > *to) ? much : *to;
             }

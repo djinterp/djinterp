@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                           interpolate_tests_prepared.cpp
 *
-* Section VIII - DPreparedInterpolation: scan ONCE into a shared piece cache
+* Section 8 - DPreparedInterpolation: scan ONCE into a shared piece cache
 * and replay it every render.  Verifies the mirrored builder surface (identity,
 * frame, interpolate_if, recursive, conversion, accessors), the hot-path
 * resolver-argument terminals (str(resolver) / into(sink, resolver)) reused
@@ -14,9 +14,12 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_prepared.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 #include "interpolate_tests.hpp"  // the suite's declarations
 
@@ -26,17 +29,26 @@ NS_TESTING
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// a prepared template with no bindings reproduces the template
-bool test_prepared_identity()
+/*
+test_prepared_identity
+  A prepared template with no bindings reproduces the template.
+*/
+bool
+test_prepared_identity()
 {
     D_INTERP_CHECK(::djinterp::prepare<char>(sv("{a}")).str() == "{a}");
-    D_INTERP_CHECK(::djinterp::prepare<char>(sv("{a}")).template_view() == "{a}");
+    D_INTERP_CHECK(::djinterp::prepare<char>(sv("{a}")).template_view() ==
+                   "{a}");
 
     return true;
 }
 
-// an appended frame resolves against the replayed cache
-bool test_prepared_frame()
+/*
+test_prepared_frame
+  An appended frame resolves against the replayed cache.
+*/
+bool
+test_prepared_frame()
 {
     const auto _r = ::djinterp::prepare<char>(sv("{a}"))
                         .interpolate({ {"a", "1"} })
@@ -47,8 +59,12 @@ bool test_prepared_frame()
     return true;
 }
 
-// the hot path: supply the resolver per render, reusing one prepared object
-bool test_prepared_hot_path_str()
+/*
+test_prepared_hot_path_str
+  The hot path: supply the resolver per render, reusing one prepared object.
+*/
+bool
+test_prepared_hot_path_str()
 {
     const auto _p = ::djinterp::prepare<char>(sv("{a}"));
 
@@ -59,39 +75,56 @@ bool test_prepared_hot_path_str()
     return true;
 }
 
-// the hot path into a caller sink
-bool test_prepared_hot_path_into()
+/*
+test_prepared_hot_path_into
+  The hot path into a caller sink.
+*/
+bool
+test_prepared_hot_path_into()
 {
     const auto _p = ::djinterp::prepare<char>(sv("{a}"));
 
     std::string _out;
     ::djinterp::DInterpStringSink<char> _sink(_out);
-    _p.into(_sink, ::djinterp::DMapResolver<char>{ {"a", "Q"} });
+    _p.into(_sink,
+            ::djinterp::DMapResolver<char>{ {"a", "Q"} });
 
     D_INTERP_CHECK(_out == "Q");
 
     return true;
 }
 
-// pieces() exposes the cached scan: one entry per literal run / placeholder
-bool test_prepared_pieces()
+/*
+test_prepared_pieces
+  pieces() exposes the cached scan: one entry per literal run / placeholder.
+*/
+bool
+test_prepared_pieces()
 {
     const auto _p = ::djinterp::prepare<char>(sv("a{b}c"));
 
     D_INTERP_CHECK(_p.pieces().size() == 3);
-    D_INTERP_CHECK(!_p.pieces()[0].is_key() && _p.pieces()[0].m_span == "a");
-    D_INTERP_CHECK(_p.pieces()[1].is_key()  && _p.pieces()[1].m_key == "b");
-    D_INTERP_CHECK(!_p.pieces()[2].is_key() && _p.pieces()[2].m_span == "c");
+    D_INTERP_CHECK( (!_p.pieces()[0].is_key()) &&
+                    (_p.pieces()[0].m_span == "a") );
+    D_INTERP_CHECK( (_p.pieces()[1].is_key()) &&
+                    (_p.pieces()[1].m_key == "b") );
+    D_INTERP_CHECK( (!_p.pieces()[2].is_key()) &&
+                    (_p.pieces()[2].m_span == "c") );
 
     return true;
 }
 
-// interpolate_if is mirrored on the prepared surface
-bool test_prepared_if()
+/*
+test_prepared_if
+  interpolate_if is mirrored on the prepared surface.
+*/
+bool
+test_prepared_if()
 {
     const auto _r = ::djinterp::prepare<char>(sv("{a}"))
-                        .interpolate_if(DPredTrue{},
-                            ::djinterp::DMapResolver<char>{ {"a", "1"} })
+                        .interpolate_if(
+                        DPredTrue{},
+                        ::djinterp::DMapResolver<char>{ {"a", "1"} })
                         .str();
 
     D_INTERP_CHECK(_r == "1");
@@ -99,8 +132,12 @@ bool test_prepared_if()
     return true;
 }
 
-// .recursive() is mirrored (the outer scan is cached; nested scans run live)
-bool test_prepared_recursive()
+/*
+test_prepared_recursive
+  .recursive() is mirrored (the outer scan is cached; nested scans run live).
+*/
+bool
+test_prepared_recursive()
 {
     const auto _r = ::djinterp::prepare<char>(sv("{a}"))
                         .interpolate({ {"a", "{b}"}, {"b", "B"} })
@@ -112,8 +149,12 @@ bool test_prepared_recursive()
     return true;
 }
 
-// the string conversion forces a render
-bool test_prepared_conversion()
+/*
+test_prepared_conversion
+  The string conversion forces a render.
+*/
+bool
+test_prepared_conversion()
 {
     const std::string _s =
         ::djinterp::prepare<char>(sv("{a}")).interpolate({ {"a", "1"} });
@@ -123,8 +164,12 @@ bool test_prepared_conversion()
     return true;
 }
 
-// a chained prepared shares the SAME underlying cache (a refcount bump)
-bool test_prepared_shared_cache()
+/*
+test_prepared_shared_cache
+  A chained prepared shares the SAME underlying cache (a refcount bump).
+*/
+bool
+test_prepared_shared_cache()
 {
     const auto _p = ::djinterp::prepare<char>(sv("{a}"));
 
@@ -136,8 +181,12 @@ bool test_prepared_shared_cache()
     return true;
 }
 
-// make_prepared scans once with a resolver already bound
-bool test_prepared_make()
+/*
+test_prepared_make
+  make_prepared scans once with a resolver already bound.
+*/
+bool
+test_prepared_make()
 {
     const auto _r = ::djinterp::make_prepared<char>(
                         sv("{a}"),
@@ -149,20 +198,24 @@ bool test_prepared_make()
     return true;
 }
 
-// prepare_into fills a caller-owned cache for a DReplayScanner render
-bool test_prepared_prepare_into()
+/*
+test_prepared_prepare_into
+  prepare_into fills a caller-owned cache for a DReplayScanner render.
+*/
+bool
+test_prepared_prepare_into()
 {
     std::vector<::djinterp::DPiece<char>> _cache;
-    ::djinterp::prepare_into(_cache, sv("{a}b"));
+    ::djinterp::prepare_into(_cache,
+                             sv("{a}b"));
 
     D_INTERP_CHECK(_cache.size() == 2);
 
     std::string _out;
     ::djinterp::DInterpStringSink<char> _sink(_out);
-    ::djinterp::interpolate_into(
-        _sink,
-        ::djinterp::DReplayScanner<char>(_cache),
-        ::djinterp::DMapResolver<char>{ {"a", "1"} });
+    ::djinterp::interpolate_into(_sink,
+                                 ::djinterp::DReplayScanner<char>(_cache),
+                                 ::djinterp::DMapResolver<char>{ {"a", "1"} });
 
     D_INTERP_CHECK(_out == "1b");
 
@@ -171,7 +224,12 @@ bool test_prepared_prepare_into()
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec prepared_block()
+/*
+prepared_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+prepared_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{
@@ -192,7 +250,9 @@ dt::DBlockSpec prepared_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "prepared", "prepared templates (requires C++17)", {} };
+    return dt::DBlockSpec{ "prepared",
+                           "prepared templates (requires C++17)",
+                           {} };
 #endif
 }
 

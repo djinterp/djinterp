@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/tools/vparse/heat.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -108,7 +108,7 @@ struct DHeatSpace
 
     DHeatSpace(
         std::vector<ui::DAxis> _axes,
-        std::size_t           _steps
+        std::size_t            _steps
     )
         : m_steps(_axes, _steps),
           m_entries(_axes, _steps)
@@ -125,8 +125,8 @@ struct DHeatSpace
     std::vector<int>         m_step_row;
 
     // per trace step: the innermost open call as it runs, -1 for none
-    std::vector<int>         m_step_top;
-    std::vector<DFrame>       m_frames;
+    std::vector<int>    m_step_top;
+    std::vector<DFrame> m_frames;
 
     std::size_t              m_touched     = 0;
     std::size_t              m_revisits    = 0;

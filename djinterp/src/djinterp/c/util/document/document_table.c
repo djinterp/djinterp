@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/document_table.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/document_table.h"  // corresponding header
 // std
@@ -138,7 +138,7 @@ d_internal_doc_table_column_bag(
     struct dj_doc_attributes*   _bag
 )
 {
-    char width[32];  // filled by snprintf
+    char width[32];  // filled before it is read: by snprintf
 
     if ( (!d_doc_attributes_merge(_bag,
                                   &_column->extra)) ||
@@ -361,7 +361,7 @@ d_doc_table_add_column(
     const char*          _style
 )
 {
-    struct dj_doc_column column;  // filled below
+    struct dj_doc_column column;  // filled before it is read
 
     if ( (_table == NULL) ||
          (_header == NULL) )
@@ -409,7 +409,7 @@ d_doc_table_add_row(
     size_t               _count
 )
 {
-    struct dj_doc_table_row row;  // filled below
+    struct dj_doc_table_row row;  // filled before it is read
     size_t                  c = 0u;
 
     if ( (_table == NULL) ||
@@ -669,8 +669,8 @@ d_doc_table_to_string(
     struct dj_string*          _out
 )
 {
-    struct dj_doc_plain_renderer plain;     // filled by its init
-    struct dj_doc_renderer       renderer;  // filled by the plain init
+    struct dj_doc_plain_renderer plain;     // filled before it is read
+    struct dj_doc_renderer       renderer;  // filled before it is read
     const char*                  text   = NULL;
     size_t                       length = 0u;
     int32_t                      ok     = 0;

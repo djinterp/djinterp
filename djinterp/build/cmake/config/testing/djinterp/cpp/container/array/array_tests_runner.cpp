@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/array/array_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #define DTEST_SPEC_MODE            // suite exposes its spec provider, not fixtures
@@ -20,7 +20,8 @@
 #include "array_tests.hpp"  // relative to the tests dir via INCLUDES
 
 
-int main()
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

@@ -6,11 +6,11 @@
 * path:      /tests/djinterp/cpp/util/color/color_hsl_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_hsl_tests.hpp"  // corresponding header
 // std
-#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
+#include <type_traits>  // std::is_same, std::is_base_of
 
 
 NS_DJINTERP
@@ -231,14 +231,14 @@ tests_color_hsl_construction_is_constexpr()
                          channel_t(1),
                          channel_t(0)));
 
-    static_assert(zero.h == channel_t(0),
-                  "default ctor must be constexpr");
-    static_assert(made.h == channel_t(180),
-                  "channel ctor must be constexpr");
-    static_assert(made.l == channel_t(0.5),
-                  "channel ctor must be constexpr");
-    static_assert(wrapped.s == channel_t(1),
-                  "POD ctor must be constexpr");
+    D_STATIC_ASSERT(zero.h == channel_t(0),
+                    "default ctor must be constexpr");
+    D_STATIC_ASSERT(made.h == channel_t(180),
+                    "channel ctor must be constexpr");
+    D_STATIC_ASSERT(made.l == channel_t(0.5),
+                    "channel ctor must be constexpr");
+    D_STATIC_ASSERT(wrapped.s == channel_t(1),
+                    "POD ctor must be constexpr");
 
     D_CL_CHECK(zero.h == channel_t(0));
     D_CL_CHECK(made.s == channel_t(0.25));

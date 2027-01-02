@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/text/numeric/number_to_string_la.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -66,6 +66,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_LA_*
+#include "./number_to_string_la_codes.h"  // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -91,15 +92,12 @@ extern "C"
 //------------------------------------------------------------------------------
 // 1.1.1
 // dj_nts_la_flag
-//   enum: what a call's flags may combine; the default is the knob's.
+//   enum: what a call's flags may combine; the default is the knob's. Values:
+// number_to_string_la_codes.h, 1.
 enum dj_nts_la_flag
 {
-    // ", " between the recursive groups of thousands in a cardinal: off by
-    // default, plain spaces being the more Latin-looking style.
-    D_NTS_LA_FLAG_COMMAS   = 1u << 0,
-    // " et " in the two-part compounds where Latin allows it: "viginti et
-    // unus", "centum et unus", keeping the descending order.
-    D_NTS_LA_FLAG_ET       = 1u << 1,
+    D_NTS_LA_FLAG_COMMAS   = D_NTS_LA_FLAG_COMMAS_V,
+    D_NTS_LA_FLAG_ET       = D_NTS_LA_FLAG_ET_V,
     // the knob's, D_CFG_NTS_LA_FLAGS
     D_NTS_LA_FLAGS_DEFAULT = D_CFG_NTS_LA_FLAGS
 };

@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./smtp_tests.hpp"  // corresponding header
 
@@ -32,7 +32,6 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <cstdio>   // std::remove
 #include <cstring>  // std::memcpy
 #include <string>   // std::string
 #include <vector>   // std::vector
@@ -41,10 +40,14 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the engine
 #include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // DTcpConnector
 #include "../../c/net_tests_pki.h"                         // certificates
+// re_std
+#include "../../../../../../inc/re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
+#include "../../../../../../inc/re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 #if (D_MOVE_ENABLED == 1)
     // std
-    #include <memory>   // std::unique_ptr
-    #include <utility>  // std::move
+    #include <memory>       // std::unique_ptr
+    #include <type_traits>  // std::is_same
+    #include <utility>      // std::move
 #endif  // D_MOVE_ENABLED
 
 
@@ -110,7 +113,7 @@ NS_INTERNAL
          */
         unsigned int operator()(
             const smtp::DSession& _session,
-            const std::string&   _sender
+            const std::string&    _sender
         ) const
         {
             (void)_session;
@@ -138,7 +141,7 @@ NS_INTERNAL
          */
         unsigned int operator()(
             const smtp::DSession& _session,
-            const std::string&   _recipient
+            const std::string&    _recipient
         ) const
         {
             (void)_session;
@@ -173,7 +176,7 @@ NS_INTERNAL
          */
         unsigned int operator()(
             const smtp::DSession& _session,
-            re_std::string_view  _message
+            re_std::string_view   _message
         ) const
         {
             (void)::d_mutex_lock(&into->mutex);
@@ -676,10 +679,10 @@ tests_smtp_vocabulary()
     {
         const ::dj_smtp_error error = static_cast< ::dj_smtp_error>(i);
 
-        mapped = ( (mapped) &&
-                   (net::to_c(smtp::to_net(static_cast<smtp::DError::value>(
-                        i))) ==
-                    ::d_smtp_error_to_net(error)) );
+        mapped =
+            ( (mapped) &&
+              (net::to_c(smtp::to_net(static_cast<smtp::DError::value>(i))) ==
+               ::d_smtp_error_to_net(error)) );
     }
 
     raw.status_class = 5u;
@@ -689,20 +692,21 @@ tests_smtp_vocabulary()
     smtp::DReply ok;
 
     ok.code = 250u;
-    result  = D_TESTS_NET_CHECK( (static_cast<int>(smtp::DError::timed_out) ==
-                                  D_SMTP_ERROR_TIMED_OUT)    &&
-                                 (static_cast<int>(smtp::DSecurity::starttls) ==
-                                  D_SMTP_SECURITY_STARTTLS)  &&
-                                 (smtp::to_string(smtp::DError::none) !=
-                                  D_NULLPTR),
-                                 "the enumerators are the kernel's") && result;
-    result  = D_TESTS_NET_CHECK( (!smtp::DStatus().present()) &&
-                                 (smtp::DStatus(raw).to_string() == "5.1.1"),
-                                 "statuses print as x.y.z") && result;
-    result  = D_TESTS_NET_CHECK( (ok.positive())    &&
-                                 (!ok.transient())  &&
-                                 (!ok.permanent()),
-                                 "a 250 is positive") && result;
+    result  = D_TESTS_NET_CHECK(
+                  ( (static_cast<int>(smtp::DError::timed_out) ==
+                     D_SMTP_ERROR_TIMED_OUT)    &&
+                    (static_cast<int>(smtp::DSecurity::starttls) ==
+                     D_SMTP_SECURITY_STARTTLS)  &&
+                    (smtp::to_string(smtp::DError::none) !=
+                     D_NULLPTR) ),
+                  "the enumerators are the kernel's") && result;
+    result  = D_TESTS_NET_CHECK(( (!smtp::DStatus().present()) &&
+                                  (smtp::DStatus(raw).to_string() == "5.1.1") ),
+                                "statuses print as x.y.z") && result;
+    result  = D_TESTS_NET_CHECK(( (ok.positive())    &&
+                                  (!ok.transient())  &&
+                                  (!ok.permanent()) ),
+                                "a 250 is positive") && result;
     result  = D_TESTS_NET_CHECK(mapped,
                                 "errors map onto DIoError as onto dj_net_error")
               && result;
@@ -734,32 +738,31 @@ tests_smtp_lifting()
 
     const smtp::DReply lifted(raw);
 
-    result = D_TESTS_NET_CHECK( (lifted.code == 250u)                     &&
-                                (lifted.lines.size() == 2u)               &&
-                                (lifted.text() == "2.1.0 first\nsecond")  &&
-                                (lifted.status.to_string() == "2.1.0")    &&
-                                (lifted.positive())                       &&
-                                (!lifted.permanent()),
-                                "a kernel reply lifts line by line") && result;
+    result = D_TESTS_NET_CHECK(( (lifted.code == 250u)                     &&
+                                 (lifted.lines.size() == 2u)               &&
+                                 (lifted.text() == "2.1.0 first\nsecond")  &&
+                                 (lifted.status.to_string() == "2.1.0")    &&
+                                 (lifted.positive())                       &&
+                                 (!lifted.permanent()) ),
+                               "a kernel reply lifts line by line") && result;
 
     offered.extensions = D_SMTP_EXTENSION_PIPELINING;
     offered.auth       = D_SMTP_AUTH_PLAIN;
 
     const smtp::DCapabilities features(offered);
 
-    result = D_TESTS_NET_CHECK( (features.supports(
-        smtp::DExtension::pipelining))                                      &&
-                                (!features.supports(
-                                    smtp::DExtension::starttls))            &&
-                                (features.offers(smtp::DMechanism::plain))  &&
-                                (!features.offers(smtp::DMechanism::login)),
-                                "capabilities answer by enumerator") && result;
-    result = D_TESTS_NET_CHECK( (static_cast<int>(smtp::DError::rejected) ==
-                                 D_SMTP_ERROR_REJECTED) &&
-                                (std::string(smtp::to_string(
-                                                 smtp::DError::tls)) ==
-                                 ::d_smtp_error_string(D_SMTP_ERROR_TLS)),
-                                "an error's name is the kernel's") && result;
+    result = D_TESTS_NET_CHECK(
+                 ( (features.supports(smtp::DExtension::pipelining))  &&
+                   (!features.supports(smtp::DExtension::starttls))   &&
+                   (features.offers(smtp::DMechanism::plain))         &&
+                   (!features.offers(smtp::DMechanism::login)) ),
+                 "capabilities answer by enumerator") && result;
+    result = D_TESTS_NET_CHECK(
+                 ( (static_cast<int>(smtp::DError::rejected) ==
+                    D_SMTP_ERROR_REJECTED) &&
+                   (std::string(smtp::to_string(smtp::DError::tls)) ==
+                    ::d_smtp_error_string(D_SMTP_ERROR_TLS)) ),
+                 "an error's name is the kernel's") && result;
 
     return result;
 }
@@ -787,23 +790,23 @@ tests_smtp_delivery()
         (opened.has_value())
             ? first.send(internal::letter(false),
                          internal::BODY)
-            : smtp::DReportResult(::re_std::unexpected<smtp::DFailure>(
-                                      smtp::DFailure()));
+            : smtp::DReportResult(
+                  ::re_std::unexpected<smtp::DFailure>(smtp::DFailure()));
     const smtp::DReplyResult  bye = first.quit();
 
-    result = D_TESTS_NET_CHECK( (started)             &&
-                                (opened.has_value())  &&
-                                (first.features().supports(
-                                    smtp::DExtension::eight_bit_mime)),
-                                "a client opens in place") && result;
-    result = D_TESTS_NET_CHECK( (sent.has_value())         &&
-                                (sent->accepted == 2u)     &&
-                                (sent->data_code == 250u)  &&
-                                (sent->recipients.size() == 2u),
-                                "two recipients take the message") && result;
-    result = D_TESTS_NET_CHECK( (bye.has_value()) &&
-                                (bye->code == 221u),
-                                "the session quits") && result;
+    result = D_TESTS_NET_CHECK(
+        ( (started)             &&
+          (opened.has_value())  &&
+          (first.features().supports(smtp::DExtension::eight_bit_mime)) ),
+        "a client opens in place") && result;
+    result = D_TESTS_NET_CHECK(( (sent.has_value())         &&
+                                 (sent->accepted == 2u)     &&
+                                 (sent->data_code == 250u)  &&
+                                 (sent->recipients.size() == 2u) ),
+                               "two recipients take the message") && result;
+    result = D_TESTS_NET_CHECK(( (bye.has_value()) &&
+                                 (bye->code == 221u) ),
+                               "the session quits") && result;
 
     smtp::DClient            second;
     const smtp::DVoidResult reopened =
@@ -812,8 +815,8 @@ tests_smtp_delivery()
         (reopened.has_value())
             ? second.send(internal::letter(true),
                           internal::BODY)
-            : smtp::DReportResult(::re_std::unexpected<smtp::DFailure>(
-                                      smtp::DFailure()));
+            : smtp::DReportResult(
+                  ::re_std::unexpected<smtp::DFailure>(smtp::DFailure()));
 
     (void)second.quit();
     second.close();
@@ -821,22 +824,22 @@ tests_smtp_delivery()
     const smtp::DReplyResult closed = second.noop();
 
     internal::finish(server);
-    result = D_TESTS_NET_CHECK( (partial.has_value())               &&
-                                (partial->accepted == 1u)           &&
-                                (partial->recipients.size() == 2u)  &&
-                                (partial->recipients[1].code == 550u),
-                                "a refused recipient is reported") && result;
-    result = D_TESTS_NET_CHECK( (server.handled.sender ==
-                                 "alice@client.example")                  &&
-                                (server.handled.recipients.size() == 3u)  &&
-                                (server.handled.message.find(
-                                    "A message from the C++ facade.") !=
-                                 std::string::npos),
-                                "the handlers saw the sender, recipients and "
-                                "message") && result;
-    result = D_TESTS_NET_CHECK( (!closed.has_value()) &&
-                                (closed.error().code == smtp::DError::state),
-                                "a closed client refuses commands") && result;
+    result = D_TESTS_NET_CHECK(( (partial.has_value())               &&
+                                 (partial->accepted == 1u)           &&
+                                 (partial->recipients.size() == 2u)  &&
+                                 (partial->recipients[1].code == 550u) ),
+                               "a refused recipient is reported") && result;
+    result = D_TESTS_NET_CHECK(
+        ( (server.handled.sender ==
+           "alice@client.example")                  &&
+          (server.handled.recipients.size() == 3u)  &&
+          (server.handled.message.find("A message from the C++ facade.") !=
+           std::string::npos) ),
+        "the handlers saw the sender, recipients and "
+        "message") && result;
+    result = D_TESTS_NET_CHECK(( (!closed.has_value()) &&
+                                 (closed.error().code == smtp::DError::state) ),
+                               "a closed client refuses commands") && result;
     result = D_TESTS_NET_CHECK(server.outcome,
                                "the server's loop ends cleanly") && result;
 
@@ -864,19 +867,18 @@ tests_smtp_attach()
 
     const bool started = internal::start(server);
     const bool linked  = ( (started) &&
-                           (connector.connect(
-                               net::DEndpoint("127.0.0.1",
-                                              static_cast<net::DPortType>(
-                                                  server.port)),
-                               stream) == net::DIoError::none) );
+                           (connector.connect(net::DEndpoint(
+                               "127.0.0.1",
+                               static_cast<net::DPortType>(server.port)),
+                                              stream) == net::DIoError::none) );
 
     smtp::DClient            bridged;
     const smtp::DVoidResult opened =
         (linked) ? bridged.open(stream.release(),
                                 false,
                                 "bridge.example")
-                 : smtp::DVoidResult(::re_std::unexpected<smtp::DFailure>(
-                                         smtp::DFailure()));
+                 : smtp::DVoidResult(
+                       ::re_std::unexpected<smtp::DFailure>(smtp::DFailure()));
     smtp::DCredentials       alice;
 
     alice.user   = "alice";
@@ -888,17 +890,17 @@ tests_smtp_attach()
                                                    internal::BODY);
 
     (void)bridged.quit();
-    result = D_TESTS_NET_CHECK( (opened.has_value())  &&
-                                (sent.has_value())    &&
-                                (sent->accepted == 2u),
-                                "over the caller's connection, delivery")  &&
+    result = D_TESTS_NET_CHECK(( (opened.has_value())  &&
+                                 (sent.has_value())    &&
+                                 (sent->accepted == 2u) ),
+                               "over the caller's connection, delivery")  &&
              result;
-    result = D_TESTS_NET_CHECK( (!plain.has_value())      &&
-                                (plain.error().code ==
-                                 smtp::DError::insecure)  &&
-                                (!bridged.is_authenticated()),
-                                "AUTH over a plain attached stream is "
-                                "refused")                                 &&
+    result = D_TESTS_NET_CHECK(( (!plain.has_value())      &&
+                                 (plain.error().code ==
+                                  smtp::DError::insecure)  &&
+                                 (!bridged.is_authenticated()) ),
+                               "AUTH over a plain attached stream is "
+                               "refused")                                 &&
              result;
 
     net::DOpenResult     restream;
@@ -909,25 +911,25 @@ tests_smtp_attach()
 
     const bool relinked = ( (started) &&
                             (connector.connect(
-                                net::DEndpoint("127.0.0.1",
-                                               static_cast<net::DPortType>(
-                                                   server.port)),
-                                restream) == net::DIoError::none) );
+                                 net::DEndpoint(
+                                     "127.0.0.1",
+                                     static_cast<net::DPortType>(server.port)),
+                                 restream) == net::DIoError::none) );
 
     smtp::DClient             allowed;
     const smtp::DVoidResult  reopened =
         (relinked) ? allowed.open(restream.release(),
                                   allowing)
-                   : smtp::DVoidResult(::re_std::unexpected<smtp::DFailure>(
-                                           smtp::DFailure()));
+                   : smtp::DVoidResult(
+                       ::re_std::unexpected<smtp::DFailure>(smtp::DFailure()));
     const smtp::DReplyResult through = allowed.authenticate(alice);
 
     (void)allowed.quit();
-    result = D_TESTS_NET_CHECK( (reopened.has_value())  &&
-                                (through.has_value())   &&
-                                (allowed.is_authenticated()),
-                                "DAttachOptions allowing it: AUTH over the "
-                                "plain attached stream") && result;
+    result = D_TESTS_NET_CHECK(( (reopened.has_value())  &&
+                                 (through.has_value())   &&
+                                 (allowed.is_authenticated()) ),
+                               "DAttachOptions allowing it: AUTH over the "
+                               "plain attached stream") && result;
 
     smtp::DClient            trusted;
     smtp::DClient            refused;
@@ -949,16 +951,16 @@ tests_smtp_attach()
 
     refused.close();
     internal::finish(server);
-    result = D_TESTS_NET_CHECK( (first.has_value())      &&
-                                (signed_in.has_value())  &&
-                                (again.has_value())      &&
-                                (server.handled.user == "alice"),
-                                "insecure AUTH allowed: alice signs in, and "
-                                "the handler sees her") && result;
-    result = D_TESTS_NET_CHECK( (second.has_value())   &&
-                                (!denied.has_value())  &&
-                                (denied.error().code == smtp::DError::auth),
-                                "wrong credentials are refused") && result;
+    result = D_TESTS_NET_CHECK(( (first.has_value())      &&
+                                 (signed_in.has_value())  &&
+                                 (again.has_value())      &&
+                                 (server.handled.user == "alice") ),
+                               "insecure AUTH allowed: alice signs in, and "
+                               "the handler sees her") && result;
+    result = D_TESTS_NET_CHECK(( (second.has_value())   &&
+                                 (!denied.has_value())  &&
+                                 (denied.error().code == smtp::DError::auth) ),
+                               "wrong credentials are refused") && result;
 
     return result;
 }
@@ -1016,33 +1018,33 @@ tests_smtp_script()
     const smtp::DReplyResult  bye       = session.quit();
     bool                      result    = true;
 
-    result = D_TESTS_NET_CHECK( (signed_in.has_value())    &&
-                                (signed_in->code == 235u)  &&
-                                (session.is_authenticated()),
-                                "AUTH PLAIN succeeds") && result;
-    result = D_TESTS_NET_CHECK( (sent.has_value())                  &&
-                                (sent->accepted == 1u)              &&
-                                (sent->recipients.size() == 2u)     &&
-                                (sent->recipients[1].code == 550u)  &&
-                                (sent->recipients[1].status.to_string() ==
-                                 "5.1.1")                           &&
-                                (sent->data_code == 250u),
-                                "the report lifts per recipient") && result;
-    result = D_TESTS_NET_CHECK( (bye.has_value()) &&
-                                (session.features().supports(
-                                    smtp::DExtension::pipelining)),
-                                "QUIT, and the features stay visible") &&
+    result = D_TESTS_NET_CHECK(( (signed_in.has_value())    &&
+                                 (signed_in->code == 235u)  &&
+                                 (session.is_authenticated()) ),
+                               "AUTH PLAIN succeeds") && result;
+    result = D_TESTS_NET_CHECK(( (sent.has_value())                  &&
+                                 (sent->accepted == 1u)              &&
+                                 (sent->recipients.size() == 2u)     &&
+                                 (sent->recipients[1].code == 550u)  &&
+                                 (sent->recipients[1].status.to_string() ==
+                                  "5.1.1")                           &&
+                                 (sent->data_code == 250u) ),
+                               "the report lifts per recipient") && result;
+    result = D_TESTS_NET_CHECK(
+        ( (bye.has_value()) &&
+          (session.features().supports(smtp::DExtension::pipelining)) ),
+        "QUIT, and the features stay visible") &&
              result;
     session.close();
-    result = D_TESTS_NET_CHECK( (closed)              &&
-                                (!session.is_open())  &&
-                                (written.find(
-                                             "MAIL FROM:<alice@example.org>\r\n"
-                                             "RCPT TO:<bob@example.com>\r\n"
-                                             "RCPT TO:<nobody@example.com>\r\n"
-                                             "DATA\r\n") != std::string::npos),
-                                "one pipelined batch, then the connection "
-                                "closes") && result;
+    result = D_TESTS_NET_CHECK(
+                 ( (closed)              &&
+                   (!session.is_open())  &&
+                   (written.find("MAIL FROM:<alice@example.org>\r\n"
+                                 "RCPT TO:<bob@example.com>\r\n"
+                                 "RCPT TO:<nobody@example.com>\r\n"
+                                 "DATA\r\n") != std::string::npos) ),
+                 "one pipelined batch, then the connection "
+                 "closes") && result;
 
     return result;
 }
@@ -1074,13 +1076,14 @@ tests_smtp_send_once()
                                                    internal::letter(false),
                                                    internal::BODY);
 
-    result = D_TESTS_NET_CHECK( (started)           &&
-                                (sent.has_value())  &&
-                                (sent->accepted == 2u),
-                                "one call delivers") && result;
-    result = D_TESTS_NET_CHECK( (!missing.has_value()) &&
-                                (missing.error().code == smtp::DError::connect),
-                                "nothing listening is a connect failure") &&
+    result = D_TESTS_NET_CHECK(( (started)           &&
+                                 (sent.has_value())  &&
+                                 (sent->accepted == 2u) ),
+                               "one call delivers") && result;
+    result = D_TESTS_NET_CHECK(
+                 ( (!missing.has_value()) &&
+                   (missing.error().code == smtp::DError::connect) ),
+                 "nothing listening is a connect failure") &&
              result;
 
     return result;
@@ -1128,29 +1131,29 @@ tests_smtp_listen()
     const smtp::DPortResult broken = unloadable.listen("127.0.0.1",
                                                        0u);
 
-    result = D_TESTS_NET_CHECK( (!far.has_value())                &&
-                                (far.error().code ==
-                                 smtp::DError::invalid_argument)  &&
-                                (!early.has_value())              &&
-                                (early.error().code == smtp::DError::state),
-                                "a port past 65535; run() before listen()")
+    result = D_TESTS_NET_CHECK(( (!far.has_value())                &&
+                                 (far.error().code ==
+                                  smtp::DError::invalid_argument)  &&
+                                 (!early.has_value())              &&
+                                 (early.error().code == smtp::DError::state) ),
+                               "a port past 65535; run() before listen()")
              && result;
-    result = D_TESTS_NET_CHECK( (first.has_value())       &&
-                                (*first != 0u)            &&
-                                (*first == plain.port())  &&
-                                (!second.has_value())     &&
-                                (second.error().code == smtp::DError::state),
-                                "one listen, on the port reported") && result;
-    result = D_TESTS_NET_CHECK( (!no_tls.has_value()) &&
-                                (no_tls.error().code ==
-                                 smtp::DError::invalid_argument),
-                                "implicit TLS needs a certificate") && result;
-    result = D_TESTS_NET_CHECK( (!broken.has_value()) &&
-                                (broken.error().code ==
-                                 ((::d_tls_engine_openssl())
-                                  ? smtp::DError::tls
-                                  : smtp::DError::unsupported)),
-                                "a certificate that will not load") && result;
+    result = D_TESTS_NET_CHECK(( (first.has_value())       &&
+                                 (*first != 0u)            &&
+                                 (*first == plain.port())  &&
+                                 (!second.has_value())     &&
+                                 (second.error().code == smtp::DError::state) ),
+                               "one listen, on the port reported") && result;
+    result = D_TESTS_NET_CHECK(( (!no_tls.has_value()) &&
+                                 (no_tls.error().code ==
+                                  smtp::DError::invalid_argument) ),
+                               "implicit TLS needs a certificate") && result;
+    result = D_TESTS_NET_CHECK(( (!broken.has_value()) &&
+                                 (broken.error().code ==
+                                  ((::d_tls_engine_openssl())
+                                   ? smtp::DError::tls
+                                   : smtp::DError::unsupported)) ),
+                               "a certificate that will not load") && result;
 
     return result;
 }
@@ -1178,24 +1181,24 @@ tests_smtp_starttls()
 
     internal::DRunning    server;
     smtp::DEnvelope       envelope;
-    const bool           started  = internal::start(
-                                        server,
-                                        internal::tls_server(files,
-                                                             false));
-    smtp::DClientOptions settings = internal::tls_client(
-                                        server,
-                                        files,
-                                        smtp::DSecurity::starttls,
-                                        "localhost");
+    const bool           started  =
+        internal::start(server,
+                        internal::tls_server(files,
+                                             false));
+    smtp::DClientOptions settings =
+        internal::tls_client(server,
+                             files,
+                             smtp::DSecurity::starttls,
+                             "localhost");
 
     envelope.sender = "alice@example.org";
     envelope.recipients.push_back("bob@example.com");
 
-    const smtp::DReportResult sent = smtp::send(
-                                         settings,
-                                         internal::alice(),
-                                         envelope,
-                                         "Subject: facade\r\n\r\n.dot\r\n");
+    const smtp::DReportResult sent =
+        smtp::send(settings,
+                   internal::alice(),
+                   envelope,
+                   "Subject: facade\r\n\r\n.dot\r\n");
 
     settings.tls.server_name = "wrong.example";
 
@@ -1208,21 +1211,21 @@ tests_smtp_starttls()
 
     bool result = true;
 
-    result = D_TESTS_NET_CHECK( (started)                            &&
-                                (sent.has_value())                   &&
-                                (sent->accepted == 1u)               &&
-                                (server.handled.message ==
-                                 "Subject: facade\r\n\r\n.dot\r\n")  &&
-                                (server.handled.user == "alice"),
-                                "STARTTLS, AUTH and delivery through the "
-                                "facade") && result;
-    result = D_TESTS_NET_CHECK( (!refused.has_value()) &&
-                                (refused.error().code == smtp::DError::tls),
-                                "a certificate for another name is refused") &&
+    result = D_TESTS_NET_CHECK(( (started)                            &&
+                                 (sent.has_value())                   &&
+                                 (sent->accepted == 1u)               &&
+                                 (server.handled.message ==
+                                  "Subject: facade\r\n\r\n.dot\r\n")  &&
+                                 (server.handled.user == "alice") ),
+                               "STARTTLS, AUTH and delivery through the "
+                               "facade") && result;
+    result = D_TESTS_NET_CHECK(( (!refused.has_value()) &&
+                                 (refused.error().code == smtp::DError::tls) ),
+                               "a certificate for another name is refused") &&
              result;
-    result = D_TESTS_NET_CHECK( (server.outcome) &&
-                                (server.remaining == 0u),
-                                "run() waited for its sessions") && result;
+    result = D_TESTS_NET_CHECK(( (server.outcome) &&
+                                 (server.remaining == 0u) ),
+                               "run() waited for its sessions") && result;
 
     return result;
 }
@@ -1252,16 +1255,16 @@ tests_smtp_attached_tls(
     tls.server_name = "localhost";
 
     const bool               linked   =
-        (connector.connect(net::DEndpoint("127.0.0.1",
-                                          static_cast<net::DPortType>(
-                                              _server.port)),
-                           stream) == net::DIoError::none);
+        (connector.connect(
+             net::DEndpoint("127.0.0.1",
+                            static_cast<net::DPortType>(_server.port)),
+             stream) == net::DIoError::none);
     const smtp::DVoidResult  opened   =
         (linked) ? session.open(stream.release(),
                                 false,
                                 "bridge.example")
-                 : smtp::DVoidResult(::re_std::unexpected<smtp::DFailure>(
-                                         smtp::DFailure()));
+                 : smtp::DVoidResult(
+                       ::re_std::unexpected<smtp::DFailure>(smtp::DFailure()));
     const smtp::DReplyResult upgraded  = session.starttls(tls);
     const bool               secure    = session.is_secure();
     const smtp::DReplyResult signed_in =
@@ -1295,11 +1298,11 @@ tests_smtp_lent_context(
     const ::dj_tests_net_pki* _files
 )
 {
-    smtp::DClientOptions options = internal::tls_client(
-                                       _server,
-                                       _files,
-                                       smtp::DSecurity::starttls,
-                                       "localhost");
+    smtp::DClientOptions options =
+        internal::tls_client(_server,
+                             _files,
+                             smtp::DSecurity::starttls,
+                             "localhost");
 
     options.tls.ca_file = "/nonexistent/ca.pem";
 
@@ -1358,11 +1361,11 @@ tests_smtp_own_context(
         return false;
     }
 
-    smtp::DClientOptions options = internal::tls_client(
-                                       _server,
-                                       _files,
-                                       smtp::DSecurity::starttls,
-                                       "localhost");
+    smtp::DClientOptions options =
+        internal::tls_client(_server,
+                             _files,
+                             smtp::DSecurity::starttls,
+                             "localhost");
     bool                 secure  = false;
 
     options.tls.ca_file = "/nonexistent/ca.pem";
@@ -1410,15 +1413,15 @@ tests_smtp_tls_paths()
     internal::DRunning    implicit;
     const smtp::DEnvelope envelope;
     bool                  result  = true;
-    const bool            started = internal::start(
-                                        server,
-                                        internal::tls_server(files,
-                                                             false));
+    const bool            started =
+        internal::start(server,
+                        internal::tls_server(files,
+                                             false));
 
-    result = D_TESTS_NET_CHECK( (started) &&
-                                (tests_smtp_attached_tls(server,
-                                                         files)),
-                                "STARTTLS over the caller's connection")    &&
+    result = D_TESTS_NET_CHECK(( (started) &&
+                                 (tests_smtp_attached_tls(server,
+                                                          files)) ),
+                               "STARTTLS over the caller's connection")    &&
              result;
     result = D_TESTS_NET_CHECK(tests_smtp_own_context(server,
                                                       files),
@@ -1428,25 +1431,25 @@ tests_smtp_tls_paths()
                                "a DTlsContext's lease") && result;
     internal::finish(server);
 
-    const bool                started2 = internal::start(
-                                             implicit,
-                                             internal::tls_server(files,
-                                                                  true));
-    const smtp::DReportResult sent     = smtp::send(internal::tls_client(
-                                                        implicit,
-                                                        files,
-                                                        smtp::DSecurity::tls,
-                                                        ""),
-                                                    internal::alice(),
-                                                    internal::letter(false),
-                                                    internal::BODY);
+    const bool                started2 =
+        internal::start(implicit,
+                        internal::tls_server(files,
+                                             true));
+    const smtp::DReportResult sent     =
+        smtp::send(internal::tls_client(implicit,
+                                        files,
+                                        smtp::DSecurity::tls,
+                                        ""),
+                   internal::alice(),
+                   internal::letter(false),
+                   internal::BODY);
 
     internal::finish(implicit);
-    result = D_TESTS_NET_CHECK( (started2)              &&
-                                (sent.has_value())      &&
-                                (sent->accepted == 2u)  &&
-                                (implicit.handled.user == "alice"),
-                                "implicit TLS, checked against 127.0.0.1")  &&
+    result = D_TESTS_NET_CHECK(( (started2)              &&
+                                 (sent.has_value())      &&
+                                 (sent->accepted == 2u)  &&
+                                 (implicit.handled.user == "alice") ),
+                               "implicit TLS, checked against 127.0.0.1")  &&
              result;
 
     return result;
@@ -1474,30 +1477,28 @@ tests_smtp_moves()
     const bool                 started  = internal::start(server);
     smtp::DResult<smtp::DClient> direct   =
         smtp::DClient::connect(internal::options_for(server));
-    net::DOpenResult           stream   =
-        connector.connect(net::DEndpoint("127.0.0.1",
-                                         static_cast<net::DPortType>(
-                                             server.port)));
-    smtp::DResult<smtp::DClient> attached =
-        smtp::DClient::attach(std::unique_ptr<net::DConnection>(
-                                 stream.release()),
-                              false,
-                              "moves.example");
+    net::DOpenResult           stream   = connector.connect(
+        net::DEndpoint("127.0.0.1",
+                       static_cast<net::DPortType>(server.port)));
+    smtp::DResult<smtp::DClient> attached = smtp::DClient::attach(
+        std::unique_ptr<net::DConnection>(stream.release()),
+        false,
+        "moves.example");
 
-    result = D_TESTS_NET_CHECK( (started)               &&
-                                (direct.has_value())    &&
-                                (direct->is_open())     &&
-                                (attached.has_value())  &&
-                                (attached->is_open()),
-                                "connect and attach return open clients") &&
+    result = D_TESTS_NET_CHECK(( (started)               &&
+                                 (direct.has_value())    &&
+                                 (direct->is_open())     &&
+                                 (attached.has_value())  &&
+                                 (attached->is_open()) ),
+                               "connect and attach return open clients") &&
              result;
 
     smtp::DClient moved(std::move(*direct));
 
-    result = D_TESTS_NET_CHECK( (moved.is_open())     &&
-                                (!direct->is_open())  &&
-                                (moved.quit().has_value()),
-                                "a client moves") && result;
+    result = D_TESTS_NET_CHECK(( (moved.is_open())     &&
+                                 (!direct->is_open())  &&
+                                 (moved.quit().has_value()) ),
+                               "a client moves") && result;
     (void)attached->quit();
     internal::finish(server);
 

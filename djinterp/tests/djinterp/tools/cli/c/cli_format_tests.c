@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_format_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_format_tests.h"  // corresponding header
 // std
@@ -523,9 +523,9 @@ d_internal_cli_make_wide(
                                       _parser);
 }
 
-// HELP_LIST
+// dj_internal_help_list
 //   constant: `list`'s help, by its name or its alias.
-static const char HELP_LIST[] =
+static const char dj_internal_help_list[] =
     "Usage: prog list [OPTION]... [PATTERN]...\n"
     "List the rows, or those a PATTERN matches.\n"
     "\n"
@@ -554,10 +554,10 @@ static const char HELP_LIST[] =
     "      --depth=N       how deep to go\n"
     "      --effort=N      how hard\n";
 
-// BARE_OPTIONAL
+// dj_internal_bare_optional
 //   constant: the page of a parser with no program and a subcommand it
 // does not require: no exit statuses, and the parser's own help flag.
-static const char BARE_OPTIONAL[] =
+static const char dj_internal_bare_optional[] =
     "Usage: bare [OPTION]... [COMMAND [ARGUMENT]...]\n"
     "A parser without a program.\n"
     "\n"
@@ -567,9 +567,9 @@ static const char BARE_OPTIONAL[] =
     "Options:\n"
     "  -h, --help  Print this help message and exit\n";
 
-// BARE_REQUIRED
+// dj_internal_bare_required
 //   constant: the same parser's page when it requires a subcommand.
-static const char BARE_REQUIRED[] =
+static const char dj_internal_bare_required[] =
     "Usage: bare [OPTION]... COMMAND [ARGUMENT]...\n"
     "A parser without a program.\n"
     "\n"
@@ -637,10 +637,10 @@ static const struct dj_tests_cli_case dj_internal_pages[] =
       "  2  if there was trouble: the command line, a file, or the program\n",
       "" },
     { "P02", "prog list --help", 0,
-      HELP_LIST,
+      dj_internal_help_list,
       "" },
     { "P03", "prog ls --help", 0,
-      HELP_LIST,
+      dj_internal_help_list,
       "" },
     { "P04", "prog copy --help", 0,
       "Usage: prog copy [OPTION]... FROM [TO]\n"
@@ -1157,11 +1157,11 @@ d_tests_cli_format_bare(void)
 {
     bool held = d_internal_cli_bare_page("B01",
                                          0u,
-                                         BARE_OPTIONAL);
+                                         dj_internal_bare_optional);
 
     held = ( (d_internal_cli_bare_page("B02",
                                        1u,
-                                       BARE_REQUIRED)) &&
+                                       dj_internal_bare_required)) &&
              (held) );
 
     // nothing to set
@@ -1482,10 +1482,10 @@ d_internal_cli_make_json(
     return (option != NULL);
 }
 
-// JSON_HEAD
+// dj_internal_json_head
 //   constant: JSONED's description from its start to its root's first
 // subcommand.
-static const char JSON_HEAD[] =
+static const char dj_internal_json_head[] =
     "{\n"
     "  \"format\": \"djinterp.help/1.0\",\n"
     "  \"program\": \"prog\",\n"
@@ -1566,9 +1566,9 @@ static const char JSON_HEAD[] =
     "    \"arguments\": [],\n"
     "    \"commands\": [\n";
 
-// JSON_SHOW
+// dj_internal_json_show
 //   constant: `show`, the root's first subcommand.
-static const char JSON_SHOW[] =
+static const char dj_internal_json_show[] =
     "      {\n"
     "        \"name\": \"show\",\n"
     "        \"path\": \"prog show\",\n"
@@ -1612,10 +1612,10 @@ static const char JSON_SHOW[] =
     "        \"commands\": []\n"
     "      },\n";
 
-// JSON_TAIL
+// dj_internal_json_tail
 //   constant: JSONED's description from its variables to its end; the
 // settings before them are the build's knobs'.
-static const char JSON_TAIL[] =
+static const char dj_internal_json_tail[] =
     "  \"variables\": [\n"
     "    {\n"
     "      \"name\": \"NO_COLOR\",\n"
@@ -1724,9 +1724,9 @@ d_internal_cli_json_run(
     struct dj_arg_parser  parser      = {0};
     struct dj_arg_buffer  out         = D_ARG_BUFFER_INIT;
     struct dj_arg_buffer  err         = D_ARG_BUFFER_INIT;
-    const size_t          head        = sizeof(JSON_HEAD) - 1u;
-    const size_t          show        = sizeof(JSON_SHOW) - 1u;
-    const size_t          tail        = sizeof(JSON_TAIL) - 1u;
+    const size_t          head        = sizeof(dj_internal_json_head) - 1u;
+    const size_t          show        = sizeof(dj_internal_json_show) - 1u;
+    const size_t          tail        = sizeof(dj_internal_json_tail) - 1u;
     bool                  held        =
         d_tests_cli_start(&program,
                           &parser,
@@ -1746,12 +1746,12 @@ d_internal_cli_json_run(
              ( (!_root) ||
                ( (d_tests_cli_same(_tag,
                                    "head",
-                                   JSON_HEAD,
+                                   dj_internal_json_head,
                                    out.data,
                                    head)) &&
                  (d_tests_cli_same(_tag,
                                    "show",
-                                   JSON_SHOW,
+                                   dj_internal_json_show,
                                    out.data + head,
                                    show)) ) )                         &&
              ( (_root) ||
@@ -1761,7 +1761,7 @@ d_internal_cli_json_run(
                                   "the subcommand's description")) )  &&
              (d_tests_cli_same(_tag,
                                "tail",
-                               JSON_TAIL,
+                               dj_internal_json_tail,
                                out.data + out.length - tail,
                                tail))                                 &&
              (D_TESTS_CLI_CHECK(( (strstr(out.data,
@@ -2089,23 +2089,23 @@ const struct dj_test_case_spec dj_tests_cli_format[] =
 #if (D_INTERNAL_CLI_FORMATTER == 1)
     { "cli_format_pages",
       "each help page, laid out",
-      d_tests_cli_format_pages, 0 },
+      d_tests_cli_format_pages, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_format_widths",
       "help at a narrow and a wide width",
-      d_tests_cli_format_widths, 0 },
+      d_tests_cli_format_widths, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_format_bare",
       "a parser with no program: subcommand optional, required",
-      d_tests_cli_format_bare, 0 },
+      d_tests_cli_format_bare, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_format_modes",
       "a subcommand's help the parser's; the usage line the kit's",
-      d_tests_cli_format_modes, 0 },
+      d_tests_cli_format_modes, 0, NULL, NULL, __FILE__, __LINE__ },
 #endif
     { "cli_format_help_width",
       "help's width off a terminal and on one",
-      d_tests_cli_format_help_width, 0 },
+      d_tests_cli_format_help_width, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_format_json",
       "the description as JSON: help --format=json, its writer",
-      d_tests_cli_format_json, 0 }
+      d_tests_cli_format_json, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_format_block
@@ -2116,6 +2116,7 @@ const struct dj_test_block_spec dj_tests_cli_format_block =
     "the help the kit lays out (cli_format.c)",
     dj_tests_cli_format,
     sizeof(dj_tests_cli_format) / sizeof(dj_tests_cli_format[0]),
+    NULL,
     NULL,
     NULL,
     NULL,

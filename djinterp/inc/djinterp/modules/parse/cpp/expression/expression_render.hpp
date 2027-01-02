@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_render.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -121,7 +121,9 @@ NS_INTERNAL
     //   helper: whether a character is word-like ([A-Za-z0-9_]) - used to
     // decide whether a spelling needs a space against its operand.
     inline bool
-    is_word_char(char _c)
+    is_word_char(
+        char _c
+    )
     {
         return ( (_c >= 'a' && _c <= 'z')  ||
                  (_c >= 'A' && _c <= 'Z')  ||
@@ -132,13 +134,17 @@ NS_INTERNAL
     // ends_word / starts_word
     //   helpers: whether a spelling ends / starts with a word-like char.
     inline bool
-    ends_word(const std::string& _s)
+    ends_word(
+        const std::string& _s
+    )
     {
         return (!_s.empty()) && is_word_char(_s[_s.size() - 1]);
     }
 
     inline bool
-    starts_word(const std::string& _s)
+    starts_word(
+        const std::string& _s
+    )
     {
         return (!_s.empty()) && is_word_char(_s[0]);
     }
@@ -153,7 +159,7 @@ NS_INTERNAL
     needs_parens(
         const DRenderCarrier& _child,
         int                   _parent_precedence,
-        DAssociativity         _assoc,
+        DAssociativity        _assoc,
         std::size_t           _position,
         std::size_t           _arity
     )
@@ -195,7 +201,7 @@ NS_INTERNAL
     wrap(
         const DRenderCarrier& _child,
         int                   _parent_precedence,
-        DAssociativity         _assoc,
+        DAssociativity        _assoc,
         std::size_t           _position,
         std::size_t           _arity
     )
@@ -259,7 +265,7 @@ render
 (
     const DExpression<OpId, Atom>& _expression,
     const Signature&               _signature,
-    AtomRenderer                    _atom_renderer
+    AtomRenderer                   _atom_renderer
 )
 {
     internal::DRenderCarrier _result =
@@ -273,8 +279,8 @@ render
             },
             // on_apply - lay the operator out around its rendered children
             [&_signature]
-            (const OpId&                                   _op,
-             const std::vector<internal::DRenderCarrier>&    _children)
+            (const OpId&                                  _op,
+             const std::vector<internal::DRenderCarrier>& _children)
                 -> internal::DRenderCarrier
             {
                 const DOperatorDescriptor* _descriptor =
@@ -288,11 +294,11 @@ render
                     return internal::render_functional("?", _children);
                 }
 
-                const std::string _spelling =
+                const std::string    _spelling   =
                     (_descriptor->m_spelling != nullptr)
                         ? _descriptor->m_spelling
                         : "";
-                const int           _precedence = _descriptor->m_precedence;
+                const int            _precedence = _descriptor->m_precedence;
                 const DAssociativity _assoc      = _descriptor->m_assoc;
 
                 // infix binary:  left OP right
@@ -310,7 +316,7 @@ render
                 // prefix unary:  OP operand
                 if ((_descriptor->m_fix == DFixPrefix) && (_n == 1))
                 {
-                    std::string _a = internal::wrap(
+                    std::string _a   = internal::wrap(
                         _children[0], _precedence, _assoc, 0, _n);
                     std::string _gap = internal::ends_word(_spelling)
                         ? " " : "";
@@ -322,7 +328,7 @@ render
                 // postfix unary:  operand OP
                 if ((_descriptor->m_fix == DFixPostfix) && (_n == 1))
                 {
-                    std::string _a = internal::wrap(
+                    std::string _a   = internal::wrap(
                         _children[0], _precedence, _assoc, 0, _n);
                     std::string _gap = internal::starts_word(_spelling)
                         ? " " : "";

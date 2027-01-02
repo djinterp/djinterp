@@ -52,16 +52,16 @@
 * ----------
 *   Include selection_sort.hpp and call selection_sort on a random-access range,
 * with a comparator or without one (then std::less), or selection_sort_ordered
-* with a sort_order:
+* with a DSortOrder:
 *
 *     selection_sort(v.begin(), v.end());
 *     selection_sort(v.begin(), v.end(), by_key(&person::age));
 *     selection_sort_ordered(v.begin(), v.end(), std::less<int>(),
-*                            sort_order::descending);
+*                            DSortOrder::descending);
 *
 * OPTIONS
 * -------
-*   The comparator and the sort_order, at each call.
+*   The comparator and the DSortOrder, at each call.
 *
 * CONFIGURATION
 * -------------
@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/util/sort/selection_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -96,7 +96,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "./selection_sort_common.hpp"  // internal::selection_sort_apply
-#include "./sort_common.hpp"            // sort_order,
+#include "./sort_common.hpp"            // DSortOrder,
                                         // internal::DOrderComparator
 
 
@@ -211,7 +211,7 @@ selection_sort(
 
 // 2.3    selection_sort_ordered(first, last, comp, order)
 //------------------------------------------------------------------------------
-// Wraps the comparator to honour sort_order at runtime.
+// Wraps the comparator to honour DSortOrder at runtime.
 
 /**
  * @brief Sorts the range [_first, _last) using selection sort, adapting
@@ -220,10 +220,10 @@ selection_sort(
  *        here it is folded into the comparator, which costs the same and
  *        composes better.
  *
- * @note Takes a sort_order rather than a bool, matching the other _ordered
+ * @note Takes a DSortOrder rather than a bool, matching the other _ordered
  *       entry points and matching what internal::DOrderComparator's constructor
  *       accepts - the previous `bool _ascending` parameter could not compile,
- *       since sort_order is a scoped enum and admits no implicit conversion
+ *       since DSortOrder is a scoped enum and admits no implicit conversion
  *       from bool.
  *
  * @tparam    RandomIterator  a random-access iterator.
@@ -240,7 +240,7 @@ selection_sort_ordered(
     RandomIterator    _first,
     RandomIterator    _last,
     Comparator        _comparator,
-    sort_order::value _order
+    DSortOrder::value _order
 )
 {
     internal::DOrderComparator<Comparator> wrapped(_comparator,

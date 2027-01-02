@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // corresponding header
 // std
@@ -169,7 +169,7 @@ d_arg_parser_parse_line(
 )
 {
     // validate the parameters
-    if ( (!_parser)                 ||
+    if ( (!_parser) ||
          ( (!_line.data) &&
            (_line.length > 0u) ) )
     {
@@ -319,7 +319,7 @@ d_arg_parser_parse_line_wide(
 )
 {
     // validate the parameters
-    if ( (!_parser)                 ||
+    if ( (!_parser) ||
          ( (!_line) &&
            (_length > 0u) ) )
     {
@@ -505,7 +505,7 @@ d_arg_parser_parse_config(
 )
 {
     // validate the parameters
-    if ( (!_parser)                 ||
+    if ( (!_parser) ||
          ( (!_text.data) &&
            (_text.length > 0u) ) )
     {

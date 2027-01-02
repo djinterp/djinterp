@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -82,7 +82,8 @@ d_internal_postgres_set_timeout
 without one; the server's own bound is INT_MAX.
 */
 static
-int d_internal_postgres_set_timeout(
+int
+d_internal_postgres_set_timeout(
     PGconn*     _db,
     const char* _name,
     unsigned    _milliseconds
@@ -107,7 +108,8 @@ d_internal_postgres_get_timeout
   pg_settings gives the setting in its unit, milliseconds, as text.
 */
 static
-int d_internal_postgres_get_timeout(
+int
+d_internal_postgres_get_timeout(
     PGconn*     _db,
     const char* _name,
     unsigned*   _milliseconds
@@ -152,7 +154,8 @@ d_internal_postgres_reported
 releases with d_db_free; a lost connection reports nothing.
 */
 static
-int d_internal_postgres_reported(
+int
+d_internal_postgres_reported(
     PGconn*     _db,
     const char* _name,
     char**      _value
@@ -165,7 +168,8 @@ int d_internal_postgres_reported(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const char* const value = PQparameterStatus(_db, _name);
+    const char* const value = PQparameterStatus(_db,
+                                                _name);
 
     // a lost connection, or a server that never said
     if ( (PQstatus(_db) != CONNECTION_OK) ||
@@ -184,7 +188,9 @@ int d_internal_postgres_reported(
         return D_POSTGRES_SQLSTATE_OUT_OF_MEMORY;
     }
 
-    memcpy(copy, value, length + 1u);
+    memcpy(copy,
+           value,
+           length + 1u);
     *_value = copy;
 
     return 0;
@@ -195,7 +201,8 @@ d_internal_postgres_set_config
   set_config(name, value, false): for the session, name and value quoted.
 */
 static
-int d_internal_postgres_set_config(
+int
+d_internal_postgres_set_config(
     PGconn*     _db,
     const char* _name,
     const char* _value
@@ -222,7 +229,8 @@ d_internal_postgres_current_setting
   current_setting(name), copied out; an unknown name is the server's 42704.
 */
 static
-int d_internal_postgres_current_setting(
+int
+d_internal_postgres_current_setting(
     PGconn*     _db,
     const char* _name,
     char**      _value
@@ -271,24 +279,30 @@ int d_internal_postgres_current_setting(
 d_postgres_set_search_path
   The list as one value, which the server parses as it parses SET's.
 */
-int d_postgres_set_search_path(
+int
+d_postgres_set_search_path(
     struct pg_conn* _db,
     const char*     _path
 )
 {
-    return d_internal_postgres_set_config(_db, "search_path", _path);
+    return d_internal_postgres_set_config(_db,
+                                          "search_path",
+                                          _path);
 }
 
 /*
 d_postgres_get_search_path
   As the server holds it, "$user", public by default.
 */
-int d_postgres_get_search_path(
+int
+d_postgres_get_search_path(
     struct pg_conn* _db,
     char**          _path
 )
 {
-    return d_internal_postgres_current_setting(_db, "search_path", _path);
+    return d_internal_postgres_current_setting(_db,
+                                               "search_path",
+                                               _path);
 }
 
 // 1.3    Timeouts
@@ -297,7 +311,8 @@ int d_postgres_get_search_path(
 d_postgres_set_statement_timeout
   statement_timeout, in milliseconds.
 */
-int d_postgres_set_statement_timeout(
+int
+d_postgres_set_statement_timeout(
     struct pg_conn* _db,
     unsigned        _milliseconds
 )
@@ -311,7 +326,8 @@ int d_postgres_set_statement_timeout(
 d_postgres_get_statement_timeout
   statement_timeout, in milliseconds.
 */
-int d_postgres_get_statement_timeout(
+int
+d_postgres_get_statement_timeout(
     struct pg_conn* _db,
     unsigned*       _milliseconds
 )
@@ -325,24 +341,30 @@ int d_postgres_get_statement_timeout(
 d_postgres_set_lock_timeout
   lock_timeout, in milliseconds.
 */
-int d_postgres_set_lock_timeout(
+int
+d_postgres_set_lock_timeout(
     struct pg_conn* _db,
     unsigned        _milliseconds
 )
 {
-    return d_internal_postgres_set_timeout(_db, "lock_timeout", _milliseconds);
+    return d_internal_postgres_set_timeout(_db,
+                                           "lock_timeout",
+                                           _milliseconds);
 }
 
 /*
 d_postgres_get_lock_timeout
   lock_timeout, in milliseconds.
 */
-int d_postgres_get_lock_timeout(
+int
+d_postgres_get_lock_timeout(
     struct pg_conn* _db,
     unsigned*       _milliseconds
 )
 {
-    return d_internal_postgres_get_timeout(_db, "lock_timeout", _milliseconds);
+    return d_internal_postgres_get_timeout(_db,
+                                           "lock_timeout",
+                                           _milliseconds);
 }
 
 // 1.4    Isolation
@@ -353,7 +375,7 @@ d_postgres_set_isolation_level
 */
 int
 d_postgres_set_isolation_level(
-    struct pg_conn*           _db,
+    struct pg_conn*            _db,
     enum dj_postgres_isolation _level
 )
 {
@@ -378,7 +400,7 @@ layer does not know is not one of the enum's.
 */
 int
 d_postgres_get_isolation_level(
-    struct pg_conn*            _db,
+    struct pg_conn*             _db,
     enum dj_postgres_isolation* _level
 )
 {
@@ -405,7 +427,8 @@ d_postgres_get_isolation_level(
 
     for (size_t i = 0u; i <= (size_t)D_POSTGRES_ISOLATION_SERIALIZABLE; ++i)
     {
-        if (strcmp(value, dj_internal_postgres_reported_levels[i]) == 0)
+        if (strcmp(value,
+                   dj_internal_postgres_reported_levels[i]) == 0)
         {
             *_level = (enum dj_postgres_isolation)i;
             result  = 0;
@@ -426,7 +449,8 @@ d_postgres_set_client_encoding
   set_config, after which the server reports the new encoding to libpq,
 which quotes values for it from then on.
 */
-int d_postgres_set_client_encoding(
+int
+d_postgres_set_client_encoding(
     struct pg_conn* _db,
     const char*     _encoding
 )
@@ -437,26 +461,32 @@ int d_postgres_set_client_encoding(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_set_config(_db, "client_encoding", _encoding);
+    return d_internal_postgres_set_config(_db,
+                                          "client_encoding",
+                                          _encoding);
 }
 
 /*
 d_postgres_get_client_encoding
   libpq's copy of what the server last reported.
 */
-int d_postgres_get_client_encoding(
+int
+d_postgres_get_client_encoding(
     struct pg_conn* _db,
     char**          _encoding
 )
 {
-    return d_internal_postgres_reported(_db, "client_encoding", _encoding);
+    return d_internal_postgres_reported(_db,
+                                        "client_encoding",
+                                        _encoding);
 }
 
 /*
 d_postgres_set_time_zone
   set_config of TimeZone, which takes a zone's name or an offset.
 */
-int d_postgres_set_time_zone(
+int
+d_postgres_set_time_zone(
     struct pg_conn* _db,
     const char*     _zone
 )
@@ -467,19 +497,24 @@ int d_postgres_set_time_zone(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_set_config(_db, "TimeZone", _zone);
+    return d_internal_postgres_set_config(_db,
+                                          "TimeZone",
+                                          _zone);
 }
 
 /*
 d_postgres_get_time_zone
   libpq's copy of what the server last reported.
 */
-int d_postgres_get_time_zone(
+int
+d_postgres_get_time_zone(
     struct pg_conn* _db,
     char**          _zone
 )
 {
-    return d_internal_postgres_reported(_db, "TimeZone", _zone);
+    return d_internal_postgres_reported(_db,
+                                        "TimeZone",
+                                        _zone);
 }
 
 // 1.6    Any parameter
@@ -488,26 +523,32 @@ int d_postgres_get_time_zone(
 d_postgres_set_parameter
   set_config(name, value, false).
 */
-int d_postgres_set_parameter(
+int
+d_postgres_set_parameter(
     struct pg_conn* _db,
     const char*     _name,
     const char*     _value
 )
 {
-    return d_internal_postgres_set_config(_db, _name, _value);
+    return d_internal_postgres_set_config(_db,
+                                          _name,
+                                          _value);
 }
 
 /*
 d_postgres_get_parameter
   current_setting(name).
 */
-int d_postgres_get_parameter(
+int
+d_postgres_get_parameter(
     struct pg_conn* _db,
     const char*     _name,
     char**          _value
 )
 {
-    return d_internal_postgres_current_setting(_db, _name, _value);
+    return d_internal_postgres_current_setting(_db,
+                                               _name,
+                                               _value);
 }
 
 #else
@@ -524,7 +565,8 @@ int d_postgres_get_parameter(
 d_postgres_set_search_path
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_set_search_path(
+int
+d_postgres_set_search_path(
     struct pg_conn* _db,
     const char*     _path
 )
@@ -539,7 +581,8 @@ int d_postgres_set_search_path(
 d_postgres_get_search_path
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_get_search_path(
+int
+d_postgres_get_search_path(
     struct pg_conn* _db,
     char**          _path
 )
@@ -554,7 +597,8 @@ int d_postgres_get_search_path(
 d_postgres_set_statement_timeout
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_set_statement_timeout(
+int
+d_postgres_set_statement_timeout(
     struct pg_conn* _db,
     unsigned        _milliseconds
 )
@@ -569,7 +613,8 @@ int d_postgres_set_statement_timeout(
 d_postgres_get_statement_timeout
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_get_statement_timeout(
+int
+d_postgres_get_statement_timeout(
     struct pg_conn* _db,
     unsigned*       _milliseconds
 )
@@ -584,7 +629,8 @@ int d_postgres_get_statement_timeout(
 d_postgres_set_lock_timeout
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_set_lock_timeout(
+int
+d_postgres_set_lock_timeout(
     struct pg_conn* _db,
     unsigned        _milliseconds
 )
@@ -599,7 +645,8 @@ int d_postgres_set_lock_timeout(
 d_postgres_get_lock_timeout
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_get_lock_timeout(
+int
+d_postgres_get_lock_timeout(
     struct pg_conn* _db,
     unsigned*       _milliseconds
 )
@@ -616,7 +663,7 @@ d_postgres_set_isolation_level
 */
 int
 d_postgres_set_isolation_level(
-    struct pg_conn*           _db,
+    struct pg_conn*            _db,
     enum dj_postgres_isolation _level
 )
 {
@@ -632,7 +679,7 @@ d_postgres_get_isolation_level
 */
 int
 d_postgres_get_isolation_level(
-    struct pg_conn*            _db,
+    struct pg_conn*             _db,
     enum dj_postgres_isolation* _level
 )
 {
@@ -646,7 +693,8 @@ d_postgres_get_isolation_level(
 d_postgres_set_client_encoding
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_set_client_encoding(
+int
+d_postgres_set_client_encoding(
     struct pg_conn* _db,
     const char*     _encoding
 )
@@ -661,7 +709,8 @@ int d_postgres_set_client_encoding(
 d_postgres_get_client_encoding
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_get_client_encoding(
+int
+d_postgres_get_client_encoding(
     struct pg_conn* _db,
     char**          _encoding
 )
@@ -676,7 +725,8 @@ int d_postgres_get_client_encoding(
 d_postgres_set_time_zone
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_set_time_zone(
+int
+d_postgres_set_time_zone(
     struct pg_conn* _db,
     const char*     _zone
 )
@@ -691,7 +741,8 @@ int d_postgres_set_time_zone(
 d_postgres_get_time_zone
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_get_time_zone(
+int
+d_postgres_get_time_zone(
     struct pg_conn* _db,
     char**          _zone
 )
@@ -706,7 +757,8 @@ int d_postgres_get_time_zone(
 d_postgres_set_parameter
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_set_parameter(
+int
+d_postgres_set_parameter(
     struct pg_conn* _db,
     const char*     _name,
     const char*     _value
@@ -723,7 +775,8 @@ int d_postgres_set_parameter(
 d_postgres_get_parameter
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_get_parameter(
+int
+d_postgres_get_parameter(
     struct pg_conn* _db,
     const char*     _name,
     char**          _value

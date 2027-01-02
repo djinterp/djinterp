@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_options_tests_gzip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./compress_options_tests.hpp"  // corresponding header
 // std
@@ -36,7 +36,7 @@ bool
 tests_compress_options_gzip_defaults()
 {
     DCompressOptions           o;
-    struct dj_compress_options r;
+    struct dj_compress_options r;  // filled before it is read
 
     D_CO_CHECK(o.gzip.os == D_COMPRESS_KNOB_UNSET);
 
@@ -82,6 +82,7 @@ tests_compress_options_gzip_fields()
     D_CO_CHECK(!gzip_options_equal(a.gzip,
                                    b.gzip));
 
+    // filled before it is read
     enum dj_compress_knob moved[D_COMPRESS_KNOB_COUNT];
 
     D_CO_CHECK(d_compress_options_diff(&a,

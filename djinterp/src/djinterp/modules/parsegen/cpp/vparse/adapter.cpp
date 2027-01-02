@@ -7,10 +7,9 @@
 * requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/adapter.cpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
+*                                                            revised: 2027.01.01
 *******************************************************************************/
-// djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/adapter.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
@@ -36,12 +35,12 @@ DParser<std::string, char> as_parser(
 )
 {
     const peg::DProgram prog = _prog;
-    const DOpSet       ops  = peg::make_ops();
+    const DOpSet        ops  = peg::make_ops();
 
     return DParser<std::string, char>(
         [prog, ops](DParseState<char>& _st) -> DParseResult<std::string>
         {
-            const std::size_t         start = _st.m_offset;
+            const std::size_t          start = _st.m_offset;
             std::vector<peg::DCapture> caps;
 
             const bool matched = peg::run(_st, prog, ops, &caps);

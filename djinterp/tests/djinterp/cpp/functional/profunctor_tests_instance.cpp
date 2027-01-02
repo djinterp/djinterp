@@ -6,14 +6,15 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_instance.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_instance.cpp
-//   Section IV - the profn<F> instance (and generic dispatch to a second one).
+//   Section 4 - the profn<F> instance (and generic dispatch to a second one).
 
 // std
 #include <type_traits>  // std::is_same, std::true_type
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "profunctor_tests.hpp"  // the suite's declarations
 
 
@@ -27,17 +28,23 @@ tests_instance_composition_order
   - the result matches that specific order, with ops chosen so any other order
     would give a different number
 */
-bool tests_instance_composition_order()
+bool
+tests_instance_composition_order()
 {
     bool ok = true;
 
     auto p = make_profn(doubler{});
-    auto d = dimap(p, add_one{}, add_ten{});   // ((x + 1) * 2) + 10
+    auto d = dimap(p,
+                   add_one{},
+                   add_ten{});  // ((x + 1) * 2) + 10
 
-    ok = ok && (d(5) == 22);
-    ok = ok && (d(1) == 14);
+    ok = ( (ok) &&
+           (d(5) == 22) );
+    ok = ( (ok) &&
+           (d(1) == 14) );
     // a wrong order such as pre . fn . post would give ((5+10)*2)+1 = 31.
-    ok = ok && (d(5) != 31);
+    ok = ( (ok) &&
+           (d(5) != 31) );
 
     return ok;
 }
@@ -49,21 +56,29 @@ tests_instance_returns_profn
   - dimap / lmap / rmap each return a profn
   - that profn is a live, callable profunctor
 */
-bool tests_instance_returns_profn()
+bool
+tests_instance_returns_profn()
 {
     bool ok = true;
 
     auto p = make_profn(doubler{});
-    auto d = dimap(p, add_one{}, add_ten{});
+    auto d = dimap(p,
+                   add_one{},
+                   add_ten{});
 
-    static_assert(is_profn_type<decltype(d)>::value, "dimap returns a profn");
-    static_assert(is_profn_type<decltype(lmap(p, add_one{}))>::value,
-                  "lmap returns a profn");
-    static_assert(is_profn_type<decltype(rmap(p, add_ten{}))>::value,
-                  "rmap returns a profn");
+    D_STATIC_ASSERT(is_profn_type<decltype(d)>::value,
+                    "dimap returns a profn");
+    D_STATIC_ASSERT(is_profn_type<decltype(lmap(p,
+                                                add_one{}))>::value,
+                    "lmap returns a profn");
+    D_STATIC_ASSERT(is_profn_type<decltype(rmap(p,
+                                                add_ten{}))>::value,
+                    "rmap returns a profn");
 
-    ok = ok && (is_profunctor<decltype(d)>::value);
-    ok = ok && (d(5) == 22);
+    ok = ( (ok) &&
+           (is_profunctor<decltype(d)>::value) );
+    ok = ( (ok) &&
+           (d(5) == 22) );
 
     return ok;
 }
@@ -75,20 +90,31 @@ tests_instance_composable
   - dimap of a dimap composes as expected
   - lmap / rmap over a dimapped arrow agree with the nested dimap
 */
-bool tests_instance_composable()
+bool
+tests_instance_composable()
 {
     bool ok = true;
 
     auto p  = make_profn(doubler{});
-    auto d1 = dimap(p, add_one{}, add_ten{});       // ((x + 1) * 2) + 10
-    auto d2 = dimap(d1, add_one{}, add_ten{});      // add_ten(d1(add_one(x)))
+    auto d1 = dimap(p,
+                    add_one{},
+                    add_ten{});                     // ((x + 1) * 2) + 10
+    auto d2 = dimap(d1,
+                    add_one{},
+                    add_ten{});                     // add_ten(d1(add_one(x)))
 
-    ok = ok && (d2(5) == 34);                       // add_ten(d1(6)) = add_ten(24)
+    // add_ten(d1(6)) = add_ten(24)
+    ok = ( (ok) &&
+           (d2(5) == 34) );
 
-    auto chained = rmap(lmap(d1, add_one{}), add_ten{});
-    ok = ok && (chained(5) == 34);                  // same composition
+    auto chained = rmap(lmap(d1,
+                             add_one{}),
+                        add_ten{});
+    ok = ( (ok) &&
+           (chained(5) == 34) );  // same composition
 
-    ok = ok && (is_profunctor<decltype(d2)>::value);
+    ok = ( (ok) &&
+           (is_profunctor<decltype(d2)>::value) );
 
     return ok;
 }
@@ -101,20 +127,28 @@ tests_instance_preserves_original
   - the source arrow still computes the same result after being adapted
   - it remains usable in further operations
 */
-bool tests_instance_preserves_original()
+bool
+tests_instance_preserves_original()
 {
     bool ok = true;
 
     auto p = make_profn(doubler{});
-    ok = ok && (p(5) == 10);
+    ok = ( (ok) &&
+           (p(5) == 10) );
 
-    auto d = dimap(p, add_one{}, add_ten{});
+    auto d = dimap(p,
+                   add_one{},
+                   add_ten{});
     (void)d;
-    ok = ok && (p(5) == 10);            // unchanged
+    ok = ( (ok) &&
+           (p(5) == 10) );  // unchanged
 
-    auto r = rmap(p, add_ten{});
-    ok = ok && (r(5) == 20);
-    ok = ok && (p(5) == 10);            // still unchanged
+    auto r = rmap(p,
+                  add_ten{});
+    ok = ( (ok) &&
+           (r(5) == 20) );
+    ok = ( (ok) &&
+           (p(5) == 10) );  // still unchanged
 
     return ok;
 }
@@ -125,19 +159,26 @@ tests_instance_is_specialized
   Tests the following:
   - profunctor_traits<profn<F>>::is_specialized is std::true_type, for several F
 */
-bool tests_instance_is_specialized()
+bool
+tests_instance_is_specialized()
 {
-    static_assert(
-        std::is_same<profunctor_traits<DProfn<doubler> >::is_specialized,
-                     std::true_type>::value, "doubler arrow");
-    static_assert(
-        std::is_same<profunctor_traits<DProfn<add_one> >::is_specialized,
-                     std::true_type>::value, "add_one arrow");
+    D_STATIC_ASSERT(
+        (std::is_same<profunctor_traits<DProfn<doubler> >::is_specialized,
+                      std::true_type>::value),
+        "doubler arrow");
+    D_STATIC_ASSERT(
+        (std::is_same<profunctor_traits<DProfn<add_one> >::is_specialized,
+                      std::true_type>::value),
+        "add_one arrow");
 
-    auto p = make_profn([](int _x){ return _x; });
-    static_assert(
-        std::is_same<profunctor_traits<decltype(p)>::is_specialized,
-                     std::true_type>::value, "lambda arrow");
+    auto p = make_profn([](int _x)
+                        {
+                            return _x;
+                        });
+    D_STATIC_ASSERT(
+        (std::is_same<profunctor_traits<decltype(p)>::is_specialized,
+                      std::true_type>::value),
+        "lambda arrow");
     (void)p;
 
     return true;
@@ -153,27 +194,44 @@ tests_instance_generic_dispatch
   - the results are pf_arrows (genuinely dispatched), and still profunctors
   - the identity law holds for the second instance
 */
-bool tests_instance_generic_dispatch()
+bool
+tests_instance_generic_dispatch()
 {
     bool ok = true;
 
     auto q = make_pf_arrow(doubler{});
 
-    auto qd = dimap(q, add_one{}, add_ten{});
-    ok = ok && (qd(5) == 22);                       // ((5 + 1) * 2) + 10
+    auto qd = dimap(q,
+                    add_one{},
+                    add_ten{});
+    ok = ( (ok) &&
+           (qd(5) == 22) );  // ((5 + 1) * 2) + 10
 
-    auto ql = lmap(q, add_one{});
-    ok = ok && (ql(5) == 12);                       // (5 + 1) * 2
+    auto ql = lmap(q,
+                   add_one{});
+    ok = ( (ok) &&
+           (ql(5) == 12) );  // (5 + 1) * 2
 
-    auto qr = rmap(q, add_ten{});
-    ok = ok && (qr(5) == 20);                       // (5 * 2) + 10
+    auto qr = rmap(q,
+                   add_ten{});
+    ok = ( (ok) &&
+           (qr(5) == 20) );  // (5 * 2) + 10
 
-    ok = ok && (is_profunctor<decltype(qd)>::value);
-    ok = ok && (!is_profn_type<decltype(qd)>::value);   // dispatched to DPfArrow
+    ok = ( (ok) &&
+           (is_profunctor<decltype(qd)>::value) );
+    // dispatched to DPfArrow
+    ok = ( (ok) &&
+           (!is_profn_type<decltype(qd)>::value) );
 
-    auto idf = [](int _x){ return _x; };
-    auto qi = dimap(q, idf, idf);
-    ok = ok && (qi(7) == q(7));                     // identity law
+    auto idf = [](int _x)
+    {
+        return _x;
+    };
+    auto qi = dimap(q,
+                    idf,
+                    idf);
+    ok = ( (ok) &&
+           (qi(7) == q(7)) );  // identity law
 
     return ok;
 }

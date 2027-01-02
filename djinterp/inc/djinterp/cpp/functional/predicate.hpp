@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/functional/predicate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -89,6 +89,7 @@ NS_DJINTERP
 
 // combinator classes
 NS_INTERNAL
+
     // predicate_and_combinator
     //   helper: evaluates two predicates with logical AND
     // (short-circuiting). In C++11+ mode operator() is variadic
@@ -112,8 +113,7 @@ NS_INTERNAL
         template<typename Predicate1Fwd,
                  typename Predicate2Fwd>
         D_CONSTEXPR
-        predicate_and_combinator
-        (
+        predicate_and_combinator(
             Predicate1Fwd&& _predicate1,
             Predicate2Fwd&& _predicate2
         )
@@ -127,8 +127,8 @@ NS_INTERNAL
             Args&&... _args
         ) const
         {
-            return m_predicate1(std::forward<Args>(_args)...) &&
-                   m_predicate2(std::forward<Args>(_args)...);
+            return ( (m_predicate1(std::forward<Args>(_args)...)) &&
+                     (m_predicate2(std::forward<Args>(_args)...)) );
         }
 #else
         // C++98 fallback: const-ref ctor + fixed-arity overloads.
@@ -145,7 +145,8 @@ NS_INTERNAL
             const Arg& _arg
         ) const
         {
-            return m_predicate1(_arg) && m_predicate2(_arg);
+            return ( (m_predicate1(_arg)) &&
+                     (m_predicate2(_arg)) );
         }
 
         template<typename A,
@@ -155,7 +156,10 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return m_predicate1(_a, _b) && m_predicate2(_a, _b);
+            return ( (m_predicate1(_a,
+                                   _b)) &&
+                     (m_predicate2(_a,
+                                   _b)) );
         }
 #endif
 
@@ -191,8 +195,7 @@ NS_INTERNAL
         template<typename Predicate1Fwd,
                  typename Predicate2Fwd>
         D_CONSTEXPR
-        predicate_or_combinator
-        (
+        predicate_or_combinator(
             Predicate1Fwd&& _predicate1,
             Predicate2Fwd&& _predicate2
         )
@@ -206,8 +209,8 @@ NS_INTERNAL
             Args&&... _args
         ) const
         {
-            return m_predicate1(std::forward<Args>(_args)...) ||
-                   m_predicate2(std::forward<Args>(_args)...);
+            return ( (m_predicate1(std::forward<Args>(_args)...)) ||
+                     (m_predicate2(std::forward<Args>(_args)...)) );
         }
 #else
         predicate_or_combinator(
@@ -223,7 +226,8 @@ NS_INTERNAL
             const Arg& _arg
         ) const
         {
-            return m_predicate1(_arg) || m_predicate2(_arg);
+            return ( (m_predicate1(_arg)) ||
+                     (m_predicate2(_arg)) );
         }
 
         template<typename A,
@@ -233,7 +237,10 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return m_predicate1(_a, _b) || m_predicate2(_a, _b);
+            return ( (m_predicate1(_a,
+                                   _b)) ||
+                     (m_predicate2(_a,
+                                   _b)) );
         }
 #endif
 
@@ -269,8 +276,7 @@ NS_INTERNAL
         template<typename Predicate1Fwd,
                  typename Predicate2Fwd>
         D_CONSTEXPR
-        predicate_xor_combinator
-        (
+        predicate_xor_combinator(
             Predicate1Fwd&& _predicate1,
             Predicate2Fwd&& _predicate2
         )
@@ -305,6 +311,7 @@ NS_INTERNAL
         {
             const bool a = m_predicate1(_arg);
             const bool b = m_predicate2(_arg);
+
             return a != b;
         }
 
@@ -315,8 +322,11 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            const bool a = m_predicate1(_a, _b);
-            const bool b = m_predicate2(_a, _b);
+            const bool a = m_predicate1(_a,
+                                        _b);
+            const bool b = m_predicate2(_a,
+                                        _b);
+
             return a != b;
         }
 #endif
@@ -385,7 +395,8 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return !m_pred(_a, _b);
+            return !m_pred(_a,
+                           _b);
         }
 #endif
 
@@ -417,8 +428,8 @@ NS_INTERNAL
             Predicate1Fwd&& _predicate1,
             Predicate2Fwd&& _predicate2
         )
-            : m_predicate1(std::forward<Predicate1Fwd>(_predicate1))
-            , m_predicate2(std::forward<Predicate2Fwd>(_predicate2))
+            : m_predicate1(std::forward<Predicate1Fwd>(_predicate1)),
+              m_predicate2(std::forward<Predicate2Fwd>(_predicate2))
         {}
 
         template<typename... Args>
@@ -427,8 +438,8 @@ NS_INTERNAL
             Args&&... _args
         ) const
         {
-            return !(m_predicate1(std::forward<Args>(_args)...) &&
-                     m_predicate2(std::forward<Args>(_args)...));
+            return !( (m_predicate1(std::forward<Args>(_args)...)) &&
+                      (m_predicate2(std::forward<Args>(_args)...)) );
         }
 #else
         predicate_nand_combinator(
@@ -444,7 +455,8 @@ NS_INTERNAL
             const Arg& _arg
         ) const
         {
-            return !(m_predicate1(_arg) && m_predicate2(_arg));
+            return !( (m_predicate1(_arg)) &&
+                      (m_predicate2(_arg)) );
         }
 
         template<typename A,
@@ -454,7 +466,10 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return !(m_predicate1(_a, _b) && m_predicate2(_a, _b));
+            return !( (m_predicate1(_a,
+                                    _b)) &&
+                      (m_predicate2(_a,
+                                    _b)) );
         }
 #endif
     };
@@ -480,8 +495,8 @@ NS_INTERNAL
             Predicate1Fwd&& _predicate1,
             Predicate2Fwd&& _predicate2
         )
-            : m_predicate1(std::forward<Predicate1Fwd>(_predicate1))
-            , m_predicate2(std::forward<Predicate2Fwd>(_predicate2))
+            : m_predicate1(std::forward<Predicate1Fwd>(_predicate1)),
+              m_predicate2(std::forward<Predicate2Fwd>(_predicate2))
         {}
 
         template<typename... Args>
@@ -490,8 +505,8 @@ NS_INTERNAL
             Args&&... _args
         ) const
         {
-            return !(m_predicate1(std::forward<Args>(_args)...) ||
-                     m_predicate2(std::forward<Args>(_args)...));
+            return !( (m_predicate1(std::forward<Args>(_args)...)) ||
+                      (m_predicate2(std::forward<Args>(_args)...)) );
         }
 #else
         predicate_nor_combinator(
@@ -507,7 +522,8 @@ NS_INTERNAL
             const Arg& _arg
         ) const
         {
-            return !(m_predicate1(_arg) || m_predicate2(_arg));
+            return !( (m_predicate1(_arg)) ||
+                      (m_predicate2(_arg)) );
         }
 
         template<typename A,
@@ -517,7 +533,10 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return !(m_predicate1(_a, _b) || m_predicate2(_a, _b));
+            return !( (m_predicate1(_a,
+                                    _b)) ||
+                      (m_predicate2(_a,
+                                    _b)) );
         }
 #endif
     };
@@ -546,8 +565,8 @@ predicate_and(
     return internal::predicate_and_combinator<
         typename std::decay<Predicate1>::type,
         typename std::decay<Predicate2>::type>(
-            std::forward<Predicate1>(_predicate1),
-            std::forward<Predicate2>(_predicate2));
+               std::forward<Predicate1>(_predicate1),
+               std::forward<Predicate2>(_predicate2));
 }
 #else
 
@@ -560,7 +579,8 @@ predicate_and(
 )
 {
     return internal::predicate_and_combinator<Predicate1, Predicate2>(
-        _predicate1, _predicate2);
+               _predicate1,
+               _predicate2);
 }
 #endif
 
@@ -573,8 +593,7 @@ template<typename Predicate1,
 D_CONSTEXPR
 internal::predicate_or_combinator<typename std::decay<Predicate1>::type,
                                   typename std::decay<Predicate2>::type>
-predicate_or
-(
+predicate_or(
     Predicate1&& _predicate1,
     Predicate2&& _predicate2
 )
@@ -582,8 +601,8 @@ predicate_or
     return internal::predicate_or_combinator<
         typename std::decay<Predicate1>::type,
         typename std::decay<Predicate2>::type>(
-            std::forward<Predicate1>(_predicate1),
-            std::forward<Predicate2>(_predicate2));
+               std::forward<Predicate1>(_predicate1),
+               std::forward<Predicate2>(_predicate2));
 }
 #else
 
@@ -596,7 +615,8 @@ predicate_or(
 )
 {
     return internal::predicate_or_combinator<Predicate1, Predicate2>(
-        _predicate1, _predicate2);
+               _predicate1,
+               _predicate2);
 }
 #endif
 
@@ -617,8 +637,8 @@ predicate_xor(
     return internal::predicate_xor_combinator<
         typename std::decay<Predicate1>::type,
         typename std::decay<Predicate2>::type>(
-            std::forward<Predicate1>(_predicate1),
-            std::forward<Predicate2>(_predicate2));
+               std::forward<Predicate1>(_predicate1),
+               std::forward<Predicate2>(_predicate2));
 }
 #else
 
@@ -631,7 +651,8 @@ predicate_xor(
 )
 {
     return internal::predicate_xor_combinator<Predicate1, Predicate2>(
-        _predicate1, _predicate2);
+               _predicate1,
+               _predicate2);
 }
 #endif
 
@@ -648,7 +669,7 @@ predicate_not(
 {
     return internal::predicate_not_combinator<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 #else
 
@@ -671,8 +692,7 @@ template<typename Predicate1,
 D_CONSTEXPR
 internal::predicate_nand_combinator<typename std::decay<Predicate1>::type,
                                     typename std::decay<Predicate2>::type>
-predicate_nand
-(
+predicate_nand(
     Predicate1&& _predicate1,
     Predicate2&& _predicate2
 )
@@ -680,8 +700,8 @@ predicate_nand
     return internal::predicate_nand_combinator<
         typename std::decay<Predicate1>::type,
         typename std::decay<Predicate2>::type>(
-            std::forward<Predicate1>(_predicate1),
-            std::forward<Predicate2>(_predicate2));
+               std::forward<Predicate1>(_predicate1),
+               std::forward<Predicate2>(_predicate2));
 }
 #else
 
@@ -694,7 +714,8 @@ predicate_nand(
 )
 {
     return internal::predicate_nand_combinator<Predicate1, Predicate2>(
-        _predicate1, _predicate2);
+               _predicate1,
+               _predicate2);
 }
 #endif
 
@@ -715,8 +736,8 @@ predicate_nor(
     return internal::predicate_nor_combinator<
         typename std::decay<Predicate1>::type,
         typename std::decay<Predicate2>::type>(
-            std::forward<Predicate1>(_predicate1),
-            std::forward<Predicate2>(_predicate2));
+               std::forward<Predicate1>(_predicate1),
+               std::forward<Predicate2>(_predicate2));
 }
 #else
 
@@ -729,7 +750,8 @@ predicate_nor(
 )
 {
     return internal::predicate_nor_combinator<Predicate1, Predicate2>(
-        _predicate1, _predicate2);
+               _predicate1,
+               _predicate2);
 }
 #endif
 
@@ -810,9 +832,9 @@ NS_INTERNAL
         )
         {
             return next_fold::apply(
-                predicate_and(std::forward<FirstFwd>(_first),
-                              std::forward<SecondFwd>(_second)),
-                std::forward<RestFwd>(_rest)...);
+                       predicate_and(std::forward<FirstFwd>(_first),
+                                     std::forward<SecondFwd>(_second)),
+                       std::forward<RestFwd>(_rest)...);
         }
     };
 
@@ -861,9 +883,9 @@ NS_INTERNAL
         )
         {
             return next_fold::apply(
-                predicate_or(std::forward<FirstFwd>(_first),
-                             std::forward<SecondFwd>(_second)),
-                std::forward<RestFwd>(_rest)...);
+                       predicate_or(std::forward<FirstFwd>(_first),
+                                    std::forward<SecondFwd>(_second)),
+                       std::forward<RestFwd>(_rest)...);
         }
     };
 
@@ -883,8 +905,8 @@ all_of(
 )
 {
     return internal::all_of_fold<First, Rest...>::apply(
-        std::forward<First>(_first),
-        std::forward<Rest>(_rest)...);
+               std::forward<First>(_first),
+               std::forward<Rest>(_rest)...);
 }
 
 // any_of (variadic predicate OR)
@@ -901,8 +923,8 @@ any_of(
 )
 {
     return internal::any_of_fold<First, Rest...>::apply(
-        std::forward<First>(_first),
-        std::forward<Rest>(_rest)...);
+               std::forward<First>(_first),
+               std::forward<Rest>(_rest)...);
 }
 
 // none_of (variadic predicate NOR)

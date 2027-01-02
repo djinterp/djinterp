@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_ordering.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_reverse
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // d_buffer_common_reverse
 
 
 // int_comparator_ordering
@@ -66,26 +69,26 @@ d_tests_buffer_common_reverse(
     bool result = true;
 
     // test 1: NULL elements
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "reverse_null",
-                               d_container_code(d_buffer_common_reverse(
-                                                    NULL,
-                                                    5,
-                                                    sizeof(int))) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL elements should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "reverse_null",
+                  d_container_code(d_buffer_common_reverse(NULL,
+                                                           5,
+                                                           sizeof(int))) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL elements should return false");
 
     // test 2: single element no-op
     {
         int single = 42;
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "reverse_single",
-                                   d_container_ok(d_buffer_common_reverse(
-                                                      &single,
-                                                      1,
-                                                      sizeof(int))),
-                                   "Single element should return true");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "reverse_single",
+                      d_container_ok(d_buffer_common_reverse(&single,
+                                                             1,
+                                                             sizeof(int))),
+                      "Single element should return true");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "reverse_single_unchanged",
@@ -115,13 +118,13 @@ d_tests_buffer_common_reverse(
 
     if (elements)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "reverse_even_success",
-                                   d_container_ok(d_buffer_common_reverse(
-                                                      elements,
-                                                      count,
-                                                      sizeof(int))),
-                                   "Even-length reverse should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "reverse_even_success",
+                      d_container_ok(d_buffer_common_reverse(elements,
+                                                             count,
+                                                             sizeof(int))),
+                      "Even-length reverse should succeed");
 
         {
             int* arr = (int*)elements;
@@ -157,13 +160,13 @@ d_tests_buffer_common_reverse(
 
     if (elements)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "reverse_odd_success",
-                                   d_container_ok(d_buffer_common_reverse(
-                                                      elements,
-                                                      count,
-                                                      sizeof(int))),
-                                   "Odd-length reverse should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "reverse_odd_success",
+                      d_container_ok(d_buffer_common_reverse(elements,
+                                                             count,
+                                                             sizeof(int))),
+                      "Odd-length reverse should succeed");
 
         {
             int* arr = (int*)elements;
@@ -282,11 +285,11 @@ d_internal_tests_buffer_common_sort_part1(
                              (arr[3] == 40)  &&
                              (arr[4] == 50) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "sort_unsorted_result",
-                          correct,
-                          "Elements should be [10, 20, 30, 40, 50]");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "sort_unsorted_result",
+                                 correct,
+                                 "Elements should be [10, 20, 30, 40, 50]");
         }
 
         d_buffer_common_free_data(elements);
@@ -350,11 +353,11 @@ d_internal_tests_buffer_common_sort_part2(
                              (arr[2] == 3)  &&
                              (arr[3] == 4) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "sort_already_sorted",
-                          correct,
-                          "Already sorted should remain [1, 2, 3, 4]");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "sort_already_sorted",
+                                 correct,
+                                 "Already sorted should remain [1, 2, 3, 4]");
         }
 
         d_buffer_common_free_data(elements);

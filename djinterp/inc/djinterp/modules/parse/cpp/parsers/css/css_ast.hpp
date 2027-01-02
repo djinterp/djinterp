@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_ast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_AST_HPP
@@ -213,8 +213,8 @@ namespace ast
     // with the compound that follows it.
     struct DCssComplexStep
     {
-        DCssCombinator          m_combinator;
-        DCssCompoundSelector   m_compound;
+        DCssCombinator       m_combinator;
+        DCssCompoundSelector m_compound;
 
         DCssComplexStep()
             : m_combinator (DCssCombinatorDescendant)
@@ -319,9 +319,9 @@ namespace ast
     // flag captured separately rather than left in the value list.
     struct DCssDeclaration
     {
-        std::string         m_property;
-        DCssValueList      m_value;
-        bool                m_important;
+        std::string   m_property;
+        DCssValueList m_value;
+        bool          m_important;
 
         DCssDeclaration()
             : m_property  ()
@@ -340,8 +340,8 @@ namespace ast
     // stylesheet consists of these.
     struct DCssStyleRule
     {
-        DCssSelectorList               m_selectors;
-        std::vector<DCssDeclaration>    m_declarations;
+        DCssSelectorList             m_selectors;
+        std::vector<DCssDeclaration> m_declarations;
 
         DCssStyleRule()
             : m_selectors    ()
@@ -369,11 +369,11 @@ namespace ast
     // fills whichever one corresponds to the parsed content.
     struct DCssAtRule
     {
-        std::string                     m_name;
-        DCssValueList                  m_prelude;
-        bool                            m_has_block;
-        std::vector<DCssStyleRule>     m_rules;
-        std::vector<DCssDeclaration>    m_declarations;
+        std::string                  m_name;
+        DCssValueList                m_prelude;
+        bool                         m_has_block;
+        std::vector<DCssStyleRule>   m_rules;
+        std::vector<DCssDeclaration> m_declarations;
 
         DCssAtRule()
             : m_name         ()

@@ -23,7 +23,7 @@
 # path:      /scripts/re_std/write_pages.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 import argparse
 import collections
@@ -36,7 +36,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LEVELS = ['C++98', 'C++11', 'C++14', 'C++17', 'C++20', 'C++23', 'C++26']
+LEVELS = ['C++98', 'C++11', 'C++14', 'C++17', 'C++20', 'C++23', 'C++26',
+          'C++29']
 MEASURED = 'Measured '
 # the module's folder, where it is not the header's name
 FOLDERS = {'stdexcept': 'stdexception'}

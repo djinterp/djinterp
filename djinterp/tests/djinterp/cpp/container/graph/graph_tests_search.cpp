@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_search.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
@@ -30,6 +30,8 @@
 #include "../../../../../inc/djinterp/cpp/container/graph/graph_traverse.hpp"  // bfs
 #include "../../../../../inc/djinterp/cpp/container/graph/graph_algo.hpp"  // order
 #include "../../../../../inc/djinterp/cpp/container/graph/graph_path.hpp"  // paths
+// re_std
+#include "../../../../../inc/re_std/cpp/expected/expected.hpp"  // re_std::expected
 
 
 NS_DJINTERP
@@ -529,18 +531,15 @@ tests_graph_order()
                                   v[2],
                                   -10.0).has_value());
     order.clear();
-    D_TEST_REQUIRE(gt_refused(graph_topological_sort(
-                                  graph,
-                                  std::back_inserter(order)),
+    D_TEST_REQUIRE(gt_refused(graph_topological_sort(graph,
+                                                     std::back_inserter(order)),
                               DGraphError::cycle));
     D_TEST_REQUIRE(order.empty());
 
-    const DGtWeighted plain(static_cast<unsigned int>(
-                                DGraphFlag::undirected));
+    const DGtWeighted plain(static_cast<unsigned int>(DGraphFlag::undirected));
 
-    D_TEST_REQUIRE(gt_refused(graph_topological_sort(
-                                  plain,
-                                  std::back_inserter(order)),
+    D_TEST_REQUIRE(gt_refused(graph_topological_sort(plain,
+                                                     std::back_inserter(order)),
                               DGraphError::not_directed));
 
     return true;
@@ -581,16 +580,17 @@ tests_graph_cycles()
                     (cycle[2] == back)  &&
                     (cycle[3] == e[2]) );
 
-    DGtWeighted          pair(static_cast<unsigned int>(
-                                  DGraphFlag::undirected) |
-                              static_cast<unsigned int>(
-                                  DGraphFlag::parallel));
+    DGtWeighted          pair(
+                             static_cast<unsigned int>(DGraphFlag::undirected) |
+                             static_cast<unsigned int>(DGraphFlag::parallel));
     const DGraphVertexId a = *pair.add_vertex(0);
     const DGraphVertexId b = *pair.add_vertex(1);
 
-    (void)pair.add_edge(a, b);
+    (void)pair.add_edge(a,
+                        b);
     D_TEST_REQUIRE(graph_is_acyclic(pair));
-    (void)pair.add_edge(b, a);
+    (void)pair.add_edge(b,
+                        a);
     cycle.clear();
     D_TEST_REQUIRE(graph_find_cycle(pair,
                                     std::back_inserter(cycle)) == 2u);
@@ -737,36 +737,35 @@ tests_graph_paths()
                     (light->edge_to(v[0]).is_none())  &&
                     (light->previous(v[0]).is_none()) );
 
-    const DGtPaths against = graph_paths_dijkstra<double>(
-                                 graph,
-                                 v[4],
-                                 DGraphDirection::in,
-                                 DGtByValue());
+    const DGtPaths against = graph_paths_dijkstra<double>(graph,
+                                                          v[4],
+                                                          DGraphDirection::in,
+                                                          DGtByValue());
 
     D_TEST_REQUIRE(*against->distance(v[0]) == 7.0);
-    D_TEST_REQUIRE(*graph_paths_bellman_ford<double>(
-                       graph,
-                       v[0],
-                       DGraphDirection::out,
-                       DGtByValue())->distance(v[4]) == 7.0);
-    D_TEST_REQUIRE(*graph_paths_dag<double>(
-                       graph,
-                       v[0],
-                       DGraphDirection::out,
-                       DGtByValue())->distance(v[4]) == 7.0);
+    D_TEST_REQUIRE(
+        *graph_paths_bellman_ford<double>(graph,
+                                          v[0],
+                                          DGraphDirection::out,
+                                          DGtByValue())->distance(v[4]) == 7.0);
+    D_TEST_REQUIRE(
+        *graph_paths_dag<double>(graph,
+                                 v[0],
+                                 DGraphDirection::out,
+                                 DGtByValue())->distance(v[4]) == 7.0);
 
     // a negative weight: 1 through 2 at -10 is -9 from 0
     graph.edge(e[2]) = -10.0;
-    D_TEST_REQUIRE(*graph_paths_bellman_ford<double>(
-                       graph,
-                       v[0],
-                       DGraphDirection::out,
-                       DGtByValue())->distance(v[1]) == -9.0);
-    D_TEST_REQUIRE(*graph_paths_dag<double>(
-                       graph,
-                       v[0],
-                       DGraphDirection::out,
-                       DGtByValue())->distance(v[1]) == -9.0);
+    D_TEST_REQUIRE(*graph_paths_bellman_ford<double>(graph,
+                                                     v[0],
+                                                     DGraphDirection::out,
+                                                     DGtByValue())->distance(
+                        v[1]) == -9.0);
+    D_TEST_REQUIRE(
+        *graph_paths_dag<double>(graph,
+                                 v[0],
+                                 DGraphDirection::out,
+                                 DGtByValue())->distance(v[1]) == -9.0);
     D_TEST_REQUIRE(*graph_paths_bfs(graph,
                                     v[4],
                                     DGraphDirection::in)->hops(v[0]) == 3u);
@@ -802,73 +801,69 @@ tests_graph_path_errors()
 
     D_TEST_REQUIRE(gt_refused(paths->distance(v[5]),
                               DGraphError::unreached));
-    D_TEST_REQUIRE(gt_refused(paths->check(DGraphVertexId(99u, 1u)),
+    D_TEST_REQUIRE(gt_refused(paths->check(DGraphVertexId(99u,
+                                                          1u)),
                               DGraphError::invalid_handle));
     D_TEST_REQUIRE( (paths->check(v[3]).has_value())  &&
                     (!paths->reached(v[5]))           &&
                     (paths->edge_to(v[5]).is_none()) );
-    D_TEST_REQUIRE(gt_refused(graph_paths_dijkstra<double>(
-                                  graph,
-                                  v[0],
-                                  DGraphDirection::out,
-                                  DGtNan()),
+    D_TEST_REQUIRE(gt_refused(graph_paths_dijkstra<double>(graph,
+                                                           v[0],
+                                                           DGraphDirection::out,
+                                                           DGtNan()),
                               DGraphError::invalid_weight));
-    D_TEST_REQUIRE(gt_refused(graph_paths_dag<double>(
-                                  graph,
-                                  v[0],
-                                  DGraphDirection::both,
-                                  DGtByValue()),
+    D_TEST_REQUIRE(gt_refused(graph_paths_dag<double>(graph,
+                                                      v[0],
+                                                      DGraphDirection::both,
+                                                      DGtByValue()),
                               DGraphError::invalid_argument));
-    D_TEST_REQUIRE(gt_refused(graph_paths_bfs(
-                                  graph,
-                                  v[0],
-                                  static_cast<DGraphDirection::value>(3)),
-                              DGraphError::invalid_argument));
+    D_TEST_REQUIRE(
+        gt_refused(graph_paths_bfs(graph,
+                                   v[0],
+                                   static_cast<DGraphDirection::value>(3)),
+                   DGraphError::invalid_argument));
 
     graph.edge(e[5]) = -1.0;
-    D_TEST_REQUIRE(gt_refused(graph_paths_dijkstra<double>(
-                                  graph,
-                                  v[0],
-                                  DGraphDirection::out,
-                                  DGtByValue()),
+    D_TEST_REQUIRE(gt_refused(graph_paths_dijkstra<double>(graph,
+                                                           v[0],
+                                                           DGraphDirection::out,
+                                                           DGtByValue()),
                               DGraphError::invalid_weight));
 
     // 4>2 at -10 closes a negative cycle
     D_TEST_REQUIRE(graph.add_edge(v[4],
                                   v[2],
                                   -10.0).has_value());
-    D_TEST_REQUIRE(gt_refused(graph_paths_bellman_ford<double>(
-                                  graph,
-                                  v[0],
-                                  DGraphDirection::out,
-                                  DGtByValue()),
-                              DGraphError::cycle));
-    D_TEST_REQUIRE(gt_refused(graph_paths_dag<double>(
-                                  graph,
-                                  v[0],
-                                  DGraphDirection::out,
-                                  DGtByValue()),
+    D_TEST_REQUIRE(
+        gt_refused(graph_paths_bellman_ford<double>(graph,
+                                                    v[0],
+                                                    DGraphDirection::out,
+                                                    DGtByValue()),
+                   DGraphError::cycle));
+    D_TEST_REQUIRE(gt_refused(graph_paths_dag<double>(graph,
+                                                      v[0],
+                                                      DGraphDirection::out,
+                                                      DGtByValue()),
                               DGraphError::cycle));
     D_TEST_REQUIRE(graph.remove_vertex(v[5]));
-    D_TEST_REQUIRE(gt_refused(graph_paths_bellman_ford<double>(
-                                  graph,
-                                  v[5],
-                                  DGraphDirection::out,
-                                  DGtByValue()),
-                              DGraphError::invalid_handle));
+    D_TEST_REQUIRE(
+        gt_refused(graph_paths_bellman_ford<double>(graph,
+                                                    v[5],
+                                                    DGraphDirection::out,
+                                                    DGtByValue()),
+                   DGraphError::invalid_handle));
 
-    const DGtWeighted    plain(static_cast<unsigned int>(
-                                   DGraphFlag::undirected));
-    DGtWeighted          other(static_cast<unsigned int>(
-                                   DGraphFlag::undirected));
+    const DGtWeighted    plain(
+                             static_cast<unsigned int>(DGraphFlag::undirected));
+    DGtWeighted          other(
+                             static_cast<unsigned int>(DGraphFlag::undirected));
     const DGraphVertexId alone = *other.add_vertex(0);
 
     D_TEST_REQUIRE(plain.empty());
-    D_TEST_REQUIRE(gt_refused(graph_paths_dag<double>(
-                                  other,
-                                  alone,
-                                  DGraphDirection::out,
-                                  DGtByValue()),
+    D_TEST_REQUIRE(gt_refused(graph_paths_dag<double>(other,
+                                                      alone,
+                                                      DGraphDirection::out,
+                                                      DGtByValue()),
                               DGraphError::not_directed));
 
     return true;
@@ -884,7 +879,8 @@ tests_graph_spec
   The suite as DTest runs it: a block for the graph, one for what is
 searched over it, one for its options, and one for its layouts.
 */
-const struct dj_test_module_spec* tests_graph_spec()
+const struct dj_test_module_spec*
+tests_graph_spec()
 {
     static const struct dj_test_case_spec GRAPH_ROWS[] =
     {
@@ -969,7 +965,8 @@ const struct dj_test_module_spec* tests_graph_spec()
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR },
+          D_NULLPTR,
+          NULL },
         { "search",
           "graph_traverse.hpp, graph_algo.hpp and graph_path.hpp",
           SEARCH_ROWS,
@@ -977,7 +974,8 @@ const struct dj_test_module_spec* tests_graph_spec()
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR },
+          D_NULLPTR,
+          NULL },
         { "options",
           "graph.hpp's Options: kinds, values, indices, bounds, trees, locks",
           OPTION_ROWS,
@@ -985,7 +983,8 @@ const struct dj_test_module_spec* tests_graph_spec()
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR },
+          D_NULLPTR,
+          NULL },
         { "layout",
           "graph_layout.hpp: the face over the C layouts",
           LAYOUT_ROWS,
@@ -993,7 +992,8 @@ const struct dj_test_module_spec* tests_graph_spec()
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
-          D_NULLPTR }
+          D_NULLPTR,
+          NULL }
     };
     static const struct dj_test_module_spec MODULE =
     {
@@ -1002,7 +1002,8 @@ const struct dj_test_module_spec* tests_graph_spec()
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
         D_NULLPTR,
-        D_NULLPTR
+        D_NULLPTR,
+        NULL
     };
 
     return &MODULE;

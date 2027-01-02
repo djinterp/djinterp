@@ -287,12 +287,28 @@ name as it registers.</p>
 <td>0 never, 1 in debug builds, 2 always
 (<code>cfg_event_common.h</code>)</td>
 </tr>
+<tr class="even">
+<td><code>D_CFG_EVENT_KEY_HASH</code></td>
+<td><code>d_hash_fnv1a64_text</code></td>
+<td>the function that hashes a name: a program's own has the default's
+type, and takes a text in pieces as it takes it whole</td>
+</tr>
+<tr class="odd">
+<td><code>D_CFG_EVENT_KEY_BASIS</code></td>
+<td>FNV-1a 64's</td>
+<td>the digest a hash starts from</td>
+</tr>
 </tbody>
 </table>
 <p><code>d_log_code_key</code> gives a code's key;
 <code>d_log_module_add</code> refuses a table whose key collides with a
 registered one's, where the check is built, and a table with a number
-twice, always.</p>
+twice, always. Where the check is built, a run may leave it out:
+<code>event.key_check</code>, a setting of event's own djin
+(<code>event_options.h</code>), true by default. A module's codes register
+before a program usually reads its settings, so one whose environment or
+command line is to decide registers event's djin, and reads the settings,
+first.</p>
 <p>Events and codes share one key space. An event's name is declared
 beside its type, the same string in C and C++ (the event core's decision
 15: <code>D_EVENT(DOnResize, "ui.resize", int, int)</code>,
@@ -301,11 +317,10 @@ hashed the same way. A record is an occurrence of its code's event, so a
 name means one thing, with one payload, whichever declared it: the
 manifest lists events' names as well as codes', and CI's collision check
 covers both (decision 64). The debug check sees only registered codes,
-since events are not registered. A program's own hash
-(<code>D_CFG_EVENT_KEY_HASH</code>) and the option
-<code>event.key_check</code> come with the event system's djin, in week
-3. CI's check of the tree's own names is not optional: it is the tree's
-guarantee.</p>
+since events are not registered. CI's check of the tree's own names is not
+optional: it is the tree's guarantee, under the default hash. A build that
+names another hash checks its own names by building once with
+<code>D_CFG_EVENT_KEY_CHECK</code> at 2.</p>
 <h2 id="levels-decision-22">Levels (decision 22)</h2>
 <p>Every level is a name and a severity on OpenTelemetry's scale of 1 to
 24, so a threshold is one comparison, and any level maps onto
@@ -492,13 +507,20 @@ string (one past int64's range, which <code>intValue</code> cannot hold,
 as its digits in <code>stringValue</code>, as OpenTelemetry's mapping of
 values has it), an enum (<code>severityNumber</code>) as its number, a double's
 NaN and infinities as <code>"NaN"</code>, <code>"Infinity"</code> and
-<code>"-Infinity"</code>, and a nested fact as a
-<code>kvlistValue</code>. JSON lines use the data model's names in the
+<code>"-Infinity"</code>, a nested fact as a
+<code>kvlistValue</code>, and a list as an <code>arrayValue</code>. JSON lines use the data model's names in the
 same case: <code>timestamp</code> (RFC 3339),
 <code>observedTimestamp</code>, <code>severityText</code>,
 <code>severityNumber</code>, <code>body</code>, <code>attributes</code>,
 <code>droppedAttributesCount</code>, <code>scope</code>,
 <code>resource</code>.</p>
+<p>A record in text is one line, whatever a program logs in it: a control
+character in the body, a line break among them, is written as JSON
+escapes it, <code>\n</code> or <code>\u001b</code>, as in a fact's
+quotes, so that a name from outside starts no record of its own and
+commands no terminal (ruled 2026.12.29). Invalid UTF-8 never refuses it:
+a fact in quotes has U+FFFD for each invalid run, and one that needs
+none, as the body, goes as it is.</p>
 <p>A record's facts keep their keys in text and JSON lines. In OTLP, a
 record's own facts go under OpenTelemetry's names where the module's
 table gives them (decision 92): <code>sqlstate</code> as
@@ -547,7 +569,9 @@ front to back.</p>
 <p>The knobs are the stack's room, so an option cannot raise a cap past
 its knob. Facts past a cap are counted in a final <code>truncated</code>
 fact (the dropped attributes count). <code>log.nesting</code> chooses
-nested objects, or dotted keys for tools that want flat attributes.</p>
+nested objects, or dotted keys for tools that want flat attributes. A list
+(<code>d_desc_enter_list</code>) is an array in either, under its dotted
+key where keys are dotted, its items nested in it.</p>
 <h2 id="message-codes-tables-and-a-manifest-decision-23-c">Message
 codes: tables and a manifest (decision 23 (c))</h2>
 <ul>

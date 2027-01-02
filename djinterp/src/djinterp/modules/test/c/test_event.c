@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/test/c/test_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_event.h"  // corresponding header
 // std
@@ -309,6 +309,9 @@ the left zero, so the first listener to consume halts the rest, and the
 accumulator can never return to `pass` afterwards, which is what "left zero"
 means and what a plain boolean flag would have got wrong the first time
 someone reordered the loop.
+  A refused payload counts in `rejected`. That total once counted payloads
+the signature check refused, and kept its name and place when the check went,
+so for a while nothing could move it; it counts what the table still refuses.
 */
 enum dj_test_dispatch_result
 d_test_dispatch_fire(
@@ -316,14 +319,17 @@ d_test_dispatch_fire(
     const struct dj_test_event_payload* _payload
 )
 {
-    if ( (_dispatch == NULL) ||
-         (_payload == NULL) )
+    if (_dispatch == NULL)
     {
         return D_TEST_DISPATCH_INVALID;
     }
 
-    if (_payload->kind < 0)
+    // a payload the table cannot fire is refused, and counted as refused
+    if ( (_payload == NULL) ||
+         (_payload->kind < 0) )
     {
+        _dispatch->rejected += 1;
+
         return D_TEST_DISPATCH_INVALID;
     }
 

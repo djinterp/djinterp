@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/table/sorted_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -87,6 +87,9 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"        // framework root
 #include "./table.hpp"               // DTable backing (+ hierarchical tag)
 #include "../container_options.hpp"  // axis enums, options base
+// re_std
+#include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
+#include "../../../../re_std/cpp/expected/unexpected.hpp"  // re_std::unexpected
 
 
 NS_DJINTERP
@@ -238,19 +241,19 @@ public:
     {}
 
     DSortedTable(
-        const DSortedTable&
+        const DSortedTable& _other
     ) = default;
 
     DSortedTable(
-        DSortedTable&&
+        DSortedTable&& _other
     ) = default;
 
     DSortedTable& operator=(
-        const DSortedTable&
+        const DSortedTable& _other
     ) = default;
 
     DSortedTable& operator=(
-        DSortedTable&&
+        DSortedTable&& _other
     ) = default;
 
     ~DSortedTable() = default;
@@ -326,7 +329,8 @@ public:
         size_type _c
     ) const
     {
-        return m_base(_r, _c);
+        return m_base(_r,
+                      _c);
     }
 
     D_NODISCARD
@@ -335,7 +339,8 @@ public:
         size_type _c
     ) const
     {
-        return m_base.at(_r, _c);
+        return m_base.at(_r,
+                         _c);
     }
 
     // the rank-1 subtable T[r] (read-only row view).
@@ -431,7 +436,8 @@ public:
         {
             const size_type mid = lo + ((hi - lo) / 2);
 
-            if (m_cmp(key_at(mid), _key))
+            if (m_cmp(key_at(mid),
+                      _key))
             {
                 lo = mid + 1;
             }
@@ -458,7 +464,8 @@ public:
         {
             const size_type mid = lo + ((hi - lo) / 2);
 
-            if (m_cmp(_key, key_at(mid)))
+            if (m_cmp(_key,
+                      key_at(mid)))
             {
                 hi = mid;
             }
@@ -513,7 +520,8 @@ public:
 
         // equivalent under the comparator: neither key is less than the other
         if ( (pos < m_base.rows()) &&
-             (!m_cmp(_key, key_at(pos))) )
+             (!m_cmp(_key,
+                     key_at(pos))) )
         {
             return pos;
         }
@@ -580,17 +588,21 @@ public:
 
         // unique-key overlay: an equivalent key already present is overwritten
         // in place (no allocation, and the row keeps its sorted position)
-        if ( UniqueKeys             &&
+        if ( (UniqueKeys)           &&
              (pos < m_base.rows())  &&
-             (!m_cmp(key, key_at(pos))) )
+             (!m_cmp(key,
+                     key_at(pos))) )
         {
-            std::copy(_row.begin(), _row.end(), m_base.row(pos).begin());
+            std::copy(_row.begin(),
+                      _row.end(),
+                      m_base.row(pos).begin());
 
             return pos;
         }
 
         // the row was checked above, and pos is a position the table has
-        const void_result inserted = m_base.insert_row(pos, _row);
+        const void_result inserted = m_base.insert_row(pos,
+                                                       _row);
 
         if (!inserted)
         {
@@ -674,14 +686,14 @@ namespace table_axis_conformance
 {
     using DSortedTableProbe = DSortedTable<int>;
 
-    static_assert(is_iterable_container_v<DSortedTableProbe>,
-                  "sorted_table must classify as iterable.");
-    static_assert(is_ordered_container_v<DSortedTableProbe>,
-                  "sorted_table must classify as ordered.");
-    static_assert(sortedness_of<DSortedTableProbe>::value ==
-                      DSortedness::sorted,
-                  "sorted_table must classify as SORTED (the varsigma "
-                  "overlay).");
+    D_STATIC_ASSERT(is_iterable_container_v<DSortedTableProbe>,
+                    "sorted_table must classify as iterable.");
+    D_STATIC_ASSERT(is_ordered_container_v<DSortedTableProbe>,
+                    "sorted_table must classify as ordered.");
+    D_STATIC_ASSERT(sortedness_of<DSortedTableProbe>::value ==
+                        DSortedness::sorted,
+                    "sorted_table must classify as SORTED (the varsigma "
+                    "overlay).");
 }
 
 NS_END  // djinterp

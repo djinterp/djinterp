@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // corresponding header
 // std
@@ -64,16 +64,42 @@ d_internal_json_decode_one(
     // the one-letter escapes, then `\u`
     switch (_text[1])
     {
-        case '"':  *_out_code_point = 0x22u; return 2u;
-        case '\\': *_out_code_point = 0x5Cu; return 2u;
-        case '/':  *_out_code_point = 0x2Fu; return 2u;
-        case 'b':  *_out_code_point = 0x08u; return 2u;
-        case 'f':  *_out_code_point = 0x0Cu; return 2u;
-        case 'n':  *_out_code_point = 0x0Au; return 2u;
-        case 'r':  *_out_code_point = 0x0Du; return 2u;
-        case 't':  *_out_code_point = 0x09u; return 2u;
-        case 'u':  break;
-        default:   return 0u;
+        case '"':
+            *_out_code_point = 0x22u;
+
+            return 2u;
+        case '\\':
+            *_out_code_point = 0x5Cu;
+
+            return 2u;
+        case '/':
+            *_out_code_point = 0x2Fu;
+
+            return 2u;
+        case 'b':
+            *_out_code_point = 0x08u;
+
+            return 2u;
+        case 'f':
+            *_out_code_point = 0x0Cu;
+
+            return 2u;
+        case 'n':
+            *_out_code_point = 0x0Au;
+
+            return 2u;
+        case 'r':
+            *_out_code_point = 0x0Du;
+
+            return 2u;
+        case 't':
+            *_out_code_point = 0x09u;
+
+            return 2u;
+        case 'u':
+            break;
+        default:
+            return 0u;
     }
 
     const long value = d_internal_json_u4(_text,

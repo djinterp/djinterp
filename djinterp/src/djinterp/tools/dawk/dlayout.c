@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/dawk/dlayout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlayout.h"  // corresponding header
 // std
@@ -70,7 +70,7 @@ d_internal_first_value(
                                                              at);
 
         // a rule that cannot beat the one already found is not matched at all
-        if ( (found)                 &&
+        if ( (found) &&
              (!d_dss_outranks(_sheet,
                               at,
                               best)) )
@@ -131,7 +131,7 @@ d_layout_computed(
                                                                     _property);
 
     // no value, or one with no text
-    if ( (!value)                        ||
+    if ( (!value) ||
          (value->text == D_DSS_NO_INDEX) )
     {
         return NULL;
@@ -161,7 +161,7 @@ d_layout_computed_number(
                                                                     _property);
 
     // no number: the default
-    if ( (!value)                            ||
+    if ( (!value) ||
          (value->kind != D_DSS_VALUE_NUMBER) )
     {
         return _default;
@@ -193,7 +193,7 @@ d_internal_is(
                                                   _node,
                                                   "display");
 
-    return ( (display)            &&
+    return ( (display) &&
              (strcmp(display,
                      _want) == 0) );
 }
@@ -527,7 +527,7 @@ d_internal_columns(
             }
 
             // more rows, or as many and further left
-            if ( (count > best_count)   ||
+            if ( (count > best_count) ||
                  ( (count == best_count) &&
                    (candidate < best) ) )
             {
@@ -585,7 +585,7 @@ d_layout_table_holds(
 
     // every cell where its column starts
     for (size_t row = 0;
-         ( (holds)       &&
+         ( (holds) &&
            (row < count) );
          ++row)
     {
@@ -644,7 +644,7 @@ d_internal_rebuild(
         const size_t from = node->start_column - 1u;
 
         // cells in order, within the line
-        if ( (from < covered)                ||
+        if ( (from < covered) ||
              ((from + node->width) > length) )
         {
             return false;
@@ -653,7 +653,7 @@ d_internal_rebuild(
         // nothing but blanks between them
         for (size_t at = covered; at < from; ++at)
         {
-            if ( (_line[at] != ' ')  &&
+            if ( (_line[at] != ' ') &&
                  (_line[at] != '\t') )
             {
                 return false;
@@ -666,7 +666,7 @@ d_internal_rebuild(
     // nor after the last
     for (size_t at = covered; at < length; ++at)
     {
-        if ( (_line[at] != ' ')  &&
+        if ( (_line[at] != ' ') &&
              (_line[at] != '\t') )
         {
             return false;
@@ -761,7 +761,7 @@ d_layout_table_repair(
     bool ok = true;
 
     for (size_t row = 0;
-         ( (ok)          &&
+         ( (ok) &&
            (row < count) );
          ++row)
     {
@@ -794,7 +794,7 @@ d_layout_table_repair(
         audit.kind = D_AUDIT_GEOMETRY;
 
         // every rebuilt row must pass the audit
-        if ( (ok)                    &&
+        if ( (ok) &&
              (!d_audit_verify(line,
                               built[row],
                               &audit,
@@ -814,7 +814,7 @@ d_layout_table_repair(
     bool wrote = false;
 
     for (size_t row = 0;
-         ( (ok)          &&
+         ( (ok) &&
            (row < count) );
          ++row)
     {

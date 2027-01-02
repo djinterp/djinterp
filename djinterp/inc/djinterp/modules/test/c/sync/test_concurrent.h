@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_concurrent.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -192,7 +192,6 @@ d_test_concurrent_run(
 
 // 3.1    All at once
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs one worker on `_thread_count` threads, released on one mark.
  *
@@ -214,7 +213,6 @@ d_test_concurrent_run_simultaneous(
 
 // 3.2    Readers and writers
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs `_readers` readers and `_writers` writers, released on one
  *        mark: the readers take ids 0 to `_readers` - 1, the writers the ids
@@ -244,7 +242,6 @@ d_test_concurrent_run_reader_writer(
 
 // 3.3    The pipeline
 //------------------------------------------------------------------------------
-
 // dj_test_phase_fn, dj_test_pipeline_options and D_TEST_PIPELINE_OPTIONS_INIT
 // are test_concurrent_options.h's.
 

@@ -15,10 +15,9 @@
 * requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/peg.cpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
+*                                                            revised: 2027.01.01
 *******************************************************************************/
-// djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 
@@ -36,9 +35,11 @@ NS_DJINTERP
 NS_PARSEGEN
 NS_VPARSE
 
-namespace peg {
+namespace peg
+{
 
-namespace {
+namespace
+{
 
 // DCounter
 //   struct: a profile while it is counted: the profile, whose code each
@@ -58,7 +59,7 @@ struct DCounter
         bool        m_repeat;
     };
 
-    DProfile*                                   m_out       = nullptr;
+    DProfile*                                  m_out       = nullptr;
     std::vector<int>                           m_owner;
     std::size_t                                m_positions = 0u;
     std::vector<std::vector<re_std::uint64_t>> m_stepped;
@@ -141,24 +142,24 @@ struct DState
     };
 
     const DProgram*       m_prog = nullptr;
-    const char*          m_data = nullptr;   // the input, from the parse_state
-    int                  m_len  = 0;
-    int                  m_off  = 0;         // the cursor
-    int                  m_ip   = 0;
-    std::vector<int>     m_calls;
+    const char*           m_data = nullptr;  // the input, from the parse_state
+    int                   m_len  = 0;
+    int                   m_off  = 0;        // the cursor
+    int                   m_ip   = 0;
+    std::vector<int>      m_calls;
     std::vector<DBt>      m_back;
-    std::vector<int>     m_marks;
+    std::vector<int>      m_marks;
     std::vector<DCapture> m_caps;
     const DInstr*         m_cur  = nullptr;
 
     // the memo: results by rule and position, the captures they made, and
     // the MEMOs whose rules are running
-    DMemoTable           m_memo;
+    DMemoTable            m_memo;
     std::vector<DCapture> m_memo_caps;
     std::vector<DPending> m_memo_open;
-    std::size_t          m_memo_hits   = 0u;
-    std::size_t          m_memo_misses = 0u;
-    std::size_t          m_positions   = 0u;
+    std::size_t           m_memo_hits   = 0u;
+    std::size_t           m_memo_misses = 0u;
+    std::size_t           m_positions   = 0u;
 
     // the profile being counted, if any
     DCounter*             m_count       = nullptr;
@@ -203,7 +204,7 @@ const DKept* find_kept(
         _table.m_pages[rule][page][static_cast<std::size_t>(_off) % MEMO_PAGE];
 
     return (found.m_end == UNKNOWN) ? nullptr
-                                  : &found;
+                                    : &found;
 }
 
 /**
@@ -217,11 +218,11 @@ const DKept* find_kept(
  * @post   The rule has a page at the position, made if it had none.
  */
 void put_kept(
-    DMemoTable& _table,
-    int         _start,
-    int         _off,
+    DMemoTable&  _table,
+    int          _start,
+    int          _off,
     const DKept& _value,
-    std::size_t _positions
+    std::size_t  _positions
 )
 {
     const std::size_t rule = static_cast<std::size_t>(_start);
@@ -299,7 +300,7 @@ bool test_and_set(
 // or an address outside the program.
 int rule_at(
     const DCounter& _counter,
-    int            _address
+    int             _address
 )
 {
     const bool inside = ( (_address >= 0) &&
@@ -321,9 +322,9 @@ int rule_at(
  */
 void count_call(
     DCounter& _counter,
-    int      _start,
-    int      _off,
-    bool     _answered
+    int       _start,
+    int       _off,
+    bool      _answered
 )
 {
     const int rule   = rule_at(_counter,
@@ -333,7 +334,7 @@ void count_call(
     // a rule's call, and whether one came to this position before
     if (rule >= 0)
     {
-        const std::size_t     index  = static_cast<std::size_t>(rule);
+        const std::size_t      index  = static_cast<std::size_t>(rule);
         DProfile::DRuleCounts& counts = _counter.m_out->m_rules[index];
 
         repeat = test_and_set(_counter.m_called[index],
@@ -358,8 +359,8 @@ void count_call(
     if (!_answered)
     {
         _counter.m_open.push_back(DCounter::DOpenCall{ rule,
-                                                    _counter.m_out->m_steps,
-                                                    repeat });
+                                                       _counter.m_out->m_steps,
+                                                       repeat });
     }
 
     return;
@@ -374,7 +375,7 @@ void count_call(
  *                          returned, were unwound, or saw the run end.
  */
 void close_calls(
-    DCounter&    _counter,
+    DCounter&   _counter,
     std::size_t _depth
 )
 {
@@ -424,8 +425,8 @@ void keep_success(
     if (result.m_count != 0u)
     {
         _s.m_memo_caps.insert(_s.m_memo_caps.end(),
-                            _s.m_caps.begin() + first,
-                            _s.m_caps.end());
+                              _s.m_caps.begin() + first,
+                              _s.m_caps.end());
     }
 
     put_kept(_s.m_memo,
@@ -585,10 +586,10 @@ void op_choice(
     DState& s = self(_m);
 
     s.m_back.push_back(DState::DBt{ s.m_cur->m_arg,
-                                s.m_off,
-                                s.m_calls.size(),
-                                s.m_marks.size(),
-                                s.m_caps.size() });
+                                    s.m_off,
+                                    s.m_calls.size(),
+                                    s.m_marks.size(),
+                                    s.m_caps.size() });
     s.m_ip += 1;
 
     // a counted run's deepest backtrack stack
@@ -756,13 +757,13 @@ void op_cap(
     DMachine& _m
 )
 {
-    DState&    s     = self(_m);
+    DState&   s     = self(_m);
     const int start = s.m_marks.back();
 
     s.m_marks.pop_back();
     s.m_caps.push_back(DCapture{ s.m_cur->m_arg,
-                              start,
-                              s.m_off });
+                                 start,
+                                 s.m_off });
     s.m_ip += 1;
 
     // a counted run's most captures
@@ -787,8 +788,8 @@ void op_memo(
 {
     DState&            s     = self(_m);
     const DKept* const found = find_kept(s.m_memo,
-                                        s.m_cur->m_arg,
-                                        s.m_off);
+                                         s.m_cur->m_arg,
+                                         s.m_off);
 
     // kept before: replayed, and the rule not run
     if (found != nullptr)
@@ -824,8 +825,8 @@ void op_memo(
         if (result.m_count != 0u)
         {
             s.m_caps.insert(s.m_caps.end(),
-                          s.m_memo_caps.begin() + first,
-                          s.m_memo_caps.begin() + past);
+                            s.m_memo_caps.begin() + first,
+                            s.m_memo_caps.begin() + past);
 
             // a counted run's most captures
             if (s.m_count != nullptr)
@@ -843,9 +844,9 @@ void op_memo(
 
     s.m_memo_misses++;
     s.m_memo_open.push_back(DPending{ s.m_cur->m_arg,
-                                   s.m_off,
-                                   s.m_calls.size(),
-                                   s.m_caps.size() });
+                                      s.m_off,
+                                      s.m_calls.size(),
+                                      s.m_caps.size() });
 
     s.m_calls.push_back(s.m_ip + 1);
 
@@ -908,7 +909,7 @@ bool has_addr(
 // describe
 //   one trace line for the instruction about to run (format in peg.hpp).
 std::string describe(
-    const DState&  _s,
+    const DState& _s,
     const DInstr& _ins
 )
 {
@@ -935,16 +936,16 @@ void start_counting(
     DCounter&       _counter,
     DProfile&       _out,
     const DProgram& _prog,
-    std::size_t    _positions
+    std::size_t     _positions
 )
 {
-    const DLayout      where = layout_of(_prog);
+    const DLayout     where = layout_of(_prog);
     const std::size_t rules = where.m_starts.size();
 
     _out = DProfile();
     _out.m_rules.resize(rules);
     _out.m_revisits_at.assign(_positions,
-                            0u);
+                              0u);
 
     // each rule named by its first address
     for (std::size_t index = 0u; index < rules; index++)
@@ -956,15 +957,15 @@ void start_counting(
     _counter.m_owner     = where.m_owner;
     _counter.m_positions = _positions;
     _counter.m_stepped.assign(rules,
-                            std::vector<re_std::uint64_t>());
+                              std::vector<re_std::uint64_t>());
     _counter.m_called.assign(rules,
-                           std::vector<re_std::uint64_t>());
+                             std::vector<re_std::uint64_t>());
     _counter.m_touched_by.assign(rules,
-                               0u);
+                                 0u);
     _counter.m_arrivals_at.assign(_positions,
-                                0u);
+                                  0u);
     _counter.m_touched_at.assign(_positions,
-                               0u);
+                                 0u);
 
     return;
 }
@@ -982,7 +983,7 @@ void count_step(
     const DState& _s
 )
 {
-    DProfile&  out  = *_counter.m_out;
+    DProfile& out  = *_counter.m_out;
     const int rule = rule_at(_counter,
                              _s.m_ip);
 
@@ -1161,9 +1162,9 @@ its offset; on success advances offset to the match end and hands back
 captures, on failure leaves offset unchanged (match-or-restore).
 */
 bool run(
-    DParseState<char>&    _state,
+    DParseState<char>&     _state,
     const DProgram&        _prog,
-    const DOpSet&         _ops,
+    const DOpSet&          _ops,
     std::vector<DCapture>* _caps
 )
 {
@@ -1177,14 +1178,14 @@ bool run(
 }
 
 /*
-run (caller's machine)
-  The driver with a capture sink and no profile.
+run
+  On the caller's machine: the driver with a capture sink and no profile.
 */
 bool run(
     DMachine&              _machine,
-    DParseState<char>&    _state,
+    DParseState<char>&     _state,
     const DProgram&        _prog,
-    const DOpSet&         _ops,
+    const DOpSet&          _ops,
     std::vector<DCapture>* _caps
 )
 {
@@ -1198,6 +1199,9 @@ bool run(
                _ops,
                out);
 }
+
+namespace
+{
 
 /**
  * @brief Runs one step of a program: the instruction at the ip, traced and
@@ -1235,7 +1239,7 @@ bool step(
     {
         _machine.m_ok    = false;
         _machine.m_error = _prog.empty() ? "empty program"
-                                       : "ip out of range";
+                                         : "ip out of range";
 
         return false;
     }
@@ -1248,7 +1252,7 @@ bool step(
     if (_machine.m_trace != nullptr)
     {
         _machine.m_trace->push_back(describe(_s,
-                                           ins));
+                                             ins));
     }
 
     // and a count, as the line would have it
@@ -1276,20 +1280,22 @@ bool step(
     return !_machine.m_halted;
 }
 
+}  // anonymous namespace
+
 /*
-run (sinks)
-  The driver loop. The machine is the caller's, so its step limit and trace
-sink apply; the family state is local and is detached from the machine again
-before returning. A profile is counted around each dispatch, as the trace is
-written: the step before the operator runs, at the cursor it runs at, and
-the stacks' sizes after.
+run
+  Over sinks: the driver loop. The machine is the caller's, so its step limit
+and trace sink apply; the family state is local and is detached from the
+machine again before returning. A profile is counted around each dispatch, as
+the trace is written: the step before the operator runs, at the cursor it runs
+at, and the stacks' sizes after.
 */
 bool run(
-    DMachine&           _machine,
+    DMachine&          _machine,
     DParseState<char>& _state,
-    const DProgram&     _prog,
+    const DProgram&    _prog,
     const DOpSet&      _ops,
-    const DSinks&       _sinks
+    const DSinks&      _sinks
 )
 {
     DState   s;
@@ -1300,7 +1306,7 @@ bool run(
     s.m_len       = static_cast<int>(_state.m_length);
     s.m_off       = static_cast<int>(_state.m_offset);
     s.m_positions = (std::max)(_state.m_length,
-                           _state.m_offset) + 1u;
+                               _state.m_offset) + 1u;
 
     // a profile counts from the first step, at every position the cursor
     // can stand at
@@ -1363,7 +1369,7 @@ DLayout layout_of(
     const DProgram& _prog
 )
 {
-    DLayout      out;
+    DLayout     out;
     std::size_t at = 0u;
 
     // the gate ends one past the first MATCH
@@ -1438,7 +1444,7 @@ DLayout layout_of(
     std::size_t next = 0u;
 
     out.m_owner.assign(_prog.size(),
-                     -1);
+                       -1);
 
     // each address is the last rule to start at or before it
     for (at = 0u; at < _prog.size(); at++)
@@ -1462,12 +1468,12 @@ memoized
 rewrite moves no address and needs no relocation.
 */
 DProgram memoized(
-    const DProgram&          _prog,
+    const DProgram&         _prog,
     const std::vector<int>& _starts
 )
 {
     std::vector<int> chosen = _starts;
-    DProgram          out    = _prog;
+    DProgram         out    = _prog;
 
     std::sort(chosen.begin(),
               chosen.end());
@@ -1539,7 +1545,7 @@ void accumulate(
     }
 
     const std::size_t rules = (std::min)(_total.m_rules.size(),
-                                       _run.m_rules.size());
+                                         _run.m_rules.size());
 
     // rule by rule
     for (std::size_t index = 0u; index < rules; index++)
@@ -1560,7 +1566,7 @@ void accumulate(
     if (_total.m_revisits_at.size() < _run.m_revisits_at.size())
     {
         _total.m_revisits_at.resize(_run.m_revisits_at.size(),
-                                  0u);
+                                    0u);
     }
 
     // position by position
@@ -1576,15 +1582,15 @@ void accumulate(
     _total.m_memo_hits    += _run.m_memo_hits;
     _total.m_memo_misses  += _run.m_memo_misses;
     _total.m_memo_entries  = (std::max)(_total.m_memo_entries,
-                                    _run.m_memo_entries);
+                                        _run.m_memo_entries);
     _total.m_peak_calls    = (std::max)(_total.m_peak_calls,
-                                    _run.m_peak_calls);
+                                        _run.m_peak_calls);
     _total.m_peak_back     = (std::max)(_total.m_peak_back,
-                                    _run.m_peak_back);
+                                        _run.m_peak_back);
     _total.m_peak_marks    = (std::max)(_total.m_peak_marks,
-                                    _run.m_peak_marks);
+                                        _run.m_peak_marks);
     _total.m_peak_caps     = (std::max)(_total.m_peak_caps,
-                                    _run.m_peak_caps);
+                                        _run.m_peak_caps);
 
     return;
 }

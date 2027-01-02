@@ -877,7 +877,9 @@ as <code>cli_cpp</code>. A case's status, output and error output are
 three checks, each named by the case's tag, and a difference is a note
 on the failed test: DTest's text check gives the line and column, and
 every byte counts, so a CR before an LF, which that check passes over,
-fails the case too.</p>
+fails the case too, by DTest's exact check of two strings
+(<code>D_TEST_CHECK_EQ_STR</code>), which shows both about the first
+place they differ.</p>
 <p>Their leaf,
 <code>build/cmake/config/testing/djinterp/tools/cli/</code>, builds them
 two ways, each holding every run to the count of tests

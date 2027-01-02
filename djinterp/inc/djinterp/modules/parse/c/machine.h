@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/c/machine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -67,6 +67,7 @@ TABLE OF CONTENTS
          2.  d_parse_machine_halt
          3.  d_parse_machine_step
          4.  d_parse_machine_fail
+         5.  d_parse_machine_fail_core
 2.  THE OPERATOR REGISTRY
     ---------------------
     1.  The operator
@@ -110,10 +111,10 @@ struct dj_parse_machine;
 //   type: called once per dispatched operator when tracing is compiled in,
 // with the opcode about to run and the name the registry holds for it. Present
 // only when D_INTERNAL_PARSE_MACHINE_TRACE is 1.
-typedef void (*dj_parse_trace_hook)(void*                         _ctx,
-                                   const struct dj_parse_machine* _machine,
-                                   int                           _code,
-                                   const char*                   _name);
+typedef void (*dj_parse_trace_hook)(void*                          _ctx,
+                                    const struct dj_parse_machine* _machine,
+                                    int                            _code,
+                                    const char*                    _name);
 
 // 1.2    Run-state
 //------------------------------------------------------------------------------
@@ -226,6 +227,27 @@ d_parse_machine_fail(
     const char*              _message
 );
 
+// 1.3.5
+/**
+ * @brief Halts a run as failed, and reports a core code of the machine's domain
+ *        by its row of D_PARSE_CORE_CODES and the facts it is given.
+ *
+ * @param[in,out] _machine     the machine to halt; ignored if NULL.
+ * @param[in]     _code        a dj_parse_diag_code value.
+ * @param[in]     _span        where in the subject the failure occurred.
+ * @param[in]     _facts       its facts, by the names its row lists; may be
+ *                             NULL with 0.
+ * @param[in]     _fact_count  how many.
+ */
+void
+d_parse_machine_fail_core(
+    struct dj_parse_machine*         _machine,
+    uint16_t                         _code,
+    struct dj_parse_span             _span,
+    const struct dj_parse_diag_fact* _facts,
+    uint16_t                         _fact_count
+);
+
 // 1.3.3
 /**
  * @brief Charges one dispatch against the step budget.
@@ -259,11 +281,15 @@ d_parse_machine_step(
     if ( (_machine->step_limit > 0L) &&
          (_machine->steps > _machine->step_limit) )
     {
-        d_parse_machine_fail(_machine,
-                             (uint16_t)D_PARSE_DIAG_DOMAIN_MACHINE,
-                             (uint16_t)D_PARSE_DIAG_STEP_LIMIT,
-                             d_parse_span_unknown(),
-                             "step limit exceeded");
+        const struct dj_parse_diag_fact limit =
+            d_parse_diag_fact_signed("limit",
+                                     _machine->step_limit);
+
+        d_parse_machine_fail_core(_machine,
+                                  (uint16_t)D_PARSE_DIAG_STEP_LIMIT,
+                                  d_parse_span_unknown(),
+                                  &limit,
+                                  1u);
 
         return 0;
     }
@@ -287,7 +313,7 @@ D_EXTERN_C_END
 // indirection is one call through a known signature, the registry is a POD,
 // and a handler written in either language is callable from the other.
 typedef void (*dj_parse_voperator)(struct dj_parse_machine* _machine,
-                                  void*                   _ctx);
+                                   void*                    _ctx);
 
 // 2.1.2
 // dj_parse_op
@@ -497,11 +523,22 @@ d_parse_op_set_dispatch(
     // an opcode with no handler is a hard error, not a no-op
     if (!op)
     {
-        d_parse_machine_fail(_machine,
-                             (uint16_t)D_PARSE_DIAG_DOMAIN_MACHINE,
-                             (uint16_t)D_PARSE_DIAG_UNKNOWN_OP,
-                             d_parse_span_unknown(),
-                             "no operator registered for opcode");
+        // the step was counted as the dispatch began, so it is at least 1
+        const struct dj_parse_diag_fact facts[3] =
+        {
+            d_parse_diag_fact_signed("op",
+                                     (long)_code),
+            d_parse_diag_fact_signed("step",
+                                     _machine->steps),
+            d_parse_diag_fact_flag("known",
+                                   1)
+        };
+
+        d_parse_machine_fail_core(_machine,
+                                  (uint16_t)D_PARSE_DIAG_UNKNOWN_OP,
+                                  d_parse_span_unknown(),
+                                  facts,
+                                  3u);
 
         return 0;
     }

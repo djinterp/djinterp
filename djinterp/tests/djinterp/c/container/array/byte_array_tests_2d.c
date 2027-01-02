@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests_2d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // entire file is skipped on MSVC - check BEFORE includes
@@ -23,6 +23,9 @@
 // djinterp
 #include "./byte_array_tests.h"  // d_tests_byte_array_2d_basic
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/byte_array.h"  // D_BYTE_ARRAY_2D
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
 
 /*
@@ -235,15 +238,19 @@ d_tests_byte_array_2d_ex(
     // row count = 2 as 2-byte: {0x02, 0x00}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_ex_row_count",
-                               ( (arr1[0] == D_TESTS_LE_BE(0x02, 0x00)) &&
-                                 (arr1[1] == D_TESTS_LE_BE(0x00, 0x02)) ),
+                               ( (arr1[0] == D_TESTS_LE_BE(0x02,
+                                                           0x00)) &&
+                                 (arr1[1] == D_TESTS_LE_BE(0x00,
+                                                           0x02)) ),
                                "D_BYTE_ARRAY_2D_EX row count as 2-byte");
 
     // col count = 3 as 2-byte: {0x03, 0x00}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_ex_col_count",
-                               ( (arr1[2] == D_TESTS_LE_BE(0x03, 0x00)) &&
-                                 (arr1[3] == D_TESTS_LE_BE(0x00, 0x03)) ),
+                               ( (arr1[2] == D_TESTS_LE_BE(0x03,
+                                                           0x00)) &&
+                                 (arr1[3] == D_TESTS_LE_BE(0x00,
+                                                           0x03)) ),
                                "D_BYTE_ARRAY_2D_EX col count as 2-byte");
 
     // data starts at offset 4
@@ -273,8 +280,10 @@ d_tests_byte_array_2d_ex(
     // col count = 2 as 2-byte: {0x02, 0x00}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_ex_2byte_col",
-                               ( (arr2[1] == D_TESTS_LE_BE(0x02, 0x00)) &&
-                                 (arr2[2] == D_TESTS_LE_BE(0x00, 0x02)) ),
+                               ( (arr2[1] == D_TESTS_LE_BE(0x02,
+                                                           0x00)) &&
+                                 (arr2[2] == D_TESTS_LE_BE(0x00,
+                                                           0x02)) ),
                                "D_BYTE_ARRAY_2D_EX col count as 2-byte");
 
     // first element at offset 3
@@ -294,18 +303,20 @@ d_tests_byte_array_2d_ex(
     // row count = 2 as 4-byte: {0x02, 0x00, 0x00, 0x00}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2d_ex_4byte_row",
-                               ( (arr3[0] == D_TESTS_LE_BE(0x02, 0x00))  &&
-                                 (arr3[1] == 0x00)                       &&
-                                 (arr3[2] == 0x00)                       &&
-                                 (arr3[3] == D_TESTS_LE_BE(0x00, 0x02)) ),
+                               ( (arr3[0] == D_TESTS_LE_BE(0x02,
+                                                           0x00))  &&
+                                 (arr3[1] == 0x00)                 &&
+                                 (arr3[2] == 0x00)                 &&
+                                 (arr3[3] == D_TESTS_LE_BE(0x00,
+                                                           0x02)) ),
                                "D_BYTE_ARRAY_2D_EX row count as 4-byte");
 
     // col count = 2 as 1-byte at offset 4
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "byte_array_2d_ex_1byte_col_offset",
-                  arr3[4] == 0x02,
-                  "D_BYTE_ARRAY_2D_EX col count at correct offset");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "byte_array_2d_ex_1byte_col_offset",
+                         arr3[4] == 0x02,
+                         "D_BYTE_ARRAY_2D_EX col count at correct offset");
 
     // data at offset 5
     result &= D_TEST_CHECK_MSG(_suite,

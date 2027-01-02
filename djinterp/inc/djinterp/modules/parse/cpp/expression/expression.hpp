@@ -65,34 +65,30 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    OPERATOR MODEL
-      --------------
-      1.    associativity / fixity
-      2.    DOperatorDescriptor
-      3.    operator_signature<OpId, Value, Container>
-
-II.   SIGNATURE FUNCTOR                    (expr_layer<OpId, Atom, Child>)
-      --------------------------------------------------------------------
-
-III.  FUNCTOR REGISTRATION                 (functor_traits<expr_layer>)
-      -----------------------------------------------------------------
-
-IV.   THE EXPRESSION TERM
-      -------------------
-      1.    expression<OpId, Atom>           (= mu<expr_layer>)
-      2.    constructors                      (expr_leaf / expr_apply)
-      3.    observers                         (is_leaf / atom_of / ...)
-      4.    annotated_expression<OpId, Atom, Ann>   (a cofree<expr_layer, Ann>)
-            cofree_map / cofree_extend / annotated_cata, and its traits
-
-V.    STRUCTURAL DETECTION                  (is_expr_layer / is_expression)
-      ---------------------------------------------------------------------
+1.  OPERATOR MODEL
+    --------------
+    1.  associativity / fixity
+    2.  DOperatorDescriptor
+    3.  operator_signature<OpId, Value, Container>
+2.  SIGNATURE FUNCTOR  (expr_layer<OpId, Atom, Child>)
+    --------------------------------------------------
+3.  FUNCTOR REGISTRATION  (functor_traits<expr_layer>)
+    --------------------------------------------------
+4.  THE EXPRESSION TERM
+    -------------------
+    1.  expression<OpId, Atom>  (= mu<expr_layer>)
+    2.  constructors  (expr_leaf / expr_apply)
+    3.  observers  (is_leaf / atom_of / ...)
+    4.  annotated_expression<OpId, Atom, Ann>  (a cofree<expr_layer, Ann>)
+        cofree_map / cofree_extend / annotated_cata, and its traits
+5.  STRUCTURAL DETECTION  (is_expr_layer / is_expression)
+    -----------------------------------------------------
 */
 
 #ifndef DJINTERP_PARSE_EXPRESSION_HPP
@@ -133,9 +129,10 @@ NS_DJINTERP
 // operator model is plain data.  The module is the expression-shaped naming
 // of machinery that already exists.
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    OPERATOR MODEL                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  OPERATOR MODEL
+//==============================================================================
 
 // =================================================================
 //  1. associativity / fixity
@@ -185,14 +182,14 @@ constexpr DFixity DFixMatchfix = 4;   // open x close (|x|, (x), [x])
 // hold a constexpr table of these and the dynamic face a runtime one.
 struct DOperatorDescriptor
 {
-    unsigned      m_arity;
-    int           m_precedence;
+    unsigned       m_arity;
+    int            m_precedence;
     DAssociativity m_assoc;
     DFixity        m_fix;
-    bool          m_commutative;
-    bool          m_associative;
-    bool          m_idempotent;
-    const char*   m_spelling;
+    bool           m_commutative;
+    bool           m_associative;
+    bool           m_idempotent;
+    const char*    m_spelling;
 
     // operator_descriptor (default)
     D_CONSTEXPR_CPP14
@@ -212,14 +209,14 @@ struct DOperatorDescriptor
     // must; flags default off.
     D_CONSTEXPR_CPP14
     DOperatorDescriptor(
-        unsigned      _arity,
-        int           _precedence  = 0,
+        unsigned       _arity,
+        int            _precedence  = 0,
         DAssociativity _assoc       = DAssocLeft,
         DFixity        _fix         = DFixInfix,
-        const char*   _spelling    = "",
-        bool          _commutative = false,
-        bool          _associative = false,
-        bool          _idempotent  = false
+        const char*    _spelling    = "",
+        bool           _commutative = false,
+        bool           _associative = false,
+        bool           _idempotent  = false
     )
         : m_arity       (_arity)
         , m_precedence  (_precedence)
@@ -246,7 +243,7 @@ struct DOperatorDescriptor
 // Lookup is a first-match-wins walk - the intuition of the lookup family -
 // and a miss yields a null value or the lookup_npos index.
 template<typename OpId,
-         typename Value      = DOperatorDescriptor,
+         typename Value     = DOperatorDescriptor,
          typename Container = std::vector<DKvPair<OpId, Value> > >
 class DOperatorSignature
 {
@@ -349,19 +346,30 @@ public:
     // entries
     //   accessor: the underlying sequence of key-value pairs.
     D_NODISCARD
-    const container_type& entries() const { return m_entries; }
+    const container_type& entries() const
+    {
+        return m_entries;
+    }
 
     // introspection
-    D_NODISCARD std::size_t size()  const { return m_entries.size();  }
-    D_NODISCARD bool        empty() const { return m_entries.empty(); }
+    D_NODISCARD std::size_t size()  const
+    {
+        return m_entries.size();
+    }
+
+    D_NODISCARD bool        empty() const
+    {
+        return m_entries.empty();
+    }
 
 private:
     container_type m_entries;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   SIGNATURE FUNCTOR  (expr_layer<OpId, Atom, Child>)    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SIGNATURE FUNCTOR  (expr_layer<OpId, Atom, Child>)
+//==============================================================================
 
 // DExprLayer
 //   class: one unrolled layer of an expression - the signature functor
@@ -424,16 +432,37 @@ public:
     }
 
     // observers
-    D_NODISCARD bool         is_leaf()  const { return m_is_leaf;  }
-    D_NODISCARD bool         is_apply() const { return !m_is_leaf; }
-    D_NODISCARD const Atom& atom()     const { return m_atom;     }
-    D_NODISCARD const OpId& op()       const { return m_op;       }
+    D_NODISCARD bool         is_leaf()  const
+    {
+        return m_is_leaf;
+    }
+
+    D_NODISCARD bool         is_apply() const
+    {
+        return !m_is_leaf;
+    }
+
+    D_NODISCARD const Atom& atom()     const
+    {
+        return m_atom;
+    }
+
+    D_NODISCARD const OpId& op()       const
+    {
+        return m_op;
+    }
 
     D_NODISCARD
-    const children_type& children() const { return m_children; }
+    const children_type& children() const
+    {
+        return m_children;
+    }
 
     D_NODISCARD
-    std::size_t arity() const { return m_children.size(); }
+    std::size_t arity() const
+    {
+        return m_children.size();
+    }
 
 private:
     bool          m_is_leaf;
@@ -442,9 +471,10 @@ private:
     children_type m_children;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  FUNCTOR REGISTRATION  (functor_traits<expr_layer>)    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  FUNCTOR REGISTRATION  (functor_traits<expr_layer>)
+//==============================================================================
 //   Registering expr_layer as a Functor is the single wiring step that lets
 // the whole recursion-scheme layer act on the term: functor_map rebuilds a
 // layer at a new child type, which is exactly what cata / ana / hylo
@@ -502,9 +532,10 @@ struct functor_traits<DExprLayer<OpId, Atom, Child>, void>
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   THE EXPRESSION TERM                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  THE EXPRESSION TERM
+//==============================================================================
 
 // =================================================================
 //  1. expression<OpId, Atom>
@@ -557,7 +588,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 DExpression<OpId, Atom> expr_apply(
-    const OpId&                                 _op,
+    const OpId&                                  _op,
     const std::vector<DExpression<OpId, Atom> >& _children
 )
 {
@@ -584,7 +615,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 DExpression<OpId, Atom> expr_apply(
-    const OpId&                   _op,
+    const OpId&                    _op,
     const DExpression<OpId, Atom>& _child
 )
 {
@@ -600,7 +631,7 @@ template<typename OpId,
          typename Atom>
 D_NODISCARD
 DExpression<OpId, Atom> expr_apply(
-    const OpId&                   _op,
+    const OpId&                    _op,
     const DExpression<OpId, Atom>& _left,
     const DExpression<OpId, Atom>& _right
 )
@@ -1065,9 +1096,10 @@ struct recursive_traits<DAnnotatedExpression<OpId, Atom, Annotation>, void>
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    STRUCTURAL DETECTION                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  STRUCTURAL DETECTION
+//==============================================================================
 
 // is_expr_layer
 //   trait: whether a type is a signature layer expr_layer<...>.

@@ -2,11 +2,11 @@
 * djinterp [net]                                             sftp_common_codes.h
 *
 * The values of sftp_common.h's enums, as #defines: dj_sftp_packet_type,
-* dj_sftp_status_code, dj_sftp_open_flag. Each value is defined and commented
-* here and nowhere else: sftp_common.h's enums take their values from these
-* names. This file includes nothing and defines nothing but these names, each
-* ending in _V, so a program can take every value without the module, and any
-* value works in #if.
+* dj_sftp_status_code, dj_sftp_open_flag, dj_sftp_extension, dj_sftp_error.
+* Each value is defined and commented here and nowhere else: sftp_common.h's
+* enums take their values from these names. This file includes nothing and
+* defines nothing but these names, each ending in _V, so a program can take
+* every value without the module, and any value works in #if.
 *
 * HOW TO USE
 * ----------
@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_common_codes.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -83,6 +83,34 @@ TABLE OF CONTENTS
     4.  D_SFTP_OPEN_CREATE_V
     5.  D_SFTP_OPEN_TRUNCATE_V
     6.  D_SFTP_OPEN_EXCLUSIVE_V
+4.  dj_sftp_extension
+    -----------------
+    1.  D_SFTP_EXT_POSIX_RENAME_V
+    2.  D_SFTP_EXT_STATVFS_V
+    3.  D_SFTP_EXT_FSTATVFS_V
+    4.  D_SFTP_EXT_HARDLINK_V
+    5.  D_SFTP_EXT_FSYNC_V
+    6.  D_SFTP_EXT_LSETSTAT_V
+    7.  D_SFTP_EXT_LIMITS_V
+    8.  D_SFTP_EXT_EXPAND_PATH_V
+5.  dj_sftp_error
+    -------------
+    1.  D_SFTP_OK_V
+    2.  D_SFTP_ERROR_EOF_V
+    3.  D_SFTP_ERROR_NO_SUCH_FILE_V
+    4.  D_SFTP_ERROR_PERMISSION_DENIED_V
+    5.  D_SFTP_ERROR_FAILURE_V
+    6.  D_SFTP_ERROR_BAD_MESSAGE_V
+    7.  D_SFTP_ERROR_NO_CONNECTION_V
+    8.  D_SFTP_ERROR_CONNECTION_LOST_V
+    9.  D_SFTP_ERROR_UNSUPPORTED_V
+    10. D_SFTP_ERROR_INVALID_ARGUMENT_V
+    11. D_SFTP_ERROR_OUT_OF_MEMORY_V
+    12. D_SFTP_ERROR_PROTOCOL_V
+    13. D_SFTP_ERROR_VERSION_V
+    14. D_SFTP_ERROR_TRANSPORT_V
+    15. D_SFTP_ERROR_STATE_V
+    16. D_SFTP_ERROR_MESSAGE_TOO_LARGE_V
 */
 
 #ifndef DJINTERP_C_NET_SFTP_COMMON_CODES_H
@@ -351,6 +379,138 @@ TABLE OF CONTENTS
 // D_SFTP_OPEN_EXCLUSIVE_V
 //   value: with CREATE: fail if the file exists.
 #define D_SFTP_OPEN_EXCLUSIVE_V  0x20
+
+
+//==============================================================================
+// 4.  dj_sftp_extension
+//==============================================================================
+// dj_sftp_extension's values (sftp_common.h, 2.1.4).
+
+// 4.1
+// D_SFTP_EXT_POSIX_RENAME_V
+//   value: posix-rename@openssh.com.
+#define D_SFTP_EXT_POSIX_RENAME_V  0x0001
+
+// 4.2
+// D_SFTP_EXT_STATVFS_V
+//   value: statvfs@openssh.com.
+#define D_SFTP_EXT_STATVFS_V       0x0002
+
+// 4.3
+// D_SFTP_EXT_FSTATVFS_V
+//   value: fstatvfs@openssh.com.
+#define D_SFTP_EXT_FSTATVFS_V      0x0004
+
+// 4.4
+// D_SFTP_EXT_HARDLINK_V
+//   value: hardlink@openssh.com.
+#define D_SFTP_EXT_HARDLINK_V      0x0008
+
+// 4.5
+// D_SFTP_EXT_FSYNC_V
+//   value: fsync@openssh.com.
+#define D_SFTP_EXT_FSYNC_V         0x0010
+
+// 4.6
+// D_SFTP_EXT_LSETSTAT_V
+//   value: lsetstat@openssh.com.
+#define D_SFTP_EXT_LSETSTAT_V      0x0020
+
+// 4.7
+// D_SFTP_EXT_LIMITS_V
+//   value: limits@openssh.com.
+#define D_SFTP_EXT_LIMITS_V        0x0040
+
+// 4.8
+// D_SFTP_EXT_EXPAND_PATH_V
+//   value: expand-path@openssh.com.
+#define D_SFTP_EXT_EXPAND_PATH_V   0x0080
+
+
+//==============================================================================
+// 5.  dj_sftp_error
+//==============================================================================
+// dj_sftp_error's values (sftp_common.h, 2.2.1).
+
+// 5.1
+// D_SFTP_OK_V
+//   value: success.
+#define D_SFTP_OK_V                       0
+
+// 5.2
+// D_SFTP_ERROR_EOF_V
+//   value: end of file or directory.
+#define D_SFTP_ERROR_EOF_V                1
+
+// 5.3
+// D_SFTP_ERROR_NO_SUCH_FILE_V
+//   value: the path does not exist.
+#define D_SFTP_ERROR_NO_SUCH_FILE_V       2
+
+// 5.4
+// D_SFTP_ERROR_PERMISSION_DENIED_V
+//   value: the server refused access.
+#define D_SFTP_ERROR_PERMISSION_DENIED_V  3
+
+// 5.5
+// D_SFTP_ERROR_FAILURE_V
+//   value: the server's catch-all.
+#define D_SFTP_ERROR_FAILURE_V            4
+
+// 5.6
+// D_SFTP_ERROR_BAD_MESSAGE_V
+//   value: the server misread a request.
+#define D_SFTP_ERROR_BAD_MESSAGE_V        5
+
+// 5.7
+// D_SFTP_ERROR_NO_CONNECTION_V
+//   value: the server has no connection.
+#define D_SFTP_ERROR_NO_CONNECTION_V      6
+
+// 5.8
+// D_SFTP_ERROR_CONNECTION_LOST_V
+//   value: the connection ended.
+#define D_SFTP_ERROR_CONNECTION_LOST_V    7
+
+// 5.9
+// D_SFTP_ERROR_UNSUPPORTED_V
+//   value: the server or client cannot.
+#define D_SFTP_ERROR_UNSUPPORTED_V        8
+
+// 5.10
+// D_SFTP_ERROR_INVALID_ARGUMENT_V
+//   value: an argument is unusable.
+#define D_SFTP_ERROR_INVALID_ARGUMENT_V   0x100
+
+// 5.11
+// D_SFTP_ERROR_OUT_OF_MEMORY_V
+//   value: an allocation failed.
+#define D_SFTP_ERROR_OUT_OF_MEMORY_V      0x101
+
+// 5.12
+// D_SFTP_ERROR_PROTOCOL_V
+//   value: a malformed or stray packet.
+#define D_SFTP_ERROR_PROTOCOL_V           0x102
+
+// 5.13
+// D_SFTP_ERROR_VERSION_V
+//   value: the server is older than 3.
+#define D_SFTP_ERROR_VERSION_V            0x103
+
+// 5.14
+// D_SFTP_ERROR_TRANSPORT_V
+//   value: the stream failed.
+#define D_SFTP_ERROR_TRANSPORT_V          0x104
+
+// 5.15
+// D_SFTP_ERROR_STATE_V
+//   value: not open, or already open.
+#define D_SFTP_ERROR_STATE_V              0x105
+
+// 5.16
+// D_SFTP_ERROR_MESSAGE_TOO_LARGE_V
+//   value: beyond a packet or buffer.
+#define D_SFTP_ERROR_MESSAGE_TOO_LARGE_V  0x106
 
 
 #endif  // DJINTERP_C_NET_SFTP_COMMON_CODES_H

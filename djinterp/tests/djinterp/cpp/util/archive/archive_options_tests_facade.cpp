@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests_facade.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_options_tests.hpp"  // corresponding header
@@ -53,13 +53,13 @@ tests_facade_honours_store_only()
     using namespace ::djinterp::formats;
 
     bool             _ok = true;
-    const entry_list items = sample_entries();
+    const DEntryList items = sample_entries();
 
     // store_only raised: every member stored
     {
         const DArchiveOptions opt = ::djinterp::test::store_only_options();
 
-        byte_blob blob;
+        DByteBlob blob;
         D_AO_CHECK_STATUS(try_archive<zip>(items,
                                            blob,
                                            opt),
@@ -73,7 +73,7 @@ tests_facade_honours_store_only()
             D_AO_CHECK(methods[i] == 0u);
         }
 
-        entry_list out;
+        DEntryList out;
         D_AO_CHECK_STATUS(try_extract<zip>(blob,
                                            out),
                           status_ok);
@@ -86,7 +86,7 @@ tests_facade_honours_store_only()
     {
         const DArchiveOptions opt;   // pristine
 
-        byte_blob blob;
+        DByteBlob blob;
         D_AO_CHECK_STATUS(try_archive<zip>(items,
                                            blob,
                                            opt),
@@ -104,8 +104,8 @@ tests_facade_honours_store_only()
         const DArchiveOptions plain;
         const DArchiveOptions stored = ::djinterp::test::store_only_options();
 
-        byte_blob a;
-        byte_blob b;
+        DByteBlob a;
+        DByteBlob b;
         D_AO_CHECK_STATUS(try_archive<tar>(items,
                                            a,
                                            plain),
@@ -143,19 +143,19 @@ tests_facade_honours_level()
     bool _ok = true;
 
     // a payload with real structure, so effort actually changes the outcome
-    byte_blob payload;
+    DByteBlob payload;
     for (std::size_t i = 0; i < 4000; ++i)
     {
         payload += (char)('a' + (int)(i % 7));
     }
 
-    entry_list items;
+    DEntryList items;
     items.push_back(::djinterp::test::make_file_entry("p.txt",
                                                       payload));
 
-    byte_blob at0;
-    byte_blob at1;
-    byte_blob at9;
+    DByteBlob at0;
+    DByteBlob at1;
+    DByteBlob at9;
 
     D_AO_CHECK_STATUS(try_archive<zip>(items,
                                        at0,
@@ -178,7 +178,7 @@ tests_facade_honours_level()
 
     // every level still produces a readable archive
     {
-        entry_list out;
+        DEntryList out;
         D_AO_CHECK_STATUS(try_extract<zip>(at0,
                                            out),
                           status_ok);
@@ -186,7 +186,7 @@ tests_facade_honours_level()
                                                      out));
     }
     {
-        entry_list out;
+        DEntryList out;
         D_AO_CHECK_STATUS(try_extract<zip>(at9,
                                            out),
                           status_ok);
@@ -217,9 +217,9 @@ tests_facade_honours_codec_block()
     using namespace ::djinterp::formats;
 
     bool             _ok = true;
-    const entry_list items = sample_entries();
+    const DEntryList items = sample_entries();
 
-    byte_blob baseline;
+    DByteBlob baseline;
     D_AO_CHECK_STATUS(try_archive<zip>(items,
                                        baseline,
                                        DArchiveOptions()),
@@ -227,7 +227,7 @@ tests_facade_honours_codec_block()
 
     if (codec_is_available<codecs::deflate>())
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AO_CHECK_STATUS(try_archive<zip>(
                               items,
                               blob,
@@ -241,8 +241,8 @@ tests_facade_honours_codec_block()
         DArchiveOptions both = ::djinterp::test::level_options(0);
         both.codec.level = 9;
 
-        byte_blob a;
-        byte_blob b;
+        DByteBlob a;
+        DByteBlob b;
         D_AO_CHECK_STATUS(try_archive<zip>(items,
                                            a,
                                            both),
@@ -261,7 +261,7 @@ tests_facade_honours_codec_block()
         opt.codec.zstd.window_log = 27;
         opt.codec.brotli.quality  = 11;
 
-        byte_blob blob;
+        DByteBlob blob;
         D_AO_CHECK_STATUS(try_archive<zip>(items,
                                            blob,
                                            opt),
@@ -282,7 +282,7 @@ namespace
     // makes.
     bool
     ao_unhonoured_requests(
-        const entry_list& _items
+        const DEntryList& _items
     )
     {
         using namespace ::djinterp::formats;
@@ -290,11 +290,11 @@ namespace
         bool _ok = true;
 
         {
-            const zip_method methods[] = { zip_method_bzip2, zip_method_lzma,
+            const DZipMethod methods[] = { zip_method_bzip2, zip_method_lzma,
                                            zip_method_zstd,  zip_method_xz };
 
             {
-                byte_blob blob;
+                DByteBlob blob;
                 D_AO_CHECK_STATUS(
                     try_archive<zip>(
                         _items,
@@ -310,7 +310,7 @@ namespace
                 const DArchiveOptions opt =
                     ::djinterp::test::zip_method_options(methods[i]);
 
-                byte_blob blob;
+                DByteBlob blob;
                 const DPackStatus s = try_archive<zip>(_items,
                                                        blob,
                                                        opt);
@@ -321,7 +321,7 @@ namespace
 
                 if (s == status_ok)
                 {
-                    entry_list out;
+                    DEntryList out;
                     D_AO_CHECK_STATUS(try_extract<zip>(blob,
                                                        out),
                                       status_ok);
@@ -335,7 +335,7 @@ namespace
                 ::djinterp::test::zip_encrypted_options(zip_encryption_aes_256,
                                                         "hunter2");
 
-            byte_blob  blob;
+            DByteBlob  blob;
             const DPackStatus s = try_archive<zip>(_items,
                                                    blob,
                                                    opt);
@@ -373,7 +373,7 @@ tests_facade_container_knobs_do_not_corrupt()
     using namespace ::djinterp::formats;
 
     bool             _ok = true;
-    const entry_list items = sample_entries();
+    const DEntryList items = sample_entries();
 
     // zip container knobs
     {
@@ -384,14 +384,14 @@ tests_facade_container_knobs_do_not_corrupt()
         opt.preserve_permissions = 0;
         opt.preserve_mtime       = 0;
 
-        byte_blob blob;
+        DByteBlob blob;
         D_AO_CHECK_STATUS(try_archive<zip>(items,
                                            blob,
                                            opt),
                           status_ok);
         D_AO_CHECK(::djinterp::test::looks_like_zip(blob));
 
-        entry_list out;
+        DEntryList out;
         D_AO_CHECK_STATUS(try_extract<zip>(blob,
                                            out),
                           status_ok);
@@ -405,14 +405,14 @@ tests_facade_container_knobs_do_not_corrupt()
         opt.tar.format        = tar_format_pax;
         opt.tar.numeric_owner = 1;
 
-        byte_blob blob;
+        DByteBlob blob;
         D_AO_CHECK_STATUS(try_archive<tar>(items,
                                            blob,
                                            opt),
                           status_ok);
         D_AO_CHECK(::djinterp::test::tar_has_ustar_magic(blob));
 
-        entry_list out;
+        DEntryList out;
         D_AO_CHECK_STATUS(try_extract<tar>(blob,
                                            out),
                           status_ok);
@@ -429,19 +429,19 @@ tests_facade_container_knobs_do_not_corrupt()
         opt.gz.original_name = "carried.txt";
         opt.gz.store_mtime   = 0;
 
-        entry_list one;
+        DEntryList one;
         one.push_back(::djinterp::test::make_file_entry("carried.txt",
-                                                        byte_blob(400,
+                                                        DByteBlob(400,
                                                                   'g')));
 
-        byte_blob blob;
+        DByteBlob blob;
         D_AO_CHECK_STATUS(try_archive<gz>(one,
                                           blob,
                                           opt),
                           status_ok);
         D_AO_CHECK(::djinterp::test::looks_like_gzip(blob));
 
-        entry_list out;
+        DEntryList out;
         D_AO_CHECK_STATUS(try_extract<gz>(blob,
                                           out),
                           status_ok);
@@ -477,7 +477,7 @@ tests_facade_does_not_mutate_options()
     using namespace ::djinterp::formats;
 
     bool             _ok = true;
-    const entry_list items = sample_entries();
+    const DEntryList items = sample_entries();
 
     DArchiveOptions opt;
     opt.level                = 6;
@@ -492,7 +492,7 @@ tests_facade_does_not_mutate_options()
     const DArchiveOptions before(opt);
 
     // after a successful create
-    byte_blob blob;
+    DByteBlob blob;
     D_AO_CHECK_STATUS(try_archive<zip>(items,
                                        blob,
                                        opt),
@@ -502,7 +502,7 @@ tests_facade_does_not_mutate_options()
 
     // after an extract
     {
-        entry_list out;
+        DEntryList out;
         D_AO_CHECK_STATUS(try_extract<zip>(blob,
                                            out),
                           status_ok);
@@ -512,7 +512,7 @@ tests_facade_does_not_mutate_options()
 
     // after a failed create (gz rejects a multi-entry list)
     {
-        byte_blob rejected;
+        DByteBlob rejected;
         D_AO_CHECK_STATUS(try_archive<gz>(items,
                                           rejected,
                                           opt),
@@ -523,7 +523,7 @@ tests_facade_does_not_mutate_options()
 
     // no hidden state between calls: same options in, same bytes out
     {
-        byte_blob again;
+        DByteBlob again;
         D_AO_CHECK_STATUS(try_archive<zip>(items,
                                            again,
                                            opt),

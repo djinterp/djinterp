@@ -12,13 +12,13 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_layout.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
-#include <type_traits>  // std::is_same
+#include <type_traits>                                    // std::is_same
 #include <djinterp/cpp/container/table/table_layout.hpp>  // table_layout.hpp
 
 
@@ -31,12 +31,9 @@ NS_TESTING
 namespace
 {
 
-// std
-// djinterp
-
-using single = DRegion<0, 0, 1, 1>;          // a singleton cell
-using wide   = DRegion<0, 1, 1, 3>;          // "coordinate" spanning x,y,z (1x3)
-using block  = DRegion<2, 0, 2, 2>;          // a 2x2 block
+using single = DRegion<0, 0, 1, 1>;  // a singleton cell
+using wide   = DRegion<0, 1, 1, 3>;  // "coordinate" spanning x,y,z (1x3)
+using block  = DRegion<2, 0, 2, 2>;  // a 2x2 block
 
 // anchor = min_lex R_C
 
@@ -56,24 +53,27 @@ using overlapping = DTableLayout<DRegion<0,0,2,2>, DRegion<1,1,2,2>>;
 using touching = DTableLayout<DRegion<0,0,1,2>, DRegion<0,2,1,2>>;
 
 // split a 1x3 into three 1x1s
-using good_split = DSplit<wide, DRegion<0,1,1,1>, DRegion<0,2,1,1>, DRegion<0,3,1,1>>;
+using good_split = DSplit<wide,
+                          DRegion<0,1,1,1>,
+                          DRegion<0,2,1,1>,
+                          DRegion<0,3,1,1>>;
 // a piece missing -> area short
 using short_split = DSplit<wide, DRegion<0,1,1,1>, DRegion<0,2,1,1>>;
 // overlapping pieces -> not a partition
 using overlap_split = DSplit<block, DRegion<2,0,2,1>, DRegion<2,0,2,2>>;
 // a piece outside the parent
-using outside_split = DSplit<wide, DRegion<0,1,1,1>, DRegion<0,2,1,1>, DRegion<5,5,1,1>>;
+using outside_split = DSplit<wide,
+                             DRegion<0,1,1,1>,
+                             DRegion<0,2,1,1>,
+                             DRegion<5,5,1,1>>;
 // 2x2 block split into two 1x2 halves
 using half_split = DSplit<block, DRegion<2,0,1,2>, DRegion<3,0,1,2>>;
 
 // constexpr DRegionValue works at compile time too
-constexpr
-DRegionValue rv(
-    0,
-    1,
-    1,
-    3
-);
+constexpr DRegionValue rv(0,
+                          1,
+                          1,
+                          3);
 
 }  // namespace
 
@@ -83,7 +83,8 @@ tests_table_layout_region_basics
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_layout_region_basics()
+bool
+tests_table_layout_region_basics()
 {
     D_TBL_CHECK(single::extent == 1);  // singleton extent
     D_TBL_CHECK(!single::is_merge);  // singleton is not a merge
@@ -92,9 +93,11 @@ bool tests_table_layout_region_basics()
     D_TBL_CHECK(wide::merged_along_cols);  // wide merged along cols
     D_TBL_CHECK(!wide::merged_along_rows);  // wide not merged along rows
     D_TBL_CHECK(block::extent == 4);  // block extent 4
-    D_TBL_CHECK(wide::anchor_row == 0 && wide::anchor_col == 1);  // wide anchor
+    D_TBL_CHECK( (wide::anchor_row == 0) &&
+                 (wide::anchor_col == 1) );  // wide anchor
     // block anchor
-    D_TBL_CHECK(block::anchor_row == 2 && block::anchor_col == 0);
+    D_TBL_CHECK( (block::anchor_row == 2) &&
+                 (block::anchor_col == 0) );
 
     return true;
 }
@@ -105,7 +108,8 @@ tests_table_layout_relations
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_layout_relations()
+bool
+tests_table_layout_relations()
 {
     D_TBL_CHECK(region_contains<wide, 0, 1>::value);  // wide contains (0,1)
     D_TBL_CHECK(region_contains<wide, 0, 3>::value);  // wide contains (0,3)
@@ -128,7 +132,8 @@ tests_table_layout_grouped_header
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_layout_grouped_header()
+bool
+tests_table_layout_grouped_header()
 {
     D_TBL_CHECK(coord_layout::merge_count == 1);  // one merge
     D_TBL_CHECK(coord_layout::has_merges);  // has merges
@@ -164,7 +169,8 @@ tests_table_layout_validity
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_layout_validity()
+bool
+tests_table_layout_validity()
 {
     D_TBL_CHECK(layout_valid<coord_layout, 2, 4>::value);  // valid in 2x4
     // out of bounds in 2x3
@@ -186,7 +192,8 @@ tests_table_layout_split
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_layout_split()
+bool
+tests_table_layout_split()
 {
     D_TBL_CHECK(good_split::piece_count == 3);  // 3 pieces
     D_TBL_CHECK(split_valid<good_split>::value);  // exact tiling valid
@@ -206,7 +213,8 @@ tests_table_layout_detection
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_layout_detection()
+bool
+tests_table_layout_detection()
 {
     D_TBL_CHECK(is_region<wide>::value);  // is_region
     D_TBL_CHECK(!is_region<int>::value);  // not region
@@ -217,8 +225,10 @@ bool tests_table_layout_detection()
     D_TBL_CHECK(!is_split<wide>::value);  // region is not split
     D_TBL_CHECK(rv.extent() == 3);  // rv extent
     D_TBL_CHECK(rv.is_merge());  // rv is merge
-    D_TBL_CHECK(rv.contains(0, 3));  // rv contains
-    D_TBL_CHECK(!rv.contains(0, 4));  // rv excludes
+    D_TBL_CHECK(rv.contains(0,
+                            3));  // rv contains
+    D_TBL_CHECK(!rv.contains(0,
+                             4));  // rv excludes
     D_TBL_CHECK(rv.anchor_col() == 1);  // rv anchor
 
     return true;
@@ -230,46 +240,76 @@ tests_table_layout_runtime
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_layout_runtime()
+bool
+tests_table_layout_runtime()
 {
     // -----------------------------------------------------------------------
-    // VII. runtime layout: same vocabulary, value level
+    // 7.  runtime layout: same vocabulary, value level
     // -----------------------------------------------------------------------
     DRuntimeLayout L;
     D_TBL_CHECK(L.wears_no_merges());
     // singleton
-    D_TBL_CHECK(L.owner_of(3, 4).m_row0 == 3 && L.owner_of(3, 4).m_col0 == 4);
-    D_TBL_CHECK(L.valid(10, 10));
+    D_TBL_CHECK( (L.owner_of(3,
+                             4).m_row0 == 3) &&
+                 (L.owner_of(3,
+                             4).m_col0 == 4) );
+    D_TBL_CHECK(L.valid(10,
+                        10));
 
     // the same "coordinate over x,y,z" merge, built as the parser would
-    L.add_merge(0, 1, 1, 3);
+    L.add_merge(0,
+                1,
+                1,
+                3);
     D_TBL_CHECK(L.has_merges());
     D_TBL_CHECK(L.merge_count() == 1);
 
     // covered positions defer to the anchor (0,1)
-    D_TBL_CHECK(L.owner_of(0, 2).anchor_col() == 1);
-    D_TBL_CHECK(L.owner_of(0, 3).anchor_col() == 1);
-    D_TBL_CHECK(L.owner_of(0, 2).extent() == 3);
+    D_TBL_CHECK(L.owner_of(0,
+                           2).anchor_col() == 1);
+    D_TBL_CHECK(L.owner_of(0,
+                           3).anchor_col() == 1);
+    D_TBL_CHECK(L.owner_of(0,
+                           2).extent() == 3);
     // uncovered position -> singleton at itself
-    D_TBL_CHECK(L.owner_of(0, 0).anchor_col() == 0);
-    D_TBL_CHECK(!L.owner_of(0, 0).is_merge());
-    D_TBL_CHECK(L.owner_of(1, 2).anchor_row() == 1);
+    D_TBL_CHECK(L.owner_of(0,
+                           0).anchor_col() == 0);
+    D_TBL_CHECK(!L.owner_of(0,
+                            0).is_merge());
+    D_TBL_CHECK(L.owner_of(1,
+                           2).anchor_row() == 1);
 
     // bounds
-    D_TBL_CHECK(L.valid(2, 4));
-    D_TBL_CHECK(!L.valid(2, 3));   // the merge runs past width 3
+    D_TBL_CHECK(L.valid(2,
+                        4));
+    D_TBL_CHECK(!L.valid(2,
+                         3));  // the merge runs past width 3
 
     // overlap rejection
     DRuntimeLayout M;
-    M.add_merge(0, 0, 2, 2);
-    M.add_merge(1, 1, 2, 2);
-    D_TBL_CHECK(!M.valid(4, 4));
+    M.add_merge(0,
+                0,
+                2,
+                2);
+    M.add_merge(1,
+                1,
+                2,
+                2);
+    D_TBL_CHECK(!M.valid(4,
+                         4));
 
     // adjacent merges are fine
     DRuntimeLayout N;
-    N.add_merge(0, 0, 1, 2);
-    N.add_merge(0, 2, 1, 2);
-    D_TBL_CHECK(N.valid(1, 4));
+    N.add_merge(0,
+                0,
+                1,
+                2);
+    N.add_merge(0,
+                2,
+                1,
+                2);
+    D_TBL_CHECK(N.valid(1,
+                        4));
 
     return true;
 }

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_stress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -250,11 +250,11 @@ NS_INTERNAL
         DStressCReport() = default;
 
         DStressCReport(
-            const DStressCReport&
+            const DStressCReport& _other
         ) = delete;
 
         DStressCReport& operator=(
-            const DStressCReport&
+            const DStressCReport& _other
         ) = delete;
 
         /**
@@ -473,16 +473,16 @@ public:
     {}
 
     DStressRunner(
-        const DStressRunner&
+        const DStressRunner& _other
     ) = delete;
     DStressRunner& operator=(
-        const DStressRunner&
+        const DStressRunner& _other
     ) = delete;
     DStressRunner(
-        DStressRunner&&
+        DStressRunner&& _other
     ) = default;
     DStressRunner& operator=(
-        DStressRunner&&
+        DStressRunner&& _other
     ) = default;
 
     /**
@@ -671,16 +671,16 @@ public:
     {}
 
     DTimedStress(
-        const DTimedStress&
+        const DTimedStress& _other
     ) = delete;
     DTimedStress& operator=(
-        const DTimedStress&
+        const DTimedStress& _other
     ) = delete;
     DTimedStress(
-        DTimedStress&&
+        DTimedStress&& _other
     ) = default;
     DTimedStress& operator=(
-        DTimedStress&&
+        DTimedStress&& _other
     ) = default;
 
     /**
@@ -903,10 +903,10 @@ public:
     {}
 
     DChaosRunner(
-        const DChaosRunner&
+        const DChaosRunner& _other
     ) = delete;
     DChaosRunner& operator=(
-        const DChaosRunner&
+        const DChaosRunner& _other
     ) = delete;
 
     /**

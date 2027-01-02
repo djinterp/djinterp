@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/circular_array_tests_bulk.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./circular_array_tests.h"  // d_tests_circular_array_clear
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // dj_circular_array
 
 
 //==============================================================================
@@ -132,12 +135,12 @@ d_tests_circular_array_fill(
         }
 
         // test 1: fill replaces all elements and fills to capacity
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "fill_success",
-                                   d_container_ok(d_circular_array_fill(
-                                                      arr,
-                                                      &fill_value)),
-                                   "Fill should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "fill_success",
+                             d_container_ok(d_circular_array_fill(arr,
+                                                                  &fill_value)),
+                             "Fill should succeed");
 
         (void)d_circular_array_get(arr,
                                    0,
@@ -173,24 +176,24 @@ d_tests_circular_array_fill(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "fill_empty",
-                                   d_container_ok(d_circular_array_fill(
-                                                      arr,
-                                                      &fill_value)),
-                                   "Fill on empty should succeed (no-op)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "fill_empty",
+                             d_container_ok(d_circular_array_fill(arr,
+                                                                  &fill_value)),
+                             "Fill on empty should succeed (no-op)");
 
         d_circular_array_free(arr);
     }
 
     // test 3: fill NULL array
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "fill_null",
-                               d_container_code(d_circular_array_fill(
-                                                    NULL,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "Fill on NULL should fail");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "fill_null",
+                         d_container_code(d_circular_array_fill(NULL,
+                                                                &fill_value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "Fill on NULL should fail");
 
     return result;
 }
@@ -232,12 +235,12 @@ d_tests_circular_array_rotate_left(
         }
 
         // test 1: rotate left by 1
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "rotate_left_1",
-                                   d_container_ok(d_circular_array_rotate_left(
-                                                      arr,
-                                                      1)),
-                                   "Rotate left by 1 should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "rotate_left_1",
+                             d_container_ok(d_circular_array_rotate_left(arr,
+                                                                         1)),
+                             "Rotate left by 1 should succeed");
 
         // after rotate left by 1: 20, 30, 40, 50, 10
         (void)d_circular_array_get(arr,
@@ -259,12 +262,12 @@ d_tests_circular_array_rotate_left(
                                    "Last element should be 10");
 
         // test 2: rotate left by 0
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "rotate_left_0",
-                                   d_container_ok(d_circular_array_rotate_left(
-                                                      arr,
-                                                      0)),
-                                   "Rotate left by 0 should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "rotate_left_0",
+                             d_container_ok(d_circular_array_rotate_left(arr,
+                                                                         0)),
+                             "Rotate left by 0 should succeed");
 
         d_circular_array_free(arr);
     }
@@ -276,12 +279,12 @@ d_tests_circular_array_rotate_left(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "rotate_left_empty",
-                      d_container_ok(d_circular_array_rotate_left(arr,
-                                                                  1)),
-                      "Rotate left on empty should succeed (no-op)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "rotate_left_empty",
+                             d_container_ok(d_circular_array_rotate_left(arr,
+                                                                         1)),
+                             "Rotate left on empty should succeed (no-op)");
 
         d_circular_array_free(arr);
     }
@@ -289,10 +292,9 @@ d_tests_circular_array_rotate_left(
     // test 4: NULL array
     result &= D_TEST_CHECK_MSG(_suite,
                                "rotate_left_null",
-                               d_container_code(
-                                   d_circular_array_rotate_left(
-                                       NULL,
-                                       1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_circular_array_rotate_left(
+                                   NULL,
+                                   1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "Rotate left on NULL should fail");
 
     return result;
@@ -334,12 +336,12 @@ d_tests_circular_array_rotate_right(
         }
 
         // test 1: rotate right by 1
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "rotate_right_1",
-                                   d_container_ok(d_circular_array_rotate_right(
-                                                      arr,
-                                                      1)),
-                                   "Rotate right by 1 should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "rotate_right_1",
+                             d_container_ok(d_circular_array_rotate_right(arr,
+                                                                          1)),
+                             "Rotate right by 1 should succeed");
 
         // after rotate right by 1: 50, 10, 20, 30, 40
         (void)d_circular_array_get(arr,
@@ -366,10 +368,9 @@ d_tests_circular_array_rotate_right(
     // test 2: NULL array
     result &= D_TEST_CHECK_MSG(_suite,
                                "rotate_right_null",
-                               d_container_code(
-                                   d_circular_array_rotate_right(
-                                       NULL,
-                                       1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_circular_array_rotate_right(
+                                   NULL,
+                                   1)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "Rotate right on NULL should fail");
 
     return result;
@@ -412,11 +413,11 @@ d_tests_circular_array_reverse(
         }
 
         // test 1: reverse
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "reverse_success",
-                                   d_container_ok(d_circular_array_reverse(
-                                                      arr)),
-                                   "Reverse should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "reverse_success",
+                             d_container_ok(d_circular_array_reverse(arr)),
+                             "Reverse should succeed");
 
         // after reverse: 50, 40, 30, 20, 10
         (void)d_circular_array_get(arr,
@@ -450,11 +451,11 @@ d_tests_circular_array_reverse(
         d_circular_array_push(arr,
                               &values[0]);
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "reverse_single",
-                                   d_container_ok(d_circular_array_reverse(
-                                                      arr)),
-                                   "Reverse on single element should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "reverse_single",
+                             d_container_ok(d_circular_array_reverse(arr)),
+                             "Reverse on single element should succeed");
 
         (void)d_circular_array_get(arr,
                                    0,
@@ -475,22 +476,22 @@ d_tests_circular_array_reverse(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "reverse_empty",
-                                   d_container_ok(d_circular_array_reverse(
-                                                      arr)),
-                                   "Reverse on empty should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "reverse_empty",
+                             d_container_ok(d_circular_array_reverse(arr)),
+                             "Reverse on empty should succeed");
 
         d_circular_array_free(arr);
     }
 
     // test 4: NULL array
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "reverse_null",
-                               d_container_code(d_circular_array_reverse(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "Reverse on NULL should fail");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "reverse_null",
+                         d_container_code(d_circular_array_reverse(NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "Reverse on NULL should fail");
 
     return result;
 }
@@ -575,14 +576,14 @@ d_tests_circular_array_swap(
                                    "Swap same index should succeed");
 
         // test 4: swap out of bounds
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "swap_out_of_bounds",
-                                   d_container_code(d_circular_array_swap(
-                                                        arr,
-                                                        0,
-                                                        10)) ==
-                                   D_CONTAINER_STATUS_INDEX_RANGE,
-                                   "Swap out of bounds should fail");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "swap_out_of_bounds",
+                             d_container_code(d_circular_array_swap(arr,
+                                                                    0,
+                                                                    10)) ==
+                             D_CONTAINER_STATUS_INDEX_RANGE,
+                             "Swap out of bounds should fail");
 
         d_circular_array_free(arr);
     }

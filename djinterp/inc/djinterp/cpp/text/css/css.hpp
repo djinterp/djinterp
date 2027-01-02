@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/text/css/css.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -132,6 +132,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"          // framework root
 #include "../../util/color/color.hpp"  // native color models + color_cast
 #include "../font.hpp"                 // native font (font-* properties)
+#include "./css_codes.hpp"             // its enums' values
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -158,14 +159,14 @@ using DCssSize    = std::size_t;
 // level when serialising CSS source.
 #ifndef D_CSS_DEFAULT_INDENT
     #define D_CSS_DEFAULT_INDENT        "  "
-#endif
+#endif  // D_CSS_DEFAULT_INDENT
 
 // D_CSS_DEFAULT_NEWLINE
 //   constant: default line terminator emitted between rules
 // and declarations.
 #ifndef D_CSS_DEFAULT_NEWLINE
     #define D_CSS_DEFAULT_NEWLINE       "\n"
-#endif
+#endif  // D_CSS_DEFAULT_NEWLINE
 
 
 //==============================================================================
@@ -414,25 +415,25 @@ enum class DCssPropertyValueKind : re_std::uint8_t
 //==============================================================================
 
 // DCssRuleCategory
-//   enum: bitmask describing the categorical properties of a
-// rule kind. Backed by `unsigned`.
+//   enum: bitmask describing the categorical properties of a rule kind. Backed
+// by `unsigned`. Values: css_codes.hpp, 1.
 enum DCssRuleCategory : unsigned
 {
-    crc_none           = 0u,
-    crc_root           = 1u <<  0,  // top-level container
-    crc_style          = 1u <<  1,  // selector + declarations
-    crc_at             = 1u <<  2,  // at-rule
-    crc_conditional    = 1u <<  3,  // @media, @supports, @container, ...
-    crc_grouping       = 1u <<  4,  // contains nested rules
-    crc_descriptor     = 1u <<  5,  // declarations describe an entity
-    crc_keyframes      = 1u <<  6,  // @keyframes / single keyframe
-    crc_layer          = 1u <<  7,  // @layer (cascade layer)
-    crc_namespace      = 1u <<  8,  // @namespace
-    crc_import         = 1u <<  9,  // @import
-    crc_charset        = 1u << 10,  // @charset (must be first)
-    crc_comment        = 1u << 11,
-    crc_declaration    = 1u << 12,  // bare declaration block
-    crc_nestable       = 1u << 13   // may host nested rules (CSS Nesting)
+    crc_none        = D_CSS_RULE_CATEGORY_CRC_NONE_V,
+    crc_root        = D_CSS_RULE_CATEGORY_CRC_ROOT_V,
+    crc_style       = D_CSS_RULE_CATEGORY_CRC_STYLE_V,
+    crc_at          = D_CSS_RULE_CATEGORY_CRC_AT_V,
+    crc_conditional = D_CSS_RULE_CATEGORY_CRC_CONDITIONAL_V,
+    crc_grouping    = D_CSS_RULE_CATEGORY_CRC_GROUPING_V,
+    crc_descriptor  = D_CSS_RULE_CATEGORY_CRC_DESCRIPTOR_V,
+    crc_keyframes   = D_CSS_RULE_CATEGORY_CRC_KEYFRAMES_V,
+    crc_layer       = D_CSS_RULE_CATEGORY_CRC_LAYER_V,
+    crc_namespace   = D_CSS_RULE_CATEGORY_CRC_NAMESPACE_V,
+    crc_import      = D_CSS_RULE_CATEGORY_CRC_IMPORT_V,
+    crc_charset     = D_CSS_RULE_CATEGORY_CRC_CHARSET_V,
+    crc_comment     = D_CSS_RULE_CATEGORY_CRC_COMMENT_V,
+    crc_declaration = D_CSS_RULE_CATEGORY_CRC_DECLARATION_V,
+    crc_nestable    = D_CSS_RULE_CATEGORY_CRC_NESTABLE_V
 };
 
 /**

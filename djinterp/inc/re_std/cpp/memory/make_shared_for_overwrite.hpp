@@ -1,23 +1,13 @@
 /*******************************************************************************
 * djinterp [re_std]                                make_shared_for_overwrite.hpp
 *
-* default-init variant of make_shared:
-*   make_shared_for_overwrite<T>()      non-array, default-init
-*   make_shared_for_overwrite<T[]>(_n)  unbounded array, default-init
-*
-* default-init means `::new (p) T;` (no parens). For trivial types
-* this leaves storage in an indeterminate state — the caller is
-* expected to overwrite every byte before reading. For class types
-* with a user-provided default ctor, default-init runs that ctor
-* (same as value-init).
-*
-* this is the make_shared analogue of make_unique_for_overwrite.
-* added in std C++20; re_std back-ports unconditionally to C++11+.
+* make_shared_for_overwrite:
+*   make_shared without values where a type has no constructor, for what is to
+* be written anyway. std has it from C++20.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::cb_t, part of re_std's <memory>; it needs
-* C++11 or later.
+*   make_shared_for_overwrite<char[]>(4096).
 *
 * OPTIONS
 * -------
@@ -32,8 +22,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/make_shared_for_overwrite.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.03
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_MAKE_SHARED_FOR_OVERWRITE_HPP
@@ -44,173 +34,85 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <cstddef>  // size_t
-    #include <new>      // placement new
-
-    #include "./shared_ptr.hpp"                         // shared_ptr, cb_t
-    #include "./sp_control_block.hpp"                   // sp_cb_inplace,
-                                                        // sp_for_overwrite_t,
-                                                        // sp_cb_inplace_array
-    #include "./make_shared.hpp"                        // for array_extent
-    #include "../type_traits/enable_if.hpp"             // enable_if
-    #include "../type_traits/is_array.hpp"              // is_array
-    #include "../type_traits/is_bounded_array.hpp"      // is_bounded_array
-    #include "../type_traits/is_unbounded_array.hpp"    // is_unbounded_array
-    #include "../type_traits/remove_extent.hpp"         // remove_extent
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../type_traits/type_traits.hpp"  // enable_if, is_convertible
+#include "./shared_ptr.hpp"                // shared_ptr
+#include "./sp_array.hpp"                  // sp_array
+#include "./sp_control_block.hpp"          // the blocks that count
 
 
 namespace re_std
 {
 
 /**
- * @brief Makes a shared_ptr<T> owning a default-initialized T: a scalar is left
- *        uninitialized.
+ * @brief Makes an object without a value where its type has no constructor, and
+ *        its first owner.
  *
- * @return the shared_ptr.
+ * @return the owner.
  */
-template<typename T>
-typename enable_if
-<
-    !is_array<T>::value,
-    shared_ptr<T>
->::type
+template<typename Type>
+typename enable_if<!is_array<Type>::value, shared_ptr<Type> >::type
 make_shared_for_overwrite()
 {
-    typedef internal::sp_cb_inplace<T> cb_t;
-    cb_t* cb = new cb_t(internal::sp_for_overwrite_t());
+    typedef internal::sp_cb_objects<Type,
+                                    internal::sp_by_new,
+                                    internal::sp_by_new> block;
 
-    return shared_ptr<T>::_sp_internal_from_cb(cb->get(),
-                                               cb);
+    internal::sp_control_block_base* control = nullptr;
+    typename remove_cv<Type>::type* const object =
+        block::make_all(control,
+                        internal::sp_by_new(),
+                        1u,
+                        internal::sp_each_unmade());
+
+    return internal::sp_access::made<Type>(object, control);
 }
 
 /**
- * @brief Makes a shared_ptr<T[]> owning _n default-initialized elements.
+ * @brief Makes an array of so many elements without values where their type has
+ *        no constructor, and its first owner.
  *
- * @param[in] _n  how many elements.
- * @return the shared_ptr.
+ * @param[in] _count  how many elements.
+ * @return the owner.
  */
-template<typename T>
-typename enable_if
-<
-    is_unbounded_array<T>::value,
-    shared_ptr<T>
->::type
+template<typename Type>
+typename enable_if<is_unbounded_array<Type>::value, shared_ptr<Type> >::type
 make_shared_for_overwrite(
-    std::size_t _n
+    std::size_t _count
 )
 {
-    typedef typename remove_extent<T>::type             element_type;
-    typedef internal::sp_cb_inplace_array<element_type> cb_t;
+    typedef internal::sp_array<Type,
+                               internal::sp_by_new,
+                               internal::sp_by_new> array;
 
-    void* const mem = cb_t::take(_n);
-
-    cb_t*         cb  = 0;
-    element_type* arr = 0;
-    std::size_t   i   = 0;
-
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb = ::new (mem) cb_t(_n);
-            arr = cb->data();
-            for (; i < _n; ++i)
-            {
-                // default-init: no parens.
-                ::new (static_cast<void*>(arr + i)) element_type;
-            }
-        }
-        catch (...)
-        {
-            while (i > 0)
-            {
-                --i;
-                arr[i].~element_type();
-            }
-            if (cb)
-            {
-                cb->~cb_t();
-            }
-
-            cb_t::give(mem);
-            throw;
-        }
-    #else
-        cb = ::new (mem) cb_t(_n);
-        arr = cb->data();
-        for (; i < _n; ++i)
-        {
-            ::new (static_cast<void*>(arr + i)) element_type;
-        }
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(arr,
-                                               cb);
+    return array::make(internal::sp_by_new(),
+                       _count,
+                       internal::sp_each_unmade());
 }
 
 /**
- * @brief Makes a shared_ptr<T[N]> owning N default-initialized elements.
+ * @brief Makes an array whose length its type says without values where their
+ *        type has no constructor, and its first owner.
  *
- * @return the shared_ptr.
+ * @return the owner.
  */
-template<typename T>
-typename enable_if
-<
-    is_bounded_array<T>::value,
-    shared_ptr<T>
->::type
+template<typename Type>
+typename enable_if<is_bounded_array<Type>::value, shared_ptr<Type> >::type
 make_shared_for_overwrite()
 {
-    typedef typename remove_extent<T>::type             element_type;
-    typedef internal::sp_cb_inplace_array<element_type> cb_t;
+    typedef internal::sp_array<Type,
+                               internal::sp_by_new,
+                               internal::sp_by_new> array;
 
-    const std::size_t n     = internal::array_extent<T>::value;
-    void* const mem = cb_t::take(n);
-
-    cb_t*         cb  = 0;
-    element_type* arr = 0;
-    std::size_t   i   = 0;
-
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            cb = ::new (mem) cb_t(n);
-            arr = cb->data();
-            for (; i < n; ++i)
-            {
-                // default-init
-                ::new (static_cast<void*>(arr + i)) element_type;
-            }
-        }
-        catch (...)
-        {
-            while (i > 0)
-            {
-                --i;
-                arr[i].~element_type();
-            }
-            if (cb)
-            {
-                cb->~cb_t();
-            }
-
-            cb_t::give(mem);
-            throw;
-        }
-    #else
-        cb = ::new (mem) cb_t(n);
-        arr = cb->data();
-        for (; i < n; ++i)
-        {
-            ::new (static_cast<void*>(arr + i)) element_type;
-        }
-    #endif
-
-    return shared_ptr<T>::_sp_internal_from_cb(arr,
-                                               cb);
+    return array::make(internal::sp_by_new(),
+                       extent<Type>::value,
+                       internal::sp_each_unmade());
 }
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

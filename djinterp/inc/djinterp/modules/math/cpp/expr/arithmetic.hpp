@@ -151,15 +151,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) it is the language's own source's alone, and empty for a program.
+* It compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -191,9 +192,10 @@ TABLE OF CONTENTS
 #define DJINTERP_MATH_EXPR_ARITHMETIC_HPP 1
 
 // djinterp
-#include "../../../../cpp/djinterp.hpp" // framework root
+#include "../../../../cpp/djinterp.hpp"      // framework root
+#include "../../config/cpp/expr/cfg_expr.h"  // D_INTERNAL_MATH_EXPR_DEFINED
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 // std
 #include <cmath>    // std::fabs, std::isinf, std::signbit, ...
@@ -221,7 +223,8 @@ TABLE OF CONTENTS
 #include "../value.hpp"                                  // value
 // expr_complex, expr_real, ...
 #include "./complex_kind.hpp"
-#include "./expr_common.hpp"                             // expr_context
+#include "./expr_common.hpp"                             // expr_context,
+                                                         // expr_nan_of
 // expr_is_matrix, the powers
 #include "./matrix_kind.hpp"
 // expr_quaternion_fn, ...
@@ -300,20 +303,10 @@ NS_INTERNAL
 
     // 1.2.1
     // A value in a type
-    //   functions: a NaN of Type, real or complex, the complex one's parts
-    // both NaNs; whether a number of Type is a NaN, a complex one where
-    // either part is; and a value's nearest Type, a boolean's 1 or 0, as
+    //   functions: a complex type's NaN, both its parts NaNs, and whether a
+    // complex number is one, where either part is (a real type's are
+    // expr_common.hpp's); and a value's nearest Type, a boolean's 1 or 0, as
     // true's and false's, a NaN for an error or none, which have neither.
-    template<typename Type>
-    struct expr_nan_of
-    {
-        static Type
-        make() D_NOEXCEPT
-        {
-            return std::numeric_limits<Type>::quiet_NaN();
-        }
-    };
-
     template<typename Type>
     struct expr_nan_of<math::complex<Type> >
     {
@@ -324,15 +317,6 @@ NS_INTERNAL
                                        std::numeric_limits<Type>::quiet_NaN());
         }
     };
-
-    template<typename Type>
-    bool
-    expr_is_nan_of(
-        Type _x
-    )
-    {
-        return std::isnan(_x);
-    }
 
     template<typename Type>
     bool
@@ -2459,7 +2443,7 @@ NS_END  // internal
 NS_END  // math
 NS_END  // djinterp
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // C++11, where the language is defined
 
 
 #endif  // DJINTERP_MATH_EXPR_ARITHMETIC_HPP

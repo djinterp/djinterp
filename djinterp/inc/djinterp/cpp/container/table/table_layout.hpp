@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -122,8 +122,9 @@ template<std::size_t Row0,
          std::size_t Cols>
 struct DRegion
 {
-    static_assert(( (Rows > 0) && (Cols > 0) ),
-                  "region: a layout cell's span must be non-empty.");
+    D_STATIC_ASSERT(( (Rows > 0) &&
+                      (Cols > 0) ),
+                    "region: a layout cell's span must be non-empty.");
 
     static D_CONSTEXPR std::size_t row0 = Row0;
     static D_CONSTEXPR std::size_t col0 = Col0;
@@ -169,8 +170,10 @@ template<typename    R,
          std::size_t Col>
 struct region_contains
     : std::integral_constant<bool,
-        ( (Row >= R::row0) && (Row < R::row0 + R::rows) &&
-          (Col >= R::col0) && (Col < R::col0 + R::cols) )>
+        ( (Row >= R::row0)           &&
+          (Row < R::row0 + R::rows)  &&
+          (Col >= R::col0)           &&
+          (Col < R::col0 + R::cols) )>
 {};
 
 // regions_overlap
@@ -414,9 +417,9 @@ template<typename    Parent,
          typename... Pieces>
 struct DSplit
 {
-    static_assert((sizeof...(Pieces) >= 2),
-                  "split: a refinement partitions a cell into two or more "
-                  "pieces.");
+    D_STATIC_ASSERT((sizeof...(Pieces) >= 2),
+                    "split: a refinement partitions a cell into two or more "
+                    "pieces.");
 
     using parent = Parent;
 
@@ -518,8 +521,10 @@ struct DRegionValue
         std::size_t _col
     ) const D_NOEXCEPT
     {
-        return ( (_row >= m_row0) && (_row < m_row0 + m_rows) &&
-                 (_col >= m_col0) && (_col < m_col0 + m_cols) );
+        return ( (_row >= m_row0)          &&
+                 (_row < m_row0 + m_rows)  &&
+                 (_col >= m_col0)          &&
+                 (_col < m_col0 + m_cols) );
     }
 
     // anchor_row / anchor_col - min_lex R_C.
@@ -573,7 +578,10 @@ public:
         std::size_t _cols
     )
     {
-        m_merges.push_back(DRegionValue(_row0, _col0, _rows, _cols));
+        m_merges.push_back(DRegionValue(_row0,
+                                        _col0,
+                                        _rows,
+                                        _cols));
 
         return;
     }
@@ -609,14 +617,18 @@ public:
         // return the first declared merge that covers the position
         for (const DRegionValue& _m : m_merges)
         {
-            if (_m.contains(_row, _col))
+            if (_m.contains(_row,
+                            _col))
             {
                 return _m;
             }
         }
 
         // none does: the position is its own singleton cell
-        return DRegionValue(_row, _col, 1, 1);
+        return DRegionValue(_row,
+                            _col,
+                            1,
+                            1);
     }
 
     // valid - every declared merge lies within an _height x _width table and
@@ -646,7 +658,8 @@ public:
         {
             for (std::size_t j = i + 1; j < n; ++j)
             {
-                if (regions_overlap_rt(m_merges[i], m_merges[j]))
+                if (regions_overlap_rt(m_merges[i],
+                                       m_merges[j]))
                 {
                     return false;
                 }

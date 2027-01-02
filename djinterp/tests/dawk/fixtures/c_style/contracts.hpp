@@ -67,3 +67,74 @@ d_holder(
 )
     : m_value(_value)
 {}
+
+// d_tagged
+//   class: heads written through macros, tag and array parameters, and a
+//   void result spelled through a trait.
+template<typename Type>
+class d_tagged
+{
+public:
+    /**
+     * @brief Negative: a constructor after a macro of its own.
+     *
+     * @param[in] _value  the value held.
+     */
+    D_CONSTEXPR explicit
+    d_tagged(
+        const Type& _value
+    );
+    /**
+     * @brief Negative: a reference to an array is named inside its
+     *        parentheses.  Positive: a tag alone is a type with no name, and
+     *        not a name that lacks its underscore.
+     *
+     * @param[in] _values  the values.
+     */
+    template<std::size_t Size>
+    explicit
+    d_tagged(
+        const Type (&_values)[Size],
+        std::true_type
+    );
+    /**
+     * @brief Negative: a name in parentheses is still the function's.
+     *
+     * @return the least value.
+     */
+    static Type (min)();
+    /**
+     * @brief Negative: void through enable_if.
+     *
+     * @param[in] _value  the value put.
+     */
+    template<typename Other>
+    typename std::enable_if<(sizeof(Other) > 1)>::type
+    put(
+        const Other& _value
+    );
+    /**
+     * @brief Positive: enable_if with a type gives a value.
+     *
+     * @param[in] _value  the value scaled.
+     */
+    template<typename Other>
+    typename std::enable_if<(sizeof(Other) > 1), Other>::type
+    scale(
+        const Other& _value
+    );
+};
+
+/**
+ * @brief Negative: a macro's call before the type of a function.
+ *
+ * @param[in] _format  the format.
+ * @return the count written.
+ */
+D_TAGGED_API
+D_FORMAT_PRINTF(1, 2)
+int
+d_tagged_print(
+    const char* _format,
+    ...
+);

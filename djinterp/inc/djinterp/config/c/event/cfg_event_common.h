@@ -13,7 +13,7 @@
 * one subframework can live at that subframework's config root, because the
 * root is on every child's include path by construction.
 *
-*   A note on parity (framework_goals.md section 2): every knob here is read by
+*   A note on parity: every knob here is read by
 * both languages, because both compile this same header. A knob therefore
 * cannot make C and C++ disagree - it can only move both together. Config
 * that lived in one face would be a parity hazard; config that lives here is
@@ -24,7 +24,10 @@
 *             D_INTERNAL_EVENT_ARITY_MAX, D_INTERNAL_EVENT_ASSERT_LAYOUT,
 *             D_INTERNAL_EVENT_ASSERT_SIZES, D_INTERNAL_EVENT_USE_CONCEPTS,
 *             D_INTERNAL_EVENT_KEY_FROM_NAME, D_INTERNAL_EVENT_VALIDATE;
-*             c/log/log.h -> D_CFG_EVENT_KEY_CHECK;
+*             c/event/event_common.h, src/djinterp/c/log/log.c ->
+*             D_CFG_EVENT_KEY_HASH, D_CFG_EVENT_KEY_BASIS;
+*             c/event/event_options.h, src/djinterp/c/log/log.c ->
+*             D_INTERNAL_EVENT_KEY_CHECK_BUILT;
 *             both faces -> D_CFG_EVENT_NAME_FROM_TYPE, D_EVENT_NAMESPACE
 *   requires: cfg_common.h (helpers, D_CFG_TESTING)
 *
@@ -36,7 +39,8 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time.
+*   event.key_check, for a run: whether a key is compared as it registers,
+* within what D_CFG_EVENT_KEY_CHECK built (c/event/event_options.h).
 *
 * CONFIGURATION
 * -------------
@@ -48,7 +52,7 @@
 * path:      /inc/djinterp/config/c/event/cfg_event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -190,12 +194,9 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  ERASURE POLICY, THE KAPPA QUESTION
 //==============================================================================
-//   framework_goals.md section 13 lists "serialization identity stability" as
-// an OPEN decision: whether interned handles are session-local (bytes on the
-// wire, re-interned on load) or content-derived (stable but collision-
-// bearing). The event subframework cannot proceed without an answer, but it
-// is not the event subframework's answer to give. So the answer is a knob,
-// with the content-derived form as the shipped default and the alternative
+//   An event's key may be derived from what the event is called, which is the
+// same everywhere but can collide, or be given by a project that keeps a list
+// of its own. The first is the default (ruled 2026.11.12), and the second is
 // reachable without editing a header.
 
 // D_CFG_EVENT_KEY_NAME_HASH
@@ -223,11 +224,40 @@ TABLE OF CONTENTS
            "name would read as 0"
 #endif
 
+// D_CFG_EVENT_KEY_HASH
+//   brief: the function that hashes a name into its key (the log's decision
+// 21): d_hash_fnv1a64_text by default (dhash.h). A program's own has its
+// type, uint64_t(uint64_t, const char*), and C linkage; event_common.h
+// declares it, and the program defines it. It folds a text's bytes into the
+// digest it is given and returns the digest, a null text as an empty one,
+// and takes a text in pieces as it takes it whole, h(h(d, "a"), "b") being
+// h(d, "ab"): the log hashes a code's module and name in turn, and its keys
+// are to be d_event_key_of_name's.
+//   The library hashes too, so it is built with the program's. CI checks the
+// tree's own names under the default alone: a build with another hash sets
+// D_CFG_EVENT_KEY_CHECK to 2, at least once.
+#ifndef D_CFG_EVENT_KEY_HASH
+#   define D_CFG_EVENT_KEY_HASH     d_hash_fnv1a64_text
+
+    // D_INTERNAL_EVENT_KEY_HASH_STOCK
+    //   brief: defined where the build names no hash of its own, so that
+    // event_common.h declares none.
+#   define D_INTERNAL_EVENT_KEY_HASH_STOCK 1
+#endif  // D_CFG_EVENT_KEY_HASH
+
+// D_CFG_EVENT_KEY_BASIS
+//   brief: the digest a name's hash starts from, a 64-bit constant: FNV-1a
+// 64's basis by default. A hash of another kind has its own.
+#ifndef D_CFG_EVENT_KEY_BASIS
+#   define D_CFG_EVENT_KEY_BASIS    D_HASH_FNV1A64_BASIS
+#endif  // D_CFG_EVENT_KEY_BASIS
+
 // D_CFG_EVENT_KEY_CHECK
 //   brief: when a name-hash key is checked for a collision as it registers
 // (the log's decision 21 (c)): 0 never, 1 in debug builds (NDEBUG not
 // defined), 2 always. The log checks its codes' keys so; CI checks the
-// tree's own names whatever this says. 1 by default.
+// tree's own names whatever this says. Where the check is built, the run's
+// setting event.key_check may leave it out (event_options.h). 1 by default.
 #ifndef D_CFG_EVENT_KEY_CHECK
 #   define D_CFG_EVENT_KEY_CHECK    1
 #endif  // D_CFG_EVENT_KEY_CHECK
@@ -285,8 +315,8 @@ TABLE OF CONTENTS
 // D_CONCAT(D_INTERNAL_INC_, x) and that table arrives from a variant header
 // selected by D_DMACRO_VARIANT and gated by D_CFG_DMACRO_INCLUDE_*. So the
 // macro can be defined and still not expand. Presence of the macro is a
-// version fact; presence of its table is the feature (goals section 5,
-// "detect features, not versions").
+// version fact; presence of its table is the feature, and it is features that
+// are detected, not versions.
 //
 //   Both tiers generate the same members in the same order, so the payload
 // block has one layout either way. Only the ceiling moves - which is the
@@ -314,8 +344,8 @@ TABLE OF CONTENTS
 
 // D_CFG_EVENT_ASSERT_LAYOUT
 //   brief: 1 emits the sizeof/offsetof assertions that make layout drift a
-// compile error rather than a wire-format bug. Defaults ON because goals
-// section 4 requires layout be asserted rather than assumed; 0 exists for a
+// compile error rather than a wire-format bug. Defaults ON, since a layout
+// two languages share is asserted rather than assumed; 0 exists for a
 // tier whose D_STATIC_ASSERT fallback is itself unavailable, not as a
 // convenience.
 #ifndef D_CFG_EVENT_ASSERT_LAYOUT
@@ -354,9 +384,8 @@ TABLE OF CONTENTS
 // D_CFG_EVENT_VALIDATE_PAYLOAD
 //   brief: 1 checks a payload view's size and arity against the declaration
 // before the payload is enqueued or dispatched. This is the run-time tier of
-// an invariant the C++ face checks with static_assert - goals section 2,
-// "same invariant, three enforcement tiers". Follows D_CFG_TESTING, so a test
-// build gets the check and a release build does not pay for it.
+// an invariant the C++ face checks with static_assert. Follows D_CFG_TESTING,
+// so a test build gets the check and a release build does not pay for it.
 //   NOTHING READS IT YET. A queue or a dispatch sees a key and a payload view,
 // not the declaration the view was made from, so the core has no declared
 // size and arity to check against until a key-to-declaration record exists.
@@ -376,12 +405,13 @@ TABLE OF CONTENTS
 //==============================================================================
 
 // D_CFG_EVENT_USE_CONCEPTS
-//   brief: 1 compiles the event subframework's concept constraints. Left unset
-// it follows env detection of C++20 concepts. Setting it to 0 on a tier that
+//   brief: 1 compiles the event subframework's concept constraints, where the
+// compiler has concepts; where it has none, 1 is 0. Left unset it follows env
+// detection of C++20 concepts. Setting it to 0 on a tier that
 // has them keeps the traits and drops the concepts, which is a legitimate
 // choice for a codebase standardising on the trait spelling - the concepts
 // are notation over the traits, and dropping notation changes nothing about
-// what is computed (goals section 2).
+// what is computed.
 #ifndef D_CFG_EVENT_USE_CONCEPTS
 #   if defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                            \
        (D_ENV_CPP_FEATURE_LANG_CONCEPTS == 1)
@@ -394,7 +424,7 @@ TABLE OF CONTENTS
 // D_CFG_EVENT_TRAIT_DETECTORS
 //   brief: 1 compiles the structural detection traits (event_table_traits,
 // event_dispatcher_traits) that let a caller substitute its own store or
-// facade. Defaults ON; 0 trims a large amount of template instantiation from
+// facade, and the concepts that rest on them. Defaults ON; 0 trims them from
 // a build that never substitutes either.
 #ifndef D_CFG_EVENT_TRAIT_DETECTORS
 #   ifdef D_CFG_EVENT_ALL
@@ -508,6 +538,18 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_EVENT_KEY_FROM_NAME 0
 #endif
 
+// D_INTERNAL_EVENT_KEY_CHECK_BUILT
+//   brief: 1 when this build compares keys as they register:
+// D_CFG_EVENT_KEY_CHECK at 2, or at 1 in a debug build. Read by
+// event_options.h, whose setting it bounds, and by the log.
+#if ( (D_CFG_EVENT_KEY_CHECK == 2) ||                                         \
+      ( (D_CFG_EVENT_KEY_CHECK == 1) &&                                       \
+        !defined(NDEBUG) ) )
+#   define D_INTERNAL_EVENT_KEY_CHECK_BUILT 1
+#else
+#   define D_INTERNAL_EVENT_KEY_CHECK_BUILT 0
+#endif
+
 // D_INTERNAL_EVENT_VALIDATE
 //   brief: 1 when the core should check payload views against declarations at
 // run time. Read by the queue and by dispatch.
@@ -520,9 +562,15 @@ TABLE OF CONTENTS
     D_CFG_NORM(D_CFG_EVENT_STRICT_ARGS)
 
 // D_INTERNAL_EVENT_USE_CONCEPTS
-//   brief: 1 when the C++ faces should compile their concept constraints.
-#define D_INTERNAL_EVENT_USE_CONCEPTS                                         \
-    D_CFG_NORM(D_CFG_EVENT_USE_CONCEPTS)
+//   brief: D_CFG_EVENT_USE_CONCEPTS, normalized, and 0 where the compiler has
+// no concepts.
+#if ( defined(D_ENV_CPP_FEATURE_LANG_CONCEPTS) &&                             \
+      (D_CFG_NORM(D_ENV_CPP_FEATURE_LANG_CONCEPTS) == 1) )
+#   define D_INTERNAL_EVENT_USE_CONCEPTS                                      \
+        D_CFG_NORM(D_CFG_EVENT_USE_CONCEPTS)
+#else
+#   define D_INTERNAL_EVENT_USE_CONCEPTS 0
+#endif
 
 // D_INTERNAL_EVENT_TRAIT_DETECTORS
 //   brief: 1 when the C++ faces should compile their structural detectors.

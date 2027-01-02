@@ -6,8 +6,15 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_observation.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <list>         // std::list
+#include <type_traits>  // std::is_same, std::is_assignable
+#include <vector>       // std::vector
 // djinterp
 #include "read_write_container_tests.hpp"  // the suite's declarations
 
@@ -18,7 +25,8 @@ NS_TESTING
 // rw_sample
 //   function: a small, known vector the observation tests share.
 static
-std::vector<int> rw_sample()
+std::vector<int>
+rw_sample()
 {
     std::vector<int> v;
 
@@ -38,7 +46,8 @@ tests_read_write_size_and_empty
   - empty agrees with size being zero
   - both are const members, answering on a const handle
 */
-bool tests_read_write_size_and_empty()
+bool
+tests_read_write_size_and_empty()
 {
     const dj::DReadWriteContainer<std::vector<int> > h(rw_sample());
 
@@ -52,7 +61,8 @@ bool tests_read_write_size_and_empty()
     D_RW_CHECK(e.empty());
 
     // a node container, where size is not a pointer subtraction
-    const dj::DReadWriteContainer<std::list<int> > l(std::size_t(3), 9);
+    const dj::DReadWriteContainer<std::list<int> > l(std::size_t(3),
+                                                     9);
 
     D_RW_CHECK(l.size() == 3u);
     D_RW_CHECK(!l.empty());
@@ -75,7 +85,8 @@ tests_read_write_const_subscript_reads
     only one available on a const handle
   - the values match the container the handle was built from
 */
-bool tests_read_write_const_subscript_reads()
+bool
+tests_read_write_const_subscript_reads()
 {
     const std::vector<int>                            src = rw_sample();
     const dj::DReadWriteContainer<std::vector<int> > h(src);
@@ -97,7 +108,9 @@ bool tests_read_write_const_subscript_reads()
         if (h[i] != src[i])
         {
             std::printf("    [FAIL] index %u: got %d, expected %d\n",
-                        static_cast<unsigned int>(i), h[i], src[i]);
+                        static_cast<unsigned int>(i),
+                        h[i],
+                        src[i]);
 
             return false;
         }
@@ -114,7 +127,8 @@ tests_read_write_const_front_and_back
   - each agrees with the corresponding subscript
   - both return const references on a const handle
 */
-bool tests_read_write_const_front_and_back()
+bool
+tests_read_write_const_front_and_back()
 {
     const dj::DReadWriteContainer<std::vector<int> > h(rw_sample());
 
@@ -128,7 +142,8 @@ bool tests_read_write_const_front_and_back()
     D_RW_CHECK(rw_const_result<decltype(h.back())>::value);
 
     // a node container has both without a subscript
-    const dj::DReadWriteContainer<std::list<int> > l(std::size_t(2), 3);
+    const dj::DReadWriteContainer<std::list<int> > l(std::size_t(2),
+                                                     3);
 
     D_RW_CHECK(l.front() == 3);
     D_RW_CHECK(l.back() == 3);
@@ -146,7 +161,8 @@ tests_read_write_const_data_and_iteration
   - begin and end span exactly the held elements, in order
   - the distance between them matches size
 */
-bool tests_read_write_const_data_and_iteration()
+bool
+tests_read_write_const_data_and_iteration()
 {
     const std::vector<int>                            src = rw_sample();
     const dj::DReadWriteContainer<std::vector<int> > h(src);
@@ -166,7 +182,9 @@ bool tests_read_write_const_data_and_iteration()
         if (*it != src[n])
         {
             std::printf("    [FAIL] position %u: got %d, expected %d\n",
-                        static_cast<unsigned int>(n), *it, src[n]);
+                        static_cast<unsigned int>(n),
+                        *it,
+                        src[n]);
 
             return false;
         }
@@ -195,7 +213,8 @@ tests_read_write_cbegin_cend_are_const
   - they describe the same range as the non-const pair does
   - the range is empty exactly when the container is
 */
-bool tests_read_write_cbegin_cend_are_const()
+bool
+tests_read_write_cbegin_cend_are_const()
 {
     dj::DReadWriteContainer<std::vector<int> > h(rw_sample());
 
@@ -240,10 +259,11 @@ tests_read_write_const_handle_keeps_observers
   - the mutating members are NOT callable on a const handle, which is what
     makes constness meaningful here
 */
-bool tests_read_write_const_handle_keeps_observers()
+bool
+tests_read_write_const_handle_keeps_observers()
 {
     dj::DReadWriteContainer<std::vector<int> >        mutable_handle(
-        rw_sample());
+                                                          rw_sample());
     const dj::DReadWriteContainer<std::vector<int> >& h = mutable_handle;
 
     // the whole observing surface answers
@@ -286,7 +306,8 @@ tests_read_write_observers_track_mutations
   - size, front, back and the iteration range all move together
   - the handle is not caching a stale view of its container
 */
-bool tests_read_write_observers_track_mutations()
+bool
+tests_read_write_observers_track_mutations()
 {
     dj::DReadWriteContainer<std::vector<int> > h;
 

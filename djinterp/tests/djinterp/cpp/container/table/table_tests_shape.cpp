@@ -11,14 +11,15 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_shape.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
+#include <tuple>        // std::tuple
 #include <type_traits>  // std::is_same
 // djinterp
 #include "table_tests.hpp"  // D_TBL_CHECK, the declarations
-#include <string>  // std::string
-#include <type_traits>  // std::is_same
+#include <string>                                        // std::string
+#include <type_traits>                                   // std::is_same
 #include <djinterp/cpp/container/table/table_shape.hpp>  // table_shape.hpp
 
 
@@ -31,7 +32,6 @@ NS_TESTING
 namespace
 {
 
-// std
 // djinterp
 
 // --- a static homogeneous grid: 3 x 3 of int ---
@@ -62,7 +62,8 @@ tests_table_shape
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */
-bool tests_table_shape()
+bool
+tests_table_shape()
 {
     D_TBL_CHECK(grid::rank == 2);  // rank
     D_TBL_CHECK(grid::width == 3);  // width

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/term.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/term.h"  // corresponding header
 // std
@@ -728,7 +728,7 @@ d_parse_expr_term_copy_scratch(
     // a size that does not fit is none
     if ( (d_ckd_add(&nodes,
                     (size_t)_node,
-                    1u))                       ||
+                    1u)) ||
          (d_ckd_mul(&bytes,
                     nodes,
                     sizeof(uint32_t) + 1u)) )
@@ -962,7 +962,7 @@ d_parse_expr_term_verify(
 
     // the root a node or none, and the holes flag true to the nodes
     return ( ( (_term->root == D_PARSE_EXPR_NO_NODE) ||
-               (_term->root < _term->node_count) )                    &&
+               (_term->root < _term->node_count) ) &&
              (holes ==
               ((_term->flags & D_PARSE_EXPR_TERM_HAS_HOLES) != 0u)) );
 }

@@ -14,13 +14,16 @@
 * first and last tokens they read, and, once the whole program is read, every
 * node to what is beneath it. The scanner gives lines and columns, which an
 * index of where each line begins turns into bytes.
+*     What a program nests, the parser goes into by calling itself, and it
+* measures its stack as it does (dstack.h). A chain of operators it reads in a
+* loop, and the walks below go along a chain in a loop too.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/tools/dawk/dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -30,6 +33,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/util/dregex.h"  // d_regex_compile
 #include "../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
+#include "./dstack.h"  // dj_internal_stack
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
@@ -52,31 +56,33 @@
 //   of the lookahead and of the saved token, and where the last token
 //   consumed that is more than a terminator ends - which is where a
 //   construct read up to it ends, its closing parenthesis, bracket or brace
-//   included and the newline or `;` after it not.
+//   included and the newline or `;` after it not.  `stack` is what the parse
+//   may use of its own.
 struct dj_internal_parser
 {
-    struct dj_awk_lexer*   lexer;
-    struct dj_awk_token    token;
-    char*                  token_text;
-    size_t                 token_length;
-    struct dj_awk_token    saved;
-    char*                  saved_text;
-    size_t                 saved_length;
-    bool                   has_saved;
-    enum dj_awk_token_kind previous;
-    bool                   at_end;
-    bool                   no_gt;
-    bool                   failed;
-    const char*            origin;
-    struct dj_awk_program* program;
-    size_t                 source_length;
-    size_t*                line_starts;
-    size_t                 line_count;
-    size_t                 token_start;
-    size_t                 token_end;
-    size_t                 saved_start;
-    size_t                 saved_end;
-    size_t                 content_end;
+    struct dj_awk_lexer*     lexer;
+    struct dj_awk_token      token;
+    char*                    token_text;
+    size_t                   token_length;
+    struct dj_awk_token      saved;
+    char*                    saved_text;
+    size_t                   saved_length;
+    bool                     has_saved;
+    enum dj_awk_token_kind   previous;
+    bool                     at_end;
+    bool                     no_gt;
+    bool                     failed;
+    const char*              origin;
+    struct dj_awk_program*   program;
+    size_t                   source_length;
+    size_t*                  line_starts;
+    size_t                   line_count;
+    size_t                   token_start;
+    size_t                   token_end;
+    size_t                   saved_start;
+    size_t                   saved_end;
+    size_t                   content_end;
+    struct dj_internal_stack stack;
 };
 
 // dj_internal_error
@@ -253,6 +259,29 @@ d_internal_error(
                         _message);
 
     return;
+}
+
+/**
+ * @brief Whether the parse has used the stack it may, which is an error.
+ *
+ * @param[in,out] _p  the parser.
+ * @return true where it goes no deeper, the error recorded; false otherwise.
+ */
+static
+bool
+d_internal_too_deep(
+    struct dj_internal_parser* _p
+)
+{
+    if (!d_internal_stack_spent(&_p->stack))
+    {
+        return false;
+    }
+
+    d_internal_error(_p,
+                     "nested too deep");
+
+    return true;
 }
 
 /**
@@ -540,7 +569,7 @@ d_internal_check(
     enum dj_awk_token_kind     _kind
 )
 {
-    return ( (!_p->at_end)             &&
+    return ( (!_p->at_end) &&
              (_p->token.kind == _kind) );
 }
 
@@ -704,52 +733,93 @@ d_internal_place(
 }
 
 /**
+ * @brief Widens a node over one of its children.
+ *
+ * @param[in,out] _node   the node.
+ * @param[in]     _child  the child, widened already; may be NULL.
+ */
+static
+void
+d_internal_widen_over(
+    struct dj_awk_node*       _node,
+    const struct dj_awk_node* _child
+)
+{
+    // an absent child adds nothing
+    if (!_child)
+    {
+        return;
+    }
+
+    if (_child->start < _node->start)
+    {
+        _node->start = _child->start;
+    }
+
+    if (_child->end > _node->end)
+    {
+        _node->end = _child->end;
+    }
+
+    return;
+}
+
+/**
  * @brief Widens a node over everything beneath it, a child at a time, so that
  *        an operator's node covers both its operands and a statement its whole
- *        body.
+ *        body, and tells each first child which node is above it.
  *
- * @note Recursive, as the parse and d_internal_node_free are: a tree is as deep
- *       as the program's nesting.
+ * @note It goes down the first children in a loop and comes back up by what it
+ *       told them, and calls itself for the others alone.
  *
+ * @param[in,out] _p     the parser, whose stack it uses as the parse did.
  * @param[in,out] _node  the node; may be NULL.
  */
 static
 void
 d_internal_widen(
-    struct dj_awk_node* _node
+    struct dj_internal_parser* _p,
+    struct dj_awk_node*        _node
 )
 {
-    // nothing beneath nothing
-    if (!_node)
+    // nothing beneath nothing, and no more of a parse that failed
+    if ( (!_node)      ||
+         (_p->failed)  ||
+         (d_internal_too_deep(_p)) )
     {
         return;
     }
 
-    struct dj_awk_node* const fixed[4] = { _node->a, _node->b,
-                                           _node->c, _node->d };
+    struct dj_awk_node* at = _node;
 
-    for (size_t at = 0; at < (4u + _node->count); ++at)
+    while (at->a)
     {
-        struct dj_awk_node* const child = (at < 4u) ? fixed[at]
-                                                    : _node->list[at - 4u];
+        at->a->above = at;
+        at           = at->a;
+    }
 
-        // an absent child adds nothing
-        if (!child)
+    // the lowest first, so that each covers what its first child came to
+    for (bool done = false; !done; )
+    {
+        struct dj_awk_node* const fixed[3] = { at->b, at->c, at->d };
+
+        d_internal_widen_over(at,
+                              at->a);
+
+        for (size_t child = 0; child < (3u + at->count); ++child)
         {
-            continue;
+            struct dj_awk_node* const below = (child < 3u)
+                                              ? fixed[child]
+                                              : at->list[child - 3u];
+
+            d_internal_widen(_p,
+                             below);
+            d_internal_widen_over(at,
+                                  below);
         }
 
-        d_internal_widen(child);
-
-        if (child->start < _node->start)
-        {
-            _node->start = child->start;
-        }
-
-        if (child->end > _node->end)
-        {
-            _node->end = child->end;
-        }
+        done = (at == _node);
+        at   = at->above;
     }
 
     return;
@@ -772,7 +842,7 @@ d_internal_push(
 )
 {
     // a failed child never reaches the list
-    if ( (!_node)  ||
+    if ( (!_node) ||
          (!_child) )
     {
         return false;
@@ -849,6 +919,10 @@ d_internal_set_text(
 /**
  * @brief Releases a node and everything below it.
  *
+ * @note In a loop, as a parse that ran out of stack releases what it read: the
+ *       nodes still to go are a list, linked by `above`, which none of them
+ *       needs any more.
+ *
  * @param[in,out] _node  the node to release; may be NULL.
  */
 static
@@ -857,22 +931,38 @@ d_internal_node_free(
     struct dj_awk_node* _node
 )
 {
-    if (_node)
-    {
-        d_internal_node_free(_node->a);
-        d_internal_node_free(_node->b);
-        d_internal_node_free(_node->c);
-        d_internal_node_free(_node->d);
+    struct dj_awk_node* pending = _node;
 
-        for (size_t at = 0; at < _node->count; ++at)
+    if (pending)
+    {
+        pending->above = NULL;
+    }
+
+    while (pending)
+    {
+        struct dj_awk_node* const node     = pending;
+        struct dj_awk_node* const fixed[4] = { node->a, node->b,
+                                               node->c, node->d };
+
+        pending = node->above;
+
+        for (size_t at = 0; at < (4u + node->count); ++at)
         {
-            d_internal_node_free(_node->list[at]);
+            struct dj_awk_node* const child = (at < 4u) ? fixed[at]
+                                                        : node->list[at - 4u];
+
+            // each child goes before what was waiting
+            if (child)
+            {
+                child->above = pending;
+                pending      = child;
+            }
         }
 
-        d_regex_free(_node->regex);
-        free(_node->list);
-        free(_node->text);
-        free(_node);
+        d_regex_free(node->regex);
+        free(node->list);
+        free(node->text);
+        free(node);
     }
 
     return;
@@ -1047,7 +1137,7 @@ d_internal_check_builtin(
 
     // sub and gsub write their result back through the third argument
     if ( ( (strcmp(_node->text,
-                   "sub") == 0)  ||
+                   "sub") == 0) ||
            (strcmp(_node->text,
                    "gsub") == 0) )  &&
          (_node->count > 2u)        &&
@@ -1115,7 +1205,7 @@ d_internal_primary_body(
                                                    D_AWK_N_STRING);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                      ||
+        if ( (!node) ||
              (!d_internal_set_text(_p,
                                    node)) )
         {
@@ -1137,7 +1227,7 @@ d_internal_primary_body(
                                                    D_AWK_N_REGEX);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                      ||
+        if ( (!node) ||
              (!d_internal_set_text(_p,
                                    node)) )
         {
@@ -1253,7 +1343,7 @@ d_internal_primary_body(
                                                        D_AWK_N_IN);
 
             // abandon the parse when the node could not be held
-            if ( (!node)                   ||
+            if ( (!node) ||
                  (!d_internal_push(_p,
                                    node,
                                    first)) )
@@ -1305,7 +1395,7 @@ d_internal_primary_body(
                                       D_AWK_N_VAR);
 
             // abandon the parse when the array name failed
-            if ( (!node->b)                      ||
+            if ( (!node->b) ||
                  (!d_internal_set_text(_p,
                                        node->b)) )
             {
@@ -1349,7 +1439,7 @@ d_internal_primary_body(
         const size_t        column = _p->token.column;
 
         // abandon the parse when the node could not be held
-        if ( (!node)                      ||
+        if ( (!node) ||
              (!d_internal_set_text(_p,
                                    node)) )
         {
@@ -1430,7 +1520,7 @@ d_internal_primary_body(
                                                    D_AWK_N_CALL);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                      ||
+        if ( (!node) ||
              (!d_internal_set_text(_p,
                                    node)) )
         {
@@ -1496,7 +1586,7 @@ d_internal_primary_body(
                                                    D_AWK_N_VAR);
 
         // abandon the parse when the node could not be held
-        if ( (!name)                      ||
+        if ( (!name) ||
              (!d_internal_set_text(_p,
                                    name)) )
         {
@@ -1635,6 +1725,12 @@ d_internal_primary(
     struct dj_internal_parser* _p
 )
 {
+    // a level that the stack has no room for ends the parse
+    if (d_internal_too_deep(_p))
+    {
+        return NULL;
+    }
+
     const size_t              start = _p->token_start;
     struct dj_awk_node* const node  = d_internal_primary_body(_p);
 
@@ -1666,7 +1762,7 @@ d_internal_postfix(
     }
 
     // a postfix operator applies only to something assignable
-    while ( (d_internal_is_lvalue(node))              &&
+    while ( (d_internal_is_lvalue(node)) &&
             ((d_internal_check(_p,
                                D_AWK_TOK_INCR)) ||
              (d_internal_check(_p,
@@ -1852,6 +1948,12 @@ d_internal_unary(
     struct dj_internal_parser* _p
 )
 {
+    // a level that the stack has no room for ends the parse
+    if (d_internal_too_deep(_p))
+    {
+        return NULL;
+    }
+
     // a sign or negation wraps whatever the rung below produces
     if ( (d_internal_check(_p,
                            D_AWK_TOK_NOT))    ||
@@ -1998,7 +2100,7 @@ d_internal_concat_after(
     }
 
     // another operand follows whenever the next token could begin one
-    while ( (!_p->at_end)                            &&
+    while ( (!_p->at_end) &&
             (d_internal_starts_expr(_p->token.kind)) )
     {
         // `in` is a keyword, not the start of an operand
@@ -2175,7 +2277,7 @@ d_internal_relational(
             (!_p->no_gt) ) );
 
     // a single comparison is read, and no more
-    if ( (_p->at_end)     ||
+    if ( (_p->at_end) ||
          (!is_relational) )
     {
         return left;
@@ -2290,7 +2392,7 @@ d_internal_in(
                                                    D_AWK_N_IN);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                  ||
+        if ( (!node) ||
              (!d_internal_push(_p,
                                node,
                                left)) )
@@ -2305,7 +2407,7 @@ d_internal_in(
                                   D_AWK_N_VAR);
 
         // abandon the parse when the array name failed
-        if ( (!node->b)                      ||
+        if ( (!node->b) ||
              (!d_internal_set_text(_p,
                                    node->b)) )
         {
@@ -2383,6 +2485,12 @@ d_internal_ternary(
     struct dj_internal_parser* _p
 )
 {
+    // a level that the stack has no room for ends the parse
+    if (d_internal_too_deep(_p))
+    {
+        return NULL;
+    }
+
     struct dj_awk_node* condition = d_internal_or(_p);
 
     // abandon the parse when the condition failed
@@ -2413,7 +2521,7 @@ d_internal_ternary(
     node->b = d_internal_ternary(_p);
 
     // abandon the parse when the first arm failed or the colon is missing
-    if ( (!node->b)                            ||
+    if ( (!node->b) ||
          (!d_internal_expect(_p,
                              D_AWK_TOK_COLON)) )
     {
@@ -2447,6 +2555,12 @@ d_internal_expr(
     struct dj_internal_parser* _p
 )
 {
+    // a level that the stack has no room for ends the parse
+    if (d_internal_too_deep(_p))
+    {
+        return NULL;
+    }
+
     struct dj_awk_node* left = d_internal_ternary(_p);
 
     // abandon the parse when the left side failed
@@ -2698,7 +2812,7 @@ d_internal_statement_body(
                                                    D_AWK_N_IF);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                                ||
+        if ( (!node) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_LPAREN)) )
         {
@@ -2710,7 +2824,7 @@ d_internal_statement_body(
         node->a = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ( (!node->a)                             ||
+        if ( (!node->a) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_RPAREN)) )
         {
@@ -2760,7 +2874,7 @@ d_internal_statement_body(
                                                    D_AWK_N_WHILE);
 
         // abandon the parse when the node could not be held
-        if ( (!node)                                ||
+        if ( (!node) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_LPAREN)) )
         {
@@ -2772,7 +2886,7 @@ d_internal_statement_body(
         node->a = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ( (!node->a)                             ||
+        if ( (!node->a) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_RPAREN)) )
         {
@@ -2833,7 +2947,7 @@ d_internal_statement_body(
         node->b = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ( (!node->b)                             ||
+        if ( (!node->b) ||
              (!d_internal_expect(_p,
                                  D_AWK_TOK_RPAREN)) )
         {
@@ -2866,7 +2980,7 @@ d_internal_statement_body(
                                                        D_AWK_N_VAR);
 
             // abandon the parse when the node could not be held
-            if ( (!name)                      ||
+            if ( (!name) ||
                  (!d_internal_set_text(_p,
                                        name)) )
             {
@@ -2897,7 +3011,7 @@ d_internal_statement_body(
                                           D_AWK_N_VAR);
 
                 // abandon the parse when the array name failed
-                if ( (!node->b)                      ||
+                if ( (!node->b) ||
                      (!d_internal_set_text(_p,
                                            node->b)) )
                 {
@@ -3068,7 +3182,7 @@ d_internal_statement_body(
 
         // exit and return take an optional value, which a sign may begin
         // though no operand of a concatenation may
-        if ( ( (kind == D_AWK_N_EXIT)   ||
+        if ( ( (kind == D_AWK_N_EXIT) ||
                (kind == D_AWK_N_RETURN) )  &&
              (!_p->at_end)                 &&
              ( (d_internal_starts_expr(_p->token.kind))  ||
@@ -3097,7 +3211,7 @@ d_internal_statement_body(
                                                    D_AWK_N_VAR);
 
         // abandon the parse when the node could not be held
-        if ( (!name)                      ||
+        if ( (!name) ||
              (!d_internal_set_text(_p,
                                    name)) )
         {
@@ -3217,6 +3331,12 @@ d_internal_statement(
     struct dj_internal_parser* _p
 )
 {
+    // a level that the stack has no room for ends the parse
+    if (d_internal_too_deep(_p))
+    {
+        return NULL;
+    }
+
     const size_t              start = _p->token_start;
     struct dj_awk_node* const node  = d_internal_statement_body(_p);
 
@@ -3243,7 +3363,7 @@ d_internal_block(
                                                D_AWK_N_BLOCK);
 
     // abandon the parse when the node could not be held
-    if ( (!node)                                ||
+    if ( (!node) ||
          (!d_internal_expect(_p,
                              D_AWK_TOK_LBRACE)) )
     {
@@ -3255,7 +3375,7 @@ d_internal_block(
     d_internal_skip_terminators(_p);
 
     // statements accumulate until the closing brace
-    while ( (!_p->at_end)                         &&
+    while ( (!_p->at_end) &&
             (!d_internal_check(_p,
                                D_AWK_TOK_RBRACE)) )
     {
@@ -3476,7 +3596,7 @@ d_internal_function(
     }
 
     // abandon the parse when the list is not closed
-    if ( (_p->failed)                           ||
+    if ( (_p->failed) ||
          (!d_internal_expect(_p,
                              D_AWK_TOK_RPAREN)) )
     {
@@ -3563,6 +3683,9 @@ d_awk_parse(
     memset(&parser,
            0,
            sizeof(parser));
+
+    parser.stack.budget = D_AWK_STACK_BUDGET_DEFAULT;
+    d_internal_stack_begin(&parser.stack);
 
     parser.origin  = _origin;
     parser.lexer   = d_awk_lexer_new(_source,
@@ -3736,6 +3859,23 @@ d_awk_parse(
         d_internal_skip_terminators(&parser);
     }
 
+    // each node widened over what is beneath it, now that all of it is read
+    for (size_t at = 0; at < parser.program->rule_count; ++at)
+    {
+        d_internal_widen(&parser,
+                         parser.program->rules[at].pattern);
+        d_internal_widen(&parser,
+                         parser.program->rules[at].pattern_end);
+        d_internal_widen(&parser,
+                         parser.program->rules[at].action);
+    }
+
+    for (size_t at = 0; at < parser.program->function_count; ++at)
+    {
+        d_internal_widen(&parser,
+                         parser.program->functions[at].body);
+    }
+
     const bool failed = parser.failed;
 
     free(parser.saved_text);
@@ -3749,19 +3889,6 @@ d_awk_parse(
         d_awk_program_free(parser.program);
 
         return NULL;
-    }
-
-    // each node widened over what is beneath it, now that all of it is read
-    for (size_t at = 0; at < parser.program->rule_count; ++at)
-    {
-        d_internal_widen(parser.program->rules[at].pattern);
-        d_internal_widen(parser.program->rules[at].pattern_end);
-        d_internal_widen(parser.program->rules[at].action);
-    }
-
-    for (size_t at = 0; at < parser.program->function_count; ++at)
-    {
-        d_internal_widen(parser.program->functions[at].body);
     }
 
     return parser.program;

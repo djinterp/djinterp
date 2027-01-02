@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/config/tools/cli/cfg_cli.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -102,7 +102,7 @@ TABLE OF CONTENTS
          3.  D_INTERNAL_CLI_HELP_COLUMN_MAX
     3.  Plugins
          1.  D_INTERNAL_CLI_PLUGIN_SEARCH
-             D_INTERNAL_CLI_SEARCH_DEFAULT
+             D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT
          2.  D_INTERNAL_CLI_PLUGIN_VARIABLE
          3.  D_INTERNAL_CLI_PLUGIN_STRICT_VERSION
     4.  Allocation
@@ -229,6 +229,15 @@ TABLE OF CONTENTS
 
 // 1.4    Plugins
 //------------------------------------------------------------------------------
+// D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT
+//   constant: 1 where D_CFG_CLI_PLUGIN_SEARCH is the default below, 0 where the
+// build gave its own.
+#ifndef D_CFG_CLI_PLUGIN_SEARCH
+    #define D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT 1
+#else
+    #define D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT 0
+#endif  // D_CFG_CLI_PLUGIN_SEARCH
+
 // 1.4.1
 // D_CFG_CLI_PLUGIN_SEARCH
 //   knob: the directories a program looks for a command's module in after
@@ -251,13 +260,6 @@ TABLE OF CONTENTS
     #else
         #define D_CFG_CLI_PLUGIN_SEARCH  "$ORIGIN:$ORIGIN/../lib/$PROGRAM"
     #endif
-
-    // D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT
-    //   constant: 1 where D_CFG_CLI_PLUGIN_SEARCH is the default above, 0
-    // where the build gave its own.
-    #define D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT 1
-#else
-    #define D_INTERNAL_CLI_PLUGIN_SEARCH_DEFAULT 0
 #endif  // D_CFG_CLI_PLUGIN_SEARCH
 
 // 1.4.2

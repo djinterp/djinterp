@@ -23,7 +23,7 @@
 > empilez -3
    J'ai empilé -3 ; -3 est au sommet.
 > est-ce que 5 est sur la pile ?
-   Oui, 5 est sur la pile.
+   Oui, la pile contient 5.
 > est-ce que le sommet est supérieur à 5 ?
    Non, le sommet n'est pas supérieur à 5.
 > est-ce que le sommet est entre 1 et 5 ?
@@ -62,3 +62,11 @@
    Je ne garde aucune règle de ne pas faire une chose ; je fais ce qu'on me dit, quand on me le dit.
 > empilez psh
    Je ne connais pas le mot « psh ».
+> le sommet est-il plus grand que 5 ?
+   Oui, le sommet est supérieur à 5.
+> 5 est-il inférieur au sommet ?
+   Oui, le sommet est supérieur à 5.
+> comptez les nombres
+   La pile contient cinq nombres.
+> la pile doit contenir 5
+   Je ne garde aucune règle ; je fais ce qu'on me dit, quand on me le dit.

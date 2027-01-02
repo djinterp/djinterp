@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_canvas_document_renderer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_canvas_document_renderer.h"  // corresponding header
 // std
@@ -157,7 +157,7 @@ d_internal_pdf_doc_row_add(
     const struct dj_doc_attributes* _attrs
 )
 {
-    struct dj_pdf_doc_cell cell;  // filled below
+    struct dj_pdf_doc_cell cell;  // filled before it is read
 
     memset(&cell,
            0,
@@ -273,7 +273,7 @@ d_internal_pdf_doc_hex_color(
     struct dj_pdf_color* _out
 )
 {
-    int digits[6];  // filled below
+    int digits[6];  // filled before it is read
     int i = 0;
 
     if ( (_text == NULL)        ||
@@ -530,7 +530,7 @@ d_internal_pdf_doc_cell_format(
     struct dj_pdf_cell_format         format = d_pdf_cell_format_init();
     const struct dj_doc_attributes*   bag    = NULL;
     const struct dj_pdf_canvas_style* named  = NULL;
-    struct dj_pdf_color               color;  // filled where it is read
+    struct dj_pdf_color               color;  // filled before it is read
     const char*                       hint   = NULL;
 
     if ( (pdf->zebra)  &&
@@ -878,7 +878,7 @@ d_internal_pdf_doc_list_item(
         (struct dj_pdf_canvas_document_renderer*)_context;
     struct dj_pdf_canvas_style style = d_internal_pdf_doc_resolve(pdf,
                                                                   _attrs);
-    char    marker[32];  // filled by snprintf
+    char    marker[32];  // filled before it is read: by snprintf
     int     written = 0;
     size_t  length  = 0u;
     char*   line    = NULL;

@@ -10,10 +10,12 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests_edge.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #include "./graph_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
 
 
 /**
@@ -601,13 +603,13 @@ d_tests_graph_edge_labels(void)
                                                    &labels[2],
                                                    &e)));
 
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_out_edge(
-                                        graph,
-                                        v[0],
-                                        d_tests_graph_edge_labelled,
-                                        &sought,
-                                        &found),
-                                    D_CONTAINER_STATUS_OK));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_find_out_edge(graph,
+                                               v[0],
+                                               d_tests_graph_edge_labelled,
+                                               &sought,
+                                               &found),
+                         D_CONTAINER_STATUS_OK));
     D_TEST_REQUIRE(d_container_ok(d_graph_edge_endpoints(graph,
                                                          found,
                                                          &from,
@@ -615,12 +617,12 @@ d_tests_graph_edge_labels(void)
     D_TEST_REQUIRE(d_graph_vertex_equal(next,
                                         v[2]));
     sought = 'a';
-    D_TEST_REQUIRE(d_container_ok(d_graph_find_out_edge(
-                                      graph,
-                                      v[0],
-                                      d_tests_graph_edge_labelled,
-                                      &sought,
-                                      &found)));
+    D_TEST_REQUIRE(
+        d_container_ok(d_graph_find_out_edge(graph,
+                                             v[0],
+                                             d_tests_graph_edge_labelled,
+                                             &sought,
+                                             &found)));
     D_TEST_REQUIRE(d_container_ok(d_graph_edge_endpoints(graph,
                                                          found,
                                                          &from,
@@ -628,21 +630,21 @@ d_tests_graph_edge_labels(void)
     D_TEST_REQUIRE(d_graph_vertex_equal(next,
                                         v[1]));
     sought = 'c';
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_out_edge(
-                                        graph,
-                                        v[0],
-                                        d_tests_graph_edge_labelled,
-                                        &sought,
-                                        &found),
-                                    D_CONTAINER_STATUS_NO));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_find_out_edge(graph,
+                                               v[0],
+                                               d_tests_graph_edge_labelled,
+                                               &sought,
+                                               &found),
+                         D_CONTAINER_STATUS_NO));
     D_TEST_REQUIRE(d_graph_edge_is_none(found));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_out_edge(
-                                        graph,
-                                        v[1],
-                                        d_tests_graph_edge_labelled,
-                                        &sought,
-                                        &found),
-                                    D_CONTAINER_STATUS_NO));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_find_out_edge(graph,
+                                               v[1],
+                                               d_tests_graph_edge_labelled,
+                                               &sought,
+                                               &found),
+                         D_CONTAINER_STATUS_NO));
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_find_out_edge(graph,
                                                           v[0],
                                                           NULL,

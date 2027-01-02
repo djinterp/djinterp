@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_automaton.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -1105,18 +1105,15 @@ d_parsegen_lr_internal_digraph(
     return 0;
 }
 
-/**
- * @brief Turns a list of (from, to) pairs into CSR form over a node count.
- *
- * @param[in,out] _build  the generation.
- * @param[in]     _pairs  the pairs, packed from << 32 | to.
- * @param[in]     _nodes  how many nodes.
- * @param[out]    _index  receives the index, _nodes + 1 entries.
- * @param[out]    _edges  receives the targets.
- * @return 0 on success; -1 when the arena refused.
- */
-static int
-d_internal_csr(
+/*
+d_parsegen_lr_internal_csr
+  A counting sort: the pairs are counted per node, the counts summed into each
+node's first edge, and each target put at its node's next free place. A node's
+entry of the index is the place while the targets go in, and is then its first
+edge's again, once every entry has moved up by one.
+*/
+int
+d_parsegen_lr_internal_csr(
     struct dj_parsegen_lr_build*     _build,
     const struct dj_parsegen_lr_vec* _pairs,
     uint32_t                         _nodes,
@@ -1125,37 +1122,41 @@ d_internal_csr(
 )
 {
     const uint64_t* const pairs = (const uint64_t*)_pairs->data;
+    uint32_t* const       index = (uint32_t*)d_parsegen_lr_internal_alloc(
+                                      _build,
+                                      _nodes + 2u,
+                                      4u);
+    uint32_t* const       edges = (uint32_t*)d_parsegen_lr_internal_alloc(
+                                      _build,
+                                      _pairs->count,
+                                      4u);
 
-    *_index = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
-                                                      _nodes + 1u,
-                                                      4u);
-    *_edges = (uint32_t*)d_parsegen_lr_internal_alloc(_build,
-                                                      _pairs->count,
-                                                      4u);
-
-    if ( (!*_index) ||
-         (!*_edges) )
+    if ( (!index) ||
+         (!edges) )
     {
         return -1;
     }
 
-    qsort(_pairs->data,
-          _pairs->count,
-          sizeof(uint64_t),
-          d_internal_compare_pairs);
-
-    // the pairs counted per node
+    // the pairs counted per node, two entries on
     for (uint32_t at = 0u; at < _pairs->count; at++)
     {
-        (*_index)[(uint32_t)(pairs[at] >> 32) + 1u]++;
-        (*_edges)[at] = (uint32_t)pairs[at];
+        index[(uint32_t)(pairs[at] >> 32) + 2u]++;
     }
 
-    // the counts turned into each node's first edge
+    // the counts turned into each node's first edge, one entry on
     for (uint32_t node = 0u; node < _nodes; node++)
     {
-        (*_index)[node + 1u] += (*_index)[node];
+        index[node + 2u] += index[node + 1u];
     }
+
+    // each target in its node's next place, which ends as the next node's first
+    for (uint32_t at = 0u; at < _pairs->count; at++)
+    {
+        edges[index[(uint32_t)(pairs[at] >> 32) + 1u]++] = (uint32_t)pairs[at];
+    }
+
+    *_index = index;
+    *_edges = edges;
 
     return 0;
 }
@@ -1286,7 +1287,7 @@ d_internal_walk(
                 d_parsegen_lr_internal_vec_push(_build,
                                                 _lookback);
 
-            if ( (!back)                       ||
+            if ( (!back) ||
                  (state == D_PARSEGEN_LR_NONE) )
             {
                 return -1;
@@ -1309,7 +1310,7 @@ d_internal_walk(
                                                   symbol);
 
             // (state, symbol) includes the goto when the rest is nullable
-            if ( (symbol >= g->terminals)          &&
+            if ( (symbol >= g->terminals) &&
                  (g->item_rest_nullable[item + 1u]) )
             {
                 uint64_t* const pair = (uint64_t*)
@@ -1320,7 +1321,7 @@ d_internal_walk(
                                                    state,
                                                    symbol);
 
-                if ( (!pair)                    ||
+                if ( (!pair) ||
                      (go == D_PARSEGEN_LR_NONE) )
                 {
                     return -1;
@@ -1337,44 +1338,119 @@ d_internal_walk(
 }
 
 /**
- * @brief Orders lookback entries by state, item, then goto.
+ * @brief One pass of lookback's order: the entries put in the order of their
+ *        states or of their items, equals staying as they stand.
  *
- * @param[in] _left   one entry.
- * @param[in] _right  the other.
- * @return Negative, zero or positive.
+ * @param[in]  _from      the entries.
+ * @param[out] _to        receives them, in order.
+ * @param[in]  _count     how many.
+ * @param[in]  _by_state  nonzero to order by state, 0 by item.
+ * @param[out] _place     scratch: one entry for each value there can be, and
+ *                        one more.
+ * @param[in]  _values    how many values there can be.
  */
-static int
-d_internal_compare_lookback(
-    const void* _left,
-    const void* _right
+static void
+d_internal_lookback_pass(
+    const struct dj_parsegen_lr_lookback* _from,
+    struct dj_parsegen_lr_lookback*       _to,
+    uint32_t                              _count,
+    int                                   _by_state,
+    uint32_t*                             _place,
+    uint32_t                              _values
 )
 {
-    const struct dj_parsegen_lr_lookback* const a =
-        (const struct dj_parsegen_lr_lookback*)_left;
-    const struct dj_parsegen_lr_lookback* const b =
-        (const struct dj_parsegen_lr_lookback*)_right;
+    memset(_place,
+           0,
+           ((size_t)_values + 1u) * sizeof(uint32_t));
 
-    // by state, then by item
-    if (a->state != b->state)
+    // the entries counted per value, one place on
+    for (uint32_t at = 0u; at < _count; at++)
     {
-        return (a->state < b->state) ? -1 : 1;
+        _place[((_by_state) ? _from[at].state : _from[at].item) + 1u]++;
     }
 
-    if (a->item != b->item)
+    // the counts turned into each value's first place
+    for (uint32_t value = 0u; value < _values; value++)
     {
-        return (a->item < b->item) ? -1 : 1;
+        _place[value + 1u] += _place[value];
     }
 
-    return (a->goto_index < b->goto_index)
-           ? -1
-           : ((a->goto_index > b->goto_index) ? 1 : 0);
+    // each entry in its value's next place
+    for (uint32_t at = 0u; at < _count; at++)
+    {
+        _to[_place[(_by_state) ? _from[at].state : _from[at].item]++] =
+            _from[at];
+    }
+
+    return;
+}
+
+/*
+d_parsegen_lr_internal_lookback_sort
+  Two counting passes, by item and then by state: the second leaves the items of
+each state as the first ordered them, and the entries are back in their own
+array after the second.
+*/
+int
+d_parsegen_lr_internal_lookback_sort(
+    struct dj_parsegen_lr_build*     _build,
+    const struct dj_parsegen_lr_vec* _lookback,
+    uint32_t                         _states
+)
+{
+    struct dj_parsegen_lr_lookback* const own    =
+        (struct dj_parsegen_lr_lookback*)_lookback->data;
+    const uint32_t                        items  = _build->g.items;
+    const uint32_t                        values = (_states > items) ? _states
+                                                                     : items;
+
+#if (D_INTERNAL_ARENA_MARKS == 1)
+    const struct dj_arena_mark mark = d_arena_mark_get(_build->scratch);
+#endif  // D_INTERNAL_ARENA_MARKS
+
+    struct dj_parsegen_lr_lookback* const other =
+        (struct dj_parsegen_lr_lookback*)d_parsegen_lr_internal_alloc(
+            _build,
+            _lookback->count,
+            (uint32_t)sizeof(struct dj_parsegen_lr_lookback));
+    uint32_t* const                       place =
+        (uint32_t*)d_parsegen_lr_internal_alloc(_build,
+                                                values + 1u,
+                                                4u);
+
+    if ( (!other) ||
+         (!place) )
+    {
+        return -1;
+    }
+
+    d_internal_lookback_pass(own,
+                             other,
+                             _lookback->count,
+                             0,
+                             place,
+                             items);
+    d_internal_lookback_pass(other,
+                             own,
+                             _lookback->count,
+                             1,
+                             place,
+                             _states);
+
+#if (D_INTERNAL_ARENA_MARKS == 1)
+    (void)d_arena_rewind(_build->scratch,
+                         mark);
+#endif  // D_INTERNAL_ARENA_MARKS
+
+    return 0;
 }
 
 /*
 d_parsegen_lr_internal_lalr
   Read starts from each goto's direct reads and is closed over the reads
 relation; Follow starts from Read and is closed over includes; both closures are
-the digraph. The lookback pairs are gathered, then sorted by state and item.
+the digraph. The lookback pairs are gathered goto by goto, then put in the
+order of their states and items.
 */
 int
 d_parsegen_lr_internal_lalr(
@@ -1403,30 +1479,30 @@ d_parsegen_lr_internal_lalr(
                         gotos,
                         (uint32_t)sizeof(struct dj_parsegen_termset));
 
-    if ( (!_lalr->read)                           ||
-         (!_lalr->follow)                         ||
+    if ( (!_lalr->read)                             ||
+         (!_lalr->follow)                           ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &reads,
                                           8u,
-                                          256u))  ||
+                                          256u))    ||
          (d_parsegen_lr_internal_vec_init(_build,
                                           &includes,
                                           8u,
-                                          256u))  ||
+                                          256u))    ||
          (d_parsegen_lr_internal_vec_init(
               _build,
               &lookback,
               (uint32_t)sizeof(struct dj_parsegen_lr_lookback),
-              1024u))                             ||
+              1024u))                               ||
          (d_internal_reads(_build,
                            _automaton,
                            _lalr,
-                           &reads) != 0)          ||
-         (d_internal_csr(_build,
-                         &reads,
-                         gotos,
-                         &index,
-                         &edges) != 0)            ||
+                           &reads) != 0)            ||
+         (d_parsegen_lr_internal_csr(_build,
+                                     &reads,
+                                     gotos,
+                                     &index,
+                                     &edges) != 0)  ||
          (d_parsegen_lr_internal_digraph(_build,
                                          gotos,
                                          index,
@@ -1455,11 +1531,11 @@ d_parsegen_lr_internal_lalr(
                                       &_lalr->read[go]);
     }
 
-    if ( (d_internal_csr(_build,
-                         &includes,
-                         gotos,
-                         &index,
-                         &edges) != 0)                      ||
+    if ( (d_parsegen_lr_internal_csr(_build,
+                                     &includes,
+                                     gotos,
+                                     &index,
+                                     &edges) != 0) ||
          (d_parsegen_lr_internal_digraph(_build,
                                          gotos,
                                          index,
@@ -1469,10 +1545,12 @@ d_parsegen_lr_internal_lalr(
         return -1;
     }
 
-    qsort(lookback.data,
-          lookback.count,
-          sizeof(struct dj_parsegen_lr_lookback),
-          d_internal_compare_lookback);
+    if (d_parsegen_lr_internal_lookback_sort(_build,
+                                             &lookback,
+                                             _automaton->states) != 0)
+    {
+        return -1;
+    }
 
     _lalr->lookback       = (struct dj_parsegen_lr_lookback*)lookback.data;
     _lalr->lookback_count = lookback.count;
@@ -1480,23 +1558,24 @@ d_parsegen_lr_internal_lalr(
     return 0;
 }
 
-/*
-d_parsegen_lr_internal_lookahead
-  Bisects the sorted lookback relation to the state and item's first pair, then
-unites the Follow set of each goto in their run.
-*/
-int
-d_parsegen_lr_internal_lookahead(
+/**
+ * @brief Where an item's run of lookback entries in a state begins, by
+ *        bisection: the first entry not before them.
+ *
+ * @param[in] _lalr   the lookaheads, their lookback sorted.
+ * @param[in] _state  the state.
+ * @param[in] _item   the item.
+ * @return the entry's index.
+ */
+static uint32_t
+d_internal_lookback_first(
     const struct dj_parsegen_lr_lalr* _lalr,
     uint32_t                          _state,
-    uint32_t                          _item,
-    struct dj_parsegen_termset*       _out
+    uint32_t                          _item
 )
 {
     uint32_t low  = 0u;
     uint32_t high = _lalr->lookback_count;
-
-    d_parsegen_termset_clear(_out);
 
     // binary search for the first lookback entry of the state
     while (low < high)
@@ -1516,7 +1595,29 @@ d_parsegen_lr_internal_lookahead(
         }
     }
 
-    const uint32_t first = low;
+    return low;
+}
+
+/*
+d_parsegen_lr_internal_lookahead
+  Bisects the sorted lookback relation to the state and item's first pair
+(d_internal_lookback_first), then unites the Follow set of each goto in their
+run.
+*/
+int
+d_parsegen_lr_internal_lookahead(
+    const struct dj_parsegen_lr_lalr* _lalr,
+    uint32_t                          _state,
+    uint32_t                          _item,
+    struct dj_parsegen_termset*       _out
+)
+{
+    const uint32_t first = d_internal_lookback_first(_lalr,
+                                                     _state,
+                                                     _item);
+    uint32_t       low   = first;
+
+    d_parsegen_termset_clear(_out);
 
     // each entry of the state with the item unites its goto's FOLLOW
     for (;
@@ -1531,4 +1632,37 @@ d_parsegen_lr_internal_lookahead(
     }
 
     return (low > first) ? 1 : 0;
+}
+
+/*
+d_parsegen_lr_internal_lookahead_has
+  As d_parsegen_lr_internal_lookahead, each goto's Follow set asked for the
+terminal and none united.
+*/
+int
+d_parsegen_lr_internal_lookahead_has(
+    const struct dj_parsegen_lr_lalr* _lalr,
+    uint32_t                          _state,
+    uint32_t                          _item,
+    uint32_t                          _token
+)
+{
+    // each entry of the state with the item, until one's goto has it
+    for (uint32_t at = d_internal_lookback_first(_lalr,
+                                                 _state,
+                                                 _item);
+         ( (at < _lalr->lookback_count)           &&
+           (_lalr->lookback[at].state == _state)  &&
+           (_lalr->lookback[at].item == _item) );
+         at++)
+    {
+        if (d_parsegen_termset_test(
+                &_lalr->follow[_lalr->lookback[at].goto_index],
+                _token))
+        {
+            return 1;
+        }
+    }
+
+    return 0;
 }

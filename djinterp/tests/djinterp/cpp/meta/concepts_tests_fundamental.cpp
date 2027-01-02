@@ -21,23 +21,37 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests_fundamental.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::nullptr_t
 // djinterp
 #include "concepts_tests.hpp"  // the suite's declarations
 
 
-namespace {
+namespace
+{
     // free_function
     //   helper: a free function used to probe is_function_c.  Lives
     // in an unnamed namespace so it has no external linkage.
-    void free_function() {}
+    void
+    free_function()
+    {
+        return;
+    }
 }  // unnamed namespace
 
 NS_DJINTERP
 NS_TESTING
-bool concepts_tests_fundamental()
+
+/*
+concepts_tests_fundamental
+  Each concept of the group, met by the fixtures that should meet it and
+refused by the others.
+*/
+bool
+concepts_tests_fundamental()
 {
     bool verdict = true;
 
@@ -52,151 +66,165 @@ bool concepts_tests_fundamental()
     // -------------------------------------------------------------------
 
     // is_void_c - documented as "(cv-qualified) void"
-    DT_CONCEPT    (is_void_c<void>);
-    DT_CONCEPT    (is_void_c<const void>);
-    DT_CONCEPT    (is_void_c<volatile void>);
-    DT_CONCEPT    (is_void_c<const volatile void>);
-    DT_NOT_CONCEPT(is_void_c<int>);
-    DT_NOT_CONCEPT(is_void_c<void*>);              // pointer-to-void is NOT void
-    DT_NOT_CONCEPT(is_void_c<void()>);             // function returning void
+    D_CHECK_IS    (is_void_c<void>);
+    D_CHECK_IS    (is_void_c<const void>);
+    D_CHECK_IS    (is_void_c<volatile void>);
+    D_CHECK_IS    (is_void_c<const volatile void>);
+    D_CHECK_IS_NOT(is_void_c<int>);
+    D_CHECK_IS_NOT(is_void_c<void*>);   // pointer-to-void is NOT void
+    D_CHECK_IS_NOT(is_void_c<void()>);  // function returning void
 
     // is_null_pointer_c
-    DT_CONCEPT    (is_null_pointer_c<std::nullptr_t>);
-    DT_CONCEPT    (is_null_pointer_c<const std::nullptr_t>);
-    DT_NOT_CONCEPT(is_null_pointer_c<void*>);
-    DT_NOT_CONCEPT(is_null_pointer_c<int>);
+    D_CHECK_IS    (is_null_pointer_c<std::nullptr_t>);
+    D_CHECK_IS    (is_null_pointer_c<const std::nullptr_t>);
+    D_CHECK_IS_NOT(is_null_pointer_c<void*>);
+    D_CHECK_IS_NOT(is_null_pointer_c<int>);
 
     // nonvoid - the inverse of is_void_c
-    DT_NOT_CONCEPT(nonvoid<void>);
-    DT_NOT_CONCEPT(nonvoid<const void>);
-    DT_CONCEPT    (nonvoid<int>);
-    DT_CONCEPT    (nonvoid<void*>);
-    DT_CONCEPT    (nonvoid<trivial_class>);
+    D_CHECK_IS_NOT(nonvoid<void>);
+    D_CHECK_IS_NOT(nonvoid<const void>);
+    D_CHECK_IS    (nonvoid<int>);
+    D_CHECK_IS    (nonvoid<void*>);
+    D_CHECK_IS    (nonvoid<trivial_class>);
 
     // -------------------------------------------------------------------
     // Array concepts
     // -------------------------------------------------------------------
 
     // is_array_c - both bounded and unbounded
-    DT_CONCEPT    (is_array_c<int[5]>);
-    DT_CONCEPT    (is_array_c<int[]>);
-    DT_CONCEPT    (is_array_c<int[3][4]>);
-    DT_NOT_CONCEPT(is_array_c<int>);
-    DT_NOT_CONCEPT(is_array_c<int*>);              // pointer is NOT array
+    D_CHECK_IS    (is_array_c<int[5]>);
+    D_CHECK_IS    (is_array_c<int[]>);
+    D_CHECK_IS    (is_array_c<int[3][4]>);
+    D_CHECK_IS_NOT(is_array_c<int>);
+    D_CHECK_IS_NOT(is_array_c<int*>);              // pointer is NOT array
 
     // bounded_array - only `T[N]`
-    DT_CONCEPT    (bounded_array<int[5]>);
-    DT_CONCEPT    (bounded_array<char[1]>);
-    DT_NOT_CONCEPT(bounded_array<int[]>);          // unbounded
-    DT_NOT_CONCEPT(bounded_array<int>);
-    DT_NOT_CONCEPT(bounded_array<int*>);
+    D_CHECK_IS    (bounded_array<int[5]>);
+    D_CHECK_IS    (bounded_array<char[1]>);
+    D_CHECK_IS_NOT(bounded_array<int[]>);          // unbounded
+    D_CHECK_IS_NOT(bounded_array<int>);
+    D_CHECK_IS_NOT(bounded_array<int*>);
 
     // unbounded_array - only `T[]`
-    DT_CONCEPT    (unbounded_array<int[]>);
-    DT_NOT_CONCEPT(unbounded_array<int[5]>);       // bounded
-    DT_NOT_CONCEPT(unbounded_array<int>);
-    DT_NOT_CONCEPT(unbounded_array<int*>);
+    D_CHECK_IS    (unbounded_array<int[]>);
+    D_CHECK_IS_NOT(unbounded_array<int[5]>);       // bounded
+    D_CHECK_IS_NOT(unbounded_array<int>);
+    D_CHECK_IS_NOT(unbounded_array<int*>);
 
     //   structural invariant: bounded_array and unbounded_array partition
     // is_array_c
-    DT_CONCEPT(bounded_array<int[5]>     || unbounded_array<int[5]>);
-    DT_CONCEPT(bounded_array<int[]>      || unbounded_array<int[]>);
-    DT_NOT_CONCEPT(bounded_array<int[5]> && unbounded_array<int[5]>);
+    D_CHECK_IS( bounded_array<int[5]> ||
+                unbounded_array<int[5]> );
+    D_CHECK_IS( bounded_array<int[]> ||
+                unbounded_array<int[]> );
+    D_CHECK_IS_NOT( bounded_array<int[5]> &&
+                    unbounded_array<int[5]> );
 
     // -------------------------------------------------------------------
     // Enum concepts
     // -------------------------------------------------------------------
 
     // is_enum_c - both scoped and unscoped
-    DT_CONCEPT    (is_enum_c<unscoped_enum_t>);
-    DT_CONCEPT    (is_enum_c<scoped_enum_t>);
-    DT_NOT_CONCEPT(is_enum_c<int>);
-    DT_NOT_CONCEPT(is_enum_c<trivial_class>);
+    D_CHECK_IS    (is_enum_c<unscoped_enum_t>);
+    D_CHECK_IS    (is_enum_c<scoped_enum_t>);
+    D_CHECK_IS_NOT(is_enum_c<int>);
+    D_CHECK_IS_NOT(is_enum_c<trivial_class>);
 
     // scoped_enum - only enum class / enum struct
-    DT_CONCEPT    (scoped_enum<scoped_enum_t>);
-    DT_NOT_CONCEPT(scoped_enum<unscoped_enum_t>);
-    DT_NOT_CONCEPT(scoped_enum<int>);
+    D_CHECK_IS    (scoped_enum<scoped_enum_t>);
+    D_CHECK_IS_NOT(scoped_enum<unscoped_enum_t>);
+    D_CHECK_IS_NOT(scoped_enum<int>);
 
     // unscoped_enum - only the C-style ones
-    DT_CONCEPT    (unscoped_enum<unscoped_enum_t>);
-    DT_NOT_CONCEPT(unscoped_enum<scoped_enum_t>);
-    DT_NOT_CONCEPT(unscoped_enum<int>);
+    D_CHECK_IS    (unscoped_enum<unscoped_enum_t>);
+    D_CHECK_IS_NOT(unscoped_enum<scoped_enum_t>);
+    D_CHECK_IS_NOT(unscoped_enum<int>);
 
     //   structural invariant: scoped_enum and unscoped_enum partition
     // is_enum_c
-    DT_CONCEPT(scoped_enum<scoped_enum_t>       || unscoped_enum<scoped_enum_t>);
-    DT_CONCEPT(scoped_enum<unscoped_enum_t>     || unscoped_enum<unscoped_enum_t>);
-    DT_NOT_CONCEPT(scoped_enum<scoped_enum_t>   && unscoped_enum<scoped_enum_t>);
+    D_CHECK_IS(scoped_enum<scoped_enum_t> ||
+               unscoped_enum<scoped_enum_t>);
+    D_CHECK_IS(scoped_enum<unscoped_enum_t> ||
+               unscoped_enum<unscoped_enum_t>);
+    D_CHECK_IS_NOT(scoped_enum<scoped_enum_t> &&
+                   unscoped_enum<scoped_enum_t>);
 
     // -------------------------------------------------------------------
     // Pointer and reference concepts
     // -------------------------------------------------------------------
 
     // is_pointer_c
-    DT_CONCEPT    (is_pointer_c<int*>);
-    DT_CONCEPT    (is_pointer_c<const int*>);
-    DT_CONCEPT    (is_pointer_c<void*>);
-    DT_CONCEPT    (is_pointer_c<int**>);
-    DT_NOT_CONCEPT(is_pointer_c<int>);
-    DT_NOT_CONCEPT(is_pointer_c<int&>);                       // reference, not pointer
-    DT_NOT_CONCEPT(is_pointer_c<int pointee_class::*>);       // member pointer
+    D_CHECK_IS    (is_pointer_c<int*>);
+    D_CHECK_IS    (is_pointer_c<const int*>);
+    D_CHECK_IS    (is_pointer_c<void*>);
+    D_CHECK_IS    (is_pointer_c<int**>);
+    D_CHECK_IS_NOT(is_pointer_c<int>);
+    // reference, not pointer
+    D_CHECK_IS_NOT(is_pointer_c<int&>);
+    D_CHECK_IS_NOT(is_pointer_c<int pointee_class::*>);       // member pointer
 
     // is_member_pointer_c - both data and function member pointers
-    DT_CONCEPT    (is_member_pointer_c<int pointee_class::*>);
-    DT_CONCEPT    (is_member_pointer_c<void (pointee_class::*)()>);
-    DT_NOT_CONCEPT(is_member_pointer_c<int*>);                // plain pointer
-    DT_NOT_CONCEPT(is_member_pointer_c<int>);
+    D_CHECK_IS    (is_member_pointer_c<int pointee_class::*>);
+    D_CHECK_IS    (is_member_pointer_c<void (pointee_class::*)()>);
+    D_CHECK_IS_NOT(is_member_pointer_c<int*>);                // plain pointer
+    D_CHECK_IS_NOT(is_member_pointer_c<int>);
 
     // is_lvalue_reference_c
-    DT_CONCEPT    (is_lvalue_reference_c<int&>);
-    DT_CONCEPT    (is_lvalue_reference_c<const int&>);
-    DT_NOT_CONCEPT(is_lvalue_reference_c<int&&>);
-    DT_NOT_CONCEPT(is_lvalue_reference_c<int>);
+    D_CHECK_IS    (is_lvalue_reference_c<int&>);
+    D_CHECK_IS    (is_lvalue_reference_c<const int&>);
+    D_CHECK_IS_NOT(is_lvalue_reference_c<int&&>);
+    D_CHECK_IS_NOT(is_lvalue_reference_c<int>);
 
     // is_rvalue_reference_c
-    DT_CONCEPT    (is_rvalue_reference_c<int&&>);
-    DT_NOT_CONCEPT(is_rvalue_reference_c<int&>);
-    DT_NOT_CONCEPT(is_rvalue_reference_c<int>);
+    D_CHECK_IS    (is_rvalue_reference_c<int&&>);
+    D_CHECK_IS_NOT(is_rvalue_reference_c<int&>);
+    D_CHECK_IS_NOT(is_rvalue_reference_c<int>);
 
     // is_reference_c - accepts BOTH lvalue and rvalue
-    DT_CONCEPT    (is_reference_c<int&>);
-    DT_CONCEPT    (is_reference_c<int&&>);
-    DT_CONCEPT    (is_reference_c<const int&>);
-    DT_NOT_CONCEPT(is_reference_c<int>);
-    DT_NOT_CONCEPT(is_reference_c<int*>);
+    D_CHECK_IS    (is_reference_c<int&>);
+    D_CHECK_IS    (is_reference_c<int&&>);
+    D_CHECK_IS    (is_reference_c<const int&>);
+    D_CHECK_IS_NOT(is_reference_c<int>);
+    D_CHECK_IS_NOT(is_reference_c<int*>);
 
     //   structural invariant: lvalue + rvalue ref concepts partition
     // is_reference_c
-    DT_CONCEPT    (is_lvalue_reference_c<int&>      || is_rvalue_reference_c<int&>);
-    DT_CONCEPT    (is_lvalue_reference_c<int&&>     || is_rvalue_reference_c<int&&>);
-    DT_NOT_CONCEPT(is_lvalue_reference_c<int&>      && is_rvalue_reference_c<int&>);
+    D_CHECK_IS    (is_lvalue_reference_c<int&> ||
+                   is_rvalue_reference_c<int&>);
+    D_CHECK_IS    (is_lvalue_reference_c<int&&> ||
+                   is_rvalue_reference_c<int&&>);
+    D_CHECK_IS_NOT(is_lvalue_reference_c<int&> &&
+                   is_rvalue_reference_c<int&>);
 
     // -------------------------------------------------------------------
     // Class and function concepts
     // -------------------------------------------------------------------
 
     // is_class_c - structs and classes both qualify
-    DT_CONCEPT    (is_class_c<trivial_class>);
-    DT_NOT_CONCEPT(is_class_c<union_t>);            // union, not class
-    DT_NOT_CONCEPT(is_class_c<int>);
-    DT_NOT_CONCEPT(is_class_c<unscoped_enum_t>);
-    DT_NOT_CONCEPT(is_class_c<int*>);
+    D_CHECK_IS    (is_class_c<trivial_class>);
+    D_CHECK_IS_NOT(is_class_c<union_t>);            // union, not class
+    D_CHECK_IS_NOT(is_class_c<int>);
+    D_CHECK_IS_NOT(is_class_c<unscoped_enum_t>);
+    D_CHECK_IS_NOT(is_class_c<int*>);
 
     // is_union_c
-    DT_CONCEPT    (is_union_c<union_t>);
-    DT_NOT_CONCEPT(is_union_c<trivial_class>);
-    DT_NOT_CONCEPT(is_union_c<int>);
+    D_CHECK_IS    (is_union_c<union_t>);
+    D_CHECK_IS_NOT(is_union_c<trivial_class>);
+    D_CHECK_IS_NOT(is_union_c<int>);
 
     //   structural invariant: classes and unions are disjoint
-    DT_NOT_CONCEPT(is_class_c<trivial_class> && is_union_c<trivial_class>);
-    DT_NOT_CONCEPT(is_class_c<union_t>       && is_union_c<union_t>);
+    D_CHECK_IS_NOT( is_class_c<trivial_class> &&
+                    is_union_c<trivial_class> );
+    D_CHECK_IS_NOT( is_class_c<union_t> &&
+                    is_union_c<union_t> );
 
     // is_function_c - bare function types, NOT function pointers
-    DT_CONCEPT    (is_function_c<void()>);
-    DT_CONCEPT    (is_function_c<int(int, double)>);
-    DT_NOT_CONCEPT(is_function_c<void(*)()>);                     // function POINTER
-    DT_NOT_CONCEPT(is_function_c<decltype(free_function)*>);      // pointer to free fn
+    D_CHECK_IS    (is_function_c<void()>);
+    D_CHECK_IS    (is_function_c<int(int, double)>);
+    // function POINTER
+    D_CHECK_IS_NOT(is_function_c<void(*)()>);
+    // pointer to free fn
+    D_CHECK_IS_NOT(is_function_c<decltype(free_function)*>);
 
     //   silence unused-warning for free_function in the rare case the
     // compiler's diagnostic is finicky about uses confined to decltype

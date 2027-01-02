@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/filesys/file_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_path.h"  // corresponding header
 // std
@@ -29,6 +29,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_path.h"  // D_INTERNAL_FILE_PATH_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
 
 
 //==============================================================================

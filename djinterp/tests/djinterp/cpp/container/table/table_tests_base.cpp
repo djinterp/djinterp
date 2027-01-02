@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_base.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t, std::ptrdiff_t
@@ -40,15 +40,41 @@ struct tb_grid
     std::size_t m_r;
     std::size_t m_c;
 
-    tb_grid(int _a, int _b, int _c, int _d, int _e, int _f)
+    // tb_grid
+    //   method: two rows of three.
+    tb_grid(
+        int _a,
+        int _b,
+        int _c,
+        int _d,
+        int _e,
+        int _f
+    )
         : m_cells{ _a, _b, _c, _d, _e, _f },
           m_r(2),
           m_c(3)
     {}
 
-    const int*  data() const noexcept { return m_cells; }
-    std::size_t rows() const noexcept { return m_r; }
-    std::size_t cols() const noexcept { return m_c; }
+    // data
+    //   method: the first cell.
+    const int* data() const noexcept
+    {
+        return m_cells;
+    }
+
+    // rows
+    //   method: how many rows there are.
+    std::size_t rows() const noexcept
+    {
+        return m_r;
+    }
+
+    // cols
+    //   method: how many columns there are.
+    std::size_t cols() const noexcept
+    {
+        return m_c;
+    }
 };
 
 // tb_shape_only
@@ -58,9 +84,26 @@ struct tb_shape_only
 {
     int m_vals[6];
 
-    std::size_t row_count()    const { return 2; }
-    std::size_t column_count() const { return 3; }
-    const int*  data()         const { return m_vals; }
+    // row_count
+    //   method: how many rows there are.
+    std::size_t row_count() const
+    {
+        return 2;
+    }
+
+    // column_count
+    //   method: how many columns there are.
+    std::size_t column_count() const
+    {
+        return 3;
+    }
+
+    // data
+    //   method: the first cell.
+    const int* data() const
+    {
+        return m_vals;
+    }
 };
 
 }  // namespace
@@ -74,7 +117,8 @@ tests_table_base_row_view
   - at() throws std::out_of_range past the end
   - a view over non-const cells writes through
 */
-bool tests_table_base_row_view()
+bool
+tests_table_base_row_view()
 {
     int buf[4] = { 10, 20, 30, 40 };
 
@@ -83,7 +127,8 @@ bool tests_table_base_row_view()
     D_TBL_CHECK(none.size() == 0);
     D_TBL_CHECK(none.data() == nullptr);
 
-    internal::basic_row_view<const int> v(buf, 4);
+    internal::basic_row_view<const int> v(buf,
+                                          4);
     D_TBL_CHECK(!v.empty());
     D_TBL_CHECK(v.size() == 4);
     D_TBL_CHECK(v.data() == buf);
@@ -91,7 +136,8 @@ bool tests_table_base_row_view()
     D_TBL_CHECK(v.at(3) == 40);
     D_TBL_CHECK(v.front() == 10);
     D_TBL_CHECK(v.back() == 40);
-    D_TBL_CHECK(std::distance(v.begin(), v.end()) == 4);
+    D_TBL_CHECK(std::distance(v.begin(),
+                              v.end()) == 4);
 
     bool threw = false;
     try
@@ -104,7 +150,8 @@ bool tests_table_base_row_view()
     }
     D_TBL_CHECK(threw);
 
-    internal::basic_row_view<int> w(buf, 4);
+    internal::basic_row_view<int> w(buf,
+                                    4);
     w[1] = 21;
     *w.begin() = 11;
     D_TBL_CHECK(buf[0] == 11);
@@ -124,7 +171,8 @@ tests_table_base_column_view
   - the cursor is random access: ++, --, +=, -=, +, -, difference, []
   - the six comparisons order cursors by position
 */
-bool tests_table_base_column_view()
+bool
+tests_table_base_column_view()
 {
     // a 3 x 2 buffer; column 1 is { 2, 4, 6 }
     const int buf[6] = { 1, 2, 3, 4, 5, 6 };
@@ -132,7 +180,9 @@ bool tests_table_base_column_view()
     internal::basic_column_view<const int> none;
     D_TBL_CHECK(none.empty());
 
-    internal::basic_column_view<const int> col(buf + 1, 3, 2);
+    internal::basic_column_view<const int> col(buf + 1,
+                                               3,
+                                               2);
     D_TBL_CHECK(col.size() == 3);
     D_TBL_CHECK(!col.empty());
     D_TBL_CHECK(col[0] == 2);
@@ -199,13 +249,18 @@ tests_table_base_row_cursor
   - dereference yields the row's view; operator-> reaches its members
   - arithmetic, difference and comparisons follow the row index
 */
-bool tests_table_base_row_cursor()
+bool
+tests_table_base_row_cursor()
 {
     const int buf[6] = { 1, 2, 3, 4, 5, 6 };
 
     using cursor = internal::row_cursor<const int>;
-    cursor first(buf, 0, 3);
-    cursor last(buf, 2, 3);
+    cursor first(buf,
+                 0,
+                 3);
+    cursor last(buf,
+                2,
+                3);
 
     D_TBL_CHECK((last - first) == 2);
     D_TBL_CHECK((*first)[0] == 1);
@@ -242,7 +297,8 @@ tests_table_base_surface
   - row, operator[], row_at, column, column_at (checked forms throw)
   - the cell iterators (forward, const, reverse) and the row iterators
 */
-bool tests_table_base_surface()
+bool
+tests_table_base_surface()
 {
     using base = DTableBase<tb_grid, int, std::size_t, std::ptrdiff_t>;
 
@@ -252,19 +308,29 @@ bool tests_table_base_surface()
     D_TBL_CHECK(std::is_same<base::node_type, base::const_row_type>::value);
     D_TBL_CHECK(std::is_same<base::structure_category, DHierarchical>::value);
 
-    const tb_grid g(1, 2, 3, 4, 5, 6);
+    const tb_grid g(1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6);
 
     D_TBL_CHECK(g.rank_of() == 2);
     D_TBL_CHECK(g.row_count() == 2);
     D_TBL_CHECK(g.column_count() == 3);
     D_TBL_CHECK(g.size() == 6);
     D_TBL_CHECK(!g.empty());
-    D_TBL_CHECK(g.contains(1, 2));
-    D_TBL_CHECK(!g.contains(2, 0));
-    D_TBL_CHECK(!g.contains(0, 3));
+    D_TBL_CHECK(g.contains(1,
+                           2));
+    D_TBL_CHECK(!g.contains(2,
+                            0));
+    D_TBL_CHECK(!g.contains(0,
+                            3));
 
-    D_TBL_CHECK(g(1, 0) == 4);
-    D_TBL_CHECK(g.at(0, 2) == 3);
+    D_TBL_CHECK(g(1,
+                  0) == 4);
+    D_TBL_CHECK(g.at(0,
+                     2) == 3);
     D_TBL_CHECK(g.row(1)[1] == 5);
     D_TBL_CHECK(g[0][0] == 1);
     D_TBL_CHECK(g.row_at(1).back() == 6);
@@ -272,18 +338,35 @@ bool tests_table_base_surface()
     D_TBL_CHECK(g.column_at(0)[1] == 4);
     D_TBL_CHECK(g.column(1).size() == 2);
 
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&g] { (void)g.at(2, 0); }));
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&g] { (void)g.at(0, 3); }));
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&g] { (void)g.row_at(2); }));
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&g] { (void)g.column_at(3); }));
+    D_TBL_CHECK(tbl_throws<std::out_of_range>([&g]
+                                              {
+                                                  (void)g.at(2,
+                                                             0);
+                                              }));
+    D_TBL_CHECK(tbl_throws<std::out_of_range>([&g]
+                                              {
+                                                  (void)g.at(0,
+                                                             3);
+                                              }));
+    D_TBL_CHECK(tbl_throws<std::out_of_range>([&g]
+                                              {
+                                                  (void)g.row_at(2);
+                                              }));
+    D_TBL_CHECK(tbl_throws<std::out_of_range>([&g]
+                                              {
+                                                  (void)g.column_at(3);
+                                              }));
 
-    D_TBL_CHECK(std::distance(g.begin(), g.end()) == 6);
+    D_TBL_CHECK(std::distance(g.begin(),
+                              g.end()) == 6);
     D_TBL_CHECK(*g.cbegin() == 1);
     D_TBL_CHECK(*(g.cend() - 1) == 6);
     D_TBL_CHECK(*g.rbegin() == 6);
     D_TBL_CHECK(*(g.crend() - 1) == 1);
-    D_TBL_CHECK(std::distance(g.rbegin(), g.rend()) == 6);
-    D_TBL_CHECK(std::distance(g.crbegin(), g.crend()) == 6);
+    D_TBL_CHECK(std::distance(g.rbegin(),
+                              g.rend()) == 6);
+    D_TBL_CHECK(std::distance(g.crbegin(),
+                              g.crend()) == 6);
     D_TBL_CHECK((g.row_end() - g.row_begin()) == 2);
     D_TBL_CHECK((*(g.row_begin() + 1))[2] == 6);
 
@@ -299,11 +382,27 @@ tests_table_base_count_and_sortedness
   - is_row_sorted applies a row comparator to adjacent rows
   - content_equals compares shape and cells across types
 */
-bool tests_table_base_count_and_sortedness()
+bool
+tests_table_base_count_and_sortedness()
 {
-    const tb_grid up(1, 2, 2, 3, 4, 5);
-    const tb_grid down(6, 5, 4, 3, 2, 1);
-    const tb_grid mixed(1, 9, 2, 0, 5, 5);
+    const tb_grid up(1,
+                     2,
+                     2,
+                     3,
+                     4,
+                     5);
+    const tb_grid down(6,
+                       5,
+                       4,
+                       3,
+                       2,
+                       1);
+    const tb_grid mixed(1,
+                        9,
+                        2,
+                        0,
+                        5,
+                        5);
 
     D_TBL_CHECK(up.count(2) == 2);
     D_TBL_CHECK(up.count(7) == 0);

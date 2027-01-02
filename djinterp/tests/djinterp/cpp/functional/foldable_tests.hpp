@@ -20,44 +20,57 @@
 * and exposes exactly one block-provider, declared below.
 *
 *   SECTIONS (mirroring foldable.hpp's table of contents):
-*     0 + I.  protocol & traits ......... foldable_tests_protocol.cpp
-*     II.1    fold_left ................. foldable_tests_fold_left.cpp
-*     II.2    fold_right ............... foldable_tests_fold_right.cpp
-*     II.3    fold_map ................. foldable_tests_fold_map.cpp
-*     II.4-6  collect / length / empty . foldable_tests_collect.cpp
-*     II.7    fold_any / fold_all ...... foldable_tests_predicates.cpp
+*     0 + 1.  protocol & traits ......... foldable_tests_protocol.cpp
+*     2.1  fold_left ................. foldable_tests_fold_left.cpp
+*     2.2  fold_right ............... foldable_tests_fold_right.cpp
+*     2.3  fold_map ................. foldable_tests_fold_map.cpp
+*     2.4-6  collect / length / empty . foldable_tests_collect.cpp
+*     2.7  fold_any / fold_all ...... foldable_tests_predicates.cpp
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/foldable_tests.hpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SHARED FIXTURE:  seq<T>  (a non-std foldable)
+    ---------------------------------------------
+2.  COMPILE-TIME DETECTOR:  has_traits_value_type<T>
+    ------------------------------------------------
+3.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+    -----------------------------------------------
+4.  seq<T> FOLDABLE PROTOCOL SPECIALIZATION
+    ---------------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_FOLDABLE_TESTS_
 #define DJINTERP_FUNCTIONAL_FOLDABLE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>  // std::false_type, std::decay, std::true_type
-#include <utility>  // std::move
-#include <vector>  // std::vector
+#include <initializer_list>  // std::initializer_list
+#include <type_traits>       // std::false_type, std::decay, std::true_type
+#include <utility>           // std::move
+#include <vector>            // std::vector
 // djinterp
 // djinterp - the header under test, plus the DTest authoring + runner surface
 //   (DModuleSpec / DBlockSpec / DTestSpec, the option set, and run_module).
 //   NOTE: these two include paths are rooted at the djinterp include directory
 //   (e.g. -I.../inc); adjust them to match your build tree.
-#include "djinterp/cpp/functional/foldable.hpp"  // the header under test
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
+#include "../../../../inc/djinterp/cpp/functional/foldable.hpp"  // the header under test
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED FIXTURE:  seq<T>  (a non-std foldable)        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED FIXTURE:  seq<T>  (a non-std foldable)
+//==============================================================================
 
 // seq
 //   fixture: a minimal, ordered, zero-or-more-element container distinct from
@@ -87,9 +100,10 @@ struct seq
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  COMPILE-TIME DETECTOR:  has_traits_value_type<T>     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  COMPILE-TIME DETECTOR:  has_traits_value_type<T>
+//==============================================================================
 
 // has_traits_value_type
 //   detector: true iff foldable_traits<decay<_Type>>::value_type is well-formed
@@ -121,24 +135,39 @@ struct has_traits_value_type<
 {
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
-///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::DBlockSpec foldable_protocol_block();
-::djinterp::test::DBlockSpec foldable_fold_left_block();
-::djinterp::test::DBlockSpec foldable_fold_right_block();
-::djinterp::test::DBlockSpec foldable_fold_map_block();
-::djinterp::test::DBlockSpec foldable_collect_block();
-::djinterp::test::DBlockSpec foldable_predicate_block();
-::djinterp::test::DBlockSpec foldable_parity_block();
+//==============================================================================
+// 3.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+//==============================================================================
+
+::djinterp::test::DBlockSpec
+foldable_protocol_block();
+
+::djinterp::test::DBlockSpec
+foldable_fold_left_block();
+
+::djinterp::test::DBlockSpec
+foldable_fold_right_block();
+
+::djinterp::test::DBlockSpec
+foldable_fold_map_block();
+
+::djinterp::test::DBlockSpec
+foldable_collect_block();
+
+::djinterp::test::DBlockSpec
+foldable_predicate_block();
+
+::djinterp::test::DBlockSpec
+foldable_parity_block();
 
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  seq<T> FOLDABLE PROTOCOL SPECIALIZATION              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  seq<T> FOLDABLE PROTOCOL SPECIALIZATION
+//==============================================================================
 //   Specialized in namespace djinterp (where the primary lives), written in the
 // same explicit <F, void> form the std::vector instance uses.  One obligation -
 // the strict left fold - is enough for every generic fold to work over seq<T>.
@@ -170,7 +199,8 @@ struct foldable_traits< ::djinterp::testing::seq<_Type>, void >
 
         for (; _it != _xs.m_data.end(); ++_it)
         {
-            _init = _function(std::move(_init), *_it);
+            _init = _function(std::move(_init),
+                              *_it);
         }
 
         return _init;

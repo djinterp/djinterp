@@ -61,41 +61,41 @@
 *   BUILD PREREQUISITE: none.  contravariant.hpp compiles as shipped.
 *
 * CONTENTS
-*   I.    PROTOCOL      (contravariant_tests_protocol.cpp)
-*   II.   STRUCTURAL    (contravariant_tests_structural.cpp)
-*   III.  CONTRAMAP     (contravariant_tests_contramap.cpp)
-*   IV.   LAWS          (contravariant_tests_laws.cpp)
-*   V.    CONCEPTS      (contravariant_tests_concepts.cpp)
+*   1.  PROTOCOL      (contravariant_tests_protocol.cpp)
+*   2.  STRUCTURAL    (contravariant_tests_structural.cpp)
+*   3.  CONTRAMAP     (contravariant_tests_contramap.cpp)
+*   4.  LAWS          (contravariant_tests_laws.cpp)
+*   5.  CONCEPTS      (contravariant_tests_concepts.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/contravariant_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONTRAVARIANT_TESTS_
 #define DJINTERP_TESTS_CONTRAVARIANT_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf, std::snprintf
-#include <functional>  // std::function
-#include <string>  // std::string
+#include <cstdio>       // std::printf, std::snprintf
+#include <functional>   // std::function
+#include <string>       // std::string
 #include <type_traits>  // std::decay, std::false_type, std::true_type
-#include <utility>  // std::declval, std::forward
-#include <vector>  // std::vector
+#include <utility>      // std::declval, std::forward
+#include <vector>       // std::vector
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates, void_t), so both faces have it.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/contravariant.hpp"                    // the header under test (normal)
-#endif
+#include "../../../../inc/djinterp/cpp/functional/contravariant.hpp"  // the header under test (normal)
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module (spec)
-#endif
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)
+#endif  // DTEST_SPEC_MODE
 
 // D_CV_CONSTEXPR_TESTS
 //   macro: 1 when the constant-expression tests can be compiled - C++14 or
@@ -113,7 +113,11 @@
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -127,7 +131,8 @@ namespace dt = ::djinterp::test;
 // and its location and hands the condition straight back.  Self-contained
 // (<cstdio> only), so it lives above the fixture guard.
 inline
-bool contravariant_check(
+bool
+contravariant_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -136,7 +141,10 @@ bool contravariant_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -160,9 +168,10 @@ bool contravariant_check(
 
 #ifndef DTEST_SPEC_MODE  // (part 1 cont.) fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.1   ADAPTER-DOMAIN DEDUCTION                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// ADAPTER-DOMAIN DEDUCTION
+//==============================================================================
 //   contramap's result type is F<B>, where B is the DOMAIN of the adapter
 // g : B -> A.  A bare lambda does not advertise its domain, so the instances
 // below recover it from the callable's declared shape.  Every step is
@@ -224,9 +233,10 @@ template<typename _Function>
 using unary_domain_t =
     typename DUnaryDomain<typename std::decay<_Function>::type>::type;
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.2   OBSERVATION STATE                                     ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// OBSERVATION STATE
+//==============================================================================
 
 // DForwardRecord
 //   struct: what predicate_of's contramap saw about how the generic contramap
@@ -250,7 +260,8 @@ struct DForwardRecord
 //   function: the one process-wide DForwardRecord.  A function-local static
 // keeps a single instance across every section TU without an inline variable.
 inline
-DForwardRecord& forward_log()
+DForwardRecord&
+forward_log()
 {
     static DForwardRecord record;
 
@@ -260,7 +271,8 @@ DForwardRecord& forward_log()
 // reset_forward_log
 //   function: clear the forwarding evidence before a new observation.
 inline
-void reset_forward_log()
+void
+reset_forward_log()
 {
     forward_log() = DForwardRecord();
 
@@ -271,16 +283,18 @@ void reset_forward_log()
 //   function: the one process-wide call-order string.  Instances append a
 // letter as they run, so a test can prove the adapter fires BEFORE the context.
 inline
-std::string& order_log()
+std::string&
+order_log()
 {
     static std::string log;
 
     return log;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.3   THE INSTANCE ZOO                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// THE INSTANCE ZOO
+//==============================================================================
 
 // to_string_of
 //   struct: a serializer, A -> std::string.  The header's documented
@@ -434,9 +448,10 @@ struct DRefConsumer
     std::string m_tag;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.4   DETECTOR EDGE FIXTURES                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// DETECTOR EDGE FIXTURES
+//==============================================================================
 
 // no_default
 //   struct: a type that cannot be value-initialized.  Used as an
@@ -483,9 +498,10 @@ struct plain_probe
 // forward declarations
 struct never_defined;
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.5   COMPILE-TIME PROBES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// COMPILE-TIME PROBES
+//==============================================================================
 
 // has_inner_value_type
 //   trait: does internal::DContravariantValueTypeHelper resolve a `type` for
@@ -501,7 +517,8 @@ struct has_inner_value_type
 template<typename _Type>
 struct has_inner_value_type<
     _Type,
-    void_t<typename internal::DContravariantValueTypeHelper<void, _Type>::type> >
+    void_t<typename internal::DContravariantValueTypeHelper<void,
+                                                            _Type>::type> >
     : std::true_type
 {};
 
@@ -550,9 +567,10 @@ struct can_contramap<
 
 NS_END  // testing - reopened below; trait specializations belong to djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.6   REGISTRATIONS (namespace djinterp)                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// REGISTRATIONS (namespace djinterp)
+//==============================================================================
 
 // contravariant_traits (to_string_of)
 //   trait: the documented serializer instance.  Plain partial specialization on
@@ -569,8 +587,7 @@ struct contravariant_traits< ::djinterp::testing::to_string_of<_Type> >
     template<typename _Function,
              typename _Show>
     static ::djinterp::testing::to_string_of<
-               ::djinterp::testing::unary_domain_t<_Function> >
-    contramap(
+               ::djinterp::testing::unary_domain_t<_Function> > contramap(
         _Function&& _g,
         _Show&&     _fa
     )
@@ -579,7 +596,7 @@ struct contravariant_traits< ::djinterp::testing::to_string_of<_Type> >
         using adapter_type = typename std::decay<_Function>::type;
 
         ::djinterp::testing::to_string_of<_Type> inner(_fa);
-        adapter_type                             adapter(std::forward<_Function>(_g));
+        adapter_type  adapter(std::forward<_Function>(_g));
 
         return ::djinterp::testing::to_string_of<domain_type>{
             [inner, adapter](const domain_type& _value)
@@ -605,8 +622,7 @@ struct contravariant_traits< ::djinterp::testing::predicate_of<_Type> >
     template<typename _Function,
              typename _Predicate>
     static ::djinterp::testing::predicate_of<
-               ::djinterp::testing::unary_domain_t<_Function> >
-    contramap(
+               ::djinterp::testing::unary_domain_t<_Function> > contramap(
         _Function&&  _g,
         _Predicate&& _fa
     )
@@ -622,10 +638,11 @@ struct contravariant_traits< ::djinterp::testing::predicate_of<_Type> >
         record.m_context_is_lvalue =
             std::is_lvalue_reference<_Predicate>::value;
         record.m_context_is_const  =
-            std::is_const<typename std::remove_reference<_Predicate>::type>::value;
+            std::is_const<
+                typename std::remove_reference<_Predicate>::type>::value;
 
         ::djinterp::testing::predicate_of<_Type> inner(_fa);
-        adapter_type                             adapter(std::forward<_Function>(_g));
+        adapter_type  adapter(std::forward<_Function>(_g));
 
         return ::djinterp::testing::predicate_of<domain_type>{
             [inner, adapter](const domain_type& _value)
@@ -651,8 +668,7 @@ struct contravariant_traits<
     template<typename _Function,
              typename _Sink>
     static ::djinterp::testing::sink_of<
-               ::djinterp::testing::unary_domain_t<_Function> >
-    contramap(
+               ::djinterp::testing::unary_domain_t<_Function> > contramap(
         _Function&& _g,
         _Sink&&     _fa
     )
@@ -678,7 +694,8 @@ struct contravariant_traits<
 // initialization, so it survives constant evaluation.
 template<typename _Type,
          typename _Function>
-struct contravariant_traits< ::djinterp::testing::DCtPredicate<_Type, _Function> >
+struct contravariant_traits< ::djinterp::testing::DCtPredicate<_Type,
+                                                               _Function> >
 {
     using value_type     = _Type;
     using is_specialized = std::true_type;
@@ -689,8 +706,7 @@ struct contravariant_traits< ::djinterp::testing::DCtPredicate<_Type, _Function>
                ::djinterp::testing::unary_domain_t<_Adapter>,
                ::djinterp::testing::DCtComposed<
                    _Function,
-                   typename std::decay<_Adapter>::type> >
-    contramap(
+                   typename std::decay<_Adapter>::type> > contramap(
         _Adapter&&   _g,
         _Predicate&& _fa
     )
@@ -745,20 +761,26 @@ struct contravariant_traits< ::djinterp::testing::DHostileMarked >
 
 NS_TESTING  // reopened - everything below depends on the registrations above
 
-///////////////////////////////////////////////////////////////////////////////
-///             F.7   POST-REGISTRATION HELPERS                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// POST-REGISTRATION HELPERS
+//==============================================================================
 
 // long_to_text
 //   function: render a long in decimal without <sstream>, so instance bodies
 // and the tests that read their output agree on one spelling.
 inline
-std::string long_to_text(
+std::string
+long_to_text(
     long _value
 )
 {
-    char buffer[32];
-    std::snprintf(buffer, sizeof(buffer), "%ld", _value);
+    char buffer[32];  // filled before it is read
+
+    std::snprintf(buffer,
+                  sizeof(buffer),
+                  "%ld",
+                  _value);
 
     return std::string(buffer);
 }
@@ -767,7 +789,8 @@ std::string long_to_text(
 //   function: the documented `show_long` - a to_string_of<long> that renders a
 // long in decimal without <sstream>.
 inline
-to_string_of<long> make_show_long()
+to_string_of<long>
+make_show_long()
 {
     return to_string_of<long>{
         [](const long& _value)
@@ -780,7 +803,8 @@ to_string_of<long> make_show_long()
 //   function: a plain function (not a lambda) adapting std::string -> long, so
 // the suite can hand contramap a function pointer as well as a closure.
 inline
-long string_size(
+long
+string_size(
     const std::string& _text
 )
 {
@@ -814,7 +838,8 @@ struct DScaledAdapter
         Contravariant<_Type> &&
         requires(_Function _f, _Type _t)
         {
-            ::djinterp::contramap(_f, _t);
+            ::djinterp::contramap(_f,
+                                  _t);
         };
 
     // overload_taken
@@ -822,7 +847,8 @@ struct DScaledAdapter
     // being the more constrained of the pair.
     template<Contravariant _Type>
     inline
-    const char* overload_taken(
+    const char*
+    overload_taken(
         const _Type&
     )
     {
@@ -833,7 +859,8 @@ struct DScaledAdapter
     //   function: the fallback, chosen for everything else.
     template<typename _Type>
     inline
-    const char* overload_taken(
+    const char*
+    overload_taken(
         const _Type&
     )
     {
@@ -846,65 +873,148 @@ struct DScaledAdapter
 
 // - (part 2) declarations - visible in BOTH modes --------------------------
 
-// I.   PROTOCOL   (contravariant_tests_protocol.cpp)
-bool tests_contravariant_traits_registration_members();
-bool tests_contravariant_traits_rebind_shape();
-bool tests_contravariant_detects_registered_instances();
-bool tests_contravariant_rejects_unregistered_types();
-bool tests_contravariant_detection_decays_cv_ref();
-bool tests_contravariant_detection_decays_arrays_and_functions();
-bool tests_contravariant_detection_bool_trait_shape();
-bool tests_contravariant_enable_hook_specialization();
-bool tests_contravariant_marker_presence_not_truth();
-bool tests_contravariant_marker_must_be_value_initializable();
+// 1.  PROTOCOL   (contravariant_tests_protocol.cpp)
+bool
+tests_contravariant_traits_registration_members();
+
+bool
+tests_contravariant_traits_rebind_shape();
+
+bool
+tests_contravariant_detects_registered_instances();
+
+bool
+tests_contravariant_rejects_unregistered_types();
+
+bool
+tests_contravariant_detection_decays_cv_ref();
+
+bool
+tests_contravariant_detection_decays_arrays_and_functions();
+
+bool
+tests_contravariant_detection_bool_trait_shape();
+
+bool
+tests_contravariant_enable_hook_specialization();
+
+bool
+tests_contravariant_marker_presence_not_truth();
+
+bool
+tests_contravariant_marker_must_be_value_initializable();
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-bool tests_contravariant_variable_template_agreement();
+bool
+tests_contravariant_variable_template_agreement();
 #endif
 
-// II.  STRUCTURAL   (contravariant_tests_structural.cpp)
-bool tests_contravariant_value_type_of_instances();
-bool tests_contravariant_value_type_alias_agreement();
-bool tests_contravariant_value_type_decays_context();
-bool tests_contravariant_value_type_preserves_qualifiers();
-bool tests_contravariant_value_type_helper_soft_failure();
-bool tests_contravariant_value_type_orthogonal_to_marker();
-bool tests_contravariant_value_type_nested_and_distinct();
-bool tests_contravariant_value_type_of_hook_instance();
+// 2.  STRUCTURAL   (contravariant_tests_structural.cpp)
+bool
+tests_contravariant_value_type_of_instances();
 
-// III. CONTRAMAP   (contravariant_tests_contramap.cpp)
-bool tests_contramap_documented_usage_example();
-bool tests_contramap_result_type_is_rebound_context();
-bool tests_contramap_adapts_predicate_domain();
-bool tests_contramap_pre_composes_rather_than_post_composes();
-bool tests_contramap_forwards_value_categories();
-bool tests_contramap_dispatch_keyed_on_decayed_context();
-bool tests_contramap_chains_across_three_domains();
-bool tests_contramap_leaves_source_context_usable();
-bool tests_contramap_through_enable_hook_instance();
-bool tests_contramap_accepts_any_unary_callable();
-bool tests_contramap_expression_sfinae_on_adapter();
+bool
+tests_contravariant_value_type_alias_agreement();
+
+bool
+tests_contravariant_value_type_decays_context();
+
+bool
+tests_contravariant_value_type_preserves_qualifiers();
+
+bool
+tests_contravariant_value_type_helper_soft_failure();
+
+bool
+tests_contravariant_value_type_orthogonal_to_marker();
+
+bool
+tests_contravariant_value_type_nested_and_distinct();
+
+bool
+tests_contravariant_value_type_of_hook_instance();
+
+// 3.  CONTRAMAP   (contravariant_tests_contramap.cpp)
+bool
+tests_contramap_documented_usage_example();
+
+bool
+tests_contramap_result_type_is_rebound_context();
+
+bool
+tests_contramap_adapts_predicate_domain();
+
+bool
+tests_contramap_pre_composes_rather_than_post_composes();
+
+bool
+tests_contramap_forwards_value_categories();
+
+bool
+tests_contramap_dispatch_keyed_on_decayed_context();
+
+bool
+tests_contramap_chains_across_three_domains();
+
+bool
+tests_contramap_leaves_source_context_usable();
+
+bool
+tests_contramap_through_enable_hook_instance();
+
+bool
+tests_contramap_accepts_any_unary_callable();
+
+bool
+tests_contramap_expression_sfinae_on_adapter();
 #if D_CV_CONSTEXPR_TESTS
-bool tests_contramap_is_usable_in_constant_expressions();
+bool
+tests_contramap_is_usable_in_constant_expressions();
 #endif
 
-// IV.  LAWS   (contravariant_tests_laws.cpp)
-bool tests_contravariant_law_identity_serializer();
-bool tests_contravariant_law_identity_predicate();
-bool tests_contravariant_law_identity_hook_instance();
-bool tests_contravariant_law_composition_serializer();
-bool tests_contravariant_law_composition_predicate();
-bool tests_contravariant_law_composition_reverses_arrows();
-bool tests_contravariant_law_identity_composition_interaction();
-bool tests_contravariant_law_composition_associative_three_stage();
-bool tests_contravariant_law_composition_result_types_agree();
+// 4.  LAWS   (contravariant_tests_laws.cpp)
+bool
+tests_contravariant_law_identity_serializer();
 
-// V.   CONCEPTS   (contravariant_tests_concepts.cpp)
+bool
+tests_contravariant_law_identity_predicate();
+
+bool
+tests_contravariant_law_identity_hook_instance();
+
+bool
+tests_contravariant_law_composition_serializer();
+
+bool
+tests_contravariant_law_composition_predicate();
+
+bool
+tests_contravariant_law_composition_reverses_arrows();
+
+bool
+tests_contravariant_law_identity_composition_interaction();
+
+bool
+tests_contravariant_law_composition_associative_three_stage();
+
+bool
+tests_contravariant_law_composition_result_types_agree();
+
+// 5.  CONCEPTS   (contravariant_tests_concepts.cpp)
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-bool tests_contravariant_concept_accepts_instances();
-bool tests_contravariant_concept_rejects_non_instances();
-bool tests_contravariant_concept_agrees_with_trait();
-bool tests_contravariant_concept_constrains_overload_resolution();
-bool tests_contravariant_concept_composes_in_requires_clause();
+bool
+tests_contravariant_concept_accepts_instances();
+
+bool
+tests_contravariant_concept_rejects_non_instances();
+
+bool
+tests_contravariant_concept_agrees_with_trait();
+
+bool
+tests_contravariant_concept_constrains_overload_resolution();
+
+bool
+tests_contravariant_concept_composes_in_requires_clause();
 #endif
 
 // - (part 3) the spec provider - spec mode only ----------------------------
@@ -914,7 +1024,8 @@ bool tests_contravariant_concept_composes_in_requires_clause();
 //   function: the authoritative description of this suite - one block per
 // section TU, one row per tests_* body, every node named and described.
 inline
-dt::DModuleSpec contravariant_spec()
+dt::DModuleSpec
+contravariant_spec()
 {
     return dt::DModuleSpec{
         "contravariant",

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]               container_conversion_traits_tests_paths.cpp
 *
-*   Section V - the construction paths in depth: the range constructor, the
+*   Section 5 - the construction paths in depth: the range constructor, the
 * two-argument insert, the iterable gate both share, and their disjunction.
 *
 *
@@ -9,10 +9,8 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_paths.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
-// std
-#include <type_traits>
 // djinterp
 #include "container_conversion_traits_tests.hpp"  // the suite's declarations
 
@@ -29,12 +27,14 @@ tests_path_range_constructible
   - a To with a range constructor is detected
   - a To WITHOUT one is not - and does not diagnose
   - the standard sequences and associatives all have one
-  - std::array does NOT.  It is an aggregate: no range constructor, no insert, and
-    therefore NO CONSTRUCTIVE PATH AT ALL.  That is the fact behind the finding in
-    tests_tier_of_no_path, and it is worth establishing here on its own
+  - std::array does NOT.  It is an aggregate: no range constructor, no insert,
+    and therefore NO CONSTRUCTIVE PATH AT ALL.  That is the fact behind the
+    finding in tests_tier_of_no_path, and it is worth establishing here on its
+    own
   - a non-container From is rejected by the FIRST conjunct, whatever To offers
 */
-bool tests_path_range_constructible()
+bool
+tests_path_range_constructible()
 {
     bool ok = true;
 
@@ -81,18 +81,19 @@ tests_path_range_insertable
   constructor.
   Tests the following:
   - a To with a two-argument insert(first, last) is detected
-  - std::set and std::multiset have one; std::vector, std::list and std::deque do
-    NOT
+  - std::set and std::multiset have one; std::vector, std::list and std::deque
+    do NOT
 
-  The second half is the surprise, and it is correct.  A sequence's insert takes a
-  POSITION first - insert(pos, first, last) is three arguments - and its
-  two-argument overload is insert(pos, value).  So `vector.insert(begin, end)` is
-  read as "insert the value `end` at position `begin`", which is ill-formed for
-  vector<int> because an int* is not an int.  The probe therefore declines, exactly
-  as it should, and has_constructive_path for every standard sequence rests
-  ENTIRELY on the range constructor.
+  The second half is the surprise, and it is correct.  A sequence's insert takes
+  a POSITION first - insert(pos, first, last) is three arguments - and its
+  two-argument overload is insert(pos, value).  So `vector.insert(begin, end)`
+  is read as "insert the value `end` at position `begin`", which is ill-formed
+  for vector<int> because an int* is not an int.  The probe therefore declines,
+  exactly as it should, and has_constructive_path for every standard sequence
+  rests ENTIRELY on the range constructor.
 */
-bool tests_path_range_insertable()
+bool
+tests_path_range_insertable()
 {
     bool ok = true;
 
@@ -126,18 +127,19 @@ bool tests_path_range_insertable()
 /*
 tests_path_iterable_gate
   THE FIRST CONJUNCT.  Both path traits are gated on
-  is_iterable_container<From> BEFORE the helper is consulted, and the gate is not
-  redundant.
+  is_iterable_container<From> BEFORE the helper is consulted, and the gate is
+  not redundant.
 
-  A RAW C ARRAY is the case that shows it.  std::begin and std::end work on `int[3]`
+  A RAW C ARRAY is the case that shows it.  std::begin and std::end work on
+  `int[3]`
   - that is the whole point of the free functions - so
 
       std::vector<int>( std::begin(a), std::end(a) )
 
   is perfectly valid C++ and the helper alone would report it.  But
   is_iterable_container<int[3]> is FALSE (an array is not a CONTAINER), so
-  is_range_constructible<int[3], std::vector<int>> is false as well, and the module
-  will not admit a conversion the language performs every day.
+  is_range_constructible<int[3], std::vector<int>> is false as well, and the
+  module will not admit a conversion the language performs every day.
 
   Whether that is a defect or a deliberate scoping to class types is a design
   question the suite does not answer.  What it does is pin it: the gate is live,
@@ -145,11 +147,12 @@ tests_path_iterable_gate
 
   Tests the following:
   - is_iterable_container<int[3]> is false, so both path traits are false
-  - the underlying HELPER, named directly, is TRUE for the same pair - so the gate
-    is what rejected it, and not the construction
+  - the underlying HELPER, named directly, is TRUE for the same pair - so the
+    gate is what rejected it, and not the construction
   - the gate fires for every non-container From: an int, a void, a function type
 */
-bool tests_path_iterable_gate()
+bool
+tests_path_iterable_gate()
 {
     bool ok = true;
 
@@ -190,14 +193,16 @@ tests_path_has_constructive_path
   Tests the following:
   - either disjunct alone carries it: a range-constructible To, or a
     range-insertable one
-  - the insert-only fixture is what proves the SECOND disjunct is doing work.  Every
-    other To in the suite is range-constructible, so the disjunction would
-    short-circuit before ever reaching the insert, and a suite without this fixture
+  - the insert-only fixture is what proves the SECOND disjunct is doing work.
+    Every other To in the suite is range-constructible, so the disjunction would
+    short-circuit before ever reaching the insert, and a suite without this
+    fixture
     would have covered one half of an `||` and called it done
   - neither disjunct: no path
   - a From that is not a container: no path, whatever To offers
 */
-bool tests_path_has_constructive_path()
+bool
+tests_path_has_constructive_path()
 {
     bool ok = true;
 
@@ -226,22 +231,31 @@ bool tests_path_has_constructive_path()
     D_CVT_CHECK((!has_constructive_path<std_list, std_array>::value));
     D_CVT_CHECK((!has_constructive_path<std_array, std_array_64>::value));
 
-    // ...and it is the identity that is impossible too, which is the sharpest form
+    // ...and it is the identity that is impossible too, which is the sharpest
+    // form
     D_CVT_CHECK((!has_constructive_path<std_array, std_array>::value));
     D_CVT_CHECK((has_constructive_path<std_vector, std_vector>::value));
 
-    // it is exactly the disjunction, restated
+    // D_CVT_IS_DISJUNCTION
+    //   macro: has_constructive_path is the disjunction of its two paths,
+    // restated.
     #define D_CVT_IS_DISJUNCTION(FROM, TO)                                    \
         D_CVT_CHECK((has_constructive_path<FROM, TO>::value) ==               \
                     ((is_range_constructible<FROM, TO>::value) ||             \
                      (is_range_insertable<FROM, TO>::value)))
 
-    D_CVT_IS_DISJUNCTION(view_from,  view_to);
-    D_CVT_IS_DISJUNCTION(view_from,  insert_only);
-    D_CVT_IS_DISJUNCTION(view_from,  no_path);
-    D_CVT_IS_DISJUNCTION(std_vector, std_set);
-    D_CVT_IS_DISJUNCTION(std_vector, std_array);
-    D_CVT_IS_DISJUNCTION(int,        std_vector);
+    D_CVT_IS_DISJUNCTION(view_from,
+                         view_to);
+    D_CVT_IS_DISJUNCTION(view_from,
+                         insert_only);
+    D_CVT_IS_DISJUNCTION(view_from,
+                         no_path);
+    D_CVT_IS_DISJUNCTION(std_vector,
+                         std_set);
+    D_CVT_IS_DISJUNCTION(std_vector,
+                         std_array);
+    D_CVT_IS_DISJUNCTION(int,
+                         std_vector);
 
     #undef D_CVT_IS_DISJUNCTION
 

@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_LINKED_LIST_TESTS_
@@ -36,11 +36,15 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -52,7 +56,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_LL_CHECK evaluation.  Prints the failing
 // expression and its location and hands the condition back.
 inline
-bool linked_list_check(
+bool
+linked_list_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -61,7 +66,10 @@ bool linked_list_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -88,7 +96,8 @@ bool linked_list_check(
 // ll_items
 //   function: a list's elements, in order, read through its iterators.
 template<typename List>
-std::vector<int> ll_items(
+std::vector<int>
+ll_items(
     const List& _list
 )
 {
@@ -106,19 +115,21 @@ std::vector<int> ll_items(
 // ll_is
 //   function: whether a list holds _expected, in order, and says its size.
 template<typename List>
-bool ll_is(
+bool
+ll_is(
     const List&             _list,
     const std::vector<int>& _expected
 )
 {
-    return ( (ll_items(_list) == _expected)  &&
+    return ( (ll_items(_list) == _expected) &&
              (_list.size() == _expected.size()) );
 }
 
 // ll_reversed
 //   function: a list's elements read back to front, through rbegin().
 template<typename List>
-std::vector<int> ll_reversed(
+std::vector<int>
+ll_reversed(
     List& _list
 )
 {
@@ -140,42 +151,88 @@ std::vector<int> ll_reversed(
 // ===========================================================================
 
 // construction: linked_list_tests_construction.cpp
-bool tests_linked_list_default_and_allocator();
-bool tests_linked_list_fill_range_and_list();
-bool tests_linked_list_copy_and_move();
-bool tests_linked_list_destructor_frees();
-bool tests_linked_list_assignment();
+bool
+tests_linked_list_default_and_allocator();
+
+bool
+tests_linked_list_fill_range_and_list();
+
+bool
+tests_linked_list_copy_and_move();
+
+bool
+tests_linked_list_destructor_frees();
+
+bool
+tests_linked_list_assignment();
 
 // access: linked_list_tests_access.cpp
-bool tests_linked_list_capacity();
-bool tests_linked_list_ends();
-bool tests_linked_list_front_and_back();
-bool tests_linked_list_iterators();
-bool tests_linked_list_reverse_iterators();
+bool
+tests_linked_list_capacity();
+
+bool
+tests_linked_list_ends();
+
+bool
+tests_linked_list_front_and_back();
+
+bool
+tests_linked_list_iterators();
+
+bool
+tests_linked_list_reverse_iterators();
 
 // modifiers: linked_list_tests_modifiers.cpp
-bool tests_linked_list_push_and_pop();
-bool tests_linked_list_insert();
-bool tests_linked_list_erase();
-bool tests_linked_list_clear();
-bool tests_linked_list_fixed_pool();
-bool tests_linked_list_sort();
+bool
+tests_linked_list_push_and_pop();
+
+bool
+tests_linked_list_insert();
+
+bool
+tests_linked_list_erase();
+
+bool
+tests_linked_list_clear();
+
+bool
+tests_linked_list_fixed_pool();
+
+bool
+tests_linked_list_sort();
 
 // splice: linked_list_tests_splice.cpp
-bool tests_linked_list_splice_list();
-bool tests_linked_list_splice_element();
-bool tests_linked_list_intrusive();
+bool
+tests_linked_list_splice_list();
+
+bool
+tests_linked_list_splice_element();
+
+bool
+tests_linked_list_intrusive();
 
 // shapes: linked_list_tests_shapes.cpp
-bool tests_linked_list_shapes_linear();
-bool tests_linked_list_shapes_circular();
-bool tests_linked_list_shapes_sentinel();
-bool tests_linked_list_shapes_restricted();
+bool
+tests_linked_list_shapes_linear();
+
+bool
+tests_linked_list_shapes_circular();
+
+bool
+tests_linked_list_shapes_sentinel();
+
+bool
+tests_linked_list_shapes_restricted();
 
 // model: linked_list_tests_model.cpp
-bool tests_linked_list_model_singly();
-bool tests_linked_list_model_doubly();
-bool tests_linked_list_model_xor();
+bool
+tests_linked_list_model_singly();
+
+bool
+tests_linked_list_model_doubly();
+
+bool
+tests_linked_list_model_xor();
 
 // ===========================================================================
 // The spec  (spec mode only)
@@ -186,7 +243,8 @@ bool tests_linked_list_model_xor();
 //   function: the authoritative description of this suite, one block per
 // section file.
 inline
-dt::DModuleSpec linked_list_spec()
+dt::DModuleSpec
+linked_list_spec()
 {
     return dt::DModuleSpec{
         "linked_list",

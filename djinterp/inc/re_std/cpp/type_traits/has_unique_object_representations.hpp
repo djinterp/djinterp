@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/type_traits/has_unique_object_representations.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -55,10 +55,11 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_HAS_UNIQUE_OBJECT_REPRESENTATIONS_HPP 1
 
 // re_std
-#include "../../config.hpp"         // RE_STD_* configuration
-#include "./integral_constant.hpp"  // integral_constant
-#include "./true_type.hpp"          // true_type
-#include "./false_type.hpp"         // false_type
+#include "../../config.hpp"          // RE_STD_* configuration
+#include "./false_type.hpp"          // false_type
+#include "./integral_constant.hpp"   // integral_constant
+#include "./remove_all_extents.hpp"  // remove_all_extents
+#include "./remove_cv.hpp"           // remove_cv
 
 
 //==============================================================================
@@ -93,9 +94,14 @@ namespace re_std
 #if RE_STD_HAS_HAS_UNIQUE_OBJECT_REPRESENTATIONS
 
 // has_unique_object_representations
-//   trait: intrinsic-backed - every distinct value has exactly one object representation.
+//   trait: intrinsic-backed - every distinct value has exactly one object
+// representation; of an array, its innermost element answers.
 template<typename Type>
-struct has_unique_object_representations : integral_constant<bool, __has_unique_object_representations(Type)>
+struct has_unique_object_representations
+    : integral_constant<bool,
+          __has_unique_object_representations(
+              typename remove_cv<
+                  typename remove_all_extents<Type>::type>::type)>
 {};
 
 #else
@@ -120,7 +126,8 @@ struct has_unique_object_representations : false_type
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
 template<typename Type>
-RE_STD_CONSTEXPR bool has_unique_object_representations_v = has_unique_object_representations<Type>::value;
+RE_STD_CONSTEXPR bool has_unique_object_representations_v =
+    has_unique_object_representations<Type>::value;
 
 #endif
 

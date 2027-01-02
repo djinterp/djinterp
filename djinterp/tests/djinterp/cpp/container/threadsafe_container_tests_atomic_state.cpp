@@ -9,11 +9,15 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_atomic_state.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <cstddef>  // std::size_t
 // djinterp
 #include "threadsafe_container_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
 NS_DJINTERP
@@ -26,7 +30,8 @@ NS_TESTING
 //   - starts at zero; store then load round-trips
 //   - fetch_add returns the prior value and advances the field
 //   - fetch_sub returns the prior value and reduces the field
-bool tests_atomic_state_size()
+bool
+tests_atomic_state_size()
 {
     DAtomicState st;
     D_TC_CHECK(st.load_size() == 0u);
@@ -41,6 +46,7 @@ bool tests_atomic_state_size()
     std::size_t before_sub = st.fetch_sub_size(2);
     D_TC_CHECK(before_sub == 8u);
     D_TC_CHECK(st.load_size() == 6u);
+
     return true;
 }
 
@@ -49,7 +55,8 @@ bool tests_atomic_state_size()
 //   Tests the following:
 //   - starts at zero
 //   - increment returns the prior value and advances by one, twice
-bool tests_atomic_state_version()
+bool
+tests_atomic_state_version()
 {
     DAtomicState st;
     D_TC_CHECK(st.load_version() == 0u);
@@ -61,6 +68,7 @@ bool tests_atomic_state_version()
     re_std::uint64_t v1 = st.increment_version();
     D_TC_CHECK(v1 == 1u);
     D_TC_CHECK(st.load_version() == 2u);
+
     return true;
 }
 
@@ -71,7 +79,8 @@ bool tests_atomic_state_version()
 //   - take_snapshot captures the current size and version
 //   - validate is true while the version is unchanged
 //   - a version bump invalidates; a bare size change does not
-bool tests_atomic_state_snapshot()
+bool
+tests_atomic_state_snapshot()
 {
     DAtomicState st;
     st.store_size(4);
@@ -88,6 +97,7 @@ bool tests_atomic_state_snapshot()
     DAtomicState::snapshot snap2 = st.take_snapshot();
     st.store_size(100);                     // no version bump
     D_TC_CHECK(st.validate_snapshot(snap2));
+
     return true;
 }
 

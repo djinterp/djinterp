@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_languages.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -67,7 +67,7 @@ d_tests_expr_math_cases(void)
         { "a ^ b ^ c",        "pow(a, pow(b, c))" },
         { "a mod b * c",      "mul(mod(a, b), c)" }
     };
-    struct dj_parse_expr_signature s = {0};
+    struct dj_parse_expr_signature s  = {0};
     bool                           ok = d_tests_expr_math(&s,
                                                           true);
 
@@ -108,7 +108,7 @@ d_tests_expr_cli_cases(void)
         { "(a ; b) | c",        "pipe(seq(cmd(a), cmd(b)), cmd(c))" },
         { "a == 1 or b =~ c",   "or(eqeq(cmd(a), 1), match(cmd(b), cmd(c)))" }
     };
-    struct dj_parse_expr_signature s = {0};
+    struct dj_parse_expr_signature s  = {0};
     bool                           ok = d_tests_expr_cli(&s);
 
     const size_t case_count = sizeof(CASES) / sizeof(CASES[0]);
@@ -300,7 +300,7 @@ d_tests_expr_dawk_cases(void)
         { "a getline", D_PARSE_EXPR_DIAG_UNEXPECTED,      2u, 7u, 1u },
         { "a | b",     D_PARSE_EXPR_DIAG_UNEXPECTED,      2u, 1u, 1u }
     };
-    struct dj_parse_expr_signature  s = {0};
+    struct dj_parse_expr_signature  s  = {0};
     static struct dj_tests_expr_run run;
     bool                            ok = d_tests_expr_dawk(&s);
 
@@ -348,15 +348,15 @@ d_tests_expr_dawk_cases(void)
                              &s,
                              "x + (i, j)",
                              D_TESTS_EXPR_LEX_DAWK);
-    ok =
-        d_tests_expr_expect(( (ok)                                            &&
-                              (run.status == D_PARSE_EXPR_ERROR)              &&
-                              (run.result.domain == D_PARSE_DIAG_DOMAIN_USER) &&
-                              (run.result.code == 8u)                         &&
-                              (run.result.span.offset == 4u)                  &&
-                              (run.result.span.length == 6u) ),
-                            "a list anywhere else is refused, at the list",
-                            __LINE__);
+    ok = d_tests_expr_expect(( (ok)                                &&
+                               (run.status == D_PARSE_EXPR_ERROR)  &&
+                               (run.result.domain ==
+                                    D_PARSE_DIAG_DOMAIN_USER)      &&
+                               (run.result.code == 8u)             &&
+                               (run.result.span.offset == 4u)      &&
+                               (run.result.span.length == 6u) ),
+                             "a list anywhere else is refused, at the list",
+                             __LINE__);
     d_parse_expr_term_release(&run.term);
     d_parse_expr_signature_release(&s);
 

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -92,13 +92,14 @@ TABLE OF CONTENTS
 #include <cstddef>           // std::ptrdiff_t, std::size_t
 #include <functional>        // std::less
 #include <initializer_list>  // std::initializer_list
-#include <type_traits>       // std::is_enum, std::remove_const
+#include <iterator>          // std::iterator_traits
+#include <type_traits>       // std::is_enum_v, std::remove_const_t
 #include <utility>           // std::pair, std::declval, std::forward
 #include <vector>            // std::vector
 // djinterp
 #include "../../djinterp.hpp"              // framework root
-#include "../traits/container_traits.hpp"  // forward, through
-                                           // iterator_traits.hpp
+#include "../traits/container_traits.hpp"  // forward,
+                                           // through iterator_traits.hpp
 #include "map_traits.hpp"                  // re-exported: DMapClass
 #include "enum_map_traits.hpp"             // re-exported: enum_info,
                                            // DEnumMapClass
@@ -160,9 +161,9 @@ class DEnumMap
           Backing,
           Compare>
 {
-    static_assert(std::is_enum_v<Enum>,
-                  "Template parameter `Enum` must be an "
-                  "enumeration type.");
+    D_STATIC_ASSERT(std::is_enum_v<Enum>,
+                    "Template parameter `Enum` must be an "
+                    "enumeration type.");
 
 private:
     using self_type = DEnumMap;
@@ -226,25 +227,25 @@ public:
     // copy
     constexpr
     DEnumMap(
-        const DEnumMap&
+        const DEnumMap& _other
     ) = default;
 
     // move
     constexpr
     DEnumMap(
-        DEnumMap&&
+        DEnumMap&& _other
     ) = default;
 
     // copy assignment
     constexpr
     DEnumMap& operator=(
-        const DEnumMap&
+        const DEnumMap& _other
     ) = default;
 
     // move assignment
     constexpr
     DEnumMap& operator=(
-        DEnumMap&&
+        DEnumMap&& _other
     ) = default;
 
     // initializer_list assignment
@@ -285,7 +286,8 @@ public:
         }
 
         // key does not exist: default-insert
-        auto result = this->insert(value_type(_key, Value{}));
+        auto result = this->insert(value_type(_key,
+                                              Value{}));
 
         return result.m_iterator->second;
     }
@@ -302,9 +304,8 @@ public:
         V&&         _value
     )
     {
-        return base_type::insert(
-            value_type(_key,
-                       std::forward<V>(_value)));
+        return base_type::insert(value_type(_key,
+                                            std::forward<V>(_value)));
     }
 
     // --- swap ---
@@ -313,8 +314,7 @@ public:
     void swap(
         DEnumMap& _other
     ) noexcept(
-        noexcept(std::declval<Backing&>().swap(
-            std::declval<Backing&>())))
+        noexcept(std::declval<Backing&>().swap(std::declval<Backing&>())))
     {
         m_backing.swap(_other.m_backing);
 
@@ -349,8 +349,8 @@ public:
         {
             auto it = _b.find(entry.first);
 
-            if ( it == _b.end() ||
-                 !(it->second == entry.second) )
+            if ( (it == _b.end()) ||
+                 (!(it->second == entry.second)) )
             {
                 return false;
             }
@@ -403,15 +403,15 @@ private:
 template<typename Enum,
          typename Value>
 DEnumMap(
-    std::initializer_list< std::pair<const Enum, Value>>
+    std::initializer_list< std::pair<const Enum, Value>> _pairs
 )
     -> DEnumMap<Enum, Value>;
 
 // from iterator pair
 template<typename InputIt>
 DEnumMap(
-    InputIt,
-    InputIt
+    InputIt _first,
+    InputIt _last
 )
     -> DEnumMap<
         std::remove_const_t<

@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/tree/tree_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -161,7 +161,8 @@ tree_is_leaf(
     Index            _node
 )
 {
-    return _policy.is_null(_policy.first_child(_container, _node));
+    return _policy.is_null(_policy.first_child(_container,
+                                               _node));
 }
 
 // tree_child_count
@@ -179,14 +180,16 @@ tree_child_count(
 )
 {
     std::size_t count = 0;
-    Index       child = _policy.first_child(_container, _node);
+    Index       child = _policy.first_child(_container,
+                                            _node);
 
     // walk the sibling chain of the first child
     while (!_policy.is_null(child))
     {
         ++count;
 
-        child = _policy.next_sibling(_container, child);
+        child = _policy.next_sibling(_container,
+                                     child);
     }
 
     return count;
@@ -208,13 +211,15 @@ tree_leftmost_leaf(
 )
 {
     Index node  = _node;
-    Index child = _policy.first_child(_container, node);
+    Index child = _policy.first_child(_container,
+                                      node);
 
     // keep taking the first child until there is none
     while (!_policy.is_null(child))
     {
         node  = child;
-        child = _policy.first_child(_container, node);
+        child = _policy.first_child(_container,
+                                    node);
     }
 
     return node;
@@ -255,17 +260,20 @@ tree_find_child(
         return _policy.null_index();
     }
 
-    Index child = _policy.first_child(_container, _parent);
+    Index child = _policy.first_child(_container,
+                                      _parent);
 
     // scan the sibling chain, comparing components
     while (!_policy.is_null(child))
     {
-        if (_policy.component(_container, child) == _label)
+        if (_policy.component(_container,
+                              child) == _label)
         {
             return child;
         }
 
-        child = _policy.next_sibling(_container, child);
+        child = _policy.next_sibling(_container,
+                                     child);
     }
 
     return _policy.null_index();
@@ -299,25 +307,31 @@ tree_children_separating(
         return true;
     }
 
-    Index outer = _policy.first_child(_container, _parent);
+    Index outer = _policy.first_child(_container,
+                                      _parent);
 
     // compare each child against every later sibling
     while (!_policy.is_null(outer))
     {
-        Index inner = _policy.next_sibling(_container, outer);
+        Index inner = _policy.next_sibling(_container,
+                                           outer);
 
         while (!_policy.is_null(inner))
         {
-            if (_policy.component(_container, outer) ==
-                _policy.component(_container, inner))
+            if (_policy.component(_container,
+                                  outer) ==
+                _policy.component(_container,
+                                  inner))
             {
                 return false;
             }
 
-            inner = _policy.next_sibling(_container, inner);
+            inner = _policy.next_sibling(_container,
+                                         inner);
         }
 
-        outer = _policy.next_sibling(_container, outer);
+        outer = _policy.next_sibling(_container,
+                                     outer);
     }
 
     return true;
@@ -373,20 +387,21 @@ public:
     //   an iterator at the first child of _parent.
     D_CONSTEXPR_CPP14
     DTreeChildIterator(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
-        index_type        _parent
+        index_type       _parent
     )
         : m_policy(_policy),
           m_container(&_container),
-          m_node(_policy.first_child(_container, _parent))
+          m_node(_policy.first_child(_container,
+                                     _parent))
     {}
 
     // DTreeChildIterator (end)
     //   the past-the-end iterator of the children of any node of _container.
     D_CONSTEXPR_CPP14
     DTreeChildIterator(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
         tree_child_iterator_end_tag
     )
@@ -426,14 +441,17 @@ public:
     // at the current position.
     component_type component() const
     {
-        return m_policy.component(*m_container, m_node);
+        return m_policy.component(*m_container,
+                                  m_node);
     }
 
     // is_leaf
     //   true if the child at the current position has no children of its own.
     bool is_leaf() const
     {
-        return tree_is_leaf(m_policy, *m_container, m_node);
+        return tree_is_leaf(m_policy,
+                            *m_container,
+                            m_node);
     }
 
     // 3.3    Traversal
@@ -443,7 +461,8 @@ public:
     D_CONSTEXPR_CPP14
     DTreeChildIterator& operator++()
     {
-        m_node = m_policy.next_sibling(*m_container, m_node);
+        m_node = m_policy.next_sibling(*m_container,
+                                       m_node);
 
         return *this;
     }
@@ -564,9 +583,9 @@ public:
     // root yields an iterator already at its end.
     D_CONSTEXPR_CPP14
     DTreeIterator(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
-        index_type        _root
+        index_type       _root
     )
         : m_policy(_policy),
           m_container(&_container),
@@ -581,9 +600,9 @@ public:
     //   the past-the-end iterator of the traversal rooted at _root.
     D_CONSTEXPR_CPP14
     DTreeIterator(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
-        index_type        _root,
+        index_type       _root,
         tree_iterator_end_tag
     )
         : m_policy(_policy),
@@ -642,14 +661,17 @@ public:
     // contributes NO label to an address - addressing starts from it.
     component_type component() const
     {
-        return m_policy.component(*m_container, m_node);
+        return m_policy.component(*m_container,
+                                  m_node);
     }
 
     // is_leaf
     //   true if the node at the current position has no children.
     bool is_leaf() const
     {
-        return tree_is_leaf(m_policy, *m_container, m_node);
+        return tree_is_leaf(m_policy,
+                            *m_container,
+                            m_node);
     }
 
     // 4.3    Traversal
@@ -721,7 +743,8 @@ private:
     D_CONSTEXPR_CPP14
     void m_descend_leftmost()
     {
-        index_type child = m_policy.first_child(*m_container, m_node);
+        index_type child = m_policy.first_child(*m_container,
+                                                m_node);
 
         // keep taking the first child until there is none
         while (!m_policy.is_null(child))
@@ -729,7 +752,8 @@ private:
             m_node = child;
             ++m_level;
 
-            child = m_policy.first_child(*m_container, m_node);
+            child = m_policy.first_child(*m_container,
+                                         m_node);
         }
 
         return;
@@ -766,7 +790,8 @@ private:
     D_CONSTEXPR_CPP14
     void m_advance_pre()
     {
-        index_type child = m_policy.first_child(*m_container, m_node);
+        index_type child = m_policy.first_child(*m_container,
+                                                m_node);
 
         // a node is followed by its own subtree
         if (!m_policy.is_null(child))
@@ -783,7 +808,8 @@ private:
         // climb until a next sibling appears, or the root is reached
         while (!(node == m_root))
         {
-            index_type sibling = m_policy.next_sibling(*m_container, node);
+            index_type sibling = m_policy.next_sibling(*m_container,
+                                                       node);
 
             if (!m_policy.is_null(sibling))
             {
@@ -793,7 +819,8 @@ private:
                 return;
             }
 
-            node = m_policy.parent(*m_container, node);
+            node = m_policy.parent(*m_container,
+                                   node);
 
             // a parent chain that misses the root is malformed; end the walk
             if (m_policy.is_null(node))
@@ -824,12 +851,14 @@ private:
             return;
         }
 
-        index_type sibling = m_policy.next_sibling(*m_container, m_node);
+        index_type sibling = m_policy.next_sibling(*m_container,
+                                                   m_node);
 
         // no next sibling: this node completed its parent
         if (m_policy.is_null(sibling))
         {
-            m_node = m_policy.parent(*m_container, m_node);
+            m_node = m_policy.parent(*m_container,
+                                     m_node);
 
             // a parent chain that misses the root is malformed; end the walk
             if (m_policy.is_null(m_node))
@@ -926,9 +955,9 @@ public:
     // DTreeChildView
     //   constructs a view of the children of _parent.
     DTreeChildView(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
-        index_type        _parent
+        index_type       _parent
     )
         : m_policy(_policy),
           m_container(&_container),
@@ -940,7 +969,9 @@ public:
     D_CONSTEXPR_CPP14
     iterator begin() const
     {
-        return iterator(m_policy, *m_container, m_parent);
+        return iterator(m_policy,
+                        *m_container,
+                        m_parent);
     }
 
     // end
@@ -957,14 +988,18 @@ public:
     //   true if _parent is a leaf.
     bool empty() const
     {
-        return tree_is_leaf(m_policy, *m_container, m_parent);
+        return tree_is_leaf(m_policy,
+                            *m_container,
+                            m_parent);
     }
 
     // size
     //   the branching factor of _parent. Linear in the result.
     std::size_t size() const
     {
-        return tree_child_count(m_policy, *m_container, m_parent);
+        return tree_child_count(m_policy,
+                                *m_container,
+                                m_parent);
     }
 
 private:
@@ -997,9 +1032,9 @@ public:
     // DTreeView
     //   constructs a view of the subtree rooted at _root.
     DTreeView(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
-        index_type        _root
+        index_type       _root
     )
         : m_policy(_policy),
           m_container(&_container),
@@ -1011,7 +1046,9 @@ public:
     D_CONSTEXPR_CPP14
     iterator begin() const
     {
-        return iterator(m_policy, *m_container, m_root);
+        return iterator(m_policy,
+                        *m_container,
+                        m_root);
     }
 
     // end
@@ -1057,10 +1094,9 @@ make_tree_iterator(
     Index            _root
 )
 {
-    return DTreeIterator<Policy, Container, Order>(
-        _policy,
-        _container,
-        _root);
+    return DTreeIterator<Policy, Container, Order>(_policy,
+                                                   _container,
+                                                   _root);
 }
 
 // make_tree_view
@@ -1082,10 +1118,9 @@ make_tree_view(
     Index            _root
 )
 {
-    return DTreeView<Policy, Container, Order>(
-        _policy,
-        _container,
-        _root);
+    return DTreeView<Policy, Container, Order>(_policy,
+                                               _container,
+                                               _root);
 }
 
 // make_preorder_view
@@ -1101,10 +1136,9 @@ make_preorder_view(
     Index            _root
 )
 {
-    return DTreeView<Policy, Container, DTreeOrder::pre>(
-        _policy,
-        _container,
-        _root);
+    return DTreeView<Policy, Container, DTreeOrder::pre>(_policy,
+                                                         _container,
+                                                         _root);
 }
 
 // make_postorder_view
@@ -1120,10 +1154,9 @@ make_postorder_view(
     Index            _root
 )
 {
-    return DTreeView<Policy, Container, DTreeOrder::post>(
-        _policy,
-        _container,
-        _root);
+    return DTreeView<Policy, Container, DTreeOrder::post>(_policy,
+                                                          _container,
+                                                          _root);
 }
 
 // make_leaf_view
@@ -1140,10 +1173,9 @@ make_leaf_view(
     Index            _root
 )
 {
-    return DTreeView<Policy, Container, DTreeOrder::leaf>(
-        _policy,
-        _container,
-        _root);
+    return DTreeView<Policy, Container, DTreeOrder::leaf>(_policy,
+                                                          _container,
+                                                          _root);
 }
 
 // make_child_view
@@ -1159,10 +1191,9 @@ make_child_view(
     Index            _parent
 )
 {
-    return DTreeChildView<Policy, Container>(
-        _policy,
-        _container,
-        _parent);
+    return DTreeChildView<Policy, Container>(_policy,
+                                             _container,
+                                             _parent);
 }
 
 NS_END  // djinterp

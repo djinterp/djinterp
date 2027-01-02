@@ -11,14 +11,16 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
+#include <cstddef>      // std::size_t
 #include <string>       // std::string
 #include <type_traits>  // std::is_constructible, std::is_convertible
 #include <utility>      // std::move
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "array_tests.hpp"  // suite header (normal face)
 
 
@@ -203,9 +205,9 @@ tests_construction_one_value_is_explicit()
     D_AY_CHECK(ay_sum4(mi4(5)) == 5);
 
     constexpr ci4 k(7);
-    static_assert(( (k[0] == 7) &&
-                    (k[1] == 0) ),
-                  "a constexpr cell builds from one value");
+    D_STATIC_ASSERT(( (k[0] == 7) &&
+                      (k[1] == 0) ),
+                    "a constexpr cell builds from one value");
 
     return true;
 }
@@ -437,26 +439,26 @@ tests_construction_is_constexpr()
                     2,
                     3,
                     4);
-    static_assert(k[2] == 3,
-                  "constexpr subscript");
-    static_assert(k.size() == 4,
-                  "constexpr size");
+    D_STATIC_ASSERT(k[2] == 3,
+                    "constexpr subscript");
+    D_STATIC_ASSERT(k.size() == 4,
+                    "constexpr size");
 
     constexpr auto m = make_array(5,
                                   6);
-    static_assert(m.back() == 6,
-                  "constexpr make_array");
+    D_STATIC_ASSERT(m.back() == 6,
+                    "constexpr make_array");
 
     constexpr ii4 i(7,
                     8,
                     9,
                     10);
-    static_assert(i.front() == 7,
-                  "constexpr immutable cell");
+    D_STATIC_ASSERT(i.front() == 7,
+                    "constexpr immutable cell");
 
     constexpr mi4 d;
-    static_assert(d[3] == 0,
-                  "constexpr default construction");
+    D_STATIC_ASSERT(d[3] == 0,
+                    "constexpr default construction");
 
     D_AY_CHECK(( (k[2] == 3)       &&
                  (m.back() == 6)   &&

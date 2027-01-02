@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -52,38 +52,45 @@ TABLE OF CONTENTS
 =================
 1.  CONFIGURATION & FEATURE GATES
     -----------------------------
-    1.  D_MEMENTO_HAS_OPTIONAL
-    2.  D_MEMENTO_HAS_CONCEPTS
-    3.  D_MEMENTO_HAS_SPAN
-    4.  D_MEMENTO_DEFAULT_HISTORY_CAPACITY
+    1.  What the language level gives
+         1.  D_MEMENTO_HAS_OPTIONAL
+         2.  D_MEMENTO_HAS_CONCEPTS
+         3.  D_MEMENTO_HAS_SPAN
+    2.  The default capacity
+         1.  D_MEMENTO_DEFAULT_HISTORY_CAPACITY
 2.  CAPABILITY TRAITS
     -----------------
     1.  Individual method detection
     2.  Public trait accessors
 3.  SNAPSHOT STRATEGIES (POLICIES)
     ------------------------------
-    1.  DDeepCopySnapshot
-    2.  DCloneSnapshot
-    3.  DSerializedSnapshot
-    4.  DDeltaSnapshot
-    5.  DExternalSnapshot
+    1.  The strategies
+         1.  DDeepCopySnapshot
+         2.  DCloneSnapshot
+         3.  DSerializedSnapshot
+         4.  DDeltaSnapshot
+         5.  DExternalSnapshot
 4.  HISTORY POLICIES
     ----------------
-    1.  DUnlimitedHistory
-    2.  DBoundedHistory
-    3.  DCoalescingHistory
+    1.  The policies
+         1.  DUnlimitedHistory
+         2.  DBoundedHistory
+         3.  DCoalescingHistory
 5.  MEMENTO CORE
     ------------
-    1.  DMementoMetadata
-    2.  DMemento
-    3.  DMementoOriginator (CRTP)
-    4.  DMementoCaretaker
+    1.  The memento
+         1.  DMementoMetadata
+         2.  DMemento
+    2.  Who makes one and who keeps it
+         1.  DMementoOriginator
+         2.  DMementoCaretaker
 6.  UNDO / REDO STACK
     -----------------
-    1.  DUndoRedoStack
+    1.  The stack
+         1.  DUndoRedoStack
 7.  TYPE-ERASED MEMENTO (C++11+, via re_std::any)
     ---------------------------------------------
-    1.  DAnyMemento
+    1.  The memento
          1.  get (bool)
          2.  get (signed integral)
          3.  get (unsigned integral)
@@ -92,17 +99,20 @@ TABLE OF CONTENTS
          6.  get (pointer)
          7.  get (const, heap types)
          8.  get (mutable, heap types)
-    2.  DAnyMementoCaretaker
+    2.  The caretaker
+         1.  DAnyMementoCaretaker
 8.  CONVENIENCE FACTORIES (C++14+)
     ------------------------------
-    1.  make_memento
-    2.  make_caretaker
+    1.  The factories
+         1.  make_memento
+         2.  make_caretaker
 9.  CONCEPT-CONSTRAINED INTERFACES (C++20+)
     ---------------------------------------
-    1.  memento_source (concept)
-    2.  memento_target (concept)
-    3.  snapshot_strategy (concept)
-    4.  history_policy (concept)
+    1.  The concepts
+         1.  memento_source
+         2.  memento_target
+         3.  snapshot_strategy
+         4.  history_policy
 */
 
 #ifndef DJINTERP_PARADIGM_MOMENTO_MEMENTO_HPP
@@ -123,8 +133,8 @@ TABLE OF CONTENTS
 #include "../../meta/type_utility.hpp"  // void_t
 #include "../../meta/type_traits.hpp"   // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the
-                                               // type-erased memento
+#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any,
+                                               // the type-erased memento
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
@@ -141,7 +151,6 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // std
     #include <concepts>  // std::convertible_to
-    #include <span>      // std::span
 #endif
 
 
@@ -149,8 +158,9 @@ TABLE OF CONTENTS
 // 1.  CONFIGURATION & FEATURE GATES
 //==============================================================================
 
-// 1.1    D_MEMENTO_HAS_OPTIONAL
+// 1.1    What the language level gives
 //------------------------------------------------------------------------------
+// 1.1.1
 // D_MEMENTO_HAS_OPTIONAL
 //   macro: 1 if std::optional is available (C++17+).
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -159,8 +169,7 @@ TABLE OF CONTENTS
     #define D_MEMENTO_HAS_OPTIONAL 0
 #endif
 
-// 1.2    D_MEMENTO_HAS_CONCEPTS
-//------------------------------------------------------------------------------
+// 1.1.2
 // D_MEMENTO_HAS_CONCEPTS
 //   macro: 1 if concepts are available (C++20+).
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -169,8 +178,7 @@ TABLE OF CONTENTS
     #define D_MEMENTO_HAS_CONCEPTS 0
 #endif
 
-// 1.3    D_MEMENTO_HAS_SPAN
-//------------------------------------------------------------------------------
+// 1.1.3
 // D_MEMENTO_HAS_SPAN
 //   macro: 1 if std::span is available (C++20+).
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -179,14 +187,15 @@ TABLE OF CONTENTS
     #define D_MEMENTO_HAS_SPAN 0
 #endif
 
-// 1.4    D_MEMENTO_DEFAULT_HISTORY_CAPACITY
+// 1.2    The default capacity
 //------------------------------------------------------------------------------
+// 1.2.1
 // D_MEMENTO_DEFAULT_HISTORY_CAPACITY
 //   macro: default maximum number of snapshots retained by bounded
 // history policies. Users may define this before including memento.hpp.
 #ifndef D_MEMENTO_DEFAULT_HISTORY_CAPACITY
     #define D_MEMENTO_DEFAULT_HISTORY_CAPACITY 64
-#endif
+#endif  // D_MEMENTO_DEFAULT_HISTORY_CAPACITY
 
 NS_DJINTERP
 
@@ -199,7 +208,6 @@ NS_INTERNAL
 
     // 2.1    Individual method detection
     //--------------------------------------------------------------------------
-
     // has_save_state_method
     //   trait: detects Type::save_state() returning a snapshot object.
     template<typename Type,
@@ -224,7 +232,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_restore_state_method<Type, void_t<
         decltype(std::declval<Type>().restore_state(
-            std::declval<const Type>().save_state()))
+                     std::declval<const Type>().save_state()))
     >> : std::true_type
     {};
 
@@ -265,7 +273,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_deserialize_method<Type, void_t<
         decltype(std::declval<Type>().deserialize(
-            std::declval<const Type>().serialize()))
+                     std::declval<const Type>().serialize()))
     >> : std::true_type
     {};
 
@@ -278,8 +286,7 @@ NS_INTERNAL
 
     template<typename Type>
     struct has_diff_method<Type, void_t<
-        decltype(std::declval<const Type>().diff(
-            std::declval<const Type>()))
+        decltype(std::declval<const Type>().diff(std::declval<const Type>()))
     >> : std::true_type
     {};
 
@@ -315,7 +322,6 @@ NS_END  // internal
 
 // 2.2    Public trait accessors
 //------------------------------------------------------------------------------
-
 // is_memento_capable
 //   trait: true if Type has both save_state() and restore_state().
 template<typename Type>
@@ -428,8 +434,9 @@ struct DMementoCapability
 //
 // The caretaker and DUndoRedoStack are parameterized on these policies.
 
-// 3.1    DDeepCopySnapshot
+// 3.1    The strategies
 //------------------------------------------------------------------------------
+// 3.1.1
 // DDeepCopySnapshot
 //   policy: captures state by copy construction and restores by copy
 // assignment. The simplest strategy; requires State to be copyable.
@@ -476,8 +483,7 @@ struct DDeepCopySnapshot
     }
 };
 
-// 3.2    DCloneSnapshot
-//------------------------------------------------------------------------------
+// 3.1.2
 // DCloneSnapshot
 //   policy: captures state via State::clone() and restores by copy
 // assignment. For types where copy construction is disabled but a
@@ -513,7 +519,7 @@ struct DCloneSnapshot
     template<typename State>
     static
     void restore(
-        State& _state,
+        State&                                               _state,
         const decltype(std::declval<const State>().clone())& _snapshot
     )
     {
@@ -523,8 +529,7 @@ struct DCloneSnapshot
     }
 };
 
-// 3.3    DSerializedSnapshot
-//------------------------------------------------------------------------------
+// 3.1.3
 // DSerializedSnapshot
 //   policy: captures state via State::serialize() and restores via
 // State::deserialize(). Snapshots are stored in the serialized form
@@ -561,7 +566,7 @@ struct DSerializedSnapshot
     template<typename State>
     static
     void restore(
-        State& _state,
+        State&                                                   _state,
         const decltype(std::declval<const State>().serialize())& _snapshot
     )
     {
@@ -571,8 +576,6 @@ struct DSerializedSnapshot
     }
 };
 
-// 3.4    DDeltaSnapshot
-//------------------------------------------------------------------------------
 NS_INTERNAL
 
     // delta_record
@@ -601,7 +604,8 @@ NS_INTERNAL
          * @param[in] _baseline  whether the diff is against a
          *                       default-constructed state.
          */
-        explicit delta_record(
+        explicit
+        delta_record(
             DiffType _d,
             bool     _baseline = false
         )
@@ -612,6 +616,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// 3.1.4
 // DDeltaSnapshot
 //   policy: captures state as a diff from the previous state. The first
 // capture is always a full baseline. Subsequent captures store only the
@@ -644,9 +649,8 @@ struct DDeltaSnapshot
     )
     {
         // baseline: diff against a default-constructed state
-        return snapshot_type_for<State>(
-            _state.diff(State{}),
-            true);
+        return snapshot_type_for<State>(_state.diff(State{}),
+                                        true);
     }
 
     // capture_delta
@@ -664,9 +668,8 @@ struct DDeltaSnapshot
         const State& _current
     )
     {
-        return snapshot_type_for<State>(
-            _current.diff(_previous),
-            false);
+        return snapshot_type_for<State>(_current.diff(_previous),
+                                        false);
     }
 
     // restore_from_baseline
@@ -710,8 +713,7 @@ struct DDeltaSnapshot
     }
 };
 
-// 3.5    DExternalSnapshot
-//------------------------------------------------------------------------------
+// 3.1.5
 // DExternalSnapshot
 //   policy: delegates capture and restore to user-supplied callables.
 // Useful when the snapshot mechanism lives outside the state object
@@ -800,8 +802,9 @@ struct DExternalSnapshot
 //   static bool should_push(const container& history, const snapshot& s);
 //   static void after_push(container& history);
 
-// 4.1    DUnlimitedHistory
+// 4.1    The policies
 //------------------------------------------------------------------------------
+// 4.1.1
 // DUnlimitedHistory
 //   policy: retains all snapshots with no eviction.
 struct DUnlimitedHistory
@@ -814,8 +817,7 @@ struct DUnlimitedHistory
      */
     template<typename Container,
              typename Snapshot>
-    static bool
-    should_push(
+    static bool should_push(
         const Container& /* _history */,
         const Snapshot&  /* _snapshot */
     )
@@ -828,8 +830,7 @@ struct DUnlimitedHistory
      * @brief Trims the history after a push: never.
      */
     template<typename Container>
-    static void
-    after_push(
+    static void after_push(
         Container& /* _history */
     )
     {
@@ -837,8 +838,7 @@ struct DUnlimitedHistory
     }
 };
 
-// 4.2    DBoundedHistory
-//------------------------------------------------------------------------------
+// 4.1.2
 // DBoundedHistory
 //   policy: retains at most MaxSize snapshots, evicting the oldest
 // when the limit is reached.
@@ -855,8 +855,7 @@ struct DBoundedHistory
      */
     template<typename Container,
              typename Snapshot>
-    static bool
-    should_push(
+    static bool should_push(
         const Container& /* _history */,
         const Snapshot&  /* _snapshot */
     )
@@ -871,8 +870,7 @@ struct DBoundedHistory
      * @param[in,out] _history  the history to trim.
      */
     template<typename Container>
-    static void
-    after_push(
+    static void after_push(
         Container& _history
     )
     {
@@ -885,8 +883,7 @@ struct DBoundedHistory
     }
 };
 
-// 4.3    DCoalescingHistory
-//------------------------------------------------------------------------------
+// 4.1.3
 // DCoalescingHistory
 //   policy: suppresses duplicate consecutive snapshots. A new snapshot
 // is only pushed if it differs from the most recent one (requires
@@ -923,8 +920,7 @@ struct DCoalescingHistory
      * @brief Trims the history after a push: never.
      */
     template<typename Container>
-    static void
-    after_push(
+    static void after_push(
         Container& /* _history */
     )
     {
@@ -937,8 +933,9 @@ struct DCoalescingHistory
 // 5.  MEMENTO CORE
 //==============================================================================
 
-// 5.1    DMementoMetadata
+// 5.1    The memento
 //------------------------------------------------------------------------------
+// 5.1.1
 // DMementoMetadata
 //   struct: optional metadata attached to each snapshot. Stores a
 // monotonic sequence number and a user-provided description tag.
@@ -967,7 +964,8 @@ struct DMementoMetadata
      *
      * @param[in] _seq  the memento's sequence number.
      */
-    explicit DMementoMetadata(
+    explicit
+    DMementoMetadata(
         std::size_t _seq
     )
         : m_sequence(_seq)
@@ -994,8 +992,7 @@ struct DMementoMetadata
 #endif
 };
 
-// 5.2    DMemento
-//------------------------------------------------------------------------------
+// 5.1.2
 // DMemento
 //   struct: a single snapshot entry pairing captured state with metadata.
 template<typename Snapshot>
@@ -1022,7 +1019,8 @@ struct DMemento
      * @param[in] _s  the snapshot, moved in.
      * @param[in] _m  its metadata.
      */
-    explicit DMemento(
+    explicit
+    DMemento(
         Snapshot         _s,
         DMementoMetadata _m = DMementoMetadata()
     )
@@ -1031,8 +1029,9 @@ struct DMemento
     {}
 };
 
-// 5.3    DMementoOriginator (CRTP)
+// 5.2    Who makes one and who keeps it
 //------------------------------------------------------------------------------
+// 5.2.1
 // DMementoOriginator
 //   class: CRTP base that injects save/restore protocol into a state-
 // owning class. Derived is the concrete type; SnapshotPolicy is the
@@ -1071,8 +1070,7 @@ public:
      *
      * @return the memento.
      */
-    memento_type
-    create_memento() const
+    memento_type create_memento() const
     {
         const Derived& self = static_cast<const Derived&>(*this);
         snapshot_type snap    = SnapshotPolicy::capture(self);
@@ -1091,8 +1089,7 @@ public:
      * @param[in] _tag  a descriptive tag.
      * @return the memento.
      */
-    memento_type
-    create_memento(
+    memento_type create_memento(
         std::string_view _tag
     ) const
     {
@@ -1113,8 +1110,7 @@ public:
      *
      * @param[in] _memento  the memento.
      */
-    void
-    restore_memento(
+    void restore_memento(
         const memento_type& _memento
     )
     {
@@ -1126,7 +1122,7 @@ public:
         // rewind the monotonic memento counter.
         const std::size_t saved_sequence = m_sequence;
         SnapshotPolicy::restore(self,
-                                 _memento.m_state);
+                                _memento.m_state);
         m_sequence = saved_sequence;
 
         return;
@@ -1138,8 +1134,7 @@ public:
      *
      * @return the sequence number that will be assigned to the next memento.
      */
-    std::size_t
-    current_sequence() const noexcept
+    std::size_t current_sequence() const noexcept
     {
         return m_sequence;
     }
@@ -1148,8 +1143,7 @@ private:
     mutable std::size_t m_sequence = 0;
 };
 
-// 5.4    DMementoCaretaker
-//------------------------------------------------------------------------------
+// 5.2.2
 // DMementoCaretaker
 //   class: manages a history of mementos for a single originator.
 // Parameterized on the snapshot type and the history eviction policy.
@@ -1172,8 +1166,7 @@ public:
      *
      * The history policy may suppress or evict entries.
      */
-    void
-    push(
+    void push(
         memento_type _m
     )
     {
@@ -1195,8 +1188,7 @@ public:
      *
      * Undefined behaviour if history is empty; call empty() first.
      */
-    memento_type
-    pop()
+    memento_type pop()
     {
         memento_type m = std::move(m_history.back());
         m_history.pop_back();
@@ -1213,8 +1205,7 @@ public:
      *
      * @return the memento, or `std::nullopt` if the history is empty.
      */
-    std::optional<memento_type>
-    try_pop()
+    std::optional<memento_type> try_pop()
     {
         if (m_history.empty())
         {
@@ -1232,8 +1223,7 @@ public:
      *
      * @return a const reference to it.
      */
-    const memento_type&
-    peek() const
+    const memento_type& peek() const
     {
         return m_history.back();
     }
@@ -1246,8 +1236,7 @@ public:
      *                    size().
      * @return a const reference to it.
      */
-    const memento_type&
-    at(
+    const memento_type& at(
         size_type _index
     ) const
     {
@@ -1260,8 +1249,7 @@ public:
      *
      * @return their number.
      */
-    D_CONSTEXPR size_type
-    size() const noexcept
+    D_CONSTEXPR size_type size() const noexcept
     {
         return m_history.size();
     }
@@ -1272,8 +1260,7 @@ public:
      *
      * @return `true` if none is.
      */
-    D_CONSTEXPR bool
-    empty() const noexcept
+    D_CONSTEXPR bool empty() const noexcept
     {
         return m_history.empty();
     }
@@ -1282,8 +1269,7 @@ public:
     /**
      * @brief Removes every memento.
      */
-    void
-    clear()
+    void clear()
     {
         m_history.clear();
 
@@ -1298,8 +1284,7 @@ public:
      * @param[in] _fn  called with each memento.
      */
     template<typename Fn>
-    void
-    for_each(
+    void for_each(
         Fn&& _fn
     ) const
     {
@@ -1318,8 +1303,7 @@ public:
      * @param[in] _fn  called with each memento.
      */
     template<typename Fn>
-    void
-    for_each_reverse(
+    void for_each_reverse(
         Fn&& _fn
     ) const
     {
@@ -1340,8 +1324,9 @@ private:
 // 6.  UNDO / REDO STACK
 //==============================================================================
 
-// 6.1    DUndoRedoStack
+// 6.1    The stack
 //------------------------------------------------------------------------------
+// 6.1.1
 // DUndoRedoStack
 //   class: manages a dual-stack undo/redo history for an originator.
 // Capturing a new checkpoint pushes to the undo stack and clears the
@@ -1356,7 +1341,7 @@ private:
 //   history.redo(state);          // restore forward, push current to undo
 template<typename State,
          typename SnapshotPolicy = DDeepCopySnapshot,
-         typename HistoryPolicy   = DUnlimitedHistory>
+         typename HistoryPolicy  = DUnlimitedHistory>
 class DUndoRedoStack
 {
 public:
@@ -1372,14 +1357,12 @@ public:
      *
      * Clears the redo stack (forward history is invalidated by mutation).
      */
-    void
-    checkpoint(
+    void checkpoint(
         const State& _state
     )
     {
-        memento_type m(
-            SnapshotPolicy::capture(_state),
-            DMementoMetadata(m_sequence++));
+        memento_type m(SnapshotPolicy::capture(_state),
+                       DMementoMetadata(m_sequence++));
 
         m_undo.push(std::move(m));
         m_redo.clear();
@@ -1395,16 +1378,14 @@ public:
      * @param[in] _state  the state to capture.
      * @param[in] _tag    a descriptive tag.
      */
-    void
-    checkpoint(
-        const State&    _state,
+    void checkpoint(
+        const State&     _state,
         std::string_view _tag
     )
     {
-        memento_type m(
-            SnapshotPolicy::capture(_state),
-            DMementoMetadata(m_sequence++,
-                             _tag));
+        memento_type m(SnapshotPolicy::capture(_state),
+                       DMementoMetadata(m_sequence++,
+                                        _tag));
 
         m_undo.push(std::move(m));
         m_redo.clear();
@@ -1422,8 +1403,7 @@ public:
      * @return `true` if an undo was performed, `false` if the undo stack was
      *         empty.
      */
-    bool
-    undo(
+    bool undo(
         State& _state
     )
     {
@@ -1433,15 +1413,14 @@ public:
         }
 
         // save current state to redo before restoring
-        memento_type redo_point(
-            SnapshotPolicy::capture(_state),
-            DMementoMetadata(m_sequence++));
+        memento_type redo_point(SnapshotPolicy::capture(_state),
+                                DMementoMetadata(m_sequence++));
         m_redo.push(std::move(redo_point));
 
         // restore from undo
         memento_type prev = m_undo.pop();
         SnapshotPolicy::restore(_state,
-                                 prev.m_state);
+                                prev.m_state);
 
         return true;
     }
@@ -1455,8 +1434,7 @@ public:
      * @return `true` if a redo was performed, `false` if the redo stack was
      *         empty.
      */
-    bool
-    redo(
+    bool redo(
         State& _state
     )
     {
@@ -1466,15 +1444,14 @@ public:
         }
 
         // save current state to undo before restoring
-        memento_type undo_point(
-            SnapshotPolicy::capture(_state),
-            DMementoMetadata(m_sequence++));
+        memento_type undo_point(SnapshotPolicy::capture(_state),
+                                DMementoMetadata(m_sequence++));
         m_undo.push(std::move(undo_point));
 
         // restore from redo
         memento_type next = m_redo.pop();
         SnapshotPolicy::restore(_state,
-                                 next.m_state);
+                                next.m_state);
 
         return true;
     }
@@ -1485,8 +1462,7 @@ public:
      *
      * @return `true` if one is.
      */
-    bool
-    can_undo() const noexcept
+    bool can_undo() const noexcept
     {
         return !m_undo.empty();
     }
@@ -1497,8 +1473,7 @@ public:
      *
      * @return `true` if one is.
      */
-    bool
-    can_redo() const noexcept
+    bool can_redo() const noexcept
     {
         return !m_redo.empty();
     }
@@ -1509,8 +1484,7 @@ public:
      *
      * @return their number.
      */
-    std::size_t
-    undo_depth() const noexcept
+    std::size_t undo_depth() const noexcept
     {
         return m_undo.size();
     }
@@ -1521,8 +1495,7 @@ public:
      *
      * @return their number.
      */
-    std::size_t
-    redo_depth() const noexcept
+    std::size_t redo_depth() const noexcept
     {
         return m_redo.size();
     }
@@ -1531,8 +1504,7 @@ public:
     /**
      * @brief Removes every memento.
      */
-    void
-    clear()
+    void clear()
     {
         m_undo.clear();
         m_redo.clear();
@@ -1545,8 +1517,7 @@ public:
     /**
      * @brief Discards forward history only.
      */
-    void
-    clear_redo()
+    void clear_redo()
     {
         m_redo.clear();
 
@@ -1563,8 +1534,7 @@ public:
      * @return the snapshot at the top of the undo stack, or std::nullopt if
      *         empty.
      */
-    std::optional<std::reference_wrapper<const memento_type>>
-    peek_undo() const
+    std::optional<std::reference_wrapper<const memento_type>> peek_undo() const
     {
         if (m_undo.empty())
         {
@@ -1582,8 +1552,7 @@ public:
      * @return the snapshot at the top of the redo stack, or std::nullopt if
      *         empty.
      */
-    std::optional<std::reference_wrapper<const memento_type>>
-    peek_redo() const
+    std::optional<std::reference_wrapper<const memento_type>> peek_redo() const
     {
         if (m_redo.empty())
         {
@@ -1608,7 +1577,7 @@ private:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// 7.1    DAnyMemento
+// 7.1    The memento
 //------------------------------------------------------------------------------
 // DAnyMemento
 //   class: type-erased memento that can store any snapshot type via
@@ -1642,7 +1611,8 @@ public:
      * @param[in] _meta  its metadata.
      */
     template<typename Snapshot>
-    explicit DAnyMemento(
+    explicit
+    DAnyMemento(
         Snapshot         _snap,
         DMementoMetadata _meta = DMementoMetadata()
     )
@@ -1692,8 +1662,7 @@ public:
                  std::is_same<Snapshot, bool>::value,
                  int
              >::type = 0>
-    D_CONSTEXPR Snapshot
-    get() const noexcept
+    D_CONSTEXPR Snapshot get() const noexcept
     {
         return m_state.get<Snapshot>();
     }
@@ -1712,8 +1681,7 @@ public:
                    !std::is_same<Snapshot, bool>::value ),
                  int
              >::type = 0>
-    D_CONSTEXPR Snapshot
-    get() const noexcept
+    D_CONSTEXPR Snapshot get() const noexcept
     {
         return m_state.get<Snapshot>();
     }
@@ -1732,8 +1700,7 @@ public:
                    !std::is_same<Snapshot, bool>::value ),
                  int
              >::type = 0>
-    D_CONSTEXPR Snapshot
-    get() const noexcept
+    D_CONSTEXPR Snapshot get() const noexcept
     {
         return m_state.get<Snapshot>();
     }
@@ -1750,8 +1717,7 @@ public:
                  std::is_floating_point<Snapshot>::value,
                  int
              >::type = 0>
-    D_CONSTEXPR Snapshot
-    get() const noexcept
+    D_CONSTEXPR Snapshot get() const noexcept
     {
         return m_state.get<Snapshot>();
     }
@@ -1768,8 +1734,7 @@ public:
                  std::is_enum<Snapshot>::value,
                  int
              >::type = 0>
-    D_CONSTEXPR Snapshot
-    get() const noexcept
+    D_CONSTEXPR Snapshot get() const noexcept
     {
         return m_state.get<Snapshot>();
     }
@@ -1786,8 +1751,7 @@ public:
                  std::is_pointer<Snapshot>::value,
                  int
              >::type = 0>
-    D_CONSTEXPR Snapshot
-    get() const noexcept
+    D_CONSTEXPR Snapshot get() const noexcept
     {
         return m_state.get<Snapshot>();
     }
@@ -1807,8 +1771,7 @@ public:
                    !std::is_pointer<Snapshot>::value ),
                  int
              >::type = 0>
-    const Snapshot&
-    get() const
+    const Snapshot& get() const
     {
         return m_state.get<Snapshot>();
     }
@@ -1828,8 +1791,7 @@ public:
                    !std::is_pointer<Snapshot>::value ),
                  int
              >::type = 0>
-    Snapshot&
-    get()
+    Snapshot& get()
     {
         return m_state.get<Snapshot>();
     }
@@ -1875,8 +1837,9 @@ private:
     DMementoMetadata m_meta;
 };
 
-// 7.2    DAnyMementoCaretaker
+// 7.2    The caretaker
 //------------------------------------------------------------------------------
+// 7.2.1
 // DAnyMementoCaretaker
 //   class: caretaker managing a history of type-erased mementos.
 // Accepts DAnyMemento directly; the caller is responsible for
@@ -1895,8 +1858,7 @@ public:
      *
      * @param[in] _m  the memento, moved in.
      */
-    void
-    push(
+    void push(
         DAnyMemento _m
     )
     {
@@ -1914,8 +1876,7 @@ public:
      *
      * Undefined behaviour if empty.
      */
-    DAnyMemento
-    pop()
+    DAnyMemento pop()
     {
         DAnyMemento m = std::move(m_history.back());
         m_history.pop_back();
@@ -1932,8 +1893,7 @@ public:
      *
      * @return the memento, or `std::nullopt` if the history is empty.
      */
-    std::optional<DAnyMemento>
-    try_pop()
+    std::optional<DAnyMemento> try_pop()
     {
         if (m_history.empty())
         {
@@ -1951,8 +1911,7 @@ public:
      *
      * @return a const reference to it.
      */
-    const DAnyMemento&
-    peek() const
+    const DAnyMemento& peek() const
     {
         return m_history.back();
     }
@@ -1963,8 +1922,7 @@ public:
      *
      * @return their number.
      */
-    size_type
-    size() const noexcept
+    size_type size() const noexcept
     {
         return m_history.size();
     }
@@ -1975,8 +1933,7 @@ public:
      *
      * @return `true` if none is.
      */
-    bool
-    empty() const noexcept
+    bool empty() const noexcept
     {
         return m_history.empty();
     }
@@ -1985,8 +1942,7 @@ public:
     /**
      * @brief Removes every memento.
      */
-    void
-    clear()
+    void clear()
     {
         m_history.clear();
 
@@ -2000,8 +1956,7 @@ public:
      * @param[in] _fn  called with each memento.
      */
     template<typename Fn>
-    void
-    for_each(
+    void for_each(
         Fn&& _fn
     ) const
     {
@@ -2026,8 +1981,9 @@ private:
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-// 8.1    make_memento
+// 8.1    The factories
 //------------------------------------------------------------------------------
+// 8.1.1
 // make_memento
 /**
  * @brief Captures the current state of an object using the given snapshot
@@ -2046,8 +2002,7 @@ make_memento(
 {
     using snap_t = typename SnapshotPolicy::template snapshot_type_for<State>;
 
-    return DMemento<snap_t>(
-        SnapshotPolicy::capture(_state));
+    return DMemento<snap_t>(SnapshotPolicy::capture(_state));
 }
 
 // restore_memento
@@ -2062,18 +2017,17 @@ template<typename SnapshotPolicy = DDeepCopySnapshot,
          typename Snapshot>
 inline void
 restore_memento(
-    State&                   _state,
+    State&                    _state,
     const DMemento<Snapshot>& _m
 )
 {
     SnapshotPolicy::restore(_state,
-                             _m.m_state);
+                            _m.m_state);
 
     return;
 }
 
-// 8.2    make_caretaker
-//------------------------------------------------------------------------------
+// 8.1.2
 // make_caretaker
 /**
  * @brief Factory returning a caretaker with the specified snapshot and history
@@ -2098,7 +2052,7 @@ make_caretaker()
  */
 template<typename State,
          typename SnapshotPolicy = DDeepCopySnapshot,
-         typename HistoryPolicy   = DUnlimitedHistory>
+         typename HistoryPolicy  = DUnlimitedHistory>
 inline DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>
 make_undo_redo()
 {
@@ -2114,23 +2068,23 @@ make_undo_redo()
 
 #if D_MEMENTO_HAS_CONCEPTS
 
-// 9.1    memento_source (concept)
+// 9.1    The concepts
 //------------------------------------------------------------------------------
+// 9.1.1
 // memento_source
 //   concept: constrains types that can produce snapshots. Requires
 // either the save_state()/restore_state() protocol or copy
 // constructibility.
 template<typename Type>
 concept memento_source =
-    ( (requires(const Type& _t) { _t.save_state(); }  &&
+    ( (requires(const Type& _t) { _t.save_state(); } &&
        requires(Type& _t, const Type& _o)
        {
            _t.restore_state(_o.save_state());
        }) ||
       std::copy_constructible<Type> );
 
-// 9.2    memento_target (concept)
-//------------------------------------------------------------------------------
+// 9.1.2
 // memento_target
 //   concept: constrains types that can accept restored state via
 // copy assignment or a restore_state() method.
@@ -2142,8 +2096,7 @@ concept memento_target =
           _t.restore_state(_o.save_state());
       } );
 
-// 9.3    snapshot_strategy (concept)
-//------------------------------------------------------------------------------
+// 9.1.3
 // snapshot_strategy
 //   concept: constrains snapshot policy types. Must provide capture()
 // and restore() static methods compatible with State.
@@ -2152,11 +2105,11 @@ template<typename Policy,
 concept snapshot_strategy = requires(const State& _cs, State& _s)
 {
     { Policy::capture(_cs) };
-    { Policy::restore(_s, Policy::capture(_cs)) };
+    { Policy::restore(_s,
+                      Policy::capture(_cs)) };
 };
 
-// 9.4    history_policy (concept)
-//------------------------------------------------------------------------------
+// 9.1.4
 // history_policy
 //   concept: constrains history eviction policies.
 template<typename Policy,
@@ -2167,7 +2120,8 @@ concept history_policy =
              Container&       _h,
              const Snapshot&  _snap)
 {
-    { Policy::should_push(_ch, _snap) } -> std::convertible_to<bool>;
+    { Policy::should_push(_ch,
+                          _snap) } -> std::convertible_to<bool>;
     { Policy::after_push(_h) };
 };
 

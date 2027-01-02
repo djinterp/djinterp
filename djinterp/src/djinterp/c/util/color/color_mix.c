@@ -9,9 +9,9 @@
 * path:      /src/djinterp/c/util/color/color_mix.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/util/color/color_mix.h"  // its header
+#include "../../../../../inc/djinterp/c/util/color/color_mix.h"  // corresponding header
 // std
 #include <math.h>  // cos, lround, sin, sqrt
 // djinterp

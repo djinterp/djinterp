@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -23,7 +23,6 @@
 
 #include "./mariadb_internal.h"  // corresponding header
 // std
-#include <limits.h>  // ULONG_MAX
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stddef.h>  // size_t, NULL
 #include <stdlib.h>  // malloc, free
@@ -114,14 +113,19 @@ d_internal_mariadb_escape
 NO_BACKSLASH_ESCAPES doubles them where the plain call would fail.
 */
 static
-unsigned long d_internal_mariadb_escape(
+unsigned long
+d_internal_mariadb_escape(
     MYSQL*        _native,
     char*         _to,
     const char*   _from,
     unsigned long _length
 )
 {
-    return mysql_real_escape_string_quote(_native, _to, _from, _length, '\'');
+    return mysql_real_escape_string_quote(_native,
+                                          _to,
+                                          _from,
+                                          _length,
+                                          '\'');
 }
 
 #else
@@ -132,14 +136,18 @@ d_internal_mariadb_escape
 doubling quotes themselves.
 */
 static
-unsigned long d_internal_mariadb_escape(
+unsigned long
+d_internal_mariadb_escape(
     MYSQL*        _native,
     char*         _to,
     const char*   _from,
     unsigned long _length
 )
 {
-    return mysql_real_escape_string(_native, _to, _from, _length);
+    return mysql_real_escape_string(_native,
+                                    _to,
+                                    _from,
+                                    _length);
 }
 
 #endif  // D_INTERNAL_MARIADB_ESCAPE_QUOTE
@@ -150,12 +158,15 @@ d_internal_mariadb_ascii_letter
 guaranteed to do in every locale.
 */
 static
-bool d_internal_mariadb_ascii_letter(
+bool
+d_internal_mariadb_ascii_letter(
     char _character
 )
 {
-    return ( ( (_character >= 'a') && (_character <= 'z') ) ||
-             ( (_character >= 'A') && (_character <= 'Z') ) );
+    return ( ( (_character >= 'a') &&
+               (_character <= 'z') ) ||
+             ( (_character >= 'A') &&
+               (_character <= 'Z') ) );
 }
 
 /**
@@ -176,7 +187,8 @@ bool d_internal_mariadb_ascii_letter(
  * affected-row count on every call, even one past the last result.
  */
 static
-int d_internal_mariadb_read_results(
+int
+d_internal_mariadb_read_results(
     MYSQL*      _native,
     MYSQL_RES** _rows
 )
@@ -245,7 +257,8 @@ int d_internal_mariadb_read_results(
  * copied whole, though C reads it only to the first.
  */
 static
-int d_internal_mariadb_first_value(
+int
+d_internal_mariadb_first_value(
     MYSQL_RES* _rows,
     char**     _value
 )
@@ -278,7 +291,9 @@ int d_internal_mariadb_first_value(
             return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
         }
 
-        memcpy(copy, row[0], (size_t)lengths[0]);
+        memcpy(copy,
+               row[0],
+               (size_t)lengths[0]);
         copy[lengths[0]] = '\0';
     }
 
@@ -295,7 +310,8 @@ an exponent, is truncated toward zero, as C converts one, when it fits. Both
 bounds are powers of two, which a double holds exactly.
 */
 static
-int d_internal_mariadb_read_int64(
+int
+d_internal_mariadb_read_int64(
     const char* _text,
     int64_t*    _value
 )
@@ -311,14 +327,16 @@ int d_internal_mariadb_read_int64(
     }
 
     // an integer, exactly
-    if (d_internal_db_parse_integer(_text, _value))
+    if (d_internal_db_parse_integer(_text,
+                                    _value))
     {
         return 0;
     }
 
     // any other number, truncated, where it fits
-    if ( (d_internal_db_parse_real(_text, &real))  &&
-         (real >= -9223372036854775808.0)          &&
+    if ( (d_internal_db_parse_real(_text,
+                                   &real))  &&
+         (real >= -9223372036854775808.0)   &&
          (real < 9223372036854775808.0) )
     {
         *_value = (int64_t)real;
@@ -336,7 +354,8 @@ freed whatever happens. A stored result is in memory, so fetching cannot
 fail part way.
 */
 static
-int d_internal_mariadb_collect(
+int
+d_internal_mariadb_collect(
     MYSQL_RES*              _rows,
     struct dj_db_name_list* _names
 )
@@ -349,11 +368,13 @@ int d_internal_mariadb_collect(
 
     // each name, until one cannot be added
     for (MYSQL_ROW row = (_rows) ? mysql_fetch_row(_rows) : NULL;
-         (ok) && (row);
+         ( (ok) &&
+           (row) );
          row = mysql_fetch_row(_rows))
     {
         ok = ( (!row[0]) ||
-               (d_internal_db_names_add(&builder, row[0])) );
+               (d_internal_db_names_add(&builder,
+                                        row[0])) );
     }
 
     mysql_free_result(_rows);
@@ -366,7 +387,8 @@ int d_internal_mariadb_collect(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    return (d_internal_db_names_finish(&builder, _names))
+    return (d_internal_db_names_finish(&builder,
+                                       _names))
                ? 0
                : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 }
@@ -380,7 +402,7 @@ static bool
 d_internal_mariadb_exact(
     const struct dj_mariadb*      _db,
     enum dj_internal_mariadb_case _case,
-    int                          _rule
+    int                           _rule
 )
 {
     return ( (_rule == 0) &&
@@ -403,7 +425,7 @@ static bool
 d_internal_mariadb_path_ok(
     enum dj_internal_mariadb_object        _object,
     const struct dj_internal_mariadb_path* _path,
-    bool                                  _named
+    bool                                   _named
 )
 {
     const bool needs_table = ( (_object == D_INTERNAL_MARIADB_COLUMN) ||
@@ -444,7 +466,7 @@ d_internal_mariadb_place(
     struct dj_internal_db_buffer*          _sql,
     const struct dj_internal_mariadb_kind* _kind,
     const struct dj_internal_mariadb_path* _path,
-    int                                   _rule
+    int                                    _rule
 )
 {
     enum dj_internal_db_format_status status = D_INTERNAL_DB_FORMAT_OK;
@@ -474,12 +496,14 @@ d_internal_mariadb_place(
     if ( (status == D_INTERNAL_DB_FORMAT_OK) &&
          (_path->name) )
     {
-        status = d_internal_mariadb_match(
-            _db,
-            _sql,
-            _kind->name,
-            _path->name,
-            d_internal_mariadb_exact(_db, _kind->name_case, _rule));
+        status =
+            d_internal_mariadb_match(_db,
+                                     _sql,
+                                     _kind->name,
+                                     _path->name,
+                                     d_internal_mariadb_exact(_db,
+                                                              _kind->name_case,
+                                                              _rule));
     }
 
     return status;
@@ -507,7 +531,7 @@ d_internal_mariadb_lookup_sql(
     struct dj_internal_db_buffer*          _sql,
     const struct dj_internal_mariadb_kind* _kind,
     const struct dj_internal_mariadb_path* _path,
-    int                                   _rule
+    int                                    _rule
 )
 {
     const struct dj_internal_db_quoting quoting =
@@ -522,7 +546,11 @@ d_internal_mariadb_lookup_sql(
     // where the object is
     if (status == D_INTERNAL_DB_FORMAT_OK)
     {
-        status = d_internal_mariadb_place(_db, _sql, _kind, _path, _rule);
+        status = d_internal_mariadb_place(_db,
+                                          _sql,
+                                          _kind,
+                                          _path,
+                                          _rule);
     }
 
     // the kind's own condition, and a listing's
@@ -549,7 +577,9 @@ d_internal_mariadb_lookup_sql(
     if (status == D_INTERNAL_DB_FORMAT_OK)
     {
         status = (_path->name)
-                     ? d_internal_db_format(_sql, &quoting, " LIMIT 1")
+                     ? d_internal_db_format(_sql,
+                                            &quoting,
+                                            " LIMIT 1")
                      : d_internal_db_format(_sql,
                                             &quoting,
                                             " ORDER BY CAST(%s AS BINARY)",
@@ -577,13 +607,13 @@ d_internal_mariadb_lookup(
     struct dj_mariadb*                     _db,
     enum dj_internal_mariadb_object        _object,
     const struct dj_internal_mariadb_path* _path,
-    MYSQL_RES**                           _rows
+    MYSQL_RES**                            _rows
 )
 {
     struct dj_internal_db_buffer sql  = { NULL, 0u, 0u };
     int                         rule = 0;
-    int                         result =
-        d_internal_mariadb_case_rule(_db, &rule);
+    int                         result = d_internal_mariadb_case_rule(_db,
+                                                                      &rule);
 
     // the rule, then the statement
     if (result != 0)
@@ -604,7 +634,10 @@ d_internal_mariadb_lookup(
         return result;
     }
 
-    result = d_internal_mariadb_send(_db, sql.data, sql.length, _rows);
+    result = d_internal_mariadb_send(_db,
+                                     sql.data,
+                                     sql.length,
+                                     _rows);
     d_internal_db_buffer_release(&sql);
 
     return result;
@@ -625,7 +658,7 @@ bool
 d_internal_mariadb_at_least(
     const struct dj_mariadb* _db,
     enum dj_mariadb_flavor   _flavor,
-    unsigned long           _version
+    unsigned long            _version
 )
 {
     return ( (_db->flavor == _flavor) &&
@@ -638,7 +671,8 @@ d_internal_mariadb_case_rule
 serves the handle's whole life. A value outside 0 to 2 is read as 0, which
 matches names by case: the stricter reading.
 */
-int d_internal_mariadb_case_rule(
+int
+d_internal_mariadb_case_rule(
     struct dj_mariadb* _db,
     int*               _rule
 )
@@ -679,7 +713,8 @@ d_internal_mariadb_replied
 that carries changes, and the client copies that status into the MYSQL it
 keeps, which both clients' mysql.h define in full.
 */
-void d_internal_mariadb_replied(
+void
+d_internal_mariadb_replied(
     struct dj_mariadb* _db,
     bool               _ok
 )
@@ -697,7 +732,8 @@ d_internal_mariadb_rows_end_ok
 keeps the flag where the server offered it too. Connector/C knows no such
 flag.
 */
-bool d_internal_mariadb_rows_end_ok(
+bool
+d_internal_mariadb_rows_end_ok(
     const struct dj_mariadb* _db
 )
 {
@@ -722,7 +758,8 @@ told to here as well, which costs nothing, so that a query the client never
 sent drops them just the same. Binding none changes no error state, so a
 failure the caller is about to read still reads.
 */
-void d_internal_mariadb_attributes_sent(
+void
+d_internal_mariadb_attributes_sent(
     struct dj_mariadb* _db
 )
 {
@@ -733,7 +770,10 @@ void d_internal_mariadb_attributes_sent(
     }
 
 #if (D_INTERNAL_MARIADB_QUERY_ATTRIBUTES == 1)
-    (void)mysql_bind_param(_db->native, 0u, NULL, NULL);
+    (void)mysql_bind_param(_db->native,
+                           0u,
+                           NULL,
+                           NULL);
 #endif  // D_INTERNAL_MARIADB_QUERY_ATTRIBUTES
 
     d_internal_mariadb_attributes_release(_db);
@@ -745,7 +785,8 @@ void d_internal_mariadb_attributes_sent(
 d_internal_mariadb_attributes_release
   Each attribute's two copies, then the array.
 */
-void d_internal_mariadb_attributes_release(
+void
+d_internal_mariadb_attributes_release(
     struct dj_mariadb* _db
 )
 {
@@ -771,7 +812,8 @@ d_internal_mariadb_idle
 client's own refusal is not relied on, since a client may instead read the
 run's rows away.
 */
-int d_internal_mariadb_idle(
+int
+d_internal_mariadb_idle(
     const struct dj_mariadb* _db
 )
 {
@@ -788,7 +830,8 @@ d_internal_mariadb_refused_by
 where it left none.
 */
 static
-int d_internal_mariadb_refused_by(
+int
+d_internal_mariadb_refused_by(
     MYSQL* _native
 )
 {
@@ -802,7 +845,8 @@ d_internal_mariadb_async_get
 non-blocking context, which mysql_options accepts on a connection already
 made too, and which a connection keeps until it closes.
 */
-struct dj_internal_mariadb_async* d_internal_mariadb_async_get(
+struct dj_internal_mariadb_async*
+d_internal_mariadb_async_get(
     struct dj_mariadb* _db
 )
 {
@@ -821,12 +865,16 @@ struct dj_internal_mariadb_async* d_internal_mariadb_async_get(
         return NULL;
     }
 
-    memset(made, 0, sizeof(*made));
+    memset(made,
+           0,
+           sizeof(*made));
     made->step = D_INTERNAL_MARIADB_STEP_NONE;
 
 #if (D_INTERNAL_MARIADB_ASYNC == 2)
     // MariaDB's client: the context its _start and _cont calls run in
-    if (mysql_options(_db->native, MYSQL_OPT_NONBLOCK, 0) != 0)
+    if (mysql_options(_db->native,
+                      MYSQL_OPT_NONBLOCK,
+                      0) != 0)
     {
         free(made);
 
@@ -844,7 +892,8 @@ d_internal_mariadb_release_copies
   The copies the record keeps for the client to read again, freed.
 */
 static
-void d_internal_mariadb_release_copies(
+void
+d_internal_mariadb_release_copies(
     struct dj_internal_mariadb_async* _async
 )
 {
@@ -870,7 +919,8 @@ d_internal_mariadb_async_free
   A result the record still holds is freed with it; the rows a statement's
 call had read, and the copies, too.
 */
-void d_internal_mariadb_async_free(
+void
+d_internal_mariadb_async_free(
     struct dj_mariadb* _db
 )
 {
@@ -899,7 +949,8 @@ d_internal_mariadb_busy
 start and its end; SQL sent holds the connection until its results are read
 to the end, as the client's own state says too.
 */
-bool d_internal_mariadb_busy(
+bool
+d_internal_mariadb_busy(
     const struct dj_mariadb* _db
 )
 {
@@ -912,7 +963,8 @@ bool d_internal_mariadb_busy(
 d_internal_mariadb_keep_text
   strlen and memcpy, the terminator with them.
 */
-bool d_internal_mariadb_keep_text(
+bool
+d_internal_mariadb_keep_text(
     char**      _to,
     const char* _text
 )
@@ -934,7 +986,9 @@ bool d_internal_mariadb_keep_text(
         return false;
     }
 
-    memcpy(*_to, _text, size);
+    memcpy(*_to,
+           _text,
+           size);
 
     return true;
 }
@@ -943,7 +997,8 @@ bool d_internal_mariadb_keep_text(
 d_internal_mariadb_unpend
   Every field as a finished call leaves it.
 */
-void d_internal_mariadb_unpend(
+void
+d_internal_mariadb_unpend(
     struct dj_db_pending* _pending
 )
 {
@@ -961,7 +1016,8 @@ d_internal_mariadb_tls_blocks
   The client's answer first, which asks the server nothing; then the cipher
 the connection agreed, which only a connection under TLS has.
 */
-bool d_internal_mariadb_tls_blocks(
+bool
+d_internal_mariadb_tls_blocks(
     const struct dj_mariadb* _db
 )
 {
@@ -980,7 +1036,8 @@ told not to - and every text that brings TLS with it. The server's own
 offer cannot be known before the connect: a server without TLS would have
 done, but the start cannot tell.
 */
-bool d_internal_mariadb_tls_blocks_connect(
+bool
+d_internal_mariadb_tls_blocks_connect(
     MYSQL* _native
 )
 {
@@ -1012,7 +1069,9 @@ bool d_internal_mariadb_tls_blocks_connect(
     {
         dj_internal_mariadb_flag on = 0;
 
-        if ( (mysql_get_option(_native, switches[i], &on) != 0) ||
+        if ( (mysql_get_option(_native,
+                               switches[i],
+                               &on) != 0) ||
              (on) )
         {
             return true;
@@ -1023,7 +1082,9 @@ bool d_internal_mariadb_tls_blocks_connect(
     {
         const char* text = NULL;
 
-        if ( (mysql_get_option(_native, texts[i], &text) != 0) ||
+        if ( (mysql_get_option(_native,
+                               texts[i],
+                               &text) != 0) ||
              (text) )
         {
             return true;
@@ -1039,7 +1100,8 @@ bool d_internal_mariadb_tls_blocks_connect(
 d_internal_mariadb_tls_blocks_connect
   A client without Schannel carries TLS as it carries anything else.
 */
-bool d_internal_mariadb_tls_blocks_connect(
+bool
+d_internal_mariadb_tls_blocks_connect(
     MYSQL* _native
 )
 {
@@ -1065,7 +1127,8 @@ non-blocking itself, and nothing changes. Answers the socket made
 non-blocking, or -1 for none.
 */
 static
-int d_internal_mariadb_socket_on(
+int
+d_internal_mariadb_socket_on(
     MYSQL* _native
 )
 {
@@ -1077,7 +1140,8 @@ int d_internal_mariadb_socket_on(
         return -1;
     }
 
-    const int flags = fcntl(fd, F_GETFL);
+    const int flags = fcntl(fd,
+                            F_GETFL);
 
     if ( (flags < 0) ||
          ((flags & O_NONBLOCK) != 0) )
@@ -1085,7 +1149,9 @@ int d_internal_mariadb_socket_on(
         return -1;
     }
 
-    return (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == 0) ? (int)fd : -1;
+    return (fcntl(fd,
+                  F_SETFL,
+                  flags | O_NONBLOCK) == 0) ? (int)fd : -1;
 }
 
 /*
@@ -1096,7 +1162,8 @@ keeps its own idea of the mode, which its blocking calls rely on, and a
 change it made during the call stands.
 */
 static
-void d_internal_mariadb_socket_off(
+void
+d_internal_mariadb_socket_off(
     MYSQL* _native,
     int    _fd
 )
@@ -1108,12 +1175,15 @@ void d_internal_mariadb_socket_off(
         return;
     }
 
-    const int flags = fcntl(_fd, F_GETFL);
+    const int flags = fcntl(_fd,
+                            F_GETFL);
 
     if ( (flags >= 0) &&
          ((flags & O_NONBLOCK) != 0) )
     {
-        (void)fcntl(_fd, F_SETFL, flags & ~O_NONBLOCK);
+        (void)fcntl(_fd,
+                    F_SETFL,
+                    flags & ~O_NONBLOCK);
     }
 
     return;
@@ -1128,7 +1198,8 @@ or with an exception - read as readable, where the program looks for what
 came - and a deadline of its own, in milliseconds from now.
 */
 static
-int d_internal_mariadb_pend(
+int
+d_internal_mariadb_pend(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -1169,7 +1240,8 @@ d_internal_mariadb_answer
 for, kept for its continuation.
 */
 static
-int d_internal_mariadb_answer(
+int
+d_internal_mariadb_answer(
     struct dj_mariadb*    _db,
     int                   _status,
     struct dj_db_pending* _pending
@@ -1187,7 +1259,8 @@ int d_internal_mariadb_answer(
         return 0;
     }
 
-    return d_internal_mariadb_pend(_db, _pending);
+    return d_internal_mariadb_pend(_db,
+                                   _pending);
 }
 
 /*
@@ -1196,7 +1269,8 @@ d_internal_mariadb_start_statement
 that is not a statement's.
 */
 static
-int d_internal_mariadb_start_statement(
+int
+d_internal_mariadb_start_statement(
     struct dj_internal_mariadb_async* _async,
     enum dj_internal_mariadb_step     _step
 )
@@ -1214,27 +1288,32 @@ int d_internal_mariadb_start_statement(
             break;
 
         case D_INTERNAL_MARIADB_STEP_EXECUTE:
-            status = mysql_stmt_execute_start(&_async->ret, _async->stmt);
+            status = mysql_stmt_execute_start(&_async->ret,
+                                              _async->stmt);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_STMT_STORE:
-            status = mysql_stmt_store_result_start(&_async->ret, _async->stmt);
+            status = mysql_stmt_store_result_start(&_async->ret,
+                                                   _async->stmt);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_STMT_NEXT:
-            status = mysql_stmt_next_result_start(&_async->ret, _async->stmt);
+            status = mysql_stmt_next_result_start(&_async->ret,
+                                                  _async->stmt);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_STMT_FREE:
-            status = mysql_stmt_free_result_start(&_async->flag, _async->stmt);
+            status = mysql_stmt_free_result_start(&_async->flag,
+                                                  _async->stmt);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_FETCH:
-            status = mysql_stmt_fetch_start(&_async->ret, _async->stmt);
+            status = mysql_stmt_fetch_start(&_async->ret,
+                                            _async->stmt);
 
             break;
 
@@ -1251,7 +1330,8 @@ d_internal_mariadb_start_connection
 forgotten, for a step it does not know.
 */
 static
-int d_internal_mariadb_start_connection(
+int
+d_internal_mariadb_start_connection(
     struct dj_internal_mariadb_async* _async,
     MYSQL*                            _native,
     enum dj_internal_mariadb_step     _step
@@ -1291,17 +1371,20 @@ int d_internal_mariadb_start_connection(
             break;
 
         case D_INTERNAL_MARIADB_STEP_READ:
-            status = mysql_read_query_result_start(&_async->flag, _native);
+            status = mysql_read_query_result_start(&_async->flag,
+                                                   _native);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_STORE:
-            status = mysql_store_result_start(&_async->result, _native);
+            status = mysql_store_result_start(&_async->result,
+                                              _native);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_NEXT:
-            status = mysql_next_result_start(&_async->ret, _native);
+            status = mysql_next_result_start(&_async->ret,
+                                             _native);
 
             break;
 
@@ -1314,13 +1397,15 @@ int d_internal_mariadb_start_connection(
             break;
 
         case D_INTERNAL_MARIADB_STEP_PING:
-            status = mysql_ping_start(&_async->ret, _native);
+            status = mysql_ping_start(&_async->ret,
+                                      _native);
 
             break;
 
 #if (D_INTERNAL_MARIADB_RESET == 1)
         case D_INTERNAL_MARIADB_STEP_RESET:
-            status = mysql_reset_connection_start(&_async->ret, _native);
+            status = mysql_reset_connection_start(&_async->ret,
+                                                  _native);
 
             break;
 #endif  // D_INTERNAL_MARIADB_RESET
@@ -1373,15 +1458,19 @@ d_internal_mariadb_step(
     const int turned = d_internal_mariadb_socket_on(native);
 #endif  // !_WIN32
 
-    status = d_internal_mariadb_start_statement(async, _step);
+    status = d_internal_mariadb_start_statement(async,
+                                                _step);
 
     if (status < 0)
     {
-        status = d_internal_mariadb_start_connection(async, native, _step);
+        status = d_internal_mariadb_start_connection(async,
+                                                     native,
+                                                     _step);
     }
 
 #if !defined(_WIN32)
-    d_internal_mariadb_socket_off(native, turned);
+    d_internal_mariadb_socket_off(native,
+                                  turned);
 #endif  // !_WIN32
 
     // no such step
@@ -1390,7 +1479,9 @@ d_internal_mariadb_step(
         return D_DB_UNSUPPORTED;
     }
 
-    return d_internal_mariadb_answer(_db, status, _pending);
+    return d_internal_mariadb_answer(_db,
+                                     status,
+                                     _pending);
 }
 
 /*
@@ -1399,7 +1490,8 @@ d_internal_mariadb_continue_statement
 step that is not a statement's.
 */
 static
-int d_internal_mariadb_continue_statement(
+int
+d_internal_mariadb_continue_statement(
     struct dj_internal_mariadb_async* _async,
     int                               _ready
 )
@@ -1444,7 +1536,9 @@ int d_internal_mariadb_continue_statement(
             break;
 
         case D_INTERNAL_MARIADB_STEP_FETCH:
-            status = mysql_stmt_fetch_cont(&_async->ret, _async->stmt, _ready);
+            status = mysql_stmt_fetch_cont(&_async->ret,
+                                           _async->stmt,
+                                           _ready);
 
             break;
 
@@ -1461,7 +1555,8 @@ d_internal_mariadb_continue_connection
 it does not know is forgotten.
 */
 static
-int d_internal_mariadb_continue_connection(
+int
+d_internal_mariadb_continue_connection(
     struct dj_internal_mariadb_async* _async,
     MYSQL*                            _native,
     int                               _ready
@@ -1472,17 +1567,23 @@ int d_internal_mariadb_continue_connection(
     switch (_async->step)
     {
         case D_INTERNAL_MARIADB_STEP_CONNECT:
-            status = mysql_real_connect_cont(&_async->made, _native, _ready);
+            status = mysql_real_connect_cont(&_async->made,
+                                             _native,
+                                             _ready);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_QUERY:
-            status = mysql_real_query_cont(&_async->ret, _native, _ready);
+            status = mysql_real_query_cont(&_async->ret,
+                                           _native,
+                                           _ready);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_SEND:
-            status = mysql_send_query_cont(&_async->ret, _native, _ready);
+            status = mysql_send_query_cont(&_async->ret,
+                                           _native,
+                                           _ready);
 
             break;
 
@@ -1494,12 +1595,16 @@ int d_internal_mariadb_continue_connection(
             break;
 
         case D_INTERNAL_MARIADB_STEP_STORE:
-            status = mysql_store_result_cont(&_async->result, _native, _ready);
+            status = mysql_store_result_cont(&_async->result,
+                                             _native,
+                                             _ready);
 
             break;
 
         case D_INTERNAL_MARIADB_STEP_NEXT:
-            status = mysql_next_result_cont(&_async->ret, _native, _ready);
+            status = mysql_next_result_cont(&_async->ret,
+                                            _native,
+                                            _ready);
 
             break;
 
@@ -1511,19 +1616,25 @@ int d_internal_mariadb_continue_connection(
             break;
 
         case D_INTERNAL_MARIADB_STEP_PING:
-            status = mysql_ping_cont(&_async->ret, _native, _ready);
+            status = mysql_ping_cont(&_async->ret,
+                                     _native,
+                                     _ready);
 
             break;
 
 #if (D_INTERNAL_MARIADB_RESET == 1)
         case D_INTERNAL_MARIADB_STEP_RESET:
-            status = mysql_reset_connection_cont(&_async->ret, _native, _ready);
+            status = mysql_reset_connection_cont(&_async->ret,
+                                                 _native,
+                                                 _ready);
 
             break;
 #endif  // D_INTERNAL_MARIADB_RESET
 
         case D_INTERNAL_MARIADB_STEP_USER:
-            status = mysql_change_user_cont(&_async->flag, _native, _ready);
+            status = mysql_change_user_cont(&_async->flag,
+                                            _native,
+                                            _ready);
 
             break;
 
@@ -1548,7 +1659,8 @@ d_internal_mariadb_step_continue
   Each step's _cont, told what came as MYSQL_WAIT_* bits.
 */
 static
-int d_internal_mariadb_step_continue(
+int
+d_internal_mariadb_step_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -1566,18 +1678,24 @@ int d_internal_mariadb_step_continue(
     const int turned = d_internal_mariadb_socket_on(native);
 #endif  // !_WIN32
 
-    status = d_internal_mariadb_continue_statement(async, ready);
+    status = d_internal_mariadb_continue_statement(async,
+                                                   ready);
 
     if (status < 0)
     {
-        status = d_internal_mariadb_continue_connection(async, native, ready);
+        status = d_internal_mariadb_continue_connection(async,
+                                                        native,
+                                                        ready);
     }
 
 #if !defined(_WIN32)
-    d_internal_mariadb_socket_off(native, turned);
+    d_internal_mariadb_socket_off(native,
+                                  turned);
 #endif  // !_WIN32
 
-    return d_internal_mariadb_answer(_db, status, _pending);
+    return d_internal_mariadb_answer(_db,
+                                     status,
+                                     _pending);
 }
 
 #elif (D_INTERNAL_MARIADB_ASYNC == 1)
@@ -1589,7 +1707,8 @@ for at most D_INTERNAL_MARIADB_ASYNC_POLL_MS, after which the call is made
 again whatever came.
 */
 static
-int d_internal_mariadb_pend(
+int
+d_internal_mariadb_pend(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -1613,7 +1732,8 @@ made or not, a query sent and its reply begun or not, a result stored, the
 next result read or none left (ret -1). 0 for done, D_DB_WAIT while not.
 */
 static
-int d_internal_mariadb_step_call(
+int
+d_internal_mariadb_step_call(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -1646,7 +1766,8 @@ int d_internal_mariadb_step_call(
             break;
 
         case D_INTERNAL_MARIADB_STEP_STORE:
-            status = mysql_store_result_nonblocking(native, &async->result);
+            status = mysql_store_result_nonblocking(native,
+                                                    &async->result);
 
             break;
 
@@ -1669,7 +1790,8 @@ int d_internal_mariadb_step_call(
     // waiting still
     if (status == NET_ASYNC_NOT_READY)
     {
-        return d_internal_mariadb_pend(_db, _pending);
+        return d_internal_mariadb_pend(_db,
+                                       _pending);
     }
 
     async->step = D_INTERNAL_MARIADB_STEP_NONE;
@@ -1691,7 +1813,8 @@ d_internal_mariadb_step(
 {
     _db->async->step = _step;
 
-    return d_internal_mariadb_step_call(_db, _pending);
+    return d_internal_mariadb_step_call(_db,
+                                        _pending);
 }
 
 /*
@@ -1703,7 +1826,8 @@ is done, made by no one, and lost as the client's blocking connect reports
 it.
 */
 static
-int d_internal_mariadb_step_continue(
+int
+d_internal_mariadb_step_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -1725,7 +1849,8 @@ int d_internal_mariadb_step_continue(
         return 0;
     }
 
-    return d_internal_mariadb_step_call(_db, _pending);
+    return d_internal_mariadb_step_call(_db,
+                                        _pending);
 }
 
 #else
@@ -1754,7 +1879,8 @@ d_internal_mariadb_step_continue
   Nothing is ever under way.
 */
 static
-int d_internal_mariadb_step_continue(
+int
+d_internal_mariadb_step_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -1777,7 +1903,8 @@ operation advanced - which may begin another step, finished at once or
 waiting - until it must wait or is done. Done, the record holds no
 operation and nothing is pending; its copies go.
 */
-int d_internal_mariadb_drive(
+int
+d_internal_mariadb_drive(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -1798,7 +1925,8 @@ int d_internal_mariadb_drive(
         }
     }
 
-    const int result = async->advance(_db, _pending);
+    const int result = async->advance(_db,
+                                      _pending);
 
     // done: nothing under way, nothing pending
     if (result != D_DB_WAIT)
@@ -1813,12 +1941,28 @@ int d_internal_mariadb_drive(
 }
 
 /*
+d_internal_mariadb_run_answered
+  Stages 1 and 5 of d_internal_mariadb_run_async: 0 where the client's call
+gave 0, or the error it left.
+*/
+static
+int
+d_internal_mariadb_run_answered(
+    const struct dj_mariadb* _db
+)
+{
+    return (_db->async->ret == 0) ? 0
+                                  : d_internal_mariadb_refused_by(_db->native);
+}
+
+/*
 d_internal_mariadb_run_stored
   Stage 3 of d_internal_mariadb_run_async: the rows stored, freed; 0, or the
 failure to store them.
 */
 static
-int d_internal_mariadb_run_stored(
+int
+d_internal_mariadb_run_stored(
     struct dj_mariadb* _db
 )
 {
@@ -1841,18 +1985,22 @@ d_internal_mariadb_run_step
 waiting; a failure records a reply that carried no changes.
 */
 static
-int d_internal_mariadb_run_step(
+int
+d_internal_mariadb_run_step(
     struct dj_mariadb*            _db,
     enum dj_internal_mariadb_step _step,
     struct dj_db_pending*         _pending
 )
 {
-    const int result = d_internal_mariadb_step(_db, _step, _pending);
+    const int result = d_internal_mariadb_step(_db,
+                                               _step,
+                                               _pending);
 
     if ( (result != 0) &&
          (result != D_DB_WAIT) )
     {
-        d_internal_mariadb_replied(_db, false);
+        d_internal_mariadb_replied(_db,
+                                   false);
     }
 
     return result;
@@ -1866,7 +2014,8 @@ next result begun, if there is one; 5 its answer, back to 2 for that
 result. Each step that cannot start, or fails, ends the run with its error,
 and records a reply that carried no changes.
 */
-int d_internal_mariadb_run_async(
+int
+d_internal_mariadb_run_async(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 )
@@ -1888,9 +2037,7 @@ int d_internal_mariadb_run_async(
 
             case 1:
                 d_internal_mariadb_attributes_sent(_db);
-                result = (async->ret == 0) ? 0
-                                           : d_internal_mariadb_refused_by(
-                                                 native);
+                result = d_internal_mariadb_run_answered(_db);
 
                 break;
 
@@ -1937,9 +2084,7 @@ int d_internal_mariadb_run_async(
                     continue;
                 }
 
-                result = (async->ret == 0) ? 0
-                                           : d_internal_mariadb_refused_by(
-                                                 native);
+                result = d_internal_mariadb_run_answered(_db);
 
                 break;
         }
@@ -1947,7 +2092,8 @@ int d_internal_mariadb_run_async(
         // a failure ends the run
         if (result != 0)
         {
-            d_internal_mariadb_replied(_db, false);
+            d_internal_mariadb_replied(_db,
+                                       false);
 
             return result;
         }
@@ -1962,7 +2108,9 @@ int d_internal_mariadb_run_async(
 
         // the stage's step, finished at once or waiting
         ++async->sub;
-        result = d_internal_mariadb_run_step(_db, step, _pending);
+        result = d_internal_mariadb_run_step(_db,
+                                             step,
+                                             _pending);
 
         if (result != 0)
         {
@@ -1975,7 +2123,8 @@ int d_internal_mariadb_run_async(
 d_internal_mariadb_begin
   The operation recorded at its first stage, then driven.
 */
-int d_internal_mariadb_begin(
+int
+d_internal_mariadb_begin(
     struct dj_mariadb*    _db,
     int (*_advance)(struct dj_mariadb*, struct dj_db_pending*),
     struct dj_db_pending* _pending
@@ -1988,7 +2137,9 @@ int d_internal_mariadb_begin(
     async->failure = 0;
     async->step    = D_INTERNAL_MARIADB_STEP_NONE;
 
-    return d_internal_mariadb_drive(_db, 0u, _pending);
+    return d_internal_mariadb_drive(_db,
+                                    0u,
+                                    _pending);
 }
 
 
@@ -2003,7 +2154,8 @@ d_internal_mariadb_name_ok
   The servers refuse an empty name themselves, but a caller passing one has
 almost certainly made a mistake, and the layer says so first.
 */
-bool d_internal_mariadb_name_ok(
+bool
+d_internal_mariadb_name_ok(
     const char* _name
 )
 {
@@ -2016,7 +2168,8 @@ d_internal_mariadb_schema_ok
   NULL is the documented way to say the current database; an empty name is
 never one.
 */
-bool d_internal_mariadb_schema_ok(
+bool
+d_internal_mariadb_schema_ok(
     const char* _schema
 )
 {
@@ -2029,7 +2182,8 @@ d_internal_mariadb_variable_ok
   A variable's name goes into SET and SELECT @@ unquoted, so it must have the
 shape of one: nothing that could end the name and begin more SQL.
 */
-bool d_internal_mariadb_variable_ok(
+bool
+d_internal_mariadb_variable_ok(
     const char* _name
 )
 {
@@ -2045,7 +2199,8 @@ bool d_internal_mariadb_variable_ok(
     for (size_t i = 1u; _name[i] != '\0'; ++i)
     {
         if ( (!d_internal_mariadb_ascii_letter(_name[i]))  &&
-             ( (_name[i] < '0') || (_name[i] > '9') )      &&
+             ( (_name[i] < '0') ||
+               (_name[i] > '9') )                          &&
              (_name[i] != '_') )
         {
             return false;
@@ -2063,7 +2218,8 @@ d_internal_mariadb_quote_name
 ANSI_QUOTES. The name is copied a run at a time, each run ending at a
 backquote, which is then doubled.
 */
-bool d_internal_mariadb_quote_name(
+bool
+d_internal_mariadb_quote_name(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _name
@@ -2071,7 +2227,9 @@ bool d_internal_mariadb_quote_name(
 {
     const size_t length_before = _out->length;
     const char*  run           = _name;
-    bool         ok            = d_internal_db_buffer_append(_out, "`", 1u);
+    bool         ok            = d_internal_db_buffer_append(_out,
+                                                             "`",
+                                                             1u);
 
     (void)_context;
 
@@ -2079,19 +2237,26 @@ bool d_internal_mariadb_quote_name(
     while ( (ok) &&
             (*run != '\0') )
     {
-        const char* const tick   = strchr(run, '`');
+        const char* const tick   = strchr(run,
+                                          '`');
         const size_t      length = (tick) ? ((size_t)(tick - run) + 1u)
                                           : strlen(run);
 
-        ok   = ( (d_internal_db_buffer_append(_out, run, length)) &&
+        ok   = ( (d_internal_db_buffer_append(_out,
+                                              run,
+                                              length)) &&
                  ( (!tick) ||
-                   (d_internal_db_buffer_append(_out, "`", 1u)) ) );
+                   (d_internal_db_buffer_append(_out,
+                                                "`",
+                                                1u)) ) );
         run += length;
     }
 
     // the closing quote; a failure takes back everything written
     if ( (!ok) ||
-         (!d_internal_db_buffer_append(_out, "`", 1u)) )
+         (!d_internal_db_buffer_append(_out,
+                                       "`",
+                                       1u)) )
     {
         _out->length = length_before;
 
@@ -2108,7 +2273,8 @@ worst case: every byte escaped to two, the quotes, and the terminator the
 client writes. Escaping follows the connection's character set, so a
 multibyte character whose bytes include a quote's is never split.
 */
-bool d_internal_mariadb_quote_value(
+bool
+d_internal_mariadb_quote_value(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _text
@@ -2120,7 +2286,8 @@ bool d_internal_mariadb_quote_value(
     // a length whose worst case neither size_t nor the client can carry
     if ( (length > ((SIZE_MAX - 3u) / 2u))                ||
          (length > (D_INTERNAL_MARIADB_LENGTH_MAX / 2u))  ||
-         (!d_internal_db_buffer_reserve(_out, (2u * length) + 3u)) )
+         (!d_internal_db_buffer_reserve(_out,
+                                        (2u * length) + 3u)) )
     {
         return false;
     }
@@ -2152,7 +2319,8 @@ d_internal_mariadb_quoting
   Both quoting functions, with the connection as the context the value's
 needs.
 */
-struct dj_internal_db_quoting d_internal_mariadb_quoting(
+struct dj_internal_db_quoting
+d_internal_mariadb_quoting(
     struct dj_mariadb* _db
 )
 {
@@ -2209,7 +2377,8 @@ run held the connection, whose closing tells the server. The mode is a
 command to the server, so it is turned off only when a script left it on,
 which the handle remembers.
 */
-int d_internal_mariadb_ready(
+int
+d_internal_mariadb_ready(
     struct dj_mariadb* _db
 )
 {
@@ -2238,14 +2407,15 @@ int d_internal_mariadb_ready(
         return 0;
     }
 
-    const int result = (mysql_set_server_option(
-                            _db->native,
-                            MYSQL_OPTION_MULTI_STATEMENTS_OFF) == 0)
-                           ? 0
-                           : (int)mysql_errno(_db->native);
+    const int result =
+        (mysql_set_server_option(_db->native,
+                                 MYSQL_OPTION_MULTI_STATEMENTS_OFF) == 0)
+            ? 0
+            : (int)mysql_errno(_db->native);
 
     // a reply that reports no changes
-    d_internal_mariadb_replied(_db, false);
+    d_internal_mariadb_replied(_db,
+                               false);
 
     if (result == 0)
     {
@@ -2263,7 +2433,8 @@ runs. Then the statement, which takes the query attributes set for it, and
 every result it produces; the last result's end says whether the reply
 carried the session's changes.
 */
-int d_internal_mariadb_send(
+int
+d_internal_mariadb_send(
     struct dj_mariadb* _db,
     const char*        _sql,
     size_t             _length,
@@ -2290,7 +2461,9 @@ int d_internal_mariadb_send(
     // statements need it
     if (result == 0)
     {
-        result = (mysql_real_query(native, _sql, (unsigned long)_length) == 0)
+        result = (mysql_real_query(native,
+                                   _sql,
+                                   (unsigned long)_length) == 0)
                      ? 0
                      : (int)mysql_errno(native);
 
@@ -2299,7 +2472,8 @@ int d_internal_mariadb_send(
 
     if (result == 0)
     {
-        result = d_internal_mariadb_read_results(native, _rows);
+        result = d_internal_mariadb_read_results(native,
+                                                 _rows);
     }
 
     d_internal_mariadb_replied(_db,
@@ -2315,7 +2489,8 @@ d_internal_mariadb_vrun
   The statement is formatted with the connection's quoting, sent, and
 released.
 */
-int d_internal_mariadb_vrun(
+int
+d_internal_mariadb_vrun(
     struct dj_mariadb* _db,
     MYSQL_RES**        _rows,
     const char*        _format,
@@ -2332,8 +2507,11 @@ int d_internal_mariadb_vrun(
         *_rows = NULL;
     }
 
-    const int result = d_internal_mariadb_format_result(
-        d_internal_db_vformat(&sql, &quoting, _format, _args));
+    const int result =
+        d_internal_mariadb_format_result(d_internal_db_vformat(&sql,
+                                                               &quoting,
+                                                               _format,
+                                                               _args));
 
     // formatting released the buffer if it failed
     if (result != 0)
@@ -2341,7 +2519,10 @@ int d_internal_mariadb_vrun(
         return result;
     }
 
-    const int sent = d_internal_mariadb_send(_db, sql.data, sql.length, _rows);
+    const int sent = d_internal_mariadb_send(_db,
+                                             sql.data,
+                                             sql.length,
+                                             _rows);
 
     d_internal_db_buffer_release(&sql);
 
@@ -2352,7 +2533,8 @@ int d_internal_mariadb_vrun(
 d_internal_mariadb_run
   The variadic face of d_internal_mariadb_vrun.
 */
-int d_internal_mariadb_run(
+int
+d_internal_mariadb_run(
     struct dj_mariadb* _db,
     MYSQL_RES**        _rows,
     const char*        _format,
@@ -2361,9 +2543,13 @@ int d_internal_mariadb_run(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result = d_internal_mariadb_vrun(_db, _rows, _format, args);
+    const int result = d_internal_mariadb_vrun(_db,
+                                               _rows,
+                                               _format,
+                                               args);
 
     va_end(args);
 
@@ -2377,7 +2563,8 @@ d_internal_mariadb_vquery
   The first value of the first result, copied out before the result is
 freed.
 */
-int d_internal_mariadb_vquery(
+int
+d_internal_mariadb_vquery(
     struct dj_mariadb* _db,
     char**             _value,
     const char*        _format,
@@ -2385,7 +2572,10 @@ int d_internal_mariadb_vquery(
 )
 {
     MYSQL_RES* rows   = NULL;
-    const int  result = d_internal_mariadb_vrun(_db, &rows, _format, _args);
+    const int  result = d_internal_mariadb_vrun(_db,
+                                                &rows,
+                                                _format,
+                                                _args);
 
     // a failure has no rows to read
     if (result != 0)
@@ -2393,14 +2583,16 @@ int d_internal_mariadb_vquery(
         return result;
     }
 
-    return d_internal_mariadb_first_value(rows, _value);
+    return d_internal_mariadb_first_value(rows,
+                                          _value);
 }
 
 /*
 d_internal_mariadb_query
   The variadic face of d_internal_mariadb_vquery.
 */
-int d_internal_mariadb_query(
+int
+d_internal_mariadb_query(
     struct dj_mariadb* _db,
     char**             _value,
     const char*        _format,
@@ -2409,9 +2601,13 @@ int d_internal_mariadb_query(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result = d_internal_mariadb_vquery(_db, _value, _format, args);
+    const int result = d_internal_mariadb_vquery(_db,
+                                                 _value,
+                                                 _format,
+                                                 args);
 
     va_end(args);
 
@@ -2422,7 +2618,8 @@ int d_internal_mariadb_query(
 d_internal_mariadb_vquery_int64
   The value as text, as the protocol sends it, then read as an integer.
 */
-int d_internal_mariadb_vquery_int64(
+int
+d_internal_mariadb_vquery_int64(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _format,
@@ -2431,7 +2628,10 @@ int d_internal_mariadb_vquery_int64(
 {
     char*   text   = NULL;
     int64_t number = 0;
-    int     result = d_internal_mariadb_vquery(_db, &text, _format, _args);
+    int     result = d_internal_mariadb_vquery(_db,
+                                               &text,
+                                               _format,
+                                               _args);
 
     // the text, then its number
     if (result != 0)
@@ -2439,7 +2639,8 @@ int d_internal_mariadb_vquery_int64(
         return result;
     }
 
-    result = d_internal_mariadb_read_int64(text, &number);
+    result = d_internal_mariadb_read_int64(text,
+                                           &number);
     free(text);
 
     // written only on success
@@ -2455,7 +2656,8 @@ int d_internal_mariadb_vquery_int64(
 d_internal_mariadb_query_int64
   The variadic face of d_internal_mariadb_vquery_int64.
 */
-int d_internal_mariadb_query_int64(
+int
+d_internal_mariadb_query_int64(
     struct dj_mariadb* _db,
     int64_t*           _value,
     const char*        _format,
@@ -2464,10 +2666,13 @@ int d_internal_mariadb_query_int64(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result =
-        d_internal_mariadb_vquery_int64(_db, _value, _format, args);
+    const int result = d_internal_mariadb_vquery_int64(_db,
+                                                       _value,
+                                                       _format,
+                                                       args);
 
     va_end(args);
 
@@ -2478,7 +2683,8 @@ int d_internal_mariadb_query_int64(
 d_internal_mariadb_vquery_double
   As d_internal_mariadb_vquery_int64, reading a double; NULL reads as 0.
 */
-int d_internal_mariadb_vquery_double(
+int
+d_internal_mariadb_vquery_double(
     struct dj_mariadb* _db,
     double*            _value,
     const char*        _format,
@@ -2487,7 +2693,10 @@ int d_internal_mariadb_vquery_double(
 {
     char*  text   = NULL;
     double number = 0.0;
-    int    result = d_internal_mariadb_vquery(_db, &text, _format, _args);
+    int    result = d_internal_mariadb_vquery(_db,
+                                              &text,
+                                              _format,
+                                              _args);
 
     // the text, then its number
     if (result != 0)
@@ -2496,7 +2705,8 @@ int d_internal_mariadb_vquery_double(
     }
 
     result = ( (!text) ||
-               (d_internal_db_parse_real(text, &number)) )
+               (d_internal_db_parse_real(text,
+                                         &number)) )
                  ? 0
                  : D_DB_INVALID_ARGUMENT;
     free(text);
@@ -2667,7 +2877,8 @@ character set's longest character, at most four bytes, for a TEXT, and
 capped at 4294967295 - so the bounds four times the smaller sizes tell the
 four apart whatever the character set.
 */
-const char* d_internal_mariadb_field_type_name(
+const char*
+d_internal_mariadb_field_type_name(
     const MYSQL_FIELD* _field
 )
 {
@@ -2739,7 +2950,8 @@ const char* d_internal_mariadb_field_type_name(
         case MYSQL_TYPE_MEDIUM_BLOB:
         case MYSQL_TYPE_LONG_BLOB:
         case MYSQL_TYPE_BLOB:
-            return d_internal_mariadb_text_type_name(_field, binary);
+            return d_internal_mariadb_text_type_name(_field,
+                                                     binary);
 
         case MYSQL_TYPE_GEOMETRY:
             return "GEOMETRY";
@@ -2759,7 +2971,8 @@ d_internal_mariadb_rows_columns
   A field's name is never NULL in either client; the builder reads NULL as ""
 all the same.
 */
-bool d_internal_mariadb_rows_columns(
+bool
+d_internal_mariadb_rows_columns(
     struct dj_internal_db_rows* _rows,
     const MYSQL_FIELD*          _fields,
     unsigned                    _count
@@ -2790,7 +3003,8 @@ read is an unsigned BIGINT past INT64_MAX, kept as its text. MySQL's JSON
 carries the binary character set's number and is still text; so are DECIMAL
 and the temporal types, which carry it too.
 */
-bool d_internal_mariadb_rows_value(
+bool
+d_internal_mariadb_rows_value(
     struct dj_internal_db_rows* _rows,
     const MYSQL_FIELD*          _field,
     const char*                 _text,
@@ -2815,9 +3029,12 @@ bool d_internal_mariadb_rows_value(
             int64_t integer = 0;
 
             // an integer int64_t holds, or the digits as they came
-            return (d_internal_db_parse_integer(_text, &integer))
-                       ? d_internal_db_rows_integer(_rows, integer)
-                       : d_internal_db_rows_text(_rows, _text,
+            return (d_internal_db_parse_integer(_text,
+                                                &integer))
+                       ? d_internal_db_rows_integer(_rows,
+                                                    integer)
+                       : d_internal_db_rows_text(_rows,
+                                                 _text,
                                                  (size_t)_length);
         }
 
@@ -2827,15 +3044,20 @@ bool d_internal_mariadb_rows_value(
             double real = 0.0;
 
             // the number, or the text when it is none
-            return (d_internal_db_parse_real(_text, &real))
-                       ? d_internal_db_rows_real(_rows, real)
-                       : d_internal_db_rows_text(_rows, _text,
+            return (d_internal_db_parse_real(_text,
+                                             &real))
+                       ? d_internal_db_rows_real(_rows,
+                                                 real)
+                       : d_internal_db_rows_text(_rows,
+                                                 _text,
                                                  (size_t)_length);
         }
 
         case MYSQL_TYPE_BIT:
         case MYSQL_TYPE_GEOMETRY:
-            return d_internal_db_rows_blob(_rows, _text, (size_t)_length);
+            return d_internal_db_rows_blob(_rows,
+                                           _text,
+                                           (size_t)_length);
 
         case MYSQL_TYPE_VARCHAR:
         case MYSQL_TYPE_VAR_STRING:
@@ -2845,16 +3067,20 @@ bool d_internal_mariadb_rows_value(
         case MYSQL_TYPE_LONG_BLOB:
         case MYSQL_TYPE_BLOB:
             return (_field->charsetnr == 63u)
-                       ? d_internal_db_rows_blob(_rows, _text,
+                       ? d_internal_db_rows_blob(_rows,
+                                                 _text,
                                                  (size_t)_length)
-                       : d_internal_db_rows_text(_rows, _text,
+                       : d_internal_db_rows_text(_rows,
+                                                 _text,
                                                  (size_t)_length);
 
         default:
             break;
     }
 
-    return d_internal_db_rows_text(_rows, _text, (size_t)_length);
+    return d_internal_db_rows_text(_rows,
+                                   _text,
+                                   (size_t)_length);
 }
 
 /*
@@ -2862,7 +3088,8 @@ d_internal_mariadb_collect_rows
   A stored result is already in memory, so mysql_fetch_row ends only at its
 last row, never with an error.
 */
-int d_internal_mariadb_collect_rows(
+int
+d_internal_mariadb_collect_rows(
     MYSQL_RES*         _result,
     struct dj_db_rows* _rows
 )
@@ -2880,7 +3107,9 @@ int d_internal_mariadb_collect_rows(
         const MYSQL_FIELD* const fields = mysql_fetch_fields(_result);
         MYSQL_ROW                row    = NULL;
 
-        kept = d_internal_mariadb_rows_columns(&builder, fields, count);
+        kept = d_internal_mariadb_rows_columns(&builder,
+                                               fields,
+                                               count);
 
         // each row, value by value, until the rows or the memory run out
         while ( (kept) &&
@@ -2888,10 +3117,15 @@ int d_internal_mariadb_collect_rows(
         {
             const unsigned long* const lengths = mysql_fetch_lengths(_result);
 
-            for (unsigned i = 0u; ( (kept) && (i < count) ); ++i)
+            for (unsigned i = 0u;
+                 ( (kept) &&
+                   (i < count) );
+                 ++i)
             {
-                kept = d_internal_mariadb_rows_value(&builder, &fields[i],
-                                                     row[i], lengths[i]);
+                kept = d_internal_mariadb_rows_value(&builder,
+                                                     &fields[i],
+                                                     row[i],
+                                                     lengths[i]);
             }
         }
 
@@ -2906,7 +3140,8 @@ int d_internal_mariadb_collect_rows(
         return D_INTERNAL_MARIADB_OUT_OF_MEMORY;
     }
 
-    return (d_internal_db_rows_finish(&builder, _rows))
+    return (d_internal_db_rows_finish(&builder,
+                                      _rows))
                ? 0
                : D_INTERNAL_MARIADB_OUT_OF_MEMORY;
 }
@@ -2927,7 +3162,7 @@ d_internal_mariadb_has(
     struct dj_mariadb*                     _db,
     enum dj_internal_mariadb_object        _object,
     const struct dj_internal_mariadb_path* _path,
-    bool*                                 _exists
+    bool*                                  _exists
 )
 {
     MYSQL_RES* rows = NULL;
@@ -2942,12 +3177,17 @@ d_internal_mariadb_has(
 
     // parameter validation
     if ( (!_db) ||
-         (!d_internal_mariadb_path_ok(_object, _path, true)) )
+         (!d_internal_mariadb_path_ok(_object,
+                                      _path,
+                                      true)) )
     {
         return D_DB_INVALID_ARGUMENT;
     }
 
-    const int result = d_internal_mariadb_lookup(_db, _object, _path, &rows);
+    const int result = d_internal_mariadb_lookup(_db,
+                                                 _object,
+                                                 _path,
+                                                 &rows);
 
     // a failure has no rows to read
     if (result != 0)
@@ -2979,7 +3219,9 @@ d_internal_mariadb_list(
     // parameter validation
     if ( (!_db)     ||
          (!_names)  ||
-         (!d_internal_mariadb_path_ok(_object, _path, false)) )
+         (!d_internal_mariadb_path_ok(_object,
+                                      _path,
+                                      false)) )
     {
         return D_DB_INVALID_ARGUMENT;
     }
@@ -2999,7 +3241,8 @@ d_internal_mariadb_list(
         return result;
     }
 
-    return d_internal_mariadb_collect(rows, _names);
+    return d_internal_mariadb_collect(rows,
+                                      _names);
 }
 
 /*
@@ -3012,9 +3255,9 @@ enum dj_internal_db_format_status
 d_internal_mariadb_match(
     struct dj_mariadb*            _db,
     struct dj_internal_db_buffer* _sql,
-    const char*                  _column,
-    const char*                  _name,
-    bool                         _exact
+    const char*                   _column,
+    const char*                   _name,
+    bool                          _exact
 )
 {
     const struct dj_internal_db_quoting quoting =
@@ -3034,16 +3277,16 @@ d_internal_mariadb_match(
     if ( (status == D_INTERNAL_DB_FORMAT_OK) &&
          (_exact) )
     {
-        status = (_name) ? d_internal_db_format(_sql,
-                                                &quoting,
-                                                " AND HEX(%s) = HEX(%Q)",
-                                                _column,
-                                                _name)
-                         : d_internal_db_format(
-                               _sql,
-                               &quoting,
-                               " AND HEX(%s) = HEX(DATABASE())",
-                               _column);
+        status =
+            (_name) ? d_internal_db_format(_sql,
+                                           &quoting,
+                                           " AND HEX(%s) = HEX(%Q)",
+                                           _column,
+                                           _name)
+                    : d_internal_db_format(_sql,
+                                           &quoting,
+                                           " AND HEX(%s) = HEX(DATABASE())",
+                                           _column);
     }
 
     return status;

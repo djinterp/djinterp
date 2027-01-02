@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.04.26
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -53,8 +53,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_CONTAINER_STACK_MIN_STACK_H
 #define DJINTERP_C_CONTAINER_STACK_MIN_STACK_H 1
 
-// std
-#include <stdlib.h>  // malloc, NULL, free (the source's)
 // djinterp
 #include "../../djinterp.h"       // framework root
 #include "../container.h"         // dj_merge_conflict_flag, dj_container_batch

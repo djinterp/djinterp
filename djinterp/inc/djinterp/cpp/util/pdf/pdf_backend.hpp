@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -65,7 +65,7 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../env/env_pdf.h"  // external PDF library detection + preferred-backend hint
-#include "./pdf_primitives.hpp"         // DPdfPoint, DPdfSize, DPdfRect, ...
+#include "./pdf_primitives.hpp"  // DPdfPoint, DPdfSize, DPdfRect, ...
 #include "../output/output_stream.hpp"  // DOutputStream: save_to
 #include "../../../config/cpp/util/pdf/cfg_pdf.h"  // D_INTERNAL_PDF_COMPRESS_VIRTUAL
 
@@ -569,7 +569,8 @@ NS_INTERNAL
     // adapter_has_draw_path
     template<typename Type,
              typename = void>
-    struct adapter_has_draw_path : std::false_type {};
+    struct adapter_has_draw_path : std::false_type
+    {};
 
     template<typename Type>
     struct adapter_has_draw_path<Type, void_t<
@@ -791,9 +792,9 @@ public:
         const DPdfPaint& _paint
     ) D_OVERRIDE
     {
-        forward_draw_path(_path,
-                          _paint,
-                          internal::adapter_has_draw_path<Backend>());
+        m_forward_draw_path(_path,
+                            _paint,
+                            internal::adapter_has_draw_path<Backend>());
 
         return;
     }
@@ -804,7 +805,7 @@ public:
      */
     void save_state() D_OVERRIDE
     {
-        forward_save_state(
+        m_forward_save_state(
             internal::adapter_has_save_state<Backend>());
 
         return;
@@ -816,7 +817,7 @@ public:
      */
     void restore_state() D_OVERRIDE
     {
-        forward_restore_state(
+        m_forward_restore_state(
             internal::adapter_has_restore_state<Backend>());
 
         return;
@@ -834,9 +835,9 @@ public:
         const DPdfRect&  _dest
     ) D_OVERRIDE
     {
-        forward_draw_image(_image,
-                           _dest,
-                           internal::adapter_has_draw_image<Backend>());
+        m_forward_draw_image(_image,
+                             _dest,
+                             internal::adapter_has_draw_image<Backend>());
 
         return;
     }
@@ -883,15 +884,17 @@ private:
     /**
      * @brief Draws a path through the wrapped backend, which has draw_path().
      *
-     * @param[in] _path   the path.
-     * @param[in] _paint  the paint.
+     * @param[in] _path     the path.
+     * @param[in] _paint    the paint.
+     * @param[in] _has_own  the overload's tag.
      */
-    void forward_draw_path(
+    void m_forward_draw_path(
         const DPdfPath&  _path,
         const DPdfPaint& _paint,
-        std::true_type
+        std::true_type   _has_own
     )
     {
+        static_cast<void>(_has_own);
         m_backend->draw_path(_path,
                              _paint);
 
@@ -902,15 +905,17 @@ private:
      * @brief Draws a path through DPdfBackend's default, for a wrapped backend
      *        without draw_path().
      *
-     * @param[in] _path   the path.
-     * @param[in] _paint  the paint.
+     * @param[in] _path     the path.
+     * @param[in] _paint    the paint.
+     * @param[in] _has_own  the overload's tag.
      */
-    void forward_draw_path(
+    void m_forward_draw_path(
         const DPdfPath&  _path,
         const DPdfPaint& _paint,
-        std::false_type
+        std::false_type  _has_own
     )
     {
+        static_cast<void>(_has_own);
         DPdfBackend::draw_path(_path,
                                _paint);
 
@@ -920,11 +925,14 @@ private:
     /**
      * @brief Pushes the graphics state through the wrapped backend, which has
      *        save_state().
+     *
+     * @param[in] _has_own  the overload's tag.
      */
-    void forward_save_state(
-        std::true_type
+    void m_forward_save_state(
+        std::true_type _has_own
     )
     {
+        static_cast<void>(_has_own);
         m_backend->save_state();
 
         return;
@@ -933,11 +941,14 @@ private:
     /**
      * @brief Does nothing, as DPdfBackend's default does, for a wrapped backend
      *        without save_state().
+     *
+     * @param[in] _has_own  the overload's tag.
      */
-    void forward_save_state(
-        std::false_type
+    void m_forward_save_state(
+        std::false_type _has_own
     )
     {
+        static_cast<void>(_has_own);
         DPdfBackend::save_state();
 
         return;
@@ -946,11 +957,14 @@ private:
     /**
      * @brief Pops the graphics state through the wrapped backend, which has
      *        restore_state().
+     *
+     * @param[in] _has_own  the overload's tag.
      */
-    void forward_restore_state(
-        std::true_type
+    void m_forward_restore_state(
+        std::true_type _has_own
     )
     {
+        static_cast<void>(_has_own);
         m_backend->restore_state();
 
         return;
@@ -959,11 +973,14 @@ private:
     /**
      * @brief Does nothing, as DPdfBackend's default does, for a wrapped backend
      *        without restore_state().
+     *
+     * @param[in] _has_own  the overload's tag.
      */
-    void forward_restore_state(
-        std::false_type
+    void m_forward_restore_state(
+        std::false_type _has_own
     )
     {
+        static_cast<void>(_has_own);
         DPdfBackend::restore_state();
 
         return;
@@ -973,15 +990,17 @@ private:
      * @brief Draws an image through the wrapped backend, which has
      *        draw_image().
      *
-     * @param[in] _image  the image.
-     * @param[in] _dest   the rectangle, in user space.
+     * @param[in] _image    the image.
+     * @param[in] _dest     the rectangle, in user space.
+     * @param[in] _has_own  the overload's tag.
      */
-    void forward_draw_image(
+    void m_forward_draw_image(
         const DPdfImage& _image,
         const DPdfRect&  _dest,
-        std::true_type
+        std::true_type   _has_own
     )
     {
+        static_cast<void>(_has_own);
         m_backend->draw_image(_image,
                               _dest);
 
@@ -992,15 +1011,17 @@ private:
      * @brief Does nothing, as DPdfBackend's default does, for a wrapped backend
      *        without draw_image().
      *
-     * @param[in] _image  the image, unused.
-     * @param[in] _dest   the rectangle, unused.
+     * @param[in] _image    the image, unused.
+     * @param[in] _dest     the rectangle, unused.
+     * @param[in] _has_own  the overload's tag.
      */
-    void forward_draw_image(
+    void m_forward_draw_image(
         const DPdfImage& _image,
         const DPdfRect&  _dest,
-        std::false_type
+        std::false_type  _has_own
     )
     {
+        static_cast<void>(_has_own);
         DPdfBackend::draw_image(_image,
                                 _dest);
 

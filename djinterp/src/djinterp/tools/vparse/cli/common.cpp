@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/vparse/cli/common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./common.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -367,7 +367,7 @@ ones the parser's failures take.
 int usage_error(
     const struct dj_arg_command* _command,
     const std::string&           _message,
-    const DContext&               _context
+    const DContext&              _context
 )
 {
     (void)d_cli_usage_error(_context.m_program,
@@ -383,7 +383,7 @@ fail
   An error, said; the status is the kit's trouble.
 */
 int fail(
-    const DContext&     _context,
+    const DContext&    _context,
     const std::string& _message
 )
 {
@@ -402,7 +402,7 @@ writing's, said with the system's reason where it set one, as the kit says
 a write to standard output it could not make.
 */
 int emit(
-    const DContext&     _context,
+    const DContext&    _context,
     const std::string& _text,
     int                _status
 )
@@ -441,7 +441,7 @@ as the window says it, worded as a diagnostic; where the reader stopped at a
 place, the place comes first, and is not said again.
 */
 int refuse(
-    const DContext&        _context,
+    const DContext&       _context,
     const std::string&    _name,
     const wb::DRunRecord& _run
 )
@@ -474,8 +474,8 @@ is the standard input read to its end.
 bool read_source(
     const std::string& _name,
     bool               _as_text,
-    const DContext&     _context,
-    DSource&            _read,
+    const DContext&    _context,
+    DSource&           _read,
     std::string&       _error
 )
 {
@@ -485,7 +485,7 @@ bool read_source(
     if (_as_text)
     {
         _read.m_name  = "'" + clipped(wb::escape(_name),
-                                    TEXT_NAME_MOST) + "'";
+                                      TEXT_NAME_MOST) + "'";
         _read.m_bytes = _name;
 
         return true;
@@ -550,8 +550,8 @@ is that file's.
 */
 std::string read_grammar(
     const DSourceOptions& _source,
-    const DContext&        _context,
-    DSource&               _grammar
+    const DContext&       _context,
+    DSource&              _grammar
 )
 {
     std::string error;
@@ -577,14 +577,14 @@ not read for a run that will not happen.
 std::string read_inputs(
     const std::vector<std::string>& _names,
     bool                            _as_text,
-    const DContext&                  _context,
-    std::vector<DSource>&            _inputs
+    const DContext&                 _context,
+    std::vector<DSource>&           _inputs
 )
 {
     // every input, in order
     for (const std::string& name : _names)
     {
-        DSource      input;
+        DSource     input;
         std::string error;
 
         // the first input that cannot be read ends the reading
@@ -610,8 +610,8 @@ which folder it came from.
 */
 wb::DRunRequest request_for(
     const std::string& _frontend,
-    const DSource&      _grammar,
-    const DSource&      _input,
+    const DSource&     _grammar,
+    const DSource&     _input,
     bool               _trace,
     long               _limit
 )
@@ -625,7 +625,7 @@ wb::DRunRequest request_for(
     request.m_step_limit = _limit;
     request.m_origin     = "command line: " + _grammar.m_name +
                          (_input.m_name.empty() ? std::string()
-                                              : " over " + _input.m_name);
+                                                : " over " + _input.m_name);
 
     return request;
 }
@@ -658,7 +658,7 @@ int status_of(
     }
 
     return _run.m_recognition.m_matched ? DExitStatus::PASSED
-                                    : DExitStatus::NO_MATCH;
+                                        : DExitStatus::NO_MATCH;
 }
 
 /*

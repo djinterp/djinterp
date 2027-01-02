@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_support.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -96,8 +96,7 @@ public:
         : m_ok(true),
           m_checks(0),
           m_failures(0)
-    {
-    }
+    {}
 
     // check
     //   function: records _condition and returns it unchanged.
@@ -291,14 +290,10 @@ swap(
     DTrackedInt& _b
 )
 {
-    std::size_t* counter;
-    int          held_value;
-    std::size_t* held_swaps;
+    std::size_t* counter = _a.swaps;
 
-    counter = _a.swaps;
-
-    held_value = _a.value;
-    held_swaps = _a.swaps;
+    int          held_value = _a.value;
+    std::size_t* held_swaps = _a.swaps;
     _a.value   = _b.value;
     _a.swaps   = _b.swaps;
     _b.value   = held_value;
@@ -335,11 +330,10 @@ tracked_values(
 )
 {
     std::vector<int> result;
-    std::size_t      i;
 
     result.reserve(_data.size());
 
-    for (i = 0; i < _data.size(); ++i)
+    for (std::size_t i = 0; i < _data.size(); ++i)
     {
         result.push_back(_data[i].value);
     }
@@ -371,8 +365,7 @@ public:
     )
         : m_compare(_compare),
           m_counter(_counter)
-    {
-    }
+    {}
 
     // operator()
     //   function: records the call, then forwards to the wrapped comparator.
@@ -432,8 +425,7 @@ public:
     )
         : m_compare(_compare),
           m_counter(_counter)
-    {
-    }
+    {}
 
     // operator()
     //   function: forwards to the wrapped comparator and records a TRUE.
@@ -444,10 +436,8 @@ public:
         const Right& _right
     ) const
     {
-        bool answer;
-
-        answer = m_compare(_left,
-                           _right);
+        bool answer = m_compare(_left,
+                                _right);
 
         if ( (answer) &&
              (m_counter != nullptr) )
@@ -495,16 +485,13 @@ is_sorted_range(
     Compare  _compare
 )
 {
-    Iterator previous;
-    Iterator current;
-
     if (_first == _last)
     {
         return true;
     }
 
-    previous = _first;
-    current  = _first;
+    Iterator previous = _first;
+    Iterator current  = _first;
     ++current;
 
     for (; current != _last; ++previous, ++current)
@@ -532,16 +519,13 @@ is_permutation_of(
     const std::vector<Type>& _b
 )
 {
-    std::vector<Type> left;
-    std::vector<Type> right;
-
     if (_a.size() != _b.size())
     {
         return false;
     }
 
-    left  = _a;
-    right = _b;
+    std::vector<Type> left  = _a;
+    std::vector<Type> right = _b;
 
     std::sort(left.begin(),
               left.end());
@@ -574,14 +558,12 @@ is_stable_result(
     const std::vector<DKeyedValue>& _values
 )
 {
-    std::size_t i;
-
     if (_values.size() < 2)
     {
         return true;
     }
 
-    for (i = 1; i < _values.size(); ++i)
+    for (std::size_t i = 1; i < _values.size(); ++i)
     {
         // two equivalents that swapped places: the sort is not stable
         if ( (_values[i].key == _values[i - 1].key) &&
@@ -609,15 +591,11 @@ is_max_heap(
     Compare  _compare
 )
 {
-    std::ptrdiff_t size;
-    std::ptrdiff_t parent;
-    std::ptrdiff_t child;
+    std::ptrdiff_t size = static_cast<std::ptrdiff_t>(_last - _first);
 
-    size = static_cast<std::ptrdiff_t>(_last - _first);
-
-    for (parent = 0; parent < size; ++parent)
+    for (std::ptrdiff_t parent = 0; parent < size; ++parent)
     {
-        child = ((2 * parent) + 1);
+        std::ptrdiff_t child = ((2 * parent) + 1);
 
         if ( (child < size) &&
              (_compare(*(_first + parent),
@@ -658,8 +636,7 @@ public:
         re_std::uint32_t _seed
     )
         : m_state(_seed)
-    {
-    }
+    {}
 
     // next
     //   function: advances the state and returns it.
@@ -677,14 +654,12 @@ public:
         int _bound
     )
     {
-        re_std::uint32_t drawn;
-
         if (_bound <= 0)
         {
             return 0;
         }
 
-        drawn = (next() >> 16);
+        re_std::uint32_t drawn = (next() >> 16);
 
         return static_cast<int>(drawn % static_cast<re_std::uint32_t>(_bound));
     }
@@ -693,9 +668,9 @@ private:
     re_std::uint32_t m_state;
 };
 
-// battery_shape_count
+// BATTERY_SHAPE_COUNT
 //   constant: the number of distinct input shapes in the standard battery.
-const std::size_t battery_shape_count = 10;
+const std::size_t BATTERY_SHAPE_COUNT = 10;
 
 // shape_ascending
 //   function: 0, 1, 2, ... - the adaptive best case, and the input on which
@@ -707,11 +682,10 @@ shape_ascending(
 )
 {
     std::vector<int> data;
-    std::size_t      i;
 
     data.reserve(_size);
 
-    for (i = 0; i < _size; ++i)
+    for (std::size_t i = 0; i < _size; ++i)
     {
         data.push_back(static_cast<int>(i));
     }
@@ -729,11 +703,10 @@ shape_descending(
 )
 {
     std::vector<int> data;
-    std::size_t      i;
 
     data.reserve(_size);
 
-    for (i = 0; i < _size; ++i)
+    for (std::size_t i = 0; i < _size; ++i)
     {
         data.push_back(static_cast<int>(_size - i));
     }
@@ -751,11 +724,10 @@ shape_constant(
 )
 {
     std::vector<int> data;
-    std::size_t      i;
 
     data.reserve(_size);
 
-    for (i = 0; i < _size; ++i)
+    for (std::size_t i = 0; i < _size; ++i)
     {
         data.push_back(7);
     }
@@ -773,11 +745,10 @@ shape_two_valued(
 )
 {
     std::vector<int> data;
-    std::size_t      i;
 
     data.reserve(_size);
 
-    for (i = 0; i < _size; ++i)
+    for (std::size_t i = 0; i < _size; ++i)
     {
         data.push_back(static_cast<int>(i % 2));
     }
@@ -794,11 +765,10 @@ shape_few_unique(
 )
 {
     std::vector<int> data;
-    std::size_t      i;
 
     data.reserve(_size);
 
-    for (i = 0; i < _size; ++i)
+    for (std::size_t i = 0; i < _size; ++i)
     {
         data.push_back(static_cast<int>((i * 7) % 4));
     }
@@ -816,11 +786,10 @@ shape_sawtooth(
 )
 {
     std::vector<int> data;
-    std::size_t      i;
 
     data.reserve(_size);
 
-    for (i = 0; i < _size; ++i)
+    for (std::size_t i = 0; i < _size; ++i)
     {
         data.push_back(static_cast<int>(i % 16));
     }
@@ -838,11 +807,10 @@ shape_organ_pipe(
 )
 {
     std::vector<int> data;
-    std::size_t      i;
 
     data.reserve(_size);
 
-    for (i = 0; i < _size; ++i)
+    for (std::size_t i = 0; i < _size; ++i)
     {
         if (i < (_size / 2))
         {
@@ -867,15 +835,11 @@ shape_nearly_sorted(
     std::size_t _size
 )
 {
-    std::vector<int> data;
-    std::size_t      i;
-    int              held;
+    std::vector<int> data = shape_ascending(_size);
 
-    data = shape_ascending(_size);
-
-    for (i = 0; (i + 1) < _size; i += 8)
+    for (std::size_t i = 0; (i + 1) < _size; i += 8)
     {
-        held            = data[i];
+        int held = data[i];
         data[i]         = data[i + 1];
         data[i + 1]     = held;
     }
@@ -893,12 +857,11 @@ shape_random(
 )
 {
     std::vector<int> data;
-    std::size_t      i;
-    DLcg              source(2166136261u);
+    DLcg             source(2166136261u);
 
     data.reserve(_size);
 
-    for (i = 0; i < _size; ++i)
+    for (std::size_t i = 0; i < _size; ++i)
     {
         data.push_back(source.next_below(1000));
     }
@@ -916,9 +879,7 @@ shape_single_outlier(
     std::size_t _size
 )
 {
-    std::vector<int> data;
-
-    data = shape_ascending(_size);
+    std::vector<int> data = shape_ascending(_size);
 
     if (!data.empty())
     {
@@ -950,7 +911,7 @@ shape_name(
         "single_outlier"
     };
 
-    if (_shape >= battery_shape_count)
+    if (_shape >= BATTERY_SHAPE_COUNT)
     {
         return "unknown";
     }
@@ -1043,9 +1004,9 @@ struct DBatteryCase
     std::vector<int> data;
 };
 
-// battery_size_count
+// BATTERY_SIZE_COUNT
 //   constant: the number of lengths in the standard battery.
-const std::size_t battery_size_count = 17;
+const std::size_t BATTERY_SIZE_COUNT = 17;
 
 // battery_size_at
 //   function: the length at index _index of the standard battery.
@@ -1066,7 +1027,7 @@ battery_size_at(
         0, 1, 2, 3, 5, 8, 13, 16, 17, 18, 32, 33, 64, 127, 256, 257, 512
     };
 
-    if (_index >= battery_size_count)
+    if (_index >= BATTERY_SIZE_COUNT)
     {
         return 0;
     }
@@ -1082,16 +1043,16 @@ std::vector<DBatteryCase>
 standard_battery()
 {
     std::vector<DBatteryCase> cases;
-    std::size_t               size_index;
-    std::size_t               shape_index;
     DBatteryCase              entry;
 
-    cases.reserve(battery_size_count * battery_shape_count);
+    cases.reserve(BATTERY_SIZE_COUNT * BATTERY_SHAPE_COUNT);
 
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < BATTERY_SIZE_COUNT;
+         ++size_index)
     {
-        for (shape_index = 0;
-             shape_index < battery_shape_count;
+        for (std::size_t shape_index = 0;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
             entry.shape = shape_name(shape_index);
@@ -1116,9 +1077,9 @@ struct DKeyedBatteryCase
     std::vector<DKeyedValue> data;
 };
 
-// keyed_modulus_count
+// KEYED_MODULUS_COUNT
 //   constant: the number of key cardinalities in the stability battery.
-const std::size_t keyed_modulus_count = 6;
+const std::size_t KEYED_MODULUS_COUNT = 6;
 
 // keyed_modulus_at
 //   function: the key cardinality at index _index.  1 makes every element
@@ -1135,7 +1096,7 @@ keyed_modulus_at(
         1, 2, 3, 5, 17, 1000003
     };
 
-    if (_index >= keyed_modulus_count)
+    if (_index >= KEYED_MODULUS_COUNT)
     {
         return 1;
     }
@@ -1157,26 +1118,22 @@ keyed_battery()
     };
 
     std::vector<DKeyedBatteryCase> cases;
-    std::size_t                     size_index;
-    std::size_t                     modulus_index;
-    std::size_t                     i;
-    std::size_t                     modulus;
     DKeyedBatteryCase              entry;
 
-    for (size_index = 0; size_index < 12; ++size_index)
+    for (std::size_t size_index = 0; size_index < 12; ++size_index)
     {
-        for (modulus_index = 0;
-             modulus_index < keyed_modulus_count;
+        for (std::size_t modulus_index = 0;
+             modulus_index < KEYED_MODULUS_COUNT;
              ++modulus_index)
         {
-            modulus = keyed_modulus_at(modulus_index);
+            std::size_t modulus = keyed_modulus_at(modulus_index);
 
             entry.keys = modulus;
             entry.size = sizes[size_index];
             entry.data.clear();
             entry.data.reserve(sizes[size_index]);
 
-            for (i = 0; i < sizes[size_index]; ++i)
+            for (std::size_t i = 0; i < sizes[size_index]; ++i)
             {
                 entry.data.push_back(
                     make_keyed(static_cast<int>((i * 7919) % modulus),
@@ -1217,17 +1174,12 @@ verify_battery_reference(
     verdict& _verdict
 )
 {
-    std::vector<DBatteryCase> cases;
-    std::vector<int>          work;
-    std::vector<int>          expected;
-    std::size_t               i;
+    std::vector<DBatteryCase> cases = standard_battery();
 
-    cases = standard_battery();
-
-    for (i = 0; i < cases.size(); ++i)
+    for (std::size_t i = 0; i < cases.size(); ++i)
     {
-        work     = cases[i].data;
-        expected = cases[i].data;
+        std::vector<int> work     = cases[i].data;
+        std::vector<int> expected = cases[i].data;
 
         std::stable_sort(expected.begin(),
                          expected.end(),
@@ -1260,25 +1212,19 @@ verify_battery_raw(
     verdict& _verdict
 )
 {
-    std::vector<DBatteryCase> cases;
-    std::vector<int>          work;
-    std::vector<int>          expected;
-    std::size_t               i;
-    int*                      base;
+    std::vector<DBatteryCase> cases = standard_battery();
 
-    cases = standard_battery();
-
-    for (i = 0; i < cases.size(); ++i)
+    for (std::size_t i = 0; i < cases.size(); ++i)
     {
-        work     = cases[i].data;
-        expected = cases[i].data;
+        std::vector<int> work     = cases[i].data;
+        std::vector<int> expected = cases[i].data;
 
         std::stable_sort(expected.begin(),
                          expected.end(),
                          _compare);
 
         work.reserve(work.size() + 1);
-        base = work.data();
+        int* base = work.data();
 
         _sorter(base,
                 base + work.size());
@@ -1305,15 +1251,11 @@ verify_stability_battery(
     verdict& _verdict
 )
 {
-    std::vector<DKeyedBatteryCase> cases;
-    std::vector<DKeyedValue>        work;
-    std::size_t                     i;
+    std::vector<DKeyedBatteryCase> cases = keyed_battery();
 
-    cases = keyed_battery();
-
-    for (i = 0; i < cases.size(); ++i)
+    for (std::size_t i = 0; i < cases.size(); ++i)
     {
-        work = cases[i].data;
+        std::vector<DKeyedValue> work = cases[i].data;
 
         _sorter(work.begin(),
                 work.end());
@@ -1341,7 +1283,7 @@ verify_stability_battery(
 // D_TESTS_SORT_ORDERED_PROBE
 //   macro: for the entry point FN, defines
 //     NAME_ordered_probe<It, Cmp>        - true_type iff
-//                                           FN(It, It, Cmp, sort_order::value)
+//                                           FN(It, It, Cmp, DSortOrder::value)
 //                                           is a viable call
 //     NAME_call_ordered(..., tag)        - tag-dispatched invocation
 //
@@ -1368,7 +1310,7 @@ verify_stability_battery(
         decltype(void(FN(std::declval<Iterator>(),                            \
                          std::declval<Iterator>(),                            \
                          std::declval<Compare>(),                             \
-                         std::declval< ::djinterp::sort_order::value>()))),   \
+                         std::declval< ::djinterp::DSortOrder::value>()))),   \
         Iterator,                                                             \
         Compare>                                                              \
         : std::true_type                                                      \
@@ -1389,7 +1331,7 @@ verify_stability_battery(
         Iterator                      _first,                                 \
         Iterator                      _last,                                  \
         Compare                       _compare,                               \
-        ::djinterp::sort_order::value _order,                                 \
+        ::djinterp::DSortOrder::value _order,                                 \
         std::true_type                                                        \
     )                                                                         \
     {                                                                         \
@@ -1405,7 +1347,7 @@ verify_stability_battery(
         Iterator,                                                             \
         Iterator,                                                             \
         Compare,                                                              \
-        ::djinterp::sort_order::value,                                        \
+        ::djinterp::DSortOrder::value,                                        \
         std::false_type                                                       \
     )                                                                         \
     {                                                                         \

@@ -1,29 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                              owning_view.hpp
 *
-* owning_view header:
-*   Provides the C++20 ownership-wrapping range adaptor. owning_view<R>
-* holds a moved-in Range by value and forwards begin / end / size /
-* empty / data to it, presenting a view over a range whose storage it
-* owns. Used by views::all when the source range is a movable rvalue
-* non-view.
-*
-*   PORTABILITY:
-*   - Requires CRTP + view_interface + rvalue references + ref-
-*     qualified member functions, available C++11+.
-*   - Move-only by design — the copy ctor and copy assignment
-*     operator are deleted. The C++20 contract makes copyability
-*     conditional on whether Range is copyable; re_std takes the
-*     conservative deletion to avoid surprising silent copies of
-*     potentially expensive ranges.
-*   - enable_borrowed_range<owning_view<R>> inherits from
-*     enable_borrowed_range<R>: owning_view is borrowed only when
-*     the underlying Range is itself a borrowed_range.
+* owning_view:
+*   A view that has its range in it, and is moved, not copied: what views::all
+* makes of an rvalue that is no view.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::owning_view, part of re_std's <ranges>; it
-* needs C++11 or later.
+*   Include this header for re_std::ranges::owning_view, part of re_std's
+* <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -38,18 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/owning_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.12
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  OWNING_VIEW
-    -----------
-2.  ENABLE_BORROWED_RANGE OPT-IN
-    ----------------------------
-*/
 
 #ifndef RE_STD_RANGES_OWNING_VIEW_HPP
 #define RE_STD_RANGES_OWNING_VIEW_HPP 1
@@ -59,250 +35,312 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/begin.hpp"        // begin
-#include "../iterator/end.hpp"          // end
-#include "../iterator/size.hpp"         // size
-#include "../iterator/empty.hpp"        // empty
-#include "../iterator/data.hpp"         // data
-#include "../utility/declval.hpp"       // declval
-#include "./view_interface.hpp"         // view_interface
-#include "./enable_borrowed_range.hpp"  // enable_borrowed_range
+// re_std
+#include "../concepts/concept_traits.hpp"  // is_movable
+#include "../type_traits/type_traits.hpp"  // enable_if, is_...
+#include "../utility/declval.hpp"          // declval
+#include "../utility/move.hpp"             // move
+#include "./enable_borrowed_range.hpp"     // enable_borrowed_range
+#include "./iterator_t.hpp"                // iterator_t
+#include "./range_checks.hpp"              // is_range and its kin
+#include "./range_traits.hpp"              // is_initializer_list
+#include "./ranges_access.hpp"             // ranges::begin, end, size
+#include "./sentinel_t.hpp"                // sentinel_t
+#include "./view_interface.hpp"            // view_interface
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  OWNING_VIEW
-//==============================================================================
-
-// owning_view<Range>
-//   class: view that owns the underlying Range by value. Moved-in
-// at construction. Move-only.
-template<typename Range>
-class owning_view : public view_interface<owning_view<Range> >
+namespace ranges
 {
+
+// owning_view
+//   class: a view that has its range in it, and is moved with it.
+template<typename Range>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_range<Range>::value)    &&
+              (re_std::internal::is_movable<Range>::value)  &&
+              (!re_std::internal::is_initializer_list<
+                   Range>::value))
+#endif
+class owning_view
+    : public view_interface<owning_view<Range> >
+{
+    static_assert( ( (re_std::internal::is_range<Range>::value)    &&
+                     (re_std::internal::is_movable<Range>::value)  &&
+                     (!re_std::internal::is_initializer_list<
+                          Range>::value) ),
+        "re_std::ranges::owning_view<Range>: Range is a range that can be "
+        "moved, and no initializer_list");
+
 public:
-    /**
-     * @brief Constructs the view holding a value-initialized Range, which must
-     *        be default-constructible.
-     */
-    RE_STD_CONSTEXPR
-    owning_view()
-        : m_range()
-    {}
+    owning_view() = default;
 
     /**
-     * @brief Constructs the view holding _r, moved in.
+     * @brief Makes one of a range, by moving it.
      *
-     * @note There is no copying overload: an owning_view is where a range goes
-     *       when its ownership moves.
-     *
-     * @param[in] _r  the range, moved from.
+     * @param[in] _range  the range.
      */
     RE_STD_CONSTEXPR
     owning_view(
-        Range&& _r
-    )
-        : m_range(static_cast<Range&&>(_r))
+        Range&& _range
+    ) noexcept(is_nothrow_move_constructible<Range>::value)
+        : m_range(re_std::move(_range))
     {}
 
-    // move ctor / move assign
-    //   function: defaulted; transfers ownership of the held range.
-    owning_view(owning_view&&) = default;
+    owning_view(
+        owning_view&&
+    ) = default;
 
-    owning_view& operator=(owning_view&&) = default;
-
-    // copy ctor / copy assign — deleted (move-only).
-    owning_view(owning_view const&) = delete;
-
-    owning_view& operator=(owning_view const&) = delete;
+    owning_view&
+    operator=(
+        owning_view&&
+    ) = default;
 
     /**
-     * @brief Returns the held range.
+     * @brief Gives the range.
      *
-     * @return a reference to the range.
+     * @return a reference to it.
      */
     RE_STD_CONSTEXPR_CPP14
-    Range& base() & RE_STD_NOEXCEPT
+    Range&
+    base() & RE_STD_NOEXCEPT
     {
         return m_range;
     }
 
     /**
-     * @brief Returns the held range.
+     * @brief Gives the range of a const one.
      *
-     * @return a const reference to the range.
+     * @return a reference to it.
      */
     RE_STD_CONSTEXPR
-    Range const& base() const& RE_STD_NOEXCEPT
+    const Range&
+    base() const& RE_STD_NOEXCEPT
     {
         return m_range;
     }
 
     /**
-     * @brief Returns the held range, to be moved out of an expiring view.
+     * @brief Gives the range, to be moved from.
      *
-     * @return an rvalue reference to the range.
+     * @return a reference to it.
      */
     RE_STD_CONSTEXPR_CPP14
-    Range&& base() && RE_STD_NOEXCEPT
+    Range&&
+    base() && RE_STD_NOEXCEPT
     {
-        return static_cast<Range&&>(m_range);
+        return re_std::move(m_range);
     }
 
     /**
-     * @brief Returns the held range, for completeness; rarely of use.
+     * @brief Gives the range of a const one, as an rvalue.
      *
-     * @return a const rvalue reference to the range.
+     * @return a reference to it.
      */
     RE_STD_CONSTEXPR
-    Range const&& base() const&& RE_STD_NOEXCEPT
+    const Range&&
+    base() const&& RE_STD_NOEXCEPT
     {
-        return static_cast<Range const&&>(m_range);
+        return re_std::move(m_range);
     }
 
     /**
-     * @brief Returns the held range's begin.
+     * @brief Gives an iterator to the first element.
      *
-     * @return re_std::begin of the range.
+     * @return the iterator.
      */
     RE_STD_CONSTEXPR_CPP14
-    auto begin() -> decltype(re_std::begin(re_std::declval<Range&>()))
+    iterator_t<Range>
+    begin()
     {
-        return re_std::begin(m_range);
+        return ranges::begin(m_range);
     }
 
     /**
-     * @brief Returns the held range's begin.
+     * @brief Gives the end.
      *
-     * @return re_std::begin of the range.
-     */
-    RE_STD_CONSTEXPR
-    auto begin() const
-        -> decltype(re_std::begin(re_std::declval<Range const&>()))
-    {
-        return re_std::begin(m_range);
-    }
-
-    /**
-     * @brief Returns the held range's end.
-     *
-     * @return re_std::end of the range.
+     * @return an iterator, or a sentinel for one.
      */
     RE_STD_CONSTEXPR_CPP14
-    auto end() -> decltype(re_std::end(re_std::declval<Range&>()))
+    sentinel_t<Range>
+    end()
     {
-        return re_std::end(m_range);
+        return ranges::end(m_range);
     }
 
     /**
-     * @brief Returns the held range's end.
+     * @brief Gives an iterator to the first element of a const one.
      *
-     * @return re_std::end of the range.
+     * @return the iterator.
      */
+    template<typename Base = const Range,
+             typename enable_if<re_std::internal::is_range<Base>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    auto end() const -> decltype(re_std::end(re_std::declval<Range const&>()))
+    iterator_t<Base>
+    begin() const
     {
-        return re_std::end(m_range);
+        return ranges::begin(m_range);
     }
 
     /**
-     * @brief Tests whether the held range is empty.
+     * @brief Gives the end of a const one.
      *
-     * @note Like size() and data(), it exists only where the range has the
-     *       operation: its return type names it.
-     *
-     * @return re_std::empty of the range.
+     * @return an iterator, or a sentinel for one.
      */
-    template<typename Base = Range>
+    template<typename Base = const Range,
+             typename enable_if<re_std::internal::is_range<Base>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel_t<Base>
+    end() const
+    {
+        return ranges::end(m_range);
+    }
+
+    /**
+     * @brief Says whether the range has no element.
+     *
+     * @return true if it has none.
+     */
+    template<typename Base = Range,
+             typename = decltype(ranges::empty(
+                 re_std::declval<Base&>()))>
     RE_STD_CONSTEXPR_CPP14
-    auto empty() -> decltype(re_std::empty(re_std::declval<Base&>()))
+    bool
+    empty()
     {
-        return re_std::empty(m_range);
+        return ranges::empty(m_range);
     }
 
     /**
-     * @brief Tests whether the held range is empty.
+     * @brief Says whether the range has no element; of a const one.
      *
-     * @return re_std::empty of the range.
+     * @return true if it has none.
      */
-    template<typename Base = Range>
+    template<typename Base = const Range,
+             typename = decltype(ranges::empty(
+                 re_std::declval<Base&>()))>
     RE_STD_CONSTEXPR
-    auto empty() const
-        -> decltype(re_std::empty(re_std::declval<Base const&>()))
+    bool
+    empty() const
     {
-        return re_std::empty(m_range);
+        return ranges::empty(m_range);
     }
 
     /**
-     * @brief Returns the held range's size, where it has one.
+     * @brief Says how many elements the range has.
      *
-     * @return re_std::size of the range.
+     * @return how many.
      */
-    template<typename Base = Range>
+    template<typename Base = Range,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR_CPP14
-    auto size() -> decltype(re_std::size(re_std::declval<Base&>()))
+    decltype(ranges::size(re_std::declval<Base&>()))
+    size()
     {
-        return re_std::size(m_range);
+        return ranges::size(m_range);
     }
 
     /**
-     * @brief Returns the held range's size, where it has one.
+     * @brief Says how many elements the range has; of a const one.
      *
-     * @return re_std::size of the range.
+     * @return how many.
      */
-    template<typename Base = Range>
+    template<typename Base = const Range,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto size() const -> decltype(re_std::size(re_std::declval<Base const&>()))
+    decltype(ranges::size(re_std::declval<Base&>()))
+    size() const
     {
-        return re_std::size(m_range);
+        return ranges::size(m_range);
     }
 
     /**
-     * @brief Returns the held range's data pointer, where it has one.
+     * @brief Says about how many elements the range has.
      *
-     * @return re_std::data of the range.
+     * @return about how many.
      */
-    template<typename Base = Range>
+    template<typename Base = Range,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR_CPP14
-    auto data() -> decltype(re_std::data(re_std::declval<Base&>()))
+    decltype(ranges::reserve_hint(
+        re_std::declval<Base&>()))
+    reserve_hint()
     {
-        return re_std::data(m_range);
+        return ranges::reserve_hint(m_range);
     }
 
     /**
-     * @brief Returns the held range's data pointer, where it has one.
+     * @brief Says about how many elements the range has; of a const one.
      *
-     * @return re_std::data of the range.
+     * @return about how many.
      */
-    template<typename Base = Range>
+    template<typename Base = const Range,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
     RE_STD_CONSTEXPR
-    auto data() const -> decltype(re_std::data(re_std::declval<Base const&>()))
+    decltype(ranges::reserve_hint(
+        re_std::declval<Base&>()))
+    reserve_hint() const
     {
-        return re_std::data(m_range);
+        return ranges::reserve_hint(m_range);
+    }
+
+    /**
+     * @brief Gives a pointer to elements that are in one piece.
+     *
+     * @return the pointer.
+     */
+    template<typename Base = Range,
+             typename enable_if<
+                 re_std::internal::is_contiguous_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    decltype(ranges::data(re_std::declval<Base&>()))
+    data()
+    {
+        return ranges::data(m_range);
+    }
+
+    /**
+     * @brief Gives a pointer to elements that are in one piece; of a const one.
+     *
+     * @return the pointer.
+     */
+    template<typename Base = const Range,
+             typename enable_if<
+                 re_std::internal::is_contiguous_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    decltype(ranges::data(re_std::declval<Base&>()))
+    data() const
+    {
+        return ranges::data(m_range);
     }
 
 private:
-    Range m_range;
+    Range m_range = Range();
 };
 
+}  // ranges
 
-//==============================================================================
-// 2.  ENABLE_BORROWED_RANGE OPT-IN
-//==============================================================================
+using ranges::owning_view;
 
 // enable_borrowed_range<owning_view<Range>>
-//   trait: borrowed iff the underlying Range is itself borrowed.
-// This is the correct conditional opt-in — most owning_view
-// instances are NOT borrowed (they own their storage), but when the
-// underlying Range happens to be borrowed (e.g. a subrange of
-// pointers into separately-owned storage), the owning_view inherits
-// that property.
+//   trait: as the range's own.
 template<typename Range>
-struct enable_borrowed_range<owning_view<Range> >
-    : enable_borrowed_range<Range>
+struct enable_borrowed_range<ranges::owning_view<Range> >
+    : internal::is_borrowing<Range>
 {};
 
 }  // re_std

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/symbol_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_SYMBOL_MODEL_HPP
@@ -112,6 +112,23 @@ struct DSourceLocation
 };
 
 // ================================================================
+//  symbol_flag
+// ================================================================
+
+// symbol_flag
+//   constants: what DSymbolData's m_reserved byte says of a symbol, a
+// bit each.  Bits not named here are 0, and kept for later.
+namespace symbol_flag
+{
+    constexpr re_std::uint8_t none       = 0x00;
+
+    // definition
+    //   constant: the symbol is its entity's definition, not a
+    // declaration alone.
+    constexpr re_std::uint8_t definition = 0x01;
+}
+
+// ================================================================
 //  DSymbolData
 // ================================================================
 
@@ -126,14 +143,19 @@ struct DSourceLocation
 //
 //   The `access` field is separate because access specifiers
 // are mutually exclusive (not a bitfield).
+//
+//   The `target` field is what a symbol that names another refers
+// to - a call's function, a base's class - as the stable id of the
+// node or nodes that declare it, by which a DCrossRef finds them.
 struct DSymbolData
 {
     DSourceLocation m_location;
 
     re_std::uint16_t   m_kind;           // symbol_kind
     re_std::uint8_t    m_access;         // access_specifier
-    re_std::uint8_t    m_reserved;       // padding / future use
+    re_std::uint8_t    m_reserved;       // symbol_flag bits; others 0
     re_std::uint64_t   m_qualifiers;     // qualifier (type_info-aligned)
+    re_std::uint64_t   m_target;         // what it refers to; 0 for nothing
 
     re_std::uint32_t   m_name_id;        // index into string_table
     re_std::uint32_t   m_type_id;        // index into string_table
@@ -147,6 +169,7 @@ struct DSymbolData
           m_access       (access_specifier::unspecified),
           m_reserved     (0),
           m_qualifiers   (qualifier::none),
+          m_target       (0),
           m_name_id      (0),
           m_type_id      (0),
           m_signature_id (0),
@@ -179,25 +202,67 @@ struct DSymbolData
     }
 
     // is_const
-    bool is_const()     const { return has_qualifier(qualifier::const_); }
+    bool is_const()     const
+    {
+        return has_qualifier(qualifier::const_);
+    }
 
     // is_static
-    bool is_static()    const { return has_qualifier(qualifier::static_); }
+    bool is_static()    const
+    {
+        return has_qualifier(qualifier::static_);
+    }
 
     // is_virtual
-    bool is_virtual()   const { return has_qualifier(qualifier::virtual_); }
+    bool is_virtual()   const
+    {
+        return has_qualifier(qualifier::virtual_);
+    }
 
     // is_constexpr
-    bool is_constexpr() const { return has_qualifier(qualifier::constexpr_); }
+    bool is_constexpr() const
+    {
+        return has_qualifier(qualifier::constexpr_);
+    }
 
     // is_inline
-    bool is_inline()    const { return has_qualifier(qualifier::inline_); }
+    bool is_inline()    const
+    {
+        return has_qualifier(qualifier::inline_);
+    }
 
     // is_noexcept
-    bool is_noexcept()  const { return has_qualifier(qualifier::noexcept_); }
+    bool is_noexcept()  const
+    {
+        return has_qualifier(qualifier::noexcept_);
+    }
 
     // is_template
-    bool is_template()  const { return has_qualifier(qualifier::template_); }
+    bool is_template()  const
+    {
+        return has_qualifier(qualifier::template_);
+    }
+
+    // is_definition
+    //   returns true if the symbol is its entity's definition, by its
+    // flags and not its qualifiers.
+    bool is_definition() const
+    {
+        return (m_reserved & symbol_flag::definition) != 0;
+    }
+
+    // set_definition
+    //   says whether the symbol is its entity's definition.
+    void set_definition(
+        bool _definition
+    )
+    {
+        m_reserved = static_cast<re_std::uint8_t>(
+            (_definition) ? (m_reserved | symbol_flag::definition)
+                          : (m_reserved & ~symbol_flag::definition));
+
+        return;
+    }
 };
 
 // ================================================================

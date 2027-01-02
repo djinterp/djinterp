@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/meta/dtuple_wrap_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_META_DTUPLE_WRAP_PARTITION_HPP
@@ -88,39 +88,40 @@ NS_INTERNAL
     // than N elements between steps).
     // forward declarations
     template<template<typename...> class Wrap,
-             std::size_t              N,
-             template<typename> class IsPassthrough,
-             typename                 Chunk,
-             typename...              Schema>
+             std::size_t                 N,
+             template<typename> class    IsPassthrough,
+             typename                    Chunk,
+             typename...                 Schema>
     struct pwe_walk;
 
     // pwe_dispatch
     //   helper: one step of the walk, keyed on whether the head is a
     // passthrough and whether appending it completes a chunk.
     // forward declarations
-    template<bool                     HeadIsPassthrough,
-             bool                     ChunkCompletes,
+    template<bool                        HeadIsPassthrough,
+             bool                        ChunkCompletes,
              template<typename...> class Wrap,
-             std::size_t              N,
-             template<typename> class IsPassthrough,
-             typename                 Chunk,
-             typename                 Head,
-             typename...              Tail>
+             std::size_t                 N,
+             template<typename> class    IsPassthrough,
+             typename                    Chunk,
+             typename                    Head,
+             typename...                 Tail>
     struct pwe_dispatch;
 
     // (1) head is a passthrough: it must be at a chunk boundary (chunk empty).
     //     Emit it unwrapped and continue with a fresh (empty) chunk.
-    template<bool                     ChunkCompletes,
+    template<bool                        ChunkCompletes,
              template<typename...> class Wrap,
-             std::size_t              N,
-             template<typename> class IsPassthrough,
-             typename...              ChunkTs,
-             typename                 Head,
-             typename...              Tail>
+             std::size_t                 N,
+             template<typename> class    IsPassthrough,
+             typename...                 ChunkTs,
+             typename                    Head,
+             typename...                 Tail>
     struct pwe_dispatch<true, ChunkCompletes, Wrap, N, IsPassthrough,
                         std::tuple<ChunkTs...>, Head, Tail...>
     {
-        static_assert(sizeof...(ChunkTs) == 0,
+        D_STATIC_ASSERT(
+            sizeof...(ChunkTs) == 0,
             "partition_wrap_except: a passthrough must sit at a chunk "
             "boundary, not inside a chunk of N consecutive non-passthrough "
             "slots.");
@@ -138,11 +139,11 @@ NS_INTERNAL
     // (2) head is a non-passthrough that does NOT complete the chunk:
     // accumulate.
     template<template<typename...> class Wrap,
-             std::size_t              N,
-             template<typename> class IsPassthrough,
-             typename...              ChunkTs,
-             typename                 Head,
-             typename...              Tail>
+             std::size_t                 N,
+             template<typename> class    IsPassthrough,
+             typename...                 ChunkTs,
+             typename                    Head,
+             typename...                 Tail>
     struct pwe_dispatch<false, false, Wrap, N, IsPassthrough,
                         std::tuple<ChunkTs...>, Head, Tail...>
     {
@@ -156,11 +157,11 @@ NS_INTERNAL
     // (3) head is a non-passthrough that COMPLETES the chunk: wrap + emit,
     // reset.
     template<template<typename...> class Wrap,
-             std::size_t              N,
-             template<typename> class IsPassthrough,
-             typename...              ChunkTs,
-             typename                 Head,
-             typename...              Tail>
+             std::size_t                 N,
+             template<typename> class    IsPassthrough,
+             typename...                 ChunkTs,
+             typename                    Head,
+             typename...                 Tail>
     struct pwe_dispatch<false, true, Wrap, N, IsPassthrough,
                         std::tuple<ChunkTs...>, Head, Tail...>
     {
@@ -176,12 +177,13 @@ NS_INTERNAL
 
     // pwe_walk: schema exhausted - the chunk in progress must be empty.
     template<template<typename...> class Wrap,
-             std::size_t              N,
-             template<typename> class IsPassthrough,
-             typename...              ChunkTs>
+             std::size_t                 N,
+             template<typename> class    IsPassthrough,
+             typename...                 ChunkTs>
     struct pwe_walk<Wrap, N, IsPassthrough, std::tuple<ChunkTs...>>
     {
-        static_assert(sizeof...(ChunkTs) == 0,
+        D_STATIC_ASSERT(
+            sizeof...(ChunkTs) == 0,
             "partition_wrap_except: the schema ended mid-chunk - the run of "
             "non-passthrough slots is not a whole multiple of N.");
 
@@ -190,11 +192,11 @@ NS_INTERNAL
 
     // pwe_walk: at least one schema entry remains - take one step.
     template<template<typename...> class Wrap,
-             std::size_t              N,
-             template<typename> class IsPassthrough,
-             typename...              ChunkTs,
-             typename                 Head,
-             typename...              Tail>
+             std::size_t                 N,
+             template<typename> class    IsPassthrough,
+             typename...                 ChunkTs,
+             typename                    Head,
+             typename...                 Tail>
     struct pwe_walk<Wrap,
                     N,
                     IsPassthrough,
@@ -214,9 +216,9 @@ NS_END  // internal
 //   trait: chunk-and-wrap partition with passthrough survival.  See the file
 // header for the full contract.  Accepts a bare typename pack of schema slots.
 template<template<typename...> class Wrap,
-         std::size_t              N,
-         template<typename> class IsPassthrough,
-         typename...              Schema>
+         std::size_t                 N,
+         template<typename> class    IsPassthrough,
+         typename...                 Schema>
 struct partition_wrap_except
 {
     using type = typename internal::pwe_walk<
@@ -229,9 +231,9 @@ struct partition_wrap_except
 // here while a pack (even a pack that happens to contain tuples) uses the
 // primary.
 template<template<typename...> class Wrap,
-         std::size_t              N,
-         template<typename> class IsPassthrough,
-         typename...              Inner>
+         std::size_t                 N,
+         template<typename> class    IsPassthrough,
+         typename...                 Inner>
 struct partition_wrap_except<Wrap, N, IsPassthrough, std::tuple<Inner...>>
 {
     using type = typename internal::pwe_walk<
@@ -241,9 +243,9 @@ struct partition_wrap_except<Wrap, N, IsPassthrough, std::tuple<Inner...>>
 // partition_wrap_except_t
 //   alias: convenience for partition_wrap_except<...>::type.
 template<template<typename...> class Wrap,
-         std::size_t              N,
-         template<typename> class IsPassthrough,
-         typename...              Schema>
+         std::size_t                 N,
+         template<typename> class    IsPassthrough,
+         typename...                 Schema>
 using partition_wrap_except_t =
     typename partition_wrap_except<Wrap, N, IsPassthrough, Schema...>::type;
 

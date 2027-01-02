@@ -10,11 +10,11 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_hex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
-#include <string.h>  // memchr, memcmp, memset, strcmp
+#include <string.h>  // memchr, memcmp, strcmp
 // djinterp
 #include "../../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_bytes
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
@@ -94,12 +94,12 @@ d_tests_codec_hex_digits(
                                 TEST,
                                 "every octet's value",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (digits) &&
-                                 (d_net_hex_digit(16u,
-                                                  D_NET_HEX_UPPER) == '\0'),
-                                 TEST,
-                                 "every value's digit, and none past 15",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (digits) &&
+                                  (d_net_hex_digit(16u,
+                                                   D_NET_HEX_UPPER) == '\0') ),
+                                TEST,
+                                "every value's digit, and none past 15",
+                                _suite) && result;
 
     return result;
 }
@@ -157,11 +157,11 @@ d_tests_codec_hex_strings(
                                       all,
                                       256) == 0) );
 
-    result = D_TESTS_NET_ASSERT( (upper) &&
-                                 (back_upper),
-                                 TEST,
-                                 "every octet, upper case, there and back",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(( (upper) &&
+                                  (back_upper) ),
+                                TEST,
+                                "every octet, upper case, there and back",
+                                _suite) && result;
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_hex_encode(octets,
                                      D_NET_HEX_LOWER,

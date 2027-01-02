@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/text/float_text_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./float_text_tests.h"  // corresponding header
 
@@ -22,7 +22,7 @@
 #include <stdlib.h>  // strtod
 #include <string.h>  // strcmp, memset, memcpy, strlen, strpbrk
 // djinterp
-#include "../../../../inc/djinterp/c/text/float_text.h"          // d_float_text_*
+#include "../../../../inc/djinterp/c/text/float_text.h"  // d_float_text_*
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t
@@ -109,7 +109,7 @@ d_tests_float_text_point(void)
     // the comma, where a locale has it
     if (d_internal_comma_locale())
     {
-        D_TEST_EXPECT( (d_float_text_point(point) == 1u)  &&
+        D_TEST_EXPECT( (d_float_text_point(point) == 1u) &&
                        (strcmp(point,
                                ",") == 0) );
         (void)setlocale(LC_NUMERIC,
@@ -133,30 +133,30 @@ d_tests_float_text_read(void)
     double value = 0.0;
 
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("1.5"),
-                                             &value) == D_FLOAT_TEXT_OK)  &&
+                                             &value) == D_FLOAT_TEXT_OK) &&
                    (value == 1.5) );
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("-0.25e2"),
-                                             &value) == D_FLOAT_TEXT_OK)  &&
+                                             &value) == D_FLOAT_TEXT_OK) &&
                    (value == -25.0) );
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("0x1.8p1"),
-                                             &value) == D_FLOAT_TEXT_OK)  &&
+                                             &value) == D_FLOAT_TEXT_OK) &&
                    (value == 3.0) );
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("-inf"),
                                              &value) == D_FLOAT_TEXT_OK)  &&
                    (isinf(value))                                         &&
                    (value < 0.0) );
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("Infinity"),
-                                             &value) == D_FLOAT_TEXT_OK)  &&
+                                             &value) == D_FLOAT_TEXT_OK) &&
                    (isinf(value)) );
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("nan"),
-                                             &value) == D_FLOAT_TEXT_OK)  &&
+                                             &value) == D_FLOAT_TEXT_OK) &&
                    (isnan(value)) );
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("  7"),
-                                             &value) == D_FLOAT_TEXT_OK)  &&
+                                             &value) == D_FLOAT_TEXT_OK) &&
                    (value == 7.0) );
     D_TEST_EXPECT( (d_float_text_read_double("2.5xyz",
                                              3u,
-                                             &value) == D_FLOAT_TEXT_OK)  &&
+                                             &value) == D_FLOAT_TEXT_OK) &&
                    (value == 2.5) );
 
     return true;
@@ -222,11 +222,11 @@ d_tests_float_text_range(void)
                                           &small) ==
                   D_FLOAT_TEXT_OUT_OF_RANGE);
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("1e39"),
-                                             &large) == D_FLOAT_TEXT_OK)  &&
+                                             &large) == D_FLOAT_TEXT_OK) &&
                    (large == 1e39) );
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("1e999"),
                                              &large) ==
-                    D_FLOAT_TEXT_OUT_OF_RANGE)                            &&
+                    D_FLOAT_TEXT_OUT_OF_RANGE) &&
                    (large == HUGE_VAL) );
 
     return true;
@@ -255,13 +255,13 @@ d_tests_float_text_locale(void)
     double value = 0.0;
 
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("1.5"),
-                                             &value) == D_FLOAT_TEXT_OK)  &&
+                                             &value) == D_FLOAT_TEXT_OK) &&
                    (value == 1.5) );
     D_TEST_EXPECT(d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("1,5"),
                                            &value) == D_FLOAT_TEXT_INVALID);
     D_TEST_EXPECT( (d_float_text_write_double(0.5,
                                               0,
-                                              text) == 3u)  &&
+                                              text) == 3u) &&
                    (strcmp(text,
                            "0.5") == 0) );
     (void)setlocale(LC_NUMERIC,
@@ -319,12 +319,12 @@ d_tests_float_text_types(void)
                                              0,
                                              text);
 
-    D_TEST_EXPECT( (n == 3u)  &&
+    D_TEST_EXPECT( (n == 3u) &&
                    (strcmp(text,
                            "0.1") == 0) );
     D_TEST_EXPECT( (d_float_text_read_float(text,
                                             n,
-                                            &f) == D_FLOAT_TEXT_OK)  &&
+                                            &f) == D_FLOAT_TEXT_OK) &&
                    (f == 0.1f) );
 
     n = d_float_text_write_float(FLT_MAX,
@@ -332,7 +332,7 @@ d_tests_float_text_types(void)
                                  text);
     D_TEST_EXPECT( (d_float_text_read_float(text,
                                             n,
-                                            &f) == D_FLOAT_TEXT_OK)  &&
+                                            &f) == D_FLOAT_TEXT_OK) &&
                    (f == FLT_MAX) );
 
     n = d_float_text_write_double(DBL_MAX,
@@ -340,18 +340,18 @@ d_tests_float_text_types(void)
                                   text);
     D_TEST_EXPECT( (d_float_text_read_double(text,
                                              n,
-                                             &d) == D_FLOAT_TEXT_OK)  &&
+                                             &d) == D_FLOAT_TEXT_OK) &&
                    (d == DBL_MAX) );
 
     n = d_float_text_write_long_double(0.1L,
                                        0,
                                        text);
-    D_TEST_EXPECT( (n == 3u)  &&
+    D_TEST_EXPECT( (n == 3u) &&
                    (strcmp(text,
                            "0.1") == 0) );
     D_TEST_EXPECT( (d_float_text_read_long_double(text,
                                                   n,
-                                                  &r) == D_FLOAT_TEXT_OK)  &&
+                                                  &r) == D_FLOAT_TEXT_OK) &&
                    (r == 0.1L) );
 
     return true;
@@ -371,17 +371,17 @@ d_tests_float_text_precision(void)
 
     D_TEST_EXPECT( (d_float_text_write_double(3.14159,
                                               3,
-                                              text) == 4u)  &&
+                                              text) == 4u) &&
                    (strcmp(text,
                            "3.14") == 0) );
     D_TEST_EXPECT( (d_float_text_write_double(1234.0,
                                               2,
-                                              text) == 7u)  &&
+                                              text) == 7u) &&
                    (strcmp(text,
                            "1.2e+03") == 0) );
     D_TEST_EXPECT( (d_float_text_write_double(0.1,
                                               17,
-                                              text) == 19u)  &&
+                                              text) == 19u) &&
                    (strcmp(text,
                            "0.10000000000000001") == 0) );
 
@@ -402,22 +402,22 @@ d_tests_float_text_special(void)
 
     D_TEST_EXPECT( (d_float_text_write_double(inf,
                                               0,
-                                              text) == 3u)  &&
+                                              text) == 3u) &&
                    (strcmp(text,
                            "inf") == 0) );
     D_TEST_EXPECT( (d_float_text_write_double(-inf,
                                               0,
-                                              text) == 4u)  &&
+                                              text) == 4u) &&
                    (strcmp(text,
                            "-inf") == 0) );
     D_TEST_EXPECT( (d_float_text_write_double(inf - inf,
                                               0,
-                                              text) >= 3u)  &&
+                                              text) >= 3u) &&
                    (strstr(text,
                            "nan") != NULL) );
     D_TEST_EXPECT( (d_float_text_write_float((float)-inf,
                                              0,
-                                             text) == 4u)  &&
+                                             text) == 4u) &&
                    (strcmp(text,
                            "-inf") == 0) );
 
@@ -629,8 +629,10 @@ d_tests_float_text_fixed_same(void)
         const int      places = (int)(bits % 8u);
         const double   unit   = (double)(bits >> 11) / 9007199254740992.0;
         double         value  = unit * tens[(bits >> 3) % 9u];
-        char           text[D_FLOAT_TEXT_FIXED_MAX];  // filled before read
-        char           same[D_FLOAT_TEXT_FIXED_MAX];  // filled before read
+        // filled before it is read
+        char           text[D_FLOAT_TEXT_FIXED_MAX];
+        // filled before it is read
+        char           same[D_FLOAT_TEXT_FIXED_MAX];
 
         // a decimal ending in 5, one place past those kept
         if ((at % 3) == 0)

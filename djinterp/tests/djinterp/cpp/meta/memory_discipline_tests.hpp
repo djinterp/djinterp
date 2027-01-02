@@ -3,22 +3,22 @@
 *
 *   Declarations, fixtures, the per-suite assertion macro and the spec for the
 * memory_discipline.hpp unit tests.  Two faces, selected by DTEST_SPEC_MODE:
-* normal mode (the section TUs) pulls in the header under test and the
-* fixtures; spec mode (the runner) pulls in test_defaults.hpp and exposes
-* memory_discipline_spec().  memory_discipline.hpp owns the discipline
-* taxonomy (the memory_discipline enum), its algebra of constexpr predicates and
-* the name spelling, a type-level carrier and its five aliases, the cross-axis
-* bridge to storage (discipline_implies_siting / discipline_siting_consistent),
-* the strategy-contract detection signals (and the two constant readers), and the
+* normal mode (the section TUs) pulls in the header under test and the fixtures;
+* spec mode (the runner) pulls in test_defaults.hpp and exposes
+* memory_discipline_spec().  memory_discipline.hpp owns the discipline taxonomy
+* (the memory_discipline enum), its algebra of constexpr predicates and the name
+* spelling, a type-level carrier and its five aliases, the cross-axis bridge to
+* storage (discipline_implies_siting / discipline_siting_consistent), the
+* strategy-contract detection signals (and the two constant readers), and the
 * strategy-level classifier discipline_of.  Every tests_* predicate here is
 * authored flat in djinterp::testing and referenced by address from the spec.
 *
 *   The section .cpp files that DEFINE these predicates mirror the header:
-*     memory_discipline_tests_taxonomy.cpp    - I, II.  enum + algebra + name
-*     memory_discipline_tests_carrier.cpp     - III.    carrier + five aliases
-*     memory_discipline_tests_bridge.cpp      - IV.     the storage bridge
-*     memory_discipline_tests_detection.cpp   - V.      contract detection signals
-*     memory_discipline_tests_classifier.cpp  - VI.     discipline_of (+ _t + _v)
+*     memory_discipline_tests_taxonomy.cpp    - I, 2.  enum + algebra + name
+*     memory_discipline_tests_carrier.cpp     - 3.    carrier + five aliases
+*     memory_discipline_tests_bridge.cpp      - 4.     the storage bridge
+*     memory_discipline_tests_detection.cpp   - 5.      contract detection signals
+*     memory_discipline_tests_classifier.cpp  - 6.     discipline_of (+ _t + _v)
 *
 *   The strategy fixtures below are fabricated to select each classifier branch,
 * and to isolate each detection surface.  They advertise only the surfaces the
@@ -29,8 +29,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests.hpp
 * link(s):   TBA
-* author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_META_MEMORY_DISCIPLINE_TESTS_
@@ -43,14 +43,18 @@
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/meta/memory_discipline.hpp>  // the module under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec (spec)
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -62,7 +66,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_MD_CHECK evaluation.  Prints the failing
 // expression and its location and hands the condition back.
 inline
-bool memory_discipline_check(
+bool
+memory_discipline_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -71,7 +76,10 @@ bool memory_discipline_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -100,12 +108,14 @@ bool memory_discipline_check(
 //   helper: byte-wise C-string equality, so a test may compare a returned
 // spelling to a literal without pulling <cstring> semantics into the suite.
 inline
-bool str_eq(
+bool
+str_eq(
     const char* _a,
     const char* _b
 )
 {
-    while ((*_a != '\0') && (*_a == *_b))
+    while ( (*_a != '\0') &&
+            (*_a == *_b) )
     {
         ++_a;
         ++_b;
@@ -136,15 +146,16 @@ struct DMdNone
 };
 
 // md_arena_absent
-//   type: marker + an element allocate(size_t), and NO supports_individual_release
-// constant.  Absent individual-release defaults false -> arena.  Isolates the
-// element-allocate signal (it has no byte allocate).
+//   type: marker + an element allocate(size_t), and NO
+// supports_individual_release constant.  Absent individual-release defaults
+// false -> arena.  Isolates the element-allocate signal (it has no byte
+// allocate).
 struct md_arena_absent
 {
     static constexpr int strategy_storage_kind = 0;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -161,7 +172,7 @@ struct md_arena_false
     static constexpr bool supports_individual_release  = false;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -169,17 +180,17 @@ struct md_arena_false
 };
 
 // md_byte_alloc
-//   type: marker + only a byte allocate(size_t, size_t) (pmr-shaped), NO element
-// allocate, and no release constant.  Proves the byte-allocate signal alone
-// satisfies "allocates" (so it is not none); classifies arena.  Isolates the
-// byte-allocate signal.
+//   type: marker + only a byte allocate(size_t, size_t) (pmr-shaped), NO
+// element allocate, and no release constant.  Proves the byte-allocate signal
+// alone satisfies "allocates" (so it is not none); classifies arena.  Isolates
+// the byte-allocate signal.
 struct md_byte_alloc
 {
     static constexpr int strategy_storage_kind = 0;
 
     void* allocate(
-        std::size_t,
-        std::size_t
+        std::size_t /*_n*/,
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -187,8 +198,8 @@ struct md_byte_alloc
 };
 
 // md_pooled
-//   type: marker + allocate + supports_individual_release = true + pointer_stable
-// = true -> per-object release AND pointer-stable -> pooled.
+//   type: marker + allocate + supports_individual_release = true +
+// pointer_stable = true -> per-object release AND pointer-stable -> pooled.
 struct md_pooled
 {
     static constexpr int  strategy_storage_kind       = 0;
@@ -196,7 +207,7 @@ struct md_pooled
     static constexpr bool pointer_stable              = true;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -205,14 +216,15 @@ struct md_pooled
 
 // md_individual_absent
 //   type: marker + allocate + supports_individual_release = true, and NO
-// pointer_stable constant.  Absent pointer-stability defaults false -> individual.
+// pointer_stable constant.  Absent pointer-stability defaults false ->
+// individual.
 struct md_individual_absent
 {
     static constexpr int  strategy_storage_kind       = 0;
     static constexpr bool supports_individual_release = true;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -220,9 +232,9 @@ struct md_individual_absent
 };
 
 // md_individual_false
-//   type: marker + allocate + supports_individual_release = true + pointer_stable
-// = FALSE explicitly.  Exercises read_pointer_stable's present-but-false path;
-// classifies individual.
+//   type: marker + allocate + supports_individual_release = true +
+// pointer_stable = FALSE explicitly.  Exercises read_pointer_stable's
+// present-but-false path; classifies individual.
 struct md_individual_false
 {
     static constexpr int  strategy_storage_kind       = 0;
@@ -230,7 +242,7 @@ struct md_individual_false
     static constexpr bool pointer_stable              = false;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -254,7 +266,7 @@ struct md_function_constants
     bool pointer_stable();
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -274,7 +286,7 @@ struct md_member_constants
     bool m_pointer_stable;
 
     void* allocate(
-        std::size_t
+        std::size_t /*_n*/
     )
     {
         return nullptr;
@@ -287,31 +299,56 @@ struct md_member_constants
 // Declarations  (grouped by the section of memory_discipline.hpp they exercise)
 // ===========================================================================
 
-// I.   the taxonomy enum
-// II.  the discipline algebra + name
-bool tests_memory_discipline_enum_distinct();
-bool tests_memory_discipline_predicates();
-bool tests_memory_discipline_family_and_allocates();
-bool tests_memory_discipline_name();
+// 1.  the taxonomy enum
+// 2.  the discipline algebra + name
+bool
+tests_memory_discipline_enum_distinct();
 
-// III. the type-level carrier + five aliases
-bool tests_memory_discipline_carrier();
+bool
+tests_memory_discipline_predicates();
 
-// IV.  the cross-axis bridge to storage
-bool tests_memory_discipline_implies_siting();
-bool tests_memory_discipline_siting_consistent();
+bool
+tests_memory_discipline_family_and_allocates();
 
-// V.   strategy-contract detection signals + constant readers
-bool tests_memory_discipline_signal_kind_and_allocate();
-bool tests_memory_discipline_signal_constants();
-bool tests_memory_discipline_read_constants();
+bool
+tests_memory_discipline_name();
 
-// VI.  the strategy-level classifier
-bool tests_memory_discipline_classify_unknown_none();
-bool tests_memory_discipline_classify_arena();
-bool tests_memory_discipline_classify_pooled_individual();
-bool tests_memory_discipline_classify_allocate_isolation();
-bool tests_memory_discipline_classify_aliases_and_v();
+// 3.  the type-level carrier + five aliases
+bool
+tests_memory_discipline_carrier();
+
+// 4.  the cross-axis bridge to storage
+bool
+tests_memory_discipline_implies_siting();
+
+bool
+tests_memory_discipline_siting_consistent();
+
+// 5.  strategy-contract detection signals + constant readers
+bool
+tests_memory_discipline_signal_kind_and_allocate();
+
+bool
+tests_memory_discipline_signal_constants();
+
+bool
+tests_memory_discipline_read_constants();
+
+// 6.  the strategy-level classifier
+bool
+tests_memory_discipline_classify_unknown_none();
+
+bool
+tests_memory_discipline_classify_arena();
+
+bool
+tests_memory_discipline_classify_pooled_individual();
+
+bool
+tests_memory_discipline_classify_allocate_isolation();
+
+bool
+tests_memory_discipline_classify_aliases_and_v();
 
 // ===========================================================================
 // The spec  (spec mode only)
@@ -322,7 +359,8 @@ bool tests_memory_discipline_classify_aliases_and_v();
 //   function: the authoritative description of this suite, one block per
 // section file.
 inline
-dt::DModuleSpec memory_discipline_spec()
+dt::DModuleSpec
+memory_discipline_spec()
 {
     return dt::DModuleSpec{
         "memory_discipline",

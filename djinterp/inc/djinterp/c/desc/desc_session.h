@@ -20,7 +20,9 @@
 * reading it can mean, refuses one it cannot (saying why), or passes, and it may
 * say something back as terms, which the session writes. So a sentence two ways
 * ambiguous in words is often one way meant, and a word the reader did not know
-* but a receiver needed is met with "Did you mean ...?".
+* but a receiver needed is met with "Did you mean ...?". A receiver whose pack
+* says what its sentences mean is given each as its logic form, one for all the
+* ways there are to say it (desc_logic.h).
 *
 *   THE INTERMEDIATE FORM (version 0)
 *
@@ -45,8 +47,8 @@
 * asks (section 3.8). A request asked politely, "can you push 5?" or "I want
 * to push 5", reaches every receiver as the command it is (DS98 A); a question
 * said under a verb of telling or knowing, "tell me what is on top", "do you
-* know what is on top?" or "I want to know what is on top", as the question it
-* asks (DS110 C), its meaning as read the same.
+* know what is on top?", "I want to know what is on top" or "I wonder what is on
+* top", as the question it asks (DS110 C), its meaning as read the same.
 *
 * OPTIONS
 * -------
@@ -80,7 +82,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -122,6 +124,7 @@ TABLE OF CONTENTS
 #include "./desc_term.h"        // terms
 #include "./desc_calc.h"        // sums, and their values
 #include "./desc_pack.h"        // packs
+#include "./desc_logic.h"       // logic forms
 #include "./desc_lexicon.h"     // lexicons
 #include "./desc_language.h"    // languages
 #include "./desc_style.h"       // styles, evidence
@@ -332,7 +335,8 @@ struct dj_desc_reply
 // 2.2    Accepting
 //------------------------------------------------------------------------------
 // fn_desc_accept
-//   function pointer: a receiver's one operation. Given a reading's meaning,
+//   function pointer: a receiver's one operation. Given a reading's meaning -
+// or, where the receiver has a logic, the meaning's logic form (desc_logic.h) -
 // returns D_DESC_OK when it means that (and has acted on it), D_DESC_NOT_MINE
 // when it is not something it reads, or D_DESC_REFUSED with why in _reply. A
 // receiver that acts must act only on the reading it accepts; d_desc_offer asks
@@ -360,7 +364,9 @@ typedef const struct dj_desc_term* (*fn_desc_call)(void*           _context,
 // domain whose senses it takes (L21 A): a word the session's lexicons give
 // senses in more than one domain reaches it in this domain's sense, or the
 // core's when this domain gives the word none ("container.stack"; NULL for
-// the core's alone).
+// the core's alone). One with a logic, what its pack says its sentences mean
+// (d_desc_pack_logic), is given logic forms: however a thing is said, one
+// form (DS99 A).
 struct dj_desc_receiver
 {
     struct dj_desc_object  object;   // its root
@@ -369,23 +375,25 @@ struct dj_desc_receiver
     fn_desc_accept         accept;   // its operation
     const char*            domain;   // whose senses it takes
     fn_desc_call           call;     // what a question calls it, or NULL
+    struct dj_desc_logic*  logic;    // what its sentences mean, for one given
+                                     // logic forms; or NULL
 };
 
 // D_DESC_RECEIVER_INIT
 //   macro: a receiver's initialiser: its root of dj_desc_receiver_meta, then
 // its name, context, operation and domain; a question calls it as the session
-// does.
+// does, and it is given meanings.
 // A macro, so that it can initialise a static object.
 #define D_DESC_RECEIVER_INIT(_name, _context, _accept, _domain)                \
     { D_DESC_OBJECT_INIT(&dj_desc_receiver_meta), (_name), (_context),         \
-      (_accept), (_domain), NULL }
+      (_accept), (_domain), NULL, NULL }
 
 // D_DESC_RECEIVER_INIT_CALLED
 //   macro: as D_DESC_RECEIVER_INIT, with what a question calls it (DS92 A).
 // A macro, so that it can initialise a static object.
 #define D_DESC_RECEIVER_INIT_CALLED(_name, _context, _accept, _domain, _call)  \
     { D_DESC_OBJECT_INIT(&dj_desc_receiver_meta), (_name), (_context),         \
-      (_accept), (_domain), (_call) }
+      (_accept), (_domain), (_call), NULL }
 
 
 //==============================================================================
@@ -801,6 +809,37 @@ d_desc_scope_meaning(
     const char*                _domain
 );
 
+/**
+ * @brief A receiver's answer, yes or no, to the question it is being given:
+ *        the statement that says how things are, with yes before one that says
+ *        what the question asks without its not, and no before one that says it
+ *        is not so (DS218 A).
+ *
+ * @note Asked "is 5 on the stack?" and "isn't 5 on the stack?" alike, a stack
+ *       that holds 5 says "Yes, the stack holds 5." and one that does not "No,
+ *       the stack does not hold 5."; French says si for the yes where the
+ *       question has a not, "Si, la pile contient 5.". The not is the
+ *       question's own, as it was said: "is the stack not empty?" has one, and
+ *       "is there anything on the stack?" and "is the stack non-empty?", which
+ *       ask the same, have none. The session knows it while it gives a receiver
+ *       its question; at any other time there is none.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _said     the statement that says how things are, (statement
+ *                          P).
+ * @param[in]     _holds    1 when what is asked, its not included, is so, else
+ *                          0.
+ * @return (statement P (yes)), (statement P (yes not)) where the question has a
+ *         not, or (statement P (no)); `NULL` for no session, for what is no
+ *         statement, or when the scratch is spent.
+ */
+const struct dj_desc_term*
+d_desc_answer(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _said,
+    int                        _holds
+);
+
 // 3.5    Writing
 //------------------------------------------------------------------------------
 /**
@@ -824,6 +863,27 @@ d_desc_say(
     const struct dj_desc_style* _style,
     char*                       _out,
     size_t                      _capacity
+);
+
+/**
+ * @brief Gives back the session's scratch, as its next reading would (DS188
+ *        A): the terms its last reading made, those d_desc_term_read and
+ *        d_desc_fact made since, and the text d_desc_source quotes. A write
+ *        gives back what it takes itself; a host that writes terms it reads
+ *        with d_desc_term_read, and reads no sentence between, calls this
+ *        once it holds none of them.
+ *
+ * @note Not from a receiver's call: the reading the session offers it is in
+ *       the scratch.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_DESC_OK; D_DESC_BAD_ARGUMENT with no session.
+ * @post every term and reading the session made before is invalid, as after
+ *       d_desc_read.
+ */
+int
+d_desc_scratch_clear(
+    struct dj_desc* _session
 );
 
 // 3.6    Running a text
@@ -1371,7 +1431,8 @@ d_desc_fold_add(
 /**
  * @brief Sets whether a word's 's reads as "is" as well as the possessive
  *        (DS149 A): "the board's open" read both ways, the grammar choosing,
- *        "is" the first way; never written.
+ *        "is" the first way, or before a noun the possessive (DS211 A); never
+ *        written.
  *
  * @param[in,out] _session  the session.
  * @param[in]     _on       1 to read it so, 0 the possessive alone.

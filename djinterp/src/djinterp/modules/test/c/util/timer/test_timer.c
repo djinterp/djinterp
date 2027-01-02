@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/test/c/util/timer/test_timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/test/c/util/timer/test_timer.h"  // corresponding header
 // std
@@ -18,8 +18,8 @@
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ns64
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
-  // INT64_MAX
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t, INT64_MAX
+
 
 /**
  * @brief Nanoseconds as DTest reports them: an int64_t, held at INT64_MAX.

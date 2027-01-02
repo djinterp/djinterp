@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  cofree_tests_unfold.cpp
 *
-*   Section II.3 (unfold) of the cofree.hpp suite: unfold_cofree, which
+*   Section 2.3 (unfold) of the cofree.hpp suite: unfold_cofree, which
 * coiteratively grows a cofree from a seed - head_fn : S -> A gives each node's
 * value, layer_fn : S -> F<S> gives its children's seeds, terminating when the
 * F-layer is empty.  Covers building a descending chain, the single-node case
@@ -14,10 +14,17 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/cofree_tests_unfold.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <cstddef>      // std::size_t
+#include <memory>       // std::make_shared
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "cofree_tests.hpp"  // the suite's declarations
 
@@ -34,15 +41,20 @@ tests_unfold_builds_chain
     1) yields [3,2,1].
 */
 static
-bool tests_unfold_builds_chain()
+bool
+tests_unfold_builds_chain()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     const std::vector<int> v = chain_to_vector(chain);
 
-    return ( (v.size() == 3) &&
-             (v[0] == 3) && (v[1] == 2) && (v[2] == 1) );
+    return ( (v.size() == 3)  &&
+             (v[0] == 3)      &&
+             (v[1] == 2)      &&
+             (v[2] == 1) );
 }
 
 /*
@@ -52,10 +64,13 @@ tests_unfold_leaf
     node: seed 1 (descend gives nothing) yields [1].
 */
 static
-bool tests_unfold_leaf()
+bool
+tests_unfold_leaf()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(1, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(1,
+                                         DIdHead(),
+                                         DDescend());
 
     const std::vector<int> v = chain_to_vector(chain);
 
@@ -69,16 +84,22 @@ tests_unfold_longer
   - a longer seed grows a longer chain: seed 5 yields [5,4,3,2,1].
 */
 static
-bool tests_unfold_longer()
+bool
+tests_unfold_longer()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(5, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(5,
+                                         DIdHead(),
+                                         DDescend());
 
     const std::vector<int> v = chain_to_vector(chain);
 
-    return ( (v.size() == 5)                            &&
-             (v[0] == 5) && (v[1] == 4) && (v[2] == 3)  &&
-             (v[3] == 2) && (v[4] == 1) );
+    return ( (v.size() == 5)  &&
+             (v[0] == 5)      &&
+             (v[1] == 4)      &&
+             (v[2] == 3)      &&
+             (v[3] == 2)      &&
+             (v[4] == 1) );
 }
 
 /*
@@ -88,15 +109,20 @@ tests_unfold_head_fn_role
     [30,20,10] (the chain shape follows the seeds, the values follow head_fn).
 */
 static
-bool tests_unfold_head_fn_role()
+bool
+tests_unfold_head_fn_role()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DTimesTen(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DTimesTen(),
+                                         DDescend());
 
     const std::vector<int> v = chain_to_vector(chain);
 
-    return ( (v.size() == 3) &&
-             (v[0] == 30) && (v[1] == 20) && (v[2] == 10) );
+    return ( (v.size() == 3)  &&
+             (v[0] == 30)     &&
+             (v[1] == 20)     &&
+             (v[2] == 10) );
 }
 
 /*
@@ -106,15 +132,20 @@ tests_unfold_head_type
     cofree<opt, std::string> holding ["3","2","1"].
 */
 static
-bool tests_unfold_head_type()
+bool
+tests_unfold_head_type()
 {
     const ::djinterp::DCofree< opt, std::string > chain =
-        ::djinterp::unfold_cofree< opt >(3, show(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         show(),
+                                         DDescend());
 
     const std::vector<std::string> v = chain_to_vector(chain);
 
-    return ( (v.size() == 3) &&
-             (v[0] == "3") && (v[1] == "2") && (v[2] == "1") );
+    return ( (v.size() == 3)  &&
+             (v[0] == "3")    &&
+             (v[1] == "2")    &&
+             (v[2] == "1") );
 }
 
 /*
@@ -124,12 +155,17 @@ tests_unfold_length_follows_seed
     seed 3 a three-node chain.
 */
 static
-bool tests_unfold_length_follows_seed()
+bool
+tests_unfold_length_follows_seed()
 {
     const std::size_t len2 =
-        chain_to_vector(::djinterp::unfold_cofree< opt >(2, DIdHead(), DDescend())).size();
+        chain_to_vector(::djinterp::unfold_cofree< opt >(2,
+                                                         DIdHead(),
+                                                         DDescend())).size();
     const std::size_t len3 =
-        chain_to_vector(::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend())).size();
+        chain_to_vector(::djinterp::unfold_cofree< opt >(3,
+                                                         DIdHead(),
+                                                         DDescend())).size();
 
     return ( (len2 == static_cast<std::size_t>(2)) &&
              (len3 == static_cast<std::size_t>(3)) );
@@ -142,16 +178,20 @@ tests_unfold_matches_manual
     2 equals make(2, just(make(1, nothing))) by contents.
 */
 static
-bool tests_unfold_matches_manual()
+bool
+tests_unfold_matches_manual()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t unfolded =
-        ::djinterp::unfold_cofree< opt >(2, DIdHead(), DDescend());
+    const cf_t unfolded = ::djinterp::unfold_cofree< opt >(2,
+                                                           DIdHead(),
+                                                           DDescend());
 
-    const cf_t       leaf = cf_t::make(1, cf_t::layer_type());
+    const cf_t       leaf = cf_t::make(1,
+                                       cf_t::layer_type());
     cf_t::layer_type layer(std::make_shared<cf_t>(leaf));
-    const cf_t       manual = cf_t::make(2, layer);
+    const cf_t       manual = cf_t::make(2,
+                                         layer);
 
     return (chain_to_vector(unfolded) == chain_to_vector(manual));
 }
@@ -162,25 +202,31 @@ tests_unfold_result_type
   - the result type of unfold is cofree<F, head_fn result type>.
 */
 static
-bool tests_unfold_result_type()
+bool
+tests_unfold_result_type()
 {
     return std::is_same<
-        decltype(::djinterp::unfold_cofree< opt >(
-            std::declval< const int& >(),
-            std::declval< DIdHead >(),
-            std::declval< DDescend >())),
+        decltype(::djinterp::unfold_cofree< opt >(std::declval< const int& >(),
+                                                  std::declval< DIdHead >(),
+                                                  std::declval< DDescend >())),
         ::djinterp::DCofree< opt, int > >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec cofree_unfold_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+cofree_unfold_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+cofree_unfold_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3c unfold_cofree";
+    block.name       = "2.3.3 unfold_cofree";
     block.descriptor =
         "coiterative build: head_fn / layer_fn roles, termination, type";
 

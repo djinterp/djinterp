@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dhost_ninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dhost_ninja.h"  // corresponding header
 // std
@@ -23,10 +23,10 @@
 #include <stdlib.h>  // malloc, realloc, calloc, free
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"                  // dj_awk_host_function
-#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"                 // d_awk_value_text
-#include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"       // dj_ninja
-#include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"   // dj_ninja_doc
+#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
+#include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"  // d_awk_value_text
+#include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"  // dj_ninja
+#include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"  // dj_ninja_doc
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h"  // dj_ninja_graph
 
 
@@ -163,7 +163,7 @@ d_internal_fail(
         (void)snprintf(_host->error,
                        sizeof(_host->error),
                        "%s",
-                       ( (_why)            &&
+                       ( (_why) &&
                          (_why[0] != '\0') ) ? _why : "failed");
     }
     else if (_host->error[0] == '\0')
@@ -1413,7 +1413,7 @@ d_internal_names(
 
     // each path that names it
     for (size_t at = 0;
-         ( (!found)                      &&
+         ( (!found) &&
            (at < _statement->path_count) );
          ++at)
     {
@@ -1500,7 +1500,7 @@ d_internal_ninja_find(
 
     // the first after the place, of the kind and the name
     for (size_t at = after;
-         ( (found == 0u)                   &&
+         ( (found == 0u) &&
            (at < records->statement_count) );
          ++at)
     {
@@ -1509,7 +1509,7 @@ d_internal_ninja_find(
 
         // the kind's, and the name's when one is given
         if ( (strcmp(d_ninja_kind_name(statement->kind),
-                     kind) == 0)          &&
+                     kind) == 0) &&
              ( (!name)            ||
                (name[0] == '\0')  ||
                (d_internal_names(records,
@@ -2318,7 +2318,7 @@ d_internal_edit(
 
     // the arguments copied
     if ( ( (name > 0u) &&
-           (!named) )   ||
+           (!named) ) ||
          ( (text > 0u) &&
            (!written) ) )
     {
@@ -2872,7 +2872,7 @@ d_internal_ninja_canonical(
                                                 NULL,
                                                 &length);
     char* const       out    = malloc(length + 3u);
-    const bool        win32  = ( (_count > 1u)                         &&
+    const bool        win32  = ( (_count > 1u) &&
                                  (d_awk_value_number(_args[1]) != 0.0) );
 
     (void)_problem;
@@ -2933,7 +2933,7 @@ d_internal_ninja_shell_escape(
     const char* const path   = d_awk_value_text(_args[0],
                                                 NULL,
                                                 &length);
-    const bool        win32  = ( (_count > 1u)                         &&
+    const bool        win32  = ( (_count > 1u) &&
                                  (d_awk_value_number(_args[1]) != 0.0) );
     size_t            span   = 0;
     char* const       out    = d_ninja_shell_escape(path,
@@ -3044,10 +3044,10 @@ d_internal_ninja_load(
 
     struct dj_ninja_options options = {0};
 
-    options.directory = ( (directory)            &&
+    options.directory = ( (directory) &&
                           (directory[0] != '\0') ) ? directory
                                                                   : NULL;
-    options.version   = ( (version)            &&
+    options.version   = ( (version) &&
                           (version[0] != '\0') ) ? version
                                                               : NULL;
     options.win32     = false;
@@ -3540,7 +3540,7 @@ d_internal_ninja_edge_var(
                                            _args[0],
                                            _args[1],
                                            &graph);
-    const bool   raw  = ( (_count > 3u)                         &&
+    const bool   raw  = ( (_count > 3u) &&
                           (d_awk_value_number(_args[3]) != 0.0) );
 
     // an edge the build has, and the name copied

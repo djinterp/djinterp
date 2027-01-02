@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/log/parse_log_tests.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./parse_log_tests.h"  // corresponding header
 
@@ -256,7 +256,7 @@ d_tests_parse_log_tables
 bool
 d_tests_parse_log_tables(void)
 {
-    const struct dj_msg_code*        bad = NULL;
+    const struct dj_msg_code*        bad   = NULL;
     struct dj_ostream_template_error error = {0};
 
     memset(&error,
@@ -414,21 +414,30 @@ d_tests_parse_log_records(void)
 d_tests_parse_log_notes
   A diagnostic's notes in its one record.
   Tests the following:
-  - one note is a level "notes" with one level, keyed "0": its words and
-    its span
-  - several are the same level, one level each, keyed "0", "1", in order
+  - one note is a list "notes" of one item: its words and its span
+  - several are the same list, in order
+  - in a text line, an item's facts are under its place in the list
+  - in a line of JSON, the list is an array, of one item as of several
 */
 bool
 d_tests_parse_log_notes(void)
 {
 #if (D_TESTS_PARSE_LOG_LINES == 1)
-    struct dj_parse_diag_sink       sink = {0};
+    struct dj_parse_diag_sink       sink    = {0};
     const struct dj_parse_diag_fact open[1] =
     {
         d_parse_diag_fact_text("open",
                                "(",
                                1u)
     };
+    static const char               one[]   =
+        "\"notes\":[{\"text\":\"the innermost open operator begins here\","
+        "\"offset\":10,\"length\":1}]";
+    static const char               two[]   =
+        "\"notes\":[{\"text\":\"the innermost open operator begins here\","
+        "\"offset\":10,\"length\":1},"
+        "{\"text\":\"the first operator is here\","
+        "\"offset\":20,\"length\":1}]";
 
     D_TEST_REQUIRE(d_internal_log_reset());
 
@@ -472,6 +481,24 @@ d_tests_parse_log_notes(void)
                        "notes.1.text=\"the first operator is here\" "
                        "notes.1.offset=20 "
                        "notes.1.length=1\n"));
+
+    // the same two, as JSON
+    for (uint32_t i = 1u; i <= 2u; ++i)
+    {
+        D_TEST_REQUIRE(d_internal_log_reset());
+        d_log_set_writer(d_log_writer_json(),
+                         NULL);
+        D_TEST_REQUIRE(d_internal_log_report(&sink,
+                                             D_PARSE_EXPR_DIAG_UNCLOSED,
+                                             0u,
+                                             1u,
+                                             open,
+                                             1u,
+                                             i) == 0);
+        (void)d_ostream_flush(&d_tests_parse_log_out.os);
+        D_TEST_REQUIRE(strstr(d_tests_parse_log_out.text,
+                              (i == 1u) ? one : two) != NULL);
+    }
 
     return true;
 #else
@@ -629,7 +656,8 @@ template and facts, for every row and each wording of it.
   Tests the following:
   - each of parse.expr's ten rows, with its flags held and not, its tokens
     named and not ("a token"), the outer close, the unbounded list
-  - parse.core's capacity, with what named and not
+  - each row of parse.core that has facts, with each choice of them, a number
+    that is 0 among them, and with none
   - for each, the log's body is the sink's text, byte for byte: parse's
     writer and the log's agree on the template language they share
 */
@@ -637,7 +665,7 @@ bool
 d_tests_parse_log_agree(void)
 {
 #if (D_TESTS_PARSE_LOG_LINES == 1)
-    struct dj_tests_parse_log_case cases[24] = {0};
+    struct dj_tests_parse_log_case cases[40] = {0};
     size_t                         n = 0u;
     struct dj_parse_diagnostic     items[4] = {0};
     char                           text[1024] = {0};
@@ -817,6 +845,121 @@ d_tests_parse_log_agree(void)
                            D_PARSE_DIAG_CAPACITY);
         (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
                            D_PARSE_DIAG_OUT_OF_MEMORY);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_STEP_LIMIT);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("limit",
+                                              100L));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_STEP_LIMIT);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_UNKNOWN_OP);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("op",
+                                              -3L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("step",
+                                              5L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_flag("known",
+                                            1));
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_UNKNOWN_OP);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("op",
+                                                0ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("pc",
+                                                0ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_flag("known",
+                                            1));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_UNKNOWN_OP);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_OUT_OF_MEMORY);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("what",
+                                            "program",
+                                            7u));
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_FAMILY_MISMATCH);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("family",
+                                                0ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("reads",
+                                                9ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_flag("known",
+                                            1));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_FAMILY_MISMATCH);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_TARGET);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("operand",
+                                            "b",
+                                            1u));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("pc",
+                                              0L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("target",
+                                              -1L));
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_TARGET);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("entry",
+                                                7ul));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_BAD_TARGET);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_OPERAND);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("operand",
+                                            "a",
+                                            1u));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("pc",
+                                              3L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_signed("value",
+                                              17L));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("wants",
+                                            "string",
+                                            6u));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_BAD_OPERAND);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_FORMAT);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("size",
+                                                3ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("needed",
+                                                28ul));
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_BAD_FORMAT);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_unsigned("entry",
+                                                0ul));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("fault",
+                                            "empty",
+                                            5u));
+        (void)D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                           D_PARSE_DIAG_BAD_FORMAT);
+        c = D_TESTS_CASE(D_PARSE_DIAG_DOMAIN_CORE,
+                         D_PARSE_DIAG_CAPACITY);
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_text("what",
+                                            "program",
+                                            7u));
+        D_TESTS_FACT(c,
+                     d_parse_diag_fact_flag("no_heap",
+                                            1));
     }
 
 #undef D_TESTS_FACT
@@ -826,8 +969,9 @@ d_tests_parse_log_agree(void)
     for (size_t i = 0u; i < n; ++i)
     {
         struct dj_parse_diag_report     report = {0};
-        const struct dj_msg_code* const code = d_parse_log_code(cases[i].domain,
-                                                                cases[i].code);
+        const struct dj_msg_code* const code   =
+            d_parse_log_code(cases[i].domain,
+                             cases[i].code);
 
         D_TEST_REQUIRE(d_internal_log_reset());
         d_parse_diag_sink_init(&sink,
@@ -871,7 +1015,7 @@ d_tests_parse_log_agree(void)
     }
 
     D_TEST_REQUIRE(ok);
-    D_TEST_REQUIRE(n == 21u);
+    D_TEST_REQUIRE(n == 38u);
 
     return true;
 #else
@@ -1190,9 +1334,9 @@ d_internal_log_json_named_twice(void)
         return false;
     }
 
-    struct dj_parse_diag_sink   sink       = {0};
-    struct dj_parse_diag_report reports[2] = {0};
-    const struct dj_parse_diag_fact name[1] =
+    struct dj_parse_diag_sink       sink       = {0};
+    struct dj_parse_diag_report     reports[2] = {0};
+    const struct dj_parse_diag_fact name[1]    =
     {
         d_parse_diag_fact_text("name",
                                "a",
@@ -1265,7 +1409,7 @@ d_tests_parse_log_json
 bool
 d_tests_parse_log_json(void)
 {
-    const struct dj_msg_code*        bad = NULL;
+    const struct dj_msg_code*        bad   = NULL;
     struct dj_ostream_template_error error = {0};
 
     memset(&error,

@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_text.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -181,7 +181,6 @@ private:
 
 // 1.2    text_file
 //------------------------------------------------------------------------------
-
 /**
  * @brief Names a text in a file, read whole, in binary, when it is compared,
  *        as d_test_text_file.
@@ -205,7 +204,6 @@ text_file(
 
 // 2.1    check_text
 //------------------------------------------------------------------------------
-
 /**
  * @brief Records a check named `_name` that `_actual` is `_expected`, in the
  *        suite being run.

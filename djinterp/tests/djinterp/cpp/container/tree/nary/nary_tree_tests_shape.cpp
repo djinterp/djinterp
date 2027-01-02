@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/nary/nary_tree_tests_shape.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -34,17 +34,26 @@ namespace
         tree_type  tree;
         node_type* nodes[8];
 
+        // DSample
+        //   method: the tree the file's tests share, each node kept under its
+        // number.
         DSample()
             : tree(),
               nodes()
         {
             nodes[1] = tree.emplace_root(1);
-            nodes[2] = tree.append_child(nodes[1], 2);
-            nodes[3] = tree.append_child(nodes[1], 3);
-            nodes[4] = tree.append_child(nodes[1], 4);
-            nodes[5] = tree.append_child(nodes[2], 5);
-            nodes[6] = tree.append_child(nodes[2], 6);
-            nodes[7] = tree.append_child(nodes[6], 7);
+            nodes[2] = tree.append_child(nodes[1],
+                                         2);
+            nodes[3] = tree.append_child(nodes[1],
+                                         3);
+            nodes[4] = tree.append_child(nodes[1],
+                                         4);
+            nodes[5] = tree.append_child(nodes[2],
+                                         5);
+            nodes[6] = tree.append_child(nodes[2],
+                                         6);
+            nodes[7] = tree.append_child(nodes[6],
+                                         7);
         }
     };
 }
@@ -70,7 +79,8 @@ tests_nary_tree_addresses()
          (tree.resolve(ints_type()) != sample.nodes[1])   ||
          (tree.resolve(ints_type{ 2, 7 }) != nullptr)     ||
          (tree.resolve(ints_type{ 9, 1, 1 }) != nullptr)  ||
-         (tree.find_child(sample.nodes[2], 6) != sample.nodes[6]) )
+         (tree.find_child(sample.nodes[2],
+                          6) != sample.nodes[6]) )
     {
         return false;
     }
@@ -112,20 +122,28 @@ tests_nary_tree_relations()
         children.push_back(value);
     }
 
-    return ( (tree.level(n[1]) == 0u)              &&
-             (tree.level(n[7]) == 3u)              &&
-             (tree.depth(n[6]) == 2u)              &&
-             (tree.height() == 3u)                 &&
-             (tree.height(n[2]) == 2u)             &&
-             (tree.height(n[3]) == 0u)             &&
-             (tree.is_ancestor(n[2], n[7]))        &&
-             (!tree.is_ancestor(n[7], n[2]))       &&
-             (!tree.is_ancestor(n[2], n[2]))       &&
-             (!tree.is_ancestor(n[3], n[7]))       &&
-             (tree.lca(n[5], n[7]) == n[2])        &&
-             (tree.lca(n[7], n[4]) == n[1])        &&
-             (tree.lca(n[2], n[7]) == n[2])        &&
-             (tree.lca(n[2], nullptr) == nullptr)  &&
+    return ( (tree.level(n[1]) == 0u)        &&
+             (tree.level(n[7]) == 3u)        &&
+             (tree.depth(n[6]) == 2u)        &&
+             (tree.height() == 3u)           &&
+             (tree.height(n[2]) == 2u)       &&
+             (tree.height(n[3]) == 0u)       &&
+             (tree.is_ancestor(n[2],
+                               n[7]))        &&
+             (!tree.is_ancestor(n[7],
+                                n[2]))       &&
+             (!tree.is_ancestor(n[2],
+                                n[2]))       &&
+             (!tree.is_ancestor(n[3],
+                                n[7]))       &&
+             (tree.lca(n[5],
+                       n[7]) == n[2])        &&
+             (tree.lca(n[7],
+                       n[4]) == n[1])        &&
+             (tree.lca(n[2],
+                       n[7]) == n[2])        &&
+             (tree.lca(n[2],
+                       nullptr) == nullptr)  &&
              (children == ints_type{ 2, 3, 4 }) );
 }
 
@@ -165,14 +183,16 @@ tests_nary_tree_separation()
         return false;
     }
 
-    tree.append_child(sample.nodes[3], 4);
+    tree.append_child(sample.nodes[3],
+                      4);
 
     if (!tree.is_addressable())
     {
         return false;
     }
 
-    tree.append_child(sample.nodes[1], 4);
+    tree.append_child(sample.nodes[1],
+                      4);
 
     return ( (!tree.is_addressable())                &&
              (!tree.is_separating(sample.nodes[1]))  &&

@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>parsegen — a binarized forest, designed</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+</head>
+<body>
+<h1>parsegen — a binarized forest, designed</h1>
+
+<p>This designs the second of the two stages the owner chose on 12-22 for
+the GLR parser's cost on grammars with many conflicts. The first, the
+reducer's rework, landed before v0.9.0: a reduction delivers each run of
+children once, and a node's families are sealed by key
+(<code>GENERAL.html</code>, "Choices, as ruled"). That cut the constant,
+not the exponent. This stage, a binarized forest after the BRNGLR algorithm
+of Scott, Johnstone and Economopoulos, cuts the exponent: the parse is
+cubic in the input on any grammar. It was built after v0.9.0, in the windows
+"What landed" tells of, below; what is left stands under "The plan".</p>
+
+<p>The owner ruled on 12-22, at 13:25: the forest's intermediate nodes are
+public and flagged (decision 59, A), and a reduce hook is served under the
+option, at the present cost at worst (60, A). On whether the binarized
+forest is an option or the only forest (58), the owner asked for either:
+each chosen at build time, at run time or for one parse, with the widest
+range of configuration and sensible defaults, and a warning wherever a
+value is permitted but extreme. "Configuration", below, is that design.
+Its default, ruled at 13:31 (58, A), is <code>never</code>: the forest
+there is now, at every layer, until desc and the ABNF reader read whole
+runs through <code>d_parsegen_forest_runs</code> or the binary view. The
+ABNF reader reads the binary view from the third window on; desc's reader
+still walks whole families. Where accuracy and
+speed pull apart, accuracy comes first: every setting here changes the
+forest's form and the parse's cost, never which derivations it holds.
+The first window after v0.9.0 built the walk and the forest, the slider in
+the build and in a parse's options, the cap on partial reductions, and
+<code>d_parsegen_forest_runs</code> ("What landed", below); the second, a
+hooked parse's walk; the third, the ABNF reader's reading of a binarized
+forest; the fourth, a cyclic reading's least derivation; the fifth, the
+djin. <code>PATHS</code> comes in a later window.</p>
+
+<h2>What the parse costs now</h2>
+
+<p>The parser is RNGLR. A reduction by a production of <em>m</em> symbols
+walks back every path of <em>m</em> edges through the stacks, and the
+family it makes holds all <em>m</em> children. Where a grammar is ambiguous
+enough, the paths back from one stack node number about
+<em>n</em><sup><em>m</em>-1</sup>, so the work grows as
+<em>n</em><sup><em>k</em>+1</sup>, with <em>k</em> the longest right-hand
+side, and so does the forest. Measured on this tree (gcc 13,
+<code>-O2</code>), parsing <em>n</em> copies of <code>x</code>, with the
+work in the parser's own <code>steps</code> count:</p>
+
+<table>
+<thead><tr><th>grammar</th><th><em>n</em></th><th>steps</th><th>families</th><th>growth per doubling</th></tr></thead>
+<tbody>
+<tr><td><code>s = s s / "x"</code></td><td>64 to 128</td><td>52,000 to 383,000</td><td>44,000 to 350,000</td><td>7.4 times, heading for 8: <em>n</em><sup>3</sup></td></tr>
+<tr><td><code>s = s s s / "x"</code></td><td>64 to 128</td><td>97,000 to 1,456,000</td><td>93,000 to 1,442,000</td><td>15 times, heading for 16: <em>n</em><sup>4</sup></td></tr>
+<tr><td><code>s = s s s s / "x"</code></td><td>32 to 64</td><td>6,000 to 141,000</td><td>5,300 to 138,000</td><td>24 times, heading for 32: <em>n</em><sup>5</sup></td></tr>
+</tbody>
+</table>
+
+<p>A binarized parse does each of the three in about 8 times the work per
+doubling. The fuzzer's slowest grammar, whose forty parses the rework took
+from 9 or 10 seconds to 3 or 4, takes well under one ("What landed").</p>
+
+<h2>The algorithm</h2>
+
+<p>BRNGLR (Acta Informatica 44(6), 2007) keeps Tomita's shift and reduce
+and the right-nulled tables this parser already reads, and changes two
+things. Neither changes the grammar or the tables.</p>
+
+<h3>The reduction walk, one edge at a time</h3>
+
+<p>A reduction of <em>m</em> &gt; 2 symbols no longer walks whole paths.
+It crosses one edge, and records where it stands as a pending partial
+reduction: the stack node it reached, the production, and how many of the
+production's symbols are still to cross. A partial reduction is kept in a
+table for the position being reduced at, keyed by those three; the first to
+arrive at a key walks on from there, and any other arriving at the same key
+only adds to what the first will deliver. However many paths lead to a
+stack node, the walk beyond it for one production is done once per
+position. That is the binarized search: it bounds the edges a parse
+crosses by the cube of the input, as the paper proves.</p>
+
+<p>The 12-29 rework already delivers a run of children once for all the
+paths that carry it, through a per-walk memo. The partial-reduction table
+replaces that memo for the productions it binarizes: what the memo found by
+matching labels, the table finds by its key, and the table also stops the
+walks the memo could not, those through different children to the same
+node.</p>
+
+<h3>The forest, in families of two</h3>
+
+<p>Where a production of <em>m</em> &gt; 2 symbols is binarized, the forest
+gets intermediate nodes. The walk crosses a reduction's edges from the
+right, so an intermediate node stands for a production's symbols after a
+dot <em>d</em>, over a span, with 1 &le; <em>d</em> &le; <em>m</em>-2: two
+symbols or more. Each of its families has two children: the node of symbol
+<em>d</em>+1, and the intermediate node for the symbols after that one, or
+the last symbol's node where two are left. The node a reduction makes has
+families of the same two: the first symbol's node and the intermediate node
+for the rest. A production of one or two symbols makes families as it does
+now. A family is then at most two children, the number of intermediate
+nodes is bounded by the square of the input for each production and dot,
+and the forest is cubic in size. This is BRNGLR's own form. The design had
+first put the nodes the other way, each for the symbols before a dot; a
+walk from the right does not know where those begin until its last edge,
+so the form follows the walk.</p>
+
+<p>The symbols a right-nulled reduction leaves out are an empty tail: an
+intermediate node flagged empty as well, spanning no position, holding every
+combination of those symbols' empty values, made once a parse for each
+production and dot. An empty derivation of a binarized production is its
+first symbol's empty value before the empty tail of the rest.</p>
+
+<p>Unpacking every intermediate node the top reaches gives the present
+forest, family for family: the same derivations of the input, the same
+counts and values. An intermediate node is shared by every stack node at its
+start, as BRNGLR's are, and that sharing is what bounds the forest. So a
+node the top does not reach, one left on a dead stack or any node of a failed
+parse, may hold more of its symbol's derivations over its span than the
+present walk gave it: each a true derivation of that symbol there, joined
+from two stacks whose states the present walk kept apart. Keyed by stack
+node instead, intermediate nodes could not be shared, and one run could
+then be counted twice; the cubic bound and exact counts both need the
+sharing. A failed parse's status, furthest position, expected set and
+stacks are the same at every setting. Asked whether a caller should be able
+to have a failure's forest exactly as the whole walk leaves it, by parsing a
+failed input again whole, the owner ruled on 12-26 to keep the forest as it
+is (decision 64, A).</p>
+
+<h2>Configuration</h2>
+
+<h3>One slider: where binarizing starts</h3>
+
+<p>The two forests are the ends of one slider, the shortest production the
+parse binarizes. Call it <em>from</em>. A production of at least
+<em>from</em> symbols is walked an edge at a time and makes intermediate
+nodes; a shorter one is walked and kept whole, as now. Its values:</p>
+
+<table>
+<thead><tr><th>value</th><th>name</th><th>what the parse is</th></tr></thead>
+<tbody>
+<tr><td>3</td><td><code>all</code></td><td>BRNGLR: every production that can be binarized is, and the parse is cubic. 1 and 2 read as 3, as a production of one or two symbols has nothing to binarize.</td></tr>
+<tr><td>4 to 4,294,967,293</td><td>(a number)</td><td>a forest between the two: productions of <em>from</em> symbols or more are binarized, the rest kept whole, and the work grows at worst as <em>n</em> to the power of the shorter of <em>from</em> and <em>k</em>+1. For a grammar whose few long rules are the cost, while its readers want the short ones whole.</td></tr>
+<tr><td>4,294,967,294</td><td><code>auto</code></td><td><code>all</code> where the tables have a conflict and a production of three or more symbols; <code>never</code> otherwise, where binarizing could not save work.</td></tr>
+<tr><td>4,294,967,295</td><td><code>never</code></td><td>the forest there is now, every production kept whole.</td></tr>
+</tbody>
+</table>
+
+<p>No value of the slider is extreme in the sense of the owner's rule: each
+end is a forest the parser is designed for, and a number past the longest
+production is <code>never</code> under another name. The warnings are for
+the caps, below.</p>
+
+<h3>Three layers, the nearest winning</h3>
+
+<ol>
+<li><strong>The build</strong> (<code>cfg_parsegen.h</code>, a new section
+"The GLR parse"):
+  <ul>
+  <li><code>D_CFG_PARSEGEN_GLR_BINARIZED</code>, 0 or 1, default 1: compiles
+  the binarized walk and forest. At 0 the parser is the one there is now,
+  smaller, and a request to binarize is served by whole productions with a
+  warning, since the derivations are the same.</li>
+  <li><code>D_CFG_PARSEGEN_GLR_PATHS</code>, 0 or 1, default 1, once desc's
+  reader reads a binarized forest as the ABNF reader does, since without the
+  whole walk it would be handed one: compiles the whole-path walk and its
+  memo. At 0 every production of three or more
+  symbols is binarized, whatever is asked, with a warning when a row or an
+  option asks for <code>never</code> or a number; the smallest parser for a
+  program that wants only the cubic one. The two cannot both be 0, and a
+  build's default cannot ask for what the build leaves out (a number or
+  <code>never</code> with <code>PATHS</code> at 0, anything but
+  <code>never</code> with <code>BINARIZED</code> at 0): the build stops with
+  an error that names the knobs.</li>
+  <li><code>D_CFG_PARSEGEN_GLR_BINARIZE_FROM</code>, 1 to 4,294,967,295,
+  default <code>D_PARSEGEN_BINARIZE_NEVER</code>, or
+  <code>D_PARSEGEN_BINARIZE_ALL</code> where <code>PATHS</code> is 0: the
+  slider's default, with
+  <code>D_PARSEGEN_BINARIZE_ALL</code>, <code>_AUTO</code> and
+  <code>_NEVER</code> as its names. 0 stops the build with an error, as it
+  is the option's "unset", below.</li>
+  <li><code>D_CFG_PARSEGEN_GLR_WARN</code>, 0 or 1, default 1: whether a
+  default given an extreme value says so at build time, by <code>#pragma
+  message</code>, as <code>env_jit.h</code>'s store warning does, which GCC,
+  Clang and MSVC print without failing a build that treats warnings as
+  errors.</li>
+  <li><code>D_CFG_PARSEGEN_SETTINGS</code>, 0 or 1, default 1: compiles
+  parsegen's settings group, the djin <code>parsegen</code>, below. At 0 an
+  option left unset means its knob, as <code>D_CFG_PARSE_SETTINGS</code>
+  does for parse's.</li>
+  </ul></li>
+<li><strong>The run</strong>: the djin <code>parsegen</code>, added by
+<code>d_parsegen_register</code> and taken away by
+<code>d_parsegen_unregister</code>, as parse's djin is. Its rows are read
+from a file, the environment
+(<code>DJINTERP_PARSEGEN_GLR_BINARIZE_FROM</code> and the like) or the
+command line, and a parse reads them, through a reader the settings unit
+installs, as it starts; the parser never calls option code.
+  <ul>
+  <li><code>glr_binarize_from</code>: 1 to 4,294,967,295, with the names
+  <code>all</code>, <code>auto</code> and <code>never</code>.</li>
+  <li><code>glr_max_stack_nodes</code>, <code>glr_max_forest</code>,
+  <code>glr_max_empty_values</code> and <code>glr_max_partials</code>: the
+  caps, each 1 to 4,294,967,295.</li>
+  <li><code>glr_warnings</code>: on or off, whether a parse warns of an
+  extreme cap.</li>
+  </ul></li>
+<li><strong>The parse</strong>: <code>dj_parsegen_parse_options</code>
+gains <code>binarize_from</code>, <code>max_partials</code> and a
+<code>flags</code> word, after the fields there are now. Each is 0 for
+"unset": the row's value where the djin is registered, the knob's
+otherwise. A zeroed struct parses as now. One flag so far,
+<code>D_PARSEGEN_PARSE_QUIET</code>, silences the extreme-value warnings
+for that parse.</li>
+</ol>
+
+<p>The forest says what was used: <code>dj_parsegen_forest</code> gains
+<code>binarize_from</code>, the threshold the parse ran with, with
+<code>auto</code> resolved, so a reader can tell the two forms apart without
+looking for flags.</p>
+
+<h3>The caps, and warnings at their extremes</h3>
+
+<p>The parse's caps are sliders already: the stack nodes (default
+4,000,000), the forest's nodes and families (8,000,000), one symbol's empty
+values (64), and, new with the table, the pending partial reductions
+(<code>D_PARSEGEN_PARSE_DEFAULT_PARTIALS</code>, its default set from the
+corpus). Each accepts 1 to 4,294,967,295, in its knob, its row and its
+option. A value below a sixty-fourth of its stock value is likely to stop
+ordinary inputs at the cap, and one above sixty-four times it may exhaust
+memory before the cap stops anything; both are allowed, and both are warned
+of. The band is measured from the stock values
+(<code>D_PARSEGEN_PARSE_STOCK_*</code>), wherever a build has moved its
+defaults, and its width, 64, is itself a knob,
+<code>D_PARSEGEN_PARSE_EXTREME_FACTOR</code>, at least 2. For the caps the
+parse had before, this landed ahead of the rest (<code>glr_options.h</code>
+2):</p>
+
+<ul>
+<li>at build time, for a default outside that band, by <code>#pragma
+message</code> unless <code>D_CFG_PARSEGEN_GLR_WARN</code> is 0;</li>
+<li>at run time, as the parse starts, for each cap outside its band, as a
+warning in the parse's sink (a new family code, <code>EXTREME_OPTION</code>,
+whose message names the cap and whether it is far below or far above),
+unless the parse's flags hold <code>D_PARSEGEN_PARSE_QUIET</code> or, once
+the djin is built, the row <code>glr_warnings</code> is off. A warning is
+not an error: the parse runs as asked, and the sink's failure test does not
+count it.</li>
+<li>a default of 0, or a width under 2, stops the build with an error that
+names it.</li>
+</ul>
+
+<p>The band applies to the caps there are now as well as the new one, so
+this change brings the rule to the whole parse; a value hook's
+<code>value_size</code> is held to it too, warned of above 4,096 bytes
+(<code>D_PARSEGEN_PARSE_VALUE_SIZE_EXTREME</code>, a knob too).</p>
+
+<h3>What is not a layer</h3>
+
+<p>Parse's abstract machine runs programs of instructions; the GLR parser
+runs the LR tables directly, so the machine has no part in the choice. The
+stage registry chooses how tables are made, by capability, and both forests
+read the same tables, so the choice is not a stage either: it is made per
+parse, where the three layers above make it.</p>
+
+<h2>The interface</h2>
+
+<ul>
+<li><strong>Intermediate nodes</strong> (59, A). A node flag,
+<code>D_PARSEGEN_FOREST_INTERMEDIATE</code>. On such a node,
+<code>symbol</code> is the production and <code>edge</code> the dot: the
+node stands for the production's symbols after it. <code>edge</code> means
+nothing on an inner node now, and <code>symbol</code> is read this way under
+the flag alone. Its families have the production as theirs and two
+children.</li>
+<li><strong>Evaluation.</strong> Counting, a caller's semiring and k-best
+work over intermediate nodes as they are: a family's value is its weight
+times its two children's values, the weight being the production's only
+where the family completes it, and one otherwise. They stay cubic.</li>
+<li><strong>A production's children.</strong> A new call,
+<code>d_parsegen_forest_runs</code>, visits each full run of children a
+family stands for, unpacking intermediate nodes; it is how a consumer that
+wants whole runs reads a binarized forest, and on a forest kept whole it
+visits each family's one run. It is not cubic: an ambiguous forest has
+that many runs.</li>
+<li><strong>The reduce hook</strong> (60, A). The hook is given a
+production's whole run of children, so where one is set the parse makes
+each run that differs in value to offer it. The walk is still binarized,
+but intermediate nodes are keyed by value as nodes are, and the cost is the
+present one at worst: the option never changes what a hooked parse means. A
+two-place hook, one call to extend a prefix's value by a child and one to
+finish a production, would let a hooked parse stay cubic; it is a question
+for after this lands. As built in the second window: an intermediate node's
+value is the values of the symbols it stands for, one after another from
+its own offset in the forest's values, and it is keyed by them; a
+completion offers the hook the production's whole run, the first symbol's
+value before the intermediate node's, once for each run of values at a
+position, refused or not; and the empty derivations' completions are kept
+the same way while they are found. The whole walk offers a run again where
+its walks repeat, so a binarized parse is usually offered fewer; at a
+number, where some productions are kept whole, the order the reductions run
+in can move the whole walks' repeats either way.</li>
+<li><strong>A failed parse's stacks.</strong> The table's pending
+reductions are not stack nodes, so the stacks a failed parse reports are
+the same at every setting.</li>
+<li><strong>The seal.</strong> Families of at most two children keep the
+present seal order: production and child count, then each child by end and
+index, then the family's index.</li>
+</ul>
+
+<h2>How it is tested</h2>
+
+<ul>
+<li><strong>The same derivations, at every setting.</strong> Every grammar
+of the fuzz corpus is parsed at <code>never</code>, at <code>all</code>, at
+<code>auto</code> and at 4 and 5, forty inputs each, by a harness kept
+outside the tree as the 12-29 rework's was, and each forest, unpacked, is
+compared with the present one node for node and run for run; so are the
+counts, the status, the furthest position, the expected set, the stacks as
+sets and the cyclic flag. The suite's section
+<code>parsegen_general_binarized</code> holds six grammars to the same at six
+settings, over what the top reaches. A caller's semiring that weighs every
+family agrees at either setting, and k-best gives the same costs in the
+same order; derivations of equal cost may come in another order, as k-best
+breaks ties a family at a time.</li>
+<li><strong>The exponent.</strong> The three grammars above, at doubling
+lengths, grow no more than about 8 times per doubling at <code>all</code>,
+and as <em>n</em> to the power <em>from</em> at a number; the fuzzer's
+slowest grammar is timed against the present 3 to 4 seconds. The suite's
+<code>parsegen_general_binarized_cubic</code> holds the families of
+<code>s = s s s / "x"</code> and <code>s = s s s s / "x"</code> to under 9
+times per doubling at <code>all</code>, and over 12 and 20 times whole.</li>
+<li><strong>The hook.</strong> With a value hook, the forests, unpacked,
+are the present ones at every setting, values included, and the hook is
+offered each run once at a position. The suite's
+<code>parsegen_general_binarized_hook</code> holds three grammars to it at
+<code>all</code> and <code>auto</code>, with the hook offered no more often
+than whole, and every intermediate node's values to its children's.</li>
+<li><strong>The layers.</strong> For each setting, the option over the row
+over the knob, and an unset option reading the row once the djin is
+registered and the knob once it is not; the names <code>all</code>,
+<code>auto</code> and <code>never</code>, and 0 refused, by the row as by the
+knob.</li>
+<li><strong>The warnings.</strong> Each cap at the edges of its band and
+just past them, in the knob (the build's message, and none at
+<code>D_CFG_PARSEGEN_GLR_WARN</code> 0), in the row and in the option (one
+warning in the sink, and none under <code>QUIET</code> or with the row
+off); and the parse running as asked in every case.</li>
+<li><strong>The builds.</strong> The knob matrix of
+<code>run_foundation_tests.sh</code> gains <code>BINARIZED</code> 0 and the
+slider's default at <code>all</code> and at <code>auto</code>, under which
+every suite passes as at the default: a section about the whole form asks
+for it. <code>PATHS</code> 0, and <code>SETTINGS</code> on and off, come
+with them. On tables with no conflict <code>auto</code> is
+<code>never</code>, so the same steps; at <code>all</code> a long
+production's reduction makes its intermediate nodes, a constant more, and
+the parse stays linear. The caps, the arena's refusal and an empty input
+are each tested binarized, and the sanitizers run as for the present
+parser.</li>
+</ul>
+
+<h2>The plan</h2>
+
+<ol>
+<li>This design, as ruled, and the warnings for the caps the parse had
+before: landed, ahead of the rest.</li>
+<li>The partial-reduction table and intermediate nodes, with the slider,
+the knobs, evaluation, <code>d_parsegen_forest_runs</code> and the new cap's
+warning; the hook's keying; the ABNF reader's reading of a binarized forest;
+a cyclic reading's least derivation; the djin: landed, in the five windows
+below.</li>
+<li><code>PATHS</code>, once desc's reader reads a binarized forest as the
+ABNF reader does.</li>
+<li>Then, measured on desc's grammars and the corpus, a later default, put to
+the owner again as 58 says.</li>
+</ol>
+
+<h2>What landed</h2>
+
+<p>The first window after v0.9.0:</p>
+
+<ul>
+<li><code>glr.c</code>: the binarized walk. A reduction by a binarized
+production crosses its first edge as before, then one edge at a time; each
+crossing gives an intermediate node a family, and notes a partial
+reduction, the stack node and the intermediate node, in a stamped table for
+the position. A partial reduction noted already is not walked again. A
+right-nulled reduction's empty tail is a shared intermediate node, kept once
+the empty derivations settle.</li>
+<li>The slider: <code>D_CFG_PARSEGEN_GLR_BINARIZED</code> and
+<code>D_CFG_PARSEGEN_GLR_BINARIZE_FROM</code> in
+<code>cfg_parsegen.h</code>, with the names
+<code>D_PARSEGEN_BINARIZE_ALL</code>, <code>_AUTO</code> and
+<code>_NEVER</code> there, so a knob may use them;
+<code>binarize_from</code> and <code>max_partials</code> in
+<code>dj_parsegen_parse_options</code>; <code>binarize_from</code> in the
+forest; <code>D_PARSEGEN_FOREST_INTERMEDIATE</code>.</li>
+<li>The cap on partial reductions, <code>D_PARSEGEN_PARSE_DEFAULT_PARTIALS</code>,
+4,000,000, as the stack nodes' is, with its band and warnings. One
+position's partial reductions grow with the input, one for each position
+below, production and dot: 334 for <code>s = s s s s / "x"</code> at 255
+copies; the corpus's most at one position is 722.</li>
+<li><code>forest.c</code>: <code>d_parsegen_forest_runs</code>; a caller's
+semiring weighs an intermediate node's families one.</li>
+<li><code>abnf_reader.c</code>: the ABNF reader reads whole families, so it
+parses with every production whole, whatever is asked, until the third
+window.</li>
+<li>Five sections of the general suite, and the matrix's three builds.</li>
+</ul>
+
+<p>Measured (gcc 13, <code>-O2</code>), in families, copies of
+<code>x</code>:</p>
+
+<table>
+<thead><tr><th>grammar</th><th><em>n</em></th><th>whole</th><th><code>all</code></th><th>growth, whole and at <code>all</code></th></tr></thead>
+<tbody>
+<tr><td><code>s = s s / "x"</code></td><td>64 to 128</td><td>43,745 to 349,633</td><td>the same</td><td>8.0 times, and 8.0</td></tr>
+<tr><td><code>s = s s s / "x"</code></td><td>65 to 129</td><td>98,802 to 1,487,330</td><td>22,946 to 179,010</td><td>15 times, and 7.8</td></tr>
+<tr><td><code>s = s s s s / "x"</code></td><td>64 to 127</td><td>138,203 to 3,814,400</td><td>14,618 to 113,906</td><td>28 times, and 7.8</td></tr>
+</tbody>
+</table>
+
+<p>On the corpus, 364 grammars that build tables, forty inputs each, at
+3, 4, 5 and <code>auto</code>: nothing the top reaches differs from the
+present forest, and nothing is missing anywhere. One failed input of one
+grammar gives four dead nodes a run more each, as the forest's section
+above says. The same under ASan and UBSan. The corpus's slowest grammar
+that builds tables, of 126,558 conflicts, parses its forty inputs in 0.37
+seconds at <code>all</code>, from 2.6 whole, and its forests hold 351,456
+families, from 3,143,979.</p>
+
+<p>The second window:</p>
+
+<ul>
+<li><code>glr.c</code>: a hooked parse binarized. An intermediate node is
+keyed by the values of the symbols it stands for, which it carries; a
+completion offers the hook the production's whole run once for each run of
+values at a position, refused or not, kept in a second stamped table; an
+empty tail is one node for each combination of values; a binarized
+production's empty derivation repeats while it finds values, and the empty
+derivations' rounds end on their own nodes and families, not intermediate
+ones.</li>
+<li>A sixth section, <code>parsegen_general_binarized_hook</code>, and the
+options section's hooked parse binarized.</li>
+</ul>
+
+<p>On the corpus with a value hook that splits nodes, costs and refuses
+reductions, 364 grammars, forty inputs each, at 3, 4, 5 and
+<code>auto</code>: nothing is missing anywhere and nothing the top reaches
+differs, values and costs included, except where the whole parse stops at
+the forest's cap and the binarized one does not, on two grammars. The hook
+is offered no run more often at <code>all</code>; at 4, on one input, a
+whole production's walks repeated more. The corpus's slowest grammar parses
+its forty inputs hooked in 4.3 seconds at <code>all</code>, from 29.9
+whole.</p>
+
+<p>The third window:</p>
+
+<ul>
+<li><code>abnf_reader.c</code>: the ABNF reader reads a binarized forest as
+it is, and parses at the setting its options or the build ask for. An
+intermediate node is walked as part of the node above it, and is never a
+match. A node is derived more than one way where it has two families, or
+an intermediate node along its one family's run has, so the reading finds
+where an ambiguous input's readings part at the same node in either form.
+A node's families are sealed rising child by child, by each child's end,
+and k-best's ties go by that order, so without a hook the best derivation
+is the same in either form.</li>
+<li>A seventh section, <code>parsegen_general_binarized_reader</code>: a URI
+spec and five others read at <code>all</code>, at 4 and at
+<code>auto</code> as whole.</li>
+</ul>
+
+<p>On the corpus, 364 grammars, a hundred inputs each (a third random
+bytes, two thirds sentences generated from the tables, up to 32 bytes),
+read with and without <code>D_PARSEGEN_ABNF_BEST</code> at 3, 4 and
+<code>auto</code> against every production whole: every reading of a
+forest that is not cyclic is the same, matches and all, except where the
+whole parse stops at a cap and the binarized one does not, on 13 grammars.
+Where the forest is cyclic, on 275 grammars, the status, span, line and
+column are the same, and the tree differed on 5,140 inputs: in a cyclic
+forest the reader took each node's first family made before it, and the
+two forms make their nodes in different orders. The fourth window makes
+that choice a property of the derivations (decision 65, A).</p>
+
+<p>The fourth window:</p>
+
+<ul>
+<li><code>abnf_reader.c</code>: a cyclic forest's tree is its least
+derivation: the cheapest, then the one of fewest nodes, then as k-best
+orders them. A search finds each node's, making the least node not yet
+final final first, as Knuth's generalization of Dijkstra's algorithm does.
+Cost and size add over a tree, and an intermediate node is no node of it,
+so a family's least run is its children's least in either form, and the
+tree is the same at every setting. A cycle adds a node, so the least
+derivation is never on one.</li>
+<li>A section, <code>parsegen_general_abnf_cyclic</code>, holds the tree of
+<code>s = s s s / "x" / ""</code> over five <code>x</code>, whole and at
+<code>all</code>; the reader's section compares cyclic trees too.</li>
+</ul>
+
+<p>On the corpus as above: every reading is the same at every setting,
+the cyclic ones' trees included, except where the whole parse stops at a
+cap and the binarized one does not, on 13 grammars. Whole, a cyclic
+forest's reading takes 11 to 16 percent longer on the corpus's most cyclic
+grammars, the search being one more pass over the forest, as k-best's is
+over an acyclic one; while the tree is read it draws about the forest's
+own size again from the reading's arena.</p>
+
+<p>The fifth window, the djin:</p>
+
+<ul>
+<li><code>settings.h</code> and <code>settings.c</code>: the djin
+<code>parsegen</code>, made from the table
+<code>D_PARSEGEN_SETTINGS</code> (option_env.h's
+<code>D_OPTION_ENV_DJIN_DECLARE</code>), static and ready before the
+program runs: <code>glr_binarize_from</code> with the names
+<code>all</code>, <code>auto</code> and <code>never</code>, the four caps,
+each 1 to 4,294,967,295, and <code>glr_warnings</code>, each defaulting to
+its knob. <code>d_parsegen_register</code> adds it to a registry and
+installs its reader; <code>d_parsegen_unregister</code> takes both away.
+<code>D_CFG_PARSEGEN_SETTINGS</code>, default 1, compiles it.</li>
+<li><code>glr.c</code>: an option of 0 reads the settings in force as the
+parse starts (<code>d_parsegen_parse_settings</code>): the reader's rows,
+through their caches, or the knobs. A row moved from its knob and far from
+its stock value is warned of as an option is, unless
+<code>glr_warnings</code> is off or the parse is quiet; a row asking a
+build without the walk to binarize is served whole, with the warning an
+option gets.</li>
+<li>A suite of its own, <code>parsegen_settings</code>, in a test leaf of
+its own: the rows verify and read their knobs; a file, the environment and
+the command line bind them, by standing; the slider's names and the ranges'
+ends; a parse reading the rows, and an option holding over them; the
+warnings; and the knobs back once the djin is taken off. Under
+<code>D_CFG_PARSEGEN_SETTINGS</code> 0 each test is skipped, and says
+why.</li>
+</ul>
+
+<h2>As ruled</h2>
+
+<ol>
+<li><strong>58, the slider's default</strong> (12-22, 13:31, A):
+<code>never</code>, the forest there is now, at every layer, until desc and
+the ABNF reader read through <code>d_parsegen_forest_runs</code> or the
+binary view. A program that wants the cubic parse asks for it by a knob, a
+row or an option. <code>auto</code> would be the faster default, but it
+would hand intermediate nodes to readers that expect whole runs, on any
+grammar with conflicts; once they read the new call, <code>auto</code> is
+to be put to the owner again, with measurements.</li>
+<li><strong>59, intermediate nodes</strong> (12-22, 13:25, A): public,
+flagged.</li>
+<li><strong>60, a reduce hook</strong> (12-22, 13:25, A): served, at the
+present cost at worst.</li>
+<li><strong>64, a binarized forest's dead nodes</strong> (12-26, 09:25, A):
+kept as they are; no flag parses a failed input again whole.</li>
+<li><strong>65, a cyclic reading's tree</strong> (12-27, 17:12, A): the
+least derivation, at every setting, whole included: the cheapest, then the
+one of fewest nodes, then as k-best orders them.</li>
+</ol>
+
+<h2>Sources</h2>
+
+<ul>
+<li>Elizabeth Scott, Adrian Johnstone and Giorgios Economopoulos,
+"BRNGLR: a cubic Tomita-style GLR parsing algorithm", Acta Informatica
+44(6):427-461, 2007, doi:10.1007/s00236-007-0054-z.</li>
+<li>Elizabeth Scott and Adrian Johnstone, "Right nulled GLR parsers", ACM
+Transactions on Programming Languages and Systems 28(4):577-618, 2006: the
+RNGLR algorithm this parser is.</li>
+</ul>
+</body>
+</html>

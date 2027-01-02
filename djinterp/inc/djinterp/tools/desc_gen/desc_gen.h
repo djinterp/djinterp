@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/desc_gen/desc_gen.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DESC_GEN_H
@@ -247,7 +247,8 @@ struct dj_desc_gen_rule
 {
     const char*               category;
     long                      form;
-    int                       reverse;
+    int                       reverse;  // D_DESC_RULES_TO_*: 0 a form's, 1 a
+                                        // lemma's, 2 an other spelling's
     size_t                    line;
     size_t                    source;
     struct dj_desc_gen_array* tests;
@@ -329,6 +330,10 @@ struct dj_desc_gen_lang
     struct dj_desc_gen_array  elisions;   // pairs: "l'", "le"
     struct dj_desc_gen_array  enclitics;  // "ne", "que"
     struct dj_desc_gen_array  vowels;     // "é", "h": letters it elides before
+    struct dj_desc_gen_array  links;      // "-t-", "il", "elle", "on"
+    struct dj_desc_gen_array  before;     // "ne", "n'": before a turned verb
+    struct dj_desc_gen_array  turned;     // threes: "puis", "peux", "je"
+    const char*               never;      // "pres.ind.1.sg", or NULL
     const char*               space_before;
     const char*               space;
     const char*               hooks[D_DESC_GEN_HOOKS];
@@ -1445,6 +1450,50 @@ d_desc_gen_lines(
 const char* const*
 d_desc_gen_categories(
     void
+);
+
+// desc_gen_concepts.c: concepts (DS136 B)
+
+/**
+ * @brief Reads a concepts file (res/desc/core.concepts, a module's
+ *        res/desc/<domain>.concepts): each line nothing, a comment, or
+ *        concept NAME, NAME a word or up to six words quoted as a lexicon's
+ *        lemma is; a name once.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _path   the file.
+ * @param[out]    _names  the names (dj_desc_gen_line: each its line's
+ *                        number and the name), put at its end.
+ * @return 0, or -1 for a line of another shape, a name twice, a file not
+ *         read or no memory, said.
+ */
+int
+d_desc_gen_read_concepts(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _names
+);
+
+/**
+ * @brief Whether each word of each language other than English names a
+ *        concept by its sense (DS136 B): its sense=, else its lemma, where
+ *        it gives sense= or is of a category a meaning takes a word's sense
+ *        from; a concept being an English entry's sense, in a lexicon of the
+ *        core or of its file's name, or a line of res/desc/core.concepts or
+ *        of res/desc/<domain>.concepts of its file's name.
+ *
+ * @param[in,out] _gen   the run.
+ * @param[in]     _res   the tree's folder.
+ * @param[in]     _data  the tree's languages.
+ * @return 0, or -1 for a word that names none, a concepts file refused, a
+ *         module's concept core.concepts lists too, or a file not read,
+ *         said.
+ */
+int
+d_desc_gen_check_concepts(
+    struct dj_desc_gen*            _gen,
+    const char*                    _res,
+    const struct dj_desc_gen_data* _data
 );
 
 // desc_gen_main.c: loading a tree

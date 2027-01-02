@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/math/cpp/geometry/t_solid_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // tested
 #include "../../../../../../inc/djinterp/modules/math/cpp/geometry/solid.hpp"
@@ -131,6 +131,47 @@ namespace
                         (!cube.contains(p3(1.5, 0.5, 0.5)))   &&
                         (!cube.contains(p3(-0.5, 0.5, 0.5))),
                         "containment inside and out");
+
+        // the plain formula counts a ray at an edge twice, or not at all
+#if (D_CFG_MATH_GEOMETRY == D_CFG_MATH_GEOMETRY_EXACT)
+        // a grid's points, whose rays meet the faces' diagonals, the edges and
+        // the corners: inside where all three parts are
+        for (int i = 0; i < 1331; ++i)
+        {
+            const int x = (i % 11) - 2;
+            const int y = ((i / 11) % 11) - 2;
+            const int z = (i / 121) - 2;
+            const p3  p(static_cast<T>(x) / 6, static_cast<T>(y) / 6,
+                        static_cast<T>(z) / 6);
+
+            // on a face the count is the half-open rule's
+            if ( ((x % 6) != 0)  &&
+                 ((y % 6) != 0)  &&
+                 ((z % 6) != 0) )
+            {
+                D_TESTS_EXPECT(cube.contains(p) ==
+                                   ( (x > 0) && (x < 6) && (y > 0) &&
+                                     (y < 6) && (z > 0) && (z < 6) ),
+                               "a cube holds the points inside it");
+            }
+        }
+
+        // and a small one
+        typename dm::triangle_mesh<car, 8, 12>::vertex_array small_v;
+
+        for (std::size_t k = 0; k < 8; ++k)
+        {
+            small_v[k] = cube.m_vertices[k].scaled(static_cast<T>(1e-7));
+        }
+
+        const dm::triangle_mesh<car, 8, 12> small_cube(small_v, cube.m_faces);
+
+        D_TESTS_EXPECT( (small_cube.contains(small_v[6].scaled(
+                             static_cast<T>(0.5))))  &&
+                        (!small_cube.contains(small_v[6].scaled(
+                             static_cast<T>(1.5)))),
+                        "a small cube holds its center");
+#endif
 
         return;
     }

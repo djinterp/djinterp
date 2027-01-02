@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_identity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "node_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Node container identity
-// ===========================================================================
+
+//==============================================================================
+// 5.  Node container identity
+//==============================================================================
 //   The structural minimum - a node_type alias AND some entry reference - and
 // the four shape predicates layered on it.  The shapes are NOT a partition:
 // they are independent conjunctions over the same base, so a type may answer
@@ -38,7 +41,8 @@ tests_is_node_container
   - the trait equals its definition, term by term
   - non-containers do not qualify, and void does not hard-error
 */
-bool tests_is_node_container()
+bool
+tests_is_node_container()
 {
     bool ok = true;
 
@@ -60,10 +64,10 @@ bool tests_is_node_container()
     D_NC_CHECK(is_node_container<DNctEntryPointOnlyNoNode>::value == false);
 
     // ... and the two isolators fail on opposite sides
-    D_NC_CHECK(   ( has_node_type<DNctNodeOnly>::value       == true )
-               && ( has_any_entry_point<DNctNodeOnly>::value == false ));
-    D_NC_CHECK(   ( has_node_type<DNctRootOnly>::value       == false )
-               && ( has_any_entry_point<DNctRootOnly>::value == true ));
+    D_NC_CHECK( ( has_node_type<DNctNodeOnly>::value       == true ) &&
+                ( has_any_entry_point<DNctNodeOnly>::value == false ) );
+    D_NC_CHECK( ( has_node_type<DNctRootOnly>::value       == false ) &&
+                ( has_any_entry_point<DNctRootOnly>::value == true ) );
 
     // the five non-entry members cannot complete the pair
     D_NC_CHECK(is_node_container<nct_has_root_no_root>::value         == false);
@@ -86,14 +90,14 @@ bool tests_is_node_container()
 
     // term-by-term agreement with the definition
     D_NC_CHECK(is_node_container<DNctTree>::value
-                   == (    has_node_type<DNctTree>::value
-                        && has_any_entry_point<DNctTree>::value ));
+                   == ( has_node_type<DNctTree>::value &&
+                        has_any_entry_point<DNctTree>::value ));
     D_NC_CHECK(is_node_container<DNctNodeOnly>::value
-                   == (    has_node_type<DNctNodeOnly>::value
-                        && has_any_entry_point<DNctNodeOnly>::value ));
+                   == ( has_node_type<DNctNodeOnly>::value &&
+                        has_any_entry_point<DNctNodeOnly>::value ));
     D_NC_CHECK(is_node_container<DNctRootOnly>::value
-                   == (    has_node_type<DNctRootOnly>::value
-                        && has_any_entry_point<DNctRootOnly>::value ));
+                   == ( has_node_type<DNctRootOnly>::value &&
+                        has_any_entry_point<DNctRootOnly>::value ));
 
     return ok;
 }
@@ -110,7 +114,8 @@ tests_is_tree_shaped_container
   - has_root() does not substitute for root()
   - the predicate equals its definition
 */
-bool tests_is_tree_shaped_container()
+bool
+tests_is_tree_shaped_container()
 {
     bool ok = true;
 
@@ -128,9 +133,9 @@ bool tests_is_tree_shaped_container()
     D_NC_CHECK(is_tree_shaped_container<DNctGeneric>::value == false);
 
     // the base requirement is real
-    D_NC_CHECK(   ( has_root_method<DNctRootOnly>::value       == true )
-               && ( is_tree_shaped_container<DNctRootOnly>::value
-                        == false ));
+    D_NC_CHECK( ( has_root_method<DNctRootOnly>::value       == true ) &&
+                ( is_tree_shaped_container<DNctRootOnly>::value
+                      == false ) );
 
     // the interrogative does not substitute
     D_NC_CHECK(is_tree_shaped_container<nct_has_root_no_root>::value
@@ -143,11 +148,11 @@ bool tests_is_tree_shaped_container()
 
     // agreement with the definition
     D_NC_CHECK(is_tree_shaped_container<DNctTree>::value
-                   == (    is_node_container<DNctTree>::value
-                        && has_root_method<DNctTree>::value ));
+                   == ( is_node_container<DNctTree>::value &&
+                        has_root_method<DNctTree>::value ));
     D_NC_CHECK(is_tree_shaped_container<DNctRootOnly>::value
-                   == (    is_node_container<DNctRootOnly>::value
-                        && has_root_method<DNctRootOnly>::value ));
+                   == ( is_node_container<DNctRootOnly>::value &&
+                        has_root_method<DNctRootOnly>::value ));
 
     return ok;
 }
@@ -163,7 +168,8 @@ tests_is_list_shaped_container
   - head() without node_type does not qualify
   - the predicate equals its definition
 */
-bool tests_is_list_shaped_container()
+bool
+tests_is_list_shaped_container()
 {
     bool ok = true;
 
@@ -185,9 +191,9 @@ bool tests_is_list_shaped_container()
     D_NC_CHECK(is_list_shaped_container<DNctTailNoHead>::value == false);
 
     // the base requirement is real
-    D_NC_CHECK(   ( has_head_method<DNctHeadOnlyNoNode>::value == true )
-               && ( is_list_shaped_container<DNctHeadOnlyNoNode>::value
-                        == false ));
+    D_NC_CHECK( ( has_head_method<DNctHeadOnlyNoNode>::value == true ) &&
+                ( is_list_shaped_container<DNctHeadOnlyNoNode>::value
+                      == false ) );
 
     // non-containers
     D_NC_CHECK(is_list_shaped_container<DNctBare>::value == false);
@@ -196,11 +202,11 @@ bool tests_is_list_shaped_container()
 
     // agreement with the definition
     D_NC_CHECK(is_list_shaped_container<DNctSlist>::value
-                   == (    is_node_container<DNctSlist>::value
-                        && has_head_method<DNctSlist>::value ));
+                   == ( is_node_container<DNctSlist>::value &&
+                        has_head_method<DNctSlist>::value ));
     D_NC_CHECK(is_list_shaped_container<DNctTailNoHead>::value
-                   == (    is_node_container<DNctTailNoHead>::value
-                        && has_head_method<DNctTailNoHead>::value ));
+                   == ( is_node_container<DNctTailNoHead>::value &&
+                        has_head_method<DNctTailNoHead>::value ));
 
     return ok;
 }
@@ -217,7 +223,8 @@ tests_is_doubly_linked_container
   - it implies list-shaped, and never the reverse
   - the predicate equals its definition
 */
-bool tests_is_doubly_linked_container()
+bool
+tests_is_doubly_linked_container()
 {
     bool ok = true;
 
@@ -239,14 +246,14 @@ bool tests_is_doubly_linked_container()
     // has no head.  It satisfies identity and has_tail, so a trait layered on
     // is_node_container would call it doubly linked; the real one is layered
     // on is_list_shaped_container, which fails first
-    D_NC_CHECK(   ( is_node_container<DNctRootedTailNoHead>::value
-                        == true )
-               && ( has_tail_method<DNctRootedTailNoHead>::value
-                        == true )
-               && ( is_list_shaped_container<DNctRootedTailNoHead>::value
-                        == false )
-               && ( is_doubly_linked_container<DNctRootedTailNoHead>::value
-                        == false ));
+    D_NC_CHECK( ( is_node_container<DNctRootedTailNoHead>::value
+                      == true )   &&
+                ( has_tail_method<DNctRootedTailNoHead>::value
+                      == true )   &&
+                ( is_list_shaped_container<DNctRootedTailNoHead>::value
+                      == false )  &&
+                ( is_doubly_linked_container<DNctRootedTailNoHead>::value
+                      == false ) );
 
     // other shapes
     D_NC_CHECK(is_doubly_linked_container<DNctTree>::value  == false);
@@ -255,18 +262,18 @@ bool tests_is_doubly_linked_container()
     D_NC_CHECK(is_doubly_linked_container<int>::value       == false);
 
     // it implies list-shaped, never the reverse
-    D_NC_CHECK(   ( is_doubly_linked_container<DNctList>::value == true )
-               && ( is_list_shaped_container<DNctList>::value   == true ));
-    D_NC_CHECK(   ( is_list_shaped_container<DNctSlist>::value    == true )
-               && ( is_doubly_linked_container<DNctSlist>::value  == false ));
+    D_NC_CHECK( ( is_doubly_linked_container<DNctList>::value == true ) &&
+                ( is_list_shaped_container<DNctList>::value   == true ) );
+    D_NC_CHECK( ( is_list_shaped_container<DNctSlist>::value    == true ) &&
+                ( is_doubly_linked_container<DNctSlist>::value  == false ) );
 
     // agreement with the definition
     D_NC_CHECK(is_doubly_linked_container<DNctList>::value
-                   == (    is_list_shaped_container<DNctList>::value
-                        && has_tail_method<DNctList>::value ));
+                   == ( is_list_shaped_container<DNctList>::value &&
+                        has_tail_method<DNctList>::value ));
     D_NC_CHECK(is_doubly_linked_container<DNctTailNoHead>::value
-                   == (    is_list_shaped_container<DNctTailNoHead>::value
-                        && has_tail_method<DNctTailNoHead>::value ));
+                   == ( is_list_shaped_container<DNctTailNoHead>::value &&
+                        has_tail_method<DNctTailNoHead>::value ));
 
     return ok;
 }
@@ -282,7 +289,8 @@ tests_is_graph_shaped_container
   - entries() without node_type does not qualify
   - the predicate equals its definition
 */
-bool tests_is_graph_shaped_container()
+bool
+tests_is_graph_shaped_container()
 {
     bool ok = true;
 
@@ -303,10 +311,10 @@ bool tests_is_graph_shaped_container()
                    == false);
 
     // the base requirement is real
-    D_NC_CHECK(   ( has_entries_method<DNctEntriesOnlyNoNode>::value
-                        == true )
-               && ( is_graph_shaped_container<
-                        DNctEntriesOnlyNoNode>::value == false ));
+    D_NC_CHECK( ( has_entries_method<DNctEntriesOnlyNoNode>::value
+                      == true ) &&
+                ( is_graph_shaped_container<
+                        DNctEntriesOnlyNoNode>::value == false ) );
 
     // non-containers
     D_NC_CHECK(is_graph_shaped_container<DNctBare>::value == false);
@@ -315,12 +323,12 @@ bool tests_is_graph_shaped_container()
 
     // agreement with the definition
     D_NC_CHECK(is_graph_shaped_container<DNctGraph>::value
-                   == (    is_node_container<DNctGraph>::value
-                        && has_entries_method<DNctGraph>::value ));
+                   == ( is_node_container<DNctGraph>::value &&
+                        has_entries_method<DNctGraph>::value ));
     D_NC_CHECK(is_graph_shaped_container<DNctEntriesOnlyNoNode>::value
-                   == (    is_node_container<
-                               DNctEntriesOnlyNoNode>::value
-                        && has_entries_method<
+                   == ( is_node_container<
+                               DNctEntriesOnlyNoNode>::value &&
+                        has_entries_method<
                                DNctEntriesOnlyNoNode>::value ));
 
     return ok;
@@ -337,68 +345,69 @@ tests_identity_composition_shape
   - no shape predicate holds for a type that fails the base, however many
     markers it carries
 */
-bool tests_identity_composition_shape()
+bool
+tests_identity_composition_shape()
 {
     bool ok = true;
 
     // tree = base AND root
     D_NC_CHECK(is_tree_shaped_container<DNctAllShapes>::value
-                   == (    is_node_container<DNctAllShapes>::value
-                        && has_root_method<DNctAllShapes>::value ));
+                   == ( is_node_container<DNctAllShapes>::value &&
+                        has_root_method<DNctAllShapes>::value ));
     D_NC_CHECK(is_tree_shaped_container<DNctGraph>::value
-                   == (    is_node_container<DNctGraph>::value
-                        && has_root_method<DNctGraph>::value ));
+                   == ( is_node_container<DNctGraph>::value &&
+                        has_root_method<DNctGraph>::value ));
 
     // list = base AND head
     D_NC_CHECK(is_list_shaped_container<DNctAllShapes>::value
-                   == (    is_node_container<DNctAllShapes>::value
-                        && has_head_method<DNctAllShapes>::value ));
+                   == ( is_node_container<DNctAllShapes>::value &&
+                        has_head_method<DNctAllShapes>::value ));
     D_NC_CHECK(is_list_shaped_container<DNctTree>::value
-                   == (    is_node_container<DNctTree>::value
-                        && has_head_method<DNctTree>::value ));
+                   == ( is_node_container<DNctTree>::value &&
+                        has_head_method<DNctTree>::value ));
 
     // doubly linked = list AND tail
     D_NC_CHECK(is_doubly_linked_container<DNctAllShapes>::value
-                   == (    is_list_shaped_container<DNctAllShapes>::value
-                        && has_tail_method<DNctAllShapes>::value ));
+                   == ( is_list_shaped_container<DNctAllShapes>::value &&
+                        has_tail_method<DNctAllShapes>::value ));
     D_NC_CHECK(is_doubly_linked_container<DNctSlist>::value
-                   == (    is_list_shaped_container<DNctSlist>::value
-                        && has_tail_method<DNctSlist>::value ));
+                   == ( is_list_shaped_container<DNctSlist>::value &&
+                        has_tail_method<DNctSlist>::value ));
     D_NC_CHECK(is_doubly_linked_container<DNctRootedTailNoHead>::value
-                   == (    is_list_shaped_container<
-                               DNctRootedTailNoHead>::value
-                        && has_tail_method<
+                   == ( is_list_shaped_container<
+                               DNctRootedTailNoHead>::value &&
+                        has_tail_method<
                                DNctRootedTailNoHead>::value ));
 
     // graph = base AND entries
     D_NC_CHECK(is_graph_shaped_container<DNctAllShapes>::value
-                   == (    is_node_container<DNctAllShapes>::value
-                        && has_entries_method<DNctAllShapes>::value ));
+                   == ( is_node_container<DNctAllShapes>::value &&
+                        has_entries_method<DNctAllShapes>::value ));
     D_NC_CHECK(is_graph_shaped_container<DNctList>::value
-                   == (    is_node_container<DNctList>::value
-                        && has_entries_method<DNctList>::value ));
+                   == ( is_node_container<DNctList>::value &&
+                        has_entries_method<DNctList>::value ));
 
     // every shape implies the base
-    D_NC_CHECK(!is_tree_shaped_container<DNctTree>::value
-                   || is_node_container<DNctTree>::value);
-    D_NC_CHECK(!is_list_shaped_container<DNctList>::value
-                   || is_node_container<DNctList>::value);
-    D_NC_CHECK(!is_graph_shaped_container<DNctGraph>::value
-                   || is_node_container<DNctGraph>::value);
-    D_NC_CHECK(!is_doubly_linked_container<DNctList>::value
-                   || is_node_container<DNctList>::value);
+    D_NC_CHECK( (!is_tree_shaped_container<DNctTree>::value) ||
+                (is_node_container<DNctTree>::value) );
+    D_NC_CHECK( (!is_list_shaped_container<DNctList>::value) ||
+                (is_node_container<DNctList>::value) );
+    D_NC_CHECK( (!is_graph_shaped_container<DNctGraph>::value) ||
+                (is_node_container<DNctGraph>::value) );
+    D_NC_CHECK( (!is_doubly_linked_container<DNctList>::value) ||
+                (is_node_container<DNctList>::value) );
 
     // and a type that fails the base has no shape at all, however many
     // markers it carries
-    D_NC_CHECK(   ( has_root_method<DNctRootOnly>::value    == true )
-               && ( nc_shape_predicate_count<DNctRootOnly>() == 0 ));
-    D_NC_CHECK(   ( has_head_method<DNctHeadOnlyNoNode>::value == true )
-               && ( nc_shape_predicate_count<DNctHeadOnlyNoNode>()
-                        == 0 ));
-    D_NC_CHECK(   ( has_entries_method<DNctEntriesOnlyNoNode>::value
-                        == true )
-               && ( nc_shape_predicate_count<DNctEntriesOnlyNoNode>()
-                        == 0 ));
+    D_NC_CHECK( ( has_root_method<DNctRootOnly>::value    == true ) &&
+                ( nc_shape_predicate_count<DNctRootOnly>() == 0 ) );
+    D_NC_CHECK( ( has_head_method<DNctHeadOnlyNoNode>::value == true ) &&
+                ( nc_shape_predicate_count<DNctHeadOnlyNoNode>()
+                      == 0 ) );
+    D_NC_CHECK( ( has_entries_method<DNctEntriesOnlyNoNode>::value
+                      == true ) &&
+                ( nc_shape_predicate_count<DNctEntriesOnlyNoNode>()
+                      == 0 ) );
 
     return ok;
 }
@@ -416,7 +425,8 @@ tests_identity_overlap
   - the maximal fixture lights all four
   - a type that fails the base lights none
 */
-bool tests_identity_overlap()
+bool
+tests_identity_overlap()
 {
     bool ok = true;
 
@@ -428,27 +438,27 @@ bool tests_identity_overlap()
 
     // a doubly linked list is list-shaped AND doubly linked
     D_NC_CHECK(nc_shape_predicate_count<DNctList>() == 2);
-    D_NC_CHECK(   ( is_list_shaped_container<DNctList>::value   == true )
-               && ( is_doubly_linked_container<DNctList>::value == true ));
+    D_NC_CHECK( ( is_list_shaped_container<DNctList>::value   == true ) &&
+                ( is_doubly_linked_container<DNctList>::value == true ) );
 
     // the overlapping fixtures
     D_NC_CHECK(nc_shape_predicate_count<DNctTreeAndList>() == 2);
-    D_NC_CHECK(   ( is_tree_shaped_container<DNctTreeAndList>::value
-                        == true )
-               && ( is_list_shaped_container<DNctTreeAndList>::value
-                        == true ));
+    D_NC_CHECK( ( is_tree_shaped_container<DNctTreeAndList>::value
+                      == true ) &&
+                ( is_list_shaped_container<DNctTreeAndList>::value
+                      == true ) );
 
     D_NC_CHECK(nc_shape_predicate_count<DNctListAndGraph>() == 2);
-    D_NC_CHECK(   ( is_list_shaped_container<DNctListAndGraph>::value
-                        == true )
-               && ( is_graph_shaped_container<DNctListAndGraph>::value
-                        == true ));
+    D_NC_CHECK( ( is_list_shaped_container<DNctListAndGraph>::value
+                      == true ) &&
+                ( is_graph_shaped_container<DNctListAndGraph>::value
+                      == true ) );
 
     D_NC_CHECK(nc_shape_predicate_count<DNctTreeAndGraph>() == 2);
-    D_NC_CHECK(   ( is_tree_shaped_container<DNctTreeAndGraph>::value
-                        == true )
-               && ( is_graph_shaped_container<DNctTreeAndGraph>::value
-                        == true ));
+    D_NC_CHECK( ( is_tree_shaped_container<DNctTreeAndGraph>::value
+                      == true ) &&
+                ( is_graph_shaped_container<DNctTreeAndGraph>::value
+                      == true ) );
 
     // the maximal fixture
     D_NC_CHECK(nc_shape_predicate_count<DNctAllShapes>() == 4);
@@ -465,15 +475,15 @@ bool tests_identity_overlap()
 tests_node_container_cv_ref_divergence
   Verifies - and pins - the fact that this header does NOT answer cv- and
   reference-qualified types uniformly, because its sections phrase their
-  questions differently.  Sections I, III and IV write clean_t<_Type> and strip
-  everything; section II writes `const _Type&` and strips nothing.  The
-  composites inherit section II's phrasing, so the divergence surfaces at
+  questions differently.  Sections 1, 3 and 4 write clean_t<_Type> and strip
+  everything; section 2 writes `const _Type&` and strips nothing.  The
+  composites inherit section 2's phrasing, so the divergence surfaces at
   is_node_container and everything above it.
 
   Two consequences are recorded here, both surprising:
 
     1. A VOLATILE container is not a node container.  The accessors are not
-       declared const volatile, so the section II probes go dark and identity
+       declared const volatile, so the section 2 probes go dark and identity
        collapses, even though the node_type alias is still perfectly findable.
 
     2. A REFERENCE is more permissive than the bare type.  `const _Type&` with
@@ -484,13 +494,14 @@ tests_node_container_cv_ref_divergence
 
   Tests the following:
   - both consequences, on dedicated fixtures
-  - the contrast with sections I, III and IV on the same carriers, so the
-    divergence is localised to section II rather than blamed on the header
+  - the contrast with sections 1, 3 and 4 on the same carriers, so the
+    divergence is localised to section 2 rather than blamed on the header
     as a whole
   - the well-behaved case: for a container whose accessors ARE const-qualified,
     the five non-volatile spellings do agree
 */
-bool tests_node_container_cv_ref_divergence()
+bool
+tests_node_container_cv_ref_divergence()
 {
     bool ok = true;
 
@@ -528,26 +539,39 @@ bool tests_node_container_cv_ref_divergence()
                    == has_node_type<DNctNonconstRoot&>::value);
 
     // --- the well-behaved case, for contrast ---
-    D_NC_CONST_PROBE_AGREE(is_node_container,        DNctTree,  true);
-    D_NC_CONST_PROBE_AGREE(is_tree_shaped_container, DNctTree,  true);
-    D_NC_CONST_PROBE_AGREE(is_list_shaped_container, DNctList,  true);
-    D_NC_CONST_PROBE_AGREE(is_doubly_linked_container, DNctList, true);
-    D_NC_CONST_PROBE_AGREE(is_graph_shaped_container, DNctGraph, true);
-    D_NC_CONST_PROBE_AGREE(is_node_container,        DNctBare,  false);
+    D_NC_CONST_PROBE_AGREE(is_node_container,
+                           DNctTree,
+                           true);
+    D_NC_CONST_PROBE_AGREE(is_tree_shaped_container,
+                           DNctTree,
+                           true);
+    D_NC_CONST_PROBE_AGREE(is_list_shaped_container,
+                           DNctList,
+                           true);
+    D_NC_CONST_PROBE_AGREE(is_doubly_linked_container,
+                           DNctList,
+                           true);
+    D_NC_CONST_PROBE_AGREE(is_graph_shaped_container,
+                           DNctGraph,
+                           true);
+    D_NC_CONST_PROBE_AGREE(is_node_container,
+                           DNctBare,
+                           false);
 
     return ok;
 }
 
 /*
 tests_identity_companions
-  Verifies the `_v` companions of the section V traits.
+  Verifies the `_v` companions of the section 5 traits.
   Tests the following:
   - each of the five companions agrees with its trait's ::value, on a positive
     and a negative carrier
   - the companions are usable in a constant expression
   - gated on variable-template support
 */
-bool tests_identity_companions()
+bool
+tests_identity_companions()
 {
     bool ok = true;
 

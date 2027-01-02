@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgba_u8_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_rgba_u8_tests.hpp"  // corresponding header
 
@@ -43,7 +43,8 @@ tests_color_rgba_u8_type()
                                                     3u,
                                                     255u));
 
-    static_assert(opaque, "a color is opaque unless it is said not to be");
+    D_STATIC_ASSERT(opaque,
+                    "a color is opaque unless it is said not to be");
     D_TEST_EXPECT(sizeof(DRgbaU8) == sizeof(dj_color_rgba_u8));
     D_TEST_EXPECT(std::is_trivially_copyable<DRgbaU8>::value);
     D_TEST_EXPECT( (pod.r == 0x4Fu)  &&

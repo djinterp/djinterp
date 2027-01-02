@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_cie_lab_tests_clamping.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_cie_lab_tests.hpp"  // corresponding header
 // std
@@ -139,8 +139,7 @@ tests_color_cie_xyz_clamp_is_idempotent()
                 channel_t(-1)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const DCieXyz once  = probes[i].clamp();
         const DCieXyz twice = once.clamp();
@@ -180,8 +179,7 @@ tests_color_cie_xyz_clamp_result_is_valid()
         DCieXyz(),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         D_CE_CHECK(probes[i].clamp().is_valid());
     }
@@ -211,12 +209,12 @@ tests_color_cie_xyz_clamp_is_constexpr()
                             channel_t(2));
     D_CONSTEXPR DCieXyz c = raw.clamp();
 
-    static_assert(c.x == channel_t(0),
-                  "lift arm must be constexpr");
-    static_assert(c.y == channel_t(0.5),
-                  "pass-through must be constexpr");
-    static_assert(c.z == channel_t(2),
-                  "no upper bound, at compile time too");
+    D_STATIC_ASSERT(c.x == channel_t(0),
+                    "lift arm must be constexpr");
+    D_STATIC_ASSERT(c.y == channel_t(0.5),
+                    "pass-through must be constexpr");
+    D_STATIC_ASSERT(c.z == channel_t(2),
+                    "no upper bound, at compile time too");
 
     D_CE_CHECK(c.x == channel_t(0));
     D_CE_CHECK(c.y == channel_t(0.5));
@@ -252,8 +250,7 @@ tests_color_cie_xyz_clamp_agrees_with_kernel()
                 channel_t(1)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const dj_color_xyz pod       = probes[i];
         const dj_color_xyz from_kern = d_color_xyz_clamp(pod);
@@ -412,8 +409,7 @@ tests_color_cie_lab_clamp_is_idempotent()
         DCieLab(),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const DCieLab once  = probes[i].clamp();
         const DCieLab twice = once.clamp();
@@ -450,8 +446,7 @@ tests_color_cie_lab_clamp_result_is_valid()
         DCieLab(),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         D_CE_CHECK(probes[i].clamp().is_valid());
     }
@@ -514,12 +509,12 @@ tests_color_cie_lab_clamp_is_constexpr()
                             channel_t(-1000));
     D_CONSTEXPR DCieLab c = raw.clamp();
 
-    static_assert(c.l == channel_t(100),
-                  "L* high arm must be constexpr");
-    static_assert(c.a == channel_t(127),
-                  "a* high arm must be constexpr");
-    static_assert(c.b == channel_t(-128),
-                  "b* low arm must be constexpr");
+    D_STATIC_ASSERT(c.l == channel_t(100),
+                    "L* high arm must be constexpr");
+    D_STATIC_ASSERT(c.a == channel_t(127),
+                    "a* high arm must be constexpr");
+    D_STATIC_ASSERT(c.b == channel_t(-128),
+                    "b* low arm must be constexpr");
 
     D_CE_CHECK(c.l == channel_t(100));
     D_CE_CHECK(c.a == channel_t(127));
@@ -558,8 +553,7 @@ tests_color_cie_lab_clamp_agrees_with_kernel()
                 channel_t(0)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const dj_color_lab pod       = probes[i];
         const dj_color_lab from_kern = d_color_lab_clamp(pod);

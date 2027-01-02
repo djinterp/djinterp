@@ -6,17 +6,17 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests_lineup.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./text_lineup_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./text_lineup_tests.h"                                      // corresponding header
-#include "../../../../inc/djinterp/modules/test/c/test_suite.h"       // DTest's C face
-#include "../../../../inc/djinterp/c/string_fn.h"                     // d_strcontains
-#include "../../../../inc/djinterp/c/text/text_lineup.h"              // dj_text_lineup_template
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/string_fn.h"       // d_strcontains
+#include "../../../../inc/djinterp/c/text/text_lineup.h"  // dj_text_lineup_template
 #include "../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
-#include "../../../../inc/djinterp/c/memory/dmemory.h"                // d_memset
+#include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
 
 
 /******************************************************************************
@@ -78,16 +78,15 @@ d_tests_text_lineup_null_inputs(
     // test 1: NULL template pointer
     bool test_null_template = false;
 
-    bool result = false;
     if (buf)
     {
-        result             = d_text_lineup(NULL,
-                                           buf,
-                                           0,
-                                           NULL,
-                                           NULL,
-                                           false,
-                                           false);
+        bool result = d_text_lineup(NULL,
+                                    buf,
+                                    0,
+                                    NULL,
+                                    NULL,
+                                    false,
+                                    false);
         test_null_template = (result == false);
     }
 
@@ -103,13 +102,13 @@ d_tests_text_lineup_null_inputs(
                  0,
                  sizeof(tmpl));
         tmpl.tokens = tokens;
-        result           = d_text_lineup(&tmpl,
-                                         NULL,
-                                         0,
-                                         NULL,
-                                         NULL,
-                                         false,
-                                         false);
+        bool result = d_text_lineup(&tmpl,
+                                    NULL,
+                                    0,
+                                    NULL,
+                                    NULL,
+                                    false,
+                                    false);
         test_null_buffer = (result == false);
     }
 
@@ -123,13 +122,13 @@ d_tests_text_lineup_null_inputs(
                  0,
                  sizeof(tmpl));
         tmpl.tokens      = NULL;
-        result           = d_text_lineup(&tmpl,
-                                         buf,
-                                         0,
-                                         NULL,
-                                         NULL,
-                                         false,
-                                         false);
+        bool result = d_text_lineup(&tmpl,
+                                    buf,
+                                    0,
+                                    NULL,
+                                    NULL,
+                                    false,
+                                    false);
         test_null_tokens = (result == false);
     }
 
@@ -151,13 +150,13 @@ d_tests_text_lineup_null_inputs(
         if (tokens)
         {
             tmpl.tokens        = tokens;
-            result             = d_text_lineup(&tmpl,
-                                               buf,
-                                               0,
-                                               NULL,
-                                               NULL,
-                                               false,
-                                               false);
+            bool result = d_text_lineup(&tmpl,
+                                        buf,
+                                        0,
+                                        NULL,
+                                        NULL,
+                                        false,
+                                        false);
             test_empty_tokens  = (result == false);
         }
     }
@@ -176,13 +175,13 @@ d_tests_text_lineup_null_inputs(
                  0,
                  sizeof(tmpl));
         tmpl.tokens        = tokens;
-        result             = d_text_lineup(&tmpl,
-                                           buf,
-                                           0,
-                                           NULL,
-                                           NULL,
-                                           false,
-                                           false);
+        bool result = d_text_lineup(&tmpl,
+                                    buf,
+                                    0,
+                                    NULL,
+                                    NULL,
+                                    false,
+                                    false);
         test_valid_minimal = (result == true);
     }
 
@@ -242,15 +241,14 @@ d_tests_text_lineup_no_wrap(
     char prefix[] = "[ ";
     char suffix[] = " ]";
 
-    struct dj_text_buffer*  buf    = NULL;
-    struct dj_string_array* tokens = NULL;
+    struct dj_text_buffer* buf = NULL;
 
     // test 1 & 2: tokens and separator present
     (void)d_text_buffer_new(D_TEST_LINEUP_BUF_CAPACITY,
                             &buf);
-    tokens = d_string_array_new(4);
-    bool test_tokens_present = false;
-    bool test_separator      = false;
+    struct dj_string_array* tokens              = d_string_array_new(4);
+    bool                    test_tokens_present = false;
+    bool                    test_separator      = false;
 
     struct dj_text_lineup_template tmpl;  // filled before it is read
     bool                           result = false;
@@ -1474,10 +1472,6 @@ d_tests_text_lineup_token_alignment(
     bool test_same_width = false;
     bool test_mixed      = false;
 
-    bool result_r = false;
-    bool result_l = false;
-    bool result_c = false;
-
     struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf_right)   &&
          (buf_left)    &&
@@ -1490,13 +1484,13 @@ d_tests_text_lineup_token_alignment(
                  sizeof(tmpl));
         tmpl.tokens = tokens;
         tmpl.flags  = 0;
-        result_r    = d_text_lineup(&tmpl,
-                                    buf_right,
-                                    20,
-                                    NULL,
-                                    NULL,
-                                    false,
-                                    false);
+        bool result_r = d_text_lineup(&tmpl,
+                                      buf_right,
+                                      20,
+                                      NULL,
+                                      NULL,
+                                      false,
+                                      false);
 
         // left alignment — spaces after shorter tokens
         d_memset(&tmpl,
@@ -1504,13 +1498,13 @@ d_tests_text_lineup_token_alignment(
                  sizeof(tmpl));
         tmpl.tokens = tokens;
         tmpl.flags  = D_TEXT_LINEUP_FLAG_TOKEN_ALIGN_LEFT;
-        result_l    = d_text_lineup(&tmpl,
-                                    buf_left,
-                                    20,
-                                    NULL,
-                                    NULL,
-                                    false,
-                                    false);
+        bool result_l = d_text_lineup(&tmpl,
+                                      buf_left,
+                                      20,
+                                      NULL,
+                                      NULL,
+                                      false,
+                                      false);
 
         // center alignment — spaces split around shorter tokens
         d_memset(&tmpl,
@@ -1518,13 +1512,13 @@ d_tests_text_lineup_token_alignment(
                  sizeof(tmpl));
         tmpl.tokens = tokens;
         tmpl.flags  = D_TEXT_LINEUP_FLAG_TOKEN_ALIGN_CENTER;
-        result_c    = d_text_lineup(&tmpl,
-                                    buf_center,
-                                    20,
-                                    NULL,
-                                    NULL,
-                                    false,
-                                    false);
+        bool result_c = d_text_lineup(&tmpl,
+                                      buf_center,
+                                      20,
+                                      NULL,
+                                      NULL,
+                                      false,
+                                      false);
 
         // test 1: right alignment — each token ends its 3-wide slot
         test_right = ( (result_r) &&
@@ -1866,8 +1860,6 @@ d_tests_text_lineup_min_token_width(
     bool test_equal          = false;
     bool test_zero           = false;
     bool test_tokens_present = false;
-    bool result_n            = false;
-    bool result_w            = false;
 
     struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf_narrow)  &&
@@ -1880,13 +1872,13 @@ d_tests_text_lineup_min_token_width(
                  sizeof(tmpl));
         tmpl.tokens          = tokens;
         tmpl.min_token_width = 0;
-        result_n             = d_text_lineup(&tmpl,
-                                             buf_narrow,
-                                             40,
-                                             NULL,
-                                             NULL,
-                                             false,
-                                             false);
+        bool result_n = d_text_lineup(&tmpl,
+                                      buf_narrow,
+                                      40,
+                                      NULL,
+                                      NULL,
+                                      false,
+                                      false);
 
         // run with min_token_width == 5 (wider than "a", "b", "c")
         d_memset(&tmpl,
@@ -1894,13 +1886,13 @@ d_tests_text_lineup_min_token_width(
                  sizeof(tmpl));
         tmpl.tokens          = tokens;
         tmpl.min_token_width = 5;
-        result_w             = d_text_lineup(&tmpl,
-                                             buf_wide,
-                                             40,
-                                             NULL,
-                                             NULL,
-                                             false,
-                                             false);
+        bool result_w = d_text_lineup(&tmpl,
+                                      buf_wide,
+                                      40,
+                                      NULL,
+                                      NULL,
+                                      false,
+                                      false);
 
         // test 1: min_token_width forces output to be wider
         test_wider = ( (result_n)  &&
@@ -2050,8 +2042,6 @@ d_tests_text_lineup_indent_outdent(
     bool test_outdent_false = false;
     bool test_both_false    = false;
     bool test_both_true     = false;
-    bool result_a           = false;
-    bool result_b           = false;
 
     struct dj_text_lineup_template tmpl;  // filled before it is read
     if ( (buf_a)  &&
@@ -2067,22 +2057,22 @@ d_tests_text_lineup_indent_outdent(
         tmpl.flags       = D_TEXT_LINEUP_FLAG_LINE_PREFIX_ALL_LINES;
 
         // _indent_prefix = true → line_prefix before first-line prefix
-        result_a = d_text_lineup(&tmpl,
-                                 buf_a,
-                                 20,
-                                 ">",
-                                 NULL,
-                                 true,
-                                 false);
+        bool result_a = d_text_lineup(&tmpl,
+                                      buf_a,
+                                      20,
+                                      ">",
+                                      NULL,
+                                      true,
+                                      false);
 
         // _indent_prefix = false → first line starts with ">" only
-        result_b = d_text_lineup(&tmpl,
-                                 buf_b,
-                                 20,
-                                 ">",
-                                 NULL,
-                                 false,
-                                 false);
+        bool result_b = d_text_lineup(&tmpl,
+                                      buf_b,
+                                      20,
+                                      ">",
+                                      NULL,
+                                      false,
+                                      false);
 
         test_indent_true  = ( (result_a) &&
                               (D_TL_TEST_STARTS_WITH(buf_a,

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -148,16 +148,15 @@ d_tests_lmtp_serve(
     d_tests_lmtp_handler(&handler,
                          _mailboxes,
                          _each);
-    *_result = (_lmtp) ? d_lmtp_server_session(
-                             d_tests_net_peer_connection(peer,
-                                                         true),
-                             &config,
-                             &handler)
-                       : d_smtp_server_session(
-                             d_tests_net_peer_connection(peer,
-                                                         true),
-                             &config,
-                             &handler);
+    *_result =
+        (_lmtp) ? d_lmtp_server_session(d_tests_net_peer_connection(peer,
+                                                                    true),
+                                        &config,
+                                        &handler)
+                : d_smtp_server_session(d_tests_net_peer_connection(peer,
+                                                                    true),
+                                        &config,
+                                        &handler);
 
     return peer;
 }

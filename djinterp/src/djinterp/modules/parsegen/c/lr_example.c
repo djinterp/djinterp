@@ -25,14 +25,14 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_example.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset
 // djinterp
-#include "./lr_internal.h"  // the generator's state
+#include "./lr_internal.h"                             // the generator's state
 #include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_fold
 
 
@@ -874,7 +874,7 @@ d_internal_step(
                                          next);
 
     // the next symbol shifted, where the state has a move on it
-    if ( (to != D_PARSEGEN_LR_NONE)                    &&
+    if ( (to != D_PARSEGEN_LR_NONE) &&
          (d_internal_visit(_ex,
                            _nodes,
                            _seen,
@@ -1363,7 +1363,7 @@ d_internal_backward_step(
         }
 
         // the terminal must still follow: here, or later, or nowhere
-        if ( (node.flag != 0u)                        &&
+        if ( (node.flag != 0u) &&
              (!d_internal_follows(_ex,
                                   parent,
                                   0u))    )
@@ -1438,7 +1438,7 @@ d_internal_backward_seed(
                 (next == D_PARSEGEN_LR_NONE) );
 
         // an item that takes the second action seeds the search
-        if ( (want)                                                     &&
+        if ( (want) &&
              (d_internal_visit(_ex,
                                _nodes,
                                _seen,
@@ -1956,7 +1956,7 @@ d_internal_cell(
     entry->tree   = _tree;
     entry->depth  = (below != NULL) ? below->depth + 1u : 0u;
     entry->hash   = d_hash_fnv1a64_fold((below != NULL) ? below->hash
-                                                    : D_HASH_FNV1A64_BASIS,
+                                                        : D_HASH_FNV1A64_BASIS,
                                         _state);
 
     return _ex->entries.count - 1u;
@@ -2613,7 +2613,7 @@ d_internal_advance(
                            : D_PARSEGEN_LR_NONE;
 
         // both stacks pushed, and queued as a pair
-        if ( (b == D_PARSEGEN_LR_NONE)                                    ||
+        if ( (b == D_PARSEGEN_LR_NONE) ||
              (d_internal_queue(_ex,
                                a,
                                b,
@@ -2748,7 +2748,7 @@ d_internal_take(
             // the same stack on both sides unifies
             for (uint32_t j = 0u; j < ny; j++)
             {
-                if ( (digest[j] == hash)                            &&
+                if ( (digest[j] == hash) &&
                      (d_internal_same(_ex,
                                       xs[i],
                                       ys[j])) )
@@ -2888,7 +2888,7 @@ d_internal_unify(
 
     if ( (d_internal_insert(_ex,
                             &seen,
-                            key) < 0)    ||
+                            key) < 0) ||
          (d_internal_queue(_ex,
                            a,
                            b,
@@ -3232,11 +3232,11 @@ d_parsegen_lr_counterexample(
     _out->unifying = (found > 0) ? 1u : 0u;
 
     // without a unifying example, each side's own derivation
-    if ( (!_out->unifying)                                               &&
+    if ( (!_out->unifying) &&
          ( (d_internal_tree(&ex,
                             &chains[0],
                             0,
-                            &_out->root[0]) != 0)          ||
+                            &_out->root[0]) != 0) ||
            (d_internal_tree(&ex,
                             &chains[1],
                             c.second == D_PARSEGEN_LR_NONE,

@@ -52,10 +52,10 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "The std::hash specialisation that lets type_index key an unordered_map / unordered_set. Deferred: re_std::hash (the primary template) ships with <functional>, which has not landed yet — the same blocker as hash<optional> and hash<variant>. Once it ships this is a one-line forward to type_index::hash_code(). BACKFILLED 2026-08-25. Forwards to type_index::hash_code().",
+      "notes": "The hash that lets a type_index be the key of an unordered container: its hash_code. In typeindex/type_index_hash.hpp, which the umbrella has.",
       "depends_on": [],
       "dep_status": "shipped",
-      "failure_reason": "Ships at C++11, which is below the workbook C++98 floor. This is the floor question, not a coverage gap: the module is currently gated on C++11 and has no C++98 path yet. That is tracked work, not an unreachable tier -- RE_STD_AGENT_README states re_std compiles on C++98 through C++26, and its known-issues table logs blanket C++11 gating (any.hpp) as planned work. See the OPEN tier-floor item.",
+      "failure_reason": "type_info::hash_code is C++11's.",
       "reexport": false
     }
   ]

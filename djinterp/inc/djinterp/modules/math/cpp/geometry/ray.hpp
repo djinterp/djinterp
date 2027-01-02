@@ -6,7 +6,7 @@
 *   The ray is a half-line: a point on it is m_origin + t * m_direction for
 * t >= 0, and the direction need not be normalised. Two predicates are
 * provided: the slab test against an axis-aligned box (either an aabb or a raw
-* pair of corners) and Moller-Trumbore against a triangle.
+* pair of corners) and the test against a triangle.
 *
 * CARTESIAN ONLY:
 *   like the aabb and the mesh intersection kernel, a ray is expressed in
@@ -14,9 +14,11 @@
 * by mapping it through its system's to_cartesian first.
 *
 * A FACE OVER THE C CORE:
-*   Both tests are c/math/isect.h's, the formulas this header and solid.hpp
-* wrote, in their order: the triangle test is the one the triangle mesh's
-* containment test uses, so the two do not drift apart. An element type
+*   Both tests are c/math/isect.h's, and so is the crossing that solid.hpp's
+* containment tests count, so that they do not drift apart. Each answer is
+* exact, and each parameter rounded once: no ray passes between two triangles
+* that share an edge. cfg_geometry.h's D_CFG_MATH_GEOMETRY makes them the plain
+* formulas instead, which are quicker and not exact. An element type
 * other than float, double and long double goes through double. A point is
 * a linalg::vector<T, 3>; from C++11 a std::array corner or vertex converts
 * where one is taken. Everything compiles from C++98; the tests are constant
@@ -25,8 +27,8 @@
 * HOW TO USE
 * ----------
 *   Include it, or geometry.hpp. A ray is an origin and a direction in
-* Cartesian space; intersect it with an aabb by the slab test or with a
-* triangle by Moller and Trumbore's.
+* Cartesian space; intersect it with an aabb, or a pair of corners, or with a
+* triangle.
 *
 * OPTIONS
 * -------
@@ -34,15 +36,16 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles at every level from ISO
-* strict C++98.
+*   None: no knob of its own changes it. One reaches it: cfg_geometry.h's
+* D_CFG_MATH_GEOMETRY, which picks the C core's exact forms, the default, or its
+* fast ones. It compiles at every level from ISO strict C++98.
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/geometry/ray.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -155,6 +158,16 @@ NS_INTERNAL
             return d_isect_ray_triangle(_o, _d, _v0, _v1, _v2, _epsilon,
                                         _t_out);
         }
+
+        // the +x ray's crossing that a closed surface's count adds up
+        static D_CONSTEXPR_CPP14 bool
+        crosses(const T* _p,
+                const T* _v0,
+                const T* _v1,
+                const T* _v2) D_NOEXCEPT
+        {
+            return d_isect_ray_crosses_triangle(_p, _v0, _v1, _v2);
+        }
     };
 
     template<typename T>
@@ -231,6 +244,28 @@ NS_INTERNAL
 
             return hit;
         }
+
+        static D_CONSTEXPR_CPP14 bool
+        crosses(const T* _p,
+                const T* _v0,
+                const T* _v1,
+                const T* _v2) D_NOEXCEPT
+        {
+            double p[3]  = { 0.0, 0.0, 0.0 };
+            double v0[3] = { 0.0, 0.0, 0.0 };
+            double v1[3] = { 0.0, 0.0, 0.0 };
+            double v2[3] = { 0.0, 0.0, 0.0 };
+
+            for (std::size_t i = 0; i < 3; ++i)
+            {
+                p[i]  = static_cast<double>(_p[i]);
+                v0[i] = static_cast<double>(_v0[i]);
+                v1[i] = static_cast<double>(_v1[i]);
+                v2[i] = static_cast<double>(_v2[i]);
+            }
+
+            return d_isect_ray_crosses_triangle(p, v0, v1, v2);
+        }
     };
 
 NS_END  // internal
@@ -247,7 +282,7 @@ NS_END  // internal
 // 2.1.1
 // intersect_aabb
 //   function: whether _ray meets the box [_box_min, _box_max] at a
-// non-negative parameter, by the slab test; if so, _t_near and _t_far are
+// non-negative parameter, by the slab test, exactly; if so, _t_near and _t_far are
 // where it enters and leaves (an origin inside enters behind it).
 template<typename T>
 D_NODISCARD D_CONSTEXPR_CPP14 bool
@@ -286,7 +321,9 @@ intersect_aabb(
 // 2.2.1
 // intersect_triangle
 //   function: whether _ray meets the triangle (_v0, _v1, _v2) at a parameter
-// above _epsilon, by Moller-Trumbore; if so, _t_out is the parameter.
+// above _epsilon, exactly, its edges and corners among it, and however small it
+// is; if so, _t_out is the parameter. An _epsilon above 0 keeps a ray that
+// starts on a surface from meeting it there.
 template<typename T>
 D_NODISCARD D_CONSTEXPR_CPP14 bool
 intersect_triangle(

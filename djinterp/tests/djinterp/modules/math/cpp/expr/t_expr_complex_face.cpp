@@ -44,9 +44,16 @@
 *     part's error passing; storage refused, by the test's own nothrow
 *     operator new, a memory error; and the entries asked what the protocol
 *     never asks them.
-*   Build (from the repo root), at any level from C++98:
+*   Build (from the repo root), at any level from C++98, with expression core
+* v2's C units, which the language's parser calls, compiled first as C99, as
+* scripts/ci/check_math_tests.sh builds them:
+*     cc -std=c99 -D_XOPEN_SOURCE=700 -Iinc -c                                \
+*         src/djinterp/modules/parse/c/expr/[a-z]*.c                           \
+*         src/djinterp/modules/parse/c/diagnostic.c                            \
+*         src/djinterp/modules/parse/c/storage.c
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/modules/math/cpp/expr/t_expr_complex_face.cpp -o t_cplx
+*         tests/djinterp/modules/math/cpp/expr/t_expr_complex_face.cpp        \
+*         *.o -o t_cplx
 *
 *
 * requires:  C++98 <--> C++26

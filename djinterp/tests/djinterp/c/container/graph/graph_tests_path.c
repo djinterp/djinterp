@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #include "./graph_tests.h"  // corresponding header
@@ -43,14 +43,20 @@ d_tests_graph_path_negative(
     bool             made  = (graph != NULL);
 
     // three vertices, then the three edges, while each is made
-    for (int at = 0; ( (made) && (at < 3) ); ++at)
+    for (int at = 0;
+         ( (made) &&
+           (at < 3) );
+         ++at)
     {
         made = d_container_ok(d_graph_add_vertex(graph,
                                                  NULL,
                                                  &_vertices[at]));
     }
 
-    for (int at = 0; ( (made) && (at < 3) ); ++at)
+    for (int at = 0;
+         ( (made) &&
+           (at < 3) );
+         ++at)
     {
         made = d_container_ok(d_graph_add_edge(graph,
                                                _vertices[from[at]],
@@ -186,14 +192,14 @@ d_tests_graph_path_dijkstra(void)
     const size_t              expected[5] = { 0u, 2u, 1u, 3u, 4u };
 
     D_TEST_REQUIRE(graph != NULL);
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_dijkstra(
-                                        graph,
-                                        v[0],
-                                        D_GRAPH_DIRECTION_OUT,
-                                        d_graph_weight_double,
-                                        NULL,
-                                        &paths),
-                                    D_CONTAINER_STATUS_OK));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_paths_dijkstra(graph,
+                                                v[0],
+                                                D_GRAPH_DIRECTION_OUT,
+                                                d_graph_weight_double,
+                                                NULL,
+                                                &paths),
+                         D_CONTAINER_STATUS_OK));
     D_TEST_REQUIRE(d_container_ok(d_graph_paths_distance(paths,
                                                          v[4],
                                                          &distance)));
@@ -213,13 +219,12 @@ d_tests_graph_path_dijkstra(void)
     }
 
     d_graph_paths_free(paths);
-    D_TEST_REQUIRE(d_container_ok(d_graph_paths_dijkstra(
-                                      graph,
-                                      v[4],
-                                      D_GRAPH_DIRECTION_IN,
-                                      d_graph_weight_double,
-                                      NULL,
-                                      &paths)));
+    D_TEST_REQUIRE(d_container_ok(d_graph_paths_dijkstra(graph,
+                                                         v[4],
+                                                         D_GRAPH_DIRECTION_IN,
+                                                         d_graph_weight_double,
+                                                         NULL,
+                                                         &paths)));
     D_TEST_REQUIRE(d_container_ok(d_graph_paths_distance(paths,
                                                          v[0],
                                                          &distance)));
@@ -232,13 +237,12 @@ d_tests_graph_path_dijkstra(void)
     D_TEST_REQUIRE(d_container_ok(d_graph_edge_set(graph,
                                                    e[4],
                                                    &three)));
-    D_TEST_REQUIRE(d_container_ok(d_graph_paths_dijkstra(
-                                      graph,
-                                      v[0],
-                                      D_GRAPH_DIRECTION_OUT,
-                                      d_graph_weight_double,
-                                      NULL,
-                                      &paths)));
+    D_TEST_REQUIRE(d_container_ok(d_graph_paths_dijkstra(graph,
+                                                         v[0],
+                                                         D_GRAPH_DIRECTION_OUT,
+                                                         d_graph_weight_double,
+                                                         NULL,
+                                                         &paths)));
     D_TEST_REQUIRE(d_container_ok(d_graph_paths_edge_to(paths,
                                                         v[3],
                                                         &arrival)));
@@ -252,41 +256,41 @@ d_tests_graph_path_dijkstra(void)
     D_TEST_REQUIRE(d_container_ok(d_graph_edge_set(graph,
                                                    e[5],
                                                    &below)));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_dijkstra(
-                                        graph,
-                                        v[0],
-                                        D_GRAPH_DIRECTION_OUT,
-                                        d_graph_weight_double,
-                                        NULL,
-                                        &paths),
-                                    D_CONTAINER_STATUS_INVALID_ARGUMENT));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_paths_dijkstra(graph,
+                                                v[0],
+                                                D_GRAPH_DIRECTION_OUT,
+                                                d_graph_weight_double,
+                                                NULL,
+                                                &paths),
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT));
     D_TEST_REQUIRE(paths == NULL);
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_dijkstra(
-                                        graph,
-                                        v[0],
-                                        D_GRAPH_DIRECTION_OUT,
-                                        NULL,
-                                        NULL,
-                                        &paths),
-                                    D_CONTAINER_STATUS_NULL_ARGUMENT));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_dijkstra(
-                                        graph,
-                                        v[0],
-                                        (enum dj_graph_direction)9,
-                                        d_graph_weight_double,
-                                        NULL,
-                                        &paths),
-                                    D_CONTAINER_STATUS_INVALID_ARGUMENT));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_paths_dijkstra(graph,
+                                                v[0],
+                                                D_GRAPH_DIRECTION_OUT,
+                                                NULL,
+                                                NULL,
+                                                &paths),
+                         D_CONTAINER_STATUS_NULL_ARGUMENT));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_paths_dijkstra(graph,
+                                                v[0],
+                                                (enum dj_graph_direction)9,
+                                                d_graph_weight_double,
+                                                NULL,
+                                                &paths),
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT));
     D_TEST_REQUIRE(d_container_ok(d_graph_remove_vertex(graph,
                                                         v[5])));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_dijkstra(
-                                        graph,
-                                        v[5],
-                                        D_GRAPH_DIRECTION_OUT,
-                                        d_graph_weight_double,
-                                        NULL,
-                                        &paths),
-                                    D_CONTAINER_STATUS_INDEX_RANGE));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_paths_dijkstra(graph,
+                                                v[5],
+                                                D_GRAPH_DIRECTION_OUT,
+                                                d_graph_weight_double,
+                                                NULL,
+                                                &paths),
+                         D_CONTAINER_STATUS_INDEX_RANGE));
     d_graph_free(graph);
 
     // edges without payloads weigh NaN, which is refused
@@ -305,14 +309,14 @@ d_tests_graph_path_dijkstra(void)
                                                    v[1],
                                                    NULL,
                                                    &e[0])));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_dijkstra(
-                                        graph,
-                                        v[0],
-                                        D_GRAPH_DIRECTION_OUT,
-                                        d_graph_weight_double,
-                                        NULL,
-                                        &paths),
-                                    D_CONTAINER_STATUS_INVALID_ARGUMENT));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_paths_dijkstra(graph,
+                                                v[0],
+                                                D_GRAPH_DIRECTION_OUT,
+                                                d_graph_weight_double,
+                                                NULL,
+                                                &paths),
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT));
     d_graph_free(graph);
 
     return true;
@@ -340,14 +344,14 @@ d_tests_graph_path_bellman_ford(void)
     const double              loss     = -5.0;
 
     D_TEST_REQUIRE(graph != NULL);
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_bellman_ford(
-                                        graph,
-                                        v[0],
-                                        D_GRAPH_DIRECTION_OUT,
-                                        d_graph_weight_double,
-                                        NULL,
-                                        &paths),
-                                    D_CONTAINER_STATUS_OK));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_paths_bellman_ford(graph,
+                                                    v[0],
+                                                    D_GRAPH_DIRECTION_OUT,
+                                                    d_graph_weight_double,
+                                                    NULL,
+                                                    &paths),
+                         D_CONTAINER_STATUS_OK));
     D_TEST_REQUIRE(d_container_ok(d_graph_paths_distance(paths,
                                                          v[1],
                                                          &distance)));
@@ -377,13 +381,13 @@ d_tests_graph_path_bellman_ford(void)
                                                    v[3],
                                                    &loss,
                                                    &e[4])));
-    D_TEST_REQUIRE(d_container_ok(d_graph_paths_bellman_ford(
-                                      graph,
-                                      v[0],
-                                      D_GRAPH_DIRECTION_OUT,
-                                      d_graph_weight_double,
-                                      NULL,
-                                      &paths)));
+    D_TEST_REQUIRE(
+        d_container_ok(d_graph_paths_bellman_ford(graph,
+                                                  v[0],
+                                                  D_GRAPH_DIRECTION_OUT,
+                                                  d_graph_weight_double,
+                                                  NULL,
+                                                  &paths)));
     d_graph_paths_free(paths);
     paths = NULL;
 
@@ -393,14 +397,14 @@ d_tests_graph_path_bellman_ford(void)
                                                    v[2],
                                                    &one,
                                                    &arrival)));
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_bellman_ford(
-                                        graph,
-                                        v[0],
-                                        D_GRAPH_DIRECTION_OUT,
-                                        d_graph_weight_double,
-                                        NULL,
-                                        &paths),
-                                    D_CONTAINER_STATUS_CYCLE));
+    D_TEST_REQUIRE(
+        d_tests_graph_is(d_graph_paths_bellman_ford(graph,
+                                                    v[0],
+                                                    D_GRAPH_DIRECTION_OUT,
+                                                    d_graph_weight_double,
+                                                    NULL,
+                                                    &paths),
+                         D_CONTAINER_STATUS_CYCLE));
     D_TEST_REQUIRE(paths == NULL);
     d_graph_free(graph);
 
@@ -535,13 +539,12 @@ d_tests_graph_path_readers(void)
     size_t                    count    = 9u;
 
     D_TEST_REQUIRE(graph != NULL);
-    D_TEST_REQUIRE(d_container_ok(d_graph_paths_dijkstra(
-                                      graph,
-                                      v[0],
-                                      D_GRAPH_DIRECTION_OUT,
-                                      d_graph_weight_double,
-                                      NULL,
-                                      &paths)));
+    D_TEST_REQUIRE(d_container_ok(d_graph_paths_dijkstra(graph,
+                                                         v[0],
+                                                         D_GRAPH_DIRECTION_OUT,
+                                                         d_graph_weight_double,
+                                                         NULL,
+                                                         &paths)));
     D_TEST_REQUIRE(d_graph_vertex_equal(d_graph_paths_source(paths),
                                         v[0]));
     D_TEST_REQUIRE(d_tests_graph_is(d_graph_paths_reached(paths,

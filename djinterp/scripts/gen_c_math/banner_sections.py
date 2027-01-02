@@ -27,10 +27,26 @@ KNOB = ("math_common.h's D_CFG_MATH_LIBRARY, which picks for the whole "
         "tell one. ")
 LEVELS = ("None: no knob of its own changes it. The knob that reaches it "
           "is " + KNOB + BUILD[0].upper() + BUILD[1:])
+# a header whose pure bodies end in the last phase (S816)
+LAST = ("cfg_precision.h's D_CFG_MATH_LAST_PHASE, which says when a pure body "
+        "works a value out again in 256 bits: where its pair leaves the "
+        "nearer of two values in doubt, the default; never; or always")
+SETTLED = ("None: no knob of its own changes it. Two knobs reach it: " + LAST +
+           "; and " + KNOB + BUILD[0].upper() + BUILD[1:])
 # a header whose functions have one body each, pure arithmetic
 PURE = ("None: no knob of its own changes it. It compiles as C, and as C++ "
         "from ISO strict C++98; its functions are constant expressions from "
         "C++14 (the root's D_CONSTEXPR_CPP14_INLINE).")
+# the polygon's and the ray's functions, each with an exact and a fast form
+EXACTLY = ("D_CFG_MATH_GEOMETRY (cfg_geometry.h) picks which form a plain "
+           "name calls: D_CFG_MATH_GEOMETRY_EXACT, the default, or "
+           "D_CFG_MATH_GEOMETRY_FAST; both are there by name. One more knob "
+           "reaches the _exact forms: cfg_precision.h's "
+           "D_CFG_MATH_LAST_PHASE, which says when a sum is taken exactly: "
+           "where a pair cannot tell, the default; never; or always. It "
+           "compiles as C, and as C++ from ISO strict C++98; its functions "
+           "are constant expressions from C++14 (the root's "
+           "D_CONSTEXPR_CPP14_INLINE).")
 WIDE = (" Where double is evaluated wider than double, a 32-bit x87, the "
         "double family's correctly rounded forms need -msse2 -mfpmath=sse "
         "(math_common.h's D_MATH_DBL_EVAL_WIDE).")
@@ -89,7 +105,7 @@ SECTIONS = {
         "which compute in pure arithmetic, or their library body, which "
         "calls the C library. " + FAMILY,
         TWICE,
-        LEVELS + " A long double wider than the reduction by pi/2 was "
+        SETTLED + " A long double wider than the reduction by pi/2 was "
         "written for is refused at compile time."),
     "exponential.h": (
         "Include it from C or C++; it includes its seven parts. "
@@ -115,21 +131,22 @@ SECTIONS = {
         "D_CFG_MATH_EXP_FAST and D_CFG_MATH_LOG_FAST, whether "
         "d_math_exp_fast_dbl and d_math_log_fast_dbl are djinterp's own "
         "formulas, the default, or the C library's exp and log, and "
-        "D_CFG_MATH_FAST, both at once (S505); and " + KNOB + "The header "
+        "D_CFG_MATH_FAST, both at once (S505); " + LAST + "; and " + KNOB +
+        "The header "
         + BUILD[len("it "):] + WIDE),
     "tangent.h": (
         "Include it from C or C++. d_math_tan_dbl, _atan and _atan2 each "
         "call their pure body, which computes in pure arithmetic, or their "
         "library body, which calls the C library. " + FAMILY,
         TWICE,
-        LEVELS),
+        SETTLED),
     "hyperbolic.h": (
         "Include it from C or C++. d_math_sinh_dbl, _cosh, _tanh, _asinh, "
         "_acosh and _atanh each call their pure body, which computes in "
         "pure arithmetic, or their library body, which calls the C "
         "library. " + FAMILY,
         TWICE,
-        LEVELS),
+        SETTLED),
     "power.h": (
         "Include it from C or C++; it includes its five parts. "
         "d_math_cbrt_dbl, _pow and _hypot each "
@@ -139,7 +156,7 @@ SECTIONS = {
         "pure one, d_math_pow_c_dbl, correctly rounded, wherever double is "
         "evaluated in double (S640). " + FAMILY,
         TWICE,
-        LEVELS),
+        SETTLED),
     "remainder.h": (
         "Include it from C or C++. d_math_fmod_dbl, _remainder and _remquo "
         "each call their pure body or their library body, which calls the "
@@ -230,6 +247,36 @@ SECTIONS = {
         "from ISO strict C++98; its functions are constant expressions from "
         "C++14 (the root's D_CONSTEXPR_CPP14_INLINE), and give the same "
         "bits wherever they compile, the 32-bit x87 among them."),
+    "big_functions.h": (
+        "Include it from C or C++: the real functions' headers do. "
+        "d_internal_math_settled_T takes a function's pair, which function "
+        "it is and its arguments, and gives the value of the family: the "
+        "pair rounded where it decides, and otherwise "
+        "d_internal_math_big_value_ldbl's, rounded once by "
+        "d_internal_math_big_rounded_T. Internal alone.",
+        "None: nothing in this header is chosen at run time.",
+        "D_CFG_MATH_LAST_PHASE (cfg_precision.h) says when a function is "
+        "worked out in 256 bits: D_CFG_MATH_LAST_PHASE_NEEDED, the default, "
+        "where its pair cannot tell which of two values is the nearer; "
+        "D_CFG_MATH_LAST_PHASE_NEVER, the pair's rounding whatever it is; "
+        "D_CFG_MATH_LAST_PHASE_ALWAYS, at every call. It compiles as C, and "
+        "as C++ from ISO strict C++98; its functions are constant "
+        "expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE)."),
+    "exact_sum.h": (
+        "Include it from C or C++: geometry/plane.h and geometry/isect.h do. "
+        "A sum begins as d_internal_math_sum_of_nothing(); while "
+        "d_internal_math_sum_again says so, each of its terms is added by "
+        "d_internal_math_sum_add_ldbl; then d_internal_math_sum_sign gives "
+        "its sign, and d_internal_math_sum_quotient_T the quotient of two, "
+        "rounded once. Internal alone.",
+        "None: nothing in this header is chosen at run time.",
+        "D_CFG_MATH_LAST_PHASE (cfg_precision.h) says when a sum is taken "
+        "exactly: D_CFG_MATH_LAST_PHASE_NEEDED, the default, where a pair "
+        "cannot tell its sign, or which of two values is the nearer; "
+        "D_CFG_MATH_LAST_PHASE_NEVER, the pair's answer whatever it is; "
+        "D_CFG_MATH_LAST_PHASE_ALWAYS, at every call. It compiles as C, and "
+        "as C++ from ISO strict C++98; its functions are constant "
+        "expressions from C++14 (the root's D_CONSTEXPR_CPP14_INLINE)."),
     "stumpff.h": (
         "Include it from C or C++. d_math_stumpff_dbl(k, z) gives the "
         "Stumpff function c_k(z) for 0 <= k <= 7, correctly rounded where its "
@@ -283,7 +330,7 @@ SECTIONS = {
         "chosen by name (S404, S406).",
         REFINE),
     "quaternion.h": (
-        "Include it from C or C++; it includes its five parts. A "
+        "Include it from C or C++; it includes its nine parts. A "
         "quaternion is the caller's array [x, y, z, w]: d_quaternion_multiply_dbl, "
         "_inverse, _from_axis_angle, _rotate, _slerp, _exp, _log and the "
         "rest, with _f and _ld beside them; quaternion.hpp is its C++ "
@@ -292,9 +339,9 @@ SECTIONS = {
         "operation has a _fast form, the formula as written, chosen by name "
         "(S405); a root or a sine is the pure one or the library one as the "
         "program's configuration picks.",
-        LEVELS + WIDE),
+        SETTLED + WIDE),
     "coord.h": (
-        "Include it from C or C++; it includes its four parts. A point is "
+        "Include it from C or C++; it includes its seven parts. A point is "
         "the caller's array: d_coord_polar_from_cartesian_dbl and the other "
         "conversions, then each system's distances, norms and canonical "
         "forms, with _f and _ld beside them; in C++ "
@@ -305,22 +352,24 @@ SECTIONS = {
         "library one, the program's configuration picking which its name "
         "calls, and in C++ an _auto form that from C++20 takes the pure one "
         "in a constant expression.",
-        LEVELS),
+        SETTLED),
     "isect.h": (
-        "Include it from C or C++. d_isect_ray_aabb_dbl and "
-        "d_isect_ray_triangle_dbl test a ray, its origin and direction "
-        "3-arrays, against a box or a triangle, with _f and _ld beside "
-        "them; geometry/ray.hpp is its C++ face.",
+        "Include it from C or C++; it includes its five parts. "
+        "d_isect_ray_aabb_dbl and d_isect_ray_triangle_dbl test a ray, its "
+        "origin and direction 3-arrays, against a box or a triangle, with _f "
+        "and _ld beside them, and each with a _fast form, the plain formula "
+        "in the family's own arithmetic; geometry/ray.hpp is its C++ face.",
         NONE_RUN,
-        PURE),
+        EXACTLY),
     "plane.h": (
-        "Include it from C or C++. d_plane_ray_crosses_dbl, "
-        "d_plane_polygon_contains_dbl, _polygon_area and _polygon_centroid "
-        "take a point as an (x, y) pair and a polygon's vertices "
-        "interleaved, with _f and _ld beside them; geometry/shape_2d.hpp's "
-        "polygons are its C++ face.",
+        "Include it from C or C++; it includes its five parts. "
+        "d_plane_ray_crosses_dbl, d_plane_polygon_contains_dbl, "
+        "_polygon_area and _polygon_centroid take a point as an (x, y) pair "
+        "and a polygon's vertices interleaved, with _f and _ld beside them, "
+        "and each with a _fast form, the plain formula in the family's own "
+        "arithmetic; geometry/shape_2d.hpp's polygons are its C++ face.",
         NONE_RUN,
-        PURE),
+        EXACTLY),
     "decomp.h": (
         "Include it from C or C++; it includes its sixteen parts. Matrices "
         "are the caller's row-major arrays: d_decomp_lu_dbl, _cholesky, "
@@ -333,7 +382,7 @@ SECTIONS = {
         "which its name calls.",
         LEVELS),
     "complex_number.h": (
-        "Include it from C or C++; it includes its eleven parts. A complex "
+        "Include it from C or C++; it includes its seventeen parts. A complex "
         "number is struct dj_complex_dbl (and _f, _ld), the real part first: "
         "d_complex_add_dbl and the arithmetic, then C99's 22 functions, "
         "d_complex_exp_dbl, _log, _sqrt, _pow and the rest; complex.hpp is its "
@@ -342,7 +391,7 @@ SECTIONS = {
         "None: nothing in this header is chosen at run time. The body each "
         "function's name calls, the pure one or the library one, is chosen "
         "once for the program (CONFIGURATION).",
-        LEVELS + " Where float and double are evaluated wider, as on a "
+        SETTLED + " Where float and double are evaluated wider, as on a "
         "32-bit x87, their exact steps are taken in long double "
         "(D_MATH_FLT_EVAL_WIDE, D_MATH_DBL_EVAL_WIDE)."),
     "complex_matrix.h": (

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                 template_tests_kleisli.cpp
 *
-*   Section IV.vi-vii: kleisli sequencing.  Two ways to run one parser after
+*   Section 4.6-7: kleisli sequencing.  Two ways to run one parser after
 * another, both of which do the same two jobs - THREAD the remaining source
 * forward, and SHORT-CIRCUIT on failure:
 *
@@ -30,12 +30,14 @@
 * path:      /tests/djinterp/cpp/paradigm/template/template_tests_kleisli.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
+#include <utility>      // std::declval
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "template_tests.hpp"  // the suite's declarations
 
 
@@ -50,18 +52,23 @@ tests_kleisli_then_threads_the_remaining_source
   - Q runs on what P did NOT consume
   - the final leftover is what BOTH consumed removed from the input
 */
-bool tests_kleisli_then_threads_the_remaining_source()
+bool
+tests_kleisli_then_threads_the_remaining_source()
 {
-    auto sequenced = kleisli_then(DDigitP(), DAlphaP());
+    auto sequenced = kleisli_then(DDigitP(),
+                                  DAlphaP());
 
     // "7abc": P consumes '7' leaving "abc"; Q then consumes 'a' leaving "bc"
     auto outcome = sequenced(carrier("7abc"));
 
     bool ok = true;
 
-    ok = ok && (outcome.is_ok());
-    ok = ok && (outcome.value() == 'a');       // Q saw "abc", not "7abc"
-    ok = ok && (outcome.remaining() == "bc"); // both consumptions are reflected
+    ok = ( (ok) &&
+           (outcome.is_ok()) );
+    ok = ( (ok) &&
+           (outcome.value() == 'a') );  // Q saw "abc", not "7abc"
+    ok = ( (ok) &&
+           (outcome.remaining() == "bc") );  // both consumptions are reflected
 
     return ok;
 }
@@ -73,17 +80,22 @@ tests_kleisli_then_keeps_the_second_result
   - the outcome carries what Q produced
   - P's result is genuinely gone - the value is Q's even though P produced one
 */
-bool tests_kleisli_then_keeps_the_second_result()
+bool
+tests_kleisli_then_keeps_the_second_result()
 {
-    auto sequenced = kleisli_then(DDigitP(), DAlphaP());
+    auto sequenced = kleisli_then(DDigitP(),
+                                  DAlphaP());
 
     auto outcome = sequenced(carrier("7abc"));
 
     bool ok = true;
 
-    ok = ok && (outcome.is_ok());
-    ok = ok && (outcome.value() == 'a');       // Q's result...
-    ok = ok && (outcome.value() != '7');       // ...not P's
+    ok = ( (ok) &&
+           (outcome.is_ok()) );
+    ok = ( (ok) &&
+           (outcome.value() == 'a') );  // Q's result...
+    ok = ( (ok) &&
+           (outcome.value() != '7') );  // ...not P's
 
     return ok;
 }
@@ -96,22 +108,24 @@ tests_kleisli_then_result_type_is_the_second
   - the sequenced parser's outcome is Q's DParseOutcome type
   - it shares tau and E with P, as the combinator requires
 */
-bool tests_kleisli_then_result_type_is_the_second()
+bool
+tests_kleisli_then_result_type_is_the_second()
 {
-    auto sequenced = kleisli_then(DDigitP(), DAlphaP());
+    auto sequenced = kleisli_then(DDigitP(),
+                                  DAlphaP());
 
     using outcome_t = decltype(sequenced(std::declval<const carrier&>()));
 
-    static_assert(std::is_same<outcome_t, DCharOutcome>::value,
-                  "the outcome is Q's, not P's");
-    static_assert(std::is_same<outcome_t::result_type, char>::value,
-                  "rho is Q's");
-    static_assert(std::is_same<outcome_t::source_type,
-                               DIntOutcome::source_type>::value,
-                  "tau is shared");
-    static_assert(std::is_same<outcome_t::error_type,
-                               DIntOutcome::error_type>::value,
-                  "E is shared");
+    D_STATIC_ASSERT((std::is_same<outcome_t, DCharOutcome>::value),
+                    "the outcome is Q's, not P's");
+    D_STATIC_ASSERT((std::is_same<outcome_t::result_type, char>::value),
+                    "rho is Q's");
+    D_STATIC_ASSERT((std::is_same<outcome_t::source_type,
+                                  DIntOutcome::source_type>::value),
+                    "tau is shared");
+    D_STATIC_ASSERT((std::is_same<outcome_t::error_type,
+                                  DIntOutcome::error_type>::value),
+                    "E is shared");
 
     return true;
 }
@@ -126,21 +140,26 @@ tests_kleisli_then_short_circuits_on_first_failure
     types being conflated
   - Q is not blamed: its own diagnostic is absent
 */
-bool tests_kleisli_then_short_circuits_on_first_failure()
+bool
+tests_kleisli_then_short_circuits_on_first_failure()
 {
-    auto sequenced = kleisli_then(DDigitP(), DAlphaP());
+    auto sequenced = kleisli_then(DDigitP(),
+                                  DAlphaP());
 
     // "abc" has no leading digit, so P fails immediately
     auto outcome = sequenced(carrier("abc"));
 
-    static_assert(std::is_same<decltype(outcome), DCharOutcome>::value,
-                  "P's error is re-tagged into Q's outcome type");
+    D_STATIC_ASSERT((std::is_same<decltype(outcome), DCharOutcome>::value),
+                    "P's error is re-tagged into Q's outcome type");
 
     bool ok = true;
 
-    ok = ok && (outcome.is_err());
-    ok = ok && (outcome.error() == "expected digit");   // P's diagnostic
-    ok = ok && (outcome.error() != "expected alpha");   // NOT Q's - Q never ran
+    ok = ( (ok) &&
+           (outcome.is_err()) );
+    ok = ( (ok) &&
+           (outcome.error() == "expected digit") );  // P's diagnostic
+    ok = ( (ok) &&
+           (outcome.error() != "expected alpha") );  // NOT Q's - Q never ran
 
     return ok;
 }
@@ -152,17 +171,21 @@ tests_kleisli_then_propagates_second_failure
   - the outcome is a failure carrying Q's diagnostic
   - so P's success did not mask it
 */
-bool tests_kleisli_then_propagates_second_failure()
+bool
+tests_kleisli_then_propagates_second_failure()
 {
-    auto sequenced = kleisli_then(DDigitP(), DAlphaP());
+    auto sequenced = kleisli_then(DDigitP(),
+                                  DAlphaP());
 
     // "77c": P consumes '7' leaving "7c"; Q wants a letter and finds '7'
     auto outcome = sequenced(carrier("77c"));
 
     bool ok = true;
 
-    ok = ok && (outcome.is_err());
-    ok = ok && (outcome.error() == "expected alpha");   // Q's diagnostic
+    ok = ( (ok) &&
+           (outcome.is_err()) );
+    ok = ( (ok) &&
+           (outcome.error() == "expected alpha") );  // Q's diagnostic
 
     return ok;
 }
@@ -174,24 +197,32 @@ tests_kleisli_then_nests
   - then(then(P, Q), Q) runs all three in order, threading the source throughout
   - a failure anywhere in the chain short-circuits the rest
 */
-bool tests_kleisli_then_nests()
+bool
+tests_kleisli_then_nests()
 {
-    auto three = kleisli_then(kleisli_then(DDigitP(), DAlphaP()), DAlphaP());
+    auto three = kleisli_then(kleisli_then(DDigitP(),
+                                           DAlphaP()),
+                              DAlphaP());
 
     // "7ab!": P takes '7', Q takes 'a', Q again takes 'b', leaving "!"
     auto outcome = three(carrier("7ab!"));
 
     bool ok = true;
 
-    ok = ok && (outcome.is_ok());
-    ok = ok && (outcome.value() == 'b');       // the LAST parser's result
-    ok = ok && (outcome.remaining() == "!");
+    ok = ( (ok) &&
+           (outcome.is_ok()) );
+    ok = ( (ok) &&
+           (outcome.value() == 'b') );  // the LAST parser's result
+    ok = ( (ok) &&
+           (outcome.remaining() == "!") );
 
     // a failure in the middle stops the chain
     auto broken = three(carrier("79b!")); // the second stage wants a letter
 
-    ok = ok && (broken.is_err());
-    ok = ok && (broken.error() == "expected alpha");
+    ok = ( (ok) &&
+           (broken.is_err()) );
+    ok = ( (ok) &&
+           (broken.error() == "expected alpha") );
 
     return ok;
 }
@@ -206,9 +237,11 @@ tests_kleisli_bind_passes_the_result_to_the_continuation
   - a different first digit changes the answer accordingly, so k is reading the
     result rather than having closed over a constant
 */
-bool tests_kleisli_bind_passes_the_result_to_the_continuation()
+bool
+tests_kleisli_bind_passes_the_result_to_the_continuation()
 {
-    auto bound = kleisli_bind(DDigitP(), DFoldContinuation());
+    auto bound = kleisli_bind(DDigitP(),
+                              DFoldContinuation());
 
     // P produces 4; k builds a parser carrying 4; that parser reads '2' ->
     // 4*10+2
@@ -216,14 +249,18 @@ bool tests_kleisli_bind_passes_the_result_to_the_continuation()
 
     bool ok = true;
 
-    ok = ok && (outcome.is_ok());
-    ok = ok && (outcome.value() == 42);        // 42, not 2 - k saw P's result
+    ok = ( (ok) &&
+           (outcome.is_ok()) );
+    ok = ( (ok) &&
+           (outcome.value() == 42) );  // 42, not 2 - k saw P's result
 
     // change P's result and the answer tracks it
     auto other = bound(carrier("71xyz"));
 
-    ok = ok && (other.is_ok());
-    ok = ok && (other.value() == 71);
+    ok = ( (ok) &&
+           (other.is_ok()) );
+    ok = ( (ok) &&
+           (other.value() == 71) );
 
     return ok;
 }
@@ -236,17 +273,22 @@ tests_kleisli_bind_threads_the_remaining_source
   - the second digit consumed is the one AFTER the first
   - the final leftover reflects both consumptions
 */
-bool tests_kleisli_bind_threads_the_remaining_source()
+bool
+tests_kleisli_bind_threads_the_remaining_source()
 {
-    auto bound = kleisli_bind(DDigitP(), DFoldContinuation());
+    auto bound = kleisli_bind(DDigitP(),
+                              DFoldContinuation());
 
     auto outcome = bound(carrier("42xyz"));
 
     bool ok = true;
 
-    ok = ok && (outcome.is_ok());
-    ok = ok && (outcome.value() == 42);          // the '2' came from position 1
-    ok = ok && (outcome.remaining() == "xyz");   // both digits are gone
+    ok = ( (ok) &&
+           (outcome.is_ok()) );
+    ok = ( (ok) &&
+           (outcome.value() == 42) );  // the '2' came from position 1
+    ok = ( (ok) &&
+           (outcome.remaining() == "xyz") );  // both digits are gone
 
     return ok;
 }
@@ -261,17 +303,21 @@ tests_kleisli_bind_short_circuits_on_first_failure
   - it does NOT carry the continuation's parser's diagnostic, which is what
     would surface had k run on an empty or unconsumed source
 */
-bool tests_kleisli_bind_short_circuits_on_first_failure()
+bool
+tests_kleisli_bind_short_circuits_on_first_failure()
 {
-    auto bound = kleisli_bind(DDigitP(), DFoldContinuation());
+    auto bound = kleisli_bind(DDigitP(),
+                              DFoldContinuation());
 
     // "xyz" has no leading digit: P fails, so k must never be applied
     auto outcome = bound(carrier("xyz"));
 
     bool ok = true;
 
-    ok = ok && (outcome.is_err());
-    ok = ok && (outcome.error() == "expected digit");          // P's diagnostic
+    ok = ( (ok) &&
+           (outcome.is_err()) );
+    ok = ( (ok) &&
+           (outcome.error() == "expected digit") );  // P's diagnostic
     ok = ok &&
          (outcome.error() != "expected second digit"); // k's parser never ran
 
@@ -285,9 +331,11 @@ tests_kleisli_bind_propagates_continuation_failure
   - P succeeds but the continuation's parser cannot proceed
   - the outcome carries the continuation's parser's diagnostic, not P's
 */
-bool tests_kleisli_bind_propagates_continuation_failure()
+bool
+tests_kleisli_bind_propagates_continuation_failure()
 {
-    auto bound = kleisli_bind(DDigitP(), DFoldContinuation());
+    auto bound = kleisli_bind(DDigitP(),
+                              DFoldContinuation());
 
     // "4xy": P takes '4'; the continuation's parser wants a second digit and
     // finds 'x'
@@ -295,10 +343,13 @@ bool tests_kleisli_bind_propagates_continuation_failure()
 
     bool ok = true;
 
-    ok = ok && (outcome.is_err());
+    ok = ( (ok) &&
+           (outcome.is_err()) );
     ok =
-        ok && (outcome.error() == "expected second digit"); // k's parser failed
-    ok = ok && (outcome.error() != "expected digit");          // P did not
+        ( (ok) &&
+          (outcome.error() == "expected second digit") );  // k's parser failed
+    ok = ( (ok) &&
+           (outcome.error() != "expected digit") );  // P did not
 
     return ok;
 }
@@ -313,33 +364,39 @@ tests_kleisli_helpers_are_source_transformers
   - their sinks are detectable and are parse_outcomes
   - a sequenced parser can be driven through evaluate
 */
-bool tests_kleisli_helpers_are_source_transformers()
+bool
+tests_kleisli_helpers_are_source_transformers()
 {
-    auto sequenced = kleisli_then(DDigitP(), DAlphaP());
-    auto bound     = kleisli_bind(DDigitP(), DFoldContinuation());
+    auto sequenced = kleisli_then(DDigitP(),
+                                  DAlphaP());
+    auto bound     = kleisli_bind(DDigitP(),
+                                  DFoldContinuation());
 
     using then_t = decltype(sequenced);
     using bind_t = decltype(bound);
 
-    static_assert(is_source_transformer<then_t, carrier>::value,
-                  "a `then` chain is a source-transformer");
-    static_assert(is_source_transformer<bind_t, carrier>::value,
-                  "a `bind` chain is a source-transformer");
+    D_STATIC_ASSERT((is_source_transformer<then_t, carrier>::value),
+                    "a `then` chain is a source-transformer");
+    D_STATIC_ASSERT((is_source_transformer<bind_t, carrier>::value),
+                    "a `bind` chain is a source-transformer");
 
-    static_assert(is_parse_outcome<
-                      source_transformer_sink_t<then_t, carrier>>::value,
-                  "and its sink is a parse_outcome");
-    static_assert(is_parse_outcome<
-                      source_transformer_sink_t<bind_t, carrier>>::value,
-                  "for both");
+    D_STATIC_ASSERT(
+        (is_parse_outcome<source_transformer_sink_t<then_t, carrier>>::value),
+        "and its sink is a parse_outcome");
+    D_STATIC_ASSERT(
+        (is_parse_outcome<source_transformer_sink_t<bind_t, carrier>>::value),
+        "for both");
 
     // and they really are drivable through ev
-    auto via_evaluate = evaluate(sequenced, carrier("7abc"));
+    auto via_evaluate = evaluate(sequenced,
+                                 carrier("7abc"));
 
     bool ok = true;
 
-    ok = ok && (via_evaluate.is_ok());
-    ok = ok && (via_evaluate.value() == 'a');
+    ok = ( (ok) &&
+           (via_evaluate.is_ok()) );
+    ok = ( (ok) &&
+           (via_evaluate.value() == 'a') );
 
     return ok;
 }
@@ -352,42 +409,50 @@ tests_kleisli_decays_its_arguments
   - that type is the internal helper over the decayed arguments
   - a chain built from temporaries still works after they are gone
 */
-bool tests_kleisli_decays_its_arguments()
+bool
+tests_kleisli_decays_its_arguments()
 {
     DDigitP           p;
     DAlphaP           q;
     DFoldContinuation k;
 
-    auto then_from_lvalues = kleisli_then(p, q);
-    auto then_from_rvalues = kleisli_then(DDigitP(), DAlphaP());
+    auto then_from_lvalues = kleisli_then(p,
+                                          q);
+    auto then_from_rvalues = kleisli_then(DDigitP(),
+                                          DAlphaP());
 
-    static_assert(std::is_same<decltype(then_from_lvalues),
-                               decltype(then_from_rvalues)>::value,
-                  "lvalue and rvalue parsers decay to the same helper");
-    static_assert(
-        std::is_same<decltype(then_from_rvalues),
-                     internal::DKleisliThenHelper<DDigitP, DAlphaP>>::value,
+    D_STATIC_ASSERT((std::is_same<decltype(then_from_lvalues),
+                                  decltype(then_from_rvalues)>::value),
+                    "lvalue and rvalue parsers decay to the same helper");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(then_from_rvalues),
+                      internal::DKleisliThenHelper<DDigitP, DAlphaP>>::value),
         "and that type is kleisli_then_helper<clean_t<P>, clean_t<Q>>");
 
-    auto bind_from_lvalues = kleisli_bind(p, k);
-    auto bind_from_rvalues = kleisli_bind(DDigitP(), DFoldContinuation());
+    auto bind_from_lvalues = kleisli_bind(p,
+                                          k);
+    auto bind_from_rvalues = kleisli_bind(DDigitP(),
+                                          DFoldContinuation());
 
-    static_assert(std::is_same<decltype(bind_from_lvalues),
-                               decltype(bind_from_rvalues)>::value,
-                  "the same holds for bind");
-    static_assert(
-        std::is_same<
-            decltype(bind_from_rvalues),
-            internal::DKleisliBindHelper<DDigitP, DFoldContinuation>>::value,
+    D_STATIC_ASSERT((std::is_same<decltype(bind_from_lvalues),
+                                  decltype(bind_from_rvalues)>::value),
+                    "the same holds for bind");
+    D_STATIC_ASSERT(
+        (std::is_same<decltype(bind_from_rvalues),
+                      internal::DKleisliBindHelper<DDigitP,
+                                                   DFoldContinuation>>::value),
         "kleisli_bind_helper<clean_t<P>, clean_t<K>>");
 
     // the temporaries are gone; the chains hold their own copies
     bool ok = true;
 
-    ok = ok && (then_from_rvalues(carrier("7abc")).value() == 'a');
-    ok = ok && (bind_from_rvalues(carrier("42xyz")).value() == 42);
-    ok = ok && (then_from_lvalues(carrier("7abc")).value() ==
-                then_from_rvalues(carrier("7abc")).value());
+    ok = ( (ok) &&
+           (then_from_rvalues(carrier("7abc")).value() == 'a') );
+    ok = ( (ok) &&
+           (bind_from_rvalues(carrier("42xyz")).value() == 42) );
+    ok = ( (ok) &&
+           (then_from_lvalues(carrier("7abc")).value() ==
+            then_from_rvalues(carrier("7abc")).value()) );
 
     return ok;
 }

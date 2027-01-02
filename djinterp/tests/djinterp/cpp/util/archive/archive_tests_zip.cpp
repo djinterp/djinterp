@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests_zip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_tests.hpp"  // corresponding header
@@ -43,7 +43,7 @@ tests_zip_roundtrip_files()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(
         ::djinterp::test::make_text_entry("readme.txt",
@@ -53,16 +53,16 @@ tests_zip_roundtrip_files()
                                           binary_sample()));
     items.push_back(
         ::djinterp::test::make_file_entry("empty.dat",
-                                          byte_blob()));
+                                          DByteBlob()));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<zip>(items,
                                        blob),
                       status_ok);
     D_AR_CHECK(::djinterp::test::looks_like_zip(blob));
     D_AR_CHECK(::djinterp::test::zip_total_entries(blob) == 3L);
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items,
                                                        out),
                       status_ok);
@@ -93,7 +93,7 @@ tests_zip_store_mode()
 
     opt.store_only = true;
 
-    entry_list items;
+    DEntryList items;
     items.push_back(
         ::djinterp::test::make_file_entry("a",
                                           repeat_bytes('A',
@@ -103,7 +103,7 @@ tests_zip_store_mode()
                                           repeat_bytes('B',
                                                        1000)));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<zip>(items,
                                        blob,
                                        opt),
@@ -118,7 +118,7 @@ tests_zip_store_mode()
         D_AR_CHECK(methods[1] == 0u);
     }
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items,
                                                        out,
                                                        opt),
@@ -147,15 +147,15 @@ tests_zip_deflate_mode()
 
     bool _ok = true;
 
-    entry_list items;
+    DEntryList items;
     items.push_back(
         ::djinterp::test::make_file_entry("big",
                                           repeat_bytes('A',
                                                        1000)));
     items.push_back(::djinterp::test::make_file_entry("tiny",
-                                                      byte_blob("hi")));
+                                                      DByteBlob("hi")));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<zip>(items,
                                        blob),
                       status_ok);   // default opts
@@ -180,7 +180,7 @@ tests_zip_deflate_mode()
         }
     }
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items,
                                                        out),
                       status_ok);
@@ -205,19 +205,19 @@ tests_zip_directories()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     items.push_back(::djinterp::test::make_dir_entry("d"));
     items.push_back(::djinterp::test::make_text_entry("d/f.txt",
                                                       "inside"));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<zip>(items,
                                        blob),
                       status_ok);
     D_AR_CHECK(::djinterp::test::zip_total_entries(blob) == 2L);
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(::djinterp::test::roundtrip<zip>(items,
                                                        out),
                       status_ok);
@@ -255,16 +255,16 @@ tests_zip_empty_archive()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list empty;
+    DEntryList empty;
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<zip>(empty,
                                        blob),
                       status_ok);
     D_AR_CHECK(::djinterp::test::looks_like_zip(blob));
     D_AR_CHECK(::djinterp::test::zip_total_entries(blob) == 0L);
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(try_extract<zip>(blob,
                                        out),
                       status_ok);
@@ -293,11 +293,11 @@ tests_zip_unsupported_method()
 
     opt.store_only = true;   // simplest, deterministic layout
 
-    entry_list items;
+    DEntryList items;
     items.push_back(::djinterp::test::make_text_entry("x.txt",
                                                       "data"));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<zip>(items,
                                        blob,
                                        opt),
@@ -311,12 +311,12 @@ tests_zip_unsupported_method()
     {
         const std::size_t cd = blob.find("PK\001\002");
 
-        D_AR_REQUIRE(cd != byte_blob::npos);
+        D_AR_REQUIRE(cd != DByteBlob::npos);
         blob[cd + 10] = (char)99;
         blob[cd + 11] = (char)0;
     }
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(try_extract<zip>(blob,
                                        out),
                       status_unsupported);
@@ -345,13 +345,13 @@ tests_zip_extract_truncated()
 
     opt.store_only = true;
 
-    entry_list items;
+    DEntryList items;
     items.push_back(
         ::djinterp::test::make_file_entry("f",
                                           repeat_bytes('D',
                                                        50)));
 
-    byte_blob full;
+    DByteBlob full;
     D_AR_CHECK_STATUS(try_archive<zip>(items,
                                        full,
                                        opt),
@@ -360,9 +360,9 @@ tests_zip_extract_truncated()
     // name "f" (1 byte): data begins at 30 + 1 = 31; cut inside the 50
     // data bytes
     {
-        byte_blob cut(full.data(),
+        DByteBlob cut(full.data(),
                       41u);
-        entry_list  out;
+        DEntryList  out;
         D_AR_CHECK_STATUS(try_extract<zip>(cut,
                                            out),
                           status_corrupt_input);
@@ -370,9 +370,9 @@ tests_zip_extract_truncated()
 
     // cut inside the fixed 30-byte local header
     {
-        byte_blob stub(full.data(),
+        DByteBlob stub(full.data(),
                        20u);
-        entry_list  out;
+        DEntryList  out;
         D_AR_CHECK_STATUS(try_extract<zip>(stub,
                                            out),
                           status_corrupt_input);
@@ -408,13 +408,13 @@ tests_zip_extract_corrupt_deflate()
     }
 
     // a long, highly compressible run so the writer chooses deflate (method 8)
-    entry_list items;
+    DEntryList items;
     items.push_back(
         ::djinterp::test::make_file_entry("c",
                                           repeat_bytes('Z',
                                                        4000)));
 
-    byte_blob blob;
+    DByteBlob blob;
     D_AR_CHECK_STATUS(try_archive<zip>(items,
                                        blob),
                       status_ok);
@@ -452,7 +452,7 @@ tests_zip_extract_corrupt_deflate()
         }
     }
 
-    entry_list out;
+    DEntryList out;
     D_AR_CHECK_STATUS(try_extract<zip>(blob,
                                        out),
                       status_corrupt_input);

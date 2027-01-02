@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
@@ -133,22 +133,22 @@ d_tests_net_errors(
         }
     }
 
-    const bool phrases  = ( (d_tests_net_phrase_is(D_NET_OK,
-                                                   "none"))         &&
-                            (d_tests_net_phrase_is(D_NET_ERROR_WOULD_BLOCK,
-                                                   "would block"))  &&
-                            (d_tests_net_phrase_is(
-                                 D_NET_ERROR_TOO_MANY_OPEN_FILES,
-                                 "too many open files"))            &&
-                            (d_tests_net_phrase_is(D_NET_ERROR_UNKNOWN,
-                                                   "unknown error")) );
-    const bool protocol = ( (d_tests_net_phrase_is(D_NET_ERROR_PROTOCOL,
-                                                   "protocol violation"))  &&
-                            (d_tests_net_phrase_is(
-                                 D_NET_ERROR_ADDRESS_UNAVAILABLE,
-                                 "address unavailable"))                   &&
-                            (d_tests_net_phrase_is(D_NET_ERROR_HOST_NOT_FOUND,
-                                                   "host not found")) );
+    const bool phrases  =
+        ( (d_tests_net_phrase_is(D_NET_OK,
+                                 "none"))                 &&
+          (d_tests_net_phrase_is(D_NET_ERROR_WOULD_BLOCK,
+                                 "would block"))          &&
+          (d_tests_net_phrase_is(D_NET_ERROR_TOO_MANY_OPEN_FILES,
+                                 "too many open files"))  &&
+          (d_tests_net_phrase_is(D_NET_ERROR_UNKNOWN,
+                                 "unknown error")) );
+    const bool protocol =
+        ( (d_tests_net_phrase_is(D_NET_ERROR_PROTOCOL,
+                                 "protocol violation"))   &&
+          (d_tests_net_phrase_is(D_NET_ERROR_ADDRESS_UNAVAILABLE,
+                                 "address unavailable"))  &&
+          (d_tests_net_phrase_is(D_NET_ERROR_HOST_NOT_FOUND,
+                                 "host not found")) );
     const bool outside  = d_tests_net_phrase_is((enum dj_net_error)99,
                                                 "unknown error");
 

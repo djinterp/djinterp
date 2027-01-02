@@ -130,7 +130,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "OPTIONAL in the standard. Own backend: the type with the width of an object pointer, left out where nothing states that width (RE_STD_POINTER_BITS; dstdint.c holds it, and djinterp's D_ENV_ARCH_POINTER_BITS, to sizeof(void*)). On 64-bit Windows the type is `long long`, so it shares int64_t's dependence on RE_STD_HAS_LONG_LONG. t_dstdint.c round-trips a pointer through both types.",
+      "notes": "OPTIONAL in the standard. Own backend: the type with the width of an object pointer, left out where nothing states that width (RE_STD_POINTER_BITS, which dstdint.c holds to sizeof(void*)). On 64-bit Windows the type is `long long`, so it shares int64_t's dependence on RE_STD_HAS_LONG_LONG. t_dstdint.c round-trips a pointer through both types.",
       "depends_on": [],
       "dep_status": null,
       "failure_reason": "Ships at C99 under ISO strictness, below the workbook's C90 floor. Floor question, not a coverage gap: C90 has no <stdint.h>, and the one measured obstacle to a C90 path is syntax -- every // comment in dstdint.h and config.h is an error under -std=c89 -pedantic-errors. Where // is accepted (gcc -std=gnu89, measured; other C90 compilers that take // as an extension, unmeasured) the conformance harness passes on both backends: 184/184 checks on the platform's headers, 169/169 on the header's own definitions. See the (meta) C90-floor item.",

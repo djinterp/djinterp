@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/meta/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -208,7 +208,9 @@ struct DCiLess
         const char* _rhs
     ) const D_NOEXCEPT
     {
-        return (::d_lookup_compare_string(_lhs, _rhs, true) < 0);
+        return (::d_lookup_compare_string(_lhs,
+                                          _rhs,
+                                          true) < 0);
     }
 };
 
@@ -258,8 +260,8 @@ public:
     using compare_type = Compare;
     using result_type = DLookupResult<record_type>;
 
-    static_assert(is_lookup_key<key_type>::value,
-                  "lookup: a key type must support both `<` and `==`.");
+    D_STATIC_ASSERT((is_lookup_key<key_type>::value),
+                    "lookup: a key type must support both `<` and `==`.");
 
     DTypedView(
         const record_type* _records,
@@ -273,7 +275,7 @@ public:
     DTypedView(
         const record_type* _records,
         std::size_t        _count,
-        const Compare&    _compare
+        const Compare&     _compare
     ) D_NOEXCEPT
         : m_records(_records),
           m_count(_count),
@@ -341,8 +343,10 @@ public:
         // walk every record; an unordered view appends on a miss
         for (index = 0u; index < m_count; ++index)
         {
-            if ( (!m_compare(key_at(index), _key)) &&
-                 (!m_compare(_key, key_at(index))) )
+            if ( (!m_compare(key_at(index),
+                             _key)) &&
+                 (!m_compare(_key,
+                             key_at(index))) )
             {
                 result.m_record = (m_records + index);
                 result.m_index  = index;
@@ -387,11 +391,13 @@ public:
             mid = low + ((high - low) / 2u);
 
             // the record sorts before the key, so the key is to the right
-            if (m_compare(key_at(mid), _key))
+            if (m_compare(key_at(mid),
+                          _key))
             {
                 low = mid + 1u;
             }
-            else if (m_compare(_key, key_at(mid)))
+            else if (m_compare(_key,
+                               key_at(mid)))
             {
                 high = mid;
             }
@@ -418,7 +424,8 @@ public:
         const key_type& _key
     ) const D_NOEXCEPT
     {
-        return find(_key, unsorted_tag());
+        return find(_key,
+                    unsorted_tag());
     }
 
     // contains
@@ -458,11 +465,12 @@ make_typed_view(
     const Record (&_records)[Count]
 ) D_NOEXCEPT
 {
-    static_assert(std::is_same<Record,
-                               typename Field::record_type>::value,
-                  "lookup: the field's record type must match the array's.");
+    D_STATIC_ASSERT((std::is_same<Record,
+                                  typename Field::record_type>::value),
+                    "lookup: the field's record type must match the array's.");
 
-    return DTypedView<Field>(_records, Count);
+    return DTypedView<Field>(_records,
+                             Count);
 }
 
 
@@ -513,7 +521,8 @@ public:
         std::size_t _index
     ) const D_NOEXCEPT
     {
-        return ::d_lookup_at(this, _index);
+        return ::d_lookup_at(this,
+                             _index);
     }
 
     // find
@@ -556,7 +565,8 @@ public:
         ::dj_lookup_result   raw;
         DLookupResult<void> result;
 
-        raw = ::d_lookup_find_string(this, _key);
+        raw = ::d_lookup_find_string(this,
+                                     _key);
 
         result.m_record = raw.record;
         result.m_index  = raw.index;
@@ -593,9 +603,9 @@ lower_view(
     re_std::uint16_t _flags = D_LOOKUP_FLAG_NONE
 ) D_NOEXCEPT
 {
-    static_assert(is_kv_addressable<typename View::record_type>::value,
-                  "lookup: a record whose view crosses to C must be "
-                  "standard-layout and trivially copyable.");
+    D_STATIC_ASSERT(is_kv_addressable<typename View::record_type>::value,
+                    "lookup: a record whose view crosses to C must be "
+                    "standard-layout and trivially copyable.");
 
     //   THE FIELD'S TWO CONSTANTS GO STRAIGHT ACROSS. There is no lowering
     // step any more, because there is nothing to lower into: `offset` and
@@ -611,10 +621,9 @@ lower_view(
         _view.size(),
         static_cast<re_std::uint32_t>(View::field_type::offset),
         static_cast<re_std::uint32_t>(View::field_type::size),
-        static_cast<re_std::uint16_t>(
-            _flags | (View::field_type::is_signed
-                          ? D_LOOKUP_FLAG_KEY_SIGNED
-                          : 0u)));
+        static_cast<re_std::uint16_t>(_flags | (View::field_type::is_signed
+                                                    ? D_LOOKUP_FLAG_KEY_SIGNED
+                                                    : 0u)));
 }
 
 
@@ -622,18 +631,18 @@ lower_view(
 // 7.  LAYOUT ASSERTIONS
 //==============================================================================
 
-static_assert((sizeof(DLookupView) == sizeof(::dj_lookup_view)),
-              "lookup_view must add no storage to dj_lookup_view.");
-static_assert(std::is_standard_layout<DLookupView>::value,
-              "lookup_view must be standard-layout for the base to sit at "
-              "offset zero.");
+D_STATIC_ASSERT((sizeof(DLookupView) == sizeof(::dj_lookup_view)),
+                "lookup_view must add no storage to dj_lookup_view.");
+D_STATIC_ASSERT(std::is_standard_layout<DLookupView>::value,
+                "lookup_view must be standard-layout for the base to sit at "
+                "offset zero.");
 
 //   THE RESULT SHAPES MUST AGREE. A caller reading `index` off one and off the
 // other must get the same meaning, so the member set is checked rather than
 // trusted to stay parallel.
-static_assert((sizeof(DLookupResult<void>::m_index) ==
-               sizeof(((::dj_lookup_result*)0)->index)),
-              "DLookupResult::m_index must match dj_lookup_result::index.");
+D_STATIC_ASSERT((sizeof(DLookupResult<void>::m_index) ==
+                 sizeof(((::dj_lookup_result*)0)->index)),
+                "DLookupResult::m_index must match dj_lookup_result::index.");
 
 NS_END  // djinterp
 

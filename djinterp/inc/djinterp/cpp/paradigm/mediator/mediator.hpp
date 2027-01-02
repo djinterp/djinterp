@@ -23,9 +23,10 @@
 * mediator or another. Each broadcast, publish and emit walks a copy of the
 * list in force when it began, so one added meanwhile waits for the next
 * dispatch, and one removed before its turn is skipped: a colleague is held
-* by a raw pointer, and its removal may mean it is being destroyed. A
-* handler or slot runs from the copy, so it lives until it returns though
-* it unsubscribes itself.
+* by a raw pointer, and its removal may mean it is being destroyed. The copy
+* shares the handlers and slots: one lives until it returns though it
+* unsubscribes itself, and what it changes in its own state lasts to the next
+* dispatch.
 *   Portability:
 *   - C++11  : classic mediator/colleague, DEventBus (via re_std::any),
 *              DSignalHub, DColleagueBase, SFINAE traits
@@ -55,7 +56,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -63,56 +64,74 @@ TABLE OF CONTENTS
 =================
 1.  CONFIGURATION & FEATURE GATES
     -----------------------------
-    1.  D_MEDIATOR_HAS_IF_CONSTEXPR
-    2.  D_MEDIATOR_HAS_CONCEPTS
-    3.  D_MEDIATOR_HAS_STRING_VIEW
-    4.  D_MEDIATOR_HAS_VARIANT
-    5.  D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
+    1.  What the language level gives
+         1.  D_MEDIATOR_HAS_IF_CONSTEXPR
+         2.  D_MEDIATOR_HAS_CONCEPTS
+         3.  D_MEDIATOR_HAS_STRING_VIEW
+         4.  D_MEDIATOR_HAS_VARIANT
+    2.  The default capacity
+         1.  D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
 2.  MEDIATOR TRAITS
     ---------------
-    1.  has_notify_method
-    2.  has_subscribe_method
-    3.  has_set_mediator_method
-    4.  has_on_event_method
-    5.  is_mediator_like
-    6.  is_colleague_like
-    7.  mediator_capability (aggregate)
+    1.  Methods
+         1.  has_notify_method
+         2.  has_subscribe_method
+         3.  has_set_mediator_method
+         4.  has_on_event_method
+    2.  Roles
+         1.  is_mediator_like
+         2.  is_colleague_like
+    3.  Every answer at once
+         1.  mediator_capability
 3.  CLASSIC MEDIATOR (C++11+)
     -------------------------
-    1.  DColleagueId
-    2.  DMediatorBase
-    3.  DColleagueBase
-    4.  DConcreteMediator
+    1.  Identity
+         1.  DColleagueId
+    2.  The bases
+         1.  DMediatorBase
+         2.  DColleagueBase
+    3.  The mediator
+         1.  DConcreteMediator
 4.  EVENT BUS (C++11+, via re_std::any)
     -----------------------------------
-    1.  event_handler_base (internal)
-    2.  typed_event_handler (internal)
-    3.  DEventBus
+    1.  Handlers (internal)
+         1.  event_type_of
+         2.  event_handler_base
+         3.  typed_event_handler
+    2.  The bus
+         1.  DEventBus
 5.  VARIANT EVENT BUS (C++17+)
     --------------------------
-    1.  DVariantEventBus
+    1.  The bus
+         1.  DVariantEventBus
 6.  SIGNAL HUB (C++11+)
     -------------------
-    1.  DSignalId
-    2.  DSignalHub
+    1.  Identity
+         1.  DSignalId
+    2.  The hub
+         1.  DSignalHub
 7.  STATIC MEDIATOR - CRTP (C++11+)
     -------------------------------
-    1.  DStaticColleague
-    2.  DStaticMediator
+    1.  The bases
+         1.  DStaticColleague
+         2.  DStaticMediator
 8.  DISPATCH POLICIES
     -----------------
-    1.  DBroadcastPolicy
-    2.  DTargetedPolicy
-    3.  DFilteredPolicy
+    1.  The policies
+         1.  DBroadcastPolicy
+         2.  DTargetedPolicy
+         3.  DFilteredPolicy
 9.  CONVENIENCE FACTORIES (C++14+)
     ------------------------------
-    1.  make_event_bus
-    2.  make_signal_hub
+    1.  The factories
+         1.  make_event_bus
+         2.  make_signal_hub
 10. CONCEPT-CONSTRAINED INTERFACES (C++20+)
     ---------------------------------------
-    1.  mediator_for (concept)
-    2.  colleague_of (concept)
-    3.  mediator_handler_for (concept)
+    1.  The concepts
+         1.  mediator_for
+         2.  colleague_of
+         3.  mediator_handler_for
 */
 
 #ifndef DJINTERP_PARADIGM_MEDIATOR_HPP
@@ -125,24 +144,21 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <algorithm>    // std::lower_bound, std::remove_if
 #include <cstddef>      // std::size_t, std::nullptr_t
 #include <functional>   // std::function
-#include <type_traits>  // std::enable_if, std::true_type
+#include <memory>       // std::shared_ptr
+#include <string>       // std::string
+#include <tuple>        // std::tuple, std::tuple_element
+#include <type_traits>  // std::enable_if, std::remove_cv, std::true_type
+#include <utility>      // std::move, std::forward, std::pair
 #include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"          // framework root
 #include "../../meta/type_traits.hpp"  // D_VOID_T, through trait_detect.hpp
 // re_std
-#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any, the event bus
-                                               // payload
-
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    // std
-    #include <algorithm>  // std::lower_bound, std::remove_if
-    #include <memory>     // std::shared_ptr
-    #include <string>     // std::string
-    #include <utility>    // std::move, std::forward, std::pair
-#endif
+#include "../../../../re_std/cpp/any/any.hpp"  // re_std::any,
+                                               // the event bus payload
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
@@ -150,13 +166,19 @@ TABLE OF CONTENTS
     #include <variant>      // std::variant, std::visit, std::get_if
 #endif
 
+#if D_ENV_LANG_IS_CPP20_OR_HIGHER
+    // std
+    #include <concepts>  // std::invocable
+#endif
+
 
 //==============================================================================
 // 1.  CONFIGURATION & FEATURE GATES
 //==============================================================================
 
-// 1.1    D_MEDIATOR_HAS_IF_CONSTEXPR
+// 1.1    What the language level gives
 //------------------------------------------------------------------------------
+// 1.1.1
 // D_MEDIATOR_HAS_IF_CONSTEXPR
 //   macro: 1 if if-constexpr is available (C++17+).
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -165,8 +187,7 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_HAS_IF_CONSTEXPR 0
 #endif
 
-// 1.2    D_MEDIATOR_HAS_CONCEPTS
-//------------------------------------------------------------------------------
+// 1.1.2
 // D_MEDIATOR_HAS_CONCEPTS
 //   macro: 1 if concepts are available (C++20+).
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -175,8 +196,7 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_HAS_CONCEPTS 0
 #endif
 
-// 1.3    D_MEDIATOR_HAS_STRING_VIEW
-//------------------------------------------------------------------------------
+// 1.1.3
 // D_MEDIATOR_HAS_STRING_VIEW
 //   macro: 1 if std::string_view is available (C++17+).
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -185,8 +205,7 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_HAS_STRING_VIEW 0
 #endif
 
-// 1.4    D_MEDIATOR_HAS_VARIANT
-//------------------------------------------------------------------------------
+// 1.1.4
 // D_MEDIATOR_HAS_VARIANT
 //   macro: 1 if std::variant is available (C++17+).
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -195,14 +214,15 @@ TABLE OF CONTENTS
     #define D_MEDIATOR_HAS_VARIANT 0
 #endif
 
-// 1.5    D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
+// 1.2    The default capacity
 //------------------------------------------------------------------------------
+// 1.2.1
 // D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
 //   macro: default maximum colleague count for fixed-size arrays.
 // Users may define this before including mediator.hpp.
 #ifndef D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
     #define D_MEDIATOR_DEFAULT_MAX_COLLEAGUES 64
-#endif
+#endif  // D_MEDIATOR_DEFAULT_MAX_COLLEAGUES
 
 NS_DJINTERP
 
@@ -215,8 +235,9 @@ NS_DJINTERP
 
 NS_INTERNAL
 
-    // 2.1    has_notify_method
+    // 2.1    Methods
     //--------------------------------------------------------------------------
+    // 2.1.1
     // has_notify_method
     //   trait: detects T::notify(args...) accepting a type-erased event.
     template<typename T,
@@ -226,13 +247,11 @@ NS_INTERNAL
 
     template<typename T>
     struct has_notify_method<T, D_VOID_T<decltype(
-        std::declval<T>().notify(
-            std::declval<const re_std::any&>()))
+        std::declval<T>().notify(std::declval<const re_std::any&>()))
     >> : std::true_type
     {};
 
-    // 2.2    has_subscribe_method
-    //--------------------------------------------------------------------------
+    // 2.1.2
     // has_subscribe_method
     //   trait: detects T::subscribe(...) accepting a callback or handler.
     template<typename T,
@@ -247,8 +266,7 @@ NS_INTERNAL
     >> : std::true_type
     {};
 
-    // 2.3    has_set_mediator_method
-    //--------------------------------------------------------------------------
+    // 2.1.3
     // has_set_mediator_method
     //   trait: detects T::set_mediator(mediator*).
     template<typename T,
@@ -258,13 +276,11 @@ NS_INTERNAL
 
     template<typename T>
     struct has_set_mediator_method<T, D_VOID_T<decltype(
-        std::declval<T>().set_mediator(
-            std::declval<std::nullptr_t>()))
+        std::declval<T>().set_mediator(std::declval<std::nullptr_t>()))
     >> : std::true_type
     {};
 
-    // 2.4    has_on_event_method
-    //--------------------------------------------------------------------------
+    // 2.1.4
     // has_on_event_method
     //   trait: detects T::on_event(any) handler.
     template<typename T,
@@ -274,15 +290,15 @@ NS_INTERNAL
 
     template<typename T>
     struct has_on_event_method<T, D_VOID_T<decltype(
-        std::declval<T>().on_event(
-            std::declval<const re_std::any&>()))
+        std::declval<T>().on_event(std::declval<const re_std::any&>()))
     >> : std::true_type
     {};
 
 NS_END  // internal
 
-// 2.5    is_mediator_like
+// 2.2    Roles
 //------------------------------------------------------------------------------
+// 2.2.1
 // is_mediator_like
 //   trait: true if T exposes a notify-capable interface.
 template<typename T>
@@ -292,8 +308,7 @@ struct is_mediator_like
         internal::has_notify_method<T>::value;
 };
 
-// 2.6    is_colleague_like
-//------------------------------------------------------------------------------
+// 2.2.2
 // is_colleague_like
 //   trait: true if T can participate in mediation (has set_mediator
 // or on_event).
@@ -317,8 +332,9 @@ struct is_colleague_like
 
 #endif
 
-// 2.7    mediator_capability (aggregate)
+// 2.3    Every answer at once
 //------------------------------------------------------------------------------
+// 2.3.1
 // mediator_capability
 //   struct: aggregate classification of a type's mediator conformance.
 template<typename T>
@@ -352,14 +368,16 @@ struct mediator_capability
 // to DMediatorBase and call send(); the mediator's receive() routes
 // events to the appropriate colleagues.
 
-// 3.1    DColleagueId
+// 3.1    Identity
 //------------------------------------------------------------------------------
+// 3.1.1
 // DColleagueId
 //   type: opaque identifier for a registered colleague.
 using DColleagueId = std::size_t;
 
-// 3.2    DMediatorBase
+// 3.2    The bases
 //------------------------------------------------------------------------------
+// 3.2.1
 // DMediatorBase
 //   class: abstract base for classic mediators. Concrete mediators
 // override receive() to implement routing logic.
@@ -371,7 +389,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DMediatorBase()
+    virtual
+    ~DMediatorBase()
     {}
 
     // receive
@@ -390,8 +409,7 @@ public:
     ) = 0;
 };
 
-// 3.3    DColleagueBase
-//------------------------------------------------------------------------------
+// 3.2.2
 // DColleagueBase
 //   class: abstract base for participants in classic mediation.
 // Each colleague holds a mediator pointer and a unique id.
@@ -412,7 +430,8 @@ public:
      * @brief Destroys the object; virtual, so a derived one is destroyed
      *        through this base.
      */
-    virtual ~DColleagueBase()
+    virtual
+    ~DColleagueBase()
     {}
 
     // set_mediator
@@ -497,8 +516,9 @@ private:
     DColleagueId   m_id;
 };
 
-// 3.4    DConcreteMediator
+// 3.3    The mediator
 //------------------------------------------------------------------------------
+// 3.3.1
 // DConcreteMediator
 //   class: a generic concrete mediator that manages a dynamic set
 // of colleagues. receive() broadcasts the event to all registered
@@ -539,14 +559,13 @@ public:
         DColleagueId _id
     )
     {
-        m_colleagues.erase(
-            std::remove_if(m_colleagues.begin(),
-                           m_colleagues.end(),
-                           [_id](const colleague_entry& _entry)
-                           {
-                               return (_entry.m_id == _id);
-                           }),
-            m_colleagues.end());
+        m_colleagues.erase(std::remove_if(m_colleagues.begin(),
+                                          m_colleagues.end(),
+                                          [_id](const colleague_entry& _entry)
+                                          {
+                                              return (_entry.m_id == _id);
+                                          }),
+                           m_colleagues.end());
 
         return;
     }
@@ -617,15 +636,14 @@ private:
         DColleagueId _id
     ) const
     {
-        const auto it = std::lower_bound(
-            m_colleagues.begin(),
-            m_colleagues.end(),
-            _id,
-            [](const colleague_entry& _entry,
-               DColleagueId           _key)
-            {
-                return (_entry.m_id < _key);
-            });
+        const auto it = std::lower_bound(m_colleagues.begin(),
+                                         m_colleagues.end(),
+                                         _id,
+                                         [](const colleague_entry& _entry,
+                                            DColleagueId           _key)
+                                         {
+                                             return (_entry.m_id < _key);
+                                         });
 
         return ( (it != m_colleagues.end()) &&
                  (it->m_id == _id) );
@@ -648,8 +666,22 @@ private:
 
 NS_INTERNAL
 
-    // 4.1    event_handler_base (internal)
+    // 4.1    Handlers (internal)
     //--------------------------------------------------------------------------
+    // 4.1.1
+    // event_type_of
+    //   trait: the type a handler for an Event is found by, which is the one a
+    // re_std::any keeps for it: Event with no reference, const or volatile. An
+    // event published as a const temporary, or moved from a const object, is
+    // so the same event as any other of its type.
+    template<typename Event>
+    struct event_type_of
+    {
+        using type = typename std::remove_cv<
+                         typename std::remove_reference<Event>::type>::type;
+    };
+
+    // 4.1.2
     // event_handler_base
     //   class: type-erased handler interface.
     struct event_handler_base
@@ -659,7 +691,8 @@ NS_INTERNAL
          * @brief Destroys the object; virtual, so a derived one is destroyed
          *        through this base.
          */
-        virtual ~event_handler_base()
+        virtual
+        ~event_handler_base()
         {}
 
         // invoke
@@ -673,6 +706,7 @@ NS_INTERNAL
         void invoke(
             const re_std::any& _event
         ) = 0;
+
         // event_type
         /**
          * @brief The type id of the handler's event type.
@@ -683,8 +717,7 @@ NS_INTERNAL
         re_std::any_type_id event_type() const noexcept = 0;
     };
 
-    // 4.2    typed_event_handler (internal)
-    //--------------------------------------------------------------------------
+    // 4.1.3
     // typed_event_handler
     //   class: concrete handler wrapping a callable for event type Event.
     template<typename Event,
@@ -692,13 +725,16 @@ NS_INTERNAL
     class typed_event_handler : public event_handler_base
     {
     public:
+        using event_kept = typename event_type_of<Event>::type;
+
         // typed_event_handler
         /**
          * @brief Constructs a handler wrapping a callable.
          *
          * @param[in] _fn  the callable, called with an Event.
          */
-        explicit typed_event_handler(
+        explicit
+        typed_event_handler(
             Fn _fn
         )
             : m_fn(std::move(_fn))
@@ -715,20 +751,20 @@ NS_INTERNAL
         ) override
         {
             // safe to cast: dispatch is gated on type id
-            m_fn(_event.template get<Event>());
+            m_fn(_event.template get<event_kept>());
 
             return;
         }
 
         // event_type
         /**
-         * @brief The type id of Event.
+         * @brief The type id of Event, as an any keeps it.
          *
          * @return the type id.
          */
         re_std::any_type_id event_type() const noexcept override
         {
-            return re_std::any_type_id_of<Event>::value;
+            return re_std::any_type_id_of<event_kept>::value;
         }
 
     private:
@@ -742,8 +778,9 @@ NS_END  // internal
 // to unsubscribe a specific handler.
 using DSubscriptionId = std::size_t;
 
-// 4.3    DEventBus
+// 4.2    The bus
 //------------------------------------------------------------------------------
+// 4.2.1
 // DEventBus
 //   class: type-indexed publish/subscribe mediator. Handlers
 // subscribe to specific event types and are invoked when an event
@@ -775,11 +812,10 @@ public:
     {
         DSubscriptionId tok = m_next_token++;
 
-        m_handlers.push_back(
-            { tok,
-              std::shared_ptr<internal::event_handler_base>(
-                  new internal::typed_event_handler<Event, Fn>(
-                      std::move(_fn))) });
+        m_handlers.push_back({ tok,
+                               std::shared_ptr<internal::event_handler_base>(
+                                   new internal::typed_event_handler<Event, Fn>(
+                                           std::move(_fn))) });
 
         return tok;
     }
@@ -794,14 +830,13 @@ public:
         DSubscriptionId _token
     )
     {
-        m_handlers.erase(
-            std::remove_if(m_handlers.begin(),
-                           m_handlers.end(),
-                           [_token](const DHandlerEntry& e)
-                           {
-                               return (e.m_token == _token);
-                           }),
-            m_handlers.end());
+        m_handlers.erase(std::remove_if(m_handlers.begin(),
+                                        m_handlers.end(),
+                                        [_token](const DHandlerEntry& e)
+                                        {
+                                            return (e.m_token == _token);
+                                        }),
+                         m_handlers.end());
 
         return;
     }
@@ -821,12 +856,7 @@ public:
         const Event& _event
     )
     {
-        re_std::any wrapped(_event);
-        re_std::any_type_id target_id =
-            re_std::any_type_id_of<Event>::value;
-
-        m_deliver(target_id,
-                  wrapped);
+        notify(re_std::any(_event));
 
         return;
     }
@@ -842,13 +872,7 @@ public:
         Event&& _event
     )
     {
-        re_std::any wrapped(std::forward<Event>(_event));
-        re_std::any_type_id target_id =
-            re_std::any_type_id_of<
-                typename std::remove_reference<Event>::type>::value;
-
-        m_deliver(target_id,
-                  wrapped);
+        notify(re_std::any(std::forward<Event>(_event)));
 
         return;
     }
@@ -895,7 +919,8 @@ public:
     std::size_t handler_count_for() const noexcept
     {
         re_std::any_type_id target_id =
-            re_std::any_type_id_of<Event>::value;
+            re_std::any_type_id_of<
+                typename internal::event_type_of<Event>::type>::value;
         std::size_t count = 0;
 
         for (const auto& entry : m_handlers)
@@ -942,15 +967,14 @@ private:
         DSubscriptionId _token
     ) const
     {
-        const auto it = std::lower_bound(
-            m_handlers.begin(),
-            m_handlers.end(),
-            _token,
-            [](const DHandlerEntry& _entry,
-               DSubscriptionId      _key)
-            {
-                return (_entry.m_token < _key);
-            });
+        const auto it = std::lower_bound(m_handlers.begin(),
+                                         m_handlers.end(),
+                                         _token,
+                                         [](const DHandlerEntry& _entry,
+                                            DSubscriptionId      _key)
+                                         {
+                                             return (_entry.m_token < _key);
+                                         });
 
         return ( (it != m_handlers.end()) &&
                  (it->m_token == _token) );
@@ -1003,8 +1027,9 @@ private:
 
 #if D_MEDIATOR_HAS_VARIANT
 
-// 5.1    DVariantEventBus
+// 5.1    The bus
 //------------------------------------------------------------------------------
+// 5.1.1
 // DVariantEventBus
 //   class: closed-set event bus parameterised on a fixed list of event
 // types. Uses std::variant internally, enabling exhaustive handling and
@@ -1014,9 +1039,9 @@ private:
 // Usage:
 //   using bus = DVariantEventBus<click, keypress, resize>;
 //   bus b;
-//   b.subscribe([](const click& c) { ... });
-//   b.subscribe([](const keypress& k) { ... });
-//   b.subscribe([](const resize& r) { ... });
+//   b.subscribe<click>([](const click& c) { ... });
+//   b.subscribe<keypress>([](const keypress& k) { ... });
+//   b.subscribe<resize>([](const resize& r) { ... });
 //   b.publish(click{10, 20});
 template<typename... Events>
 class DVariantEventBus
@@ -1037,21 +1062,23 @@ public:
         Fn _fn
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             (std::is_same<Event, Events>::value || ...),
-            "Event type is not in this variant_event_bus's type list.");
+            "Event type is not in this DVariantEventBus's type list.");
 
         DSubscriptionId tok = m_next_token++;
 
-        m_handlers.push_back(
-            { tok,
-              [fn = std::move(_fn)](const event_variant& _v)
-              {
-                  if (auto* p = std::get_if<Event>(&_v))
-                  {
-                      fn(*p);
-                  }
-              } });
+        // shared, so a publish's copy of the list runs the handler itself
+        auto held = std::make_shared<Fn>(std::move(_fn));
+
+        m_handlers.push_back({ tok,
+                               [held](const event_variant& _v)
+                               {
+                                   if (auto* p = std::get_if<Event>(&_v))
+                                   {
+                                       (*held)(*p);
+                                   }
+                               } });
 
         return tok;
     }
@@ -1064,7 +1091,7 @@ public:
      * @param[in] _fn  the handler.
      * @return a token that can be used to unsubscribe.
      *
-     * Fn must be callable with each Events&.
+     * Fn must be callable with a const reference to each of Events.
      */
     template<typename Fn>
     DSubscriptionId subscribe_all(
@@ -1073,13 +1100,15 @@ public:
     {
         DSubscriptionId tok = m_next_token++;
 
-        m_handlers.push_back(
-            { tok,
-              [fn = std::move(_fn)](const event_variant& _v)
-              {
-                  std::visit(fn,
-                             _v);
-              } });
+        // shared, so a publish's copy of the list runs the handler itself
+        auto held = std::make_shared<Fn>(std::move(_fn));
+
+        m_handlers.push_back({ tok,
+                               [held](const event_variant& _v)
+                               {
+                                   std::visit(*held,
+                                              _v);
+                               } });
 
         return tok;
     }
@@ -1094,14 +1123,13 @@ public:
         DSubscriptionId _token
     )
     {
-        m_handlers.erase(
-            std::remove_if(m_handlers.begin(),
-                           m_handlers.end(),
-                           [_token](const DHandlerEntry& e)
-                           {
-                               return (e.m_token == _token);
-                           }),
-            m_handlers.end());
+        m_handlers.erase(std::remove_if(m_handlers.begin(),
+                                        m_handlers.end(),
+                                        [_token](const DHandlerEntry& e)
+                                        {
+                                            return (e.m_token == _token);
+                                        }),
+                         m_handlers.end());
 
         return;
     }
@@ -1121,9 +1149,9 @@ public:
         const Event& _event
     )
     {
-        static_assert(
+        D_STATIC_ASSERT(
             (std::is_same<Event, Events>::value || ...),
-            "Event type is not in this variant_event_bus's type list.");
+            "Event type is not in this DVariantEventBus's type list.");
 
         event_variant v(_event);
 
@@ -1183,15 +1211,14 @@ private:
         DSubscriptionId _token
     ) const
     {
-        const auto it = std::lower_bound(
-            m_handlers.begin(),
-            m_handlers.end(),
-            _token,
-            [](const DHandlerEntry& _entry,
-               DSubscriptionId      _key)
-            {
-                return (_entry.m_token < _key);
-            });
+        const auto it = std::lower_bound(m_handlers.begin(),
+                                         m_handlers.end(),
+                                         _token,
+                                         [](const DHandlerEntry& _entry,
+                                            DSubscriptionId      _key)
+                                         {
+                                             return (_entry.m_token < _key);
+                                         });
 
         return ( (it != m_handlers.end()) &&
                  (it->m_token == _token) );
@@ -1213,14 +1240,16 @@ private:
 // connected callbacks. Channel names are std::string (C++11) or
 // std::string_view (C++17).
 
-// 6.1    DSignalId
+// 6.1    Identity
 //------------------------------------------------------------------------------
+// 6.1.1
 // DSignalId
 //   type: channel identifier.
 using DSignalId = std::string;
 
-// 6.2    DSignalHub
+// 6.2    The hub
 //------------------------------------------------------------------------------
+// 6.2.1
 // DSignalHub
 //   class: named-signal multicast mediator. Callbacks are registered
 // under string keys and invoked when that signal is emitted. A slot may
@@ -1252,7 +1281,10 @@ public:
     )
     {
         DSubscriptionId tok = m_next_token++;
-        m_slots.push_back({ tok, _channel, std::move(_fn) });
+
+        m_slots.push_back({ tok,
+                            _channel,
+                            std::make_shared<handler_fn>(std::move(_fn)) });
 
         return tok;
     }
@@ -1299,14 +1331,13 @@ public:
 
     // typed_handler
     //   functor: forwards an event-bus payload to a handler for one event
-    // type and ignores payloads of any other type. The handler is moved
-    // in, as the C++14 init-capture this replaces did, so a move-only
-    // handler still works, at C++11 too.
+    // type and ignores payloads of any other type. The handler is shared,
+    // since a handler_fn must copy, so one that only moves works too.
     template<typename Event,
              typename Fn>
     struct typed_handler
     {
-        Fn m_fn;
+        std::shared_ptr<Fn> m_fn;
 
         // operator()
         /**
@@ -1321,7 +1352,7 @@ public:
             // only a payload of the handler's own event type reaches it
             if (_e.template holds<Event>())
             {
-                m_fn(_e.template get<Event>());
+                (*m_fn)(_e.template get<Event>());
             }
 
             return;
@@ -1344,9 +1375,11 @@ public:
         Fn               _fn
     )
     {
-        return connect(
-            _channel,
-            typed_handler<Event, Fn>{std::move(_fn)});
+        using event_kept = typename internal::event_type_of<Event>::type;
+
+        return connect(_channel,
+                       typed_handler<event_kept, Fn>{
+                           std::make_shared<Fn>(std::move(_fn))});
     }
 
     // disconnect
@@ -1359,14 +1392,13 @@ public:
         DSubscriptionId _token
     )
     {
-        m_slots.erase(
-            std::remove_if(m_slots.begin(),
-                           m_slots.end(),
-                           [_token](const slot_entry& s)
-                           {
-                               return (s.m_token == _token);
-                           }),
-            m_slots.end());
+        m_slots.erase(std::remove_if(m_slots.begin(),
+                                     m_slots.end(),
+                                     [_token](const slot_entry& s)
+                                     {
+                                         return (s.m_token == _token);
+                                     }),
+                      m_slots.end());
 
         return;
     }
@@ -1381,14 +1413,13 @@ public:
         const DSignalId& _channel
     )
     {
-        m_slots.erase(
-            std::remove_if(m_slots.begin(),
-                           m_slots.end(),
-                           [&_channel](const slot_entry& s)
-                           {
-                               return (s.m_channel == _channel);
-                           }),
-            m_slots.end());
+        m_slots.erase(std::remove_if(m_slots.begin(),
+                                     m_slots.end(),
+                                     [&_channel](const slot_entry& s)
+                                     {
+                                         return (s.m_channel == _channel);
+                                     }),
+                      m_slots.end());
 
         return;
     }
@@ -1410,7 +1441,8 @@ public:
         const re_std::any& _event
     )
     {
-        std::vector<std::pair<DSubscriptionId, handler_fn>> word;
+        std::vector<std::pair<DSubscriptionId,
+                              std::shared_ptr<handler_fn>>> word;
 
         // the channel's slots in force, copied: edits reach the next emit
         for (const auto& slot : m_slots)
@@ -1427,7 +1459,7 @@ public:
             // disconnected before its turn: skipped
             if (m_connected(slot.first))
             {
-                slot.second(_event);
+                (*slot.second)(_event);
             }
         }
 
@@ -1522,11 +1554,14 @@ public:
     }
 
 private:
+    // slot_entry
+    //   struct: a connected slot; the handler is shared, so an emit's copy
+    // keeps it alive while it runs.
     struct slot_entry
     {
-        DSubscriptionId m_token;
-        DSignalId       m_channel;
-        handler_fn      m_handler;
+        DSubscriptionId             m_token;
+        DSignalId                   m_channel;
+        std::shared_ptr<handler_fn> m_handler;
     };
 
     // m_connected
@@ -1541,15 +1576,14 @@ private:
         DSubscriptionId _token
     ) const
     {
-        const auto it = std::lower_bound(
-            m_slots.begin(),
-            m_slots.end(),
-            _token,
-            [](const slot_entry& _entry,
-               DSubscriptionId   _key)
-            {
-                return (_entry.m_token < _key);
-            });
+        const auto it = std::lower_bound(m_slots.begin(),
+                                         m_slots.end(),
+                                         _token,
+                                         [](const slot_entry& _entry,
+                                            DSubscriptionId   _key)
+                                         {
+                                             return (_entry.m_token < _key);
+                                         });
 
         return ( (it != m_slots.end()) &&
                  (it->m_token == _token) );
@@ -1568,8 +1602,9 @@ private:
 // mediator whose colleague set is fixed at compile time. Zero virtual
 // dispatch; all routing resolved statically.
 
-// 7.1    DStaticColleague
+// 7.1    The bases
 //------------------------------------------------------------------------------
+// 7.1.1
 // DStaticColleague
 //   class: CRTP base for colleagues in a static mediator. Derived is
 // the concrete colleague; Mediator is the static mediator type.
@@ -1626,9 +1661,8 @@ protected:
     {
         if (m_mediator)
         {
-            m_mediator->template route<Derived>(
-                static_cast<Derived&>(*this),
-                _event);
+            m_mediator->template route<Derived>(static_cast<Derived&>(*this),
+                                                _event);
         }
 
         return;
@@ -1638,8 +1672,7 @@ private:
     Mediator* m_mediator;
 };
 
-// 7.2    DStaticMediator
-//------------------------------------------------------------------------------
+// 7.1.2
 // DStaticMediator
 //   class: CRTP-based compile-time mediator. Derived implements
 // the routing logic; Colleagues is the fixed set of colleague types.
@@ -1657,7 +1690,7 @@ private:
 //           broadcast_except(s, e);
 //       }
 //   };
-template<typename Derived,
+template<typename    Derived,
          typename... Colleagues>
 class DStaticMediator
 {
@@ -1684,8 +1717,8 @@ public:
         Colleague* _c
     )
     {
-        static_assert(Index < sizeof...(Colleagues),
-                      "Colleague index out of range.");
+        D_STATIC_ASSERT(Index < sizeof...(Colleagues),
+                        "Colleague index out of range.");
         std::get<Index>(m_colleagues) = _c;
         _c->set_mediator(static_cast<Derived*>(this));
 
@@ -1723,9 +1756,8 @@ protected:
         const Event& _event
     )
     {
-        m_broadcast_impl<0>(
-            static_cast<void*>(&_sender),
-            _event);
+        m_broadcast_impl<0>(static_cast<void*>(&_sender),
+                            _event);
 
         return;
     }
@@ -1739,7 +1771,7 @@ private:
              typename    Event>
     typename std::enable_if<(I >= sizeof...(Colleagues))>::type
     m_broadcast_impl(
-        void*         /* _sender_addr */,
+        void*        /* _sender_addr */,
         const Event& /* _event */
     )
     {
@@ -1758,7 +1790,7 @@ private:
              typename    Event>
     typename std::enable_if<(I < sizeof...(Colleagues))>::type
     m_broadcast_impl(
-        void*         _sender_addr,
+        void*        _sender_addr,
         const Event& _event
     )
     {
@@ -1770,7 +1802,8 @@ private:
             colleague->on_event(_event);
         }
 
-        m_broadcast_impl<I + 1>(_sender_addr, _event);
+        m_broadcast_impl<I + 1>(_sender_addr,
+                                _event);
 
         return;
     }
@@ -1787,8 +1820,9 @@ private:
 // stateless structs with a single static dispatch() method that
 // receives the handler list and the event.
 
-// 8.1    DBroadcastPolicy
+// 8.1    The policies
 //------------------------------------------------------------------------------
+// 8.1.1
 // DBroadcastPolicy
 //   policy: delivers the event to every handler unconditionally.
 struct DBroadcastPolicy
@@ -1817,8 +1851,7 @@ struct DBroadcastPolicy
     }
 };
 
-// 8.2    DTargetedPolicy
-//------------------------------------------------------------------------------
+// 8.1.2
 // DTargetedPolicy
 //   policy: delivers the event only to a handler matching a target
 // predicate. The predicate is passed alongside the event.
@@ -1854,8 +1887,7 @@ struct DTargetedPolicy
     }
 };
 
-// 8.3    DFilteredPolicy
-//------------------------------------------------------------------------------
+// 8.1.3
 // DFilteredPolicy
 //   policy: delivers the event only if a filter predicate applied
 // to the event itself returns true.
@@ -1899,8 +1931,9 @@ struct DFilteredPolicy
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
-// 9.1    make_event_bus
+// 9.1    The factories
 //------------------------------------------------------------------------------
+// 9.1.1
 // make_event_bus
 /**
  * @brief Creates a DEventBus.
@@ -1914,8 +1947,7 @@ make_event_bus()
     return DEventBus{};
 }
 
-// 9.2    make_signal_hub
-//------------------------------------------------------------------------------
+// 9.1.2
 // make_signal_hub
 /**
  * @brief Creates a DSignalHub.
@@ -1938,7 +1970,7 @@ make_signal_hub()
  * @param[in]     _fns  the handlers.
  * @return the tokens, in the order of the handlers.
  */
-template<typename Event,
+template<typename    Event,
          typename... Fns>
 inline
 std::vector<DSubscriptionId>
@@ -1954,8 +1986,7 @@ subscribe_many(
     using expand = int[];
     (void)expand{
         (tokens.push_back(
-            _bus.template subscribe<Event>(
-                std::forward<Fns>(_fns))), 0)...
+             _bus.template subscribe<Event>(std::forward<Fns>(_fns))), 0)...
     };
 
     return tokens;
@@ -1987,13 +2018,14 @@ unsubscribe_all(
 
 
 //==============================================================================
-// 10.  CONCEPT-CONSTRAINED INTERFACES (C++20+)
+// 10. CONCEPT-CONSTRAINED INTERFACES (C++20+)
 //==============================================================================
 
 #if D_MEDIATOR_HAS_CONCEPTS
 
-// 10.1   mediator_for (concept)
+// 10.1   The concepts
 //------------------------------------------------------------------------------
+// 10.1.1
 // mediator_for
 //   concept: constrains a type that can mediate events for a set
 // of colleague types. Must accept re_std::any via receive() or notify().
@@ -2004,8 +2036,7 @@ concept mediator_for = requires(Mediator& _m,
     { _m.notify(_e) };
 };
 
-// 10.2   colleague_of (concept)
-//------------------------------------------------------------------------------
+// 10.1.2
 // colleague_of
 //   concept: constrains a type that participates in mediation.
 // Must accept events and be bindable to a mediator.
@@ -2018,8 +2049,7 @@ concept colleague_of = requires(Colleague& _c,
     _c.on_event(std::declval<const re_std::any&>());
 };
 
-// 10.3   mediator_handler_for (concept)
-//------------------------------------------------------------------------------
+// 10.1.3
 // mediator_handler_for
 //   concept: constrains a callable that can handle a specific event.
 template<typename Fn,
@@ -2034,7 +2064,7 @@ concept mediator_handler_for = std::invocable<Fn, const Event&>;
  * @param[in]     _fn   the handler.
  * @return a token that can be used to unsubscribe.
  */
-template<typename Event,
+template<typename                    Event,
          mediator_handler_for<Event> Fn>
 inline
 DSubscriptionId

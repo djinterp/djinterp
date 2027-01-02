@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -78,8 +78,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"  // framework root
-#include "./postgres_common.h"       // pg_conn, the layer's results
+#include "../../../../c/djinterp.h"         // framework root
+#include "./postgres_common.h"              // pg_conn, the layer's results
 #include "./postgres_connection_options.h"  // dj_postgres_options
 
 
@@ -110,7 +110,8 @@ D_EXTERN_C_BEGIN
  *         out; or D_DB_INVALID_ARGUMENT for a `NULL` `_db`.
  * @post On success the caller closes `*_db` with d_postgres_close.
  */
-int d_postgres_connect(
+int
+d_postgres_connect(
     const struct dj_postgres_options* _options,
     struct pg_conn**                  _db,
     char**                            _message
@@ -131,7 +132,8 @@ int d_postgres_connect(
  *         libpq cannot read.
  * @post On success the caller closes `*_db` with d_postgres_close.
  */
-int d_postgres_connect_string(
+int
+d_postgres_connect_string(
     const char*      _conninfo,
     struct pg_conn** _db,
     char**           _message
@@ -166,7 +168,8 @@ int d_postgres_connect_string(
  *         keyword, or a keyword libpq does not know.
  * @post On success the caller closes `*_db` with d_postgres_close.
  */
-int d_postgres_connect_with(
+int
+d_postgres_connect_with(
     const char*        _conninfo,
     const char* const* _keywords,
     const char* const* _values,
@@ -176,7 +179,8 @@ int d_postgres_connect_with(
 ) D_NOTHROW;
 
 // closes a connection, as PQfinish does; NULL is accepted. Returns 0.
-int d_postgres_close(
+int
+d_postgres_close(
     struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -187,14 +191,16 @@ int d_postgres_close(
 // D_POSTGRES_SQLSTATE_CONNECTION_FAILURE (08006) for a connection that is
 // lost, which stays lost (PQreset makes it again); D_DB_INVALID_ARGUMENT for
 // NULL
-int d_postgres_ping(
+int
+d_postgres_ping(
     struct pg_conn* _db
 ) D_NOTHROW;
 
 // the process id of the server's backend for the connection, as
 // pg_backend_pid() and pg_terminate_backend() see it; 0 for NULL or a lost
 // connection
-int d_postgres_backend_pid(
+int
+d_postgres_backend_pid(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -229,7 +235,8 @@ int d_postgres_backend_pid(
  *       with d_postgres_connect_continue, or abandons it with
  *       d_postgres_close.
  */
-int d_postgres_connect_start(
+int
+d_postgres_connect_start(
     const struct dj_postgres_options* _options,
     struct pg_conn**                  _db,
     struct dj_db_pending*             _pending,
@@ -249,7 +256,8 @@ int d_postgres_connect_start(
  *         string libpq cannot read.
  * @post As for d_postgres_connect_start.
  */
-int d_postgres_connect_string_start(
+int
+d_postgres_connect_string_start(
     const char*           _conninfo,
     struct pg_conn**      _db,
     struct dj_db_pending* _pending,
@@ -272,7 +280,8 @@ int d_postgres_connect_string_start(
  *         d_postgres_connect_with gives it.
  * @post As for d_postgres_connect_start.
  */
-int d_postgres_connect_with_start(
+int
+d_postgres_connect_with_start(
     const char*           _conninfo,
     const char* const*    _keywords,
     const char* const*    _values,
@@ -306,7 +315,8 @@ int d_postgres_connect_with_start(
  * @post On 0 the caller closes `*_db` with d_postgres_close; on a failure
  *       `*_db` is `NULL`.
  */
-int d_postgres_connect_continue(
+int
+d_postgres_connect_continue(
     struct pg_conn**      _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -332,7 +342,8 @@ int d_postgres_connect_continue(
  *         d_postgres_error_message then saying why; or
  *         D_DB_INVALID_ARGUMENT for `NULL`.
  */
-int d_postgres_reconnect(
+int
+d_postgres_reconnect(
     struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -347,7 +358,8 @@ int d_postgres_reconnect(
  * @post While the answer is D_DB_WAIT, the caller continues with
  *       d_postgres_reconnect_continue.
  */
-int d_postgres_reconnect_start(
+int
+d_postgres_reconnect_start(
     struct pg_conn*       _db,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
@@ -367,7 +379,8 @@ int d_postgres_reconnect_start(
  *         d_postgres_error_message says nothing of it; or
  *         D_DB_INVALID_ARGUMENT for a `NULL` argument.
  */
-int d_postgres_reconnect_continue(
+int
+d_postgres_reconnect_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -399,7 +412,8 @@ int d_postgres_reconnect_continue(
  *         connection that is lost; 53200 when memory ran out; or
  *         D_DB_INVALID_ARGUMENT for a `NULL` connection.
  */
-int d_postgres_cancel(
+int
+d_postgres_cancel(
     struct pg_conn* _db,
     char**          _message
 ) D_NOTHROW;
@@ -419,7 +433,8 @@ int d_postgres_cancel(
  *       d_postgres_cancel_continue, or abandons the request with
  *       d_postgres_cancel_finish.
  */
-int d_postgres_cancel_start(
+int
+d_postgres_cancel_start(
     struct pg_conn*         _db,
     struct pg_cancel_conn** _cancel,
     struct dj_db_pending*   _pending,
@@ -443,7 +458,8 @@ int d_postgres_cancel_start(
  *         D_DB_UNSUPPORTED with a libpq before 17; or D_DB_INVALID_ARGUMENT
  *         for a `NULL` argument.
  */
-int d_postgres_cancel_continue(
+int
+d_postgres_cancel_continue(
     struct pg_cancel_conn** _cancel,
     unsigned                _events,
     struct dj_db_pending*   _pending,
@@ -452,7 +468,8 @@ int d_postgres_cancel_continue(
 
 // abandons a cancel request under way, finishing its connection; NULL is
 // accepted. Returns 0
-int d_postgres_cancel_finish(
+int
+d_postgres_cancel_finish(
     struct pg_cancel_conn* _cancel
 ) D_NOTHROW;
 

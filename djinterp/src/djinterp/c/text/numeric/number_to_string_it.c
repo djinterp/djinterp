@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/numeric/number_to_string_it.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/text/numeric/number_to_string_it.h"  // corresponding header
 // std
@@ -135,9 +135,8 @@ d_internal_whole_utf8(
     size_t      _len
 )
 {
-    size_t   start = _len;
-    unsigned lead  = 0u;
-    size_t   need  = 1u;
+    size_t start = _len;
+    size_t need  = 1u;
 
     // back to the last character's first byte, past its continuation bytes
     while ( (start > 0u) &&
@@ -152,7 +151,7 @@ d_internal_whole_utf8(
     }
 
     --start;
-    lead = (unsigned char)_s[start];
+    const unsigned lead = (unsigned char)_s[start];
 
     if ((lead & 0xE0u) == 0xC0u)
     {
@@ -798,12 +797,11 @@ d_internal_make_simple_ordinal_from_cardinal(
         return total;
     }
 
-    size_t base_len = 0u;
     if ( (_cardinal_len >= 2u)                                    &&
          ((unsigned char)_cardinal[_cardinal_len - 2u] == 0xC3u)  &&
          ((unsigned char)_cardinal[_cardinal_len - 1u] == 0xA9u) )
     {
-        base_len = _cardinal_len - 2u;
+        const size_t base_len = _cardinal_len - 2u;
         d_internal_put_mem(_dst,
                            _dst_cap,
                            &total,
@@ -843,8 +841,8 @@ d_internal_make_simple_ordinal_from_cardinal(
         return total;
     }
 
-    base_len = d_internal_trim_final_vowel_bytes(_cardinal,
-                                                 _cardinal_len);
+    const size_t base_len = d_internal_trim_final_vowel_bytes(_cardinal,
+                                                              _cardinal_len);
     d_internal_put_mem(_dst,
                        _dst_cap,
                        &total,
@@ -1168,8 +1166,6 @@ d_internal_put_big_count(
     unsigned _index
 )
 {
-    size_t n = 0u;
-
     if (_count == 1u)
     {
         d_internal_put_mem(_dst,
@@ -1185,11 +1181,11 @@ d_internal_put_big_count(
         return;
     }
 
-    char tmp[512];  // filled before it is read
-    n = d_internal_build_under_million_cardinal(tmp,
-                                                sizeof(tmp),
-                                                _count,
-                                                1);
+    char         tmp[512];  // filled before it is read
+    const size_t n = d_internal_build_under_million_cardinal(tmp,
+                                                             sizeof(tmp),
+                                                             _count,
+                                                             1);
     d_internal_put_mem(_dst,
                        _dst_cap,
                        _total,

@@ -12,9 +12,10 @@
 * sRGB-encoded, which is what CSS means by them, and JPEG by YCbCr. XYZ is a
 * measure of light, so its conversions pass through linear light.
 *
-*   Pure-arithmetic conversions are constexpr (D_COLOR_FN). Conversions that
-* touch XYZ or L*a*b* require the cube-root/power helpers and are therefore
-* runtime-only (D_COLOR_FN_RT). YCbCr uses full-range ITU-R BT.601.
+*   Pure-arithmetic conversions are constexpr in C++14
+* (D_CONSTEXPR_CPP14_INLINE). Conversions that touch XYZ or L*a*b* require the
+* cube-root/power helpers and are therefore runtime-only (D_INLINE). YCbCr uses
+* full-range ITU-R BT.601.
 *
 * HOW TO USE
 * ----------
@@ -29,10 +30,7 @@
 *
 * CONFIGURATION
 * -------------
-*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
-* that includes the module and the color_*.c files are not needed; undefined
-* (the default), the functions are inline and each .c emits the one external
-* definition C linking needs.
+*   None: no knob of its own changes it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -40,7 +38,7 @@
 * path:      /inc/djinterp/c/util/color/color_convert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -73,7 +71,7 @@ TABLE OF CONTENTS
 #include <math.h>  // fabs
 // djinterp
 #include "../../djinterp.h"  // framework root
-#include "./color_common.h"  // D_COLOR_FN, d_color_max3
+#include "./color_common.h"  // D_CONSTEXPR_CPP14_INLINE, d_color_max3
 #include "./color_rgb.h"     // dj_color_rgb, d_color_rgb_make
 #include "./color_cmyk.h"    // dj_color_cmyk, d_color_cmyk_make
 #include "./color_hsv.h"     // dj_color_hsv, d_color_hsv_make
@@ -98,7 +96,7 @@ D_EXTERN_C_BEGIN
  * @param[in] _t  hue position in [0, 1] (wrapped internally).
  * @return the interpolated component value.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_color_hsl_hue_to_rgb(
     float _p,
@@ -145,7 +143,7 @@ d_color_hsl_hue_to_rgb(
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_hsl.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_hsl
 d_color_convert_rgb_to_hsl(
     struct dj_color_rgb _rgb
@@ -204,16 +202,12 @@ d_color_convert_rgb_to_hsl(
  * @param[in] _hsl  source color.
  * @return the equivalent dj_color_rgb.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_convert_hsl_to_rgb(
     struct dj_color_hsl _hsl
 )
 {
-    float q      = 0.0f;
-    float p      = 0.0f;
-    float h_norm = 0.0f;
-
     if (_hsl.s < D_COLOR_EPSILON)
     {
         return d_color_rgb_make(_hsl.l,
@@ -221,11 +215,11 @@ d_color_convert_hsl_to_rgb(
                                 _hsl.l);
     }
 
-    q = (_hsl.l < 0.5f)
-      ? _hsl.l * (1.0f + _hsl.s)
-      : _hsl.l + _hsl.s - _hsl.l * _hsl.s;
-    p = 2.0f * _hsl.l - q;
-    h_norm = _hsl.h / 360.0f;
+    const float q      = (_hsl.l < 0.5f)
+                       ? _hsl.l * (1.0f + _hsl.s)
+                       : _hsl.l + _hsl.s - _hsl.l * _hsl.s;
+    const float p      = 2.0f * _hsl.l - q;
+    const float h_norm = _hsl.h / 360.0f;
 
     return d_color_rgb_make(d_color_hsl_hue_to_rgb(p,
                                                    q,
@@ -249,7 +243,7 @@ d_color_convert_hsl_to_rgb(
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_hsv.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_hsv
 d_color_convert_rgb_to_hsv(
     struct dj_color_rgb _rgb
@@ -301,19 +295,12 @@ d_color_convert_rgb_to_hsv(
  * @param[in] _hsv  source color.
  * @return the equivalent dj_color_rgb.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_convert_hsv_to_rgb(
     struct dj_color_hsv _hsv
 )
 {
-    float h      = 0.0f;
-    int   sector = 0;
-    float f      = 0.0f;
-    float p      = 0.0f;
-    float q      = 0.0f;
-    float t      = 0.0f;
-
     if (_hsv.s < D_COLOR_EPSILON)
     {
         return d_color_rgb_make(_hsv.v,
@@ -321,14 +308,14 @@ d_color_convert_hsv_to_rgb(
                                 _hsv.v);
     }
 
-    h      = d_color_fmodf(_hsv.h,
-                           360.0f) / 60.0f;
-    sector = (int)h;
-    f      = h - (float)sector;
+    const float h      = d_color_fmodf(_hsv.h,
+                                       360.0f) / 60.0f;
+    const int   sector = (int)h;
+    const float f      = h - (float)sector;
 
-    p = _hsv.v * (1.0f - _hsv.s);
-    q = _hsv.v * (1.0f - _hsv.s * f);
-    t = _hsv.v * (1.0f - _hsv.s * (1.0f - f));
+    const float p = _hsv.v * (1.0f - _hsv.s);
+    const float q = _hsv.v * (1.0f - _hsv.s * f);
+    const float t = _hsv.v * (1.0f - _hsv.s * (1.0f - f));
 
     switch (sector)
     {
@@ -364,7 +351,7 @@ d_color_convert_hsv_to_rgb(
  * @param[in] _hsl  source color.
  * @return the equivalent dj_color_hsv.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_hsv
 d_color_convert_hsl_to_hsv(
     struct dj_color_hsl _hsl
@@ -379,7 +366,7 @@ d_color_convert_hsl_to_hsv(
  * @param[in] _hsv  source color.
  * @return the equivalent dj_color_hsl.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_hsl
 d_color_convert_hsv_to_hsl(
     struct dj_color_hsv _hsv
@@ -399,7 +386,7 @@ d_color_convert_hsv_to_hsl(
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_cmyk.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_cmyk
 d_color_convert_rgb_to_cmyk(
     struct dj_color_rgb _rgb
@@ -408,7 +395,6 @@ d_color_convert_rgb_to_cmyk(
     float k     = 1.0f - d_color_max3(_rgb.r,
                                       _rgb.g,
                                       _rgb.b);
-    float k_inv = 0.0f;
 
     if (k >= 1.0f - D_COLOR_EPSILON)
     {
@@ -418,7 +404,7 @@ d_color_convert_rgb_to_cmyk(
                                  1.0f);
     }
 
-    k_inv = 1.0f / (1.0f - k);
+    const float k_inv = 1.0f / (1.0f - k);
 
     return d_color_cmyk_make((1.0f - _rgb.r - k) * k_inv,
                              (1.0f - _rgb.g - k) * k_inv,
@@ -432,7 +418,7 @@ d_color_convert_rgb_to_cmyk(
  * @param[in] _cmyk  source color.
  * @return the equivalent dj_color_rgb.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_convert_cmyk_to_rgb(
     struct dj_color_cmyk _cmyk
@@ -456,7 +442,7 @@ d_color_convert_cmyk_to_rgb(
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_ycbcr.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_ycbcr
 d_color_convert_rgb_to_ycbcr(
     struct dj_color_rgb _rgb
@@ -474,7 +460,7 @@ d_color_convert_rgb_to_ycbcr(
  * @param[in] _ycbcr  source color.
  * @return the equivalent dj_color_rgb.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_rgb
 d_color_convert_ycbcr_to_rgb(
     struct dj_color_ycbcr _ycbcr
@@ -497,7 +483,7 @@ d_color_convert_ycbcr_to_rgb(
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_xyz.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_xyz
 d_color_convert_rgb_to_xyz(
     struct dj_color_rgb _rgb
@@ -520,7 +506,7 @@ d_color_convert_rgb_to_xyz(
  * @param[in] _xyz  source color.
  * @return the equivalent dj_color_rgb.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_rgb
 d_color_convert_xyz_to_rgb(
     struct dj_color_xyz _xyz
@@ -545,7 +531,7 @@ d_color_convert_xyz_to_rgb(
  * @param[in] _xyz  source color.
  * @return the equivalent dj_color_lab.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_lab
 d_color_convert_xyz_to_lab(
     struct dj_color_xyz _xyz
@@ -566,7 +552,7 @@ d_color_convert_xyz_to_lab(
  * @param[in] _lab  source color.
  * @return the equivalent dj_color_xyz.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_xyz
 d_color_convert_lab_to_xyz(
     struct dj_color_lab _lab
@@ -592,7 +578,7 @@ d_color_convert_lab_to_xyz(
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_lab.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_lab
 d_color_convert_rgb_to_lab(
     struct dj_color_rgb _rgb
@@ -607,7 +593,7 @@ d_color_convert_rgb_to_lab(
  * @param[in] _lab  source color.
  * @return the equivalent dj_color_rgb.
  */
-D_COLOR_FN_RT
+D_INLINE
 struct dj_color_rgb
 d_color_convert_lab_to_rgb(
     struct dj_color_lab _lab

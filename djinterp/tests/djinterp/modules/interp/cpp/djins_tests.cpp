@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/djins_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./djins_tests.hpp"  // corresponding header
 
@@ -1207,50 +1207,52 @@ d_tests_interp_djins_raw()
 // THE SUITE
 //==============================================================================
 
-// d_tests_interp_djins
+// dj_tests_interp_djins
 //   constant: the suite's sections, in the order they run.
-static const struct dj_test_case_spec d_tests_interp_djins[] =
+static const struct dj_test_case_spec dj_tests_interp_djins[] =
 {
     { "interp_djins_run",
       "a djin's command: its words parsed by its define; what it came to",
-      d_tests_interp_djins_run, 0 },
+      d_tests_interp_djins_run, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_parse",
       "the words a command's parse does not go on with: help, refusals",
-      d_tests_interp_djins_parse, 0 },
+      d_tests_interp_djins_parse, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_trouble",
       "nothing to run, blocks not taken, failures, a status past 2",
-      d_tests_interp_djins_trouble, 0 },
+      d_tests_interp_djins_trouble, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_script",
       "a set's djins as a script's commands, by their two words",
-      d_tests_interp_djins_script, 0 },
+      d_tests_interp_djins_script, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_blocks",
       "blocks given to a djin's command, run through run_block",
-      d_tests_interp_djins_blocks, 0 },
+      d_tests_interp_djins_blocks, 0, NULL, NULL, __FILE__, __LINE__ },
     { "interp_djins_raw",
       "raw blocks given to a djin's command, read by the set's resolver",
-      d_tests_interp_djins_raw, 0 }
+      d_tests_interp_djins_raw, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
-// d_tests_interp_djins_blocks_spec
+// dj_tests_interp_djins_blocks_spec
 //   constant: the suite's one block.
-static const struct dj_test_block_spec d_tests_interp_djins_blocks_spec[] =
+static const struct dj_test_block_spec dj_tests_interp_djins_blocks_spec[] =
 {
     { "djins",
       "a djin's commands run by the command language",
-      d_tests_interp_djins,
-      sizeof(d_tests_interp_djins) / sizeof(d_tests_interp_djins[0]),
+      dj_tests_interp_djins,
+      sizeof(dj_tests_interp_djins) / sizeof(dj_tests_interp_djins[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
       NULL }
 };
 
-const struct dj_test_module_spec d_tests_interp_djins_module =
+const struct dj_test_module_spec dj_tests_interp_djins_module =
 {
     "interp",
     "a djin's commands run by the interpreter (djins.hpp)",
-    d_tests_interp_djins_blocks_spec,
+    dj_tests_interp_djins_blocks_spec,
     1u,
+    NULL,
     NULL,
     NULL
 };
@@ -1258,12 +1260,13 @@ const struct dj_test_module_spec d_tests_interp_djins_module =
 #else  // below C++11
 
 // below the interpreter's floor the module has no blocks
-const struct dj_test_module_spec d_tests_interp_djins_module =
+const struct dj_test_module_spec dj_tests_interp_djins_module =
 {
     "interp",
     "a djin's commands run by the interpreter: none below C++11",
     NULL,
     0u,
+    NULL,
     NULL,
     NULL
 };

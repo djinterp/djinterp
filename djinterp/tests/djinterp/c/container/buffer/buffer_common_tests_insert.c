@@ -6,11 +6,16 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests_insert.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./buffer_common_tests.h"  // d_tests_buffer_common_append_element
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // d_buffer_common_append_element
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
 
 /*
@@ -40,32 +45,31 @@ d_tests_buffer_common_append_element(
 
     size_t count = 0;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "append_elem_null_elements",
-                               d_container_code(d_buffer_common_append_element(
-                                                    NULL,
-                                                    &count,
-                                                    10,
-                                                    sizeof(int),
-                                                    &value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL elements should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "append_elem_null_elements",
+                  d_container_code(d_buffer_common_append_element(NULL,
+                                                                  &count,
+                                                                  10,
+                                                                  sizeof(int),
+                                                                  &value)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL elements should return false");
 
     // test 2: NULL count should fail
     {
         int buf[10] = {0};
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_elem_null_count",
-                                   d_container_code(
-                                       d_buffer_common_append_element(
-                                           buf,
-                                           NULL,
-                                           10,
-                                           sizeof(int),
-                                           &value)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL count should return false");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_elem_null_count",
+            d_container_code(d_buffer_common_append_element(buf,
+                                                            NULL,
+                                                            10,
+                                                            sizeof(int),
+                                                            &value)) ==
+            D_CONTAINER_STATUS_NULL_ARGUMENT,
+            "NULL count should return false");
     }
 
     // initialize test buffer
@@ -177,14 +181,13 @@ d_tests_buffer_common_append_data(
     size_t count = 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "append_data_null_elements",
-                               d_container_code(
-                                   d_buffer_common_append_data(
-                                       NULL,
-                                       &count,
-                                       10,
-                                       sizeof(int),
-                                       data,
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_append_data(
+                                   NULL,
+                                   &count,
+                                   10,
+                                   sizeof(int),
+                                   data,
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements should return false");
 
     // test 2: NULL data should fail
@@ -192,79 +195,76 @@ d_tests_buffer_common_append_data(
         int buf[10] = {0};
         count = 0;
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_data_null_data",
-                                   d_container_code(d_buffer_common_append_data(
-                                                        buf,
-                                                        &count,
-                                                        10,
-                                                        sizeof(int),
-                                                        NULL,
-                                                        3)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL data should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_data_null_data",
+                      d_container_code(d_buffer_common_append_data(buf,
+                                                                   &count,
+                                                                   10,
+                                                                   sizeof(int),
+                                                                   NULL,
+                                                                   3)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL data should return false");
 
         // NULL data with a count of 0 is the empty list: nothing changes
         result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_data_null_zero",
-                      ( (d_container_yes(d_buffer_common_append_data(
-                                             buf,
-                                             &count,
-                                             10,
-                                             sizeof(int),
-                                             NULL,
-                                             0))) &&
-                        (count == 0) ),
-                      "NULL data with a count of 0 should append nothing");
+            _suite,
+            "append_data_null_zero",
+            ( (d_container_yes(d_buffer_common_append_data(buf,
+                                                           &count,
+                                                           10,
+                                                           sizeof(int),
+                                                           NULL,
+                                                           0))) &&
+              (count == 0) ),
+            "NULL data with a count of 0 should append nothing");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "prepend_data_null_zero",
+            ( (d_container_yes(d_buffer_common_prepend_data(buf,
+                                                            &count,
+                                                            10,
+                                                            sizeof(int),
+                                                            NULL,
+                                                            0))) &&
+              (count == 0) ),
+            "NULL data with a count of 0 should prepend nothing");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "insert_data_null_zero",
+            ( (d_container_yes(d_buffer_common_insert_data(buf,
+                                                           &count,
+                                                           10,
+                                                           sizeof(int),
+                                                           NULL,
+                                                           0,
+                                                           0))) &&
+              (count == 0) ),
+            "NULL data with a count of 0 should insert nothing");
         result &= D_TEST_CHECK_MSG(
                       _suite,
-                      "prepend_data_null_zero",
-                      ( (d_container_yes(d_buffer_common_prepend_data(
-                                             buf,
-                                             &count,
-                                             10,
-                                             sizeof(int),
-                                             NULL,
-                                             0))) &&
-                        (count == 0) ),
-                      "NULL data with a count of 0 should prepend nothing");
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "insert_data_null_zero",
-                      ( (d_container_yes(d_buffer_common_insert_data(
-                                             buf,
-                                             &count,
-                                             10,
-                                             sizeof(int),
-                                             NULL,
-                                             0,
-                                             0))) &&
-                        (count == 0) ),
-                      "NULL data with a count of 0 should insert nothing");
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_data_null_data",
-                                   d_container_code(
-                                       d_buffer_common_prepend_data(buf,
+                      "prepend_data_null_data",
+                      d_container_code(d_buffer_common_prepend_data(buf,
                                                                     &count,
                                                                     10,
                                                                     sizeof(int),
                                                                     NULL,
                                                                     3)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL data with a count should fail");
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_data_null_data",
-                                   d_container_code(d_buffer_common_insert_data(
-                                                        buf,
-                                                        &count,
-                                                        10,
-                                                        sizeof(int),
-                                                        NULL,
-                                                        3,
-                                                        0)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL data with a count should fail");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL data with a count should fail");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_data_null_data",
+                      d_container_code(d_buffer_common_insert_data(buf,
+                                                                   &count,
+                                                                   10,
+                                                                   sizeof(int),
+                                                                   NULL,
+                                                                   3,
+                                                                   0)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL data with a count should fail");
     }
 
     void*  elements = NULL;
@@ -289,16 +289,16 @@ d_tests_buffer_common_append_data(
     if (elements)
     {
         // test 3: successful append
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_data_success",
-                                   d_container_ok(d_buffer_common_append_data(
-                                                      elements,
-                                                      &count,
-                                                      capacity,
-                                                      sizeof(int),
-                                                      data,
-                                                      3)),
-                                   "Append data should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_data_success",
+                      d_container_ok(d_buffer_common_append_data(elements,
+                                                                 &count,
+                                                                 capacity,
+                                                                 sizeof(int),
+                                                                 data,
+                                                                 3)),
+                      "Append data should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_data_count",
@@ -314,11 +314,11 @@ d_tests_buffer_common_append_data(
                              (arr[3] == 50)  &&
                              (arr[4] == 60) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "append_data_values",
-                          correct,
-                          "Elements should be [10, 20, 40, 50, 60]");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "append_data_values",
+                                 correct,
+                                 "Elements should be [10, 20, 40, 50, 60]");
         }
 
         // test 5: no room for all of them (room for 7): FULL, and nothing
@@ -368,15 +368,14 @@ d_tests_buffer_common_append_data(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_data_wrapping_count",
-                                   d_container_code(
-                                       d_buffer_common_insert_data(
-                                           elements,
-                                           &count,
-                                           capacity,
-                                           sizeof(int),
-                                           data,
-                                           SIZE_MAX - 2,
-                                           1)) == D_CONTAINER_STATUS_FULL,
+                                   d_container_code(d_buffer_common_insert_data(
+                                       elements,
+                                       &count,
+                                       capacity,
+                                       sizeof(int),
+                                       data,
+                                       SIZE_MAX - 2,
+                                       1)) == D_CONTAINER_STATUS_FULL,
                                    "A count that wraps should be FULL");
 
         d_buffer_common_free_data(elements);
@@ -408,16 +407,16 @@ d_tests_buffer_common_prepend_element(
 
     size_t count = 0;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "prepend_elem_null_elements",
-                               d_container_code(d_buffer_common_prepend_element(
-                                                    NULL,
-                                                    &count,
-                                                    10,
-                                                    sizeof(int),
-                                                    &value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL elements should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "prepend_elem_null_elements",
+                  d_container_code(d_buffer_common_prepend_element(NULL,
+                                                                   &count,
+                                                                   10,
+                                                                   sizeof(int),
+                                                                   &value)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL elements should return false");
 
     void*  elements = NULL;
     size_t capacity = 0;
@@ -442,16 +441,15 @@ d_tests_buffer_common_prepend_element(
     {
         // test 2: successful prepend
         value  = 10;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_elem_success",
-                                   d_container_ok(
-                                       d_buffer_common_prepend_element(
-                                           elements,
-                                           &count,
-                                           capacity,
-                                           sizeof(int),
-                                           &value)),
-                                   "Prepend should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "prepend_elem_success",
+            d_container_ok(d_buffer_common_prepend_element(elements,
+                                                           &count,
+                                                           capacity,
+                                                           sizeof(int),
+                                                           &value)),
+            "Prepend should succeed");
 
         {
             int* arr = (int*)elements;
@@ -496,14 +494,13 @@ d_tests_buffer_common_prepend_data(
     size_t count = 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "prepend_data_null_elements",
-                               d_container_code(
-                                   d_buffer_common_prepend_data(
-                                       NULL,
-                                       &count,
-                                       10,
-                                       sizeof(int),
-                                       prefix,
-                                       2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_prepend_data(
+                                   NULL,
+                                   &count,
+                                   10,
+                                   sizeof(int),
+                                   prefix,
+                                   2)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements should return false");
 
     void*  elements = NULL;
@@ -528,16 +525,16 @@ d_tests_buffer_common_prepend_data(
     if (elements)
     {
         // test 2: successful prepend
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "prepend_data_success",
-                                   d_container_ok(d_buffer_common_prepend_data(
-                                                      elements,
-                                                      &count,
-                                                      capacity,
-                                                      sizeof(int),
-                                                      prefix,
-                                                      2)),
-                                   "Prepend data should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "prepend_data_success",
+                      d_container_ok(d_buffer_common_prepend_data(elements,
+                                                                  &count,
+                                                                  capacity,
+                                                                  sizeof(int),
+                                                                  prefix,
+                                                                  2)),
+                      "Prepend data should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "prepend_data_count",
@@ -592,14 +589,13 @@ d_tests_buffer_common_insert_element(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "insert_elem_null_elements",
-                               d_container_code(
-                                   d_buffer_common_insert_element(
-                                       NULL,
-                                       &count,
-                                       10,
-                                       sizeof(int),
-                                       &value,
-                                       0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_insert_element(
+                                   NULL,
+                                   &count,
+                                   10,
+                                   sizeof(int),
+                                   &value,
+                                   0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements should return false");
 
     void*  elements = NULL;
@@ -625,18 +621,17 @@ d_tests_buffer_common_insert_element(
     {
         // test 2: out-of-bounds index rejection
         value  = 99;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_elem_oob",
-                                   d_container_code(
-                                       d_buffer_common_insert_element(
-                                           elements,
-                                           &count,
-                                           capacity,
-                                           sizeof(int),
-                                           &value,
-                                           (dj_index)100)) ==
-                                   D_CONTAINER_STATUS_INDEX_RANGE,
-                                   "Out-of-bounds index should return false");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "insert_elem_oob",
+            d_container_code(d_buffer_common_insert_element(elements,
+                                                            &count,
+                                                            capacity,
+                                                            sizeof(int),
+                                                            &value,
+                                                            (dj_index)100)) ==
+            D_CONTAINER_STATUS_INDEX_RANGE,
+            "Out-of-bounds index should return false");
 
         // test 3: insert at middle
         value  = 20;
@@ -666,17 +661,16 @@ d_tests_buffer_common_insert_element(
 
         // test 4: insert at end (append position)
         value  = 40;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_elem_end_success",
-                                   d_container_ok(
-                                       d_buffer_common_insert_element(
-                                           elements,
-                                           &count,
-                                           capacity,
-                                           sizeof(int),
-                                           &value,
-                                           (dj_index)count)),
-                                   "Insert at end should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "insert_elem_end_success",
+            d_container_ok(d_buffer_common_insert_element(elements,
+                                                          &count,
+                                                          capacity,
+                                                          sizeof(int),
+                                                          &value,
+                                                          (dj_index)count)),
+            "Insert at end should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_elem_end_result",
@@ -734,15 +728,14 @@ d_tests_buffer_common_insert_data(
     size_t count = 0;
     result &= D_TEST_CHECK_MSG(_suite,
                                "insert_data_null_elements",
-                               d_container_code(
-                                   d_buffer_common_insert_data(
-                                       NULL,
-                                       &count,
-                                       10,
-                                       sizeof(int),
-                                       insert_data,
-                                       2,
-                                       0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_buffer_common_insert_data(
+                                   NULL,
+                                   &count,
+                                   10,
+                                   sizeof(int),
+                                   insert_data,
+                                   2,
+                                   0)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements should return false");
 
     void*  elements = NULL;
@@ -767,31 +760,31 @@ d_tests_buffer_common_insert_data(
     if (elements)
     {
         // test 2: out-of-bounds index rejection
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_data_oob",
-                                   d_container_code(d_buffer_common_insert_data(
-                                                        elements,
-                                                        &count,
-                                                        capacity,
-                                                        sizeof(int),
-                                                        insert_data,
-                                                        2,
-                                                        (dj_index)100)) ==
-                                   D_CONTAINER_STATUS_INDEX_RANGE,
-                                   "Out-of-bounds index should return false");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "insert_data_oob",
+            d_container_code(d_buffer_common_insert_data(elements,
+                                                         &count,
+                                                         capacity,
+                                                         sizeof(int),
+                                                         insert_data,
+                                                         2,
+                                                         (dj_index)100)) ==
+            D_CONTAINER_STATUS_INDEX_RANGE,
+            "Out-of-bounds index should return false");
 
         // test 3: successful insert at middle
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_data_success",
-                                   d_container_ok(d_buffer_common_insert_data(
-                                                      elements,
-                                                      &count,
-                                                      capacity,
-                                                      sizeof(int),
-                                                      insert_data,
-                                                      2,
-                                                      1)),
-                                   "Insert data at middle should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_data_success",
+                      d_container_ok(d_buffer_common_insert_data(elements,
+                                                                 &count,
+                                                                 capacity,
+                                                                 sizeof(int),
+                                                                 insert_data,
+                                                                 2,
+                                                                 1)),
+                      "Insert data at middle should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_data_count",

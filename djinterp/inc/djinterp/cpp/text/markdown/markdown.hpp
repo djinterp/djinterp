@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -89,7 +89,8 @@ TABLE OF CONTENTS
 #include <cstddef>  // std::size_t
 #include <string>   // std::string
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"    // framework root
+#include "./markdown_codes.hpp"  // its enums' values
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -117,27 +118,27 @@ using DMarkdownSize   = std::size_t;
 // level when serialising markdown source.
 #ifndef D_MARKDOWN_DEFAULT_INDENT
     #define D_MARKDOWN_DEFAULT_INDENT       "  "
-#endif
+#endif  // D_MARKDOWN_DEFAULT_INDENT
 
 // D_MARKDOWN_DEFAULT_BULLET
 //   constant: default bullet character for unordered lists.
 // CommonMark allows `-`, `+`, or `*`; `-` is the convention.
 #ifndef D_MARKDOWN_DEFAULT_BULLET
     #define D_MARKDOWN_DEFAULT_BULLET       '-'
-#endif
+#endif  // D_MARKDOWN_DEFAULT_BULLET
 
 // D_MARKDOWN_DEFAULT_FENCE
 //   constant: default fence character for fenced code blocks.
 // CommonMark allows backtick or tilde.
 #ifndef D_MARKDOWN_DEFAULT_FENCE
     #define D_MARKDOWN_DEFAULT_FENCE        '`'
-#endif
+#endif  // D_MARKDOWN_DEFAULT_FENCE
 
 // D_MARKDOWN_DEFAULT_FENCE_LENGTH
 //   constant: minimum fence length for fenced code blocks.
 #ifndef D_MARKDOWN_DEFAULT_FENCE_LENGTH
     #define D_MARKDOWN_DEFAULT_FENCE_LENGTH 3
-#endif
+#endif  // D_MARKDOWN_DEFAULT_FENCE_LENGTH
 
 
 //==============================================================================
@@ -304,25 +305,25 @@ enum class DMarkdownInlineKind : re_std::uint8_t
 //==============================================================================
 
 // DMarkdownBlockCategory
-//   enum: bitmask describing the categorical properties of a
-// block. Backed by `unsigned`.
+//   enum: bitmask describing the categorical properties of a block. Backed by
+// `unsigned`. Values: markdown_codes.hpp, 1.
 enum DMarkdownBlockCategory : unsigned
 {
-    mbc_none           = 0u,
-    mbc_leaf           = 1u <<  0,  // contains only inlines / text
-    mbc_container      = 1u <<  1,  // contains other blocks
-    mbc_heading        = 1u <<  2,
-    mbc_code           = 1u <<  3,  // raw text content
-    mbc_list           = 1u <<  4,
-    mbc_list_item      = 1u <<  5,
-    mbc_table          = 1u <<  6,
-    mbc_quote          = 1u <<  7,
-    mbc_definition     = 1u <<  8,
-    mbc_metadata       = 1u <<  9,  // front-matter etc.
-    mbc_math           = 1u << 10,
-    mbc_raw            = 1u << 11,  // html_block, raw_block
-    mbc_inline_holder  = 1u << 12,  // body is inlines, not blocks
-    mbc_block_holder   = 1u << 13   // body is blocks, not inlines
+    mbc_none          = D_MARKDOWN_BLOCK_CATEGORY_MBC_NONE_V,
+    mbc_leaf          = D_MARKDOWN_BLOCK_CATEGORY_MBC_LEAF_V,
+    mbc_container     = D_MARKDOWN_BLOCK_CATEGORY_MBC_CONTAINER_V,
+    mbc_heading       = D_MARKDOWN_BLOCK_CATEGORY_MBC_HEADING_V,
+    mbc_code          = D_MARKDOWN_BLOCK_CATEGORY_MBC_CODE_V,
+    mbc_list          = D_MARKDOWN_BLOCK_CATEGORY_MBC_LIST_V,
+    mbc_list_item     = D_MARKDOWN_BLOCK_CATEGORY_MBC_LIST_ITEM_V,
+    mbc_table         = D_MARKDOWN_BLOCK_CATEGORY_MBC_TABLE_V,
+    mbc_quote         = D_MARKDOWN_BLOCK_CATEGORY_MBC_QUOTE_V,
+    mbc_definition    = D_MARKDOWN_BLOCK_CATEGORY_MBC_DEFINITION_V,
+    mbc_metadata      = D_MARKDOWN_BLOCK_CATEGORY_MBC_METADATA_V,
+    mbc_math          = D_MARKDOWN_BLOCK_CATEGORY_MBC_MATH_V,
+    mbc_raw           = D_MARKDOWN_BLOCK_CATEGORY_MBC_RAW_V,
+    mbc_inline_holder = D_MARKDOWN_BLOCK_CATEGORY_MBC_INLINE_HOLDER_V,
+    mbc_block_holder  = D_MARKDOWN_BLOCK_CATEGORY_MBC_BLOCK_HOLDER_V
 };
 
 /**
@@ -565,23 +566,23 @@ heading_kind_from_level(
 //==============================================================================
 
 // DMarkdownInlineCategory
-//   enum: bitmask describing the categorical properties of an
-// inline. Backed by `unsigned`.
+//   enum: bitmask describing the categorical properties of an inline. Backed by
+// `unsigned`. Values: markdown_codes.hpp, 2.
 enum DMarkdownInlineCategory : unsigned
 {
-    mic_none           = 0u,
-    mic_atomic         = 1u <<  0,  // no nested inlines
-    mic_container      = 1u <<  1,  // wraps other inlines
-    mic_emphasis       = 1u <<  2,
-    mic_strong         = 1u <<  3,
-    mic_link           = 1u <<  4,
-    mic_image          = 1u <<  5,
-    mic_code           = 1u <<  6,
-    mic_break          = 1u <<  7,
-    mic_raw            = 1u <<  8,
-    mic_reference      = 1u <<  9,  // footnote / citation reference
-    mic_math           = 1u << 10,
-    mic_mention        = 1u << 11   // @user, #123, :emoji:
+    mic_none      = D_MARKDOWN_INLINE_CATEGORY_MIC_NONE_V,
+    mic_atomic    = D_MARKDOWN_INLINE_CATEGORY_MIC_ATOMIC_V,
+    mic_container = D_MARKDOWN_INLINE_CATEGORY_MIC_CONTAINER_V,
+    mic_emphasis  = D_MARKDOWN_INLINE_CATEGORY_MIC_EMPHASIS_V,
+    mic_strong    = D_MARKDOWN_INLINE_CATEGORY_MIC_STRONG_V,
+    mic_link      = D_MARKDOWN_INLINE_CATEGORY_MIC_LINK_V,
+    mic_image     = D_MARKDOWN_INLINE_CATEGORY_MIC_IMAGE_V,
+    mic_code      = D_MARKDOWN_INLINE_CATEGORY_MIC_CODE_V,
+    mic_break     = D_MARKDOWN_INLINE_CATEGORY_MIC_BREAK_V,
+    mic_raw       = D_MARKDOWN_INLINE_CATEGORY_MIC_RAW_V,
+    mic_reference = D_MARKDOWN_INLINE_CATEGORY_MIC_REFERENCE_V,
+    mic_math      = D_MARKDOWN_INLINE_CATEGORY_MIC_MATH_V,
+    mic_mention   = D_MARKDOWN_INLINE_CATEGORY_MIC_MENTION_V
 };
 
 /**

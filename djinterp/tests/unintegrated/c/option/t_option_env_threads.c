@@ -8,13 +8,16 @@
 * that changes meet changes; three readers read them through a child frame,
 * each value checked against a form only a whole write gives, and each text
 * a reader keeps checked again later, since nothing in an arena moves under
-* a lock.
-*   Build, from the project's root, with c/sync's two units:
+* a lock. The threads are dmutex.h's, so it runs wherever c/sync does.
+*   Build, from the project's root, with c/sync's two units and c/text's two
+* that option_env.c asks:
 *     cc -std=c11 -D_XOPEN_SOURCE=700 -DD_CFG_OPTION_THREADSAFE=1 -I inc
 *        src/djinterp/c/option/option_env.c
 *        src/djinterp/c/option/option_env_registry.c
 *        src/djinterp/c/option/option_set_common.c
 *        src/djinterp/c/option/option_common.c src/djinterp/c/dstdlib.c
+*        src/djinterp/c/text/float_text.c
+*        src/djinterp/c/text/text_distance.c
 *        src/djinterp/c/sync/datomic.c src/djinterp/c/sync/dmutex.c
 *        tests/unintegrated/c/option/t_option_env_threads.c -pthread -lm
 *
@@ -23,19 +26,18 @@
 * path:      /tests/unintegrated/c/option/t_option_env_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
-#include <pthread.h>  // pthread_create, pthread_join
-#include <math.h>     // floor
-#include <stdio.h>    // printf, snprintf
-#include <stdlib.h>   // strtoll
-#include <string.h>   // strcmp, strlen
+#include <math.h>    // floor
+#include <stdio.h>   // printf, snprintf
+#include <stdlib.h>  // exit, strtoll
+#include <string.h>  // strcmp, strncmp
 // djinterp
 #include "../../../../inc/djinterp/c/option/option_env.h"  // option_env
 #include "../../../../inc/djinterp/c/sync/datomic.h"       // the flags
-#include "../../../../inc/djinterp/c/sync/dmutex.h"        // d_thread_yield
+#include "../../../../inc/djinterp/c/sync/dmutex.h"        // the threads
 
 #if (D_CFG_OPTION_THREADSAFE == 0)
     #error "build with D_CFG_OPTION_THREADSAFE 1 or 2: 0 has no lock"
@@ -205,10 +207,10 @@ d_internal_threads_tag_is_whole(
  *        every eighth.
  *
  * @param[in] _unused  nothing.
- * @return nothing.
+ * @return D_THREAD_SUCCESS.
  */
 static
-void*
+dj_thread_result_t
 d_internal_threads_write(
     void* _unused
 )
@@ -268,17 +270,17 @@ d_internal_threads_write(
     d_atomic_store_int(&dj_internal_threads_done,
                        1);
 
-    return NULL;
+    return D_THREAD_SUCCESS;
 }
 
 /**
  * @brief The second writer: ratios, k and a quarter.
  *
  * @param[in] _unused  nothing.
- * @return nothing.
+ * @return D_THREAD_SUCCESS.
  */
 static
-void*
+dj_thread_result_t
 d_internal_threads_write_ratio(
     void* _unused
 )
@@ -301,7 +303,7 @@ d_internal_threads_write_ratio(
                                     (double)k + 0.25);
     }
 
-    return NULL;
+    return D_THREAD_SUCCESS;
 }
 
 /**
@@ -310,10 +312,10 @@ d_internal_threads_write_ratio(
  *        again.
  *
  * @param[out] _seen  what it saw, a struct dj_tests_threads_reader.
- * @return nothing.
+ * @return D_THREAD_SUCCESS.
  */
 static
-void*
+dj_thread_result_t
 d_internal_threads_read(
     void* _seen
 )
@@ -393,7 +395,36 @@ d_internal_threads_read(
     }
     while (d_atomic_load_int(&dj_internal_threads_done) == 0);
 
-    return NULL;
+    return D_THREAD_SUCCESS;
+}
+
+/**
+ * @brief Starts one of the test's threads. Without any one of them the
+ *        others would wait for it, or show nothing, so one that does not
+ *        start ends the program.
+ *
+ * @param[out] _thread  receives the thread.
+ * @param[in]  _run     what it runs.
+ * @param[in]  _arg     what that is given.
+ */
+static
+void
+d_internal_threads_start(
+    dj_thread_t*     _thread,
+    dj_thread_func_t _run,
+    void*            _arg
+)
+{
+    // no thread, no test
+    if (d_thread_create(_thread,
+                        _run,
+                        _arg) != D_MUTEX_SUCCESS)
+    {
+        printf("    FAILED: a thread did not start\n");
+        exit(1);
+    }
+
+    return;
 }
 
 /*
@@ -403,10 +434,10 @@ main
 int
 main(void)
 {
-    pthread_t writer;
-    pthread_t second;
-    pthread_t readers[D_TESTS_THREADS_READERS];
-    char      want[32] = { 0 };
+    dj_thread_t writer;                            // filled before it is read
+    dj_thread_t second;                            // filled before it is read
+    dj_thread_t readers[D_TESTS_THREADS_READERS];  // filled before it is read
+    char        want[32] = { 0 };
 
     printf("option_env under threads, D_CFG_OPTION_THREADSAFE %d\n",
            (int)D_CFG_OPTION_THREADSAFE);
@@ -429,24 +460,21 @@ main(void)
     // the readers first, then the writer
     for (int i = 0; i < D_TESTS_THREADS_READERS; ++i)
     {
-        (void)pthread_create(&readers[i],
-                             NULL,
-                             d_internal_threads_read,
-                             &dj_internal_threads_readers[i]);
+        d_internal_threads_start(&readers[i],
+                                 d_internal_threads_read,
+                                 &dj_internal_threads_readers[i]);
     }
 
-    (void)pthread_create(&writer,
-                         NULL,
-                         d_internal_threads_write,
-                         NULL);
-    (void)pthread_create(&second,
-                         NULL,
-                         d_internal_threads_write_ratio,
-                         NULL);
-    (void)pthread_join(second,
-                       NULL);
-    (void)pthread_join(writer,
-                       NULL);
+    d_internal_threads_start(&writer,
+                             d_internal_threads_write,
+                             NULL);
+    d_internal_threads_start(&second,
+                             d_internal_threads_write_ratio,
+                             NULL);
+    (void)d_thread_join(second,
+                        NULL);
+    (void)d_thread_join(writer,
+                        NULL);
 
     // each reader read, and saw only whole values that stayed put
     for (int i = 0; i < D_TESTS_THREADS_READERS; ++i)
@@ -454,8 +482,8 @@ main(void)
         const struct dj_tests_threads_reader* const r =
             &dj_internal_threads_readers[i];
 
-        (void)pthread_join(readers[i],
-                           NULL);
+        (void)d_thread_join(readers[i],
+                            NULL);
         printf("  reader %d: %lu reads\n",
                i,
                r->reads);

@@ -6,14 +6,13 @@
 * path:      /tests/djinterp/cpp/util/sort/quick_sort_tests_median.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
+#include "./quick_sort_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // std::size_t
 #include <vector>   // std::vector
-// djinterp
-// djinterp [test]
-#include "./quick_sort_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -24,8 +23,6 @@ tests_quick_sort_median_all_permutations()
 {
     verdict          result;
     std::vector<int> data;
-    int              perm[6][3];
-    std::size_t      p;
 
     //   All six permutations of three distinct values.  Whatever the input
     // order, the routine must leave the MEDIAN at _first - and, because it
@@ -35,14 +32,14 @@ tests_quick_sort_median_all_permutations()
     //   Enumerating all six is what drives the three conditional swaps
     // through both outcomes each: the first fires for 213, 312 and 321; the
     // second for 231 and 321; the third for 132, 231, 312 and 321.
-    perm[0][0] = 1; perm[0][1] = 2; perm[0][2] = 3;
-    perm[1][0] = 1; perm[1][1] = 3; perm[1][2] = 2;
-    perm[2][0] = 2; perm[2][1] = 1; perm[2][2] = 3;
-    perm[3][0] = 2; perm[3][1] = 3; perm[3][2] = 1;
-    perm[4][0] = 3; perm[4][1] = 1; perm[4][2] = 2;
-    perm[5][0] = 3; perm[5][1] = 2; perm[5][2] = 1;
+    const int perm[6][3] = { { 1, 2, 3 },
+                             { 1, 3, 2 },
+                             { 2, 1, 3 },
+                             { 2, 3, 1 },
+                             { 3, 1, 2 },
+                             { 3, 2, 1 } };
 
-    for (p = 0; p < 6; ++p)
+    for (std::size_t p = 0; p < 6; ++p)
     {
         data.clear();
         data.push_back(perm[p][0]);

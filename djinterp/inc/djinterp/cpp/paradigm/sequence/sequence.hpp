@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/paradigm/sequence/sequence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -49,14 +49,14 @@ TABLE OF CONTENTS
     ---------------
 2.  SEQUENCE
     --------
-    1.  construction
-    2.  element access
-    3.  capacity
-    4.  iteration
-    5.  modification
-    6.  subsequence
-    7.  comparison
-    8.  conversion
+    1.  Construction
+    2.  Element access
+    3.  Capacity
+    4.  Iteration
+    5.  Modification
+    6.  Subsequence
+    7.  Comparison
+    8.  Conversion
 3.  FACTORIES
     ---------
 */
@@ -75,12 +75,11 @@ TABLE OF CONTENTS
 #include <initializer_list>  // std::initializer_list
 #include <iterator>          // std::iterator_traits
 #include <type_traits>       // std::enable_if, std::is_convertible
+#include <utility>           // std::declval
 #include <vector>            // std::vector
 // djinterp
 #include "../../djinterp.hpp"          // framework root
 #include "../../meta/type_traits.hpp"  // conjunction, void_t
-// re_std
-#include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
 
 
 NS_DJINTERP
@@ -143,7 +142,7 @@ public:
     using iterator        = typename std::vector<Type>::iterator;
     using const_iterator  = typename std::vector<Type>::const_iterator;
 
-    // 2.1    construction
+    // 2.1    Construction
     //--------------------------------------------------------------------------
     // DSequence (default)
     /**
@@ -165,7 +164,8 @@ public:
              typename = typename std::enable_if<
                  ( (sizeof...(Args) > 0) &&
                    conjunction<std::is_same<Args, Type>...>::value )>::type>
-    explicit DSequence(
+    explicit
+    DSequence(
         Args... _args
     )
         : m_data{_args...}
@@ -216,7 +216,7 @@ public:
      */
     DSequence(
         const Type* _data,
-        size_type    _count
+        size_type   _count
     )
         : m_data(_data,
                  _data + _count)
@@ -228,7 +228,8 @@ public:
      *
      * @param[in] _vec  the vector, moved from.
      */
-    explicit DSequence(
+    explicit
+    DSequence(
         std::vector<Type>&& _vec
     )
         : m_data(static_cast<std::vector<Type>&&>(_vec))
@@ -240,7 +241,8 @@ public:
      *
      * @param[in] _vec  the vector, copied.
      */
-    explicit DSequence(
+    explicit
+    DSequence(
         const std::vector<Type>& _vec
     )
         : m_data(_vec)
@@ -254,14 +256,14 @@ public:
      * @param[in] _value  the element to copy.
      */
     DSequence(
-        size_type _count,
+        size_type   _count,
         const Type& _value
     )
         : m_data(_count,
                  _value)
     {}
 
-    // 2.2    element access
+    // 2.2    Element access
     //--------------------------------------------------------------------------
     // operator[]
     /**
@@ -357,7 +359,7 @@ public:
         return m_data.data();
     }
 
-    // 2.3    capacity
+    // 2.3    Capacity
     //--------------------------------------------------------------------------
     // size
     /**
@@ -381,7 +383,7 @@ public:
         return m_data.empty();
     }
 
-    // 2.4    iteration
+    // 2.4    Iteration
     //--------------------------------------------------------------------------
     // begin
     /**
@@ -449,7 +451,7 @@ public:
         return m_data.cend();
     }
 
-    // 2.5    modification
+    // 2.5    Modification
     //--------------------------------------------------------------------------
     // push_back
     /**
@@ -476,8 +478,7 @@ public:
         Type&& _value
     )
     {
-        m_data.push_back(
-            static_cast<Type&&>(_value));
+        m_data.push_back(static_cast<Type&&>(_value));
 
         return;
     }
@@ -507,10 +508,9 @@ public:
             return;
         }
 
-        m_data.insert(
-            m_data.end(),
-            _other.m_data.begin(),
-            _other.m_data.end());
+        m_data.insert(m_data.end(),
+                      _other.m_data.begin(),
+                      _other.m_data.end());
 
         return;
     }
@@ -556,7 +556,7 @@ public:
         return;
     }
 
-    // 2.6    subsequence
+    // 2.6    Subsequence
     //--------------------------------------------------------------------------
     // sub
     /**
@@ -572,9 +572,8 @@ public:
         size_type _count
     ) const
     {
-        return DSequence(
-            m_data.data() + _offset,
-            _count);
+        return DSequence(m_data.data() + _offset,
+                         _count);
     }
 
     // head
@@ -607,7 +606,7 @@ public:
                    _count);
     }
 
-    // 2.7    comparison
+    // 2.7    Comparison
     //--------------------------------------------------------------------------
     // operator==
     /**
@@ -659,7 +658,7 @@ public:
         return !(_a == _b);
     }
 
-    // 2.8    conversion
+    // 2.8    Conversion
     //--------------------------------------------------------------------------
     // vec
     /**
@@ -724,7 +723,8 @@ make_sequence(
     std::size_t _count
 )
 {
-    return DSequence<Type>(_data, _count);
+    return DSequence<Type>(_data,
+                           _count);
 }
 
 // make_sequence (C array)
@@ -741,7 +741,8 @@ make_sequence(
     const Type (&_arr)[N]
 )
 {
-    return DSequence<Type>(_arr, N);
+    return DSequence<Type>(_arr,
+                           N);
 }
 
 NS_END  // djinterp

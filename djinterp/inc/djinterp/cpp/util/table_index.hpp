@@ -1,124 +1,127 @@
 /*******************************************************************************
 * djinterp [utility]                                             table_index.hpp
 *
-* Database-style secondary indices over lookup-table columns.
+* Database-style secondary indices over the columns of a table of rows.
 *
-*   A lookup_table provides primary access by its key column.  When
-* callers need fast retrieval by some other column - "find all rows
-* where column 2 equals X", "the row where column 3 is the largest" -
-* they instantiate a table_index over that column.  The index maintains
-* a side data structure mapping column values back to row positions,
-* enabling sub-linear lookup at the cost of one auxiliary structure per
-* index.
+*   A table gives primary access by its key column. A caller that needs fast
+* retrieval by some other column (every row whose column 2 equals X, say)
+* instantiates a DTableIndex over that column. The index keeps a side structure
+* that maps the column's values back to the rows' positions, so a lookup need
+* not read the table, at the cost of one structure per index.
 *
-*   STRATEGIES:
-*   The index's internal organization is chosen at compile time via a
-* strategy tag:
+*   The strategy is chosen at compile time, by a tag.
 *
-*   - linear_index_strategy   : no acceleration; a flat list of column-
-*                               value -> row-offset pairs.  Builds in
-*                               O(N); lookup is O(N).  Useful as a
-*                               diagnostic baseline or when an index
-*                               must always synthesize a result set
-*                               regardless of column-type capabilities.
+*     - linear_index_strategy - no acceleration: a flat list of pairs, a
+*                               column's value and a row's offset. Builds in
+*                               O(N); lookup is O(N). Asks only for equality
+*                               of the column's type, so it is a baseline to
+*                               measure by, and an index for a type that can be
+*                               neither ordered nor hashed.
+*     - sorted_index_strategy - the pairs sorted by value, searched by halves.
+*                               Builds in O(N log N); lookup is O(log N) and
+*                               the matches. The column's type needs
+*                               operator<, a total order.
+*     - hashed_index_strategy - the values hashed. Builds in O(N); lookup is
+*                               O(1) on average and the matches. The column's
+*                               type needs a std::hash.
 *
-*   - sorted_index_strategy   : column values sorted; lookup via binary
-*                               search.  Builds in O(N log N); lookup
-*                               is O(log N + matches).  Requires the
-*                               column type to be totally ordered
-*                               (operator<).
+*   Uniqueness is the second tag. Under unique_index a value of the column maps
+* to at most one row, and a duplicate is refused when it is inserted; under
+* non_unique_index it may map to many, and every match is kept. The two differ
+* in how they insert and in what they let a caller ask. The linear strategy has
+* the non-unique form only.
 *
-*   - hashed_index_strategy   : column values hashed; lookup via hash
-*                               map.  Builds in O(N); lookup is O(1)
-*                               average per match.  Requires the column
-*                               type to be hashable (std::hash, or a
-*                               user-supplied hasher).
+*   Rows are kept as offsets (std::size_t) into the table's container, not as
+* iterators. An offset survives the reallocation of a std::vector, say, but a
+* caller must tell the index when rows are reordered or removed.
 *
-*   UNIQUENESS:
-*   An index is either UNIQUE (each column value maps to at most one
-* row) or NON-UNIQUE (a column value may map to many rows).  Unique
-* indices reject duplicates at insertion time; non-unique indices
-* collect all matches.  Both flavors use the same strategy storage but
-* differ in their insert path and the shape of their public find API.
+*   The index does not watch the table. That would need the table to know of its
+* indices, and couple the two too tightly. A caller drives the upkeep instead,
+* through rebuild and the three hooks, and a wrapper that owns a table and its
+* indices can call them for it.
 *
-*   ROW STABILITY:
-*   The index stores row OFFSETS (std::size_t) into the table's
-* container, not iterators.  Offsets survive reallocation of e.g.
-* std::vector but mean that callers MUST notify the index when rows
-* are reordered or removed by anything other than the index's own
-* maintenance hooks.  See "Synchronization" below.
+*   Columns are addressed by position, the Column template parameter, through
+* lookup_row_column_type_t and lookup_column_of of lookup_traits.hpp, so an
+* index may cover any column, one that no lookup by key ever reads included.
 *
-*   SYNCHRONIZATION:
-*   table_index is intentionally NOT a self-updating observer of the
-* table - that would require the table to know about its indices,
-* coupling the two too tightly.  Instead, callers explicitly drive
-* maintenance:
+* HOW TO USE
+* ----------
+*   A table is any type with a row_type, size(), begin(), end() and a
+* container() that its rows can be subscripted in. Name the column, and ask:
 *
-*     - rebuild()        : full rebuild from current table state.
-*                          Call after bulk mutations or whenever
-*                          drift is suspected.
-*     - on_insert(_i)    : a row was appended at offset _i.  Insert
-*                          its column value into the index.
-*     - on_erase(_i)     : the row at offset _i was removed (with
-*                          subsequent rows shifting down by one).
-*                          Adjust all stored offsets.
-*     - on_modify(_i)    : the row at offset _i had its column
-*                          value changed.  Remove the old entry
-*                          and insert the new one.
+*     auto by_name = make_hashed_index<1>(people);
 *
-*   A higher-level wrapper (e.g. an indexed_table type that owns its
-* lookup_table and its indices) can invoke these hooks automatically;
-* table_index itself remains policy-neutral.
+*     std::vector<std::size_t> rows = by_name.find_all("Ada");
 *
-*   COLUMN ACCESS:
-*   Indices address columns by integer position (the Column template
-* parameter).  Resolution goes through lookup_row_column_type_t and
-* lookup_column_of, both from lookup_traits.hpp.  This means an index
-* can target any column - including columns that lookup_table itself
-* never reads (description, default value, sort priority, ...).
-* Indexing the key column (column 0 in most cases) is permitted but
-* redundant; lookup_table's own find() already covers it.
+*   Then tell the index of each change, after the table has made it:
+*
+*     by_name.on_insert(i);    // a row was added at the end, at offset i
+*     by_name.on_erase(i);     // the row at i went, and those after moved up
+*     by_name.on_modify(i);    // the row at i has another value in the column
+*     by_name.rebuild();       // anything else, or many changes at once
+*
+*   The index keeps a pointer to the table, which must outlive it and must not
+* move.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time. The strategy and the
+* uniqueness are template parameters.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
 *
 *
 * requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/util/table_index.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.10.01
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  Strategy Tags
+1.  STRATEGY TAGS
     -------------
-    1.    linear_index_strategy
-    2.    sorted_index_strategy
-    3.    hashed_index_strategy
-2.  Uniqueness Tags
+    1.  Strategies
+         1.  linear_index_strategy
+         2.  sorted_index_strategy
+         3.  hashed_index_strategy
+2.  UNIQUENESS TAGS
     ---------------
-    1.    unique_index
-    2.    non_unique_index
-3.  Index Capability Traits
+    1.  One row a value, or many
+         1.  unique_index
+         2.  non_unique_index
+3.  INDEX CAPABILITY TRAITS
     -----------------------
-    1.    is_index_strategy               (+ _v)
-    2.    is_index_uniqueness             (+ _v)
-4.  Index Storage Primitives
+    1.  Whether a type is a tag
+         1.  is_index_strategy
+         2.  is_index_strategy_v
+         3.  is_index_uniqueness
+         4.  is_index_uniqueness_v
+4.  INDEX STORAGE PRIMITIVES
     ------------------------
-    1.    index_entry
-5.  table_index (primary template + strategy specializations)
-    ---------------------------------------------------------
-    1.    linear / non-unique
-    2.    linear / unique
-    3.    sorted  / non-unique
-    4.    sorted  / unique
-    5.    hashed  / non-unique
-    6.    hashed  / unique
-6.  Convenience Factories
+    1.  A value and its row
+         1.  DIndexEntry
+5.  TABLE INDEX
+    -----------
+    1.  Primary template
+         1.  DTableIndex
+    2.  Linear, non-unique
+    3.  Sorted, non-unique
+    4.  Sorted, unique
+    5.  Hashed, non-unique
+    6.  Hashed, unique
+6.  CONVENIENCE FACTORIES
     ---------------------
-    1.    make_linear_index
-    2.    make_sorted_index
-    3.    make_hashed_index
+    1.  Deducing the table
+         1.  make_linear_index
+         2.  make_sorted_index
+         3.  make_unique_sorted_index
+         4.  make_hashed_index
+         5.  make_unique_hashed_index
 */
 
 #ifndef DJINTERP_UTIL_TABLE_INDEX_HPP
@@ -127,75 +130,88 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <functional>
-#include <type_traits>
-#include <unordered_map>
-#include <utility>
-#include <vector>
+#include <algorithm>      // std::lower_bound, std::remove, std::sort
+#include <cstddef>        // std::size_t
+#include <functional>     // std::hash
+#include <type_traits>    // std::integral_constant, std::is_same
+#include <unordered_map>  // std::unordered_map
+#include <utility>        // std::make_pair
+#include <vector>         // std::vector
 // djinterp
-#include "../djinterp.hpp"
-#include "../meta/type_traits.hpp"
-#include "lookup/lookup_traits.hpp"
+#include "../djinterp.hpp"           // framework root
+#include "../meta/type_traits.hpp"   // clean_t
+#include "lookup/lookup_traits.hpp"  // lookup_column_of,
+                                     // lookup_row_column_type_t
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  Strategy Tags
+// 1.  STRATEGY TAGS
 //==============================================================================
 
+// 1.1    Strategies
+//------------------------------------------------------------------------------
+// 1.1.1
 // linear_index_strategy
-//   tag: no acceleration; index storage is a flat vector of
-// (column_value, row_offset) entries.  Lookup is O(N).
+//   tag: no acceleration. The index is a flat vector of entries, and a lookup
+// is O(N).
 struct linear_index_strategy
 {};
 
+// 1.1.2
 // sorted_index_strategy
-//   tag: entries kept sorted by column_value; lookup via binary
-// search.  Requires column_type to provide operator<.
+//   tag: the entries kept sorted by column_value, and searched by halves. The
+// column's type needs operator<.
 struct sorted_index_strategy
 {};
 
+// 1.1.3
 // hashed_index_strategy
-//   tag: entries placed in an unordered_map keyed by column_value;
-// lookup is O(1) average.  Requires column_type to provide a hash
-// (std::hash specialization or user-supplied hasher).
+//   tag: the rows kept in an unordered_map whose key is the column's value, and
+// found in O(1) on average. The column's type needs a std::hash, the library's
+// or a specialization of its own.
 struct hashed_index_strategy
 {};
 
 
 //==============================================================================
-// 2.  Uniqueness Tags
+// 2.  UNIQUENESS TAGS
 //==============================================================================
 
+// 2.1    One row a value, or many
+//------------------------------------------------------------------------------
+// 2.1.1
 // unique_index
-//   tag: each column value maps to at most one row.  Insertion of a
-// duplicate column value is reported as failure (insert returns false,
-// table state unchanged).
+//   tag: each value of the column maps to at most one row. Inserting a
+// duplicate is reported as a failure: the hook returns false, and the index
+// does not change.
 struct unique_index
 {};
 
+// 2.1.2
 // non_unique_index
-//   tag: a column value may map to many rows.  All matches are
-// retrievable via find_all / equal_range-style queries.
+//   tag: a value of the column may map to many rows, and find_all gives every
+// one.
 struct non_unique_index
 {};
 
 
 //==============================================================================
-// 3.  Index Capability Traits
+// 3.  INDEX CAPABILITY TRAITS
 //==============================================================================
 
+// 3.1    Whether a type is a tag
+//------------------------------------------------------------------------------
+// 3.1.1
 // is_index_strategy
-//   trait: true iff Type is one of the recognized index strategy
-// tags.
+//   trait: true iff Type is one of the strategy tags.
 template<typename Type>
 struct is_index_strategy
     : std::integral_constant<bool,
@@ -204,12 +220,16 @@ struct is_index_strategy
           std::is_same<clean_t<Type>, hashed_index_strategy>::value )>
 {};
 
+// 3.1.2
+// is_index_strategy_v
+//   constant: is_index_strategy's value.
 template<typename Type>
 inline constexpr bool is_index_strategy_v =
     is_index_strategy<Type>::value;
 
+// 3.1.3
 // is_index_uniqueness
-//   trait: true iff Type is one of the recognized uniqueness tags.
+//   trait: true iff Type is one of the uniqueness tags.
 template<typename Type>
 struct is_index_uniqueness
     : std::integral_constant<bool,
@@ -217,56 +237,60 @@ struct is_index_uniqueness
           std::is_same<clean_t<Type>, non_unique_index>::value )>
 {};
 
+// 3.1.4
+// is_index_uniqueness_v
+//   constant: is_index_uniqueness's value.
 template<typename Type>
 inline constexpr bool is_index_uniqueness_v =
     is_index_uniqueness<Type>::value;
 
 
 //==============================================================================
-// 4.  Index Storage Primitives
+// 4.  INDEX STORAGE PRIMITIVES
 //==============================================================================
 
-// index_entry
-//   struct: a single (column_value, row_offset) pair used as the
-// element type for linear and sorted strategies.  Hashed strategies
-// store the column_value as the map key and the row_offset as the
-// mapped value, so they do not use this primitive directly.
-//
-//   Ordering is by column value only; row_offset is treated as a
-// payload and ignored for comparison.  This lets sorted_index_strategy
-// route directly through std::lower_bound on a vector of entries.
+// 4.1    A value and its row
+//------------------------------------------------------------------------------
+// 4.1.1
+// DIndexEntry
+//   struct: a value of the column and the offset of a row that holds it, the
+// element of the linear and sorted strategies. The hashed ones keep the value
+// as the map's key and the offset as what it maps to, and do not use it.
+//   Entries compare by value alone, and row_offset is a payload that no
+// comparison reads, so a vector of entries can go to std::lower_bound as it is.
 template<typename ColumnType>
-struct index_entry
+struct DIndexEntry
 {
     using column_type = ColumnType;
 
-    ColumnType column_value;
+    ColumnType  column_value;
     std::size_t row_offset;
 
-    // default construction
-    index_entry() = default;
+    DIndexEntry() = default;
 
-    // construct from column value + row offset
-    D_CONSTEXPR index_entry(
+    // from a value and the offset of its row, the value copied or moved
+    D_CONSTEXPR
+    DIndexEntry(
         const ColumnType& _cv,
-        std::size_t        _ro
+        std::size_t       _ro
     )
         : column_value(_cv),
-          row_offset  (_ro)
+          row_offset(_ro)
     {}
 
-    D_CONSTEXPR index_entry(
+    D_CONSTEXPR
+    DIndexEntry(
         ColumnType&& _cv,
-        std::size_t   _ro
+        std::size_t  _ro
     )
         : column_value(static_cast<ColumnType&&>(_cv)),
-          row_offset  (_ro)
+          row_offset(_ro)
     {}
 
-    // ordering compares the column value only
+    // by the value alone
     D_CONSTEXPR
     bool operator<(
-        const index_entry& _other
+        const DIndexEntry& _other
     ) const
     {
         return (column_value < _other.column_value);
@@ -274,7 +298,7 @@ struct index_entry
 
     D_CONSTEXPR
     bool operator==(
-        const index_entry& _other
+        const DIndexEntry& _other
     ) const
     {
         return (column_value == _other.column_value);
@@ -283,42 +307,34 @@ struct index_entry
 
 
 //==============================================================================
-// 5.  table_index (primary template + strategy specializations)
+// 5.  TABLE INDEX
 //==============================================================================
 
-// table_index
-//   class: a database-style secondary index over column Column of
-// Table, using the given Strategy and Uniqueness.
-//
-//   Primary template is declared but not defined; only the strategy/
-// uniqueness specializations are usable.  Static asserts in each
-// specialization confirm the tag values.
-//
-// Type parameters:
-//   Table       - a lookup-table-like type exposing row_type, size(),
-//                 container(), begin(), end(), and indexed access via
-//                 container()[i] for stable offset semantics.
-//   Column      - tuple index of the column to index over.  May be
-//                 any column the row type exposes; resolution goes
-//                 through lookup_row_column_type_t<row_type, Column>.
-//   Strategy    - one of the strategy tags from section I.
-//   Uniqueness - one of the uniqueness tags from section II.
-template<typename     Table,
-         std::size_t  Column,
-         typename     Strategy    = sorted_index_strategy,
-         typename     Uniqueness = non_unique_index>
-class table_index;
+// 5.1    Primary template
+//------------------------------------------------------------------------------
+// 5.1.1
+// DTableIndex
+//   class: a secondary index over one column of a table. Declared here and
+// defined nowhere: only the forms below may be used.
+//   Table is the table's type, with a row_type, size(), begin(), end() and a
+// container() whose subscripts are the offsets the index keeps. Column is the
+// position of the column, which may be any that the row's type has; its type
+// is lookup_row_column_type_t<row_type, Column>. Strategy is one of section
+// 1's tags, and Uniqueness one of section 2's.
+template<typename    Table,
+         std::size_t Column,
+         typename    Strategy   = sorted_index_strategy,
+         typename    Uniqueness = non_unique_index>
+class DTableIndex;
 
-// ---------------------------------------------------------------------------
-// V.1  table_index<Table, Column, linear_index_strategy, non_unique_index>
-// ---------------------------------------------------------------------------
-
-// table_index (linear, non-unique)
-//   class: O(N) lookup over a flat entry list.  No constraints on the
-// column type beyond equality comparison.
+// 5.2    Linear, non-unique
+//------------------------------------------------------------------------------
+// DTableIndex, linear and non-unique
+//   class: a flat list of entries, searched from its start in O(N). The
+// column's type needs only equality.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   linear_index_strategy,
                   non_unique_index>
 {
@@ -327,17 +343,22 @@ public:
     using row_type     = typename Table::row_type;
     using column_type  =
         lookup_row_column_type_t<row_type, Column>;
-    using entry_type   = index_entry<column_type>;
+    using entry_type   = DIndexEntry<column_type>;
     using storage_type = std::vector<entry_type>;
     using size_type    = std::size_t;
 
     static constexpr std::size_t column_index = Column;
 
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
-
-    explicit table_index(
+    /**
+     * @brief Builds the index from the table as it stands.
+     *
+     * @warning The index keeps a pointer to the table, which must outlive it
+     *          and must not move.
+     *
+     * @param[in] _table  the table.
+     */
+    explicit
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -345,29 +366,34 @@ public:
         rebuild();
     }
 
-    // -----------------------------------------------------------------
-    //  capacity
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Counts the rows that the index holds.
+     *
+     * @return how many.
+     */
     D_CONSTEXPR
     size_type size() const D_NOEXCEPT
     {
         return m_entries.size();
     }
 
+    /**
+     * @brief Tells whether the index holds no row.
+     *
+     * @return `true` if it holds none.
+     */
     D_CONSTEXPR
     bool empty() const D_NOEXCEPT
     {
         return m_entries.empty();
     }
 
-    // -----------------------------------------------------------------
-    //  lookup
-    // -----------------------------------------------------------------
-
-    // find_first
-    //   returns the row offset of the first match, or size_type(-1)
-    // if no row has _cv in the indexed column.
+    /**
+     * @brief Finds the first row that has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return the row's offset, or size_type(-1) when no row has the value.
+     */
     size_type find_first(
         const column_type& _cv
     ) const
@@ -385,9 +411,13 @@ public:
         return static_cast<size_type>(-1);
     }
 
-    // find_all
-    //   returns the row offsets of every row whose indexed column
-    // equals _cv.
+    /**
+     * @brief Finds every row that has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return their offsets, in no particular order; none when no row has the
+     *         value.
+     */
     std::vector<size_type> find_all(
         const column_type& _cv
     ) const
@@ -407,7 +437,12 @@ public:
         return result;
     }
 
-    // contains
+    /**
+     * @brief Tells whether a row has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return `true` if one does.
+     */
     bool contains(
         const column_type& _cv
     ) const
@@ -416,12 +451,12 @@ public:
                 static_cast<size_type>(-1));
     }
 
-    // -----------------------------------------------------------------
-    //  maintenance
-    // -----------------------------------------------------------------
-
-    // rebuild
-    //   reconstructs the index from the current table contents.
+    /**
+     * @brief Builds the index again from the table as it stands.
+     *
+     * @note For a change that the hooks below do not describe, or for many at
+     *       once.
+     */
     void rebuild()
     {
         m_entries.clear();
@@ -444,8 +479,11 @@ public:
         return;
     }
 
-    // on_insert
-    //   called by the caller after appending a row at offset _i.
+    /**
+     * @brief Adds a row that the table has just put at its end.
+     *
+     * @param[in] _i  the row's offset.
+     */
     void on_insert(
         size_type _i
     )
@@ -459,10 +497,12 @@ public:
         return;
     }
 
-    // on_erase
-    //   called by the caller after removing the row at offset _i.
-    // Subsequent rows have shifted down by one; the index adjusts
-    // its stored offsets accordingly.
+    /**
+     * @brief Drops a row that the table has just removed, and lowers the
+     *        offsets of the rows after it by one.
+     *
+     * @param[in] _i  the offset the row had.
+     */
     void on_erase(
         size_type _i
     )
@@ -495,46 +535,47 @@ public:
         return;
     }
 
-    // on_modify
-    //   called by the caller after changing the indexed column of
-    // the row at offset _i.  Removes the stale entries pointing at
-    // _i and inserts a fresh one.
+    /**
+     * @brief Takes in a row's new value in the column, in place of the old.
+     *
+     * @param[in] _i  the row's offset.
+     */
     void on_modify(
         size_type _i
     )
     {
-        // remove all entries with row_offset == _i
-        auto new_end = std::remove_if(
-            m_entries.begin(),
-            m_entries.end(),
-            [_i](const entry_type& _e) -> bool
+        auto& row = m_table->container()[_i];
+
+        // the entries stand in the rows' order, which find_first rests on, so
+        // the value changes where it is
+        for (auto it = m_entries.begin();
+             it != m_entries.end();
+             ++it)
+        {
+            if (it->row_offset == _i)
             {
-                return (_e.row_offset == _i);
-            });
+                it->column_value = lookup_column_of<Column>(row);
 
-        m_entries.erase(new_end, m_entries.end());
-
-        // re-insert
-        on_insert(_i);
+                break;
+            }
+        }
 
         return;
     }
 
 private:
-    Table*      m_table;
+    Table*       m_table;
     storage_type m_entries;
 };
 
-// ---------------------------------------------------------------------------
-// V.2  table_index<Table, Column, sorted_index_strategy, non_unique_index>
-// ---------------------------------------------------------------------------
-
-// table_index (sorted, non-unique)
-//   class: O(log N + matches) lookup over a sorted entry list.
-// Requires column_type to provide operator<.
+// 5.3    Sorted, non-unique
+//------------------------------------------------------------------------------
+// DTableIndex, sorted and non-unique
+//   class: a sorted list of entries, searched in O(log N) and the matches. The
+// column's type needs operator<.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   sorted_index_strategy,
                   non_unique_index>
 {
@@ -543,17 +584,22 @@ public:
     using row_type     = typename Table::row_type;
     using column_type  =
         lookup_row_column_type_t<row_type, Column>;
-    using entry_type   = index_entry<column_type>;
+    using entry_type   = DIndexEntry<column_type>;
     using storage_type = std::vector<entry_type>;
     using size_type    = std::size_t;
 
     static constexpr std::size_t column_index = Column;
 
-    // -----------------------------------------------------------------
-    //  construction
-    // -----------------------------------------------------------------
-
-    explicit table_index(
+    /**
+     * @brief Builds the index from the table as it stands.
+     *
+     * @warning The index keeps a pointer to the table, which must outlive it
+     *          and must not move.
+     *
+     * @param[in] _table  the table.
+     */
+    explicit
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -561,30 +607,34 @@ public:
         rebuild();
     }
 
-    // -----------------------------------------------------------------
-    //  capacity
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Counts the rows that the index holds.
+     *
+     * @return how many.
+     */
     D_CONSTEXPR
     size_type size() const D_NOEXCEPT
     {
         return m_entries.size();
     }
 
+    /**
+     * @brief Tells whether the index holds no row.
+     *
+     * @return `true` if it holds none.
+     */
     D_CONSTEXPR
     bool empty() const D_NOEXCEPT
     {
         return m_entries.empty();
     }
 
-    // -----------------------------------------------------------------
-    //  lookup
-    // -----------------------------------------------------------------
-
-    // find_first
-    //   returns the row offset of the first match (smallest offset
-    // among rows whose column equals _cv), or size_type(-1) if no
-    // such row exists.
+    /**
+     * @brief Finds the first row that has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return the row's offset, or size_type(-1) when no row has the value.
+     */
     size_type find_first(
         const column_type& _cv
     ) const
@@ -619,9 +669,13 @@ public:
         return static_cast<size_type>(-1);
     }
 
-    // find_all
-    //   returns the row offsets of every row whose indexed column
-    // equals _cv.  Result order is unspecified.
+    /**
+     * @brief Finds every row that has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return their offsets, in no particular order; none when no row has the
+     *         value.
+     */
     std::vector<size_type> find_all(
         const column_type& _cv
     ) const
@@ -647,7 +701,12 @@ public:
         return result;
     }
 
-    // contains
+    /**
+     * @brief Tells whether a row has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return `true` if one does.
+     */
     bool contains(
         const column_type& _cv
     ) const
@@ -663,10 +722,12 @@ public:
                  (it->column_value == _cv) );
     }
 
-    // -----------------------------------------------------------------
-    //  maintenance
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Builds the index again from the table as it stands.
+     *
+     * @note For a change that the hooks below do not describe, or for many at
+     *       once.
+     */
     void rebuild()
     {
         m_entries.clear();
@@ -691,6 +752,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Adds a row that the table has just put at its end.
+     *
+     * @param[in] _i  the row's offset.
+     */
     void on_insert(
         size_type _i
     )
@@ -710,6 +776,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Drops a row that the table has just removed, and lowers the
+     *        offsets of the rows after it by one.
+     *
+     * @param[in] _i  the offset the row had.
+     */
     void on_erase(
         size_type _i
     )
@@ -737,12 +809,15 @@ public:
 
         m_entries.erase(write, m_entries.end());
 
-        // shifting offsets preserves sort order on column_value,
-        // so no resort is needed.
-
+        // the values are in order as they were, so nothing is sorted again
         return;
     }
 
+    /**
+     * @brief Takes in a row's new value in the column, in place of the old.
+     *
+     * @param[in] _i  the row's offset.
+     */
     void on_modify(
         size_type _i
     )
@@ -763,20 +838,18 @@ public:
     }
 
 private:
-    Table*      m_table;
+    Table*       m_table;
     storage_type m_entries;
 };
 
-// ---------------------------------------------------------------------------
-// V.3  table_index<Table, Column, sorted_index_strategy, unique_index>
-// ---------------------------------------------------------------------------
-
-// table_index (sorted, unique)
-//   class: like the sorted/non-unique form, but rejects insertion of
-// a column value that already appears in the index.
+// 5.4    Sorted, unique
+//------------------------------------------------------------------------------
+// DTableIndex, sorted and unique
+//   class: the sorted form, refusing a value of the column that the index
+// already has.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   sorted_index_strategy,
                   unique_index>
 {
@@ -785,13 +858,22 @@ public:
     using row_type     = typename Table::row_type;
     using column_type  =
         lookup_row_column_type_t<row_type, Column>;
-    using entry_type   = index_entry<column_type>;
+    using entry_type   = DIndexEntry<column_type>;
     using storage_type = std::vector<entry_type>;
     using size_type    = std::size_t;
 
     static constexpr std::size_t column_index = Column;
 
-    explicit table_index(
+    /**
+     * @brief Builds the index from the table as it stands.
+     *
+     * @warning The index keeps a pointer to the table, which must outlive it
+     *          and must not move.
+     *
+     * @param[in] _table  the table.
+     */
+    explicit
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -799,21 +881,34 @@ public:
         rebuild();
     }
 
+    /**
+     * @brief Counts the rows that the index holds.
+     *
+     * @return how many.
+     */
     D_CONSTEXPR
     size_type size() const D_NOEXCEPT
     {
         return m_entries.size();
     }
 
+    /**
+     * @brief Tells whether the index holds no row.
+     *
+     * @return `true` if it holds none.
+     */
     D_CONSTEXPR
     bool empty() const D_NOEXCEPT
     {
         return m_entries.empty();
     }
 
-    // find
-    //   returns the row offset of the one match, or size_type(-1)
-    // if no such row exists.
+    /**
+     * @brief Finds the row that has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return the row's offset, or size_type(-1) when no row has the value.
+     */
     size_type find(
         const column_type& _cv
     ) const
@@ -834,6 +929,12 @@ public:
         return static_cast<size_type>(-1);
     }
 
+    /**
+     * @brief Tells whether a row has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return `true` if one does.
+     */
     bool contains(
         const column_type& _cv
     ) const
@@ -841,14 +942,14 @@ public:
         return (find(_cv) != static_cast<size_type>(-1));
     }
 
-    // -----------------------------------------------------------------
-    //  maintenance
-    // -----------------------------------------------------------------
-
-    // rebuild
-    //   reconstructs the index.  Returns the number of duplicate
-    // column values encountered (which were dropped); zero means the
-    // table's column was actually unique.
+    /**
+     * @brief Builds the index again from the table as it stands.
+     *
+     * @note Where rows share a value the index keeps the first of them.
+     *
+     * @return how many rows were left out for having a value that another has;
+     *         0 says that the table's column was unique.
+     */
     size_type rebuild()
     {
         m_entries.clear();
@@ -870,9 +971,23 @@ public:
             ++i;
         }
 
-        std::sort(m_entries.begin(), m_entries.end());
+        // rows of one value in the table's order, so that the first is kept
+        std::sort(
+            m_entries.begin(),
+            m_entries.end(),
+            [](const entry_type& _lhs,
+               const entry_type& _rhs) -> bool
+            {
+                if (_lhs < _rhs)
+                {
+                    return true;
+                }
 
-        // count and remove duplicates (first occurrence wins)
+                return ( (!(_rhs < _lhs)) &&
+                         (_lhs.row_offset < _rhs.row_offset) );
+            });
+
+        // count and remove duplicates
         auto write = m_entries.begin();
 
         for (auto read = m_entries.begin();
@@ -895,9 +1010,13 @@ public:
         return dup_dropped;
     }
 
-    // on_insert
-    //   returns true iff the entry was inserted.  Returns false (and
-    // leaves the index unchanged) if the column value already exists.
+    /**
+     * @brief Adds a row that the table has just put at its end.
+     *
+     * @param[in] _i  the row's offset.
+     * @return `true` if the row was added; `false`, and the index as it was,
+     *         when the index already has its value.
+     */
     bool on_insert(
         size_type _i
     )
@@ -923,6 +1042,15 @@ public:
         return true;
     }
 
+    /**
+     * @brief Drops a row that the table has just removed, and lowers the
+     *        offsets of the rows after it by one.
+     *
+     * @note A row that was left out for having the same value is not taken in
+     *       its place; rebuild does that.
+     *
+     * @param[in] _i  the offset the row had.
+     */
     void on_erase(
         size_type _i
     )
@@ -953,6 +1081,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes in a row's new value in the column, in place of the old.
+     *
+     * @param[in] _i  the row's offset.
+     * @return `true` if the new value was added; `false`, and the row no longer
+     *         in the index, when another row has the value.
+     */
     bool on_modify(
         size_type _i
     )
@@ -971,20 +1106,18 @@ public:
     }
 
 private:
-    Table*      m_table;
+    Table*       m_table;
     storage_type m_entries;
 };
 
-// ---------------------------------------------------------------------------
-// V.4  table_index<Table, Column, hashed_index_strategy, non_unique_index>
-// ---------------------------------------------------------------------------
-
-// table_index (hashed, non-unique)
-//   class: O(1) average lookup via std::unordered_map<column_type,
-// std::vector<size_type>>.  Requires column_type to be hashable.
+// 5.5    Hashed, non-unique
+//------------------------------------------------------------------------------
+// DTableIndex, hashed and non-unique
+//   class: a map from a value to the offsets of its rows, searched in O(1) on
+// average. The column's type needs a std::hash.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   hashed_index_strategy,
                   non_unique_index>
 {
@@ -1000,7 +1133,16 @@ public:
 
     static constexpr std::size_t column_index = Column;
 
-    explicit table_index(
+    /**
+     * @brief Builds the index from the table as it stands.
+     *
+     * @warning The index keeps a pointer to the table, which must outlive it
+     *          and must not move.
+     *
+     * @param[in] _table  the table.
+     */
+    explicit
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -1008,6 +1150,11 @@ public:
         rebuild();
     }
 
+    /**
+     * @brief Counts the rows that the index holds.
+     *
+     * @return how many.
+     */
     D_CONSTEXPR
     size_type size() const D_NOEXCEPT
     {
@@ -1024,16 +1171,23 @@ public:
         return total;
     }
 
+    /**
+     * @brief Tells whether the index holds no row.
+     *
+     * @return `true` if it holds none.
+     */
     D_CONSTEXPR
     bool empty() const D_NOEXCEPT
     {
         return m_buckets.empty();
     }
 
-    // -----------------------------------------------------------------
-    //  lookup
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Finds the first row that has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return the row's offset, or size_type(-1) when no row has the value.
+     */
     size_type find_first(
         const column_type& _cv
     ) const
@@ -1062,6 +1216,13 @@ public:
         return best;
     }
 
+    /**
+     * @brief Finds every row that has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return their offsets, in no particular order; none when no row has the
+     *         value.
+     */
     std::vector<size_type> find_all(
         const column_type& _cv
     ) const
@@ -1076,6 +1237,12 @@ public:
         return it->second;
     }
 
+    /**
+     * @brief Tells whether a row has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return `true` if one does.
+     */
     bool contains(
         const column_type& _cv
     ) const
@@ -1086,10 +1253,12 @@ public:
                  (!it->second.empty()) );
     }
 
-    // -----------------------------------------------------------------
-    //  maintenance
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Builds the index again from the table as it stands.
+     *
+     * @note For a change that the hooks below do not describe, or for many at
+     *       once.
+     */
     void rebuild()
     {
         m_buckets.clear();
@@ -1109,6 +1278,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Adds a row that the table has just put at its end.
+     *
+     * @param[in] _i  the row's offset.
+     */
     void on_insert(
         size_type _i
     )
@@ -1121,6 +1295,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Drops a row that the table has just removed, and lowers the
+     *        offsets of the rows after it by one.
+     *
+     * @param[in] _i  the offset the row had.
+     */
     void on_erase(
         size_type _i
     )
@@ -1162,6 +1342,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes in a row's new value in the column, in place of the old.
+     *
+     * @param[in] _i  the row's offset.
+     */
     void on_modify(
         size_type _i
     )
@@ -1196,20 +1381,18 @@ public:
     }
 
 private:
-    Table*      m_table;
+    Table*       m_table;
     storage_type m_buckets;
 };
 
-// ---------------------------------------------------------------------------
-// V.5  table_index<Table, Column, hashed_index_strategy, unique_index>
-// ---------------------------------------------------------------------------
-
-// table_index (hashed, unique)
-//   class: O(1) average lookup via std::unordered_map<column_type,
-// size_type>.  Rejects duplicate column values at insertion time.
+// 5.6    Hashed, unique
+//------------------------------------------------------------------------------
+// DTableIndex, hashed and unique
+//   class: a map from a value to the offset of its one row, refusing a value
+// that the index already has.
 template<typename    Table,
          std::size_t Column>
-class table_index<Table, Column,
+class DTableIndex<Table, Column,
                   hashed_index_strategy,
                   unique_index>
 {
@@ -1224,7 +1407,16 @@ public:
 
     static constexpr std::size_t column_index = Column;
 
-    explicit table_index(
+    /**
+     * @brief Builds the index from the table as it stands.
+     *
+     * @warning The index keeps a pointer to the table, which must outlive it
+     *          and must not move.
+     *
+     * @param[in] _table  the table.
+     */
+    explicit
+    DTableIndex(
         Table& _table
     )
         : m_table(&_table)
@@ -1232,20 +1424,34 @@ public:
         rebuild();
     }
 
+    /**
+     * @brief Counts the rows that the index holds.
+     *
+     * @return how many.
+     */
     D_CONSTEXPR
     size_type size() const D_NOEXCEPT
     {
         return m_map.size();
     }
 
+    /**
+     * @brief Tells whether the index holds no row.
+     *
+     * @return `true` if it holds none.
+     */
     D_CONSTEXPR
     bool empty() const D_NOEXCEPT
     {
         return m_map.empty();
     }
 
-    // find
-    //   returns the row offset, or size_type(-1) if absent.
+    /**
+     * @brief Finds the row that has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return the row's offset, or size_type(-1) when no row has the value.
+     */
     size_type find(
         const column_type& _cv
     ) const
@@ -1260,6 +1466,12 @@ public:
         return it->second;
     }
 
+    /**
+     * @brief Tells whether a row has a value in the column.
+     *
+     * @param[in] _cv  the column's value.
+     * @return `true` if one does.
+     */
     bool contains(
         const column_type& _cv
     ) const
@@ -1267,12 +1479,14 @@ public:
         return (m_map.find(_cv) != m_map.end());
     }
 
-    // -----------------------------------------------------------------
-    //  maintenance
-    // -----------------------------------------------------------------
-
-    // rebuild
-    //   returns the number of duplicate column values encountered.
+    /**
+     * @brief Builds the index again from the table as it stands.
+     *
+     * @note Where rows share a value the index keeps the first of them.
+     *
+     * @return how many rows were left out for having a value that another has;
+     *         0 says that the table's column was unique.
+     */
     size_type rebuild()
     {
         m_map.clear();
@@ -1300,9 +1514,13 @@ public:
         return dup_dropped;
     }
 
-    // on_insert
-    //   returns true iff inserted; false if the column value was
-    // already present (index unchanged).
+    /**
+     * @brief Adds a row that the table has just put at its end.
+     *
+     * @param[in] _i  the row's offset.
+     * @return `true` if the row was added; `false`, and the index as it was,
+     *         when the index already has its value.
+     */
     bool on_insert(
         size_type _i
     )
@@ -1315,6 +1533,15 @@ public:
         return inserted.second;
     }
 
+    /**
+     * @brief Drops a row that the table has just removed, and lowers the
+     *        offsets of the rows after it by one.
+     *
+     * @note A row that was left out for having the same value is not taken in
+     *       its place; rebuild does that.
+     *
+     * @param[in] _i  the offset the row had.
+     */
     void on_erase(
         size_type _i
     )
@@ -1341,6 +1568,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Takes in a row's new value in the column, in place of the old.
+     *
+     * @param[in] _i  the row's offset.
+     * @return `true` if the new value was added; `false`, and the row no longer
+     *         in the index, when another row has the value.
+     */
     bool on_modify(
         size_type _i
     )
@@ -1364,91 +1598,138 @@ public:
     }
 
 private:
-    Table*      m_table;
+    Table*       m_table;
     storage_type m_map;
 };
 
 
 //==============================================================================
-// 6.  Convenience Factories
+// 6.  CONVENIENCE FACTORIES
 //==============================================================================
 
-// make_linear_index
-//   function: builds a linear, non-unique table_index over column
-// Column of _table.  Deduces Table.
+// 6.1    Deducing the table
+//------------------------------------------------------------------------------
+// 6.1.1
+/**
+ * @brief Makes a linear, non-unique index over a column of a table.
+ *
+ * @warning The index keeps a pointer to the table, which must outlive it and
+ *          must not move.
+ *
+ * @tparam    Column  the column's position.
+ * @tparam    Table   the table's type, deduced.
+ * @param[in] _table  the table.
+ * @return the index.
+ */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             linear_index_strategy, non_unique_index>
 make_linear_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        linear_index_strategy,
                        non_unique_index>(_table);
 }
 
-// make_sorted_index
-//   function: builds a sorted, non-unique table_index over column
-// Column of _table.  Deduces Table.
+// 6.1.2
+/**
+ * @brief Makes a sorted, non-unique index over a column of a table.
+ *
+ * @warning The index keeps a pointer to the table, which must outlive it and
+ *          must not move.
+ *
+ * @tparam    Column  the column's position.
+ * @tparam    Table   the table's type, deduced.
+ * @param[in] _table  the table.
+ * @return the index.
+ */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             sorted_index_strategy, non_unique_index>
 make_sorted_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        sorted_index_strategy,
                        non_unique_index>(_table);
 }
 
-// make_unique_sorted_index
-//   function: builds a sorted, unique table_index over column Column
-// of _table.  Deduces Table.
+// 6.1.3
+/**
+ * @brief Makes a sorted, unique index over a column of a table.
+ *
+ * @warning The index keeps a pointer to the table, which must outlive it and
+ *          must not move.
+ *
+ * @tparam    Column  the column's position.
+ * @tparam    Table   the table's type, deduced.
+ * @param[in] _table  the table.
+ * @return the index.
+ */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             sorted_index_strategy, unique_index>
 make_unique_sorted_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        sorted_index_strategy,
                        unique_index>(_table);
 }
 
-// make_hashed_index
-//   function: builds a hashed, non-unique table_index over column
-// Column of _table.  Deduces Table.
+// 6.1.4
+/**
+ * @brief Makes a hashed, non-unique index over a column of a table.
+ *
+ * @warning The index keeps a pointer to the table, which must outlive it and
+ *          must not move.
+ *
+ * @tparam    Column  the column's position.
+ * @tparam    Table   the table's type, deduced.
+ * @param[in] _table  the table.
+ * @return the index.
+ */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             hashed_index_strategy, non_unique_index>
 make_hashed_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        hashed_index_strategy,
                        non_unique_index>(_table);
 }
 
-// make_unique_hashed_index
-//   function: builds a hashed, unique table_index over column Column
-// of _table.  Deduces Table.
+// 6.1.5
+/**
+ * @brief Makes a hashed, unique index over a column of a table.
+ *
+ * @warning The index keeps a pointer to the table, which must outlive it and
+ *          must not move.
+ *
+ * @tparam    Column  the column's position.
+ * @tparam    Table   the table's type, deduced.
+ * @param[in] _table  the table.
+ * @return the index.
+ */
 template<std::size_t Column,
          typename    Table>
-table_index<Table, Column,
+DTableIndex<Table, Column,
             hashed_index_strategy, unique_index>
 make_unique_hashed_index(
     Table& _table
 )
 {
-    return table_index<Table, Column,
+    return DTableIndex<Table, Column,
                        hashed_index_strategy,
                        unique_index>(_table);
 }

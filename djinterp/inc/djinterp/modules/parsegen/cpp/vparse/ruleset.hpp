@@ -24,8 +24,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/ruleset.hpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_RULESET_HPP
@@ -50,7 +50,13 @@ NS_VPARSE
 
 // term_kinds
 //   enum: which recognizer a term denotes.
-enum { T_CHAR = 0, T_SET, T_REF, T_ANY };
+enum
+{
+    T_CHAR = 0,
+    T_SET,
+    T_REF,
+    T_ANY
+};
 
 // DTerm
 //   struct: one grammar term, with optional star and capture tag (0 = none).
@@ -69,7 +75,7 @@ struct DTerm
 // sequence of terms.
 struct DRule
 {
-    std::string                    m_name;
+    std::string                     m_name;
     std::vector<std::vector<DTerm>> m_alts;
 };
 
@@ -103,7 +109,7 @@ inline
 DTerm cls(
     const std::string& _set,
     bool               _star = false,
-    int                _cap = 0
+    int                _cap  = 0
 )
 {
     DTerm t;
@@ -122,7 +128,7 @@ inline
 DTerm ref(
     const std::string& _name,
     bool               _star = false,
-    int                _cap = 0
+    int                _cap  = 0
 )
 {
     DTerm t;

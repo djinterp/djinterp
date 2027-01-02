@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_conversion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_to_cstring
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // d_text_buffer_to_cstring
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp
 
 
 /*
@@ -36,13 +40,13 @@ d_tests_text_buffer_to_cstring(
 
     char* got_char = NULL;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "to_cstr_null",
-                               d_container_code(d_text_buffer_to_cstring(
-                                                    NULL,
-                                                    &got_char)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return NULL");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "to_cstr_null",
+                  d_container_code(d_text_buffer_to_cstring(NULL,
+                                                            &got_char)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return NULL");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -64,12 +68,12 @@ d_tests_text_buffer_to_cstring(
 
         if (str)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "to_cstr_content",
-                          d_strcasecmp(str,
-                                       "Hello, World!") == 0,
-                          "Returned string should match buffer content");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "to_cstr_content",
+                                 d_strcasecmp(str,
+                                              "Hello, World!") == 0,
+                                 "Returned string should match buffer content");
 
             // test 3: independence - modify returned string
             str[0] = 'X';
@@ -94,19 +98,19 @@ d_tests_text_buffer_to_cstring(
         (void)d_text_buffer_to_cstring(buffer,
                                        &str);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "to_cstr_empty_not_null",
-                      (str != NULL),
-                      "Empty buffer should return non-NULL string");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "to_cstr_empty_not_null",
+                             (str != NULL),
+                             "Empty buffer should return non-NULL string");
 
         if (str)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "to_cstr_empty_content",
-                          (str[0] == '\0'),
-                          "Empty buffer should produce empty string");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "to_cstr_empty_content",
+                                 (str[0] == '\0'),
+                                 "Empty buffer should produce empty string");
 
             free(str);
         }
@@ -144,14 +148,14 @@ d_tests_text_buffer_copy_to_buffer(
              0,
              sizeof(dest));
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "copy_to_buf_null_src",
-                               d_container_code(d_text_buffer_copy_to_buffer(
-                                                    NULL,
-                                                    dest,
-                                                    sizeof(dest))) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL source should return false");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "copy_to_buf_null_src",
+        d_container_code(d_text_buffer_copy_to_buffer(NULL,
+                                                      dest,
+                                                      sizeof(dest))) ==
+        D_CONTAINER_STATUS_NULL_ARGUMENT,
+        "NULL source should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -161,37 +165,37 @@ d_tests_text_buffer_copy_to_buffer(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "copy_to_buf_null_dest",
-                                   d_container_code(
-                                       d_text_buffer_copy_to_buffer(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "copy_to_buf_null_dest",
+                      d_container_code(d_text_buffer_copy_to_buffer(buffer,
                                                                     NULL,
                                                                     64)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL destination should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL destination should return false");
 
         // test 3: zero size
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "copy_to_buf_zero_size",
-                                   d_container_code(
-                                       d_text_buffer_copy_to_buffer(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "copy_to_buf_zero_size",
+                      d_container_code(d_text_buffer_copy_to_buffer(buffer,
                                                                     dest,
                                                                     0)) ==
-                                   D_CONTAINER_STATUS_INDEX_RANGE,
-                                   "Zero destination size should return false");
+                      D_CONTAINER_STATUS_INDEX_RANGE,
+                      "Zero destination size should return false");
 
         // test 4: successful copy
         d_memset(dest,
                  0,
                  sizeof(dest));
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "copy_to_buf_success",
-                                   d_container_ok(d_text_buffer_copy_to_buffer(
-                                                      buffer,
-                                                      dest,
-                                                      sizeof(dest))),
-                                   "Copy should succeed with sufficient space");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "copy_to_buf_success",
+            d_container_ok(d_text_buffer_copy_to_buffer(buffer,
+                                                        dest,
+                                                        sizeof(dest))),
+            "Copy should succeed with sufficient space");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "copy_to_buf_content",
@@ -213,13 +217,13 @@ d_tests_text_buffer_copy_to_buffer(
                  sizeof(dest));
 
         // destination size 4 = 3 chars + null terminator
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "copy_to_buf_exact",
-                                   d_container_ok(d_text_buffer_copy_to_buffer(
-                                                      buffer,
-                                                      dest,
-                                                      4)),
-                                   "Copy with exact fit should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "copy_to_buf_exact",
+                             d_container_ok(d_text_buffer_copy_to_buffer(buffer,
+                                                                         dest,
+                                                                         4)),
+                             "Copy with exact fit should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "copy_to_buf_exact_null",
@@ -313,11 +317,11 @@ d_tests_text_buffer_copy_to_buffer_n(
                                                 4,
                                                 10);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "copy_to_buf_n_small_dest",
-                      copied <= 3,
-                      "Should not exceed destination size minus null");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "copy_to_buf_n_small_dest",
+                             copied <= 3,
+                             "Should not exceed destination size minus null");
 
         d_text_buffer_free(buffer);
     }
@@ -347,13 +351,13 @@ d_tests_text_buffer_to_d_string(
 
     struct dj_string* got_string = NULL;
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "to_dstr_null",
-                               d_container_code(d_text_buffer_to_d_string(
-                                                    NULL,
-                                                    &got_string)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return NULL");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "to_dstr_null",
+                  d_container_code(d_text_buffer_to_d_string(NULL,
+                                                             &got_string)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return NULL");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -376,13 +380,13 @@ d_tests_text_buffer_to_d_string(
         if (str)
         {
             // test 3: content match
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "to_dstr_content",
-                          ( (str->text != NULL) &&
-                            (d_strcasecmp(str->text,
-                                          "Hello, World!") == 0) ),
-                          "dj_string text should match buffer content");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "to_dstr_content",
+                                 ( (str->text != NULL) &&
+                                   (d_strcasecmp(str->text,
+                                                 "Hello, World!") == 0) ),
+                                 "dj_string text should match buffer content");
 
             // test 4: size match
             result &= D_TEST_CHECK_MSG(_suite,
@@ -418,19 +422,19 @@ d_tests_text_buffer_to_d_string(
         (void)d_text_buffer_to_d_string(buffer,
                                         &str);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "to_dstr_empty_not_null",
-                      (str != NULL),
-                      "Empty buffer should produce non-NULL dj_string");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "to_dstr_empty_not_null",
+                             (str != NULL),
+                             "Empty buffer should produce non-NULL dj_string");
 
         if (str)
         {
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "to_dstr_empty_size",
-                          (str->size == 0),
-                          "Empty buffer dj_string size should be 0");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "to_dstr_empty_size",
+                                 (str->size == 0),
+                                 "Empty buffer dj_string size should be 0");
 
             d_string_free(str);
         }
@@ -453,8 +457,8 @@ d_tests_text_buffer_conversion_all(
     d_test_suite_block(_suite,
                        "text_buffer_conversion_all");
 
-    return d_tests_text_buffer_to_cstring(_suite)        &&
-           d_tests_text_buffer_copy_to_buffer(_suite)    &&
-           d_tests_text_buffer_copy_to_buffer_n(_suite)  &&
-           d_tests_text_buffer_to_d_string(_suite);
+    return ( (d_tests_text_buffer_to_cstring(_suite))        &&
+             (d_tests_text_buffer_copy_to_buffer(_suite))    &&
+             (d_tests_text_buffer_copy_to_buffer_n(_suite))  &&
+             (d_tests_text_buffer_to_d_string(_suite)) );
 }

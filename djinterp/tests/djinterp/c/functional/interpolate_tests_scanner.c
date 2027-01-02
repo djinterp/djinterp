@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_scanner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
-#include <string.h>  // strcmp, memcmp
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./interpolate_tests.h"          // the sections
 #include "./interpolate_tests_helpers.h"  // bindings, scan, render
@@ -72,32 +72,32 @@ d_internal_tests_interp_brace_scanner_part1(
                                "brace_scan_count",
                                ok,
                                "a literal, a key and a literal");
-    ok      = (n == 3)                     &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_KEY,
-                              "name",
-                              "{ name }");
+    ok      = ( (n == 3) &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_KEY,
+                                 "name",
+                                 "{ name }")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_key_trimmed",
                                ok,
                                "the key's name is trimmed; its placeholder "
                                "is as written");
-    ok      = (n == 3)                     &&
-              (pieces[1].raw == text + 1)  &&
-              (pieces[1].begin == text + 3);
+    ok      = ( (n == 3)                     &&
+                (pieces[1].raw == text + 1)  &&
+                (pieces[1].begin == text + 3) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_points_into_text",
                                ok,
                                "nothing is copied at scan time");
-    ok      = (n == 3)                     &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_LITERAL,
-                              "x",
-                              "x")         &&
-              interp_piece_is(&pieces[2],
-                              D_INTERP_LITERAL,
-                              "y",
-                              "y");
+    ok      = ( (n == 3)                &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_LITERAL,
+                                 "x",
+                                 "x"))  &&
+                (interp_piece_is(&pieces[2],
+                                 D_INTERP_LITERAL,
+                                 "y",
+                                 "y")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_literals",
                                ok,
@@ -165,11 +165,11 @@ d_internal_tests_interp_brace_scanner_part2(
                                                   2),
                            pieces,
                            8);
-    bool ok = (n == 1)                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_KEY,
-                              "",
-                              "{}");
+    bool ok = ( (n == 1) &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_KEY,
+                                 "",
+                                 "{}")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_empty_key",
                                ok,
@@ -181,11 +181,11 @@ d_internal_tests_interp_brace_scanner_part2(
                                            6),
                     pieces,
                     8);
-    ok      = (n == 1)                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_KEY,
-                              "",
-                              "{ \t\r\n}");
+    ok      = ( (n == 1) &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_KEY,
+                                 "",
+                                 "{ \t\r\n}")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_blank_key",
                                ok,
@@ -197,9 +197,9 @@ d_internal_tests_interp_brace_scanner_part2(
                                            8),
                     pieces,
                     8);
-    ok      = (n == 3)                &&
-              (d_internal_tests_interp_keys(pieces,
-                                            n) == 0);
+    ok      = ( (n == 3) &&
+                (d_internal_tests_interp_keys(pieces,
+                                              n) == 0) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_unclosed_opener",
                                ok,
@@ -210,11 +210,11 @@ d_internal_tests_interp_brace_scanner_part2(
                                            5),
                     pieces,
                     8);
-    ok      = (n == 1)                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_LITERAL,
-                              "a } b",
-                              "a } b");
+    ok      = ( (n == 1) &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_LITERAL,
+                                 "a } b",
+                                 "a } b")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_lone_closer",
                                ok,
@@ -225,11 +225,11 @@ d_internal_tests_interp_brace_scanner_part2(
                                            6),
                     pieces,
                     8);
-    ok      = (n == 1)                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_KEY,
-                              "a {b",
-                              "{a {b}");
+    ok      = ( (n == 1) &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_KEY,
+                                 "a {b",
+                                 "{a {b}")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_first_closer",
                                ok,
@@ -241,15 +241,15 @@ d_internal_tests_interp_brace_scanner_part2(
                                            6),
                     pieces,
                     8);
-    ok      = (n == 2)                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_KEY,
-                              "a",
-                              "{a}")  &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_KEY,
-                              "b",
-                              "{b}");
+    ok      = ( (n == 2)                  &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_KEY,
+                                 "a",
+                                 "{a}"))  &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_KEY,
+                                 "b",
+                                 "{b}")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_scan_adjacent_keys",
                                ok,
@@ -314,21 +314,21 @@ d_tests_interp_brace_escapes(
                                                   5),
                            pieces,
                            8);
-    bool ok = (n == 3)                                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_LITERAL,
-                              "{",
-                              "{")                    &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_LITERAL,
-                              "a",
-                              "a")                    &&
-              interp_piece_is(&pieces[2],
-                              D_INTERP_LITERAL,
-                              "}",
-                              "}")                    &&
-              (pieces[0].begin == text)               &&
-              (pieces[2].begin == text + 3);
+    bool ok = ( (n == 3)                   &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_LITERAL,
+                                 "{",
+                                 "{"))     &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_LITERAL,
+                                 "a",
+                                 "a"))     &&
+                (interp_piece_is(&pieces[2],
+                                 D_INTERP_LITERAL,
+                                 "}",
+                                 "}"))     &&
+                (pieces[0].begin == text)  &&
+                (pieces[2].begin == text + 3) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_pair",
                                ok,
@@ -340,15 +340,15 @@ d_tests_interp_brace_escapes(
                                            5),
                     pieces,
                     8);
-    ok      = (n == 2)                                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_LITERAL,
-                              "{",
-                              "{")                    &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_KEY,
-                              "a",
-                              "{a}");
+    ok      = ( (n == 2)                &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_LITERAL,
+                                 "{",
+                                 "{"))  &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_KEY,
+                                 "a",
+                                 "{a}")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_then_key",
                                ok,
@@ -359,15 +359,15 @@ d_tests_interp_brace_escapes(
                                            3),
                     pieces,
                     8);
-    ok      = (n == 2)                                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_LITERAL,
-                              "}",
-                              "}")                    &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_LITERAL,
-                              "}",
-                              "}");
+    ok      = ( (n == 2)                &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_LITERAL,
+                                 "}",
+                                 "}"))  &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_LITERAL,
+                                 "}",
+                                 "}")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_three_closers",
                                ok,
@@ -378,13 +378,13 @@ d_tests_interp_brace_escapes(
                                            4),
                     pieces,
                     8);
-    ok      = (n == 3)                                &&
-              (d_internal_tests_interp_keys(pieces,
-                                            n) == 0)  &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_LITERAL,
-                              "}",
-                              "}");
+    ok      = ( (n == 3)                                &&
+                (d_internal_tests_interp_keys(pieces,
+                                              n) == 0)  &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_LITERAL,
+                                 "}",
+                                 "}")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_mid_run",
                                ok,
@@ -399,19 +399,19 @@ d_tests_interp_brace_escapes(
     n = interp_scan(scanner,
                     pieces,
                     8);
-    ok      = (n == 5)                                &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_LITERAL,
-                              "<",
-                              "<")                    &&
-              interp_piece_is(&pieces[2],
-                              D_INTERP_LITERAL,
-                              ">",
-                              ">")                    &&
-              interp_piece_is(&pieces[4],
-                              D_INTERP_KEY,
-                              "y",
-                              "<y>");
+    ok      = ( (n == 5)                &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_LITERAL,
+                                 "<",
+                                 "<"))  &&
+                (interp_piece_is(&pieces[2],
+                                 D_INTERP_LITERAL,
+                                 ">",
+                                 ">"))  &&
+                (interp_piece_is(&pieces[4],
+                                 D_INTERP_KEY,
+                                 "y",
+                                 "<y>")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "brace_escape_other_delimiters",
                                ok,
@@ -451,15 +451,15 @@ d_tests_interp_sigil_scanner(
                                                   '$'),
                            pieces,
                            8);
-    bool ok = (n == 2)                  &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_KEY,
-                              "a_1",
-                              "$a_1")   &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_LITERAL,
-                              "-b",
-                              "-b");
+    bool ok = ( (n == 2)                   &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_KEY,
+                                 "a_1",
+                                 "$a_1"))  &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_LITERAL,
+                                 "-b",
+                                 "-b")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_key",
                                ok,
@@ -471,15 +471,15 @@ d_tests_interp_sigil_scanner(
                                            '$'),
                     pieces,
                     8);
-    ok      = (n == 2)                  &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_LITERAL,
-                              "$",
-                              "$")      &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_LITERAL,
-                              "x",
-                              "x");
+    ok      = ( (n == 2)                &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_LITERAL,
+                                 "$",
+                                 "$"))  &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_LITERAL,
+                                 "x",
+                                 "x")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_escape",
                                ok,
@@ -491,15 +491,15 @@ d_tests_interp_sigil_scanner(
                                            '$'),
                     pieces,
                     8);
-    ok      = (n == 2)                  &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_LITERAL,
-                              "$",
-                              "$")      &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_KEY,
-                              "x",
-                              "$x");
+    ok      = ( (n == 2)                &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_LITERAL,
+                                 "$",
+                                 "$"))  &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_KEY,
+                                 "x",
+                                 "$x")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_escape_then_key",
                                ok,
@@ -511,9 +511,9 @@ d_tests_interp_sigil_scanner(
                                            '$'),
                     pieces,
                     8);
-    ok      = (n == 3)                  &&
-              (d_internal_tests_interp_keys(pieces,
-                                            n) == 0);
+    ok      = ( (n == 3) &&
+                (d_internal_tests_interp_keys(pieces,
+                                              n) == 0) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_bare",
                                ok,
@@ -525,15 +525,15 @@ d_tests_interp_sigil_scanner(
                                            '%'),
                     pieces,
                     8);
-    ok      = (n == 2)                  &&
-              interp_piece_is(&pieces[0],
-                              D_INTERP_KEY,
-                              "name",
-                              "%name")  &&
-              interp_piece_is(&pieces[1],
-                              D_INTERP_LITERAL,
-                              "%",
-                              "%");
+    ok      = ( (n == 2)                    &&
+                (interp_piece_is(&pieces[0],
+                                 D_INTERP_KEY,
+                                 "name",
+                                 "%name"))  &&
+                (interp_piece_is(&pieces[1],
+                                 D_INTERP_LITERAL,
+                                 "%",
+                                 "%")) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "sigil_scan_other_sigil",
                                ok,
@@ -556,7 +556,7 @@ d_tests_interp_sigil_scanner(
 
 /*
 d_tests_interp_scanner_all
-  Section I: the scanners.
+  Section 1: the scanners.
 */
 bool
 d_tests_interp_scanner_all(

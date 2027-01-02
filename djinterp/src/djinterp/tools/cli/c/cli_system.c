@@ -27,7 +27,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_internal.h"  // corresponding header
 // std
@@ -39,12 +39,12 @@
 #include <string.h>   // memcpy, strcmp, strlen, strchr, strrchr
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
-#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strerror_r
-#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // terminals
+#include "../../../../../inc/djinterp/c/dstdlib.h"              // d_getenv_copy
+#include "../../../../../inc/djinterp/c/string_fn.h"            // d_strerror_r
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"    // terminals
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
-#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_access
-#include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // dj_cli_stream
+#include "../../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_access
+#include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"     // dj_cli_stream
 #include "../../../../../inc/djinterp/env/tools/cli/env_cli.h"  // D_ENV_CLI_*
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -75,19 +75,18 @@
     #include <dlfcn.h>      // dlopen, dlsym, dlclose, dlerror
 #endif
 #if (D_ENV_CLI_PRIVILEGE == D_ENV_CLI_PRIVILEGE_AUXVAL)
+    // D_INTERNAL_CLI_SYSTEM_AUXVAL
+    //   constant: whether the C library has getauxval, as env_linux.h, included
+    // below, has it.
+    #define D_INTERNAL_CLI_SYSTEM_AUXVAL                                       \
+        ( (D_ENV_LINUX_GLIBC_HAS_GETAUXVAL)  ||                                \
+          (D_ENV_LINUX_MUSL_HAS_GETAUXVAL)   ||                                \
+          (D_ENV_OS_ID == D_ENV_OS_FLAG_ANDROID) )
+
     // after the C library's own headers, which say which it is
     #include "../../../../../inc/djinterp/env/os/env_linux.h"  // D_ENV_LINUX_*
-    #if ( (D_ENV_LINUX_GLIBC_HAS_GETAUXVAL)  ||                               \
-          (D_ENV_LINUX_MUSL_HAS_GETAUXVAL)   ||                               \
-          (D_ENV_OS_ID == D_ENV_OS_FLAG_ANDROID) )
+    #if D_INTERNAL_CLI_SYSTEM_AUXVAL
         #include <sys/auxv.h>   // getauxval, AT_SECURE
-
-        // D_INTERNAL_CLI_SYSTEM_AUXVAL
-        //   constant: 1 where the C library has getauxval, 0 where it does
-        // not.
-        #define D_INTERNAL_CLI_SYSTEM_AUXVAL 1
-    #else
-        #define D_INTERNAL_CLI_SYSTEM_AUXVAL 0
     #endif
 #endif
 #if (D_ENV_CLI_EXECUTABLE == D_ENV_CLI_EXECUTABLE_MACOS)

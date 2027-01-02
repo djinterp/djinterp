@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/render.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/render.h"  // corresponding header
 
@@ -240,7 +240,7 @@ d_internal_render_atom(
         if ( ( (_r->guard) &&
                (_r->write(_r->write_ctx,
                           " ",
-                          1u) != 1u) )              ||
+                          1u) != 1u) ) ||
              (_r->write(_r->write_ctx,
                         o->text + node->offset,
                         (size_t)node->length) != (size_t)node->length) )
@@ -541,7 +541,7 @@ d_internal_render_closes_right(
 )
 {
     struct dj_internal_render_side parent = {0};
-    struct dj_internal_render_side side = {0};
+    struct dj_internal_render_side side   = {0};
 
     d_internal_render_right_side(_r,
                                  _parent,
@@ -1321,7 +1321,7 @@ d_internal_render_node(
         : 0u;
 
     // brackets, needed or kept, once
-    if ( ((_task->flags & D_INTERNAL_RENDER_WRITTEN) == 0u)      &&
+    if ( ((_task->flags & D_INTERNAL_RENDER_WRITTEN) == 0u) &&
          ( ((_task->flags & D_INTERNAL_RENDER_BRACKET) != 0u) ||
            ((n->flags & keep) != 0u) ) )
     {

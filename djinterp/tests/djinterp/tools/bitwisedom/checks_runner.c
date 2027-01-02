@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/tools/bitwisedom/checks_runner.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t
@@ -30,27 +30,24 @@ static const struct dj_test_case_spec dj_internal_tests_bitwisedom_checks[] =
 {
     { "cli",
       "a transcript of the command line, run and compared",
-      d_tests_bitwisedom_cli, 0 },
+      d_tests_bitwisedom_cli, 0, NULL, NULL, __FILE__, __LINE__ },
     { "header",
       "a generated header and its self-test, compiled",
-      d_tests_bitwisedom_header, 0 },
+      d_tests_bitwisedom_header, 0, NULL, NULL, __FILE__, __LINE__ },
     { "bitfield",
       "a bitfield read and written back",
-      d_tests_bitwisedom_bitfield, 0 },
+      d_tests_bitwisedom_bitfield, 0, NULL, NULL, __FILE__, __LINE__ },
     { "platform",
       "a platform example, against the platform's headers",
-      d_tests_bitwisedom_platform, 0 }
+      d_tests_bitwisedom_platform, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
-/**
- * @brief Runs the check the command line names, as DTest's module of one
- *        test.
- *
- * @param[in] _argc  the argument count.
- * @param[in] _argv  the arguments: the kind, its values, then DTest's.
- * @return DTest's exit code for the run; D_TEST_SUITE_EXIT_ERROR for a
- *         command line with no kind it knows.
- */
+/*
+main
+  The check the command line names, run as DTest's module of one test: the
+arguments are the kind, its values, then DTest's own. A command line with no
+kind it knows exits D_TEST_SUITE_EXIT_ERROR.
+*/
 int
 main(
     int    _argc,
@@ -90,6 +87,7 @@ main(
             NULL,
             NULL,
             NULL,
+            NULL,
             NULL
         };
         const struct dj_test_module_spec        module    =
@@ -98,6 +96,7 @@ main(
             "bitwisedom, by its programs",
             &block,
             1u,
+            NULL,
             NULL,
             NULL
         };

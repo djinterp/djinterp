@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/functional/pipeline_tests_finalization.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./pipeline_tests.h"  // d_tests_pipeline_end, d_tests_pipeline_free
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -79,10 +81,10 @@ d_tests_pipeline_end(
     // is copied
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "end: returns a copy of a view",
-                                   (result != NULL)          &&
-                                   (result != (void*)data)   &&
-                                   (((int*)result)[0] == 5)  &&
-                                   (((int*)result)[3] == 20),
+                                   ( (result != NULL)          &&
+                                     (result != (void*)data)   &&
+                                     (((int*)result)[0] == 5)  &&
+                                     (((int*)result)[3] == 20) ),
                                    "a view's elements, in a block of its own");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
@@ -125,11 +127,11 @@ d_tests_pipeline_end(
                                        result == NULL,
                                        "error pipeline should yield NULL");
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "end: writes count even on error",
-                          out_count == 0,
-                          "out_count should be 0 (from err_pipe.count)");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "end: writes count even on error",
+                             out_count == 0,
+                             "out_count should be 0 (from err_pipe.count)");
     }
 
     // ---- end after map: caller owns the mapped buffer ----
@@ -148,12 +150,12 @@ d_tests_pipeline_end(
         int* mapped_data = (int*)d_functional_pipeline_end(pipe,
                                                            &mapped_count);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "end: after map returns non-NULL with count 3",
-                          ( (mapped_data != NULL) &&
-                            (mapped_count == 3) ),
-                          "caller should receive the mapped buffer");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "end: after map returns non-NULL with count 3",
+                             ( (mapped_data != NULL) &&
+                               (mapped_count == 3) ),
+                             "caller should receive the mapped buffer");
 
         all_passed &= D_TEST_CHECK_MSG(_suite,
                                        "end: after map values are 3,6,9",
@@ -179,12 +181,12 @@ d_tests_pipeline_end(
         int* copy_data = (int*)d_functional_pipeline_end(pipe,
                                                          &copy_count);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "end: after begin_copy returns owned copy",
-                          ( (copy_data != NULL) &&
-                            (copy_count == 2) ),
-                          "caller takes ownership of copied data");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "end: after begin_copy returns owned copy",
+                             ( (copy_data != NULL) &&
+                               (copy_count == 2) ),
+                             "caller takes ownership of copied data");
 
         all_passed &= D_TEST_CHECK_MSG(_suite,
                                        "end: copy values match original",
@@ -208,12 +210,12 @@ d_tests_pipeline_end(
         result = d_functional_pipeline_end(pipe,
                                            &taken_count);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "end: after take(2) returns count 2",
-                          ( (result != NULL) &&
-                            (taken_count == 2) ),
-                          "taken count should be reflected in end");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "end: after take(2) returns count 2",
+                             ( (result != NULL) &&
+                               (taken_count == 2) ),
+                             "taken count should be reflected in end");
 
         free(result);
     }
@@ -231,18 +233,18 @@ d_tests_pipeline_end(
         result = d_functional_pipeline_end(pipe,
                                            &skipped_count);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "end: after skip(1) returns count 3",
-                          ( (result != NULL) &&
-                            (skipped_count == 3) ),
-                          "skipped count should be reflected in end");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "end: after skip(1) returns count 3",
+                             ( (result != NULL) &&
+                               (skipped_count == 3) ),
+                             "skipped count should be reflected in end");
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "end: after skip(1) first element is data[1]",
-                          ((int*)result)[0] == 10,
-                          "first visible element should be 10");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "end: after skip(1) first element is data[1]",
+                             ((int*)result)[0] == 10,
+                             "first visible element should be 10");
 
         free(result);
     }
@@ -279,12 +281,12 @@ d_tests_pipeline_free(
                                          3,
                                          sizeof(int));
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free: precondition: copy pipeline owns data",
-                      ( (pipe.owns_data == true) &&
-                        (pipe.data != NULL) ),
-                      "begin_copy should own data before free");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "free: precondition: copy pipeline owns data",
+                         ( (pipe.owns_data == true) &&
+                           (pipe.data != NULL) ),
+                         "begin_copy should own data before free");
 
     d_functional_pipeline_free(&pipe);
 
@@ -322,12 +324,12 @@ d_tests_pipeline_free(
                                    "data=NULL, count=0 even for non-owned");
 
     // data[] should still be accessible (not freed)
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free: original data intact after non-owned free",
-                      ( (data[0] == 1) &&
-                        (data[2] == 3) ),
-                      "non-owned free should not touch the original buffer");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "free: original data intact after non-owned free",
+                         ( (data[0] == 1) &&
+                           (data[2] == 3) ),
+                         "non-owned free should not touch the original buffer");
 
     // ---- free NULL pointer ----
     d_functional_pipeline_free(NULL);
@@ -346,12 +348,12 @@ d_tests_pipeline_free(
     // second free: data is already NULL, owns_data is false
     d_functional_pipeline_free(&pipe);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free: double-free is safe",
-                      ( (pipe.data == NULL) &&
-                        (pipe.owns_data == false) ),
-                      "freeing an already-freed pipeline should not crash");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "free: double-free is safe",
+                         ( (pipe.data == NULL) &&
+                           (pipe.owns_data == false) ),
+                         "freeing an already-freed pipeline should not crash");
 
     // ---- free error pipeline ----
     {
@@ -365,12 +367,12 @@ d_tests_pipeline_free(
 
         d_functional_pipeline_free(&err_pipe);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "free: error pipeline fields reset properly",
-                          ( (err_pipe.error_code == 0) &&
-                            (err_pipe.count == 0) ),
-                          "error_code should be 0, count should be 0");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free: error pipeline fields reset properly",
+                             ( (err_pipe.error_code == 0) &&
+                               (err_pipe.count == 0) ),
+                             "error_code should be 0, count should be 0");
     }
 
     // ---- free after map (owns allocated buffer) ----
@@ -385,11 +387,11 @@ d_tests_pipeline_free(
                                       test_helper_triple_int,
                                       NULL);
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "free: mapped pipeline owns data before free",
-                          mapped.owns_data == true,
-                          "precondition for free-after-map");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free: mapped pipeline owns data before free",
+                             mapped.owns_data == true,
+                             "precondition for free-after-map");
 
         d_functional_pipeline_free(&mapped);
 

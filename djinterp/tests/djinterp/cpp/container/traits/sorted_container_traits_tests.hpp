@@ -36,68 +36,63 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests.hpp
-*                                           sorted_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Base and order-axis fixtures
-      ----------------------------
-
-III.  Comparator fixtures
-      -------------------
-
-IV.   Interval-bound fixtures
-      -----------------------
-
-V.    Sorted-invariant fixtures
-      -------------------------
-
-VI.   Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VII.  Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Base and order-axis fixtures
+    ----------------------------
+3.  Comparator fixtures
+    -------------------
+4.  Interval-bound fixtures
+    -----------------------
+5.  Sorted-invariant fixtures
+    -------------------------
+6.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+7.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_SORTED_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_SORTED_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <functional>  // std::less
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set, std::multiset
-#include <string>  // std::string
-#include <type_traits>
+#include <array>          // std::array
+#include <cstdio>         // std::printf
+#include <cstring>        // std::strcmp
+#include <functional>     // std::less
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
 #include <unordered_map>  // std::unordered_map
 #include <unordered_set>  // std::unordered_set
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>        // std::pair
+#include <vector>         // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/sorted_container_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -108,20 +103,24 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // srt_check_failed
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = srt_check_failed(...)` on the failing path only.
 inline
-bool srt_check_failed(
+bool
+srt_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -147,7 +146,7 @@ bool srt_check_failed(
 //   macro: compile-time assertion, for properties a run-time read cannot
 // witness - constant-expression usability and type identity.
 #define D_SR_STATIC_CHECK(...)                                                \
-    static_assert((__VA_ARGS__), #__VA_ARGS__)
+    D_STATIC_ASSERT((__VA_ARGS__), #__VA_ARGS__)
 
 // D_SR_CV_REF_AGREE
 //   macro: every trait in this header writes clean_t before asking its
@@ -175,7 +174,8 @@ static const int srt_state_count = 5;
 //   function: the _i-th sortedness state, in declaration order.  Out-of-range
 // indices clamp to non_container so a loop bug cannot read past the enum.
 inline
-DSortedness srt_state_at(
+DSortedness
+srt_state_at(
     int _i
 )
 {
@@ -195,16 +195,18 @@ DSortedness srt_state_at(
 // header returns a const char*, so pointer identity is not the question - the
 // characters are.
 inline
-bool srt_name_is(
-    DSortedness  _state,
+bool
+srt_name_is(
+    DSortedness _state,
     const char* _expected
 )
 {
-    return ( std::strcmp(sortedness_name(_state), _expected) == 0 );
+    return ( std::strcmp(sortedness_name(_state),
+                         _expected) == 0 );
 }
 
 // ===========================================================================
-// II.  BASE AND ORDER-AXIS FIXTURES
+// 2.  BASE AND ORDER-AXIS FIXTURES
 // ===========================================================================
 //   The sortedness cascade dispatches on the order axis first, so each fixture
 // below states its order-axis standing before adding a sortedness signal.
@@ -234,6 +236,7 @@ struct DSrtSequence
     using value_type = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -246,11 +249,12 @@ struct DSrtKeyed
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
 // ===========================================================================
-// III. COMPARATOR FIXTURES
+// 3.  COMPARATOR FIXTURES
 // ===========================================================================
 
 // DSrtKeyedCompare
@@ -263,6 +267,7 @@ struct DSrtKeyedCompare
     using key_compare = std::less<int>;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -276,6 +281,7 @@ struct DSrtSequenceCompare
     using key_compare = std::less<int>;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -288,6 +294,7 @@ struct DSrtPrivateCompare
     using key_type   = int;
 
     const int* begin() const;
+
     const int* end() const;
 
 private:
@@ -295,13 +302,12 @@ private:
 };
 
 // ===========================================================================
-// IV.  INTERVAL-BOUND FIXTURES
+// 4.  INTERVAL-BOUND FIXTURES
 // ===========================================================================
-//   has_interval_bounds_helper names two members through decltype and never
-// evaluates either, so it detects anything the name can stand for - a static
-// constant, a non-static data member, or a static member function.  Only a
-// non-static member FUNCTION escapes it, decltype of one being ill-formed.
-// The fixtures below cover each shape.
+//   has_interval_bounds_helper names two members by their addresses and takes
+// them where both are static: a constant or a function. A field of either
+// name, or a non-static member function, is no bound. The fixtures below cover
+// each shape.
 
 // DSrtBounds
 //   struct: the intended shape - a closed-interval carrier declaring static
@@ -314,6 +320,7 @@ struct DSrtBounds
     static constexpr int upper_bound = 9;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -327,30 +334,31 @@ struct DSrtBoundsLowerOnly
     static constexpr int lower_bound = 0;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
 // DSrtBoundsFunctions
-//   struct: the bounds are static member FUNCTIONS.  decltype names them
-// happily, so this is detected as an interval carrier though it declares no
-// interval - a false positive the helper cannot distinguish.
+//   struct: the bounds are static member FUNCTIONS. They are static members,
+// so this is detected as an interval carrier, as math's probe takes it.
 struct DSrtBoundsFunctions
 {
     using value_type = int;
 
     static
     int lower_bound();
+
     static
     int upper_bound();
 
     const int* begin() const;
+
     const int* end() const;
 };
 
 // DSrtBoundsNonstatic
-//   struct: the bounds are ordinary instance fields.  decltype of a non-static
-// data member is well-formed in an unevaluated context, so this too is
-// detected as an interval carrier.
+//   struct: the bounds are ordinary instance fields, which belong to an
+// object and not to the type, so this is no interval carrier.
 struct DSrtBoundsNonstatic
 {
     using value_type = int;
@@ -359,21 +367,23 @@ struct DSrtBoundsNonstatic
     int upper_bound;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
 // DSrtBoundsMemberFunctions
 //   struct: the bounds are non-static member functions - the shape a std::set
-// has.  decltype of one is ill-formed, so this is the one bound-like shape the
-// helper correctly rejects.
+// has, and no interval carrier under any compiler.
 struct DSrtBoundsMemberFunctions
 {
     using value_type = int;
 
     int lower_bound() const;
+
     int upper_bound() const;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -391,11 +401,12 @@ struct DSrtKeyedBounds
     static constexpr int upper_bound = 9;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
 // ===========================================================================
-// V.   SORTED-INVARIANT FIXTURES
+// 5.  SORTED-INVARIANT FIXTURES
 // ===========================================================================
 //   sorted_invariant_helper differs from the bounds helper in that it READS
 // the member rather than merely naming it, so its answer is the member's VALUE
@@ -412,6 +423,7 @@ struct DSrtInvariantTrue
     static constexpr bool sorted_invariant = true;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -426,6 +438,7 @@ struct DSrtInvariantFalse
     static constexpr bool sorted_invariant = false;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -439,6 +452,7 @@ struct DSrtInvariantIntOne
     static constexpr int sorted_invariant = 1;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -451,6 +465,7 @@ struct DSrtInvariantIntZero
     static constexpr int sorted_invariant = 0;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -467,6 +482,7 @@ struct DSrtInvariantFunction
     bool sorted_invariant();
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -481,6 +497,7 @@ struct DSrtInvariantNonStatic
     bool m_sorted_invariant;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -494,6 +511,7 @@ struct DSrtInvariantAlias
     using sorted_invariant = int;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
@@ -509,11 +527,12 @@ struct DSrtBothSignals
     static constexpr bool sorted_invariant = true;
 
     const int* begin() const;
+
     const int* end() const;
 };
 
 // ===========================================================================
-// VI.  STANDARD-LIBRARY CARRIERS
+// 6.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 
 using DSrtVector    = std::vector<int>;              // order_dependent
@@ -529,44 +548,96 @@ using DSrtPair      = std::pair<int, int>;           // non_container
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VII. TEST DECLARATIONS
+// 7.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Sortedness signals           (..._tests_signals.cpp)
-bool tests_has_key_compare_helper();
-bool tests_has_interval_bounds_helper();
-bool tests_interval_bounds_shapes();
-bool tests_sorted_invariant_helper();
-bool tests_sorted_invariant_shapes();
-bool tests_signals_cv_ref();
+// 1.  Sortedness signals           (..._tests_signals.cpp)
+bool
+tests_has_key_compare_helper();
 
-// II.  Sortedness classification    (..._tests_classification.cpp)
-bool tests_sortedness_enum();
-bool tests_sortedness_name();
-bool tests_sortedness_of_cascade();
-bool tests_sortedness_of_precedence();
-bool tests_sortedness_of_std_types();
-bool tests_sortedness_out_of_range();
-bool tests_sortedness_cv_ref();
-bool tests_sortedness_companions();
+bool
+tests_has_interval_bounds_helper();
 
-// III. Classification predicates    (..._tests_predicates.cpp)
-bool tests_is_sorted_container();
-bool tests_is_unsorted_container();
-bool tests_is_unsorted_not_complement();
-bool tests_is_monotone_container();
-bool tests_admits_sorted_enumeration();
-bool tests_predicates_monotone_paradox();
-bool tests_predicates_partition();
-bool tests_predicates_cv_ref();
-bool tests_predicates_companions();
+bool
+tests_interval_bounds_shapes();
 
-// V.   Aggregate snapshot           (..._tests_class.cpp)
-bool tests_sorted_container_class_signals();
-bool tests_sorted_container_class_kind();
-bool tests_sorted_container_class_predicates();
-bool tests_sorted_container_class_agreement();
-bool tests_sorted_container_class_cv_ref();
+bool
+tests_sorted_invariant_helper();
+
+bool
+tests_sorted_invariant_shapes();
+
+bool
+tests_signals_cv_ref();
+
+// 2.  Sortedness classification    (..._tests_classification.cpp)
+bool
+tests_sortedness_enum();
+
+bool
+tests_sortedness_name();
+
+bool
+tests_sortedness_of_cascade();
+
+bool
+tests_sortedness_of_precedence();
+
+bool
+tests_sortedness_of_std_types();
+
+bool
+tests_sortedness_out_of_range();
+
+bool
+tests_sortedness_cv_ref();
+
+bool
+tests_sortedness_companions();
+
+// 3.  Classification predicates    (..._tests_predicates.cpp)
+bool
+tests_is_sorted_container();
+
+bool
+tests_is_unsorted_container();
+
+bool
+tests_is_unsorted_not_complement();
+
+bool
+tests_is_monotone_container();
+
+bool
+tests_admits_sorted_enumeration();
+
+bool
+tests_predicates_monotone_paradox();
+
+bool
+tests_predicates_partition();
+
+bool
+tests_predicates_cv_ref();
+
+bool
+tests_predicates_companions();
+
+// 5.  Aggregate snapshot           (..._tests_class.cpp)
+bool
+tests_sorted_container_class_signals();
+
+bool
+tests_sorted_container_class_kind();
+
+bool
+tests_sorted_container_class_predicates();
+
+bool
+tests_sorted_container_class_agreement();
+
+bool
+tests_sorted_container_class_cv_ref();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
@@ -596,8 +667,8 @@ sorted_container_traits_spec()
                       &tests_has_interval_bounds_helper },
                     { "tests_interval_bounds_shapes",
                       "Verifies exactly WHICH declarations the interval probe "
-                      "accepts, since the answer is broader than the name "
-                      "suggests",
+                      "accepts: a pair of static members, and nothing else of "
+                      "those names",
                       &tests_interval_bounds_shapes },
                     { "tests_sorted_invariant_helper",
                       "Verifies the explicit opt-in - a `sorted_invariant` "

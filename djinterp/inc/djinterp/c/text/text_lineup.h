@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/text/text_lineup.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -80,6 +80,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"                      // framework root
 #include "../container/buffer/text_buffer.h"  // dj_text_buffer
+#include "./text_lineup_codes.h"              // its enums' values
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -217,25 +218,35 @@ d_string_array_generate_series(
 //------------------------------------------------------------------------------
 // dj_text_lineup_flag
 //   enum: flags for a dj_text_lineup_template's flags. Five are accepted and
-// not yet read: a non-first line always takes the line prefix
-// (LINE_PREFIX_ALL_LINES), the first row is always aligned to the slots
-// (ALIGN_FIRST_ROW_TO_SLOTS), and LINE_SUFFIX_ALL_LINES, ALIGN_SINGLE_ROW and
-// LINE_SUFFIX_ON_SINGLE_LINE change nothing yet.
+// not yet read; their values say which. Values: text_lineup_codes.h, 1.
 enum dj_text_lineup_flag
 {
-    D_TEXT_LINEUP_FLAG_NONE                       = 0x0000,
-    D_TEXT_LINEUP_FLAG_LINE_PREFIX_ALL_LINES      = 0x0001,
-    D_TEXT_LINEUP_FLAG_LINE_SUFFIX_ALL_LINES      = 0x0002,
-    D_TEXT_LINEUP_FLAG_ALLOW_OVERSIZE_PREFIX      = 0x0004,
-    D_TEXT_LINEUP_FLAG_ALLOW_OVERSIZE_SUFFIX      = 0x0008,
-    D_TEXT_LINEUP_FLAG_ALIGN_SINGLE_ROW           = 0x0010,
-    D_TEXT_LINEUP_FLAG_LINE_SUFFIX_ON_SINGLE_LINE = 0x0020,
-    D_TEXT_LINEUP_FLAG_LINE_SUFFIX_AFTER_SUFFIX   = 0x0040,
-    D_TEXT_LINEUP_FLAG_RIGHT_ALIGN_LINE_SUFFIX    = 0x0080,
-    D_TEXT_LINEUP_FLAG_TOKEN_ALIGN_LEFT           = 0x0100,
-    D_TEXT_LINEUP_FLAG_TOKEN_ALIGN_CENTER         = 0x0200,
-    D_TEXT_LINEUP_FLAG_PAD_AFTER_SEPARATOR        = 0x0400,
-    D_TEXT_LINEUP_FLAG_ALIGN_FIRST_ROW_TO_SLOTS   = 0x0800
+    D_TEXT_LINEUP_FLAG_NONE =
+        D_TEXT_LINEUP_FLAG_NONE_V,
+    D_TEXT_LINEUP_FLAG_LINE_PREFIX_ALL_LINES =
+        D_TEXT_LINEUP_FLAG_LINE_PREFIX_ALL_LINES_V,
+    D_TEXT_LINEUP_FLAG_LINE_SUFFIX_ALL_LINES =
+        D_TEXT_LINEUP_FLAG_LINE_SUFFIX_ALL_LINES_V,
+    D_TEXT_LINEUP_FLAG_ALLOW_OVERSIZE_PREFIX =
+        D_TEXT_LINEUP_FLAG_ALLOW_OVERSIZE_PREFIX_V,
+    D_TEXT_LINEUP_FLAG_ALLOW_OVERSIZE_SUFFIX =
+        D_TEXT_LINEUP_FLAG_ALLOW_OVERSIZE_SUFFIX_V,
+    D_TEXT_LINEUP_FLAG_ALIGN_SINGLE_ROW =
+        D_TEXT_LINEUP_FLAG_ALIGN_SINGLE_ROW_V,
+    D_TEXT_LINEUP_FLAG_LINE_SUFFIX_ON_SINGLE_LINE =
+        D_TEXT_LINEUP_FLAG_LINE_SUFFIX_ON_SINGLE_LINE_V,
+    D_TEXT_LINEUP_FLAG_LINE_SUFFIX_AFTER_SUFFIX =
+        D_TEXT_LINEUP_FLAG_LINE_SUFFIX_AFTER_SUFFIX_V,
+    D_TEXT_LINEUP_FLAG_RIGHT_ALIGN_LINE_SUFFIX =
+        D_TEXT_LINEUP_FLAG_RIGHT_ALIGN_LINE_SUFFIX_V,
+    D_TEXT_LINEUP_FLAG_TOKEN_ALIGN_LEFT =
+        D_TEXT_LINEUP_FLAG_TOKEN_ALIGN_LEFT_V,
+    D_TEXT_LINEUP_FLAG_TOKEN_ALIGN_CENTER =
+        D_TEXT_LINEUP_FLAG_TOKEN_ALIGN_CENTER_V,
+    D_TEXT_LINEUP_FLAG_PAD_AFTER_SEPARATOR =
+        D_TEXT_LINEUP_FLAG_PAD_AFTER_SEPARATOR_V,
+    D_TEXT_LINEUP_FLAG_ALIGN_FIRST_ROW_TO_SLOTS =
+        D_TEXT_LINEUP_FLAG_ALIGN_FIRST_ROW_TO_SLOTS_V
 };
 
 // 2.2    Flag queries

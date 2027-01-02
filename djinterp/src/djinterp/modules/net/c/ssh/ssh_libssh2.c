@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
@@ -254,13 +254,13 @@ d_internal_libssh2_cut_off(
 {
 #if (LIBSSH2_VERSION_NUM >= 0x010b01)
     (void)libssh2_session_callback_set2(
-        _session,
-        LIBSSH2_CALLBACK_SEND,
-        (libssh2_cb_generic*)d_internal_libssh2_send_nothing);
+              _session,
+              LIBSSH2_CALLBACK_SEND,
+              (libssh2_cb_generic*)d_internal_libssh2_send_nothing);
     (void)libssh2_session_callback_set2(
-        _session,
-        LIBSSH2_CALLBACK_RECV,
-        (libssh2_cb_generic*)d_internal_libssh2_receive_nothing);
+              _session,
+              LIBSSH2_CALLBACK_RECV,
+              (libssh2_cb_generic*)d_internal_libssh2_receive_nothing);
 #else
     LIBSSH2_SEND_FUNC((* const send_nothing))    =
         d_internal_libssh2_send_nothing;
@@ -536,7 +536,7 @@ d_internal_libssh2_prefer_all(
 
     // one preference at a time, until one is refused
     for (size_t i = 0;
-         ( (i < 5)              &&
+         ( (i < 5) &&
            (status == D_SSH_OK) );
          i++)
     {
@@ -1182,9 +1182,9 @@ d_internal_libssh2_channel_open(
 
     if (!channel)
     {
-        return d_internal_libssh2_fail(engine,
-                                       libssh2_session_last_errno(
-                                               engine->session));
+        return d_internal_libssh2_fail(
+                   engine,
+                   libssh2_session_last_errno(engine->session));
     }
 
     struct dj_ssh_internal_libssh2_channel* const wrapper =

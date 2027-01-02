@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/text/css/sass/sass.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -119,6 +119,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
 #include "../css.hpp"             // A, R
+#include "./sass_codes.hpp"       // its enums' values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -141,7 +142,7 @@ using DSassString = ::djinterp::css::DCssString;
 //   constant: prefix character for Sass variables ("$").
 #ifndef D_SASS_VARIABLE_PREFIX
     #define D_SASS_VARIABLE_PREFIX      "$"
-#endif
+#endif  // D_SASS_VARIABLE_PREFIX
 
 // D_SASS_PLACEHOLDER_PREFIX
 //   constant: prefix character for Sass placeholder selectors
@@ -149,16 +150,16 @@ using DSassString = ::djinterp::css::DCssString;
 // extension targets).
 #ifndef D_SASS_PLACEHOLDER_PREFIX
     #define D_SASS_PLACEHOLDER_PREFIX   "%"
-#endif
+#endif  // D_SASS_PLACEHOLDER_PREFIX
 
 // D_SASS_INTERPOLATION_OPEN / CLOSE
 //   constant: delimiters for Sass interpolation ("#{...}").
 #ifndef D_SASS_INTERPOLATION_OPEN
     #define D_SASS_INTERPOLATION_OPEN   "#{"
-#endif
+#endif  // D_SASS_INTERPOLATION_OPEN
 #ifndef D_SASS_INTERPOLATION_CLOSE
     #define D_SASS_INTERPOLATION_CLOSE  "}"
-#endif
+#endif  // D_SASS_INTERPOLATION_CLOSE
 
 
 //==============================================================================
@@ -317,23 +318,22 @@ enum class DSassListSeparator : re_std::uint8_t
 //==============================================================================
 
 // DSassRuleCategory
-//   enum: bitmask describing the categorical properties of a
-// Sass rule kind. Backed by `unsigned`. Distinct from CSS
-// categories because Sass rules are evaluated, not just
-// emitted.
+//   enum: bitmask describing the categorical properties of a Sass rule kind.
+// Backed by `unsigned`. Distinct from CSS categories because Sass rules are
+// evaluated, not just emitted. Values: sass_codes.hpp, 1.
 enum DSassRuleCategory : unsigned
 {
-    src_none           = 0u,
-    src_declaration    = 1u <<  0,  // declares a variable / mixin / fn
-    src_invocation     = 1u <<  1,  // calls a mixin / inserts an include
-    src_control_flow   = 1u <<  2,  // @if / @each / @for / @while
-    src_module         = 1u <<  3,  // @use / @forward / @import
-    src_diagnostic     = 1u <<  4,  // @debug / @warn / @error
-    src_extension      = 1u <<  5,  // @extend / placeholder consumer
-    src_placeholder    = 1u <<  6,  // %name selector
-    src_grouping       = 1u <<  7,  // hosts nested rules / statements
-    src_returns_value  = 1u <<  8,  // @return inside @function
-    src_at_root        = 1u <<  9   // @at-root: escapes nesting
+    src_none          = D_SASS_RULE_CATEGORY_SRC_NONE_V,
+    src_declaration   = D_SASS_RULE_CATEGORY_SRC_DECLARATION_V,
+    src_invocation    = D_SASS_RULE_CATEGORY_SRC_INVOCATION_V,
+    src_control_flow  = D_SASS_RULE_CATEGORY_SRC_CONTROL_FLOW_V,
+    src_module        = D_SASS_RULE_CATEGORY_SRC_MODULE_V,
+    src_diagnostic    = D_SASS_RULE_CATEGORY_SRC_DIAGNOSTIC_V,
+    src_extension     = D_SASS_RULE_CATEGORY_SRC_EXTENSION_V,
+    src_placeholder   = D_SASS_RULE_CATEGORY_SRC_PLACEHOLDER_V,
+    src_grouping      = D_SASS_RULE_CATEGORY_SRC_GROUPING_V,
+    src_returns_value = D_SASS_RULE_CATEGORY_SRC_RETURNS_VALUE_V,
+    src_at_root       = D_SASS_RULE_CATEGORY_SRC_AT_ROOT_V
 };
 
 /**

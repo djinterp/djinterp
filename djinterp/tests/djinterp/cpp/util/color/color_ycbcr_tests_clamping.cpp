@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_ycbcr_tests_clamping.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_ycbcr_tests.hpp"  // corresponding header
 // std
@@ -175,8 +175,7 @@ tests_color_ycbcr_clamp_is_idempotent()
         DYcbcr(),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const DYcbcr once = probes[i].clamp();
         const DYcbcr twice = once.clamp();
@@ -215,8 +214,7 @@ tests_color_ycbcr_clamp_result_is_valid()
                cy_inf()),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         D_CY_CHECK(probes[i].clamp().is_valid());
     }
@@ -275,12 +273,12 @@ tests_color_ycbcr_clamp_is_constexpr()
                            channel_t(-2));
     D_CONSTEXPR DYcbcr c = raw.clamp();
 
-    static_assert(c.y == channel_t(0),
-                  "luma low arm must be constexpr");
-    static_assert(c.cb == channel_t(0.5),
-                  "chroma high arm must be constexpr");
-    static_assert(c.cr == channel_t(-0.5),
-                  "chroma low arm must be constexpr");
+    D_STATIC_ASSERT(c.y == channel_t(0),
+                    "luma low arm must be constexpr");
+    D_STATIC_ASSERT(c.cb == channel_t(0.5),
+                    "chroma high arm must be constexpr");
+    D_STATIC_ASSERT(c.cr == channel_t(-0.5),
+                    "chroma low arm must be constexpr");
 
     D_CY_CHECK(c.y == channel_t(0));
     D_CY_CHECK(c.cb == channel_t(0.5));
@@ -319,8 +317,7 @@ tests_color_ycbcr_clamp_agrees_with_kernel()
                channel_t(0)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const dj_color_ycbcr pod       = probes[i];
         const dj_color_ycbcr from_kern = d_color_ycbcr_clamp(pod);

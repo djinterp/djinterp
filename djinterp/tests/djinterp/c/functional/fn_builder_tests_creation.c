@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests_creation.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./fn_builder_tests.h"  // d_tests_fn_builder_new
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/functional/fn_builder.h"  // dj_fn_builder
 
 
 /*
@@ -61,12 +64,12 @@ d_tests_fn_builder_new(
     // ---- two builders are independent ----
     struct dj_fn_builder* builder2 = d_fn_builder_new();
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new: two builders are independent allocations",
-                      ( (builder2 != NULL) &&
-                        (builder2 != builder) ),
-                      "each call should return a distinct pointer");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new: two builders are independent allocations",
+                         ( (builder2 != NULL) &&
+                           (builder2 != builder) ),
+                         "each call should return a distinct pointer");
 
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "new: step arrays are independent",

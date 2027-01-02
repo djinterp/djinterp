@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.15
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -103,8 +103,8 @@ TABLE OF CONTENTS
 #include "../../meta/trait_detect.hpp"      // D_VOID_T, D_TYPE_TRAIT_* macros
 #include "./element_relation_traits.hpp"    // elements_same /
                                             // elements_convertible
-#include "./iterable_container_traits.hpp"  // is_iterable_container (container
-                                            // guard)
+#include "./interval_protocol.hpp"          // interval_static_bounds
+#include "./iterable_container_traits.hpp"  // is_iterable_container (guard)
 
 
 NS_DJINTERP
@@ -125,11 +125,11 @@ template<typename Left,
          typename Right>
 struct merge_elements_compatible
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<Left>>::value
-         && is_iterable_container<clean_t<Right>>::value
-         && (    elements_same_type<Left, Right>::value
-              || elements_convertible<Left, Right>::value
-              || elements_convertible<Right, Left>::value )>
+            ( is_iterable_container<clean_t<Left>>::value   &&
+              is_iterable_container<clean_t<Right>>::value  &&
+              ( elements_same_type<Left, Right>::value    ||
+                elements_convertible<Left, Right>::value  ||
+                elements_convertible<Right, Left>::value ) )>
 {};
 
 // merge_elements_compatible_v  (two-param, so the `_v` is written by hand)
@@ -159,8 +159,8 @@ struct merge_elements_compatible
 template<typename Type>
 struct is_copyable_container
     : std::integral_constant<bool,
-            is_iterable_container<clean_t<Type>>::value
-         && std::is_copy_constructible<clean_t<Type>>::value>
+            ( is_iterable_container<clean_t<Type>>::value &&
+              std::is_copy_constructible<clean_t<Type>>::value )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(is_copyable_container)
@@ -188,15 +188,15 @@ NS_INTERNAL
     // distinguishing an associative discipline (set / multiset / map /
     // multimap) from a plain comparator-less sequence.
     D_TYPE_TRAIT_TRUE(merge_equivalence_helper,
-        typename clean_t<Type>::key_type)
+                      typename clean_t<Type>::key_type)
 
     // merge_keyed_value_helper
     //   helper: the value_type is a pair (first_type / second_type) - the
     // KEYED mark (map / multimap), mirroring is_keyed_container of the overlay
     // axis.
     D_TYPE_TRAIT_TRUE(merge_keyed_value_helper,
-        typename clean_t<Type>::value_type::first_type,
-        typename clean_t<Type>::value_type::second_type)
+                      typename clean_t<Type>::value_type::first_type,
+                      typename clean_t<Type>::value_type::second_type)
 
     // has_unique_insert_helper
     //   helper: a single-element insert whose result carries a `.second` (a
@@ -224,32 +224,33 @@ NS_INTERNAL
 
     // has_extent_helper
     //   helper: a static `extent` constant - the fixed-capacity convention.
-    D_TYPE_TRAIT_TRUE(has_extent_helper,
-        decltype(clean_t<Type>::extent))
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_extent_helper,
+                                   extent)
 
     // has_tuple_size_helper
     //   helper: a std::tuple_size specialization - a fixed-size aggregate.
     D_TYPE_TRAIT_TRUE(has_tuple_size_helper,
-        decltype(std::tuple_size<clean_t<Type>>::value))
+                      decltype(std::tuple_size<clean_t<Type>>::value))
 
     // has_static_bounds_helper
     //   helper: static lower_bound / upper_bound - a finite closed-interval
     // domain.
-    D_TYPE_TRAIT_TRUE(has_static_bounds_helper,
-        decltype(clean_t<Type>::lower_bound),
-        decltype(clean_t<Type>::upper_bound))
+    template<typename Type>
+    struct has_static_bounds_helper
+        : interval_static_bounds<clean_t<Type>>
+    {};
 
     // has_capacity_helper
     //   helper: a const-callable capacity() accessor.
     D_TYPE_TRAIT_TRUE(has_capacity_helper,
-        decltype(std::declval<const clean_t<Type>&>().capacity()))
+                      decltype(std::declval<const clean_t<Type>&>().capacity()))
 
     // has_reserve_helper
     //   helper: a reserve(size) call - the growability anti-signal that keeps
     // a capacity() from meaning a FIXED bound.
     D_TYPE_TRAIT_TRUE(has_reserve_helper,
-        decltype(std::declval<clean_t<Type>&>().reserve(
-            std::declval<std::size_t>())))
+                      decltype(std::declval<clean_t<Type>&>().reserve(
+                                   std::declval<std::size_t>())))
 
 NS_END  // internal
 
@@ -302,8 +303,8 @@ discipline_is_bag(
     DMergeDiscipline _d
 ) noexcept
 {
-    return (    _d == DMergeDiscipline::set
-             || _d == DMergeDiscipline::multiset );
+    return ( (_d == DMergeDiscipline::set) ||
+             (_d == DMergeDiscipline::multiset) );
 }
 
 constexpr
@@ -312,8 +313,8 @@ discipline_is_keyed(
     DMergeDiscipline _d
 ) noexcept
 {
-    return (    _d == DMergeDiscipline::map
-             || _d == DMergeDiscipline::multimap );
+    return ( (_d == DMergeDiscipline::map) ||
+             (_d == DMergeDiscipline::multimap) );
 }
 
 // merge_discipline_of
@@ -404,14 +405,17 @@ merge_kind_from_disciplines(
     DMergeDiscipline _b
 ) noexcept
 {
-    return ( discipline_is_sequence(_a) && discipline_is_sequence(_b) )
+    return ( (discipline_is_sequence(_a)) &&
+             (discipline_is_sequence(_b)) )
                ? DMergeKind::concatenation
-         : ( discipline_is_bag(_a) && discipline_is_bag(_b) )
-               ? (    ( _a == DMergeDiscipline::set )
-                   && ( _b == DMergeDiscipline::set )
+         : ( (discipline_is_bag(_a)) &&
+             (discipline_is_bag(_b)) )
+               ? (    ( ( _a == DMergeDiscipline::set ) &&
+                        ( _b == DMergeDiscipline::set ) )
                           ? DMergeKind::set_union
                           : DMergeKind::multiset_union )
-         : ( discipline_is_keyed(_a) && discipline_is_keyed(_b) )
+         : ( (discipline_is_keyed(_a)) &&
+             (discipline_is_keyed(_b)) )
                ? DMergeKind::keyed_merge
          :         DMergeKind::incompatible;
 }
@@ -433,7 +437,7 @@ public:
               ? DMergeKind::incompatible
       :         merge_kind_from_disciplines(
                     merge_discipline_of<left_type>::value,
-                    merge_discipline_of<right_type>::value );
+                    merge_discipline_of<right_type>::value);
 
     using type = std::integral_constant<DMergeKind, value>;
 };
@@ -544,12 +548,12 @@ private:
 
 public:
     static constexpr bool value =
-        (    is_mergeable<Left, Right>::value
-          && (    internal::has_extent_helper<result_type>::value
-               || internal::has_tuple_size_helper<result_type>::value
-               || internal::has_static_bounds_helper<result_type>::value
-               || (    internal::has_capacity_helper<result_type>::value
-                    && !internal::has_reserve_helper<result_type>::value ) ) );
+        ( is_mergeable<Left, Right>::value &&
+          ( internal::has_extent_helper<clean_t<result_type>>::value  ||
+            internal::has_tuple_size_helper<result_type>::value       ||
+            internal::has_static_bounds_helper<result_type>::value    ||
+            ( internal::has_capacity_helper<result_type>::value &&
+              !internal::has_reserve_helper<result_type>::value ) ) );
 };
 
 // merge_may_overflow_v  (two-param, so the `_v` is written by hand)

@@ -6,13 +6,14 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_hazards.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <memory>  // std::unique_ptr
-#include <string>  // std::string
-#include <vector>
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <memory>       // std::unique_ptr
+#include <string>       // std::string
+#include <type_traits>  // std::is_base_of, std::false_type, std::is_same
 // djinterp
 #include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
@@ -31,8 +32,9 @@ tests_hazard_destructor
 
   `clean_t<_Type>{}` creates a TEMPORARY, and a temporary in a constant
   expression must also be DESTROYED there.  So the destructor is constant-
-  evaluated as part of the probe - which tests_size_expression_destructor already
-  proves, by showing that marking a destructor constexpr flips the answer.
+  evaluated as part of the probe - which tests_size_expression_destructor
+  already proves, by showing that marking a destructor constexpr flips the
+  answer.
 
   The trouble is what happens when the destructor's BODY is not a constant
   expression.  A substitution failure must arise in the IMMEDIATE CONTEXT of the
@@ -51,11 +53,11 @@ tests_hazard_destructor
   The observation is right.  The consequence assumed from it - that the probe
   would therefore report false - is not.
 
-  IT IS WORSE THAN A HARD ERROR: IT IS ORDER-DEPENDENT.  Whether the build breaks
-  depends on where the specialization is first instantiated.  Reached from inside
-  another template (as DSizeLifetime reaches it), GCC treats the failed constant
-  evaluation as a substitution failure and yields false; named directly at
-  namespace or block scope FIRST, it emits the error.  So
+  IT IS WORSE THAN A HARD ERROR: IT IS ORDER-DEPENDENT.  Whether the build
+  breaks depends on where the specialization is first instantiated.  Reached
+  from inside another template (as DSizeLifetime reaches it), GCC treats the
+  failed constant evaluation as a substitution failure and yields false; named
+  directly at namespace or block scope FIRST, it emits the error.  So
 
       DSizeLifetime<std::array<std::string, 3>>::value;              // fine
       has_constexpr_size_expression<std::array<std::string, 3>>::value;   // fine
@@ -69,7 +71,8 @@ tests_hazard_destructor
 
   and has_tuple_size comes BEFORE has_constexpr_size_expression.  std::array has
   a std::tuple_size specialization, so the third disjunct is true and the fourth
-  is never the first thing to be instantiated.  The disjunct ORDER is load-bearing
+  is never the first thing to be instantiated.  The disjunct ORDER is
+  load-bearing
   for correctness, by accident.  Reorder that `||` chain - a change that looks
   like pure cosmetics - and std::array<std::string, N> stops compiling.
 
@@ -83,19 +86,20 @@ tests_hazard_destructor
 
   though note declval is not usable in a CONSTANT expression, so recovering "is
   size() constexpr?" without building a T needs a different formulation
-  altogether - probably `clean_t<_Type>::size()` for a static size, or an opt-in.
-  Either way, T{} inside a probe is a trap.
+  altogether - probably `clean_t<_Type>::size()` for a static size, or an
+  opt-in. Either way, T{} inside a probe is a trap.
 
   Tests the following (safely):
   - a type whose destructor is constexpr passes the probe; the same type with a
     non-constexpr destructor does not.  This is the mechanism, isolated
   - std::array<std::string, 0> is FINE - no elements, nothing to destroy
   - std::array<std::unique_ptr<int>, 2> is FINE - it reports false, because its
-    destructor happens to fail in a place SFINAE can see.  The hazard is not even
-    consistent across element types
+    destructor happens to fail in a place SFINAE can see.  The hazard is not
+    even consistent across element types
   - the destructive cases are behind D_CCT_HAZARD_TESTS
 */
-bool tests_hazard_destructor()
+bool
+tests_hazard_destructor()
 {
     bool ok = true;
 
@@ -159,8 +163,9 @@ bool tests_hazard_destructor()
     {
         std::array<std::string, 3> payload;
 
-        constexpr std::size_t
-        size() const
+        // size
+        //   method: there to be found, though the fixture has no tuple_size.
+        constexpr std::size_t size() const
         {
             return 3;
         }
@@ -231,7 +236,8 @@ tests_hazard_tag_base
   - the trait really does inherit, which is both the feature and the hazard
   - the malformed opt-ins are behind D_CCT_HAZARD_TESTS
 */
-bool tests_hazard_tag_base()
+bool
+tests_hazard_tag_base()
 {
     bool ok = true;
 
@@ -264,8 +270,8 @@ bool tests_hazard_tag_base()
     //   error: 'value' is not a member of '...::nope'
     //
     //   No amount of care in the DETECTION expression can trap these: the
-    // failure is in the base-clause of the specialization, which is instantiated
-    // only after the detection has already succeeded.
+    // failure is in the base-clause of the specialization, which is
+    // instantiated only after the detection has already succeeded.
     D_CCT_CHECK(!has_constexpr_container_tag<tag_not_a_bool_constant>::value);
     D_CCT_CHECK(!has_constexpr_container_tag<tag_valueless_base>::value);
 

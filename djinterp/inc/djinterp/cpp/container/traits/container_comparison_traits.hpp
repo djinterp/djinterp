@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_comparison_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -147,13 +147,14 @@ order_relation_meet(
     DOrderRelation _b
 ) noexcept
 {
-    return ( _a == DOrderRelation::incomparable
-          || _b == DOrderRelation::incomparable ) ? DOrderRelation::incomparable
-         : ( _a == DOrderRelation::equivalent )   ? _b
-         : ( _b == DOrderRelation::equivalent )   ? _a
-         : ( _a == _b )                           ? _a  // both less, or both
-                                                        // greater
-         : DOrderRelation::incomparable;
+    // the last _a: both less, or both greater
+    return ( (_a == DOrderRelation::incomparable) ||
+             (_b == DOrderRelation::incomparable) )
+                                                ? DOrderRelation::incomparable
+         : ( _a == DOrderRelation::equivalent ) ? _b
+         : ( _b == DOrderRelation::equivalent ) ? _a
+         : ( _a == _b )                         ? _a
+         :                                        DOrderRelation::incomparable;
 }
 
 
@@ -231,8 +232,8 @@ NS_INTERNAL
                    ? DContentLevel::str
              : ( _mk == DMultiplicityKind::sequence )
                    ? DContentLevel::seq
-             : ( _mk == DMultiplicityKind::bounded_multiset
-              || _mk == DMultiplicityKind::unbounded_multiset )
+             : ( (_mk == DMultiplicityKind::bounded_multiset) ||
+                 (_mk == DMultiplicityKind::unbounded_multiset) )
                    ? DContentLevel::bag
              : ( _mk == DMultiplicityKind::unique )
                    ? DContentLevel::set
@@ -253,7 +254,7 @@ public:
     static constexpr DContentLevel value =
         internal::native_content_level_helper(
             is_hierarchical_container<clean_type>::value,
-            overlay_of<clean_type>::mult );
+            overlay_of<clean_type>::mult);
 };
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
@@ -289,7 +290,8 @@ private:
 
 public:
     static constexpr DOrderRelation value =
-        ( left_subsumes_right && right_subsumes_left )
+        ( left_subsumes_right &&
+          right_subsumes_left )
             ? DOrderRelation::equivalent
       : ( left_subsumes_right )
             ? DOrderRelation::greater
@@ -361,16 +363,17 @@ NS_INTERNAL
         bool _mode_r
     ) noexcept
     {
-        return ( !_iter_l && !_iter_r ) ? DOrderRelation::equivalent
-             : ( !_iter_r )             ? DOrderRelation::greater
-             : ( !_iter_l )             ? DOrderRelation::less
-             : ( _stage_l == _stage_r
-              && _mode_l  == _mode_r )  ? DOrderRelation::equivalent
-             : ( _stage_l >= _stage_r
-              && _mode_l  >= _mode_r )  ? DOrderRelation::greater
-             : ( _stage_l <= _stage_r
-              && _mode_l  <= _mode_r )  ? DOrderRelation::less
-             :                            DOrderRelation::incomparable;
+        return ( (!_iter_l) &&
+                 (!_iter_r) )            ? DOrderRelation::equivalent
+             : ( !_iter_r )              ? DOrderRelation::greater
+             : ( !_iter_l )              ? DOrderRelation::less
+             : ( (_stage_l == _stage_r) &&
+                 (_mode_l  == _mode_r) ) ? DOrderRelation::equivalent
+             : ( (_stage_l >= _stage_r) &&
+                 (_mode_l  >= _mode_r) ) ? DOrderRelation::greater
+             : ( (_stage_l <= _stage_r) &&
+                 (_mode_l  <= _mode_r) ) ? DOrderRelation::less
+             :                             DOrderRelation::incomparable;
     }
 
     // non_const_reachable_helper
@@ -401,13 +404,13 @@ public:
     static constexpr DOrderRelation value =
         internal::iterability_relation_helper(
             is_iterable_container<L>::value,
-            is_iterable_container<L>::value
-                && internal::is_compile_stage_helper<L>::value,
+            ( is_iterable_container<L>::value &&
+              internal::is_compile_stage_helper<L>::value ),
             internal::non_const_reachable_helper<L>::value,
             is_iterable_container<R>::value,
-            is_iterable_container<R>::value
-                && internal::is_compile_stage_helper<R>::value,
-            internal::non_const_reachable_helper<R>::value );
+            ( is_iterable_container<R>::value &&
+              internal::is_compile_stage_helper<R>::value ),
+            internal::non_const_reachable_helper<R>::value);
 };
 
 // 4.3    Storage (an equivalence: same siting)
@@ -453,7 +456,8 @@ public:
     static constexpr DContentLevel content_right =
         native_content_level_of<R>::value;
     static constexpr DContentLevel content_shared =
-        content_level_coarser(content_left, content_right);
+        content_level_coarser(content_left,
+                              content_right);
 
     // discipline + realization
     static constexpr DOrderRelation discipline_order =
@@ -466,12 +470,11 @@ public:
         storage_relation<L, R>::value;
 
     // the product refinement over the type-decidable axes
-    static constexpr DOrderRelation refinement =
-        order_relation_meet(
-            order_relation_meet(
-                order_relation_meet(discipline_order, lifetime_order),
-                iterability_order),
-            storage_order );
+    static constexpr DOrderRelation refinement = order_relation_meet(
+        order_relation_meet(order_relation_meet(discipline_order,
+                                                lifetime_order),
+                            iterability_order),
+        storage_order);
 };
 
 // refinement_of
@@ -486,11 +489,13 @@ struct refinement_of
 };
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     inline constexpr DOrderRelation refinement_of_v =
         refinement_of<Left, Right>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     constexpr DOrderRelation refinement_of_v =
         refinement_of<Left, Right>::value;
 #endif
@@ -507,11 +512,13 @@ struct realization_equal
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     inline constexpr bool realization_equal_v =
         realization_equal<Left, Right>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     constexpr bool realization_equal_v =
         realization_equal<Left, Right>::value;
 #endif
@@ -529,11 +536,13 @@ struct realization_comparable
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     inline constexpr bool realization_comparable_v =
         realization_comparable<Left, Right>::value;
 #elif D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    template<typename Left, typename Right>
+    template<typename Left,
+             typename Right>
     constexpr bool realization_comparable_v =
         realization_comparable<Left, Right>::value;
 #endif

@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_listing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -68,6 +68,7 @@ TABLE OF CONTENTS
 #include "./ftp_fact.h"                      // dj_ftp_time
 #include "../net_common.h"                   // D_INTERNAL_NET_HAS_INT64
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "./ftp_listing_codes.h"             // its enum's values
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
@@ -108,19 +109,20 @@ enum dj_ftp_entry_type
 // dj_ftp_entry_known
 //   enum: bit flags recording which dj_ftp_entry fields a line supplied;
 // fields whose bit is clear hold zero and mean nothing.
+// Values: ftp_listing_codes.h, 1.
 enum dj_ftp_entry_known
 {
-    D_FTP_ENTRY_KNOWN_NONE        = 0,
-    D_FTP_ENTRY_KNOWN_SIZE        = 0x0001,  // size
-    D_FTP_ENTRY_KNOWN_MODIFIED    = 0x0002,  // modified: its date
-    D_FTP_ENTRY_KNOWN_TIME        = 0x0004,  // modified: its time of day
-    D_FTP_ENTRY_KNOWN_UTC         = 0x0008,  // modified is UTC, not local
-    D_FTP_ENTRY_KNOWN_MODE        = 0x0010,  // mode
-    D_FTP_ENTRY_KNOWN_OWNER       = 0x0020,  // owner
-    D_FTP_ENTRY_KNOWN_GROUP       = 0x0040,  // group
-    D_FTP_ENTRY_KNOWN_UNIQUE      = 0x0080,  // unique
-    D_FTP_ENTRY_KNOWN_PERMISSIONS = 0x0100,  // permissions
-    D_FTP_ENTRY_KNOWN_LINK_TARGET = 0x0200   // link_target
+    D_FTP_ENTRY_KNOWN_NONE        = D_FTP_ENTRY_KNOWN_NONE_V,
+    D_FTP_ENTRY_KNOWN_SIZE        = D_FTP_ENTRY_KNOWN_SIZE_V,
+    D_FTP_ENTRY_KNOWN_MODIFIED    = D_FTP_ENTRY_KNOWN_MODIFIED_V,
+    D_FTP_ENTRY_KNOWN_TIME        = D_FTP_ENTRY_KNOWN_TIME_V,
+    D_FTP_ENTRY_KNOWN_UTC         = D_FTP_ENTRY_KNOWN_UTC_V,
+    D_FTP_ENTRY_KNOWN_MODE        = D_FTP_ENTRY_KNOWN_MODE_V,
+    D_FTP_ENTRY_KNOWN_OWNER       = D_FTP_ENTRY_KNOWN_OWNER_V,
+    D_FTP_ENTRY_KNOWN_GROUP       = D_FTP_ENTRY_KNOWN_GROUP_V,
+    D_FTP_ENTRY_KNOWN_UNIQUE      = D_FTP_ENTRY_KNOWN_UNIQUE_V,
+    D_FTP_ENTRY_KNOWN_PERMISSIONS = D_FTP_ENTRY_KNOWN_PERMISSIONS_V,
+    D_FTP_ENTRY_KNOWN_LINK_TARGET = D_FTP_ENTRY_KNOWN_LINK_TARGET_V
 };
 
 // 1.1.3

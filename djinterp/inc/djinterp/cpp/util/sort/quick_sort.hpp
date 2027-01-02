@@ -41,17 +41,17 @@
 * ----------
 *   Include quick_sort.hpp and call quick_sort on a random-access range, with a
 * comparator or without one (then std::less), or quick_sort_ordered with a
-* sort_order:
+* DSortOrder:
 *
 *     quick_sort(v.begin(), v.end());
 *     quick_sort(v.begin(), v.end(),
 *                by_key(&person::age) | then(by_member(&person::name)));
 *     quick_sort_ordered(v.begin(), v.end(), std::less<int>(),
-*                        sort_order::descending);
+*                        DSortOrder::descending);
 *
 * OPTIONS
 * -------
-*   The comparator and the sort_order, at each call.
+*   The comparator and the DSortOrder, at each call.
 *
 * CONFIGURATION
 * -------------
@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/sort/quick_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -90,7 +90,7 @@ TABLE OF CONTENTS
 #include "./insertion_sort.hpp"     // internal::insertion_sort_apply
 #include "./quick_sort_common.hpp"  // quick_sort_traits,
                                     // internal::quick_sort_partition
-#include "./sort_common.hpp"        // sort_order,
+#include "./sort_common.hpp"        // DSortOrder,
                                     // internal::DOrderComparator
 
 
@@ -238,7 +238,7 @@ quick_sort(
 
 // 2.3    quick_sort_ordered(first, last, comp, order)
 //------------------------------------------------------------------------------
-// Wraps the comparator to honour sort_order at runtime.
+// Wraps the comparator to honour DSortOrder at runtime.
 
 /**
  * @brief Sorts the range [_first, _last) using quicksort, adapting _comparator
@@ -258,7 +258,7 @@ quick_sort_ordered(
     RandomIterator    _first,
     RandomIterator    _last,
     Comparator        _comparator,
-    sort_order::value _order
+    DSortOrder::value _order
 )
 {
     internal::DOrderComparator<Comparator> wrapped(_comparator,

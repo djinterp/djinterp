@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/dawk/ext/cmake/dcmake_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/cmake/dcmake_doc.h"  // corresponding header
 // std
@@ -1046,7 +1046,7 @@ d_internal_with_endings(
         // a lone line feed, in a CR LF file, gets its CR
         if ( (_doc->records.crlf)  &&
              (_text[at] == '\n')   &&
-             ( (at == 0u)               ||
+             ( (at == 0u) ||
                (_text[at - 1u] != '\r') ) )
         {
             (void)d_internal_add_char(_out,
@@ -1370,8 +1370,8 @@ d_cmake_doc_splice(
     struct dj_internal_candidate candidate = {0};
 
     // parameter validation first
-    if ( (!_doc)            ||
-         ( (!_text)       &&
+    if ( (!_doc) ||
+         ( (!_text) &&
            (_length > 0u) ) )
     {
         return false;
@@ -2110,7 +2110,7 @@ d_cmake_doc_set_argument(
                                   ' ');
     }
 
-    const bool kept = ( (!splice.failed)                          &&
+    const bool kept = ( (!splice.failed) &&
                         (d_internal_argument_change(_doc,
                                                     _command,
                                                     _argument,
@@ -2348,7 +2348,7 @@ d_cmake_doc_insert_argument(
                              strlen(_text));
     }
 
-    const bool kept = ( (!splice.failed)                          &&
+    const bool kept = ( (!splice.failed) &&
                         (d_internal_argument_change(_doc,
                                                     _command,
                                                     slot,
@@ -3218,7 +3218,7 @@ d_cmake_doc_set_command(
 
     // no comment outside the command's own parentheses
     for (size_t at = 0;
-         ( (one)                      &&
+         ( (one) &&
            (at < cmake.comment_count) );
          ++at)
     {
@@ -3505,14 +3505,14 @@ d_cmake_doc_insert_commands(
                              indent,
                              sizeof(indent));
 
-    const bool ending = ( (at > 0u)                     &&
+    const bool ending = ( (at > 0u) &&
                           (_doc->text[at - 1u] != '\n') );
     const bool laid   = d_internal_lay_out(&cmake,
                                            _text,
                                            indent,
                                            ending,
                                            &splice);
-    const bool kept   = ( (laid)                                     &&
+    const bool kept   = ( (laid) &&
                           (d_internal_command_change(_doc,
                                                      _before,
                                                      0u,
@@ -3630,7 +3630,7 @@ d_cmake_doc_save(
         return D_CMAKE_SAVE_FAILED;
     }
 
-    const char* const path = ( (_path)            &&
+    const char* const path = ( (_path) &&
                                (_path[0] != '\0') ) ? _path
                                                                : _doc->path;
 
@@ -3647,7 +3647,7 @@ d_cmake_doc_save(
 
     char* const there = d_text_read(path,
                                     &length);
-    const bool  same  = ( (there)                              &&
+    const bool  same  = ( (there) &&
                           (d_internal_same_text(there,
                                                 length,
                                                 _doc->text,

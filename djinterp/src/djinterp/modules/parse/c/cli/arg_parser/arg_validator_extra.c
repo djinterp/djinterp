@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h"  // corresponding header
 // std
@@ -171,7 +171,7 @@ d_arg_validator_type(
 
     // a number, a character or a truth value
     if ( (d_arg_internal_number_of(_type) !=
-          (int)D_ARG_INTERNAL_NUMBER_NONE)                ||
+          (int)D_ARG_INTERNAL_NUMBER_NONE) ||
          ((_type->flags & D_ARG_TYPE_FLAG_BOOL) != 0u) )
     {
         validator.flags |= D_ARG_VALIDATOR_NUMBER;

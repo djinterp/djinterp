@@ -26,10 +26,16 @@
 *     part, then by imaginary part; an exact matrix's Gaussian rational
 *     eigenvalues exact; real results refusing a complex spectrum of real
 *     operands.
-*   Build (from the repo root), at any level from C++98:
+*   Build (from the repo root), at any level from C++98, with expression core
+* v2's C units, which the language's parser calls, compiled first as C99, as
+* scripts/ci/check_math_tests.sh builds them:
+*     cc -std=c99 -D_XOPEN_SOURCE=700 -Iinc -c                                \
+*         src/djinterp/modules/parse/c/expr/[a-z]*.c                           \
+*         src/djinterp/modules/parse/c/diagnostic.c                            \
+*         src/djinterp/modules/parse/c/storage.c
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/modules/math/cpp/expr/t_expr_complex_matrix_face.cpp  \
-*         -o t_cm
+*         tests/djinterp/modules/math/cpp/expr/t_expr_complex_matrix_face.cpp \
+*         *.o -o t_cm
 *
 *
 * requires:  C++98 <--> C++26

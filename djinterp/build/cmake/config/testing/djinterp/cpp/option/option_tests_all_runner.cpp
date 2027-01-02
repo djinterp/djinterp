@@ -1,12 +1,12 @@
 /*******************************************************************************
 * djinterp [option]                                  option_tests_all_runner.cpp
 *
-*   Aggregate runner for the entire option layer.  It unions the ten option
+*   Aggregate runner for the entire option layer.  It unions the eleven option
 * suites - option, option_set, option_set_compare, option_override,
 * option_compose, option_builder, option_factory, DOptionGenerator,
-* option_diff, and optionator - into one run, lowers them to a single six-kind
-* test_suite tree, drives one console report, and (via the option set below)
-* renders one PDF per suite bundled into a single .zip.
+* option_diff, optionator, and option_record - into one run, lowers them to a
+* single six-kind test_suite tree, drives one console report, and (via the
+* option set below) renders one PDF per suite bundled into a single .zip.
 *
 *   WHY FORWARD-DECLARATIONS AND NOT SUITE-HEADER INCLUDES:
 *   The event aggregate can #include its suite headers because those suites
@@ -26,15 +26,15 @@
 *   OUTPUT VIA TEST_OPTIONS - PER-MODULE PDFs, BUNDLED INTO A .zip:
 *   Every knob rides one option set (test_options.hpp):
 *     document       -> pdf                    emit PDF (not the txt default)
-*     split          -> per_module             one PDF per suite (ten documents)
+*     split          -> per_module             one PDF per suite
 *     pack           -> archive                bundle those documents...
 *     archive_format -> zip                    ...into a single .zip container
 *     output_file    -> "option_tests.zip"     the container's path
-*   With split == per_module the ten report modules each render to their own PDF
-* (option.pdf ... optionator.pdf); pack == archive then collects them into
-* option_tests.zip.  The `zip` writer has a self-contained STORED fallback
+*   With split == per_module the eleven report modules each render to their own
+* PDF (option.pdf ... option_record.pdf); pack == archive then collects them
+* into option_tests.zip.  The `zip` writer has a self-contained STORED fallback
 * (test_zip_store.hpp) that needs no third-party library, so the bundle is
-* always produced - a standard .zip that opens by double-click.  For ten LOOSE
+* always produced - a standard .zip that opens by double-click.  For loose
 * PDFs instead, drop the pack / archive_format lines; for one combined PDF, drop
 * the split line too.
 *
@@ -50,7 +50,7 @@
 * console for the "wrote report: ..." line.
 *
 *   run_suite returns a process exit code - 0 iff every leaf verdict across all
-* ten suites passed - which main hands straight back.  To run one suite alone,
+* the suites passed - which main hands straight back.  To run one suite alone,
 * use that suite's own runner.
 *
 *
@@ -58,7 +58,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/option/option_tests_all_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #define D_TEST_REPORT_ENABLE_ARCHIVE  // the report builder's archive path
@@ -142,6 +142,10 @@ NS_TESTING
     ::djinterp::test::DBlockSpec optionator_internals_block();
     ::djinterp::test::DBlockSpec optionator_pipeline_block();
     ::djinterp::test::DBlockSpec optionator_traits_block();
+
+    // option_record.hpp
+    ::djinterp::test::DBlockSpec option_record_values_block();
+    ::djinterp::test::DBlockSpec option_record_record_block();
 
 NS_END  // testing
 NS_END  // djinterp
@@ -268,8 +272,16 @@ int main()
           tt::optionator_pipeline_block,
           tt::optionator_traits_block }));
 
-    // configure the report through the option set: one PDF per suite, all ten
-    // bundled into a single .zip (stored fallback needs no external library).
+    specs.push_back(make_module(
+        "option_record.hpp",
+        "a run-time record: what it stores and refuses, its readers, and "
+        "the cascade",
+        { tt::option_record_values_block,
+          tt::option_record_record_block }));
+
+    // configure the report through the option set: one PDF per suite, all of
+    // them bundled into a single .zip (stored fallback needs no external
+    // library).
     dt::DTestOptionSet opts = dt::default_test_options();
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
     opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::per_module);
@@ -281,8 +293,8 @@ int main()
         "djinterp option layer",
         "Unit tests across option, option_set, option_set_compare, "
         "option_override, option_compose, option_builder, option_factory, "
-        "option_generator, option_diff, and optionator.",
+        "option_generator, option_diff, optionator, and option_record.",
         specs,
         "djinterp option-layer unit tests",  // the report's title
-        opts);                               // 10 PDFs, in option_tests.zip
+        opts);                               // 11 PDFs, in option_tests.zip
 }

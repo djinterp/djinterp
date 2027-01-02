@@ -27,15 +27,33 @@
 * path:      /tests/djinterp/c/container/array/array_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TEST CONFIGURATION CONSTANTS
+    ----------------------------
+2.  HELPER FUNCTION DECLARATIONS
+    ----------------------------
+3.  INITIALIZATION FUNCTION TESTS
+    -----------------------------
+4.  UTILITY FUNCTION TESTS
+    ----------------------
+5.  MANIPULATION FUNCTION TESTS
+    ---------------------------
+6.  CLEANUP/FREE FUNCTION TESTS
+    ---------------------------
+7.  COMPREHENSIVE TEST SUITE RUNNERS
+    --------------------------------
+*/
 
 #ifndef DJINTERP_TESTING_CONTAINER_ARRAY_COMMON_
 #define DJINTERP_TESTING_CONTAINER_ARRAY_COMMON_ 1
 
 // std
-#include <stdarg.h>  // va_list, va_start, va_end (the suite's)
-#include <stdlib.h>  // size_t
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/container/array/array_common.h"  // d_array_common_init_sized

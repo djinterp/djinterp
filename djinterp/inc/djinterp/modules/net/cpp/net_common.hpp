@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/net/cpp/net_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -544,12 +544,11 @@ struct DEndpoint
     std::string to_string() const
     {
         const ::dj_pack_text text   = { host.data(), host.size() };
-        const std::size_t   length =
-            ::d_net_endpoint_format_parts(text,
-                                          port,
-                                          to_c(proto),
-                                          D_NULLPTR,
-                                          0);
+        const std::size_t   length = ::d_net_endpoint_format_parts(text,
+                                                                   port,
+                                                                   to_c(proto),
+                                                                   D_NULLPTR,
+                                                                   0);
 
         // measured first, so the second pass always fits
         std::string out(length + 1,
@@ -1448,19 +1447,19 @@ NS_INTERNAL
         std::integral_constant<
             bool,
             ( std::is_same<decltype(std::declval<Candidate&>().read(
-                std::declval<void*>(),
-                std::declval<std::size_t>())),
+                                        std::declval<void*>(),
+                                        std::declval<std::size_t>())),
                            DIoResult>::value    &&
               std::is_same<decltype(std::declval<Candidate&>().write(
-                  std::declval<const void*>(),
-                  std::declval<std::size_t>())),
+                                        std::declval<const void*>(),
+                                        std::declval<std::size_t>())),
                            DIoResult>::value    &&
               std::is_convertible<decltype(
                                       std::declval<Candidate&>().is_open()),
                                   bool>::value  &&
               std::is_void<decltype(static_cast<void>(
-                               std::declval<Candidate&>().close()))>::value )> m_check(
-                                   int _overload
+                  std::declval<Candidate&>().close()))>::value )> m_check(
+            int _overload
         );
 
         /**

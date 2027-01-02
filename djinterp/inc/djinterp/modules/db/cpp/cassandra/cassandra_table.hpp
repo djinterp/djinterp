@@ -101,8 +101,17 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CASSANDRA COMPOSITE-KEY UTILITIES
+    ---------------------------------
+2.  CASSANDRA TABLE
+    ---------------
+*/
 
 #ifndef DJINTERP_DB_CASSANDRA_TABLE_HPP
 #define DJINTERP_DB_CASSANDRA_TABLE_HPP 1
@@ -115,10 +124,10 @@
 // std
 #include <chrono>     // std::chrono::system_clock, std::chrono::duration_cast,
                       // std::chrono::milliseconds
+#include <cstddef>    // std::size_t
 #include <map>        // std::map
-#include <optional>   // std::optional, std::nullopt
+#include <optional>   // std::optional
 #include <sstream>    // std::ostringstream
-#include <stdexcept>  // std::invalid_argument
 #include <string>     // std::string, std::to_string
 #include <utility>    // std::move
 #include <variant>    // std::visit, std::monostate
@@ -139,7 +148,7 @@ NS_DB
 NS_CASSANDRA
 
     // =========================================================================
-    // I.   CASSANDRA COMPOSITE-KEY UTILITIES
+    // 1.  CASSANDRA COMPOSITE-KEY UTILITIES
     // =========================================================================
 
     // cassandra_value_to_key_string
@@ -147,7 +156,8 @@ NS_CASSANDRA
     // an in-memory cache key segment. This is a textual representation
     // only — it never touches CQL bind variables or the wire format.
     inline
-    std::string cassandra_value_to_key_string(
+    std::string
+    cassandra_value_to_key_string(
         const DValue& _v
     )
     {
@@ -158,49 +168,63 @@ NS_CASSANDRA
         {
             std::ostringstream& m_oss;
 
-            void operator()(std::monostate) const
+            void operator()(
+                std::monostate /*_none*/
+            ) const
             {
                 m_oss << "<null>";
 
                 return;
             }
 
-            void operator()(bool _b) const
+            void operator()(
+                bool _b
+            ) const
             {
                 m_oss << (_b ? "true" : "false");
 
                 return;
             }
 
-            void operator()(re_std::int32_t _i) const
+            void operator()(
+                re_std::int32_t _i
+            ) const
             {
                 m_oss << _i;
 
                 return;
             }
 
-            void operator()(re_std::int64_t _i) const
+            void operator()(
+                re_std::int64_t _i
+            ) const
             {
                 m_oss << _i;
 
                 return;
             }
 
-            void operator()(double _d) const
+            void operator()(
+                double _d
+            ) const
             {
                 m_oss << _d;
 
                 return;
             }
 
-            void operator()(const std::string& _s) const
+            void operator()(
+                const std::string& _s
+            ) const
             {
                 m_oss << _s;
 
                 return;
             }
 
-            void operator()(const std::vector<re_std::uint8_t>& _blob) const
+            void operator()(
+                const std::vector<re_std::uint8_t>& _blob
+            ) const
             {
                 m_oss << "<blob:" << _blob.size() << ">";
 
@@ -208,11 +232,12 @@ NS_CASSANDRA
             }
 
             void operator()(
-                const std::chrono::system_clock::time_point& _time) const
+                const std::chrono::system_clock::time_point& _time
+            ) const
             {
                 // milliseconds since the epoch, as cql_literal_for writes it
                 m_oss << std::chrono::duration_cast<std::chrono::milliseconds>(
-                           _time.time_since_epoch()).count();
+                             _time.time_since_epoch()).count();
 
                 return;
             }
@@ -220,13 +245,14 @@ NS_CASSANDRA
 
         std::ostringstream oss;
 
-        std::visit(value_to_key{oss}, _v);
+        std::visit(value_to_key{oss},
+                   _v);
 
         return oss.str();
     }
 
     // =========================================================================
-    // II.  CASSANDRA TABLE
+    // 2.  CASSANDRA TABLE
     // =========================================================================
 
     // DCassandraTable
@@ -247,54 +273,65 @@ NS_CASSANDRA
         // -------------------------------------------------------------
 
         DCassandraTable()
-            : m_connection(nullptr)
-            , m_keyspace()
-            , m_table_name()
-            , m_partition_keys()
-            , m_clustering_keys()
-            , m_separator("#")
-            , m_consistency(DCassandraConsistencyLevel::local_quorum)
-            , m_cache()
+            : m_connection(nullptr),
+              m_keyspace(),
+              m_table_name(),
+              m_partition_keys(),
+              m_clustering_keys(),
+              m_separator("#"),
+              m_consistency(DCassandraConsistencyLevel::local_quorum),
+              m_cache()
         {}
 
         DCassandraTable(
-                connection_type*   _connection,
-                const std::string& _keyspace,
-                const std::string& _table_name
-            )
-            : m_connection(_connection)
-            , m_keyspace(_keyspace)
-            , m_table_name(_table_name)
-            , m_partition_keys()
-            , m_clustering_keys()
-            , m_separator("#")
-            , m_consistency(DCassandraConsistencyLevel::local_quorum)
-            , m_cache()
+            connection_type*   _connection,
+            const std::string& _keyspace,
+            const std::string& _table_name
+        )
+            : m_connection(_connection),
+              m_keyspace(_keyspace),
+              m_table_name(_table_name),
+              m_partition_keys(),
+              m_clustering_keys(),
+              m_separator("#"),
+              m_consistency(DCassandraConsistencyLevel::local_quorum),
+              m_cache()
         {}
 
         DCassandraTable(
-                connection_type*                _connection,
-                const std::string&              _keyspace,
-                const std::string&              _table_name,
-                const std::vector<std::string>& _partition_keys,
-                const std::vector<std::string>& _clustering_keys
-            )
-            : m_connection(_connection)
-            , m_keyspace(_keyspace)
-            , m_table_name(_table_name)
-            , m_partition_keys(_partition_keys)
-            , m_clustering_keys(_clustering_keys)
-            , m_separator("#")
-            , m_consistency(DCassandraConsistencyLevel::local_quorum)
-            , m_cache()
+            connection_type*                _connection,
+            const std::string&              _keyspace,
+            const std::string&              _table_name,
+            const std::vector<std::string>& _partition_keys,
+            const std::vector<std::string>& _clustering_keys
+        )
+            : m_connection(_connection),
+              m_keyspace(_keyspace),
+              m_table_name(_table_name),
+              m_partition_keys(_partition_keys),
+              m_clustering_keys(_clustering_keys),
+              m_separator("#"),
+              m_consistency(DCassandraConsistencyLevel::local_quorum),
+              m_cache()
         {}
 
         ~DCassandraTable() = default;
 
-        DCassandraTable(const DCassandraTable&)            = default;
-        DCassandraTable& operator=(const DCassandraTable&) = default;
-        DCassandraTable(DCassandraTable&&) noexcept            = default;
-        DCassandraTable& operator=(DCassandraTable&&) noexcept = default;
+        DCassandraTable(
+            const DCassandraTable& _other
+        ) = default;
+
+        DCassandraTable& operator=(
+            const DCassandraTable& _other
+        ) = default;
+
+        DCassandraTable(
+            DCassandraTable&& _other
+        ) noexcept = default;
+
+        DCassandraTable& operator=(
+            DCassandraTable&& _other
+        ) noexcept = default;
 
         // -------------------------------------------------------------
         // connection accessors
@@ -311,9 +348,13 @@ NS_CASSANDRA
         // set_connection
         //   function: replaces the underlying Cassandra connection
         // pointer. Does not modify the cache.
-        void set_connection(connection_type* _connection) noexcept
+        void set_connection(
+            connection_type* _connection
+        ) noexcept
         {
             m_connection = _connection;
+
+            return;
         }
 
         // is_connected
@@ -321,7 +362,7 @@ NS_CASSANDRA
         // pointer and the connection reports connected.
         bool is_connected() const
         {
-            return ( (m_connection != nullptr)        &&
+            return ( (m_connection != nullptr) &&
                      ( m_connection->is_connected() ) );
         }
 
@@ -334,9 +375,13 @@ NS_CASSANDRA
             return m_keyspace;
         }
 
-        void set_keyspace(const std::string& _keyspace)
+        void set_keyspace(
+            const std::string& _keyspace
+        )
         {
             m_keyspace = _keyspace;
+
+            return;
         }
 
         const std::string& table_name() const noexcept
@@ -344,9 +389,13 @@ NS_CASSANDRA
             return m_table_name;
         }
 
-        void set_table_name(const std::string& _table_name)
+        void set_table_name(
+            const std::string& _table_name
+        )
         {
             m_table_name = _table_name;
+
+            return;
         }
 
         // qualified_name
@@ -367,9 +416,12 @@ NS_CASSANDRA
         }
 
         void set_partition_keys(
-            const std::vector<std::string>& _partition_keys)
+            const std::vector<std::string>& _partition_keys
+        )
         {
             m_partition_keys = _partition_keys;
+
+            return;
         }
 
         const std::vector<std::string>& clustering_keys() const noexcept
@@ -378,9 +430,12 @@ NS_CASSANDRA
         }
 
         void set_clustering_keys(
-            const std::vector<std::string>& _clustering_keys)
+            const std::vector<std::string>& _clustering_keys
+        )
         {
             m_clustering_keys = _clustering_keys;
+
+            return;
         }
 
         // has_clustering_keys
@@ -407,9 +462,13 @@ NS_CASSANDRA
             return m_consistency;
         }
 
-        void set_consistency(DCassandraConsistencyLevel _level) noexcept
+        void set_consistency(
+            DCassandraConsistencyLevel _level
+        ) noexcept
         {
             m_consistency = _level;
+
+            return;
         }
 
         // -------------------------------------------------------------
@@ -421,7 +480,9 @@ NS_CASSANDRA
         // (partition + clustering) values matching the table's key
         // schema. A value count other than the key schema's width breaks
         // a precondition, std::invalid_argument.
-        DRow build_key(const std::vector<DValue>& _key_values) const
+        DRow build_key(
+            const std::vector<DValue>& _key_values
+        ) const
         {
             const std::size_t expected =
                 m_partition_keys.size() + m_clustering_keys.size();
@@ -440,14 +501,16 @@ NS_CASSANDRA
 
             for (const auto& col : m_partition_keys)
             {
-                out.emplace(col, _key_values[index]);
+                out.emplace(col,
+                            _key_values[index]);
 
                 ++index;
             }
 
             for (const auto& col : m_clustering_keys)
             {
-                out.emplace(col, _key_values[index]);
+                out.emplace(col,
+                            _key_values[index]);
 
                 ++index;
             }
@@ -460,7 +523,8 @@ NS_CASSANDRA
         // columns from a vector of partition values; another count breaks
         // a precondition, std::invalid_argument.
         DRow build_partition_key(
-            const std::vector<DValue>& _partition_values) const
+            const std::vector<DValue>& _partition_values
+        ) const
         {
             if (_partition_values.size() != m_partition_keys.size())
             {
@@ -474,7 +538,8 @@ NS_CASSANDRA
 
             for (std::size_t i = 0; i < m_partition_keys.size(); ++i)
             {
-                out.emplace(m_partition_keys[i], _partition_values[i]);
+                out.emplace(m_partition_keys[i],
+                            _partition_values[i]);
             }
 
             return out;
@@ -483,7 +548,9 @@ NS_CASSANDRA
         // key_from_row
         //   function: extracts the key columns (partition +
         // clustering) from a full row.
-        DRow key_from_row(const DRow& _row) const
+        DRow key_from_row(
+            const DRow& _row
+        ) const
         {
             DRow out;
 
@@ -493,7 +560,8 @@ NS_CASSANDRA
 
                 if (it != _row.end())
                 {
-                    out.emplace(col, it->second);
+                    out.emplace(col,
+                                it->second);
                 }
             }
 
@@ -503,7 +571,8 @@ NS_CASSANDRA
 
                 if (it != _row.end())
                 {
-                    out.emplace(col, it->second);
+                    out.emplace(col,
+                                it->second);
                 }
             }
 
@@ -518,7 +587,9 @@ NS_CASSANDRA
         // set_row
         //   function: INSERT (or UPSERT, since Cassandra INSERT is
         // upsert by default) the row.
-        D_NODISCARD DResult<bool> set_row(const DRow& _row)
+        D_NODISCARD DResult<bool> set_row(
+            const DRow& _row
+        )
         {
             DResult<void> ready = validate_connected("set_row");
 
@@ -527,8 +598,9 @@ NS_CASSANDRA
                 return internal::fail(std::move(ready.error()));
             }
 
-            DResult<bool> ok =
-                m_connection->insert_row(m_keyspace, m_table_name, _row);
+            DResult<bool> ok = m_connection->insert_row(m_keyspace,
+                                                        m_table_name,
+                                                        _row);
 
             if ( (ok) &&
                  (*ok) )
@@ -543,7 +615,9 @@ NS_CASSANDRA
         //   function: SELECT one row by its full primary key.
         // _key must contain values for every partition-key column and
         // every clustering-key column.
-        D_NODISCARD DResult<std::optional<DRow>> get_row(const DRow& _key) const
+        D_NODISCARD DResult<std::optional<DRow>> get_row(
+            const DRow& _key
+        ) const
         {
             DResult<void> ready = validate_connected("get_row");
 
@@ -573,8 +647,10 @@ NS_CASSANDRA
 
         // update_row
         //   function: UPDATE _updates WHERE _key.
-        D_NODISCARD DResult<bool> update_row(const DRow& _key,
-                                             const DRow& _updates)
+        D_NODISCARD DResult<bool> update_row(
+            const DRow& _key,
+            const DRow& _updates
+        )
         {
             DResult<void> ready = validate_connected("update_row");
 
@@ -609,7 +685,9 @@ NS_CASSANDRA
 
         // delete_row
         //   function: DELETE WHERE _key.
-        D_NODISCARD DResult<bool> delete_row(const DRow& _key)
+        D_NODISCARD DResult<bool> delete_row(
+            const DRow& _key
+        )
         {
             DResult<void> ready = validate_connected("delete_row");
 
@@ -633,7 +711,9 @@ NS_CASSANDRA
 
         // has_row
         //   function: SELECT-based existence check WHERE _key.
-        D_NODISCARD DResult<bool> has_row(const DRow& _key) const
+        D_NODISCARD DResult<bool> has_row(
+            const DRow& _key
+        ) const
         {
             DResult<void> ready = validate_connected("has_row");
 
@@ -655,8 +735,9 @@ NS_CASSANDRA
         //   function: returns one column of the row matching _key.
         // Returns std::nullopt if the row or the field is absent.
         D_NODISCARD DResult<std::optional<DValue>> get_field(
-            const DRow&         _key,
-            const std::string&  _field) const
+            const DRow&        _key,
+            const std::string& _field
+        ) const
         {
             DResult<std::optional<DRow>> r = get_row(_key);
 
@@ -682,14 +763,18 @@ NS_CASSANDRA
 
         // set_field
         //   function: UPDATE one column of the row matching _key.
-        D_NODISCARD DResult<bool> set_field(const DRow&         _key,
-                                            const std::string&  _field,
-                                            const DValue&       _value)
+        D_NODISCARD DResult<bool> set_field(
+            const DRow&        _key,
+            const std::string& _field,
+            const DValue&      _value
+        )
         {
             DRow updates;
-            updates.emplace(_field, _value);
+            updates.emplace(_field,
+                            _value);
 
-            return update_row(_key, updates);
+            return update_row(_key,
+                              updates);
         }
 
         // -------------------------------------------------------------
@@ -699,7 +784,9 @@ NS_CASSANDRA
         // set_row_if_not_exists
         //   function: INSERT ... IF NOT EXISTS - false if a row with
         // the same primary key already exists.
-        D_NODISCARD DResult<bool> set_row_if_not_exists(const DRow& _row)
+        D_NODISCARD DResult<bool> set_row_if_not_exists(
+            const DRow& _row
+        )
         {
             DResult<void> ready = validate_connected("set_row_if_not_exists");
 
@@ -725,9 +812,10 @@ NS_CASSANDRA
         //   function: UPDATE ... IF <condition> - Paxos-coordinated
         // conditional update.
         D_NODISCARD DResult<bool> update_row_if(
-            const DRow&         _key,
-            const DRow&         _updates,
-            const std::string&  _condition)
+            const DRow&        _key,
+            const DRow&        _updates,
+            const std::string& _condition
+        )
         {
             DResult<void> ready = validate_connected("update_row_if");
 
@@ -747,8 +835,9 @@ NS_CASSANDRA
         //   function: DELETE ... IF <condition> - Paxos-coordinated
         // conditional delete.
         D_NODISCARD DResult<bool> delete_row_if(
-            const DRow&         _key,
-            const std::string&  _condition)
+            const DRow&        _key,
+            const std::string& _condition
+        )
         {
             DResult<void> ready = validate_connected("delete_row_if");
 
@@ -774,9 +863,9 @@ NS_CASSANDRA
         // applies a CQL LIMIT to the underlying query (0 = unbounded
         // - use with caution on large partitions).
         D_NODISCARD DResult<DResultRows> select_all(
-                int _page_size = 5000,
-                int _limit     = 0
-            ) const
+            int _page_size = 5000,
+            int _limit     = 0
+        ) const
         {
             DResult<void> ready = validate_connected("select_all");
 
@@ -796,7 +885,8 @@ NS_CASSANDRA
             DResultRows accum;
 
             DResult<paged_result> page =
-                m_connection->execute_paged(cql, _page_size);
+                m_connection->execute_paged(cql,
+                                            _page_size);
 
             // each page, until the paging-state is empty or a page fails
             while (page)
@@ -822,7 +912,8 @@ NS_CASSANDRA
         //   function: SELECT all rows under a given partition key
         // (efficient: hits one replica set).
         D_NODISCARD DResult<DResultRows> select_by_partition(
-            const DRow& _partition_key) const
+            const DRow& _partition_key
+        ) const
         {
             DResult<void> ready = validate_connected("select_by_partition");
 
@@ -846,9 +937,12 @@ NS_CASSANDRA
         //   function: paged scan of the table into the in-memory
         // cache, discarding prior cache contents. Returns the number
         // of rows cached; on failure the cache is as it was.
-        D_NODISCARD DResult<std::size_t> refresh(int _page_size = 5000)
+        D_NODISCARD DResult<std::size_t> refresh(
+            int _page_size = 5000
+        )
         {
-            DResult<DResultRows> rows = select_all(_page_size, 0);
+            DResult<DResultRows> rows = select_all(_page_size,
+                                                   0);
 
             if (!rows)
             {
@@ -860,7 +954,8 @@ NS_CASSANDRA
             for (auto& r : *rows)
             {
                 const std::string k = cache_key_for(r);
-                m_cache.emplace(k, std::move(r));
+                m_cache.emplace(k,
+                                std::move(r));
             }
 
             return m_cache.size();
@@ -873,8 +968,8 @@ NS_CASSANDRA
         // batches cross partitions atomically but at a substantial
         // throughput cost.
         D_NODISCARD DResult<std::size_t> commit(
-            DCassandraBatchType _batch_type =
-                DCassandraBatchType::unlogged)
+            DCassandraBatchType _batch_type = DCassandraBatchType::unlogged
+        )
         {
             DResult<void> ready = validate_connected("commit");
 
@@ -961,6 +1056,8 @@ NS_CASSANDRA
         void clear_cache() noexcept
         {
             m_cache.clear();
+
+            return;
         }
 
         std::size_t cached_size() const noexcept
@@ -1001,7 +1098,9 @@ NS_CASSANDRA
         // validate_connected
         //   function: a connection failure when the underlying
         // connection is null or not connected.
-        DResult<void> validate_connected(const char* _op) const
+        DResult<void> validate_connected(
+            const char* _op
+        ) const
         {
             if (m_connection == nullptr)
             {
@@ -1026,7 +1125,9 @@ NS_CASSANDRA
         //   function: composes the in-memory cache key string for a
         // row by concatenating partition-column values, then
         // clustering-column values, separated by m_separator.
-        std::string cache_key_for(const DRow& _row) const
+        std::string cache_key_for(
+            const DRow& _row
+        ) const
         {
             std::string out;
 
@@ -1078,7 +1179,9 @@ NS_CASSANDRA
         // each value via cql_literal_for. This is a fallback used by
         // get_row / select_by_partition; production paths should
         // prefer prepared statements at the connection layer.
-        std::string build_where_clause(const DRow& _key) const
+        std::string build_where_clause(
+            const DRow& _key
+        ) const
         {
             std::ostringstream oss;
 
@@ -1104,7 +1207,9 @@ NS_CASSANDRA
         // build_insert_statement
         //   function: builds a CQL INSERT INTO statement for the row
         // suitable for use inside a batch.
-        std::string build_insert_statement(const DRow& _row) const
+        std::string build_insert_statement(
+            const DRow& _row
+        ) const
         {
             std::ostringstream cols;
             std::ostringstream vals;
@@ -1138,7 +1243,9 @@ NS_CASSANDRA
         // Strings/UUIDs/dates are single-quoted (with internal single
         // quotes doubled); blobs are emitted as 0x-prefixed hex; nulls
         // map to the CQL `NULL` keyword.
-        std::string cql_literal_for(const DValue& _v) const
+        std::string cql_literal_for(
+            const DValue& _v
+        ) const
         {
             // value_to_cql
             //   functor: writes one alternative of value as a CQL literal;
@@ -1147,42 +1254,54 @@ NS_CASSANDRA
             {
                 std::ostringstream& m_oss;
 
-                void operator()(std::monostate) const
+                void operator()(
+                    std::monostate /*_none*/
+                ) const
                 {
                     m_oss << "NULL";
 
                     return;
                 }
 
-                void operator()(bool _b) const
+                void operator()(
+                    bool _b
+                ) const
                 {
                     m_oss << (_b ? "true" : "false");
 
                     return;
                 }
 
-                void operator()(re_std::int32_t _i) const
+                void operator()(
+                    re_std::int32_t _i
+                ) const
                 {
                     m_oss << _i;
 
                     return;
                 }
 
-                void operator()(re_std::int64_t _i) const
+                void operator()(
+                    re_std::int64_t _i
+                ) const
                 {
                     m_oss << _i;
 
                     return;
                 }
 
-                void operator()(double _d) const
+                void operator()(
+                    double _d
+                ) const
                 {
                     m_oss << _d;
 
                     return;
                 }
 
-                void operator()(const std::string& _s) const
+                void operator()(
+                    const std::string& _s
+                ) const
                 {
                     m_oss << '\'';
 
@@ -1204,7 +1323,9 @@ NS_CASSANDRA
                     return;
                 }
 
-                void operator()(const std::vector<re_std::uint8_t>& _blob) const
+                void operator()(
+                    const std::vector<re_std::uint8_t>& _blob
+                ) const
                 {
                     static const char digits[] = "0123456789abcdef";
 
@@ -1220,12 +1341,13 @@ NS_CASSANDRA
                 }
 
                 void operator()(
-                    const std::chrono::system_clock::time_point& _time) const
+                    const std::chrono::system_clock::time_point& _time
+                ) const
                 {
                     // CQL takes a timestamp as milliseconds since the epoch
                     m_oss << std::chrono::duration_cast<
                                std::chrono::milliseconds>(
-                               _time.time_since_epoch()).count();
+                                 _time.time_since_epoch()).count();
 
                     return;
                 }
@@ -1233,7 +1355,8 @@ NS_CASSANDRA
 
             std::ostringstream oss;
 
-            std::visit(value_to_cql{oss}, _v);
+            std::visit(value_to_cql{oss},
+                       _v);
 
             return oss.str();
         }

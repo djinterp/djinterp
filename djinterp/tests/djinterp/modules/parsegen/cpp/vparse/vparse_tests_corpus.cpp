@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -178,15 +178,18 @@ bool tests_corpus_generate()
     how.m_walks  = 40u;
     how.m_length = 64u;
 
-    const std::vector<vp::corpus::DSample> first  = vp::corpus::generate(grammar,
-                                                                         how);
-    const std::vector<vp::corpus::DSample> again  = vp::corpus::generate(grammar,
-                                                                         how);
+    const std::vector<vp::corpus::DSample> first =
+        vp::corpus::generate(grammar,
+                             how);
+    const std::vector<vp::corpus::DSample> again =
+        vp::corpus::generate(grammar,
+                             how);
 
     how.m_seed = 2u;
 
-    const std::vector<vp::corpus::DSample> other  = vp::corpus::generate(grammar,
-                                                                         how);
+    const std::vector<vp::corpus::DSample> other  =
+        vp::corpus::generate(grammar,
+                             how);
     const vp::peg::DProgram                parser = vp::gen::compile(grammar);
 
     // one seed, one corpus; two seeds, two
@@ -245,7 +248,7 @@ bool tests_corpus_generate()
 
     // at no depth, the shortest way out of every rule
     for (const vp::corpus::DSample& each : vp::corpus::generate(grammar,
-                                                               shallow))
+                                                                shallow))
     {
         // a walk longer than one digit
         if ( (each.m_derived) &&
@@ -288,16 +291,16 @@ bool tests_corpus_compare()
     const std::vector<std::string> inputs   =
         texts_of(vp::corpus::generate(grammar,
                                       how));
-    const vp::peg::DProgram         nested   = vp::gen::compile(grammar);
-    const vp::peg::DProgram         factored =
+    const vp::peg::DProgram        nested   = vp::gen::compile(grammar);
+    const vp::peg::DProgram        factored =
         vp::gen::compile(rules_of(FACTORED_EXPRESSIONS));
-    const vp::peg::DProgram         dropped  =
+    const vp::peg::DProgram        dropped  =
         vp::gen::compile(rules_of(NO_MINUS));
-    const vp::corpus::DComparison   same     = vp::corpus::compare(nested,
+    const vp::corpus::DComparison  same     = vp::corpus::compare(nested,
                                                                   factored,
                                                                   inputs,
                                                                   ENOUGH);
-    const vp::corpus::DComparison   found    = vp::corpus::compare(nested,
+    const vp::corpus::DComparison  found    = vp::corpus::compare(nested,
                                                                   dropped,
                                                                   inputs,
                                                                   ENOUGH);
@@ -314,13 +317,13 @@ bool tests_corpus_compare()
     // each difference, run again
     for (const vp::corpus::DDifference& each : found.m_differences)
     {
-        const std::string&        input = inputs[each.m_index];
+        const std::string&         input = inputs[each.m_index];
         const vp::corpus::DVerdict full  = vp::corpus::judge(nested,
-                                                            input,
-                                                            ENOUGH);
+                                                             input,
+                                                             ENOUGH);
         const vp::corpus::DVerdict less  = vp::corpus::judge(dropped,
-                                                            input,
-                                                            ENOUGH);
+                                                             input,
+                                                             ENOUGH);
 
         // the input named is not one the two disagree on
         if ( (!full.m_ok)          ||
@@ -333,20 +336,20 @@ bool tests_corpus_compare()
     }
 
     const std::vector<std::string> deep     = { "((((1))))" };
-    const vp::corpus::DComparison   short_of = vp::corpus::compare(nested,
+    const vp::corpus::DComparison  short_of = vp::corpus::compare(nested,
                                                                   factored,
                                                                   deep,
                                                                   10000L);
-    const vp::peg::DLayout          where    = vp::peg::layout_of(nested);
-    const vp::corpus::DComparison   memo     =
+    const vp::peg::DLayout         where    = vp::peg::layout_of(nested);
+    const vp::corpus::DComparison  memo     =
         vp::corpus::compare(nested,
                             vp::peg::memoized(nested,
                                               where.m_starts),
                             inputs,
                             ENOUGH);
 
-    const std::vector<std::string> a        = { "a" };
-    const vp::corpus::DComparison   loops    =
+    const std::vector<std::string> a     = { "a" };
+    const vp::corpus::DComparison  loops =
         vp::corpus::compare(vp::gen::compile(rules_of("S = S 'a' | 'a' ;")),
                             vp::gen::compile(rules_of("S = 'b' ;")),
                             a,

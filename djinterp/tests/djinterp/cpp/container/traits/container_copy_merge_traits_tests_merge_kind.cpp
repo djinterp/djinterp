@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_merge_kind.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// IV.  Merge kind
-// ===========================================================================
+
+//==============================================================================
+// 4.  Merge kind
+//==============================================================================
 //   The combining operation of a pair.  Two layers: a pure function of two
 // disciplines, which can be exercised over the whole 6x6 grid without any
 // carrier types at all, and the trait that feeds it two detected disciplines
@@ -36,7 +40,8 @@ tests_merge_kind_enum
     a DMergeKind that is default-initialised or zero-filled reads as a defined
     merge, not as a refusal
 */
-bool tests_merge_kind_enum()
+bool
+tests_merge_kind_enum()
 {
     bool ok = true;
 
@@ -75,15 +80,21 @@ tests_merge_kind_name
   - the five spellings are pairwise distinct
   - the function is usable in a constant expression
 */
-bool tests_merge_kind_name()
+bool
+tests_merge_kind_name()
 {
     bool ok = true;
 
-    D_CM_CHECK(cm_kind_is(DMergeKind::concatenation,  "concatenation"));
-    D_CM_CHECK(cm_kind_is(DMergeKind::set_union,      "set_union"));
-    D_CM_CHECK(cm_kind_is(DMergeKind::multiset_union, "multiset_union"));
-    D_CM_CHECK(cm_kind_is(DMergeKind::keyed_merge,    "keyed_merge"));
-    D_CM_CHECK(cm_kind_is(DMergeKind::incompatible,   "incompatible"));
+    D_CM_CHECK(cm_kind_is(DMergeKind::concatenation,
+                          "concatenation"));
+    D_CM_CHECK(cm_kind_is(DMergeKind::set_union,
+                          "set_union"));
+    D_CM_CHECK(cm_kind_is(DMergeKind::multiset_union,
+                          "multiset_union"));
+    D_CM_CHECK(cm_kind_is(DMergeKind::keyed_merge,
+                          "keyed_merge"));
+    D_CM_CHECK(cm_kind_is(DMergeKind::incompatible,
+                          "incompatible"));
 
     // pairwise distinct spellings
     for (int i = 0; i < cm_kind_count; ++i)
@@ -128,7 +139,8 @@ tests_enum_names_fall_through
   - the discipline default is the permissive one and the kind default is the
     safe one, stated directly
 */
-bool tests_enum_names_fall_through()
+bool
+tests_enum_names_fall_through()
 {
     bool ok = true;
 
@@ -146,8 +158,8 @@ bool tests_enum_names_fall_through()
     // outside it, the last spelling is taken
     D_CM_CHECK(cm_disc_is(static_cast<DMergeDiscipline>(cm_discipline_count),
                           "multimap"));
-    D_CM_CHECK(cm_disc_is(
-                   static_cast<DMergeDiscipline>(cm_discipline_count + 1),
+    D_CM_CHECK(
+        cm_disc_is(static_cast<DMergeDiscipline>(cm_discipline_count + 1),
                    "multimap"));
     D_CM_CHECK(cm_kind_is(static_cast<DMergeKind>(cm_kind_count),
                           "incompatible"));
@@ -158,9 +170,8 @@ bool tests_enum_names_fall_through()
     D_CM_CHECK(discipline_is_keyed(DMergeDiscipline::multimap) == true);
     D_CM_CHECK(cm_disc_is(static_cast<DMergeDiscipline>(cm_discipline_count),
                           merge_discipline_name(DMergeDiscipline::multimap)));
-    D_CM_CHECK(!cm_disc_is(
-                   static_cast<DMergeDiscipline>(cm_discipline_count),
-                   merge_discipline_name(DMergeDiscipline::unknown)));
+    D_CM_CHECK(!cm_disc_is(static_cast<DMergeDiscipline>(cm_discipline_count),
+                           merge_discipline_name(DMergeDiscipline::unknown)));
 
     // ... and for the kind is the SAFE one
     D_CM_CHECK(cm_kind_is(static_cast<DMergeKind>(cm_kind_count),
@@ -184,7 +195,8 @@ tests_merge_kind_from_disciplines
   - unknown on either side is incompatible
   - the function is usable in a constant expression
 */
-bool tests_merge_kind_from_disciplines()
+bool
+tests_merge_kind_from_disciplines()
 {
     bool ok = true;
 
@@ -268,12 +280,13 @@ tests_merge_kind_from_disciplines_total
     being set, so the uniqueness degradation covers every other bag pair
   - all five kinds are reached somewhere in the grid, so none is dead
 */
-bool tests_merge_kind_from_disciplines_total()
+bool
+tests_merge_kind_from_disciplines_total()
 {
     bool ok = true;
 
     int set_union_points = 0;
-    int reached[cm_kind_count];
+    int reached[cm_kind_count];  // filled before it is read
 
     for (int k = 0; k < cm_kind_count; ++k)
     {
@@ -286,30 +299,37 @@ bool tests_merge_kind_from_disciplines_total()
         {
             const DMergeDiscipline a = cm_discipline_at(i);
             const DMergeDiscipline b = cm_discipline_at(j);
-            const DMergeKind       k = merge_kind_from_disciplines(a, b);
+            const DMergeKind       k = merge_kind_from_disciplines(a,
+                                                                   b);
 
             // symmetric
-            D_CM_CHECK(k == merge_kind_from_disciplines(b, a));
+            D_CM_CHECK(k == merge_kind_from_disciplines(b,
+                                                        a));
 
             // defined exactly when the families agree
-            const bool same_family =
-                (    ( discipline_is_sequence(a) && discipline_is_sequence(b) )
-                  || ( discipline_is_bag(a)      && discipline_is_bag(b) )
-                  || ( discipline_is_keyed(a)    && discipline_is_keyed(b) ) );
+            const bool same_family = ( ( (discipline_is_sequence(a)) &&
+                                         (discipline_is_sequence(b)) )  ||
+                                       ( (discipline_is_bag(a)) &&
+                                         (discipline_is_bag(b)) )       ||
+                                       ( (discipline_is_keyed(a)) &&
+                                         (discipline_is_keyed(b)) ) );
 
             D_CM_CHECK(( k != DMergeKind::incompatible ) == same_family);
 
             // the kind lands in the shared family
-            if (discipline_is_sequence(a) && discipline_is_sequence(b))
+            if ( (discipline_is_sequence(a)) &&
+                 (discipline_is_sequence(b)) )
             {
                 D_CM_CHECK(k == DMergeKind::concatenation);
             }
-            else if (discipline_is_bag(a) && discipline_is_bag(b))
+            else if ( (discipline_is_bag(a)) &&
+                      (discipline_is_bag(b)) )
             {
-                D_CM_CHECK(   ( k == DMergeKind::set_union )
-                           || ( k == DMergeKind::multiset_union ));
+                D_CM_CHECK( ( k == DMergeKind::set_union ) ||
+                            ( k == DMergeKind::multiset_union ) );
             }
-            else if (discipline_is_keyed(a) && discipline_is_keyed(b))
+            else if ( (discipline_is_keyed(a)) &&
+                      (discipline_is_keyed(b)) )
             {
                 D_CM_CHECK(k == DMergeKind::keyed_merge);
             }
@@ -318,8 +338,8 @@ bool tests_merge_kind_from_disciplines_total()
             {
                 ++set_union_points;
 
-                D_CM_CHECK(   ( a == DMergeDiscipline::set )
-                           && ( b == DMergeDiscipline::set ));
+                D_CM_CHECK( ( a == DMergeDiscipline::set ) &&
+                            ( b == DMergeDiscipline::set ) );
             }
 
             for (int m = 0; m < cm_kind_count; ++m)
@@ -354,7 +374,8 @@ tests_merge_kind_of
   - the verdict is symmetric on carrier pairs, as the function is
   - a non-container on either side is incompatible
 */
-bool tests_merge_kind_of()
+bool
+tests_merge_kind_of()
 {
     bool ok = true;
 
@@ -422,7 +443,8 @@ tests_merge_kind_of_element_guard
     through merge_elements_compatible
   - element compatibility is necessary but not sufficient
 */
-bool tests_merge_kind_of_element_guard()
+bool
+tests_merge_kind_of_element_guard()
 {
     bool ok = true;
 
@@ -457,9 +479,9 @@ bool tests_merge_kind_of_element_guard()
                                                  DCmSet>::value));
 
     // necessary but not sufficient
-    D_CM_CHECK(   ( (merge_elements_compatible<DCmVector, DCmSet>::value)
-                        == true )
-               && ( (is_mergeable<DCmVector, DCmSet>::value) == false ));
+    D_CM_CHECK( ( (merge_elements_compatible<DCmVector, DCmSet>::value)
+                      == true ) &&
+                ( (is_mergeable<DCmVector, DCmSet>::value) == false ) );
 
     return ok;
 }
@@ -477,7 +499,8 @@ tests_merge_kind_of_std_types
   - the unordered containers behave as their ordered counterparts
   - every cross-family pair is refused
 */
-bool tests_merge_kind_of_std_types()
+bool
+tests_merge_kind_of_std_types()
 {
     bool ok = true;
 
@@ -535,7 +558,8 @@ tests_is_mergeable
   - it is false for both causes of refusal
   - it derives from integral_constant, unlike merge_kind_of itself
 */
-bool tests_is_mergeable()
+bool
+tests_is_mergeable()
 {
     bool ok = true;
 
@@ -569,9 +593,8 @@ bool tests_is_mergeable()
     D_CM_STATIC_CHECK(
         std::is_base_of<std::true_type,
                         is_mergeable<DCmVector, DCmVector> >::value);
-    D_CM_STATIC_CHECK(
-        std::is_base_of<std::false_type,
-                        is_mergeable<DCmVector, DCmSet> >::value);
+    D_CM_STATIC_CHECK(std::is_base_of<std::false_type,
+                                      is_mergeable<DCmVector, DCmSet> >::value);
 
     return ok;
 }
@@ -585,7 +608,8 @@ tests_merge_kind_cv_ref
   - is_mergeable likewise, through the two-operand macro
   - the volatile spellings in particular
 */
-bool tests_merge_kind_cv_ref()
+bool
+tests_merge_kind_cv_ref()
 {
     bool ok = true;
 
@@ -606,9 +630,18 @@ bool tests_merge_kind_cv_ref()
                    == (merge_kind_of<DCmVector, DCmSet>::value));
 
     // the boolean face
-    D_CM_CV_REF_AGREE2(is_mergeable, DCmVector, DCmVector, true);
-    D_CM_CV_REF_AGREE2(is_mergeable, DCmSet, DCmSet, true);
-    D_CM_CV_REF_AGREE2(is_mergeable, DCmVector, DCmSet, false);
+    D_CM_CV_REF_AGREE2(is_mergeable,
+                       DCmVector,
+                       DCmVector,
+                       true);
+    D_CM_CV_REF_AGREE2(is_mergeable,
+                       DCmSet,
+                       DCmSet,
+                       true);
+    D_CM_CV_REF_AGREE2(is_mergeable,
+                       DCmVector,
+                       DCmSet,
+                       false);
 
     return ok;
 }
@@ -625,7 +658,8 @@ tests_merge_kind_companions
   - the blocks are gated on variable-template support, as the header's own
     definitions are
 */
-bool tests_merge_kind_companions()
+bool
+tests_merge_kind_companions()
 {
     bool ok = true;
 

@@ -38,42 +38,57 @@
 * linkage) and exposes exactly one block-provider, declared below.
 *
 *   SECTIONS (mirroring comonad.hpp's table of contents):
-*     0 + I.  protocol & traits ......... comonad_tests_protocol.cpp
-*     II.1    extract .................. comonad_tests_extract.cpp
-*     II.2    extend ................... comonad_tests_extend.cpp
-*     II.3    duplicate ................ comonad_tests_duplicate.cpp
-*     III.    instances (Env comonad) .. comonad_tests_instances.cpp
+*     0 + 1.  protocol & traits ......... comonad_tests_protocol.cpp
+*     2.1  extract .................. comonad_tests_extract.cpp
+*     2.2  extend ................... comonad_tests_extend.cpp
+*     2.3  duplicate ................ comonad_tests_duplicate.cpp
+*     3.  instances (Env comonad) .. comonad_tests_instances.cpp
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/comonad_tests.hpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CUSTOM COMONAD FIXTURE:  ident<A>  (Identity)
+    ---------------------------------------------
+2.  CO-KLEISLI FUNCTORS
+    -------------------
+3.  COMPILE-TIME DETECTOR:  has_co_value_type<T>
+    --------------------------------------------
+4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+    -----------------------------------------------
+5.  CUSTOM FIXTURE PROTOCOL SPECIALIZATION
+    --------------------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_COMONAD_TESTS_
 #define DJINTERP_FUNCTIONAL_COMONAD_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <string>  // std::string, std::to_string
+#include <string>       // std::string, std::to_string
 #include <type_traits>  // std::false_type, std::decay, std::true_type
-#include <utility>  // std::pair, std::declval
+#include <utility>      // std::pair, std::declval
 // djinterp
 // djinterp - the header under test (which pulls in meta/kv_pair.hpp), plus the
 //   DTest authoring + runner surface.  NOTE: these two include paths are rooted
 //   at the djinterp include directory (e.g. -I.../inc); adjust them to match
 //   your build tree.
-#include "djinterp/cpp/functional/comonad.hpp"  // the header under test
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
+#include "../../../../inc/djinterp/cpp/functional/comonad.hpp"  // the header under test
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   CUSTOM COMONAD FIXTURE:  ident<A>  (Identity)        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CUSTOM COMONAD FIXTURE:  ident<A>  (Identity)
+//==============================================================================
 
 // ident
 //   fixture: the Identity comonad - a bare focus with no environment.  It
@@ -110,9 +125,10 @@ struct ident
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  CO-KLEISLI FUNCTORS                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  CO-KLEISLI FUNCTORS
+//==============================================================================
 
 // - generic (any comonad, via extract) -
 
@@ -209,9 +225,10 @@ struct DKvKeyFocus
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. COMPILE-TIME DETECTOR:  has_co_value_type<T>         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  COMPILE-TIME DETECTOR:  has_co_value_type<T>
+//==============================================================================
 
 // has_co_value_type
 //   detector: true iff comonad_traits<decay<_Type>>::value_type is well-formed.
@@ -236,22 +253,33 @@ struct has_co_value_type<
 {
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
-///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::DBlockSpec comonad_protocol_block();
-::djinterp::test::DBlockSpec comonad_extract_block();
-::djinterp::test::DBlockSpec comonad_extend_block();
-::djinterp::test::DBlockSpec comonad_duplicate_block();
-::djinterp::test::DBlockSpec comonad_instances_block();
+//==============================================================================
+// 4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+//==============================================================================
+
+::djinterp::test::DBlockSpec
+comonad_protocol_block();
+
+::djinterp::test::DBlockSpec
+comonad_extract_block();
+
+::djinterp::test::DBlockSpec
+comonad_extend_block();
+
+::djinterp::test::DBlockSpec
+comonad_duplicate_block();
+
+::djinterp::test::DBlockSpec
+comonad_instances_block();
 
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   CUSTOM FIXTURE PROTOCOL SPECIALIZATION              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  CUSTOM FIXTURE PROTOCOL SPECIALIZATION
+//==============================================================================
 //   ident<A> is registered as a comonad (in namespace djinterp, where the
 // primary lives), in the explicit <W, void> form the shipped instances use.
 
@@ -278,8 +306,7 @@ struct comonad_traits< ::djinterp::testing::ident<_A>, void >
     static
     ::djinterp::testing::ident<
         typename std::decay<decltype(std::declval<_Function&>()(
-            std::declval<const ::djinterp::testing::ident<_A>&>()))>::type>
-    extend(
+            std::declval<const ::djinterp::testing::ident<_A>&>()))>::type> extend(
         const ::djinterp::testing::ident<_A>& _w,
         _Function                             _function
     )

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/text/xml_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./xml_tests.hpp"  // corresponding header
 // std
@@ -39,185 +39,101 @@
 //   probe: a pugixml-style attribute, name() and value().
 struct DTestsXmlShortAttribute
 {
-    std::string name() const
-    {
-        return std::string("n");
-    }
+    std::string name() const;
 
-    std::string value() const
-    {
-        return std::string("v");
-    }
+    std::string value() const;
 };
 
 // DTestsXmlGetterAttribute
 //   probe: a libxml++-style attribute, get_name() and get_value().
 struct DTestsXmlGetterAttribute
 {
-    std::string get_name() const
-    {
-        return std::string("n");
-    }
+    std::string get_name() const;
 
-    std::string get_value() const
-    {
-        return std::string("v");
-    }
+    std::string get_value() const;
 };
 
 // DTestsXmlNameOnly
 //   probe: a name and nothing else.
 struct DTestsXmlNameOnly
 {
-    std::string name() const
-    {
-        return std::string("n");
-    }
+    std::string name() const;
 };
 
 // DTestsXmlMutableName
 //   probe: a name that isn't const, which the traits don't count.
 struct DTestsXmlMutableName
 {
-    std::string name()
-    {
-        return std::string("n");
-    }
+    std::string name();
 };
 
 // DTestsXmlFullNode
 //   probe: every short-form member of the node protocol, and its setters.
 struct DTestsXmlFullNode
 {
-    std::string name() const
-    {
-        return std::string();
-    }
+    std::string name() const;
 
-    std::string value() const
-    {
-        return std::string();
-    }
+    std::string value() const;
 
-    int kind() const
-    {
-        return 1;
-    }
+    int kind() const;
 
-    std::string text() const
-    {
-        return std::string();
-    }
+    std::string text() const;
 
-    std::vector<int> attributes() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> attributes() const;
 
-    std::vector<int> children() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> children() const;
 
-    int first_child() const
-    {
-        return 0;
-    }
+    int first_child() const;
 
-    int parent() const
-    {
-        return 0;
-    }
+    int parent() const;
 
-    int attribute_count() const
-    {
-        return 0;
-    }
+    int attribute_count() const;
 
-    int child_count() const
-    {
-        return 0;
-    }
+    int child_count() const;
 
     int find_attribute(
-        const std::string&
-    ) const
-    {
-        return 0;
-    }
+        const std::string& _name
+    ) const;
 
     int find_child(
-        const std::string&
-    ) const
-    {
-        return 0;
-    }
+        const std::string& _name
+    ) const;
 
     bool set_attribute(
-        const std::string&,
-        const std::string&
-    )
-    {
-        return true;
-    }
+        const std::string& _name,
+        const std::string& _value
+    );
 
     bool remove_attribute(
-        const std::string&
-    )
-    {
-        return true;
-    }
+        const std::string& _name
+    );
 
     int add_child(
-        const std::string&
-    )
-    {
-        return 0;
-    }
+        const std::string& _name
+    );
 
     bool remove_child(
-        const std::string&
-    )
-    {
-        return true;
-    }
+        const std::string& _name
+    );
 
     void set_text(
-        const std::string&
-    )
-    {
-        return;
-    }
+        const std::string& _text
+    );
 };
 
 // DTestsXmlGetterNode
 //   probe: a libxml++-style node: getters, and the kind as node_type().
 struct DTestsXmlGetterNode
 {
-    std::string get_name() const
-    {
-        return std::string();
-    }
+    std::string get_name() const;
 
-    std::vector<int> get_children() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> get_children() const;
 
-    std::vector<int> get_attributes() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> get_attributes() const;
 
-    int node_type() const
-    {
-        return 1;
-    }
+    int node_type() const;
 
-    std::string get_text() const
-    {
-        return std::string();
-    }
+    std::string get_text() const;
 };
 
 // DTestsXmlGetKindNode
@@ -225,89 +141,50 @@ struct DTestsXmlGetterNode
 // has_get_kind_method names.
 struct DTestsXmlGetKindNode
 {
-    std::string name() const
-    {
-        return std::string();
-    }
+    std::string name() const;
 
-    std::vector<int> children() const
-    {
-        return std::vector<int>();
-    }
+    std::vector<int> children() const;
 
-    int get_kind() const
-    {
-        return 1;
-    }
+    int get_kind() const;
 };
 
 // DTestsXmlFirstChildNode
 //   probe: a node reached through first_child() alone, without attributes.
 struct DTestsXmlFirstChildNode
 {
-    std::string name() const
-    {
-        return std::string();
-    }
+    std::string name() const;
 
-    int first_child() const
-    {
-        return 0;
-    }
+    int first_child() const;
 };
 
 // DTestsXmlFullDocument
 //   probe: every member of the document protocol.
 struct DTestsXmlFullDocument
 {
-    int root_element() const
-    {
-        return 0;
-    }
+    int root_element() const;
 
-    std::string version() const
-    {
-        return std::string();
-    }
+    std::string version() const;
 
-    std::string encoding() const
-    {
-        return std::string();
-    }
+    std::string encoding() const;
 
-    int standalone() const
-    {
-        return 0;
-    }
+    int standalone() const;
 
-    std::string write() const
-    {
-        return std::string();
-    }
+    std::string write() const;
 
     bool parse(
-        const std::string&
-    )
-    {
-        return true;
-    }
+        const std::string& _text
+    );
 
     bool save(
-        const std::string&
-    ) const
-    {
-        return true;
-    }
+        const std::string& _path
+    ) const;
 };
 
 // DTestsXmlDomDocument
 //   probe: a DOM-style document, whose root is document_element().
 struct DTestsXmlDomDocument
 {
-    int document_element() const
-    {
-        return 0;
-    }
+    int document_element() const;
 };
 
 // DTestsXmlTaggedBackend
@@ -320,10 +197,7 @@ struct DTestsXmlTaggedBackend
     using document_type  = DTestsXmlFullDocument;
 
     static
-    DTestsXmlFullDocument make_document()
-    {
-        return DTestsXmlFullDocument();
-    }
+    DTestsXmlFullDocument make_document();
 };
 
 // DTestsXmlUntaggedBackend
@@ -523,12 +397,13 @@ d_tests_xml_structure(void)
           (has_set_attribute_method<DTestsXmlFullNode>::value)     &&
           (has_remove_attribute_method<DTestsXmlFullNode>::value)  &&
           (has_attribute_count_method<DTestsXmlFullNode>::value) ));
-    D_TESTS_TEXT_CHECK( (has_find_child_method<DTestsXmlFullNode>::value)     &&
-                        (xml::has_add_child_method<DTestsXmlFullNode>::value) &&
-                        (has_remove_child_method<DTestsXmlFullNode>::value)   &&
-                        (has_child_count_method<DTestsXmlFullNode>::value)    &&
-                        (xml::has_parent_method<DTestsXmlFullNode>::value)    &&
-                        (has_set_text_method<DTestsXmlFullNode>::value) );
+    D_TESTS_TEXT_CHECK(
+        ( (has_find_child_method<DTestsXmlFullNode>::value)      &&
+          (xml::has_add_child_method<DTestsXmlFullNode>::value)  &&
+          (has_remove_child_method<DTestsXmlFullNode>::value)    &&
+          (has_child_count_method<DTestsXmlFullNode>::value)     &&
+          (xml::has_parent_method<DTestsXmlFullNode>::value)     &&
+          (has_set_text_method<DTestsXmlFullNode>::value) ));
     D_TESTS_TEXT_CHECK(
         ( (!has_set_attribute_method<DTestsXmlGetterNode>::value)   &&
           (!xml::has_add_child_method<DTestsXmlGetterNode>::value)  &&
@@ -671,10 +546,10 @@ d_tests_xml_documents(void)
 //==============================================================================
 
 // the dialects' name checks, at compile time
-static_assert(djinterp::DXmlDialect1_0::is_valid_element_name("ns:a-b.c_1"),
-              "a valid name, at compile time");
-static_assert(!djinterp::DXmlDialect1_0::is_valid_element_name("1a"),
-              "a name can't start with a digit, at compile time");
+D_STATIC_ASSERT(djinterp::DXmlDialect1_0::is_valid_element_name("ns:a-b.c_1"),
+                "a valid name, at compile time");
+D_STATIC_ASSERT(!djinterp::DXmlDialect1_0::is_valid_element_name("1a"),
+                "a name can't start with a digit, at compile time");
 
 // DTestsXmlCustomDialect
 //   probe: a dialect of its own, by its flag.

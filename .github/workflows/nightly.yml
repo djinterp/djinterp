@@ -1,15 +1,21 @@
 # djinterp - .github/workflows/nightly.yml
 #
 #   Every night, over the whole tree: the full ladder, every rung with GCC
-# and Clang, held to its punch list; the style of every file, held to its
-# punch list; and a report of the lane names the tree still holds, which
-# fails nothing until that count is 0, and runs whatever the style found.
+# and Clang, held to its punch list, in six parts side by side; the style of
+# every file, held to its punch list; and a report of the lane names the tree
+# still holds, which fails nothing until that count is 0, and runs whatever
+# the style found.
 # And every test that needs no server four times more: built with the
 # address and undefined-behavior sanitizers; with the thread sanitizer, the
 # suites that start threads; with GCC's counters, for a table of what the
 # tests ran of each module (scripts/ci/coverage.py), kept with each file's
-# lines that nothing ran; and optimized, as a release builds them, with the
-# warnings that build gives listed.
+# lines that nothing ran; and optimized, as a release builds them, by GCC 14,
+# with the warnings that build gives listed.
+# And once more on macOS, built with Apple's Clang.
+# And the C suites as 32-bit programs, under the address and undefined-behavior
+# sanitizers.
+# And the expression parser's fuzzer, for half an hour, over a corpus that
+# grows from night to night.
 # A run can also be started by hand.
 
 name: nightly
@@ -29,6 +35,11 @@ defaults:
 
 jobs:
   ladder:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    name: ladder (${{ matrix.part }} of 6)
     runs-on: ubuntu-24.04
     timeout-minutes: 300
     steps:
@@ -37,6 +48,7 @@ jobs:
       - name: the full ladder
         run: >
           python3 -I scripts/ci/ladder.py
+          --shard ${{ matrix.part }}/6
           --known scripts/ci/ladder_known.txt
           --json "$RUNNER_TEMP/ladder.json"
 
@@ -44,7 +56,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ladder
+          name: ladder-${{ matrix.part }}
           path: ${{ runner.temp }}/ladder.json
 
   style:
@@ -127,6 +139,7 @@ jobs:
 
       #   A suite that asks an allocator for more than there is wants a null
       # pointer, which malloc gives and the sanitizer by default does not.
+      # An hour a suite: desc's session in C takes minutes without the checks.
       - name: test
         if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
         env:
@@ -135,13 +148,15 @@ jobs:
           UBSAN_OPTIONS: print_stacktrace=1
         run: >
           ctest --test-dir "$RUNNER_TEMP/build" ${{ matrix.tests }}
-          --output-on-failure --parallel 4 --timeout 1800
+          --output-on-failure --parallel 4 --timeout 3600
 
   #   The suites as a release builds them, with GCC's Release type (-O3
   # -DNDEBUG), where every other job builds without optimization: what only
   # the optimizer finds, a fault or a warning, shows here (ruled 2026.12.25).
-  # A failing suite fails the job. The warnings are listed in the run's
-  # summary and fail nothing until there are none.
+  # It takes GCC 14, the newest that the runner's archive has, where every
+  # other job has 13. It builds the benchmarks too, which no other job does,
+  # and runs none of them. A failing suite fails the job. The warnings are
+  # listed in the run's summary and fail nothing until there are none.
   optimized:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
@@ -152,17 +167,18 @@ jobs:
         working-directory: .
         run: |
           sudo apt-get update
-          sudo apt-get install -y libssl-dev libcurl4-openssl-dev \
-                                  libssh2-1-dev zlib1g-dev
+          sudo apt-get install -y gcc-14 g++-14 libssl-dev \
+                                  libcurl4-openssl-dev libssh2-1-dev \
+                                  zlib1g-dev
 
       - name: configure
         id: configure
         env:
-          CC: gcc
-          CXX: g++
+          CC: gcc-14
+          CXX: g++-14
         run: >
           cmake -S build/cmake/config -B "$RUNNER_TEMP/build"
-          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_BUILD_TYPE=Release -DDJINTERP_BUILD_BENCHMARKS=ON
 
       #   the build's output is kept for the warnings' step
       - name: build
@@ -190,6 +206,83 @@ jobs:
             cat "$RUNNER_TEMP/warnings.txt"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  #   The C suites as 32-bit programs, under the address and undefined-behavior
+  # sanitizers: a size that a file or a caller chose wraps there first (ruled
+  # 2026.11.17). It is one script, which does the same by hand on any x86-64
+  # Linux that has GCC's 32-bit libraries.
+  bits32:
+    name: 32-bit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the 32-bit libraries
+        working-directory: .
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib g++-multilib \
+                                  libssl-dev:i386 zlib1g-dev:i386
+
+      #   the script's last screen is the run's summary too
+      - name: build and test
+        run: |
+          status=0
+          bash scripts/ci/check_32bit.sh "$RUNNER_TEMP/build" |
+            tee "$RUNNER_TEMP/screen.txt" || status=$?
+          {
+            echo '### 32-bit'
+            echo '```'
+            cat "$RUNNER_TEMP/screen.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: keep its logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: 32-bit-logs
+          path: ${{ runner.temp }}/build/*.log
+
+  #   macOS on arm64, with Apple's Clang and its C and C++ libraries: what
+  # Linux's headers hide shows here (ruled 2026.11.17). It is one script,
+  # which does the same on any Mac by hand.
+  #   It doesn't fail the run until it has passed once, as CI's Windows job.
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 350
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      #   curl and zlib come with the system
+      - name: the outside libraries
+        working-directory: .
+        run: brew install openssl@3 libssh2
+
+      #   the script's last screen is the run's summary too
+      - name: build and test
+        run: |
+          status=0
+          bash scripts/ci/run_local.sh "$RUNNER_TEMP/build" |
+            tee "$RUNNER_TEMP/screen.txt" || status=$?
+          {
+            echo '### macOS'
+            echo '```'
+            cat "$RUNNER_TEMP/screen.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: keep its logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-logs
+          path: ${{ runner.temp }}/build/*.log
 
   coverage:
     runs-on: ubuntu-24.04
@@ -238,3 +331,92 @@ jobs:
         with:
           name: coverage
           path: ${{ runner.temp }}/coverage.json
+
+  #   The expression parser's libFuzzer harness (tests/djinterp/modules/parse/
+  # c/stress/stress_fuzz.c), half an hour on four processes, with the address
+  # and undefined-behavior sanitizers. It begins from the tree's corpus and
+  # from what the nights before it added, which the cache holds. A crash, a
+  # hang or a parse out of its bounds fails the job, and its input is in the
+  # artifact "fuzz", under finds/: put in the tree's corpus, it is a case that
+  # every compiler's stress suite replays from then on.
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SEEDS: tests/djinterp/modules/parse/c/stress/corpus
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: clang's fuzzer
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 libclang-rt-18-dev
+
+      - name: the corpus of the nights before
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/corpus
+          key: parse-fuzz-corpus-${{ github.run_id }}
+          restore-keys: parse-fuzz-corpus-
+
+      #   the leaf stands alone, and builds the harness where the compiler
+      # links libFuzzer; without it, the target is missing and the step fails
+      - name: build
+        env:
+          CC: clang-18
+        run: |
+          leaf=build/cmake/config/testing/djinterp/modules/parse/c/stress
+          cmake -S "$leaf" -B "$RUNNER_TEMP/build" -DCMAKE_BUILD_TYPE=Release \
+                -DDJINTERP_PARSE_STRESS_C_LEVELS=17
+          cmake --build "$RUNNER_TEMP/build" --parallel 4 \
+                --target djinterp_parse_stress_fuzz
+
+      #   each process writes a log of its own where it runs, and goes on when
+      # another has found something
+      - name: fuzz
+        id: fuzz
+        run: |
+          mkdir -p "$RUNNER_TEMP/corpus" "$RUNNER_TEMP/fuzz/finds"
+          seeds="$PWD/$SEEDS"
+          cd "$RUNNER_TEMP/fuzz"
+          "$RUNNER_TEMP/build/djinterp_parse_stress_fuzz" \
+              -jobs=4 -workers=4 -max_total_time=1800 -timeout=25 \
+              -rss_limit_mb=2048 -print_final_stats=1 -artifact_prefix=finds/ \
+              "$RUNNER_TEMP/corpus" "$seeds"
+
+      #   the tree's corpus and the night's, cut down to inputs that together
+      # reach as much
+      - name: cut the corpus down
+        if: ${{ !cancelled() && steps.fuzz.outcome != 'skipped' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/kept"
+          "$RUNNER_TEMP/build/djinterp_parse_stress_fuzz" -merge=1 \
+              "$RUNNER_TEMP/kept" "$SEEDS" "$RUNNER_TEMP/corpus" \
+              > "$RUNNER_TEMP/fuzz/merge.log" 2>&1
+          rm -rf "$RUNNER_TEMP/corpus"
+          mv "$RUNNER_TEMP/kept" "$RUNNER_TEMP/corpus"
+          {
+            echo "### The expression parser's fuzzer"
+            echo "- finds: $(find "$RUNNER_TEMP/fuzz/finds" -type f | wc -l)"
+            echo "- inputs kept: $(find "$RUNNER_TEMP/corpus" -type f | wc -l)"
+            echo '```'
+            grep -h 'stat::number_of_executed_units' "$RUNNER_TEMP"/fuzz/*.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: keep the corpus for the nights after
+        if: ${{ !cancelled() && steps.fuzz.outcome != 'skipped' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/corpus
+          key: parse-fuzz-corpus-${{ github.run_id }}
+
+      - name: keep the finds and the corpus
+        if: ${{ !cancelled() && steps.fuzz.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz
+          path: |
+            ${{ runner.temp }}/fuzz
+            ${{ runner.temp }}/corpus

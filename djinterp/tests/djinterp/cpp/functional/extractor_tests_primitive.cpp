@@ -6,12 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_primitive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <tuple>  // std::tuple
+#include <tuple>    // std::tuple
 #include <utility>  // std::pair
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "extractor_tests.hpp"  // the suite's declarations
 
 
@@ -25,7 +26,8 @@ test_primitive_identity
   - identity<int>() yields the input value
   - identity over a struct yields an equal struct (by field)
 */
-bool test_primitive_identity()
+bool
+test_primitive_identity()
 {
     D_INTERNAL_EXT_CHECK(djinterp::make_identity<int>()(42) == 42);
 
@@ -44,7 +46,8 @@ test_primitive_constant
   - the same constant extractor returns its value for different sources
   - the source type is irrelevant (applied to int and to person)
 */
-bool test_primitive_constant()
+bool
+test_primitive_constant()
 {
     D_INTERNAL_EXT_CHECK(djinterp::constant(7)(0) == 7);
     D_INTERNAL_EXT_CHECK(djinterp::constant(7)(999) == 7);
@@ -61,7 +64,8 @@ test_primitive_from_function_functor
   Tests the following:
   - the lifted functor extracts the expected feature
 */
-bool test_primitive_from_function_functor()
+bool
+test_primitive_from_function_functor()
 {
     DPerson p = { 1, 30, 10 };
     D_INTERNAL_EXT_CHECK(djinterp::from_function(get_age())(p) == 30);
@@ -76,7 +80,8 @@ test_primitive_from_function_pointer
   Tests the following:
   - a function-pointer extractor yields the same result as the functor form
 */
-bool test_primitive_from_function_pointer()
+bool
+test_primitive_from_function_pointer()
 {
     DPerson p = { 1, 30, 10 };
     D_INTERNAL_EXT_CHECK(djinterp::from_function(&age_of)(p) == 30);
@@ -90,7 +95,8 @@ test_primitive_from_member
   Tests the following:
   - each of the three members is read correctly through its own extractor
 */
-bool test_primitive_from_member()
+bool
+test_primitive_from_member()
 {
     DPerson p = { 5, 33, 99 };
 
@@ -108,14 +114,18 @@ test_primitive_from_index
   - from_index<N> selects the right element of a std::tuple
   - it also works on a std::pair
 */
-bool test_primitive_from_index()
+bool
+test_primitive_from_index()
 {
-    std::tuple<int, int, int> t(10, 20, 30);
+    std::tuple<int, int, int> t(10,
+                                20,
+                                30);
     D_INTERNAL_EXT_CHECK(djinterp::from_index<0>()(t) == 10);
     D_INTERNAL_EXT_CHECK(djinterp::from_index<1>()(t) == 20);
     D_INTERNAL_EXT_CHECK(djinterp::from_index<2>()(t) == 30);
 
-    std::pair<int, int> pr(101, 202);
+    std::pair<int, int> pr(101,
+                           202);
     D_INTERNAL_EXT_CHECK(djinterp::from_index<0>()(pr) == 101);
     D_INTERNAL_EXT_CHECK(djinterp::from_index<1>()(pr) == 202);
 
@@ -133,19 +143,23 @@ test_primitive_constexpr
   evaluation of these calls portable across compilers; the runtime path
   already covers the same behaviour below C++14.
 */
-bool test_primitive_constexpr()
+bool
+test_primitive_constexpr()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     constexpr int a = djinterp::make_identity<int>()(5);
-    static_assert(a == 5, "identity is constexpr");
+    D_STATIC_ASSERT(a == 5,
+                    "identity is constexpr");
 
     constexpr int b = djinterp::constant(9)(0);
-    static_assert(b == 9, "constant is constexpr");
+    D_STATIC_ASSERT(b == 9,
+                    "constant is constexpr");
 
     constexpr int c =
         djinterp::then_extract(djinterp::make_identity<int>(),
-                                 djinterp::constant(3))(123);
-    static_assert(c == 3, "then_extract(identity, constant) is constexpr");
+                               djinterp::constant(3))(123);
+    D_STATIC_ASSERT(c == 3,
+                    "then_extract(identity, constant) is constexpr");
 #endif  // D_ENV_LANG_IS_CPP14_OR_HIGHER
 
     return true;
@@ -158,15 +172,16 @@ run_primitive_tests
   - all identity / constant / from_function / from_member / from_index /
     constexpr tests pass
 */
-bool run_primitive_tests()
+bool
+run_primitive_tests()
 {
-    return ( test_primitive_identity()               &&
-             test_primitive_constant()               &&
-             test_primitive_from_function_functor()  &&
-             test_primitive_from_function_pointer()  &&
-             test_primitive_from_member()            &&
-             test_primitive_from_index()             &&
-             test_primitive_constexpr() );
+    return ( (test_primitive_identity())               &&
+             (test_primitive_constant())               &&
+             (test_primitive_from_function_functor())  &&
+             (test_primitive_from_function_pointer())  &&
+             (test_primitive_from_member())            &&
+             (test_primitive_from_index())             &&
+             (test_primitive_constexpr()) );
 }
 
 NS_END  // testing

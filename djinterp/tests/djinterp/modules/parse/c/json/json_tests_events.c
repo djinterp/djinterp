@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_events.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 
@@ -252,7 +252,7 @@ d_tests_json_events_after_end
 bool
 d_tests_json_events_after_end(void)
 {
-    struct dj_tests_json_run   run = {0};
+    struct dj_tests_json_run   run   = {0};
     struct dj_parse_json_event event = {0};
 
     D_TEST_REQUIRE( (d_tests_json_read(&run,

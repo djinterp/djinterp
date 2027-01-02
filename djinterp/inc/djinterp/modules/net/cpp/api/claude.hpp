@@ -7,11 +7,11 @@
 *
 * CONTENTS (all in namespace djinterp::net::vendor::claude):
 *   0.  endpoint / header / model constants
-*   I.   minimal JSON writer + string reader (internal; we own the request
+*   1.  minimal JSON writer + string reader (internal; we own the request
 *        JSON entirely, and read only the few response fields we expose)
-*   II.  DRoleType + message, DMessageRequest (+ to_json), DMessageResponse
-*   III. server-sent-events parser (streaming)
-*   IV.  client + quick_message convenience
+*   2.  DRoleType + message, DMessageRequest (+ to_json), DMessageResponse
+*   3.  server-sent-events parser (streaming)
+*   4.  client + quick_message convenience
 *
 *   JSON NOTE: request bodies are serialized by the small writer here (fully
 * controlled and correct). For responses, only a handful of scalar fields and
@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1712,11 +1712,10 @@ public:
         // bridge libcurl body chunks into the SSE parser
         const curl::DBodySink sink = DSseFeeder(&parser);
 
-        const DTransportError::value err =
-            curl::perform_stream(req,
-                                 sink,
-                                 _meta.http,
-                                 m_options);
+        const DTransportError::value err = curl::perform_stream(req,
+                                                                sink,
+                                                                _meta.http,
+                                                                m_options);
 
         parser.finish();
 
@@ -1749,7 +1748,7 @@ DMessageResponse
 quick_message(
     const std::string& _api_key,
     const std::string& _prompt,
-    const std::string& _model = default_model,
+    const std::string& _model      = default_model,
     int                _max_tokens = 1024
 )
 {

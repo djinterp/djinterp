@@ -22,22 +22,20 @@
 * path:      /tests/djinterp/c/functional/test_functional_laws.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_C_TEST_FUNCTIONAL_LAWS_
 #define DJINTERP_C_TEST_FUNCTIONAL_LAWS_ 1
 
 // std
-#include <stdint.h>  // intmax_t
-#include <stdio.h>   // printf (the suite's)
-#include <string.h>  // memcmp (the suite's)
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../inc/djinterp/c/functional/reducer.h"     // bool
 #include "../../../../inc/djinterp/c/functional/producer.h"    // bool
-#include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage (the suite's)
-#include "../../../../inc/djinterp/c/functional/semigroup.h"   // d_mappend (the suite's)
 #include "../../../../inc/djinterp/c/functional/monoid.h"      // d_monoid_make
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t
 
 
 // dj_test_tally
@@ -59,7 +57,7 @@ struct dj_test_probe
     intmax_t target;    // the value a comparing predicate tests against
 };
 
-// I.     conformance groups
+// conformance groups
 bool
 d_tests_semigroup_laws(
     struct dj_test_tally* _tally

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                comonad_tests_extract.cpp
 *
-*   Section II.1 of the comonad.hpp suite: extract, the counit, which reads the
+*   Section 2.1 of the comonad.hpp suite: extract, the counit, which reads the
 * focus value out of a comonad (W<A> -> A).  Covers reading the focus over the
 * std::pair and DKvPair Env instances and the custom Identity comonad, the fact
 * that extract depends ONLY on the focus (the environment is ignored), a focus
@@ -12,10 +12,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/comonad_tests_extract.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::declval
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -31,9 +35,11 @@ tests_extract_pair
   - extract reads the focus (the second component) of a pair.
 */
 static
-bool tests_extract_pair()
+bool
+tests_extract_pair()
 {
-    const std::pair<std::string, int> w("ctx", 10);
+    const std::pair<std::string, int> w("ctx",
+                                        10);
 
     return (::djinterp::extract(w) == 10);
 }
@@ -45,10 +51,13 @@ tests_extract_pair_env_ignored
     different environments extract to the same value.
 */
 static
-bool tests_extract_pair_env_ignored()
+bool
+tests_extract_pair_env_ignored()
 {
-    const std::pair<std::string, int> a("x", 5);
-    const std::pair<std::string, int> b("yyyy", 5);
+    const std::pair<std::string, int> a("x",
+                                        5);
+    const std::pair<std::string, int> b("yyyy",
+                                        5);
 
     return ( (::djinterp::extract(a) == 5) &&
              (::djinterp::extract(b) == 5) );
@@ -61,9 +70,11 @@ tests_extract_pair_focus_type
     pair<int,string> reads the string.
 */
 static
-bool tests_extract_pair_focus_type()
+bool
+tests_extract_pair_focus_type()
 {
-    const std::pair<int, std::string> w(1, std::string("hi"));
+    const std::pair<int, std::string> w(1,
+                                        std::string("hi"));
 
     return (::djinterp::extract(w) == "hi");
 }
@@ -74,9 +85,11 @@ tests_extract_kv
   - extract reads the value (the focus) of a DKvPair.
 */
 static
-bool tests_extract_kv()
+bool
+tests_extract_kv()
 {
-    const ::djinterp::DKvPair<int, int> w(3, 42);
+    const ::djinterp::DKvPair<int, int> w(3,
+                                          42);
 
     return (::djinterp::extract(w) == 42);
 }
@@ -87,7 +100,8 @@ tests_extract_ident
   - extract reads the focus of the Identity comonad.
 */
 static
-bool tests_extract_ident()
+bool
+tests_extract_ident()
 {
     const ident<int> w(7);
 
@@ -100,13 +114,16 @@ tests_extract_forwarding
   - extract accepts both a named lvalue comonad and an rvalue (temporary) one.
 */
 static
-bool tests_extract_forwarding()
+bool
+tests_extract_forwarding()
 {
-    std::pair<std::string, int> w("ctx", 10);
+    std::pair<std::string, int> w("ctx",
+                                  10);
 
     const int from_lvalue = ::djinterp::extract(w);
     const int from_rvalue =
-        ::djinterp::extract(std::pair<std::string, int>("ctx", 10));
+        ::djinterp::extract(std::pair<std::string, int>("ctx",
+                                                        10));
 
     return ( (from_lvalue == 10) &&
              (from_rvalue == 10) );
@@ -118,23 +135,30 @@ tests_extract_result_type
   - extract yields the focus by value (A, not a reference).
 */
 static
-bool tests_extract_result_type()
+bool
+tests_extract_result_type()
 {
     return std::is_same<
         decltype(::djinterp::extract(
-            std::declval< const std::pair<std::string, int>& >())),
+                     std::declval< const std::pair<std::string, int>& >())),
         int >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec comonad_extract_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+comonad_extract_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+comonad_extract_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.1 extract";
+    block.name       = "2.1 extract";
     block.descriptor =
         "read the focus: over both instances + custom, env ignored, result type";
 

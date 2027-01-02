@@ -141,7 +141,7 @@ namespace dimension
 
         static const unsigned         id    = 4u;
         static const dj_desc_features mask  = D_DESC_FEATURE_MOOD;
-        static const unsigned         shift = 10u;
+        static const unsigned         shift = 11u;
     };
 
     // gender
@@ -160,7 +160,7 @@ namespace dimension
 
         static const unsigned         id    = 5u;
         static const dj_desc_features mask  = D_DESC_FEATURE_GENDER;
-        static const unsigned         shift = 13u;
+        static const unsigned         shift = 14u;
     };
 
     // case_
@@ -196,7 +196,8 @@ namespace dimension
         {
             none = 0,
             elided = 1,
-            stressed = 2
+            stressed = 2,
+            reflexive = 3
         };
 
         static const unsigned         id    = 7u;
@@ -220,7 +221,7 @@ namespace dimension
 
         static const unsigned         id    = 8u;
         static const dj_desc_features mask  = D_DESC_FEATURE_DEGREE;
-        static const unsigned         shift = 10u;
+        static const unsigned         shift = 11u;
     };
 }  // namespace dimension
 
@@ -549,7 +550,7 @@ struct language_traits<lang::french>
     {
         static const uint8_t used[9] =
         {
-            0x06u, 0x0Eu, 0x0Eu, 0x0Eu, 0x1Eu, 0x06u, 0x06u, 0x06u, 0x00u
+            0x06u, 0x0Eu, 0x0Eu, 0x0Eu, 0x1Eu, 0x06u, 0x16u, 0x0Eu, 0x00u
         };
 
         return (_dimension < 9u) && (_code < 8u) &&

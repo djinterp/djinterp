@@ -35,7 +35,9 @@
 * pushed 3, 8, and 13; 13 is on top." into lines. A C++ receiver derives
 * DReceiver and implements accept(session, meaning, dry, reply), looking into
 * the meaning with DTerm and answering with reply.say(term) or
-* reply.refuse(why).
+* reply.refuse(why). One given what its pack says its sentences mean
+* (set_logic, desc_logic.hpp) is given logic forms, one for all the ways there
+* are to say a thing.
 *   Several receivers share a session (DS92 A, DS96 A): session.run(text,
 * receivers, style, lines) offers each sentence to the group, a std::vector
 * of C receivers or of DReceivers, and set_clarify(D_DESC_CLARIFY_ASK) has
@@ -53,7 +55,8 @@
 * question for each (clarify_list, set_clarify_list); and whether its
 * readings fold a variant into its fact (fold, set_fold; DS137 C), a
 * DReport's said giving what was said; whether a word's 's reads as "is"
-* (set_noun_is), whether a check says each finding (set_check_all), and the
+* (set_noun_is), whether a sentence is said back as what it was taken to mean
+* (set_meant), whether a check says each finding (set_check_all), and the
 * reader's tables: their exact pass (set_lr_exact), their budget, past which
 * the chart reader reads (set_lr_budget, a DReport's fallback), and whether
 * a grammar that makes a conflict no line declares is refused
@@ -69,7 +72,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -963,6 +966,37 @@ public:
     }
 
     /**
+     * @brief Gives the receiver what its pack says its sentences mean
+     *        (desc_logic.hpp; DS99 A): from then, accept is given logic forms
+     *        in place of meanings, and the session refuses what the
+     *        declarations refuse.
+     *
+     * @param[in] _logic  the declarations, which must outlive the receiver's
+     *                    use: DLogicView's core, or a pack's
+     *                    (d_desc_pack_logic); NULL for meanings again.
+     */
+    void
+    set_logic(
+        ::dj_desc_logic* _logic
+    ) D_NOEXCEPT
+    {
+        m_receiver.logic = _logic;
+
+        return;
+    }
+
+    /**
+     * @brief What the receiver's sentences mean, where it is given logic forms.
+     *
+     * @return the declarations, or NULL for a receiver given meanings.
+     */
+    ::dj_desc_logic*
+    logic() const D_NOEXCEPT
+    {
+        return m_receiver.logic;
+    }
+
+    /**
      * @brief The C receiver this object holds, which a session is offered.
      *
      * @return the receiver.
@@ -989,7 +1023,8 @@ protected:
      *        and only on the reading it accepts.
      *
      * @param[in,out] _session  the session.
-     * @param[in]     _meaning  the reading's meaning.
+     * @param[in]     _meaning  the reading's meaning, or its logic form
+     *                          (set_logic).
      * @param[in]     _dry      true when only asked whether it would accept it;
      *                          false to act on it.
      * @param[in,out] _reply    its reply: the terms to say, or why it refuses.
@@ -1484,6 +1519,20 @@ public:
         writer say_it = { m_session, _term.core(), &_style.core() };
 
         return internal::whole_text(say_it);
+    }
+
+    /**
+     * @brief Gives back the session's scratch, as its next reading would
+     *        (d_desc_scratch_clear; DS188 A): for a host that writes the terms
+     *        it reads and reads no sentence between, once it holds none.
+     *
+     * @return 0; DStatus::bad_argument with no session.
+     * @post every DTerm and DReport of the session before is invalid.
+     */
+    int
+    clear_scratch() D_NOEXCEPT
+    {
+        return ::d_desc_scratch_clear(m_session);
     }
 
     // 3.1.5
@@ -2021,6 +2070,35 @@ public:
     }
 
     /**
+     * @brief Whether a sentence offered to a receiver of logic forms is said
+     *        back as what it was taken to mean (desc_logic.h, 2.5; DS99 A).
+     *
+     * @return true when it is; false when not, or with no session.
+     */
+    bool
+    meant() const D_NOEXCEPT
+    {
+        return (::d_desc_meant(m_session) != 0u);
+    }
+
+    /**
+     * @brief Sets whether a sentence offered to a receiver of logic forms is
+     *        said back as what it was taken to mean, before the reply, where it
+     *        was said otherwise (desc_logic.h, 2.5; DS99 A).
+     *
+     * @param[in] _on  true to say it back.
+     * @return 0; DStatus::bad_argument with no session.
+     */
+    int
+    set_meant(
+        bool _on
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_meant(m_session,
+                                  _on ? 1u : 0u);
+    }
+
+    /**
      * @brief Whether the reader's tables are built with the exact pass
      *        (desc_session.h, 3.11; DS147 A).
      *
@@ -2303,6 +2381,28 @@ public:
                                             _domain.empty()
                                                 ? D_NULLPTR
                                                 : _domain.c_str()));
+    }
+
+    /**
+     * @brief A receiver's answer, yes or no, to the question it is being given
+     *        (DS218 A, d_desc_answer): yes before a statement that says what
+     *        the question asks without its not, no before one that says it is
+     *        not so.
+     *
+     * @param[in] _said   the statement that says how things are.
+     * @param[in] _holds  whether what is asked, its not included, is so.
+     * @return the statement, for DReply::say; empty for what is no statement.
+     */
+    DTerm
+    answer(
+        const DTerm& _said,
+        bool         _holds
+    ) D_NOEXCEPT
+    {
+        return DTerm(m_session,
+                     ::d_desc_answer(m_session,
+                                     _said.core(),
+                                     _holds ? 1 : 0));
     }
 
     /**

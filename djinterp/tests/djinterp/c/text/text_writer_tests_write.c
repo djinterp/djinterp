@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/text/text_writer_tests_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./text_writer_tests.h"  // corresponding header
 
@@ -20,15 +20,15 @@
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MIN
 
 
-// TEXT_MOST
+// D_TESTS_TEXT_WRITER_MOST
 //   constant: the most a text below holds.
-#define TEXT_MOST 16384u
+#define D_TESTS_TEXT_WRITER_MOST 16384u
 
 // dj_internal_text_writer_text
 //   struct: a text a sink fills, up to the room it says it has.
 struct dj_internal_text_writer_text
 {
-    char   text[TEXT_MOST + 1u];
+    char   text[D_TESTS_TEXT_WRITER_MOST + 1u];
     size_t size;
     size_t room;   // what it takes before it is full
     size_t calls;  // how often it was given some
@@ -109,11 +109,11 @@ d_tests_text_writer_room(void)
         { 0u, 1u, 2047u, 2048u, 2049u, 4096u, 9001u };
     static struct dj_internal_text_writer_text whole;
     static struct dj_internal_text_writer_text parts;
-    static char                                from[TEXT_MOST];
+    static char                                from[D_TESTS_TEXT_WRITER_MOST];
     struct dj_text_writer                      out;  // filled before it is read
     bool                                       same     = true;
 
-    for (size_t at = 0u; at < TEXT_MOST; ++at)
+    for (size_t at = 0u; at < D_TESTS_TEXT_WRITER_MOST; ++at)
     {
         from[at] = (char)('a' + (char)(at % 23u));
     }
@@ -122,7 +122,7 @@ d_tests_text_writer_room(void)
     {
         d_internal_text_writer_open(&out,
                                     &whole,
-                                    TEXT_MOST);
+                                    D_TESTS_TEXT_WRITER_MOST);
         d_text_writer_put_bytes(&out,
                                 from,
                                 SIZES[at]);
@@ -130,7 +130,7 @@ d_tests_text_writer_room(void)
                  (same) );
         d_internal_text_writer_open(&out,
                                     &parts,
-                                    TEXT_MOST);
+                                    D_TESTS_TEXT_WRITER_MOST);
 
         for (size_t each = 0u; each < SIZES[at]; ++each)
         {
@@ -155,7 +155,7 @@ d_tests_text_writer_room(void)
     D_TEST_EXPECT(same);
     d_internal_text_writer_open(&out,
                                 &whole,
-                                TEXT_MOST);
+                                D_TESTS_TEXT_WRITER_MOST);
     d_text_writer_put(&out,
                       "one");
     D_TEST_EXPECT(whole.calls == 0u);
@@ -230,7 +230,7 @@ d_tests_text_writer_numbers(void)
 
     d_internal_text_writer_open(&out,
                                 &text,
-                                TEXT_MOST);
+                                D_TESTS_TEXT_WRITER_MOST);
     d_text_writer_put_integer(&out,
                               0);
     d_text_writer_put(&out,
@@ -246,7 +246,7 @@ d_tests_text_writer_numbers(void)
                          "0 -42 -9223372036854775808") == 0);
     d_internal_text_writer_open(&out,
                                 &text,
-                                TEXT_MOST);
+                                D_TESTS_TEXT_WRITER_MOST);
     d_text_writer_put_real(&out,
                            0.1);
     d_text_writer_put(&out,

@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -699,8 +699,8 @@ d_internal_vector_in_d2_sum_of_f(
 // elementary.h's d_internal_math_round_pair_f rounds a kernel's pair - the high
 // part converted, and where it lies exactly between two values of float the low
 // part's sign deciding. Each such midpoint is a value of double, so the high
-// part, the sum rounded to double rather than to long double, lies on one only
-// where it is the sum's own rounding or the sum is the midpoint.
+// part, the sum rounded to double, lies on one only where it is the sum's own
+// rounding or the sum is the midpoint.
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_in_d2_round_f(
     struct dj_internal_math_pair_dbl _p,
@@ -712,8 +712,7 @@ d_internal_vector_in_d2_round_f(
     const double low  = (_k == 0) ? _p.low
                                : d_internal_vector_d2_scale(_p.low, _k);
 
-    return d_internal_math_round_pair_f((long double)high,
-                                        (long double)low);
+    return d_internal_math_round_pair_f(high, low);
 }
 
 // d_internal_vector_in_d2_dot_f
@@ -1079,8 +1078,8 @@ d_internal_vector_in_ld_sum_of_f(
 // elementary.h's d_internal_math_round_pair_f rounds a kernel's pair - the high
 // part converted, and where it lies exactly between two values of float the low
 // part's sign deciding. Each such midpoint is a value of long double, so the
-// high part, the sum rounded to long double rather than to long double, lies on
-// one only where it is the sum's own rounding or the sum is the midpoint.
+// high part, the sum rounded to long double, lies on one only where it is the
+// sum's own rounding or the sum is the midpoint.
 D_CONSTEXPR_CPP14_INLINE float
 d_internal_vector_in_ld_round_f(
     struct dj_internal_math_pair_ldbl _p,
@@ -1092,8 +1091,7 @@ d_internal_vector_in_ld_round_f(
     const long double low  = (_k == 0) ? _p.low
                                : d_internal_vector_scale_ldbl(_p.low, _k);
 
-    return d_internal_math_round_pair_f((long double)high,
-                                        (long double)low);
+    return d_internal_math_round_pair_f(high, low);
 }
 
 // d_internal_vector_in_ld_dot_f

@@ -62,11 +62,11 @@
 * need C++20.
 *
 *
-* requires:  C++11 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /inc/djinterp/cpp/functional/interpolate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -95,11 +95,11 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_FUNCTIONAL_INTERPOLATE_HPP
 #define DJINTERP_FUNCTIONAL_INTERPOLATE_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (README
+// FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (README
 // rule 5). The owner's ruling: compile at every level first; port to C++98
 // only where something needs it.
 #include "../../env/env.h"  // D_ENV_LANG_*
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <cstddef>           // std::size_t
@@ -113,10 +113,11 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean_t
 
+#if D_ENV_CPP_FEATURE_LANG_CONCEPTS
+    // std
+    #include <concepts>  // std::convertible_to
+#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// std::string_view is the spine of the piece views; below C++17 this module
-// contributes nothing rather than failing to compile.
-#if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 NS_DJINTERP
 
@@ -196,7 +197,7 @@ public:
     //   type: scanner contract - what a successful scan step yields.
     using result_type = DPiece<Type>;
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DBraceScanner(
         view_type _source
     ) D_NOEXCEPT
@@ -214,6 +215,7 @@ public:
         {
             _out          = m_pending;
             m_has_pending = false;
+
             return true;
         }
 
@@ -228,14 +230,19 @@ public:
             if (c == Type('{'))
             {
                 // escaped "{{" -> literal '{'
-                if (((m_i + 1) < n) && (s[m_i + 1] == Type('{')))
+                if ( ((m_i + 1) < n) &&
+                     (s[m_i + 1] == Type('{')) )
                 {
-                    return m_emit(m_literal(m_i, 1), 2, _out);
+                    return m_emit(m_literal(m_i,
+                                            1),
+                                  2,
+                                  _out);
                 }
 
                 // locate the closing brace (first '}' closes; no nesting)
                 size_type close = m_i + 1;
-                while ((close < n) && (s[close] != Type('}')))
+                while ( (close < n) &&
+                        (s[close] != Type('}')) )
                 {
                     ++close;
                 }
@@ -247,7 +254,8 @@ public:
                     continue;
                 }
 
-                return m_emit_key(close, _out);
+                return m_emit_key(close,
+                                  _out);
             }
 
             // escaped "}}" -> literal '}'
@@ -255,7 +263,10 @@ public:
                  ((m_i + 1) < n)   &&
                  (s[m_i + 1] == Type('}')) )
             {
-                return m_emit(m_literal(m_i, 1), 2, _out);
+                return m_emit(m_literal(m_i,
+                                        1),
+                              2,
+                              _out);
             }
 
             // ordinary character (a lone '}' falls through, staying literal)
@@ -265,8 +276,10 @@ public:
         // trailing literal
         if (n > m_lit_start)
         {
-            _out        = m_literal(m_lit_start, n - m_lit_start);
+            _out        = m_literal(m_lit_start,
+                                    n - m_lit_start);
             m_lit_start = n;
+
             return true;
         }
 
@@ -283,7 +296,8 @@ private:
     {
         piece_type _p;
         _p.m_kind = DPieceKind::literal;
-        _p.m_span = view_type(m_source.data() + _offset, _length);
+        _p.m_span = view_type(m_source.data() + _offset,
+                              _length);
 
         return _p;
     }
@@ -299,7 +313,8 @@ private:
     {
         if (m_i > m_lit_start)
         {
-            _out          = m_literal(m_lit_start, m_i - m_lit_start);
+            _out          = m_literal(m_lit_start,
+                                      m_i - m_lit_start);
             m_pending     = _brace;
             m_has_pending = true;
         }
@@ -327,22 +342,28 @@ private:
         size_type    kb = m_i + 1;
         size_type    ke = _close;
 
-        while ((kb < ke) && m_is_space(s[kb]))
+        while ( (kb < ke) &&
+                (m_is_space(s[kb])) )
         {
             ++kb;
         }
 
-        while ((ke > kb) && m_is_space(s[ke - 1]))
+        while ( (ke > kb) &&
+                (m_is_space(s[ke - 1])) )
         {
             --ke;
         }
 
         piece_type _key;
         _key.m_kind = DPieceKind::key;
-        _key.m_key  = view_type(s + kb, ke - kb);
-        _key.m_raw  = view_type(s + m_i, (_close + 1) - m_i);
+        _key.m_key  = view_type(s + kb,
+                                ke - kb);
+        _key.m_raw  = view_type(s + m_i,
+                                (_close + 1) - m_i);
 
-        return m_emit(_key, ((_close + 1) - m_i), _out);
+        return m_emit(_key,
+                      ((_close + 1) - m_i),
+                      _out);
     }
 
     // m_is_space - ASCII-whitespace test for key trimming
@@ -351,8 +372,10 @@ private:
         Type _c
     )
     {
-        return (_c == Type(' '))  || (_c == Type('\t')) ||
-               (_c == Type('\n')) || (_c == Type('\r'));
+        return ( (_c == Type(' '))   ||
+                 (_c == Type('\t'))  ||
+                 (_c == Type('\n'))  ||
+                 (_c == Type('\r')) );
     }
 
     view_type  m_source;
@@ -398,6 +421,7 @@ public:
         {
             _out          = m_pending;
             m_has_pending = false;
+
             return true;
         }
 
@@ -410,14 +434,19 @@ public:
             if (s[m_i] == m_sigil)
             {
                 // doubled sigil -> a literal sigil
-                if (((m_i + 1) < n) && (s[m_i + 1] == m_sigil))
+                if ( ((m_i + 1) < n) &&
+                     (s[m_i + 1] == m_sigil) )
                 {
-                    return m_emit(m_literal(m_i, 1), 2, _out);
+                    return m_emit(m_literal(m_i,
+                                            1),
+                                  2,
+                                  _out);
                 }
 
                 size_type name_begin = m_i + 1;
                 size_type name_end   = name_begin;
-                while ((name_end < n) && m_is_name(s[name_end]))
+                while ( (name_end < n) &&
+                        (m_is_name(s[name_end])) )
                 {
                     ++name_end;
                 }
@@ -431,10 +460,14 @@ public:
 
                 piece_type _key;
                 _key.m_kind = DPieceKind::key;
-                _key.m_key  = view_type(s + name_begin, name_end - name_begin);
-                _key.m_raw  = view_type(s + m_i, name_end - m_i);
+                _key.m_key  = view_type(s + name_begin,
+                                        name_end - name_begin);
+                _key.m_raw  = view_type(s + m_i,
+                                        name_end - m_i);
 
-                return m_emit(_key, (name_end - m_i), _out);
+                return m_emit(_key,
+                              (name_end - m_i),
+                              _out);
             }
 
             ++m_i;
@@ -442,8 +475,10 @@ public:
 
         if (n > m_lit_start)
         {
-            _out        = m_literal(m_lit_start, n - m_lit_start);
+            _out        = m_literal(m_lit_start,
+                                    n - m_lit_start);
             m_lit_start = n;
+
             return true;
         }
 
@@ -459,7 +494,8 @@ private:
     {
         piece_type _p;
         _p.m_kind = DPieceKind::literal;
-        _p.m_span = view_type(m_source.data() + _offset, _length);
+        _p.m_span = view_type(m_source.data() + _offset,
+                              _length);
 
         return _p;
     }
@@ -473,7 +509,8 @@ private:
     {
         if (m_i > m_lit_start)
         {
-            _out          = m_literal(m_lit_start, m_i - m_lit_start);
+            _out          = m_literal(m_lit_start,
+                                      m_i - m_lit_start);
             m_pending     = _piece;
             m_has_pending = true;
         }
@@ -493,9 +530,12 @@ private:
         Type _c
     )
     {
-        return ( ((_c >= Type('a')) && (_c <= Type('z')))  ||
-                 ((_c >= Type('A')) && (_c <= Type('Z')))  ||
-                 ((_c >= Type('0')) && (_c <= Type('9')))  ||
+        return ( ( (_c >= Type('a')) &&
+                   (_c <= Type('z')) )  ||
+                 ( (_c >= Type('A')) &&
+                   (_c <= Type('Z')) )  ||
+                 ( (_c >= Type('0')) &&
+                   (_c <= Type('9')) )  ||
                  (_c == Type('_')) );
     }
 
@@ -645,8 +685,7 @@ struct DEmptyResolver
 {
     using view_type = std::basic_string_view<Type>;
 
-    D_NODISCARD D_CONSTEXPR DResolution<view_type>
-    operator()(
+    D_NODISCARD D_CONSTEXPR DResolution<view_type> operator()(
         view_type
     ) const
     {
@@ -674,8 +713,7 @@ public:
         : m_bindings(_bindings)
     {}
 
-    D_NODISCARD DResolution<view_type>
-    operator()(
+    D_NODISCARD DResolution<view_type> operator()(
         view_type _key
     ) const
     {
@@ -710,7 +748,7 @@ public:
     using string_type = std::basic_string<Type>;
     using value_type  = string_type;
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DLookupResolver(
         Fn _fn
     )
@@ -755,11 +793,10 @@ public:
     {
         // try A; on a miss, fall through to B via the resolution's lazy
         // or_else - B(_key) runs only when A did not hit
-        return m_a(_key).or_else(
-            [this, _key]()
-            {
-                return m_b(_key);
-            });
+        return m_a(_key).or_else([this, _key]()
+                                 {
+                                     return m_b(_key);
+                                 });
     }
 
 private:
@@ -840,9 +877,8 @@ chain(
     B&& _b
 )
 {
-    return DChainResolver<clean_t<A>, clean_t<B>>(
-        static_cast<A&&>(_a),
-        static_cast<B&&>(_b));
+    return DChainResolver<clean_t<A>, clean_t<B>>(static_cast<A&&>(_a),
+                                                  static_cast<B&&>(_b));
 }
 
 // when - gate a resolver on a key predicate (compose multi-condition gates
@@ -857,8 +893,8 @@ when(
 )
 {
     return DWhenResolver<clean_t<Pred>, clean_t<R>>(
-        static_cast<Pred&&>(_pred),
-        static_cast<R&&>(_resolver));
+               static_cast<Pred&&>(_pred),
+               static_cast<R&&>(_resolver));
 }
 
 
@@ -881,7 +917,7 @@ public:
     using view_type   = std::basic_string_view<Type>;
     using string_type = std::basic_string<Type>;
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DInterpStringSink(
         string_type& _out
     )
@@ -893,7 +929,8 @@ public:
         view_type _run
     )
     {
-        m_out.append(_run.data(), _run.size());
+        m_out.append(_run.data(),
+                     _run.size());
 
         return;
     }
@@ -905,7 +942,8 @@ public:
     )
     {
         const view_type _view(_value);
-        m_out.append(_view.data(), _view.size());
+        m_out.append(_view.data(),
+                     _view.size());
 
         return;
     }
@@ -1006,12 +1044,12 @@ public:
           m_max_depth(_max_depth)
     {}
 
-    D_NODISCARD DResolution<string_type>
-    operator()(
+    D_NODISCARD DResolution<string_type> operator()(
         view_type _key
     ) const
     {
-        return m_expand(_key, m_max_depth);
+        return m_expand(_key,
+                        m_max_depth);
     }
 
 private:
@@ -1041,13 +1079,13 @@ private:
         // re-scan the value; each nested key resolves one level deeper
         string_type        _out;
         DInterpStringSink<Type> _sink(_out);
-        interpolate_into(
-            _sink,
-            Scanner(_value),
-            [this, _budget](view_type _nested)
-            {
-                return m_expand(_nested, _budget - 1);
-            });
+        interpolate_into(_sink,
+                         Scanner(_value),
+                         [this, _budget](view_type _nested)
+                         {
+                             return m_expand(_nested,
+                                             _budget - 1);
+                         });
 
         return resolved(static_cast<string_type&&>(_out));
     }
@@ -1067,18 +1105,18 @@ template<typename Type    = char,
          typename Inner>
 D_NODISCARD DRecursiveResolver<Type, clean_t<Inner>, Scanner>
 recursive(
-    Inner&&    _inner,
+    Inner&&     _inner,
     std::size_t _max_depth = 16
 )
 {
     return DRecursiveResolver<Type, clean_t<Inner>, Scanner>(
-        static_cast<Inner&&>(_inner),
-        _max_depth);
+               static_cast<Inner&&>(_inner),
+               _max_depth);
 }
 
 // forward declarations
 // forward declaration: the pre-parsed counterpart of `interpolation` (section
-// VIII).  `interpolation::prepare` (below) returns one.
+// 8).  `interpolation::prepare` (below) returns one.
 template<typename Type,
          typename Resolver,
          typename Scanner  = DBraceScanner<Type>,
@@ -1122,8 +1160,7 @@ public:
 
     // interpolate - append a resolver frame (the collapsed chain is a new type)
     template<typename R2>
-    D_NODISCARD
-    D_CONSTEXPR
+    D_NODISCARD D_CONSTEXPR
     DInterpolation<Type,
                    DChainResolver<Resolver, clean_t<R2>>,
                    Scanner> interpolate(
@@ -1133,8 +1170,9 @@ public:
         using chained = DChainResolver<Resolver, clean_t<R2>>;
 
         return DInterpolation<Type, chained, Scanner>(
-            m_template,
-            chained(m_resolver, static_cast<R2&&>(_r2)));
+                   m_template,
+                   chained(m_resolver,
+                           static_cast<R2&&>(_r2)));
     }
 
     // interpolate - inline-bindings convenience over the resolver form
@@ -1178,8 +1216,9 @@ public:
         using recursive_t = DRecursiveResolver<Type, Resolver, Scanner>;
 
         return DInterpolation<Type, recursive_t, Scanner>(
-            m_template,
-            recursive_t(m_resolver, _max_depth));
+                   m_template,
+                   recursive_t(m_resolver,
+                               _max_depth));
     }
 
     // str - force the single pass, returning a freshly allocated string
@@ -1189,7 +1228,9 @@ public:
         string_type _out;
         _out.reserve(m_template.size());
         DInterpStringSink<Type> _sink(_out);
-        interpolate_into(_sink, Scanner(m_template), m_resolver);
+        interpolate_into(_sink,
+                         Scanner(m_template),
+                         m_resolver);
 
         return _out;
     }
@@ -1200,7 +1241,9 @@ public:
         Sink& _sink
     ) const
     {
-        interpolate_into(_sink, Scanner(m_template), m_resolver);
+        interpolate_into(_sink,
+                         Scanner(m_template),
+                         m_resolver);
 
         return;
     }
@@ -1221,12 +1264,15 @@ public:
         auto         _cache = std::make_shared<cache_type>();
         Scanner      _scanner(m_template);
         DPiece<Type> _p;
-        while (_scanner.next(_p)) { _cache->push_back(_p); }
+        while (_scanner.next(_p))
+        {
+            _cache->push_back(_p);
+        }
 
         return DPreparedInterpolation<Type, Resolver, Scanner, cache_type>(
-            std::shared_ptr<const cache_type>(_cache),
-            m_resolver,
-            m_template);
+                   std::shared_ptr<const cache_type>(_cache),
+                   m_resolver,
+                   m_template);
     }
 
     // the functor / value face: render on conversion to a string
@@ -1267,7 +1313,8 @@ interpolate(
 )
 {
     return DInterpolation<Type, DEmptyResolver<Type>, Scanner>(
-        _template, DEmptyResolver<Type>{});
+               _template,
+               DEmptyResolver<Type>{});
 }
 
 // make_interpolation - seed an interpolation with an initial resolver bound
@@ -1282,7 +1329,8 @@ make_interpolation(
 )
 {
     return DInterpolation<Type, clean_t<Resolver>, Scanner>(
-        _template, static_cast<Resolver&&>(_resolver));
+               _template,
+               static_cast<Resolver&&>(_resolver));
 }
 
 
@@ -1352,9 +1400,10 @@ public:
         using chained = DChainResolver<Resolver, clean_t<R2>>;
 
         return DPreparedInterpolation<Type, chained, Scanner, Cache>(
-            m_cache,
-            chained(m_resolver, static_cast<R2&&>(_r2)),
-            m_template);
+                   m_cache,
+                   chained(m_resolver,
+                           static_cast<R2&&>(_r2)),
+                   m_template);
     }
 
     // interpolate - inline-bindings convenience over the resolver form
@@ -1397,9 +1446,10 @@ public:
         using recursive_t = DRecursiveResolver<Type, Resolver, Scanner>;
 
         return DPreparedInterpolation<Type, recursive_t, Scanner, Cache>(
-            m_cache,
-            recursive_t(m_resolver, _max_depth),
-            m_template);
+                   m_cache,
+                   recursive_t(m_resolver,
+                               _max_depth),
+                   m_template);
     }
 
     // - terminals: replay the cache, never re-scan -
@@ -1519,12 +1569,15 @@ prepare(
     auto         _cache = std::make_shared<Cache>();
     Scanner      _scanner(_template);
     DPiece<Type> _p;
-    while (_scanner.next(_p)) { _cache->push_back(_p); }
+    while (_scanner.next(_p))
+    {
+        _cache->push_back(_p);
+    }
 
     return DPreparedInterpolation<Type, DEmptyResolver<Type>, Scanner, Cache>(
-        std::shared_ptr<const Cache>(_cache),
-        DEmptyResolver<Type>{},
-        _template);
+               std::shared_ptr<const Cache>(_cache),
+               DEmptyResolver<Type>{},
+               _template);
 }
 
 // make_prepared - prepare a template with an initial resolver already bound
@@ -1542,12 +1595,15 @@ make_prepared(
     auto         _cache = std::make_shared<Cache>();
     Scanner      _scanner(_template);
     DPiece<Type> _p;
-    while (_scanner.next(_p)) { _cache->push_back(_p); }
+    while (_scanner.next(_p))
+    {
+        _cache->push_back(_p);
+    }
 
     return DPreparedInterpolation<Type, clean_t<Resolver>, Scanner, Cache>(
-        std::shared_ptr<const Cache>(_cache),
-        static_cast<Resolver&&>(_resolver),
-        _template);
+               std::shared_ptr<const Cache>(_cache),
+               static_cast<Resolver&&>(_resolver),
+               _template);
 }
 
 // prepare_into - fill a CALLER-OWNED container with the scanned pieces, for
@@ -1567,7 +1623,10 @@ prepare_into(
 {
     Scanner      _scanner(_template);
     DPiece<Type> _p;
-    while (_scanner.next(_p)) { _cache.push_back(_p); }
+    while (_scanner.next(_p))
+    {
+        _cache.push_back(_p);
+    }
 
     return;
 }
@@ -1578,7 +1637,7 @@ NS_END  // djinterp
 //==============================================================================
 // 9.  CONCEPTS  (C++20)
 //==============================================================================
-//   Concept parallels of the section-II/III/IV contracts, following the
+//   Concept parallels of the section-2/3/4 contracts, following the
 // trait-triple convention: a scanner yields pieces, a resolver answers keys
 // with a found/value, a sink accepts literal/value.
 
@@ -1622,8 +1681,6 @@ concept sink_for = requires(Sink _s, std::basic_string_view<Type> _span)
 NS_END  // djinterp
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
-
-#endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 #endif  // floor, for now
 

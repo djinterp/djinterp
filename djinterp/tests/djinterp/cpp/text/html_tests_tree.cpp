@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/text/html_tests_tree.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./html_tests.hpp"  // corresponding header
 // std
@@ -28,8 +28,8 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/cpp/text/html/html_template.hpp"  // tree
-#include "../../../../inc/djinterp/cpp/text/html/html_printer.hpp"  // printer
-#include "../../../../inc/djinterp/cpp/text/xml/xml_template.hpp"  // XML tree
+#include "../../../../inc/djinterp/cpp/text/html/html_printer.hpp"   // printer
+#include "../../../../inc/djinterp/cpp/text/xml/xml_template.hpp"    // XML tree
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -58,15 +58,14 @@ d_tests_html_tree_elements(void)
 {
     using djinterp::html::DHtmlElementKind;
 
-    html_document       doc = djinterp::html::make_html5_document<
+    html_document      doc  = djinterp::html::make_html5_document<
                                   djinterp::html::DHtmlDefaultBackend>();
-    html_element        body = doc.body_element();
-    html_element        div(body.add_child("div"));
-    const html_element  br(body.add_child("br"));
-    const html_element  script(body.add_child("script"));
-    const html_element  custom(body.add_child("my-widget"));
-    const html_element  invalid;
-    std::vector<std::string> classes;
+    html_element       body = doc.body_element();
+    html_element       div(body.add_child("div"));
+    const html_element br(body.add_child("br"));
+    const html_element script(body.add_child("script"));
+    const html_element custom(body.add_child("my-widget"));
+    const html_element invalid;
 
     D_TESTS_TEXT_CHECK( (div.html_kind() == DHtmlElementKind::div_) &&
                         (div.get_html_kind() == DHtmlElementKind::div_) );
@@ -84,7 +83,7 @@ d_tests_html_tree_elements(void)
 
     div.set_attribute("class",
                       "  a\tb  c ");
-    classes = div.class_list();
+    std::vector<std::string> classes = div.class_list();
     D_TESTS_TEXT_CHECK( (classes.size() == 3)  &&
                         (classes[0] == "a")    &&
                         (classes[1] == "b")    &&

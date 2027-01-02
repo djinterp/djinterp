@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/env_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "./env_tests.h"
@@ -34,6 +34,7 @@ d_tests_env_all
   - Architecture detection (arch)
   - Operating system detection (os)
   - Build configuration (build)
+  - errno's names (errno)
 
 Parameter(s):
   _suite: pointer to test counter structure to accumulate results
@@ -52,6 +53,7 @@ bool d_tests_env_all(
     d_tests_env_arch_all(_suite);
     d_tests_env_os_all(_suite);
     d_tests_env_build_all(_suite);
+    d_tests_env_errno_all(_suite);
 
     return true;
 }

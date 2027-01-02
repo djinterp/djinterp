@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_common_tests_detection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_common_tests.hpp"  // corresponding header
 // std
@@ -222,10 +222,10 @@ tests_color_common_is_color_model_trait_shape()
     D_CC_CHECK(no()() == false);
 
     // value is a usable constant expression
-    static_assert(yes::value,
-                  "tagged fixture must be a color model");
-    static_assert(!no::value,
-                  "untagged fixture must not be a color model");
+    D_STATIC_ASSERT(yes::value,
+                    "tagged fixture must be a color model");
+    D_STATIC_ASSERT(!no::value,
+                    "untagged fixture must not be a color model");
 
     return true;
 }
@@ -252,8 +252,8 @@ tests_color_common_is_color_model_v_matches_trait()
     D_CC_CHECK(is_color_model_v<cc_tagged>);
     D_CC_CHECK(!is_color_model_v<cc_untagged>);
 
-    static_assert(is_color_model_v<cc_tagged>,
-                  "is_color_model_v must be a constant expression");
+    D_STATIC_ASSERT(is_color_model_v<cc_tagged>,
+                    "is_color_model_v must be a constant expression");
 #else
     D_CC_CHECK(is_color_model<cc_tagged>::value);
 #endif

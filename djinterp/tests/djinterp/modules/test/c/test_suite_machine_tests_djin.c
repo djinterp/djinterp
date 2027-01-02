@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./test_suite_machine_tests.h"  // corresponding header
 
@@ -26,7 +26,7 @@
     //   struct: room for one frame that declares the schema and binds each
     // of its variables a few times over.
     D_OPTION_ENV_DECLARE(dj_tests_test_suite_machine_storage,
-                         48,
+                         128,
                          D_TEST_SUITE_ENV_VAR_COUNT,
                          512);
 
@@ -56,7 +56,16 @@
         "paused_tests", "array_diffs",     "break_on",     "keep_temp",
         "leak_check",   "list",            "shuffle",      "seed",
         "report_junit", "report_tap",      "report_json",  "state",
-        "rerun_failed", "failed_first"
+        "rerun_failed", "failed_first",    "value_width",  "xpass_fails",
+        "each",         "snapshot",        "snapshot_path",
+        "snapshot_redact", "retries",      "flaky_fails",  "quarantine",
+        "assume",       "deny",            "unknown_probe_fails",
+        "list_probes",  "jobs",            "jobs_mode",    "jobs_report",
+        "jobs_order",   "progress",        "durations",    "focus_fails",
+        "watch",        "watch_paths",     "watch_run",    "watch_interval",
+        "shard",        "shard_by",        "shard_env",    "list_format",
+        "type_names",   "clock_step",      "clock_rate",   "clock_scope",
+        "child",        "mock_calls",      "transcript_shell"
     };
 
     /**
@@ -95,6 +104,26 @@
     }
 
     /**
+     * @brief Whether two texts are the same, NULL only the same as NULL.
+     *
+     * @param[in] _a  one; may be NULL.
+     * @param[in] _b  the other; may be NULL.
+     * @return `true` when both are NULL or both hold the same text.
+     */
+    static bool
+    d_internal_tests_test_suite_machine_text_eq(
+        const char* _a,
+        const char* _b
+    )
+    {
+        return ( (_a == _b) ||
+                 ( (_a)  &&
+                   (_b)  &&
+                   (strcmp(_a,
+                           _b) == 0) ) );
+    }
+
+    /**
      * @brief Whether two sets of options read the same.
      *
      * @param[in] _a  one.
@@ -107,47 +136,101 @@
         const struct dj_test_suite_options* _b
     )
     {
-        return ( (_a->show == _b->show)                        &&
-                 (_a->table == _b->table)                      &&
-                 (_a->color == _b->color)                      &&
-                 (_a->stream == _b->stream)                    &&
-                 (_a->filter == _b->filter)                    &&
-                 (_a->ostream == _b->ostream)                  &&
-                 (_a->output == _b->output)                    &&
-                 (_a->timing == _b->timing)                    &&
-                 (_a->time_unit == _b->time_unit)              &&
-                 (_a->stop_on_failure == _b->stop_on_failure)  &&
-                 (_a->max_failures == _b->max_failures)        &&
-                 (_a->repeat == _b->repeat)                    &&
-                 (_a->repeat_until == _b->repeat_until)        &&
-                 (_a->update == _b->update)                    &&
-                 (_a->timeout_ms == _b->timeout_ms)            &&
-                 (_a->timeout_mode == _b->timeout_mode)        &&
-                 (_a->listeners == _b->listeners)              &&
-                 (_a->hook_failure == _b->hook_failure)        &&
-                 (_a->paused_tests == _b->paused_tests)        &&
-                 (_a->array_diffs == _b->array_diffs)          &&
-                 (_a->report_junit == _b->report_junit)        &&
-                 (_a->break_on == _b->break_on)                &&
-                 (_a->keep_temp == _b->keep_temp)              &&
-                 (_a->leak_check == _b->leak_check)            &&
-                 (_a->list == _b->list)                        &&
-                 (_a->shuffle == _b->shuffle)                  &&
-                 (_a->seed == _b->seed)                        &&
-                 (_a->report_tap == _b->report_tap)            &&
-                 (_a->report_json == _b->report_json)          &&
-                 (_a->state == _b->state)                      &&
-                 (_a->rerun_failed == _b->rerun_failed)        &&
-                 (_a->failed_first == _b->failed_first) );
+        return ( (_a->show == _b->show)                            &&
+                 (_a->table == _b->table)                          &&
+                 (_a->color == _b->color)                          &&
+                 (_a->stream == _b->stream)                        &&
+                 (_a->filter == _b->filter)                        &&
+                 (_a->ostream == _b->ostream)                      &&
+                 (_a->output == _b->output)                        &&
+                 (_a->timing == _b->timing)                        &&
+                 (_a->time_unit == _b->time_unit)                  &&
+                 (_a->stop_on_failure == _b->stop_on_failure)      &&
+                 (_a->max_failures == _b->max_failures)            &&
+                 (_a->repeat == _b->repeat)                        &&
+                 (_a->repeat_until == _b->repeat_until)            &&
+                 (_a->update == _b->update)                        &&
+                 (_a->timeout_ms == _b->timeout_ms)                &&
+                 (_a->timeout_mode == _b->timeout_mode)            &&
+                 (_a->listeners == _b->listeners)                  &&
+                 (_a->hook_failure == _b->hook_failure)            &&
+                 (_a->paused_tests == _b->paused_tests)            &&
+                 (_a->array_diffs == _b->array_diffs)              &&
+                 (_a->report_junit == _b->report_junit)            &&
+                 (_a->break_on == _b->break_on)                    &&
+                 (_a->keep_temp == _b->keep_temp)                  &&
+                 (_a->leak_check == _b->leak_check)                &&
+                 (_a->list == _b->list)                            &&
+                 (_a->shuffle == _b->shuffle)                      &&
+                 (_a->seed == _b->seed)                            &&
+                 (_a->report_tap == _b->report_tap)                &&
+                 (_a->report_json == _b->report_json)              &&
+                 (_a->state == _b->state)                          &&
+                 (_a->rerun_failed == _b->rerun_failed)            &&
+                 (_a->failed_first == _b->failed_first)            &&
+                 (_a->value_width == _b->value_width)              &&
+                 (_a->xpass_fails == _b->xpass_fails)              &&
+                 (_a->each == _b->each)                            &&
+                 (_a->snapshot == _b->snapshot)                    &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->snapshot_path,
+                      _b->snapshot_path))                          &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->snapshot_redact,
+                      _b->snapshot_redact))                        &&
+                 (_a->retries == _b->retries)                      &&
+                 (_a->flaky_fails == _b->flaky_fails)              &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->quarantine,
+                      _b->quarantine))                             &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->assume,
+                      _b->assume))                                 &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->deny,
+                      _b->deny))                                   &&
+                 (_a->unknown_probe_fails ==
+                      _b->unknown_probe_fails)                     &&
+                 (_a->list_probes == _b->list_probes)              &&
+                 (_a->jobs == _b->jobs)                            &&
+                 (_a->jobs_mode == _b->jobs_mode)                  &&
+                 (_a->jobs_report == _b->jobs_report)              &&
+                 (_a->jobs_order == _b->jobs_order)                &&
+                 (_a->progress == _b->progress)                    &&
+                 (_a->durations == _b->durations)                  &&
+                 (_a->focus_fails == _b->focus_fails)              &&
+                 (_a->watch == _b->watch)                          &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->watch_paths,
+                      _b->watch_paths))                            &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->watch_run,
+                      _b->watch_run))                              &&
+                 (_a->watch_interval_ms == _b->watch_interval_ms)  &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->shard,
+                      _b->shard))                                  &&
+                 (_a->shard_by == _b->shard_by)                    &&
+                 (_a->shard_env == _b->shard_env)                  &&
+                 (_a->list_format == _b->list_format)              &&
+                 (_a->type_names == _b->type_names)                &&
+                 (_a->clock_step_us == _b->clock_step_us)          &&
+                 (_a->clock_rate == _b->clock_rate)                &&
+                 (_a->clock_scope == _b->clock_scope)              &&
+                 (_a->child == _b->child)                          &&
+                 (_a->mock_calls == _b->mock_calls)                &&
+                 (d_internal_tests_test_suite_machine_text_eq(
+                      _a->transcript_shell,
+                      _b->transcript_shell)) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 30 rows, named as the options' members, in the documented order
+      - 65 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
-        texts, listeners, list and rerun_failed have no knob
+        texts, listeners, list, rerun_failed and list_probes have no knob
       - the seed takes 0 to 4294967295, its default the knob's
       - the ranges and the choices' names are the command line's
       - timeout_mode lists the modes built, and the rest as unbuilt
@@ -162,17 +245,18 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 30u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 65u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
         {
-            const bool unknobbed = ( (i == 2u)   ||
-                                     (i == 3u)   ||
-                                     (i == 14u)  ||
-                                     (i == 21u)  ||
+            const bool unknobbed = ( (i == 2u)       ||
+                                     (i == 3u)       ||
+                                     (i == 14u)      ||
+                                     (i == 21u)      ||
                                      ( (i >= 24u) &&
-                                       (i <= 28u) ) );
+                                       (i <= 28u) )  ||
+                                     (i == 42u) );
 
             D_TEST_REQUIRE(
                 strcmp(vars[i].name,
@@ -215,6 +299,27 @@
                         (vars[23].maximum == 4294967295) );
         D_TEST_REQUIRE(vars[23].integer ==
                        (int64_t)D_INTERNAL_TEST_SUITE_SEED);
+        D_TEST_REQUIRE( (vars[36].minimum == 0) &&
+                        (vars[36].maximum == 100) );
+        D_TEST_REQUIRE(vars[36].integer ==
+                       (int64_t)D_INTERNAL_TEST_SUITE_RETRIES);
+        D_TEST_REQUIRE(vars[37].integer ==
+                       (int64_t)D_INTERNAL_TEST_SUITE_FLAKY_FAILS);
+
+        // the jobs: 0 to 256, the three choices' names, each its knob's
+        D_TEST_REQUIRE( (vars[43].minimum == 0) &&
+                        (vars[43].maximum == 256) );
+        D_TEST_REQUIRE(vars[43].integer ==
+                       (int64_t)D_INTERNAL_TEST_SUITE_JOBS);
+        D_TEST_REQUIRE( (vars[44].name_count == 4u) &&
+                        (vars[44].integer ==
+                         (int64_t)D_INTERNAL_TEST_SUITE_JOBS_MODE) );
+        D_TEST_REQUIRE( (vars[45].name_count == 2u) &&
+                        (vars[45].integer ==
+                         (int64_t)D_INTERNAL_TEST_SUITE_JOBS_REPORT) );
+        D_TEST_REQUIRE( (vars[46].name_count == 2u) &&
+                        (vars[46].integer ==
+                         (int64_t)D_INTERNAL_TEST_SUITE_JOBS_ORDER) );
 
         D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
                                                                  &storage,
@@ -302,7 +407,25 @@
             "shuffle=true",         "seed=4294967295",
             "report_junit=j.xml",   "report_tap=-",
             "report_json=e.jsonl",  "state=s.state",
-            "rerun_failed=true",    "failed_first=true"
+            "rerun_failed=true",    "failed_first=true",
+            "value_width=40",       "xpass_fails=false",
+            "each=loop",            "snapshot=pending",
+            "snapshot_path={name}", "snapshot_redact=#=N",
+            "retries=3",            "flaky_fails=true",
+            "quarantine=net/*",     "assume=gpu,ipv6",
+            "deny=root",            "unknown_probe_fails=true",
+            "list_probes=true",     "jobs=0",
+            "jobs_mode=child",      "jobs_report=ended",
+            "jobs_order=run",       "progress=dots",
+            "durations=7",          "focus_fails=true",
+            "watch=true",           "watch_paths=src,inc",
+            "watch_run=make",       "watch_interval=250",
+            "shard=2/4",            "shard_by=time",
+            "shard_env=false",      "list_format=json",
+            "type_names=false",     "clock_step=250",
+            "clock_rate=1500",      "clock_scope=process",
+            "child=exec",           "mock_calls=fail",
+            "transcript_shell=bash -e"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -364,6 +487,41 @@
                                 "s.state") == 0) );
         D_TEST_REQUIRE(read.rerun_failed);
         D_TEST_REQUIRE(read.failed_first);
+        D_TEST_REQUIRE(read.value_width == 40u);
+        D_TEST_REQUIRE(!read.xpass_fails);
+        D_TEST_REQUIRE(read.each == D_TEST_EACH_LOOP);
+        D_TEST_REQUIRE(read.snapshot == D_TEST_SNAPSHOT_PENDING);
+        D_TEST_REQUIRE(strcmp(read.snapshot_path, "{name}") == 0);
+        D_TEST_REQUIRE(strcmp(read.snapshot_redact, "#=N") == 0);
+        D_TEST_REQUIRE(read.retries == 3u);
+        D_TEST_REQUIRE(read.flaky_fails);
+        D_TEST_REQUIRE(strcmp(read.quarantine, "net/*") == 0);
+        D_TEST_REQUIRE(strcmp(read.assume, "gpu,ipv6") == 0);
+        D_TEST_REQUIRE(strcmp(read.deny, "root") == 0);
+        D_TEST_REQUIRE(read.unknown_probe_fails);
+        D_TEST_REQUIRE(read.list_probes);
+        D_TEST_REQUIRE(read.jobs == (size_t)D_TEST_JOBS_CORES);
+        D_TEST_REQUIRE(read.jobs_mode == D_TEST_JOBS_CHILD);
+        D_TEST_REQUIRE(read.jobs_report == D_TEST_JOBS_ENDED);
+        D_TEST_REQUIRE(read.jobs_order == D_TEST_JOBS_RUN);
+        D_TEST_REQUIRE(read.progress == D_TEST_SUITE_PROGRESS_DOTS);
+        D_TEST_REQUIRE(read.durations == 7u);
+        D_TEST_REQUIRE(read.focus_fails);
+        D_TEST_REQUIRE(read.watch);
+        D_TEST_REQUIRE(strcmp(read.watch_paths, "src,inc") == 0);
+        D_TEST_REQUIRE(strcmp(read.watch_run, "make") == 0);
+        D_TEST_REQUIRE(read.watch_interval_ms == 250u);
+        D_TEST_REQUIRE(strcmp(read.shard, "2/4") == 0);
+        D_TEST_REQUIRE(read.shard_by == D_TEST_SUITE_SHARD_BY_TIME);
+        D_TEST_REQUIRE(!read.shard_env);
+        D_TEST_REQUIRE(read.list_format == D_TEST_SUITE_LIST_JSON);
+        D_TEST_REQUIRE(!read.type_names);
+        D_TEST_REQUIRE(read.clock_step_us == 250u);
+        D_TEST_REQUIRE(read.clock_rate == 1500u);
+        D_TEST_REQUIRE(read.clock_scope == D_TEST_CLOCK_PROCESS);
+        D_TEST_REQUIRE(read.child == D_TEST_CHILD_EXEC);
+        D_TEST_REQUIRE(read.mock_calls == D_TEST_MOCK_CALLS_FAIL);
+        D_TEST_REQUIRE(strcmp(read.transcript_shell, "bash -e") == 0);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

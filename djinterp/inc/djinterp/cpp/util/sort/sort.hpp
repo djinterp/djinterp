@@ -8,7 +8,7 @@
 *                                   by_member, by_function, reversed, then,
 *                                   lifted - whose every model drops into
 *                                   every comparator parameter below
-*     - sort_common.hpp           : sort_order and internal::DOrderComparator
+*     - sort_common.hpp           : DSortOrder and internal::DOrderComparator
 *     - sort_dispatch.hpp         : the six algorithm headers, and over them
 *                                   the algorithm-agnostic DSorter and sort
 *     - sort_monoid.hpp           : DSortedRun, the merge monoid
@@ -28,7 +28,7 @@
 *                     (sort_view.hpp)
 *
 *   Dialects. The include is valid from C++98. Before C++11 it contributes the
-* six algorithms' three-argument and _ordered entry points, sort_order and the
+* six algorithms' three-argument and _ordered entry points, DSortOrder and the
 * comparator algebra's C++98 part; the dispatch facility and the monoid need
 * C++11.
 *
@@ -44,7 +44,7 @@
 * OPTIONS
 * -------
 *   The algorithm, by tag or by a DSortAlgorithm value; the comparator; and the
-* sort_order: see sort_dispatch.hpp.
+* DSortOrder: see sort_dispatch.hpp.
 *
 * CONFIGURATION
 * -------------
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_SORT_HPP
@@ -64,7 +64,7 @@
 
 // djinterp
 #include "../../functional/comparator.hpp"  // the comparator algebra
-#include "./sort_common.hpp"                // sort_order
+#include "./sort_common.hpp"                // DSortOrder
 #include "./sort_dispatch.hpp"              // the algorithms, DSorter, sort
 #include "./sort_monoid.hpp"                // DSortedRun, the merge monoid
 

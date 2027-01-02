@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/circular_array_tests_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./circular_array_tests.h"  // d_tests_circular_array_is_empty
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // dj_circular_array
 
 
 //==============================================================================
@@ -46,11 +49,11 @@ d_tests_circular_array_is_empty(
     if (arr)
     {
         // test 1: is_empty on empty array
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "is_empty_true",
-                                   d_container_yes(d_circular_array_is_empty(
-                                                       arr)),
-                                   "Empty array should return true");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "is_empty_true",
+                             d_container_yes(d_circular_array_is_empty(arr)),
+                             "Empty array should return true");
 
         // add element
         d_circular_array_push(arr,
@@ -59,21 +62,20 @@ d_tests_circular_array_is_empty(
         // test 2: is_empty on non-empty array
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_empty_false",
-                                   d_container_code(
-                                       d_circular_array_is_empty(
-                                           arr)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_circular_array_is_empty(
+                                       arr)) == D_CONTAINER_STATUS_NO,
                                    "Non-empty array should return false");
 
         d_circular_array_free(arr);
     }
 
     // test 3: is_empty on NULL returns false (per implementation)
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "is_empty_null",
-                               d_container_code(d_circular_array_is_empty(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL array should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "is_empty_null",
+                         d_container_code(d_circular_array_is_empty(NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL array should return false");
 
     return result;
 }
@@ -109,9 +111,8 @@ d_tests_circular_array_is_full(
         // test 1: is_full on empty array
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_full_empty",
-                                   d_container_code(
-                                       d_circular_array_is_full(
-                                           arr)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_circular_array_is_full(
+                                       arr)) == D_CONTAINER_STATUS_NO,
                                    "Empty array should not be full");
 
         // add one element
@@ -121,9 +122,8 @@ d_tests_circular_array_is_full(
         // test 2: is_full on partially filled
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_full_partial",
-                                   d_container_code(
-                                       d_circular_array_is_full(
-                                           arr)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_circular_array_is_full(
+                                       arr)) == D_CONTAINER_STATUS_NO,
                                    "Partially filled array should not be full");
 
         // fill it up
@@ -133,22 +133,22 @@ d_tests_circular_array_is_full(
                               &values[2]);
 
         // test 3: is_full on full array
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "is_full_true",
-                                   d_container_yes(d_circular_array_is_full(
-                                                       arr)),
-                                   "Full array should return true");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "is_full_true",
+                             d_container_yes(d_circular_array_is_full(arr)),
+                             "Full array should return true");
 
         d_circular_array_free(arr);
     }
 
     // test 4: is_full on NULL
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "is_full_null",
-                               d_container_code(d_circular_array_is_full(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL array should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "is_full_null",
+                         d_container_code(d_circular_array_is_full(NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL array should return false");
 
     return result;
 }
@@ -377,11 +377,11 @@ d_tests_circular_array_element_size(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "element_size_int",
-                                   d_circular_array_element_size(
-                                       arr) == sizeof(int),
-                                   "Element size should be sizeof(int)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "element_size_int",
+                             d_circular_array_element_size(arr) == sizeof(int),
+                             "Element size should be sizeof(int)");
 
         d_circular_array_free(arr);
     }
@@ -393,11 +393,11 @@ d_tests_circular_array_element_size(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "element_size_double",
-                                   d_circular_array_element_size(
-                                       arr) == sizeof(double),
-                                   "Element size should be sizeof(double)");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "element_size_double",
+                      d_circular_array_element_size(arr) == sizeof(double),
+                      "Element size should be sizeof(double)");
 
         d_circular_array_free(arr);
     }

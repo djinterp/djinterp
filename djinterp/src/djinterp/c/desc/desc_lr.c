@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"  // corresponding header
 // std
@@ -2253,7 +2253,9 @@ d_internal_desc_lr_rows(
 
 /**
  * @brief A conflict's counterexample as parsegen writes it, its words the
- *        session's, kept in the build's arena.
+ *        session's, kept in the build's arena; the search's own memory given
+ *        back after each, which for a grammar of 20,000 states is tens of
+ *        megabytes.
  *
  * @param[in,out] _lr        the build.
  * @param[in]     _conflict  the conflict's number in the tables.
@@ -2267,15 +2269,25 @@ d_internal_desc_lr_example_of(
 )
 {
     struct dj_parsegen_counterexample example = { 0 };
+    struct dj_arena                   scratch = { 0 };
+
+    // no memory for the search
+    if (d_arena_init(&scratch,
+                     NULL) != D_MEM_OK)
+    {
+        return NULL;
+    }
 
     // no counterexample within the search's budget
     if ( (d_parsegen_lr_counterexample(_lr->tables,
                                        _conflict,
                                        0u,
-                                       &_lr->arena,
+                                       &scratch,
                                        &example) != 0) ||
          (!example.found) )
     {
+        d_arena_release(&scratch);
+
         return NULL;
     }
 
@@ -2299,6 +2311,8 @@ d_internal_desc_lr_example_of(
                                          text,
                                          need + 1u);
     }
+
+    d_arena_release(&scratch);
 
     return text;
 }

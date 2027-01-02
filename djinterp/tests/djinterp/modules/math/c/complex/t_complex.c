@@ -42,8 +42,9 @@
 * Then exact values: the cuts' sides chosen by a zero's sign, the powers that
 * are exact, the operations with a real operand (G.5), the infinities of
 * products and quotients, the modulus past overflow, the argument's quadrants,
-* the five's exact parts, a quotient's zero the formula's (S382), and a power's
-* zero beside an infinity. Then the real axis: each of the five, in both bodies,
+* the five's exact parts, a quotient's zero the formula's (S382), a power's zero
+* beside an infinity, and powers to an exponent at the range's end, 1 +- i0's
+* zero the same at every size (S834, S835). Then the real axis: each of the five, in both bodies,
 * the real function's value in the same form and the zero of y, bit for bit; and
 * expm1's real part on the imaginary axis -0 where it underflows. In C, where
 * the compiler has _Complex, the conversions to and from it; in C++, the
@@ -60,7 +61,7 @@
 * path:      /tests/djinterp/modules/math/c/complex/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <float.h>   // the families' digits and least exponents
@@ -497,17 +498,13 @@ d_tests_same(
 // 2.  AGAINST THE REFERENCES
 //==============================================================================
 // The bounds, in steps of each part, for float, double and long double, the
-// pure bodies' first and the plain names' after. A pure body is the long double
-// kernel rounded once to the family: within 1 step for float and double,
-// where long double carries 11 bits past double's, and its own bound for
-// long double. A library body is the same algorithm in the family's type on
-// the C library's real functions: their error, a few steps, and the kernel's;
-// the plain pow's general case is the pure kernel's (complex_number.h, S266).
-// The five are the kernel rounded once in both bodies, off the real axis, where
-// the references lie: within a step of the part correctly rounded, the kernel's
-// pairs carrying it past twice the family's precision (complex_number.h, S342).
-// Where long double is no wider than double, double's _c bound is long double's
-// (d_tests_bound).
+// pure bodies' first and the plain names' after. A pure body is a pair of long
+// doubles, some 30 bits past long double's own, rounded once to the family:
+// within 1 step in each, whatever long double is (complex_number.h, S811). A
+// library body is the same algorithm in the family's type on the C library's
+// real functions: their error, a few steps, and the algorithm's; the plain
+// pow's general case is the pure kernel's (S266), and so are the five's, off
+// the real axis, where the references lie (S342).
 
 // dj_tests_bounds
 //   struct: an operation's bounds.
@@ -519,27 +516,27 @@ struct dj_tests_bounds
 
 static const struct dj_tests_bounds g_bounds[D_TESTS_ABS + 1] =
 {
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // exp
-    { { 1u, 1u, 2u }, { 3u, 3u, 3u } },  // log
-    { { 1u, 1u, 2u }, { 3u, 3u, 3u } },  // sqrt
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // sin
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // cos
-    { { 1u, 1u, 4u }, { 5u, 5u, 6u } },  // tan
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // asin
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // acos
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // atan
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // sinh
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // cosh
-    { { 1u, 1u, 4u }, { 5u, 5u, 6u } },  // tanh
-    { { 1u, 1u, 3u }, { 4u, 4u, 4u } },  // asinh
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // acosh
-    { { 1u, 1u, 2u }, { 4u, 4u, 4u } },  // atanh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // exp
+    { { 1u, 1u, 1u }, { 3u, 3u, 3u } },  // log
+    { { 1u, 1u, 1u }, { 3u, 3u, 3u } },  // sqrt
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // sin
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // cos
+    { { 1u, 1u, 1u }, { 5u, 5u, 6u } },  // tan
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // asin
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // acos
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // atan
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // sinh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // cosh
+    { { 1u, 1u, 1u }, { 5u, 5u, 6u } },  // tanh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // asinh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // acosh
+    { { 1u, 1u, 1u }, { 4u, 4u, 4u } },  // atanh
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // exp2
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // log2
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // log10
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // log1p
     { { 1u, 1u, 1u }, { 1u, 1u, 1u } },  // expm1
-    { { 1u, 1u, 2u }, { 2u, 2u, 3u } },  // pow
+    { { 1u, 1u, 1u }, { 2u, 2u, 3u } },  // pow
     { { 1u, 1u, 1u }, { 2u, 2u, 2u } }   // abs and arg
 };
 
@@ -555,19 +552,8 @@ d_tests_bound(
 {
     const int index = (_op > D_TESTS_ABS) ? D_TESTS_ABS : _op;
 
-    if (!_pure)
-    {
-        return (unsigned long)g_bounds[index].plain[_family];
-    }
-
-    // long double no wider than double: double's kernel is long double's
-    if ( (_family == 1) &&
-         (LDBL_MANT_DIG < (DBL_MANT_DIG + 8)) )
-    {
-        return (unsigned long)g_bounds[index].pure[2];
-    }
-
-    return (unsigned long)g_bounds[index].pure[_family];
+    return (unsigned long)(_pure ? g_bounds[index].pure[_family]
+                                 : g_bounds[index].plain[_family]);
 }
 
 // The product and the quotient are each rounded once (complex_number.h, S281):
@@ -3218,13 +3204,20 @@ d_tests_paths(void)
 //   a power that overflows, of a base on the negative real or the imaginary
 // axis, whose turn is a whole number of right angles: an infinity, and beside
 // it a zero and no NaN. The exponents are a half and one past int, which no
-// repeated squaring takes.
+// repeated squaring takes. And a power whose turn is the value just below a
+// half one, which must not be taken for it: -1 beside pi times what it lacks.
+// And i to the least exponent there is, whose half would be 0.
 static void
 d_tests_turns(void)
 {
     const long double past_int = 17179869184.0L;
     const int         top_e[3] = { FLT_MAX_EXP - 1, DBL_MAX_EXP - 1,
                                    LDBL_MAX_EXP - 1 };
+    const long double least[3] = { (long double)FLT_EPSILON,
+                                   (long double)DBL_EPSILON, LDBL_EPSILON };
+    const int         low_e[3] = { FLT_MIN_EXP - FLT_MANT_DIG,
+                                   DBL_MIN_EXP - DBL_MANT_DIG,
+                                   LDBL_MIN_EXP - LDBL_MANT_DIG };
     int               family   = 0;
 
     for (family = 0; family < 3; ++family)
@@ -3234,6 +3227,14 @@ d_tests_turns(void)
         const long double in_conj[4] = { -top, -0.0L, 1.5L, 0.0L };
         const long double in_real[4] = { -top, 0.0L, past_int, 0.0L };
         const long double in_imag[4] = { 0.0L, -top, past_int, 0.0L };
+        const long double eps        = least[family];
+        const long double in_near[4] = { -1.0L, 0.0L, 1.0L - (eps / 2.0L),
+                                         0.0L };
+        const long double in_next[4] = { 0.0L, 1.0L, 2.0L - eps, 0.0L };
+        const long double lacks      =
+            1.57079632679489661923132169163975144L * eps;
+        const long double bottom     = d_tests_point(1L, low_e[family]);
+        const long double in_tiny[4] = { 0.0L, 1.0L, bottom, 0.0L };
         int               form       = 0;
 
         for (form = 0; form < 2; ++form)
@@ -3247,6 +3248,12 @@ d_tests_turns(void)
                 d_tests_call(family, D_TESTS_POW, pure, in_real);
             const struct dj_tests_result imag =
                 d_tests_call(family, D_TESTS_POW, pure, in_imag);
+            const struct dj_tests_result by_one =
+                d_tests_call(family, D_TESTS_POW, pure, in_near);
+            const struct dj_tests_result by_two =
+                d_tests_call(family, D_TESTS_POW, pure, in_next);
+            const struct dj_tests_result by_tiny =
+                d_tests_call(family, D_TESTS_POW, pure, in_tiny);
 
             D_TESTS_EXPECT( ( (d_tests_matches(family, half.part[0], 'z'))  &&
                               (d_tests_matches(family, half.part[1], 'i'))  &&
@@ -3258,6 +3265,91 @@ d_tests_turns(void)
                               (d_tests_matches(family, imag.part[0], 'I'))  &&
                               (d_tests_matches(family, imag.part[1], 'z')) ),
                             "(-MAX)^(2^34) and (-i MAX)^(2^34) are inf + i0" );
+            D_TESTS_EXPECT( ( (by_one.part[0] == -1.0L)                     &&
+                              (by_one.part[1] >= (lacks * (1.0L -
+                                                           (8.0L * eps))))  &&
+                              (by_one.part[1] <= (lacks * (1.0L +
+                                                           (8.0L * eps)))) ),
+                            "(-1)^(1 - eps / 2) is -1 + i pi eps / 2" );
+            D_TESTS_EXPECT( ( (by_two.part[0] == -1.0L)                     &&
+                              (by_two.part[1] >= (lacks * (1.0L -
+                                                           (8.0L * eps))))  &&
+                              (by_two.part[1] <= (lacks * (1.0L +
+                                                           (8.0L * eps)))) ),
+                            "i^(2 - eps) is -1 + i pi eps / 2" );
+            D_TESTS_EXPECT( ( (by_tiny.part[0] == 1.0L) &&
+                              (by_tiny.part[1] == (2.0L * bottom)) ),
+                            "i to the least value is 1 + i twice it" );
+        }
+    }
+
+    return;
+}
+
+// d_tests_power_ends
+//   powers whose exponent lies at the range's end. 1 +- i0 to it is 1 with the
+// zero it has to an exponent of the same signs near 1; and of a base there too,
+// or of its inverse, whose logarithm it multiplies, an exponent with one part
+// infinite and the other at the range's end gives what it does with that other
+// part 1: a zero, or an infinity beside a NaN, and not two NaNs.
+static void
+d_tests_power_ends(void)
+{
+    const long double inf    = d_internal_math_infinity_ldbl();
+    const long double top[3] = { (long double)FLT_MAX, (long double)DBL_MAX,
+                                 LDBL_MAX };
+    int               family = 0;
+
+    for (family = 0; family < 3; ++family)
+    {
+        const long double m     = top[family];
+        int               point = 0;
+
+        // each body, and every choice of four signs
+        for (point = 0; point < 32; ++point)
+        {
+            const bool        pure = ((point / 16) == 0);
+            const long double s0   = ((point & 1) == 0) ? 1.0L : -1.0L;
+            const long double s1   = ((point & 2) == 0) ? 1.0L : -1.0L;
+            const long double s2   = ((point & 4) == 0) ? 1.0L : -1.0L;
+            const bool        real = ((point & 8) == 0);
+            const long double one_far[4]  =
+                { 1.0L, s0 * 0.0L, s1 * m, s2 * m };
+            const long double one_near[4] =
+                { 1.0L, s0 * 0.0L, s1 * 1.5L, s2 * 1.5L };
+            // m (1/2 +- i/4), or 1 / m of it
+            const long double size        = real ? m : (1.0L / m);
+            const long double re_far[4]   =
+                { size / 2.0L, (s0 * size) / 4.0L, s1 * inf, s2 * m };
+            const long double re_near[4]  =
+                { size / 2.0L, (s0 * size) / 4.0L, s1 * inf, s2 };
+            const long double im_far[4]   =
+                { size / 2.0L, (s0 * size) / 4.0L, s1 * m, s2 * inf };
+            const long double im_near[4]  =
+                { size / 2.0L, (s0 * size) / 4.0L, s1, s2 * inf };
+            const struct dj_tests_result a =
+                d_tests_call(family, D_TESTS_POW, pure, one_far);
+            const struct dj_tests_result b =
+                d_tests_call(family, D_TESTS_POW, pure, one_near);
+            const struct dj_tests_result c =
+                d_tests_call(family, D_TESTS_POW, pure, re_far);
+            const struct dj_tests_result d =
+                d_tests_call(family, D_TESTS_POW, pure, re_near);
+            const struct dj_tests_result e =
+                d_tests_call(family, D_TESTS_POW, pure, im_far);
+            const struct dj_tests_result f =
+                d_tests_call(family, D_TESTS_POW, pure, im_near);
+
+            D_TESTS_EXPECT( ( (a.part[0] == 1.0L)                   &&
+                              (d_tests_same(a.part[0], b.part[0]))  &&
+                              (d_tests_same(a.part[1], b.part[1])) ),
+                            "1 +- i0 to an exponent at the range's end" );
+            D_TESTS_EXPECT( ( (d_tests_same(c.part[0], d.part[0]))  &&
+                              (d_tests_same(c.part[1], d.part[1]))  &&
+                              (d_tests_same(e.part[0], f.part[0]))  &&
+                              (d_tests_same(e.part[1], f.part[1])) ),
+                            "an exponent's part at the range's end beside an "
+                            "infinite one" );
         }
     }
 
@@ -3492,6 +3584,7 @@ main(void)
     d_tests_infinities();
     d_tests_paths();
     d_tests_turns();
+    d_tests_power_ends();
 #if ( !defined(__cplusplus)          &&                                       \
       !defined(__STDC_NO_COMPLEX__)  &&                                      \
       !defined(D_ENV_COMPILER_MSVC) )

@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/sync/cow.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -620,16 +620,16 @@ public:
 
     // copying and moving are cheap: the DCowPtr is shared
     DImmutableSnapshot(
-        const DImmutableSnapshot&
+        const DImmutableSnapshot& _other
     ) = default;
     DImmutableSnapshot& operator=(
-        const DImmutableSnapshot&
+        const DImmutableSnapshot& _other
     ) = default;
     DImmutableSnapshot(
-        DImmutableSnapshot&&
+        DImmutableSnapshot&& _other
     ) noexcept = default;
     DImmutableSnapshot& operator=(
-        DImmutableSnapshot&&
+        DImmutableSnapshot&& _other
     ) noexcept = default;
 
     // 3.2    Access

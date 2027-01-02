@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -51,6 +51,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"          // framework root
 #include "../../../../c/util/sink_common.h"  // dj_pack_text
 #include "./ftp_common.h"                    // dj_ftp_error
+#include "./ftp_feature_codes.h"             // its enum's values
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -69,28 +70,29 @@ D_EXTERN_C_BEGIN
 // 1.1.1
 // dj_ftp_feature
 //   enum: bit flags for the FEAT capabilities this module recognizes.
+// Values: ftp_feature_codes.h, 1.
 enum dj_ftp_feature
 {
-    D_FTP_FEATURE_NONE        = 0,
-    D_FTP_FEATURE_EPRT        = 0x00001,  // RFC 2428
-    D_FTP_FEATURE_EPSV        = 0x00002,  // RFC 2428
-    D_FTP_FEATURE_MDTM        = 0x00004,  // RFC 3659
-    D_FTP_FEATURE_SIZE        = 0x00008,  // RFC 3659
-    D_FTP_FEATURE_REST_STREAM = 0x00010,  // RFC 3659: REST in stream mode
-    D_FTP_FEATURE_MLST        = 0x00020,  // RFC 3659: MLST and MLSD
-    D_FTP_FEATURE_TVFS        = 0x00040,  // RFC 3659: '/'-separated paths
-    D_FTP_FEATURE_UTF8        = 0x00080,  // RFC 2640
-    D_FTP_FEATURE_LANG        = 0x00100,  // RFC 2640
-    D_FTP_FEATURE_AUTH_TLS    = 0x00200,  // RFC 4217
-    D_FTP_FEATURE_AUTH_SSL    = 0x00400,  // pre-RFC 4217 servers
-    D_FTP_FEATURE_PBSZ        = 0x00800,  // RFC 2228
-    D_FTP_FEATURE_PROT        = 0x01000,  // RFC 2228
-    D_FTP_FEATURE_CCC         = 0x02000,  // RFC 2228
-    D_FTP_FEATURE_HOST        = 0x04000,  // RFC 7151
-    D_FTP_FEATURE_MFMT        = 0x08000,  // draft: set modification time
-    D_FTP_FEATURE_PRET        = 0x10000,  // non-standard
-    D_FTP_FEATURE_CLNT        = 0x20000,  // non-standard
-    D_FTP_FEATURE_MODE_Z      = 0x40000   // draft: deflate transfers
+    D_FTP_FEATURE_NONE        = D_FTP_FEATURE_NONE_V,
+    D_FTP_FEATURE_EPRT        = D_FTP_FEATURE_EPRT_V,
+    D_FTP_FEATURE_EPSV        = D_FTP_FEATURE_EPSV_V,
+    D_FTP_FEATURE_MDTM        = D_FTP_FEATURE_MDTM_V,
+    D_FTP_FEATURE_SIZE        = D_FTP_FEATURE_SIZE_V,
+    D_FTP_FEATURE_REST_STREAM = D_FTP_FEATURE_REST_STREAM_V,
+    D_FTP_FEATURE_MLST        = D_FTP_FEATURE_MLST_V,
+    D_FTP_FEATURE_TVFS        = D_FTP_FEATURE_TVFS_V,
+    D_FTP_FEATURE_UTF8        = D_FTP_FEATURE_UTF8_V,
+    D_FTP_FEATURE_LANG        = D_FTP_FEATURE_LANG_V,
+    D_FTP_FEATURE_AUTH_TLS    = D_FTP_FEATURE_AUTH_TLS_V,
+    D_FTP_FEATURE_AUTH_SSL    = D_FTP_FEATURE_AUTH_SSL_V,
+    D_FTP_FEATURE_PBSZ        = D_FTP_FEATURE_PBSZ_V,
+    D_FTP_FEATURE_PROT        = D_FTP_FEATURE_PROT_V,
+    D_FTP_FEATURE_CCC         = D_FTP_FEATURE_CCC_V,
+    D_FTP_FEATURE_HOST        = D_FTP_FEATURE_HOST_V,
+    D_FTP_FEATURE_MFMT        = D_FTP_FEATURE_MFMT_V,
+    D_FTP_FEATURE_PRET        = D_FTP_FEATURE_PRET_V,
+    D_FTP_FEATURE_CLNT        = D_FTP_FEATURE_CLNT_V,
+    D_FTP_FEATURE_MODE_Z      = D_FTP_FEATURE_MODE_Z_V
 };
 
 // 1.1.2

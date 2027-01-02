@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_spans.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 
@@ -87,7 +87,6 @@ d_internal_kinds(
     static struct dj_tests_man_run run;
     char                           kinds[128];  // filled before it is read
     size_t                         used = 0u;
-    bool                           ok   = false;
     uint32_t                       root = D_PARSE_MAN_NO_NODE;
 
     kinds[0] = '\0';
@@ -114,8 +113,8 @@ d_internal_kinds(
         }
     }
 
-    ok = (strcmp(kinds,
-                 _kinds) == 0);
+    bool ok = (strcmp(kinds,
+                      _kinds) == 0);
 
     if (!ok)
     {

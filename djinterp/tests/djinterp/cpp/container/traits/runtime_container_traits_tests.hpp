@@ -38,63 +38,61 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests.hpp
-*                                          runtime_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Shape fixtures
-      --------------
-
-III.  Storage-signal fixtures
-      -----------------------
-
-IV.   Lifetime-verdict fixtures
-      -------------------------
-
-V.    Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VI.   Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Shape fixtures
+    --------------
+3.  Storage-signal fixtures
+    -----------------------
+4.  Lifetime-verdict fixtures
+    -------------------------
+5.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+6.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_RUNTIME_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_RUNTIME_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <cstring>  // std::strcmp
-#include <deque>  // std::deque
-#include <list>  // std::list
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
+#include <array>        // std::array
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <cstring>      // std::strcmp
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <map>          // std::map
+#include <set>          // std::set
+#include <string>       // std::string
 #include <type_traits>  // std::false_type, std::true_type
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/runtime_container_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -105,20 +103,24 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // rt_check_failed
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = rt_check_failed(...)` on the failing path only.
 inline
-bool rt_check_failed(
+bool
+rt_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -144,7 +146,7 @@ bool rt_check_failed(
 //   macro: compile-time assertion, for properties a run-time read cannot
 // witness - constant-expression usability and type identity.
 #define D_RT_STATIC_CHECK(...)                                                \
-    static_assert((__VA_ARGS__), #__VA_ARGS__)
+    D_STATIC_ASSERT((__VA_ARGS__), #__VA_ARGS__)
 
 // D_RT_CV_REF_AGREE
 //   macro: every probe in this header writes clean_t before asking its
@@ -172,7 +174,8 @@ static const int rt_lifetime_count = 4;
 //   function: the _i-th lifetime, in increasing bit order.  Out-of-range
 // indices clamp to none so a loop bug cannot read past the enum.
 inline
-DLifetime::value rt_lifetime_at(
+DLifetime::value
+rt_lifetime_at(
     int _i
 )
 {
@@ -189,12 +192,14 @@ DLifetime::value rt_lifetime_at(
 // rt_life_is
 //   function: compares a lifetime's spelling against an expected literal.
 inline
-bool rt_life_is(
+bool
+rt_life_is(
     DLifetime::value _life,
-    const char* _expected
+    const char*      _expected
 )
 {
-    return ( std::strcmp(lifetime_name(_life), _expected) == 0 );
+    return ( std::strcmp(lifetime_name(_life),
+                         _expected) == 0 );
 }
 
 // rt_has_value_type / rt_has_nested_type
@@ -202,7 +207,8 @@ bool rt_life_is(
 // suite uses them to show that the macro-generated signals in this header are
 // standard-conforming metafunctions while the hand-written umbrellas above
 // them are not - see tests_classification_metafunction_shape.
-template<typename _Type, typename = void>
+template<typename _Type,
+         typename = void>
 struct rt_has_value_type : std::false_type
 {};
 
@@ -212,7 +218,8 @@ struct rt_has_value_type<_Type,
     : std::true_type
 {};
 
-template<typename _Type, typename = void>
+template<typename _Type,
+         typename = void>
 struct rt_has_nested_type : std::false_type
 {};
 
@@ -223,7 +230,7 @@ struct rt_has_nested_type<_Type,
 {};
 
 // ===========================================================================
-// II.  SHAPE FIXTURES
+// 2.  SHAPE FIXTURES
 // ===========================================================================
 //   The "looks like a container" half.  The probe asks for size() on a CONST
 // instance, so const-ness and access control both participate.
@@ -233,7 +240,8 @@ struct rt_has_nested_type<_Type,
 // destructor, so it is not a literal type.  The baseline positive carrier.
 struct DRtShaped
 {
-    ~DRtShaped() {}
+    ~DRtShaped()
+    {}
 
     std::size_t size() const;
 };
@@ -244,7 +252,8 @@ struct DRtShaped
 // conjuncts of is_runtime_container.
 struct DRtNoSize
 {
-    ~DRtNoSize() {}
+    ~DRtNoSize()
+    {}
 
     int m_unrelated;
 };
@@ -254,7 +263,8 @@ struct DRtNoSize
 // probe misses it.
 struct DRtSizeNonconst
 {
-    ~DRtSizeNonconst() {}
+    ~DRtSizeNonconst()
+    {}
 
     std::size_t size();
 };
@@ -263,7 +273,8 @@ struct DRtSizeNonconst
 //   struct: size() is private, so it is invisible to the probe.
 struct DRtSizePrivate
 {
-    ~DRtSizePrivate() {}
+    ~DRtSizePrivate()
+    {}
 
 private:
     std::size_t size() const;
@@ -275,13 +286,14 @@ private:
 // one.
 struct DRtSizeVoid
 {
-    ~DRtSizeVoid() {}
+    ~DRtSizeVoid()
+    {}
 
     void size() const;
 };
 
 // ===========================================================================
-// III. STORAGE-SIGNAL FIXTURES
+// 3.  STORAGE-SIGNAL FIXTURES
 // ===========================================================================
 //   The two signals that actively REQUIRE runtime storage.  Neither consults
 // the container shape, which is what makes requires_runtime_storage
@@ -291,7 +303,8 @@ struct DRtSizeVoid
 //   struct: an allocator_type alias on a container shape.
 struct DRtAllocator
 {
-    ~DRtAllocator() {}
+    ~DRtAllocator()
+    {}
 
     using allocator_type = int;
 
@@ -302,9 +315,11 @@ struct DRtAllocator
 //   struct: a reserve(size_type) on a container shape.
 struct DRtReserve
 {
-    ~DRtReserve() {}
+    ~DRtReserve()
+    {}
 
     std::size_t size() const;
+
     void reserve(
         std::size_t _n
     );
@@ -332,7 +347,8 @@ struct DRtReserveNoShape
 //   struct: the alias is private, so it is invisible.
 struct DRtAllocatorPrivate
 {
-    ~DRtAllocatorPrivate() {}
+    ~DRtAllocatorPrivate()
+    {}
 
     std::size_t size() const;
 
@@ -345,7 +361,8 @@ private:
 // so the alias probe - which asks for a nested TYPE - does not match it.
 struct DRtAllocatorValue
 {
-    ~DRtAllocatorValue() {}
+    ~DRtAllocatorValue()
+    {}
 
     static constexpr int allocator_type = 0;
 
@@ -357,9 +374,11 @@ struct DRtAllocatorValue
 // probe - which supplies a size_t - does not match it.
 struct DRtReserveWrongArg
 {
-    ~DRtReserveWrongArg() {}
+    ~DRtReserveWrongArg()
+    {}
 
     std::size_t size() const;
+
     void reserve(
         const char* _tag
     );
@@ -370,16 +389,18 @@ struct DRtReserveWrongArg
 // lvalue, which a const member function accepts, so this still counts.
 struct DRtReserveConst
 {
-    ~DRtReserveConst() {}
+    ~DRtReserveConst()
+    {}
 
     std::size_t size() const;
+
     void reserve(
         std::size_t _n
     ) const;
 };
 
 // ===========================================================================
-// IV.  LIFETIME-VERDICT FIXTURES
+// 4.  LIFETIME-VERDICT FIXTURES
 // ===========================================================================
 //   Carriers for each of the four DContainerLifetime verdicts.  Two of them
 // are reachable only through the opt-in lifetime_category member: the shared
@@ -393,7 +414,10 @@ struct DRtReserveConst
 // opposite is the natural guess.
 struct DRtLiteralPlain
 {
-    std::size_t size() const { return 3; }
+    std::size_t size() const
+    {
+        return 3;
+    }
 };
 
 // DRtConstexprSize
@@ -402,7 +426,10 @@ struct DRtLiteralPlain
 // but NOT runtime-only - the carrier that separates the second conjunct.
 struct DRtConstexprSize
 {
-    constexpr std::size_t size() const { return 3; }
+    constexpr std::size_t size() const
+    {
+        return 3;
+    }
 };
 
 // DRtCategoryCompileTime
@@ -412,7 +439,8 @@ struct DRtConstexprSize
 // BOTTOM - and is_runtime_only, being exact equality, reads false.
 struct DRtCategoryCompileTime
 {
-    static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
+    static constexpr DLifetime::value lifetime_category =
+        DLifetime::compile_time;
 
     std::size_t size() const;
 };
@@ -423,9 +451,13 @@ struct DRtCategoryCompileTime
 // for a reason other than carrying the runtime bit.
 struct DRtCategoryCompileTimeSized
 {
-    static constexpr DLifetime::value lifetime_category = DLifetime::compile_time;
+    static constexpr DLifetime::value lifetime_category =
+        DLifetime::compile_time;
 
-    constexpr std::size_t size() const { return 2; }
+    constexpr std::size_t size() const
+    {
+        return 2;
+    }
 };
 
 // DRtCategoryNone
@@ -448,7 +480,7 @@ struct DRtCategoryRuntime
 };
 
 // ===========================================================================
-// V.   STANDARD-LIBRARY CARRIERS
+// 5.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   std::array is the one standard container that is NOT runtime-only: its
 // tuple_size gives the size a compile-time reading and its elements are
@@ -466,35 +498,74 @@ using DRtPair   = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VI.  TEST DECLARATIONS
+// 6.  TEST DECLARATIONS
 // ===========================================================================
 
-// I.   Structural signals          (..._tests_signals.cpp)
-bool tests_has_size_accessor_signal();
-bool tests_has_allocator_alias();
-bool tests_has_reserve_method_signal();
-bool tests_signals_are_independent();
-bool tests_signals_std_types();
-bool tests_signals_cv_ref();
-bool tests_signals_companions();
+// 1.  Structural signals          (..._tests_signals.cpp)
+bool
+tests_has_size_accessor_signal();
 
-// II.  Classification umbrella     (..._tests_classification.cpp)
-bool tests_is_runtime_container();
-bool tests_is_runtime_container_needs_shape();
-bool tests_is_runtime_container_needs_runtime_only();
-bool tests_runtime_only_is_exact_equality();
-bool tests_requires_runtime_storage();
-bool tests_requires_runtime_storage_is_independent();
-bool tests_classification_std_types();
-bool tests_classification_cv_ref();
-bool tests_classification_companions();
+bool
+tests_has_allocator_alias();
 
-// III. Aggregate snapshot          (..._tests_class.cpp)
-bool tests_runtime_container_class_signals();
-bool tests_runtime_container_class_verdicts();
-bool tests_runtime_container_class_life();
-bool tests_runtime_container_class_agreement();
-bool tests_runtime_container_class_cv_ref();
+bool
+tests_has_reserve_method_signal();
+
+bool
+tests_signals_are_independent();
+
+bool
+tests_signals_std_types();
+
+bool
+tests_signals_cv_ref();
+
+bool
+tests_signals_companions();
+
+// 2.  Classification umbrella     (..._tests_classification.cpp)
+bool
+tests_is_runtime_container();
+
+bool
+tests_is_runtime_container_needs_shape();
+
+bool
+tests_is_runtime_container_needs_runtime_only();
+
+bool
+tests_runtime_only_is_exact_equality();
+
+bool
+tests_requires_runtime_storage();
+
+bool
+tests_requires_runtime_storage_is_independent();
+
+bool
+tests_classification_std_types();
+
+bool
+tests_classification_cv_ref();
+
+bool
+tests_classification_companions();
+
+// 3.  Aggregate snapshot          (..._tests_class.cpp)
+bool
+tests_runtime_container_class_signals();
+
+bool
+tests_runtime_container_class_verdicts();
+
+bool
+tests_runtime_container_class_life();
+
+bool
+tests_runtime_container_class_agreement();
+
+bool
+tests_runtime_container_class_cv_ref();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

@@ -15,21 +15,22 @@
 * path:      /tests/djinterp/cpp/container/parity/table_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <algorithm>  // std::swap_ranges, std::fill
-#include <cstddef>    // std::size_t
-#include <cstdio>     // std::printf
-#include <cstdlib>    // std::realloc, std::free
-#include <random>     // std::mt19937
-#include <vector>     // std::vector
+#include <algorithm>         // std::swap_ranges, std::min
+#include <cstddef>           // std::size_t
+#include <cstdio>            // std::printf
+#include <cstdlib>           // std::realloc, std::free
+#include <initializer_list>  // std::initializer_list
+#include <random>            // std::mt19937
+#include <vector>            // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../../inc/djinterp/c/container/table/table.h"
-#include "../../../../../inc/djinterp/c/container/table/table_overlay.h"
-#include "../../../../../inc/djinterp/cpp/container/table/table.hpp"
+#include "../../../../../inc/djinterp/c/container/table/table.h"  // dj_table
+#include "../../../../../inc/djinterp/c/container/table/table_overlay.h"  // dj_table_overlay
+#include "../../../../../inc/djinterp/cpp/container/table/table.hpp"  // DTable
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
@@ -49,8 +50,9 @@ namespace
     {
         std::mt19937 source;
 
-        std::size_t
-        below(
+        // below
+        //   method: a random number from 0 up to, not including, the count.
+        std::size_t below(
             std::size_t _count
         )
         {
@@ -59,8 +61,7 @@ namespace
 
         // some
         //   so many cells
-        cells
-        some(
+        cells some(
             std::size_t _count
         )
         {
@@ -84,6 +85,9 @@ namespace
         int blocks;
     };
 
+    // pool_reallocate
+    //   function: a block, while the pool has a grant left; what is out is
+    // counted.
     void*
     pool_reallocate(
         void*       _context,
@@ -104,9 +108,12 @@ namespace
         --from->grants;
         from->blocks += (_block) ? 0 : 1;
 
-        return std::realloc(_block, _new_size);
+        return std::realloc(_block,
+                            _new_size);
     }
 
+    // pool_release
+    //   function: frees a block, and counts it back.
     void
     pool_release(
         void*       _context,
@@ -117,6 +124,8 @@ namespace
         static_cast<void>(_size);
         static_cast<pool*>(_context)->blocks -= (_block) ? 1 : 0;
         std::free(_block);
+
+        return;
     }
 
     // c_cells
@@ -134,7 +143,10 @@ namespace
             {
                 int cell = -1;
 
-                d_table_get(&_table, r, c, &cell);
+                d_table_get(&_table,
+                            r,
+                            c,
+                            &cell);
                 out.push_back(cell);
             }
         }
@@ -192,11 +204,15 @@ namespace
         DRandom               random = { std::mt19937(_seed) };
         pool                  from   = { -1, 0 };
         struct dj_table_alloc alloc  = { pool_reallocate, pool_release, &from };
-        struct dj_table       c      = d_table_empty_of(0u, sizeof(int));
+        struct dj_table       c      = d_table_empty_of(0u,
+                                                        sizeof(int));
         cpp_table             cpp;
         bool                  ok     = true;
 
-        for (unsigned step = 0; (ok) && (step < 150u); ++step)
+        for (unsigned step = 0;
+             ( (ok) &&
+               (step < 150u) );
+             ++step)
         {
             const std::size_t rows  = cpp.rows();
             const std::size_t cols  = cpp.cols();
@@ -207,10 +223,12 @@ namespace
             // a row or a column of the length asked, or now and then another
             const cells across = random.some(
                 (random.below(8u) == 0u) ? random.below(6u)
-                                         : std::min<std::size_t>(cols, 5u));
+                                         : std::min<std::size_t>(cols,
+                                                                 5u));
             const cells down   = random.some(
                 (random.below(8u) == 0u) ? random.below(6u)
-                                         : std::min<std::size_t>(rows, 5u));
+                                         : std::min<std::size_t>(rows,
+                                                                 5u));
             const char* call = "";
             int         a    = D_TABLE_STATUS_OK;
             int         b    = D_TABLE_STATUS_OK;
@@ -219,11 +237,17 @@ namespace
             if ( (rows > 5u) ||
                  (cols > 5u) )
             {
-                a  = d_table_resize(&c, random.below(5u), random.below(5u),
-                                    &value, &alloc);
-                b  = status_of(cpp.resize(c.extent[0], c.extent[1], value));
-                ok = ( (a == b)                            &&
-                       (c_cells(c) == cells(cpp.begin(), cpp.end())) );
+                a  = d_table_resize(&c,
+                                    random.below(5u),
+                                    random.below(5u),
+                                    &value,
+                                    &alloc);
+                b  = status_of(cpp.resize(c.extent[0],
+                                          c.extent[1],
+                                          value));
+                ok = ( (a == b) &&
+                       (c_cells(c) == cells(cpp.begin(),
+                                            cpp.end())) );
                 continue;
             }
 
@@ -231,7 +255,9 @@ namespace
             {
                 case 0:
                     call = "push_row";
-                    a    = d_table_push_row(&c, across.data(), across.size(),
+                    a    = d_table_push_row(&c,
+                                            across.data(),
+                                            across.size(),
                                             &alloc);
                     b    = status_of(cpp.push_row(across.begin(),
                                                   across.end()));
@@ -251,30 +277,39 @@ namespace
                                            cpp.data() + ((mine + 1u) * cols));
 
                     call = "insert_row, of itself";
-                    a    = d_table_insert_row(&c, at, d_table_row(&c, mine),
-                                              cols, &alloc);
-                    b    = with_list(
-                        same,
-                        [&cpp, at](std::initializer_list<int> _row)
-                        {
-                            return cpp.insert_row(at, _row);
-                        });
+                    a    = d_table_insert_row(&c,
+                                              at,
+                                              d_table_row(&c,
+                                                          mine),
+                                              cols,
+                                              &alloc);
+                    b    = with_list(same,
+                                     [&cpp, at](std::initializer_list<int> _row)
+                                     {
+                                         return cpp.insert_row(at,
+                                                               _row);
+                                     });
                     break;
                 }
                 case 2: case 3:
                     call = "insert_row";
-                    a    = d_table_insert_row(&c, row, across.data(),
-                                              across.size(), &alloc);
-                    b    = with_list(
-                        across,
-                        [&cpp, row](std::initializer_list<int> _row)
-                        {
-                            return cpp.insert_row(row, _row);
-                        });
+                    a    = d_table_insert_row(&c,
+                                              row,
+                                              across.data(),
+                                              across.size(),
+                                              &alloc);
+                    b    =
+                        with_list(across,
+                                  [&cpp, row](std::initializer_list<int> _row)
+                                  {
+                                      return cpp.insert_row(row,
+                                                            _row);
+                                  });
                     break;
                 case 4:
                     call = "erase_row";
-                    a    = d_table_erase_row(&c, row);
+                    a    = d_table_erase_row(&c,
+                                             row);
                     b    = status_of(cpp.erase_row(row));
                     break;
                 case 5:
@@ -287,18 +322,23 @@ namespace
                     break;
                 case 6: case 7:
                     call = "insert_column";
-                    a    = d_table_insert_column(&c, col, down.data(),
-                                                 down.size(), &alloc);
+                    a    = d_table_insert_column(&c,
+                                                 col,
+                                                 down.data(),
+                                                 down.size(),
+                                                 &alloc);
                     b    = with_list(
-                        down,
-                        [&cpp, col](std::initializer_list<int> _column)
-                        {
-                            return cpp.insert_column(col, _column);
-                        });
+                               down,
+                               [&cpp, col](std::initializer_list<int> _column)
+                               {
+                                   return cpp.insert_column(col,
+                                                            _column);
+                               });
                     break;
                 case 8:
                     call = "erase_column";
-                    a    = d_table_erase_column(&c, col);
+                    a    = d_table_erase_column(&c,
+                                                col);
                     b    = status_of(cpp.erase_column(col));
                     break;
                 case 9:
@@ -307,28 +347,37 @@ namespace
                     const std::size_t new_cols = random.below(6u);
 
                     call = "resize";
-                    a    = d_table_resize(&c, new_rows, new_cols, &value,
+                    a    = d_table_resize(&c,
+                                          new_rows,
+                                          new_cols,
+                                          &value,
                                           &alloc);
-                    b    = status_of(cpp.resize(new_rows, new_cols, value));
+                    b    = status_of(cpp.resize(new_rows,
+                                                new_cols,
+                                                value));
                     break;
                 }
                 case 10:
                     call = "fill";
-                    a    = d_table_fill(&c, &value);
+                    a    = d_table_fill(&c,
+                                        &value);
                     cpp.fill(value);
                     break;
                 case 11:
                 {
                     // C++'s has no such call: its rows are ranges
                     const std::size_t other   = random.below(rows + 1u);
-                    int               scratch[8];
+                    int               scratch[8];  // filled before it is read
 
                     call = "swap_rows";
-                    a    = d_table_swap_rows(&c, row, other,
+                    a    = d_table_swap_rows(&c,
+                                             row,
+                                             other,
                                              (random.below(2u) == 0u)
-                                                 ? scratch
-                                                 : D_NULLPTR);
-                    b    = ( (row < rows) && (other < rows) )
+                                             ? scratch
+                                             : D_NULLPTR);
+                    b    = ( (row < rows) &&
+                             (other < rows) )
                                ? D_TABLE_STATUS_OK
                                : D_TABLE_STATUS_DOMAIN;
 
@@ -339,12 +388,17 @@ namespace
                                          cpp.data() + ((row + 1u) * cols),
                                          cpp.data() + (other * cols));
                     }
+
                     break;
                 }
                 case 12:
                     call = "set";
-                    a    = d_table_set(&c, row, col, &value);
-                    b    = ( (row < rows) && (col < cols) )
+                    a    = d_table_set(&c,
+                                       row,
+                                       col,
+                                       &value);
+                    b    = ( (row < rows) &&
+                             (col < cols) )
                                ? D_TABLE_STATUS_OK
                                : D_TABLE_STATUS_DOMAIN;
 
@@ -352,10 +406,13 @@ namespace
                     {
                         cpp.data()[(row * cols) + col] = value;
                     }
+
                     break;
                 case 13:
                     call = "reserve_rows";
-                    a    = d_table_reserve_rows(&c, rows + 3u, &alloc);
+                    a    = d_table_reserve_rows(&c,
+                                                rows + 3u,
+                                                &alloc);
                     b    = status_of(cpp.reserve_rows(rows + 3u));
                     ok   = ( (a != D_TABLE_STATUS_OK)  ||
                              (cols == 0u)              ||
@@ -369,8 +426,10 @@ namespace
                         call = "clear";
                         d_table_clear(&c);
                         cpp.clear();
-                        b = status_of(cpp.resize(0u, cols));
+                        b = status_of(cpp.resize(0u,
+                                                 cols));
                     }
+
                     break;
             }
 
@@ -379,13 +438,18 @@ namespace
                  (c.extent[0] != cpp.rows())     ||
                  (c.extent[1] != cpp.cols())     ||
                  (!d_table_holds_invariant(&c))  ||
-                 (c_cells(c) != cells(cpp.begin(), cpp.end())) )
+                 (c_cells(c) != cells(cpp.begin(),
+                                      cpp.end())) )
             {
                 std::printf("  seed %u, step %u: %s on %lux%lu gave %d and %d, "
                             "%lux%lu and %lux%lu\n",
-                            _seed, step, call,
+                            _seed,
+                            step,
+                            call,
                             static_cast<unsigned long>(rows),
-                            static_cast<unsigned long>(cols), a, b,
+                            static_cast<unsigned long>(cols),
+                            a,
+                            b,
                             static_cast<unsigned long>(c.extent[0]),
                             static_cast<unsigned long>(c.extent[1]),
                             static_cast<unsigned long>(cpp.rows()),
@@ -394,9 +458,11 @@ namespace
             }
         }
 
-        d_table_release(&c, &alloc);
+        d_table_release(&c,
+                        &alloc);
 
-        return ( (ok) && (from.blocks == 0) );
+        return ( (ok) &&
+                 (from.blocks == 0) );
     }
 
     // refused_script
@@ -412,18 +478,25 @@ namespace
         pool                  from   = { -1, 0 };
         struct dj_table_alloc giving = { pool_reallocate, pool_release, &from };
         const struct dj_table_alloc none = d_table_alloc_none();
-        int                   buffer[12];
+        int                   buffer[12];  // filled before it is read
         const std::size_t     start  = random.below(3u);
         struct dj_table       c      = (_bounded)
-            ? d_table_over2(buffer, 0u, start, sizeof(int),
+            ? d_table_over2(buffer,
+                            0u,
+                            start,
+                            sizeof(int),
                             (start == 0u) ? 0u : (12u / start))
-            : d_table_empty_of(start, sizeof(int));
+            : d_table_empty_of(start,
+                               sizeof(int));
         const struct dj_table_alloc* const alloc = (_bounded) ? &none : &giving;
         const int             full   = (_bounded) ? D_TABLE_STATUS_CAPACITY
                                                   : D_TABLE_STATUS_NO_MEMORY;
         bool                  ok     = true;
 
-        for (unsigned step = 0; (ok) && (step < 80u); ++step)
+        for (unsigned step = 0;
+             ( (ok) &&
+               (step < 80u) );
+             ++step)
         {
             // a third of the time there is nothing to be had
             from.grants = (random.below(3u) == 0u) ? 0 : -1;
@@ -432,7 +505,8 @@ namespace
             const cells           before = c_cells(c);
             const std::size_t     rows   = c.extent[0];
             const std::size_t     cols   = c.extent[1];
-            const std::size_t     wide   = ( (rows == 0u) && (cols == 0u) )
+            const std::size_t     wide   = ( (rows == 0u) &&
+                                             (cols == 0u) )
                                                ? (1u + random.below(3u))
                                                : cols;
             const cells           across = random.some(wide);
@@ -442,24 +516,39 @@ namespace
             switch (random.below(6u))
             {
                 case 0: case 1:
-                    status = d_table_push_row(&c, across.data(), wide, alloc);
+                    status = d_table_push_row(&c,
+                                              across.data(),
+                                              wide,
+                                              alloc);
                     break;
                 case 2:
-                    status = d_table_insert_row(&c, random.below(rows + 1u),
-                                                across.data(), wide, alloc);
+                    status = d_table_insert_row(&c,
+                                                random.below(rows + 1u),
+                                                across.data(),
+                                                wide,
+                                                alloc);
                     break;
                 case 3:
-                    status = d_table_insert_column(&c, random.below(cols + 1u),
-                                                   down.data(), rows, alloc);
+                    status = d_table_insert_column(&c,
+                                                   random.below(cols + 1u),
+                                                   down.data(),
+                                                   rows,
+                                                   alloc);
                     break;
                 case 4:
-                    status = d_table_resize(&c, random.below(7u),
-                                            random.below(7u), D_NULLPTR,
+                    status = d_table_resize(&c,
+                                            random.below(7u),
+                                            random.below(7u),
+                                            D_NULLPTR,
                                             alloc);
                     break;
                 default:
                     status = (random.below(3u) == 0u)
-                        ? d_table_resize(&c, 0u, 0u, D_NULLPTR, alloc)
+                        ? d_table_resize(&c,
+                                         0u,
+                                         0u,
+                                         D_NULLPTR,
+                                         alloc)
                         : d_table_pop_row(&c);
                     status = D_TABLE_STATUS_OK;
                     break;
@@ -475,7 +564,9 @@ namespace
             {
                 std::printf("  seed %u, step %u: refused with %d, a table of "
                             "%lux%lu became %lux%lu\n",
-                            _seed, step, status,
+                            _seed,
+                            step,
+                            status,
                             static_cast<unsigned long>(rows),
                             static_cast<unsigned long>(cols),
                             static_cast<unsigned long>(c.extent[0]),
@@ -483,15 +574,18 @@ namespace
                 ok = false;
             }
 
-            ok = (ok) && (d_table_holds_invariant(&c));
+            ok = ( (ok) &&
+                   (d_table_holds_invariant(&c)) );
         }
 
         if (!_bounded)
         {
-            d_table_release(&c, alloc);
+            d_table_release(&c,
+                            alloc);
         }
 
-        return ( (ok) && (from.blocks == 0) );
+        return ( (ok) &&
+                 (from.blocks == 0) );
     }
 
     //==========================================================================
@@ -508,16 +602,24 @@ namespace
         struct dj_table_domain             domain;
     };
 
+    // make_shape
+    //   function: a shape of the C face with the extents given.
     shape
     make_shape(
         const std::vector<std::size_t>& _extents
     )
     {
-        const re_std::uint32_t      rank = static_cast<re_std::uint32_t>(
-            _extents.size());
-        std::vector<std::size_t> at(_extents.size(), 0u);
-        shape                    out  = {
-            _extents, {}, d_table_domain_make(_extents.data(), rank) };
+        const re_std::uint32_t   rank  =
+            static_cast<re_std::uint32_t>(_extents.size());
+        std::vector<std::size_t> at(_extents.size(),
+                                    0u);
+        shape                    out   =
+        {
+            _extents,
+            {},
+            d_table_domain_make(_extents.data(),
+                                rank)
+        };
         std::size_t              total = 1;
 
         for (std::size_t extent : _extents)
@@ -535,7 +637,8 @@ namespace
                 rest      /= _extents[r - 1u];
             }
 
-            out.positions.push_back(d_table_index_of(at.data(), rank));
+            out.positions.push_back(d_table_index_of(at.data(),
+                                                     rank));
         }
 
         return out;
@@ -558,8 +661,10 @@ namespace
             spans.push_back(1u + _random.below(2u) + (_random.below(4u) / 3u));
         }
 
-        return d_table_region_make(origins.data(), spans.data(),
-                                   static_cast<re_std::uint32_t>(origins.size()));
+        return d_table_region_make(
+                   origins.data(),
+                   spans.data(),
+                   static_cast<re_std::uint32_t>(origins.size()));
     }
 
     // held
@@ -594,7 +699,8 @@ namespace
 
         for (const auto& position : _shape.positions)
         {
-            count += (held(_region, position)) ? 1u : 0u;
+            count += (held(_region,
+                           position)) ? 1u : 0u;
         }
 
         return count;
@@ -612,8 +718,10 @@ namespace
     {
         for (const auto& position : _wide.positions)
         {
-            if ( (held(_a, position)) &&
-                 (held(_b, position)) )
+            if ( (held(_a,
+                       position)) &&
+                 (held(_b,
+                       position)) )
             {
                 return true;
             }
@@ -632,8 +740,9 @@ namespace
         const shape&                               _shape
     )
     {
-        const struct dj_table_layout layout = d_table_layout_over(
-            _merges.data(), _count);
+        const struct dj_table_layout layout =
+            d_table_layout_over(_merges.data(),
+                                _count);
 
         for (const auto& position : _shape.positions)
         {
@@ -642,7 +751,8 @@ namespace
 
             for (std::size_t i = 0; i < _count; ++i)
             {
-                if (held(_merges[i], position))
+                if (held(_merges[i],
+                         position))
                 {
                     extent = d_table_region_extent(_merges[i]);
 
@@ -653,13 +763,15 @@ namespace
                 }
             }
 
-            const struct dj_table_index said = d_table_layout_anchor_of(
-                &layout, position);
+            const struct dj_table_index said =
+                d_table_layout_anchor_of(&layout,
+                                         position);
             bool                        own  = true;
 
             for (re_std::uint32_t r = 0; r < position.rank; ++r)
             {
-                own = (own) && (anchor.coord[r] == position.coord[r]);
+                own = ( (own) &&
+                        (anchor.coord[r] == position.coord[r]) );
 
                 if (said.coord[r] != anchor.coord[r])
                 {
@@ -667,15 +779,18 @@ namespace
                 }
             }
 
-            if ( (d_table_region_extent(d_table_layout_owner(
-                      &layout, position)) != extent) ||
-                 ((d_table_layout_is_anchor(&layout, position) != 0) != own) )
+            if ( (d_table_region_extent(
+                      d_table_layout_owner(&layout,
+                                           position)) != extent) ||
+                 ((d_table_layout_is_anchor(&layout,
+                                            position) != 0) != own) )
             {
                 return false;
             }
         }
 
-        return (d_table_layout_validate(&layout, _shape.domain) ==
+        return (d_table_layout_validate(&layout,
+                                        _shape.domain) ==
                 D_TABLE_STATUS_OK);
     }
 
@@ -704,10 +819,10 @@ namespace
         struct dj_table_region high  = _whole;
 
         low.span[r]     = static_cast<D_INTERNAL_TABLE_EXTENT>(first);
-        high.origin[r]  = static_cast<D_INTERNAL_TABLE_EXTENT>(
-            high.origin[r] + first);
-        high.span[r]    = static_cast<D_INTERNAL_TABLE_EXTENT>(
-            high.span[r] - first);
+        high.origin[r]  =
+            static_cast<D_INTERNAL_TABLE_EXTENT>(high.origin[r] + first);
+        high.span[r]    =
+            static_cast<D_INTERNAL_TABLE_EXTENT>(high.span[r] - first);
         out.push_back(low);
         out.push_back(high);
 
@@ -747,18 +862,24 @@ namespace
             {
                 const struct dj_table_region region = random_region(inside,
                                                                     random);
-                const std::size_t            whole  = paint(wide, region);
+                const std::size_t            whole  = paint(wide,
+                                                            region);
                 const bool                   in     =
-                    (paint(inside, region) == whole);
+                    (paint(inside,
+                           region) == whole);
                 bool                         meets  = false;
 
                 for (std::size_t i = 0; i < count; ++i)
                 {
-                    const bool shares = share(wide, merges[i], region);
+                    const bool shares = share(wide,
+                                              merges[i],
+                                              region);
 
-                    meets = (meets) || (shares);
+                    meets = ( (meets) ||
+                              (shares) );
 
-                    if ((d_table_regions_overlap(merges[i], region) != 0) !=
+                    if ((d_table_regions_overlap(merges[i],
+                                                 region) != 0) !=
                         shares)
                     {
                         return false;
@@ -771,19 +892,26 @@ namespace
                     : (meets)         ? D_TABLE_STATUS_COVER
                     : (count == room) ? D_TABLE_STATUS_CAPACITY
                                       : D_TABLE_STATUS_OK;
-                const int status   = d_table_layout_merge(
-                    merges.data(), &count, room, region, inside.domain);
+                const int status   = d_table_layout_merge(merges.data(),
+                                                          &count,
+                                                          room,
+                                                          region,
+                                                          inside.domain);
 
                 if ( (status != expected)                      ||
                      (d_table_region_extent(region) != whole)  ||
                      ((d_table_region_is_merge(region) != 0) !=
                       (whole > 1u))                            ||
-                     ((d_table_region_within(region, inside.domain) != 0) !=
+                     ((d_table_region_within(region,
+                                             inside.domain) != 0) !=
                       in) )
                 {
                     std::printf("  seed %u, step %u: a merge gave %d, not "
                                 "%d\n",
-                                _seed, step, status, expected);
+                                _seed,
+                                step,
+                                status,
+                                expected);
 
                     return false;
                 }
@@ -801,7 +929,8 @@ namespace
 
                 if (which < count)
                 {
-                    pieces = cut(merges[which], random);
+                    pieces = cut(merges[which],
+                                 random);
                 }
 
                 // now and then the pieces leave something out, are the same, or
@@ -822,9 +951,11 @@ namespace
                         pieces[1] = pieces[0];
                     }
                     else if ( (wrong == 2u) &&
-                              (paint(wide, pieces[1]) > 1u) )
+                              (paint(wide,
+                                     pieces[1]) > 1u) )
                     {
-                        pieces[1] = cut(pieces[1], random)[0];
+                        pieces[1] = cut(pieces[1],
+                                        random)[0];
                     }
                     else if (wrong == 3u)
                     {
@@ -834,8 +965,10 @@ namespace
 
                     for (const auto& piece : pieces)
                     {
-                        kept    += (paint(wide, piece) > 1u) ? 1u : 0u;
-                        covered += paint(wide, piece);
+                        kept    += (paint(wide,
+                                          piece) > 1u) ? 1u : 0u;
+                        covered += paint(wide,
+                                         piece);
                     }
 
                     expected =
@@ -843,7 +976,8 @@ namespace
                             ? D_TABLE_STATUS_SHAPE
                         : ( (wrong == 1u)  ||
                             (wrong == 3u)  ||
-                            (covered != paint(wide, merges[which])) )
+                            (covered != paint(wide,
+                                              merges[which])) )
                             ? D_TABLE_STATUS_COVER
                         : (count - 1u + kept > room)
                             ? D_TABLE_STATUS_CAPACITY
@@ -855,9 +989,12 @@ namespace
                     expected = D_TABLE_STATUS_DOMAIN;
                 }
 
-                const int status = d_table_layout_split(
-                    merges.data(), &count, room, which, pieces.data(),
-                    pieces.size());
+                const int status = d_table_layout_split(merges.data(),
+                                                        &count,
+                                                        room,
+                                                        which,
+                                                        pieces.data(),
+                                                        pieces.size());
 
                 if ( (status != expected) ||
                      (count != ((expected == D_TABLE_STATUS_OK)
@@ -866,16 +1003,22 @@ namespace
                 {
                     std::printf("  seed %u, step %u: a split gave %d, not "
                                 "%d\n",
-                                _seed, step, status, expected);
+                                _seed,
+                                step,
+                                status,
+                                expected);
 
                     return false;
                 }
             }
 
-            if (!same_cover(merges, count, inside))
+            if (!same_cover(merges,
+                            count,
+                            inside))
             {
                 std::printf("  seed %u, step %u: the cover isn't the grid's\n",
-                            _seed, step);
+                            _seed,
+                            step);
 
                 return false;
             }
@@ -891,9 +1034,11 @@ namespace
         }
 
         const shape                finer = make_shape(around);
-        std::vector<std::size_t>   over(inside.positions.size(), 0u);
-        const struct dj_table_domain refined = d_table_domain_refine(
-            inside.domain, factors.data());
+        std::vector<std::size_t>   over(inside.positions.size(),
+                                        0u);
+        const struct dj_table_domain refined =
+            d_table_domain_refine(inside.domain,
+                                  factors.data());
 
         for (std::size_t r = 0; r < around.size(); ++r)
         {
@@ -906,15 +1051,19 @@ namespace
         for (const auto& position : finer.positions)
         {
             ++over[d_table_domain_linear(
-                inside.domain,
-                d_table_domain_project(position, factors.data()))];
+                       inside.domain,
+                       d_table_domain_project(position,
+                                              factors.data()))];
         }
 
         for (std::size_t i = 0; i < inside.positions.size(); ++i)
         {
-            struct dj_table_index fibre[27];
-            const std::size_t     size = d_table_index_fibre(
-                inside.positions[i], factors.data(), fibre, 27u);
+            struct dj_table_index fibre[27];  // filled before it is read
+            const std::size_t     size =
+                d_table_index_fibre(inside.positions[i],
+                                    factors.data(),
+                                    fibre,
+                                    27u);
 
             if (size != over[i])
             {
@@ -925,7 +1074,8 @@ namespace
             {
                 if (d_table_domain_linear(
                         inside.domain,
-                        d_table_domain_project(fibre[n], factors.data())) != i)
+                        d_table_domain_project(fibre[n],
+                                               factors.data())) != i)
                 {
                     return false;
                 }
@@ -1106,8 +1256,9 @@ tests_table_parity_overlay()
             bundle.overlay.context      = TENS;
         }
 
-        const struct dj_table_overlay meet = d_table_overlay_meet(
-            &bundles[0].overlay, &bundles[1].overlay);
+        const struct dj_table_overlay meet =
+            d_table_overlay_meet(&bundles[0].overlay,
+                                 &bundles[1].overlay);
         pool                          from  = { -1, 0 };
         const struct dj_table_alloc   alloc = { pool_reallocate, pool_release,
                                                 &from };
@@ -1132,9 +1283,13 @@ tests_table_parity_overlay()
             // 1.  one bundle
             rows.push_back(row);
 
-            const bool fits   = worn(rows, bundles[0]);
-            const int  status = d_table_overlay_push_row(
-                &kept, &bundles[0].overlay, row.data(), width, &alloc);
+            const bool fits   = worn(rows,
+                                     bundles[0]);
+            const int  status = d_table_overlay_push_row(&kept,
+                                                         &bundles[0].overlay,
+                                                         row.data(),
+                                                         width,
+                                                         &alloc);
 
             if (!fits)
             {
@@ -1143,34 +1298,48 @@ tests_table_parity_overlay()
 
             D_TEST_REQUIRE((status == D_TABLE_STATUS_OK) == fits);
             D_TEST_REQUIRE(kept.extent[0] == rows.size());
-            D_TEST_REQUIRE(d_table_overlay_holds(&kept, &bundles[0].overlay) ==
+            D_TEST_REQUIRE(d_table_overlay_holds(&kept,
+                                                 &bundles[0].overlay) ==
                            D_TABLE_STATUS_OK);
 
             // 2.  the meet of the two
             both_rows.push_back(row);
 
-            const bool fits_both = ( (worn(both_rows, bundles[0])) &&
-                                     (worn(both_rows, bundles[1])) );
+            const bool fits_both = ( (worn(both_rows,
+                                           bundles[0])) &&
+                                     (worn(both_rows,
+                                           bundles[1])) );
 
             if (!fits_both)
             {
                 both_rows.pop_back();
             }
 
-            D_TEST_REQUIRE((d_table_overlay_push_row(&both, &meet, row.data(),
-                                                     width, &alloc) ==
+            D_TEST_REQUIRE((d_table_overlay_push_row(&both,
+                                                     &meet,
+                                                     row.data(),
+                                                     width,
+                                                     &alloc) ==
                             D_TABLE_STATUS_OK) == fits_both);
 
             // 3.  a table that takes every row
             any.push_back(row);
-            D_TEST_REQUIRE(d_table_push_row(&all, row.data(), width, &alloc) ==
+            D_TEST_REQUIRE(d_table_push_row(&all,
+                                            row.data(),
+                                            width,
+                                            &alloc) ==
                            D_TABLE_STATUS_OK);
-            D_TEST_REQUIRE((d_table_overlay_holds(&all, &bundles[0].overlay) ==
-                            D_TABLE_STATUS_OK) == worn(any, bundles[0]));
-            D_TEST_REQUIRE((d_table_overlay_holds(&all, &meet) ==
+            D_TEST_REQUIRE((d_table_overlay_holds(&all,
+                                                  &bundles[0].overlay) ==
+                            D_TABLE_STATUS_OK) == worn(any,
+                                                       bundles[0]));
+            D_TEST_REQUIRE((d_table_overlay_holds(&all,
+                                                  &meet) ==
                             D_TABLE_STATUS_OK) ==
-                           ( (worn(any, bundles[0])) &&
-                             (worn(any, bundles[1])) ));
+                           ( (worn(any,
+                                   bundles[0])) &&
+                             (worn(any,
+                                   bundles[1])) ));
         }
 
         // a meet is at least as strong as either
@@ -1179,9 +1348,12 @@ tests_table_parity_overlay()
         D_TEST_REQUIRE(d_table_overlay_stronger_than(&meet,
                                                      &bundles[1].overlay));
 
-        d_table_release(&kept, &alloc);
-        d_table_release(&both, &alloc);
-        d_table_release(&all, &alloc);
+        d_table_release(&kept,
+                        &alloc);
+        d_table_release(&both,
+                        &alloc);
+        d_table_release(&all,
+                        &alloc);
         D_TEST_REQUIRE(from.blocks == 0);
     }
 
@@ -1223,12 +1395,17 @@ tests_table_parity_clear()
     const struct dj_table_alloc alloc = { pool_reallocate,
                                           pool_release,
                                           &from };
-    struct dj_table             c     = d_table_empty_of(2u, sizeof(int));
+    struct dj_table             c     = d_table_empty_of(2u,
+                                                         sizeof(int));
     cpp_table                   cpp;
     const int                   row[3] = { 1, 2, 3 };
 
-    D_TEST_REQUIRE(d_table_push_row(&c, row, 2u, &alloc) == D_TABLE_STATUS_OK);
-    D_TEST_REQUIRE(status_of(cpp.push_row(row, row + 2)) == D_TABLE_STATUS_OK);
+    D_TEST_REQUIRE(d_table_push_row(&c,
+                                    row,
+                                    2u,
+                                    &alloc) == D_TABLE_STATUS_OK);
+    D_TEST_REQUIRE(status_of(cpp.push_row(row,
+                                          row + 2)) == D_TABLE_STATUS_OK);
 
     d_table_clear(&c);
     cpp.clear();
@@ -1237,11 +1414,16 @@ tests_table_parity_clear()
     D_TEST_REQUIRE(c.extent[1] == 2u);
     D_TEST_REQUIRE(cpp.rows() == 0u);
     D_TEST_REQUIRE(cpp.cols() == 0u);
-    D_TEST_REQUIRE(d_table_push_row(&c, row, 3u, &alloc) ==
+    D_TEST_REQUIRE(d_table_push_row(&c,
+                                    row,
+                                    3u,
+                                    &alloc) ==
                    D_TABLE_STATUS_SHAPE);
-    D_TEST_REQUIRE(status_of(cpp.push_row(row, row + 3)) == D_TABLE_STATUS_OK);
+    D_TEST_REQUIRE(status_of(cpp.push_row(row,
+                                          row + 3)) == D_TABLE_STATUS_OK);
 
-    d_table_release(&c, &alloc);
+    d_table_release(&c,
+                    &alloc);
 
     return true;
 }
@@ -1260,8 +1442,10 @@ tests_table_parity_refused()
 {
     for (unsigned seed = 1; seed <= 300u; ++seed)
     {
-        D_TEST_REQUIRE(refused_script(seed, false));
-        D_TEST_REQUIRE(refused_script(seed, true));
+        D_TEST_REQUIRE(refused_script(seed,
+                                      false));
+        D_TEST_REQUIRE(refused_script(seed,
+                                      true));
     }
 
     return true;
@@ -1270,6 +1454,11 @@ tests_table_parity_refused()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,
@@ -1300,6 +1489,7 @@ main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
+          D_NULLPTR,
           D_NULLPTR }
     };
     static const struct dj_test_module_spec MODULE =
@@ -1308,6 +1498,7 @@ main(
         "C's table against C++'s",
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
+        D_NULLPTR,
         D_NULLPTR,
         D_NULLPTR
     };

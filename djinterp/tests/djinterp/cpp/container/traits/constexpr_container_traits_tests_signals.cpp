@@ -6,16 +6,16 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <array>  // std::array
-#include <deque>  // std::deque
-#include <list>  // std::list
-#include <string>
-#include <tuple>  // std::tuple
-#include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <array>        // std::array
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <tuple>        // std::tuple
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 // djinterp
 #include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
@@ -36,7 +36,8 @@ tests_tag_basic
   - absent -> false
   - the standard containers do not carry it
 */
-bool tests_tag_basic()
+bool
+tests_tag_basic()
 {
     bool ok = true;
 
@@ -70,7 +71,8 @@ tests_tag_access
   class, and a base-clause is never in the immediate context.  See
   tests_hazard_tag_base.
 */
-bool tests_tag_access()
+bool
+tests_tag_access()
 {
     bool ok = true;
 
@@ -105,7 +107,8 @@ tests_extent_basic
   - declines on types with no extent, including std::array - whose size is
     carried by std::tuple_size, not by an `extent` member
 */
-bool tests_extent_basic()
+bool
+tests_extent_basic()
 {
     bool ok = true;
 
@@ -141,7 +144,8 @@ tests_extent_shapes
   data member and the function, against the contract - "a compile-time
   `extent` static member" - and compilers differed on them.
 */
-bool tests_extent_shapes()
+bool
+tests_extent_shapes()
 {
     bool ok = true;
 
@@ -172,7 +176,8 @@ tests_size_expression_basic
   - fires on std::array<int, N>, whose size() is constexpr and whose default
     construction is a constant expression
 */
-bool tests_size_expression_basic()
+bool
+tests_size_expression_basic()
 {
     bool ok = true;
 
@@ -202,7 +207,8 @@ tests_size_expression_constness
   that a future "harmonisation" of the two probes is a deliberate change rather
   than an accidental one.
 */
-bool tests_size_expression_constness()
+bool
+tests_size_expression_constness()
 {
     bool ok = true;
 
@@ -224,7 +230,8 @@ tests_size_expression_return_value
     size is rejected, by rule and on every compiler
   - size() returning a pointer does NOT (not an integral type)
 */
-bool tests_size_expression_return_value()
+bool
+tests_size_expression_return_value()
 {
     bool ok = true;
 
@@ -246,24 +253,24 @@ tests_size_expression_constructibility
   CONSTRUCTOR does not:
 
       C++11/14/17   a class with `T() = delete;` is still an AGGREGATE - the
-                    rule of the day excluded user-PROVIDED constructors, and
-                    `= delete` is user-DECLARED but not user-provided.  So `T{}`
-                    is aggregate initialization, the deleted constructor is never
+                    rule of the day excluded user-PROVIDED constructors, and `=
+                    delete` is user-DECLARED but not user-provided.  So `T{}` is
+                    aggregate initialization, the deleted constructor is never
                     called, and the probe FIRES.
       C++20         P1008R1 ("Prohibit aggregates with user-declared
                     constructors") closes it.  The type is no longer an
-                    aggregate, `T{}` calls the deleted constructor, and the probe
-                    DECLINES.
+                    aggregate, `T{}` calls the deleted constructor, and the
+                    probe DECLINES.
 
   So has_constexpr_size_expression gives a DIFFERENT ANSWER on C++17 and C++20
-  for the same type, and the header advertises a C++11 baseline.  The expectation
-  below is gated on the standard, which is the honest way to state it - but the
-  gate IS the bug report.
+  for the same type, and the header advertises a C++11 baseline.  The
+  expectation below is gated on the standard, which is the honest way to state
+  it - but the gate IS the bug report.
 
   is_constexpr_container survives either way, because lifetime_of routes through
-  is_trivially_default_constructible, which is false for a deleted constructor on
-  every standard, so the meet clears the compile-time bit.  That is now the THIRD
-  time the meet has rescued a verdict from a wrong intermediate (see also
+  is_trivially_default_constructible, which is false for a deleted constructor
+  on every standard, so the meet clears the compile-time bit.  That is now the
+  THIRD time the meet has rescued a verdict from a wrong intermediate (see also
   tests_stdlib_vector_string and tests_hazard_destructor).  Three symptoms, one
   cause: `T{}` inside a probe does not mean "default-construct a T".
 
@@ -276,7 +283,8 @@ tests_size_expression_constructibility
     outright
   - the probe never DIAGNOSES any of them; it reports false
 */
-bool tests_size_expression_constructibility()
+bool
+tests_size_expression_constructibility()
 {
     bool ok = true;
 
@@ -314,7 +322,8 @@ bool tests_size_expression_constructibility()
     // noticed
     D_CCT_CHECK(!std::is_trivially_default_constructible<
                     DSizeNoDefaultCtor>::value);
-    D_CCT_LIFE(DLifetime::runtime, lifetime_of<DSizeNoDefaultCtor>::value);
+    D_CCT_LIFE(DLifetime::runtime,
+               lifetime_of<DSizeNoDefaultCtor>::value);
     D_CCT_CHECK(!is_constexpr_container<DSizeNoDefaultCtor>::value);
 
     return ok;
@@ -334,7 +343,8 @@ tests_size_expression_destructor
   whose destructor is constexpr-declared but not constexpr-evaluable takes the
   build with it.
 */
-bool tests_size_expression_destructor()
+bool
+tests_size_expression_destructor()
 {
     bool ok = true;
 
@@ -370,7 +380,8 @@ tests_tuple_size
   - declines on the growable containers, whose std::tuple_size is the
     undefined primary template
 */
-bool tests_tuple_size()
+bool
+tests_tuple_size()
 {
     bool ok = true;
 
@@ -405,7 +416,8 @@ tests_constexpr_iteration
     even though has_constexpr_begin_method reports it
   - a plain container does not fire it
 */
-bool tests_constexpr_iteration()
+bool
+tests_constexpr_iteration()
 {
     bool ok = true;
 
@@ -434,29 +446,40 @@ tests_signal_value_companions
   - has_constexpr_container_tag_v, has_constexpr_extent_v,
     has_constexpr_size_expression_v and has_tuple_size_v each agree with their
     trait's ::value, on a positive and a negative subject
-  - has_constexpr_iteration_v likewise (emitted by constexpr_iterator_traits.hpp)
+  - has_constexpr_iteration_v likewise (emitted by
+    constexpr_iterator_traits.hpp)
 */
-bool tests_signal_value_companions()
+bool
+tests_signal_value_companions()
 {
     bool ok = true;
 
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_container_tag, DTagTrue));
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_container_tag, tag_false));
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_container_tag, no_signal));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_container_tag,
+                                      DTagTrue));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_container_tag,
+                                      tag_false));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_container_tag,
+                                      no_signal));
 
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_extent, extent_static));
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_extent, no_signal));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_extent,
+                                      extent_static));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_extent,
+                                      no_signal));
 
     D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_size_expression,
                                       size_constexpr));
     D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_size_expression,
                                       no_signal));
 
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_tuple_size, std::array<int, 3>));
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_tuple_size, no_signal));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_tuple_size,
+                                      std::array<int, 3>));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_tuple_size,
+                                      no_signal));
 
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_iteration, iter_pair));
-    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_iteration, no_signal));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_iteration,
+                                      iter_pair));
+    D_CCT_CHECK(D_TEST_TRAIT_V_AGREES(has_constexpr_iteration,
+                                      no_signal));
 
     // the shorthands really are the values
     D_CCT_CHECK(has_constexpr_container_tag_v<DTagTrue>);

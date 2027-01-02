@@ -8,9 +8,12 @@
 * path:      /src/djinterp/c/container/vector/ptr_vector.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/ptr_vector.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_start, va_end, va_arg
+#include <stdlib.h>  // malloc, free
 
 
 //==============================================================================
@@ -34,8 +37,8 @@ d_ptr_vector_new(
 
     *_out = NULL;
 
-    struct dj_ptr_vector* result = (struct dj_ptr_vector*)malloc(
-                                       sizeof(struct dj_ptr_vector));
+    struct dj_ptr_vector* result =
+        (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
@@ -112,8 +115,8 @@ d_ptr_vector_new_from_array(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    struct dj_ptr_vector* result = (struct dj_ptr_vector*)malloc(
-                                       sizeof(struct dj_ptr_vector));
+    struct dj_ptr_vector* result =
+        (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
@@ -166,8 +169,8 @@ d_ptr_vector_new_from_args(
 
     *_out = NULL;
 
-    struct dj_ptr_vector* result = (struct dj_ptr_vector*)malloc(
-                                       sizeof(struct dj_ptr_vector));
+    struct dj_ptr_vector* result =
+        (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
@@ -231,8 +234,8 @@ d_ptr_vector_new_copy(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    struct dj_ptr_vector* result = (struct dj_ptr_vector*)malloc(
-                                       sizeof(struct dj_ptr_vector));
+    struct dj_ptr_vector* result =
+        (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
@@ -285,8 +288,8 @@ d_ptr_vector_new_fill(
 
     *_out = NULL;
 
-    struct dj_ptr_vector* result = (struct dj_ptr_vector*)malloc(
-                                       sizeof(struct dj_ptr_vector));
+    struct dj_ptr_vector* result =
+        (struct dj_ptr_vector*)malloc(sizeof(struct dj_ptr_vector));
 
     if (!result)
     {
@@ -1658,7 +1661,7 @@ d_ptr_vector_copy_to(
     size_t                      _dest_capacity
 )
 {
-    if ( (!_ptr_vector)  ||
+    if ( (!_ptr_vector) ||
          (!_destination) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -1673,7 +1676,7 @@ d_ptr_vector_copy_to(
 
 
 //==============================================================================
-// 10.  ITERATION HELPERS
+// 10. ITERATION HELPERS
 //==============================================================================
 
 /*
@@ -1702,7 +1705,7 @@ d_ptr_vector_foreach(
 
 
 //==============================================================================
-// 11.  DESTRUCTOR FUNCTIONS
+// 11. DESTRUCTOR FUNCTIONS
 //==============================================================================
 
 /*

@@ -51,20 +51,20 @@
 * path:      /inc/djinterp/cpp/functional/profunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  THE ARROW WRAPPER  (DProfn<F>)
-    -----------------------------
+    ------------------------------
 2.  PROFUNCTOR PROTOCOL
     -------------------
 3.  GENERIC PROFUNCTOR OPERATIONS
     -----------------------------
 4.  INSTANCE  (DProfn<F>)
-    --------------------
+    ---------------------
 */
 
 #ifndef DJINTERP_FUNCTIONAL_PROFUNCTOR_HPP
@@ -100,7 +100,7 @@ struct DProfn
 {
     Fn m_fn;
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DProfn(
         Fn _f
     )
@@ -111,9 +111,7 @@ struct DProfn
     D_CONSTEXPR
     auto operator()(
         Arg&& _arg
-    ) const -> decltype( m_fn(
-        std::forward<Arg>(_arg)
-    ) )
+    ) const -> decltype( m_fn(std::forward<Arg>(_arg)) )
     {
         return m_fn(std::forward<Arg>(_arg));
     }
@@ -165,7 +163,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename profunctor_traits<T>::is_specialized{},
@@ -214,9 +212,7 @@ NS_INTERNAL
         D_CONSTEXPR
         auto operator()(
             Arg&& _arg
-        ) const -> decltype( m_post(
-            m_fn(m_pre(std::forward<Arg>(_arg)))
-        ) )
+        ) const -> decltype( m_post(m_fn(m_pre(std::forward<Arg>(_arg)))) )
         {
             return m_post(m_fn(m_pre(std::forward<Arg>(_arg))));
         }
@@ -275,9 +271,9 @@ dimap(
         _post))
 {
     return profunctor_traits<typename std::decay<Profunctor>::type>::dimap(
-        std::forward<Profunctor>(_p),
-        _pre,
-        _post);
+               std::forward<Profunctor>(_p),
+               _pre,
+               _post);
 }
 
 // lmap
@@ -296,10 +292,9 @@ lmap(
                       _pre,
                       internal::DProfunctorIdentityHelper()))
 {
-    return ::djinterp::dimap(
-        std::forward<Profunctor>(_p),
-        _pre,
-        internal::DProfunctorIdentityHelper());
+    return ::djinterp::dimap(std::forward<Profunctor>(_p),
+                             _pre,
+                             internal::DProfunctorIdentityHelper());
 }
 
 // rmap
@@ -318,10 +313,9 @@ rmap(
                       internal::DProfunctorIdentityHelper(),
                       _post))
 {
-    return ::djinterp::dimap(
-        std::forward<Profunctor>(_p),
-        internal::DProfunctorIdentityHelper(),
-        _post);
+    return ::djinterp::dimap(std::forward<Profunctor>(_p),
+                             internal::DProfunctorIdentityHelper(),
+                             _post);
 }
 
 
@@ -348,7 +342,7 @@ struct profunctor_traits<DProfn<Fn>, void>
     )
     {
         return ::djinterp::make_profn(
-            internal::DProfunctorDimapHelper<Pre, Fn, Post>{
+                   internal::DProfunctorDimapHelper<Pre, Fn, Post>{
                 _pre, _p.m_fn, _post});
     }
 };

@@ -15,24 +15,37 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_c_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./parsegen_c_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
-#include <string.h>   // strcmp
+#include <stdlib.h>   // qsort
+#include <string.h>   // memcmp, memcpy, memset, strcmp
 // djinterp
-#include "../../../../../inc/djinterp/modules/parse/c/charset.h"      // dj_parse_charset
-#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"   // the sink
+#include "../../../../../inc/djinterp/c/memory/arena.h"  // dj_arena
+#include "../../../../../inc/djinterp/modules/parse/c/charset.h"  // dj_parse_charset
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
 #include "../../../../../inc/djinterp/modules/parsegen/c/analysis.h"  // facts, analyze
-#include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"   // the grammar
+#include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // the grammar
 #include "../../../../../inc/djinterp/modules/parsegen/c/registry.h"  // stage selection
-#include "../../../../../inc/djinterp/modules/parsegen/c/termset.h"   // terminal sets
-#include "../../../../../inc/djinterp/c/util/dhash.h"                 // D_HASH_FNV1A64_BASIS
+#include "../../../../../inc/djinterp/modules/parsegen/c/termset.h"  // terminal sets
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // D_HASH_FNV1A64_BASIS
+#include "../../../../../src/djinterp/modules/parsegen/c/lr_internal.h"  // the generator's two orders
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
-                                                     // uint16_t, uint32_t
+                                                     // uint16_t, uint32_t,
+                                                     // uint64_t
+
+// D_INTERNAL_TESTS_C_LR_ROWS
+//   macro: how many rows a section gives an order of the LR generator's.
+#define D_INTERNAL_TESTS_C_LR_ROWS    5000u
+
+// D_INTERNAL_TESTS_C_LR_VALUES
+//   macro: how many values a row's numbers can have: fewer than the rows, so
+// that most stand in more than one.
+#define D_INTERNAL_TESTS_C_LR_VALUES  97u
 
 // dj_tests_parsegen_c_scratch
 //   struct: a grammar over storage the struct itself carries, so that a
@@ -585,6 +598,242 @@ d_internal_c_termset_sets(void)
                      "{ }") == 0) );
 }
 
+/*
+d_internal_c_lr_next
+  The next of a fixed run of numbers, below a bound: xorshift's, so that every
+compiler's run is the same.
+*/
+static
+uint32_t d_internal_c_lr_next(
+    uint32_t* _seed,
+    uint32_t  _bound
+)
+{
+    *_seed ^= *_seed << 13;
+    *_seed ^= *_seed >> 17;
+    *_seed ^= *_seed << 5;
+
+    return *_seed % _bound;
+}
+
+/*
+d_internal_c_lr_compare_pairs
+  Orders (from, to) pairs packed into 64 bits, for qsort.
+*/
+static
+int d_internal_c_lr_compare_pairs(
+    const void* _left,
+    const void* _right
+)
+{
+    const uint64_t a = *(const uint64_t*)_left;
+    const uint64_t b = *(const uint64_t*)_right;
+
+    return (a < b) ? -1 : ((a > b) ? 1 : 0);
+}
+
+/*
+d_internal_c_lr_compare_lookback
+  Orders lookback entries by state, item, then goto, for qsort.
+*/
+static
+int d_internal_c_lr_compare_lookback(
+    const void* _left,
+    const void* _right
+)
+{
+    const struct dj_parsegen_lr_lookback* const a =
+        (const struct dj_parsegen_lr_lookback*)_left;
+    const struct dj_parsegen_lr_lookback* const b =
+        (const struct dj_parsegen_lr_lookback*)_right;
+
+    // by state, then by item
+    if (a->state != b->state)
+    {
+        return (a->state < b->state) ? -1 : 1;
+    }
+
+    if (a->item != b->item)
+    {
+        return (a->item < b->item) ? -1 : 1;
+    }
+
+    return (a->goto_index < b->goto_index)
+           ? -1
+           : ((a->goto_index > b->goto_index) ? 1 : 0);
+}
+
+/*
+d_internal_c_lr_csr
+  A relation's pairs, made target by target as the generator makes them, come
+out of the CSR form in the order qsort gives them, each node's run where the
+index says; with no pair, every run is empty.
+*/
+static
+bool d_internal_c_lr_csr(void)
+{
+    static uint64_t              pairs[D_INTERNAL_TESTS_C_LR_ROWS];
+    const struct dj_arena_config config = d_arena_config_default();
+    struct dj_arena              arena;
+    struct dj_parsegen_lr_build  build;
+    struct dj_parsegen_lr_vec    vec    = {0};
+    uint32_t*                    index  = NULL;
+    uint32_t*                    edges  = NULL;
+    uint32_t                     seed   = 2463534242u;
+    uint32_t                     at     = 0u;
+    bool                         same   = true;
+
+    memset(&build,
+           0,
+           sizeof(build));
+
+    if (d_arena_init(&arena,
+                     &config) != D_MEM_OK)
+    {
+        return false;
+    }
+
+    build.scratch = &arena;
+    vec.data      = pairs;
+    vec.count     = D_INTERNAL_TESTS_C_LR_ROWS;
+
+    // a pair from any node, its target the greater the later it is made
+    for (at = 0u; at < vec.count; at++)
+    {
+        pairs[at] = ((uint64_t)d_internal_c_lr_next(
+                         &seed,
+                         D_INTERNAL_TESTS_C_LR_VALUES) << 32) |
+                    (uint64_t)(at / 3u);
+    }
+
+    same = (d_parsegen_lr_internal_csr(&build,
+                                       &vec,
+                                       D_INTERNAL_TESTS_C_LR_VALUES,
+                                       &index,
+                                       &edges) == 0);
+
+    qsort(pairs,
+          vec.count,
+          sizeof(uint64_t),
+          d_internal_c_lr_compare_pairs);
+
+    // each pair where qsort has it, in its own node's run
+    for (at = 0u;
+         ( (same) &&
+           (at < vec.count) );
+         at++)
+    {
+        const uint32_t from = (uint32_t)(pairs[at] >> 32);
+
+        same = ( (edges[at] == (uint32_t)pairs[at])  &&
+                 (index[from] <= at)                 &&
+                 (at < index[from + 1u]) );
+    }
+
+    same      = ( (same)            &&
+                  (index[0] == 0u)  &&
+                  (index[D_INTERNAL_TESTS_C_LR_VALUES] == vec.count) );
+    vec.count = 0u;
+    same      = ( (same)                                     &&
+                  (d_parsegen_lr_internal_csr(&build,
+                                              &vec,
+                                              2u,
+                                              &index,
+                                              &edges) == 0)  &&
+                  (index[0] == 0u)                           &&
+                  (index[1] == 0u)                           &&
+                  (index[2] == 0u) );
+
+    d_arena_release(&arena);
+
+    return same;
+}
+
+/*
+d_internal_c_lr_lookback
+  The lookback entries, made goto by goto as the generator makes them, are put
+in the order qsort gives them, whether the states or the items are the more;
+with no entry, nothing is done.
+*/
+static
+bool d_internal_c_lr_lookback(void)
+{
+    static struct dj_parsegen_lr_lookback own[D_INTERNAL_TESTS_C_LR_ROWS];
+    static struct dj_parsegen_lr_lookback meant[D_INTERNAL_TESTS_C_LR_ROWS];
+    const struct dj_arena_config          config = d_arena_config_default();
+    struct dj_arena                       arena;
+    struct dj_parsegen_lr_build           build;
+    struct dj_parsegen_lr_vec             vec    = {0};
+    uint32_t                              seed   = 88675123u;
+    uint32_t                              turn   = 0u;
+    bool                                  same   = true;
+
+    memset(&build,
+           0,
+           sizeof(build));
+
+    if (d_arena_init(&arena,
+                     &config) != D_MEM_OK)
+    {
+        return false;
+    }
+
+    build.scratch = &arena;
+    vec.data      = own;
+    vec.count     = D_INTERNAL_TESTS_C_LR_ROWS;
+
+    // more items than states, then more states than items
+    for (turn = 0u; turn < 2u; turn++)
+    {
+        const uint32_t states = (turn == 0u) ? 11u
+                                             : D_INTERNAL_TESTS_C_LR_VALUES;
+        const uint32_t items  = (turn == 0u) ? D_INTERNAL_TESTS_C_LR_VALUES
+                                             : 11u;
+        uint32_t       at     = 0u;
+
+        build.g.items = items;
+
+        // an entry of any state and item, its goto the greater the later
+        for (at = 0u; at < vec.count; at++)
+        {
+            own[at].state      = d_internal_c_lr_next(&seed,
+                                                      states);
+            own[at].item       = d_internal_c_lr_next(&seed,
+                                                      items);
+            own[at].goto_index = at / 4u;
+        }
+
+        memcpy(meant,
+               own,
+               sizeof(own));
+        qsort(meant,
+              vec.count,
+              sizeof(meant[0]),
+              d_internal_c_lr_compare_lookback);
+
+        same = ( (same)                                               &&
+                 (d_parsegen_lr_internal_lookback_sort(&build,
+                                                       &vec,
+                                                       states) == 0)  &&
+                 (memcmp(own,
+                         meant,
+                         sizeof(own)) == 0) );
+    }
+
+    vec.count = 0u;
+    same      = ( (same)                                           &&
+                  (d_parsegen_lr_internal_lookback_sort(&build,
+                                                        &vec,
+                                                        1u) == 0)  &&
+                  (memcmp(own,
+                          meant,
+                          sizeof(own)) == 0) );
+
+    d_arena_release(&arena);
+
+    return same;
+}
+
 // d_tests_parsegen_c
 //   constant: the suite - every section this build has, the grammar before
 // the analysis of it, and the analysis before what is routed on it.
@@ -597,7 +846,9 @@ const struct dj_tests_section d_tests_parsegen_c[] =
     { "parsegen_c_head_set",           d_internal_c_head_set           },
     { "parsegen_c_bound_tables",       d_internal_c_bound_tables       },
     { "parsegen_c_routing",            d_internal_c_routing            },
-    { "parsegen_c_termset_sets",       d_internal_c_termset_sets       }
+    { "parsegen_c_termset_sets",       d_internal_c_termset_sets       },
+    { "parsegen_c_lr_csr",             d_internal_c_lr_csr             },
+    { "parsegen_c_lr_lookback",        d_internal_c_lr_lookback        }
 };
 
 // d_tests_parsegen_c_count

@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_view_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -39,7 +39,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
@@ -219,7 +219,8 @@ tests_sort_view_pipe_from_adapted_view();
 // sort_view_terminals_block
 //   provider: the "terminals" block of sort_view_spec.
 inline
-dt::DBlockSpec sort_view_terminals_block()
+dt::DBlockSpec
+sort_view_terminals_block()
 {
     return dt::DBlockSpec
     {
@@ -258,7 +259,8 @@ dt::DBlockSpec sort_view_terminals_block()
 // sort_view_factories_block
 //   provider: the "factories" block of sort_view_spec.
 inline
-dt::DBlockSpec sort_view_factories_block()
+dt::DBlockSpec
+sort_view_factories_block()
 {
     return dt::DBlockSpec
     {
@@ -303,7 +305,8 @@ dt::DBlockSpec sort_view_factories_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_view_tests_runner.cpp.
 inline
-dt::DModuleSpec sort_view_spec()
+dt::DModuleSpec
+sort_view_spec()
 {
     return dt::DModuleSpec
     {

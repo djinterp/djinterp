@@ -96,27 +96,45 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 and 3 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/quaternion_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KIND
+1.  QUATERNION VALUES
+    -----------------
+    1.  Making and reading
+         1.  expr_quaternion_rank
+         2.  expr_is_quaternion
+         3.  expr_quaternion
+         4.  expr_quaternion_of
+             expr_quaternion_to
+    2.  The parts
+         1.  expr_quaternion_real
+         2.  expr_quaternion_conj
+    3.  The inverse and the sign
+         1.  expr_quaternion_inverse
+         2.  expr_quaternion_sign
+    4.  Functions
+         1.  expr_quaternion_fn
+         2.  expr_quaternion_apply
+         3.  expr_quaternion_root
+2.  THE KIND
     --------
     1.  Its storage
-         1.  expr_quaternion_rank
-         2.  expr_quaternion_storage
-         3.  expr_quaternion_box
-         4.  Reading a value
+         1.  expr_quaternion_storage
+         2.  expr_quaternion_box
+         3.  Reading a value
     2.  Making a quaternion
          1.  expr_quaternion_kind
          2.  expr_quaternion_adopt
@@ -133,8 +151,8 @@ TABLE OF CONTENTS
          7.  expr_quaternion_exact
     4.  Its table
          1.  expr_quaternion_kind
-2.  QUATERNION VALUES
-    -----------------
+3.  QUATERNION VALUES, DEFINED
+    --------------------------
     1.  Making and reading
          1.  expr_is_quaternion
          2.  expr_quaternion
@@ -147,9 +165,8 @@ TABLE OF CONTENTS
          1.  expr_quaternion_inverse
          2.  expr_quaternion_sign
     4.  Functions
-         1.  expr_quaternion_fn
-         2.  expr_quaternion_apply
-         3.  expr_quaternion_root
+         1.  expr_quaternion_apply
+         2.  expr_quaternion_root
 */
 
 #ifndef DJINTERP_MATH_EXPR_QUATERNION_KIND_HPP
@@ -160,20 +177,13 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-// std
-#include <cmath>    // std::isnan
-#include <cstddef>  // std::size_t
-#include <new>      // std::nothrow
-#include <string>   // std::string
-#include <vector>   // std::vector
 // djinterp
-#include "../../c/number/value.h"              // dj_math_boxed_kind, holders
-#include "../math_common.hpp"                  // NS_MATH
-#include "../quaternion.hpp"                   // quaternion<T>, quaternion.h's
-                                               // face
-#include "../value.hpp"                        // value, value_root_of
-#include "./complex_kind.hpp"                  // expr_complex_*
-#include "./expr_common.hpp"                   // expr_result
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "../quaternion.hpp"                 // math::quaternion<T>
+#include "../value.hpp"                      // value
+#include "./complex_kind.hpp"                // expr_complex_rank
 
 
 NS_DJINTERP
@@ -181,10 +191,10 @@ NS_MATH
 
 
 //==============================================================================
-// 1.  THE KIND
+// 1.  QUATERNION VALUES
 //==============================================================================
 
-// 1.1    Its storage
+// 1.1    Making and reading
 //------------------------------------------------------------------------------
 // 1.1.1
 // expr_quaternion_rank
@@ -197,9 +207,239 @@ D_CONSTEXPR_VAR int expr_quaternion_rank = 950;
 static_assert( (expr_quaternion_rank > expr_complex_rank),
                "a quaternion is past the complex numbers in the tower" );
 
+// 1.1.2
+// expr_is_quaternion
+//   function: whether a value is a quaternion: a value of the kind, by its
+// rank.
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_is_quaternion(
+    const value& _value
+);
+
+// 1.1.3
+// expr_quaternion
+/**
+ * @brief The quaternion of four real parts, the language's quat(w, x, y, z),
+ *        w + x im + y jm + z km, which makes the numbers a sum cannot, a
+ *        part of -0 or an infinity (S275).
+ *
+ * @param[in] _w  the real part, a real number.
+ * @param[in] _x  the im part, a real number.
+ * @param[in] _y  the jm part, a real number.
+ * @param[in] _z  the km part, a real number.
+ * @return an argument's error, the first; a domain error where a part is no
+ *         real number, a boolean, none, a matrix, a complex number or a
+ *         quaternion; where all four are exact and _y and _z are 0, the
+ *         complex number of _w and _x, or the real _w where _x is 0 too;
+ *         otherwise the quaternion, its parts exact where all four are, and
+ *         else each its nearest in the widest of their floating-point types
+ *         (S266), carrying every part's flags.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion(
+    const value& _w,
+    const value& _x,
+    const value& _y,
+    const value& _z
+);
+
+// 1.1.4
+// expr_quaternion_of, expr_quaternion_to
+/**
+ * @brief The value of a math::quaternion<T>: a quaternion of the kind, its
+ *        parts dense in T, as given, never made complex or real.
+ *
+ * @param[in] _q  the quaternion, of float, double or long double parts.
+ * @return the value; D_MATH_VALUE_ERROR_MEMORY where storage is not had.
+ */
+template<typename Type>
+D_NODISCARD value
+expr_quaternion_of(
+    const math::quaternion<Type>& _q
+);
+
+/**
+ * @brief A number's nearest math::quaternion<T>.
+ *
+ * @param[in]  _value  the value.
+ * @param[out] _out    the nearest quaternion of T's parts: a quaternion's
+ *                     parts each its nearest T; a complex number's two,
+ *                     the others +0; and a real number with the others +0;
+ *                     as it was where the value is no number.
+ * @return whether the value is a number.
+ * @note with D_CFG_MATH_EXPR_COMPILED 1, T is float, double or long double.
+ */
+template<typename Type>
+bool
+expr_quaternion_to(
+    const value&            _value,
+    math::quaternion<Type>& _out
+);
+
+// 1.2    The parts
+//------------------------------------------------------------------------------
+// The language's real and conj of a number (arithmetic.hpp), and parts
+// (rotation.hpp): an error passes, and what is no number, a boolean, none or
+// a matrix, is a domain error; every result carries the argument's flags.
+
+// 1.2.1
+// expr_quaternion_real
+/**
+ * @brief A number's real part, w.
+ *
+ * @param[in] _value  the number.
+ * @return a quaternion's w, as it holds it; any other number's real part,
+ *         complex_kind.hpp's expr_real; an error, or a domain error, as section
+ *         1.2 says.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_real(
+    const value& _value
+);
+
+// 1.2.2
+// expr_quaternion_conj
+/**
+ * @brief A number's conjugate.
+ *
+ * @param[in] _value  the number.
+ * @return a quaternion's conjugate, w - x im - y jm - z km, a dense one's by
+ *         quaternion.h's, each sign flipped whatever it holds; any other
+ *         number's, complex_kind.hpp's expr_conj; an error, or a domain error,
+ *         as section 1.2 says.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_conj(
+    const value& _value
+);
+
+// 1.3    The inverse and the sign
+//------------------------------------------------------------------------------
+// 1.3.1
+// expr_quaternion_inverse
+/**
+ * @brief A number's inverse, 1 / q, the language's inv of a quaternion
+ *        (S275).
+ *
+ * @param[in] _value  the number.
+ * @return a quaternion's inverse, q* / |q|^2: exactly of exact parts, and of
+ *         dense ones quaternion.h's, each part rounded once (S359); any other
+ *         number's 1 / x, value.h's, an exact 0's a pole; an error, or a
+ *         domain error, as section 1.2 says.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_inverse(
+    const value& _value
+);
+
+// 1.3.2
+// expr_quaternion_sign
+/**
+ * @brief A quaternion's sign, q / |q|, the language's sign of a quaternion
+ *        (S275), as sign(z) is z / |z| of a complex z (S338).
+ *
+ * @param[in] _value  the quaternion.
+ * @return q / |q|: exactly where |q| is, |q| being rational; and otherwise
+ *         in the parts' floating-point type, a long double for exact ones,
+ *         by quaternion.h's scaled normalization, dense; a 0 quaternion itself;
+ *         an error passes; a domain error for any value but a quaternion,
+ *         whose sign is arithmetic.hpp's.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_sign(
+    const value& _value
+);
+
+// 1.4    Functions
+//------------------------------------------------------------------------------
+// A function's principal value of a quaternion, in its parts' floating-point
+// type, as the language's exp, log, sqrt and ^ of a real exponent take it
+// (arithmetic.hpp, S275): the complex function in q's plane, quaternion.h's
+// pure body through math::quaternion<T>, the same bits as the face's.
 NS_INTERNAL
 
-    // 1.1.2
+    // 1.4.1
+    // expr_quaternion_fn
+    //   enum: the functions of a quaternion this section computes.
+    enum class expr_quaternion_fn
+    {
+        exp  = 1,
+        log  = 2,
+        sqrt = 3,
+        pow  = 4
+    };
+
+NS_END  // internal
+
+// 1.4.2
+// expr_quaternion_apply
+/**
+ * @brief exp, log, sqrt or a real power of a quaternion, in the widest
+ *        floating-point type of its parts and the exponent's.
+ *
+ * @param[in] _fn  the function.
+ * @param[in] _q   the quaternion, or any number, taken as one.
+ * @param[in] _p   the real exponent of the power, and ignored otherwise.
+ * @return the function in the widest of the operands' floating-point types,
+ *         a long double where every one is exact or of a boxed kind that is
+ *         not, by quaternion.h's pure body; dense, never made complex or real
+ *         (S266); with every operand's flags. D_MATH_VALUE_ERROR_MEMORY
+ *         where storage is not had.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_quaternion_apply(
+    internal::expr_quaternion_fn _fn,
+    const value&                 _q,
+    const value&                 _p
+);
+
+// 1.4.3
+// expr_quaternion_root
+/**
+ * @brief The principal square root of an exact quaternion, exactly, where it
+ *        is a quaternion of rationals: (s, v / 2s), s^2 = (|q| + w) / 2.
+ *
+ * @param[in]  _value  the quaternion.
+ * @param[out] _out    the root, where there is one, with the quaternion's
+ *                     flags.
+ * @return whether the root is exact: the quaternion's parts exact, |q|
+ *         rational, and (|q| + w) / 2 the square of a rational, as every
+ *         rational root's real part makes it; false for any other value.
+ */
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_quaternion_root(
+    const value& _value,
+    value&       _out
+);
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cmath>    // std::isnan
+#include <cstddef>  // std::size_t
+#include <new>      // std::nothrow
+#include <string>   // std::string
+#include <vector>   // std::vector
+// djinterp
+#include "../../c/number/value.h"  // dj_math_boxed_kind, holders
+#include "./expr_common.hpp"       // expr_result
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 2.  THE KIND
+//==============================================================================
+
+// 2.1    Its storage
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.1.1
     // expr_quaternion_storage
     //   enum: how a quaternion holds its parts: as values, all four exact,
     // or of one boxed kind that is not; or dense, as the C core's array of
@@ -212,7 +452,7 @@ NS_INTERNAL
         long_doubles = 4    // a math::quaternion<long double>
     };
 
-    // 1.1.3
+    // 2.1.2
     // expr_quaternion_box
     //   struct: a quaternion's storage: its holders, how it holds its parts,
     // and the parts, in the members its storage names, the others 0. A box
@@ -244,7 +484,7 @@ NS_INTERNAL
         {}
     };
 
-    // 1.1.4
+    // 2.1.3
     // Reading a value
     //   functions: whether a C value is a quaternion, by its kind's rank, as
     // value.h's kinds know their values; a quaternion's box; and a number's
@@ -402,18 +642,18 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    Making a quaternion
+// 2.2    Making a quaternion
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.2.1
+    // 2.2.1
     // expr_quaternion_kind
-    //   function: the kind's table, section 1.4's; declared here, for the
+    //   function: the kind's table, section 2.4's; declared here, for the
     // values made before it.
     inline const dj_math_boxed_kind*
     expr_quaternion_kind();
 
-    // 1.2.2
+    // 2.2.2
     // expr_quaternion_adopt, expr_quaternion_dense
     //   functions: a value of the kind holding _box, with _flags, the box's
     // one holder becoming the value's; and a value of the kind of the dense
@@ -543,7 +783,7 @@ NS_INTERNAL
                                      _flags);
     }
 
-    // 1.2.3
+    // 2.2.3
     // expr_quaternion_made
     //   function: the quaternion of the parts _w, _x, _y and _z, four real
     // numbers, with _flags and theirs, as S266 and S275 make it: a part's
@@ -634,14 +874,14 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.3    Its entries
+// 2.3    Its entries
 //------------------------------------------------------------------------------
 // value.h's dj_math_boxed_kind entries, each given values as that header says:
 // one operand a quaternion, the other a number of a rank no higher, neither
 // an error, a boolean or none.
 NS_INTERNAL
 
-    // 1.3.1
+    // 2.3.1
     // expr_quaternion_retain, expr_quaternion_release
     //   functions: one holder more of _box, and one fewer, by value.h's count
     // (S134); the last release gives the box back.
@@ -672,7 +912,7 @@ NS_INTERNAL
         return;
     }
 
-    // 1.3.2
+    // 2.3.2
     // expr_quaternion_unary
     //   function: -_x, each part negated, and |_x|, the norm, as the banner
     // says.
@@ -764,7 +1004,7 @@ NS_INTERNAL
                                     flags).detach();
     }
 
-    // 1.3.3
+    // 2.3.3
     // expr_quaternion_binary
     //   function: _a _op _b, one of them a quaternion and the other a number,
     // as the banner says: exactly where all parts are exact; in the widest
@@ -1377,7 +1617,7 @@ NS_INTERNAL
         return expr_quaternion_value_binary(_op, a, b, flags).detach();
     }
 
-    // 1.3.4
+    // 2.3.4
     // expr_quaternion_cmp
     //   function: how _a stands to _b, one of them a quaternion: equal where
     // each part of one is equal to the other's, a missing part being 0, by
@@ -1414,7 +1654,7 @@ NS_INTERNAL
         return D_MATH_VALUE_UNORDERED;
     }
 
-    // 1.3.5
+    // 2.3.5
     // expr_quaternion_convert
     //   function: a quaternion as an inline number of the kind _to: a float,
     // a double or a long double, its w part's nearest, where its im, jm and
@@ -1482,7 +1722,7 @@ NS_INTERNAL
         return true;
     }
 
-    // 1.3.6
+    // 2.3.6
     // expr_quaternion_text
     //   function: a quaternion as the value layer's text, as the banner says.
     // Into _buffer, at most _size characters, the closing NUL among them;
@@ -1550,7 +1790,7 @@ NS_INTERNAL
         return text.size();
     }
 
-    // 1.3.7
+    // 2.3.7
     // expr_quaternion_exact
     //   function: whether a quaternion is exact: where it holds its parts as
     // values, each exact (S325).
@@ -1620,11 +1860,11 @@ struct number_traits<internal::expr_quaternion_operand<Type> >
     }
 };
 
-// 1.4    Its table
+// 2.4    Its table
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.4.1
+    // 2.4.1
     // expr_quaternion_kind
     //   function: the kind's table: its name, "quaternion", its rank, a
     // number but not exact in every value, and its entries, its exact entry
@@ -1654,16 +1894,15 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  QUATERNION VALUES
+// 3.  QUATERNION VALUES, DEFINED
 //==============================================================================
 
-// 2.1    Making and reading
+// 3.1    Making and reading
 //------------------------------------------------------------------------------
-// 2.1.1
+// 3.1.1
 // expr_is_quaternion
-//   function: whether a value is a quaternion: a value of the kind, by its
-// rank.
-D_NODISCARD inline bool
+//   function: 1.1.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN bool
 expr_is_quaternion(
     const value& _value
 )
@@ -1752,26 +1991,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.1.2
+// 3.1.2
 // expr_quaternion
-/**
- * @brief The quaternion of four real parts, the language's quat(w, x, y, z),
- *        w + x im + y jm + z km, which makes the numbers a sum cannot, a
- *        part of -0 or an infinity (S275).
- *
- * @param[in] _w  the real part, a real number.
- * @param[in] _x  the im part, a real number.
- * @param[in] _y  the jm part, a real number.
- * @param[in] _z  the km part, a real number.
- * @return an argument's error, the first; a domain error where a part is no
- *         real number, a boolean, none, a matrix, a complex number or a
- *         quaternion; where all four are exact and _y and _z are 0, the
- *         complex number of _w and _x, or the real _w where _x is 0 too;
- *         otherwise the quaternion, its parts exact where all four are, and
- *         else each its nearest in the widest of their floating-point types
- *         (S266), carrying every part's flags.
- */
-D_NODISCARD inline value
+//   function: 1.1.3's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion(
     const value& _w,
     const value& _x,
@@ -1791,15 +2014,9 @@ expr_quaternion(
     return internal::expr_quaternion_made(_w, _x, _y, _z, 0u);
 }
 
-// 2.1.3
+// 3.1.3
 // expr_quaternion_of, expr_quaternion_to
-/**
- * @brief The value of a math::quaternion<T>: a quaternion of the kind, its
- *        parts dense in T, as given, never made complex or real.
- *
- * @param[in] _q  the quaternion, of float, double or long double parts.
- * @return the value; D_MATH_VALUE_ERROR_MEMORY where storage is not had.
- */
+//   functions: 1.1.4's, defined.
 template<typename Type>
 D_NODISCARD value
 expr_quaternion_of(
@@ -1809,16 +2026,6 @@ expr_quaternion_of(
     return internal::expr_quaternion_dense(_q, 0u);
 }
 
-/**
- * @brief A number's nearest math::quaternion<T>.
- *
- * @param[in]  _value  the value.
- * @param[out] _out    the nearest quaternion of T's parts: a quaternion's
- *                     parts each its nearest T; a complex number's two,
- *                     the others +0; and a real number with the others +0;
- *                     as it was where the value is no number.
- * @return whether the value is a number.
- */
 template<typename Type>
 bool
 expr_quaternion_to(
@@ -1845,22 +2052,12 @@ expr_quaternion_to(
     return true;
 }
 
-// 2.2    The parts
+// 3.2    The parts
 //------------------------------------------------------------------------------
-// The language's real and conj of a number (arithmetic.hpp), and parts
-// (rotation.hpp): an error passes, and what is no number, a boolean, none or
-// a matrix, is a domain error; every result carries the argument's flags.
-// 2.2.1
+// 3.2.1
 // expr_quaternion_real
-/**
- * @brief A number's real part, w.
- *
- * @param[in] _value  the number.
- * @return a quaternion's w, as it holds it; any other number's real part,
- *         complex_kind.hpp's expr_real; an error, or a domain error, as section
- *         2.2 says.
- */
-D_NODISCARD inline value
+//   function: 1.2.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_real(
     const value& _value
 )
@@ -1884,18 +2081,10 @@ expr_quaternion_real(
         _value.flags());
 }
 
-// 2.2.2
+// 3.2.2
 // expr_quaternion_conj
-/**
- * @brief A number's conjugate.
- *
- * @param[in] _value  the number.
- * @return a quaternion's conjugate, w - x im - y jm - z km, a dense one's by
- *         quaternion.h's, each sign flipped whatever it holds; any other
- *         number's, complex_kind.hpp's expr_conj; an error, or a domain error,
- *         as section 2.2 says.
- */
-D_NODISCARD inline value
+//   function: 1.2.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_conj(
     const value& _value
 )
@@ -1945,21 +2134,12 @@ expr_quaternion_conj(
                                           _value.flags());
 }
 
-// 2.3    The inverse and the sign
+// 3.3    The inverse and the sign
 //------------------------------------------------------------------------------
-// 2.3.1
+// 3.3.1
 // expr_quaternion_inverse
-/**
- * @brief A number's inverse, 1 / q, the language's inv of a quaternion
- *        (S275).
- *
- * @param[in] _value  the number.
- * @return a quaternion's inverse, q* / |q|^2: exactly of exact parts, and of
- *         dense ones quaternion.h's, each part rounded once (S359); any other
- *         number's 1 / x, value.h's, an exact 0's a pole; an error, or a
- *         domain error, as section 2.2 says.
- */
-D_NODISCARD inline value
+//   function: 1.3.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_inverse(
     const value& _value
 )
@@ -2029,20 +2209,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.3.2
+// 3.3.2
 // expr_quaternion_sign
-/**
- * @brief A quaternion's sign, q / |q|, the language's sign of a quaternion
- *        (S275), as sign(z) is z / |z| of a complex z (S338).
- *
- * @param[in] _value  the quaternion.
- * @return q / |q|: exactly where |q| is, |q| being rational; and otherwise
- *         in the parts' floating-point type, a long double for exact ones,
- *         by quaternion.h's scaled normalization, dense; a 0 quaternion itself;
- *         an error passes; a domain error for any value but a quaternion,
- *         whose sign is arithmetic.hpp's.
- */
-D_NODISCARD inline value
+//   function: 1.3.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_sign(
     const value& _value
 )
@@ -2082,24 +2252,9 @@ expr_quaternion_sign(
     return internal::expr_quaternion_normalized_as<long double>(_value);
 }
 
-// 2.4    Functions
+// 3.4    Functions
 //------------------------------------------------------------------------------
-// A function's principal value of a quaternion, in its parts' floating-point
-// type, as the language's exp, log, sqrt and ^ of a real exponent take it
-// (arithmetic.hpp, S275): the complex function in q's plane, quaternion.h's
-// pure body through math::quaternion<T>, the same bits as the face's.
 NS_INTERNAL
-
-    // 2.4.1
-    // expr_quaternion_fn
-    //   enum: the functions of a quaternion this section computes.
-    enum class expr_quaternion_fn
-    {
-        exp  = 1,
-        log  = 2,
-        sqrt = 3,
-        pow  = 4
-    };
 
     // expr_quaternion_apply_as
     //   function: _fn of _q in Type, a real power by _p, each its nearest
@@ -2141,22 +2296,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.4.2
+// 3.4.1
 // expr_quaternion_apply
-/**
- * @brief exp, log, sqrt or a real power of a quaternion, in the widest
- *        floating-point type of its parts and the exponent's.
- *
- * @param[in] _fn  the function.
- * @param[in] _q   the quaternion, or any number, taken as one.
- * @param[in] _p   the real exponent of the power, and ignored otherwise.
- * @return the function in the widest of the operands' floating-point types,
- *         a long double where every one is exact or of a boxed kind that is
- *         not, by quaternion.h's pure body; dense, never made complex or real
- *         (S266); with every operand's flags. D_MATH_VALUE_ERROR_MEMORY
- *         where storage is not had.
- */
-D_NODISCARD inline value
+//   function: 1.4.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_quaternion_apply(
     internal::expr_quaternion_fn _fn,
     const value&                 _q,
@@ -2194,20 +2337,10 @@ expr_quaternion_apply(
                                                            flags);
 }
 
-// 2.4.3
+// 3.4.2
 // expr_quaternion_root
-/**
- * @brief The principal square root of an exact quaternion, exactly, where it
- *        is a quaternion of rationals: (s, v / 2s), s^2 = (|q| + w) / 2.
- *
- * @param[in]  _value  the quaternion.
- * @param[out] _out    the root, where there is one, with the quaternion's
- *                     flags.
- * @return whether the root is exact: the quaternion's parts exact, |q|
- *         rational, and (|q| + w) / 2 the square of a rational, as every
- *         rational root's real part makes it; false for any other value.
- */
-D_NODISCARD inline bool
+//   function: 1.4.3's, defined.
+D_NODISCARD D_MATH_EXPR_FN bool
 expr_quaternion_root(
     const value& _value,
     value&       _out
@@ -2254,6 +2387,8 @@ expr_quaternion_root(
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

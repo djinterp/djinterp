@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -90,12 +90,11 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                         // framework root
+#include "../../meta/trait_detect.hpp"                // D_TYPE_TRAIT_DETECTED,
+                                                      // _HAS_STATIC_MEMBER
 #include "../../meta/type_traits.hpp"                 // is_detected
 #include "../traits/container_traits.hpp"             // is_c_array
 #include "../traits/node_container_traits.hpp"        // has_head_method
-#include "../iterator/iterator_traits.hpp"            // D_TYPE_TRAIT_DETECTED,
-                                                      // through
-                                                      // trait_detect.hpp
 #include "../iterator/constexpr_iterator_traits.hpp"  // has_constexpr_iteration
 
 
@@ -186,23 +185,23 @@ enum class DCapacityModel
 // has_capacity_method
 //   trait: detects a const member `capacity()`.
 D_TYPE_TRAIT_DETECTED(has_capacity_method,
-    decltype(std::declval<const Type&>().capacity()))
+                      decltype(std::declval<const Type&>().capacity()))
 
 // has_reserve_method
 //   trait: detects a member `reserve(size_t)`.
-D_TYPE_TRAIT_DETECTED(has_reserve_method,
-    decltype(std::declval<Type&>().reserve(
-        std::declval<std::size_t>())))
+D_TYPE_TRAIT_DETECTED(
+    has_reserve_method,
+    decltype(std::declval<Type&>().reserve(std::declval<std::size_t>())))
 
 // has_shrink_to_fit_method
 //   trait: detects a member `shrink_to_fit()`.
 D_TYPE_TRAIT_DETECTED(has_shrink_to_fit_method,
-    decltype(std::declval<Type&>().shrink_to_fit()))
+                      decltype(std::declval<Type&>().shrink_to_fit()))
 
 // has_max_size_method
 //   trait: detects a const member `max_size()`.
 D_TYPE_TRAIT_DETECTED(has_max_size_method,
-    decltype(std::declval<const Type&>().max_size()))
+                      decltype(std::declval<const Type&>().max_size()))
 
 NS_INTERNAL
 
@@ -268,7 +267,7 @@ NS_INTERNAL
     struct has_static_extent_of<Type, true>
         : std::integral_constant<bool,
               ( has_extent_check<Type>::value     ||
-                ( has_tuple_size_check<Type>::value  &&
+                ( has_tuple_size_check<Type>::value &&
                   has_data_method<Type>::value )  ||
                 is_c_array<Type>::value )>
     {};
@@ -322,9 +321,9 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_data_method<cleaned>::value             &&
-          ( has_reserve_method<cleaned>::value        ||
-            ( has_capacity_method<cleaned>::value   &&
+        ( has_data_method<cleaned>::value &&
+          ( has_reserve_method<cleaned>::value ||
+            ( has_capacity_method<cleaned>::value &&
               !has_static_extent<cleaned>::value ) ) );
 };
 
@@ -338,20 +337,8 @@ NS_INTERNAL
 
     // has_inline_capacity_check
     //   helper: detects a static `inline_capacity` member.
-    template<typename Type,
-             typename = void>
-    struct has_inline_capacity_check : std::false_type
-    {};
-
-    // has_inline_capacity_check<Type, void_t<
-    // decltype(Type::inline_capacity) >>
-    //   trait: the `void_t< decltype(Type::inline_capacity) >` case; it
-    // reports true.
-    template<typename Type>
-    struct has_inline_capacity_check<Type, void_t<
-        decltype(Type::inline_capacity)
-    >> : std::true_type
-    {};
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_inline_capacity_check,
+                                   inline_capacity)
 
 NS_END  // internal
 
@@ -440,8 +427,8 @@ NS_INTERNAL
     template<typename Type>
     struct is_contiguous_array_of<Type, true>
         : std::integral_constant<bool,
-              ( is_c_array<Type>::value         ||
-                ( has_data_method<Type>::value  &&
+              ( is_c_array<Type>::value ||
+                ( has_data_method<Type>::value &&
                   is_random_access_iterable<Type>::value ) )>
     {};
 
@@ -469,16 +456,16 @@ struct is_contiguous_array
 
 // has_is_full_method
 D_TYPE_TRAIT_DETECTED(has_is_full_method,
-    decltype(std::declval<const Type&>().is_full()))
+                      decltype(std::declval<const Type&>().is_full()))
 
 // has_push_front_method
 D_TYPE_TRAIT_DETECTED(has_push_front_method,
-    decltype(std::declval<Type&>().push_front(
-        std::declval<typename Type::value_type>())))
+                      decltype(std::declval<Type&>().push_front(
+                                   std::declval<typename Type::value_type>())))
 
 // has_pop_front_method
 D_TYPE_TRAIT_DETECTED(has_pop_front_method,
-    decltype(std::declval<Type&>().pop_front()))
+                      decltype(std::declval<Type&>().pop_front()))
 
 // is_circular_buffer
 //   trait: true if the container is a circular buffer (has head + tail +
@@ -510,19 +497,10 @@ public:
 
 NS_INTERNAL
 
-    template<typename Type,
-             typename = void>
-    struct has_chunk_size_field_check : std::false_type
-    {};
-
-    // has_chunk_size_field_check<Type, void_t< decltype(Type::chunk_size) >>
-    //   trait: the `void_t< decltype(Type::chunk_size) >` case; it reports
-    // true.
-    template<typename Type>
-    struct has_chunk_size_field_check<Type, void_t<
-        decltype(Type::chunk_size)
-    >> : std::true_type
-    {};
+    // has_chunk_size_field_check
+    //   helper: detects a static `chunk_size` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_chunk_size_field_check,
+                                   chunk_size)
 
 NS_END  // internal
 
@@ -539,16 +517,16 @@ struct has_chunk_size_field
 
 // has_chunk_size_method
 D_TYPE_TRAIT_DETECTED(has_chunk_size_method,
-    decltype(std::declval<const Type&>().chunk_size()))
+                      decltype(std::declval<const Type&>().chunk_size()))
 
 // has_chunk_count_method
 D_TYPE_TRAIT_DETECTED(has_chunk_count_method,
-    decltype(std::declval<const Type&>().chunk_count()))
+                      decltype(std::declval<const Type&>().chunk_count()))
 
 // has_chunk_at_method
-D_TYPE_TRAIT_DETECTED(has_chunk_at_method,
-    decltype(std::declval<const Type&>().chunk_at(
-        std::declval<std::size_t>())))
+D_TYPE_TRAIT_DETECTED(
+    has_chunk_at_method,
+    decltype(std::declval<const Type&>().chunk_at(std::declval<std::size_t>())))
 
 template<typename Type>
 struct is_chunked_array
@@ -558,8 +536,8 @@ private:
 
 public:
     static constexpr bool value =
-        ( ( has_chunk_size_field<cleaned>::value     ||
-            has_chunk_size_method<cleaned>::value )  &&
+        ( ( has_chunk_size_field<cleaned>::value ||
+            has_chunk_size_method<cleaned>::value ) &&
           has_chunk_count_method<cleaned>::value );
 };
 
@@ -721,19 +699,19 @@ public:
 //==============================================================================
 
 // has_shift_left_method
-D_TYPE_TRAIT_DETECTED(has_shift_left_method,
-    decltype(std::declval<Type&>().shift_left(
-        std::declval<std::size_t>())))
+D_TYPE_TRAIT_DETECTED(
+    has_shift_left_method,
+    decltype(std::declval<Type&>().shift_left(std::declval<std::size_t>())))
 
 // has_shift_right_method
-D_TYPE_TRAIT_DETECTED(has_shift_right_method,
-    decltype(std::declval<Type&>().shift_right(
-        std::declval<std::size_t>())))
+D_TYPE_TRAIT_DETECTED(
+    has_shift_right_method,
+    decltype(std::declval<Type&>().shift_right(std::declval<std::size_t>())))
 
 // has_rotate_method
-D_TYPE_TRAIT_DETECTED(has_rotate_method,
-    decltype(std::declval<Type&>().rotate(
-        std::declval<std::size_t>())))
+D_TYPE_TRAIT_DETECTED(
+    has_rotate_method,
+    decltype(std::declval<Type&>().rotate(std::declval<std::size_t>())))
 
 // forward declarations
 template<typename Type>
@@ -752,7 +730,7 @@ private:
 public:
     static constexpr bool value =
         ( is_contiguous_array<cleaned>::value  &&
-          ( has_size_accessor<cleaned>::value  ||
+          ( has_size_accessor<cleaned>::value ||
             is_c_array<cleaned>::value )       &&
           !is_immutable_array<cleaned>::value );
 };
@@ -770,20 +748,10 @@ public:
 
 NS_INTERNAL
 
-    template<typename Type,
-             typename = void>
-    struct has_growth_factor_field_check : std::false_type
-    {};
-
-    // has_growth_factor_field_check<Type, void_t<
-    // decltype(Type::growth_factor) >>
-    //   trait: the `void_t< decltype(Type::growth_factor) >` case; it reports
-    // true.
-    template<typename Type>
-    struct has_growth_factor_field_check<Type, void_t<
-        decltype(Type::growth_factor)
-    >> : std::true_type
-    {};
+    // has_growth_factor_field_check
+    //   helper: detects a static `growth_factor` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_growth_factor_field_check,
+                                   growth_factor)
 
 NS_END  // internal
 
@@ -800,12 +768,12 @@ struct has_growth_factor_field
 
 // has_growth_factor_method
 D_TYPE_TRAIT_DETECTED(has_growth_factor_method,
-    decltype(std::declval<const Type&>().growth_factor()))
+                      decltype(std::declval<const Type&>().growth_factor()))
 
 // has_resize_method
-D_TYPE_TRAIT_DETECTED(has_resize_method,
-    decltype(std::declval<Type&>().resize(
-        std::declval<std::size_t>())))
+D_TYPE_TRAIT_DETECTED(
+    has_resize_method,
+    decltype(std::declval<Type&>().resize(std::declval<std::size_t>())))
 
 
 //==============================================================================
@@ -829,18 +797,10 @@ enum class DArrayLifetime
 
 NS_INTERNAL
 
-    template<typename Type,
-             typename = void>
-    struct has_lifetime_marker : std::false_type
-    {};
-
-    // has_lifetime_marker<Type, void_t< decltype(Type::lifetime) >>
-    //   trait: the `void_t< decltype(Type::lifetime) >` case; it reports true.
-    template<typename Type>
-    struct has_lifetime_marker<Type, void_t<
-        decltype(Type::lifetime)
-    >> : std::true_type
-    {};
+    // has_lifetime_marker
+    //   helper: detects a static `lifetime` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_lifetime_marker,
+                                   lifetime)
 
     // marker_eq
     template<typename       Type,
@@ -871,7 +831,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_fill_check<Type, void_t<
         decltype(std::declval<Type&>().fill(
-            std::declval<typename Type::value_type>()))
+                     std::declval<typename Type::value_type>()))
     >> : std::true_type
     {};
 
@@ -886,8 +846,7 @@ NS_INTERNAL
     // std::declval<Type&>())) >` case; it reports true.
     template<typename Type>
     struct has_swap_check<Type, void_t<
-        decltype(std::declval<Type&>().swap(
-            std::declval<Type&>()))
+        decltype(std::declval<Type&>().swap(std::declval<Type&>()))
     >> : std::true_type
     {};
 
@@ -940,7 +899,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_push_back_check<Type, void_t<
         decltype(std::declval<Type&>().push_back(
-            std::declval<typename Type::value_type>()))
+                     std::declval<typename Type::value_type>()))
     >> : std::true_type
     {};
 
@@ -1012,7 +971,7 @@ private:
     using cleaned = clean_t<Type>;
 
     static constexpr bool duck_value =
-        ( ( is_contiguous_array<cleaned>::value  ||
+        ( ( is_contiguous_array<cleaned>::value ||
             is_c_array<cleaned>::value )     &&
           !is_mutable_array<cleaned>::value  &&
           !is_constexpr_array<cleaned>::value );
@@ -1086,7 +1045,7 @@ struct array_lifetime_of
 
 
 //==============================================================================
-// 10.  ITERABILITY CLASSIFICATION
+// 10. ITERABILITY CLASSIFICATION
 //==============================================================================
 // Two-position axis: an array may be iterable (has begin/end)
 // or non-iterable (raw storage with data()/size() but no
@@ -1192,7 +1151,7 @@ public:
 
 
 //==============================================================================
-// 11.  STRATEGY CLASSIFICATION
+// 11. STRATEGY CLASSIFICATION
 //==============================================================================
 
 enum class DArrayOperationsStrategy
@@ -1242,7 +1201,7 @@ struct array_strategy
 
 
 //==============================================================================
-// 12.  COMBINED CLASSIFICATION
+// 12. COMBINED CLASSIFICATION
 //==============================================================================
 
 template<typename Type>

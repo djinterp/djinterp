@@ -5,8 +5,9 @@
 * itself. The engine knows no words and no language. A language gives it a
 * profile - the order of a clause's parts, where adjectives and adpositions go,
 * its digit separators - its feature layout, its forms and the rules that make
-* them (a noun's plural, the lemma an unknown form would have), its orthography,
-* its messages, and its core lexicon and grammar, as text. All of that is data:
+* them (a noun's plural, the lemma an unknown form would have, a form's other
+* spelling: French's "je paye" for "je paie", DS173 A), its orthography, its
+* messages, and its core lexicon and grammar, as text. All of that is data:
 * a language is made from res/desc/<tag>/ by desc_gen. What tables
 * cannot hold, the language names as functions - its hooks: English's number
 * words and its indefinite article. A hook is given the language it is called
@@ -37,7 +38,7 @@
 * path:      /inc/djinterp/c/desc/desc_language.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -148,6 +149,23 @@ struct dj_desc_form_spec
 
 // 1.4    Orthography
 //------------------------------------------------------------------------------
+// dj_desc_inversion
+//   struct: a question that puts its subject's pronoun after its verb and a
+// hyphen, which reading takes back and writing puts there (DS193 A): "la pile
+// n'est-elle pas vide ?" is "la pile n'est pas vide", asked. A grammar asks so
+// by one line, an inverted question mark and a clause said .inverted.
+struct dj_desc_inversion
+{
+    const char* const* before;  // the words that stay before the verb, as an
+                                // object's pronouns do: "ne", "n'", "y", NULL
+    const char* const* turned;  // by threes, NULL-ended: what a verb's word is
+                                // written before a pronoun put so, the word and
+                                // the pronoun: "puis", "peux", "je"; or NULL
+    dj_desc_features   never;   // the form of a verb no pronoun is put after,
+                                // French's "j'empile", so that one is asked
+                                // another way; 0 for none
+};
+
 // dj_desc_orthography
 //   struct: how the language's words meet on the page, which reading undoes
 // and writing does. Each list is NULL-ended; the pair lists are a form and
@@ -176,6 +194,13 @@ struct dj_desc_orthography
     // English's "initialise", "initialize", as Oxford's spelling has it; NULL
     // where it writes every word one way
     const char* const* ize;
+    // what a hyphen is between a word that ends in a vowel and one of the
+    // words after it here (DS189 A): "-t-", "il", "elle", "on", NULL, French's
+    // "empile-t-il"; NULL where a hyphen is a hyphen
+    const char* const* links;
+    // how a question puts its subject's pronoun after its verb (DS193 A);
+    // NULL where none does
+    const struct dj_desc_inversion* inversion;
 };
 
 // 1.5    Messages
@@ -364,9 +389,21 @@ struct dj_desc_orthography
 // is numbered last, so that the constants before it keep their values.
 #define D_DESC_MESSAGE_FRAME_TWO       40u
 
+// D_DESC_MESSAGE_FRAME_COMP
+//   constant: an adjective after the object, as a part (DS207 A): "an
+// adjective" ("'push' does not take an adjective."). The fifth of the parts
+// FRAME_OBJ begins, numbered last for FRAME_TWO's reason.
+#define D_DESC_MESSAGE_FRAME_COMP      41u
+
+// D_DESC_MESSAGE_FRAME_ING
+//   constant: another verb's -ing form, as a part (DS206 A): "a verb in
+// -ing" ("'push' does not take a verb in -ing."). The sixth of the parts
+// FRAME_OBJ begins, after FRAME_COMP.
+#define D_DESC_MESSAGE_FRAME_ING       42u
+
 // D_DESC_MESSAGES
 //   constant: how many messages a language gives.
-#define D_DESC_MESSAGES                41u
+#define D_DESC_MESSAGES                43u
 
 // D_DESC_ADDRESSES
 //   constant: how many ways a command addresses (desc_style.h's
@@ -452,6 +489,23 @@ struct dj_desc_orthography
 //   constant: form number's rules, on the word.
 #define D_DESC_STEP_AS         7u
 
+// D_DESC_RULES_TO_FORM
+//   constant: a rule set's way (dj_desc_rule_set's reverse): from a lemma to
+// its form.
+#define D_DESC_RULES_TO_FORM   0u
+
+// D_DESC_RULES_TO_LEMMA
+//   constant: from a form back to the lemma it would come from ("keepers":
+// keeper).
+#define D_DESC_RULES_TO_LEMMA  1u
+
+// D_DESC_RULES_TO_OTHER
+//   constant: from a lemma to its form's other spelling, where the language
+// spells the form two ways (DS173 A): French's y in "je paye", where its own
+// is "je paie". A form whose other set has no rule that holds, or none, is
+// made by its own, and as=FORM finds the other's set first.
+#define D_DESC_RULES_TO_OTHER  2u
+
 // dj_desc_letter_class
 //   struct: a class of letters, which a pattern names by its number.
 struct dj_desc_letter_class
@@ -508,7 +562,8 @@ struct dj_desc_rule_set
 {
     uint16_t category;  // D_DESC_CATEGORY_*
     uint8_t  form;      // the form
-    uint8_t  reverse;   // 0 to the form, 1 back to the lemma
+    uint8_t  reverse;   // D_DESC_RULES_TO_*: 0 to the form, 1 back to the
+                        // lemma, 2 to the form's other spelling
     uint16_t first;     // its first rule
     uint16_t count;     // how many
 };
@@ -681,6 +736,36 @@ d_desc_inflect(
 );
 
 /**
+ * @brief Writes an entry's form, that it does not list, in its language's
+ *        other spelling, where the language spells the form two ways (DS173
+ *        A): by its rules' other sets, d_desc_rules_form_other.
+ *
+ * @note The other spelling is the rules': a language with an inflect hook
+ *       has it only where the hook writes the form as the rules do (a C++
+ *       DLanguage's does, by default). A style asking for the other
+ *       spelling (D_DESC_SPELLING_OTHER) writes it; a session reads it
+ *       whatever its style.
+ *
+ * @param[in]  _language  the language; `NULL` gives 0.
+ * @param[in]  _entry     the entry.
+ * @param[in]  _form      the form: D_DESC_WORD_FORM_*, or a form the language
+ *                        names.
+ * @param[out] _out       where to write; always terminated when _capacity is
+ *                        not 0.
+ * @param[in]  _capacity  _out's size, in bytes.
+ * @return the length the whole form has, or 0 where the language spells the
+ *         form one way, or has no such form.
+ */
+size_t
+d_desc_inflect_other(
+    const struct dj_desc_language* _language,
+    const struct dj_desc_entry*    _entry,
+    unsigned                       _form,
+    char*                          _out,
+    size_t                         _capacity
+);
+
+/**
  * @brief Writes the lemma an unknown word would have if it were this form of a
  *        word of this category: by the language's lemma hook where it has one,
  *        by its rules where it has none.
@@ -727,6 +812,34 @@ d_desc_lemma(
  */
 size_t
 d_desc_rules_form(
+    const struct dj_desc_morphology* _rules,
+    const struct dj_desc_entry*      _entry,
+    unsigned                         _form,
+    char*                            _out,
+    size_t                           _capacity
+);
+
+/**
+ * @brief Writes an entry's form in its morphology's other spelling (DS173
+ *        A), as d_desc_inflect_other does for a language without hooks: its
+ *        rules with each form's other set first (D_DESC_RULES_TO_OTHER),
+ *        where one holds, and as=FORM finding it too; "paye", "payeras",
+ *        where the own rules make "paie", "paieras".
+ *
+ * @note Form 0 is the lemma, spelled one way. A head inflects as in
+ *       d_desc_rules_form.
+ *
+ * @param[in]  _rules     the morphology; `NULL` gives 0.
+ * @param[in]  _entry     the entry; one without a lemma gives 0.
+ * @param[in]  _form      the form.
+ * @param[out] _out       where to write; always terminated when _capacity is
+ *                        not 0.
+ * @param[in]  _capacity  _out's size, in bytes.
+ * @return the length the whole form has, or 0 where it is d_desc_rules_form's
+ *         spelling, or there is no such form.
+ */
+size_t
+d_desc_rules_form_other(
     const struct dj_desc_morphology* _rules,
     const struct dj_desc_entry*      _entry,
     unsigned                         _form,

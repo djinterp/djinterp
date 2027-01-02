@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 // std
@@ -472,37 +472,37 @@ d_tests_net_url_authority(
     bool              result = true;
 
     result = D_TESTS_NET_ASSERT(
-                 (d_tests_url_authority_ok("example.com:8080",
-                                           "example.com",
-                                           8080u,
-                                           D_NET_URL_HOST_NAME))    &&
-                 (d_tests_url_authority_ok("[::1]:443",
-                                           "::1",
-                                           443u,
-                                           D_NET_URL_HOST_IPV6))    &&
-                 (d_tests_url_authority_ok("",
-                                           "",
-                                           0u,
-                                           D_NET_URL_HOST_NAME))    &&
-                 (d_net_url_parse_authority(d_tests_url_cstr("user@h"),
-                                            &user,
-                                            NULL) == D_NET_URL_OK)  &&
-                 (user.has_userinfo)                                &&
-                 (d_tests_url_text_is(user.userinfo,
-                                      "user")),
+                 ( (d_tests_url_authority_ok("example.com:8080",
+                                             "example.com",
+                                             8080u,
+                                             D_NET_URL_HOST_NAME))    &&
+                   (d_tests_url_authority_ok("[::1]:443",
+                                             "::1",
+                                             443u,
+                                             D_NET_URL_HOST_IPV6))    &&
+                   (d_tests_url_authority_ok("",
+                                             "",
+                                             0u,
+                                             D_NET_URL_HOST_NAME))    &&
+                   (d_net_url_parse_authority(d_tests_url_cstr("user@h"),
+                                              &user,
+                                              NULL) == D_NET_URL_OK)  &&
+                   (user.has_userinfo)                                &&
+                   (d_tests_url_text_is(user.userinfo,
+                                        "user")) ),
                  "d_net_url_parse_authority",
                  "names, IPv6, userinfo, and the empty authority",
                  _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 (d_tests_url_authority_refused("h/x",
-                                                D_NET_URL_ERROR_HOST,
-                                                1u))  &&
-                 (d_tests_url_authority_refused("h:99999",
-                                                D_NET_URL_ERROR_PORT,
-                                                2u))  &&
-                 (d_tests_url_authority_refused("[::1",
-                                                D_NET_URL_ERROR_IP_LITERAL,
-                                                0u)),
+                 ( (d_tests_url_authority_refused("h/x",
+                                                  D_NET_URL_ERROR_HOST,
+                                                  1u))  &&
+                   (d_tests_url_authority_refused("h:99999",
+                                                  D_NET_URL_ERROR_PORT,
+                                                  2u))  &&
+                   (d_tests_url_authority_refused("[::1",
+                                                  D_NET_URL_ERROR_IP_LITERAL,
+                                                  0u)) ),
                  "d_net_url_parse_authority",
                  "refusals name their error and offset",
                  _suite) && result;
@@ -568,15 +568,15 @@ d_tests_net_url_refusals(
                                 message,
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 (d_net_url_parse(d_tests_url_cstr("x"),
-                                  NULL,
-                                  NULL) == D_NET_URL_ERROR_INVALID_ARGUMENT) &&
-                 (d_net_url_parse(NO_TEXT,
-                                  &url,
-                                  NULL) == D_NET_URL_ERROR_INVALID_ARGUMENT),
-                 TEST,
-                 "NULL arguments are refused",
-                 _suite) && result;
+        ( (d_net_url_parse(d_tests_url_cstr("x"),
+                           NULL,
+                           NULL) == D_NET_URL_ERROR_INVALID_ARGUMENT) &&
+          (d_net_url_parse(NO_TEXT,
+                           &url,
+                           NULL) == D_NET_URL_ERROR_INVALID_ARGUMENT) ),
+        TEST,
+        "NULL arguments are refused",
+        _suite) && result;
 
     return result;
 }
@@ -665,12 +665,12 @@ d_tests_net_url_hosts(
                            "no malformed IPv6 literal parses",
                            _suite) && result;
     result = D_TESTS_NET_ASSERT(
-                 (d_tests_url_count_valid(ipv4,
-                                          3u,
-                                          D_NET_URL_HOST_IPV4) == 3u) &&
-                 (d_tests_url_count_valid(names,
-                                          5u,
-                                          D_NET_URL_HOST_NAME) == 5u),
+                 ( (d_tests_url_count_valid(ipv4,
+                                            3u,
+                                            D_NET_URL_HOST_IPV4) == 3u) &&
+                   (d_tests_url_count_valid(names,
+                                            5u,
+                                            D_NET_URL_HOST_NAME) == 5u) ),
                  TEST,
                  "strict dotted-decimal is IPv4; the rest are names",
                  _suite) && result;
@@ -1044,16 +1044,22 @@ d_tests_url_sizes_exactly(void)
     size_t encoded = 0u;
     size_t decoded = 0u;
 
-    return ( (d_net_url_encode(d_tests_url_cstr("a b/c?d#e%f"),
-                               D_NET_URL_PART_QUERY,
-                               NULL,
-                               0u,
-                               &encoded) == D_NET_URL_ERROR_BUFFER_TOO_SMALL) &&
-             (encoded == strlen("a%20b/c?d%23e%25f"))                         &&
-             (d_net_url_decode(d_tests_url_cstr("%41%42"),
-                               NULL,
-                               0u,
-                               &decoded) == D_NET_URL_ERROR_BUFFER_TOO_SMALL) &&
+    // each call with no buffer reports the length it needs
+    const enum dj_net_url_error encode_said =
+        d_net_url_encode(d_tests_url_cstr("a b/c?d#e%f"),
+                         D_NET_URL_PART_QUERY,
+                         NULL,
+                         0u,
+                         &encoded);
+    const enum dj_net_url_error decode_said =
+        d_net_url_decode(d_tests_url_cstr("%41%42"),
+                         NULL,
+                         0u,
+                         &decoded);
+
+    return ( (encode_said == D_NET_URL_ERROR_BUFFER_TOO_SMALL)  &&
+             (encoded == strlen("a%20b/c?d%23e%25f"))           &&
+             (decode_said == D_NET_URL_ERROR_BUFFER_TOO_SMALL)  &&
              (decoded == 2u) );
 }
 
@@ -1074,18 +1080,25 @@ d_tests_net_url_percent(
     const char* const RAW    = "a b/c?d#e%f";
     bool              result = true;
 
-    const bool encoded  = ( (d_tests_url_encodes_to(RAW,
-                                                    D_NET_URL_PART_COMPONENT,
-                                                    "a%20b%2Fc%3Fd%23e%25f")) &&
-                            (d_tests_url_encodes_to(RAW,
-                                                    D_NET_URL_PART_SEGMENT,
-                                                    "a%20b%2Fc%3Fd%23e%25f")) &&
-                            (d_tests_url_encodes_to(RAW,
-                                                    D_NET_URL_PART_PATH,
-                                                    "a%20b/c%3Fd%23e%25f"))   &&
-                            (d_tests_url_encodes_to(RAW,
-                                                    D_NET_URL_PART_QUERY,
-                                                    "a%20b/c?d%23e%25f")) );
+    // each part encodes what it must
+    const bool component = d_tests_url_encodes_to(RAW,
+                                                  D_NET_URL_PART_COMPONENT,
+                                                  "a%20b%2Fc%3Fd%23e%25f");
+    const bool segment   = d_tests_url_encodes_to(RAW,
+                                                  D_NET_URL_PART_SEGMENT,
+                                                  "a%20b%2Fc%3Fd%23e%25f");
+    const bool path      = d_tests_url_encodes_to(RAW,
+                                                  D_NET_URL_PART_PATH,
+                                                  "a%20b/c%3Fd%23e%25f");
+    const bool query     = d_tests_url_encodes_to(RAW,
+                                                  D_NET_URL_PART_QUERY,
+                                                  "a%20b/c?d%23e%25f");
+    const bool encoded   = ( (component)  &&
+                             (segment)    &&
+                             (path)       &&
+                             (query) );
+
+    // decoding reverses encoding, and refuses a malformed escape
     const bool reversed = ( (d_tests_url_decodes_to("a%20b%2Fc%3Fd%23e%25f",
                                                     RAW))   &&
                             (d_tests_url_decodes_to("%41%42",
@@ -1200,14 +1213,11 @@ d_tests_net_url_endpoints(
     const char* const TEST   = "d_net_url_endpoint";
     bool              result = true;
 
-    const bool schemes = ( (d_net_url_default_port(
-                                d_tests_url_cstr("HTTPS")) == 443u)  &&
-                           (d_net_url_default_port(
-                                d_tests_url_cstr("gopher")) == 0u)   &&
-                           (d_net_url_scheme_is_tls(
-                                d_tests_url_cstr("Wss")))            &&
-                           (!d_net_url_scheme_is_tls(
-                                 d_tests_url_cstr("http"))) );
+    const bool schemes =
+        ( (d_net_url_default_port(d_tests_url_cstr("HTTPS")) == 443u)  &&
+          (d_net_url_default_port(d_tests_url_cstr("gopher")) == 0u)   &&
+          (d_net_url_scheme_is_tls(d_tests_url_cstr("Wss")))           &&
+          (!d_net_url_scheme_is_tls(d_tests_url_cstr("http"))) );
 
     result = D_TESTS_NET_ASSERT(d_tests_url_reaches() ==
                                 sizeof(dj_internal_endpoints) /

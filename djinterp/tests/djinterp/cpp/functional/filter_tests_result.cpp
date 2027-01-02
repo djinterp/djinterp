@@ -6,11 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_result.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <string>   // std::string
+#include <utility>  // std::move
+#include <vector>   // std::vector
 // djinterp
 #include "filter_tests.hpp"  // the suite's declarations
 
@@ -27,12 +29,14 @@ test_result_success
   - count(), elements(), and indices() report the stored data
   - empty() is false
 */
-bool test_result_success()
+bool
+test_result_success()
 {
     std::vector<int>         elems = { 10, 20, 30 };
     std::vector<std::size_t> idx   = { 0, 2, 4 };
 
-    DFilterResult<int> r(std::move(elems), std::move(idx));
+    DFilterResult<int> r(std::move(elems),
+                         std::move(idx));
 
     D_INTERNAL_FLT_CHECK(r.ok());
     D_INTERNAL_FLT_CHECK(r.status() == DFilterResultStatus::success);
@@ -56,12 +60,14 @@ test_result_empty_status
   - an empty element vector yields status empty and ok() false
   - empty() is true and count() is zero
 */
-bool test_result_empty_status()
+bool
+test_result_empty_status()
 {
     std::vector<int>         elems;
     std::vector<std::size_t> idx;
 
-    DFilterResult<int> r(std::move(elems), std::move(idx));
+    DFilterResult<int> r(std::move(elems),
+                         std::move(idx));
 
     D_INTERNAL_FLT_CHECK(r.status() == DFilterResultStatus::empty);
     D_INTERNAL_FLT_CHECK(!r.ok());
@@ -79,9 +85,11 @@ test_result_error_ctor
   - an error-status result is not ok and carries its message
   - an invalid-status result reports the invalid status
 */
-bool test_result_error_ctor()
+bool
+test_result_error_ctor()
 {
-    DFilterResult<int> err(DFilterResultStatus::error, "boom");
+    DFilterResult<int> err(DFilterResultStatus::error,
+                           "boom");
     D_INTERNAL_FLT_CHECK(!err.ok());
     D_INTERNAL_FLT_CHECK(err.status() == DFilterResultStatus::error);
     D_INTERNAL_FLT_CHECK(err.error_message() == std::string("boom"));
@@ -100,12 +108,14 @@ test_result_take_elements
   Tests the following:
   - the moved-out vector holds the original elements in order
 */
-bool test_result_take_elements()
+bool
+test_result_take_elements()
 {
     std::vector<int>         elems = { 1, 2, 3 };
     std::vector<std::size_t> idx   = { 0, 1, 2 };
 
-    DFilterResult<int> r(std::move(elems), std::move(idx));
+    DFilterResult<int> r(std::move(elems),
+                         std::move(idx));
     std::vector<int>   taken = r.take_elements();
 
     D_INTERNAL_FLT_CHECK(taken.size() == 3);
@@ -121,12 +131,14 @@ test_result_iteration
   Tests the following:
   - iterating the result visits its elements in order, summing correctly
 */
-bool test_result_iteration()
+bool
+test_result_iteration()
 {
     std::vector<int>         elems = { 4, 5, 6 };
     std::vector<std::size_t> idx   = { 0, 1, 2 };
 
-    DFilterResult<int> r(std::move(elems), std::move(idx));
+    DFilterResult<int> r(std::move(elems),
+                         std::move(idx));
 
     int sum   = 0;
     int steps = 0;
@@ -149,13 +161,14 @@ run_result_tests
   - all success / empty-status / error-ctor / take_elements / iteration
     tests pass
 */
-bool run_result_tests()
+bool
+run_result_tests()
 {
-    return ( test_result_success()        &&
-             test_result_empty_status()   &&
-             test_result_error_ctor()     &&
-             test_result_take_elements()  &&
-             test_result_iteration() );
+    return ( (test_result_success())        &&
+             (test_result_empty_status())   &&
+             (test_result_error_ctor())     &&
+             (test_result_take_elements())  &&
+             (test_result_iteration()) );
 }
 
 NS_END  // testing

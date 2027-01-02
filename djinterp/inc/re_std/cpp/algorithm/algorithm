@@ -1,0 +1,364 @@
+/*******************************************************************************
+* djinterp [re_std]                                                    algorithm
+*
+* algorithm umbrella header (extension-less, mirrors std's <algorithm>):
+*   Aggregates the granular per-symbol headers under /inc/re_std/cpp/algorithm/,
+* and brings <compare> and <initializer_list> as std's does. It adds no symbols
+* of its own.
+*
+*   EACH ALGORITHM IS THERE TWICE, as std has them: re_std::sort takes two
+* iterators of one type, from C++98 on; re_std::ranges::sort takes a range, or
+* an iterator and an end that may be of another type, and a projection, which is
+* asked of each element first. Those that came with ranges, as ranges::contains
+* and ranges::fold_left, are there once.
+*
+*   PORTABILITY:
+*   Those of ranges start at C++11, with std's requirements as class templates
+* where there are no concepts, so that a call that std refuses is refused
+* everywhere. They are objects: C++17 has them once in a program, below it each
+* translation unit has its own. All are constexpr from C++14 on, but those that
+* ask for memory, from C++20 on.
+*
+* not here:
+*   parallel-execution-policy overloads             - await <execution>
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/algorithm/algorithm
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.27
+*                                                            revised: 2026.12.27
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+I.    WHAT THE ALGORITHMS OF RANGES GIVE
+      ----------------------------------
+
+II.   LOOKING THROUGH A RANGE
+      -----------------------
+
+III.  COMPARING TWO
+      -------------
+
+IV.   WRITING
+      -------
+
+V.    TAKING OUT, TURNING AND MIXING
+      ------------------------------
+
+VI.   SORTING
+      -------
+
+VII.  SEARCHING WHAT IS SORTED
+      ------------------------
+
+VIII. PARTITIONS
+      ----------
+
+IX.   MERGES AND SETS
+      ---------------
+
+X.    HEAPS
+      -----
+
+XI.   THE LEAST AND THE GREATEST
+      --------------------------
+
+XII.  PERMUTATIONS
+      ------------
+
+XIII. FOLDS
+      -----
+*/
+
+#ifndef RE_STD_ALGORITHM
+#define RE_STD_ALGORITHM 1
+
+// re_std
+#include "../../config.hpp"    // RE_STD_* configuration
+#include "../compare/compare"  // all of <compare>
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // std
+    #include <initializer_list>  // initializer_list
+#endif
+
+
+// =============================================================================
+// I.    WHAT THE ALGORITHMS OF RANGES GIVE
+// =============================================================================
+
+#include "./in_found_result.hpp"    // ranges::in_found_result
+#include "./in_fun_result.hpp"      // ranges::in_fun_result
+#include "./in_in_result.hpp"       // ranges::in_in_result
+#include "./in_in_out_result.hpp"   // ranges::in_in_out_result
+#include "./in_out_result.hpp"      // ranges::in_out_result
+#include "./in_out_out_result.hpp"  // ranges::in_out_out_result
+#include "./in_value_result.hpp"    // ranges::in_value_result
+#include "./min_max_result.hpp"     // ranges::min_max_result
+#include "./out_value_result.hpp"   // ranges::out_value_result
+
+
+// =============================================================================
+// II.   LOOKING THROUGH A RANGE
+// =============================================================================
+
+#include "./all_of.hpp"                    // all_of
+#include "./ranges_all_of.hpp"             // ranges::all_of
+#include "./any_of.hpp"                    // any_of
+#include "./ranges_any_of.hpp"             // ranges::any_of
+#include "./none_of.hpp"                   // none_of
+#include "./ranges_none_of.hpp"            // ranges::none_of
+#include "./ranges_contains.hpp"           // ranges::contains
+#include "./ranges_contains_subrange.hpp"  // ranges::contains_subrange
+#include "./find.hpp"                      // find
+#include "./ranges_find.hpp"               // ranges::find
+#include "./find_if.hpp"                   // find_if
+#include "./ranges_find_if.hpp"            // ranges::find_if
+#include "./find_if_not.hpp"               // find_if_not
+#include "./ranges_find_if_not.hpp"        // ranges::find_if_not
+#include "./ranges_find_last.hpp"          // ranges::find_last
+#include "./ranges_find_last_if.hpp"       // ranges::find_last_if
+#include "./ranges_find_last_if_not.hpp"   // ranges::find_last_if_not
+#include "./find_first_of.hpp"             // find_first_of
+#include "./ranges_find_first_of.hpp"      // ranges::find_first_of
+#include "./find_end.hpp"                  // find_end
+#include "./ranges_find_end.hpp"           // ranges::find_end
+#include "./adjacent_find.hpp"             // adjacent_find
+#include "./ranges_adjacent_find.hpp"      // ranges::adjacent_find
+#include "./search.hpp"                    // search
+#include "./ranges_search.hpp"             // ranges::search
+#include "./search_n.hpp"                  // search_n
+#include "./ranges_search_n.hpp"           // ranges::search_n
+#include "./count.hpp"                     // count
+#include "./ranges_count.hpp"              // ranges::count
+#include "./count_if.hpp"                  // count_if
+#include "./ranges_count_if.hpp"           // ranges::count_if
+#include "./for_each.hpp"                  // for_each
+#include "./ranges_for_each.hpp"           // ranges::for_each
+#include "./for_each_n.hpp"                // for_each_n
+#include "./ranges_for_each_n.hpp"         // ranges::for_each_n
+#include "./ranges_starts_with.hpp"        // ranges::starts_with
+#include "./ranges_ends_with.hpp"          // ranges::ends_with
+
+
+// =============================================================================
+// III.  COMPARING TWO
+// =============================================================================
+
+#include "./mismatch.hpp"                 // mismatch
+#include "./ranges_mismatch.hpp"          // ranges::mismatch
+#include "./equal.hpp"                    // equal
+#include "./ranges_equal.hpp"             // ranges::equal
+#include "./lexicographical_compare.hpp"  // lexicographical_compare
+#include "./ranges_lexicographical_compare.hpp"  // the object
+#include "./lexicographical_compare_three_way.hpp"  // the function
+#include "./is_permutation.hpp"           // is_permutation
+#include "./ranges_is_permutation.hpp"    // ranges::is_permutation
+
+
+// =============================================================================
+// IV.   WRITING
+// =============================================================================
+
+#include "./copy.hpp"                    // copy
+#include "./ranges_copy.hpp"             // ranges::copy
+#include "./copy_n.hpp"                  // copy_n
+#include "./ranges_copy_n.hpp"           // ranges::copy_n
+#include "./copy_if.hpp"                 // copy_if
+#include "./ranges_copy_if.hpp"          // ranges::copy_if
+#include "./copy_backward.hpp"           // copy_backward
+#include "./ranges_copy_backward.hpp"    // ranges::copy_backward
+#include "./move.hpp"                    // move
+#include "./ranges_move.hpp"             // ranges::move
+#include "./move_backward.hpp"           // move_backward
+#include "./ranges_move_backward.hpp"    // ranges::move_backward
+#include "./transform.hpp"               // transform
+#include "./ranges_transform.hpp"        // ranges::transform
+#include "./fill.hpp"                    // fill
+#include "./ranges_fill.hpp"             // ranges::fill
+#include "./fill_n.hpp"                  // fill_n
+#include "./ranges_fill_n.hpp"           // ranges::fill_n
+#include "./generate.hpp"                // generate
+#include "./ranges_generate.hpp"         // ranges::generate
+#include "./generate_n.hpp"              // generate_n
+#include "./ranges_generate_n.hpp"       // ranges::generate_n
+#include "./replace.hpp"                 // replace
+#include "./ranges_replace.hpp"          // ranges::replace
+#include "./replace_if.hpp"              // replace_if
+#include "./ranges_replace_if.hpp"       // ranges::replace_if
+#include "./replace_copy.hpp"            // replace_copy
+#include "./ranges_replace_copy.hpp"     // ranges::replace_copy
+#include "./replace_copy_if.hpp"         // replace_copy_if
+#include "./ranges_replace_copy_if.hpp"  // ranges::replace_copy_if
+#include "./iter_swap.hpp"               // iter_swap
+#include "./swap_ranges.hpp"             // swap_ranges
+#include "./ranges_swap_ranges.hpp"      // ranges::swap_ranges
+
+
+// =============================================================================
+// V.    TAKING OUT, TURNING AND MIXING
+// =============================================================================
+
+#include "./remove.hpp"                 // remove
+#include "./ranges_remove.hpp"          // ranges::remove
+#include "./remove_if.hpp"              // remove_if
+#include "./ranges_remove_if.hpp"       // ranges::remove_if
+#include "./remove_copy.hpp"            // remove_copy
+#include "./ranges_remove_copy.hpp"     // ranges::remove_copy
+#include "./remove_copy_if.hpp"         // remove_copy_if
+#include "./ranges_remove_copy_if.hpp"  // ranges::remove_copy_if
+#include "./unique.hpp"                 // unique
+#include "./ranges_unique.hpp"          // ranges::unique
+#include "./unique_copy.hpp"            // unique_copy
+#include "./ranges_unique_copy.hpp"     // ranges::unique_copy
+#include "./reverse.hpp"                // reverse
+#include "./ranges_reverse.hpp"         // ranges::reverse
+#include "./reverse_copy.hpp"           // reverse_copy
+#include "./ranges_reverse_copy.hpp"    // ranges::reverse_copy
+#include "./rotate.hpp"                 // rotate
+#include "./ranges_rotate.hpp"          // ranges::rotate
+#include "./rotate_copy.hpp"            // rotate_copy
+#include "./ranges_rotate_copy.hpp"     // ranges::rotate_copy
+#include "./shift_left.hpp"             // shift_left
+#include "./ranges_shift_left.hpp"      // ranges::shift_left
+#include "./shift_right.hpp"            // shift_right
+#include "./ranges_shift_right.hpp"     // ranges::shift_right
+#include "./sample.hpp"                 // sample
+#include "./ranges_sample.hpp"          // ranges::sample
+#include "./shuffle.hpp"                // shuffle
+#include "./ranges_shuffle.hpp"         // ranges::shuffle
+
+
+// =============================================================================
+// VI.   SORTING
+// =============================================================================
+
+#include "./sort.hpp"                      // sort
+#include "./ranges_sort.hpp"               // ranges::sort
+#include "./stable_sort.hpp"               // stable_sort
+#include "./ranges_stable_sort.hpp"        // ranges::stable_sort
+#include "./partial_sort.hpp"              // partial_sort
+#include "./ranges_partial_sort.hpp"       // ranges::partial_sort
+#include "./partial_sort_copy.hpp"         // partial_sort_copy
+#include "./ranges_partial_sort_copy.hpp"  // ranges::partial_sort_copy
+#include "./nth_element.hpp"               // nth_element
+#include "./ranges_nth_element.hpp"        // ranges::nth_element
+#include "./is_sorted.hpp"                 // is_sorted
+#include "./ranges_is_sorted.hpp"          // ranges::is_sorted
+#include "./is_sorted_until.hpp"           // is_sorted_until
+#include "./ranges_is_sorted_until.hpp"    // ranges::is_sorted_until
+
+
+// =============================================================================
+// VII.  SEARCHING WHAT IS SORTED
+// =============================================================================
+
+#include "./lower_bound.hpp"           // lower_bound
+#include "./ranges_lower_bound.hpp"    // ranges::lower_bound
+#include "./upper_bound.hpp"           // upper_bound
+#include "./ranges_upper_bound.hpp"    // ranges::upper_bound
+#include "./equal_range.hpp"           // equal_range
+#include "./ranges_equal_range.hpp"    // ranges::equal_range
+#include "./binary_search.hpp"         // binary_search
+#include "./ranges_binary_search.hpp"  // ranges::binary_search
+
+
+// =============================================================================
+// VIII. PARTITIONS
+// =============================================================================
+
+#include "./partition.hpp"                // partition
+#include "./ranges_partition.hpp"         // ranges::partition
+#include "./stable_partition.hpp"         // stable_partition
+#include "./ranges_stable_partition.hpp"  // ranges::stable_partition
+#include "./partition_copy.hpp"           // partition_copy
+#include "./ranges_partition_copy.hpp"    // ranges::partition_copy
+#include "./partition_point.hpp"          // partition_point
+#include "./ranges_partition_point.hpp"   // ranges::partition_point
+#include "./is_partitioned.hpp"           // is_partitioned
+#include "./ranges_is_partitioned.hpp"    // ranges::is_partitioned
+
+
+// =============================================================================
+// IX.   MERGES AND SETS
+// =============================================================================
+
+#include "./merge.hpp"                     // merge
+#include "./ranges_merge.hpp"              // ranges::merge
+#include "./inplace_merge.hpp"             // inplace_merge
+#include "./ranges_inplace_merge.hpp"      // ranges::inplace_merge
+#include "./includes.hpp"                  // includes
+#include "./ranges_includes.hpp"           // ranges::includes
+#include "./set_union.hpp"                 // set_union
+#include "./ranges_set_union.hpp"          // ranges::set_union
+#include "./set_intersection.hpp"          // set_intersection
+#include "./ranges_set_intersection.hpp"   // ranges::set_intersection
+#include "./set_difference.hpp"            // set_difference
+#include "./ranges_set_difference.hpp"     // ranges::set_difference
+#include "./set_symmetric_difference.hpp"  // set_symmetric_difference
+#include "./ranges_set_symmetric_difference.hpp"  // the object
+
+
+// =============================================================================
+// X.    HEAPS
+// =============================================================================
+
+#include "./push_heap.hpp"             // push_heap
+#include "./ranges_push_heap.hpp"      // ranges::push_heap
+#include "./pop_heap.hpp"              // pop_heap
+#include "./ranges_pop_heap.hpp"       // ranges::pop_heap
+#include "./make_heap.hpp"             // make_heap
+#include "./ranges_make_heap.hpp"      // ranges::make_heap
+#include "./sort_heap.hpp"             // sort_heap
+#include "./ranges_sort_heap.hpp"      // ranges::sort_heap
+#include "./is_heap.hpp"               // is_heap
+#include "./ranges_is_heap.hpp"        // ranges::is_heap
+#include "./is_heap_until.hpp"         // is_heap_until
+#include "./ranges_is_heap_until.hpp"  // ranges::is_heap_until
+
+
+// =============================================================================
+// XI.   THE LEAST AND THE GREATEST
+// =============================================================================
+
+#include "./min.hpp"                    // min
+#include "./ranges_min.hpp"             // ranges::min
+#include "./max.hpp"                    // max
+#include "./ranges_max.hpp"             // ranges::max
+#include "./minmax.hpp"                 // minmax
+#include "./ranges_minmax.hpp"          // ranges::minmax
+#include "./min_element.hpp"            // min_element
+#include "./ranges_min_element.hpp"     // ranges::min_element
+#include "./max_element.hpp"            // max_element
+#include "./ranges_max_element.hpp"     // ranges::max_element
+#include "./minmax_element.hpp"         // minmax_element
+#include "./ranges_minmax_element.hpp"  // ranges::minmax_element
+#include "./clamp.hpp"                  // clamp
+#include "./ranges_clamp.hpp"           // ranges::clamp
+
+
+// =============================================================================
+// XII.  PERMUTATIONS
+// =============================================================================
+
+#include "./next_permutation.hpp"         // next_permutation
+#include "./ranges_next_permutation.hpp"  // ranges::next_permutation
+#include "./prev_permutation.hpp"         // prev_permutation
+#include "./ranges_prev_permutation.hpp"  // ranges::prev_permutation
+
+
+// =============================================================================
+// XIII. FOLDS
+// =============================================================================
+
+#include "./ranges_fold_left.hpp"            // ranges::fold_left
+#include "./ranges_fold_left_first.hpp"      // ranges::fold_left_first
+#include "./ranges_fold_left_with_iter.hpp"  // ranges::fold_left_with_iter
+#include "./ranges_fold_left_first_with_iter.hpp"  // the object
+#include "./ranges_fold_right.hpp"           // ranges::fold_right
+#include "./ranges_fold_right_last.hpp"      // ranges::fold_right_last
+
+
+#endif  // RE_STD_ALGORITHM

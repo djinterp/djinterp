@@ -35,13 +35,6 @@
 * caller has built — typically using the combinators in parser/.
 * The prism just bundles the two and exposes the round-trip face.
 *
-* CONTENTS
-*   I.    compose_traits<Carrier>   per-carrier print algebra lookup
-*   II.   compose(t)                 cata[φ] : μF → Σ*
-*   III.  prism<Carrier, Element>  the (parse, compose) pair
-*   IV.   dimap                      profunctor transport across iso
-*   V.    round-trip law helpers     compile- and run-time checks
-*
 * HOW TO USE
 * ----------
 *   Pair a parser with the composition that inverts it as a DPrism, then go
@@ -60,8 +53,32 @@
 * path:      /inc/djinterp/modules/parse/cpp/prism.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  compose_traits
+    --------------
+    1.  compose_traits
+    2.  is_composable
+2.  compose
+    -------
+    1.  compose
+3.  prism
+    -----
+    1.  DPrism
+    2.  make_prism
+    3.  make_prism_via_traits
+4.  dimap - profunctor transport
+    ----------------------------
+    1.  dimap
+5.  round-trip law helpers
+    ----------------------
+    1.  check_compose_parse
+    2.  check_parse_compose
+*/
 
 #ifndef DJINTERP_PARSE_PRISM_HPP
 #define DJINTERP_PARSE_PRISM_HPP 1
@@ -122,7 +139,7 @@ NS_PARSE
 //   Element    the surface stream element type (char by default).
 template<typename Carrier,
          typename Element = char,
-         typename Enable   = void>
+         typename Enable  = void>
 struct compose_traits;
 
 NS_INTERNAL
@@ -203,15 +220,13 @@ std::basic_string<Element> compose(
     const Carrier& _t
 )
 {
-    static_assert(
-        is_recursive<Carrier>::value,
-        "compose: Carrier needs a recursive_traits specialisation "
-        "(base functor + project : C -> F(C)).");
+    D_STATIC_ASSERT(is_recursive<Carrier>::value,
+                    "compose: Carrier needs a recursive_traits specialisation "
+                    "(base functor + project : C -> F(C)).");
 
-    static_assert(
-        is_composable<Carrier, Element>::value,
-        "compose: Carrier needs a compose_traits specialisation "
-        "(the print algebra phi : F(Σ*) -> Σ*).");
+    D_STATIC_ASSERT((is_composable<Carrier, Element>::value),
+                    "compose: Carrier needs a compose_traits specialisation "
+                    "(the print algebra phi : F(Σ*) -> Σ*).");
 
     using surface_type = std::basic_string<Element>;
     using layer_type   =
@@ -362,10 +377,9 @@ DPrism<Carrier, Element> make_prism_via_traits(
     DParser<Carrier, Element> _parse
 )
 {
-    static_assert(
-        is_composable<Carrier, Element>::value,
-        "make_prism_via_traits: Carrier needs a compose_traits "
-        "specialisation.");
+    D_STATIC_ASSERT((is_composable<Carrier, Element>::value),
+                    "make_prism_via_traits: Carrier needs a compose_traits "
+                    "specialisation.");
 
     using surface_type = std::basic_string<Element>;
 
@@ -415,8 +429,8 @@ template<typename Carrier,
 D_NODISCARD
 DPrism<Other, Element> dimap(
     const DPrism<Carrier, Element>& _p,
-    Forward                        _f,
-    Backward                       _g
+    Forward                         _f,
+    Backward                        _g
 )
 {
     // profunctor_traits expects (pre, post); we receive (post, pre)
@@ -445,7 +459,7 @@ template<typename Carrier,
 D_NODISCARD
 bool check_compose_parse(
     const DPrism<Carrier, Element>& _p,
-    const Carrier&                 _t
+    const Carrier&                  _t
 )
 {
     std::basic_string<Element> surface = _p.compose(_t);
@@ -473,7 +487,7 @@ template<typename Carrier,
          typename Element>
 D_NODISCARD
 bool check_parse_compose(
-    const DPrism<Carrier, Element>&    _p,
+    const DPrism<Carrier, Element>&   _p,
     const std::basic_string<Element>& _s
 )
 {
@@ -516,8 +530,8 @@ struct profunctor_traits<parse::DPrism<Carrier, Element>, void>
     static
     auto dimap(
         const parse::DPrism<Carrier, Element>& _p,
-        Pre                                   _pre,
-        Post                                  _post
+        Pre                                    _pre,
+        Post                                   _post
     ) -> parse::DPrism<
            typename std::decay<
                decltype(_post(std::declval<Carrier>()))>::type,

@@ -34,7 +34,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/settings/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -82,6 +82,8 @@ set(_parse  "${_root}/src/djinterp/modules/parse/c")
 set(_option "${_root}/src/djinterp/c/option")
 set(_tests  "${_root}/tests/djinterp/modules/parse/c/settings")
 file(GLOB _core CONFIGURE_DEPENDS "${_parse}/expr/*.c")
+# but for its descriptions, which stand on desc and have a leaf of their own
+list(FILTER _core EXCLUDE REGEX "/describe\\.c$")
 file(GLOB _sections CONFIGURE_DEPENDS "${_tests}/settings_tests_*.c")
 # DTest's C face: the framework's library, linked below, where the enclosing
 # project defines it; standing alone, its source, the stream it writes its

@@ -14,6 +14,13 @@ struct bad_tag
     int member;
 };
 
+// D_DECLARE_PAIR
+//   macro: negative: a tag its caller gives is judged where it is given;
+// positive: one the macro spells itself.
+#define D_DECLARE_PAIR(_name)                                                  \
+    struct _name { int first; int second; };                                   \
+    struct bad_pair { struct _name pair; }
+
 // bad_union
 //   union: positive -- no d_ prefix.
 union bad_union
@@ -145,3 +152,92 @@ enum dj_good_kind
 // dj_good_atomic
 //   type: negative: a macro's call before the name.
 typedef D_GOOD_MACRO_TYPE(int) dj_good_atomic;
+
+/**
+ * @brief Gives one.
+ *
+ * @return 1.
+ */
+static int
+d_internal_good_one(
+    void
+);
+
+/*
+d_internal_good_one
+  negative: a file-local function, declared ahead of its definition,
+takes d_internal_.
+*/
+static int
+d_internal_good_one(
+    void
+)
+{
+    return 1;
+}
+
+/**
+ * @brief Gives two.
+ *
+ * @return 2.
+ */
+static int
+d_bad_two(
+    void
+);
+
+/*
+d_bad_two
+  positive: a static function takes d_internal_, not d_ alone; reported
+once, where it is defined.
+*/
+static int
+d_bad_two(
+    void
+)
+{
+    return 2;
+}
+
+/**
+ * @brief Gives three.
+ *
+ * positive: D_STATIC makes a function file-local as static does.
+ *
+ * @return 3.
+ */
+D_STATIC int
+bad_three(
+    void
+)
+{
+    return 3;
+}
+
+/**
+ * @brief Gives four.
+ *
+ * positive: and so does D_STATIC_INLINE.
+ *
+ * @return 4.
+ */
+D_STATIC_INLINE int
+d_naming_internal_four(
+    void
+)
+{
+    return 4;
+}
+
+/*
+d_naming_internal_shared
+  negative: a function its module's sources share through an internal
+header has external linkage, and keeps its module's word.
+*/
+int
+d_naming_internal_shared(
+    void
+)
+{
+    return 5;
+}

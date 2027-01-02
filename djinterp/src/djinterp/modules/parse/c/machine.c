@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parse/c/machine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/machine.h"  // corresponding header
 // std
@@ -54,6 +54,40 @@ d_parse_machine_fail(
                                 _span,
                                 _message);
     }
+
+    return;
+}
+
+/*
+d_parse_machine_fail_core
+  As d_parse_machine_fail, in the core table's words rather than the caller's.
+*/
+void
+d_parse_machine_fail_core(
+    struct dj_parse_machine*         _machine,
+    uint16_t                         _code,
+    struct dj_parse_span             _span,
+    const struct dj_parse_diag_fact* _facts,
+    uint16_t                         _fact_count
+)
+{
+    // nothing to halt
+    if (!_machine)
+    {
+        return;
+    }
+
+    d_parse_machine_halt(_machine,
+                         0);
+
+    // a machine with no sink still halts; the sink's own check covers it
+    (void)d_parse_diag_emit_core(_machine->diag,
+                                 (int)D_PARSE_SEVERITY_ERROR,
+                                 (uint16_t)D_PARSE_DIAG_DOMAIN_MACHINE,
+                                 _code,
+                                 _span,
+                                 _facts,
+                                 _fact_count);
 
     return;
 }

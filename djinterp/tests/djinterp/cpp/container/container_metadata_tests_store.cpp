@@ -10,11 +10,17 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "container_metadata_tests.hpp"  // corresponding header
 // std
-#include <stdexcept>  // std::out_of_range
+#include <cstddef>      // std::size_t
+#include <list>         // std::list
+#include <stdexcept>    // std::out_of_range
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair
+#include <vector>       // std::vector
 
 
 NS_DJINTERP
@@ -29,7 +35,8 @@ tests_container_metadata_construction
     find returns the first entry for that key
   - key_type, mapped_type, store_type and value_type name what they say
 */
-bool tests_container_metadata_construction()
+bool
+tests_container_metadata_construction()
 {
     const DCmStrings none;
 
@@ -66,22 +73,29 @@ tests_container_metadata_set
   - an existing key is overwritten in place: the size and the order stay
   - a value set from an rvalue arrives intact
 */
-bool tests_container_metadata_set()
+bool
+tests_container_metadata_set()
 {
     DCmStrings meta;
-    std::string long_value(64, 'x');
+    std::string long_value(64,
+                           'x');
 
-    meta.set("title", "Q3");
-    meta.set("owner", "ops");
-    meta.set("notes", static_cast<std::string&&>(long_value));
+    meta.set("title",
+             "Q3");
+    meta.set("owner",
+             "ops");
+    meta.set("notes",
+             static_cast<std::string&&>(long_value));
 
     D_CM_CHECK(meta.size() == 3);
     D_CM_CHECK(meta.entries()[0].first == "title");
     D_CM_CHECK(meta.entries()[1].first == "owner");
     D_CM_CHECK(meta.entries()[2].first == "notes");
-    D_CM_CHECK(meta.at("notes") == std::string(64, 'x'));
+    D_CM_CHECK(meta.at("notes") == std::string(64,
+                                               'x'));
 
-    meta.set("owner", "finance");
+    meta.set("owner",
+             "finance");
 
     D_CM_CHECK(meta.size() == 3);
     D_CM_CHECK(meta.entries()[1].first == "owner");
@@ -102,11 +116,11 @@ tests_container_metadata_lookup
     key, leaving the store as it was
   - contains agrees with find
 */
-bool tests_container_metadata_lookup()
+bool
+tests_container_metadata_lookup()
 {
     DCmStrings meta = { { "title", "Q3" } };
     const DCmStrings& view = meta;
-    bool threw;
 
     D_CM_CHECK(view.find("title") != nullptr);
     D_CM_CHECK(*view.find("title") == "Q3");
@@ -116,7 +130,7 @@ bool tests_container_metadata_lookup()
     *meta.find("title") = "Q4";
     D_CM_CHECK(view.at("title") == "Q4");
 
-    threw = false;
+    bool threw = false;
 
     try
     {
@@ -145,7 +159,8 @@ tests_container_metadata_erase_clear
   - erase of an absent key returns false and changes nothing
   - clear empties the store, and a cleared store takes new entries
 */
-bool tests_container_metadata_erase_clear()
+bool
+tests_container_metadata_erase_clear()
 {
     DCmStrings meta = { { "a", "1" }, { "b", "2" }, { "c", "3" } };
 
@@ -164,7 +179,8 @@ bool tests_container_metadata_erase_clear()
     D_CM_CHECK(meta.empty());
     D_CM_CHECK(!meta.contains("a"));
 
-    meta.set("d", "4");
+    meta.set("d",
+             "4");
     D_CM_CHECK(meta.size() == 1);
     D_CM_CHECK(meta.at("d") == "4");
 
@@ -180,7 +196,8 @@ tests_container_metadata_iteration
   - a write through a non-const iterator lands in the store
   - entries() is the backing store, in the same order
 */
-bool tests_container_metadata_iteration()
+bool
+tests_container_metadata_iteration()
 {
     DCmStrings meta = { { "a", "1" }, { "b", "2" }, { "c", "3" } };
     const DCmStrings& view = meta;
@@ -222,14 +239,18 @@ tests_container_metadata_custom_store
     order all behave as with the default
   - int keys and double values work as well as strings
 */
-bool tests_container_metadata_custom_store()
+bool
+tests_container_metadata_custom_store()
 {
     DCmListed listed;
     DCmNumbers numbers = { { 1, 0.5 } };
 
-    listed.set("rows", 3);
-    listed.set("cols", 4);
-    listed.set("rows", 5);
+    listed.set("rows",
+               3);
+    listed.set("cols",
+               4);
+    listed.set("rows",
+               5);
 
     D_CM_CHECK(listed.size() == 2);
     D_CM_CHECK(listed.at("rows") == 5);
@@ -240,7 +261,8 @@ bool tests_container_metadata_custom_store()
                             std::list<std::pair<std::string,
                                                 int>>>::value);
 
-    numbers.set(2, 1.5);
+    numbers.set(2,
+                1.5);
 
     D_CM_CHECK(numbers.size() == 2);
     D_CM_CHECK(numbers.at(1) == 0.5);

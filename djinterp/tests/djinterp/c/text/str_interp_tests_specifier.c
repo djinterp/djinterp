@@ -6,16 +6,16 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_specifier.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./str_interp_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./str_interp_tests.h"                                  // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/text/str_interp.h"          // dj_str_interp_context
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals
-#include "../../../../inc/djinterp/c/memory/dmemory.h"           // d_memset
+#include "../../../../inc/djinterp/c/text/str_interp.h"  // dj_str_interp_context
+#include "../../../../inc/djinterp/c/string_fn.h"       // d_strequals
+#include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
 
 
 /******************************************************************************
@@ -555,7 +555,6 @@ d_tests_str_interp_get_specifier(
     bool test_after_update = false;
     bool test_after_remove = false;
 
-    const char* val = NULL;
     if (ctx)
     {
         d_str_interp_add_specifier(ctx,
@@ -563,8 +562,8 @@ d_tests_str_interp_get_specifier(
                                    "cat");
 
         // test 1: found
-        val = d_str_interp_get_specifier(ctx,
-                                         "animal");
+        const char* val = d_str_interp_get_specifier(ctx,
+                                                     "animal");
         test_found = ( (val != NULL) &&
                        (d_strequals(val,
                                     3,
@@ -599,9 +598,9 @@ d_tests_str_interp_get_specifier(
     }
 
     // test 3: NULL context
-    val = d_str_interp_get_specifier(NULL,
-                                     "anything");
-    bool test_null_ctx = (val == NULL);
+    const char* val           = d_str_interp_get_specifier(NULL,
+                                                           "anything");
+    bool        test_null_ctx = (val == NULL);
 
     // test 4: NULL name
     ctx = d_str_interp_context_new();

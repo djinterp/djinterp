@@ -5,31 +5,37 @@
 * the C face's suites do: the listeners and what they are told, the hooks
 * of a module and a block and what their failures do, pausing, a test's time
 * limit after it returns, the arrays-equal check's count, the JUnit report,
-* and the flags that set them.  Each case runs run_module_tests, whose runs
-* it reads, or run_module, with an option set whose ostream is a fixed
-* buffer.
+* the developer loop, typed tests and contracts, a test's clock and faults,
+* how a test's child starts, and the flags that set them.  Each case runs
+* run_module_tests, whose runs it reads, or run_module, with an option set
+* whose ostream is a fixed buffer.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_lifecycle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
 
 // std
-#include <cerrno>   // ENOENT
+#include <cerrno>   // EACCES, ENOENT
 #include <cstdio>   // std::remove
 #include <cstdlib>  // std::free, std::malloc
 #include <cstring>  // std::memset
 #include <fstream>  // std::ifstream, std::ofstream
 #include <iterator> // std::istreambuf_iterator
 #include <string>   // std::string
+#include <thread>   // std::thread
+#include <utility>  // std::pair
 #include <vector>   // std::vector
 // djinterp
+#include "djinterp/c/dio.h"                // D_IO_OP_OPEN, d_io_fault_hook
 #include "djinterp/c/dstdlib.h"            // d_getenv_dup, d_unsetenv
+#include "djinterp/c/dtime.h"              // d_monotonic_time_ns, d_sleep_ms
+#include "djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd
 #include "djinterp/c/filesys/file_dir.h"   // d_dir_remove_all
 #include "djinterp/c/filesys/file_stat.h"  // d_dir_exists
 // re_std
@@ -52,6 +58,14 @@
     #define D_INTERNAL_TESTS_LEAK_QUIET_BEGIN  ((void)0)
     #define D_INTERNAL_TESTS_LEAK_QUIET_END    ((void)0)
 #endif  // D_INTERNAL_TESTS_LEAK_QUIET
+
+// a type with a name of its own, for the typed tests
+struct dj_tests_life_named
+{
+    int value;
+};
+
+D_TEST_TYPE_NAME(dj_tests_life_named, "named");
 
 NS_DJINTERP
 NS_TESTING
@@ -1303,35 +1317,91 @@ D_TEST(first_block, runs_first, "registered, run first")
     return true;
 }
 
+// a typed test, a case a type, run last as its block's name says
+D_TEST_TYPED(typed_block, sized, "each type has a size", int,
+             dj_tests_life_named)
+{
+    D_TEST_EXPECT(sizeof(TypeParam) > 0u);
+    g_registered.push_back(3);
+
+    return true;
+}
+
+// life_contract
+//   struct: a C++ contract, its one test the implementation's value, run
+// for each type it is instantiated for.
+template<typename Impl>
+struct life_contract
+{
+    static bool holds()
+    {
+        g_registered.push_back(Impl::value);
+
+        return true;
+    }
+
+    static constexpr dj_test_case_spec tests[] =
+    {
+        D_TEST_CASE(holds, "the implementation's value is the one run")
+    };
+};
+
+// life_impl_four
+//   struct: an implementation of life_contract, whose value is 4.
+struct life_impl_four
+{
+    static constexpr int value = 4;
+};
+
+D_TEST_CONTRACT_TYPE(life_contract, life_impl_four, four,
+                     "the fourth implementation");
+
 #undef D_TEST_MODULE
 
 // tests_life_registered
 //   tests that register themselves run through this face: listed, run and
-// filtered, in the order the C face gives them.
+// filtered, in the order the C face gives them; a typed test a case a type,
+// named for it or by its index; a C++ contract's instance a block of its
+// own.
 bool tests_life_registered()
 {
-    bool              ok     = true;
-    const std::string path   = out_path("dtest_registered_cpp.txt");
-    std::string       output = "--output=" + path;
-    char              a0[]   = "tests";
-    char              list[] = "--list";
-    char              none[] = "--output=none";
-    char              only[] = "--filter=*/second_block/*";
-    char*             argv[3] = { a0, list, &output[0] };
+    bool              ok      = true;
+    const std::string path    = out_path("dtest_registered_cpp.txt");
+    std::string       output  = "--output=" + path;
+    char              a0[]    = "tests";
+    char              list[]  = "--list";
+    char              none[]  = "--output=none";
+    char              only[]  = "--filter=*/second_block/*";
+    char              index[] = "--no-type-names";
+    char*             argv[4] = { a0, list, &output[0], index };
 
     // the list, in the run's order
     (void)std::remove(path.c_str());
     ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(3, argv) == 0)           && ok;
     ok = D_TD_CHECK(read_file(path) ==
                     "life_registered/first_block/runs_first\n"
-                    "life_registered/second_block/runs_second\n")      && ok;
+                    "life_registered/life_contract[four]/holds\n"
+                    "life_registered/second_block/runs_second\n"
+                    "life_registered/typed_block/sized[int]\n"
+                    "life_registered/typed_block/sized[named]\n")      && ok;
     ok = D_TD_CHECK(g_registered.empty())                              && ok;
+    (void)std::remove(path.c_str());
+
+    // the typed cases by their index, as the run asks
+    ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(4, argv) == 0)           && ok;
+    ok = D_TD_CHECK(has(read_file(path),
+                        "typed_block/sized[0]\n"
+                        "life_registered/typed_block/sized[1]\n"))     && ok;
+    ok = D_TD_CHECK(d_test_each_type_names() ==
+                    (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0))            && ok;
     (void)std::remove(path.c_str());
 
     // every test, then a part
     argv[1] = none;
     ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(2, argv) == 0)           && ok;
-    ok = D_TD_CHECK( (g_registered == std::vector<int>{ 1, 2 }) )      && ok;
+    ok = D_TD_CHECK( (g_registered ==
+                      std::vector<int>{ 1, 4, 2, 3, 3 }) )              && ok;
+    ok = D_TD_CHECK(d_test_contract_current() == nullptr)              && ok;
     g_registered.clear();
     argv[2] = only;
     ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(3, argv) == 0)           && ok;
@@ -1400,6 +1470,643 @@ bool tests_life_parse()
         ok = D_TD_CHECK(has(out.read(), "watchdog"))                   && ok;
     }
 #endif  // !D_TEST_SUITE_HAS_WATCHDOG
+
+    return ok;
+}
+
+// tests_life_loop
+//   the developer loop, as the C face's: a line of marks before the report,
+// the slowest tests after it, focus and a run that forbids it, a watch a run
+// inside a test never keeps, and the flags read into the set.
+bool tests_life_loop()
+{
+    bool ok = true;
+
+    // a pass, a failure and a skip: three marks, then the report
+    {
+        held                  out;
+        dt::DTestOptionSet    o = quiet_options(out);
+        const dt::DModuleSpec m = of("marks", { spec("p", &lf_pass),
+                                                spec("f", &lf_fail),
+                                                spec("s", &lf_skip) });
+
+        o.progress = D_TEST_SUITE_PROGRESS_DOTS;
+        ok = D_TD_CHECK(dt::run_module(m, "marks", nullptr, o) != 0)   && ok;
+        ok = D_TD_CHECK(out.read().rfind(".Fs" + std::string(61, ' ') +
+                                         "  3\n",
+                                         0) == 0)                       && ok;
+    }
+
+    // the slowest one, timed though the set left timing off
+    {
+        held                  out;
+        dt::DTestOptionSet    o = quiet_options(out);
+        const dt::DModuleSpec m = of("slow", { spec("quickone", &lf_pass),
+                                               spec("slowone", &lf_slow) });
+
+        o.show_timing = false;
+        o.durations   = 1u;
+        ok = D_TD_CHECK(dt::run_module(m, "slow", nullptr, o) == 0)    && ok;
+
+        const std::string text = out.read();
+
+        ok = D_TD_CHECK(has(text, "\n-- slowest 1 --\n"))             && ok;
+        ok = D_TD_CHECK(has(text, "  slow/blk/slowone\n"))             && ok;
+        ok = D_TD_CHECK(!has(text, "  slow/blk/quickone\n"))           && ok;
+    }
+
+    // focus: one of three tagged; forbidden; and a list
+    {
+        dt::DTestSpec tagged = spec("a", &lf_pass);
+
+        tagged.tags = "focus";
+
+        const dt::DModuleSpec m = of("focus", { tagged,
+                                                spec("b", &lf_pass),
+                                                spec("c", &lf_pass) });
+        held                  out;
+        dt::DTestOptionSet    o = quiet_options(out);
+
+        g_life.ran = 0;
+        ok = D_TD_CHECK(dt::run_module(m, "focus", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(g_life.ran == 1)                               && ok;
+        ok = D_TD_CHECK(has(out.read(),
+                            "  focus:   2 tests left out: only the tests "
+                            "tagged focus ran\n"))                     && ok;
+
+        held               denied;
+        dt::DTestOptionSet d = quiet_options(denied);
+
+        d.focus_fails = true;
+        g_life.ran    = 0;
+        ok = D_TD_CHECK(dt::run_module(m, "focus", nullptr, d) ==
+                        D_TEST_SUITE_EXIT_FAILED)                       && ok;
+        ok = D_TD_CHECK(g_life.ran == 3)                               && ok;
+        ok = D_TD_CHECK(has(denied.read(),
+                            "  focus:   1 test tagged focus, which this "
+                            "run forbids: it fails\n"))                && ok;
+
+        held               listed;
+        dt::DTestOptionSet l = quiet_options(listed);
+
+        l.list = true;
+        ok = D_TD_CHECK(dt::run_module(m, "focus", nullptr, l) == 0)   && ok;
+        ok = D_TD_CHECK(listed.read() == "focus/blk/a\n")              && ok;
+    }
+
+    // a watch, asked inside a test: the run ends as a run does
+    {
+        const dt::DModuleSpec m  = of("watched", { spec("p", &lf_pass) });
+        char                  a0[] = "tests";
+        char                  a1[] = "--watch";
+        char                  a2[] = "--output=none";
+        char*                 argv[] = { a0, a1, a2 };
+
+        ok = D_TD_CHECK(dt::run_module(3, argv, m, "watched") == 0)    && ok;
+    }
+
+    // the flags, into the set
+    {
+        held               out;
+        dt::DTestOptionSet o    = quiet_options(out);
+        char               a0[] = "tests";
+        char               a1[] = "--progress=dots";
+        char               a2[] = "--durations=5";
+        char               a3[] = "--no-focus";
+        char               a4[] = "--watch=src,inc";
+        char               a5[] = "--watch-run=make";
+        char               a6[] = "--watch-interval=250";
+        char*              argv[] = { a0, a1, a2, a3, a4, a5, a6 };
+
+        ok = D_TD_CHECK(dt::run_progress(o) ==
+                        D_INTERNAL_TEST_SUITE_PROGRESS)                 && ok;
+        ok = D_TD_CHECK(!dt::run_watch(o) ==
+                        (D_INTERNAL_TEST_SUITE_WATCH == 0))             && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(7, argv, o) == 0)       && ok;
+        ok = D_TD_CHECK(dt::run_progress(o) ==
+                        D_TEST_SUITE_PROGRESS_DOTS)                     && ok;
+        ok = D_TD_CHECK(dt::run_durations(o) == 5u)                    && ok;
+        ok = D_TD_CHECK(dt::run_focus_fails(o))                        && ok;
+        ok = D_TD_CHECK(dt::run_watch(o))                              && ok;
+        ok = D_TD_CHECK(dt::run_watch_paths(o) == "src,inc")           && ok;
+        ok = D_TD_CHECK(dt::run_watch_run(o) == "make")                && ok;
+        ok = D_TD_CHECK(dt::run_watch_interval(o) == 250u)             && ok;
+    }
+
+    return ok;
+}
+
+// tests_life_shard
+//   shards and lists, as the C face's: three shards run each of nine tests
+// once between them, dealt in turn or by hash, each saying how many were
+// the others'; a refused shard ends the run; a list names a shard's tests,
+// as JSON too, each at its place, which the C face's row macros give; and
+// the flags read into the set.
+bool tests_life_shard()
+{
+    bool                       ok = true;
+    std::vector<dt::DTestSpec> nine{};
+
+    for (int i = 0; i < 9; ++i)
+    {
+        static const char* const names[9] = { "a", "b", "c", "d", "e", "f",
+                                              "g", "h", "i" };
+
+        nine.push_back(spec(names[i], &lf_pass));
+    }
+
+    const dt::DModuleSpec m = of("split", nine);
+
+    // dealt in turn, and by hash: nine tests once between three
+    for (int by = 0; by < 2; ++by)
+    {
+        int ran = 0;
+
+        for (int k = 1; k <= 3; ++k)
+        {
+            held               out;
+            dt::DTestOptionSet o = quiet_options(out);
+
+            o.shard     = std::to_string(k) + "/3";
+            o.shard_by  = (by == 0) ? D_TEST_SUITE_SHARD_BY_ORDER
+                                    : D_TEST_SUITE_SHARD_BY_HASH;
+            o.shard_env = false;
+            g_life.ran  = 0;
+            ok = D_TD_CHECK(dt::run_module(m, "split", nullptr, o) == 0) && ok;
+            ok = D_TD_CHECK( (by != 0) ||
+                             (g_life.ran == 3) )                        && ok;
+            const std::string said =
+                std::to_string(k) + " of 3, by " +
+                ((by == 0) ? "order" : "hash") + ": " +
+                std::to_string(9 - g_life.ran) +
+                ((9 - g_life.ran == 1) ? " test is" : " tests are") +
+                " the other shards'\n";
+
+            ok = D_TD_CHECK(has(out.read(),
+                                said.c_str()))                          && ok;
+            ran += g_life.ran;
+        }
+
+        ok = D_TD_CHECK(ran == 9)                                      && ok;
+    }
+
+    // refused: the run ends with an error, and runs none
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.shard     = "4/3";
+        o.shard_env = false;
+        g_life.ran  = 0;
+        ok = D_TD_CHECK(dt::run_module(m, "split", nullptr, o) ==
+                        D_TEST_SUITE_EXIT_ERROR)                        && ok;
+        ok = D_TD_CHECK(g_life.ran == 0)                               && ok;
+    }
+
+    // a shard's list, as text and as JSON
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.list      = true;
+        o.shard     = "2/3";
+        o.shard_by  = D_TEST_SUITE_SHARD_BY_ORDER;
+        o.shard_env = false;
+        ok = D_TD_CHECK(dt::run_module(m, "split", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(out.read() ==
+                        "split/blk/b\nsplit/blk/e\nsplit/blk/h\n")     && ok;
+
+        held               json;
+        dt::DTestOptionSet j = quiet_options(json);
+
+        j.list        = true;
+        j.list_format = D_TEST_SUITE_LIST_JSON;
+        j.shard       = "3/3";
+        j.shard_by    = D_TEST_SUITE_SHARD_BY_ORDER;
+        j.shard_env   = false;
+        ok = D_TD_CHECK(dt::run_module(m, "split", nullptr, j) == 0)   && ok;
+
+        const std::string text = json.read();
+
+        ok = D_TD_CHECK(text.rfind(D_TEST_SUITE_LIST_JSON_HEAD "\n",
+                                   0) == 0)                             && ok;
+        ok = D_TD_CHECK(has(text,
+                            "{\"path\": \"split/blk/c\", \"module\": "
+                            "\"split\", \"block\": \"blk\", \"name\": "
+                            "\"c\""))                                   && ok;
+        ok = D_TD_CHECK(has(text, "\"split/blk/f\""))                  && ok;
+        ok = D_TD_CHECK(!has(text, "\"split/blk/a\""))                 && ok;
+        ok = D_TD_CHECK(has(text,
+                            "\"line\": null}\n" D_TEST_SUITE_LIST_JSON_TAIL
+                            "\n"))                                     && ok;
+    }
+
+    // a row a C face macro writes has its place, as a C row does; a spec
+    // made by hand has none, unless it gives one
+    {
+        const dt::DTestSpec row  = D_TEST_CASE(lf_pass, "passes");
+        dt::DTestSpec       made = spec("made", &lf_pass);
+
+        ok = D_TD_CHECK( (row.file != nullptr) &&
+                         (std::string(row.file).find(
+                              "test_defaults_tests_lifecycle.cpp") !=
+                          std::string::npos) )                          && ok;
+        ok = D_TD_CHECK(row.line != 0u)                                && ok;
+        ok = D_TD_CHECK( (made.file == nullptr) &&
+                         (made.line == 0u) )                            && ok;
+        made.file = "made.cpp";
+        made.line = 12u;
+
+        held                  json;
+        dt::DTestOptionSet    j   = quiet_options(json);
+        const dt::DModuleSpec one = of("placed", {made});
+
+        j.list        = true;
+        j.list_format = D_TEST_SUITE_LIST_JSON;
+        j.shard_env   = false;
+        ok = D_TD_CHECK(dt::run_module(one, "placed", nullptr, j) == 0) && ok;
+        ok = D_TD_CHECK(has(json.read(),
+                            "\"file\": \"made.cpp\", \"line\": 12}"))   && ok;
+    }
+
+    // the flags, into the set
+    {
+        held               out;
+        dt::DTestOptionSet o    = quiet_options(out);
+        char               a0[] = "tests";
+        char               a1[] = "--shard=2/5";
+        char               a2[] = "--shard-by=time";
+        char               a3[] = "--no-shard-env";
+        char               a4[] = "--list=json";
+        char*              argv[] = { a0, a1, a2, a3, a4 };
+
+        ok = D_TD_CHECK(dt::run_shard(o).empty() ==
+                        (std::string(D_CFG_TEST_SHARD).empty()))        && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(5, argv, o) == 0)       && ok;
+        ok = D_TD_CHECK(dt::run_shard(o) == "2/5")                     && ok;
+        ok = D_TD_CHECK(dt::run_shard_by(o) ==
+                        D_TEST_SUITE_SHARD_BY_TIME)                     && ok;
+        ok = D_TD_CHECK(!dt::run_shard_env(o))                         && ok;
+        ok = D_TD_CHECK(dt::run_list(o))                               && ok;
+        ok = D_TD_CHECK(dt::run_list_format(o) ==
+                        D_TEST_SUITE_LIST_JSON)                         && ok;
+    }
+
+    return ok;
+}
+
+// a typed test for a spec row, run through this face
+static int g_life_typed = 0;
+
+D_TEST_TYPED_DEFINE(life_typed, int, dj_tests_life_named)
+{
+    g_life_typed++;
+    D_TEST_EXPECT(sizeof(TypeParam) >= sizeof(int));
+
+    return true;
+}
+
+// tests_life_typed
+//   a type's name, its own or the compiler's; a typed test's row through
+// this face, a case a type, listed for their types or by their index, and
+// run; a contract's instance as this face's block, its implementation
+// current while it runs; and the flags.
+bool tests_life_typed()
+{
+    bool ok = true;
+
+    // a type's name: its own where it has one; the compiler's, its
+    // cv-qualifiers and its reference kept, where the build demangles
+    ok = D_TD_CHECK(std::string(
+                        dt::DTestTypeName<dj_tests_life_named>::name()) ==
+                    "named")                                            && ok;
+#if D_INTERNAL_TEST_TYPE_NAMES_DEMANGLE
+    ok = D_TD_CHECK(std::string(dt::DTestTypeName<int>::name()) ==
+                    "int")                                              && ok;
+    ok = D_TD_CHECK(std::string(
+                        dt::DTestTypeName<const long&>::name()) ==
+                    "long const&")                                      && ok;
+    ok = D_TD_CHECK(std::string(
+                        dt::DTestTypeName<std::pair<int, long> >::name()) ==
+                    "std::pair<int, long>")                             && ok;
+#endif  // D_INTERNAL_TEST_TYPE_NAMES_DEMANGLE
+
+    // a typed test's row, listed and run
+    dt::DTestSpec typed = spec("life_typed", &d_test_each_type_run);
+
+    typed.each = &life_typed_types;
+
+    const dt::DModuleSpec m = of("typed", { typed });
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.list = true;
+        ok = D_TD_CHECK(dt::run_module(m, "typed", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(has(out.read(), "/life_typed[int]\n"))         && ok;
+        ok = D_TD_CHECK(has(out.read(), "/life_typed[named]\n"))       && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.list       = true;
+        o.type_names = false;
+        ok = D_TD_CHECK(dt::run_module(m, "typed", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(has(out.read(), "/life_typed[0]\n"))           && ok;
+        ok = D_TD_CHECK(has(out.read(), "/life_typed[1]\n"))           && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_typed = 0;
+        ok = D_TD_CHECK(dt::run_module(m, "typed", nullptr, o) == 0)   && ok;
+        ok = D_TD_CHECK(g_life_typed == 2)                             && ok;
+    }
+
+    // a contract's instance as this face's block, run with its hooks
+    {
+        const dt::DBlockSpec block = dt::contract_block(
+            D_TEST_CONTRACT_INSTANCE(life_contract, four));
+        dt::DModuleSpec      contracted{};
+        held                 out;
+        dt::DTestOptionSet   o = quiet_options(out);
+
+        ok = D_TD_CHECK(std::string(block.name) ==
+                        "life_contract[four]")                          && ok;
+        ok = D_TD_CHECK(std::string(block.descriptor) ==
+                        "the fourth implementation")                    && ok;
+        ok = D_TD_CHECK(block.tests.size() == 1u)                      && ok;
+        ok = D_TD_CHECK( (static_cast<bool>(block.setup)) &&
+                         (static_cast<bool>(block.teardown)) )          && ok;
+        contracted.name       = "contracted";
+        contracted.descriptor = "a contract's instance";
+        contracted.blocks.push_back(block);
+        g_registered.clear();
+        ok = D_TD_CHECK(dt::run_module(contracted, "contracted", nullptr,
+                                       o) == 0)                         && ok;
+        ok = D_TD_CHECK( (g_registered == std::vector<int>{ 4 }) )     && ok;
+        ok = D_TD_CHECK(d_test_contract_current() == nullptr)          && ok;
+        g_registered.clear();
+    }
+
+    // the flags, into the set
+    {
+        held               out;
+        dt::DTestOptionSet o    = quiet_options(out);
+        char               a0[] = "tests";
+        char               a1[] = "--no-type-names";
+        char               a2[] = "--type-names";
+        char*              off[] = { a0, a1 };
+        char*              on[]  = { a0, a2 };
+
+        ok = D_TD_CHECK(dt::run_type_names(o) ==
+                        (D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0))        && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, off, o) == 0)        && ok;
+        ok = D_TD_CHECK(!dt::run_type_names(o))                        && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, on, o) == 0)         && ok;
+        ok = D_TD_CHECK(dt::run_type_names(o))                         && ok;
+    }
+
+    return ok;
+}
+
+// a test's clock, through this face's run
+//------------------------------------------------------------------------------
+static int     g_life_clock_on    = -1;
+static int64_t g_life_clock_moved = 0;
+static int64_t g_life_clock_other = 0;
+static int64_t g_life_clock_mine  = 0;
+
+// a test whose tag turns its clock on: it sleeps an hour at once
+static bool life_clock_tagged()
+{
+    const int64_t before = d_monotonic_time_ns();
+
+    g_life_clock_on = (d_test_clock_on()) ? 1 : 0;
+    (void)d_sleep_ms(3600000u);
+    g_life_clock_moved = d_monotonic_time_ns() - before;
+
+    return true;
+}
+
+// a test whose tag turns the process's clock on: a thread it starts reads
+// it too
+static bool life_clock_shared()
+{
+    g_life_clock_mine = d_monotonic_time_ns();
+
+    std::thread reader([]() { g_life_clock_other = d_monotonic_time_ns(); });
+
+    reader.join();
+
+    return true;
+}
+
+/*
+tests_life_clock
+  A test's clock in this face's run (c/test_clock.h).
+  Tests the following:
+  - a test tagged clock starts with its clock on, and its hour's sleep
+    moves it an hour; the clock is off once the run ends
+  - the options' step reaches the test's clock, a second at each reading
+  - a test tagged clock:process gives the threads it starts its clock
+  - the flags, into the set, and their readers
+*/
+bool tests_life_clock()
+{
+    bool ok = true;
+
+    dt::DTestSpec tagged = spec("life_clock_tagged", &life_clock_tagged);
+    dt::DTestSpec shared = spec("life_clock_shared", &life_clock_shared);
+
+    tagged.tags = D_TEST_CLOCK_TAG;
+    shared.tags = D_TEST_CLOCK_PROCESS_TAG;
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_clock_on    = -1;
+        g_life_clock_moved = 0;
+        ok = D_TD_CHECK(dt::run_module(of("clocked", { tagged }), "clocked",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_clock_on == 1)                          && ok;
+        ok = D_TD_CHECK(g_life_clock_moved ==
+                        static_cast<int64_t>(3600) * 1000000000)       && ok;
+        ok = D_TD_CHECK(!d_test_clock_on())                            && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        o.clock_step = 1000000u;
+        ok = D_TD_CHECK(dt::run_module(of("stepped", { tagged }), "stepped",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_clock_moved ==
+                        static_cast<int64_t>(3601) * 1000000000)       && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_clock_mine  = 0;
+        g_life_clock_other = 1;
+        ok = D_TD_CHECK(dt::run_module(of("shared", { shared }), "shared",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_clock_mine == g_life_clock_other)       && ok;
+        ok = D_TD_CHECK(!d_test_clock_on())                            && ok;
+    }
+
+    // the flags, into the set
+    {
+        held               out;
+        dt::DTestOptionSet o    = quiet_options(out);
+        char               a0[] = "tests";
+        char               a1[] = "--clock-step=250";
+        char               a2[] = "--clock-rate=0.5";
+        char               a3[] = "--clock-scope=process";
+        char*              all[] = { a0, a1, a2, a3 };
+
+        ok = D_TD_CHECK(dt::run_clock_scope(o) ==
+                        D_INTERNAL_TEST_SUITE_CLOCK_SCOPE)               && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(4, all, o) == 0)        && ok;
+        ok = D_TD_CHECK(dt::run_clock_step(o) == 250u)                 && ok;
+        ok = D_TD_CHECK(dt::run_clock_rate(o) == 500u)                 && ok;
+        ok = D_TD_CHECK(dt::run_clock_scope(o) == D_TEST_CLOCK_PROCESS) && ok;
+    }
+
+    return ok;
+}
+
+// a test's faults, through this face's run
+//------------------------------------------------------------------------------
+static int g_life_faults_mine  = -1;
+static int g_life_faults_other = -1;
+
+// the errno an open of a path fails with, or 0 where it opens
+static int life_faults_open_error(const std::string& _path)
+{
+    errno = 0;
+
+    const int fd = d_file_open(_path.c_str(), O_RDONLY);
+
+    if (fd >= 0)
+    {
+        (void)d_file_close_fd(fd);
+
+        return 0;
+    }
+
+    return errno;
+}
+
+// a test that arms a fault on a path no file has, and opens it, here and in
+// a thread it starts
+static bool life_faults_open()
+{
+    const char* const dir  = d_test_temp_dir();
+    const std::string path = std::string((dir != nullptr) ? dir : ".") +
+                             "/life_faults_none.txt";
+
+    (void)d_test_fault_every(D_IO_OP_OPEN, "*life_faults_none.txt", EACCES);
+    g_life_faults_mine = life_faults_open_error(path);
+
+    std::thread other([&path]() {
+        g_life_faults_other = life_faults_open_error(path);
+    });
+
+    other.join();
+
+    return true;
+}
+
+/*
+tests_life_faults
+  A test's faults in this face's run (c/test_fault.h).
+  Tests the following:
+  - a test's fault fails its own thread's open, and not a thread it starts
+  - tagged faults:process, the thread it starts meets it too
+  - the run's end takes the test's fault hook away
+*/
+bool tests_life_faults()
+{
+    bool ok = true;
+
+    dt::DTestSpec mine   = spec("life_faults_mine", &life_faults_open);
+    dt::DTestSpec shared = spec("life_faults_shared", &life_faults_open);
+
+    shared.tags = D_TEST_FAULT_PROCESS_TAG;
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_faults_mine  = -1;
+        g_life_faults_other = -1;
+        ok = D_TD_CHECK(dt::run_module(of("faulted", { mine }), "faulted",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_faults_mine == EACCES)                  && ok;
+        ok = D_TD_CHECK(g_life_faults_other == ENOENT)                 && ok;
+        ok = D_TD_CHECK(d_io_fault_hook() == nullptr)                  && ok;
+    }
+
+    {
+        held               out;
+        dt::DTestOptionSet o = quiet_options(out);
+
+        g_life_faults_mine  = -1;
+        g_life_faults_other = -1;
+        ok = D_TD_CHECK(dt::run_module(of("shared", { shared }), "shared",
+                                       nullptr, o) == 0)                && ok;
+        ok = D_TD_CHECK(g_life_faults_mine == EACCES)                  && ok;
+        ok = D_TD_CHECK(g_life_faults_other == EACCES)                 && ok;
+        ok = D_TD_CHECK(d_io_fault_hook() == nullptr)                  && ok;
+    }
+
+    return ok;
+}
+
+/*
+tests_life_child
+  How a test's child starts, in this face (c/test_child.h).
+  Tests the following:
+  - the option's default is the configured one; --child=exec and
+    --child=fork read into the set, and another name is refused
+  - this process is no child run again, and inside a test no walk keeps to
+    one test
+*/
+bool tests_life_child()
+{
+    bool ok = true;
+
+    {
+        held               out;
+        dt::DTestOptionSet o     = quiet_options(out);
+        char               a0[]  = "tests";
+        char               a1[]  = "--child=exec";
+        char               a2[]  = "--child=fork";
+        char               a3[]  = "--child=spawn";
+        char*              exec[]   = { a0, a1 };
+        char*              forked[] = { a0, a2 };
+        char*              other[]  = { a0, a3 };
+
+        ok = D_TD_CHECK(dt::run_child(o) == D_INTERNAL_TEST_SUITE_CHILD) && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, exec, o) == 0)       && ok;
+        ok = D_TD_CHECK(dt::run_child(o) == D_TEST_CHILD_EXEC)         && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, forked, o) == 0)     && ok;
+        ok = D_TD_CHECK(dt::run_child(o) == D_TEST_CHILD_FORK)         && ok;
+        ok = D_TD_CHECK(dt::parse_command_line(2, other, o) == -1)     && ok;
+    }
+
+    ok = D_TD_CHECK(!d_test_child_again())                             && ok;
+    ok = D_TD_CHECK(d_test_child_target() == nullptr)                  && ok;
 
     return ok;
 }

@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/filesys/file_lock.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -57,6 +57,7 @@ TABLE OF CONTENTS
 // std
 #include <stdio.h>  // FILE
 // djinterp
+#include "../djinterp.h"                           // framework root
 #include "./file_common.h"                         // foundation, D_LOCK_*
 #include "../../config/c/filesys/cfg_file_lock.h"  // module configuration
 

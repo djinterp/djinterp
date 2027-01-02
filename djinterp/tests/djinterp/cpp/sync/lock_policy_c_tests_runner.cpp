@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/sync/lock_policy_c_tests_runner.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp [test]  lock_policy_c_tests_runner.cpp
 //   Entry point for the lock_policy_c.hpp suite: registers every section's tests
@@ -83,6 +83,9 @@ int main()
     rb.run("an exclusive mutex constructs and destructs",  &tests_exclusive_mutex_constructs_and_destructs);
     rb.run("it locks then unlocks",                        &tests_exclusive_mutex_lock_then_unlock);
     rb.run("try_lock succeeds on a free mutex",            &tests_exclusive_mutex_try_lock_when_free);
+    rb.run("the holder's own try_lock fails",              &tests_exclusive_mutex_refuses_its_holder);
+    rb.run("a relock handler is installed and removed",    &tests_relock_handler_is_installed_and_removed);
+    rb.run("the holder's lock() is refused, if it can be", &tests_exclusive_mutex_refuses_its_holders_lock);
     rb.run("a C mutex is not copyable",                    &tests_exclusive_mutex_is_not_copyable);
     rb.run("a C mutex is not movable",                     &tests_exclusive_mutex_is_not_movable);
     rb.run("the recursive mutex allows reentrant lock",    &tests_recursive_mutex_allows_reentrant_locking);

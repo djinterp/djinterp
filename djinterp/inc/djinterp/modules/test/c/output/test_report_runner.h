@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/modules/test/c/output/test_report_runner.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -157,7 +157,6 @@ struct dj_test_report_builder
 
 // 1.1    Making and configuring
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a builder with the C suites' default options, the console on.
  *
@@ -297,7 +296,6 @@ d_test_report_builder_set_file(
 
 // 1.2    Recording
 //------------------------------------------------------------------------------
-
 /**
  * @brief Opens a new module, prints its banner, and makes it the module
  *        later calls record into.
@@ -457,7 +455,6 @@ d_test_report_builder_close_unit(
 
 // 1.3    Finishing
 //------------------------------------------------------------------------------
-
 /**
  * @brief Prints each module's box of results, the summary across modules
  *        and the overall assessment, writes the documents the options ask
@@ -479,7 +476,6 @@ d_test_report_builder_finish(
 
 // 1.4    The documents
 //------------------------------------------------------------------------------
-
 /**
  * @brief Chooses the PDF document and, when given, its path: the one call
  *        a runner needs to have finish write a PDF.

@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/circular_array_tests_modification.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./circular_array_tests.h"  // d_tests_circular_array_push
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // dj_circular_array
 
 
 //==============================================================================
@@ -49,12 +52,12 @@ d_tests_circular_array_push(
     if (arr)
     {
         // test 1: push to empty array
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_empty",
-                                   d_container_ok(d_circular_array_push(
-                                                      arr,
-                                                      &values[0])),
-                                   "Push to empty array should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "push_empty",
+                             d_container_ok(d_circular_array_push(arr,
+                                                                  &values[0])),
+                             "Push to empty array should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "push_empty_count",
@@ -91,13 +94,13 @@ d_tests_circular_array_push(
                                    "Last element should be 30");
 
         // test 3: push to full array fails
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_full",
-                                   d_container_code(d_circular_array_push(
-                                                        arr,
-                                                        &values[3])) ==
-                                   D_CONTAINER_STATUS_FULL,
-                                   "Push to full array should fail");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "push_full",
+                      d_container_code(d_circular_array_push(arr,
+                                                             &values[3])) ==
+                      D_CONTAINER_STATUS_FULL,
+                      "Push to full array should fail");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "push_full_count_unchanged",
@@ -108,13 +111,13 @@ d_tests_circular_array_push(
     }
 
     // test 4: NULL array
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "push_null_array",
-                               d_container_code(d_circular_array_push(
-                                                    NULL,
-                                                    &values[0])) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "Push to NULL array should fail");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "push_null_array",
+                         d_container_code(d_circular_array_push(NULL,
+                                                                &values[0])) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "Push to NULL array should fail");
 
     return result;
 }
@@ -150,12 +153,12 @@ d_tests_circular_array_push_front(
     if (arr)
     {
         // test 1: push_front to empty array
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_front_empty",
-                                   d_container_ok(d_circular_array_push_front(
-                                                      arr,
-                                                      &values[0])),
-                                   "Push front to empty should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "push_front_empty",
+                      d_container_ok(d_circular_array_push_front(arr,
+                                                                 &values[0])),
+                      "Push front to empty should succeed");
 
         // test 2: push_front adds to beginning
         d_circular_array_push_front(arr,
@@ -182,25 +185,25 @@ d_tests_circular_array_push_front(
         // test 3: push_front to full array fails
         d_circular_array_push_front(arr,
                                     &values[2]);  // fill it
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_front_full",
-                                   d_container_code(d_circular_array_push_front(
-                                                        arr,
-                                                        &values[0])) ==
-                                   D_CONTAINER_STATUS_FULL,
-                                   "Push front to full should fail");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "push_front_full",
+            d_container_code(d_circular_array_push_front(arr,
+                                                         &values[0])) ==
+            D_CONTAINER_STATUS_FULL,
+            "Push front to full should fail");
 
         d_circular_array_free(arr);
     }
 
     // test 4: NULL array
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "push_front_null",
-                               d_container_code(d_circular_array_push_front(
-                                                    NULL,
-                                                    &values[0])) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "Push front to NULL should fail");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "push_front_null",
+                  d_container_code(d_circular_array_push_front(NULL,
+                                                               &values[0])) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "Push front to NULL should fail");
 
     return result;
 }
@@ -294,13 +297,13 @@ d_tests_circular_array_push_all(
     if (arr)
     {
         // test 1: push_all multiple elements
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_all_valid",
-                                   d_container_ok(d_circular_array_push_all(
-                                                      arr,
-                                                      values,
-                                                      3)),
-                                   "Push all should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "push_all_valid",
+                             d_container_ok(d_circular_array_push_all(arr,
+                                                                      values,
+                                                                      3)),
+                             "Push all should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "push_all_count",
@@ -328,11 +331,10 @@ d_tests_circular_array_push_all(
         // test 2: push_all when not enough space
         result &= D_TEST_CHECK_MSG(_suite,
                                    "push_all_overflow",
-                                   d_container_code(
-                                       d_circular_array_push_all(
-                                           arr,
-                                           &values[3],
-                                           3)) == D_CONTAINER_STATUS_FULL,
+                                   d_container_code(d_circular_array_push_all(
+                                       arr,
+                                       &values[3],
+                                       3)) == D_CONTAINER_STATUS_FULL,
                                    "Push all exceeding capacity should fail");
 
         d_circular_array_free(arr);
@@ -341,11 +343,10 @@ d_tests_circular_array_push_all(
     // test 3: NULL array
     result &= D_TEST_CHECK_MSG(_suite,
                                "push_all_null",
-                               d_container_code(
-                                   d_circular_array_push_all(
-                                       NULL,
-                                       values,
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_circular_array_push_all(
+                                   NULL,
+                                   values,
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "Push all to NULL should fail");
 
     // test 4: NULL elements
@@ -355,14 +356,14 @@ d_tests_circular_array_push_all(
 
     if (arr)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_all_null_elements",
-                                   d_container_code(d_circular_array_push_all(
-                                                        arr,
-                                                        NULL,
-                                                        3)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "Push all with NULL elements should fail");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "push_all_null_elements",
+                             d_container_code(d_circular_array_push_all(arr,
+                                                                        NULL,
+                                                                        3)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "Push all with NULL elements should fail");
 
         // a NULL source with no elements is the empty list: nothing changes
         result &= D_TEST_CHECK_MSG(
@@ -402,11 +403,10 @@ d_tests_circular_array_push_all(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "push_all_overwrite_null_elements",
-                      d_container_code(
-                          d_circular_array_push_all_overwrite(
-                              arr,
-                              NULL,
-                              3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      d_container_code(d_circular_array_push_all_overwrite(
+                          arr,
+                          NULL,
+                          3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                       "Push all, overwriting, with NULL elements should fail");
 
         d_circular_array_free(arr);
@@ -448,13 +448,13 @@ d_tests_circular_array_push_all_front(
         d_circular_array_push(arr,
                               &initial);
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_all_front_valid",
-                                   d_container_ok(
-                                       d_circular_array_push_all_front(arr,
-                                                                       values,
-                                                                       3)),
-                                   "Push all front should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "push_all_front_valid",
+                      d_container_ok(d_circular_array_push_all_front(arr,
+                                                                     values,
+                                                                     3)),
+                      "Push all front should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "push_all_front_count",
@@ -481,15 +481,16 @@ d_tests_circular_array_push_all_front(
                                    "Last element should be original 100");
 
         // pushing none changes nothing
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "push_all_front_none",
-                      ( (d_container_code(d_circular_array_push_all_front(
-                                              arr,
-                                              values,
-                                              0)) == D_CONTAINER_STATUS_OK) &&
-                        (arr->count == 4) ),
-                      "Pushing none should succeed, changing nothing");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "push_all_front_none",
+                             ( (d_container_code(
+                                    d_circular_array_push_all_front(
+                                        arr,
+                                        values,
+                                        0)) == D_CONTAINER_STATUS_OK) &&
+                               (arr->count == 4) ),
+                             "Pushing none should succeed, changing nothing");
 
         d_circular_array_free(arr);
     }
@@ -575,11 +576,11 @@ d_tests_circular_array_pop(
                                    "Third pop should return 30");
 
         // test 4: array now empty
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "pop_now_empty",
-                                   d_container_yes(d_circular_array_is_empty(
-                                                       arr)),
-                                   "Array should be empty after all pops");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "pop_now_empty",
+                             d_container_yes(d_circular_array_is_empty(arr)),
+                             "Array should be empty after all pops");
 
         d_circular_array_free(arr);
     }
@@ -757,13 +758,13 @@ d_tests_circular_array_pop_to(
     if (arr)
     {
         // test 1: pop_to on empty
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "pop_to_empty",
-                                   d_container_code(d_circular_array_pop_to(
-                                                        arr,
-                                                        &output)) ==
-                                   D_CONTAINER_STATUS_EMPTY,
-                                   "Pop to on empty should fail");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "pop_to_empty",
+                      d_container_code(d_circular_array_pop_to(arr,
+                                                               &output)) ==
+                      D_CONTAINER_STATUS_EMPTY,
+                      "Pop to on empty should fail");
 
         // add elements
         for (int i = 0; i < 3; i++)
@@ -773,12 +774,12 @@ d_tests_circular_array_pop_to(
         }
 
         // test 2: pop_to copies value
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "pop_to_success",
-                                   d_container_ok(d_circular_array_pop_to(
-                                                      arr,
-                                                      &output)),
-                                   "Pop to should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "pop_to_success",
+                             d_container_ok(d_circular_array_pop_to(arr,
+                                                                    &output)),
+                             "Pop to should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "pop_to_value",
@@ -794,13 +795,13 @@ d_tests_circular_array_pop_to(
     }
 
     // test 3: NULL array
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "pop_to_null_array",
-                               d_container_code(d_circular_array_pop_to(
-                                                    NULL,
-                                                    &output)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "Pop to with NULL array should fail");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "pop_to_null_array",
+                         d_container_code(d_circular_array_pop_to(NULL,
+                                                                  &output)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "Pop to with NULL array should fail");
 
     return result;
 }
@@ -835,13 +836,12 @@ d_tests_circular_array_push_overwrite(
     if (arr)
     {
         // test 1: push_overwrite to non-full array
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_overwrite_empty",
-                                   d_container_ok(
-                                       d_circular_array_push_overwrite(
-                                           arr,
-                                           &values[0])),
-                                   "Push overwrite to empty should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "push_overwrite_empty",
+            d_container_ok(d_circular_array_push_overwrite(arr,
+                                                           &values[0])),
+            "Push overwrite to empty should succeed");
 
         d_circular_array_push_overwrite(arr,
                                         &values[1]);
@@ -854,13 +854,12 @@ d_tests_circular_array_push_overwrite(
                                    "Array should be full");
 
         // test 2: push_overwrite to full array overwrites oldest
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "push_overwrite_overflow",
-                                   d_container_ok(
-                                       d_circular_array_push_overwrite(
-                                           arr,
-                                           &values[3])),
-                                   "Push overwrite to full should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "push_overwrite_overflow",
+            d_container_ok(d_circular_array_push_overwrite(arr,
+                                                           &values[3])),
+            "Push overwrite to full should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "push_overwrite_count_same",
@@ -890,13 +889,13 @@ d_tests_circular_array_push_overwrite(
     }
 
     // test 3: NULL array
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "push_overwrite_null",
-                               d_container_code(d_circular_array_push_overwrite(
-                                                    NULL,
-                                                    &values[0])) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "Push overwrite to NULL should fail");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "push_overwrite_null",
+        d_container_code(d_circular_array_push_overwrite(NULL,
+                                                         &values[0])) ==
+        D_CONTAINER_STATUS_NULL_ARGUMENT,
+        "Push overwrite to NULL should fail");
 
     return result;
 }

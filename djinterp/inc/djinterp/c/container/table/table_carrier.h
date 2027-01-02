@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/container/table/table_carrier.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -89,8 +89,12 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_CONTAINER_TABLE_CARRIER_H
 #define DJINTERP_C_CONTAINER_TABLE_CARRIER_H 1
 
+// std
+#include <stddef.h>  // offsetof
 // djinterp
 #include "./table_domain.h"  // dj_table_domain, dj_table_index, D_STATIC_ASSERT
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN
@@ -736,9 +740,9 @@ d_table_alloc_can_grow(
  * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
  * @retval D_TABLE_STATUS_OVERFLOW          the byte count would overflow.
  * @retval D_TABLE_STATUS_CAPACITY          passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  * @retval D_TABLE_STATUS_NO_MEMORY         passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  */
 enum dj_table_status
 d_table_reserve_rows(
@@ -789,11 +793,11 @@ d_table_push_row(
  * @retval D_TABLE_STATUS_SHAPE             _width disagreed with the table's
  *                                          width.
  * @retval D_TABLE_STATUS_CAPACITY          passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  * @retval D_TABLE_STATUS_NO_MEMORY         passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  * @retval D_TABLE_STATUS_OVERFLOW          passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  */
 enum dj_table_status
 d_table_insert_row(
@@ -859,11 +863,11 @@ d_table_pop_row(
  *                                          count.
  * @retval D_TABLE_STATUS_OVERFLOW          the wider table's size does not fit,
  *                                          or passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  * @retval D_TABLE_STATUS_CAPACITY          passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  * @retval D_TABLE_STATUS_NO_MEMORY         passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  */
 enum dj_table_status
 d_table_insert_column(
@@ -906,11 +910,11 @@ d_table_erase_column(
  * @retval D_TABLE_STATUS_OK                the table was reshaped.
  * @retval D_TABLE_STATUS_INVALID_ARGUMENT  _table was null.
  * @retval D_TABLE_STATUS_CAPACITY          passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  * @retval D_TABLE_STATUS_NO_MEMORY         passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  * @retval D_TABLE_STATUS_OVERFLOW          passed on from
- *                                          d_table_internal_ensure_bytes.
+ *                                          d_internal_table_ensure_bytes.
  */
 enum dj_table_status
 d_table_resize(

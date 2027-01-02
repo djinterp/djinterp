@@ -13,22 +13,20 @@
 * and C11) and each type is the one the compiler predefines.
 * A family the header leaves out is skipped, as its missing limit macro says
 * to.
-*   It also holds the two libraries to one answer about the pointer's width,
-* which re_std states for itself (RE_STD_POINTER_BITS) and djinterp's env
-* states for everything else (D_ENV_ARCH_POINTER_BITS): each is the width the
-* compiler gives `void*`, wherever it claims to know.
+*   It also holds the pointer's width, which config.h states for all of re_std
+* (RE_STD_POINTER_BITS), to the one the compiler gives `void*`, wherever it
+* claims to know.
 *   The unit compiles as C99 and later and as C++98 and later. C builds use the
 * platform's headers, so they check the values the platform gives, on which
 * the rest of the framework relies; the header's own definitions are checked
 * in full by the C++ builds that take them (ISO strict C++98, or a library
 * without <stdint.h>) and by any build that pins RE_STD_CFG_STDINT_BACKEND to
 * RE_STD_CFG_STDINT_BACKEND_OWN.
-*   Three headers are included at the end and not at the top, each beside the
-* one check that needs it: djinterp's env, <signal.h> and <wchar.h>. Any of
-* them may bring the platform's <stdint.h> with it (env reads <unistd.h>,
-* which does on WASI), and that header's macros then stand in place of this
-* one's, whichever backend is in use. Everything before them is about
-* dstdint.h's definitions alone.
+*   Two headers are included at the end and not at the top, each beside the
+* one check that needs it: <signal.h> and <wchar.h>. Either may bring the
+* platform's <stdint.h> with it (wasi-libc's do), and that header's macros then
+* stand in place of this one's, whichever backend is in use. Everything before
+* them is about dstdint.h's definitions alone.
 *
 *   Check (from the repo root):
 *     cc  -std=c99   -pedantic-errors -fsyntax-only                           \
@@ -41,7 +39,7 @@
 * path:      /src/re_std/c/cstdint/dstdint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // the header verified
 // re_std
@@ -951,8 +949,7 @@ Pointer-holding and greatest-width families
 /*
 Pointer width
   Wherever re_std's config.h states the width of a pointer, it is the width
-the compiler gives `void*`. djinterp's env is held to the same at the end of
-the unit, so that where both state it, they agree.
+the compiler gives `void*`.
 */
 #if (RE_STD_POINTER_BITS != 0)
     D_INTERNAL_STDINT_VERIFY(re_std_pointer_bits,
@@ -1532,25 +1529,6 @@ types are Clang's own choice.
     #endif  // the fast types are Clang's own choice
 
 #endif  // C++11 and Clang, with the header's own formats
-
-/*
-Pointer width, by djinterp's env
-  Wherever env states the width of a pointer, it is the width the compiler
-gives `void*`, as re_std's is above. It is checked under automatic detection
-only: a build that configures the architecture by hand may describe a target
-that is not the compiler's.
-*/
-// djinterp
-#include "../../../../inc/djinterp/env/env.h"  // D_ENV_ARCH_POINTER_BITS,
-                                               // D_CFG_IS_ON,
-                                               // D_CFG_ENV_ARCH_ENABLED
-
-#if ( (D_CFG_IS_ON(D_CFG_ENV_ARCH_ENABLED)) &&                                \
-      (D_ENV_ARCH_POINTER_BITS != 0) )
-    D_INTERNAL_STDINT_VERIFY(env_pointer_bits,
-                             D_ENV_ARCH_POINTER_BITS ==
-                             sizeof(void*) * CHAR_BIT);
-#endif
 
 /*
 The C library's types

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_option.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -325,30 +325,30 @@ public:
     // its description and name are its own, set on it.
     DOption check(
         const DValidator& _validator,
-        DCString         _name = DCString()
+        DCString          _name = DCString()
     );
     DOption transform(
         const DValidator& _validator,
-        DCString         _name = DCString()
+        DCString          _name = DCString()
     );
     DOption transform(
         const DValidator& _validator,
-        DCString         _description,
-        DCString         _name
+        DCString          _description,
+        DCString          _name
     );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     DOption check(
         DValidator&& _validator,
-        DCString    _name = DCString()
+        DCString     _name = DCString()
     );
     DOption transform(
         DValidator&& _validator,
-        DCString    _name = DCString()
+        DCString     _name = DCString()
     );
     DOption transform(
         DValidator&& _validator,
-        DCString    _description,
-        DCString    _name
+        DCString     _description,
+        DCString     _name
     );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
     template<typename Function>
@@ -504,8 +504,8 @@ public:
      *         built.
      */
     cli::DStatus get_flag_value(
-        const DText&  _name,
-        const DText&  _input,
+        const DText& _name,
+        const DText& _input,
         std::string& _out
     ) const;
 
@@ -558,7 +558,7 @@ public:
     ) const;
     cli::DStatus add_result(
         const DText& _value,
-        int&        _results_added
+        int&         _results_added
     ) const;
     cli::DStatus add_result(
         const std::vector<std::string>& _values
@@ -572,7 +572,7 @@ public:
     // to return; the message's own text when none is given
     cli::DStatus fail(
         const cli::DStatus& _status,
-        DCString           _message = DCString()
+        DCString            _message = DCString()
     ) const;
 
 private:
@@ -594,6 +594,7 @@ bool operator==(
     const DOption& _first,
     const DOption& _second
 ) D_NOEXCEPT;
+
 bool operator!=(
     const DOption& _first,
     const DOption& _second
@@ -640,7 +641,7 @@ NS_INTERNAL
 
     private:
         const ::dj_arg_option* m_option;
-        int                   m_status;
+        int                    m_status;
     };
 
     // 2.1.2
@@ -662,7 +663,7 @@ NS_INTERNAL
 
     private:
         ::dj_pack_text m_value;
-        Function*     m_function;
+        Function*      m_function;
     };
     template<typename Function>
     int each_function(
@@ -691,8 +692,8 @@ NS_INTERNAL
 
     private:
         const ::dj_pack_text* m_results;
-        std::size_t          m_count;
-        Function*            m_function;
+        std::size_t           m_count;
+        Function*             m_function;
     };
     template<typename Function>
     int results_function(
@@ -727,7 +728,7 @@ NS_INTERNAL
 
     private:
         ::dj_pack_sink m_sink;
-        Function*     m_function;
+        Function*      m_function;
     };
     template<typename Function>
     int text_function(
@@ -1360,7 +1361,7 @@ bool DOption::remove_excludes(
 inline
 DOption DOption::check(
     const DValidator& _validator,
-    DCString         _name
+    DCString          _name
 )
 {
     DValidator held(_validator);
@@ -1375,7 +1376,7 @@ DOption DOption::check(
 inline
 DOption DOption::transform(
     const DValidator& _validator,
-    DCString         _name
+    DCString          _name
 )
 {
     DValidator held(_validator);
@@ -1391,8 +1392,8 @@ DOption DOption::transform(
 inline
 DOption DOption::transform(
     const DValidator& _validator,
-    DCString         _description,
-    DCString         _name
+    DCString          _description,
+    DCString          _name
 )
 {
     DValidator held(_validator);
@@ -1410,7 +1411,7 @@ DOption DOption::transform(
 inline
 DOption DOption::check(
     DValidator&& _validator,
-    DCString    _name
+    DCString     _name
 )
 {
     (void)d_arg_option_check(m_option,
@@ -1423,7 +1424,7 @@ DOption DOption::check(
 inline
 DOption DOption::transform(
     DValidator&& _validator,
-    DCString    _name
+    DCString     _name
 )
 {
     (void)d_arg_option_transform(m_option,
@@ -1437,8 +1438,8 @@ DOption DOption::transform(
 inline
 DOption DOption::transform(
     DValidator&& _validator,
-    DCString    _description,
-    DCString    _name
+    DCString     _description,
+    DCString     _name
 )
 {
     (void)d_arg_option_transform(m_option,
@@ -1464,8 +1465,8 @@ DOption DOption::check(
         "a validator is checked by check(validator, name)" );
 
     DValidator made(_function,
-                   _description,
-                   _name);
+                    _description,
+                    _name);
 
     (void)d_arg_option_check(m_option,
                              made.detach(),
@@ -1487,8 +1488,8 @@ DOption DOption::transform(
         "a validator transforms by transform(validator, name)" );
 
     DValidator made(internal::DTransformCall<Function>(_function),
-                   _description,
-                   _name);
+                    _description,
+                    _name);
 
     (void)d_arg_option_transform(m_option,
                                  made.detach(),
@@ -1938,17 +1939,17 @@ const char* DOption::matching_name(
 //   The value written into a scratch buffer, then copied out.
 inline
 cli::DStatus DOption::get_flag_value(
-    const DText&  _name,
-    const DText&  _input,
+    const DText& _name,
+    const DText& _input,
     std::string& _out
 ) const
 {
     internal::DScratch written;
 
     const cli::DStatus result(d_arg_option_flag_value(m_option,
-                                                     _name,
-                                                     _input,
-                                                     written.get()));
+                                                      _name,
+                                                      _input,
+                                                      written.get()));
 
     // the value replaces the output only when it was made
     if (result.ok())
@@ -1992,9 +1993,9 @@ DOption::operator bool() const D_NOEXCEPT
 inline
 DTextList DOption::results() const D_NOEXCEPT
 {
-    std::size_t                size  = 0u;
+    std::size_t                 size  = 0u;
     const ::dj_pack_text* const items = d_arg_option_results(m_option,
-                                                            &size);
+                                                             &size);
 
     return DTextList(items,
                      size);
@@ -2003,9 +2004,9 @@ DTextList DOption::results() const D_NOEXCEPT
 inline
 DTextList DOption::values() const D_NOEXCEPT
 {
-    std::size_t                size  = 0u;
+    std::size_t                 size  = 0u;
     const ::dj_pack_text* const items = d_arg_option_values(m_option,
-                                                           &size);
+                                                            &size);
 
     return DTextList(items,
                      size);
@@ -2035,8 +2036,8 @@ cli::DStatus DOption::results(
 ) const
 {
     return cli::DStatus(d_arg_option_as(m_option,
-                                       type_traits<Type>::descriptor(),
-                                       type_traits<Type>::target(_output)));
+                                        type_traits<Type>::descriptor(),
+                                        type_traits<Type>::target(_output)));
 }
 
 template<typename Type>
@@ -2059,19 +2060,19 @@ cli::DStatus DOption::add_result(
 ) const
 {
     return cli::DStatus(d_arg_option_add_result(m_option,
-                                               _value,
-                                               D_NULLPTR));
+                                                _value,
+                                                D_NULLPTR));
 }
 
 inline
 cli::DStatus DOption::add_result(
     const DText& _value,
-    int&        _results_added
+    int&         _results_added
 ) const
 {
     return cli::DStatus(d_arg_option_add_result(m_option,
-                                               _value,
-                                               &_results_added));
+                                                _value,
+                                                &_results_added));
 }
 
 inline
@@ -2119,7 +2120,7 @@ void DOption::clear() const D_NOEXCEPT
 inline
 cli::DStatus DOption::fail(
     const cli::DStatus& _status,
-    DCString           _message
+    DCString            _message
 ) const
 {
     return cli::DStatus((_message.get() != D_NULLPTR)
@@ -2162,7 +2163,7 @@ bool operator!=(
 inline
 internal::DCallbackFailure::DCallbackFailure(
     const ::dj_arg_option* _option,
-    int                   _status
+    int                    _status
 ) D_NOEXCEPT
     : m_option(_option),
       m_status(_status)
@@ -2199,7 +2200,7 @@ template<typename Function>
 inline
 internal::DEachCall<Function>::DEachCall(
     ::dj_pack_text _value,
-    void*         _context
+    void*          _context
 ) D_NOEXCEPT
     : m_value(_value),
       m_function(static_cast<Function*>(_context))
@@ -2212,7 +2213,7 @@ int internal::DEachCall<Function>::operator()() const
     const int kind = internal::call_kind1<Function, std::string>::value;
 
     D_INTERNAL_ARG_ASSERT_DEPENDENT(
-        ( (kind == internal::DResultKind::none)   ||
+        ( (kind == internal::DResultKind::none) ||
           (kind == internal::DResultKind::status) ),
         "an each() function returns nothing or a status" );
 
@@ -2244,8 +2245,8 @@ template<typename Function>
 inline
 internal::DResultsCall<Function>::DResultsCall(
     const ::dj_pack_text* _results,
-    std::size_t          _count,
-    void*                _context
+    std::size_t           _count,
+    void*                 _context
 ) D_NOEXCEPT
     : m_results(_results),
       m_count(_count),
@@ -2293,7 +2294,7 @@ template<typename Function>
 inline
 internal::DTextCall<Function>::DTextCall(
     ::dj_pack_sink _sink,
-    void*         _context
+    void*          _context
 ) D_NOEXCEPT
     : m_sink(_sink),
       m_function(static_cast<Function*>(_context))

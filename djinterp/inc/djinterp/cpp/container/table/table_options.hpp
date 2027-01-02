@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 2.  DEFAULTS
     --------
 3.  DTableOptKey
-    -------------
+    ------------
 4.  OPTION SURFACE
     --------------
 5.  NAMED OPTIONS
@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 7.  is_table_option
     ---------------
 8.  DTableOptionSet
-    ----------------
+    ---------------
 9.  AXIS PASS-THROUGH (the mixed-pack partition)
     --------------------------------------------
 10. CONCEPTS (C++20 analogs)
@@ -118,8 +118,7 @@ TABLE OF CONTENTS
     #include "../../option/option.hpp"      // DOption<>, is_option, is_option_v
     #include "../../option/option_set.hpp"  // DOptionSet<>, option_set_find /
                                             // contains
-    #include "../container_options.hpp"     // DContainerAxis (the axis key
-                                            // type)
+    #include "../container_options.hpp"  // DContainerAxis (the axis key type)
 #endif
 
 //   The policy DEFAULTS and the concepts gate below are configuration, so they
@@ -453,9 +452,9 @@ struct table_option_value
 
 // table_option_value_v
 //   value: shorthand for table_option_value<...>::value.
-template<typename       Set,
-         DTableOptKey  Key,
-         auto           Default>
+template<typename     Set,
+         DTableOptKey Key,
+         auto         Default>
 D_CONSTEXPR auto table_option_value_v =
     table_option_value<Set, Key, Default>::value;
 
@@ -618,12 +617,12 @@ using DTableOptionSet = DOptionSet<Options...>;
 // Example:
 //   //   a jagged-tolerant declaration whose container must read as bounded
 //   using pack = ...<DAllowJagged,
-// DContainerOptBounds<DContainerBounds::bounded>>;
+//                    DContainerOptBounds<DContainerBounds::bounded>>;
 //   using t_opts = select_table_options_t<pack...>;   // -> the table policies
 //   using a_opts = select_axis_options_t<pack...>;    // -> the container axes
 //   shape_of<t_opts>;                                  // jagged
 //   container_axis_value_v<a_opts, DContainerAxis::bounds,
-// DContainerBounds::unbounded>;
+//                          DContainerBounds::unbounded>;
 
 NS_INTERNAL
 
@@ -753,7 +752,7 @@ D_CONSTEXPR bool is_any_table_config_v = is_any_table_config<Type>::value;
 
 
 //==============================================================================
-// 10.  CONCEPTS (C++20 analogs)
+// 10. CONCEPTS (C++20 analogs)
 //==============================================================================
 
 #if D_INTERNAL_TABLE_CONCEPTS

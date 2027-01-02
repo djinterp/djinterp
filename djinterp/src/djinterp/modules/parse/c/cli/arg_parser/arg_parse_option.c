@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_parse_option.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -183,7 +183,7 @@ d_internal_parse_answers(
     }
 
     return ( (d_arg_option_check_long_name(_option,
-                                           _name))  ||
+                                           _name)) ||
              (d_arg_option_check_short_name(_option,
                                             _name)) );
 }
@@ -362,7 +362,7 @@ d_internal_parse_dotted_sub(
                             : NULL;
 
     // a dot, with something after it
-    if ( (!dot)                                              ||
+    if ( (!dot) ||
          ((size_t)(dot - _whole.data) >= _whole.length - 1u) )
     {
         return NULL;
@@ -524,7 +524,7 @@ d_internal_parse_dotted_arg(
     *_taken = false;
 
     // no subcommand, or no option form for the name
-    if ( (!sub)                                            ||
+    if ( (!sub) ||
          (!d_arg_internal_valid_first_char(name.data[0])) )
     {
         return D_ARG_OK;
@@ -667,7 +667,7 @@ d_internal_parse_unclaimed(
     }
 
     // the fallthrough parent's search
-    if ( (_command->parent != NULL)                    &&
+    if ( (_command->parent != NULL) &&
          (d_arg_command_has_flag(_command,
                                  D_ARG_COMMAND_FALLTHROUGH)) )
     {
@@ -742,7 +742,7 @@ d_internal_parse_unknown(
     }
 
     // an option group leaves it to its parent
-    if ( (_command->parent != NULL)                &&
+    if ( (_command->parent != NULL) &&
          (d_arg_command_name(_command)[0] == '\0') )
     {
         *_go_on = false;
@@ -768,7 +768,7 @@ d_internal_parse_unknown(
 // with its context; `false` stops the walk.
 typedef bool (*dj_arg_internal_parse_reach_fn)(
                   struct dj_arg_option* _option,
-                  void*                _context);
+                  void*                 _context);
 
 /**
  * @brief Walks the options the search for an option argument reaches from a
@@ -1185,7 +1185,7 @@ d_arg_internal_parse_max(
     int       product = _option->type_size_max;
 
     // a count within reason, or extra arguments taken
-    if ( (maximum < (int)D_ARG_EXPECTED_UNLIMITED / 16)        ||
+    if ( (maximum < (int)D_ARG_EXPECTED_UNLIMITED / 16) ||
          (d_arg_option_has_flag(_option,
                                 D_ARG_OPTION_ALLOW_EXTRA_ARGS)) )
     {
@@ -1532,7 +1532,7 @@ d_internal_parse_optional(
 )
 {
     // nothing more to take
-    if ( (_take->max <= _take->collected)                         &&
+    if ( (_take->max <= _take->collected) &&
          (!d_arg_option_has_flag(_take->option,
                                  D_ARG_OPTION_ALLOW_EXTRA_ARGS)) )
     {
@@ -1929,7 +1929,7 @@ d_internal_parse_setting_unknown(
         }
 
         // where the search ends
-        if ( (at->parent == NULL)                         ||
+        if ( (at->parent == NULL) ||
              (!d_arg_command_has_flag(at,
                                       D_ARG_COMMAND_FALLTHROUGH)) )
         {

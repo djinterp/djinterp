@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_predicates.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// III. Classification predicates
-// ===========================================================================
+
+//==============================================================================
+// 3.  Classification predicates
+//==============================================================================
 //   Four convenience predicates over the five states.  Three name a single
 // state; one - admits_sorted_enumeration - names a union, and it is that union
 // which carries the header's real dispatch question.
@@ -34,7 +35,8 @@ tests_is_sorted_container
   - a non-container does not qualify
   - it equals `sortedness_of == sorted` on every carrier
 */
-bool tests_is_sorted_container()
+bool
+tests_is_sorted_container()
 {
     bool ok = true;
 
@@ -86,7 +88,8 @@ tests_is_unsorted_container
     plain negation - see tests_is_unsorted_not_complement
   - it equals its definition term by term: a container state, and not sorted
 */
-bool tests_is_unsorted_container()
+bool
+tests_is_unsorted_container()
 {
     bool ok = true;
 
@@ -114,20 +117,20 @@ bool tests_is_unsorted_container()
 
     // the definition, term by term
     D_SR_CHECK(is_unsorted_container<DSrtVector>::value
-                   == (    ( sortedness_of<DSrtVector>::value
-                                 != DSortedness::non_container )
-                        && ( sortedness_of<DSrtVector>::value
-                                 != DSortedness::sorted ) ));
+                   == ( ( sortedness_of<DSrtVector>::value
+                              != DSortedness::non_container ) &&
+                        ( sortedness_of<DSrtVector>::value
+                              != DSortedness::sorted ) ));
     D_SR_CHECK(is_unsorted_container<DSrtBounds>::value
-                   == (    ( sortedness_of<DSrtBounds>::value
-                                 != DSortedness::non_container )
-                        && ( sortedness_of<DSrtBounds>::value
-                                 != DSortedness::sorted ) ));
+                   == ( ( sortedness_of<DSrtBounds>::value
+                              != DSortedness::non_container ) &&
+                        ( sortedness_of<DSrtBounds>::value
+                              != DSortedness::sorted ) ));
     D_SR_CHECK(is_unsorted_container<DSrtBare>::value
-                   == (    ( sortedness_of<DSrtBare>::value
-                                 != DSortedness::non_container )
-                        && ( sortedness_of<DSrtBare>::value
-                                 != DSortedness::sorted ) ));
+                   == ( ( sortedness_of<DSrtBare>::value
+                              != DSortedness::non_container ) &&
+                        ( sortedness_of<DSrtBare>::value
+                              != DSortedness::sorted ) ));
 
     return ok;
 }
@@ -152,43 +155,44 @@ tests_is_unsorted_not_complement
   - the difference between `is_unsorted` and `!is_sorted` is precisely the
     non_container state, shown by exhibiting a type where the two disagree
 */
-bool tests_is_unsorted_not_complement()
+bool
+tests_is_unsorted_not_complement()
 {
     bool ok = true;
 
     // never both true
-    D_SR_CHECK(!(    is_sorted_container<DSrtBounds>::value
-                  && is_unsorted_container<DSrtBounds>::value ));
-    D_SR_CHECK(!(    is_sorted_container<DSrtSet>::value
-                  && is_unsorted_container<DSrtSet>::value ));
-    D_SR_CHECK(!(    is_sorted_container<DSrtBare>::value
-                  && is_unsorted_container<DSrtBare>::value ));
+    D_SR_CHECK(!( is_sorted_container<DSrtBounds>::value &&
+                  is_unsorted_container<DSrtBounds>::value ));
+    D_SR_CHECK(!( is_sorted_container<DSrtSet>::value &&
+                  is_unsorted_container<DSrtSet>::value ));
+    D_SR_CHECK(!( is_sorted_container<DSrtBare>::value &&
+                  is_unsorted_container<DSrtBare>::value ));
 
     // both false for a non-container
-    D_SR_CHECK(   ( is_sorted_container<DSrtBare>::value   == false )
-               && ( is_unsorted_container<DSrtBare>::value == false ));
-    D_SR_CHECK(   ( is_sorted_container<DSrtPair>::value   == false )
-               && ( is_unsorted_container<DSrtPair>::value == false ));
-    D_SR_CHECK(   ( is_sorted_container<int>::value   == false )
-               && ( is_unsorted_container<int>::value == false ));
-    D_SR_CHECK(   ( is_sorted_container<DSrtKeyedNotIterable>::value
-                        == false )
-               && ( is_unsorted_container<DSrtKeyedNotIterable>::value
-                        == false ));
+    D_SR_CHECK( ( is_sorted_container<DSrtBare>::value   == false ) &&
+                ( is_unsorted_container<DSrtBare>::value == false ) );
+    D_SR_CHECK( ( is_sorted_container<DSrtPair>::value   == false ) &&
+                ( is_unsorted_container<DSrtPair>::value == false ) );
+    D_SR_CHECK( ( is_sorted_container<int>::value   == false ) &&
+                ( is_unsorted_container<int>::value == false ) );
+    D_SR_CHECK( ( is_sorted_container<DSrtKeyedNotIterable>::value
+                      == false ) &&
+                ( is_unsorted_container<DSrtKeyedNotIterable>::value
+                      == false ) );
 
     // over containers they partition
-    D_SR_CHECK((    is_sorted_container<DSrtVector>::value
-                 || is_unsorted_container<DSrtVector>::value ) == true);
-    D_SR_CHECK((    is_sorted_container<DSrtSet>::value
-                 || is_unsorted_container<DSrtSet>::value ) == true);
-    D_SR_CHECK((    is_sorted_container<DSrtBounds>::value
-                 || is_unsorted_container<DSrtBounds>::value ) == true);
-    D_SR_CHECK((    is_sorted_container<DSrtUset>::value
-                 || is_unsorted_container<DSrtUset>::value ) == true);
+    D_SR_CHECK(( is_sorted_container<DSrtVector>::value ||
+                 is_unsorted_container<DSrtVector>::value ) == true);
+    D_SR_CHECK(( is_sorted_container<DSrtSet>::value ||
+                 is_unsorted_container<DSrtSet>::value ) == true);
+    D_SR_CHECK(( is_sorted_container<DSrtBounds>::value ||
+                 is_unsorted_container<DSrtBounds>::value ) == true);
+    D_SR_CHECK(( is_sorted_container<DSrtUset>::value ||
+                 is_unsorted_container<DSrtUset>::value ) == true);
 
     // ... and only over containers
-    D_SR_CHECK((    is_sorted_container<DSrtBare>::value
-                 || is_unsorted_container<DSrtBare>::value ) == false);
+    D_SR_CHECK(( is_sorted_container<DSrtBare>::value ||
+                 is_unsorted_container<DSrtBare>::value ) == false);
 
     // where the two spellings disagree
     D_SR_CHECK(is_unsorted_container<DSrtBare>::value
@@ -209,7 +213,8 @@ tests_is_monotone_container
     state is reachable only from the unordered arm
   - it equals `sortedness_of == monotone` on every carrier
 */
-bool tests_is_monotone_container()
+bool
+tests_is_monotone_container()
 {
     bool ok = true;
 
@@ -262,7 +267,8 @@ tests_admits_sorted_enumeration
   - it is strictly weaker than is_sorted_container, shown by a carrier
     satisfying it without satisfying that
 */
-bool tests_admits_sorted_enumeration()
+bool
+tests_admits_sorted_enumeration()
 {
     bool ok = true;
 
@@ -286,21 +292,21 @@ bool tests_admits_sorted_enumeration()
 
     // the definition, on a carrier for each disjunct and for neither
     D_SR_CHECK(admits_sorted_enumeration<DSrtSet>::value
-                   == (    is_sorted_container<DSrtSet>::value
-                        || is_monotone_container<DSrtSet>::value ));
+                   == ( is_sorted_container<DSrtSet>::value ||
+                        is_monotone_container<DSrtSet>::value ));
     D_SR_CHECK(admits_sorted_enumeration<DSrtBounds>::value
-                   == (    is_sorted_container<DSrtBounds>::value
-                        || is_monotone_container<DSrtBounds>::value ));
+                   == ( is_sorted_container<DSrtBounds>::value ||
+                        is_monotone_container<DSrtBounds>::value ));
     D_SR_CHECK(admits_sorted_enumeration<DSrtVector>::value
-                   == (    is_sorted_container<DSrtVector>::value
-                        || is_monotone_container<DSrtVector>::value ));
+                   == ( is_sorted_container<DSrtVector>::value ||
+                        is_monotone_container<DSrtVector>::value ));
     D_SR_CHECK(admits_sorted_enumeration<DSrtBare>::value
-                   == (    is_sorted_container<DSrtBare>::value
-                        || is_monotone_container<DSrtBare>::value ));
+                   == ( is_sorted_container<DSrtBare>::value ||
+                        is_monotone_container<DSrtBare>::value ));
 
     // strictly weaker than is_sorted_container
-    D_SR_CHECK(   ( is_sorted_container<DSrtSet>::value       == false )
-               && ( admits_sorted_enumeration<DSrtSet>::value == true ));
+    D_SR_CHECK( ( is_sorted_container<DSrtSet>::value       == false ) &&
+                ( admits_sorted_enumeration<DSrtSet>::value == true ) );
 
     return ok;
 }
@@ -330,17 +336,18 @@ tests_predicates_monotone_paradox
   - a genuinely sorted carrier is the mirror image: not unsorted, and
     enumerable
 */
-bool tests_predicates_monotone_paradox()
+bool
+tests_predicates_monotone_paradox()
 {
     bool ok = true;
 
     // both true at once
-    D_SR_CHECK(   ( is_unsorted_container<DSrtSet>::value      == true )
-               && ( admits_sorted_enumeration<DSrtSet>::value  == true ));
-    D_SR_CHECK(   ( is_unsorted_container<DSrtMap>::value      == true )
-               && ( admits_sorted_enumeration<DSrtMap>::value  == true ));
-    D_SR_CHECK(   ( is_unsorted_container<DSrtMultiset>::value == true )
-               && ( admits_sorted_enumeration<DSrtMultiset>::value == true ));
+    D_SR_CHECK( ( is_unsorted_container<DSrtSet>::value      == true ) &&
+                ( admits_sorted_enumeration<DSrtSet>::value  == true ) );
+    D_SR_CHECK( ( is_unsorted_container<DSrtMap>::value      == true ) &&
+                ( admits_sorted_enumeration<DSrtMap>::value  == true ) );
+    D_SR_CHECK( ( is_unsorted_container<DSrtMultiset>::value == true ) &&
+                ( admits_sorted_enumeration<DSrtMultiset>::value == true ) );
 
     // ... and the state that reconciles them
     D_SR_CHECK(sortedness_of<DSrtSet>::value == DSortedness::monotone);
@@ -351,14 +358,14 @@ bool tests_predicates_monotone_paradox()
     D_SR_CHECK(   ( is_unsorted_container<DSrtSet>::value
                         != admits_sorted_enumeration<DSrtSet>::value )
                    == false);                          // monotone: both true
-    D_SR_CHECK(   ( is_unsorted_container<DSrtUset>::value     == true )
-               && ( admits_sorted_enumeration<DSrtUset>::value == false ));
-    D_SR_CHECK(   ( is_unsorted_container<DSrtVector>::value     == true )
-               && ( admits_sorted_enumeration<DSrtVector>::value == false ));
-    D_SR_CHECK(   ( is_unsorted_container<DSrtBounds>::value     == false )
-               && ( admits_sorted_enumeration<DSrtBounds>::value == true ));
-    D_SR_CHECK(   ( is_unsorted_container<DSrtBare>::value     == false )
-               && ( admits_sorted_enumeration<DSrtBare>::value == false ));
+    D_SR_CHECK( ( is_unsorted_container<DSrtUset>::value     == true ) &&
+                ( admits_sorted_enumeration<DSrtUset>::value == false ) );
+    D_SR_CHECK( ( is_unsorted_container<DSrtVector>::value     == true ) &&
+                ( admits_sorted_enumeration<DSrtVector>::value == false ) );
+    D_SR_CHECK( ( is_unsorted_container<DSrtBounds>::value     == false ) &&
+                ( admits_sorted_enumeration<DSrtBounds>::value == true ) );
+    D_SR_CHECK( ( is_unsorted_container<DSrtBare>::value     == false ) &&
+                ( admits_sorted_enumeration<DSrtBare>::value == false ) );
 
     // the negation a dispatch site must NOT use
     D_SR_CHECK(!is_unsorted_container<DSrtSet>::value
@@ -389,10 +396,14 @@ tests_predicates_partition
   - at most one of is_sorted_container and is_monotone_container is ever true,
     the two naming disjoint states
 */
-bool tests_predicates_partition()
+bool
+tests_predicates_partition()
 {
     bool ok = true;
 
+// D_SR_ROW
+//   macro: a row of the table: whether T is sorted (S), unsorted (U), monotone
+// (M) and enumerable in order (E).
 #define D_SR_ROW(T, S, U, M, E)                                               \
     do                                                                        \
     {                                                                         \
@@ -425,12 +436,12 @@ bool tests_predicates_partition()
 #undef D_SR_ROW
 
     // sorted and monotone name disjoint states
-    D_SR_CHECK(!(    is_sorted_container<DSrtSet>::value
-                  && is_monotone_container<DSrtSet>::value ));
-    D_SR_CHECK(!(    is_sorted_container<DSrtBounds>::value
-                  && is_monotone_container<DSrtBounds>::value ));
-    D_SR_CHECK(!(    is_sorted_container<DSrtVector>::value
-                  && is_monotone_container<DSrtVector>::value ));
+    D_SR_CHECK(!( is_sorted_container<DSrtSet>::value &&
+                  is_monotone_container<DSrtSet>::value ));
+    D_SR_CHECK(!( is_sorted_container<DSrtBounds>::value &&
+                  is_monotone_container<DSrtBounds>::value ));
+    D_SR_CHECK(!( is_sorted_container<DSrtVector>::value &&
+                  is_monotone_container<DSrtVector>::value ));
 
     return ok;
 }
@@ -443,25 +454,50 @@ tests_predicates_cv_ref
     spellings, on a positive and a negative carrier
   - the volatile spellings in particular
 */
-bool tests_predicates_cv_ref()
+bool
+tests_predicates_cv_ref()
 {
     bool ok = true;
 
-    D_SR_CV_REF_AGREE(is_sorted_container, DSrtBounds, true);
-    D_SR_CV_REF_AGREE(is_sorted_container, DSrtSet,    false);
-    D_SR_CV_REF_AGREE(is_sorted_container, DSrtBare,   false);
+    D_SR_CV_REF_AGREE(is_sorted_container,
+                      DSrtBounds,
+                      true);
+    D_SR_CV_REF_AGREE(is_sorted_container,
+                      DSrtSet,
+                      false);
+    D_SR_CV_REF_AGREE(is_sorted_container,
+                      DSrtBare,
+                      false);
 
-    D_SR_CV_REF_AGREE(is_unsorted_container, DSrtVector, true);
-    D_SR_CV_REF_AGREE(is_unsorted_container, DSrtSet,    true);
-    D_SR_CV_REF_AGREE(is_unsorted_container, DSrtBounds, false);
-    D_SR_CV_REF_AGREE(is_unsorted_container, DSrtBare,   false);
+    D_SR_CV_REF_AGREE(is_unsorted_container,
+                      DSrtVector,
+                      true);
+    D_SR_CV_REF_AGREE(is_unsorted_container,
+                      DSrtSet,
+                      true);
+    D_SR_CV_REF_AGREE(is_unsorted_container,
+                      DSrtBounds,
+                      false);
+    D_SR_CV_REF_AGREE(is_unsorted_container,
+                      DSrtBare,
+                      false);
 
-    D_SR_CV_REF_AGREE(is_monotone_container, DSrtMap,    true);
-    D_SR_CV_REF_AGREE(is_monotone_container, DSrtUmap,   false);
+    D_SR_CV_REF_AGREE(is_monotone_container,
+                      DSrtMap,
+                      true);
+    D_SR_CV_REF_AGREE(is_monotone_container,
+                      DSrtUmap,
+                      false);
 
-    D_SR_CV_REF_AGREE(admits_sorted_enumeration, DSrtSet,    true);
-    D_SR_CV_REF_AGREE(admits_sorted_enumeration, DSrtBounds, true);
-    D_SR_CV_REF_AGREE(admits_sorted_enumeration, DSrtVector, false);
+    D_SR_CV_REF_AGREE(admits_sorted_enumeration,
+                      DSrtSet,
+                      true);
+    D_SR_CV_REF_AGREE(admits_sorted_enumeration,
+                      DSrtBounds,
+                      true);
+    D_SR_CV_REF_AGREE(admits_sorted_enumeration,
+                      DSrtVector,
+                      false);
 
     // spelled out on one carrier of each predicate
     D_SR_CHECK(is_sorted_container<volatile DSrtBounds>::value      == true);
@@ -483,7 +519,8 @@ tests_predicates_companions
   - gated on variable-template support, since below C++14 the engine emits
     nothing and ::value remains the portable spelling
 */
-bool tests_predicates_companions()
+bool
+tests_predicates_companions()
 {
     bool ok = true;
 

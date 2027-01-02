@@ -6,9 +6,13 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
+                                                           // re_std::uint8_t,
+                                                           // re_std::uint32_t
 
 
 NS_DJINTERP
@@ -23,7 +27,8 @@ tests_decode_options_convenience
   - a too-short buffer fails with ok = false
   - the byte order reaches the result (the same bytes differ big vs little)
 */
-bool tests_decode_options_convenience()
+bool
+tests_decode_options_convenience()
 {
     // whole-buffer decode, big-endian
     D_DO_CHECK((decode_leaf<DSerialEndian::big, re_std::uint16_t>(

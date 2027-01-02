@@ -6,9 +6,12 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
+                                                           // re_std::int32_t
 
 
 NS_DJINTERP
@@ -24,7 +27,8 @@ tests_encode_convenience
     enum, member surface)
   - encoding a value into an empty buffer and calling encode give equal results
 */
-bool tests_encode_convenience()
+bool
+tests_encode_convenience()
 {
     // a fresh buffer each call - no accumulation across calls
     const DByteString _first  = encode(static_cast<re_std::uint16_t>(0x1234));
@@ -36,28 +40,33 @@ bool tests_encode_convenience()
     // encode agrees with a manual encode_into into an empty buffer, per family
     {
         DByteString _manual;
-        encode_into(_manual, true);
+        encode_into(_manual,
+                    true);
         D_EN_CHECK(encode(true) == _manual);
     }
     {
         DByteString _manual;
-        encode_into(_manual, static_cast<re_std::int32_t>(-2147483647 - 1));
+        encode_into(_manual,
+                    static_cast<re_std::int32_t>(-2147483647 - 1));
         D_EN_CHECK(encode(static_cast<re_std::int32_t>(-2147483647 - 1)) ==
                    _manual);
     }
     {
         DByteString _manual;
-        encode_into(_manual, 0.5);
+        encode_into(_manual,
+                    0.5);
         D_EN_CHECK(encode(0.5) == _manual);
     }
     {
         DByteString _manual;
-        encode_into(_manual, DEncEnumU16::value);
+        encode_into(_manual,
+                    DEncEnumU16::value);
         D_EN_CHECK(encode(DEncEnumU16::value) == _manual);
     }
     {
         DByteString _manual;
-        encode_into(_manual, DEncCustomLeaf{});
+        encode_into(_manual,
+                    DEncCustomLeaf{});
         D_EN_CHECK(encode(DEncCustomLeaf{}) == _manual);
     }
 

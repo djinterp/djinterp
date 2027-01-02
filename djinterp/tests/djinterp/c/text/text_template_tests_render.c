@@ -6,17 +6,18 @@
 * path:      /tests/djinterp/c/text/text_template_tests_render.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+#include "./text_template_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 #include <stdlib.h>  // free
+#include <string.h>  // strcmp, strlen
 // djinterp
-#include "./text_template_tests.h"                               // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/text/text_template.h"       // dj_text_template_error
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strdup
-#include "../../../../inc/djinterp/c/memory/dmemory.h"           // d_memset
+#include "../../../../inc/djinterp/c/text/text_template.h"  // dj_text_template_error
+#include "../../../../inc/djinterp/c/string_fn.h"       // d_strdup
+#include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
 
 
 /******************************************************************************
@@ -83,6 +84,45 @@ d_internal_render_list_fn(
     }
 
     return true;
+}
+
+// D_TEST_TMPL_LONG
+//   constant: the length of the long texts, past the megabyte that a value and
+// an input were once cut at.
+#define D_TEST_TMPL_LONG    ((size_t)1048576u + 10u)
+
+/**
+ * @brief A function binding's callback for the long texts: D_TEST_TMPL_LONG
+ *        times 'f'.
+ *
+ * @param[in]  _context     unused.
+ * @param[out] _out_result  receives the text, on the heap.
+ * @return D_TEXT_TEMPLATE_SUCCESS; D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED when
+ *         there is no room for it.
+ */
+static
+enum dj_text_template_error
+d_internal_render_long_fn(
+    void*  _context,
+    char** _out_result
+)
+{
+    (void)_context;
+
+    char* const text = (char*)malloc(D_TEST_TMPL_LONG + 1u);
+
+    if (!text)
+    {
+        return D_TEXT_TEMPLATE_ERROR_ALLOCATION_FAILED;
+    }
+
+    d_memset(text,
+             'f',
+             D_TEST_TMPL_LONG);
+    text[D_TEST_TMPL_LONG] = '\0';
+    *_out_result           = text;
+
+    return D_TEXT_TEMPLATE_SUCCESS;
 }
 
 /******************************************************************************
@@ -1288,6 +1328,340 @@ d_tests_text_template_render_nested(
 }
 
 /*
+d_tests_text_template_render_format
+  Tests d_text_template_set_format: a template that another one holds is
+rendered through its own format.
+  Tests the following:
+  - a nested template is rendered through its format, with its own bindings
+  - so is one nested in that one, with markers of its own
+  - a list's item is, for each item, and clearing it leaves the format
+  - without a format again, a nested template is nothing
+  - templates that hold each other are nested too deep
+  - NULL has no format, and none is set on it
+*/
+bool
+d_tests_text_template_render_format(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_text_template* parent = d_text_template_new();
+    struct dj_text_template* child  = d_text_template_new();
+    struct dj_text_template* leaf   = d_text_template_new_with_markers("{{",
+                                                                       "}}");
+
+    bool                        test_nested = false;
+    bool                        test_two    = false;
+    bool                        test_list   = false;
+    bool                        test_none   = false;
+    bool                        test_cycle  = false;
+    char                        buf[D_TEST_TMPL_BUFFER_SIZE];  // filled next
+    enum dj_text_template_error err = D_TEXT_TEMPLATE_SUCCESS;
+
+    if ( (parent)  &&
+         (child)   &&
+         (leaf) )
+    {
+        /* --- one level --- */
+        d_text_template_bind_string(child,
+                                    "msg",
+                                    "World");
+        d_text_template_set_format(child,
+                                   "dear %msg%");
+        d_text_template_bind_template(parent,
+                                      "greeting",
+                                      child);
+        err         = d_text_template_render(parent,
+                                             "Hello %greeting%!",
+                                             buf,
+                                             sizeof(buf));
+        test_nested = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                        (strcmp(buf,
+                                "Hello dear World!") == 0) );
+
+        /* --- two levels, the inner with markers of its own --- */
+        d_text_template_bind_string(leaf,
+                                    "x",
+                                    "deep");
+        d_text_template_set_format(leaf,
+                                   "<{{x}}%x%>");
+        d_text_template_bind_template(child,
+                                      "msg",
+                                      leaf);
+        err      = d_text_template_render(parent,
+                                          "%greeting%",
+                                          buf,
+                                          sizeof(buf));
+        test_two = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                     (strcmp(buf,
+                             "dear <deep%x%>") == 0) );
+
+        /* --- templates that hold each other --- */
+        d_text_template_bind_template(child,
+                                      "msg",
+                                      parent);
+        d_text_template_set_format(parent,
+                                   "%greeting%");
+        err        = d_text_template_render(parent,
+                                            "%greeting%",
+                                            buf,
+                                            sizeof(buf));
+        test_cycle = (err == D_TEXT_TEMPLATE_ERROR_NESTING_TOO_DEEP);
+
+        /* --- and with no format again --- */
+        d_text_template_set_format(child,
+                                   NULL);
+        err       = d_text_template_render(parent,
+                                           "[%greeting%]",
+                                           buf,
+                                           sizeof(buf));
+        test_none = ( (err == D_TEXT_TEMPLATE_SUCCESS)             &&
+                      (d_text_template_get_format(child) == NULL)  &&
+                      (strcmp(buf,
+                              "[]") == 0) );
+
+        /* --- a list's items --- */
+        struct dj_text_template_list_options options;  // zeroed next
+        d_memset(&options,
+                 0,
+                 sizeof(options));
+        options.separator = ", ";
+        d_text_template_clear(parent);
+        d_text_template_clear(child);
+        d_text_template_set_format(child,
+                                   "%_number%/%_count% %item%");
+        d_text_template_bind_list(parent,
+                                  "items",
+                                  child,
+                                  3u,
+                                  d_internal_render_list_fn,
+                                  NULL,
+                                  &options);
+        err       = d_text_template_render(parent,
+                                           "(%items%)",
+                                           buf,
+                                           sizeof(buf));
+        test_list = ( (err == D_TEXT_TEMPLATE_SUCCESS) &&
+                      (strcmp(buf,
+                              "(1/3 a, 2/3 b, 3/3 c)") == 0) );
+    }
+
+    d_text_template_free(parent);
+    d_text_template_free(child);
+    d_text_template_free(leaf);
+
+    const bool test_null =
+        ( (d_text_template_get_format(NULL) == NULL) &&
+          (d_text_template_set_format(NULL,
+                                      "x") ==
+           D_TEXT_TEMPLATE_ERROR_NULL_PARAM) );
+
+    /* --- build result tree --- */
+    d_test_suite_test(_suite,
+                      "render (formats of held templates)");
+
+    D_TEST_CHECK_MSG(_suite,
+                     "nested",
+                     test_nested,
+                     "a nested template renders through its format");
+    D_TEST_CHECK_MSG(_suite,
+                     "two_levels",
+                     test_two,
+                     "so does one nested in it, by its own markers");
+    D_TEST_CHECK_MSG(_suite,
+                     "list",
+                     test_list,
+                     "a list renders each item through its format");
+    D_TEST_CHECK_MSG(_suite,
+                     "none",
+                     test_none,
+                     "a nested template with no format is nothing");
+    D_TEST_CHECK_MSG(_suite,
+                     "cycle",
+                     test_cycle,
+                     "templates that hold each other nest too deep");
+    D_TEST_CHECK_MSG(_suite,
+                     "null",
+                     test_null,
+                     "NULL has no format and takes none");
+
+    return true;
+}
+
+/*
+d_tests_text_template_render_long
+  Tests texts longer than the template once measured them: a value, a
+callback's text and an input were cut at a megabyte, a key at 4096
+characters, and a list's number at 31.
+  Tests the following:
+  - a value longer than a megabyte is rendered whole, bound and updated
+  - so is a callback's text
+  - an input longer than a megabyte is wrapped whole
+  - two keys alike in their first 4096 characters are two keys
+  - a list's number is as wide as its options ask
+*/
+bool
+d_tests_text_template_render_long(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_text_template* tmpl = d_text_template_new();
+    char* const              text = (char*)malloc(D_TEST_TMPL_LONG + 1u);
+
+    bool   test_value  = false;
+    bool   test_update = false;
+    bool   test_fn     = false;
+    bool   test_wrap   = false;
+    size_t length      = 0;
+    char*  result      = NULL;
+
+    if ( (tmpl) &&
+         (text) )
+    {
+        d_memset(text,
+                 'v',
+                 D_TEST_TMPL_LONG);
+        text[D_TEST_TMPL_LONG] = '\0';
+
+        /* --- a value, bound, then updated --- */
+        d_text_template_bind_string(tmpl,
+                                    "long",
+                                    text);
+        d_text_template_render_length(tmpl,
+                                      "<%long%>",
+                                      &length);
+        test_value = (length == D_TEST_TMPL_LONG + 2u);
+
+        d_text_template_bind_string(tmpl,
+                                    "long",
+                                    "short");
+        d_text_template_update_string(tmpl,
+                                      "long",
+                                      text);
+        d_text_template_render_length(tmpl,
+                                      "<%long%>",
+                                      &length);
+        test_update = (length == D_TEST_TMPL_LONG + 2u);
+
+        /* --- a callback's text --- */
+        d_text_template_bind_function(tmpl,
+                                      "long",
+                                      d_internal_render_long_fn,
+                                      NULL);
+        d_text_template_render_length(tmpl,
+                                      "<%long%>",
+                                      &length);
+        test_fn = (length == D_TEST_TMPL_LONG + 2u);
+
+        /* --- an input that ends in a key --- */
+        d_text_template_clear(tmpl);
+        d_text_template_bind_string(tmpl,
+                                    "end",
+                                    "");
+        text[D_TEST_TMPL_LONG - 3u] = 'e';
+        text[D_TEST_TMPL_LONG - 2u] = 'n';
+        text[D_TEST_TMPL_LONG - 1u] = 'd';
+
+        if (d_text_template_wrap_keys_alloc(tmpl,
+                                            text,
+                                            &result) ==
+            D_TEXT_TEMPLATE_SUCCESS)
+        {
+            length    = strlen(result);
+            test_wrap = ( (length == D_TEST_TMPL_LONG + 2u) &&
+                          (strcmp(&result[length - 6u],
+                                  "v%end%") == 0) );
+            free(result);
+            result = NULL;
+        }
+    }
+
+    /* --- two keys of 5000 characters, the last of them different --- */
+    bool test_keys = false;
+
+    if ( (tmpl) &&
+         (text) )
+    {
+        d_text_template_clear(tmpl);
+        d_memset(text,
+                 'k',
+                 5000u);
+        text[5000] = '\0';
+        d_text_template_bind_string(tmpl,
+                                    text,
+                                    "1");
+        text[4999] = 'x';
+        d_text_template_bind_string(tmpl,
+                                    text,
+                                    "2");
+        test_keys = (d_text_template_binding_count(tmpl) == 2u);
+    }
+
+    /* --- a list's number, 40 wide --- */
+    bool                     test_width = false;
+    struct dj_text_template* item       = d_text_template_new();
+
+    if ( (tmpl) &&
+         (item) )
+    {
+        struct dj_text_template_list_options options;  // zeroed next
+        d_memset(&options,
+                 0,
+                 sizeof(options));
+        options.number_pad_width = 40u;
+
+        d_text_template_clear(tmpl);
+        d_text_template_bind_list(tmpl,
+                                  "items",
+                                  item,
+                                  1u,
+                                  d_internal_render_list_fn,
+                                  NULL,
+                                  &options);
+        d_text_template_render_length(tmpl,
+                                      "%items%",
+                                      &length);
+
+        // _index, _number, _count, _is_first, _is_last and the item's own
+        test_width = (length == 1u + 40u + 1u + 1u + 1u + 1u);
+    }
+
+    free(text);
+    d_text_template_free(tmpl);
+    d_text_template_free(item);
+
+    /* --- build result tree --- */
+    d_test_suite_test(_suite,
+                      "render (long texts)");
+
+    D_TEST_CHECK_MSG(_suite,
+                     "value",
+                     test_value,
+                     "a value past a megabyte is whole");
+    D_TEST_CHECK_MSG(_suite,
+                     "update",
+                     test_update,
+                     "an updated value past a megabyte is whole");
+    D_TEST_CHECK_MSG(_suite,
+                     "function",
+                     test_fn,
+                     "a callback's text past a megabyte is whole");
+    D_TEST_CHECK_MSG(_suite,
+                     "wrap",
+                     test_wrap,
+                     "an input past a megabyte is wrapped whole");
+    D_TEST_CHECK_MSG(_suite,
+                     "keys",
+                     test_keys,
+                     "keys alike in 4096 characters are two keys");
+    D_TEST_CHECK_MSG(_suite,
+                     "width",
+                     test_width,
+                     "a number is as wide as asked");
+
+    return true;
+}
+
+/*
 d_tests_text_template_render_all
   Runs all rendering tests.
   Tests the following:
@@ -1295,6 +1669,8 @@ d_tests_text_template_render_all
   - d_text_template_render_alloc
   - d_text_template_render_length
   - nested template rendering
+  - the formats of nested templates and of lists' items
+  - texts longer than a megabyte, long keys and wide numbers
 */
 bool
 d_tests_text_template_render_all(
@@ -1308,6 +1684,8 @@ d_tests_text_template_render_all(
     d_tests_text_template_render_alloc(_suite);
     d_tests_text_template_render_length(_suite);
     d_tests_text_template_render_nested(_suite);
+    d_tests_text_template_render_format(_suite);
+    d_tests_text_template_render_long(_suite);
 
     return true;
 }

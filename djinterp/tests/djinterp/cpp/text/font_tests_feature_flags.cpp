@@ -1,21 +1,20 @@
 /*******************************************************************************
 * djinterp [text]                                   font_tests_feature_flags.cpp
 *
+*   Section 1: DFontFeat, operator|, has_ff.  The bits gate every mixin in
+* the header, so their values are load-bearing ABI, not decoration.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_feature_flags.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
-// djinterp [test]  font_tests_feature_flags.cpp
-//   Section 1: DFontFeat, operator|, has_ff.  The bits gate every mixin in
-// the header, so their values are load-bearing ABI, not decoration.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::is_same, std::integral_constant, std::is_same
+#include <type_traits>  // std::is_same, std::integral_constant
 
 
 NS_DJINTERP
@@ -32,8 +31,8 @@ tests_ff_none_is_zero
 bool
 tests_ff_none_is_zero()
 {
-    static_assert((static_cast<unsigned>(ff_none) == 0u),
-                  "ff_none must be the zero bit set");
+    D_STATIC_ASSERT((static_cast<unsigned>(ff_none) == 0u),
+                    "ff_none must be the zero bit set");
 
     D_FT_CHECK(static_cast<unsigned>(ff_none) == 0u);
 
@@ -128,13 +127,13 @@ enumerators be handed straight to DFont<>'s `unsigned Feat` parameter.
 bool
 tests_ff_underlying_type_is_unsigned()
 {
-    static_assert(std::is_same<std::underlying_type<DFontFeat>::type,
-                               unsigned>::value,
-                  "font_feat must be backed by unsigned");
-    static_assert(std::is_enum<DFontFeat>::value,
-                  "font_feat must be an enum");
-    static_assert(std::is_convertible<DFontFeat, unsigned>::value,
-                  "font_feat must be unscoped so it feeds font<>'s Feat");
+    D_STATIC_ASSERT((std::is_same<std::underlying_type<DFontFeat>::type,
+                                  unsigned>::value),
+                    "font_feat must be backed by unsigned");
+    D_STATIC_ASSERT(std::is_enum<DFontFeat>::value,
+                    "font_feat must be an enum");
+    D_STATIC_ASSERT((std::is_convertible<DFontFeat, unsigned>::value),
+                    "font_feat must be unscoped so it feeds font<>'s Feat");
 
     D_FT_CHECK(std::is_same<std::underlying_type<DFontFeat>::type,
                unsigned>::value);
@@ -156,8 +155,8 @@ platform where unsigned could not hold it.
 bool
 tests_ff_bits_fit_in_unsigned()
 {
-    static_assert((sizeof(unsigned) * 8u) > 16u,
-                  "unsigned must be wide enough for bit 16");
+    D_STATIC_ASSERT((sizeof(unsigned) * 8u) > 16u,
+                    "unsigned must be wide enough for bit 16");
 
     D_FT_CHECK(static_cast<unsigned>(ff_backend_handles) != 0u);
     D_FT_CHECK(static_cast<unsigned>(ff_all) >=
@@ -516,9 +515,9 @@ the call site.
 bool
 tests_operator_or_yields_unsigned()
 {
-    static_assert(std::is_same<decltype(ff_underline | ff_overline),
-                               unsigned>::value,
-                  "operator| must yield unsigned for font<>'s Feat slot");
+    D_STATIC_ASSERT((std::is_same<decltype(ff_underline | ff_overline),
+                                  unsigned>::value),
+                    "operator| must yield unsigned for font<>'s Feat slot");
 
     D_FT_CHECK((std::is_same<decltype(ff_underline | ff_overline),
                              unsigned>::value));
@@ -545,10 +544,10 @@ tests_operator_or_is_constexpr_and_noexcept()
 {
     constexpr unsigned combined = (ff_color | ff_background);
 
-    static_assert((combined == static_cast<unsigned>(ff_terminal_basic)),
-                  "color | background must fold to ff_terminal_basic");
-    static_assert(noexcept(ff_color | ff_background),
-                  "operator| must be noexcept");
+    D_STATIC_ASSERT((combined == static_cast<unsigned>(ff_terminal_basic)),
+                    "color | background must fold to ff_terminal_basic");
+    D_STATIC_ASSERT(noexcept(ff_color | ff_background),
+                    "operator| must be noexcept");
 
     D_FT_CHECK(combined == static_cast<unsigned>(ff_terminal_basic));
     D_FT_CHECK(noexcept(ff_color | ff_background));
@@ -769,15 +768,15 @@ own base-class list and again for every static has_* constant.
 bool
 tests_has_ff_is_constexpr_and_noexcept()
 {
-    static_assert(has_ff(ff_gui_basic,
-                         ff_color),
-                  "has_ff must fold in a constant expression");
-    static_assert(!has_ff(ff_gui_basic,
-                          ff_background),
-                  "has_ff must fold in a constant expression");
-    static_assert(noexcept(has_ff(ff_all,
-                                  ff_color)),
-                  "has_ff must be noexcept");
+    D_STATIC_ASSERT(has_ff(ff_gui_basic,
+                           ff_color),
+                    "has_ff must fold in a constant expression");
+    D_STATIC_ASSERT(!has_ff(ff_gui_basic,
+                            ff_background),
+                    "has_ff must fold in a constant expression");
+    D_STATIC_ASSERT(noexcept(has_ff(ff_all,
+                                    ff_color)),
+                    "has_ff must be noexcept");
 
     // used as a non-type template argument
     using probe = std::integral_constant<bool,

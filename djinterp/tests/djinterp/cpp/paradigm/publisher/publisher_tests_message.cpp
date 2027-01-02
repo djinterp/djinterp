@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_message.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_message.cpp
 //   The message envelope (section 4): DPubsubMessage pairs a topic with its
@@ -29,6 +29,7 @@
 #include <type_traits>  // std::is_same
 #include <utility>      // std::move
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "publisher_tests.hpp"  // the suite's declarations
 
 
@@ -46,14 +47,17 @@ tests_message_default
   Tests the following:
   - both the topic and the payload are value-initialized
 */
-bool tests_message_default()
+bool
+tests_message_default()
 {
     message m;
 
     bool ok = true;
 
-    ok = ok && (m.m_topic.empty());
-    ok = ok && (m.m_payload == 0);
+    ok = ( (ok) &&
+           (m.m_topic.empty()) );
+    ok = ( (ok) &&
+           (m.m_payload == 0) );
 
     return ok;
 }
@@ -65,18 +69,23 @@ tests_message_copy_ctor
   - the topic and payload are copied into the message
   - the sources are left intact
 */
-bool tests_message_copy_ctor()
+bool
+tests_message_copy_ctor()
 {
     const std::string topic   = "sensor";
     const int         payload = 21;
 
-    message m(topic, payload);            // const lvalues -> copy overload
+    message m(topic,
+              payload);  // const lvalues -> copy overload
 
     bool ok = true;
 
-    ok = ok && (m.m_topic == "sensor");
-    ok = ok && (m.m_payload == 21);
-    ok = ok && (topic == "sensor");       // source untouched
+    ok = ( (ok) &&
+           (m.m_topic == "sensor") );
+    ok = ( (ok) &&
+           (m.m_payload == 21) );
+    ok = ( (ok) &&
+           (topic == "sensor") );  // source untouched
 
     return ok;
 }
@@ -89,18 +98,23 @@ tests_message_move_ctor
   - the moved-from topic really was moved (it is left empty by libstdc++'s
     small-string move; asserted only as "not the original value")
 */
-bool tests_message_move_ctor()
+bool
+tests_message_move_ctor()
 {
     std::string topic   = "a-long-topic-name-defeating-sso-optimisation";
     int         payload = 9;
 
-    message m(std::move(topic), std::move(payload)); // rvalues -> move overload
+    message m(std::move(topic),
+              std::move(payload));  // rvalues -> move overload
 
     bool ok = true;
 
-    ok = ok && (m.m_topic == "a-long-topic-name-defeating-sso-optimisation");
-    ok = ok && (m.m_payload == 9);
-    ok = ok && (topic.empty());          // the source string was moved out of
+    ok = ( (ok) &&
+           (m.m_topic == "a-long-topic-name-defeating-sso-optimisation") );
+    ok = ( (ok) &&
+           (m.m_payload == 9) );
+    ok = ( (ok) &&
+           (topic.empty()) );  // the source string was moved out of
 
     return ok;
 }
@@ -112,16 +126,18 @@ tests_message_typedefs
   - topic_type and payload_type name the template arguments
   - the members have those types
 */
-bool tests_message_typedefs()
+bool
+tests_message_typedefs()
 {
-    static_assert(std::is_same<message::topic_type, std::string>::value,
-                  "topic_type");
-    static_assert(std::is_same<message::payload_type, int>::value,
-                  "payload_type");
-    static_assert(std::is_same<decltype(message().m_topic), std::string>::value,
-                  "topic member");
-    static_assert(std::is_same<decltype(message().m_payload), int>::value,
-                  "payload member");
+    D_STATIC_ASSERT((std::is_same<message::topic_type, std::string>::value),
+                    "topic_type");
+    D_STATIC_ASSERT((std::is_same<message::payload_type, int>::value),
+                    "payload_type");
+    D_STATIC_ASSERT((std::is_same<decltype(message().m_topic),
+                                  std::string>::value),
+                    "topic member");
+    D_STATIC_ASSERT((std::is_same<decltype(message().m_payload), int>::value),
+                    "payload member");
 
     return ( std::is_same<message::topic_type, std::string>::value &&
              std::is_same<message::payload_type, int>::value );

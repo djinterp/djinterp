@@ -27,8 +27,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/machine.hpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_MACHINE_HPP
@@ -52,10 +52,10 @@
 
 #ifndef D_KEYWORD_VPARSE
     #define D_KEYWORD_VPARSE            vparse
-#endif
+#endif  // D_KEYWORD_VPARSE
 #ifndef NS_VPARSE
     #define NS_VPARSE                   D_NAMESPACE(D_KEYWORD_VPARSE)
-#endif
+#endif  // NS_VPARSE
 
 NS_DJINTERP
 NS_PARSEGEN
@@ -101,7 +101,7 @@ using DVoperator = std::function<void(DMachine&)>;
 // makes the machine operator-agnostic; opcode spaces are family-private.
 struct DOpSet
 {
-    std::unordered_map<int, DVoperator>   m_handlers;
+    std::unordered_map<int, DVoperator>  m_handlers;
     std::unordered_map<int, std::string> m_names;
 
     // def
@@ -114,6 +114,7 @@ struct DOpSet
     {
         m_handlers[_code] = std::move(_fn);
         m_names[_code]    = std::move(_name);
+
         return;
     }
 
@@ -124,6 +125,7 @@ struct DOpSet
     ) const
     {
         auto it = m_handlers.find(_code);
+
         return (it == m_handlers.end()) ? nullptr : &it->second;
     }
 
@@ -134,6 +136,7 @@ struct DOpSet
     ) const
     {
         auto it = m_names.find(_code);
+
         return (it == m_names.end()) ? std::string("?") : it->second;
     }
 };

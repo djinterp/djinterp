@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_ties.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -773,32 +773,6 @@ d_internal_desc_tie_new(
 }
 
 /**
- * @brief Where a construction is in the session's grammar, by its name: the
- *        first of that name; the grammar's count for none.
- *
- * @param[in] _session  the session.
- * @param[in] _name     the construction's name, a symbol.
- * @return its index, or the grammar's count.
- */
-static size_t
-d_internal_desc_tie_index(
-    const struct dj_desc* _session,
-    uint32_t              _name
-)
-{
-    // the construction's place in the grammar
-    for (size_t i = 0; i < _session->grammar.count; ++i)
-    {
-        if (_session->grammar.constructions[i].name == _name)
-        {
-            return i;
-        }
-    }
-
-    return _session->grammar.count;
-}
-
-/**
  * @brief What a rule that reads parts measures of a reading, the less the
  *        better: near's sum, far's negated; the constructions, fewer's count,
  *        more's negated; rank's sum; heard's count, negated.
@@ -843,8 +817,8 @@ d_internal_desc_tie_parts(
         }
         else if (_rule == D_DESC_TIE_RANK)
         {
-            k    = d_internal_desc_tie_index(_session,
-                                             part->name);
+            k    = d_desc_internal_grammar_named(&_session->grammar,
+                                                 part->name);
             sum += (k < _session->grammar.count)
                        ? (int64_t)_session->grammar.constructions[k].rank
                        : 0;
@@ -918,10 +892,12 @@ d_internal_desc_tie_order(
         // two constructions differ: the grammar's order decides
         if (_a->parts[i].name != _b->parts[j].name)
         {
-            const size_t x = d_internal_desc_tie_index(_session,
-                                                       _a->parts[i].name);
-            const size_t y = d_internal_desc_tie_index(_session,
-                                                       _b->parts[j].name);
+            const size_t x = d_desc_internal_grammar_named(
+                                 &_session->grammar,
+                                 _a->parts[i].name);
+            const size_t y = d_desc_internal_grammar_named(
+                                 &_session->grammar,
+                                 _b->parts[j].name);
 
             if (x != y)
             {
@@ -1155,6 +1131,9 @@ d_internal_desc_tie_group(
     {
         return 0;
     }
+
+    // with no memory for the index, names are found without it
+    (void)d_desc_internal_grammar_index(_session);
 
     // rank after rank, until every reading has one
     for (; remaining != 0u; ++rank)

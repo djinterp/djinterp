@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_apple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -68,12 +68,14 @@ TABLE OF CONTENTS
 #include <cstring>   // std::memset, std::strlen
 #include <string>    // std::string
 
+
+// D_FS_HAVE_GETATTRLISTBULK
+//   constant: 1 where the target has getattrlistbulk, macOS from 10.10, else 0.
 #if defined(__APPLE__)
     // apple
     #include <sys/attr.h>   // getattrlistbulk, attrlist, ATTR_CMN_NAME
     #include <sys/vnode.h>  // VDIR, VREG
     #include <unistd.h>     // close
-    // getattrlistbulk is available on macOS 10.10+.
     #if defined(__MAC_OS_X_VERSION_MIN_REQUIRED) && \
         (__MAC_OS_X_VERSION_MIN_REQUIRED >= 101000)
         #define D_FS_HAVE_GETATTRLISTBULK 1
@@ -133,7 +135,7 @@ struct DAppleScanner
     void scan_bulk(
         Ctx&               _ctx,
         const std::string& _dir_path,
-        DFileNodeId       _parent
+        DFileNodeId        _parent
     )
     {
         int dfd = ::open(_dir_path.c_str(),
@@ -145,7 +147,9 @@ struct DAppleScanner
         }
 
         struct attrlist al;
-        std::memset(&al, 0, sizeof(al));
+        std::memset(&al,
+                    0,
+                    sizeof(al));
         al.bitmapcount = ATTR_BIT_MAP_COUNT;
         al.commonattr  = ATTR_CMN_RETURNED_ATTRS |
                          ATTR_CMN_NAME |
@@ -157,8 +161,11 @@ struct DAppleScanner
 
         for (;;)
         {
-            int count = ::getattrlistbulk(
-                dfd, &al, buf, sizeof(buf), 0);
+            int count = ::getattrlistbulk(dfd,
+                                          &al,
+                                          buf,
+                                          sizeof(buf),
+                                          0);
 
             if (count <= 0)
             {
@@ -193,8 +200,7 @@ struct DAppleScanner
 
                 if (returned.commonattr & ATTR_CMN_OBJTYPE)
                 {
-                    fsobj_type_t* ot =
-                        reinterpret_cast<fsobj_type_t*>(field);
+                    fsobj_type_t* ot = reinterpret_cast<fsobj_type_t*>(field);
                     type = map_objtype(*ot);
                     field += sizeof(fsobj_type_t);
                 }
@@ -206,19 +212,22 @@ struct DAppleScanner
                     field += sizeof(off_t);
                 }
 
-                if (name != nullptr &&
-                    !DPosixScanner::is_dot_entry(name))
+                if ( (name != nullptr) &&
+                     (!DPosixScanner::is_dot_entry(name)) )
                 {
                     std::size_t nlen = std::strlen(name);
 
-                    DFileNodeId id =
-                        _ctx.intern_child(_parent, name, nlen, type, sz);
+                    DFileNodeId id = _ctx.intern_child(_parent,
+                                                       name,
+                                                       nlen,
+                                                       type,
+                                                       sz);
 
                     if (type == file_type_directory)
                     {
-                        _ctx.recurse(
-                            _dir_path + "/" + std::string(name, nlen),
-                            id);
+                        _ctx.recurse(_dir_path + "/" + std::string(name,
+                                                                   nlen),
+                                     id);
                     }
                 }
 
@@ -239,14 +248,19 @@ struct DAppleScanner
     void scan(
         Ctx&               _ctx,
         const std::string& _dir_path,
-        DFileNodeId       _parent
+        DFileNodeId        _parent
     )
     {
 #if D_FS_HAVE_GETATTRLISTBULK
-        scan_bulk(_ctx, _dir_path, _parent);
+        scan_bulk(_ctx,
+                  _dir_path,
+                  _parent);
 #else
-        DBsdScanner::scan(_ctx, _dir_path, _parent);
+        DBsdScanner::scan(_ctx,
+                          _dir_path,
+                          _parent);
 #endif
+
         return;
     }
 };

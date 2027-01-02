@@ -22,7 +22,7 @@
 * function, nested type alias.  Two properties of that design carry most of
 * the risk, and both are pinned below.
 *
-*   First, all six expression probes go through `const _Type&`.  A member
+*   First, all six expression probes go through `const Type&`.  A member
 * function that is not const-qualified is therefore NOT detected, even though
 * it exists and is spelled correctly.  DMdNonconstMethod is the fixture for
 * that, and it is the difference between "the name is present" and "the name
@@ -59,43 +59,43 @@
 * path:      /tests/djinterp/cpp/util/metadata/metadata_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    check plumbing        (D_MT_CHECK)
-      ----------------------------------
-
-II.   shape fixtures        (md_*, mdt_*, mdc_*)
-      ------------------------------------------
-
-III.  probe helpers         (mt_extracts_*)
-      -------------------------------------
-
-IV.   test declarations
-      -----------------
-
-V.    spec provider         (metadata_traits_spec)
-      --------------------------------------------
+1.  CHECK PLUMBING
+    --------------
+2.  SHAPE FIXTURES
+    --------------
+3.  PROBE HELPERS
+    -------------
+4.  TEST DECLARATIONS
+    -----------------
+    1.  Detection
+    2.  Mirrors
+    3.  Extraction
+    4.  Protocol
+5.  SPEC PROVIDER
+    -------------
 */
 
 #ifndef DJINTERP_TESTS_METADATA_TRAITS_TESTS_
 #define DJINTERP_TESTS_METADATA_TRAITS_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <type_traits>
+#include <cstdio>       // std::printf
+#include <type_traits>  // std::false_type, std::true_type
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"              // the module under test
-#include "djinterp/modules/test/cpp/test_traits.hpp"    // hostile type zoo, quantifiers
-#endif
+#include "../../../../../inc/djinterp/cpp/util/metadata/metadata_traits.hpp"  // the module under test
+#include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // hostile type zoo, quantifiers
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
-#endif
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
+#endif  // DTEST_SPEC_MODE
 
 
 NS_DJINTERP
@@ -106,9 +106,10 @@ NS_TESTING
 // dt::DModuleSpec in spec mode, and the fixtures need nothing from it.
 namespace dt = ::djinterp::test;
 
-// ===========================================================================
-// I.   check plumbing
-// ===========================================================================
+
+//==============================================================================
+// 1.  CHECK PLUMBING
+//==============================================================================
 
 // D_MT_CHECK
 //   macro: states one claim; on failure names the expression and its
@@ -128,9 +129,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE
 
-// ===========================================================================
-// II.  shape fixtures
-// ===========================================================================
+
+//==============================================================================
+// 2.  SHAPE FIXTURES
+//==============================================================================
 //   Every fixture carries exactly ONE canonical name in exactly one shape,
 // so a trait that reached for the wrong name or the wrong shape has no
 // fixture that would let it pass by accident.
@@ -291,79 +293,108 @@ struct DMdAllNames
     DMdPayload metadata;
 };
 
-// ===========================================================================
-// III. probe helpers
-// ===========================================================================
+
+//==============================================================================
+// 3.  PROBE HELPERS
+//==============================================================================
 
 // mt_extracts_metadata
-//   trait: whether `metadata_t<_Type>` is a well-formed type.  The module
+//   trait: whether `metadata_t<Type>` is a well-formed type.  The module
 // documents extraction as ill-formed when no shape is present; this asks
 // that question without tripping the error, so a test can state the negative
 // case rather than only demonstrating the positive one.
-template<typename _Type,
+template<typename Type,
          typename = void>
 struct mt_extracts_metadata : std::false_type
 {};
 
-template<typename _Type>
-struct mt_extracts_metadata<_Type, D_VOID_T<metadata_t<_Type>>>
-    : std::true_type
+template<typename Type>
+struct mt_extracts_metadata<Type, D_VOID_T<metadata_t<Type>>> : std::true_type
 {};
 
 // mt_extracts_metadata_type
-//   trait: as above, for `metadata_type_t<_Type>`.
-template<typename _Type,
+//   trait: as above, for `metadata_type_t<Type>`.
+template<typename Type,
          typename = void>
 struct mt_extracts_metadata_type : std::false_type
 {};
 
-template<typename _Type>
-struct mt_extracts_metadata_type<_Type, D_VOID_T<metadata_type_t<_Type>>>
+template<typename Type>
+struct mt_extracts_metadata_type<Type, D_VOID_T<metadata_type_t<Type>>>
     : std::true_type
 {};
 
 // mt_extracts_container_type
-//   trait: as above, for `metadata_container_type_t<_Type>`.
-template<typename _Type,
+//   trait: as above, for `metadata_container_type_t<Type>`.
+template<typename Type,
          typename = void>
 struct mt_extracts_container_type : std::false_type
 {};
 
-template<typename _Type>
-struct mt_extracts_container_type<_Type,
-    D_VOID_T<metadata_container_type_t<_Type>>>
-    : std::true_type
+template<typename Type>
+struct mt_extracts_container_type<Type,
+    D_VOID_T<metadata_container_type_t<Type>>> : std::true_type
 {};
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// ===========================================================================
-// IV.  test declarations
-// ===========================================================================
 
-// I.   detection    (metadata_traits_tests_detection.cpp)
-bool tests_metadata_shapes();
-bool tests_metadata_unifier();
-bool tests_metadata_const_requirement();
+//==============================================================================
+// 4.  TEST DECLARATIONS
+//==============================================================================
 
-// II.  mirrors      (metadata_traits_tests_mirrors.cpp)
-bool tests_metadata_type_shapes();
-bool tests_metadata_container_type_shapes();
-bool tests_metadata_name_independence();
+// 4.1  Detection
+//------------------------------------------------------------------------------
+//   the tests of metadata_traits_tests_detection.cpp.
+bool
+tests_metadata_shapes();
 
-// III. extraction   (metadata_traits_tests_extraction.cpp)
-bool tests_metadata_extraction();
-bool tests_metadata_extraction_dispatch();
-bool tests_metadata_extraction_absent();
+bool
+tests_metadata_unifier();
 
-// IV.  protocol     (metadata_traits_tests_protocol.cpp)
-bool tests_metadata_hostile_types();
-bool tests_metadata_value_companions();
-bool tests_metadata_qualifier_transparency();
+bool
+tests_metadata_const_requirement();
 
-// ===========================================================================
-// V.   spec provider
-// ===========================================================================
+// 4.2  Mirrors
+//------------------------------------------------------------------------------
+//   the tests of metadata_traits_tests_mirrors.cpp.
+bool
+tests_metadata_type_shapes();
+
+bool
+tests_metadata_container_type_shapes();
+
+bool
+tests_metadata_name_independence();
+
+// 4.3  Extraction
+//------------------------------------------------------------------------------
+//   the tests of metadata_traits_tests_extraction.cpp.
+bool
+tests_metadata_extraction();
+
+bool
+tests_metadata_extraction_dispatch();
+
+bool
+tests_metadata_extraction_absent();
+
+// 4.4  Protocol
+//------------------------------------------------------------------------------
+//   the tests of metadata_traits_tests_protocol.cpp.
+bool
+tests_metadata_hostile_types();
+
+bool
+tests_metadata_value_companions();
+
+bool
+tests_metadata_qualifier_transparency();
+
+
+//==============================================================================
+// 5.  SPEC PROVIDER
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 
@@ -372,7 +403,8 @@ bool tests_metadata_qualifier_transparency();
 // section TU, one row per test, each carrying the descriptor the report
 // renders.
 inline
-dt::DModuleSpec metadata_traits_spec()
+dt::DModuleSpec
+metadata_traits_spec()
 {
     return dt::DModuleSpec{
         "metadata_traits",

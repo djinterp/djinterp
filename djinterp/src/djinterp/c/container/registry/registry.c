@@ -11,11 +11,17 @@
 * path:      /src/djinterp/c/container/registry/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // corresponding header
+// std
+#include <ctype.h>   // tolower
+#include <stdlib.h>  // bsearch, realloc, malloc, qsort, free
+#include <string.h>  // strcmp, memset, memcpy, memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
 
 //==============================================================================
@@ -32,7 +38,7 @@
  */
 D_STATIC
 int
-d_registry_keycmp_case_sensitive(
+d_internal_registry_keycmp_case_sensitive(
     const char* _a,
     const char* _b
 )
@@ -66,7 +72,7 @@ d_registry_keycmp_case_sensitive(
  */
 D_STATIC
 int
-d_registry_keycmp_nocase(
+d_internal_registry_keycmp_nocase(
     const char* _a,
     const char* _b
 )
@@ -86,8 +92,8 @@ d_registry_keycmp_nocase(
         return 1;
     }
 
-    while (*(_a) &&
-           *(_b) )
+    while ( (*(_a)) &&
+            (*(_b)) )
     {
         unsigned char ca = (unsigned char)*_a++;
         unsigned char cb = (unsigned char)*_b++;
@@ -120,7 +126,7 @@ d_registry_keycmp_nocase(
  */
 D_STATIC_INLINE
 bool
-d_registry_is_frozen(
+d_internal_registry_is_frozen(
     const struct dj_registry* _registry
 )
 {
@@ -137,7 +143,7 @@ d_registry_is_frozen(
  */
 D_STATIC_INLINE
 bool
-d_registry_is_static(
+d_internal_registry_is_static(
     const struct dj_registry* _registry
 )
 {
@@ -155,7 +161,7 @@ d_registry_is_static(
  */
 D_STATIC
 struct dj_registry_lookup_entry*
-d_registry_find_lookup_entry(
+d_internal_registry_find_lookup_entry(
     const struct dj_registry* _registry,
     const char*               _key
 )
@@ -179,11 +185,11 @@ d_registry_find_lookup_entry(
                                    : d_registry_lookup_compare_nocase;
 
     return (struct dj_registry_lookup_entry*)bsearch(
-               &probe,
-               _registry->lookup,
-               _registry->lookup_count,
-               sizeof(struct dj_registry_lookup_entry),
-               comparator);
+        &probe,
+        _registry->lookup,
+        _registry->lookup_count,
+        sizeof(struct dj_registry_lookup_entry),
+        comparator);
 }
 
 /**
@@ -198,7 +204,7 @@ d_registry_find_lookup_entry(
  */
 D_STATIC
 bool
-d_registry_ensure_row_capacity(
+d_internal_registry_ensure_row_capacity(
     struct dj_registry* _registry,
     size_t              _needed
 )
@@ -266,7 +272,7 @@ d_registry_ensure_row_capacity(
  */
 D_STATIC
 bool
-d_registry_ensure_lookup_capacity(
+d_internal_registry_ensure_lookup_capacity(
     struct dj_registry* _registry,
     size_t              _needed
 )
@@ -331,7 +337,7 @@ d_registry_ensure_lookup_capacity(
  */
 D_STATIC_INLINE
 void*
-d_registry_row_ptr(
+d_internal_registry_row_ptr(
     const struct dj_registry* _registry,
     size_t                    _index
 )
@@ -354,7 +360,7 @@ d_registry_row_ptr(
  */
 D_STATIC
 bool
-d_registry_lookup_entry_is_canonical(
+d_internal_registry_lookup_entry_is_canonical(
     const struct dj_registry*              _registry,
     const struct dj_registry_lookup_entry* _e
 )
@@ -367,14 +373,15 @@ d_registry_lookup_entry_is_canonical(
         return false;
     }
 
-    const char* row_key = D_REGISTRY_ROW_KEY(d_registry_row_ptr(_registry,
-                                                                _e->row_index));
+    const char* row_key =
+        D_REGISTRY_ROW_KEY(d_internal_registry_row_ptr(_registry,
+                                                       _e->row_index));
 
     int eq = ( (_registry->flags & D_REGISTRY_FLAG_CASE_INSENSITIVE) == 0)
-                ? (d_registry_keycmp_case_sensitive(_e->key,
-                                                    row_key) == 0)
-                : (d_registry_keycmp_nocase(_e->key,
-                                            row_key) == 0);
+                ? (d_internal_registry_keycmp_case_sensitive(_e->key,
+                                                             row_key) == 0)
+                : (d_internal_registry_keycmp_nocase(_e->key,
+                                                     row_key) == 0);
 
     return eq;
 }
@@ -452,10 +459,10 @@ d_registry_new_with_capacity(
     {
         // pre-allocate row and lookup storage; a new registry is not
         // frozen, so the capacity helpers are called directly
-        if ( (!d_registry_ensure_row_capacity(new_registry,
-                                              _capacity)) ||
-             (!d_registry_ensure_lookup_capacity(new_registry,
-                                                 _capacity)) )
+        if ( (!d_internal_registry_ensure_row_capacity(new_registry,
+                                                       _capacity)) ||
+             (!d_internal_registry_ensure_lookup_capacity(new_registry,
+                                                          _capacity)) )
         {
             d_registry_free(new_registry);
 
@@ -523,8 +530,8 @@ d_registry_new_copy(
          (_other->lookup) )
     {
         // the copy is new, so not frozen: the helper is called directly
-        if (!d_registry_ensure_lookup_capacity(new_registry,
-                                               _other->lookup_count))
+        if (!d_internal_registry_ensure_lookup_capacity(new_registry,
+                                                        _other->lookup_count))
         {
             d_registry_free(new_registry);
 
@@ -624,8 +631,8 @@ d_registry_lookup_compare(
     const struct dj_registry_lookup_entry* b =
         (const struct dj_registry_lookup_entry*)_b;
 
-    return d_registry_keycmp_case_sensitive(a->key,
-                                            b->key);
+    return d_internal_registry_keycmp_case_sensitive(a->key,
+                                                     b->key);
 }
 
 /*
@@ -644,8 +651,8 @@ d_registry_lookup_compare_nocase(
     const struct dj_registry_lookup_entry* b =
         (const struct dj_registry_lookup_entry*)_b;
 
-    return d_registry_keycmp_nocase(a->key,
-                                    b->key);
+    return d_internal_registry_keycmp_nocase(a->key,
+                                             b->key);
 }
 
 /*
@@ -695,8 +702,8 @@ d_registry_rebuild_lookup(
 
     // ensure capacity for all row keys
     if ( (_registry->count == 0) ||
-         (!d_registry_ensure_lookup_capacity(_registry,
-                                             _registry->count)) )
+         (!d_internal_registry_ensure_lookup_capacity(_registry,
+                                                      _registry->count)) )
     {
         return;
     }
@@ -704,8 +711,8 @@ d_registry_rebuild_lookup(
     // populate lookup entries from row keys
     for (size_t i = 0; i < _registry->count; ++i)
     {
-        void* row = d_registry_row_ptr(_registry,
-                                       i);
+        void* row = d_internal_registry_row_ptr(_registry,
+                                                i);
 
         _registry->lookup[i].key       = D_REGISTRY_ROW_KEY(row);
         _registry->lookup[i].row_index = i;
@@ -749,8 +756,9 @@ d_registry_get(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    struct dj_registry_lookup_entry* e = d_registry_find_lookup_entry(_registry,
-                                                                      _key);
+    struct dj_registry_lookup_entry* e =
+        d_internal_registry_find_lookup_entry(_registry,
+                                              _key);
 
     if ( (!e) ||
          (e->row_index >= _registry->count) )
@@ -758,8 +766,8 @@ d_registry_get(
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    *_out = d_registry_row_ptr(_registry,
-                               e->row_index);
+    *_out = d_internal_registry_row_ptr(_registry,
+                                        e->row_index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -793,13 +801,14 @@ d_internal_registry_insert_at(
 
     for (size_t i = 0; i < _registry->count; ++i)
     {
-        const char* row_key = D_REGISTRY_ROW_KEY(d_registry_row_ptr(_registry,
-                                                                    i));
+        const char* row_key =
+            D_REGISTRY_ROW_KEY(d_internal_registry_row_ptr(_registry,
+                                                           i));
         int cmp = ((_registry->flags & D_REGISTRY_FLAG_CASE_INSENSITIVE) == 0)
-                  ? d_registry_keycmp_case_sensitive(_key,
-                                                     row_key)
-                  : d_registry_keycmp_nocase(_key,
-                                             row_key);
+                  ? d_internal_registry_keycmp_case_sensitive(_key,
+                                                              row_key)
+                  : d_internal_registry_keycmp_nocase(_key,
+                                                      row_key);
 
         if (cmp < 0)
         {
@@ -848,8 +857,8 @@ d_internal_registry_place_row(
     }
 
     // copy the row into the array
-    memcpy(d_registry_row_ptr(_registry,
-                              insert_at),
+    memcpy(d_internal_registry_row_ptr(_registry,
+                                       insert_at),
            _row,
            _registry->row_size);
 
@@ -857,9 +866,8 @@ d_internal_registry_place_row(
 
     // add canonical lookup entry
     _registry->lookup[_registry->lookup_count].key =
-        D_REGISTRY_ROW_KEY(d_registry_row_ptr(
-                               _registry,
-                               insert_at));
+        D_REGISTRY_ROW_KEY(d_internal_registry_row_ptr(_registry,
+                                                       insert_at));
     _registry->lookup[_registry->lookup_count].row_index = insert_at;
     _registry->lookup_count += 1;
 
@@ -884,8 +892,8 @@ d_registry_add(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_internal_registry_is_frozen(_registry)) ||
+         (d_internal_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -906,14 +914,15 @@ d_registry_add(
     }
 
     // ensure row and lookup capacity
-    if (!d_registry_ensure_row_capacity(_registry,
-                                        _registry->count + 1))
+    if (!d_internal_registry_ensure_row_capacity(_registry,
+                                                 _registry->count + 1))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    if (!d_registry_ensure_lookup_capacity(_registry,
-                                           _registry->lookup_count + 1))
+    if (!d_internal_registry_ensure_lookup_capacity(
+            _registry,
+            _registry->lookup_count + 1))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
@@ -1020,8 +1029,8 @@ d_internal_registry_check_batch(
         int (*const keycmp)(const char*,
                             const char*) =
             ((_registry->flags & D_REGISTRY_FLAG_CASE_INSENSITIVE) == 0)
-                ? d_registry_keycmp_case_sensitive
-                : d_registry_keycmp_nocase;
+                ? d_internal_registry_keycmp_case_sensitive
+                : d_internal_registry_keycmp_nocase;
 
         qsort(_entries,
               _count,
@@ -1252,8 +1261,8 @@ d_registry_add_rows_with(
     }
 
     // all or nothing: check the whole batch first
-    if ( (d_registry_is_frozen(_registry)) ||
-         (d_registry_is_static(_registry)) )
+    if ( (d_internal_registry_is_frozen(_registry)) ||
+         (d_internal_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -1281,10 +1290,10 @@ d_registry_add_rows_with(
     }
 
     // room for all of them, so that adding cannot fail
-    if ( (!d_registry_ensure_row_capacity(_registry,
-                                          needed_rows)) ||
-         (!d_registry_ensure_lookup_capacity(_registry,
-                                             needed_lookup)) )
+    if ( (!d_internal_registry_ensure_row_capacity(_registry,
+                                                   needed_rows)) ||
+         (!d_internal_registry_ensure_lookup_capacity(_registry,
+                                                      needed_lookup)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
@@ -1326,14 +1335,15 @@ d_registry_set(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_internal_registry_is_frozen(_registry)) ||
+         (d_internal_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
-    struct dj_registry_lookup_entry* e = d_registry_find_lookup_entry(_registry,
-                                                                      _key);
+    struct dj_registry_lookup_entry* e =
+        d_internal_registry_find_lookup_entry(_registry,
+                                              _key);
 
     if ( (!e) ||
          (e->row_index >= _registry->count) )
@@ -1341,8 +1351,8 @@ d_registry_set(
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    void* dst = d_registry_row_ptr(_registry,
-                                   e->row_index);
+    void* dst = d_internal_registry_row_ptr(_registry,
+                                            e->row_index);
 
     // preserve the canonical key (don't allow key changes via set)
     const char* existing_key = D_REGISTRY_ROW_KEY(dst);
@@ -1372,8 +1382,8 @@ d_registry_remove_at(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_internal_registry_is_frozen(_registry)) ||
+         (d_internal_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -1387,8 +1397,8 @@ d_registry_remove_at(
     if ( ((_registry->flags & D_REGISTRY_FLAG_OWNS_ROWS) != 0) &&
          (_registry->row_free) )
     {
-        _registry->row_free(d_registry_row_ptr(_registry,
-                                               _index));
+        _registry->row_free(d_internal_registry_row_ptr(_registry,
+                                                        _index));
     }
 
     // shift rows down
@@ -1448,8 +1458,9 @@ d_registry_remove(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    struct dj_registry_lookup_entry* e = d_registry_find_lookup_entry(_registry,
-                                                                      _key);
+    struct dj_registry_lookup_entry* e =
+        d_internal_registry_find_lookup_entry(_registry,
+                                              _key);
 
     if (!e)
     {
@@ -1476,8 +1487,8 @@ d_internal_registry_drop_rows(
     {
         for (size_t i = 0; i < _registry->count; ++i)
         {
-            _registry->row_free(d_registry_row_ptr(_registry,
-                                                   i));
+            _registry->row_free(d_internal_registry_row_ptr(_registry,
+                                                            i));
         }
     }
 
@@ -1500,13 +1511,13 @@ d_registry_clear(
 )
 {
     if ( (!_registry) ||
-         (d_registry_is_frozen(_registry)) )
+         (d_internal_registry_is_frozen(_registry)) )
     {
         return;
     }
 
     // static registry tables are immutable; just drop the lookup view
-    if (d_registry_is_static(_registry))
+    if (d_internal_registry_is_static(_registry))
     {
         _registry->lookup_count = 0;
 
@@ -1544,14 +1555,15 @@ d_registry_add_alias(
     }
 
     // frozen registries reject all modifications
-    if (d_registry_is_frozen(_registry))
+    if (d_internal_registry_is_frozen(_registry))
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
     // find the canonical key
-    struct dj_registry_lookup_entry* e = d_registry_find_lookup_entry(_registry,
-                                                                      _key);
+    struct dj_registry_lookup_entry* e =
+        d_internal_registry_find_lookup_entry(_registry,
+                                              _key);
 
     if (!e)
     {
@@ -1568,8 +1580,9 @@ d_registry_add_alias(
     }
 
     // ensure lookup capacity for the new entry
-    if (!d_registry_ensure_lookup_capacity(_registry,
-                                           _registry->lookup_count + 1))
+    if (!d_internal_registry_ensure_lookup_capacity(
+            _registry,
+            _registry->lookup_count + 1))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
@@ -1765,13 +1778,14 @@ d_registry_add_aliases_with(
     }
 
     // all or nothing: check the whole batch first
-    if (d_registry_is_frozen(_registry))
+    if (d_internal_registry_is_frozen(_registry))
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
-    struct dj_registry_lookup_entry* e = d_registry_find_lookup_entry(_registry,
-                                                                      _key);
+    struct dj_registry_lookup_entry* e =
+        d_internal_registry_find_lookup_entry(_registry,
+                                              _key);
 
     if (!e)
     {
@@ -1800,8 +1814,8 @@ d_registry_add_aliases_with(
     }
 
     // room for all of them, so that adding cannot fail
-    if (!d_registry_ensure_lookup_capacity(_registry,
-                                           needed_lookup))
+    if (!d_internal_registry_ensure_lookup_capacity(_registry,
+                                                    needed_lookup))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
@@ -1840,13 +1854,14 @@ d_registry_remove_alias(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry))
+    if (d_internal_registry_is_frozen(_registry))
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
 
-    struct dj_registry_lookup_entry* e = d_registry_find_lookup_entry(_registry,
-                                                                      _alias);
+    struct dj_registry_lookup_entry* e =
+        d_internal_registry_find_lookup_entry(_registry,
+                                              _alias);
 
     if (!e)
     {
@@ -1854,8 +1869,8 @@ d_registry_remove_alias(
     }
 
     // don't remove canonical keys via remove_alias
-    if (d_registry_lookup_entry_is_canonical(_registry,
-                                             e))
+    if (d_internal_registry_lookup_entry_is_canonical(_registry,
+                                                      e))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
@@ -1888,7 +1903,7 @@ d_registry_clear_aliases(
         return;
     }
 
-    if (d_registry_is_frozen(_registry))
+    if (d_internal_registry_is_frozen(_registry))
     {
         return;
     }
@@ -1898,8 +1913,9 @@ d_registry_clear_aliases(
 
     for (size_t i = 0; i < _registry->lookup_count; ++i)
     {
-        if (d_registry_lookup_entry_is_canonical(_registry,
-                                                 &_registry->lookup[i]))
+        if (d_internal_registry_lookup_entry_is_canonical(
+                _registry,
+                &_registry->lookup[i]))
         {
             _registry->lookup[w++] = _registry->lookup[i];
         }
@@ -1930,8 +1946,9 @@ d_registry_alias_count(
 
     for (size_t i = 0; i < _registry->lookup_count; ++i)
     {
-        if (!d_registry_lookup_entry_is_canonical(_registry,
-                                                  &_registry->lookup[i]))
+        if (!d_internal_registry_lookup_entry_is_canonical(
+                _registry,
+                &_registry->lookup[i]))
         {
             n += 1;
         }
@@ -1987,8 +2004,9 @@ d_registry_index_of(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    struct dj_registry_lookup_entry* e = d_registry_find_lookup_entry(_registry,
-                                                                      _key);
+    struct dj_registry_lookup_entry* e =
+        d_internal_registry_find_lookup_entry(_registry,
+                                              _key);
 
     if (!e)
     {
@@ -2028,8 +2046,8 @@ d_registry_at(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    *_out = d_registry_row_ptr(_registry,
-                               _index);
+    *_out = d_internal_registry_row_ptr(_registry,
+                                        _index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -2150,8 +2168,8 @@ d_registry_iterator_has_next(
     // filtered: scan ahead for a matching row
     for (size_t i = _iter->current; i < _iter->registry->count; ++i)
     {
-        void* row = d_registry_row_ptr(_iter->registry,
-                                       i);
+        void* row = d_internal_registry_row_ptr(_iter->registry,
+                                                i);
 
         if (_iter->filter(row,
                           _iter->filter_ctx))
@@ -2189,8 +2207,8 @@ d_registry_iterator_next(
 
     while (_iter->current < _iter->registry->count)
     {
-        void* row = d_registry_row_ptr(_iter->registry,
-                                       _iter->current);
+        void* row = d_internal_registry_row_ptr(_iter->registry,
+                                                _iter->current);
         _iter->current += 1;
 
         if ( (!_iter->filter) ||
@@ -2244,8 +2262,8 @@ d_registry_foreach(
 
     for (size_t i = 0; i < _registry->count; ++i)
     {
-        void* row = d_registry_row_ptr(_registry,
-                                       i);
+        void* row = d_internal_registry_row_ptr(_registry,
+                                                i);
 
         if (!_visitor(row,
                       _context))
@@ -2280,8 +2298,8 @@ d_registry_foreach_if(
 
     for (size_t i = 0; i < _registry->count; ++i)
     {
-        void* row = d_registry_row_ptr(_registry,
-                                       i);
+        void* row = d_internal_registry_row_ptr(_registry,
+                                                i);
 
         // skip rows that don't match the predicate
         if ( (_predicate) &&
@@ -2322,8 +2340,8 @@ d_registry_reserve(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_internal_registry_is_frozen(_registry)) ||
+         (d_internal_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -2333,10 +2351,11 @@ d_registry_reserve(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    return d_container_status_of(d_registry_ensure_row_capacity(_registry,
-                                                                _capacity)
-                                     ? D_CONTAINER_STATUS_OK
-                                     : D_CONTAINER_STATUS_NO_MEMORY);
+    const bool ready = d_internal_registry_ensure_row_capacity(_registry,
+                                                               _capacity);
+
+    return d_container_status_of((ready) ? D_CONTAINER_STATUS_OK
+                                         : D_CONTAINER_STATUS_NO_MEMORY);
 }
 
 /*
@@ -2354,8 +2373,8 @@ d_registry_reserve_lookup(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_internal_registry_is_frozen(_registry)) ||
+         (d_internal_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -2365,10 +2384,11 @@ d_registry_reserve_lookup(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    return d_container_status_of(d_registry_ensure_lookup_capacity(_registry,
-                                                                   _capacity)
-                                     ? D_CONTAINER_STATUS_OK
-                                     : D_CONTAINER_STATUS_NO_MEMORY);
+    const bool ready = d_internal_registry_ensure_lookup_capacity(_registry,
+                                                                  _capacity);
+
+    return d_container_status_of((ready) ? D_CONTAINER_STATUS_OK
+                                         : D_CONTAINER_STATUS_NO_MEMORY);
 }
 
 /*
@@ -2386,8 +2406,8 @@ d_registry_shrink_to_fit(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (d_registry_is_frozen(_registry) ||
-        d_registry_is_static(_registry))
+    if ( (d_internal_registry_is_frozen(_registry)) ||
+         (d_internal_registry_is_static(_registry)) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_FROZEN);
     }
@@ -2395,7 +2415,8 @@ d_registry_shrink_to_fit(
     // shrink row array
     if (_registry->capacity > _registry->count)
     {
-        size_t bytes = 0;
+        size_t bytes    = 0;
+        void*  rows_new = NULL;
 
         // fewer rows than the capacity fit; a size that wraps means a
         // corrupt count
@@ -2406,13 +2427,21 @@ d_registry_shrink_to_fit(
             return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
         }
 
-        void* rows_new = realloc(_registry->rows,
-                                 bytes);
-
-        if ( (_registry->count != 0) &&
-             (!rows_new) )
+        // no rows, no storage; what realloc makes of a size of 0 is up to
+        // each C library, and undefined in C23
+        if (bytes == 0)
         {
-            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+            free(_registry->rows);
+        }
+        else
+        {
+            rows_new = realloc(_registry->rows,
+                               bytes);
+
+            if (!rows_new)
+            {
+                return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+            }
         }
 
         _registry->rows     = rows_new;
@@ -2422,7 +2451,8 @@ d_registry_shrink_to_fit(
     // shrink lookup array
     if (_registry->lookup_capacity > _registry->lookup_count)
     {
-        size_t bytes = 0;
+        size_t                           bytes      = 0;
+        struct dj_registry_lookup_entry* lookup_new = NULL;
 
         // fewer entries than the capacity fit; a size that wraps means a
         // corrupt count
@@ -2433,14 +2463,21 @@ d_registry_shrink_to_fit(
             return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
         }
 
-        struct dj_registry_lookup_entry* lookup_new =
-            (struct dj_registry_lookup_entry*)realloc(_registry->lookup,
-                                                      bytes);
-
-        if ( (_registry->lookup_count != 0) &&
-             (!lookup_new) )
+        // no entries, no storage, as with the rows
+        if (bytes == 0)
         {
-            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+            free(_registry->lookup);
+        }
+        else
+        {
+            lookup_new =
+                (struct dj_registry_lookup_entry*)realloc(_registry->lookup,
+                                                          bytes);
+
+            if (!lookup_new)
+            {
+                return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+            }
         }
 
         _registry->lookup          = lookup_new;
@@ -2557,7 +2594,7 @@ d_registry_get_all_keys(
 
 
 //==============================================================================
-// 10.  DESTRUCTOR
+// 10. DESTRUCTOR
 //==============================================================================
 
 /*
@@ -2576,7 +2613,7 @@ d_registry_free(
         return;
     }
 
-    if (!d_registry_is_static(_registry))
+    if (!d_internal_registry_is_static(_registry))
     {
         d_internal_registry_drop_rows(_registry);
         free(_registry->rows);

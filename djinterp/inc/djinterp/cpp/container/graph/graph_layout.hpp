@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -64,10 +64,11 @@ TABLE OF CONTENTS
 #define DJINTERP_CONTAINER_GRAPH_LAYOUT_HPP 1
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"                         // framework root
 #include "../../../c/container/graph/graph_layout.h"  // dj_graph_layout
-#include "./graph.hpp"                 // DGraph, the handles, DGraphError
-#include "./graph_layout_options.hpp"  // DGraphLayoutOptions
+#include "./graph.hpp"                                // DGraph, the handles,
+                                                      // DGraphError
+#include "./graph_layout_options.hpp"                 // DGraphLayoutOptions
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"      // re_std::uint32_t
 #include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
@@ -496,13 +497,13 @@ graph_layout(
     }
 
     ::dj_graph_layout*            made   = NULL;
-    const ::dj_container_status_t status = ::d_graph_layout_new(
-        (nodes.empty()) ? NULL : &nodes[0],
-        nodes.size(),
-        (links.empty()) ? NULL : &links[0],
-        links.size(),
-        &options,
-        &made);
+    const ::dj_container_status_t status =
+        ::d_graph_layout_new((nodes.empty()) ? NULL : &nodes[0],
+                             nodes.size(),
+                             (links.empty()) ? NULL : &links[0],
+                             links.size(),
+                             &options,
+                             &made);
 
     // the C core's words for the graph's own
     switch (::d_container_code(status))

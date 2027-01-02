@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_state.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "transducer_tests.hpp"  // the suite's declarations
@@ -26,7 +26,8 @@ test_state_reducing_basic
   - accumulator() returns the seeded value and is mutable
   - the const accumulator() overload observes the mutation
 */
-bool test_state_reducing_basic()
+bool
+test_state_reducing_basic()
 {
     DReducingState<int> st(10);
 
@@ -46,7 +47,8 @@ test_state_mark_done
   Tests the following:
   - is_done is false until mark_done, true after
 */
-bool test_state_mark_done()
+bool
+test_state_mark_done()
 {
     DReducingState<int> st(0);
 
@@ -64,7 +66,8 @@ test_state_reduced_wrapper
   Tests the following:
   - value() on a const reduced returns the wrapped accumulator
 */
-bool test_state_reduced_wrapper()
+bool
+test_state_reduced_wrapper()
 {
     const DReduced<int> r(42);
 
@@ -79,7 +82,8 @@ test_state_reduced_move
   Tests the following:
   - value() on an rvalue reduced yields the stored value
 */
-bool test_state_reduced_move()
+bool
+test_state_reduced_move()
 {
     int moved = DReduced<int>(7).value();
 
@@ -92,18 +96,23 @@ bool test_state_reduced_move()
 run_state_tests
   Aggregates every reduced / DReducingState test.
 */
-bool run_state_tests()
+bool
+run_state_tests()
 {
-    return ( test_state_reducing_basic()   &&
-             test_state_mark_done()        &&
-             test_state_reduced_wrapper()  &&
-             test_state_reduced_move() );
+    return ( (test_state_reducing_basic())   &&
+             (test_state_mark_done())        &&
+             (test_state_reduced_wrapper())  &&
+             (test_state_reduced_move()) );
 }
 
 #else  // !DJINTERP_TEST_TRANSDUCER_ENABLED
 
-// C++11 stub: the module is suppressed below C++14; report success.
-bool run_state_tests()
+/*
+run_state_tests
+  Nothing to check without the C++ level the module needs.
+*/
+bool
+run_state_tests()
 {
     return true;
 }

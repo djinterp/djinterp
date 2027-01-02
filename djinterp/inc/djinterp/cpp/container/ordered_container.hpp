@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/ordered_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -76,10 +76,9 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval, std::move
 // djinterp
 #include "../djinterp.hpp"                        // framework root
-#include "../meta/trait_detect.hpp"               // D_TYPE_TRAIT_* detection
-                                                  // macros, D_VOID_T
+#include "../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
+                                     // D_VOID_T
 #include "./traits/ordered_container_traits.hpp"  // order-axis classifiers
-                                                  // (canonical home)
 
 
 NS_DJINTERP
@@ -148,7 +147,8 @@ public:
         -> decltype(std::begin(std::declval<const D&>()))
     {
         auto _it = std::begin(m_self());
-        std::advance(_it, _n);
+        std::advance(_it,
+                     _n);
 
         return _it;
     }
@@ -160,7 +160,8 @@ public:
     // positions - a checkable property of THIS container's contents.
     bool is_sorted() const
     {
-        return std::is_sorted(std::begin(m_self()), std::end(m_self()));
+        return std::is_sorted(std::begin(m_self()),
+                              std::end(m_self()));
     }
 
     // is_sorted (custom comparator)
@@ -169,7 +170,9 @@ public:
         Compare _cmp
     ) const
     {
-        return std::is_sorted(std::begin(m_self()), std::end(m_self()), _cmp);
+        return std::is_sorted(std::begin(m_self()),
+                              std::end(m_self()),
+                              _cmp);
     }
 
     // is_palindrome
@@ -213,7 +216,8 @@ public:
     //   reverses the element order.
     void reverse()
     {
-        std::reverse(std::begin(m_self()), std::end(m_self()));
+        std::reverse(std::begin(m_self()),
+                     std::end(m_self()));
 
         return;
     }
@@ -233,9 +237,12 @@ public:
         }
 
         auto _mid = std::begin(m_self());
-        std::advance(_mid, _n % _sz);
+        std::advance(_mid,
+                     _n % _sz);
 
-        std::rotate(std::begin(m_self()), _mid, std::end(m_self()));
+        std::rotate(std::begin(m_self()),
+                    _mid,
+                    std::end(m_self()));
 
         return;
     }
@@ -273,7 +280,9 @@ public:
         // a shift at or beyond the size clears to fill.
         if (_n >= _sz)
         {
-            std::fill(std::begin(m_self()), std::end(m_self()), _fill);
+            std::fill(std::begin(m_self()),
+                      std::end(m_self()),
+                      _fill);
 
             return;
         }
@@ -288,11 +297,16 @@ public:
         const auto _value = _fill;
 
         auto _src = std::begin(m_self());
-        std::advance(_src, _n);
+        std::advance(_src,
+                     _n);
 
         // where the elements end now, past the last one moved
-        auto _tail = std::move(_src, std::end(m_self()), std::begin(m_self()));
-        std::fill(_tail, std::end(m_self()), _value);
+        auto _tail = std::move(_src,
+                               std::end(m_self()),
+                               std::begin(m_self()));
+        std::fill(_tail,
+                  std::end(m_self()),
+                  _value);
 
         return;
     }
@@ -311,7 +325,9 @@ public:
         // a shift at or beyond the size clears to fill.
         if (_n >= _sz)
         {
-            std::fill(std::begin(m_self()), std::end(m_self()), _fill);
+            std::fill(std::begin(m_self()),
+                      std::end(m_self()),
+                      _fill);
 
             return;
         }
@@ -326,12 +342,18 @@ public:
         const auto _value = _fill;
 
         auto _src = std::end(m_self());
-        std::advance(_src, -static_cast<std::ptrdiff_t>(_n));
-        std::move_backward(std::begin(m_self()), _src, std::end(m_self()));
+        std::advance(_src,
+                     -static_cast<std::ptrdiff_t>(_n));
+        std::move_backward(std::begin(m_self()),
+                           _src,
+                           std::end(m_self()));
 
         auto _head = std::begin(m_self());
-        std::advance(_head, _n);
-        std::fill(std::begin(m_self()), _head, _value);
+        std::advance(_head,
+                     _n);
+        std::fill(std::begin(m_self()),
+                  _head,
+                  _value);
 
         return;
     }
@@ -360,8 +382,8 @@ private:
 template<typename Container,
          typename Prefix>
 typename std::enable_if<
-        is_ordered_container<Container>::value
-     && is_ordered_container<Prefix>::value,
+        ( is_ordered_container<Container>::value &&
+          is_ordered_container<Prefix>::value ),
     bool
 >::type
 starts_with(
@@ -377,7 +399,8 @@ starts_with(
     // walk the prefix, matching element-wise.
     for (; _p_it != _p_end; ++_c_it, ++_p_it)
     {
-        if (_c_it == _c_end || !(*_c_it == *_p_it))
+        if ( (_c_it == _c_end) ||
+             (!(*_c_it == *_p_it)) )
         {
             return false;
         }
@@ -391,8 +414,8 @@ starts_with(
 template<typename Container,
          typename Suffix>
 typename std::enable_if<
-        is_ordered_container<Container>::value
-     && is_ordered_container<Suffix>::value,
+        ( is_ordered_container<Container>::value &&
+          is_ordered_container<Suffix>::value ),
     bool
 >::type
 ends_with(
@@ -410,7 +433,8 @@ ends_with(
     }
 
     auto _c_it = std::begin(_container);
-    std::advance(_c_it, _c_sz - _s_sz);
+    std::advance(_c_it,
+                 _c_sz - _s_sz);
 
     auto _s_it = std::begin(_suffix);
 
@@ -431,8 +455,8 @@ ends_with(
 template<typename Container,
          typename Sub>
 typename std::enable_if<
-        is_ordered_container<Container>::value
-     && is_ordered_container<Sub>::value,
+        ( is_ordered_container<Container>::value &&
+          is_ordered_container<Sub>::value ),
     bool
 >::type
 contains_subsequence(
@@ -440,8 +464,10 @@ contains_subsequence(
     const Sub&       _sub
 )
 {
-    return ( std::search(std::begin(_container), std::end(_container),
-                         std::begin(_sub),       std::end(_sub))
+    return ( std::search(std::begin(_container),
+                         std::end(_container),
+                         std::begin(_sub),
+                         std::end(_sub))
              != std::end(_container) );
 }
 

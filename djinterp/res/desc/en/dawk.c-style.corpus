@@ -1,0 +1,35 @@
+# The C sheet's corpus in English: sentences in its words that must read one
+# meaning, write back as they were (or as what follows "=>"), and read back the
+# same, which a session reads when it checks the sheet's pack (desc_pack.h).
+#   Under "each way to say a thing", a line is a sentence, and after "==" the one
+# that says the same rule, which it is said back as (DS99 A;
+# dawk.c-style.logic). The sheet's rules are in res/sheets/c_style_en.txt, and
+# dsheet reads each of them.
+
+## rules
+every parameter must start with "_"
+no function may have more than 100 lines
+every define must have a comment that names it unless it is guarded
+djinterp defines the macro
+
+# each way to say a thing
+## what must be so of each
+every parameter must start with "_" == each parameter must start with "_"
+a parameter must start with "_" == each parameter must start with "_"
+parameters must start with "_" == each parameter must start with "_"
+all parameters must start with "_" == each parameter must start with "_"
+every parameter must begin with "_" == each parameter must start with "_"
+all C functions must start with "d_" == each C function must start with "d_"
+every struct that djinterp declares must start with "dj_" == each struct that djinterp defines must start with "dj_"
+every function that is void must end with a return == each void function must end with a return
+every include in a header must be conditional == each include that is in a header must be conditional
+
+## what may not be
+a function may not have more than 100 lines == no function may have more than 100 lines
+a function cannot have more than 100 lines == no function may have more than 100 lines
+no function can have more than 100 lines == no function may have more than 100 lines
+functions may have at most 100 lines == no function may have more than 100 lines
+a header may not include "stdio.h" == no header may include "stdio.h"
+
+## unless, if and when
+a macro must be guarded unless it is an alias == each macro must be guarded unless it is an alias

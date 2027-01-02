@@ -28,7 +28,7 @@
 # path:      /scripts/ci/math_layout.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-#                                                            revised: 2026.12.05
+#                                                            revised: 2026.12.26
 #*******************************************************************************
 
 import os
@@ -77,7 +77,8 @@ OLD_HEADERS = (
 )
 # the old headers the splits took apart: an include of one finds its
 # umbrella
-SPLIT_INTO = {"complex_kernels_lib.h": "complex_number.h",
+SPLIT_INTO = {"complex_arith.h": "complex_number.h",
+              "complex_kernels_lib.h": "complex_number.h",
               "complex_functions.h": "complex_number.h"}
 
 

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_argv.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // corresponding header
 // std
@@ -516,7 +516,7 @@ d_arg_internal_words_add(
                                                     &copy);
 
     // the span, once the copy is kept
-    return ( (status == D_ARG_OK)        &&
+    return ( (status == D_ARG_OK) &&
              (_words->spans != NULL) )
            ? d_arg_internal_text_push(_words->spans,
                                       d_arg_internal_span(copy,
@@ -1228,7 +1228,7 @@ d_internal_quote_cli11_trigger(
     const size_t next = _at + 1u;
 
     return ( ( (_word.data[_at] == '=') ||
-               (_word.data[_at] == ':') )                          &&
+               (_word.data[_at] == ':') ) &&
              ( (next >= _word.length) ||
                (d_arg_internal_is_quote(_word.data[next])) ) );
 }
@@ -1251,7 +1251,7 @@ d_internal_quote_needed(
 )
 {
     // empty, or opening as a CLI11 sequence
-    if ( (_word.length == 0u)                                 ||
+    if ( (_word.length == 0u) ||
          (d_internal_bracket_index(dj_internal_openers,
                                    _word.data[0]) >= 0) )
     {
@@ -1261,8 +1261,8 @@ d_internal_quote_needed(
     // whitespace, or a trigger before a quote
     for (size_t at = 0u; at < _word.length; ++at)
     {
-        if ( (d_arg_internal_is_space(_word.data[at]))  ||
-             ( ((at + 1u) < _word.length)  &&
+        if ( (d_arg_internal_is_space(_word.data[at])) ||
+             ( ((at + 1u) < _word.length) &&
                (d_internal_quote_cli11_trigger(_word,
                                                at)) ) )
         {

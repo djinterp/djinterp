@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_reporting.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -182,11 +182,11 @@ d_internal_writes(
 )
 {
     char         out[128] = {0};
-    const size_t length = d_parse_diag_write(_pattern,
-                                             _facts,
-                                             _count,
-                                             out,
-                                             _size);
+    const size_t length   = d_parse_diag_write(_pattern,
+                                               _facts,
+                                               _count,
+                                               out,
+                                               _size);
 
     // a wrong result says what was written and what was wanted
     if ( (length != _length) ||
@@ -492,7 +492,7 @@ d_internal_report_one(
 )
 {
     struct dj_parse_diag_fact   facts[4] = {0};
-    struct dj_parse_diag_report report = {0};
+    struct dj_parse_diag_report report   = {0};
 
     facts[0] = d_parse_diag_fact_text("token",
                                       "+=",
@@ -829,7 +829,7 @@ d_internal_report_noted(
 )
 {
     struct dj_parse_diag_report     reports[12] = {0};
-    const struct dj_parse_diag_fact facts[1] =
+    const struct dj_parse_diag_fact facts[1]    =
     {
         d_parse_diag_fact_text("open",
                                "(",
@@ -1345,12 +1345,12 @@ d_tests_expr_one_source(void)
         "a == b == c", "a < b == c"
     };
     struct dj_parse_expr_signature  math = {0};
-    struct dj_parse_expr_signature  cli = {0};
+    struct dj_parse_expr_signature  cli  = {0};
     static struct dj_tests_expr_run run;
     struct dj_parse_diag_fact       fact = {0};
-    bool                            ok = ( (d_tests_expr_math(&math,
-                                                              true)) &&
-                                           (d_tests_expr_cli(&cli)) );
+    bool                            ok   = ( (d_tests_expr_math(&math,
+                                                                true)) &&
+                                             (d_tests_expr_cli(&cli)) );
 
     // each mathematics case
     for (size_t i = 0u; ( (ok) &&
@@ -1425,18 +1425,20 @@ d_tests_expr_one_source(void)
                              &math,
                              "1 +",
                              0u);
-    ok = d_tests_expr_expect(( (ok)                                           &&
+    ok = d_tests_expr_expect(( (ok)                                   &&
                                (d_parse_diag_fact_find(&run.sink,
                                                        &run.items[0],
                                                        "at_end",
-                                                       &fact) == 1)           &&
-                               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_FLAG) &&
-                               (fact.low == 1u)                               &&
+                                                       &fact) == 1)   &&
+                               (fact.kind ==
+                                    (uint8_t)D_PARSE_DIAG_FACT_FLAG)  &&
+                               (fact.low == 1u)                       &&
                                (d_parse_diag_fact_find(&run.sink,
                                                        &run.items[0],
                                                        "token",
-                                                       &fact) == 0)           &&
-                               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_NONE) ),
+                                                       &fact) == 0)   &&
+                               (fact.kind ==
+                                    (uint8_t)D_PARSE_DIAG_FACT_NONE) ),
                              "the end: at_end holds, and the token has no text",
                              __LINE__);
     d_parse_expr_term_release(&run.term);
@@ -1448,12 +1450,13 @@ d_tests_expr_one_source(void)
                              &math,
                              "1 + * 2",
                              0u);
-    ok = d_tests_expr_expect(( (ok)                                           &&
+    ok = d_tests_expr_expect(( (ok)                                   &&
                                (d_parse_diag_fact_find(&run.sink,
                                                        &run.items[0],
                                                        "after_operand",
-                                                       &fact) == 1)           &&
-                               (fact.kind == (uint8_t)D_PARSE_DIAG_FACT_FLAG) &&
+                                                       &fact) == 1)   &&
+                               (fact.kind ==
+                                    (uint8_t)D_PARSE_DIAG_FACT_FLAG)  &&
                                (fact.low == 0u) ),
                              "a flag that does not hold is given false",
                              __LINE__);
@@ -1762,9 +1765,9 @@ d_tests_expr_diag_print(void)
         __LINE__);
 
     ok = d_tests_expr_expect(
-             ( (ok)                                         &&
-               ( (D_INTERNAL_PARSE_DIAG_TEXT == 0)  ||
-                 ( (whole >= D_PARSE_DIAG_MESSAGE_MAX)  &&
+             ( (ok) &&
+               ( (D_INTERNAL_PARSE_DIAG_TEXT == 0) ||
+                 ( (whole >= D_PARSE_DIAG_MESSAGE_MAX) &&
                    (strstr(got,
                            longer) == NULL) ) ) ),
              "a line past D_PARSE_DIAG_MESSAGE_MAX is cut there",

@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/tools/cli/cli_plugin.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -66,13 +66,13 @@ TABLE OF CONTENTS
 // std
 #include <string>  // std::string
 // djinterp
-#include "../../cpp/djinterp.hpp"                         // framework root
+#include "../../cpp/djinterp.hpp"  // framework root
 #include "../../modules/parse/cpp/cli/arg_parser/arg_common.hpp"  // DCString,
                                                                   // DStatus,
                                                                   // DScratch
-#include "./c/cli_io.h"                                   // d_cli_free
-#include "./c/cli_plugin.h"                               // the C calls,
-                                                          // dj_cli_module
+// djinterp [cli]
+#include "./c/cli_io.h"      // d_cli_free
+#include "./c/cli_plugin.h"  // the C calls, dj_cli_module
 
 
 namespace djinterp

@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_completion_fish.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -566,7 +566,7 @@ d_internal_complete_fish_line(
 // out.
 typedef void (*dj_arg_internal_complete_fish_value)(
     const struct dj_arg_internal_model* _model,
-    size_t                             _index,
+    size_t                              _index,
     struct dj_arg_buffer*               _out);
 
 // dj_arg_internal_complete_fish_table
@@ -814,7 +814,7 @@ d_internal_complete_fish_ok(
     struct dj_arg_buffer*               _out
 )
 {
-    const struct dj_arg_internal_complete_entry* const entry =
+    const struct dj_arg_internal_complete_entry* const entry  =
         &_model->entries[_index];
     struct dj_arg_buffer                               prefix =
         D_ARG_BUFFER_INIT;

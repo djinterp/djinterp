@@ -32,3 +32,4 @@ undo-alone   = I undo only when that is all you say, so I did none of it.
 range-whole  = I push the numbers from one whole number to another.
 or-which     = Say which: I do one thing, not one of two.
 no-rule      = I keep no rule not to do a thing; I do what I am told, when I am told.
+keep-none    = I keep no rules; I do what I am told, when I am told.

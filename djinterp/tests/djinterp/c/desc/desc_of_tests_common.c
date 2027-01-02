@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -18,6 +18,9 @@
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, strcmp
+// djinterp
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // the JSON machine
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // a fixed stream
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
@@ -81,7 +84,7 @@ d_internal_tests_of_keep_enter(
 static const struct dj_desc_machine dj_internal_tests_of_keeping =
 {
     NULL, d_internal_tests_of_keep_fact, d_internal_tests_of_keep_enter, NULL,
-    NULL, NULL
+    NULL, NULL, NULL
 };
 
 /*
@@ -95,6 +98,24 @@ d_tests_of_facts(
     struct dj_tests_of_keep*   _keep
 )
 {
+    return d_tests_of_facts_within(_type,
+                                   _object,
+                                   0u,
+                                   _keep);
+}
+
+/*
+d_tests_of_facts_within
+  An object's facts into a fresh keeper, from no deeper than _levels.
+*/
+int
+d_tests_of_facts_within(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    uint32_t                   _levels,
+    struct dj_tests_of_keep*   _keep
+)
+{
     struct dj_desc_sink sink = { 0 };
 
     memset(_keep,
@@ -103,6 +124,7 @@ d_tests_of_facts(
     d_desc_sink_init(&sink,
                      &dj_internal_tests_of_keeping,
                      _keep);
+    sink.max_depth = (_levels != 0u) ? _levels : sink.max_depth;
 
     return d_desc_facts(_type,
                         _object,
@@ -180,7 +202,8 @@ d_tests_of_flag(
 /*
 d_tests_of_text
   1 when the kept fact of a key, at depth 0, is the text _value; a null
-_value asks for none.
+_value asks for none. A text value is its size's bytes, which need not
+end in a terminator, so the bytes are compared, then _value's end.
 */
 int
 d_tests_of_text(
@@ -192,6 +215,7 @@ d_tests_of_text(
     const struct dj_desc_fact* fact = d_tests_of_find(_keep,
                                                       _key,
                                                       0u);
+    size_t                     index;
 
     // no such fact
     if (fact == NULL)
@@ -205,10 +229,24 @@ d_tests_of_text(
         return (fact->value.kind == (int32_t)D_OSTREAM_VALUE_NONE) ? 1 : 0;
     }
 
-    return ( (fact->value.kind == (int32_t)D_OSTREAM_VALUE_TEXT)  &&
-             (fact->value.text != NULL)                           &&
-             (strcmp(fact->value.text,
-                     _value) == 0) );
+    // not text
+    if ( (fact->value.kind != (int32_t)D_OSTREAM_VALUE_TEXT) ||
+         (fact->value.text == NULL) )
+    {
+        return 0;
+    }
+
+    // each of the value's bytes, against _value's
+    for (index = 0u; index < fact->value.size; ++index)
+    {
+        if ( (_value[index] == '\0') ||
+             (_value[index] != fact->value.text[index]) )
+        {
+            return 0;
+        }
+    }
+
+    return (_value[index] == '\0') ? 1 : 0;
 }
 
 /*
@@ -237,6 +275,41 @@ d_tests_of_say(
                             0u,
                             d_desc_put_buffer,
                             &buffer);
+}
+
+/*
+d_tests_of_json
+  The facts through desc's JSON machine, compact.
+*/
+int
+d_tests_of_json(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    char*                      _text,
+    size_t                     _capacity
+)
+{
+    struct dj_ostream       os     = { 0 };
+    struct dj_ostream_fixed fixed  = { 0 };
+    struct dj_desc_output   output = { 0 };
+    int                     result = 0;
+
+    (void)d_ostream_init_fixed(&os,
+                               &fixed,
+                               _text,
+                               _capacity,
+                               1);
+    (void)d_desc_output_init(&output,
+                             &os,
+                             _type,
+                             D_DESC_FORMAT_JSON,
+                             0u);
+    result = d_desc_run_facts(&output.sink,
+                              _type,
+                              _object);
+    (void)d_ostream_close(&os);
+
+    return result;
 }
 
 

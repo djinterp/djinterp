@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/c/desc/desc_facts.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -191,7 +191,8 @@ typedef int (*fn_desc_fact)(void*                      _context,
 // 2.1.3
 // fn_desc_enter
 //   function pointer: a level opens, named by a key and a label, at the depth
-// of the facts that name it: a JSON machine writes "key": { here.
+// of the facts that name it: a JSON machine writes "key": { here, and "key": [
+// where the level is a list (dj_desc_machine's enter_list).
 typedef int (*fn_desc_enter)(void*       _context,
                              const char* _key,
                              const char* _label,
@@ -222,15 +223,18 @@ typedef void (*fn_desc_end)(void* _context);
 // 2.2.1
 // dj_desc_machine
 //   struct: a machine's operations. Usually a static const table, shared by
-// every sink that writes to that kind of machine.
+// every sink that writes to that kind of machine. A list's leave is leave,
+// as any level's; a machine that writes the two differently keeps which of
+// its open levels are lists.
 struct dj_desc_machine
 {
-    fn_desc_begin begin;  // may be null
-    fn_desc_fact  fact;   // may be null: facts are then dropped
-    fn_desc_enter enter;  // may be null
-    fn_desc_leave leave;  // may be null
-    fn_desc_text  text;   // may be null: text then arrives as a fact
-    fn_desc_end   end;    // may be null
+    fn_desc_begin begin;       // may be null
+    fn_desc_fact  fact;        // may be null: facts are then dropped
+    fn_desc_enter enter;       // may be null
+    fn_desc_leave leave;       // may be null
+    fn_desc_text  text;        // may be null: text then arrives as a fact
+    fn_desc_end   end;         // may be null
+    fn_desc_enter enter_list;  // may be null: a list then opens as a level
 };
 
 
@@ -268,9 +272,10 @@ typedef int (*fn_desc_describer)(const void*          _object,
 // 3.1.3
 // fn_desc_put
 //   function pointer: where a text describer's words go. It returns 0 to go
-// on, and anything else to stop. Each piece holds whole UTF-8 characters: the
-// JSON machine and the text machine's line escape a piece at a time, so a
-// character cut between two pieces comes out as two invalid ones.
+// on, and anything else to stop. A piece may cut a UTF-8 character: the JSON
+// machine and the text machine's line hold its first bytes back for the next
+// piece, so it comes out whole, and a buffer or a stream joins the pieces as
+// they come.
 typedef int (*fn_desc_put)(void*       _context,
                            const char* _text,
                            size_t      _size);
@@ -454,8 +459,58 @@ d_desc_text(
 }
 
 /**
+ * @brief Opens a level with one of a machine's two operations for it, unless
+ *        the sink does not want contents, its limit is reached, or it has
+ *        stopped: what d_desc_enter and d_desc_enter_list share.
+ *
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _enter  the machine's operation; may be null.
+ * @param[in]     _key    the level's key, borrowed.
+ * @param[in]     _label  its label for prose, borrowed; may be null.
+ * @return 1 when the level is open; else 0.
+ */
+D_INLINE
+int
+d_internal_desc_open_level(
+    struct dj_desc_sink* _sink,
+    fn_desc_enter        _enter,
+    const char*          _key,
+    const char*          _label
+)
+{
+    // contents not wanted, or the limit reached
+    if ( (d_desc_wants(_sink,
+                       (uint32_t)D_DESC_LAYER_CONTENTS,
+                       0u) == 0) ||
+         (_sink->depth >= _sink->max_depth) )
+    {
+        return 0;
+    }
+
+    // a machine that says stop on entering
+    if ( (_enter != NULL) &&
+         (_enter(_sink->context,
+                 _key,
+                 _label,
+                 _sink->depth) != 0) )
+    {
+        _sink->stopped = 1u;
+
+        return 0;
+    }
+
+    ++_sink->depth;
+
+    return 1;
+}
+
+/**
  * @brief Opens a level, to describe what an object holds, unless the sink
  *        does not want contents, its limit is reached, or it has stopped.
+ *
+ * @note Each fact and level in it has a key of its own: a JSON reader keeps
+ *       one of two members with the same key. What repeats a key is a list
+ *       (d_desc_enter_list).
  *
  * @param[in,out] _sink   the sink.
  * @param[in]     _key    the level's key ("children"), borrowed.
@@ -471,35 +526,52 @@ d_desc_enter(
     const char*          _label
 )
 {
-    // contents not wanted, or the limit reached
-    if ( (d_desc_wants(_sink,
-                       (uint32_t)D_DESC_LAYER_CONTENTS,
-                       0u) == 0) ||
-         (_sink->depth >= _sink->max_depth) )
-    {
-        return 0;
-    }
-
-    // a machine that says stop on entering
-    if ( (_sink->machine != NULL)         &&
-         (_sink->machine->enter != NULL)  &&
-         (_sink->machine->enter(_sink->context,
-                                _key,
-                                _label,
-                                _sink->depth) != 0) )
-    {
-        _sink->stopped = 1u;
-
-        return 0;
-    }
-
-    ++_sink->depth;
-
-    return 1;
+    return d_internal_desc_open_level(_sink,
+                                      (_sink->machine != NULL)
+                                          ? _sink->machine->enter
+                                          : NULL,
+                                      _key,
+                                      _label);
 }
 
 /**
- * @brief Closes the level the last d_desc_enter that returned 1 opened.
+ * @brief Opens a list: a level whose facts and levels are items in an order,
+ *        however many, and not members told apart by their keys. The JSON
+ *        machine writes an array of them.
+ *
+ * @note An item still has a key ("name", or the name of what it describes):
+ *       the text machine writes it, and so does a machine that has no
+ *       enter_list, to which a list is a level like any other. The JSON
+ *       machine does not, so an item that is a level says what it is in its
+ *       facts too.
+ *
+ * @param[in,out] _sink   the sink.
+ * @param[in]     _key    the list's key ("columns"), borrowed.
+ * @param[in]     _label  its label for prose, borrowed; may be null.
+ * @return 1 when the caller may describe the items, then call d_desc_leave;
+ *         0 when it may not, and must not leave.
+ */
+D_INLINE
+int
+d_desc_enter_list(
+    struct dj_desc_sink* _sink,
+    const char*          _key,
+    const char*          _label
+)
+{
+    return d_internal_desc_open_level(_sink,
+                                      (_sink->machine == NULL)
+                                          ? NULL
+                                          : (_sink->machine->enter_list != NULL)
+                                                ? _sink->machine->enter_list
+                                                : _sink->machine->enter,
+                                      _key,
+                                      _label);
+}
+
+/**
+ * @brief Closes the level opened last, by a d_desc_enter or a
+ *        d_desc_enter_list that returned 1.
  *
  * @param[in,out] _sink  the sink.
  */

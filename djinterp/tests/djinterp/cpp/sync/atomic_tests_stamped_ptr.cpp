@@ -15,21 +15,22 @@
 *       stamp must be rejected - the entire reason the type exists
 *     - stamp wrap across the 16-bit boundary (0xFFFF -> 0x0000)
 *     - the unpack sign-extension branch, exercised as a pure bit-pattern
-*       round-trip (never dereferenced) for a canonical high-half address
+*       round-trip (never dereferenced) for a canonical high-half address, or,
+*       on ARM64, for a program's address that takes all 48 bits
 *
 * PLATFORM NOTE
 * -------------
-*   tests_stamped_sign_extension assumes the x86-64 48-bit canonical-address
-* model the header is written against (upper 16 bits hold the stamp; bit 47 is
-* sign-extended).  It forms pointer values purely as bit patterns and never
-* dereferences them, so it is well-defined on that model.
+*   tests_stamped_sign_extension takes addresses of the platform it is built
+* for: x86-64's canonical ones, whose bit 47 is repeated above it; ARM64's,
+* which have zeros above 48 bits of their own; and a 32-bit platform's highest.
+* It forms pointer values purely as bit patterns and never dereferences them.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/sync/atomic_tests_stamped_ptr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 // std
@@ -257,11 +258,16 @@ bool tests_stamped_sign_extension()
 {
     // A canonical high-half address has bit 47 set and bits 48-63 all 1.
     // Packing masks off the top 16 bits (stamp room); unpacking must then
-    // SIGN-EXTEND from bit 47 to reconstruct the canonical pointer.  We form
-    // these as pure bit patterns and never dereference them, so this is
-    // well-defined on the 48-bit canonical model the header targets.
+    // SIGN-EXTEND from bit 47 to reconstruct the canonical pointer - but on
+    // ARM64, where Linux gives a program's stack such an address with zeros
+    // above it.  A 32-bit platform keeps the lower half of each.
+#if (D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_ARM64)
+    const std::uint64_t above = 0;
+#else
+    const std::uint64_t above = 0xFFFF000000000000ULL;
+#endif  // D_ENV_ARCH_TYPE == D_ENV_ARCH_TYPE_ARM64
     const std::uintptr_t bits =
-        static_cast<std::uintptr_t>(0xFFFF876543210000ULL);
+        static_cast<std::uintptr_t>(above | 0x0000876543210000ULL);
 
     int* synth = reinterpret_cast<int*>(bits);
     DAtomicStampedPtr<int> sp(synth, static_cast<std::uint16_t>(0xBEEF));
@@ -271,7 +277,7 @@ bool tests_stamped_sign_extension()
 
     // store/load another canonical high address round-trips identically
     const std::uintptr_t bits2 =
-        static_cast<std::uintptr_t>(0xFFFFF00DCAFE0000ULL);
+        static_cast<std::uintptr_t>(above | 0x0000F00DCAFE0000ULL);
 
     sp.store(reinterpret_cast<int*>(bits2), static_cast<std::uint16_t>(0x1234));
     D_AT_CHECK(reinterpret_cast<std::uintptr_t>(sp.load_ptr()) == bits2);

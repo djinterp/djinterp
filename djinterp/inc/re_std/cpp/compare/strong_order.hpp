@@ -1,42 +1,31 @@
 /*******************************************************************************
 * djinterp [re_std]                                             strong_order.hpp
 *
-* strong_order customisation point object header:
-*   Per [cmp.alg]: a niebloid that produces a strong_ordering result
-* for the inputs. Dispatch hierarchy (from most-specific to least):
+* strong_order, which orders any two values of one type wholly:
+*   The first of these that serves is taken:
 *
-*     (a) Floating-point special case — NOT YET SHIPPED in re_std
-*         (see PORTABILITY below).
-*     (b) ADL strong_order(t, u) returning a value that constructs
-*         strong_ordering.
-*     (c) Built-in t <=> u with result castable to strong_ordering.
-*     (d) Otherwise: ill-formed.
+*     (1) a strong_order(t, u) that argument-dependent lookup finds, made into a
+*         strong_ordering if it can be;
+*     (2) for floating-point numbers, IEEE 754's totalOrder, in which a NaN has
+*         a place and -0 comes before +0 (floating_order.hpp);
+*     (3) t <=> u, if that is a strong_ordering.
 *
-*   The std-mandated FP special case yields a strong_ordering result
-* even for floating-point inputs that compare unordered (NaN), by
-* imposing a deterministic total order on the bit-pattern. Re_std
-* defers this to a future C5 phase — currently FP inputs route through
-* path (c), which returns the partial_ordering from built-in <=>;
-* that partial_ordering will fail the implicit conversion to
-* strong_ordering when the value is `unordered`, surfacing as a
-* compile error or runtime mismatch. Users wanting FP strong_order
-* on re_std should guard against NaN inputs themselves.
+*   Otherwise, and for two values of different types, the call is no candidate,
+* so that a program can ask whether there is an order.
 *
-*   IMPLEMENTATION:
-*   Mirrors the priority<N> + ADL-poison-pill pattern used by the
-* ranges:: niebloids (Phase R24). The poison-pill `strong_order` in
-* the dispatch namespace forces ADL discovery; user types may
-* customise via a friend or namespace-scope strong_order.
-*
-*   PORTABILITY:
-*   Definition gated on RE_STD_LANG_IS_CPP20_OR_HIGHER — the call
-* operator's body requires operator<=> at parse time.
+*   BELOW C++20, where there is no <=>, (3) is for integers, enumerations and
+* pointers alone. Below C++17 the values of an ordering are no constant
+* expressions (strong_ordering.hpp), and so neither is this.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::strong_order, re_std::priority, re_std::impl
-* and re_std::strong_order_fn, part of re_std's <compare>; it needs C++20 or
-* later.
+*   Include this header for re_std::strong_order, part of re_std's <compare>; it
+* needs C++11 or later:
+*
+*     re_std::sort(v.begin(), v.end(), [](double _a, double _b)
+*     {
+*         return re_std::strong_order(_a, _b) < 0;   // NaNs and all
+*     });
 *
 * OPTIONS
 * -------
@@ -48,21 +37,12 @@
 * chooses what it declares.
 *
 *
-* requires:  C++20 <--> C++26
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/compare/strong_order.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  INTERNAL: PRIORITY-DISPATCH + POISON PILL
-    -----------------------------------------
-2.  STRONG_ORDER NIEBLOID
-    ---------------------
-*/
 
 #ifndef RE_STD_COMPARE_STRONG_ORDER_HPP
 #define RE_STD_COMPARE_STRONG_ORDER_HPP 1
@@ -70,150 +50,140 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
+#include "../type_traits/type_traits.hpp"  // decay, enable_if,
+                                           // is_floating_point
+#include "./floating_order.hpp"   // float_total_order
+#include "./order_ways.hpp"       // order_rank, built_in_order
 #include "./strong_ordering.hpp"  // strong_ordering
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  INTERNAL: PRIORITY-DISPATCH + POISON PILL
-//==============================================================================
-
-namespace _strong_order_cpo
+namespace internal
 {
 
-    // priority
-    //   struct: overload priority: priority<N> derives from priority<N - 1>, so
-    // a call passing priority<N>() prefers the most specific overload that
-    // compiles.
-    template<int N>
-    struct priority
-        : priority<N - 1>
-    {};
-
-    // priority<0>
-    //   struct: the lowest priority, where the chain of bases ends.
-    template<>
-    struct priority<0>
-    {};
+namespace strong_order_fn
+{
 
     /**
-     * @brief Declared deleted: a poison pill, so the unqualified
-     *        strong_order(t, u) in the CPO finds only what argument-dependent
-     *        lookup finds, not the CPO itself.
+     * @brief Declared and never defined: with it here, an unqualified
+     *        strong_order(t, u) finds what argument-dependent lookup finds
+     *        alone, and not the object below.
      */
     void
-    strong_order() = delete;
+    strong_order();
 
     /**
-     * @brief The CPO's first way: a strong_order(t, u) found by
-     *        argument-dependent lookup, converted to strong_ordering.
+     * @brief Orders by the values' own strong_order, which argument-dependent
+     *        lookup finds.
      *
      * @param[in] _t  the left value, forwarded.
      * @param[in] _u  the right value, forwarded.
-     * @return the result, as strong_ordering.
+     * @return what that gives, as a strong_ordering.
      */
     template<typename T,
              typename U>
     constexpr
     auto
-    impl(
-        priority<2>,
+    way(
         T&& _t,
-        U&& _u
-    ) noexcept(noexcept(strong_ordering(strong_order(
-                  static_cast<T&&>(_t), static_cast<U&&>(_u)))))
-        -> decltype(strong_ordering(strong_order(
-                        static_cast<T&&>(_t), static_cast<U&&>(_u))))
+        U&& _u,
+        order_rank<3>
+    ) RE_STD_RETURNS(
+          strong_ordering(strong_order(static_cast<T&&>(_t),
+                                       static_cast<U&&>(_u))))
+
+    /**
+     * @brief Orders two floating-point numbers, as IEEE 754's totalOrder does.
+     *
+     * @param[in] _t  the left number.
+     * @param[in] _u  the right number.
+     * @return less, equal or greater.
+     */
+    template<typename T,
+             typename U>
+    RE_STD_CONSTEXPR_CPP17
+    typename enable_if<
+        is_floating_point<typename decay<T>::type>::value,
+        strong_ordering>::type
+    way(
+        T&& _t,
+        U&& _u,
+        order_rank<2>
+    ) noexcept
     {
-        return strong_ordering(strong_order(
-                   static_cast<T&&>(_t), static_cast<U&&>(_u)));
+        typedef typename decay<T>::type number;
+
+        return strong_order_of(float_total_order<number>(_t, _u));
     }
 
     /**
-     * @brief The CPO's second way: the built-in <=>, converted to
-     *        strong_ordering.
+     * @brief Orders by <=>, or below C++20 two built-in values as it would.
      *
      * @param[in] _t  the left value, forwarded.
      * @param[in] _u  the right value, forwarded.
-     * @return the result, as strong_ordering.
+     * @return what that gives, as a strong_ordering.
      */
     template<typename T,
              typename U>
     constexpr
     auto
-    impl(
-        priority<1>,
+    way(
         T&& _t,
-        U&& _u
-    ) noexcept(noexcept(strong_ordering(
-                  static_cast<T&&>(_t) <=> static_cast<U&&>(_u))))
-        -> decltype(strong_ordering(
-                        static_cast<T&&>(_t) <=> static_cast<U&&>(_u)))
-    {
-        return strong_ordering(
-                   static_cast<T&&>(_t) <=> static_cast<U&&>(_u));
-    }
+        U&& _u,
+        order_rank<1>
+    ) RE_STD_RETURNS(
+          strong_ordering(built_in_order()(static_cast<T&&>(_t),
+                                           static_cast<U&&>(_u))))
 
-}  // namespace _strong_order_cpo
-
-
-//==============================================================================
-// 2.  STRONG_ORDER NIEBLOID
-//==============================================================================
-
-namespace _strong_order_cpo_obj
-{
-
-    // strong_order_fn
-    //   struct: the type of the strong_order customization point object.
-    struct strong_order_fn
+    // object
+    //   struct: the type of re_std::strong_order.
+    struct object
     {
         /**
-         * @brief Orders _t and _u as strong_ordering: by a strong_order(t, u)
-         *        found by argument-dependent lookup, else by <=>.
+         * @brief Orders two values of one type, the first of the ways above
+         *        that serves them. Where none does, or the types differ, the
+         *        call is no candidate.
          *
          * @param[in] _t  the left value, forwarded.
          * @param[in] _u  the right value, forwarded.
          * @return the ordering.
          */
         template<typename T,
-                 typename U>
+                 typename U,
+                 typename = typename enable_if<
+                     same_when_decayed<T, U>::value>::type>
         constexpr
         auto operator()(
             T&& _t,
             U&& _u
-        ) const
-            noexcept(noexcept(_strong_order_cpo::impl(
-                _strong_order_cpo::priority<2>{},
-                static_cast<T&&>(_t),
-                static_cast<U&&>(_u))))
-            -> decltype(_strong_order_cpo::impl(
-                _strong_order_cpo::priority<2>{},
-                static_cast<T&&>(_t),
-                static_cast<U&&>(_u)))
-        {
-            return _strong_order_cpo::impl(
-                _strong_order_cpo::priority<2>{},
-                static_cast<T&&>(_t),
-                static_cast<U&&>(_u));
-        }
+        ) const RE_STD_RETURNS(
+                    way(static_cast<T&&>(_t),
+                        static_cast<U&&>(_u),
+                        order_rank<3>()))
     };
 
-}  // namespace _strong_order_cpo_obj
+}  // strong_order_fn
 
-// the niebloid instance. Inline-constexpr on C++17+, which is
-// already implied by the C++20 outer gate.
-inline constexpr _strong_order_cpo_obj::strong_order_fn strong_order = {};
+}  // internal
+
+// strong_order
+//   constant: the object itself.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+inline constexpr internal::strong_order_fn::object strong_order =
+    internal::strong_order_fn::object();
+#else
+static constexpr internal::strong_order_fn::object strong_order =
+    internal::strong_order_fn::object();
+#endif
 
 }  // re_std
 
-#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_COMPARE_STRONG_ORDER_HPP

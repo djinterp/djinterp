@@ -37,24 +37,35 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ASSERTION BRIDGE
+    ----------------
+2.  SHARED HELPER TYPES
+    -------------------
+3.  PER-SECTION TEST ENTRY POINTS
+    -----------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_PRODUCER_TESTS_
 #define DJINTERP_FUNCTIONAL_PRODUCER_TESTS_ 1
 
 // std
-#include <cstdio>  // std::printf
-#include <cstddef>
-#include <vector>  // std::vector
+#include <cstdio>   // std::printf
+#include <utility>  // std::pair, std::make_pair
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/producer.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 // DTest framework (run_session model: handler + record_assertion + session).
@@ -72,7 +83,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -87,7 +102,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -95,7 +111,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -106,7 +123,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -138,7 +156,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -153,7 +172,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -164,9 +184,10 @@ void run_unit_test(
 #define D_PRODUCER_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   ASSERTION BRIDGE                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ASSERTION BRIDGE
+//==============================================================================
 
 // D_TEST_CHECK
 //   macro: records one boolean check against the DTest handler `_h`, using
@@ -178,9 +199,10 @@ void run_unit_test(
 #define D_TEST_CHECK(_h, ...)                                                 \
     ::djinterp::test::record_assertion((_h), (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SHARED HELPER TYPES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  SHARED HELPER TYPES
+//==============================================================================
 // Plain function objects (not lambdas) so they are nameable in trait checks
 // and behave identically across C++11 through C++20.
 
@@ -232,7 +254,10 @@ struct DConstantSource
         : m_value(0)
     {}
 
-    explicit DConstantSource(int _value)
+    explicit
+    DConstantSource(
+        int _value
+    )
         : m_value(_value)
     {}
 
@@ -286,7 +311,10 @@ struct DPushConsumer
         : m_sink(0)
     {}
 
-    explicit DPushConsumer(std::vector<int>* _sink)
+    explicit
+    DPushConsumer(
+        std::vector<int>* _sink
+    )
         : m_sink(_sink)
     {}
 
@@ -320,35 +348,44 @@ struct DUnfoldCountdown
         }
 
         // value = current state; next state = state - 1
-        return make_step(std::make_pair(_state, _state - 1));
+        return make_step(std::make_pair(_state,
+                                        _state - 1));
     }
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. PER-SECTION TEST ENTRY POINTS                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  PER-SECTION TEST ENTRY POINTS
+//==============================================================================
 // Each section has the framework's leaf signature void(test::DTestHandler&) and
-// records its findings with D_TEST_CHECK (test::record_assertion), so the totals
-// roll up through the runner exactly like every other run_session module.
+// records its findings with D_TEST_CHECK (test::record_assertion), so the
+// totals roll up through the runner exactly like every other run_session
+// module.
 
 // DProducerStep<T>, make_step, no_step
-bool test_producer_step();
+bool
+test_producer_step();
 
 // iterate / unfold / range / iota / repeat / repeat_n / cycle /
 // generate / empty / single / from_container
-bool test_producer_generators();
+bool
+test_producer_generators();
 
 // take_n / drop_n / concat / interleave / transform / filter + collect()
-bool test_producer_adapters();
+bool
+test_producer_adapters();
 
 // free collect / for_each / fold
-bool test_producer_terminals();
+bool
+test_producer_terminals();
 
 // is_producer_step / is_producer / producer_value_type + concepts
-bool test_producer_traits();
+bool
+test_producer_traits();
 
-bool test_parity_c_kernel();
+bool
+test_parity_c_kernel();
 
 // producer_module_info / producer_module_run_all
 //   The run_session wiring: module_info carries the module identity and

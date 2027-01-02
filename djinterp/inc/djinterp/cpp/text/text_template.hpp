@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/text/text_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -181,7 +181,7 @@ public:
         : m_format(static_cast<string_type&&>(_format)),
           m_segments()
     {
-        scan();
+        m_scan();
     }
 
     /**
@@ -198,7 +198,7 @@ public:
                    _format.size()),
           m_segments()
     {
-        scan();
+        m_scan();
     }
 
     /**
@@ -213,7 +213,7 @@ public:
         : m_format(_format ? string_type(_format) : string_type()),
           m_segments()
     {
-        scan();
+        m_scan();
     }
 
     /**
@@ -263,18 +263,18 @@ public:
     D_NODISCARD
     std::vector<view_type> keys() const
     {
-        std::vector<view_type> _out;
-        _out.reserve(key_count());
+        std::vector<view_type> out;
+        out.reserve(key_count());
 
-        for (const segment& _seg : m_segments)
+        for (const segment& seg : m_segments)
         {
-            if (_seg.m_is_key)
+            if (seg.m_is_key)
             {
-                _out.push_back(text(_seg));
+                out.push_back(text(seg));
             }
         }
 
-        return _out;
+        return out;
     }
 
     /**
@@ -286,17 +286,17 @@ public:
     D_NODISCARD
     size_type literal_size() const
     {
-        size_type _total = 0;
+        size_type total = 0;
 
-        for (const segment& _seg : m_segments)
+        for (const segment& seg : m_segments)
         {
-            if (!_seg.m_is_key)
+            if (!seg.m_is_key)
             {
-                _total += _seg.m_length;
+                total += seg.m_length;
             }
         }
 
-        return _total;
+        return total;
     }
 
     /**
@@ -307,17 +307,17 @@ public:
     D_NODISCARD
     size_type key_count() const
     {
-        size_type _count = 0;
+        size_type count = 0;
 
-        for (const segment& _seg : m_segments)
+        for (const segment& seg : m_segments)
         {
-            if (_seg.m_is_key)
+            if (seg.m_is_key)
             {
-                ++_count;
+                ++count;
             }
         }
 
-        return _count;
+        return count;
     }
 
     /**
@@ -351,7 +351,7 @@ private:
      * @return true if it is.
      */
     static
-    bool is_space(
+    bool m_is_space(
         Type _c
     )
     {
@@ -369,7 +369,7 @@ private:
      * @param[in] _from  its first offset.
      * @param[in] _to    the offset one past its last.
      */
-    void push_literal(
+    void m_push_literal(
         size_type _from,
         size_type _to
     )
@@ -385,15 +385,46 @@ private:
     }
 
     /**
+     * @brief Records a key's segment for [_from, _to), less the whitespace
+     *        around it.
+     *
+     * @param[in] _from  its first offset.
+     * @param[in] _to    the offset one past its last.
+     */
+    void m_push_key(
+        size_type _from,
+        size_type _to
+    )
+    {
+        while ( (_from < _to) &&
+                (m_is_space(m_format[_from])) )
+        {
+            ++_from;
+        }
+
+        while ( (_to > _from) &&
+                (m_is_space(m_format[_to - 1])) )
+        {
+            --_to;
+        }
+
+        m_segments.push_back(segment(_from,
+                                     _to - _from,
+                                     true));
+
+        return;
+    }
+
+    /**
      * @brief Splits the format into segments in one pass, as the dialect notes
      *        above say.
      */
-    void scan()
+    void m_scan()
     {
-        const Type      k_open  = static_cast<Type>('{');
-        const Type      k_close = static_cast<Type>('}');
-        const size_type n       = m_format.size();
-        const Type*     p       = m_format.data();
+        const Type      OPEN_BRACE  = static_cast<Type>('{');
+        const Type      CLOSE_BRACE = static_cast<Type>('}');
+        const size_type n           = m_format.size();
+        const Type*     p           = m_format.data();
 
         size_type i         = 0;
         size_type lit_start = 0;
@@ -402,92 +433,52 @@ private:
         {
             const Type c = p[i];
 
-            if (c == k_open)
+            // escaped '{{' or '}}' -> one literal '{' or '}'
+            if ( ( (c == OPEN_BRACE) ||
+                   (c == CLOSE_BRACE) )  &&
+                 ((i + 1) < n)           &&
+                 (p[i + 1] == c) )
             {
-                // escaped '{{' -> one literal '{'
-                if ( ((i + 1) < n) &&
-                     (p[i + 1] == k_open) )
-                {
-                    push_literal(lit_start,
-                                 i);
-                    m_segments.push_back(segment(i,
-                                                 1,
-                                                 false));
-                    i        += 2;
-                    lit_start = i;
-                    continue;
-                }
+                m_push_literal(lit_start,
+                               i);
+                m_segments.push_back(segment(i,
+                                             1,
+                                             false));
+                i        += 2;
+                lit_start = i;
+                continue;
+            }
 
-                // potential key: first '}' (if any) closes it
+            // potential key: first '}' (if any) closes it
+            if (c == OPEN_BRACE)
+            {
                 size_type j = i + 1;
 
                 while ( (j < n) &&
-                        (p[j] != k_close) )
+                        (p[j] != CLOSE_BRACE) )
                 {
                     ++j;
                 }
 
+                // the key, between the braces
                 if (j < n)
                 {
-                    push_literal(lit_start,
-                                 i);
-
-                    size_type k_begin = i + 1;
-                    size_type k_end   = j;
-
-                    while ( (k_begin < k_end) &&
-                            (is_space(p[k_begin])) )
-                    {
-                        ++k_begin;
-                    }
-
-                    while ( (k_end > k_begin) &&
-                            (is_space(p[k_end - 1])) )
-                    {
-                        --k_end;
-                    }
-
-                    m_segments.push_back(
-                        segment(k_begin,
-                                k_end - k_begin,
-                                true));
-
+                    m_push_literal(lit_start,
+                                   i);
+                    m_push_key(i + 1,
+                               j);
                     i         = j + 1;
                     lit_start = i;
                     continue;
                 }
-
-                // no closing brace: '{' is literal (stays in the run)
-                ++i;
-                continue;
             }
 
-            if (c == k_close)
-            {
-                // escaped '}}' -> one literal '}'
-                if ( ((i + 1) < n) &&
-                     (p[i + 1] == k_close) )
-                {
-                    push_literal(lit_start,
-                                 i);
-                    m_segments.push_back(segment(i,
-                                                 1,
-                                                 false));
-                    i        += 2;
-                    lit_start = i;
-                    continue;
-                }
-
-                // lone '}' is literal
-                ++i;
-                continue;
-            }
-
+            // literal, and with it a '{' nothing closes and a lone '}'
             ++i;
         }
 
-        push_literal(lit_start,
-                     n);
+        m_push_literal(lit_start,
+                       n);
 
         return;
     }
@@ -574,24 +565,24 @@ public:
         Lookup&&     _lookup
     ) const
     {
-        for (const auto& _seg : m_parser.segments())
+        for (const auto& seg : m_parser.segments())
         {
-            const view_type _piece = m_parser.text(_seg);
+            const view_type piece = m_parser.text(seg);
 
             // literal: append the source span verbatim
-            if (!_seg.m_is_key)
+            if (!seg.m_is_key)
             {
-                _out.append(_piece.data(),
-                            _piece.size());
+                _out.append(piece.data(),
+                            piece.size());
                 continue;
             }
 
             // key: append the looked-up value (temporaries stay alive for the
             // append via the forwarding reference)
-            auto&&          _value = _lookup(_piece);
-            const view_type _view(_value);
-            _out.append(_view.data(),
-                        _view.size());
+            auto&&          value = _lookup(piece);
+            const view_type view(value);
+            _out.append(view.data(),
+                        view.size());
         }
 
         return;
@@ -629,13 +620,13 @@ public:
         Lookup&& _lookup
     ) const
     {
-        string_type _out;
-        _out.reserve(m_parser.literal_size()
-                     + (m_parser.key_count() * k_value_reserve));
-        render_to(_out,
+        string_type out;
+        out.reserve(m_parser.literal_size()
+                    + (m_parser.key_count() * m_value_reserve));
+        render_to(out,
                   static_cast<Lookup&&>(_lookup));
 
-        return _out;
+        return out;
     }
 
     /**
@@ -753,9 +744,9 @@ public:
     }
 
 private:
-    // k_value_reserve
+    // m_value_reserve
     //   constant: per-placeholder byte estimate used to size the output buffer.
-    static const size_type k_value_reserve = 16;
+    static D_CONSTEXPR_VAR size_type m_value_reserve = 16;
 
     /**
      * @brief Makes a lookup that scans inline bindings in order; a missing key
@@ -774,11 +765,11 @@ private:
     {
         return [&_bindings](view_type _key) -> view_type
         {
-            for (const std::pair<view_type, view_type>& _entry : _bindings)
+            for (const std::pair<view_type, view_type>& entry : _bindings)
             {
-                if (_entry.first == _key)
+                if (entry.first == _key)
                 {
-                    return _entry.second;
+                    return entry.second;
                 }
             }
 

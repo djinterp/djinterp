@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/db/env/mongodb/env_mongodb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -427,7 +427,8 @@ TABLE OF CONTENTS
 // 3.2    Detected driver
 //------------------------------------------------------------------------------
 // 3.2.1
-// D_ENV_MONGO_DRIVER_DETECTED / D_ENV_MONGO_BSON_DETECTED
+// D_ENV_MONGO_DRIVER_DETECTED
+// D_ENV_MONGO_BSON_DETECTED
 //   detection: D_ENV_MONGO_DRIVER_DETECTED is 1 when the libmongoc version is
 // known, and D_ENV_MONGO_DRIVER_VERSION_ID, _MAJOR, _MINOR, _PATCH and
 // _VERSION_STRING then describe it; D_ENV_MONGO_BSON_DETECTED and
@@ -557,7 +558,8 @@ TABLE OF CONTENTS
 #endif  // D_ENV_MONGO_SERVER_VERSION_ID
 
 // 4.1.2
-// D_ENV_MONGO_SERVER_MAJOR / D_ENV_MONGO_SERVER_MINOR
+// D_ENV_MONGO_SERVER_MAJOR
+// D_ENV_MONGO_SERVER_MINOR
 //   macro: the major and minor parts of D_ENV_MONGO_SERVER_VERSION_ID.
 #define D_ENV_MONGO_SERVER_MAJOR                                               \
     D_ENV_MONGO_DECODE_MAJOR(D_ENV_MONGO_SERVER_VERSION_ID)

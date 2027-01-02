@@ -13,11 +13,9 @@
 * path:      /tests/djinterp/modules/net/cpp/client_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./client_tests.hpp"  // corresponding header
-// std
-#include <ctime>  // std::time
 // djinterp
 #include "../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // DTcpConnector, acceptor
 
@@ -114,17 +112,22 @@ tests_client_retryable()
 {
     bool result = true;
 
-    result = D_TESTS_NET_CHECK( (net::is_retryable(net::DIoError::timed_out)) &&
-                                (net::is_retryable(
-                                     net::DIoError::connection_refused))      &&
-                                (net::is_retryable(net::DIoError::interrupted)),
-                                "transient failures retry") && result;
-    result = D_TESTS_NET_CHECK( (!net::is_retryable(
-                                      net::DIoError::invalid_argument))    &&
-                                (!net::is_retryable(net::DIoError::none))  &&
-                                (!net::is_retryable(
-                                      net::DIoError::access_denied)),
-                                "permanent failures do not") && result;
+    // the transient failures
+    const bool transient =
+        ( (net::is_retryable(net::DIoError::timed_out))           &&
+          (net::is_retryable(net::DIoError::connection_refused))  &&
+          (net::is_retryable(net::DIoError::interrupted)) );
+
+    // the permanent ones
+    const bool permanent =
+        ( (net::is_retryable(net::DIoError::invalid_argument))  ||
+          (net::is_retryable(net::DIoError::none))              ||
+          (net::is_retryable(net::DIoError::access_denied)) );
+
+    result = D_TESTS_NET_CHECK(transient,
+                               "transient failures retry") && result;
+    result = D_TESTS_NET_CHECK(!permanent,
+                               "permanent failures do not") && result;
 
     return result;
 }
@@ -159,21 +162,18 @@ tests_client_retry()
     net::DOpenResult         fourth;
     bool                     result = true;
 
-    const net::DIoError::value recovered =
-        net::connect_with_retry(flaky,
-                                where,
-                                first,
-                                three);
-    const net::DIoError::value refused   =
-        net::connect_with_retry(hopeless,
-                                where,
-                                second,
-                                three);
-    const net::DIoError::value exhausted =
-        net::connect_with_retry(stubborn,
-                                where,
-                                third,
-                                three);
+    const net::DIoError::value recovered = net::connect_with_retry(flaky,
+                                                                   where,
+                                                                   first,
+                                                                   three);
+    const net::DIoError::value refused   = net::connect_with_retry(hopeless,
+                                                                   where,
+                                                                   second,
+                                                                   three);
+    const net::DIoError::value exhausted = net::connect_with_retry(stubborn,
+                                                                   where,
+                                                                   third,
+                                                                   three);
     const net::DIoError::value single    =
         net::connect_with_retry(once,
                                 where,
@@ -183,22 +183,23 @@ tests_client_retry()
                                                   2.0,
                                                   0));
 
-    result = D_TESTS_NET_CHECK( (recovered == net::DIoError::none)  &&
-                                (first.ok())                        &&
-                                (flaky.calls == 3u),
-                                "two transient failures, then a connection") &&
+    result = D_TESTS_NET_CHECK(( (recovered == net::DIoError::none)  &&
+                                 (first.ok())                        &&
+                                 (flaky.calls == 3u) ),
+                               "two transient failures, then a connection") &&
              result;
-    result = D_TESTS_NET_CHECK( (refused == net::DIoError::invalid_argument)  &&
-                                (hopeless.calls == 1u)                        &&
-                                (!second.ok()),
-                                "a permanent failure stops at once") && result;
-    result = D_TESTS_NET_CHECK( (exhausted == net::DIoError::timed_out)  &&
-                                (stubborn.calls == 3u)                   &&
-                                (third.error == net::DIoError::timed_out),
-                                "max_attempts bounds the tries") && result;
-    result = D_TESTS_NET_CHECK( (single == net::DIoError::timed_out) &&
-                                (once.calls == 1u),
-                                "zero attempts means one") && result;
+    result = D_TESTS_NET_CHECK(
+                 ( (refused == net::DIoError::invalid_argument)  &&
+                   (hopeless.calls == 1u)                        &&
+                   (!second.ok()) ),
+                 "a permanent failure stops at once") && result;
+    result = D_TESTS_NET_CHECK(( (exhausted == net::DIoError::timed_out)  &&
+                                 (stubborn.calls == 3u)                   &&
+                                 (third.error == net::DIoError::timed_out) ),
+                               "max_attempts bounds the tries") && result;
+    result = D_TESTS_NET_CHECK(( (single == net::DIoError::timed_out) &&
+                                 (once.calls == 1u) ),
+                               "zero attempts means one") && result;
 
 #if (D_MOVE_ENABLED == 1)
     internal::DScripted     later(1u,
@@ -207,9 +208,9 @@ tests_client_retry()
                                                            where,
                                                            three);
 
-    result = D_TESTS_NET_CHECK( (value.ok()) &&
-                                (later.calls == 2u),
-                                "the by-value form retries the same") && result;
+    result = D_TESTS_NET_CHECK(( (value.ok()) &&
+                                 (later.calls == 2u) ),
+                               "the by-value form retries the same") && result;
 #endif  // D_MOVE_ENABLED
 
     return result;
@@ -246,16 +247,16 @@ tests_client_facade()
                        opened);
 
     (void)acceptor.accept(accepted);
-    result = D_TESTS_NET_CHECK( (bound)                           &&
-                                (reached == net::DIoError::none)  &&
-                                (opened.ok())                     &&
-                                (accepted.ok()),
-                                "the facade connects by host and port")  &&
+    result = D_TESTS_NET_CHECK(( (bound)                           &&
+                                 (reached == net::DIoError::none)  &&
+                                 (opened.ok())                     &&
+                                 (accepted.ok()) ),
+                               "the facade connects by host and port")  &&
              result;
-    result = D_TESTS_NET_CHECK( (client.retry().max_attempts == 2u) &&
-                                (client.backend().options().no_delay),
-                                "the policy and the backend are the "
-                                "client's")                              &&
+    result = D_TESTS_NET_CHECK(( (client.retry().max_attempts == 2u) &&
+                                 (client.backend().options().no_delay) ),
+                               "the policy and the backend are the "
+                               "client's")                              &&
              result;
 
 #if (D_MOVE_ENABLED == 1)
@@ -263,9 +264,9 @@ tests_client_facade()
     net::DOpenResult taken;
 
     (void)acceptor.accept(taken);
-    result = D_TESTS_NET_CHECK( (by_value.ok()) &&
-                                (taken.ok()),
-                                "the by-value connect reaches it too")   &&
+    result = D_TESTS_NET_CHECK(( (by_value.ok()) &&
+                                 (taken.ok()) ),
+                               "the by-value connect reaches it too")   &&
              result;
 #endif  // D_MOVE_ENABLED
 

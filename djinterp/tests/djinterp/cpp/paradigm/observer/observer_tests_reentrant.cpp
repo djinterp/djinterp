@@ -17,13 +17,14 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // std
 #include <functional>  // std::function
 #include <memory>      // std::unique_ptr
 #include <string>      // std::string
+#include <utility>     // std::move
 #include <vector>      // std::vector
 // djinterp
 #include "observer_tests.hpp"  // the suite's declarations
@@ -57,20 +58,31 @@ namespace
 
         DMoveOnly() = default;
 
+        // DMoveOnly
+        //   method: takes the function into memory of its own.
         DMoveOnly(
             fn_t _fn
         )
             : m_fn(new fn_t(std::move(_fn)))
         {}
 
-        DMoveOnly(DMoveOnly&&)            = default;
-        DMoveOnly& operator=(DMoveOnly&&) = default;
+        DMoveOnly(
+            DMoveOnly&& _other
+        ) = default;
 
+        DMoveOnly& operator=(
+            DMoveOnly&& _other
+        ) = default;
+
+        // operator bool
+        //   method: whether the function is still here, not moved away.
         explicit operator bool() const
         {
             return static_cast<bool>(m_fn);
         }
 
+        // operator()
+        //   method: calls the function.
         void operator()(
             int _x
         ) const
@@ -89,7 +101,8 @@ tests_reentrant_delegate_replace_self
   - the running callable's state is still alive after the replace
   - the replacement runs from the next notify
 */
-bool tests_reentrant_delegate_replace_self()
+bool
+tests_reentrant_delegate_replace_self()
 {
     DDelegate<void(int), fn_t> d;
     std::vector<int>           log;
@@ -113,10 +126,12 @@ bool tests_reentrant_delegate_replace_self()
     bool ok = true;
 
     d.notify(0);
-    ok = ok && (log == std::vector<int>{1});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1}) );
 
     d.notify(0);
-    ok = ok && (log == std::vector<int>{1, 2});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
 
     return ok;
 }
@@ -128,7 +143,8 @@ tests_reentrant_delegate_clear_self
   - the running callable's state is still alive after the disconnect
   - the delegate is empty at once
 */
-bool tests_reentrant_delegate_clear_self()
+bool
+tests_reentrant_delegate_clear_self()
 {
     DDelegate<void(int), fn_t> d;
     std::vector<int>           log;
@@ -150,8 +166,10 @@ bool tests_reentrant_delegate_clear_self()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1});
-    ok = ok && (!d.connected());
+    ok = ( (ok) &&
+           (log == std::vector<int>{1}) );
+    ok = ( (ok) &&
+           (!d.connected()) );
 
     return ok;
 }
@@ -163,7 +181,8 @@ tests_reentrant_event_connect_waits
   - the first notify runs only the slot filled before it
   - the slot connected during it runs from the second notify on
 */
-bool tests_reentrant_event_connect_waits()
+bool
+tests_reentrant_event_connect_waits()
 {
     event<void(int), 4, fn_t> e;
     std::vector<int>          log;
@@ -186,12 +205,15 @@ bool tests_reentrant_event_connect_waits()
     bool ok = true;
 
     e.notify(0);
-    ok = ok && (log == std::vector<int>{1});
-    ok = ok && (e.count() == 2);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1}) );
+    ok = ( (ok) &&
+           (e.count() == 2) );
 
     log.clear();
     e.notify(0);
-    ok = ok && (log == std::vector<int>{1, 2});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
 
     return ok;
 }
@@ -203,7 +225,8 @@ tests_reentrant_event_disconnect_self
   - the running callable's state is still alive after the disconnect
   - the slot after it still runs, and the slot is free at once
 */
-bool tests_reentrant_event_disconnect_self()
+bool
+tests_reentrant_event_disconnect_self()
 {
     event<void(int), 4, fn_t> e;
     std::vector<int>          log;
@@ -230,9 +253,12 @@ bool tests_reentrant_event_disconnect_self()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 2});
-    ok = ok && (!e.slot_connected(self));
-    ok = ok && (e.count() == 1);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (!e.slot_connected(self)) );
+    ok = ( (ok) &&
+           (e.count() == 1) );
 
     return ok;
 }
@@ -243,7 +269,8 @@ tests_reentrant_event_disconnect_later_skipped
   Tests the following:
   - the notify runs the slots before and after it, not it
 */
-bool tests_reentrant_event_disconnect_later_skipped()
+bool
+tests_reentrant_event_disconnect_later_skipped()
 {
     event<void(int), 4, fn_t> e;
     std::vector<int>          log;
@@ -276,7 +303,8 @@ tests_reentrant_event_reused_slot_waits
   - the first notify runs neither the freed slot's callable nor its new one
   - the new one runs from the second notify, in the reused slot's place
 */
-bool tests_reentrant_event_reused_slot_waits()
+bool
+tests_reentrant_event_reused_slot_waits()
 {
     event<void(int), 4, fn_t> e;
     std::vector<int>          log;
@@ -309,11 +337,13 @@ bool tests_reentrant_event_reused_slot_waits()
     bool ok = true;
 
     e.notify(0);
-    ok = ok && (log == std::vector<int>{1, 3});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 3}) );
 
     log.clear();
     e.notify(0);
-    ok = ok && (log == std::vector<int>{1, 4, 3});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 4, 3}) );
 
     return ok;
 }
@@ -325,13 +355,15 @@ tests_reentrant_event_compact_during
   - the slot that compacts, and the slot moved down past it, both run
   - the next notify runs both from their new places
 */
-bool tests_reentrant_event_compact_during()
+bool
+tests_reentrant_event_compact_during()
 {
     event<void(int), 4, fn_t> e;
     std::vector<int>          log;
     const std::string         tag   = g_reentrant_tag;
     int                       left  = 1;
-    const DSlotId             first = e.connect([](int) {});
+    const DSlotId             first = e.connect([](int)
+                                                {});
 
     (void)e.connect([&e, &log, &left, tag](int)
                     {
@@ -358,12 +390,73 @@ bool tests_reentrant_event_compact_during()
     bool ok = true;
 
     e.notify(0);
-    ok = ok && (log == std::vector<int>{1, 2});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
 
     log.clear();
     e.notify(0);
-    ok = ok && (log == std::vector<int>{1, 2});
-    ok = ok && (e.count() == 2);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (e.count() == 2) );
+
+    return ok;
+}
+
+/*
+tests_reentrant_event_filled_by_at
+  Verifies callables put in through at() are told apart as connected ones are.
+  Tests the following:
+  - the first clears the second's slot: the first runs once, the second not
+  - the same in slots that a compact emptied
+*/
+bool
+tests_reentrant_event_filled_by_at()
+{
+    event<void(int), 3, fn_t> e;
+    std::vector<int>          log;
+
+    e.at(0) = [&e, &log](int)
+              {
+                  log.push_back(0);
+                  e.disconnect(1);
+              };
+    e.at(1) = [&log](int)
+              {
+                  log.push_back(1);
+              };
+
+    bool ok = true;
+
+    e.notify(0);
+    ok = ( (ok) &&
+           (log == std::vector<int>{0}) );
+
+    // a compact that moves one slot down leaves two empty
+    event<void(int), 3, fn_t> moved;
+    const DSlotId             first = moved.connect([](int)
+                                                    {});
+
+    (void)moved.connect([&log](int)
+                        {
+                            log.push_back(2);
+                        });
+    moved.disconnect(first);
+    moved.compact();
+    log.clear();
+
+    moved.at(1) = [&moved, &log](int)
+                  {
+                      log.push_back(3);
+                      moved.disconnect(2);
+                  };
+    moved.at(2) = [&log](int)
+                  {
+                      log.push_back(4);
+                  };
+    moved.notify(0);
+    ok = ( (ok) &&
+           (log == std::vector<int>{2, 3}) );
 
     return ok;
 }
@@ -375,7 +468,8 @@ tests_reentrant_observer_connect_waits
   - the first notify runs the two slots connected before it
   - the slot connected during it runs from the second notify on
 */
-bool tests_reentrant_observer_connect_waits()
+bool
+tests_reentrant_observer_connect_waits()
 {
     observer<void(int)> o;
     std::vector<int>    log;
@@ -409,12 +503,15 @@ bool tests_reentrant_observer_connect_waits()
     bool ok = true;
 
     o.notify(0);
-    ok = ok && (log == std::vector<int>{1, 2});
-    ok = ok && (o.count() == 3);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (o.count() == 3) );
 
     log.clear();
     o.notify(0);
-    ok = ok && (log == std::vector<int>{1, 2, 9});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2, 9}) );
 
     return ok;
 }
@@ -426,7 +523,8 @@ tests_reentrant_observer_disconnect_all_during
   - the running callable's state is still alive after it
   - the slots after it are skipped, and the observer is empty at once
 */
-bool tests_reentrant_observer_disconnect_all_during()
+bool
+tests_reentrant_observer_disconnect_all_during()
 {
     observer<void(int)> o;
     std::vector<int>    log;
@@ -452,9 +550,12 @@ bool tests_reentrant_observer_disconnect_all_during()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1});
-    ok = ok && (o.empty());
-    ok = ok && (o.size_including_dead() == 0);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1}) );
+    ok = ( (ok) &&
+           (o.empty()) );
+    ok = ( (ok) &&
+           (o.size_including_dead() == 0) );
 
     return ok;
 }
@@ -466,7 +567,8 @@ tests_reentrant_observer_scoped_guard_mid_notify
   - a callable destroys the object before its slot's turn
   - the object's slot is skipped, so nothing reads the destroyed object
 */
-bool tests_reentrant_observer_scoped_guard_mid_notify()
+bool
+tests_reentrant_observer_scoped_guard_mid_notify()
 {
     observer<void(int)>       o;
     std::vector<int>          log;
@@ -493,9 +595,12 @@ bool tests_reentrant_observer_scoped_guard_mid_notify()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 3});
-    ok = ok && (!watcher);
-    ok = ok && (o.count() == 2);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 3}) );
+    ok = ( (ok) &&
+           (!watcher) );
+    ok = ( (ok) &&
+           (o.count() == 2) );
 
     return ok;
 }
@@ -508,12 +613,14 @@ tests_reentrant_observer_compact_during
   - the running callable's state is still alive after the compact
   - the slot after it still runs, and the dead slot is gone at once
 */
-bool tests_reentrant_observer_compact_during()
+bool
+tests_reentrant_observer_compact_during()
 {
     observer<void(int)> o;
     std::vector<int>    log;
     const std::string   tag  = g_reentrant_tag;
-    DConnection         dead = o.connect([](int) {});
+    DConnection         dead = o.connect([](int)
+                                         {});
 
     (void)o.connect([&o, &log, tag](int)
                     {
@@ -536,8 +643,10 @@ bool tests_reentrant_observer_compact_during()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 2});
-    ok = ok && (o.size_including_dead() == 2);
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2}) );
+    ok = ( (ok) &&
+           (o.size_including_dead() == 2) );
 
     return ok;
 }
@@ -550,7 +659,8 @@ tests_reentrant_move_only_tiers
   - an observer's move-only callable may connect and disconnect itself
     while it runs, its state alive after both
 */
-bool tests_reentrant_move_only_tiers()
+bool
+tests_reentrant_move_only_tiers()
 {
     DDelegate<void(int), DMoveOnly>     d;
     event<void(int), 2, DMoveOnly>      e;
@@ -576,10 +686,10 @@ bool tests_reentrant_move_only_tiers()
                                    if (left-- > 0)
                                    {
                                        (void)o.connect(
-                                           DMoveOnly([&log](int)
-                                                     {
-                                                         log.push_back(4);
-                                                     }));
+                                                 DMoveOnly([&log](int)
+                                                           {
+                                                               log.push_back(4);
+                                                           }));
                                        self.disconnect();
                                    }
 
@@ -596,11 +706,13 @@ bool tests_reentrant_move_only_tiers()
 
     bool ok = true;
 
-    ok = ok && (log == std::vector<int>{1, 2, 3});
+    ok = ( (ok) &&
+           (log == std::vector<int>{1, 2, 3}) );
 
     log.clear();
     o.notify(0);
-    ok = ok && (log == std::vector<int>{4});
+    ok = ( (ok) &&
+           (log == std::vector<int>{4}) );
 
     return ok;
 }

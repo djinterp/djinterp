@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_JSON_TESTS_H
@@ -42,8 +42,8 @@
     #include <stddef.h>   // size_t, NULL
     #include <string.h>   // memcmp, memset, strlen
     // djinterp
-    #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"            // the reader
-    #include "../../../../../../inc/djinterp/modules/parse/c/json/json_tree.h"       // the tree
+    #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // the reader
+    #include "../../../../../../inc/djinterp/modules/parse/c/json/json_tree.h"  // the tree
     #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // d_source_init
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -263,16 +263,16 @@ static const struct dj_test_case_spec d_tests_parse_json_events_rows[] =
 {
     { "d_tests_json_events_scalars",
       "each scalar as a text of its own",
-      d_tests_json_events_scalars, 0 },
+      d_tests_json_events_scalars, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_events_containers",
       "objects and arrays, nested and empty, with their depths",
-      d_tests_json_events_containers, 0 },
+      d_tests_json_events_containers, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_events_spans",
       "every event's offset, length, line and column",
-      d_tests_json_events_spans, 0 },
+      d_tests_json_events_spans, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_events_after_end",
       "END and ERROR given again, and nothing reported again",
-      d_tests_json_events_after_end, 0 }
+      d_tests_json_events_after_end, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_json_strings_rows
@@ -281,16 +281,16 @@ static const struct dj_test_case_spec d_tests_parse_json_strings_rows[] =
 {
     { "d_tests_json_strings_escapes",
       "every escape RFC 8259 has, decoded",
-      d_tests_json_strings_escapes, 0 },
+      d_tests_json_strings_escapes, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_strings_scratch",
       "decoded in the scratch, or left with its size for the caller",
-      d_tests_json_strings_scratch, 0 },
+      d_tests_json_strings_scratch, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_strings_utf8",
       "UTF-8 kept as it stands, columns counted in code points",
-      d_tests_json_strings_utf8, 0 },
+      d_tests_json_strings_utf8, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_strings_surrogates",
       "pairs decoded; half a pair a warning, or I-JSON's error",
-      d_tests_json_strings_surrogates, 0 }
+      d_tests_json_strings_surrogates, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_json_numbers_rows
@@ -299,16 +299,16 @@ static const struct dj_test_case_spec d_tests_parse_json_numbers_rows[] =
 {
     { "d_tests_json_numbers_grammar",
       "every part of the grammar, with its flags",
-      d_tests_json_numbers_grammar, 0 },
+      d_tests_json_numbers_grammar, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_numbers_refused",
       "what the grammar refuses, each with its reason",
-      d_tests_json_numbers_refused, 0 },
+      d_tests_json_numbers_refused, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_numbers_integers",
       "the exact integer, however it is spelled",
-      d_tests_json_numbers_integers, 0 },
+      d_tests_json_numbers_integers, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_numbers_limits",
       "64 bits' ends, int32_t's ends, and exponents of any length",
-      d_tests_json_numbers_limits, 0 }
+      d_tests_json_numbers_limits, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_json_errors_rows
@@ -317,19 +317,19 @@ static const struct dj_test_case_spec d_tests_parse_json_errors_rows[] =
 {
     { "d_tests_json_errors_structure",
       "empty, cut short, out of place, and more after the value",
-      d_tests_json_errors_structure, 0 },
+      d_tests_json_errors_structure, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_errors_slips",
       "comments, single quotes, trailing commas and other words",
-      d_tests_json_errors_slips, 0 },
+      d_tests_json_errors_slips, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_errors_strings",
       "bad escapes, control characters, and bytes that are not UTF-8",
-      d_tests_json_errors_strings, 0 },
+      d_tests_json_errors_strings, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_errors_depth",
       "the nesting limit, the knob's and a reader's",
-      d_tests_json_errors_depth, 0 },
+      d_tests_json_errors_depth, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_errors_incomplete",
       "errors the text's end alone causes, flagged so; no others",
-      d_tests_json_errors_incomplete, 0 }
+      d_tests_json_errors_incomplete, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_json_tree_rows
@@ -338,19 +338,19 @@ static const struct dj_test_case_spec d_tests_parse_json_tree_rows[] =
 {
     { "d_tests_json_tree_shape",
       "parents, children in order, counts and kinds",
-      d_tests_json_tree_shape, 0 },
+      d_tests_json_tree_shape, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_tree_lookup",
       "members by name, elements by place, null apart from missing",
-      d_tests_json_tree_lookup, 0 },
+      d_tests_json_tree_lookup, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_tree_spans",
       "a container's span whole, a member's name's span",
-      d_tests_json_tree_spans, 0 },
+      d_tests_json_tree_spans, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_tree_duplicates",
       "a name given twice: reported, noted, both kept, the first found",
-      d_tests_json_tree_duplicates, 0 },
+      d_tests_json_tree_duplicates, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_tree_storage",
       "caller storage that fills, and the heap's that grows",
-      d_tests_json_tree_storage, 0 }
+      d_tests_json_tree_storage, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_json_rfc_rows
@@ -359,10 +359,10 @@ static const struct dj_test_case_spec d_tests_parse_json_rfc_rows[] =
 {
     { "d_tests_json_rfc_accepted",
       "texts RFC 8259's grammar accepts",
-      d_tests_json_rfc_accepted, 0 },
+      d_tests_json_rfc_accepted, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_rfc_refused",
       "texts it refuses, each with the code it is refused with",
-      d_tests_json_rfc_refused, 0 }
+      d_tests_json_rfc_refused, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_json_samples_rows
@@ -371,10 +371,10 @@ static const struct dj_test_case_spec d_tests_parse_json_samples_rows[] =
 {
     { "d_tests_json_samples_help",
       "a program's whole description, read into a tree",
-      d_tests_json_samples_help, 0 },
+      d_tests_json_samples_help, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_json_samples_set",
       "a command's description, read into a tree",
-      d_tests_json_samples_set, 0 }
+      d_tests_json_samples_set, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_json_blocks
@@ -389,12 +389,14 @@ static const struct dj_test_block_spec d_tests_parse_json_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "strings",
       "strings, their escapes and their UTF-8",
       d_tests_parse_json_strings_rows,
       sizeof(d_tests_parse_json_strings_rows) /
           sizeof(d_tests_parse_json_strings_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -407,12 +409,14 @@ static const struct dj_test_block_spec d_tests_parse_json_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "errors",
       "every error, at its line and column",
       d_tests_parse_json_errors_rows,
       sizeof(d_tests_parse_json_errors_rows) /
           sizeof(d_tests_parse_json_errors_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -425,6 +429,7 @@ static const struct dj_test_block_spec d_tests_parse_json_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "rfc",
       "RFC 8259's grammar, case by case",
@@ -434,12 +439,14 @@ static const struct dj_test_block_spec d_tests_parse_json_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "samples",
       "descriptions a program wrote, read whole",
       d_tests_parse_json_samples_rows,
       sizeof(d_tests_parse_json_samples_rows) /
           sizeof(d_tests_parse_json_samples_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -455,6 +462,7 @@ static const struct dj_test_module_spec d_tests_parse_json_module =
     d_tests_parse_json_blocks,
     sizeof(d_tests_parse_json_blocks) /
         sizeof(d_tests_parse_json_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

@@ -6,9 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_robustness.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "bsearch_tests.hpp"  // the suite's declarations
 
 
@@ -48,7 +51,8 @@ tests_robustness_large_pack_all_hits
   - the deep (four-level) bisection lands exactly, not off by one
   - a representative matched ::type is the expected entry
 */
-bool tests_robustness_large_pack_all_hits()
+bool
+tests_robustness_large_pack_all_hits()
 {
     D_BS_CHECK(wide<1>::index  == 0u);
     D_BS_CHECK(wide<3>::index  == 1u);
@@ -87,7 +91,8 @@ tests_robustness_large_pack_boundaries_and_gaps
   - a needle above all keys misses
   - several even-valued needles (all in interior gaps) miss
 */
-bool tests_robustness_large_pack_boundaries_and_gaps()
+bool
+tests_robustness_large_pack_boundaries_and_gaps()
 {
     // extremes
     D_BS_CHECK(wide<1>::found);
@@ -123,7 +128,8 @@ tests_robustness_members_usable_as_template_arguments
   - a miss's index (lookup_npos) does the same - npos is still a constant
   - the instantiated constants equal the members
 */
-bool tests_robustness_members_usable_as_template_arguments()
+bool
+tests_robustness_members_usable_as_template_arguments()
 {
     using hit  = wide<17>;
     using miss = wide<16>;
@@ -141,8 +147,10 @@ bool tests_robustness_members_usable_as_template_arguments()
     D_BS_CHECK(miss_idx::value == lookup_npos);
     D_BS_CHECK(miss_fnd::value == miss::found);
 
-    static_assert(hit::index == 8u, "hit index is constexpr");
-    static_assert(miss::index == lookup_npos, "miss index is constexpr");
+    D_STATIC_ASSERT(hit::index == 8u,
+                    "hit index is constexpr");
+    D_STATIC_ASSERT(miss::index == lookup_npos,
+                    "miss index is constexpr");
 
     return true;
 }
@@ -156,7 +164,8 @@ tests_robustness_repeated_instantiation_is_stable
   - a hit and its repeat agree on found
   - a miss and its repeat agree on the sentinel
 */
-bool tests_robustness_repeated_instantiation_is_stable()
+bool
+tests_robustness_repeated_instantiation_is_stable()
 {
     // naming wide<9> twice must be the same trait
     D_BS_CHECK((std::is_same<wide<9>::type, wide<9>::type>::value));
@@ -182,7 +191,8 @@ tests_robustness_distinct_needles_distinct_results
   - a hit and a miss over the same pack differ in found and in ::type
   - three distinct hits give three distinct indices
 */
-bool tests_robustness_distinct_needles_distinct_results()
+bool
+tests_robustness_distinct_needles_distinct_results()
 {
     // different indices
     D_BS_CHECK(wide<5>::index != wide<25>::index);

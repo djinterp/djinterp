@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_init.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_init
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // d_vector_common_init
 
 
 // dj_internal_sentinel
@@ -49,13 +52,12 @@ d_internal_tests_vector_common_init_part1(
     size_t capacity = 99;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_null_elements",
-                               d_container_code(
-                                   d_vector_common_init(
-                                       NULL,
-                                       &count,
-                                       &capacity,
-                                       sizeof(int),
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init(
+                                   NULL,
+                                   &count,
+                                   &capacity,
+                                   sizeof(int),
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements pointer should return D_FAILURE");
 
     // test 2: NULL count pointer should fail
@@ -65,13 +67,12 @@ d_internal_tests_vector_common_init_part1(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_null_count",
-                               d_container_code(
-                                   d_vector_common_init(
-                                       &elements,
-                                       NULL,
-                                       &capacity,
-                                       sizeof(int),
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init(
+                                   &elements,
+                                   NULL,
+                                   &capacity,
+                                   sizeof(int),
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL count pointer should return D_FAILURE");
 
     // test 3: NULL capacity pointer should fail
@@ -79,13 +80,12 @@ d_internal_tests_vector_common_init_part1(
     count    = 99;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_null_capacity",
-                               d_container_code(
-                                   d_vector_common_init(
-                                       &elements,
-                                       &count,
-                                       NULL,
-                                       sizeof(int),
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init(
+                                   &elements,
+                                   &count,
+                                   NULL,
+                                   sizeof(int),
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL capacity pointer should return D_FAILURE");
 
     // test 4: zero element_size should fail
@@ -181,11 +181,11 @@ d_internal_tests_vector_common_init_part2(
                                count == 0,
                                "Count should be 0 (no elements added yet)");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "init_valid_capacity_set",
-                  capacity == 10,
-                  "Capacity should match requested initial_capacity");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_valid_capacity_set",
+                         capacity == 10,
+                         "Capacity should match requested initial_capacity");
 
     // cleanup
     if (elements)
@@ -217,11 +217,11 @@ d_internal_tests_vector_common_init_part2(
             }
         }
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "init_memory_zeroed",
-                      all_zero,
-                      "Allocated memory should be zero-initialized");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "init_memory_zeroed",
+                             all_zero,
+                             "Allocated memory should be zero-initialized");
 
         free(elements);
     }
@@ -288,74 +288,71 @@ d_tests_vector_common_init_from_array(
     // test 1: NULL elements pointer should fail
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_array_null_elements",
-                               d_container_code(
-                                   d_vector_common_init_from_array(
-                                       NULL,
-                                       &count,
-                                       &capacity,
-                                       sizeof(int),
-                                       source_arr,
-                                       5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init_from_array(
+                                   NULL,
+                                   &count,
+                                   &capacity,
+                                   sizeof(int),
+                                   source_arr,
+                                   5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements pointer should return D_FAILURE");
 
     // test 2: NULL count pointer should fail
     void* elements = NULL;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_array_null_count",
-                               d_container_code(
-                                   d_vector_common_init_from_array(
-                                       &elements,
-                                       NULL,
-                                       &capacity,
-                                       sizeof(int),
-                                       source_arr,
-                                       5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init_from_array(
+                                   &elements,
+                                   NULL,
+                                   &capacity,
+                                   sizeof(int),
+                                   source_arr,
+                                   5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL count pointer should return D_FAILURE");
 
     // test 3: NULL capacity pointer should fail
     elements = NULL;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_array_null_capacity",
-                               d_container_code(
-                                   d_vector_common_init_from_array(
-                                       &elements,
-                                       &count,
-                                       NULL,
-                                       sizeof(int),
-                                       source_arr,
-                                       5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init_from_array(
+                                   &elements,
+                                   &count,
+                                   NULL,
+                                   sizeof(int),
+                                   source_arr,
+                                   5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL capacity pointer should return D_FAILURE");
 
     // test 4: zero element_size should fail
     elements = NULL;
     count    = 99;
     capacity = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_from_array_zero_element_size",
-                               d_container_code(d_vector_common_init_from_array(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    0,
-                                                    source_arr,
-                                                    5)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_from_array_zero_element_size",
+                  d_container_code(d_vector_common_init_from_array(&elements,
+                                                                   &count,
+                                                                   &capacity,
+                                                                   0,
+                                                                   source_arr,
+                                                                   5)) ==
+                  D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                  "Zero element_size should return D_FAILURE");
 
     // test 5: zero source_count should succeed with empty vector
     elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_from_array_zero_count_success",
-                               d_container_ok(d_vector_common_init_from_array(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  source_arr,
-                                                  0)),
-                               "Zero source_count should return D_SUCCESS");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_from_array_zero_count_success",
+                  d_container_ok(d_vector_common_init_from_array(&elements,
+                                                                 &count,
+                                                                 &capacity,
+                                                                 sizeof(int),
+                                                                 source_arr,
+                                                                 0)),
+                  "Zero source_count should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_from_array_zero_count_empty",
@@ -474,12 +471,11 @@ d_tests_vector_common_init_from_args(
     // This would require a wrapper function to test properly
     // For now, we document that this test exists conceptually
 
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "init_from_args_placeholder",
-            true,
-            "init_from_args requires va_list - tested via higher-level APIs");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "init_from_args_placeholder",
+        true,
+        "init_from_args requires va_list - tested via higher-level APIs");
 
     return result;
 }
@@ -514,79 +510,76 @@ d_tests_vector_common_init_copy(
     // test 1: NULL elements pointer should fail
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_null_elements",
-                               d_container_code(
-                                   d_vector_common_init_copy(
-                                       NULL,
-                                       &count,
-                                       &capacity,
-                                       sizeof(int),
-                                       source_data,
-                                       3,
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init_copy(
+                                   NULL,
+                                   &count,
+                                   &capacity,
+                                   sizeof(int),
+                                   source_data,
+                                   3,
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements pointer should return D_FAILURE");
 
     // test 2: NULL count pointer should fail
     void* elements = NULL;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_null_count",
-                               d_container_code(
-                                   d_vector_common_init_copy(
-                                       &elements,
-                                       NULL,
-                                       &capacity,
-                                       sizeof(int),
-                                       source_data,
-                                       3,
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init_copy(
+                                   &elements,
+                                   NULL,
+                                   &capacity,
+                                   sizeof(int),
+                                   source_data,
+                                   3,
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL count pointer should return D_FAILURE");
 
     // test 3: NULL capacity pointer should fail
     elements = NULL;
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_null_capacity",
-                               d_container_code(
-                                   d_vector_common_init_copy(
-                                       &elements,
-                                       &count,
-                                       NULL,
-                                       sizeof(int),
-                                       source_data,
-                                       3,
-                                       10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_init_copy(
+                                   &elements,
+                                   &count,
+                                   NULL,
+                                   sizeof(int),
+                                   source_data,
+                                   3,
+                                   10)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL capacity pointer should return D_FAILURE");
 
     // test 4: zero element_size should fail
     elements = NULL;
     count    = 99;
     capacity = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_copy_zero_element_size",
-                               d_container_code(d_vector_common_init_copy(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    0,
-                                                    source_data,
-                                                    3,
-                                                    10)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_copy_zero_element_size",
+                         d_container_code(d_vector_common_init_copy(&elements,
+                                                                    &count,
+                                                                    &capacity,
+                                                                    0,
+                                                                    source_data,
+                                                                    3,
+                                                                    10)) ==
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                         "Zero element_size should return D_FAILURE");
 
     // test 5: zero source_count should create empty vector
     elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_copy_zero_source_count",
-                               d_container_ok(d_vector_common_init_copy(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  source_data,
-                                                  0,
-                                                  10)),
-                               "Zero source_count should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_copy_zero_source_count",
+                         d_container_ok(d_vector_common_init_copy(&elements,
+                                                                  &count,
+                                                                  &capacity,
+                                                                  sizeof(int),
+                                                                  source_data,
+                                                                  0,
+                                                                  10)),
+                         "Zero source_count should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_zero_source_count_empty",
@@ -599,17 +592,17 @@ d_tests_vector_common_init_copy(
     elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_copy_null_source",
-                               d_container_ok(d_vector_common_init_copy(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  NULL,
-                                                  3,
-                                                  10)),
-                               "NULL source should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_copy_null_source",
+                         d_container_ok(d_vector_common_init_copy(&elements,
+                                                                  &count,
+                                                                  &capacity,
+                                                                  sizeof(int),
+                                                                  NULL,
+                                                                  3,
+                                                                  10)),
+                         "NULL source should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_null_source_empty",
@@ -622,17 +615,17 @@ d_tests_vector_common_init_copy(
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_copy_valid_success",
-                               d_container_ok(d_vector_common_init_copy(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  source_data,
-                                                  3,
-                                                  20)),
-                               "Valid copy should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_copy_valid_success",
+                         d_container_ok(d_vector_common_init_copy(&elements,
+                                                                  &count,
+                                                                  &capacity,
+                                                                  sizeof(int),
+                                                                  source_data,
+                                                                  3,
+                                                                  20)),
+                         "Valid copy should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_valid_elements_allocated",
@@ -677,17 +670,17 @@ d_tests_vector_common_init_copy(
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_copy_small_capacity_success",
-                               d_container_ok(d_vector_common_init_copy(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  source_data,
-                                                  3,
-                                                  1)),
-                               "Small source_capacity should still succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_copy_small_capacity_success",
+                         d_container_ok(d_vector_common_init_copy(&elements,
+                                                                  &count,
+                                                                  &capacity,
+                                                                  sizeof(int),
+                                                                  source_data,
+                                                                  3,
+                                                                  1)),
+                         "Small source_capacity should still succeed");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_copy_small_capacity_adjusted",
@@ -730,76 +723,76 @@ d_tests_vector_common_init_fill(
     size_t capacity = 0;
 
     // test 1: NULL elements pointer should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_null_elements",
-                               d_container_code(d_vector_common_init_fill(
-                                                    NULL,
-                                                    &count,
-                                                    &capacity,
-                                                    sizeof(int),
-                                                    5,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL elements pointer should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_fill_null_elements",
+                  d_container_code(d_vector_common_init_fill(NULL,
+                                                             &count,
+                                                             &capacity,
+                                                             sizeof(int),
+                                                             5,
+                                                             &fill_value)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL elements pointer should return D_FAILURE");
 
     // test 2: NULL count pointer should fail
     void* elements = NULL;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_null_count",
-                               d_container_code(d_vector_common_init_fill(
-                                                    &elements,
-                                                    NULL,
-                                                    &capacity,
-                                                    sizeof(int),
-                                                    5,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL count pointer should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_fill_null_count",
+                  d_container_code(d_vector_common_init_fill(&elements,
+                                                             NULL,
+                                                             &capacity,
+                                                             sizeof(int),
+                                                             5,
+                                                             &fill_value)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL count pointer should return D_FAILURE");
 
     // test 3: NULL capacity pointer should fail
     elements = NULL;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_null_capacity",
-                               d_container_code(d_vector_common_init_fill(
-                                                    &elements,
-                                                    &count,
-                                                    NULL,
-                                                    sizeof(int),
-                                                    5,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL capacity pointer should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_fill_null_capacity",
+                  d_container_code(d_vector_common_init_fill(&elements,
+                                                             &count,
+                                                             NULL,
+                                                             sizeof(int),
+                                                             5,
+                                                             &fill_value)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL capacity pointer should return D_FAILURE");
 
     // test 4: zero element_size should fail
     elements = NULL;
     count    = 99;
     capacity = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_zero_element_size",
-                               d_container_code(d_vector_common_init_fill(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    0,
-                                                    5,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "init_fill_zero_element_size",
+                  d_container_code(d_vector_common_init_fill(&elements,
+                                                             &count,
+                                                             &capacity,
+                                                             0,
+                                                             5,
+                                                             &fill_value)) ==
+                  D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                  "Zero element_size should return D_FAILURE");
 
     // test 5: zero size should create empty vector
     elements = &dj_internal_sentinel;
     count    = 99;
     capacity = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "init_fill_zero_size_success",
-                               d_container_ok(d_vector_common_init_fill(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  0,
-                                                  &fill_value)),
-                               "Zero size should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_fill_zero_size_success",
+                         d_container_ok(d_vector_common_init_fill(&elements,
+                                                                  &count,
+                                                                  &capacity,
+                                                                  sizeof(int),
+                                                                  0,
+                                                                  &fill_value)),
+                         "Zero size should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_fill_zero_size_empty",
@@ -828,16 +821,16 @@ d_tests_vector_common_init_fill(
     elements = NULL;
     count    = 0;
     capacity = 0;
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "init_fill_valid_success",
-                  d_container_ok(d_vector_common_init_fill(&elements,
-                                                           &count,
-                                                           &capacity,
-                                                           sizeof(int),
-                                                           5,
-                                                           &fill_value)),
-                  "Valid fill initialization should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "init_fill_valid_success",
+                         d_container_ok(d_vector_common_init_fill(&elements,
+                                                                  &count,
+                                                                  &capacity,
+                                                                  sizeof(int),
+                                                                  5,
+                                                                  &fill_value)),
+                         "Valid fill initialization should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "init_fill_valid_elements_allocated",
@@ -895,14 +888,13 @@ d_tests_vector_common_init_fill(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "init_fill_struct_success",
-                                   d_container_ok(
-                                       d_vector_common_init_fill(
-                                           &elements,
-                                           &count,
-                                           &capacity,
-                                           sizeof(struct dj_test_struct),
-                                           3,
-                                           &fill_struct)),
+                                   d_container_ok(d_vector_common_init_fill(
+                                       &elements,
+                                       &count,
+                                       &capacity,
+                                       sizeof(struct dj_test_struct),
+                                       3,
+                                       &fill_struct)),
                                    "Fill with struct type should succeed");
 
         if (elements)
@@ -923,11 +915,11 @@ d_tests_vector_common_init_fill(
                 }
             }
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "init_fill_struct_elements_match",
-                          all_match,
-                          "All struct elements should match fill value");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "init_fill_struct_elements_match",
+                                 all_match,
+                                 "All struct elements should match fill value");
 
             free(elements);
         }

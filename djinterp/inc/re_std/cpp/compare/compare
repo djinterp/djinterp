@@ -10,24 +10,23 @@
 * This umbrella adds no symbols of its own.
 *
 *   PORTABILITY:
-*   The C++20 <compare> header is gated on the operator<=> language
-* feature when used with std's three-way-comparison machinery; the
-* re_std::compare ordering category classes themselves are usable on
-* C++11+ as plain classes (with all comparison-vs-literal-0
-* operators). The header expands to nothing on C++98/03.
+*   The language's <=> is C++20's, and what needs it is declared from there
+* on: compare_three_way and the two concepts. The orderings, the functions
+* that name what they say and the six objects that order two values are there
+* from C++11. The header expands to nothing on C++98/03.
 *
 *
 * path:      /inc/re_std/cpp/compare/compare
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    ORDERING CATEGORY CLASSES — Phase C1 (2026-05-17)
-      -------------------------------------------------
+I.    ORDERING CATEGORIES
+      -------------------
 
       partial_ordering
 
@@ -35,10 +34,10 @@ I.    ORDERING CATEGORY CLASSES — Phase C1 (2026-05-17)
 
       strong_ordering
 
-      INTERNAL: literal_zero_helper (comparison-vs-0 mechanism)
+      is_eq, is_neq, is_lt, is_lteq, is_gt, is_gteq
 
-II.   HELPERS                     — Phase C2 (2026-05-17)
-      ---------------------------------------------------
+II.   HELPERS
+      -------
 
       common_comparison_category
 
@@ -48,22 +47,19 @@ II.   HELPERS                     — Phase C2 (2026-05-17)
 
       compare_three_way_result_t
 
-III.  CONCEPTS / TRAITS           — Phase C3 (2026-05-17)
-      ---------------------------------------------------
+III.  CONCEPTS
+      --------
 
       three_way_comparable
 
       three_way_comparable_with
 
-IV.   FUNCTION OBJECTS            — Phase C4 (2026-05-17)
-      ---------------------------------------------------
+IV.   FUNCTION OBJECTS
+      ----------------
 
       compare_three_way
 
-      strong_order, weak_order, partial_order  (niebloids)
-
-V.    FALLBACK CPOs               — Phase C5 (planned)
-      ------------------------------------------------
+      strong_order, weak_order, partial_order
 
       compare_strong_order_fallback
 
@@ -82,25 +78,28 @@ V.    FALLBACK CPOs               — Phase C5 (planned)
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
-// I. Ordering category classes (Phase C1)
+// I.    ordering categories
 #include "./partial_ordering.hpp"
 #include "./weak_ordering.hpp"
 #include "./strong_ordering.hpp"
+#include "./named_comparisons.hpp"
 
-// II. Helpers (Phase C2)
+// II.   helpers
 #include "./common_comparison_category.hpp"
 #include "./compare_three_way_result.hpp"
 
-// III. Concepts/traits (Phase C3)
+// III.  concepts, C++20's
 #include "./three_way_comparable.hpp"
 #include "./three_way_comparable_with.hpp"
 
-// IV. Function objects + niebloids (Phase C4) — all gated on C++20
-//     inside the individual files since their bodies use operator<=>.
-#include "compare_three_way.hpp"
+// IV.   function objects; compare_three_way is C++20's
+#include "./compare_three_way.hpp"
 #include "./strong_order.hpp"
 #include "./weak_order.hpp"
 #include "./partial_order.hpp"
+#include "./compare_strong_order_fallback.hpp"
+#include "./compare_weak_order_fallback.hpp"
+#include "./compare_partial_order_fallback.hpp"
 
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

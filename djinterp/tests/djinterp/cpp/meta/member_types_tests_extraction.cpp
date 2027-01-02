@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests_extraction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
 #include "member_types_tests.hpp"  // the suite's declarations
 
@@ -24,14 +26,19 @@ tests_extraction_present_yields_extracted
   - the same holds for a fundamental extracted type
   - the same holds when extracted and fallback are both class types
 */
-bool tests_extraction_present_yields_extracted()
+bool
+tests_extraction_present_yields_extracted()
 {
     D_MT_CHECK((std::is_same<
-                    internal::pick_member_type<true, DProbeExtracted, DProbeFallback>::type,
+                    internal::pick_member_type<true,
+                                               DProbeExtracted,
+                                               DProbeFallback>::type,
                     DProbeExtracted>::value));
 
     D_MT_CHECK(!(std::is_same<
-                     internal::pick_member_type<true, DProbeExtracted, DProbeFallback>::type,
+                     internal::pick_member_type<true,
+                                                DProbeExtracted,
+                                                DProbeFallback>::type,
                      DProbeFallback>::value));
 
     // fundamental extracted type
@@ -56,14 +63,19 @@ tests_extraction_absent_yields_fallback
   - the fallback may be void (the historical "produce void on absence" shape)
   - the fallback may be a class type
 */
-bool tests_extraction_absent_yields_fallback()
+bool
+tests_extraction_absent_yields_fallback()
 {
     D_MT_CHECK((std::is_same<
-                    internal::pick_member_type<false, DProbeExtracted, DProbeFallback>::type,
+                    internal::pick_member_type<false,
+                                               DProbeExtracted,
+                                               DProbeFallback>::type,
                     DProbeFallback>::value));
 
     D_MT_CHECK(!(std::is_same<
-                     internal::pick_member_type<false, DProbeExtracted, DProbeFallback>::type,
+                     internal::pick_member_type<false,
+                                                DProbeExtracted,
+                                                DProbeFallback>::type,
                      DProbeExtracted>::value));
 
     // void fallback
@@ -88,20 +100,27 @@ tests_extraction_fallback_ignores_extracted
   - even an extracted tag the branch never names is ignored
   - the true branch, by contrast, does depend on the extracted type
 */
-bool tests_extraction_fallback_ignores_extracted()
+bool
+tests_extraction_fallback_ignores_extracted()
 {
     // two different extracted types, same fallback -> same result
     D_MT_CHECK((std::is_same<
-                    internal::pick_member_type<false, DProbeExtracted, DProbeFallback>::type,
+                    internal::pick_member_type<false,
+                                               DProbeExtracted,
+                                               DProbeFallback>::type,
                     internal::pick_member_type<false, int, DProbeFallback>::type>::value));
 
     D_MT_CHECK((std::is_same<
-                    internal::pick_member_type<false, has_all, DProbeFallback>::type,
+                    internal::pick_member_type<false,
+                                               has_all,
+                                               DProbeFallback>::type,
                     DProbeFallback>::value));
 
     // contrast: the true branch DOES depend on the extracted type
     D_MT_CHECK(!(std::is_same<
-                     internal::pick_member_type<true, DProbeExtracted, DProbeFallback>::type,
+                     internal::pick_member_type<true,
+                                                DProbeExtracted,
+                                                DProbeFallback>::type,
                      internal::pick_member_type<true, int, DProbeFallback>::type>::value));
 
     return true;
@@ -117,10 +136,15 @@ tests_extraction_distinct_types_are_distinguished
   - the present result equals the extracted tag and the absent result equals
     the fallback tag
 */
-bool tests_extraction_distinct_types_are_distinguished()
+bool
+tests_extraction_distinct_types_are_distinguished()
 {
-    using present = internal::pick_member_type<true,  DProbeExtracted, DProbeFallback>::type;
-    using absent  = internal::pick_member_type<false, DProbeExtracted, DProbeFallback>::type;
+    using present = internal::pick_member_type<true,
+                                               DProbeExtracted,
+                                               DProbeFallback>::type;
+    using absent  = internal::pick_member_type<false,
+                                               DProbeExtracted,
+                                               DProbeFallback>::type;
 
     D_MT_CHECK((std::is_same<present, DProbeExtracted>::value));
     D_MT_CHECK((std::is_same<absent, DProbeFallback>::value));

@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/modules/db/c/postgres/postgres_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // _WIN32_WINNT
 //   knob (Windows'): Vista's API at least, for WSAPoll, where nothing asked
@@ -92,7 +92,7 @@
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream, d_file_close_stream
 #include "../../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres.h"  // under test
-#include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h" // libpq
+#include "../../../../../../inc/djinterp/modules/db/env/postgres/env_postgres.h"  // libpq
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MAX
 
@@ -101,22 +101,22 @@
 // HARNESS
 //==============================================================================
 
-// g_suite, g_block
+// dj_internal_suite, dj_internal_block
 //   state: the suite every check and note goes to, set by the entry point,
 // and the block open last, so the tests of one header share its block.
-static struct dj_test_suite* g_suite = NULL;
-static const char*           g_block = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
+static const char*           dj_internal_block = NULL;
 
-// g_options
+// dj_internal_options
 //   setting: where the server is, from the environment.
-static struct dj_postgres_options g_options =
+static struct dj_postgres_options dj_internal_options =
 {
     "127.0.0.1", "postgres", NULL, "postgres", 5432u, NULL
 };
 
 // dj_tests_postgres_copies
-//   struct: the environment's values that g_options points into, each one
-// d_getenv_dup's copy, freed when the suite ends.
+//   struct: the environment's values that dj_internal_options points into,
+// each one d_getenv_dup's copy, freed when the suite ends.
 struct dj_tests_postgres_copies
 {
     char* host;
@@ -126,18 +126,18 @@ struct dj_tests_postgres_copies
     char* port;
 };
 
-// g_copies
-//   storage: the copies g_options points into while the suite runs.
-static struct dj_tests_postgres_copies g_copies =
+// dj_internal_copies
+//   storage: the copies dj_internal_options points into while the suite runs.
+static struct dj_tests_postgres_copies dj_internal_copies =
 {
     NULL, NULL, NULL, NULL, NULL
 };
 
-// g_run
+// dj_internal_run
 //   setting: the prefix of every schema and database the run makes,
 // d_tests_postgres_ and the setup connection's backend process id, which no
 // other session has at once.
-static char g_run[48] = "";
+static char dj_internal_run[48] = "";
 
 #if defined(_WIN32)
 
@@ -150,13 +150,16 @@ d_tests_postgres_poll
   WSAPoll, Windows' poll.
 */
 static
-int d_tests_postgres_poll(
+int
+d_tests_postgres_poll(
     struct pollfd* _fds,
     unsigned       _count,
     int            _timeout
 )
 {
-    return WSAPoll(_fds, (ULONG)_count, _timeout);
+    return WSAPoll(_fds,
+                   (ULONG)_count,
+                   _timeout);
 }
 
 #else
@@ -170,13 +173,16 @@ d_tests_postgres_poll
   poll(2).
 */
 static
-int d_tests_postgres_poll(
+int
+d_tests_postgres_poll(
     struct pollfd* _fds,
     unsigned       _count,
     int            _timeout
 )
 {
-    return poll(_fds, (nfds_t)_count, _timeout);
+    return poll(_fds,
+                (nfds_t)_count,
+                _timeout);
 }
 
 #endif  // _WIN32
@@ -187,13 +193,18 @@ d_tests_postgres_expect
 open last.
 */
 static
-void d_tests_postgres_expect(
+void
+d_tests_postgres_expect(
     bool        _ok,
     const char* _what,
     int         _line
 )
 {
-    (void)d_test_suite_check(g_suite, _ok, _what, __FILE__, _line);
+    (void)d_test_suite_check(dj_internal_suite,
+                             _ok,
+                             _what,
+                             __FILE__,
+                             _line);
 
     return;
 }
@@ -203,20 +214,24 @@ d_tests_postgres_start
   Opens a test, and the block of the header it tests when that changes.
 */
 static
-void d_tests_postgres_start(
+void
+d_tests_postgres_start(
     const char* _block,
     const char* _test
 )
 {
     // a test of another header opens that header's block
-    if ( (!g_block) ||
-         (strcmp(g_block, _block) != 0) )
+    if ( (!dj_internal_block) ||
+         (strcmp(dj_internal_block,
+                 _block) != 0) )
     {
-        (void)d_test_suite_block(g_suite, _block);
-        g_block = _block;
+        (void)d_test_suite_block(dj_internal_suite,
+                                 _block);
+        dj_internal_block = _block;
     }
 
-    (void)d_test_suite_test(g_suite, _test);
+    (void)d_test_suite_test(dj_internal_suite,
+                            _test);
 
     return;
 }
@@ -233,7 +248,8 @@ d_tests_postgres_expect_result
 is not the one expected.
 */
 static
-void d_tests_postgres_expect_result(
+void
+d_tests_postgres_expect_result(
     struct pg_conn* _db,
     int             _result,
     int             _expected,
@@ -244,14 +260,18 @@ void d_tests_postgres_expect_result(
     char got[6]  = "";
     char want[6] = "";
 
-    d_tests_postgres_expect(_result == _expected, _what, _line);
+    d_tests_postgres_expect(_result == _expected,
+                            _what,
+                            _line);
 
     // the result, as SQLSTATEs where they are, and what the connection says
     if (_result != _expected)
     {
-        (void)d_postgres_result_sqlstate(_result, got);
-        (void)d_postgres_result_sqlstate(_expected, want);
-        (void)d_test_suite_note(g_suite,
+        (void)d_postgres_result_sqlstate(_result,
+                                         got);
+        (void)d_postgres_result_sqlstate(_expected,
+                                         want);
+        (void)d_test_suite_note(dj_internal_suite,
                                 "got %d (%s), expected %d (%s): %s",
                                 _result,
                                 got,
@@ -294,10 +314,10 @@ struct dj_tests_postgres_condition
     const char* sqlstate;  // its five characters
 };
 
-// d_tests_postgres_conditions
+// dj_internal_conditions
 //   table: every condition of enum dj_postgres_sqlstate, spelled out.
 static const struct dj_tests_postgres_condition
-d_tests_postgres_conditions[] =
+dj_internal_conditions[] =
 {
     { D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION,           "08000" },
     { D_POSTGRES_SQLSTATE_CANNOT_CONNECT,                 "08001" },
@@ -343,12 +363,12 @@ struct dj_tests_postgres_feature_probe
     const char*             sql;      // SQL that needs it
 };
 
-// d_tests_postgres_probes
+// dj_internal_probes
 //   table: SQL for every feature that can be tried inside a transaction;
 // REINDEX CONCURRENTLY and DROP DATABASE ... WITH (FORCE), which cannot, are
 // tried in d_tests_postgres_feature_statements.
 static const struct dj_tests_postgres_feature_probe
-d_tests_postgres_probes[] =
+dj_internal_probes[] =
 {
     { D_POSTGRES_FEATURE_PROCEDURES,
       "CREATE PROCEDURE p_proc() LANGUAGE sql AS 'SELECT 1'" },
@@ -390,11 +410,11 @@ d_tests_postgres_probes[] =
       "SELECT jsonb_path_query('[1]'::jsonb, '$[*]')" }
 };
 
-// d_tests_postgres_every_type
+// dj_internal_every_type
 //   table: one column of every dj_db_type NONE excepted, which the server
 // refuses, the first the key.
 static const struct dj_db_column
-d_tests_postgres_every_type[] =
+dj_internal_every_type[] =
 {
     { "id",       D_DB_TYPE_BIG_INTEGER,
       D_DB_COLUMN_PRIMARY_KEY | D_DB_COLUMN_AUTO_INCREMENT,
@@ -424,11 +444,11 @@ d_tests_postgres_every_type[] =
       0u }
 };
 
-// d_tests_postgres_every_type_sql
-//   table: each column of d_tests_postgres_every_type as format_type writes
+// dj_internal_every_type_sql
+//   table: each column of dj_internal_every_type as format_type writes
 // its type, the same on every supported server.
 static const char* const
-d_tests_postgres_every_type_sql[] =
+dj_internal_every_type_sql[] =
 {
     "bigint",                      "boolean",
     "integer",                     "double precision",
@@ -442,10 +462,10 @@ d_tests_postgres_every_type_sql[] =
     "smallint"
 };
 
-// d_tests_postgres_composite
+// dj_internal_composite
 //   table: a two-column key, the second column listed first.
 static const struct dj_db_column
-d_tests_postgres_composite[] =
+dj_internal_composite[] =
 {
     { "label",  D_DB_TYPE_STRING,  0u,                      NULL, 0u, 0u,
       NULL, 0u },
@@ -455,24 +475,24 @@ d_tests_postgres_composite[] =
       NULL, 0u }
 };
 
-// d_tests_postgres_ordered
+// dj_internal_ordered
 //   table: a composite key whose places order it b, a: otherwise than the
 // table.
 static const struct dj_db_column
-d_tests_postgres_ordered[] =
+dj_internal_ordered[] =
 {
     { "a", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 2u },
     { "b", D_DB_TYPE_INTEGER, D_DB_COLUMN_PRIMARY_KEY, NULL, 0u, 0u, NULL, 1u },
     { "c", D_DB_TYPE_INTEGER, 0u,                      NULL, 0u, 0u, NULL, 0u }
 };
 
-// d_tests_postgres_refused
+// dj_internal_refused
 //   table: column sets the layer refuses before the server sees them, each
 // with its length: NONE without type_sql, a type outside the enumeration, an
 // unknown flag, an empty name, a numeric scale without a size,
 // AUTO_INCREMENT off the key, and on a composite key.
 static const struct dj_db_column
-d_tests_postgres_refused[][2] =
+dj_internal_refused[][2] =
 {
     { { "a", D_DB_TYPE_NONE,     0u,    NULL, 0u, 0u, NULL, 0u } },
     { { "a", (enum dj_db_type)99, 0u,    NULL, 0u, 0u, NULL, 0u } },
@@ -488,16 +508,16 @@ d_tests_postgres_refused[][2] =
         NULL, 0u } }
 };
 
-// d_tests_postgres_refused_counts
-//   table: how many columns each set of d_tests_postgres_refused holds.
-static const size_t d_tests_postgres_refused_counts[] =
+// dj_internal_refused_counts
+//   table: how many columns each set of dj_internal_refused holds.
+static const size_t dj_internal_refused_counts[] =
 {
     1u, 1u, 1u, 1u, 1u, 1u, 2u
 };
 
-// d_tests_postgres_defaults_sql
+// dj_internal_defaults_sql
 //   setting: a table whose columns have every kind of default, to read back.
-static const char* const d_tests_postgres_defaults_sql =
+static const char* const dj_internal_defaults_sql =
     "id integer PRIMARY KEY, a varchar(10) DEFAULT 'abc', b integer DEFAULT 5, "
     "c timestamptz DEFAULT now(), d bytea DEFAULT '\\x7879', "
     "e numeric(5,2) DEFAULT 1.50, f varchar(10) DEFAULT NULL, "
@@ -507,11 +527,11 @@ static const char* const d_tests_postgres_defaults_sql =
     "s varchar(20) DEFAULT 'back\\slash', "
     "t bigint GENERATED BY DEFAULT AS IDENTITY";
 
-// d_tests_postgres_default_reads
-//   table: a column of d_tests_postgres_defaults_sql, a query its default
+// dj_internal_default_reads
+//   table: a column of dj_internal_defaults_sql, a query its default
 // fills in for %s, and what the query must read.
 static const char* const
-d_tests_postgres_default_reads[][3] =
+dj_internal_default_reads[][3] =
 {
     { "a", "SELECT %s",                     "abc"        },
     { "b", "SELECT %s",                     "5"          },
@@ -531,14 +551,16 @@ d_tests_postgres_setting
 is copied into `*_copy`, which the suite keeps until it ends.
 */
 static
-const char* d_tests_postgres_setting(
+const char*
+d_tests_postgres_setting(
     const char* _name,
     char**      _copy,
     const char* _default
 )
 {
     // a value that is set and not empty
-    if ( (d_getenv_dup(_name, _copy) == 0) &&
+    if ( (d_getenv_dup(_name,
+                       _copy) == 0) &&
          ((*_copy)[0] != '\0') )
     {
         return *_copy;
@@ -556,37 +578,44 @@ d_tests_postgres_is_set
 buffer, a variable that is set answers ERANGE, one that is not ENOENT.
 */
 static
-bool d_tests_postgres_is_set(
+bool
+d_tests_postgres_is_set(
     const char* _name
 )
 {
-    return (d_getenv_copy(_name, NULL, 0u, NULL) == ERANGE);
+    return (d_getenv_copy(_name,
+                          NULL,
+                          0u,
+                          NULL) == ERANGE);
 }
 
 /*
 d_tests_postgres_configure
-  g_options from the environment.
+  dj_internal_options from the environment.
 */
 static
-void d_tests_postgres_configure(void)
+void
+d_tests_postgres_configure(void)
 {
-    g_options.host     = d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_HOST",
-                                                  &g_copies.host,
-                                                  "127.0.0.1");
-    g_options.user     = d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_USER",
-                                                  &g_copies.user,
-                                                  "postgres");
-    g_options.password =
-        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PASSWORD",
-                                 &g_copies.password,
-                                 NULL);
-    g_options.database =
-        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_DATABASE",
-                                 &g_copies.database,
+    dj_internal_options.host     =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_HOST",
+                                 &dj_internal_copies.host,
+                                 "127.0.0.1");
+    dj_internal_options.user     =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_USER",
+                                 &dj_internal_copies.user,
                                  "postgres");
-    g_options.port     = (unsigned)strtoul(
+    dj_internal_options.password =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PASSWORD",
+                                 &dj_internal_copies.password,
+                                 NULL);
+    dj_internal_options.database =
+        d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_DATABASE",
+                                 &dj_internal_copies.database,
+                                 "postgres");
+    dj_internal_options.port     = (unsigned)strtoul(
         d_tests_postgres_setting("DJINTERP_TEST_POSTGRES_PORT",
-                                 &g_copies.port,
+                                 &dj_internal_copies.port,
                                  "5432"),
         NULL,
         10);
@@ -596,25 +625,27 @@ void d_tests_postgres_configure(void)
 
 /*
 d_tests_postgres_release
-  g_options back to its defaults, and the copies it pointed into freed.
+  dj_internal_options back to its defaults, and the copies it pointed into
+freed.
 */
 static
-void d_tests_postgres_release(void)
+void
+d_tests_postgres_release(void)
 {
-    g_options.host     = "127.0.0.1";
-    g_options.user     = "postgres";
-    g_options.password = NULL;
-    g_options.database = "postgres";
-    g_options.port     = 5432u;
+    dj_internal_options.host     = "127.0.0.1";
+    dj_internal_options.user     = "postgres";
+    dj_internal_options.password = NULL;
+    dj_internal_options.database = "postgres";
+    dj_internal_options.port     = 5432u;
 
-    free(g_copies.host);
-    free(g_copies.user);
-    free(g_copies.password);
-    free(g_copies.database);
-    free(g_copies.port);
-    memset(&g_copies,
+    free(dj_internal_copies.host);
+    free(dj_internal_copies.user);
+    free(dj_internal_copies.password);
+    free(dj_internal_copies.database);
+    free(dj_internal_copies.port);
+    memset(&dj_internal_copies,
            0,
-           sizeof(g_copies));
+           sizeof(dj_internal_copies));
 
     return;
 }
@@ -624,13 +655,14 @@ d_tests_postgres_connect
   A connection as the run's settings say, to the run's database or another.
 */
 static
-struct pg_conn* d_tests_postgres_connect(
+struct pg_conn*
+d_tests_postgres_connect(
     const char* _database
 )
 {
     struct pg_conn*           db      = NULL;
     char*                     reason  = NULL;
-    struct dj_postgres_options options = g_options;
+    struct dj_postgres_options options = dj_internal_options;
 
     if (_database)
     {
@@ -638,9 +670,11 @@ struct pg_conn* d_tests_postgres_connect(
     }
 
     // a connection, or a reason
-    if (d_postgres_connect(&options, &db, &reason) != 0)
+    if (d_postgres_connect(&options,
+                           &db,
+                           &reason) != 0)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "cannot connect to %s:%u as %s: %s",
                                 options.host,
                                 options.port,
@@ -659,13 +693,18 @@ d_tests_postgres_schema_name
 word.
 */
 static
-void d_tests_postgres_schema_name(
+void
+d_tests_postgres_schema_name(
     char*       _out,
     size_t      _size,
     const char* _word
 )
 {
-    snprintf(_out, _size, "%s_%s", g_run, _word);
+    snprintf(_out,
+             _size,
+             "%s_%s",
+             dj_internal_run,
+             _word);
 
     return;
 }
@@ -676,7 +715,8 @@ d_tests_postgres_begin
 path, so that it is the current schema.
 */
 static
-struct pg_conn* d_tests_postgres_begin(
+struct pg_conn*
+d_tests_postgres_begin(
     const char* _word,
     char*       _schema,
     size_t      _size
@@ -685,7 +725,9 @@ struct pg_conn* d_tests_postgres_begin(
     struct pg_conn* setup = d_tests_postgres_connect(NULL);
     struct pg_conn* db    = NULL;
 
-    d_tests_postgres_schema_name(_schema, _size, _word);
+    d_tests_postgres_schema_name(_schema,
+                                 _size,
+                                 _word);
 
     // a schema of the test's own, empty
     if (setup)
@@ -696,7 +738,9 @@ struct pg_conn* d_tests_postgres_begin(
                                                    D_DB_IF_EXISTS |
                                                    D_POSTGRES_CASCADE));
         D_TESTS_POSTGRES_OK(setup,
-                            d_postgres_create_schema(setup, _schema, 0u));
+                            d_postgres_create_schema(setup,
+                                                     _schema,
+                                                     0u));
         d_postgres_close(setup);
     }
 
@@ -707,7 +751,9 @@ struct pg_conn* d_tests_postgres_begin(
     {
         char* const path = d_postgres_quote_identifier(_schema);
 
-        D_TESTS_POSTGRES_OK(db, d_postgres_set_search_path(db, path));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_set_search_path(db,
+                                                       path));
         d_db_free(path);
     }
 
@@ -719,7 +765,8 @@ d_tests_postgres_end
   Closes the test's connection and drops its schema.
 */
 static
-void d_tests_postgres_end(
+void
+d_tests_postgres_end(
     struct pg_conn* _db,
     const char*     _schema
 )
@@ -748,7 +795,8 @@ d_tests_postgres_int
   A single integer from SQL, or INT64_MIN when there is none.
 */
 static
-int64_t d_tests_postgres_int(
+int64_t
+d_tests_postgres_int(
     struct pg_conn* _db,
     const char*     _sql
 )
@@ -756,7 +804,9 @@ int64_t d_tests_postgres_int(
     int64_t value = INT64_MIN;
 
     // the value, or the sentinel
-    if (d_postgres_query_int64(_db, &value, _sql) != 0)
+    if (d_postgres_query_int64(_db,
+                               &value,
+                               _sql) != 0)
     {
         return INT64_MIN;
     }
@@ -769,24 +819,28 @@ d_tests_postgres_text_is
   Whether a query's single value is the text expected, NULL for NULL.
 */
 static
-bool d_tests_postgres_text_is(
+bool
+d_tests_postgres_text_is(
     struct pg_conn* _db,
     const char*     _sql,
     const char*     _expected
 )
 {
     char*      text   = NULL;
-    const int  result = d_postgres_query_text(_db, &text, _sql);
-    const bool same   = (result == 0) &&
-                        ( (text)
-                              ? ( (_expected) &&
-                                  (strcmp(text, _expected) == 0) )
-                              : (!_expected) );
+    const int  result = d_postgres_query_text(_db,
+                                              &text,
+                                              _sql);
+    const bool same   = ( (result == 0) &&
+                          ( (text)
+                                ? ( (_expected) &&
+                                    (strcmp(text,
+                                            _expected) == 0) )
+                                : (!_expected) ) );
 
     // say what came instead
     if (!same)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "%s: got %s, expected %s",
                                 _sql,
                                 (result != 0) ? "a failure"
@@ -804,14 +858,16 @@ d_tests_postgres_has_name
   Whether a name list holds a name, exactly.
 */
 static
-bool d_tests_postgres_has_name(
+bool
+d_tests_postgres_has_name(
     const struct dj_db_name_list* _names,
     const char*                   _name
 )
 {
     for (size_t i = 0u; i < _names->count; ++i)
     {
-        if (strcmp(_names->names[i], _name) == 0)
+        if (strcmp(_names->names[i],
+                   _name) == 0)
         {
             return true;
         }
@@ -825,7 +881,8 @@ d_tests_postgres_count_name
   How many times a name list holds a name.
 */
 static
-size_t d_tests_postgres_count_name(
+size_t
+d_tests_postgres_count_name(
     const struct dj_db_name_list* _names,
     const char*                   _name
 )
@@ -834,7 +891,8 @@ size_t d_tests_postgres_count_name(
 
     for (size_t i = 0u; i < _names->count; ++i)
     {
-        count += (strcmp(_names->names[i], _name) == 0) ? 1u : 0u;
+        count += (strcmp(_names->names[i],
+                         _name) == 0) ? 1u : 0u;
     }
 
     return count;
@@ -846,13 +904,15 @@ d_tests_postgres_sorted
 allowed, and ends with its NULL.
 */
 static
-bool d_tests_postgres_sorted(
+bool
+d_tests_postgres_sorted(
     const struct dj_db_name_list* _names
 )
 {
     for (size_t i = 1u; i < _names->count; ++i)
     {
-        if (strcmp(_names->names[i - 1u], _names->names[i]) > 0)
+        if (strcmp(_names->names[i - 1u],
+                   _names->names[i]) > 0)
         {
             return false;
         }
@@ -866,14 +926,16 @@ d_tests_postgres_find_column
   A column of a list by name, or NULL.
 */
 static
-const struct dj_db_column_info* d_tests_postgres_find_column(
+const struct dj_db_column_info*
+d_tests_postgres_find_column(
     const struct dj_db_column_list* _columns,
     const char*                     _name
 )
 {
     for (size_t i = 0u; i < _columns->count; ++i)
     {
-        if (strcmp(_columns->columns[i].name, _name) == 0)
+        if (strcmp(_columns->columns[i].name,
+                   _name) == 0)
         {
             return &_columns->columns[i];
         }
@@ -888,7 +950,8 @@ d_tests_postgres_same_page
 read all at once, and `_count` of their rows from `_first`, value for value.
 */
 static
-bool d_tests_postgres_same_page(
+bool
+d_tests_postgres_same_page(
     const struct dj_db_rows* _page,
     const struct dj_db_rows* _all,
     size_t                   _first,
@@ -906,8 +969,9 @@ bool d_tests_postgres_same_page(
     for (size_t c = 0u; c < _all->column_count; ++c)
     {
         // a column named or typed otherwise
-        if ( (strcmp(_page->columns[c].name, _all->columns[c].name) != 0)  ||
-             (_page->columns[c].type != _all->columns[c].type)             ||
+        if ( (strcmp(_page->columns[c].name,
+                     _all->columns[c].name) != 0)               ||
+             (_page->columns[c].type != _all->columns[c].type)  ||
              (strcmp(_page->columns[c].type_name,
                      _all->columns[c].type_name) != 0) )
         {
@@ -944,7 +1008,9 @@ bool d_tests_postgres_same_page(
                 case D_DB_VALUE_TEXT:
                 case D_DB_VALUE_BLOB:
                     same = ( (got->size == 0u) ||
-                             (memcmp(got->as.blob, want->as.blob, got->size) ==
+                             (memcmp(got->as.blob,
+                                     want->as.blob,
+                                     got->size) ==
                               0) );
 
                     break;
@@ -969,7 +1035,8 @@ d_tests_postgres_at_least
   Whether the server is that major version or later.
 */
 static
-bool d_tests_postgres_at_least(
+bool
+d_tests_postgres_at_least(
     const struct pg_conn* _db,
     int                   _major
 )
@@ -983,7 +1050,8 @@ d_tests_postgres_works
 probe leaves nothing behind, and its failure touches nothing else.
 */
 static
-bool d_tests_postgres_works(
+bool
+d_tests_postgres_works(
     struct pg_conn* _db,
     const char*     _sql
 )
@@ -991,9 +1059,11 @@ bool d_tests_postgres_works(
     bool works = false;
 
     // the transaction, the SQL, and the rollback whatever happened
-    if (d_postgres_begin_transaction(_db, D_POSTGRES_TRANSACTION_DEFAULT) == 0)
+    if (d_postgres_begin_transaction(_db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT) == 0)
     {
-        works = (d_postgres_exec(_db, _sql) == 0);
+        works = (d_postgres_exec(_db,
+                                 _sql) == 0);
         (void)d_postgres_rollback(_db);
     }
 
@@ -1005,7 +1075,8 @@ d_tests_postgres_function
   The trigger function the trigger tests attach, in the current schema.
 */
 static
-int d_tests_postgres_function(
+int
+d_tests_postgres_function(
     struct pg_conn* _db
 )
 {
@@ -1028,12 +1099,14 @@ d_tests_postgres_db_common
   - the release functions accept NULL and empty lists
 */
 static
-void d_tests_postgres_db_common(void)
+void
+d_tests_postgres_db_common(void)
 {
     struct dj_db_name_list   names   = { 0u, NULL };
     struct dj_db_column_list columns = { 0u, NULL };
 
-    d_tests_postgres_start("db_common", "db_common");
+    d_tests_postgres_start("db_common",
+                           "db_common");
 
     D_TESTS_POSTGRES_CHECK(D_DB_OK == 0);
     D_TESTS_POSTGRES_CHECK(D_DB_INVALID_ARGUMENT < 0);
@@ -1054,7 +1127,8 @@ void d_tests_postgres_db_common(void)
     d_db_name_list_free(&names);
     d_db_column_list_free(&columns);
     d_db_free(NULL);
-    D_TESTS_POSTGRES_CHECK( (names.count == 0u) && (names.names == NULL) );
+    D_TESTS_POSTGRES_CHECK( (names.count == 0u) &&
+                            (names.names == NULL) );
     D_TESTS_POSTGRES_CHECK( (columns.count == 0u) &&
                             (columns.columns == NULL) );
 
@@ -1078,31 +1152,36 @@ d_tests_postgres_sqlstates
     SQLSTATE holds, spells "" and false; so does a NULL buffer
 */
 static
-void d_tests_postgres_sqlstates(void)
+void
+d_tests_postgres_sqlstates(void)
 {
-    const size_t count      = sizeof(d_tests_postgres_conditions) /
-                              sizeof(d_tests_postgres_conditions[0]);
+    const size_t count      = sizeof(dj_internal_conditions) /
+                              sizeof(dj_internal_conditions[0]);
     char         spelled[6] = "";
 
-    d_tests_postgres_start("postgres_common", "SQLSTATEs");
+    d_tests_postgres_start("postgres_common",
+                           "SQLSTATEs");
 
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_tests_postgres_condition* const condition =
-            &d_tests_postgres_conditions[i];
+            &dj_internal_conditions[i];
 
         D_TESTS_POSTGRES_CHECK(
             d_postgres_result_from_sqlstate(condition->sqlstate) ==
             condition->code);
-        D_TESTS_POSTGRES_CHECK(
-            (d_postgres_result_sqlstate(condition->code, spelled)) &&
-            (strcmp(spelled, condition->sqlstate) == 0));
+        D_TESTS_POSTGRES_CHECK( (d_postgres_result_sqlstate(condition->code,
+                                                            spelled)) &&
+                                (strcmp(spelled,
+                                        condition->sqlstate) == 0) );
         D_TESTS_POSTGRES_CHECK(condition->code > 0);
     }
 
     D_TESTS_POSTGRES_CHECK(d_postgres_result_from_sqlstate("00000") == 0);
-    D_TESTS_POSTGRES_CHECK( (d_postgres_result_sqlstate(0, spelled)) &&
-                            (strcmp(spelled, "00000") == 0) );
+    D_TESTS_POSTGRES_CHECK( (d_postgres_result_sqlstate(0,
+                                                        spelled)) &&
+                            (strcmp(spelled,
+                                    "00000") == 0) );
     D_TESTS_POSTGRES_CHECK(d_postgres_result_from_sqlstate(NULL) ==
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(d_postgres_result_from_sqlstate("") ==
@@ -1115,13 +1194,17 @@ void d_tests_postgres_sqlstates(void)
                            D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(d_postgres_result_from_sqlstate("42:01") ==
                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK( (!d_postgres_result_sqlstate(-1, spelled)) &&
+    D_TESTS_POSTGRES_CHECK( (!d_postgres_result_sqlstate(-1,
+                                                         spelled)) &&
                             (spelled[0] == '\0') );
-    D_TESTS_POSTGRES_CHECK( (!d_postgres_result_sqlstate(1 << 30, spelled)) &&
+    D_TESTS_POSTGRES_CHECK( (!d_postgres_result_sqlstate(1 << 30,
+                                                         spelled)) &&
                             (spelled[0] == '\0') );
-    D_TESTS_POSTGRES_CHECK( (!d_postgres_result_sqlstate(10, spelled)) &&
+    D_TESTS_POSTGRES_CHECK( (!d_postgres_result_sqlstate(10,
+                                                         spelled)) &&
                             (spelled[0] == '\0') );
-    D_TESTS_POSTGRES_CHECK(!d_postgres_result_sqlstate(0, NULL));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_result_sqlstate(0,
+                                                       NULL));
 
     return;
 }
@@ -1137,60 +1220,54 @@ d_tests_postgres_messages
   - a value no result can be is "unknown result"
 */
 static
-void d_tests_postgres_messages(void)
+void
+d_tests_postgres_messages(void)
 {
-    d_tests_postgres_start("postgres_common", "messages");
+    d_tests_postgres_start("postgres_common",
+                           "messages");
 
     D_TESTS_POSTGRES_CHECK(
         strcmp(d_postgres_result_message(D_DB_INVALID_ARGUMENT),
                d_db_status_message(D_DB_INVALID_ARGUMENT)) == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(0), d_db_status_message(0)) == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(
-                   D_POSTGRES_SQLSTATE_CONNECTION_FAILURE),
-               "the connection to the server was lost") == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(D_POSTGRES_SQLSTATE_CANNOT_CONNECT),
-               d_postgres_result_message(
-                   D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION)) != 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_result_message(0),
+                                  d_db_status_message(0)) == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(
+        d_postgres_result_message(D_POSTGRES_SQLSTATE_CONNECTION_FAILURE),
+        "the connection to the server was lost") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(
+        d_postgres_result_message(D_POSTGRES_SQLSTATE_CANNOT_CONNECT),
+        d_postgres_result_message(
+            D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION)) != 0);
     D_TESTS_POSTGRES_CHECK(
         strcmp(d_postgres_result_message(D_POSTGRES_SQLSTATE_OUT_OF_MEMORY),
                "out of memory") == 0);
     D_TESTS_POSTGRES_CHECK(
         strcmp(d_postgres_result_message(D_POSTGRES_SQLSTATE_UNDEFINED_TABLE),
                "undefined table") == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(
-                   D_POSTGRES_SQLSTATE_DUPLICATE_PREPARED_STATEMENT),
-               "duplicate prepared statement") == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(
-                   D_POSTGRES_SQLSTATE_PROTOCOL_VIOLATION),
-               "protocol violation") == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(
-                   D_POSTGRES_SQLSTATE_INVALID_TEXT_REPRESENTATION),
-               "invalid text representation") == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(D_DB_MISMATCH),
-               d_db_status_message(D_DB_MISMATCH)) == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(
-                   d_postgres_result_from_sqlstate("42P10")),
-               "syntax error or access rule violation") == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(
-                   d_postgres_result_from_sqlstate("23503")),
-               "integrity constraint violation") == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strstr(d_postgres_result_message(
-                   d_postgres_result_from_sqlstate("ZZ000")),
-               "class") != NULL);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(-99), "unknown result") == 0);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(10), "unknown result") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_result_message(
+        D_POSTGRES_SQLSTATE_DUPLICATE_PREPARED_STATEMENT),
+                                  "duplicate prepared statement") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(
+        d_postgres_result_message(D_POSTGRES_SQLSTATE_PROTOCOL_VIOLATION),
+        "protocol violation") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_result_message(
+        D_POSTGRES_SQLSTATE_INVALID_TEXT_REPRESENTATION),
+                                  "invalid text representation") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_result_message(D_DB_MISMATCH),
+                                  d_db_status_message(D_DB_MISMATCH)) == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(
+        d_postgres_result_message(d_postgres_result_from_sqlstate("42P10")),
+        "syntax error or access rule violation") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(
+        d_postgres_result_message(d_postgres_result_from_sqlstate("23503")),
+        "integrity constraint violation") == 0);
+    D_TESTS_POSTGRES_CHECK(strstr(
+        d_postgres_result_message(d_postgres_result_from_sqlstate("ZZ000")),
+        "class") != NULL);
+    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_result_message(-99),
+                                  "unknown result") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_result_message(10),
+                                  "unknown result") == 0);
 
     return;
 }
@@ -1205,12 +1282,14 @@ d_tests_postgres_client
     value outside the enumeration is no feature
 */
 static
-void d_tests_postgres_client(void)
+void
+d_tests_postgres_client(void)
 {
     const int library = PQlibVersion();
 
-    d_tests_postgres_start("postgres_common", "client");
-    (void)d_test_suite_note(g_suite,
+    d_tests_postgres_start("postgres_common",
+                           "client");
+    (void)d_test_suite_note(dj_internal_suite,
                             "libpq %d",
                             d_postgres_client_version_number());
 
@@ -1218,41 +1297,41 @@ void d_tests_postgres_client(void)
     D_TESTS_POSTGRES_CHECK(d_postgres_client_version_number() >=
                            D_POSTGRES_FLOOR_CLIENT_VERSION_NUM);
 #if defined(LIBPQ_HAS_PIPELINING)
-    D_TESTS_POSTGRES_CHECK(d_postgres_client_supports(
-                               D_POSTGRES_CLIENT_PIPELINE) ==
-                           (library >= 140000));
+    D_TESTS_POSTGRES_CHECK(
+        d_postgres_client_supports(D_POSTGRES_CLIENT_PIPELINE) ==
+        (library >= 140000));
 #else
-    D_TESTS_POSTGRES_CHECK(!d_postgres_client_supports(
-                               D_POSTGRES_CLIENT_PIPELINE));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_client_supports(D_POSTGRES_CLIENT_PIPELINE));
 #endif
 #if defined(LIBPQ_HAS_CHUNK_MODE)
-    D_TESTS_POSTGRES_CHECK(d_postgres_client_supports(
-                               D_POSTGRES_CLIENT_CHUNKED_ROWS) ==
-                           (library >= 170000));
+    D_TESTS_POSTGRES_CHECK(
+        d_postgres_client_supports(D_POSTGRES_CLIENT_CHUNKED_ROWS) ==
+        (library >= 170000));
 #else
-    D_TESTS_POSTGRES_CHECK(!d_postgres_client_supports(
-                               D_POSTGRES_CLIENT_CHUNKED_ROWS));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_client_supports(D_POSTGRES_CLIENT_CHUNKED_ROWS));
 #endif
 #if defined(LIBPQ_HAS_CLOSE_PREPARED)
-    D_TESTS_POSTGRES_CHECK(d_postgres_client_supports(
-                               D_POSTGRES_CLIENT_CLOSE_PREPARED) ==
-                           (library >= 170000));
+    D_TESTS_POSTGRES_CHECK(
+        d_postgres_client_supports(D_POSTGRES_CLIENT_CLOSE_PREPARED) ==
+        (library >= 170000));
 #else
-    D_TESTS_POSTGRES_CHECK(!d_postgres_client_supports(
-                               D_POSTGRES_CLIENT_CLOSE_PREPARED));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_client_supports(D_POSTGRES_CLIENT_CLOSE_PREPARED));
 #endif
 #if defined(LIBPQ_HAS_ASYNC_CANCEL)
-    D_TESTS_POSTGRES_CHECK(d_postgres_client_supports(
-                               D_POSTGRES_CLIENT_ASYNC_CANCEL) ==
-                           (library >= 170000));
+    D_TESTS_POSTGRES_CHECK(
+        d_postgres_client_supports(D_POSTGRES_CLIENT_ASYNC_CANCEL) ==
+        (library >= 170000));
 #else
-    D_TESTS_POSTGRES_CHECK(!d_postgres_client_supports(
-                               D_POSTGRES_CLIENT_ASYNC_CANCEL));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_client_supports(D_POSTGRES_CLIENT_ASYNC_CANCEL));
 #endif
-    D_TESTS_POSTGRES_CHECK(!d_postgres_client_supports(
-                               (enum dj_postgres_client_feature)99));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_client_supports(
-                               (enum dj_postgres_client_feature)-1));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_client_supports((enum dj_postgres_client_feature)99));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_client_supports((enum dj_postgres_client_feature)-1));
 
     return;
 }
@@ -1267,12 +1346,14 @@ d_tests_postgres_versions
   - NULL answers NULL, 0 and false
 */
 static
-void d_tests_postgres_versions(void)
+void
+d_tests_postgres_versions(void)
 {
     struct pg_conn* const db = d_tests_postgres_connect(NULL);
 
-    d_tests_postgres_start("postgres_common", "versions");
-    (void)d_test_suite_note(g_suite,
+    d_tests_postgres_start("postgres_common",
+                           "versions");
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s",
                             (db) ? d_postgres_server_version(db) : "no server");
 
@@ -1290,23 +1371,39 @@ void d_tests_postgres_versions(void)
     const char* const text     = d_postgres_server_version(db);
     char              lead[16] = "";
 
-    snprintf(lead, sizeof(lead), "%u", major);
+    snprintf(lead,
+             sizeof(lead),
+             "%u",
+             major);
     D_TESTS_POSTGRES_CHECK(version >= D_POSTGRES_FLOOR_SERVER_VERSION_NUM);
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_int(db,
                              "SELECT current_setting('server_version_num')"
                              "::integer") == version);
     D_TESTS_POSTGRES_CHECK( (text) &&
-                            (strncmp(text, lead, strlen(lead)) == 0) );
-    D_TESTS_POSTGRES_CHECK(d_postgres_server_at_least(db, 10u, 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_server_at_least(db, 9u, 6u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_server_at_least(db, major, minor));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_server_at_least(db, major,
+                            (strncmp(text,
+                                     lead,
+                                     strlen(lead)) == 0) );
+    D_TESTS_POSTGRES_CHECK(d_postgres_server_at_least(db,
+                                                      10u,
+                                                      0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_server_at_least(db,
+                                                      9u,
+                                                      6u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_server_at_least(db,
+                                                      major,
+                                                      minor));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_server_at_least(db,
+                                                       major,
                                                        minor + 1u));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_server_at_least(db, major + 1u, 0u));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_server_at_least(db,
+                                                       major + 1u,
+                                                       0u));
     D_TESTS_POSTGRES_CHECK(d_postgres_server_version(NULL) == NULL);
     D_TESTS_POSTGRES_CHECK(d_postgres_server_version_number(NULL) == 0);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_server_at_least(NULL, 0u, 0u));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_server_at_least(NULL,
+                                                       0u,
+                                                       0u));
 
     d_postgres_close(db);
 
@@ -1322,16 +1419,18 @@ d_tests_postgres_features
   - a value outside the enumeration, and a NULL connection, support nothing
 */
 static
-void d_tests_postgres_features(void)
+void
+d_tests_postgres_features(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("features",
                                                         schema,
                                                         sizeof(schema));
-    const size_t    count      = sizeof(d_tests_postgres_probes) /
-                                 sizeof(d_tests_postgres_probes[0]);
+    const size_t    count      = sizeof(dj_internal_probes) /
+                                 sizeof(dj_internal_probes[0]);
 
-    d_tests_postgres_start("postgres_common", "features");
+    d_tests_postgres_start("postgres_common",
+                           "features");
 
     // nothing more without a server
     if (!db)
@@ -1344,15 +1443,17 @@ void d_tests_postgres_features(void)
     for (size_t i = 0u; i < count; ++i)
     {
         const struct dj_tests_postgres_feature_probe* const probe =
-            &d_tests_postgres_probes[i];
-        const bool works    = d_tests_postgres_works(db, probe->sql);
-        const bool supports = d_postgres_supports(db, probe->feature);
+            &dj_internal_probes[i];
+        const bool works    = d_tests_postgres_works(db,
+                                                     probe->sql);
+        const bool supports = d_postgres_supports(db,
+                                                  probe->feature);
 
         D_TESTS_POSTGRES_CHECK(works == supports);
 
         if (works != supports)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "feature %d: supports says %d, the server "
                                     "%d",
                                     (int)probe->feature,
@@ -1366,7 +1467,8 @@ void d_tests_postgres_features(void)
     D_TESTS_POSTGRES_CHECK(!d_postgres_supports(NULL,
                                                 D_POSTGRES_FEATURE_MERGE));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -1380,7 +1482,8 @@ d_tests_postgres_feature_statements
     says, run on a database that is not there
 */
 static
-void d_tests_postgres_feature_statements(void)
+void
+d_tests_postgres_feature_statements(void)
 {
     char            schema[96] = "";
     char            absent[96] = "";
@@ -1388,7 +1491,8 @@ void d_tests_postgres_feature_statements(void)
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_common", "features outside transactions");
+    d_tests_postgres_start("postgres_common",
+                           "features outside transactions");
 
     // nothing more without a server
     if (!db)
@@ -1398,18 +1502,26 @@ void d_tests_postgres_feature_statements(void)
         return;
     }
 
-    d_tests_postgres_schema_name(absent, sizeof(absent), "never");
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE r (a int)"));
+    d_tests_postgres_schema_name(absent,
+                                 sizeof(absent),
+                                 "never");
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE r (a int)"));
     D_TESTS_POSTGRES_CHECK(
-        (d_postgres_exec(db, "REINDEX TABLE CONCURRENTLY r") == 0) ==
-        d_postgres_supports(db, D_POSTGRES_FEATURE_REINDEX_CONCURRENTLY));
+        (d_postgres_exec(db,
+                         "REINDEX TABLE CONCURRENTLY r") == 0) ==
+        d_postgres_supports(db,
+                            D_POSTGRES_FEATURE_REINDEX_CONCURRENTLY));
     D_TESTS_POSTGRES_CHECK(
         (d_postgres_execf(db,
                           "DROP DATABASE IF EXISTS %I WITH (FORCE)",
                           absent) == 0) ==
-        d_postgres_supports(db, D_POSTGRES_FEATURE_DROP_DATABASE_FORCE));
+        d_postgres_supports(db,
+                            D_POSTGRES_FEATURE_DROP_DATABASE_FORCE));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -1424,11 +1536,13 @@ d_tests_postgres_reported_parameters
   - an unreported name, and NULL arguments, answer NULL
 */
 static
-void d_tests_postgres_reported_parameters(void)
+void
+d_tests_postgres_reported_parameters(void)
 {
     struct pg_conn* db = d_tests_postgres_connect(NULL);
 
-    d_tests_postgres_start("postgres_common", "reported parameters");
+    d_tests_postgres_start("postgres_common",
+                           "reported parameters");
 
     // nothing more without a server
     if (!db)
@@ -1439,22 +1553,31 @@ void d_tests_postgres_reported_parameters(void)
     }
 
     D_TESTS_POSTGRES_CHECK(
-        (d_postgres_parameter_status(db, "server_version")) &&
-        (strcmp(d_postgres_parameter_status(db, "server_version"),
-                d_postgres_server_version(db)) == 0));
+        (d_postgres_parameter_status(db,
+                                     "server_version")) &&
+        (strcmp(d_postgres_parameter_status(db,
+                                            "server_version"),
+                d_postgres_server_version(db)) == 0) );
     D_TESTS_POSTGRES_CHECK(
-        (d_postgres_parameter_status(db, "integer_datetimes")) &&
-        (strcmp(d_postgres_parameter_status(db, "integer_datetimes"),
-                "on") == 0));
+        (d_postgres_parameter_status(db,
+                                     "integer_datetimes")) &&
+        (strcmp(d_postgres_parameter_status(db,
+                                            "integer_datetimes"),
+                "on") == 0) );
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_exec(db, "SET application_name = 'dj'"));
+                        d_postgres_exec(db,
+                                        "SET application_name = 'dj'"));
     D_TESTS_POSTGRES_CHECK(
-        (d_postgres_parameter_status(db, "application_name")) &&
-        (strcmp(d_postgres_parameter_status(db, "application_name"),
-                "dj") == 0));
-    D_TESTS_POSTGRES_CHECK(d_postgres_parameter_status(db, "work_mem") ==
+        (d_postgres_parameter_status(db,
+                                     "application_name")) &&
+        (strcmp(d_postgres_parameter_status(db,
+                                            "application_name"),
+                "dj") == 0) );
+    D_TESTS_POSTGRES_CHECK(d_postgres_parameter_status(db,
+                                                       "work_mem") ==
                            NULL);
-    D_TESTS_POSTGRES_CHECK(d_postgres_parameter_status(db, NULL) == NULL);
+    D_TESTS_POSTGRES_CHECK(d_postgres_parameter_status(db,
+                                                       NULL) == NULL);
     D_TESTS_POSTGRES_CHECK(d_postgres_parameter_status(NULL,
                                                        "server_version") ==
                            NULL);
@@ -1473,14 +1596,16 @@ d_tests_postgres_errors
   - NULL answers ""
 */
 static
-void d_tests_postgres_errors(void)
+void
+d_tests_postgres_errors(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("errors",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_common", "errors");
+    d_tests_postgres_start("postgres_common",
+                           "errors");
 
     // nothing more without a server
     if (!db)
@@ -1491,20 +1616,27 @@ void d_tests_postgres_errors(void)
     }
 
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_exec(db, "SELECT * FROM no_table"),
+                            d_postgres_exec(db,
+                                            "SELECT * FROM no_table"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
     D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
                                   "no_table") != NULL);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_exec(db, NULL),
+                            d_postgres_exec(db,
+                                            NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
                                   "no_table") != NULL);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "SELECT 1"));
-    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_error_message(db), "") == 0);
-    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_error_message(NULL), "") == 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "SELECT 1"));
+    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_error_message(db),
+                                  "") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_error_message(NULL),
+                                  "") == 0);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -1522,7 +1654,8 @@ d_tests_postgres_own_results
   - negative results, memory and NULL are always the layer's own
 */
 static
-void d_tests_postgres_own_results(void)
+void
+d_tests_postgres_own_results(void)
 {
     char                         schema[96] = "";
     struct pg_conn*              db         =
@@ -1531,15 +1664,17 @@ void d_tests_postgres_own_results(void)
                                sizeof(schema));
     struct dj_postgres_statement* statement  = NULL;
 
-    d_tests_postgres_start("postgres_common", "own results");
+    d_tests_postgres_start("postgres_common",
+                           "own results");
 
-    D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(NULL, D_DB_UNSUPPORTED));
-    D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(
-                               NULL,
-                               D_POSTGRES_SQLSTATE_OUT_OF_MEMORY));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(
-                               NULL,
-                               D_POSTGRES_SQLSTATE_UNDEFINED_TABLE));
+    D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(NULL,
+                                                    D_DB_UNSUPPORTED));
+    D_TESTS_POSTGRES_CHECK(
+        d_postgres_result_is_own(NULL,
+                                 D_POSTGRES_SQLSTATE_OUT_OF_MEMORY));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_result_is_own(NULL,
+                                  D_POSTGRES_SQLSTATE_UNDEFINED_TABLE));
 
     // nothing more without a server
     if (!db)
@@ -1550,34 +1685,36 @@ void d_tests_postgres_own_results(void)
     }
 
     // 25001: the layer's own at BEGIN, the server's at CREATE DATABASE
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db,
-                                D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_begin_transaction(
-                                db,
-                                D_POSTGRES_TRANSACTION_DEFAULT),
-                            D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(
-                               db,
-                               D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT),
+        D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
+    D_TESTS_POSTGRES_CHECK(
+        d_postgres_result_is_own(db,
+                                 D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION));
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_exec(db,
                                             "CREATE DATABASE d_tests_never"),
                             D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(
-                               db,
-                               D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_result_is_own(db,
+                                  D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION));
     D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
                                   "CREATE DATABASE") != NULL);
 
     // 25P02: the server's in a failed transaction, the layer's at COMMIT
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_exec(db, "SELECT 1"),
+                            d_postgres_exec(db,
+                                            "SELECT 1"),
                             D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
     D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(
-                               db,
-                               D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
+                                db,
+                                D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
     D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
                                   "aborted") != NULL);
     D_TESTS_POSTGRES_RESULT(db,
@@ -1588,10 +1725,12 @@ void d_tests_postgres_own_results(void)
                                D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
 
     // libpq's answer since forgets it
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "SELECT 1"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "SELECT 1"));
     D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(
-                               db,
-                               D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
+                                db,
+                                D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
 
     // 3F000: the server's, for a schema that does not exist
     D_TESTS_POSTGRES_RESULT(db,
@@ -1599,25 +1738,30 @@ void d_tests_postgres_own_results(void)
                                             "CREATE TABLE d_tests_none.t "
                                             "(a integer)"),
                             D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(
-                               db,
-                               D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME));
+    D_TESTS_POSTGRES_CHECK(
+        !d_postgres_result_is_own(db,
+                                  D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME));
     D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
                                   "d_tests_none") != NULL);
 
     // 42P02: the layer's own, for a parameter the statement lacks
-    D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db,
-                                               &statement,
-                                               "SELECT $1::integer"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_prepare(db,
+                                           &statement,
+                                           "SELECT $1::integer"));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_bind_int64(statement, 2u, 1),
+                            d_postgres_bind_int64(statement,
+                                                  2u,
+                                                  1),
                             D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER);
-    D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(
-                               db,
-                               D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
+    D_TESTS_POSTGRES_CHECK(
+        d_postgres_result_is_own(db,
+                                 D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(statement));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -1632,7 +1776,8 @@ d_tests_postgres_conninfo_is
   Whether libpq holds a value for one of a connection's keywords.
 */
 static
-bool d_tests_postgres_conninfo_is(
+bool
+d_tests_postgres_conninfo_is(
     struct pg_conn* _db,
     const char*     _keyword,
     const char*     _expected
@@ -1642,13 +1787,16 @@ bool d_tests_postgres_conninfo_is(
     bool                    same    = false;
 
     for (const PQconninfoOption* option = options;
-         (option) && (option->keyword);
+         ( (option) &&
+           (option->keyword) );
          ++option)
     {
-        if (strcmp(option->keyword, _keyword) == 0)
+        if (strcmp(option->keyword,
+                   _keyword) == 0)
         {
             same = ( (option->val) &&
-                     (strcmp(option->val, _expected) == 0) );
+                     (strcmp(option->val,
+                             _expected) == 0) );
 
             break;
         }
@@ -1669,17 +1817,22 @@ d_tests_postgres_float_digits
   - the caller's own value where its options name one
 */
 static
-void d_tests_postgres_float_digits(void)
+void
+d_tests_postgres_float_digits(void)
 {
     struct pg_conn* db         = d_tests_postgres_connect(NULL);
     char            port[16]   = "";
     const char*     keywords[] = { "host", "port", "user", "password",
                                    "dbname", "options" };
-    const char*     values[]   = { g_options.host, port, g_options.user,
-                                   g_options.password, g_options.database,
+    const char*     values[]   = { dj_internal_options.host,
+                                   port,
+                                   dj_internal_options.user,
+                                   dj_internal_options.password,
+                                   dj_internal_options.database,
                                    "-c application_name=d_tests_digits" };
 
-    d_tests_postgres_start("postgres_connection", "extra_float_digits");
+    d_tests_postgres_start("postgres_connection",
+                           "extra_float_digits");
 
     // nothing more without a server
     if (!db)
@@ -1689,38 +1842,40 @@ void d_tests_postgres_float_digits(void)
         return;
     }
 
-    (void)snprintf(port, sizeof(port), "%u", g_options.port);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db,
-                               "SHOW extra_float_digits",
-                               "3"));
+    (void)snprintf(port,
+                   sizeof(port),
+                   "%u",
+                   dj_internal_options.port);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SHOW extra_float_digits",
+                                                    "3"));
     d_postgres_close(db);
     db = NULL;
-    D_TESTS_POSTGRES_OK(NULL, d_postgres_connect_with(NULL,
-                                                      keywords,
-                                                      values,
-                                                      6u,
-                                                      &db,
-                                                      NULL));
+    D_TESTS_POSTGRES_OK(NULL,
+                        d_postgres_connect_with(NULL,
+                                                keywords,
+                                                values,
+                                                6u,
+                                                &db,
+                                                NULL));
     D_TESTS_POSTGRES_CHECK( (db) &&
-                            (d_tests_postgres_text_is(
-                                 db,
-                                 "SHOW extra_float_digits",
-                                 "3")) );
+                            (d_tests_postgres_text_is(db,
+                                                      "SHOW extra_float_digits",
+                                                      "3")) );
     d_postgres_close(db);
     db        = NULL;
     values[5] = "-c extra_float_digits=0";
-    D_TESTS_POSTGRES_OK(NULL, d_postgres_connect_with(NULL,
-                                                      keywords,
-                                                      values,
-                                                      6u,
-                                                      &db,
-                                                      NULL));
+    D_TESTS_POSTGRES_OK(NULL,
+                        d_postgres_connect_with(NULL,
+                                                keywords,
+                                                values,
+                                                6u,
+                                                &db,
+                                                NULL));
     D_TESTS_POSTGRES_CHECK( (db) &&
-                            (d_tests_postgres_text_is(
-                                 db,
-                                 "SHOW extra_float_digits",
-                                 "0")) );
+                            (d_tests_postgres_text_is(db,
+                                                      "SHOW extra_float_digits",
+                                                      "0")) );
     d_postgres_close(db);
 
     return;
@@ -1736,14 +1891,19 @@ d_tests_postgres_connecting
   - close takes NULL and a connection alike, and returns 0
 */
 static
-void d_tests_postgres_connecting(void)
+void
+d_tests_postgres_connecting(void)
 {
     struct pg_conn* db     = NULL;
     char*           reason = NULL;
 
-    d_tests_postgres_start("postgres_connection", "connecting");
+    d_tests_postgres_start("postgres_connection",
+                           "connecting");
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect(&g_options, &db, &reason));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect(&dj_internal_options,
+                                           &db,
+                                           &reason));
     D_TESTS_POSTGRES_CHECK(db != NULL);
     D_TESTS_POSTGRES_CHECK(reason == NULL);
 
@@ -1753,11 +1913,14 @@ void d_tests_postgres_connecting(void)
         PGconn* const native = db;
 
         D_TESTS_POSTGRES_CHECK(PQstatus(native) == CONNECTION_OK);
-        D_TESTS_POSTGRES_CHECK(strcmp(PQdb(native), g_options.database) == 0);
+        D_TESTS_POSTGRES_CHECK(strcmp(PQdb(native),
+                                      dj_internal_options.database) == 0);
     }
 
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect(&g_options, NULL, &reason),
+                            d_postgres_connect(&dj_internal_options,
+                                               NULL,
+                                               &reason),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(reason == NULL);
     D_TESTS_POSTGRES_CHECK(d_postgres_close(db) == 0);
@@ -1775,17 +1938,21 @@ d_tests_postgres_connect_failures
   - a NULL reason is accepted
 */
 static
-void d_tests_postgres_connect_failures(void)
+void
+d_tests_postgres_connect_failures(void)
 {
     struct pg_conn*           db      = NULL;
     char*                     reason  = NULL;
-    struct dj_postgres_options options = g_options;
+    struct dj_postgres_options options = dj_internal_options;
 
-    d_tests_postgres_start("postgres_connection", "failures");
+    d_tests_postgres_start("postgres_connection",
+                           "failures");
 
     options.password = "certainly not the password";
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect(&options, &db, &reason),
+                            d_postgres_connect(&options,
+                                               &db,
+                                               &reason),
                             D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
     D_TESTS_POSTGRES_CHECK(db == NULL);
     D_TESTS_POSTGRES_CHECK( (reason)               &&
@@ -1794,18 +1961,23 @@ void d_tests_postgres_connect_failures(void)
     d_db_free(reason);
     reason = NULL;
 
-    options      = g_options;
+    options      = dj_internal_options;
     options.host = "127.0.0.1";
     options.port = 1u;
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect(&options, &db, &reason),
+                            d_postgres_connect(&options,
+                                               &db,
+                                               &reason),
                             D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
     D_TESTS_POSTGRES_CHECK( (reason) &&
-                            (strstr(reason, "1") != NULL) );
+                            (strstr(reason,
+                                    "1") != NULL) );
     d_db_free(reason);
 
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect(&options, &db, NULL),
+                            d_postgres_connect(&options,
+                                               &db,
+                                               NULL),
                             D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
     D_TESTS_POSTGRES_CHECK(db == NULL);
 
@@ -1821,18 +1993,22 @@ next to the layer's startup option, and PGCLIENTENCODING wins over the
 layer's encoding. Both are set for one connection, and unset after it.
 */
 static
-void d_tests_postgres_environment_wins(void)
+void
+d_tests_postgres_environment_wins(void)
 {
-    (void)d_setenv("PGOPTIONS", "-c work_mem=7MB");
-    (void)d_setenv("PGCLIENTENCODING", "LATIN1");
+    (void)d_setenv("PGOPTIONS",
+                   "-c work_mem=7MB");
+    (void)d_setenv("PGCLIENTENCODING",
+                   "LATIN1");
 
     struct pg_conn* const db = d_tests_postgres_connect(NULL);
 
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW work_mem",
                                                     "7MB"));
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_text_is(db, "SHOW client_min_messages", "warning"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SHOW client_min_messages",
+                                                    "warning"));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW client_encoding",
                                                     "LATIN1"));
@@ -1851,7 +2027,8 @@ d_tests_postgres_environment_wins
 own, which the harness's cannot reach.
 */
 static
-void d_tests_postgres_environment_wins(void)
+void
+d_tests_postgres_environment_wins(void)
 {
     return;
 }
@@ -1869,11 +2046,13 @@ d_tests_postgres_connect_defaults
     harness can set the environment)
 */
 static
-void d_tests_postgres_connect_defaults(void)
+void
+d_tests_postgres_connect_defaults(void)
 {
     struct pg_conn* db = d_tests_postgres_connect(NULL);
 
-    d_tests_postgres_start("postgres_connection", "defaults");
+    d_tests_postgres_start("postgres_connection",
+                           "defaults");
 
     // nothing more without a server
     if (!db)
@@ -1886,8 +2065,9 @@ void d_tests_postgres_connect_defaults(void)
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW client_encoding",
                                                     "UTF8"));
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_text_is(db, "SHOW client_min_messages", "warning"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SHOW client_min_messages",
+                                                    "warning"));
     D_TESTS_POSTGRES_CHECK( (d_tests_postgres_is_set("PGCONNECT_TIMEOUT")) ||
                             (d_tests_postgres_conninfo_is(db,
                                                           "connect_timeout",
@@ -1903,7 +2083,8 @@ d_tests_postgres_conninfo
   A keyword connection string for the run's settings, with more after it.
 */
 static
-void d_tests_postgres_conninfo(
+void
+d_tests_postgres_conninfo(
     char*       _out,
     size_t      _size,
     const char* _more
@@ -1912,13 +2093,13 @@ void d_tests_postgres_conninfo(
     snprintf(_out,
              _size,
              "host='%s' port=%u user='%s' dbname='%s'%s%s%s %s",
-             g_options.host,
-             g_options.port,
-             g_options.user,
-             g_options.database,
-             (g_options.password) ? " password='" : "",
-             (g_options.password) ? g_options.password : "",
-             (g_options.password) ? "'" : "",
+             dj_internal_options.host,
+             dj_internal_options.port,
+             dj_internal_options.user,
+             dj_internal_options.database,
+             (dj_internal_options.password) ? " password='" : "",
+             (dj_internal_options.password) ? dj_internal_options.password : "",
+             (dj_internal_options.password) ? "'" : "",
              _more);
 
     return;
@@ -1934,33 +2115,44 @@ d_tests_postgres_connect_strings
   - a NULL handle to fill is D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_connect_strings(void)
+void
+d_tests_postgres_connect_strings(void)
 {
     struct pg_conn* db        = NULL;
     char*           reason    = NULL;
     char            text[512] = "";
 
-    d_tests_postgres_start("postgres_connection", "connection strings");
+    d_tests_postgres_start("postgres_connection",
+                           "connection strings");
 
-    d_tests_postgres_conninfo(text, sizeof(text), "");
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_string(text, &db, &reason));
-    D_TESTS_POSTGRES_CHECK( (db != NULL) && (reason == NULL) );
+    d_tests_postgres_conninfo(text,
+                              sizeof(text),
+                              "");
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_string(text,
+                                                  &db,
+                                                  &reason));
+    D_TESTS_POSTGRES_CHECK( (db != NULL) &&
+                            (reason == NULL) );
     d_postgres_close(db);
     db = NULL;
 
     snprintf(text,
              sizeof(text),
              "postgresql://%s%s%s@%s:%u/%s",
-             g_options.user,
-             (g_options.password) ? ":" : "",
-             (g_options.password) ? g_options.password : "",
-             g_options.host,
-             g_options.port,
-             g_options.database);
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_string(text, &db, &reason));
+             dj_internal_options.user,
+             (dj_internal_options.password) ? ":" : "",
+             (dj_internal_options.password) ? dj_internal_options.password : "",
+             dj_internal_options.host,
+             dj_internal_options.port,
+             dj_internal_options.database);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_string(text,
+                                                  &db,
+                                                  &reason));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SELECT current_user",
-                                                    g_options.user));
+                                                    dj_internal_options.user));
     d_postgres_close(db);
     db = NULL;
 
@@ -1968,23 +2160,31 @@ void d_tests_postgres_connect_strings(void)
                               sizeof(text),
                               "client_encoding=LATIN1 "
                               "options='-c client_min_messages=notice'");
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_string(text, &db, &reason));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_string(text,
+                                                  &db,
+                                                  &reason));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW client_encoding",
                                                     "LATIN1"));
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_text_is(db, "SHOW client_min_messages", "notice"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SHOW client_min_messages",
+                                                    "notice"));
     d_postgres_close(db);
     db = NULL;
 
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_string("host=x port", &db,
+                            d_postgres_connect_string("host=x port",
+                                                      &db,
                                                       &reason),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK( (db == NULL) && (reason != NULL) );
+    D_TESTS_POSTGRES_CHECK( (db == NULL) &&
+                            (reason != NULL) );
     d_db_free(reason);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_string(text, NULL, NULL),
+                            d_postgres_connect_string(text,
+                                                      NULL,
+                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
 
     return;
@@ -2008,7 +2208,8 @@ d_tests_postgres_connect_with
     and with no keywords the arrays may be NULL
 */
 static
-void d_tests_postgres_connect_with(void)
+void
+d_tests_postgres_connect_with(void)
 {
     struct pg_conn* db           = NULL;
     char*           reason       = NULL;
@@ -2019,41 +2220,48 @@ void d_tests_postgres_connect_with(void)
     const char*     name_word[1] = { "dbname" };
     const char*     name_value[1] = { NULL };
 
-    d_tests_postgres_start("postgres_connection", "keywords beside a string");
+    d_tests_postgres_start("postgres_connection",
+                           "keywords beside a string");
 
-    snprintf(port, sizeof(port), "%u", g_options.port);
+    snprintf(port,
+             sizeof(port),
+             "%u",
+             dj_internal_options.port);
     keywords[0]   = "host";
-    values[0]     = g_options.host;
+    values[0]     = dj_internal_options.host;
     keywords[1]   = "port";
     values[1]     = port;
     keywords[2]   = "user";
-    values[2]     = g_options.user;
+    values[2]     = dj_internal_options.user;
     keywords[3]   = "password";
-    values[3]     = g_options.password;
+    values[3]     = dj_internal_options.password;
     keywords[4]   = "dbname";
-    values[4]     = g_options.database;
+    values[4]     = dj_internal_options.database;
     keywords[5]   = "application_name";
     values[5]     = "d_tests_keywords";
     keywords[6]   = "client_encoding";
     values[6]     = "LATIN1";
-    name_value[0] = g_options.database;
+    name_value[0] = dj_internal_options.database;
 
     // keywords alone, the defaults where they name nothing
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_with(NULL,
-                                                    keywords,
-                                                    values,
-                                                    7u,
-                                                    &db,
-                                                    &reason));
-    D_TESTS_POSTGRES_CHECK( (db != NULL) && (reason == NULL) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_with(NULL,
+                                                keywords,
+                                                values,
+                                                7u,
+                                                &db,
+                                                &reason));
+    D_TESTS_POSTGRES_CHECK( (db != NULL) &&
+                            (reason == NULL) );
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW application_name",
                                                     "d_tests_keywords"));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW client_encoding",
                                                     "LATIN1"));
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_text_is(db, "SHOW client_min_messages", "warning"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SHOW client_min_messages",
+                                                    "warning"));
     d_postgres_close(db);
     db = NULL;
 
@@ -2062,12 +2270,13 @@ void d_tests_postgres_connect_with(void)
                               sizeof(text),
                               "application_name=d_tests_string");
     values[1] = "1";
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_with(text,
-                                                    keywords,
-                                                    values,
-                                                    7u,
-                                                    &db,
-                                                    &reason));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_with(text,
+                                                keywords,
+                                                values,
+                                                7u,
+                                                &db,
+                                                &reason));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW application_name",
                                                     "d_tests_string"));
@@ -2082,19 +2291,20 @@ void d_tests_postgres_connect_with(void)
     snprintf(text,
              sizeof(text),
              "postgresql://%s%s%s@%s:%u/%s?application_name=d_tests_uri",
-             g_options.user,
-             (g_options.password) ? ":" : "",
-             (g_options.password) ? g_options.password : "",
-             g_options.host,
-             g_options.port,
-             g_options.database);
+             dj_internal_options.user,
+             (dj_internal_options.password) ? ":" : "",
+             (dj_internal_options.password) ? dj_internal_options.password : "",
+             dj_internal_options.host,
+             dj_internal_options.port,
+             dj_internal_options.database);
     values[1] = "1";
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_with(text,
-                                                    keywords,
-                                                    values,
-                                                    7u,
-                                                    &db,
-                                                    &reason));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_with(text,
+                                                keywords,
+                                                values,
+                                                7u,
+                                                &db,
+                                                &reason));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW application_name",
                                                     "d_tests_uri"));
@@ -2106,38 +2316,40 @@ void d_tests_postgres_connect_with(void)
     snprintf(text,
              sizeof(text),
              "host='%s' port=%u user='%s'%s%s%s",
-             g_options.host,
-             g_options.port,
-             g_options.user,
-             (g_options.password) ? " password='" : "",
-             (g_options.password) ? g_options.password : "",
-             (g_options.password) ? "'" : "");
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_with(text,
-                                                    name_word,
-                                                    name_value,
-                                                    1u,
-                                                    &db,
-                                                    &reason));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db,
-                               "SELECT current_database()",
-                               g_options.database));
+             dj_internal_options.host,
+             dj_internal_options.port,
+             dj_internal_options.user,
+             (dj_internal_options.password) ? " password='" : "",
+             (dj_internal_options.password) ? dj_internal_options.password : "",
+             (dj_internal_options.password) ? "'" : "");
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_with(text,
+                                                name_word,
+                                                name_value,
+                                                1u,
+                                                &db,
+                                                &reason));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SELECT current_database()",
+                                 dj_internal_options.database));
     d_postgres_close(db);
     db = NULL;
 
     // a single word, a database's name; an empty and a NULL value left out
     values[5] = "";
     values[6] = NULL;
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_with(g_options.database,
-                                                    keywords,
-                                                    values,
-                                                    7u,
-                                                    &db,
-                                                    &reason));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db,
-                               "SELECT current_database()",
-                               g_options.database));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_with(dj_internal_options.database,
+                                                keywords,
+                                                values,
+                                                7u,
+                                                &db,
+                                                &reason));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SELECT current_database()",
+                                 dj_internal_options.database));
     D_TESTS_POSTGRES_CHECK( (d_tests_postgres_is_set("PGAPPNAME")) ||
                             (d_tests_postgres_text_is(db,
                                                       "SHOW application_name",
@@ -2154,59 +2366,99 @@ void d_tests_postgres_connect_with(void)
     // keywords libpq does not know, or that are not there
     keywords[6] = "no_such_option";
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_with(NULL, keywords, values,
-                                                    7u, &db, &reason),
+                            d_postgres_connect_with(NULL,
+                                                    keywords,
+                                                    values,
+                                                    7u,
+                                                    &db,
+                                                    &reason),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK( (db == NULL)      &&
                             (reason != NULL)  &&
-                            (strstr(reason, "no_such_option") != NULL) );
+                            (strstr(reason,
+                                    "no_such_option") != NULL) );
     d_db_free(reason);
     reason      = NULL;
     keywords[6] = "Host";
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_with(NULL, keywords, values,
-                                                    7u, &db, &reason),
+                            d_postgres_connect_with(NULL,
+                                                    keywords,
+                                                    values,
+                                                    7u,
+                                                    &db,
+                                                    &reason),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK( (reason != NULL) &&
-                            (strstr(reason, "\"Host\"") != NULL) );
+                            (strstr(reason,
+                                    "\"Host\"") != NULL) );
     d_db_free(reason);
     reason      = NULL;
     keywords[6] = NULL;
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_with(NULL, keywords, values,
-                                                    7u, &db, &reason),
+                            d_postgres_connect_with(NULL,
+                                                    keywords,
+                                                    values,
+                                                    7u,
+                                                    &db,
+                                                    &reason),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK( (db == NULL) && (reason == NULL) );
+    D_TESTS_POSTGRES_CHECK( (db == NULL) &&
+                            (reason == NULL) );
     keywords[6] = "client_encoding";
 
     // arrays missing for a count, and no handle to fill
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_with(NULL, NULL, values, 1u,
-                                                    &db, &reason),
+                            d_postgres_connect_with(NULL,
+                                                    NULL,
+                                                    values,
+                                                    1u,
+                                                    &db,
+                                                    &reason),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_with(NULL, keywords, NULL, 1u,
-                                                    &db, &reason),
+                            d_postgres_connect_with(NULL,
+                                                    keywords,
+                                                    NULL,
+                                                    1u,
+                                                    &db,
+                                                    &reason),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK( (db == NULL) && (reason == NULL) );
+    D_TESTS_POSTGRES_CHECK( (db == NULL) &&
+                            (reason == NULL) );
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_with(NULL, keywords, values,
-                                                    7u, NULL, NULL),
+                            d_postgres_connect_with(NULL,
+                                                    keywords,
+                                                    values,
+                                                    7u,
+                                                    NULL,
+                                                    NULL),
                             D_DB_INVALID_ARGUMENT);
 
     // a string libpq cannot read; and one alone, the arrays NULL
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_connect_with("host=x port", keywords,
-                                                    values, 7u, &db,
+                            d_postgres_connect_with("host=x port",
+                                                    keywords,
+                                                    values,
+                                                    7u,
+                                                    &db,
                                                     &reason),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK( (db == NULL) && (reason != NULL) );
+    D_TESTS_POSTGRES_CHECK( (db == NULL) &&
+                            (reason != NULL) );
     d_db_free(reason);
     reason = NULL;
-    d_tests_postgres_conninfo(text, sizeof(text), "");
-    D_TESTS_POSTGRES_OK(db, d_postgres_connect_with(text, NULL, NULL, 0u,
-                                                    &db, &reason));
-    D_TESTS_POSTGRES_CHECK( (db != NULL) && (reason == NULL) );
+    d_tests_postgres_conninfo(text,
+                              sizeof(text),
+                              "");
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_connect_with(text,
+                                                NULL,
+                                                NULL,
+                                                0u,
+                                                &db,
+                                                &reason));
+    D_TESTS_POSTGRES_CHECK( (db != NULL) &&
+                            (reason == NULL) );
     d_postgres_close(db);
 
     return;
@@ -2221,11 +2473,13 @@ d_tests_postgres_liveness
   - NULL is D_DB_INVALID_ARGUMENT, and process id 0
 */
 static
-void d_tests_postgres_liveness(void)
+void
+d_tests_postgres_liveness(void)
 {
     struct pg_conn* db = d_tests_postgres_connect(NULL);
 
-    d_tests_postgres_start("postgres_connection", "liveness");
+    d_tests_postgres_start("postgres_connection",
+                           "liveness");
 
     // nothing more without a server
     if (!db)
@@ -2235,20 +2489,26 @@ void d_tests_postgres_liveness(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_ping(db));
-    D_TESTS_POSTGRES_CHECK(d_postgres_backend_pid(db) > 0);
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_int(db, "SELECT pg_backend_pid()") ==
-        (int64_t)d_postgres_backend_pid(db));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_begin_transaction(
-                            db,
-                            D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT 1 / 0") != 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_ping(db));
+                        d_postgres_ping(db));
+    D_TESTS_POSTGRES_CHECK(d_postgres_backend_pid(db) > 0);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT pg_backend_pid()") ==
+                           (int64_t)d_postgres_backend_pid(db));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT 1 / 0") != 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_ping(db));
     D_TESTS_POSTGRES_CHECK(d_postgres_in_failed_transaction(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_ping(NULL), D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_ping(NULL),
+                            D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(d_postgres_backend_pid(NULL) == 0);
 
     d_postgres_close(db);
@@ -2262,7 +2522,8 @@ d_tests_postgres_lose
 connection knows it.
 */
 static
-void d_tests_postgres_lose(
+void
+d_tests_postgres_lose(
     struct pg_conn* _db
 )
 {
@@ -2276,9 +2537,13 @@ void d_tests_postgres_lose(
                                              "SELECT pg_terminate_backend(%d)",
                                              d_postgres_backend_pid(_db)));
 
-        for (int i = 0; (i < 100) && (d_postgres_ping(_db) == 0); ++i)
+        for (int i = 0;
+             ( (i < 100) &&
+               (d_postgres_ping(_db) == 0) );
+             ++i)
         {
-            (void)d_postgres_exec(killer, "SELECT pg_sleep(0.02)");
+            (void)d_postgres_exec(killer,
+                                  "SELECT pg_sleep(0.02)");
         }
 
         d_postgres_close(killer);
@@ -2296,11 +2561,13 @@ d_tests_postgres_lost_connections
   - the server's version and the backend's process id read as gone
 */
 static
-void d_tests_postgres_lost_connections(void)
+void
+d_tests_postgres_lost_connections(void)
 {
     struct pg_conn* db = d_tests_postgres_connect(NULL);
 
-    d_tests_postgres_start("postgres_connection", "lost connections");
+    d_tests_postgres_start("postgres_connection",
+                           "lost connections");
 
     // nothing more without a server
     if (!db)
@@ -2315,7 +2582,8 @@ void d_tests_postgres_lost_connections(void)
                             d_postgres_ping(db),
                             D_POSTGRES_SQLSTATE_CONNECTION_FAILURE);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_exec(db, "SELECT 1"),
+                            d_postgres_exec(db,
+                                            "SELECT 1"),
                             D_POSTGRES_SQLSTATE_CONNECTION_FAILURE);
     D_TESTS_POSTGRES_CHECK(strlen(d_postgres_error_message(db)) > 0u);
     D_TESTS_POSTGRES_RESULT(db,
@@ -2349,7 +2617,8 @@ when the deadline passed first. An error or a hang-up on the socket reads as
 ready for whatever was asked, so that the call finds out for itself.
 */
 static
-unsigned d_tests_postgres_wait(
+unsigned
+d_tests_postgres_wait(
     const struct dj_db_pending* _pending
 )
 {
@@ -2360,9 +2629,11 @@ unsigned d_tests_postgres_wait(
                                          ? INT_MAX
                                          : (int)_pending->timeout_ms )
                                  : -1;
-    struct pollfd  fd;
+    struct pollfd  fd;  // filled before it is read
 
-    memset(&fd, 0, sizeof(fd));
+    memset(&fd,
+           0,
+           sizeof(fd));
     fd.fd     = (dj_tests_postgres_socket)_pending->socket;
     fd.events = (short)( ( ((_pending->events & D_DB_WAIT_READ) != 0u)
                                ? POLLIN
@@ -2377,7 +2648,9 @@ unsigned d_tests_postgres_wait(
         return _pending->events & ready;
     }
 
-    const int came = d_tests_postgres_poll(&fd, 1u, timeout);
+    const int came = d_tests_postgres_poll(&fd,
+                                           1u,
+                                           timeout);
 
     // the deadline first
     if (came == 0)
@@ -2402,7 +2675,8 @@ d_tests_postgres_drive_connect
 the answer is the last continuation's.
 */
 static
-int d_tests_postgres_drive_connect(
+int
+d_tests_postgres_drive_connect(
     int                   _started,
     struct pg_conn**      _db,
     struct dj_db_pending* _pending,
@@ -2420,7 +2694,10 @@ int d_tests_postgres_drive_connect(
 
         ++waits;
         d_db_free((_message) ? *_message : NULL);
-        result = d_postgres_connect_continue(_db, came, _pending, _message);
+        result = d_postgres_connect_continue(_db,
+                                             came,
+                                             _pending,
+                                             _message);
     }
 
     if (_waits)
@@ -2436,7 +2713,8 @@ d_tests_postgres_settled
   Whether a pending call was left as a finished one leaves it.
 */
 static
-bool d_tests_postgres_settled(
+bool
+d_tests_postgres_settled(
     const struct dj_db_pending* _pending
 )
 {
@@ -2453,7 +2731,8 @@ d_tests_postgres_digits_from_startup
 server records as the client's - not a session's SET.
 */
 static
-bool d_tests_postgres_digits_from_startup(
+bool
+d_tests_postgres_digits_from_startup(
     struct pg_conn* _db
 )
 {
@@ -2484,33 +2763,39 @@ d_tests_postgres_connect_nonblocking
   - NULL handles, pending calls and keywords are D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_connect_nonblocking(void)
+void
+d_tests_postgres_connect_nonblocking(void)
 {
     struct pg_conn*           db         = NULL;
     char*                     reason     = NULL;
-    struct dj_db_pending       pending;
-    struct dj_postgres_options options    = g_options;
+    struct dj_db_pending       pending;  // filled before it is read
+    struct dj_postgres_options options    = dj_internal_options;
     char                      port[16]   = "";
     char                      text[512]  = "";
     int                       waits      = 0;
     const char*               keywords[] = { "host", "port", "user",
                                              "password", "dbname",
                                              "options" };
-    const char*               values[]   = { g_options.host, port,
-                                             g_options.user,
-                                             g_options.password,
-                                             g_options.database,
+    const char*               values[]   = { dj_internal_options.host, port,
+                                             dj_internal_options.user,
+                                             dj_internal_options.password,
+                                             dj_internal_options.database,
                                              "-c application_name=d_nb" };
 
     d_tests_postgres_start("postgres_connection",
                            "connecting without blocking");
 
-    memset(&pending, 0x5a, sizeof(pending));
-    (void)snprintf(port, sizeof(port), "%u", g_options.port);
+    memset(&pending,
+           0x5a,
+           sizeof(pending));
+    (void)snprintf(port,
+                   sizeof(port),
+                   "%u",
+                   dj_internal_options.port);
 
     // the start: a connection being made, waiting to write, a deadline
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_connect_start(&g_options,
+                            d_postgres_connect_start(&dj_internal_options,
                                                      &db,
                                                      &pending,
                                                      &reason),
@@ -2571,84 +2856,83 @@ void d_tests_postgres_connect_nonblocking(void)
     (void)snprintf(text,
                    sizeof(text),
                    "host=%s port=%u user=%s dbname=%s%s%s",
-                   g_options.host,
-                   g_options.port,
-                   g_options.user,
-                   g_options.database,
-                   (g_options.password) ? " password=" : "",
-                   (g_options.password) ? g_options.password : "");
-    D_TESTS_POSTGRES_OK(NULL,
-                        d_tests_postgres_drive_connect(
-                            d_postgres_connect_string_start(text,
-                                                            &db,
-                                                            &pending,
-                                                            NULL),
-                            &db,
-                            &pending,
-                            NULL,
-                            NULL));
+                   dj_internal_options.host,
+                   dj_internal_options.port,
+                   dj_internal_options.user,
+                   dj_internal_options.database,
+                   (dj_internal_options.password) ? " password=" : "",
+                   (dj_internal_options.password) ? dj_internal_options.password
+                                                  : "");
+    D_TESTS_POSTGRES_OK(
+        NULL,
+        d_tests_postgres_drive_connect(d_postgres_connect_string_start(text,
+                                                                       &db,
+                                                                       &pending,
+                                                                       NULL),
+                                       &db,
+                                       &pending,
+                                       NULL,
+                                       NULL));
     D_TESTS_POSTGRES_CHECK( (db) &&
                             (d_tests_postgres_digits_from_startup(db)) );
     d_postgres_close(db);
     db = NULL;
 
     // the caller's options, the digits ahead of them in the same packet
-    D_TESTS_POSTGRES_OK(NULL,
-                        d_tests_postgres_drive_connect(
-                            d_postgres_connect_with_start(NULL,
-                                                          keywords,
-                                                          values,
-                                                          6u,
-                                                          &db,
-                                                          &pending,
-                                                          NULL),
-                            &db,
-                            &pending,
-                            NULL,
-                            NULL));
+    D_TESTS_POSTGRES_OK(
+        NULL,
+        d_tests_postgres_drive_connect(d_postgres_connect_with_start(NULL,
+                                                                     keywords,
+                                                                     values,
+                                                                     6u,
+                                                                     &db,
+                                                                     &pending,
+                                                                     NULL),
+                                       &db,
+                                       &pending,
+                                       NULL,
+                                       NULL));
     D_TESTS_POSTGRES_CHECK( (db)                                        &&
                             (d_tests_postgres_digits_from_startup(db))  &&
-                            (d_tests_postgres_text_is(
-                                 db,
-                                 "SHOW application_name",
-                                 "d_nb")) );
+                            (d_tests_postgres_text_is(db,
+                                                      "SHOW application_name",
+                                                      "d_nb")) );
     d_postgres_close(db);
     db        = NULL;
     values[5] = "-c extra_float_digits=1";
-    D_TESTS_POSTGRES_OK(NULL,
-                        d_tests_postgres_drive_connect(
-                            d_postgres_connect_with_start(NULL,
-                                                          keywords,
-                                                          values,
-                                                          6u,
-                                                          &db,
-                                                          &pending,
-                                                          NULL),
-                            &db,
-                            &pending,
-                            NULL,
-                            NULL));
+    D_TESTS_POSTGRES_OK(
+        NULL,
+        d_tests_postgres_drive_connect(d_postgres_connect_with_start(NULL,
+                                                                     keywords,
+                                                                     values,
+                                                                     6u,
+                                                                     &db,
+                                                                     &pending,
+                                                                     NULL),
+                                       &db,
+                                       &pending,
+                                       NULL,
+                                       NULL));
     D_TESTS_POSTGRES_CHECK( (db) &&
-                            (d_tests_postgres_text_is(
-                                 db,
-                                 "SHOW extra_float_digits",
-                                 "1")) );
+                            (d_tests_postgres_text_is(db,
+                                                      "SHOW extra_float_digits",
+                                                      "1")) );
     d_postgres_close(db);
     db = NULL;
 
     // a wrong password, found while continuing
     options.password = "certainly not the password";
-    D_TESTS_POSTGRES_RESULT(NULL,
-                            d_tests_postgres_drive_connect(
-                                d_postgres_connect_start(&options,
-                                                         &db,
-                                                         &pending,
-                                                         &reason),
-                                &db,
-                                &pending,
-                                &reason,
-                                NULL),
-                            D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
+    D_TESTS_POSTGRES_RESULT(
+        NULL,
+        d_tests_postgres_drive_connect(d_postgres_connect_start(&options,
+                                                                &db,
+                                                                &pending,
+                                                                &reason),
+                                       &db,
+                                       &pending,
+                                       &reason,
+                                       NULL),
+        D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
     D_TESTS_POSTGRES_CHECK(db == NULL);
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
     D_TESTS_POSTGRES_CHECK( (reason)               &&
@@ -2659,7 +2943,7 @@ void d_tests_postgres_connect_nonblocking(void)
 
     // abandoned while being made
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_connect_start(&g_options,
+                            d_postgres_connect_start(&dj_internal_options,
                                                      &db,
                                                      &pending,
                                                      NULL),
@@ -2669,13 +2953,13 @@ void d_tests_postgres_connect_nonblocking(void)
 
     // arguments
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_connect_start(&g_options,
+                            d_postgres_connect_start(&dj_internal_options,
                                                      NULL,
                                                      &pending,
                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_connect_start(&g_options,
+                            d_postgres_connect_start(&dj_internal_options,
                                                      &db,
                                                      NULL,
                                                      &reason),
@@ -2740,31 +3024,42 @@ libpq sends its startup packet, and nothing comes back.
   - 0 is no deadline: no D_DB_WAIT_TIMEOUT asked for
 */
 static
-void d_tests_postgres_connect_timeouts(void)
+void
+d_tests_postgres_connect_timeouts(void)
 {
-    struct sockaddr_in  address;
+    struct sockaddr_in  address;  // filled before it is read
     socklen_t           length     = (socklen_t)sizeof(address);
     struct pg_conn*     db         = NULL;
     char*               reason     = NULL;
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     char                port[16]   = "";
     const char*         keywords[] = { "host", "port", "connect_timeout",
                                        "sslmode" };
     const char*         values[]   = { "127.0.0.1", port, "2", "disable" };
-    const int           mute       = socket(AF_INET, SOCK_STREAM, 0);
+    const int           mute       = socket(AF_INET,
+                                            SOCK_STREAM,
+                                            0);
 
-    d_tests_postgres_start("postgres_connection", "deadlines without blocking");
+    d_tests_postgres_start("postgres_connection",
+                           "deadlines without blocking");
 
-    memset(&address, 0, sizeof(address));
+    memset(&address,
+           0,
+           sizeof(address));
     address.sin_family      = AF_INET;
     address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     address.sin_port        = 0;
 
     // a socket that listens and never answers
-    if ( (mute < 0)                                             ||
-         (bind(mute, (struct sockaddr*)&address, length) != 0)  ||
-         (listen(mute, 4) != 0)                                 ||
-         (getsockname(mute, (struct sockaddr*)&address, &length) != 0) )
+    if ( (mute < 0)           ||
+         (bind(mute,
+               (struct sockaddr*)&address,
+               length) != 0)  ||
+         (listen(mute,
+                 4) != 0)     ||
+         (getsockname(mute,
+                      (struct sockaddr*)&address,
+                      &length) != 0) )
     {
         D_TESTS_POSTGRES_CHECK(!"a listening socket");
 
@@ -2776,7 +3071,10 @@ void d_tests_postgres_connect_timeouts(void)
         return;
     }
 
-    (void)snprintf(port, sizeof(port), "%u", (unsigned)ntohs(address.sin_port));
+    (void)snprintf(port,
+                   sizeof(port),
+                   "%u",
+                   (unsigned)ntohs(address.sin_port));
 
     const time_t began  = time(NULL);
     const int    result =
@@ -2793,10 +3091,13 @@ void d_tests_postgres_connect_timeouts(void)
                                        NULL);
     const time_t ended  = time(NULL);
 
-    D_TESTS_POSTGRES_RESULT(NULL, result, D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            result,
+                            D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
     D_TESTS_POSTGRES_CHECK(db == NULL);
     D_TESTS_POSTGRES_CHECK( (reason) &&
-                            (strcmp(reason, "timeout expired") == 0) );
+                            (strcmp(reason,
+                                    "timeout expired") == 0) );
     D_TESTS_POSTGRES_CHECK( (ended - began >= 1) &&
                             (ended - began <= 4) );
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
@@ -2816,7 +3117,8 @@ void d_tests_postgres_connect_timeouts(void)
                             D_POSTGRES_SQLSTATE_CANNOT_CONNECT);
     D_TESTS_POSTGRES_CHECK(db == NULL);
     D_TESTS_POSTGRES_CHECK( (reason) &&
-                            (strstr(reason, "connect_timeout") != NULL) );
+                            (strstr(reason,
+                                    "connect_timeout") != NULL) );
     d_db_free(reason);
     reason = NULL;
 
@@ -2846,7 +3148,8 @@ d_tests_postgres_drive_reconnect
   Continues a reset until it is done; the answer is the last continuation's.
 */
 static
-int d_tests_postgres_drive_reconnect(
+int
+d_tests_postgres_drive_reconnect(
     int                   _started,
     struct pg_conn*       _db,
     struct dj_db_pending* _pending
@@ -2855,12 +3158,13 @@ int d_tests_postgres_drive_reconnect(
     int result = _started;
 
     for (int waits = 0;
-         (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
+         ( (result == D_DB_WAIT) &&
+           (waits < D_TESTS_POSTGRES_ROUNDS) );
          ++waits)
     {
         result = d_postgres_reconnect_continue(_db,
-                                           d_tests_postgres_wait(_pending),
-                                           _pending);
+                                               d_tests_postgres_wait(_pending),
+                                               _pending);
     }
 
     return result;
@@ -2878,27 +3182,35 @@ d_tests_postgres_reconnects
   - NULL is D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_reconnects(void)
+void
+d_tests_postgres_reconnects(void)
 {
     struct pg_conn*     db         = NULL;
-    struct dj_db_pending pending;
+    struct dj_db_pending pending;  // filled before it is read
     char                port[16]   = "";
     const char*         keywords[] = { "host", "port", "user", "password",
                                        "dbname", "options" };
-    const char*         values[]   = { g_options.host, port, g_options.user,
-                                       g_options.password,
-                                       g_options.database,
+    const char*         values[]   = { dj_internal_options.host,
+                                       port,
+                                       dj_internal_options.user,
+                                       dj_internal_options.password,
+                                       dj_internal_options.database,
                                        "-c application_name=d_reset" };
 
-    d_tests_postgres_start("postgres_connection", "resets");
+    d_tests_postgres_start("postgres_connection",
+                           "resets");
 
-    (void)snprintf(port, sizeof(port), "%u", g_options.port);
-    D_TESTS_POSTGRES_OK(NULL, d_postgres_connect_with(NULL,
-                                                      keywords,
-                                                      values,
-                                                      6u,
-                                                      &db,
-                                                      NULL));
+    (void)snprintf(port,
+                   sizeof(port),
+                   "%u",
+                   dj_internal_options.port);
+    D_TESTS_POSTGRES_OK(NULL,
+                        d_postgres_connect_with(NULL,
+                                                keywords,
+                                                values,
+                                                6u,
+                                                &db,
+                                                NULL));
 
     // nothing more without a server
     if (!db)
@@ -2908,15 +3220,22 @@ void d_tests_postgres_reconnects(void)
 
     int pid = d_postgres_backend_pid(db);
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "SET work_mem = '7MB'"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TEMP TABLE t (i int)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_reconnect(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "SET work_mem = '7MB'"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TEMP TABLE t (i int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_reconnect(db));
     D_TESTS_POSTGRES_CHECK(d_postgres_backend_pid(db) != pid);
-    D_TESTS_POSTGRES_OK(db, d_postgres_ping(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_ping(db));
     D_TESTS_POSTGRES_CHECK(!d_tests_postgres_text_is(db,
                                                      "SHOW work_mem",
                                                      "7MB"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT * FROM t") != 0);
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT * FROM t") != 0);
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_digits_from_startup(db));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SHOW application_name",
@@ -2924,11 +3243,12 @@ void d_tests_postgres_reconnects(void)
 
     // without blocking
     pid = d_postgres_backend_pid(db);
-    D_TESTS_POSTGRES_OK(db,
-                        d_tests_postgres_drive_reconnect(
-                            d_postgres_reconnect_start(db, &pending),
-                            db,
-                            &pending));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_reconnect(d_postgres_reconnect_start(db,
+                                                                    &pending),
+                                         db,
+                                         &pending));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
     D_TESTS_POSTGRES_CHECK(d_postgres_backend_pid(db) != pid);
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_digits_from_startup(db));
@@ -2938,31 +3258,41 @@ void d_tests_postgres_reconnects(void)
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_ping(db),
                             D_POSTGRES_SQLSTATE_CONNECTION_FAILURE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_reconnect(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_ping(db));
-    d_tests_postgres_lose(db);
     D_TESTS_POSTGRES_OK(db,
-                        d_tests_postgres_drive_reconnect(
-                            d_postgres_reconnect_start(db, &pending),
-                            db,
-                            &pending));
-    D_TESTS_POSTGRES_OK(db, d_postgres_ping(db));
+                        d_postgres_reconnect(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_ping(db));
+    d_tests_postgres_lose(db);
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_reconnect(d_postgres_reconnect_start(db,
+                                                                    &pending),
+                                         db,
+                                         &pending));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_ping(db));
 
     // arguments
     D_TESTS_POSTGRES_RESULT(NULL,
                             d_postgres_reconnect(NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_reconnect_start(NULL, &pending),
+                            d_postgres_reconnect_start(NULL,
+                                                       &pending),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_reconnect_start(db, NULL),
+                            d_postgres_reconnect_start(db,
+                                                       NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_reconnect_continue(NULL, 0u, &pending),
+                            d_postgres_reconnect_continue(NULL,
+                                                          0u,
+                                                          &pending),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_reconnect_continue(db, 0u, NULL),
+                            d_postgres_reconnect_continue(db,
+                                                          0u,
+                                                          NULL),
                             D_DB_INVALID_ARGUMENT);
     d_postgres_close(db);
 
@@ -2975,7 +3305,8 @@ d_tests_postgres_sleeping
 server is running it, so that a cancel request finds it running.
 */
 static
-bool d_tests_postgres_sleeping(
+bool
+d_tests_postgres_sleeping(
     struct pg_conn* _db,
     struct pg_conn* _watcher
 )
@@ -2983,7 +3314,8 @@ bool d_tests_postgres_sleeping(
     char sql[160] = "";
 
     // the statement on its way
-    if (d_postgres_send_query(_db, "SELECT pg_sleep(30)") != 0)
+    if (d_postgres_send_query(_db,
+                              "SELECT pg_sleep(30)") != 0)
     {
         return false;
     }
@@ -2996,12 +3328,14 @@ bool d_tests_postgres_sleeping(
 
     for (int i = 0; i < 250; ++i)
     {
-        if (d_tests_postgres_int(_watcher, sql) == 1)
+        if (d_tests_postgres_int(_watcher,
+                                 sql) == 1)
         {
             return true;
         }
 
-        (void)d_postgres_exec(_watcher, "SELECT pg_sleep(0.02)");
+        (void)d_postgres_exec(_watcher,
+                              "SELECT pg_sleep(0.02)");
     }
 
     return false;
@@ -3013,19 +3347,25 @@ d_tests_postgres_canceled
 the connection ready again.
 */
 static
-void d_tests_postgres_canceled(
+void
+d_tests_postgres_canceled(
     struct pg_conn* _db
 )
 {
-    struct dj_db_rows rows;
+    struct dj_db_rows rows;  // filled before it is read
 
     D_TESTS_POSTGRES_RESULT(_db,
-                            d_postgres_next_result(_db, &rows, NULL),
+                            d_postgres_next_result(_db,
+                                                   &rows,
+                                                   NULL),
                             D_POSTGRES_SQLSTATE_QUERY_CANCELED);
     D_TESTS_POSTGRES_RESULT(_db,
-                            d_postgres_next_result(_db, &rows, NULL),
+                            d_postgres_next_result(_db,
+                                                   &rows,
+                                                   NULL),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(_db, "SELECT 7") == 7);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(_db,
+                                                "SELECT 7") == 7);
 
     return;
 }
@@ -3045,15 +3385,17 @@ d_tests_postgres_cancels
   - a lost connection is 08006; NULL arguments are D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_cancels(void)
+void
+d_tests_postgres_cancels(void)
 {
     struct pg_conn*        db      = d_tests_postgres_connect(NULL);
     struct pg_conn*        watcher = d_tests_postgres_connect(NULL);
     struct pg_cancel_conn* cancel  = NULL;
     char*                  reason  = NULL;
-    struct dj_db_pending    pending;
+    struct dj_db_pending    pending;  // filled before it is read
 
-    d_tests_postgres_start("postgres_connection", "cancelling");
+    d_tests_postgres_start("postgres_connection",
+                           "cancelling");
 
     // nothing more without a server
     if ( (!db) ||
@@ -3067,22 +3409,29 @@ void d_tests_postgres_cancels(void)
         return;
     }
 
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_sleeping(db, watcher));
-    D_TESTS_POSTGRES_OK(db, d_postgres_cancel(db, &reason));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_sleeping(db,
+                                                     watcher));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_cancel(db,
+                                          &reason));
     D_TESTS_POSTGRES_CHECK(reason == NULL);
     d_tests_postgres_canceled(db);
-    D_TESTS_POSTGRES_OK(db, d_postgres_cancel(db, NULL));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 8") == 8);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_cancel(db,
+                                          NULL));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 8") == 8);
 
     // without blocking: libpq 17's
     if (d_postgres_client_supports(D_POSTGRES_CLIENT_ASYNC_CANCEL))
     {
         int result = D_DB_WAIT;
 
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "without blocking, libpq 17's");
 
-        D_TESTS_POSTGRES_CHECK(d_tests_postgres_sleeping(db, watcher));
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_sleeping(db,
+                                                         watcher));
         D_TESTS_POSTGRES_RESULT(db,
                                 result = d_postgres_cancel_start(db,
                                                                  &cancel,
@@ -3093,17 +3442,18 @@ void d_tests_postgres_cancels(void)
                                 (pending.socket != D_DB_SOCKET_NONE) );
 
         for (int waits = 0;
-             (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
+             ( (result == D_DB_WAIT) &&
+               (waits < D_TESTS_POSTGRES_ROUNDS) );
              ++waits)
         {
             result = d_postgres_cancel_continue(&cancel,
-                                                d_tests_postgres_wait(
-                                                    &pending),
+                                                d_tests_postgres_wait(&pending),
                                                 &pending,
                                                 &reason);
         }
 
-        D_TESTS_POSTGRES_OK(db, result);
+        D_TESTS_POSTGRES_OK(db,
+                            result);
         D_TESTS_POSTGRES_CHECK( (cancel == NULL)  &&
                                 (reason == NULL)  &&
                                 (d_tests_postgres_settled(&pending)) );
@@ -3136,7 +3486,8 @@ void d_tests_postgres_cancels(void)
 
     // arguments, and a lost connection
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_cancel(NULL, NULL),
+                            d_postgres_cancel(NULL,
+                                              NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
                             d_postgres_cancel_start(NULL,
@@ -3145,7 +3496,10 @@ void d_tests_postgres_cancels(void)
                                                     NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_cancel_start(db, NULL, &pending, NULL),
+                            d_postgres_cancel_start(db,
+                                                    NULL,
+                                                    &pending,
+                                                    NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
                             d_postgres_cancel_continue(NULL,
@@ -3161,7 +3515,8 @@ void d_tests_postgres_cancels(void)
                             D_DB_INVALID_ARGUMENT);
     d_tests_postgres_lose(db);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_cancel(db, NULL),
+                            d_postgres_cancel(db,
+                                              NULL),
                             D_POSTGRES_SQLSTATE_CONNECTION_FAILURE);
     d_postgres_close(db);
     d_postgres_close(watcher);
@@ -3185,7 +3540,8 @@ d_tests_postgres_statements
   - a format the layer cannot read, and a NaN, are D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_statements(void)
+void
+d_tests_postgres_statements(void)
 {
     char                  schema[96] = "";
     struct pg_conn*       db         = d_tests_postgres_begin("statements",
@@ -3193,7 +3549,8 @@ void d_tests_postgres_statements(void)
                                                               sizeof(schema));
     volatile const double zero       = 0.0;
 
-    d_tests_postgres_start("postgres_query", "statements");
+    d_tests_postgres_start("postgres_query",
+                           "statements");
 
     // nothing more without a server
     if (!db)
@@ -3206,35 +3563,50 @@ void d_tests_postgres_statements(void)
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_exec(db,
                                         "CREATE TABLE s (a integer, b text)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execf(db,
-                                             "INSERT INTO %I VALUES (%d, %Q)",
-                                             "s",
-                                             1,
-                                             "it's"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execf(db,
+                                         "INSERT INTO %I VALUES (%d, %Q)",
+                                         "s",
+                                         1,
+                                         "it's"));
     D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_text_is(db, "SELECT b FROM s WHERE a = 1", "it's"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execf(db,
-                                             "INSERT INTO %T VALUES (%u, %Q)",
-                                             schema,
-                                             "s",
-                                             2u,
-                                             (const char*)NULL));
+        d_tests_postgres_text_is(db,
+                                 "SELECT b FROM s WHERE a = 1",
+                                 "it's"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execf(db,
+                                         "INSERT INTO %T VALUES (%u, %Q)",
+                                         schema,
+                                         "s",
+                                         2u,
+                                         (const char*)NULL));
     D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_int(db, "SELECT count(*) FROM s WHERE b IS NULL") ==
+        d_tests_postgres_int(db,
+                             "SELECT count(*) FROM s WHERE b IS NULL") ==
         1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "SELECT '100%'"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, ""));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "SELECT '100%'"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        ""));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_exec(db, "SELEC 1"),
+                            d_postgres_exec(db,
+                                            "SELEC 1"),
                             D_POSTGRES_SQLSTATE_SYNTAX_ERROR);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_execf(db, "SELECT %y", 1),
+                            d_postgres_execf(db,
+                                             "SELECT %y",
+                                             1),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_execf(db, "SELECT %g", zero / zero),
+                            d_postgres_execf(db,
+                                             "SELECT %g",
+                                             zero / zero),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -3249,14 +3621,16 @@ d_tests_postgres_scripts
   - a script's own COMMIT keeps what it committed, whatever follows
 */
 static
-void d_tests_postgres_scripts(void)
+void
+d_tests_postgres_scripts(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("scripts",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_query", "scripts");
+    d_tests_postgres_start("postgres_query",
+                           "scripts");
 
     // nothing more without a server
     if (!db)
@@ -3266,11 +3640,16 @@ void d_tests_postgres_scripts(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE a1 (x integer); "
-                                            "CREATE TABLE a2 (x integer)"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "a1"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "a2"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE a1 (x integer); "
+                                        "CREATE TABLE a2 (x integer)"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "a1"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "a2"));
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_exec(db,
                                             "INSERT INTO a1 VALUES (1); "
@@ -3288,7 +3667,8 @@ void d_tests_postgres_scripts(void)
                                                 "SELECT count(*) FROM a1") ==
                            1);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -3302,14 +3682,16 @@ d_tests_postgres_copies
     outside any transaction
 */
 static
-void d_tests_postgres_copies(void)
+void
+d_tests_postgres_copies(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("copies",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_query", "COPY");
+    d_tests_postgres_start("postgres_query",
+                           "COPY");
 
     // nothing more without a server
     if (!db)
@@ -3319,29 +3701,38 @@ void d_tests_postgres_copies(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE c (a integer); "
-                                            "INSERT INTO c VALUES (1), (2)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE c (a integer); "
+                                        "INSERT INTO c VALUES (1), (2)"));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_exec(db, "COPY c FROM STDIN"),
+                            d_postgres_exec(db,
+                                            "COPY c FROM STDIN"),
                             D_DB_UNSUPPORTED);
-    D_TESTS_POSTGRES_OK(db, d_postgres_ping(db));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM c") ==
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_ping(db));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM c") ==
                            2);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_exec(db, "COPY c TO STDOUT"),
+                            d_postgres_exec(db,
+                                            "COPY c TO STDOUT"),
                             D_DB_UNSUPPORTED);
-    D_TESTS_POSTGRES_OK(db, d_postgres_ping(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_ping(db));
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_exec(db,
                                             "SELECT 1; COPY c TO STDOUT; "
                                             "COPY c FROM STDIN; SELECT 2"),
                             D_DB_UNSUPPORTED);
-    D_TESTS_POSTGRES_OK(db, d_postgres_ping(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_ping(db));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_transaction(db));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 7") == 7);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 7") == 7);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -3352,7 +3743,8 @@ d_tests_postgres_changes_refused
 D_DB_INVALID_ARGUMENT.
 */
 static
-void d_tests_postgres_changes_refused(
+void
+d_tests_postgres_changes_refused(
     struct pg_conn* _db
 )
 {
@@ -3365,13 +3757,19 @@ void d_tests_postgres_changes_refused(
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
     D_TESTS_POSTGRES_CHECK(n == 99);
     D_TESTS_POSTGRES_RESULT(_db,
-                            d_postgres_exec_changes(NULL, &n, "SELECT 1"),
+                            d_postgres_exec_changes(NULL,
+                                                    &n,
+                                                    "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(_db,
-                            d_postgres_exec_changes(_db, NULL, "SELECT 1"),
+                            d_postgres_exec_changes(_db,
+                                                    NULL,
+                                                    "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(_db,
-                            d_postgres_execf_changes(_db, &n, NULL),
+                            d_postgres_execf_changes(_db,
+                                                     &n,
+                                                     NULL),
                             D_DB_INVALID_ARGUMENT);
 
     return;
@@ -3386,7 +3784,8 @@ d_tests_postgres_changes
   - a NULL connection, count or SQL is D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_changes(void)
+void
+d_tests_postgres_changes(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("changes",
@@ -3394,7 +3793,8 @@ void d_tests_postgres_changes(void)
                                                         sizeof(schema));
     int64_t         n          = -1;
 
-    d_tests_postgres_start("postgres_query", "rows changed");
+    d_tests_postgres_start("postgres_query",
+                           "rows changed");
 
     // nothing more without a server
     if (!db)
@@ -3404,32 +3804,42 @@ void d_tests_postgres_changes(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE g (a integer)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec_changes(
-                                db,
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE g (a integer)"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_exec_changes(db,
                                 &n,
                                 "INSERT INTO g VALUES (1), (2), (3)"));
     D_TESTS_POSTGRES_CHECK(n == 3);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec_changes(
-                                db,
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_exec_changes(db,
                                 &n,
                                 "UPDATE g SET a = a + 1 WHERE a > 1"));
     D_TESTS_POSTGRES_CHECK(n == 2);
-    D_TESTS_POSTGRES_OK(db, d_postgres_execf_changes(db,
-                                                     &n,
-                                                     "DELETE FROM g "
-                                                     "WHERE a = %d",
-                                                     4));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execf_changes(db,
+                                                 &n,
+                                                 "DELETE FROM g "
+                                                 "WHERE a = %d",
+                                                 4));
     D_TESTS_POSTGRES_CHECK(n == 1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec_changes(db, &n, "SELECT * FROM g"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec_changes(db,
+                                                &n,
+                                                "SELECT * FROM g"));
     D_TESTS_POSTGRES_CHECK(n == 2);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec_changes(db,
-                                                    &n,
-                                                    "CREATE TABLE g2 (a int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec_changes(db,
+                                                &n,
+                                                "CREATE TABLE g2 (a int)"));
     D_TESTS_POSTGRES_CHECK(n == 0);
     d_tests_postgres_changes_refused(db);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -3444,12 +3854,14 @@ d_tests_postgres_integers
     D_DB_INVALID_ARGUMENT, each writing nothing
 */
 static
-void d_tests_postgres_integers(void)
+void
+d_tests_postgres_integers(void)
 {
     struct pg_conn* db = d_tests_postgres_connect(NULL);
     int64_t         v  = 0;
 
-    d_tests_postgres_start("postgres_query", "integers");
+    d_tests_postgres_start("postgres_query",
+                           "integers");
 
     // nothing more without a server
     if (!db)
@@ -3459,37 +3871,52 @@ void d_tests_postgres_integers(void)
         return;
     }
 
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 42") == 42);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 42") == 42);
     D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_int(db, "SELECT 9223372036854775807") == INT64_MAX);
+        d_tests_postgres_int(db,
+                             "SELECT 9223372036854775807") == INT64_MAX);
     D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_int(db, "SELECT (-9223372036854775807 - 1)::bigint")
+        d_tests_postgres_int(db,
+                             "SELECT (-9223372036854775807 - 1)::bigint")
         == INT64_MIN);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 1.9") == 1);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT -1.9") == -1);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 1e3::float8") ==
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 1.9") == 1);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT -1.9") == -1);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 1e3::float8") ==
                            1000);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT NULL") == 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_query_int64f(db,
-                                                    &v,
-                                                    "SELECT %d + %lld",
-                                                    2,
-                                                    40ll));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT NULL") == 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_int64f(db,
+                                                &v,
+                                                "SELECT %d + %lld",
+                                                2,
+                                                40ll));
     D_TESTS_POSTGRES_CHECK(v == 42);
     v = 5;
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_int64(db, &v,
+                            d_postgres_query_int64(db,
+                                                   &v,
                                                    "SELECT 1 WHERE false"),
                             D_DB_NOT_FOUND);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_int64(db, &v, "SELECT 'abc'"),
+                            d_postgres_query_int64(db,
+                                                   &v,
+                                                   "SELECT 'abc'"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_int64(db, &v, "SELECT 1e19"),
+                            d_postgres_query_int64(db,
+                                                   &v,
+                                                   "SELECT 1e19"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(v == 5);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_int64(db, &v, "SELECT nope"),
+                            d_postgres_query_int64(db,
+                                                   &v,
+                                                   "SELECT nope"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_COLUMN);
 
     d_postgres_close(db);
@@ -3507,13 +3934,15 @@ d_tests_postgres_doubles
   - both directions keep `.` for the point under a decimal-comma locale
 */
 static
-void d_tests_postgres_doubles(void)
+void
+d_tests_postgres_doubles(void)
 {
     struct pg_conn*   db       = d_tests_postgres_connect(NULL);
     double            v        = 0.0;
     const char* const locales[] = { "C", "de_DE.UTF-8", "ps_AF.UTF-8" };
 
-    d_tests_postgres_start("postgres_query", "doubles");
+    d_tests_postgres_start("postgres_query",
+                           "doubles");
 
     // nothing more without a server
     if (!db)
@@ -3526,33 +3955,46 @@ void d_tests_postgres_doubles(void)
     for (size_t i = 0u; i < sizeof(locales) / sizeof(locales[0]); ++i)
     {
         // a locale this machine lacks is passed over
-        if (!setlocale(LC_NUMERIC, locales[i]))
+        if (!setlocale(LC_NUMERIC,
+                       locales[i]))
         {
             continue;
         }
 
-        D_TESTS_POSTGRES_OK(db, d_postgres_query_double(db, &v,
-                                                        "SELECT -2.25"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_query_double(db,
+                                                    &v,
+                                                    "SELECT -2.25"));
         D_TESTS_POSTGRES_CHECK(v == -2.25);
-        D_TESTS_POSTGRES_OK(db, d_postgres_query_doublef(db,
-                                                         &v,
-                                                         "SELECT %g::float8",
-                                                         0.1));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_query_doublef(db,
+                                                     &v,
+                                                     "SELECT %g::float8",
+                                                     0.1));
         D_TESTS_POSTGRES_CHECK(v == 0.1);
-        D_TESTS_POSTGRES_OK(db, d_postgres_query_doublef(db,
-                                                         &v,
-                                                         "SELECT %f + 0.5",
-                                                         1.0));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_query_doublef(db,
+                                                     &v,
+                                                     "SELECT %f + 0.5",
+                                                     1.0));
         D_TESTS_POSTGRES_CHECK(v == 1.5);
     }
 
-    (void)setlocale(LC_NUMERIC, "C");
-    D_TESTS_POSTGRES_OK(db, d_postgres_query_double(db, &v, "SELECT NULL"));
+    (void)setlocale(LC_NUMERIC,
+                    "C");
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_double(db,
+                                                &v,
+                                                "SELECT NULL"));
     D_TESTS_POSTGRES_CHECK(v == 0.0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_query_double(db, &v, "SELECT 1e300"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_double(db,
+                                                &v,
+                                                "SELECT 1e300"));
     D_TESTS_POSTGRES_CHECK(v == 1e300);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_double(db, &v,
+                            d_postgres_query_double(db,
+                                                    &v,
                                                     "SELECT 'NaN'::float8"),
                             D_DB_INVALID_ARGUMENT);
 
@@ -3571,7 +4013,8 @@ d_tests_postgres_text
   - no row is D_DB_NOT_FOUND, writing nothing
 */
 static
-void d_tests_postgres_text(void)
+void
+d_tests_postgres_text(void)
 {
     struct pg_conn*   db           = d_tests_postgres_connect(NULL);
     char*             text         = NULL;
@@ -3579,7 +4022,8 @@ void d_tests_postgres_text(void)
     const char* const weird        =
         "it's a \\ \"test\" \xc3\xa9\xe2\x82\xac";
 
-    d_tests_postgres_start("postgres_query", "text");
+    d_tests_postgres_start("postgres_query",
+                           "text");
 
     // nothing more without a server
     if (!db)
@@ -3589,22 +4033,32 @@ void d_tests_postgres_text(void)
         return;
     }
 
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db, "SELECT 'abc'",
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SELECT 'abc'",
                                                     "abc"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db, "SELECT ''", ""));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db, "SELECT NULL", NULL));
-    D_TESTS_POSTGRES_OK(db, d_postgres_query_textf(db,
-                                                   &text,
-                                                   "SELECT %Q::text",
-                                                   weird));
-    D_TESTS_POSTGRES_CHECK( (text) && (strcmp(text, weird) == 0) );
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SELECT ''",
+                                                    ""));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SELECT NULL",
+                                                    NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_textf(db,
+                                               &text,
+                                               "SELECT %Q::text",
+                                               weird));
+    D_TESTS_POSTGRES_CHECK( (text) &&
+                            (strcmp(text,
+                                    weird) == 0) );
     d_db_free(text);
     text = untouched;
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_text(db, &text,
+                            d_postgres_query_text(db,
+                                                  &text,
                                                   "SELECT 'x' WHERE false"),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_CHECK(strcmp(text, "untouched") == 0);
+    D_TESTS_POSTGRES_CHECK(strcmp(text,
+                                  "untouched") == 0);
 
     d_postgres_close(db);
 
@@ -3619,12 +4073,14 @@ d_tests_postgres_bools
   - a value that is not a boolean is D_DB_INVALID_ARGUMENT, writing nothing
 */
 static
-void d_tests_postgres_bools(void)
+void
+d_tests_postgres_bools(void)
 {
     struct pg_conn* db = d_tests_postgres_connect(NULL);
     bool            b  = false;
 
-    d_tests_postgres_start("postgres_query", "booleans");
+    d_tests_postgres_start("postgres_query",
+                           "booleans");
 
     // nothing more without a server
     if (!db)
@@ -3634,20 +4090,28 @@ void d_tests_postgres_bools(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_query_bool(db, &b, "SELECT true"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_bool(db,
+                                              &b,
+                                              "SELECT true"));
     D_TESTS_POSTGRES_CHECK(b);
-    D_TESTS_POSTGRES_OK(db, d_postgres_query_boolf(db,
-                                                   &b,
-                                                   "SELECT %Q = 'y'",
-                                                   "n"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_boolf(db,
+                                               &b,
+                                               "SELECT %Q = 'y'",
+                                               "n"));
     D_TESTS_POSTGRES_CHECK(!b);
     b = true;
-    D_TESTS_POSTGRES_OK(db, d_postgres_query_bool(db, &b,
-                                                  "SELECT NULL::boolean"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_bool(db,
+                                              &b,
+                                              "SELECT NULL::boolean"));
     D_TESTS_POSTGRES_CHECK(!b);
     b = true;
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_bool(db, &b, "SELECT 1"),
+                            d_postgres_query_bool(db,
+                                                  &b,
+                                                  "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(b);
 
@@ -3673,7 +4137,8 @@ d_tests_postgres_rows_values
   - values read the same under a locale whose point is a comma
 */
 static
-void d_tests_postgres_rows_values(void)
+void
+d_tests_postgres_rows_values(void)
 {
     char             schema[96] = "";
     struct pg_conn*  db         = d_tests_postgres_begin("rows",
@@ -3682,7 +4147,8 @@ void d_tests_postgres_rows_values(void)
     struct dj_db_rows rows       = { 0u, 0u, NULL, NULL };
     struct dj_db_rows marker     = { 7u, 7u, NULL, NULL };
 
-    d_tests_postgres_start("postgres_query", "rows");
+    d_tests_postgres_start("postgres_query",
+                           "rows");
 
     // nothing more without a server
     if (!db)
@@ -3734,13 +4200,16 @@ void d_tests_postgres_rows_values(void)
         D_TESTS_POSTGRES_CHECK( (one[4].type == D_DB_VALUE_REAL) &&
                                 (one[4].as.real == 0.25) );
         D_TESTS_POSTGRES_CHECK( (one[5].type == D_DB_VALUE_TEXT) &&
-                                (strcmp(one[5].as.text, "12.34") == 0) );
+                                (strcmp(one[5].as.text,
+                                        "12.34") == 0) );
         D_TESTS_POSTGRES_CHECK( (one[6].type == D_DB_VALUE_TEXT) &&
-                                (strcmp(one[6].as.text, "it's") == 0) );
-        D_TESTS_POSTGRES_CHECK(
-            (one[7].type == D_DB_VALUE_BLOB)  &&
-            (one[7].size == 3u)               &&
-            (memcmp(one[7].as.blob, "\0\xff\0", 3u) == 0));
+                                (strcmp(one[6].as.text,
+                                        "it's") == 0) );
+        D_TESTS_POSTGRES_CHECK( (one[7].type == D_DB_VALUE_BLOB)  &&
+                                (one[7].size == 3u)               &&
+                                (memcmp(one[7].as.blob,
+                                        "\0\xff\0",
+                                        3u) == 0) );
         D_TESTS_POSTGRES_CHECK( (two[4].type == D_DB_VALUE_NULL) &&
                                 (two[5].type == D_DB_VALUE_NULL) );
         D_TESTS_POSTGRES_CHECK( (two[6].type == D_DB_VALUE_TEXT)  &&
@@ -3765,19 +4234,26 @@ void d_tests_postgres_rows_values(void)
                             (isnan(rows.values[0].as.real))           &&
                             (isinf(rows.values[1].as.real))           &&
                             (rows.values[2].type == D_DB_VALUE_TEXT)  &&
-                            (strcmp(rows.values[2].as.text, "NaN") == 0) );
+                            (strcmp(rows.values[2].as.text,
+                                    "NaN") == 0) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "SET bytea_output = escape"));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_query_rows(db, &rows,
+                        d_postgres_exec(db,
+                                        "SET bytea_output = escape"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_rows(db,
+                                              &rows,
                                               "SELECT b FROM v WHERE id = 1"));
-    D_TESTS_POSTGRES_CHECK(
-        (rows.row_count == 1u)                    &&
-        (rows.values[0].type == D_DB_VALUE_BLOB)  &&
-        (rows.values[0].size == 3u)               &&
-        (memcmp(rows.values[0].as.blob, "\0\xff\0", 3u) == 0));
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                    &&
+                            (rows.values[0].type == D_DB_VALUE_BLOB)  &&
+                            (rows.values[0].size == 3u)               &&
+                            (memcmp(rows.values[0].as.blob,
+                                    "\0\xff\0",
+                                    3u) == 0) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "RESET bytea_output"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "RESET bytea_output"));
 
     // names
     D_TESTS_POSTGRES_OK(db,
@@ -3785,12 +4261,14 @@ void d_tests_postgres_rows_values(void)
                                               &rows,
                                               "SELECT id AS ident, t, 1 + 1 "
                                               "FROM v WHERE id = 1"));
-    D_TESTS_POSTGRES_CHECK(
-        (rows.column_count == 3u)                        &&
-        (strcmp(rows.columns[0].name, "ident") == 0)     &&
-        (strcmp(rows.columns[1].name, "t") == 0)         &&
-        (strcmp(rows.columns[2].name, "?column?") == 0)  &&
-        (rows.values[2].as.integer == 2));
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 3u)  &&
+                            (strcmp(rows.columns[0].name,
+                                    "ident") == 0)     &&
+                            (strcmp(rows.columns[1].name,
+                                    "t") == 0)         &&
+                            (strcmp(rows.columns[2].name,
+                                    "?column?") == 0)  &&
+                            (rows.values[2].as.integer == 2) );
     d_db_rows_free(&rows);
 
     // no rows, no columns, and RETURNING
@@ -3812,7 +4290,9 @@ void d_tests_postgres_rows_values(void)
                             (rows.row_count == 0u)     &&
                             (rows.columns == NULL) );
     D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_text_is(db, "SELECT t FROM v WHERE id = 2", "x"));
+        d_tests_postgres_text_is(db,
+                                 "SELECT t FROM v WHERE id = 2",
+                                 "x"));
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_query_rows(db,
@@ -3831,15 +4311,20 @@ void d_tests_postgres_rows_values(void)
                                                   "INSERT INTO v (id) "
                                                   "VALUES (9); SELECT 1"),
                             D_POSTGRES_SQLSTATE_SYNTAX_ERROR);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM v")
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM v")
                            == 2);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows(db, &rows,
+                            d_postgres_query_rows(db,
+                                                  &rows,
                                                   "SELECT nope FROM v"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_COLUMN);
-    D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db), "nope"));
+    D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
+                                  "nope"));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rowsf(db, &rows, "SELECT %I",
+                            d_postgres_query_rowsf(db,
+                                                   &rows,
+                                                   "SELECT %I",
                                                    (const char*)NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK( (rows.column_count == 7u) &&
@@ -3857,21 +4342,26 @@ void d_tests_postgres_rows_values(void)
     D_TESTS_POSTGRES_CHECK(rows.row_count == 1u);
     d_db_rows_free(&rows);
 
-    if ( (setlocale(LC_NUMERIC, "de_DE.UTF-8")) ||
-         (setlocale(LC_NUMERIC, "ps_AF.UTF-8")) )
+    if ( (setlocale(LC_NUMERIC,
+                    "de_DE.UTF-8")) ||
+         (setlocale(LC_NUMERIC,
+                    "ps_AF.UTF-8")) )
     {
         D_TESTS_POSTGRES_OK(db,
-                            d_postgres_query_rows(db, &rows,
+                            d_postgres_query_rows(db,
+                                                  &rows,
                                                   "SELECT r, -2.5::float8 "
                                                   "FROM v WHERE id = 1"));
         D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)            &&
                                 (rows.values[0].as.real == 0.25)  &&
                                 (rows.values[1].as.real == -2.5) );
         d_db_rows_free(&rows);
-        (void)setlocale(LC_NUMERIC, "C");
+        (void)setlocale(LC_NUMERIC,
+                        "C");
     }
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -3885,7 +4375,8 @@ d_tests_postgres_rows_types
   - a type it does not tabulate is NONE, named ""; void is named
 */
 static
-void d_tests_postgres_rows_types(void)
+void
+d_tests_postgres_rows_types(void)
 {
     static const struct
     {
@@ -3934,7 +4425,8 @@ void d_tests_postgres_rows_types(void)
     struct pg_conn*  db    = d_tests_postgres_connect(NULL);
     struct dj_db_rows rows  = { 0u, 0u, NULL, NULL };
 
-    d_tests_postgres_start("postgres_query", "column types");
+    d_tests_postgres_start("postgres_query",
+                           "column types");
 
     // nothing more without a server
     if (!db)
@@ -3962,7 +4454,7 @@ void d_tests_postgres_rows_types(void)
         // say which type was misread, beyond the line
         if (!typed)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "%s read as %s (%s)",
                                     expected[i].declared,
                                     (rows.column_count == 1u)
@@ -3979,12 +4471,14 @@ void d_tests_postgres_rows_types(void)
 
     // void: a function that returns nothing returns ""
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_query_rows(db, &rows,
+                        d_postgres_query_rows(db,
+                                              &rows,
                                               "SELECT pg_sleep(0)"));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                            &&
-                            (rows.columns[0].type == D_DB_TYPE_NONE)          &&
-                            (strcmp(rows.columns[0].type_name, "void") == 0)  &&
-                            (rows.values[0].type == D_DB_VALUE_TEXT)          &&
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                    &&
+                            (rows.columns[0].type == D_DB_TYPE_NONE)  &&
+                            (strcmp(rows.columns[0].type_name,
+                                    "void") == 0)                     &&
+                            (rows.values[0].type == D_DB_VALUE_TEXT)  &&
                             (rows.values[0].size == 0u) );
     d_db_rows_free(&rows);
 
@@ -4006,7 +4500,8 @@ d_tests_postgres_rows_params
     D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_rows_params(void)
+void
+d_tests_postgres_rows_params(void)
 {
     struct pg_conn*    db       = d_tests_postgres_connect(NULL);
     struct dj_db_rows   rows     = { 0u, 0u, NULL, NULL };
@@ -4016,9 +4511,12 @@ void d_tests_postgres_rows_params(void)
     int64_t            number   = 0;
     bool               flag     = false;
 
-    d_tests_postgres_start("postgres_query", "rows with parameters");
+    d_tests_postgres_start("postgres_query",
+                           "rows with parameters");
 
-    memset(&rows, 0, sizeof(rows));
+    memset(&rows,
+           0,
+           sizeof(rows));
 
     // nothing more without a server
     if (!db)
@@ -4028,78 +4526,123 @@ void d_tests_postgres_rows_params(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db,
-                        d_postgres_query_rows_params(
-                            db,
-                            &rows,
-                            "SELECT $1::int + 1 AS n, $2::text AS t, "
-                            "$3::text IS NULL AS z, $4::bytea AS b",
-                            values,
-                            4u));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_query_rows_params(db,
+                                     &rows,
+                                     "SELECT $1::int + 1 AS n, $2::text AS t, "
+                                     "$3::text IS NULL AS z, $4::bytea AS b",
+                                     values,
+                                     4u));
     D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u) &&
                             (rows.column_count == 4u) );
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0) &&
-        (number == 42));
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_rows_value(&rows, 0u, 1u)) &&
-        (strcmp(d_db_rows_value(&rows, 0u, 1u)->as.text,
-                "it's; DROP TABLE x") == 0));
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_value_bool(d_db_rows_value(&rows, 0u, 2u), &flag) == 0) &&
-        (flag));
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_rows_value(&rows, 0u, 3u))                           &&
-        (d_db_rows_value(&rows, 0u, 3u)->type == D_DB_VALUE_BLOB)  &&
-        (d_db_rows_value(&rows, 0u, 3u)->size == 2u)               &&
-        (memcmp(d_db_rows_value(&rows, 0u, 3u)->as.blob, "\x01\x02", 2u) ==
-         0));
+    D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                              0u,
+                                                              0u),
+                                              &number) == 0) &&
+                            (number == 42) );
+    D_TESTS_POSTGRES_CHECK( (d_db_rows_value(&rows,
+                                             0u,
+                                             1u)) &&
+                            (strcmp(d_db_rows_value(&rows,
+                                                    0u,
+                                                    1u)->as.text,
+                                    "it's; DROP TABLE x") == 0) );
+    D_TESTS_POSTGRES_CHECK( (d_db_value_bool(d_db_rows_value(&rows,
+                                                             0u,
+                                                             2u),
+                                             &flag) == 0) &&
+                            (flag) );
+    D_TESTS_POSTGRES_CHECK( (d_db_rows_value(&rows,
+                                             0u,
+                                             3u))                           &&
+                            (d_db_rows_value(&rows,
+                                             0u,
+                                             3u)->type == D_DB_VALUE_BLOB)  &&
+                            (d_db_rows_value(&rows,
+                                             0u,
+                                             3u)->size == 2u)               &&
+                            (memcmp(d_db_rows_value(&rows,
+                                                    0u,
+                                                    3u)->as.blob,
+                                    "\x01\x02",
+                                    2u) ==
+                             0) );
     d_db_rows_free(&rows);
 
     // no values
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_query_rows_params(db, &rows, "SELECT 7",
-                                                     NULL, 0u));
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0) &&
-        (number == 7));
+                        d_postgres_query_rows_params(db,
+                                                     &rows,
+                                                     "SELECT 7",
+                                                     NULL,
+                                                     0u));
+    D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                              0u,
+                                                              0u),
+                                              &number) == 0) &&
+                            (number == 7) );
     d_db_rows_free(&rows);
 
     // what the server refuses
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_query_rows_params(db,
+                                     &rows,
+                                     "SELECT $1::int + $2::int",
+                                     word,
+                                     1u),
+        D_POSTGRES_SQLSTATE_PROTOCOL_VIOLATION);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows_params(
-                                db, &rows, "SELECT $1::int + $2::int",
-                                word, 1u),
-                            D_POSTGRES_SQLSTATE_PROTOCOL_VIOLATION);
-    D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows_params(
-                                db, &rows, "SELECT $1::int", word, 1u),
+                            d_postgres_query_rows_params(db,
+                                                         &rows,
+                                                         "SELECT $1::int",
+                                                         word,
+                                                         1u),
                             D_POSTGRES_SQLSTATE_INVALID_TEXT_REPRESENTATION);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows_params(
-                                db, &rows, "SELECT 1; SELECT 2", NULL, 0u),
+                            d_postgres_query_rows_params(db,
+                                                         &rows,
+                                                         "SELECT 1; SELECT 2",
+                                                         NULL,
+                                                         0u),
                             D_POSTGRES_SQLSTATE_SYNTAX_ERROR);
 
     // what cannot be right
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows_params(
-                                db, &rows, "SELECT $1", NULL, 1u),
+                            d_postgres_query_rows_params(db,
+                                                         &rows,
+                                                         "SELECT $1",
+                                                         NULL,
+                                                         1u),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows_params(
-                                db, &rows, "SELECT $1", values, 65536u),
+                            d_postgres_query_rows_params(db,
+                                                         &rows,
+                                                         "SELECT $1",
+                                                         values,
+                                                         65536u),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows_params(
-                                db, NULL, "SELECT 1", NULL, 0u),
+                            d_postgres_query_rows_params(db,
+                                                         NULL,
+                                                         "SELECT 1",
+                                                         NULL,
+                                                         0u),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows_params(
-                                db, &rows, NULL, NULL, 0u),
+                            d_postgres_query_rows_params(db,
+                                                         &rows,
+                                                         NULL,
+                                                         NULL,
+                                                         0u),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_query_rows_params(
-                                NULL, &rows, "SELECT 1", NULL, 0u),
+                            d_postgres_query_rows_params(NULL,
+                                                         &rows,
+                                                         "SELECT 1",
+                                                         NULL,
+                                                         0u),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -4117,7 +4660,8 @@ d_tests_postgres_quoting_names
     keeps under exactly that name
 */
 static
-void d_tests_postgres_quoting_names(void)
+void
+d_tests_postgres_quoting_names(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("qnames",
@@ -4125,12 +4669,17 @@ void d_tests_postgres_quoting_names(void)
                                                         sizeof(schema));
     char*           quoted     = d_postgres_quote_identifier("a\"b");
 
-    d_tests_postgres_start("postgres_query", "quoting names");
+    d_tests_postgres_start("postgres_query",
+                           "quoting names");
 
-    D_TESTS_POSTGRES_CHECK( (quoted) && (strcmp(quoted, "\"a\"\"b\"") == 0) );
+    D_TESTS_POSTGRES_CHECK( (quoted) &&
+                            (strcmp(quoted,
+                                    "\"a\"\"b\"") == 0) );
     d_db_free(quoted);
     quoted = d_postgres_quote_identifier("");
-    D_TESTS_POSTGRES_CHECK( (quoted) && (strcmp(quoted, "\"\"") == 0) );
+    D_TESTS_POSTGRES_CHECK( (quoted) &&
+                            (strcmp(quoted,
+                                    "\"\"") == 0) );
     d_db_free(quoted);
     D_TESTS_POSTGRES_CHECK(d_postgres_quote_identifier(NULL) == NULL);
 
@@ -4142,14 +4691,19 @@ void d_tests_postgres_quoting_names(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_execf(db,
-                                             "CREATE TABLE %I (a integer)",
-                                             "We\"ird 'Name; DROP"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL,
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execf(db,
+                                         "CREATE TABLE %I (a integer)",
+                                         "We\"ird 'Name; DROP"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
                                                 "We\"ird 'Name; DROP"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "we\"ird 'name"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "we\"ird 'name"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -4160,7 +4714,8 @@ d_tests_postgres_quoted_backslash
 and then on; from 19 the server refuses off, and only on is tried.
 */
 static
-void d_tests_postgres_quoted_backslash(
+void
+d_tests_postgres_quoted_backslash(
     struct pg_conn* _db
 )
 {
@@ -4179,12 +4734,19 @@ void d_tests_postgres_quoted_backslash(
             continue;
         }
 
-        D_TESTS_POSTGRES_OK(_db, set);
+        D_TESTS_POSTGRES_OK(_db,
+                            set);
 
-        char* const quoted = d_postgres_quote_literal(_db, "a\\b");
+        char* const quoted = d_postgres_quote_literal(_db,
+                                                      "a\\b");
 
-        snprintf(sql, sizeof(sql), "SELECT %s", (quoted) ? quoted : "NULL");
-        D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(_db, sql, "a\\b"));
+        snprintf(sql,
+                 sizeof(sql),
+                 "SELECT %s",
+                 (quoted) ? quoted : "NULL");
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(_db,
+                                                        sql,
+                                                        "a\\b"));
         d_db_free(quoted);
     }
 
@@ -4204,13 +4766,15 @@ d_tests_postgres_quoting_values
     them a value the server refuses, 22021
 */
 static
-void d_tests_postgres_quoting_values(void)
+void
+d_tests_postgres_quoting_values(void)
 {
     struct pg_conn* db      = d_tests_postgres_connect(NULL);
     char*           quoted  = NULL;
     char            sql[64] = "";
 
-    d_tests_postgres_start("postgres_query", "quoting values");
+    d_tests_postgres_start("postgres_query",
+                           "quoting values");
 
     // nothing more without a server
     if (!db)
@@ -4220,23 +4784,35 @@ void d_tests_postgres_quoting_values(void)
         return;
     }
 
-    quoted = d_postgres_quote_literal(db, "it's");
-    D_TESTS_POSTGRES_CHECK( (quoted) && (strcmp(quoted, "'it''s'") == 0) );
+    quoted = d_postgres_quote_literal(db,
+                                      "it's");
+    D_TESTS_POSTGRES_CHECK( (quoted) &&
+                            (strcmp(quoted,
+                                    "'it''s'") == 0) );
     d_db_free(quoted);
-    quoted = d_postgres_quote_literal(db, NULL);
-    D_TESTS_POSTGRES_CHECK( (quoted) && (strcmp(quoted, "NULL") == 0) );
+    quoted = d_postgres_quote_literal(db,
+                                      NULL);
+    D_TESTS_POSTGRES_CHECK( (quoted) &&
+                            (strcmp(quoted,
+                                    "NULL") == 0) );
     d_db_free(quoted);
 
     d_tests_postgres_quoted_backslash(db);
-    D_TESTS_POSTGRES_CHECK(d_postgres_quote_literal(NULL, "x") == NULL);
-    quoted = d_postgres_quote_literal(db, "\xff\xfe");
+    D_TESTS_POSTGRES_CHECK(d_postgres_quote_literal(NULL,
+                                                    "x") == NULL);
+    quoted = d_postgres_quote_literal(db,
+                                      "\xff\xfe");
 
     // refused by libpq since its February 2025 releases, by the server before
     if (quoted)
     {
-        snprintf(sql, sizeof(sql), "SELECT %s", quoted);
+        snprintf(sql,
+                 sizeof(sql),
+                 "SELECT %s",
+                 quoted);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_exec(db, sql),
+                                d_postgres_exec(db,
+                                                sql),
                                 d_postgres_result_from_sqlstate("22021"));
         d_db_free(quoted);
     }
@@ -4254,7 +4830,8 @@ d_tests_postgres_query_arguments
     for every function and form
 */
 static
-void d_tests_postgres_query_arguments(void)
+void
+d_tests_postgres_query_arguments(void)
 {
     struct pg_conn*  db   = d_tests_postgres_connect(NULL);
     int64_t          i    = 0;
@@ -4263,55 +4840,111 @@ void d_tests_postgres_query_arguments(void)
     bool             b    = false;
     struct dj_db_rows rows = { 0u, 0u, NULL, NULL };
 
-    d_tests_postgres_start("postgres_query", "arguments");
+    d_tests_postgres_start("postgres_query",
+                           "arguments");
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(NULL,
+                                            "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execf(NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execf(NULL,
+                                             "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execf(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execf(db,
+                                             NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_int64(db, NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_int64(db,
+                                                   NULL,
+                                                   "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_int64(db, &i, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_int64(db,
+                                                   &i,
+                                                   NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_int64f(NULL, &i, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_int64f(NULL,
+                                                    &i,
+                                                    "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_double(db, NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_double(db,
+                                                    NULL,
+                                                    "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_doublef(db, &d, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_doublef(db,
+                                                     &d,
+                                                     NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_text(NULL, &text,
-                                                      "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_text(NULL,
+                                                  &text,
+                                                  "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_textf(db, NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_textf(db,
+                                                   NULL,
+                                                   "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_bool(db, &b, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_bool(db,
+                                                  &b,
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_boolf(db, NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_boolf(db,
+                                                   NULL,
+                                                   "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(text == NULL);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execf_changes(NULL, &i,
-                                                         "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execf_changes(NULL,
+                                                     &i,
+                                                     "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execf_changes(db, NULL,
-                                                         "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execf_changes(db,
+                                                     NULL,
+                                                     "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec_changes(db, &i, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec_changes(db,
+                                                    &i,
+                                                    NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_rows(NULL, &rows,
-                                                      "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_rows(NULL,
+                                                  &rows,
+                                                  "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_rows(db, NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_rows(db,
+                                                  NULL,
+                                                  "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_rows(db, &rows, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_rows(db,
+                                                  &rows,
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_rowsf(NULL, &rows,
-                                                       "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_rowsf(NULL,
+                                                   &rows,
+                                                   "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_rowsf(db, NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_rowsf(db,
+                                                   NULL,
+                                                   "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_rowsf(db, &rows, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_rowsf(db,
+                                                   &rows,
+                                                   NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK( (rows.columns == NULL) &&
                             (rows.values == NULL) );
@@ -4342,7 +4975,8 @@ d_tests_postgres_preparing
     address the next prepare reuses
 */
 static
-void d_tests_postgres_preparing(void)
+void
+d_tests_postgres_preparing(void)
 {
     char                         schema[96] = "";
     struct pg_conn*              db         = d_tests_postgres_begin("prepare",
@@ -4352,7 +4986,8 @@ void d_tests_postgres_preparing(void)
     struct dj_postgres_statement* statement  = NULL;
     char*                        name       = NULL;
 
-    d_tests_postgres_start("postgres_statement", "preparing");
+    d_tests_postgres_start("postgres_statement",
+                           "preparing");
 
     // nothing more without a server
     if (!db)
@@ -4362,9 +4997,10 @@ void d_tests_postgres_preparing(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE p (a integer, "
-                                            "b text)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE p (a integer, "
+                                        "b text)"));
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_prepare(db,
                                            &statement,
@@ -4380,33 +5016,45 @@ void d_tests_postgres_preparing(void)
                                               &name,
                                               "SELECT name FROM "
                                               "pg_prepared_statements"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(statement));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_int(db,
                              "SELECT count(*) FROM pg_prepared_statements")
         == 0);
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &statement,
+                        d_postgres_prepare(db,
+                                           &statement,
                                            "SELECT $2::integer, $1::text"));
     D_TESTS_POSTGRES_CHECK(d_postgres_parameter_count(statement) == 2u);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
-    D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db, &statement, "SELECT 1"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(statement));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_prepare(db,
+                                           &statement,
+                                           "SELECT 1"));
     D_TESTS_POSTGRES_CHECK(d_postgres_parameter_count(statement) == 0u);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(statement));
 
     // refusals
-    statement = (struct dj_postgres_statement*)&g_options;
+    statement = (struct dj_postgres_statement*)&dj_internal_options;
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_prepare(db, &statement, "SELEC bad"),
+                            d_postgres_prepare(db,
+                                               &statement,
+                                               "SELEC bad"),
                             D_POSTGRES_SQLSTATE_SYNTAX_ERROR);
     D_TESTS_POSTGRES_CHECK(statement == NULL);
-    D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db), "SELEC"));
+    D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
+                                  "SELEC"));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_prepare(db, &statement,
+                            d_postgres_prepare(db,
+                                               &statement,
                                                "SELECT * FROM none"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_prepare(db, &statement,
+                            d_postgres_prepare(db,
+                                               &statement,
                                                "SELECT 1; SELECT 2"),
                             D_POSTGRES_SQLSTATE_SYNTAX_ERROR);
     D_TESTS_POSTGRES_CHECK(statement == NULL);
@@ -4426,51 +5074,73 @@ void d_tests_postgres_preparing(void)
                                             "p",
                                             "it's"));
     D_TESTS_POSTGRES_CHECK(d_postgres_parameter_count(statement) == 1u);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(statement));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_preparef(db, &statement, "SELECT %I",
+                            d_postgres_preparef(db,
+                                                &statement,
+                                                "SELECT %I",
                                                 (const char*)NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(statement == NULL);
-    D_TESTS_POSTGRES_OK(NULL, d_postgres_finalize(NULL));
+    D_TESTS_POSTGRES_OK(NULL,
+                        d_postgres_finalize(NULL));
 
     // a stale copy under the name a statement's record had: where the next
     // record lands at the same address, the name is taken, and dropped
     if (name)
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_execf(db,
-                                                 "PREPARE %I AS SELECT 1",
-                                                 name));
         D_TESTS_POSTGRES_OK(db,
-                            d_postgres_prepare(db, &statement,
+                            d_postgres_execf(db,
+                                             "PREPARE %I AS SELECT 1",
+                                             name));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_prepare(db,
+                                               &statement,
                                                "SELECT 2 + $1::integer"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
-        D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "DEALLOCATE ALL"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_finalize(statement));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exec(db,
+                                            "DEALLOCATE ALL"));
     }
 
     // a copy a failed transaction kept, before libpq 17, under the name the
     // next prepare, inside a transaction, may take: looked for and dropped
     // first, and the transaction goes on
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_begin_transaction(
-                            db,
-                            D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db, &statement, "SELECT 4"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT 1 / 0") != 0);
+                        d_postgres_prepare(db,
+                                           &statement,
+                                           "SELECT 4"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT 1 / 0") != 0);
     (void)d_postgres_finalize(statement);
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_begin_transaction(
-                            db,
-                            D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db, &statement, "SELECT 5"));
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_prepare(db,
+                                           &statement,
+                                           "SELECT 5"));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_failed_transaction(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "DEALLOCATE ALL"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(statement));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "DEALLOCATE ALL"));
 
     d_db_free(name);
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -4491,7 +5161,8 @@ d_tests_postgres_binding
   - the server infers each parameter's type from the statement
 */
 static
-void d_tests_postgres_binding(void)
+void
+d_tests_postgres_binding(void)
 {
     char                         schema[96] = "";
     struct pg_conn*              db         = d_tests_postgres_begin("binding",
@@ -4504,7 +5175,8 @@ void d_tests_postgres_binding(void)
     unsigned char                bytes[]    = { 0x00, 0x01, 0x00 };
     int64_t                      changes    = 0;
 
-    d_tests_postgres_start("postgres_statement", "binding");
+    d_tests_postgres_start("postgres_statement",
+                           "binding");
 
     // nothing more without a server
     if (!db)
@@ -4527,38 +5199,90 @@ void d_tests_postgres_binding(void)
                                            "INSERT INTO v (n, t, f, lo, hi, "
                                            "r, s, b) VALUES "
                                            "($1, $2, $3, $4, $5, $6, $7, $8)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_null(statement, 1u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_bool(statement, 2u, true));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_bool(statement, 3u, false));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(statement, 4u, INT64_MIN));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(statement, 5u, INT64_MAX));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_double(statement, 6u,
-                                                   0.30000000000000004));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(statement, 7u, text));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_bind_blob(statement, 8u, bytes,
+                        d_postgres_bind_null(statement,
+                                             1u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_bool(statement,
+                                             2u,
+                                             true));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_bool(statement,
+                                             3u,
+                                             false));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(statement,
+                                              4u,
+                                              INT64_MIN));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(statement,
+                                              5u,
+                                              INT64_MAX));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_double(statement,
+                                               6u,
+                                               0.30000000000000004));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(statement,
+                                             7u,
+                                             text));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_blob(statement,
+                                             8u,
+                                             bytes,
                                              sizeof(bytes)));
 
     // the copies outlive the caller's buffers
     text[0]  = 'X';
     bytes[1] = 0xffu;
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(statement, &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(statement,
+                                                  &changes));
     D_TESTS_POSTGRES_CHECK(changes == 1);
 
     // the words for NaN and the infinities; NULL text and bytes; no bytes
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_double(statement, 6u, NAN));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(statement, 7u, NULL));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_blob(statement, 8u, bytes, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(statement, NULL));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_double(statement, 6u, INFINITY));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_blob(statement, 8u, NULL, 2u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(statement, NULL));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_double(statement, 6u, -INFINITY));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(statement, NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_double(statement,
+                                               6u,
+                                               NAN));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(statement,
+                                             7u,
+                                             NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_blob(statement,
+                                             8u,
+                                             bytes,
+                                             0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(statement,
+                                                  NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_double(statement,
+                                               6u,
+                                               INFINITY));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_blob(statement,
+                                             8u,
+                                             NULL,
+                                             2u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(statement,
+                                                  NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_double(statement,
+                                               6u,
+                                               -INFINITY));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(statement,
+                                                  NULL));
 
     // cleared: NULL throughout
-    D_TESTS_POSTGRES_OK(db, d_postgres_clear_bindings(statement));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(statement, NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_clear_bindings(statement));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(statement,
+                                                  NULL));
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_query_rows(db,
                                               &rows,
@@ -4581,10 +5305,13 @@ void d_tests_postgres_binding(void)
                                 (v[4].as.integer == INT64_MAX) );
         D_TESTS_POSTGRES_CHECK(v[5].as.integer == 1);
         D_TESTS_POSTGRES_CHECK( (v[6].type == D_DB_VALUE_TEXT) &&
-                                (strcmp(v[6].as.text, "it's") == 0) );
+                                (strcmp(v[6].as.text,
+                                        "it's") == 0) );
         D_TESTS_POSTGRES_CHECK( (v[7].type == D_DB_VALUE_BLOB)  &&
                                 (v[7].size == 3u)               &&
-                                (memcmp(v[7].as.blob, "\0\1\0", 3u) == 0) );
+                                (memcmp(v[7].as.blob,
+                                        "\0\1\0",
+                                        3u) == 0) );
         D_TESTS_POSTGRES_CHECK( (v[9 + 8].type == D_DB_VALUE_REAL) &&
                                 (isnan(v[9 + 8].as.real)) );
         D_TESTS_POSTGRES_CHECK(v[9 + 6].type == D_DB_VALUE_NULL);
@@ -4603,48 +5330,89 @@ void d_tests_postgres_binding(void)
     d_db_rows_free(&rows);
 
     // numbers the statement does not have
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_null(statement, 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_null(statement,
+                                                 0u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_int64(statement, 9u, 1),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_int64(statement,
+                                                  9u,
+                                                  1),
                             D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_bool(statement, 9u, true),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_bool(statement,
+                                                 9u,
+                                                 true),
                             D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_double(statement, 9u, 1.0),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_double(statement,
+                                                   9u,
+                                                   1.0),
                             D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_double(statement, 0u, NAN),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_double(statement,
+                                                   0u,
+                                                   NAN),
                             D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_text(statement, 0u, "x"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_text(statement,
+                                                 0u,
+                                                 "x"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_blob(statement, 9u, "x", 1u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_blob(statement,
+                                                 9u,
+                                                 "x",
+                                                 1u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER);
-    D_TESTS_POSTGRES_CHECK(
-        strcmp(d_postgres_result_message(
-                   D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER),
-               "undefined parameter") == 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
+    D_TESTS_POSTGRES_CHECK(strcmp(
+        d_postgres_result_message(D_POSTGRES_SQLSTATE_UNDEFINED_PARAMETER),
+        "undefined parameter") == 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(statement));
 
     // inferred types: a boolean as an integer, text as a number's input
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &statement,
+                        d_postgres_prepare(db,
+                                           &statement,
                                            "SELECT $1::integer + 1, "
                                            "$2::numeric * 2, $3"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_bool(statement, 1u, true));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(statement, 2u, "1.25"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(statement, 3u, "\xc3\xa9"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(statement, &rows));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                         &&
-                            (rows.values[0].as.integer == 2)               &&
-                            (strcmp(rows.values[1].as.text, "2.50") == 0)  &&
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_bool(statement,
+                                             1u,
+                                             true));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(statement,
+                                             2u,
+                                             "1.25"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(statement,
+                                             3u,
+                                             "\xc3\xa9"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_query(statement,
+                                                 &rows));
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)            &&
+                            (rows.values[0].as.integer == 2)  &&
+                            (strcmp(rows.values[1].as.text,
+                                    "2.50") == 0)             &&
                             (strcmp(rows.values[2].as.text,
-                                    "\xc3\xa9") == 0)                      &&
+                                    "\xc3\xa9") == 0)         &&
                             (rows.columns[2].type == D_DB_TYPE_STRING) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(statement, 1u, "x"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_query(statement, &rows),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(statement,
+                                             1u,
+                                             "x"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_query(statement,
+                                                     &rows),
                             d_postgres_result_from_sqlstate("22P02"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(statement));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -4667,7 +5435,8 @@ d_tests_postgres_running
     close it there (17), and otherwise leaves it to the session
 */
 static
-void d_tests_postgres_running(void)
+void
+d_tests_postgres_running(void)
 {
     char                         schema[96] = "";
     struct pg_conn*              db         = d_tests_postgres_begin("running",
@@ -4688,7 +5457,8 @@ void d_tests_postgres_running(void)
     const int64_t                left       = 1;
 #endif
 
-    d_tests_postgres_start("postgres_statement", "running");
+    d_tests_postgres_start("postgres_statement",
+                           "running");
 
     // nothing more without a server
     if (!db)
@@ -4698,7 +5468,9 @@ void d_tests_postgres_running(void)
         return;
     }
 
-    memset(longest, 'x', sizeof(longest) - 1u);
+    memset(longest,
+           'x',
+           sizeof(longest) - 1u);
     longest[sizeof(longest) - 1u] = '\0';
 
     D_TESTS_POSTGRES_OK(db,
@@ -4706,35 +5478,62 @@ void d_tests_postgres_running(void)
                                         "CREATE TABLE k (id integer PRIMARY "
                                         "KEY, v text)"));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &insert,
+                        d_postgres_prepare(db,
+                                           &insert,
                                            "INSERT INTO k VALUES ($1, $2)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(insert, 1u, 1));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(insert, 2u, "one"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(insert, &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(insert,
+                                              1u,
+                                              1));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(insert,
+                                             2u,
+                                             "one"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(insert,
+                                                  &changes));
     D_TESTS_POSTGRES_CHECK(changes == 1);
 
     // the same values again: the key collides
     changes = -1;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_update(insert, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_update(insert,
+                                                      &changes),
                             D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION);
     D_TESTS_POSTGRES_CHECK(changes == -1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(insert, 1u, 2));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(insert, 2u, longest));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(insert, &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(insert,
+                                              1u,
+                                              2));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(insert,
+                                             2u,
+                                             longest));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(insert,
+                                                  &changes));
     D_TESTS_POSTGRES_CHECK(changes == 1);
 
     // a SELECT, counted, then collected twice
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &select,
+                        d_postgres_prepare(db,
+                                           &select,
                                            "SELECT id, v FROM k "
                                            "WHERE id >= $1 ORDER BY id"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(select, 1u, 1));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(select, &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(select,
+                                              1u,
+                                              1));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(select,
+                                                  &changes));
     D_TESTS_POSTGRES_CHECK(changes == 2);
 
     for (int run = 0; run < 2; ++run)
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(select, &rows));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_execute_query(select,
+                                                     &rows));
         D_TESTS_POSTGRES_CHECK( (rows.column_count == 2u)         &&
                                 (rows.row_count == 2u)            &&
                                 (rows.values[0].as.integer == 1)  &&
@@ -4747,70 +5546,117 @@ void d_tests_postgres_running(void)
         d_db_rows_free(&rows);
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(select));
 
     // without rows; RETURNING; CREATE TABLE
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(insert, 1u, 3));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(insert, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(insert,
+                                              1u,
+                                              3));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_query(insert,
+                                                 &rows));
     D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) &&
                             (rows.row_count == 0u) );
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM k")
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM k")
                            == 3);
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &select,
+                        d_postgres_prepare(db,
+                                           &select,
                                            "UPDATE k SET v = $1 "
                                            "WHERE id > 1 RETURNING id"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(select, 1u, "two"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(select, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(select,
+                                             1u,
+                                             "two"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_query(select,
+                                                 &rows));
     D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u) &&
                             (rows.row_count == 2u) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(select, &changes));
-    D_TESTS_POSTGRES_CHECK(changes == 2);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &select,
+                        d_postgres_execute_update(select,
+                                                  &changes));
+    D_TESTS_POSTGRES_CHECK(changes == 2);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_prepare(db,
+                                           &select,
                                            "CREATE TABLE later (a integer)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(select, &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(select,
+                                                  &changes));
     D_TESTS_POSTGRES_CHECK(changes == 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(select));
 
     // COPY with the client: ended at once, the connection ready after
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &select, "COPY k TO STDOUT"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_update(select, NULL),
+                        d_postgres_prepare(db,
+                                           &select,
+                                           "COPY k TO STDOUT"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_update(select,
+                                                      NULL),
                             D_DB_UNSUPPORTED);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_query(select, &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_query(select,
+                                                     &rows),
                             D_DB_UNSUPPORTED);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM k")
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM k")
                            == 3);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(select));
 
     // transactions: rolled back, then failed
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "BEGIN"));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &select,
+                        d_postgres_exec(db,
+                                        "BEGIN"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_prepare(db,
+                                           &select,
                                            "SELECT count(*) FROM k"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "ROLLBACK"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(select, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "ROLLBACK"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_query(select,
+                                                 &rows));
     D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u) &&
                             (rows.values[0].as.integer == 3) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "BEGIN"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1 / 0"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "BEGIN"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 1 / 0"),
                             d_postgres_result_from_sqlstate("22012"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_update(insert, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_update(insert,
+                                                      NULL),
                             D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_finalize(select), closed);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "ROLLBACK"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(insert));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_finalize(select),
+                            closed);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "ROLLBACK"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(insert));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_int(db,
                              "SELECT count(*) FROM pg_prepared_statements")
         == left);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -4825,65 +5671,114 @@ d_tests_postgres_statement_arguments
     refuses NULL rows; the describers answer 0 or NULL
 */
 static
-void d_tests_postgres_statement_arguments(void)
+void
+d_tests_postgres_statement_arguments(void)
 {
     struct pg_conn*              db        = d_tests_postgres_connect(NULL);
     struct dj_postgres_statement* statement = NULL;
     struct dj_db_rows             rows      = { 0u, 0u, NULL, NULL };
     int64_t                      changes   = 0;
 
-    d_tests_postgres_start("postgres_statement", "arguments");
+    d_tests_postgres_start("postgres_statement",
+                           "arguments");
 
-    statement = (struct dj_postgres_statement*)&g_options;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_prepare(NULL, &statement,
-                                                   "SELECT 1"),
+    statement = (struct dj_postgres_statement*)&dj_internal_options;
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_prepare(NULL,
+                                               &statement,
+                                               "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(statement == NULL);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_prepare(db, NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_prepare(db,
+                                               NULL,
+                                               "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_prepare(db, &statement, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_prepare(db,
+                                               &statement,
+                                               NULL),
                             D_DB_INVALID_ARGUMENT);
-    statement = (struct dj_postgres_statement*)&g_options;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_preparef(NULL, &statement,
-                                                    "SELECT 1"),
+    statement = (struct dj_postgres_statement*)&dj_internal_options;
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_preparef(NULL,
+                                                &statement,
+                                                "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(statement == NULL);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_preparef(db, NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_preparef(db,
+                                                NULL,
+                                                "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_preparef(db, &statement, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_preparef(db,
+                                                &statement,
+                                                NULL),
                             D_DB_INVALID_ARGUMENT);
 
     D_TESTS_POSTGRES_CHECK(d_postgres_parameter_count(NULL) == 0u);
     D_TESTS_POSTGRES_CHECK(d_postgres_statement_connection(NULL) == NULL);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_null(NULL, 1u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_null(NULL,
+                                                 1u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_bool(NULL, 1u, true),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_bool(NULL,
+                                                 1u,
+                                                 true),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_int64(NULL, 1u, 1),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_int64(NULL,
+                                                  1u,
+                                                  1),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_double(NULL, 1u, 1.0),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_double(NULL,
+                                                   1u,
+                                                   1.0),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_double(NULL, 1u, NAN),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_double(NULL,
+                                                   1u,
+                                                   NAN),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_text(NULL, 1u, "x"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_text(NULL,
+                                                 1u,
+                                                 "x"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_bind_blob(NULL, 1u, "x", 1u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_bind_blob(NULL,
+                                                 1u,
+                                                 "x",
+                                                 1u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_clear_bindings(NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_clear_bindings(NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_update(NULL, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_update(NULL,
+                                                      &changes),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_query(NULL, &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_query(NULL,
+                                                     &rows),
                             D_DB_INVALID_ARGUMENT);
 
     // nothing more without a server
     if (db)
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db, &statement,
-                                                   "SELECT 1"));
-        D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_query(statement, NULL),
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_prepare(db,
+                                               &statement,
+                                               "SELECT 1"));
+        D_TESTS_POSTGRES_RESULT(db,
+                                d_postgres_execute_query(statement,
+                                                         NULL),
                                 D_DB_INVALID_ARGUMENT);
-        D_TESTS_POSTGRES_OK(db, d_postgres_finalize(statement));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_finalize(statement));
     }
 
     d_postgres_close(db);
@@ -4902,7 +5797,8 @@ d_tests_postgres_closing_by_name
   - NULL arguments and an empty name
 */
 static
-void d_tests_postgres_closing_by_name(void)
+void
+d_tests_postgres_closing_by_name(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("closing",
@@ -4912,7 +5808,8 @@ void d_tests_postgres_closing_by_name(void)
                                  "pg_catalog.pg_prepared_statements WHERE "
                                  "name LIKE 'p_close%'";
 
-    d_tests_postgres_start("postgres_statement", "closing by name");
+    d_tests_postgres_start("postgres_statement",
+                           "closing by name");
 
     // nothing more without a server
     if (!db)
@@ -4922,44 +5819,68 @@ void d_tests_postgres_closing_by_name(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "PREPARE p_close_one AS SELECT 1"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, held) == 1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_close_prepared(db, "p_close_one"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, held) == 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_close_prepared(db, "p_close_one"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_close_prepared(db, "p_close_never"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "PREPARE p_close_one AS SELECT 1"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                held) == 1);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_close_prepared(db,
+                                                  "p_close_one"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                held) == 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_close_prepared(db,
+                                                  "p_close_one"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_close_prepared(db,
+                                                  "p_close_never"));
 
     // in a failed transaction
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "PREPARE p_close_two AS SELECT 2"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "BEGIN"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT 1 / 0") != 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "PREPARE p_close_two AS SELECT 2"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "BEGIN"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT 1 / 0") != 0);
     D_TESTS_POSTGRES_RESULT(
         db,
-        d_postgres_close_prepared(db, "p_close_two"),
+        d_postgres_close_prepared(db,
+                                  "p_close_two"),
         (d_postgres_client_supports(D_POSTGRES_CLIENT_CLOSE_PREPARED))
             ? 0
             : D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "ROLLBACK"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "ROLLBACK"));
     D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_int(db, held) ==
+        d_tests_postgres_int(db,
+                             held) ==
         ((d_postgres_client_supports(D_POSTGRES_CLIENT_CLOSE_PREPARED)) ? 0
                                                                         : 1));
-    D_TESTS_POSTGRES_OK(db, d_postgres_close_prepared(db, "p_close_two"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, held) == 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_close_prepared(db,
+                                                  "p_close_two"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                held) == 0);
 
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_close_prepared(NULL, "p_close_one"),
+                            d_postgres_close_prepared(NULL,
+                                                      "p_close_one"),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_close_prepared(db, NULL),
+                            d_postgres_close_prepared(db,
+                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_close_prepared(db, ""),
+                            d_postgres_close_prepared(db,
+                                                      ""),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -4995,7 +5916,8 @@ d_tests_postgres_cursors
     run open are D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_cursors(void)
+void
+d_tests_postgres_cursors(void)
 {
     char                         schema[96] = "";
     struct pg_conn*              db         = d_tests_postgres_begin("cursors",
@@ -5017,7 +5939,8 @@ void d_tests_postgres_cursors(void)
     const int                    busy       =
         D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION;
 
-    d_tests_postgres_start("postgres_statement", "rows a few at a time");
+    d_tests_postgres_start("postgres_statement",
+                           "rows a few at a time");
 
     // nothing more without a server
     if (!db)
@@ -5045,238 +5968,475 @@ void d_tests_postgres_cursors(void)
                                         "(5, '', 1e300, '\\x61', 0.00, "
                                         "'2000-02-29 00:00:00')"));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &select,
+                        d_postgres_prepare(db,
+                                           &select,
                                            "SELECT id, v, r, b, d, t FROM k "
                                            "WHERE id >= $1 ORDER BY id"));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &other,
+                        d_postgres_prepare(db,
+                                           &other,
                                            "SELECT count(*) FROM k"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(select, 1u, 1));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(select,
+                                              1u,
+                                              1));
 
     // the rows all at once, to hold the pages to
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(select, &all));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_query(select,
+                                                 &all));
     D_TESTS_POSTGRES_CHECK( (all.column_count == 6u)  &&
                             (all.row_count == 5u)     &&
                             (all.values[13].size == 70000u) );
 
     // pages of two: 1 and 2, 3 and 4, then 5 alone, which ends the run
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 0u, 2u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      0u,
+                                                      2u));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 2u, 2u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      2u,
+                                                      2u));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 4u, 1u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      4u,
+                                                      1u));
     d_db_rows_free(&rows);
     rows = marker;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(select, 2u, &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(select,
+                                                  2u,
+                                                  &rows),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK( (rows.column_count == 7u) &&
                             (rows.row_count == 7u) );
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 7") == 7);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 7") == 7);
 
     // part-way through, the connection is the run's
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 1u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 0u, 1u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              1u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      0u,
+                                                      1u));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1"), busy);
-    D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(db, busy));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_query_rows(db, &rows, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 1"),
+                            busy);
+    D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(db,
+                                                    busy));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_query_rows(db,
+                                                  &rows,
+                                                  "SELECT 1"),
                             busy);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rows_params(db, &rows,
+                            d_postgres_query_rows_params(db,
+                                                         &rows,
                                                          "SELECT $1::int",
-                                                         values, 1u),
+                                                         values,
+                                                         1u),
                             busy);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_query_rowsf(db, &rows, "SELECT %d", 1),
+                            d_postgres_query_rowsf(db,
+                                                   &rows,
+                                                   "SELECT %d",
+                                                   1),
                             busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_notify(db, "cursors", "x"), busy);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_notify(db,
+                                              "cursors",
+                                              "x"),
+                            busy);
     D_TESTS_POSTGRES_RESULT(db,
                             d_postgres_copy_in_start(db,
                                                      "COPY k (id) FROM STDIN"),
                             busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_update(other, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_update(other,
+                                                      &changes),
                             busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_query(other, &rows), busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_open_cursor(other), busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(other, 1u, &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_query(other,
+                                                     &rows),
+                            busy);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_open_cursor(other),
+                            busy);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(other,
+                                                  1u,
+                                                  &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_close_cursor(other), 0);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_close_prepared(db, "p_none"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_close_cursor(other),
+                            0);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_close_prepared(db,
+                                                      "p_none"),
                             busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_send_query(db, "SELECT 1"), busy);
-    insert = (struct dj_postgres_statement*)&g_options;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_prepare(db, &insert, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_send_query(db,
+                                                  "SELECT 1"),
+                            busy);
+    insert = (struct dj_postgres_statement*)&dj_internal_options;
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_prepare(db,
+                                               &insert,
+                                               "SELECT 1"),
                             busy);
     D_TESTS_POSTGRES_CHECK(insert == NULL);
     D_TESTS_POSTGRES_CHECK(changes == -1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(select, 1u, 4));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 9u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 1u, 4u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(select,
+                                              1u,
+                                              4));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              9u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      1u,
+                                                      4u));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(other, &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(other,
+                                                  &changes));
     D_TESTS_POSTGRES_CHECK(changes == 1);
 
     // the value bound part-way serves the next run: from 4, two rows filling
     // a page exactly, and then an empty page, which ends the run
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 3u, 2u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      3u,
+                                                      2u));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1"), busy);
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 5u, 0u));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 1"),
+                            busy);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      5u,
+                                                      0u));
     D_TESTS_POSTGRES_CHECK( (rows.columns != NULL) &&
                             (rows.values == NULL) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 7") == 7);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 7") == 7);
 
     // no row found: the columns alone
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(select, 1u, 9));
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 4u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 5u, 0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(select,
+                                              1u,
+                                              9));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              4u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      5u,
+                                                      0u));
     d_db_rows_free(&rows);
 
     // a command runs on opening, and holds the connection until its first
     // fetch
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &insert,
+                        d_postgres_prepare(db,
+                                           &insert,
                                            "INSERT INTO k (id) VALUES ($1)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(insert, 1u, 6));
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(insert));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1"), busy);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(insert,
+                                              1u,
+                                              6));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(insert));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 1"),
+                            busy);
     rows = marker;
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(insert, 3u, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(insert,
+                                              3u,
+                                              &rows));
     D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u)  &&
                             (rows.row_count == 0u)     &&
                             (rows.columns == NULL) );
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(insert, 3u, &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(insert,
+                                                  3u,
+                                                  &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM k")
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM k")
                            == 6);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "DELETE FROM k WHERE id = 6"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(insert));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "DELETE FROM k WHERE id = 6"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(insert));
 
     // running the statement again part-way: its run ends, another begins
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(select, 1u, 1));
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(select,
+                                              1u,
+                                              1));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(select, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 0u, 5u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_query(select,
+                                                 &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      0u,
+                                                      5u));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(select, 2u, &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(select,
+                                                  2u,
+                                                  &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 1u, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              1u,
+                                              &rows));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 0u, 2u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      0u,
+                                                      2u));
     d_db_rows_free(&rows);
 
     // close_cursor part-way, and again
-    D_TESTS_POSTGRES_OK(db, d_postgres_close_cursor(select));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 7") == 7);
-    D_TESTS_POSTGRES_OK(db, d_postgres_close_cursor(select));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(select, 1u, &rows),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_close_cursor(select));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 7") == 7);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_close_cursor(select));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(select,
+                                                  1u,
+                                                  &rows),
                             D_DB_INVALID_ARGUMENT);
 
     // another statement finalized part-way: released, its copy kept
-    const int64_t copies = d_tests_postgres_int(db, held);
+    const int64_t copies = d_tests_postgres_int(db,
+                                                held);
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 1u, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              1u,
+                                              &rows));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_finalize(other), busy);
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 9u, &rows));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows, &all, 1u, 4u));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_finalize(other),
+                            busy);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              9u,
+                                              &rows));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_same_page(&rows,
+                                                      &all,
+                                                      1u,
+                                                      4u));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, held) == copies);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                held) == copies);
 
     // a statement prepared since, inside a transaction, comes to no harm
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "BEGIN"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db, &other, "SELECT 11"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_query(other, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "BEGIN"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_prepare(db,
+                                           &other,
+                                           "SELECT 11"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_query(other,
+                                                 &rows));
     D_TESTS_POSTGRES_CHECK(rows.row_count == 1u);
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "COMMIT"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(other));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "COMMIT"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(other));
 
     // the statement's own finalize ends its run
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 1u, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              1u,
+                                              &rows));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 7") == 7);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(select));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 7") == 7);
 
     // a row failing part-way: the third divides by zero (no sort, which
     // would have the server compute every row before sending the first)
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_prepare(db, &select,
+                        d_postgres_prepare(db,
+                                           &select,
                                            "SELECT i, CASE WHEN i < 3 "
                                            "THEN i ELSE 1 / (i - i) END "
                                            "FROM generate_series(1, 5) "
                                            "AS i"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
     D_TESTS_POSTGRES_CHECK( (rows.row_count == 2u) &&
                             (rows.values[3].as.integer == 2) );
     d_db_rows_free(&rows);
     rows = marker;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(select, 2u, &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(select,
+                                                  2u,
+                                                  &rows),
                             by_zero);
     D_TESTS_POSTGRES_CHECK( (rows.column_count == 7u) &&
                             (rows.row_count == 7u) );
-    D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(db, by_zero));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(db,
+                                                     by_zero));
     D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
                                   "division by zero") != NULL);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(select, 2u, &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(select,
+                                                  2u,
+                                                  &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 7") == 7);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 7") == 7);
 
     // and closed before it comes: the failure is still the run's
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 1u, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              1u,
+                                              &rows));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_close_cursor(select), by_zero);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 7") == 7);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_close_cursor(select),
+                            by_zero);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 7") == 7);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(select));
 
     // pipeline mode reads its results its own way
     if (d_postgres_client_supports(D_POSTGRES_CLIENT_PIPELINE))
     {
         D_TESTS_POSTGRES_OK(db,
-                            d_postgres_prepare(db, &select, "SELECT 1"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_enter_pipeline(db));
-        D_TESTS_POSTGRES_RESULT(db, d_postgres_open_cursor(select), busy);
-        D_TESTS_POSTGRES_OK(db, d_postgres_exit_pipeline(db));
-        D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
+                            d_postgres_prepare(db,
+                                               &select,
+                                               "SELECT 1"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_enter_pipeline(db));
+        D_TESTS_POSTGRES_RESULT(db,
+                                d_postgres_open_cursor(select),
+                                busy);
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exit_pipeline(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_finalize(select));
     }
 
     // arguments
-    D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db, &select, "SELECT 1"));
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_open_cursor(NULL),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_prepare(db,
+                                           &select,
+                                           "SELECT 1"));
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_open_cursor(NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_fetch_rows(NULL, 1u, &rows),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_fetch_rows(NULL,
+                                                  1u,
+                                                  &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_close_cursor(NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_close_cursor(NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(select, 0u, &rows),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(select,
+                                                  0u,
+                                                  &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows(select, 1u, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows(select,
+                                                  1u,
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_close_cursor(select));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_close_cursor(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(select));
 
     d_db_rows_free(&all);
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -5296,7 +6456,8 @@ d_tests_postgres_large_objects
   - NULL arguments are D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_large_objects(void)
+void
+d_tests_postgres_large_objects(void)
 {
     char                         schema[96] = "";
     struct pg_conn*              db         =
@@ -5315,18 +6476,21 @@ void d_tests_postgres_large_objects(void)
     const int                    undefined  =
         d_postgres_result_from_sqlstate("42704");
 
-    d_tests_postgres_start("postgres_protocol", "large objects");
+    d_tests_postgres_start("postgres_protocol",
+                           "large objects");
 
     // nothing more without a server, or memory
     if ( (!db)     ||
          (!bytes)  ||
          (!back) )
     {
-        D_TESTS_POSTGRES_CHECK( (db != NULL) && (bytes != NULL) &&
+        D_TESTS_POSTGRES_CHECK( (db != NULL)     &&
+                                (bytes != NULL)  &&
                                 (back != NULL) );
         free(bytes);
         free(back);
-        d_tests_postgres_end(db, schema);
+        d_tests_postgres_end(db,
+                             schema);
 
         return;
     }
@@ -5337,22 +6501,38 @@ void d_tests_postgres_large_objects(void)
         bytes[i] = (unsigned char)((i * 7u) & 0xFFu);
     }
 
-    FILE* file = d_file_open_stream(in, "wb");
+    FILE* file = d_file_open_stream(in,
+                                    "wb");
 
-    D_TESTS_POSTGRES_CHECK( (file != NULL)                           &&
-                            (fwrite(bytes, 1u, size, file) == size)  &&
+    D_TESTS_POSTGRES_CHECK( (file != NULL)          &&
+                            (fwrite(bytes,
+                                    1u,
+                                    size,
+                                    file) == size)  &&
                             (d_file_close_stream(file) == 0) );
 
     // in and out again, outside a transaction
-    D_TESTS_POSTGRES_OK(db, d_postgres_lo_import(db, in, &oid));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_lo_import(db,
+                                             in,
+                                             &oid));
     D_TESTS_POSTGRES_CHECK( (oid != 0u) &&
                             (PQtransactionStatus(db) == PQTRANS_IDLE) );
-    D_TESTS_POSTGRES_OK(db, d_postgres_lo_export(db, oid, out));
-    file = d_file_open_stream(out, "rb");
-    D_TESTS_POSTGRES_CHECK( (file != NULL)                         &&
-                            (fread(back, 1u, size, file) == size)  &&
-                            (fgetc(file) == EOF)                   &&
-                            (memcmp(bytes, back, size) == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_lo_export(db,
+                                             oid,
+                                             out));
+    file = d_file_open_stream(out,
+                              "rb");
+    D_TESTS_POSTGRES_CHECK( (file != NULL)         &&
+                            (fread(back,
+                                   1u,
+                                   size,
+                                   file) == size)  &&
+                            (fgetc(file) == EOF)   &&
+                            (memcmp(bytes,
+                                    back,
+                                    size) == 0) );
 
     if (file)
     {
@@ -5360,13 +6540,22 @@ void d_tests_postgres_large_objects(void)
     }
 
     // an empty file
-    file = d_file_open_stream(in, "wb");
+    file = d_file_open_stream(in,
+                              "wb");
     D_TESTS_POSTGRES_CHECK( (file != NULL) &&
                             (d_file_close_stream(file) == 0) );
-    D_TESTS_POSTGRES_OK(db, d_postgres_lo_import(db, in, &empty));
-    D_TESTS_POSTGRES_OK(db, d_postgres_lo_export(db, empty, out));
-    file = d_file_open_stream(out, "rb");
-    D_TESTS_POSTGRES_CHECK( (file != NULL) && (fgetc(file) == EOF) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_lo_import(db,
+                                             in,
+                                             &empty));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_lo_export(db,
+                                             empty,
+                                             out));
+    file = d_file_open_stream(out,
+                              "rb");
+    D_TESTS_POSTGRES_CHECK( (file != NULL) &&
+                            (fgetc(file) == EOF) );
 
     if (file)
     {
@@ -5377,64 +6566,115 @@ void d_tests_postgres_large_objects(void)
     {
         unsigned int brief = 0u;
 
-        D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "BEGIN"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_lo_import(db, in, &brief));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exec(db,
+                                            "BEGIN"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_lo_import(db,
+                                                 in,
+                                                 &brief));
         D_TESTS_POSTGRES_CHECK(PQtransactionStatus(db) == PQTRANS_INTRANS);
-        D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "ROLLBACK"));
-        D_TESTS_POSTGRES_RESULT(db, d_postgres_lo_export(db, brief, out),
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exec(db,
+                                            "ROLLBACK"));
+        D_TESTS_POSTGRES_RESULT(db,
+                                d_postgres_lo_export(db,
+                                                     brief,
+                                                     out),
                                 undefined);
-        D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(db, undefined));
+        D_TESTS_POSTGRES_CHECK(!d_postgres_result_is_own(db,
+                                                         undefined));
         D_TESTS_POSTGRES_CHECK(PQtransactionStatus(db) == PQTRANS_IDLE);
     }
 
     // files the client cannot have
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_lo_import(db, "d_tests_no_such_file",
+                            d_postgres_lo_import(db,
+                                                 "d_tests_no_such_file",
                                                  &oid),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_lo_export(db, oid, "."),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_lo_export(db,
+                                                 oid,
+                                                 "."),
                             D_POSTGRES_SQLSTATE_IO_ERROR);
     D_TESTS_POSTGRES_CHECK(
-        d_postgres_result_is_own(db, D_POSTGRES_SQLSTATE_IO_ERROR));
+        d_postgres_result_is_own(db,
+                                 D_POSTGRES_SQLSTATE_IO_ERROR));
     D_TESTS_POSTGRES_CHECK(PQtransactionStatus(db) == PQTRANS_IDLE);
 
     // a failed transaction, and a run holding the connection
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "BEGIN"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT 1/0") != 0);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_lo_export(db, oid, out),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "BEGIN"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT 1/0") != 0);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_lo_export(db,
+                                                 oid,
+                                                 out),
                             D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_CHECK(
-        d_postgres_result_is_own(
-            db,
-            D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "ROLLBACK"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db, &select, "SELECT 1"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_open_cursor(select));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_lo_import(db, in, &oid),
+    D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(
+                               db,
+                               D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "ROLLBACK"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_prepare(db,
+                                           &select,
+                                           "SELECT 1"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_open_cursor(select));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_lo_import(db,
+                                                 in,
+                                                 &oid),
                             D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_fetch_rows(select, 2u, &rows));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_fetch_rows(select,
+                                              2u,
+                                              &rows));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(select));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(select));
 
     // arguments
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_lo_import(NULL, in, &oid),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_lo_import(NULL,
+                                                 in,
+                                                 &oid),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_lo_import(db, NULL, &oid),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_lo_import(db,
+                                                 NULL,
+                                                 &oid),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_lo_import(db, in, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_lo_import(db,
+                                                 in,
+                                                 NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_lo_export(NULL, oid, out),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_lo_export(NULL,
+                                                 oid,
+                                                 out),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_lo_export(db, oid, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_lo_export(db,
+                                                 oid,
+                                                 NULL),
                             D_DB_INVALID_ARGUMENT);
 
-    (void)d_postgres_exec(db, "SELECT lo_unlink(oid) FROM "
-                              "pg_catalog.pg_largeobject_metadata");
+    (void)d_postgres_exec(db,
+                          "SELECT lo_unlink(oid) FROM "
+                          "pg_catalog.pg_largeobject_metadata");
     (void)d_file_remove(in);
     (void)d_file_remove(out);
     free(bytes);
     free(back);
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -5455,13 +6695,15 @@ d_tests_postgres_databases
   - the current database is the one connected to
 */
 static
-void d_tests_postgres_databases(void)
+void
+d_tests_postgres_databases(void)
 {
     struct pg_conn*       db       = d_tests_postgres_connect(NULL);
     struct dj_db_name_list names    = { 0u, NULL };
     char                  name[96] = "";
 
-    d_tests_postgres_start("postgres_database", "databases");
+    d_tests_postgres_start("postgres_database",
+                           "databases");
 
     // nothing more without a server
     if (!db)
@@ -5471,33 +6713,59 @@ void d_tests_postgres_databases(void)
         return;
     }
 
-    d_tests_postgres_schema_name(name, sizeof(name), "db");
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_database(db, name,
-                                                     D_DB_IF_EXISTS));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db, name));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_database(db, name, 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_database(db, name));
+    d_tests_postgres_schema_name(name,
+                                 sizeof(name),
+                                 "db");
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_database(db,
+                                                 name,
+                                                 D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db,
+                                                    name));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_database(db,
+                                                   name,
+                                                   0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_database(db,
+                                                   name));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_database(db, name, 0u),
+                            d_postgres_create_database(db,
+                                                       name,
+                                                       0u),
                             D_POSTGRES_SQLSTATE_DUPLICATE_DATABASE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_database(db, name,
-                                                       D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_databases(db, &names));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names, name));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names, "template1"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_database(db,
+                                                   name,
+                                                   D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_databases(db,
+                                                  &names));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names,
-                                                     g_options.database));
+                                                     name));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names,
+                                                     "template1"));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_has_name(&names,
+                                  dj_internal_options.database));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_sorted(&names));
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_database(db, name, 0u));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db, name));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_database(db,
+                                                 name,
+                                                 0u));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db,
+                                                    name));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_drop_database(db, name, 0u),
+                            d_postgres_drop_database(db,
+                                                     name,
+                                                     0u),
                             D_POSTGRES_SQLSTATE_INVALID_CATALOG_NAME);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_database(db, name,
-                                                     D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_database(db,
+                                                 name,
+                                                 D_DB_IF_EXISTS));
     D_TESTS_POSTGRES_CHECK(strcmp(d_postgres_current_database(db),
-                                  g_options.database) == 0);
+                                  dj_internal_options.database) == 0);
     D_TESTS_POSTGRES_CHECK(d_postgres_current_database(NULL) == NULL);
 
     d_postgres_close(db);
@@ -5514,12 +6782,14 @@ d_tests_postgres_database_transactions
   - dropping the database connected to is 55006
 */
 static
-void d_tests_postgres_database_transactions(void)
+void
+d_tests_postgres_database_transactions(void)
 {
     struct pg_conn* db       = d_tests_postgres_connect(NULL);
     char            name[96] = "";
 
-    d_tests_postgres_start("postgres_database", "databases and transactions");
+    d_tests_postgres_start("postgres_database",
+                           "databases and transactions");
 
     // nothing more without a server
     if (!db)
@@ -5529,27 +6799,39 @@ void d_tests_postgres_database_transactions(void)
         return;
     }
 
-    d_tests_postgres_schema_name(name, sizeof(name), "dbtxn");
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db,
-                                D_POSTGRES_TRANSACTION_DEFAULT));
+    d_tests_postgres_schema_name(name,
+                                 sizeof(name),
+                                 "dbtxn");
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_database(db, name, 0u),
+                            d_postgres_create_database(db,
+                                                       name,
+                                                       0u),
                             D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db,
-                                D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_database(db, name,
+                            d_postgres_create_database(db,
+                                                       name,
                                                        D_DB_IF_NOT_EXISTS),
                             D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db, name));
-    D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_drop_database(db, g_options.database,
-                                                     0u),
-                            D_POSTGRES_SQLSTATE_OBJECT_IN_USE);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db,
+                                                    name));
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_drop_database(db,
+                                 dj_internal_options.database,
+                                 0u),
+        D_POSTGRES_SQLSTATE_OBJECT_IN_USE);
 
     d_postgres_close(db);
 
@@ -5565,13 +6847,15 @@ d_tests_postgres_drop_force
     before 13 it is D_DB_UNSUPPORTED, sending nothing
 */
 static
-void d_tests_postgres_drop_force(void)
+void
+d_tests_postgres_drop_force(void)
 {
     struct pg_conn* db       = d_tests_postgres_connect(NULL);
     struct pg_conn* other    = NULL;
     char            name[96] = "";
 
-    d_tests_postgres_start("postgres_database", "dropping with FORCE");
+    d_tests_postgres_start("postgres_database",
+                           "dropping with FORCE");
 
     // nothing more without a server
     if (!db)
@@ -5581,33 +6865,51 @@ void d_tests_postgres_drop_force(void)
         return;
     }
 
-    d_tests_postgres_schema_name(name, sizeof(name), "dbforce");
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_database(db, name,
-                                                     D_DB_IF_EXISTS));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_database(db, name, 0u));
+    d_tests_postgres_schema_name(name,
+                                 sizeof(name),
+                                 "dbforce");
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_database(db,
+                                                 name,
+                                                 D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_database(db,
+                                                   name,
+                                                   0u));
     other = d_tests_postgres_connect(name);
     D_TESTS_POSTGRES_CHECK(other != NULL);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_drop_database(db, name, 0u),
+                            d_postgres_drop_database(db,
+                                                     name,
+                                                     0u),
                             D_POSTGRES_SQLSTATE_OBJECT_IN_USE);
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_database(db, name));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_database(db,
+                                                   name));
 
-    if (d_tests_postgres_at_least(db, 13))
+    if (d_tests_postgres_at_least(db,
+                                  13))
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_drop_database(db, name,
-                                                         D_POSTGRES_FORCE));
-        D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db, name));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_drop_database(db,
+                                                     name,
+                                                     D_POSTGRES_FORCE));
+        D_TESTS_POSTGRES_CHECK(!d_postgres_has_database(db,
+                                                        name));
         D_TESTS_POSTGRES_CHECK(d_postgres_ping(other) != 0);
     }
     else
     {
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_drop_database(db, name,
+                                d_postgres_drop_database(db,
+                                                         name,
                                                          D_POSTGRES_FORCE),
                                 D_DB_UNSUPPORTED);
         d_postgres_close(other);
         other = NULL;
-        D_TESTS_POSTGRES_OK(db, d_postgres_drop_database(db, name, 0u));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_drop_database(db,
+                                                     name,
+                                                     0u));
     }
 
     d_postgres_close(other);
@@ -5629,13 +6931,15 @@ d_tests_postgres_schemas
     D_DB_IF_EXISTS
 */
 static
-void d_tests_postgres_schemas(void)
+void
+d_tests_postgres_schemas(void)
 {
     struct pg_conn*       db       = d_tests_postgres_connect(NULL);
     struct dj_db_name_list names    = { 0u, NULL };
     char                  name[96] = "";
 
-    d_tests_postgres_start("postgres_database", "schemas");
+    d_tests_postgres_start("postgres_database",
+                           "schemas");
 
     // nothing more without a server
     if (!db)
@@ -5645,35 +6949,67 @@ void d_tests_postgres_schemas(void)
         return;
     }
 
-    d_tests_postgres_schema_name(name, sizeof(name), "ns");
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_schema(db, name, 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_schema(db, name));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_schema(db, "pg_catalog"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_schema(db, name, 0u),
+    d_tests_postgres_schema_name(name,
+                                 sizeof(name),
+                                 "ns");
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_schema(db,
+                                                 name,
+                                                 0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_schema(db,
+                                                 name));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_schema(db,
+                                                 "pg_catalog"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_schema(db,
+                                                     name,
+                                                     0u),
                             D_POSTGRES_SQLSTATE_DUPLICATE_SCHEMA);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_schema(db, name,
-                                                     D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_schema(db, "pg_mine", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_schema(db,
+                                                 name,
+                                                 D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_schema(db,
+                                                     "pg_mine",
+                                                     0u),
                             d_postgres_result_from_sqlstate("42939"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_schemas(db, &names));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names, name));
-    D_TESTS_POSTGRES_CHECK(!d_tests_postgres_has_name(&names, "pg_catalog"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_schemas(db,
+                                                &names));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names,
+                                                     name));
+    D_TESTS_POSTGRES_CHECK(!d_tests_postgres_has_name(&names,
+                                                      "pg_catalog"));
     D_TESTS_POSTGRES_CHECK(!d_tests_postgres_has_name(&names,
                                                       "information_schema"));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_sorted(&names));
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_OK(db, d_postgres_execf(db,
-                                             "CREATE TABLE %T (a integer)",
-                                             name,
-                                             "t"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_schema(db, name, 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execf(db,
+                                         "CREATE TABLE %T (a integer)",
+                                         name,
+                                         "t"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_schema(db,
+                                                   name,
+                                                   0u),
                             D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_schema(db, name,
-                                                   D_POSTGRES_CASCADE));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_schema(db, name));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_schema(db, name, 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_schema(db,
+                                               name,
+                                               D_POSTGRES_CASCADE));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_schema(db,
+                                                  name));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_schema(db,
+                                                   name,
+                                                   0u),
                             D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_schema(db, name, D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_schema(db,
+                                               name,
+                                               D_DB_IF_EXISTS));
 
     d_postgres_close(db);
 
@@ -5689,14 +7025,16 @@ d_tests_postgres_temporary_schema
     current schema
 */
 static
-void d_tests_postgres_temporary_schema(void)
+void
+d_tests_postgres_temporary_schema(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("tmp",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_database", "the temporary schema");
+    d_tests_postgres_start("postgres_database",
+                           "the temporary schema");
 
     // nothing more without a server
     if (!db)
@@ -5706,19 +7044,30 @@ void d_tests_postgres_temporary_schema(void)
         return;
     }
 
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_schema(db, "pg_temp"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table_sql(db, "pg_temp", "tt",
-                                                        "a integer", 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_schema(db, "pg_temp"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, "pg_temp", "tt"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "tt"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_schema(db,
+                                                  "pg_temp"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    "pg_temp",
+                                                    "tt",
+                                                    "a integer",
+                                                    0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_schema(db,
+                                                 "pg_temp"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                "pg_temp",
+                                                "tt"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "tt"));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_text_is(db,
                                  "SELECT relpersistence FROM pg_class "
                                  "WHERE relname = 'tt'",
                                  "t"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -5732,7 +7081,8 @@ d_tests_postgres_current_schema
     3F000, as the layer gives it itself
 */
 static
-void d_tests_postgres_current_schema(void)
+void
+d_tests_postgres_current_schema(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("current",
@@ -5740,7 +7090,8 @@ void d_tests_postgres_current_schema(void)
                                                         sizeof(schema));
     char*           name       = NULL;
 
-    d_tests_postgres_start("postgres_database", "the current schema");
+    d_tests_postgres_start("postgres_database",
+                           "the current schema");
 
     // nothing more without a server
     if (!db)
@@ -5750,26 +7101,43 @@ void d_tests_postgres_current_schema(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_current_schema(db, &name));
-    D_TESTS_POSTGRES_CHECK( (name) && (strcmp(name, schema) == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_current_schema(db,
+                                                  &name));
+    D_TESTS_POSTGRES_CHECK( (name) &&
+                            (strcmp(name,
+                                    schema) == 0) );
     d_db_free(name);
     name = NULL;
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_search_path(db,
-                                                       "no_such, also_not"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_current_schema(db, &name),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_search_path(db,
+                                                   "no_such, also_not"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_current_schema(db,
+                                                      &name),
                             D_DB_NOT_FOUND);
     D_TESTS_POSTGRES_CHECK(name == NULL);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_table_sql(db, NULL, "t",
-                                                        "a integer", 0u),
+                            d_postgres_create_table_sql(db,
+                                                        NULL,
+                                                        "t",
+                                                        "a integer",
+                                                        0u),
                             D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "t"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_current_schema(NULL, &name),
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "t"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_current_schema(NULL,
+                                                      &name),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_current_schema(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_current_schema(db,
+                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -5780,7 +7148,8 @@ d_tests_postgres_extension_available
 lists it.
 */
 static
-bool d_tests_postgres_extension_available(
+bool
+d_tests_postgres_extension_available(
     struct pg_conn* _db,
     const char*     _name
 )
@@ -5804,37 +7173,61 @@ a success under D_DB_IF_NOT_EXISTS; refused while a column has its type,
 and a success under D_DB_IF_EXISTS.
 */
 static
-void d_tests_postgres_citext(
+void
+d_tests_postgres_citext(
     struct pg_conn* _db,
     const char*     _schema
 )
 {
-    (void)d_postgres_drop_extension(_db, "citext", D_DB_IF_EXISTS);
-    D_TESTS_POSTGRES_OK(_db, d_postgres_create_extension(_db, "citext",
-                                                         _schema, 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_extension(_db, "citext"));
+    (void)d_postgres_drop_extension(_db,
+                                    "citext",
+                                    D_DB_IF_EXISTS);
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_create_extension(_db,
+                                                    "citext",
+                                                    _schema,
+                                                    0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_extension(_db,
+                                                    "citext"));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_text_is(_db,
                                  "SELECT extnamespace::regnamespace::text "
                                  "FROM pg_extension WHERE extname = 'citext'",
                                  _schema));
     D_TESTS_POSTGRES_RESULT(_db,
-                            d_postgres_create_extension(_db, "citext", NULL,
+                            d_postgres_create_extension(_db,
+                                                        "citext",
+                                                        NULL,
                                                         0u),
                             D_POSTGRES_SQLSTATE_DUPLICATE_OBJECT);
-    D_TESTS_POSTGRES_OK(_db, d_postgres_create_extension(_db, "citext", NULL,
-                                                         D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_OK(_db, d_postgres_exec(_db,
-                                             "CREATE TABLE ci (c citext)"));
-    D_TESTS_POSTGRES_RESULT(_db, d_postgres_drop_extension(_db, "citext", 0u),
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_create_extension(_db,
+                                                    "citext",
+                                                    NULL,
+                                                    D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_exec(_db,
+                                        "CREATE TABLE ci (c citext)"));
+    D_TESTS_POSTGRES_RESULT(_db,
+                            d_postgres_drop_extension(_db,
+                                                      "citext",
+                                                      0u),
                             D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST);
-    D_TESTS_POSTGRES_OK(_db, d_postgres_drop_extension(_db, "citext",
-                                                       D_POSTGRES_CASCADE));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_extension(_db, "citext"));
-    D_TESTS_POSTGRES_RESULT(_db, d_postgres_drop_extension(_db, "citext", 0u),
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_drop_extension(_db,
+                                                  "citext",
+                                                  D_POSTGRES_CASCADE));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_extension(_db,
+                                                     "citext"));
+    D_TESTS_POSTGRES_RESULT(_db,
+                            d_postgres_drop_extension(_db,
+                                                      "citext",
+                                                      0u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_OBJECT);
-    D_TESTS_POSTGRES_OK(_db, d_postgres_drop_extension(_db, "citext",
-                                                       D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_drop_extension(_db,
+                                                  "citext",
+                                                  D_DB_IF_EXISTS));
 
     return;
 }
@@ -5851,7 +7244,8 @@ d_tests_postgres_extensions
   - an extension the server cannot install is refused
 */
 static
-void d_tests_postgres_extensions(void)
+void
+d_tests_postgres_extensions(void)
 {
     char                  schema[96] = "";
     struct pg_conn*       db         = d_tests_postgres_begin("ext",
@@ -5859,7 +7253,8 @@ void d_tests_postgres_extensions(void)
                                                               sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
 
-    d_tests_postgres_start("postgres_database", "extensions");
+    d_tests_postgres_start("postgres_database",
+                           "extensions");
 
     // nothing more without a server
     if (!db)
@@ -5869,27 +7264,36 @@ void d_tests_postgres_extensions(void)
         return;
     }
 
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_extension(db, "plpgsql"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_extensions(db, &names));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names, "plpgsql"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_extension(db,
+                                                    "plpgsql"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_extensions(db,
+                                                   &names));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_has_name(&names,
+                                                     "plpgsql"));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_sorted(&names));
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_CHECK(
-        d_postgres_create_extension(db, "no_such_extension", NULL, 0u) > 0);
+    D_TESTS_POSTGRES_CHECK(d_postgres_create_extension(db,
+                                                       "no_such_extension",
+                                                       NULL,
+                                                       0u) > 0);
 
     // the rest needs contrib's citext
-    if (d_tests_postgres_extension_available(db, "citext"))
+    if (d_tests_postgres_extension_available(db,
+                                             "citext"))
     {
-        d_tests_postgres_citext(db, schema);
+        d_tests_postgres_citext(db,
+                                schema);
     }
     else
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "(citext is not available: its checks are "
                                 "skipped)");
     }
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -5902,11 +7306,13 @@ d_tests_postgres_extension_cascade
     dropping it with D_POSTGRES_CASCADE leaves cube, which nothing needs
 */
 static
-void d_tests_postgres_extension_cascade(void)
+void
+d_tests_postgres_extension_cascade(void)
 {
     struct pg_conn* db = d_tests_postgres_connect(NULL);
 
-    d_tests_postgres_start("postgres_database", "extensions that need others");
+    d_tests_postgres_start("postgres_database",
+                           "extensions that need others");
 
     // nothing more without a server
     if (!db)
@@ -5915,26 +7321,43 @@ void d_tests_postgres_extension_cascade(void)
     }
 
     // nor without contrib's earthdistance
-    if (!d_tests_postgres_extension_available(db, "earthdistance"))
+    if (!d_tests_postgres_extension_available(db,
+                                              "earthdistance"))
     {
-        (void)d_test_suite_skip(g_suite, "earthdistance is not available");
+        (void)d_test_suite_skip(dj_internal_suite,
+                                "earthdistance is not available");
         d_postgres_close(db);
 
         return;
     }
 
-    (void)d_postgres_drop_extension(db, "earthdistance", D_DB_IF_EXISTS);
-    (void)d_postgres_drop_extension(db, "cube", D_DB_IF_EXISTS);
-    D_TESTS_POSTGRES_CHECK(d_postgres_create_extension(db, "earthdistance",
-                                                       NULL, 0u) != 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_extension(db, "earthdistance",
-                                                        NULL,
-                                                        D_POSTGRES_CASCADE));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_extension(db, "cube"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_extension(db, "earthdistance",
-                                                      D_POSTGRES_CASCADE));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_extension(db, "cube"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_extension(db, "cube", 0u));
+    (void)d_postgres_drop_extension(db,
+                                    "earthdistance",
+                                    D_DB_IF_EXISTS);
+    (void)d_postgres_drop_extension(db,
+                                    "cube",
+                                    D_DB_IF_EXISTS);
+    D_TESTS_POSTGRES_CHECK(d_postgres_create_extension(db,
+                                                       "earthdistance",
+                                                       NULL,
+                                                       0u) != 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_extension(db,
+                                                    "earthdistance",
+                                                    NULL,
+                                                    D_POSTGRES_CASCADE));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_extension(db,
+                                                    "cube"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_extension(db,
+                                                  "earthdistance",
+                                                  D_POSTGRES_CASCADE));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_extension(db,
+                                                    "cube"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_extension(db,
+                                                  "cube",
+                                                  0u));
 
     d_postgres_close(db);
 
@@ -5950,50 +7373,95 @@ d_tests_postgres_database_arguments
   - D_POSTGRES_FORCE before 13 is D_DB_UNSUPPORTED (see drop_force)
 */
 static
-void d_tests_postgres_database_arguments(void)
+void
+d_tests_postgres_database_arguments(void)
 {
     struct pg_conn*       db     = d_tests_postgres_connect(NULL);
     struct dj_db_name_list names  = { 0u, NULL };
     bool                  exists = true;
 
-    d_tests_postgres_start("postgres_database", "arguments");
+    d_tests_postgres_start("postgres_database",
+                           "arguments");
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_database_s(db, NULL, &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_database_s(db,
+                                                      NULL,
+                                                      &exists),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(!exists);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_schema_s(db, "", &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_schema_s(db,
+                                                    "",
+                                                    &exists),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_extension_s(NULL, "x", &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_extension_s(NULL,
+                                                       "x",
+                                                       &exists),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_database_s(db, "x", NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_database_s(db,
+                                                      "x",
+                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_database(db, "", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_database(db,
+                                                       "",
+                                                       0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_database(db, "x",
-                                                           D_DB_IF_EXISTS),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_database(db,
+                                                       "x",
+                                                       D_DB_IF_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_database(NULL, "x", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_database(NULL,
+                                                     "x",
+                                                     0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_database(db, "x",
-                                                         D_POSTGRES_CASCADE),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_database(db,
+                                                     "x",
+                                                     D_POSTGRES_CASCADE),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_databases(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_databases(db,
+                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_schema(db, NULL, 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_schema(db,
+                                                     NULL,
+                                                     0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_schema(db, "x",
-                                                       D_DB_IF_NOT_EXISTS),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_schema(db,
+                                                   "x",
+                                                   D_DB_IF_NOT_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_schemas(NULL, &names),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_schemas(NULL,
+                                                    &names),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_extension(db, "x", "", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_extension(db,
+                                                        "x",
+                                                        "",
+                                                        0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_extension(db, "x", NULL,
-                                                            D_DB_IF_EXISTS),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_extension(db,
+                                                        "x",
+                                                        NULL,
+                                                        D_DB_IF_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_extension(db, "", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_extension(db,
+                                                      "",
+                                                      0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_extensions(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_extensions(db,
+                                                       NULL),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -6015,7 +7483,8 @@ d_tests_postgres_table_existence
   - another schema is asked by name; one that does not exist has none
 */
 static
-void d_tests_postgres_table_existence(void)
+void
+d_tests_postgres_table_existence(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("tables",
@@ -6023,7 +7492,8 @@ void d_tests_postgres_table_existence(void)
                                                         sizeof(schema));
     bool            exists     = false;
 
-    d_tests_postgres_start("postgres_schema", "table existence");
+    d_tests_postgres_start("postgres_schema",
+                           "table existence");
 
     // nothing more without a server
     if (!db)
@@ -6033,27 +7503,50 @@ void d_tests_postgres_table_existence(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(
-                                db,
-                                "CREATE TABLE t (a integer PRIMARY KEY); "
-                                "CREATE TABLE p (a integer) "
-                                "PARTITION BY RANGE (a); "
-                                "CREATE VIEW v AS SELECT 1 AS one; "
-                                "CREATE SEQUENCE s"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_has_table_s(db, NULL, "t", &exists));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_exec(db,
+                        "CREATE TABLE t (a integer PRIMARY KEY); "
+                        "CREATE TABLE p (a integer) "
+                        "PARTITION BY RANGE (a); "
+                        "CREATE VIEW v AS SELECT 1 AS one; "
+                        "CREATE SEQUENCE s"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_has_table_s(db,
+                                               NULL,
+                                               "t",
+                                               &exists));
     D_TESTS_POSTGRES_CHECK(exists);
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "p"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, schema, "t"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "v"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "s"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "t_pkey"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "T"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_has_table_s(db, "no_such_schema", "t",
-                                                   &exists));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "p"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                schema,
+                                                "t"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "v"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "s"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "t_pkey"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "T"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_has_table_s(db,
+                                               "no_such_schema",
+                                               "t",
+                                               &exists));
     D_TESTS_POSTGRES_CHECK(!exists);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, "public", "t"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 "public",
+                                                 "t"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6068,14 +7561,16 @@ d_tests_postgres_table_creation
   - a schema that does not exist is 3F000
 */
 static
-void d_tests_postgres_table_creation(void)
+void
+d_tests_postgres_table_creation(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("tcreate",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "table creation");
+    d_tests_postgres_start("postgres_schema",
+                           "table creation");
 
     // nothing more without a server
     if (!db)
@@ -6085,33 +7580,64 @@ void d_tests_postgres_table_creation(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table_sql(
-                                db, NULL, "t",
-                                "id bigint PRIMARY KEY, name text NOT NULL",
-                                0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "t"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table_sql(db, schema, "u",
-                                                        "a integer", 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "u"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_create_table_sql(db,
+                                    NULL,
+                                    "t",
+                                    "id bigint PRIMARY KEY, name text NOT NULL",
+                                    0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "t"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    schema,
+                                                    "u",
+                                                    "a integer",
+                                                    0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "u"));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_table_sql(db, NULL, "t",
-                                                        "a integer", 0u),
+                            d_postgres_create_table_sql(db,
+                                                        NULL,
+                                                        "t",
+                                                        "a integer",
+                                                        0u),
                             D_POSTGRES_SQLSTATE_DUPLICATE_TABLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table_sql(db, NULL, "t",
-                                                        "a integer",
-                                                        D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db, NULL, "t", "name"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE VIEW v AS SELECT 1"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table_sql(db, NULL, "v",
-                                                        "a integer",
-                                                        D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "v"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    NULL,
+                                                    "t",
+                                                    "a integer",
+                                                    D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db,
+                                                 NULL,
+                                                 "t",
+                                                 "name"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE VIEW v AS SELECT 1"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    NULL,
+                                                    "v",
+                                                    "a integer",
+                                                    D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "v"));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_table_sql(db, "no_such", "t",
-                                                        "a integer", 0u),
+                            d_postgres_create_table_sql(db,
+                                                        "no_such",
+                                                        "t",
+                                                        "a integer",
+                                                        0u),
                             D_POSTGRES_SQLSTATE_INVALID_SCHEMA_NAME);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6126,14 +7652,16 @@ d_tests_postgres_table_drops
     D_POSTGRES_CASCADE
 */
 static
-void d_tests_postgres_table_drops(void)
+void
+d_tests_postgres_table_drops(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("tdrop",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "table drops");
+    d_tests_postgres_start("postgres_schema",
+                           "table drops");
 
     // nothing more without a server
     if (!db)
@@ -6143,26 +7671,54 @@ void d_tests_postgres_table_drops(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (a integer); "
-                                            "CREATE TABLE u (a integer); "
-                                            "CREATE VIEW uv AS "
-                                            "SELECT a FROM u"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_table(db, NULL, "t", 0u));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "t"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_table(db, NULL, "t", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a integer); "
+                                        "CREATE TABLE u (a integer); "
+                                        "CREATE VIEW uv AS "
+                                        "SELECT a FROM u"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_table(db,
+                                              NULL,
+                                              "t",
+                                              0u));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "t"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_table(db,
+                                                  NULL,
+                                                  "t",
+                                                  0u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_table(db, NULL, "t",
-                                                  D_DB_IF_EXISTS));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_table(db, NULL, "u", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_table(db,
+                                              NULL,
+                                              "t",
+                                              D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_table(db,
+                                                  NULL,
+                                                  "u",
+                                                  0u),
                             D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST);
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "u"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_table(db, schema, "u",
-                                                  D_POSTGRES_CASCADE));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "u"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db, NULL, "uv"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "u"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_table(db,
+                                              schema,
+                                              "u",
+                                              D_POSTGRES_CASCADE));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "u"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db,
+                                                NULL,
+                                                "uv"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6175,14 +7731,16 @@ d_tests_postgres_table_renames
   - a table that is not there is 42P01; a new name taken, 42P07
 */
 static
-void d_tests_postgres_table_renames(void)
+void
+d_tests_postgres_table_renames(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("trename",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "table renames");
+    d_tests_postgres_start("postgres_schema",
+                           "table renames");
 
     // nothing more without a server
     if (!db)
@@ -6192,19 +7750,36 @@ void d_tests_postgres_table_renames(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (a integer); "
-                                            "CREATE TABLE taken (a integer)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rename_table(db, NULL, "t", "New t"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "New t"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "t"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_rename_table(db, NULL, "t", "x"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a integer); "
+                                        "CREATE TABLE taken (a integer)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rename_table(db,
+                                                NULL,
+                                                "t",
+                                                "New t"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "New t"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "t"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_rename_table(db,
+                                                    NULL,
+                                                    "t",
+                                                    "x"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_rename_table(db, schema, "New t",
-                                                        "taken"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_rename_table(db,
+                                                    schema,
+                                                    "New t",
+                                                    "taken"),
                             D_POSTGRES_SQLSTATE_DUPLICATE_TABLE);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6219,7 +7794,8 @@ d_tests_postgres_table_rows
   - a table that is not there is 42P01, writing no count
 */
 static
-void d_tests_postgres_table_rows(void)
+void
+d_tests_postgres_table_rows(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("trows",
@@ -6227,7 +7803,8 @@ void d_tests_postgres_table_rows(void)
                                                         sizeof(schema));
     int64_t         count      = -1;
 
-    d_tests_postgres_start("postgres_schema", "table rows");
+    d_tests_postgres_start("postgres_schema",
+                           "table rows");
 
     // nothing more without a server
     if (!db)
@@ -6237,31 +7814,60 @@ void d_tests_postgres_table_rows(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(
-                                db,
-                                "CREATE TABLE t (id integer GENERATED BY "
-                                "DEFAULT AS IDENTITY PRIMARY KEY, a text); "
-                                "INSERT INTO t (a) VALUES ('x'), ('y'); "
-                                "CREATE TABLE ref (id integer REFERENCES t)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_count_rows(db, NULL, "t", &count));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_exec(db,
+                        "CREATE TABLE t (id integer GENERATED BY "
+                        "DEFAULT AS IDENTITY PRIMARY KEY, a text); "
+                        "INSERT INTO t (a) VALUES ('x'), ('y'); "
+                        "CREATE TABLE ref (id integer REFERENCES t)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_count_rows(db,
+                                              NULL,
+                                              "t",
+                                              &count));
     D_TESTS_POSTGRES_CHECK(count == 2);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_truncate_table(db, NULL, "t"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_truncate_table(db,
+                                                      NULL,
+                                                      "t"),
                             D_POSTGRES_SQLSTATE_FEATURE_NOT_SUPPORTED);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_table(db, NULL, "ref", 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_truncate_table(db, schema, "t"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_count_rows(db, schema, "t", &count));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_table(db,
+                                              NULL,
+                                              "ref",
+                                              0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_truncate_table(db,
+                                                  schema,
+                                                  "t"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_count_rows(db,
+                                              schema,
+                                              "t",
+                                              &count));
     D_TESTS_POSTGRES_CHECK(count == 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "INSERT INTO t (a) VALUES ('z')"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT id FROM t") == 1);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t (a) VALUES ('z')"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT id FROM t") == 1);
     count = -1;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_count_rows(db, NULL, "no", &count),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_count_rows(db,
+                                                  NULL,
+                                                  "no",
+                                                  &count),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
     D_TESTS_POSTGRES_CHECK(count == -1);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_truncate_table(db, NULL, "no"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_truncate_table(db,
+                                                      NULL,
+                                                      "no"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6276,7 +7882,8 @@ d_tests_postgres_table_listing
   - a schema that does not exist lists none
 */
 static
-void d_tests_postgres_table_listing(void)
+void
+d_tests_postgres_table_listing(void)
 {
     char                  schema[96] = "";
     struct pg_conn*       db         = d_tests_postgres_begin("tlist",
@@ -6284,7 +7891,8 @@ void d_tests_postgres_table_listing(void)
                                                               sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
 
-    d_tests_postgres_start("postgres_schema", "table listing");
+    d_tests_postgres_start("postgres_schema",
+                           "table listing");
 
     // nothing more without a server
     if (!db)
@@ -6294,31 +7902,46 @@ void d_tests_postgres_table_listing(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(
-                                db,
-                                "CREATE TABLE a (x int); CREATE TABLE \"B\" "
-                                "(x int); CREATE TABLE _c (x int) PARTITION BY "
-                                "LIST (x); CREATE VIEW v AS SELECT 1; "
-                                "CREATE SEQUENCE s; CREATE TEMP TABLE tmp "
-                                "(x int)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_tables(db, NULL, &names));
-    D_TESTS_POSTGRES_CHECK( (names.count == 3u)                  &&
-                            (strcmp(names.names[0], "B") == 0)   &&
-                            (strcmp(names.names[1], "_c") == 0)  &&
-                            (strcmp(names.names[2], "a") == 0)   &&
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_exec(db,
+                        "CREATE TABLE a (x int); CREATE TABLE \"B\" "
+                        "(x int); CREATE TABLE _c (x int) PARTITION BY "
+                        "LIST (x); CREATE VIEW v AS SELECT 1; "
+                        "CREATE SEQUENCE s; CREATE TEMP TABLE tmp "
+                        "(x int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_tables(db,
+                                               NULL,
+                                               &names));
+    D_TESTS_POSTGRES_CHECK( (names.count == 3u)  &&
+                            (strcmp(names.names[0],
+                                    "B") == 0)   &&
+                            (strcmp(names.names[1],
+                                    "_c") == 0)  &&
+                            (strcmp(names.names[2],
+                                    "a") == 0)   &&
                             (names.names[3] == NULL) );
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_tables(db, "pg_temp", &names));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_tables(db,
+                                               "pg_temp",
+                                               &names));
     D_TESTS_POSTGRES_CHECK( (names.count == 1u) &&
-                            (strcmp(names.names[0], "tmp") == 0) );
+                            (strcmp(names.names[0],
+                                    "tmp") == 0) );
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_tables(db, "no_such", &names));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_tables(db,
+                                               "no_such",
+                                               &names));
     D_TESTS_POSTGRES_CHECK( (names.count == 0u)  &&
                             (names.names)        &&
                             (names.names[0] == NULL) );
     d_db_name_list_free(&names);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6332,7 +7955,8 @@ d_tests_postgres_null_schema
   - a table only further along the search path is not the current schema's
 */
 static
-void d_tests_postgres_null_schema(void)
+void
+d_tests_postgres_null_schema(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("nullschema",
@@ -6341,7 +7965,8 @@ void d_tests_postgres_null_schema(void)
     char            path[200]  = "";
     int64_t         count      = 0;
 
-    d_tests_postgres_start("postgres_schema", "the NULL schema");
+    d_tests_postgres_start("postgres_schema",
+                           "the NULL schema");
 
     // nothing more without a server
     if (!db)
@@ -6351,25 +7976,47 @@ void d_tests_postgres_null_schema(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(
-                                db,
-                                "CREATE TABLE shadow (a int); "
-                                "INSERT INTO shadow VALUES (1); "
-                                "CREATE TEMP TABLE shadow (a int)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_count_rows(db, NULL, "shadow", &count));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE shadow (a int); "
+                                        "INSERT INTO shadow VALUES (1); "
+                                        "CREATE TEMP TABLE shadow (a int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_count_rows(db,
+                                              NULL,
+                                              "shadow",
+                                              &count));
     D_TESTS_POSTGRES_CHECK(count == 1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_table(db, NULL, "shadow", 0u));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "shadow"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, "pg_temp", "shadow"));
-    snprintf(path, sizeof(path), "\"%s\", pg_catalog, public", schema);
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_search_path(db, path));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "pg_class"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_table(db,
+                                              NULL,
+                                              "shadow",
+                                              0u));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "shadow"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                "pg_temp",
+                                                "shadow"));
+    snprintf(path,
+             sizeof(path),
+             "\"%s\", pg_catalog, public",
+             schema);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_search_path(db,
+                                                   path));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "pg_class"));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_count_rows(db, NULL, "pg_class",
+                            d_postgres_count_rows(db,
+                                                  NULL,
+                                                  "pg_class",
                                                   &count),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6383,47 +8030,97 @@ d_tests_postgres_table_arguments
     then false
 */
 static
-void d_tests_postgres_table_arguments(void)
+void
+d_tests_postgres_table_arguments(void)
 {
     struct pg_conn*       db     = d_tests_postgres_connect(NULL);
     struct dj_db_name_list names  = { 0u, NULL };
     bool                  exists = true;
     int64_t               count  = 0;
 
-    d_tests_postgres_start("postgres_schema", "table arguments");
+    d_tests_postgres_start("postgres_schema",
+                           "table arguments");
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_table_s(NULL, NULL, "t",
-                                                       &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_table_s(NULL,
+                                                   NULL,
+                                                   "t",
+                                                   &exists),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(!exists);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_table_s(db, "", "t", &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_table_s(db,
+                                                   "",
+                                                   "t",
+                                                   &exists),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_table_s(db, NULL, "", &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_table_s(db,
+                                                   NULL,
+                                                   "",
+                                                   &exists),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, NULL));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_table_sql(db, NULL, "t",
-                                                            NULL, 0u),
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 NULL));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_table_sql(db,
+                                                        NULL,
+                                                        "t",
+                                                        NULL,
+                                                        0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_table_sql(db, NULL, "t",
-                                                            "a int",
-                                                            D_DB_IF_EXISTS),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_table_sql(db,
+                                                        NULL,
+                                                        "t",
+                                                        "a int",
+                                                        D_DB_IF_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_table(db, NULL, "t",
-                                                      D_DB_IF_NOT_EXISTS),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_table(db,
+                                                  NULL,
+                                                  "t",
+                                                  D_DB_IF_NOT_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_table(db, "", "t", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_table(db,
+                                                  "",
+                                                  "t",
+                                                  0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_rename_table(db, NULL, "t", ""),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_rename_table(db,
+                                                    NULL,
+                                                    "t",
+                                                    ""),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_truncate_table(NULL, NULL, "t"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_truncate_table(NULL,
+                                                      NULL,
+                                                      "t"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_count_rows(db, NULL, "t", NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_count_rows(db,
+                                                  NULL,
+                                                  "t",
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_count_rows(db, NULL, NULL, &count),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_count_rows(db,
+                                                  NULL,
+                                                  NULL,
+                                                  &count),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_tables(db, NULL, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_tables(db,
+                                                   NULL,
+                                                   NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_tables(db, "", &names),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_tables(db,
+                                                   "",
+                                                   &names),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -6439,42 +8136,63 @@ d_tests_postgres_creation_arguments
     empty name are D_DB_INVALID_ARGUMENT, and nothing is created
 */
 static
-void d_tests_postgres_creation_arguments(void)
+void
+d_tests_postgres_creation_arguments(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("cargs",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "creation arguments");
+    d_tests_postgres_start("postgres_schema",
+                           "creation arguments");
 
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_table(db, NULL, "t",
-                                                    d_tests_postgres_composite,
-                                                    0u, 0u),
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_table(db, NULL, "t", NULL, 1u,
+                            d_postgres_create_table(db,
+                                                    NULL,
+                                                    "t",
+                                                    dj_internal_composite,
+                                                    0u,
                                                     0u),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_table(db, NULL, "t",
-                                                    d_tests_postgres_composite,
-                                                    3u, D_POSTGRES_CASCADE),
+                            d_postgres_create_table(db,
+                                                    NULL,
+                                                    "t",
+                                                    NULL,
+                                                    1u,
+                                                    0u),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_table(NULL, NULL, "t",
-                                                    d_tests_postgres_composite,
-                                                    3u, 0u),
+                            d_postgres_create_table(db,
+                                                    NULL,
+                                                    "t",
+                                                    dj_internal_composite,
+                                                    3u,
+                                                    D_POSTGRES_CASCADE),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_table(db, NULL, "",
-                                                    d_tests_postgres_composite,
-                                                    3u, 0u),
+                            d_postgres_create_table(NULL,
+                                                    NULL,
+                                                    "t",
+                                                    dj_internal_composite,
+                                                    3u,
+                                                    0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "t"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_table(db,
+                                                    NULL,
+                                                    "",
+                                                    dj_internal_composite,
+                                                    3u,
+                                                    0u),
+                            D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "t"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6492,17 +8210,19 @@ d_tests_postgres_described_types
     tabulates, as format_type reports it
 */
 static
-void d_tests_postgres_described_types(void)
+void
+d_tests_postgres_described_types(void)
 {
     char                    schema[96] = "";
     struct pg_conn*         db         = d_tests_postgres_begin("dtypes",
                                                                 schema,
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
-    const size_t            count      = sizeof(d_tests_postgres_every_type) /
-                                         sizeof(d_tests_postgres_every_type[0]);
+    const size_t            count      = sizeof(dj_internal_every_type) /
+                                         sizeof(dj_internal_every_type[0]);
 
-    d_tests_postgres_start("postgres_schema", "described types");
+    d_tests_postgres_start("postgres_schema",
+                           "described types");
 
     // nothing more without a server
     if (!db)
@@ -6512,63 +8232,83 @@ void d_tests_postgres_described_types(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table(db, NULL, "every",
-                                                    d_tests_postgres_every_type,
-                                                    count, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "every",
-                                                    &columns));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table(db,
+                                                NULL,
+                                                "every",
+                                                dj_internal_every_type,
+                                                count,
+                                                0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_columns(db,
+                                                NULL,
+                                                "every",
+                                                &columns));
     D_TESTS_POSTGRES_CHECK(columns.count == count);
 
-    for (size_t i = 0u; (i < count) && (i < columns.count); ++i)
+    for (size_t i = 0u;
+         ( (i < count) &&
+           (i < columns.count) );
+         ++i)
     {
         const bool same =
-            (strcmp(columns.columns[i].name,
-                    d_tests_postgres_every_type[i].name) == 0) &&
-            (strcmp(columns.columns[i].type,
-                    d_tests_postgres_every_type_sql[i]) == 0);
+            ( (strcmp(columns.columns[i].name,
+                      dj_internal_every_type[i].name) == 0) &&
+              (strcmp(columns.columns[i].type,
+                      dj_internal_every_type_sql[i]) == 0) );
 
         D_TESTS_POSTGRES_CHECK(same);
 
         if (!same)
         {
-            (void)d_test_suite_note(g_suite,
+            (void)d_test_suite_note(dj_internal_suite,
                                     "column %s: %s, expected %s",
                                     columns.columns[i].name,
                                     columns.columns[i].type,
-                                    d_tests_postgres_every_type_sql[i]);
+                                    dj_internal_every_type_sql[i]);
         }
     }
 
     d_db_column_list_free(&columns);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
 
 /*
 d_tests_postgres_check_attributes
-  The described attributes of d_tests_postgres_every_type's id, flag and
+  The described attributes of dj_internal_every_type's id, flag and
 name: an identity key with no default, a default as given, and NOT NULL.
 */
 static
-void d_tests_postgres_check_attributes(
+void
+d_tests_postgres_check_attributes(
     const struct dj_db_column_list* _columns
 )
 {
     const struct dj_db_column_info* const id   =
-        d_tests_postgres_find_column(_columns, "id");
+        d_tests_postgres_find_column(_columns,
+                                     "id");
     const struct dj_db_column_info* const flag =
-        d_tests_postgres_find_column(_columns, "flag");
+        d_tests_postgres_find_column(_columns,
+                                     "flag");
     const struct dj_db_column_info* const name =
-        d_tests_postgres_find_column(_columns, "name");
+        d_tests_postgres_find_column(_columns,
+                                     "name");
 
-    D_TESTS_POSTGRES_CHECK( (id) && (id->not_null) && (!id->default_sql) &&
+    D_TESTS_POSTGRES_CHECK( (id)                &&
+                            (id->not_null)      &&
+                            (!id->default_sql)  &&
                             (id->primary_key == 1) );
-    D_TESTS_POSTGRES_CHECK( (flag) && (flag->not_null)  &&
-                            (flag->default_sql)         &&
-                            (strcmp(flag->default_sql, "true") == 0) );
-    D_TESTS_POSTGRES_CHECK( (name) && (name->not_null) &&
+    D_TESTS_POSTGRES_CHECK( (flag)               &&
+                            (flag->not_null)     &&
+                            (flag->default_sql)  &&
+                            (strcmp(flag->default_sql,
+                                    "true") == 0) );
+    D_TESTS_POSTGRES_CHECK( (name)            &&
+                            (name->not_null)  &&
                             (name->primary_key == 0) );
 
     return;
@@ -6584,7 +8324,8 @@ d_tests_postgres_described_attributes
   - UNIQUE, through an index the server names and the listing leaves out
 */
 static
-void d_tests_postgres_described_attributes(void)
+void
+d_tests_postgres_described_attributes(void)
 {
     char                    schema[96] = "";
     struct pg_conn*         db         = d_tests_postgres_begin("dattrs",
@@ -6592,10 +8333,11 @@ void d_tests_postgres_described_attributes(void)
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
     struct dj_db_name_list   names      = { 0u, NULL };
-    const size_t            count      = sizeof(d_tests_postgres_every_type) /
-                                         sizeof(d_tests_postgres_every_type[0]);
+    const size_t            count      = sizeof(dj_internal_every_type) /
+                                         sizeof(dj_internal_every_type[0]);
 
-    d_tests_postgres_start("postgres_schema", "described attributes");
+    d_tests_postgres_start("postgres_schema",
+                           "described attributes");
 
     // nothing more without a server
     if (!db)
@@ -6605,25 +8347,39 @@ void d_tests_postgres_described_attributes(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table(db, NULL, "every",
-                                                    d_tests_postgres_every_type,
-                                                    count, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "every",
-                                                    &columns));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table(db,
+                                                NULL,
+                                                "every",
+                                                dj_internal_every_type,
+                                                count,
+                                                0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_columns(db,
+                                                NULL,
+                                                "every",
+                                                &columns));
     d_tests_postgres_check_attributes(&columns);
     d_db_column_list_free(&columns);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "INSERT INTO every (id, name) "
-                                            "VALUES (7, 'seven')"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO every (id, name) "
+                                        "VALUES (7, 'seven')"));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
                                                 "SELECT id FROM every") == 7);
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db, NULL, "every_name_key"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_indexes(db, NULL, "every",
-                                                    &names));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db,
+                                                NULL,
+                                                "every_name_key"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_indexes(db,
+                                                NULL,
+                                                "every",
+                                                &names));
     D_TESTS_POSTGRES_CHECK(names.count == 0u);
     d_db_name_list_free(&names);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6640,7 +8396,8 @@ d_tests_postgres_described_keys
     D_DB_INVALID_ARGUMENT, and make nothing
 */
 static
-void d_tests_postgres_described_keys(void)
+void
+d_tests_postgres_described_keys(void)
 {
     char                    schema[96] = "";
     struct pg_conn*         db         = d_tests_postgres_begin("dkeys",
@@ -6648,7 +8405,8 @@ void d_tests_postgres_described_keys(void)
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
 
-    d_tests_postgres_start("postgres_schema", "described keys");
+    d_tests_postgres_start("postgres_schema",
+                           "described keys");
 
     // nothing more without a server
     if (!db)
@@ -6658,39 +8416,55 @@ void d_tests_postgres_described_keys(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table(db, NULL, "c",
-                                                    d_tests_postgres_composite,
-                                                    3u, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "c", &columns));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table(db,
+                                                NULL,
+                                                "c",
+                                                dj_internal_composite,
+                                                3u,
+                                                0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_columns(db,
+                                                NULL,
+                                                "c",
+                                                &columns));
     D_TESTS_POSTGRES_CHECK(columns.count == 3u);
 
     const struct dj_db_column_info* const label  =
-        d_tests_postgres_find_column(&columns, "label");
+        d_tests_postgres_find_column(&columns,
+                                     "label");
     const struct dj_db_column_info* const code   =
-        d_tests_postgres_find_column(&columns, "code");
+        d_tests_postgres_find_column(&columns,
+                                     "code");
     const struct dj_db_column_info* const region =
-        d_tests_postgres_find_column(&columns, "region");
+        d_tests_postgres_find_column(&columns,
+                                     "region");
 
-    D_TESTS_POSTGRES_CHECK( (label) && (label->primary_key == 0) );
-    D_TESTS_POSTGRES_CHECK( (code) && (code->primary_key == 1) &&
+    D_TESTS_POSTGRES_CHECK( (label) &&
+                            (label->primary_key == 0) );
+    D_TESTS_POSTGRES_CHECK( (code)                    &&
+                            (code->primary_key == 1)  &&
                             (code->not_null) );
-    D_TESTS_POSTGRES_CHECK( (region) && (region->primary_key == 2) );
+    D_TESTS_POSTGRES_CHECK( (region) &&
+                            (region->primary_key == 2) );
     d_db_column_list_free(&columns);
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db, NULL, "c_pkey"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db,
+                                                NULL,
+                                                "c_pkey"));
 
     // a key in the order its places give, not the table's
     struct dj_db_column bad[3] =
     {
-        d_tests_postgres_ordered[0],
-        d_tests_postgres_ordered[1],
-        d_tests_postgres_ordered[2]
+        dj_internal_ordered[0],
+        dj_internal_ordered[1],
+        dj_internal_ordered[2]
     };
 
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_create_table(db,
                                                 NULL,
                                                 "ordered",
-                                                d_tests_postgres_ordered,
+                                                dj_internal_ordered,
                                                 3u,
                                                 0u));
     D_TESTS_POSTGRES_OK(db,
@@ -6700,12 +8474,16 @@ void d_tests_postgres_described_keys(void)
                                                 &columns));
 
     const struct dj_db_column_info* const first  =
-        d_tests_postgres_find_column(&columns, "a");
+        d_tests_postgres_find_column(&columns,
+                                     "a");
     const struct dj_db_column_info* const second =
-        d_tests_postgres_find_column(&columns, "b");
+        d_tests_postgres_find_column(&columns,
+                                     "b");
 
-    D_TESTS_POSTGRES_CHECK( (first) && (first->primary_key == 2) );
-    D_TESTS_POSTGRES_CHECK( (second) && (second->primary_key == 1) );
+    D_TESTS_POSTGRES_CHECK( (first) &&
+                            (first->primary_key == 2) );
+    D_TESTS_POSTGRES_CHECK( (second) &&
+                            (second->primary_key == 1) );
     d_db_column_list_free(&columns);
 
     // places that repeat, skip, number a column off the key, or leave one
@@ -6747,9 +8525,12 @@ void d_tests_postgres_described_keys(void)
                                                     3u,
                                                     0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "unordered"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "unordered"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6758,20 +8539,22 @@ void d_tests_postgres_described_keys(void)
 d_tests_postgres_described_refusals
   Column sets the layer refuses.
   Tests the following:
-  - each of d_tests_postgres_refused is D_DB_INVALID_ARGUMENT, through
+  - each of dj_internal_refused is D_DB_INVALID_ARGUMENT, through
     create_table and, for a single column, add_column, and no table is made
 */
 static
-void d_tests_postgres_described_refusals(void)
+void
+d_tests_postgres_described_refusals(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("drefuse",
                                                         schema,
                                                         sizeof(schema));
-    const size_t    count      = sizeof(d_tests_postgres_refused) /
-                                 sizeof(d_tests_postgres_refused[0]);
+    const size_t    count      = sizeof(dj_internal_refused) /
+                                 sizeof(dj_internal_refused[0]);
 
-    d_tests_postgres_start("postgres_schema", "described refusals");
+    d_tests_postgres_start("postgres_schema",
+                           "described refusals");
 
     // nothing more without a server
     if (!db)
@@ -6781,65 +8564,93 @@ void d_tests_postgres_described_refusals(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE base (k int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE base (k int)"));
 
     for (size_t i = 0u; i < count; ++i)
     {
-        D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_create_table(
-                                    db, NULL, "r",
-                                    d_tests_postgres_refused[i],
-                                    d_tests_postgres_refused_counts[i], 0u),
-                                D_DB_INVALID_ARGUMENT);
+        D_TESTS_POSTGRES_RESULT(
+            db,
+            d_postgres_create_table(db,
+                                    NULL,
+                                    "r",
+                                    dj_internal_refused[i],
+                                    dj_internal_refused_counts[i],
+                                    0u),
+            D_DB_INVALID_ARGUMENT);
 
-        if (d_tests_postgres_refused_counts[i] == 1u)
+        if (dj_internal_refused_counts[i] == 1u)
         {
-            D_TESTS_POSTGRES_RESULT(db,
-                                    d_postgres_add_column(
-                                        db, NULL, "base",
-                                        &d_tests_postgres_refused[i][0]),
-                                    D_DB_INVALID_ARGUMENT);
+            D_TESTS_POSTGRES_RESULT(
+                db,
+                d_postgres_add_column(db,
+                                      NULL,
+                                      "base",
+                                      &dj_internal_refused[i][0]),
+                D_DB_INVALID_ARGUMENT);
         }
     }
 
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "r"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db, NULL, "base", "a"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "r"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db,
+                                                  NULL,
+                                                  "base",
+                                                  "a"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
 
 /*
 d_tests_postgres_check_defaults
-  The defaults d_tests_postgres_defaults_sql's columns report: a string as
+  The defaults dj_internal_defaults_sql's columns report: a string as
 the server keeps it, a function call, and none for no default, a default of
 NULL, and an identity column, the last two NOT NULL.
 */
 static
-void d_tests_postgres_check_defaults(
+void
+d_tests_postgres_check_defaults(
     const struct dj_db_column_list* _columns
 )
 {
     const struct dj_db_column_info* const a =
-        d_tests_postgres_find_column(_columns, "a");
+        d_tests_postgres_find_column(_columns,
+                                     "a");
     const struct dj_db_column_info* const c =
-        d_tests_postgres_find_column(_columns, "c");
+        d_tests_postgres_find_column(_columns,
+                                     "c");
     const struct dj_db_column_info* const f =
-        d_tests_postgres_find_column(_columns, "f");
+        d_tests_postgres_find_column(_columns,
+                                     "f");
     const struct dj_db_column_info* const g =
-        d_tests_postgres_find_column(_columns, "g");
+        d_tests_postgres_find_column(_columns,
+                                     "g");
     const struct dj_db_column_info* const t =
-        d_tests_postgres_find_column(_columns, "t");
+        d_tests_postgres_find_column(_columns,
+                                     "t");
 
-    D_TESTS_POSTGRES_CHECK( (a) && (a->default_sql) &&
-                            (strstr(a->default_sql, "'abc'") ==
+    D_TESTS_POSTGRES_CHECK( (a)               &&
+                            (a->default_sql)  &&
+                            (strstr(a->default_sql,
+                                    "'abc'") ==
                              a->default_sql) );
-    D_TESTS_POSTGRES_CHECK( (c) && (c->default_sql) &&
-                            (strcmp(c->default_sql, "now()") == 0) );
-    D_TESTS_POSTGRES_CHECK( (f) && (!f->default_sql) );
-    D_TESTS_POSTGRES_CHECK( (g) && (!g->default_sql) && (g->not_null) );
-    D_TESTS_POSTGRES_CHECK( (t) && (!t->default_sql) && (t->not_null) );
+    D_TESTS_POSTGRES_CHECK( (c)               &&
+                            (c->default_sql)  &&
+                            (strcmp(c->default_sql,
+                                    "now()") == 0) );
+    D_TESTS_POSTGRES_CHECK( (f) &&
+                            (!f->default_sql) );
+    D_TESTS_POSTGRES_CHECK( (g)                &&
+                            (!g->default_sql)  &&
+                            (g->not_null) );
+    D_TESTS_POSTGRES_CHECK( (t)                &&
+                            (!t->default_sql)  &&
+                            (t->not_null) );
 
     return;
 }
@@ -6854,7 +8665,8 @@ d_tests_postgres_defaults
     default
 */
 static
-void d_tests_postgres_defaults(void)
+void
+d_tests_postgres_defaults(void)
 {
     char                    schema[96] = "";
     struct pg_conn*         db         = d_tests_postgres_begin("defaults",
@@ -6862,7 +8674,8 @@ void d_tests_postgres_defaults(void)
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
 
-    d_tests_postgres_start("postgres_schema", "defaults");
+    d_tests_postgres_start("postgres_schema",
+                           "defaults");
 
     // nothing more without a server
     if (!db)
@@ -6872,31 +8685,50 @@ void d_tests_postgres_defaults(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table_sql(
-                                db, NULL, "d",
-                                d_tests_postgres_defaults_sql, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "d", &columns));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    NULL,
+                                                    "d",
+                                                    dj_internal_defaults_sql,
+                                                    0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_columns(db,
+                                                NULL,
+                                                "d",
+                                                &columns));
     d_tests_postgres_check_defaults(&columns);
     d_db_column_list_free(&columns);
 
     // a generated column, where the server has them
-    if (d_tests_postgres_at_least(db, 12))
+    if (d_tests_postgres_at_least(db,
+                                  12))
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_add_column_sql(
-                                    db, NULL, "d",
-                                    "twice integer GENERATED ALWAYS AS "
-                                    "(b * 2) STORED"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "d",
-                                                        &columns));
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_postgres_add_column_sql(db,
+                                      NULL,
+                                      "d",
+                                      "twice integer GENERATED ALWAYS AS "
+                                      "(b * 2) STORED"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_list_columns(db,
+                                                    NULL,
+                                                    "d",
+                                                    &columns));
         D_TESTS_POSTGRES_CHECK(
-            (d_tests_postgres_find_column(&columns, "twice"))                &&
-            (!d_tests_postgres_find_column(&columns, "twice")->default_sql)  &&
-            (d_tests_postgres_find_column(&columns, "twice")->generated)     &&
-            (!d_tests_postgres_find_column(&columns, "b")->generated));
+            (d_tests_postgres_find_column(&columns,
+                                          "twice"))                &&
+            (!d_tests_postgres_find_column(&columns,
+                                           "twice")->default_sql)  &&
+            (d_tests_postgres_find_column(&columns,
+                                          "twice")->generated)     &&
+            (!d_tests_postgres_find_column(&columns,
+                                           "b")->generated) );
         d_db_column_list_free(&columns);
     }
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6905,11 +8737,12 @@ void d_tests_postgres_defaults(void)
 d_tests_postgres_default_values
   What a reported default means.
   Tests the following:
-  - each default of d_tests_postgres_defaults_sql, run as SQL, reads as the
+  - each default of dj_internal_defaults_sql, run as SQL, reads as the
     value it was declared with: quotes, backslashes, bytes and all
 */
 static
-void d_tests_postgres_default_values(void)
+void
+d_tests_postgres_default_values(void)
 {
     char                    schema[96] = "";
     struct pg_conn*         db         = d_tests_postgres_begin("dreads",
@@ -6917,11 +8750,12 @@ void d_tests_postgres_default_values(void)
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
     const size_t            count      =
-        sizeof(d_tests_postgres_default_reads) /
-        sizeof(d_tests_postgres_default_reads[0]);
+        sizeof(dj_internal_default_reads) /
+        sizeof(dj_internal_default_reads[0]);
     char                    sql[256]   = "";
 
-    d_tests_postgres_start("postgres_schema", "what defaults read as");
+    d_tests_postgres_start("postgres_schema",
+                           "what defaults read as");
 
     // nothing more without a server
     if (!db)
@@ -6931,33 +8765,47 @@ void d_tests_postgres_default_values(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table_sql(
-                                db, NULL, "d",
-                                d_tests_postgres_defaults_sql, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "d", &columns));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    NULL,
+                                                    "d",
+                                                    dj_internal_defaults_sql,
+                                                    0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_columns(db,
+                                                NULL,
+                                                "d",
+                                                &columns));
 
     for (size_t i = 0u; i < count; ++i)
     {
         const char* const* const       read   =
-            d_tests_postgres_default_reads[i];
+            dj_internal_default_reads[i];
         const struct dj_db_column_info* column =
-            d_tests_postgres_find_column(&columns, read[0]);
+            d_tests_postgres_find_column(&columns,
+                                         read[0]);
 
-        D_TESTS_POSTGRES_CHECK( (column) && (column->default_sql) );
+        D_TESTS_POSTGRES_CHECK( (column) &&
+                                (column->default_sql) );
 
         // the default, filled into its query
         if ( (column) &&
              (column->default_sql) )
         {
-            snprintf(sql, sizeof(sql), read[1], column->default_sql);
-            D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db, sql,
+            snprintf(sql,
+                     sizeof(sql),
+                     read[1],
+                     column->default_sql);
+            D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                            sql,
                                                             read[2]));
         }
     }
 
     d_db_column_list_free(&columns);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -6975,7 +8823,8 @@ d_tests_postgres_column_existence
   - the system's own columns are not, nor any of a table that is not there
 */
 static
-void d_tests_postgres_column_existence(void)
+void
+d_tests_postgres_column_existence(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("cexist",
@@ -6983,7 +8832,8 @@ void d_tests_postgres_column_existence(void)
                                                         sizeof(schema));
     bool            exists     = false;
 
-    d_tests_postgres_start("postgres_schema", "column existence");
+    d_tests_postgres_start("postgres_schema",
+                           "column existence");
 
     // nothing more without a server
     if (!db)
@@ -6997,19 +8847,43 @@ void d_tests_postgres_column_existence(void)
                         d_postgres_exec(db,
                                         "CREATE TABLE t (a int, \"B\" int); "
                                         "CREATE VIEW v AS SELECT a FROM t"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_has_column_s(db, NULL, "t", "a",
-                                                    &exists));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_has_column_s(db,
+                                                NULL,
+                                                "t",
+                                                "a",
+                                                &exists));
     D_TESTS_POSTGRES_CHECK(exists);
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db, schema, "t", "B"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db, NULL, "t", "b"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db, NULL, "v", "a"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db, NULL, "t", "ctid"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db, NULL, "t", "xmin"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_has_column_s(db, NULL, "no", "a",
-                                                    &exists));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db,
+                                                 schema,
+                                                 "t",
+                                                 "B"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db,
+                                                  NULL,
+                                                  "t",
+                                                  "b"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db,
+                                                 NULL,
+                                                 "v",
+                                                 "a"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db,
+                                                  NULL,
+                                                  "t",
+                                                  "ctid"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db,
+                                                  NULL,
+                                                  "t",
+                                                  "xmin"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_has_column_s(db,
+                                                NULL,
+                                                "no",
+                                                "a",
+                                                &exists));
     D_TESTS_POSTGRES_CHECK(!exists);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7023,7 +8897,8 @@ d_tests_postgres_column_additions
   - a name taken is 42701; a table that is not there, 42P01
 */
 static
-void d_tests_postgres_column_additions(void)
+void
+d_tests_postgres_column_additions(void)
 {
     char                     schema[96] = "";
     struct pg_conn*          db         =
@@ -7041,7 +8916,8 @@ void d_tests_postgres_column_additions(void)
         NULL, 0u
     };
 
-    d_tests_postgres_start("postgres_schema", "column additions");
+    d_tests_postgres_start("postgres_schema",
+                           "column additions");
 
     // nothing more without a server
     if (!db)
@@ -7051,24 +8927,50 @@ void d_tests_postgres_column_additions(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (a int); "
-                                            "INSERT INTO t VALUES (1), (2)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_add_column(db, NULL, "t", &note));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db, NULL, "t", "note"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_add_column_sql(db, schema, "t",
-                                                      "extra jsonb"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db, NULL, "t", "extra"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_add_column(db, NULL, "t", &key));
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_int(db, "SELECT max(id) FROM t") == 2);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_add_column(db, NULL, "t", &note),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int); "
+                                        "INSERT INTO t VALUES (1), (2)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_add_column(db,
+                                              NULL,
+                                              "t",
+                                              &note));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db,
+                                                 NULL,
+                                                 "t",
+                                                 "note"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_add_column_sql(db,
+                                                  schema,
+                                                  "t",
+                                                  "extra jsonb"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db,
+                                                 NULL,
+                                                 "t",
+                                                 "extra"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_add_column(db,
+                                              NULL,
+                                              "t",
+                                              &key));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT max(id) FROM t") == 2);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_add_column(db,
+                                                  NULL,
+                                                  "t",
+                                                  &note),
                             D_POSTGRES_SQLSTATE_DUPLICATE_COLUMN);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_add_column_sql(db, NULL, "no",
-                                                          "a int"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_add_column_sql(db,
+                                                      NULL,
+                                                      "no",
+                                                      "a int"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7083,14 +8985,16 @@ d_tests_postgres_column_removals
     column can go, leaving a table without columns
 */
 static
-void d_tests_postgres_column_removals(void)
+void
+d_tests_postgres_column_removals(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("cremove",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "column renames and drops");
+    d_tests_postgres_start("postgres_schema",
+                           "column renames and drops");
 
     // nothing more without a server
     if (!db)
@@ -7105,26 +9009,66 @@ void d_tests_postgres_column_removals(void)
                                         "CREATE TABLE t (a int, b int); "
                                         "CREATE TABLE u (x int); "
                                         "CREATE VIEW v AS SELECT b FROM t"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rename_column(db, NULL, "t", "a",
-                                                     "c"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db, NULL, "t", "c"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db, NULL, "t", "a"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_rename_column(db, NULL, "t", "a",
-                                                         "d"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rename_column(db,
+                                                 NULL,
+                                                 "t",
+                                                 "a",
+                                                 "c"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db,
+                                                 NULL,
+                                                 "t",
+                                                 "c"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db,
+                                                  NULL,
+                                                  "t",
+                                                  "a"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_rename_column(db,
+                                                     NULL,
+                                                     "t",
+                                                     "a",
+                                                     "d"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_COLUMN);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_rename_column(db, NULL, "t", "c",
-                                                         "b"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_rename_column(db,
+                                                     NULL,
+                                                     "t",
+                                                     "c",
+                                                     "b"),
                             D_POSTGRES_SQLSTATE_DUPLICATE_COLUMN);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_column(db, schema, "t", "c"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db, NULL, "t", "c"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_column(db, NULL, "t", "c"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_column(db,
+                                               schema,
+                                               "t",
+                                               "c"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_column(db,
+                                                  NULL,
+                                                  "t",
+                                                  "c"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_column(db,
+                                                   NULL,
+                                                   "t",
+                                                   "c"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_COLUMN);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_column(db, NULL, "t", "b"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_column(db,
+                                                   NULL,
+                                                   "t",
+                                                   "b"),
                             D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_column(db, NULL, "u", "x"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "u"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_column(db,
+                                               NULL,
+                                               "u",
+                                               "x"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "u"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7139,7 +9083,8 @@ d_tests_postgres_column_listing
     D_DB_NOT_FOUND, writing nothing
 */
 static
-void d_tests_postgres_column_listing(void)
+void
+d_tests_postgres_column_listing(void)
 {
     char                    schema[96] = "";
     struct pg_conn*         db         = d_tests_postgres_begin("clist",
@@ -7147,7 +9092,8 @@ void d_tests_postgres_column_listing(void)
                                                                 sizeof(schema));
     struct dj_db_column_list columns    = { 0u, NULL };
 
-    d_tests_postgres_start("postgres_schema", "column listing");
+    d_tests_postgres_start("postgres_schema",
+                           "column listing");
 
     // nothing more without a server
     if (!db)
@@ -7157,34 +9103,53 @@ void d_tests_postgres_column_listing(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(
-                                db,
-                                "CREATE TABLE t (z int, gone int, a text); "
-                                "ALTER TABLE t DROP COLUMN gone; "
-                                "CREATE VIEW v AS SELECT a, z FROM t; "
-                                "CREATE TABLE empty ()"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "t", &columns));
-    D_TESTS_POSTGRES_CHECK( (columns.count == 2u)                        &&
-                            (strcmp(columns.columns[0].name, "z") == 0)  &&
-                            (strcmp(columns.columns[1].name, "a") == 0)  &&
-                            (strcmp(columns.columns[1].type, "text") == 0) );
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_exec(db,
+                        "CREATE TABLE t (z int, gone int, a text); "
+                        "ALTER TABLE t DROP COLUMN gone; "
+                        "CREATE VIEW v AS SELECT a, z FROM t; "
+                        "CREATE TABLE empty ()"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_columns(db,
+                                                NULL,
+                                                "t",
+                                                &columns));
+    D_TESTS_POSTGRES_CHECK( (columns.count == 2u)  &&
+                            (strcmp(columns.columns[0].name,
+                                    "z") == 0)     &&
+                            (strcmp(columns.columns[1].name,
+                                    "a") == 0)     &&
+                            (strcmp(columns.columns[1].type,
+                                    "text") == 0) );
     d_db_column_list_free(&columns);
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, schema, "v",
-                                                    &columns));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_columns(db,
+                                                schema,
+                                                "v",
+                                                &columns));
     D_TESTS_POSTGRES_CHECK( (columns.count == 2u) &&
-                            (strcmp(columns.columns[0].name, "a") == 0) );
+                            (strcmp(columns.columns[0].name,
+                                    "a") == 0) );
     d_db_column_list_free(&columns);
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_columns(db, NULL, "empty",
-                                                    &columns));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_columns(db,
+                                                NULL,
+                                                "empty",
+                                                &columns));
     D_TESTS_POSTGRES_CHECK( (columns.count == 0u) &&
                             (columns.columns == NULL) );
     columns.count = 77u;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_columns(db, NULL, "no",
-                                                        &columns),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_columns(db,
+                                                    NULL,
+                                                    "no",
+                                                    &columns),
                             D_DB_NOT_FOUND);
     D_TESTS_POSTGRES_CHECK(columns.count == 77u);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7197,7 +9162,8 @@ d_tests_postgres_column_arguments
     column or list are D_DB_INVALID_ARGUMENT, and a _s answer then false
 */
 static
-void d_tests_postgres_column_arguments(void)
+void
+d_tests_postgres_column_arguments(void)
 {
     struct pg_conn*          db      = d_tests_postgres_connect(NULL);
     struct dj_db_column_list  columns = { 0u, NULL };
@@ -7207,33 +9173,72 @@ void d_tests_postgres_column_arguments(void)
         "a", D_DB_TYPE_INTEGER, 0u, NULL, 0u, 0u, NULL, 0u
     };
 
-    d_tests_postgres_start("postgres_schema", "column arguments");
+    d_tests_postgres_start("postgres_schema",
+                           "column arguments");
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_column_s(db, NULL, "t", NULL,
-                                                        &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_column_s(db,
+                                                    NULL,
+                                                    "t",
+                                                    NULL,
+                                                    &exists),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(!exists);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_column_s(db, NULL, NULL, "a",
-                                                        &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_column_s(db,
+                                                    NULL,
+                                                    NULL,
+                                                    "a",
+                                                    &exists),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_add_column(db, NULL, "t", NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_add_column(db,
+                                                  NULL,
+                                                  "t",
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_add_column(NULL, NULL, "t",
-                                                      &column),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_add_column(NULL,
+                                                  NULL,
+                                                  "t",
+                                                  &column),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_add_column_sql(db, "", "t", "a int"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_add_column_sql(db,
+                                                      "",
+                                                      "t",
+                                                      "a int"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_add_column_sql(db, NULL, "t", NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_add_column_sql(db,
+                                                      NULL,
+                                                      "t",
+                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_rename_column(db, NULL, "t", "a",
-                                                         NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_rename_column(db,
+                                                     NULL,
+                                                     "t",
+                                                     "a",
+                                                     NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_column(db, NULL, "", "a"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_column(db,
+                                                   NULL,
+                                                   "",
+                                                   "a"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_columns(db, NULL, "t", NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_columns(db,
+                                                    NULL,
+                                                    "t",
+                                                    NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_columns(db, NULL, NULL,
-                                                        &columns),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_columns(db,
+                                                    NULL,
+                                                    NULL,
+                                                    &columns),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -7256,7 +9261,8 @@ d_tests_postgres_indexes
   - D_DB_UNIQUE over duplicates is 23505
 */
 static
-void d_tests_postgres_indexes(void)
+void
+d_tests_postgres_indexes(void)
 {
     char                  schema[96] = "";
     struct pg_conn*       db         = d_tests_postgres_begin("indexes",
@@ -7264,7 +9270,8 @@ void d_tests_postgres_indexes(void)
                                                               sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
 
-    d_tests_postgres_start("postgres_schema", "indexes");
+    d_tests_postgres_start("postgres_schema",
+                           "indexes");
 
     // nothing more without a server
     if (!db)
@@ -7274,39 +9281,85 @@ void d_tests_postgres_indexes(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(
-                                db,
-                                "CREATE TABLE t (id int PRIMARY KEY, a int, "
-                                "b text UNIQUE); CREATE TABLE u (x int); "
-                                "INSERT INTO t VALUES (1, 5, 'p'), "
-                                "(2, 5, 'q')"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_index(db, NULL, "t_a", "t", "a",
-                                                    0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_index(db, schema, "U_x", "u",
-                                                    "x", 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db, NULL, "t_a"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db, NULL, "t_pkey"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_index(db, NULL, "t"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_indexes(db, NULL, NULL, &names));
-    D_TESTS_POSTGRES_CHECK( (names.count == 2u)                   &&
-                            (strcmp(names.names[0], "U_x") == 0)  &&
-                            (strcmp(names.names[1], "t_a") == 0) );
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_exec(db,
+                        "CREATE TABLE t (id int PRIMARY KEY, a int, "
+                        "b text UNIQUE); CREATE TABLE u (x int); "
+                        "INSERT INTO t VALUES (1, 5, 'p'), "
+                        "(2, 5, 'q')"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_index(db,
+                                                NULL,
+                                                "t_a",
+                                                "t",
+                                                "a",
+                                                0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_index(db,
+                                                schema,
+                                                "U_x",
+                                                "u",
+                                                "x",
+                                                0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db,
+                                                NULL,
+                                                "t_a"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db,
+                                                NULL,
+                                                "t_pkey"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_index(db,
+                                                 NULL,
+                                                 "t"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_indexes(db,
+                                                NULL,
+                                                NULL,
+                                                &names));
+    D_TESTS_POSTGRES_CHECK( (names.count == 2u)   &&
+                            (strcmp(names.names[0],
+                                    "U_x") == 0)  &&
+                            (strcmp(names.names[1],
+                                    "t_a") == 0) );
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_indexes(db, NULL, "u", &names));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_indexes(db,
+                                                NULL,
+                                                "u",
+                                                &names));
     D_TESTS_POSTGRES_CHECK( (names.count == 1u) &&
-                            (strcmp(names.names[0], "U_x") == 0) );
+                            (strcmp(names.names[0],
+                                    "U_x") == 0) );
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_index(db, NULL, "t_a", "u",
-                                                        "x", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_index(db,
+                                                    NULL,
+                                                    "t_a",
+                                                    "u",
+                                                    "x",
+                                                    0u),
                             D_POSTGRES_SQLSTATE_DUPLICATE_TABLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_index(db, NULL, "t_a", "u", "x",
-                                                    D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_index(db, NULL, "t_ua", "t",
-                                                        "a", D_DB_UNIQUE),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_index(db,
+                                                NULL,
+                                                "t_a",
+                                                "u",
+                                                "x",
+                                                D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_index(db,
+                                                    NULL,
+                                                    "t_ua",
+                                                    "t",
+                                                    "a",
+                                                    D_DB_UNIQUE),
                             D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION);
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_index(db, NULL, "t_ua"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_index(db,
+                                                 NULL,
+                                                 "t_ua"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7317,20 +9370,32 @@ d_tests_postgres_index_concurrently
 and 25001 inside one.
 */
 static
-void d_tests_postgres_index_concurrently(
+void
+d_tests_postgres_index_concurrently(
     struct pg_conn* _db
 )
 {
-    D_TESTS_POSTGRES_OK(_db, d_postgres_create_index(_db, NULL, "t_c", "t",
-                                                     "id",
-                                                     D_POSTGRES_CONCURRENTLY));
-    D_TESTS_POSTGRES_OK(_db, d_postgres_begin_transaction(
-                                 _db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_RESULT(_db, d_postgres_create_index(
-                                     _db, NULL, "t_c2", "t", "id",
-                                     D_POSTGRES_CONCURRENTLY),
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_create_index(_db,
+                                                NULL,
+                                                "t_c",
+                                                "t",
+                                                "id",
+                                                D_POSTGRES_CONCURRENTLY));
+    D_TESTS_POSTGRES_OK(
+        _db,
+        d_postgres_begin_transaction(_db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_RESULT(_db,
+                            d_postgres_create_index(_db,
+                                                    NULL,
+                                                    "t_c2",
+                                                    "t",
+                                                    "id",
+                                                    D_POSTGRES_CONCURRENTLY),
                             D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_OK(_db, d_postgres_rollback(_db));
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_rollback(_db));
 
     return;
 }
@@ -7345,14 +9410,16 @@ d_tests_postgres_index_forms
   - D_POSTGRES_CONCURRENTLY outside a transaction, and 25001 inside one
 */
 static
-void d_tests_postgres_index_forms(void)
+void
+d_tests_postgres_index_forms(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("iforms",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "index forms");
+    d_tests_postgres_start("postgres_schema",
+                           "index forms");
 
     // nothing more without a server
     if (!db)
@@ -7362,39 +9429,61 @@ void d_tests_postgres_index_forms(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (id int, e text, "
-                                            "gone boolean, doc jsonb); "
-                                            "INSERT INTO t VALUES "
-                                            "(1, 'A@x', false, '{}')"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_index(db, NULL, "t_e", "t",
-                                                    "lower(e)", D_DB_UNIQUE));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db,
-                                                "INSERT INTO t (e) "
-                                                "VALUES ('a@X')"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (id int, e text, "
+                                        "gone boolean, doc jsonb); "
+                                        "INSERT INTO t VALUES "
+                                        "(1, 'A@x', false, '{}')"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_index(db,
+                                                NULL,
+                                                "t_e",
+                                                "t",
+                                                "lower(e)",
+                                                D_DB_UNIQUE));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "INSERT INTO t (e) "
+                                            "VALUES ('a@X')"),
                             D_POSTGRES_SQLSTATE_UNIQUE_VIOLATION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_index(
-                                db, NULL, "t_live", "t",
-                                "  (id) WHERE NOT gone", 0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_index(db,
+                                                NULL,
+                                                "t_live",
+                                                "t",
+                                                "  (id) WHERE NOT gone",
+                                                0u));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_int(db,
                              "SELECT count(*) FROM pg_index WHERE indexrelid "
                              "= 't_live'::regclass AND indpred IS NOT NULL")
         == 1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_index(db, NULL, "t_doc", "t",
-                                                    "USING gin (doc)", 0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_index(db,
+                                                NULL,
+                                                "t_doc",
+                                                "t",
+                                                "USING gin (doc)",
+                                                0u));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_text_is(db,
                                  "SELECT amname FROM pg_class c JOIN pg_am a "
                                  "ON a.oid = c.relam WHERE relname = 't_doc'",
                                  "gin"));
     D_TESTS_POSTGRES_CHECK(
-        (d_postgres_create_index(db, NULL, "t_cov", "t",
-                                 "(id) INCLUDE (e)", 0u) == 0) ==
-        d_postgres_supports(db, D_POSTGRES_FEATURE_COVERING_INDEXES));
+        (d_postgres_create_index(db,
+                                 NULL,
+                                 "t_cov",
+                                 "t",
+                                 "(id) INCLUDE (e)",
+                                 0u) == 0) ==
+        d_postgres_supports(db,
+                            D_POSTGRES_FEATURE_COVERING_INDEXES));
     d_tests_postgres_index_concurrently(db);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7409,14 +9498,16 @@ d_tests_postgres_index_changes
   - an index a constraint owns is refused, 2BP01
 */
 static
-void d_tests_postgres_index_changes(void)
+void
+d_tests_postgres_index_changes(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("ichanges",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "index drops");
+    d_tests_postgres_start("postgres_schema",
+                           "index drops");
 
     // nothing more without a server
     if (!db)
@@ -7426,26 +9517,52 @@ void d_tests_postgres_index_changes(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (id int PRIMARY "
-                                            "KEY, a int); CREATE INDEX t_a "
-                                            "ON t (a); CREATE INDEX t_b ON t "
-                                            "(a, id)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_index(db, NULL, "t_a", 0u));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_index(db, NULL, "t_a"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_index(db, NULL, "t_a", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (id int PRIMARY "
+                                        "KEY, a int); CREATE INDEX t_a "
+                                        "ON t (a); CREATE INDEX t_b ON t "
+                                        "(a, id)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_index(db,
+                                              NULL,
+                                              "t_a",
+                                              0u));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_index(db,
+                                                 NULL,
+                                                 "t_a"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_index(db,
+                                                  NULL,
+                                                  "t_a",
+                                                  0u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_OBJECT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_index(db, NULL, "t_a",
-                                                  D_DB_IF_EXISTS));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_index(db, schema, "t_b",
-                                                  D_POSTGRES_CONCURRENTLY |
-                                                  D_DB_IF_EXISTS));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_index(db, NULL, "t_b"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_index(db, NULL, "t_pkey", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_index(db,
+                                              NULL,
+                                              "t_a",
+                                              D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_index(db,
+                                              schema,
+                                              "t_b",
+                                              D_POSTGRES_CONCURRENTLY |
+                                              D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_index(db,
+                                                 NULL,
+                                                 "t_b"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_index(db,
+                                                  NULL,
+                                                  "t_pkey",
+                                                  0u),
                             D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST);
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db, NULL, "t_pkey"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db,
+                                                NULL,
+                                                "t_pkey"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7464,7 +9581,8 @@ d_tests_postgres_views
     name too, which is left as it was
 */
 static
-void d_tests_postgres_views(void)
+void
+d_tests_postgres_views(void)
 {
     char                  schema[96] = "";
     struct pg_conn*       db         = d_tests_postgres_begin("views",
@@ -7472,7 +9590,8 @@ void d_tests_postgres_views(void)
                                                               sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
 
-    d_tests_postgres_start("postgres_schema", "views");
+    d_tests_postgres_start("postgres_schema",
+                           "views");
 
     // nothing more without a server
     if (!db)
@@ -7482,31 +9601,65 @@ void d_tests_postgres_views(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (a int); "
-                                            "INSERT INTO t VALUES (1)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "v",
-                                                   "SELECT a FROM t", 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, schema, "V2",
-                                                   "SELECT 2 AS b", 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_view(db, NULL, "v"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db, NULL, "t"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_views(db, NULL, &names));
-    D_TESTS_POSTGRES_CHECK( (names.count == 2u)                  &&
-                            (strcmp(names.names[0], "V2") == 0)  &&
-                            (strcmp(names.names[1], "v") == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int); "
+                                        "INSERT INTO t VALUES (1)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "v",
+                                               "SELECT a FROM t",
+                                               0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               schema,
+                                               "V2",
+                                               "SELECT 2 AS b",
+                                               0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_view(db,
+                                               NULL,
+                                               "v"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db,
+                                                NULL,
+                                                "t"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_views(db,
+                                              NULL,
+                                              &names));
+    D_TESTS_POSTGRES_CHECK( (names.count == 2u)  &&
+                            (strcmp(names.names[0],
+                                    "V2") == 0)  &&
+                            (strcmp(names.names[1],
+                                    "v") == 0) );
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_view(db, NULL, "v",
-                                                       "SELECT 1", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_view(db,
+                                                   NULL,
+                                                   "v",
+                                                   "SELECT 1",
+                                                   0u),
                             D_POSTGRES_SQLSTATE_DUPLICATE_TABLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "v", "SELECT 1",
-                                                   D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "t", "SELECT 1",
-                                                   D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "t"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT a FROM v") == 1);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "v",
+                                               "SELECT 1",
+                                               D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "t",
+                                               "SELECT 1",
+                                               D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "t"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT a FROM v") == 1);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7523,14 +9676,16 @@ under a savepoint.
   - any other failure leaves the transaction failed, as a failure does
 */
 static
-void d_tests_postgres_view_settling(void)
+void
+d_tests_postgres_view_settling(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("vsettle",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "views settled in transactions");
+    d_tests_postgres_start("postgres_schema",
+                           "views settled in transactions");
 
     // nothing more without a server
     if (!db)
@@ -7540,33 +9695,63 @@ void d_tests_postgres_view_settling(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int); "
-                                                "CREATE VIEW v AS SELECT 1"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (1)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "v", "SELECT 2",
-                                                   D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int); "
+                                        "CREATE VIEW v AS SELECT 1"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (1)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "v",
+                                               "SELECT 2",
+                                               D_DB_IF_NOT_EXISTS));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_failed_transaction(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "w", "SELECT 3",
-                                                   D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_view(db, NULL, "w"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "w",
+                                               "SELECT 3",
+                                               D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_view(db,
+                                               NULL,
+                                               "w"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
                                                 "SELECT count(*) FROM t") == 1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "x", "SELECT 4",
-                                                   D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_view(db, NULL, "y",
-                                                       "SELECT nope",
-                                                       D_DB_IF_NOT_EXISTS),
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "x",
+                                               "SELECT 4",
+                                               D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_view(db,
+                                                   NULL,
+                                                   "y",
+                                                   "SELECT nope",
+                                                   D_DB_IF_NOT_EXISTS),
                             D_POSTGRES_SQLSTATE_UNDEFINED_COLUMN);
     D_TESTS_POSTGRES_CHECK(d_postgres_in_failed_transaction(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db, NULL, "x"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db,
+                                                NULL,
+                                                "x"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7582,14 +9767,16 @@ d_tests_postgres_view_changes
     D_POSTGRES_CASCADE
 */
 static
-void d_tests_postgres_view_changes(void)
+void
+d_tests_postgres_view_changes(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("vchanges",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_schema", "view replacements and drops");
+    d_tests_postgres_start("postgres_schema",
+                           "view replacements and drops");
 
     // nothing more without a server
     if (!db)
@@ -7599,31 +9786,67 @@ void d_tests_postgres_view_changes(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "v",
-                                                   "SELECT 1 AS a", 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "v",
-                                                   "SELECT 1 AS a, 2 AS b",
-                                                   D_POSTGRES_REPLACE));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db, NULL, "v", "b"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_view(db, NULL, "v",
-                                                       "SELECT 1 AS a",
-                                                       D_POSTGRES_REPLACE |
-                                                       D_DB_IF_NOT_EXISTS),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "v",
+                                               "SELECT 1 AS a",
+                                               0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "v",
+                                               "SELECT 1 AS a, 2 AS b",
+                                               D_POSTGRES_REPLACE));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_column(db,
+                                                 NULL,
+                                                 "v",
+                                                 "b"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_view(db,
+                                                   NULL,
+                                                   "v",
+                                                   "SELECT 1 AS a",
+                                                   D_POSTGRES_REPLACE |
+                                                   D_DB_IF_NOT_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_view(db, NULL, "w",
-                                                   "SELECT a FROM v", 0u));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_view(db, NULL, "v", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_view(db,
+                                               NULL,
+                                               "w",
+                                               "SELECT a FROM v",
+                                               0u));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_view(db,
+                                                 NULL,
+                                                 "v",
+                                                 0u),
                             D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_view(db, schema, "v",
-                                                 D_POSTGRES_CASCADE));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db, NULL, "v"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db, NULL, "w"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_view(db, NULL, "v", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_view(db,
+                                             schema,
+                                             "v",
+                                             D_POSTGRES_CASCADE));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db,
+                                                NULL,
+                                                "v"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_view(db,
+                                                NULL,
+                                                "w"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_view(db,
+                                                 NULL,
+                                                 "v",
+                                                 0u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_view(db, NULL, "v",
-                                                 D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_view(db,
+                                             NULL,
+                                             "v",
+                                             D_DB_IF_EXISTS));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7644,7 +9867,8 @@ d_tests_postgres_triggers
   - a name taken on the table is 42710
 */
 static
-void d_tests_postgres_triggers(void)
+void
+d_tests_postgres_triggers(void)
 {
     char                  schema[96] = "";
     struct pg_conn*       db         = d_tests_postgres_begin("triggers",
@@ -7654,7 +9878,8 @@ void d_tests_postgres_triggers(void)
     char                  on_t[200]  = "";
     char                  on_u[200]  = "";
 
-    d_tests_postgres_start("postgres_schema", "triggers");
+    d_tests_postgres_start("postgres_schema",
+                           "triggers");
 
     // nothing more without a server
     if (!db)
@@ -7664,36 +9889,75 @@ void d_tests_postgres_triggers(void)
         return;
     }
 
-    snprintf(on_t, sizeof(on_t), "BEFORE INSERT ON \"%s\".t FOR EACH ROW "
-             "EXECUTE PROCEDURE t_audit()", schema);
-    snprintf(on_u, sizeof(on_u), "AFTER UPDATE ON u FOR EACH ROW "
+    snprintf(on_t,
+             sizeof(on_t),
+             "BEFORE INSERT ON \"%s\".t FOR EACH ROW "
+             "EXECUTE PROCEDURE t_audit()",
+             schema);
+    snprintf(on_u,
+             sizeof(on_u),
+             "AFTER UPDATE ON u FOR EACH ROW "
              "EXECUTE PROCEDURE t_audit()");
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (id int PRIMARY "
-                                            "KEY); CREATE TABLE u (id int "
-                                            "REFERENCES t)"));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_function(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_trigger(db, "audit", on_t, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_trigger(db, "audit", on_u, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_trigger(db, "Also", on_u, 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_trigger(db, NULL, "audit", "t"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_trigger(db, NULL, "Also", "t"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_triggers(db, NULL, NULL, &names));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (id int PRIMARY "
+                                        "KEY); CREATE TABLE u (id int "
+                                        "REFERENCES t)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_function(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_trigger(db,
+                                                  "audit",
+                                                  on_t,
+                                                  0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_trigger(db,
+                                                  "audit",
+                                                  on_u,
+                                                  0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_trigger(db,
+                                                  "Also",
+                                                  on_u,
+                                                  0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_trigger(db,
+                                                  NULL,
+                                                  "audit",
+                                                  "t"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_trigger(db,
+                                                   NULL,
+                                                   "Also",
+                                                   "t"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_triggers(db,
+                                                 NULL,
+                                                 NULL,
+                                                 &names));
     D_TESTS_POSTGRES_CHECK( (names.count == 3u)                           &&
-                            (strcmp(names.names[0], "Also") == 0)         &&
+                            (strcmp(names.names[0],
+                                    "Also") == 0)                         &&
                             (d_tests_postgres_count_name(&names,
                                                          "audit") == 2u)  &&
                             (d_tests_postgres_sorted(&names)) );
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_triggers(db, schema, "t", &names));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_triggers(db,
+                                                 schema,
+                                                 "t",
+                                                 &names));
     D_TESTS_POSTGRES_CHECK( (names.count == 1u) &&
-                            (strcmp(names.names[0], "audit") == 0) );
+                            (strcmp(names.names[0],
+                                    "audit") == 0) );
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_trigger(db, "audit", on_t,
-                                                          0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_trigger(db,
+                                                      "audit",
+                                                      on_t,
+                                                      0u),
                             D_POSTGRES_SQLSTATE_DUPLICATE_OBJECT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7710,7 +9974,8 @@ d_tests_postgres_trigger_changes
     under D_DB_IF_EXISTS, as is one on a table that is not there
 */
 static
-void d_tests_postgres_trigger_changes(void)
+void
+d_tests_postgres_trigger_changes(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("tchanges",
@@ -7719,7 +9984,8 @@ void d_tests_postgres_trigger_changes(void)
     const char*     def        = "BEFORE INSERT ON t FOR EACH ROW "
                                  "EXECUTE PROCEDURE t_audit()";
 
-    d_tests_postgres_start("postgres_schema", "trigger changes");
+    d_tests_postgres_start("postgres_schema",
+                           "trigger changes");
 
     // nothing more without a server
     if (!db)
@@ -7729,37 +9995,76 @@ void d_tests_postgres_trigger_changes(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (id int)"));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_function(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_trigger(db, "tr", def, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_trigger(db, "tr", def,
-                                                      D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (id int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_function(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_trigger(db,
+                                                  "tr",
+                                                  def,
+                                                  0u));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_trigger(db,
+                                                  "tr",
+                                                  def,
+                                                  D_DB_IF_NOT_EXISTS));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_failed_transaction(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_trigger(db, "tr", def,
+                            d_postgres_create_trigger(db,
+                                                      "tr",
+                                                      def,
                                                       D_POSTGRES_REPLACE),
-                            (d_tests_postgres_at_least(db, 14))
+                            (d_tests_postgres_at_least(db,
+                                                       14))
                                 ? 0
                                 : D_DB_UNSUPPORTED);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_create_trigger(db, "tr", def,
+                            d_postgres_create_trigger(db,
+                                                      "tr",
+                                                      def,
                                                       D_POSTGRES_REPLACE |
                                                       D_DB_IF_NOT_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_trigger(db, NULL, "tr", "t", 0u));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_trigger(db, NULL, "tr", "t"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_trigger(db, schema, "tr", "t",
-                                                        0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_trigger(db,
+                                                NULL,
+                                                "tr",
+                                                "t",
+                                                0u));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_trigger(db,
+                                                   NULL,
+                                                   "tr",
+                                                   "t"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_trigger(db,
+                                                    schema,
+                                                    "tr",
+                                                    "t",
+                                                    0u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_OBJECT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_trigger(db, NULL, "tr", "t",
-                                                    D_DB_IF_EXISTS));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_trigger(db, NULL, "tr", "no",
-                                                    D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_trigger(db,
+                                                NULL,
+                                                "tr",
+                                                "t",
+                                                D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_trigger(db,
+                                                NULL,
+                                                "tr",
+                                                "no",
+                                                D_DB_IF_EXISTS));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7779,7 +10084,8 @@ d_tests_postgres_sequences
     D_DB_IF_EXISTS; one an identity column owns is refused, 2BP01
 */
 static
-void d_tests_postgres_sequences(void)
+void
+d_tests_postgres_sequences(void)
 {
     char                  schema[96] = "";
     struct pg_conn*       db         = d_tests_postgres_begin("sequences",
@@ -7787,7 +10093,8 @@ void d_tests_postgres_sequences(void)
                                                               sizeof(schema));
     struct dj_db_name_list names      = { 0u, NULL };
 
-    d_tests_postgres_start("postgres_schema", "sequences");
+    d_tests_postgres_start("postgres_schema",
+                           "sequences");
 
     // nothing more without a server
     if (!db)
@@ -7797,33 +10104,73 @@ void d_tests_postgres_sequences(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (id int GENERATED "
-                                            "BY DEFAULT AS IDENTITY)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_sequence(db, NULL, "s", 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_sequence(db, NULL, "s"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_sequence(db, schema, "t_id_seq"));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_sequence(db, NULL, "t"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_list_sequences(db, NULL, &names));
-    D_TESTS_POSTGRES_CHECK( (names.count == 2u)                 &&
-                            (strcmp(names.names[0], "s") == 0)  &&
-                            (strcmp(names.names[1], "t_id_seq") == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (id int GENERATED "
+                                        "BY DEFAULT AS IDENTITY)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_sequence(db,
+                                                   NULL,
+                                                   "s",
+                                                   0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_sequence(db,
+                                                   NULL,
+                                                   "s"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_sequence(db,
+                                                   schema,
+                                                   "t_id_seq"));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_sequence(db,
+                                                    NULL,
+                                                    "t"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_list_sequences(db,
+                                                  NULL,
+                                                  &names));
+    D_TESTS_POSTGRES_CHECK( (names.count == 2u)  &&
+                            (strcmp(names.names[0],
+                                    "s") == 0)   &&
+                            (strcmp(names.names[1],
+                                    "t_id_seq") == 0) );
     d_db_name_list_free(&names);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_sequence(db, NULL, "s", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_sequence(db,
+                                                       NULL,
+                                                       "s",
+                                                       0u),
                             D_POSTGRES_SQLSTATE_DUPLICATE_TABLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_sequence(db, NULL, "s",
-                                                       D_DB_IF_NOT_EXISTS));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_sequence(db, NULL, "s", 0u));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_sequence(db, NULL, "s"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_sequence(db, NULL, "s", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_sequence(db,
+                                                   NULL,
+                                                   "s",
+                                                   D_DB_IF_NOT_EXISTS));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_sequence(db,
+                                                 NULL,
+                                                 "s",
+                                                 0u));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_sequence(db,
+                                                    NULL,
+                                                    "s"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_sequence(db,
+                                                     NULL,
+                                                     "s",
+                                                     0u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_sequence(db, NULL, "s",
-                                                     D_DB_IF_EXISTS));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_sequence(db, NULL, "t_id_seq",
-                                                         0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_sequence(db,
+                                                 NULL,
+                                                 "s",
+                                                 D_DB_IF_EXISTS));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_sequence(db,
+                                                     NULL,
+                                                     "t_id_seq",
+                                                     0u),
                             D_POSTGRES_SQLSTATE_DEPENDENT_OBJECTS_STILL_EXIST);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7838,7 +10185,8 @@ d_tests_postgres_sequence_values
     leaves a transaction usable
 */
 static
-void d_tests_postgres_sequence_values(void)
+void
+d_tests_postgres_sequence_values(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("seqvalues",
@@ -7846,7 +10194,8 @@ void d_tests_postgres_sequence_values(void)
                                                         sizeof(schema));
     int64_t         value      = 0;
 
-    d_tests_postgres_start("postgres_schema", "sequence values");
+    d_tests_postgres_start("postgres_schema",
+                           "sequence values");
 
     // nothing more without a server
     if (!db)
@@ -7856,23 +10205,47 @@ void d_tests_postgres_sequence_values(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_sequence(db, NULL, "s", 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_value(db, NULL, "s", &value));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_sequence(db,
+                                                   NULL,
+                                                   "s",
+                                                   0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_value(db,
+                                              NULL,
+                                              "s",
+                                              &value));
     D_TESTS_POSTGRES_CHECK(value == 1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_value(db, schema, "s", &value));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_value(db,
+                                              schema,
+                                              "s",
+                                              &value));
     D_TESTS_POSTGRES_CHECK(value == 2);
     value = 99;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_value(db, NULL, "no", &value),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_value(db,
+                                                  NULL,
+                                                  "no",
+                                                  &value),
                             D_DB_NOT_FOUND);
     D_TESTS_POSTGRES_CHECK(value == 99);
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_failed_transaction(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_value(db, NULL, "s", &value));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_value(db,
+                                              NULL,
+                                              "s",
+                                              &value));
     D_TESTS_POSTGRES_CHECK(value == 3);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7889,7 +10262,8 @@ d_tests_postgres_last_values
   - NULL arguments
 */
 static
-void d_tests_postgres_last_values(void)
+void
+d_tests_postgres_last_values(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("lastvalues",
@@ -7897,7 +10271,8 @@ void d_tests_postgres_last_values(void)
                                                         sizeof(schema));
     int64_t         value      = 99;
 
-    d_tests_postgres_start("postgres_schema", "last values");
+    d_tests_postgres_start("postgres_schema",
+                           "last values");
 
     // nothing more without a server
     if (!db)
@@ -7907,51 +10282,85 @@ void d_tests_postgres_last_values(void)
         return;
     }
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_last_value(db, &value),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_last_value(db,
+                                                  &value),
                             D_DB_NOT_FOUND);
     D_TESTS_POSTGRES_CHECK(value == 99);
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_last_value(db, &value),
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_last_value(db,
+                                                  &value),
                             D_DB_NOT_FOUND);
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_failed_transaction(db));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 5") == 5);
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 5") == 5);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
 
     // after values were handed out
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_sequence(db, NULL, "s", 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_value(db, NULL, "s", &value));
-    D_TESTS_POSTGRES_OK(db, d_postgres_last_value(db, &value));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_sequence(db,
+                                                   NULL,
+                                                   "s",
+                                                   0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_value(db,
+                                              NULL,
+                                              "s",
+                                              &value));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_last_value(db,
+                                              &value));
     D_TESTS_POSTGRES_CHECK(value == 1);
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_exec(db,
                                         "CREATE TABLE t (id bigint GENERATED "
                                         "BY DEFAULT AS IDENTITY, a int)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_exec(db,
                                         "INSERT INTO t (a) VALUES (10), (20)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_last_value(db, &value));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_last_value(db,
+                                              &value));
     D_TESTS_POSTGRES_CHECK(value == 2);
     D_TESTS_POSTGRES_CHECK( (d_postgres_in_transaction(db)) &&
                             (!d_postgres_in_failed_transaction(db)) );
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
 
     // a failed transaction
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT * FROM no_table") != 0);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_last_value(db, &value),
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT * FROM no_table") != 0);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_last_value(db,
+                                                  &value),
                             D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_last_value(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_last_value(db,
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_last_value(NULL, &value),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_last_value(NULL,
+                                                  &value),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -7965,7 +10374,8 @@ d_tests_postgres_object_arguments
     D_DB_INVALID_ARGUMENT, and a _s answer then false
 */
 static
-void d_tests_postgres_object_arguments(void)
+void
+d_tests_postgres_object_arguments(void)
 {
     struct pg_conn*       db     = d_tests_postgres_connect(NULL);
     struct dj_db_name_list names  = { 0u, NULL };
@@ -7974,45 +10384,102 @@ void d_tests_postgres_object_arguments(void)
     d_tests_postgres_start("postgres_schema",
                            "index, view, trigger and sequence arguments");
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_index_s(db, NULL, NULL, &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_index_s(db,
+                                                   NULL,
+                                                   NULL,
+                                                   &exists),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(!exists);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_index(db, NULL, "i", "t",
-                                                        NULL, 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_index(db,
+                                                    NULL,
+                                                    "i",
+                                                    "t",
+                                                    NULL,
+                                                    0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_index(db, NULL, "i", "t",
-                                                        "a", D_DB_IF_EXISTS),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_index(db,
+                                                    NULL,
+                                                    "i",
+                                                    "t",
+                                                    "a",
+                                                    D_DB_IF_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_index(db, NULL, "i",
-                                                      D_DB_UNIQUE),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_index(db,
+                                                  NULL,
+                                                  "i",
+                                                  D_DB_UNIQUE),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_indexes(db, NULL, "", &names),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_indexes(db,
+                                                    NULL,
+                                                    "",
+                                                    &names),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_view_s(NULL, NULL, "v",
-                                                      &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_view_s(NULL,
+                                                  NULL,
+                                                  "v",
+                                                  &exists),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_view(db, NULL, "v", NULL,
-                                                       0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_view(db,
+                                                   NULL,
+                                                   "v",
+                                                   NULL,
+                                                   0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_view(db, NULL, "v",
-                                                     D_POSTGRES_REPLACE),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_view(db,
+                                                 NULL,
+                                                 "v",
+                                                 D_POSTGRES_REPLACE),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_has_trigger_s(db, NULL, "tr", NULL,
-                                                         &exists),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_has_trigger_s(db,
+                                                     NULL,
+                                                     "tr",
+                                                     NULL,
+                                                     &exists),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_trigger(db, "", "x", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_trigger(db,
+                                                      "",
+                                                      "x",
+                                                      0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_drop_trigger(db, NULL, "tr", NULL,
-                                                        0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_drop_trigger(db,
+                                                    NULL,
+                                                    "tr",
+                                                    NULL,
+                                                    0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_triggers(db, NULL, "", &names),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_triggers(db,
+                                                     NULL,
+                                                     "",
+                                                     &names),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_sequence(db, NULL, "s",
-                                                           D_DB_IF_EXISTS),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_sequence(db,
+                                                       NULL,
+                                                       "s",
+                                                       D_DB_IF_EXISTS),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_value(db, NULL, "s", NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_value(db,
+                                                  NULL,
+                                                  "s",
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_list_sequences(db, NULL, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_list_sequences(db,
+                                                      NULL,
+                                                      NULL),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -8036,14 +10503,16 @@ d_tests_postgres_transactions
     sent has results to read or a COPY runs, and unknown for NULL
 */
 static
-void d_tests_postgres_transactions(void)
+void
+d_tests_postgres_transactions(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("txn",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_transaction", "transactions");
+    d_tests_postgres_start("postgres_transaction",
+                           "transactions");
 
     // nothing more without a server
     if (!db)
@@ -8053,20 +10522,29 @@ void d_tests_postgres_transactions(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int)"));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_transaction(db));
     D_TESTS_POSTGRES_CHECK(d_postgres_transaction_status(db) ==
                            D_POSTGRES_STATE_IDLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
     D_TESTS_POSTGRES_CHECK(d_postgres_in_transaction(db));
     D_TESTS_POSTGRES_CHECK(d_postgres_transaction_status(db) ==
                            D_POSTGRES_STATE_IN_TRANSACTION);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_begin_transaction(
-                                    db, D_POSTGRES_TRANSACTION_DEFAULT),
-                            D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (1)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT),
+        D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (1)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_transaction(db));
 
     // SQL sent, until its last result is read; a COPY, until it ends
@@ -8074,42 +10552,64 @@ void d_tests_postgres_transactions(void)
         struct dj_db_rows rows    = { 0u, 0u, NULL, NULL };
         int64_t          changes = 0;
 
-        D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 1"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_send_query(db,
+                                                  "SELECT 1"));
         D_TESTS_POSTGRES_CHECK(d_postgres_transaction_status(db) ==
                                D_POSTGRES_STATE_ACTIVE);
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
         d_db_rows_free(&rows);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_DB_NOT_FOUND);
         D_TESTS_POSTGRES_CHECK(d_postgres_transaction_status(db) ==
                                D_POSTGRES_STATE_IDLE);
-        D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_start(db,
-                                                         "COPY t FROM STDIN"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_copy_in_start(db,
+                                                     "COPY t FROM STDIN"));
         D_TESTS_POSTGRES_CHECK(d_postgres_transaction_status(db) ==
                                D_POSTGRES_STATE_ACTIVE);
-        D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_end(db, NULL, &changes));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_copy_in_end(db,
+                                                   NULL,
+                                                   &changes));
         D_TESTS_POSTGRES_CHECK(d_postgres_transaction_status(db) ==
                                D_POSTGRES_STATE_IDLE);
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (2)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT sum(a) FROM t") ==
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (2)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT sum(a) FROM t") ==
                            1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_transaction(NULL));
     D_TESTS_POSTGRES_CHECK(d_postgres_transaction_status(NULL) ==
                            D_POSTGRES_STATE_UNKNOWN);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_commit(NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_commit(NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_rollback(NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_rollback(NULL),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8124,14 +10624,16 @@ d_tests_postgres_failed_transactions
     a success
 */
 static
-void d_tests_postgres_failed_transactions(void)
+void
+d_tests_postgres_failed_transactions(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("failed",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_transaction", "failed transactions");
+    d_tests_postgres_start("postgres_transaction",
+                           "failed transactions");
 
     // nothing more without a server
     if (!db)
@@ -8141,30 +10643,46 @@ void d_tests_postgres_failed_transactions(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (1)"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT 1 / 0") != 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int)"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (1)"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT 1 / 0") != 0);
     D_TESTS_POSTGRES_CHECK(d_postgres_in_failed_transaction(db));
     D_TESTS_POSTGRES_CHECK(d_postgres_in_transaction(db));
     D_TESTS_POSTGRES_CHECK(d_postgres_transaction_status(db) ==
                            D_POSTGRES_STATE_IN_FAILED_TRANSACTION);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 1"),
                             D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_commit(db),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_commit(db),
                             D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_transaction(db));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM t") ==
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM t") ==
                            0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT 1 / 0") != 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT 1 / 0") != 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_failed_transaction(db));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_failed_transaction(NULL));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8176,15 +10694,20 @@ rolled back after.
 */
 static void
 d_tests_postgres_mode_level(
-    struct pg_conn*                  _db,
+    struct pg_conn*                   _db,
     enum dj_postgres_transaction_mode _mode,
-    const char*                      _level
+    const char*                       _level
 )
 {
-    D_TESTS_POSTGRES_OK(_db, d_postgres_begin_transaction(_db, _mode));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               _db, "SHOW transaction_isolation", _level));
-    D_TESTS_POSTGRES_OK(_db, d_postgres_rollback(_db));
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_begin_transaction(_db,
+                                                     _mode));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(_db,
+                                 "SHOW transaction_isolation",
+                                 _level));
+    D_TESTS_POSTGRES_OK(_db,
+                        d_postgres_rollback(_db));
 
     return;
 }
@@ -8201,14 +10724,16 @@ d_tests_postgres_transaction_modes
   - a mode outside the enumeration is D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_transaction_modes(void)
+void
+d_tests_postgres_transaction_modes(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("modes",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_transaction", "modes");
+    d_tests_postgres_start("postgres_transaction",
+                           "modes");
 
     // nothing more without a server
     if (!db)
@@ -8218,29 +10743,42 @@ void d_tests_postgres_transaction_modes(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int)"));
     d_tests_postgres_mode_level(db,
                                 D_POSTGRES_TRANSACTION_DEFAULT,
                                 "read committed");
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_READ_ONLY));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db,
-                                                "INSERT INTO t VALUES (1)"),
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_READ_ONLY));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "INSERT INTO t VALUES (1)"),
                             d_postgres_result_from_sqlstate("25006"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
     d_tests_postgres_mode_level(db,
                                 D_POSTGRES_TRANSACTION_REPEATABLE_READ,
                                 "repeatable read");
     d_tests_postgres_mode_level(db,
                                 D_POSTGRES_TRANSACTION_SERIALIZABLE,
                                 "serializable");
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFERRABLE));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db, "SHOW transaction_deferrable", "on"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db, "SHOW transaction_read_only", "on"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFERRABLE));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SHOW transaction_deferrable",
+                                 "on"));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SHOW transaction_read_only",
+                                 "on"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
 
     // READ COMMITTED for the one transaction, the session's level apart
     D_TESTS_POSTGRES_OK(db,
@@ -8256,19 +10794,24 @@ void d_tests_postgres_transaction_modes(void)
     D_TESTS_POSTGRES_OK(db,
                         d_postgres_exec(db,
                                         "RESET default_transaction_isolation"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_begin_transaction(
-                                    db,
-                                    (enum dj_postgres_transaction_mode)9),
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_begin_transaction(
-                                    db,
-                                    (enum dj_postgres_transaction_mode)6),
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_begin_transaction(
-                                    NULL, D_POSTGRES_TRANSACTION_DEFAULT),
-                            D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_begin_transaction(db,
+                                     (enum dj_postgres_transaction_mode)9),
+        D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_begin_transaction(db,
+                                     (enum dj_postgres_transaction_mode)6),
+        D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_begin_transaction(NULL,
+                                     D_POSTGRES_TRANSACTION_DEFAULT),
+        D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8283,14 +10826,16 @@ d_tests_postgres_savepoints
   - a NULL connection or an empty name is D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_savepoints(void)
+void
+d_tests_postgres_savepoints(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("savepoints",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_transaction", "savepoints");
+    d_tests_postgres_start("postgres_transaction",
+                           "savepoints");
 
     // nothing more without a server
     if (!db)
@@ -8300,40 +10845,77 @@ void d_tests_postgres_savepoints(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_savepoint(db, "s"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int)"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_savepoint(db,
+                                                        "s"),
                             D_POSTGRES_SQLSTATE_NO_ACTIVE_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (1)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_savepoint(db, "First one"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (2)"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db, "SELECT 1 / 0") != 0);
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback_to_savepoint(db,
-                                                             "First one"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (1)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_savepoint(db,
+                                                    "First one"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (2)"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_exec(db,
+                                           "SELECT 1 / 0") != 0);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback_to_savepoint(db,
+                                                         "First one"));
     D_TESTS_POSTGRES_CHECK(!d_postgres_in_failed_transaction(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (4)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_release_savepoint(db, "First one"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (4)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_release_savepoint(db,
+                                                     "First one"));
     D_TESTS_POSTGRES_RESULT(
         db,
-        d_postgres_release_savepoint(db, "First one"),
+        d_postgres_release_savepoint(db,
+                                     "First one"),
         D_POSTGRES_SQLSTATE_INVALID_SAVEPOINT_SPECIFICATION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (1)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_savepoint(db, "s"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "INSERT INTO t VALUES (2)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_release_savepoint(db, "s"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT sum(a) FROM t") ==
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (1)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_savepoint(db,
+                                                    "s"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "INSERT INTO t VALUES (2)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_release_savepoint(db,
+                                                     "s"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT sum(a) FROM t") ==
                            3);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_create_savepoint(db, ""),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_create_savepoint(db,
+                                                        ""),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_rollback_to_savepoint(NULL, "s"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_rollback_to_savepoint(NULL,
+                                                             "s"),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8346,14 +10928,16 @@ d_tests_postgres_transactional_ddl
     its rollback
 */
 static
-void d_tests_postgres_transactional_ddl(void)
+void
+d_tests_postgres_transactional_ddl(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("ddl",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_transaction", "schema changes roll back");
+    d_tests_postgres_start("postgres_transaction",
+                           "schema changes roll back");
 
     // nothing more without a server
     if (!db)
@@ -8363,19 +10947,39 @@ void d_tests_postgres_transactional_ddl(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int); "
-                                                "CREATE INDEX t_a ON t (a)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_create_table_sql(db, NULL, "u",
-                                                        "a int", 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_drop_index(db, NULL, "t_a", 0u));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db, NULL, "u"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db, NULL, "u"));
-    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db, NULL, "t_a"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int); "
+                                        "CREATE INDEX t_a ON t (a)"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_create_table_sql(db,
+                                                    NULL,
+                                                    "u",
+                                                    "a int",
+                                                    0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_drop_index(db,
+                                              NULL,
+                                              "t_a",
+                                              0u));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_table(db,
+                                                NULL,
+                                                "u"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_CHECK(!d_postgres_has_table(db,
+                                                 NULL,
+                                                 "u"));
+    D_TESTS_POSTGRES_CHECK(d_postgres_has_index(db,
+                                                NULL,
+                                                "t_a"));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8394,7 +10998,8 @@ d_tests_postgres_search_path
   - NULL is D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_search_path(void)
+void
+d_tests_postgres_search_path(void)
 {
     char            schema[96]    = "";
     struct pg_conn* db            = d_tests_postgres_begin("searchpath",
@@ -8403,7 +11008,8 @@ void d_tests_postgres_search_path(void)
     char*           path          = NULL;
     char            expected[200] = "";
 
-    d_tests_postgres_start("postgres_settings", "the search path");
+    d_tests_postgres_start("postgres_settings",
+                           "the search path");
 
     // nothing more without a server
     if (!db)
@@ -8413,29 +11019,49 @@ void d_tests_postgres_search_path(void)
         return;
     }
 
-    snprintf(expected, sizeof(expected), "\"%s\", public", schema);
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_search_path(db, expected));
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_search_path(db, &path));
-    D_TESTS_POSTGRES_CHECK( (path) && (strstr(path, schema) != NULL) &&
-                            (strstr(path, "public") != NULL) );
+    snprintf(expected,
+             sizeof(expected),
+             "\"%s\", public",
+             schema);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_search_path(db,
+                                                   expected));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_search_path(db,
+                                                   &path));
+    D_TESTS_POSTGRES_CHECK( (path)                    &&
+                            (strstr(path,
+                                    schema) != NULL)  &&
+                            (strstr(path,
+                                    "public") != NULL) );
     d_db_free(path);
     path = NULL;
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_search_path(db, "public"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_search_path(db,
+                                                   "public"));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SELECT current_schema()",
                                                     "public"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
                                                     "SELECT current_schema()",
                                                     schema));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_search_path(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_set_search_path(db,
+                                                       NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_get_search_path(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_get_search_path(db,
+                                                       NULL),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8450,7 +11076,8 @@ d_tests_postgres_timeouts
     too long, 55P03
 */
 static
-void d_tests_postgres_timeouts(void)
+void
+d_tests_postgres_timeouts(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("timeouts",
@@ -8459,46 +11086,77 @@ void d_tests_postgres_timeouts(void)
     struct pg_conn* other      = d_tests_postgres_connect(NULL);
     unsigned        ms         = 1u;
 
-    d_tests_postgres_start("postgres_settings", "timeouts");
+    d_tests_postgres_start("postgres_settings",
+                           "timeouts");
 
     // nothing more without a server
-    if ( (!db) || (!other) )
+    if ( (!db) ||
+         (!other) )
     {
-        D_TESTS_POSTGRES_CHECK( (db != NULL) && (other != NULL) );
+        D_TESTS_POSTGRES_CHECK( (db != NULL) &&
+                                (other != NULL) );
         d_postgres_close(other);
-        d_tests_postgres_end(db, schema);
+        d_tests_postgres_end(db,
+                             schema);
 
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_statement_timeout(db, &ms));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_statement_timeout(db,
+                                                         &ms));
     D_TESTS_POSTGRES_CHECK(ms == 0u);
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_statement_timeout(db, 1500u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_statement_timeout(db, &ms));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_statement_timeout(db,
+                                                         1500u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_statement_timeout(db,
+                                                         &ms));
     D_TESTS_POSTGRES_CHECK(ms == 1500u);
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_lock_timeout(db, 250u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_lock_timeout(db, &ms));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_lock_timeout(db,
+                                                    250u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_lock_timeout(db,
+                                                    &ms));
     D_TESTS_POSTGRES_CHECK(ms == 250u);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_lock_timeout(db, UINT_MAX),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_set_lock_timeout(db,
+                                                        UINT_MAX),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT pg_sleep(5)"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT pg_sleep(5)"),
                             D_POSTGRES_SQLSTATE_QUERY_CANCELED);
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
-    D_TESTS_POSTGRES_OK(other, d_postgres_begin_transaction(
-                                   other, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(other, d_postgres_execf(other,
-                                                "LOCK TABLE %T",
-                                                schema,
-                                                "t"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT * FROM t"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int)"));
+    D_TESTS_POSTGRES_OK(
+        other,
+        d_postgres_begin_transaction(other,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(other,
+                        d_postgres_execf(other,
+                                         "LOCK TABLE %T",
+                                         schema,
+                                         "t"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT * FROM t"),
                             D_POSTGRES_SQLSTATE_LOCK_NOT_AVAILABLE);
-    D_TESTS_POSTGRES_OK(other, d_postgres_rollback(other));
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_statement_timeout(db, 0u));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_get_lock_timeout(db, NULL),
+    D_TESTS_POSTGRES_OK(other,
+                        d_postgres_rollback(other));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_statement_timeout(db,
+                                                         0u));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_get_lock_timeout(db,
+                                                        NULL),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(other);
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8511,12 +11169,14 @@ d_tests_postgres_isolation
   - a level outside the enumeration is D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_isolation(void)
+void
+d_tests_postgres_isolation(void)
 {
     struct pg_conn*           db    = d_tests_postgres_connect(NULL);
     enum dj_postgres_isolation level = D_POSTGRES_ISOLATION_READ_UNCOMMITTED;
 
-    d_tests_postgres_start("postgres_settings", "isolation");
+    d_tests_postgres_start("postgres_settings",
+                           "isolation");
 
     // nothing more without a server
     if (!db)
@@ -8528,24 +11188,38 @@ void d_tests_postgres_isolation(void)
 
     for (int i = (int)D_POSTGRES_ISOLATION_SERIALIZABLE; i >= 0; --i)
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_set_isolation_level(
-                                    db, (enum dj_postgres_isolation)i));
-        D_TESTS_POSTGRES_OK(db, d_postgres_get_isolation_level(db, &level));
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_postgres_set_isolation_level(db,
+                                           (enum dj_postgres_isolation)i));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_get_isolation_level(db,
+                                                           &level));
         D_TESTS_POSTGRES_CHECK(level == (enum dj_postgres_isolation)i);
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_isolation_level(
-                                db, D_POSTGRES_ISOLATION_REPEATABLE_READ));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db, "SHOW transaction_isolation",
-                               "repeatable read"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_isolation_level(
-                                    db, (enum dj_postgres_isolation)7),
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_get_isolation_level(db, NULL),
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_set_isolation_level(db,
+                                       D_POSTGRES_ISOLATION_REPEATABLE_READ));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SHOW transaction_isolation",
+                                 "repeatable read"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_set_isolation_level(db,
+                                       (enum dj_postgres_isolation)7),
+        D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_get_isolation_level(db,
+                                                           NULL),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -8562,12 +11236,14 @@ d_tests_postgres_encoding_and_zone
   - a value the server does not know is 22023, and changes nothing
 */
 static
-void d_tests_postgres_encoding_and_zone(void)
+void
+d_tests_postgres_encoding_and_zone(void)
 {
     struct pg_conn* db   = d_tests_postgres_connect(NULL);
     char*           text = NULL;
 
-    d_tests_postgres_start("postgres_settings", "encoding and time zone");
+    d_tests_postgres_start("postgres_settings",
+                           "encoding and time zone");
 
     // nothing more without a server
     if (!db)
@@ -8577,32 +11253,63 @@ void d_tests_postgres_encoding_and_zone(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_client_encoding(db, &text));
-    D_TESTS_POSTGRES_CHECK( (text) && (strcmp(text, "UTF8") == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_client_encoding(db,
+                                                       &text));
+    D_TESTS_POSTGRES_CHECK( (text) &&
+                            (strcmp(text,
+                                    "UTF8") == 0) );
     d_db_free(text);
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_client_encoding(db, "LATIN1"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_client_encoding(db, &text));
-    D_TESTS_POSTGRES_CHECK( (text) && (strcmp(text, "LATIN1") == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_client_encoding(db,
+                                                       "LATIN1"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_client_encoding(db,
+                                                       &text));
+    D_TESTS_POSTGRES_CHECK( (text) &&
+                            (strcmp(text,
+                                    "LATIN1") == 0) );
     d_db_free(text);
-    D_TESTS_POSTGRES_OK(db, d_postgres_query_textf(db, &text,
-                                                   "SELECT length(%Q)",
-                                                   "caf\xe9"));
-    D_TESTS_POSTGRES_CHECK( (text) && (strcmp(text, "4") == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_query_textf(db,
+                                               &text,
+                                               "SELECT length(%Q)",
+                                               "caf\xe9"));
+    D_TESTS_POSTGRES_CHECK( (text) &&
+                            (strcmp(text,
+                                    "4") == 0) );
     d_db_free(text);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_client_encoding(db, "NOPE"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_set_client_encoding(db,
+                                                           "NOPE"),
                             D_POSTGRES_SQLSTATE_INVALID_PARAMETER_VALUE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_client_encoding(db, "UTF8"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_time_zone(db, "Europe/Berlin"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_time_zone(db, &text));
-    D_TESTS_POSTGRES_CHECK( (text) && (strcmp(text, "Europe/Berlin") == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_client_encoding(db,
+                                                       "UTF8"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_time_zone(db,
+                                                 "Europe/Berlin"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_time_zone(db,
+                                                 &text));
+    D_TESTS_POSTGRES_CHECK( (text) &&
+                            (strcmp(text,
+                                    "Europe/Berlin") == 0) );
     d_db_free(text);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_time_zone(db, "Nowhere/Land"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_set_time_zone(db,
+                                                     "Nowhere/Land"),
                             D_POSTGRES_SQLSTATE_INVALID_PARAMETER_VALUE);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db, "SHOW TimeZone",
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(db,
+                                                    "SHOW TimeZone",
                                                     "Europe/Berlin"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_time_zone(db, ""),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_set_time_zone(db,
+                                                     ""),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_get_client_encoding(NULL, &text),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_get_client_encoding(NULL,
+                                                           &text),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -8620,12 +11327,14 @@ d_tests_postgres_parameters
   - a NULL argument or an empty name is D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_parameters(void)
+void
+d_tests_postgres_parameters(void)
 {
     struct pg_conn* db    = d_tests_postgres_connect(NULL);
     char*           value = NULL;
 
-    d_tests_postgres_start("postgres_settings", "parameters");
+    d_tests_postgres_start("postgres_settings",
+                           "parameters");
 
     // nothing more without a server
     if (!db)
@@ -8635,34 +11344,62 @@ void d_tests_postgres_parameters(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_parameter(db, "work_mem", "64MB"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_parameter(db, "work_mem", &value));
-    D_TESTS_POSTGRES_CHECK( (value) && (strcmp(value, "64MB") == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_parameter(db,
+                                                 "work_mem",
+                                                 "64MB"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_parameter(db,
+                                                 "work_mem",
+                                                 &value));
+    D_TESTS_POSTGRES_CHECK( (value) &&
+                            (strcmp(value,
+                                    "64MB") == 0) );
     d_db_free(value);
     value = NULL;
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_parameter(db, "myapp.tenant",
-                                                     "acme"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_get_parameter(db, "myapp.tenant",
-                                                     &value));
-    D_TESTS_POSTGRES_CHECK( (value) && (strcmp(value, "acme") == 0) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_parameter(db,
+                                                 "myapp.tenant",
+                                                 "acme"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_get_parameter(db,
+                                                 "myapp.tenant",
+                                                 &value));
+    D_TESTS_POSTGRES_CHECK( (value) &&
+                            (strcmp(value,
+                                    "acme") == 0) );
     d_db_free(value);
     value = NULL;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_get_parameter(db, "no_such_param",
-                                                         &value),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_get_parameter(db,
+                                                     "no_such_param",
+                                                     &value),
                             D_POSTGRES_SQLSTATE_UNDEFINED_OBJECT);
     D_TESTS_POSTGRES_CHECK(value == NULL);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_parameter(db, "work_mem",
-                                                         "lots"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_set_parameter(db,
+                                                     "work_mem",
+                                                     "lots"),
                             D_POSTGRES_SQLSTATE_INVALID_PARAMETER_VALUE);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_get_parameter(db, "a'b", &value),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_get_parameter(db,
+                                                     "a'b",
+                                                     &value),
                             D_POSTGRES_SQLSTATE_UNDEFINED_OBJECT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_parameter(db, "", "x"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_set_parameter(db,
+                                                     "",
+                                                     "x"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_set_parameter(db, "work_mem",
-                                                         NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_set_parameter(db,
+                                                     "work_mem",
+                                                     NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_get_parameter(NULL, "work_mem",
-                                                         &value),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_get_parameter(NULL,
+                                                     "work_mem",
+                                                     &value),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -8685,14 +11422,16 @@ d_tests_postgres_upkeep
     there, 42P01
 */
 static
-void d_tests_postgres_upkeep(void)
+void
+d_tests_postgres_upkeep(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("upkeep",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_maintenance", "vacuum and analyze");
+    d_tests_postgres_start("postgres_maintenance",
+                           "vacuum and analyze");
 
     // nothing more without a server
     if (!db)
@@ -8702,34 +11441,69 @@ void d_tests_postgres_upkeep(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (a int); "
-                                            "INSERT INTO t SELECT "
-                                            "generate_series(1, 100)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_vacuum(db, NULL, "t", 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_vacuum(db, schema, "t",
-                                              D_POSTGRES_FULL));
-    D_TESTS_POSTGRES_OK(db, d_postgres_vacuum(db, NULL, "t",
-                                              D_POSTGRES_ANALYZE));
-    D_TESTS_POSTGRES_OK(db, d_postgres_vacuum(db, NULL, "t",
-                                              D_POSTGRES_FULL |
-                                              D_POSTGRES_ANALYZE));
-    D_TESTS_POSTGRES_OK(db, d_postgres_analyze(db, NULL, "t"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int); "
+                                        "INSERT INTO t SELECT "
+                                        "generate_series(1, 100)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_vacuum(db,
+                                          NULL,
+                                          "t",
+                                          0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_vacuum(db,
+                                          schema,
+                                          "t",
+                                          D_POSTGRES_FULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_vacuum(db,
+                                          NULL,
+                                          "t",
+                                          D_POSTGRES_ANALYZE));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_vacuum(db,
+                                          NULL,
+                                          "t",
+                                          D_POSTGRES_FULL |
+                                          D_POSTGRES_ANALYZE));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_analyze(db,
+                                           NULL,
+                                           "t"));
     D_TESTS_POSTGRES_CHECK(
         d_tests_postgres_int(db,
                              "SELECT count(*) FROM pg_stats WHERE "
                              "tablename = 't' AND attname = 'a'") == 1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_vacuum(db, NULL, NULL, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_analyze(db, NULL, NULL));
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_vacuum(db, NULL, "t", 0u),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_vacuum(db,
+                                          NULL,
+                                          NULL,
+                                          0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_analyze(db,
+                                           NULL,
+                                           NULL));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_vacuum(db,
+                                              NULL,
+                                              "t",
+                                              0u),
                             D_POSTGRES_SQLSTATE_ACTIVE_SQL_TRANSACTION);
-    D_TESTS_POSTGRES_OK(db, d_postgres_rollback(db));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_analyze(db, NULL, "no"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_rollback(db));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_analyze(db,
+                                               NULL,
+                                               "no"),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8744,14 +11518,16 @@ d_tests_postgres_reindex_checkpoint
   - a checkpoint, as the superuser the harness runs as
 */
 static
-void d_tests_postgres_reindex_checkpoint(void)
+void
+d_tests_postgres_reindex_checkpoint(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("reindex",
                                                         schema,
                                                         sizeof(schema));
 
-    d_tests_postgres_start("postgres_maintenance", "reindex and checkpoint");
+    d_tests_postgres_start("postgres_maintenance",
+                           "reindex and checkpoint");
 
     // nothing more without a server
     if (!db)
@@ -8761,23 +11537,38 @@ void d_tests_postgres_reindex_checkpoint(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (a int PRIMARY "
-                                            "KEY)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_reindex(db, NULL, "t", 0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int PRIMARY "
+                                        "KEY)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_reindex(db,
+                                           NULL,
+                                           "t",
+                                           0u));
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_reindex(db, schema, "t",
+                            d_postgres_reindex(db,
+                                               schema,
+                                               "t",
                                                D_POSTGRES_CONCURRENTLY),
-                            (d_tests_postgres_at_least(db, 12))
+                            (d_tests_postgres_at_least(db,
+                                                       12))
                                 ? 0
                                 : D_DB_UNSUPPORTED);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_reindex(db, NULL, "no", 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_reindex(db,
+                                               NULL,
+                                               "no",
+                                               0u),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
-    D_TESTS_POSTGRES_OK(db, d_postgres_checkpoint(db));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_checkpoint(NULL),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_checkpoint(db));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_checkpoint(NULL),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8792,7 +11583,8 @@ d_tests_postgres_sizes
     nothing
 */
 static
-void d_tests_postgres_sizes(void)
+void
+d_tests_postgres_sizes(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("sizes",
@@ -8802,7 +11594,8 @@ void d_tests_postgres_sizes(void)
     int64_t         by_name    = 0;
     int64_t         current    = 0;
 
-    d_tests_postgres_start("postgres_maintenance", "sizes");
+    d_tests_postgres_start("postgres_maintenance",
+                           "sizes");
 
     // nothing more without a server
     if (!db)
@@ -8812,29 +11605,48 @@ void d_tests_postgres_sizes(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE t (a int PRIMARY "
-                                            "KEY); INSERT INTO t SELECT "
-                                            "generate_series(1, 1000)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_table_size(db, NULL, "t", &table));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int PRIMARY "
+                                        "KEY); INSERT INTO t SELECT "
+                                        "generate_series(1, 1000)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_table_size(db,
+                                              NULL,
+                                              "t",
+                                              &table));
     D_TESTS_POSTGRES_CHECK(
         table == d_tests_postgres_int(db,
                                       "SELECT pg_total_relation_size('t')"));
     D_TESTS_POSTGRES_CHECK(
-        table > d_tests_postgres_int(db, "SELECT pg_relation_size('t')"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_database_size(db, NULL, &current));
-    D_TESTS_POSTGRES_OK(db, d_postgres_database_size(db, g_options.database,
-                                                     &by_name));
-    D_TESTS_POSTGRES_CHECK( (current > 0) && (current == by_name) );
+        table > d_tests_postgres_int(db,
+                                     "SELECT pg_relation_size('t')"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_database_size(db,
+                                                 NULL,
+                                                 &current));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_database_size(db,
+                                                 dj_internal_options.database,
+                                                 &by_name));
+    D_TESTS_POSTGRES_CHECK( (current > 0) &&
+                            (current == by_name) );
     table = -1;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_table_size(db, NULL, "no", &table),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_table_size(db,
+                                                  NULL,
+                                                  "no",
+                                                  &table),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_database_size(db, "no_such_db",
-                                                         &table),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_database_size(db,
+                                                     "no_such_db",
+                                                     &table),
                             D_DB_NOT_FOUND);
     D_TESTS_POSTGRES_CHECK(table == -1);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -8847,37 +11659,76 @@ d_tests_postgres_upkeep_arguments
     connection and a NULL size are D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_upkeep_arguments(void)
+void
+d_tests_postgres_upkeep_arguments(void)
 {
     struct pg_conn* db   = d_tests_postgres_connect(NULL);
     int64_t         size = 0;
 
-    d_tests_postgres_start("postgres_maintenance", "arguments");
+    d_tests_postgres_start("postgres_maintenance",
+                           "arguments");
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_vacuum(db, "s", NULL, 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_vacuum(db,
+                                              "s",
+                                              NULL,
+                                              0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_vacuum(db, NULL, "",
-                                                  0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_vacuum(db,
+                                              NULL,
+                                              "",
+                                              0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_vacuum(db, NULL, "t",
-                                                  D_POSTGRES_CASCADE),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_vacuum(db,
+                                              NULL,
+                                              "t",
+                                              D_POSTGRES_CASCADE),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_analyze(NULL, NULL, "t"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_analyze(NULL,
+                                               NULL,
+                                               "t"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_analyze(db, "", "t"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_analyze(db,
+                                               "",
+                                               "t"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_reindex(db, NULL, NULL, 0u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_reindex(db,
+                                               NULL,
+                                               NULL,
+                                               0u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_reindex(db, NULL, "t",
-                                                   D_POSTGRES_FULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_reindex(db,
+                                               NULL,
+                                               "t",
+                                               D_POSTGRES_FULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_table_size(db, NULL, "t", NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_table_size(db,
+                                                  NULL,
+                                                  "t",
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_table_size(db, NULL, NULL, &size),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_table_size(db,
+                                                  NULL,
+                                                  NULL,
+                                                  &size),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_database_size(db, "", &size),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_database_size(db,
+                                                     "",
+                                                     &size),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_database_size(NULL, NULL, &size),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_database_size(NULL,
+                                                     NULL,
+                                                     &size),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(db);
@@ -8904,7 +11755,8 @@ d_tests_postgres_copy_in
   - NULL arguments
 */
 static
-void d_tests_postgres_copy_in(void)
+void
+d_tests_postgres_copy_in(void)
 {
     char            schema[96] = "";
     struct pg_conn* db         = d_tests_postgres_begin("copyin",
@@ -8912,7 +11764,8 @@ void d_tests_postgres_copy_in(void)
                                                         sizeof(schema));
     int64_t         changes    = -1;
 
-    d_tests_postgres_start("postgres_protocol", "copying rows in");
+    d_tests_postgres_start("postgres_protocol",
+                           "copying rows in");
 
     // nothing more without a server
     if (!db)
@@ -8922,83 +11775,151 @@ void d_tests_postgres_copy_in(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db,
-                                            "CREATE TABLE c (a int, b text)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE c (a int, b text)"));
 
     // three rows, the second split between chunks
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_start(
-                                db, "COPY c (a, b) FROM STDIN"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_data(db, "1\tone\n2\ttw",
-                                                    strlen("1\tone\n2\ttw")));
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_data(db, "o\n3\t\\N\n",
-                                                    strlen("o\n3\t\\N\n")));
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_data(db, NULL, 0u));
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_end(db, NULL, &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_start(db,
+                                                 "COPY c (a, b) FROM STDIN"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_data(db,
+                                                "1\tone\n2\ttw",
+                                                strlen("1\tone\n2\ttw")));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_data(db,
+                                                "o\n3\t\\N\n",
+                                                strlen("o\n3\t\\N\n")));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_data(db,
+                                                NULL,
+                                                0u));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_end(db,
+                                               NULL,
+                                               &changes));
     D_TESTS_POSTGRES_CHECK(changes == 3);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db, "SELECT b FROM c WHERE a = 2", "two"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db, "SELECT b FROM c WHERE a = 3", NULL));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SELECT b FROM c WHERE a = 2",
+                                 "two"));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SELECT b FROM c WHERE a = 3",
+                                 NULL));
 
     // CSV
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_start(
-                                db, "COPY c FROM STDIN (FORMAT csv)"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_data(db, "4,\"fo,ur\"\n",
-                                                    strlen("4,\"fo,ur\"\n")));
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_end(db, NULL, NULL));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db, "SELECT b FROM c WHERE a = 4", "fo,ur"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_copy_in_start(db,
+                                 "COPY c FROM STDIN (FORMAT csv)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_data(db,
+                                                "4,\"fo,ur\"\n",
+                                                strlen("4,\"fo,ur\"\n")));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_end(db,
+                                               NULL,
+                                               NULL));
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SELECT b FROM c WHERE a = 4",
+                                 "fo,ur"));
 
     // abandoned, and refused
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_start(db, "COPY c FROM STDIN"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_data(db, "5\tfive\n",
-                                                    strlen("5\tfive\n")));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_start(db,
+                                                 "COPY c FROM STDIN"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_data(db,
+                                                "5\tfive\n",
+                                                strlen("5\tfive\n")));
     changes = -1;
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_end(db, "changed my mind",
-                                                       &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_copy_in_end(db,
+                                                   "changed my mind",
+                                                   &changes),
                             D_POSTGRES_SQLSTATE_QUERY_CANCELED);
     D_TESTS_POSTGRES_CHECK(changes == -1);
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_start(db, "COPY c FROM STDIN"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_copy_in_data(db, "six\tsix\n",
-                                                    strlen("six\tsix\n")));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_end(db, NULL, &changes),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_start(db,
+                                                 "COPY c FROM STDIN"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_copy_in_data(db,
+                                                "six\tsix\n",
+                                                strlen("six\tsix\n")));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_copy_in_end(db,
+                                                   NULL,
+                                                   &changes),
                             D_POSTGRES_SQLSTATE_INVALID_TEXT_REPRESENTATION);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM c")
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM c")
                            == 4);
 
     // what is no COPY FROM STDIN
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_start(
-                                    db, "UPDATE c SET b = 'x' WHERE a = 1"),
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_text_is(
-                               db, "SELECT b FROM c WHERE a = 1", "x"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_start(db,
-                                                         "COPY c TO STDOUT"),
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_copy_in_start(db,
+                                 "UPDATE c SET b = 'x' WHERE a = 1"),
+        D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_CHECK(
+        d_tests_postgres_text_is(db,
+                                 "SELECT b FROM c WHERE a = 1",
+                                 "x"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_copy_in_start(db,
+                                                     "COPY c TO STDOUT"),
                             D_DB_UNSUPPORTED);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 1") == 1);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_start(
-                                    db, "COPY no_table FROM STDIN"),
-                            D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 1") == 1);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_postgres_copy_in_start(db,
+                                 "COPY no_table FROM STDIN"),
+        D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
 
     // no COPY in progress
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_data(db, "x", 1u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_copy_in_data(db,
+                                                    "x",
+                                                    1u),
                             D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_end(db, NULL, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_copy_in_end(db,
+                                                   NULL,
+                                                   &changes),
                             D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 2") == 2);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 2") == 2);
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_start(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_copy_in_start(db,
+                                                     NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_copy_in_data(db, NULL, 1u),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_copy_in_data(db,
+                                                    NULL,
+                                                    1u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_copy_in_start(NULL, "COPY"),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_copy_in_start(NULL,
+                                                     "COPY"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_copy_in_data(NULL, "x", 1u),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_copy_in_data(NULL,
+                                                    "x",
+                                                    1u),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_copy_in_end(NULL, NULL, NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_copy_in_end(NULL,
+                                                   NULL,
+                                                   NULL),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -9010,7 +11931,8 @@ so that one sent before it has reached the socket; D_DB_NOT_FOUND when
 none had. The texts are the caller's.
 */
 static
-int d_tests_postgres_arrival(
+int
+d_tests_postgres_arrival(
     struct pg_conn* _db,
     char**          _channel,
     char**          _payload,
@@ -9019,7 +11941,10 @@ int d_tests_postgres_arrival(
 {
     (void)d_postgres_ping(_db);
 
-    return d_postgres_next_notification(_db, _channel, _payload, _pid);
+    return d_postgres_next_notification(_db,
+                                        _channel,
+                                        _payload,
+                                        _pid);
 }
 
 /*
@@ -9035,7 +11960,8 @@ d_tests_postgres_notifications
   - NULL and empty arguments
 */
 static
-void d_tests_postgres_notifications(void)
+void
+d_tests_postgres_notifications(void)
 {
     struct pg_conn* listener   = d_tests_postgres_connect(NULL);
     struct pg_conn* sender     = d_tests_postgres_connect(NULL);
@@ -9045,113 +11971,191 @@ void d_tests_postgres_notifications(void)
     char*           payload    = NULL;
     int             pid        = 0;
 
-    d_tests_postgres_start("postgres_protocol", "notifications");
+    d_tests_postgres_start("postgres_protocol",
+                           "notifications");
 
     // nothing more without a server
     if ( (!listener) ||
          (!sender) )
     {
-        D_TESTS_POSTGRES_CHECK( (listener != NULL) && (sender != NULL) );
+        D_TESTS_POSTGRES_CHECK( (listener != NULL) &&
+                                (sender != NULL) );
         d_postgres_close(listener);
         d_postgres_close(sender);
 
         return;
     }
 
-    d_tests_postgres_schema_name(name, sizeof(name), "Notes");
-    D_TESTS_POSTGRES_OK(listener, d_postgres_listen(listener, name));
+    d_tests_postgres_schema_name(name,
+                                 sizeof(name),
+                                 "Notes");
+    D_TESTS_POSTGRES_OK(listener,
+                        d_postgres_listen(listener,
+                                          name));
     D_TESTS_POSTGRES_RESULT(listener,
-                            d_tests_postgres_arrival(listener, &channel,
-                                                     &payload, &pid),
+                            d_tests_postgres_arrival(listener,
+                                                     &channel,
+                                                     &payload,
+                                                     &pid),
                             D_DB_NOT_FOUND);
 
     // from another connection
-    D_TESTS_POSTGRES_OK(sender, d_postgres_notify(sender, name, "hello"));
+    D_TESTS_POSTGRES_OK(sender,
+                        d_postgres_notify(sender,
+                                          name,
+                                          "hello"));
     D_TESTS_POSTGRES_OK(listener,
-                        d_tests_postgres_arrival(listener, &channel,
-                                                 &payload, &pid));
-    D_TESTS_POSTGRES_CHECK( (channel) && (strcmp(channel, name) == 0) );
-    D_TESTS_POSTGRES_CHECK( (payload) && (strcmp(payload, "hello") == 0) );
+                        d_tests_postgres_arrival(listener,
+                                                 &channel,
+                                                 &payload,
+                                                 &pid));
+    D_TESTS_POSTGRES_CHECK( (channel) &&
+                            (strcmp(channel,
+                                    name) == 0) );
+    D_TESTS_POSTGRES_CHECK( (payload) &&
+                            (strcmp(payload,
+                                    "hello") == 0) );
     D_TESTS_POSTGRES_CHECK(pid == d_postgres_backend_pid(sender));
     d_db_free(channel);
     d_db_free(payload);
     channel = NULL;
     payload = NULL;
     D_TESTS_POSTGRES_RESULT(listener,
-                            d_tests_postgres_arrival(listener, &channel,
-                                                     &payload, &pid),
+                            d_tests_postgres_arrival(listener,
+                                                     &channel,
+                                                     &payload,
+                                                     &pid),
                             D_DB_NOT_FOUND);
 
     // from its own, without payload, the payload and pid not wanted
-    D_TESTS_POSTGRES_OK(listener, d_postgres_notify(listener, name, NULL));
     D_TESTS_POSTGRES_OK(listener,
-                        d_tests_postgres_arrival(listener, &channel,
-                                                 NULL, NULL));
-    D_TESTS_POSTGRES_CHECK( (channel) && (strcmp(channel, name) == 0) );
+                        d_postgres_notify(listener,
+                                          name,
+                                          NULL));
+    D_TESTS_POSTGRES_OK(listener,
+                        d_tests_postgres_arrival(listener,
+                                                 &channel,
+                                                 NULL,
+                                                 NULL));
+    D_TESTS_POSTGRES_CHECK( (channel) &&
+                            (strcmp(channel,
+                                    name) == 0) );
     d_db_free(channel);
     channel = NULL;
 
     // inside a transaction, at its commit
-    D_TESTS_POSTGRES_OK(sender, d_postgres_begin_transaction(
-                                    sender, D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(sender, d_postgres_notify(sender, name, "later"));
+    D_TESTS_POSTGRES_OK(
+        sender,
+        d_postgres_begin_transaction(sender,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(sender,
+                        d_postgres_notify(sender,
+                                          name,
+                                          "later"));
     D_TESTS_POSTGRES_RESULT(listener,
-                            d_tests_postgres_arrival(listener, &channel,
-                                                     &payload, &pid),
+                            d_tests_postgres_arrival(listener,
+                                                     &channel,
+                                                     &payload,
+                                                     &pid),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_OK(sender, d_postgres_commit(sender));
+    D_TESTS_POSTGRES_OK(sender,
+                        d_postgres_commit(sender));
     D_TESTS_POSTGRES_OK(listener,
-                        d_tests_postgres_arrival(listener, &channel,
-                                                 &payload, &pid));
-    D_TESTS_POSTGRES_CHECK( (payload) && (strcmp(payload, "later") == 0) );
+                        d_tests_postgres_arrival(listener,
+                                                 &channel,
+                                                 &payload,
+                                                 &pid));
+    D_TESTS_POSTGRES_CHECK( (payload) &&
+                            (strcmp(payload,
+                                    "later") == 0) );
     d_db_free(channel);
     d_db_free(payload);
     channel = NULL;
     payload = NULL;
 
     // no longer listening, to it or to anything
-    D_TESTS_POSTGRES_OK(listener, d_postgres_unlisten(listener, name));
-    D_TESTS_POSTGRES_OK(sender, d_postgres_notify(sender, name, "gone"));
+    D_TESTS_POSTGRES_OK(listener,
+                        d_postgres_unlisten(listener,
+                                            name));
+    D_TESTS_POSTGRES_OK(sender,
+                        d_postgres_notify(sender,
+                                          name,
+                                          "gone"));
     D_TESTS_POSTGRES_RESULT(listener,
-                            d_tests_postgres_arrival(listener, &channel,
-                                                     &payload, &pid),
+                            d_tests_postgres_arrival(listener,
+                                                     &channel,
+                                                     &payload,
+                                                     &pid),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_OK(listener, d_postgres_listen(listener, name));
-    D_TESTS_POSTGRES_OK(listener, d_postgres_unlisten(listener, NULL));
-    D_TESTS_POSTGRES_OK(sender, d_postgres_notify(sender, name, "gone"));
+    D_TESTS_POSTGRES_OK(listener,
+                        d_postgres_listen(listener,
+                                          name));
+    D_TESTS_POSTGRES_OK(listener,
+                        d_postgres_unlisten(listener,
+                                            NULL));
+    D_TESTS_POSTGRES_OK(sender,
+                        d_postgres_notify(sender,
+                                          name,
+                                          "gone"));
     D_TESTS_POSTGRES_RESULT(listener,
-                            d_tests_postgres_arrival(listener, &channel,
-                                                     &payload, &pid),
+                            d_tests_postgres_arrival(listener,
+                                                     &channel,
+                                                     &payload,
+                                                     &pid),
                             D_DB_NOT_FOUND);
 
     // a payload past the server's limit
-    memset(long_payload, 'p', sizeof(long_payload) - 1u);
+    memset(long_payload,
+           'p',
+           sizeof(long_payload) - 1u);
     long_payload[sizeof(long_payload) - 1u] = '\0';
     D_TESTS_POSTGRES_RESULT(sender,
-                            d_postgres_notify(sender, name, long_payload),
+                            d_postgres_notify(sender,
+                                              name,
+                                              long_payload),
                             D_POSTGRES_SQLSTATE_INVALID_PARAMETER_VALUE);
 
-    D_TESTS_POSTGRES_RESULT(listener, d_postgres_listen(listener, ""),
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(listener, d_postgres_listen(listener, NULL),
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(listener, d_postgres_unlisten(listener, ""),
-                            D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(sender, d_postgres_notify(sender, NULL, "x"),
+    D_TESTS_POSTGRES_RESULT(listener,
+                            d_postgres_listen(listener,
+                                              ""),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(listener,
-                            d_postgres_next_notification(listener, NULL,
-                                                         &payload, &pid),
+                            d_postgres_listen(listener,
+                                              NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_listen(NULL, name),
+    D_TESTS_POSTGRES_RESULT(listener,
+                            d_postgres_unlisten(listener,
+                                                ""),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_unlisten(NULL, NULL),
+    D_TESTS_POSTGRES_RESULT(sender,
+                            d_postgres_notify(sender,
+                                              NULL,
+                                              "x"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_notify(NULL, name, NULL),
+    D_TESTS_POSTGRES_RESULT(listener,
+                            d_postgres_next_notification(listener,
+                                                         NULL,
+                                                         &payload,
+                                                         &pid),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_next_notification(NULL, &channel,
-                                                         NULL, NULL),
+                            d_postgres_listen(NULL,
+                                              name),
+                            D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_unlisten(NULL,
+                                                NULL),
+                            D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_notify(NULL,
+                                              name,
+                                              NULL),
+                            D_DB_INVALID_ARGUMENT);
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_next_notification(NULL,
+                                                         &channel,
+                                                         NULL,
+                                                         NULL),
                             D_DB_INVALID_ARGUMENT);
 
     d_postgres_close(listener);
@@ -9173,7 +12177,8 @@ d_tests_postgres_sent_statements
   - NULL arguments
 */
 static
-void d_tests_postgres_sent_statements(void)
+void
+d_tests_postgres_sent_statements(void)
 {
     char             schema[96] = "";
     struct pg_conn*  db         = d_tests_postgres_begin("sent",
@@ -9185,9 +12190,12 @@ void d_tests_postgres_sent_statements(void)
     long             waits      = 0;
     int              consumed   = 0;
 
-    d_tests_postgres_start("postgres_protocol", "statements sent");
+    d_tests_postgres_start("postgres_protocol",
+                           "statements sent");
 
-    memset(&rows, 0, sizeof(rows));
+    memset(&rows,
+           0,
+           sizeof(rows));
 
     // nothing more without a server
     if (!db)
@@ -9197,40 +12205,69 @@ void d_tests_postgres_sent_statements(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int)"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_DB_NOT_FOUND);
 
     // three statements, three results
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query(
-                                db,
-                                "SELECT 1 AS a; "
-                                "INSERT INTO t VALUES (1), (2); "
-                                "SELECT 'x' AS s"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u)                 &&
-                            (strcmp(rows.columns[0].name, "a") == 0)  &&
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_send_query(db,
+                                              "SELECT 1 AS a; "
+                                              "INSERT INTO t VALUES (1), (2); "
+                                              "SELECT 'x' AS s"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_result(db,
+                                               &rows,
+                                               &changes));
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u)  &&
+                            (strcmp(rows.columns[0].name,
+                                    "a") == 0)         &&
                             (changes == 1) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) && (changes == 2) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_result(db,
+                                               &rows,
+                                               &changes));
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) &&
+                            (changes == 2) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, NULL));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)            &&
-                            (d_db_rows_value(&rows, 0u, 0u))  &&
-                            (strcmp(d_db_rows_value(&rows, 0u, 0u)->as.text,
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_result(db,
+                                               &rows,
+                                               NULL));
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)  &&
+                            (d_db_rows_value(&rows,
+                                             0u,
+                                             0u))   &&
+                            (strcmp(d_db_rows_value(&rows,
+                                                    0u,
+                                                    0u)->as.text,
                                     "x") == 0) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_DB_NOT_FOUND);
 
     // busy while it runs, refusing to send more
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db,
-                                                  "SELECT pg_sleep(0.2), 7"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_send_query(db,
+                                              "SELECT pg_sleep(0.2), 7"));
     D_TESTS_POSTGRES_CHECK(d_postgres_is_busy(db));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_send_query(db, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_send_query(db,
+                                                  "SELECT 1"),
                             D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
 
     // what has come read, until the result is whole
@@ -9244,63 +12281,116 @@ void d_tests_postgres_sent_statements(void)
 
     D_TESTS_POSTGRES_CHECK(consumed == 0);
     D_TESTS_POSTGRES_CHECK(!d_postgres_is_busy(db));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_value_int64(d_db_rows_value(&rows, 0u, 1u), &number) == 0) &&
-        (number == 7));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_result(db,
+                                               &rows,
+                                               &changes));
+    D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                              0u,
+                                                              1u),
+                                              &number) == 0) &&
+                            (number == 7) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 3") == 3);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 3") == 3);
 
     // a statement run before the results are read is refused, and they are
     // still there
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 8"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 9"),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_send_query(db,
+                                              "SELECT 8"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 9"),
                             D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
     D_TESTS_POSTGRES_CHECK(
         d_postgres_result_is_own(db,
                                  D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0) &&
-        (number == 8));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_result(db,
+                                               &rows,
+                                               &changes));
+    D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                              0u,
+                                                              0u),
+                                              &number) == 0) &&
+                            (number == 8) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 9") == 9);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 9") == 9);
 
     // a failure, and a COPY
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query(
-                                db,
-                                "SELECT 1; SELECT * FROM no_table; SELECT 3"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_send_query(db,
+                              "SELECT 1; SELECT * FROM no_table; SELECT 3"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_result(db,
+                                               &rows,
+                                               &changes));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "COPY t FROM STDIN"));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_send_query(db,
+                                              "COPY t FROM STDIN"));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_DB_UNSUPPORTED);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, &rows, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes),
                             D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM t")
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM t")
                            == 2);
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_send_query(db, NULL),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_send_query(db,
+                                                  NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result(db, NULL, &changes),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result(db,
+                                                   NULL,
+                                                   &changes),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_send_query(NULL, "SELECT 1"),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_send_query(NULL,
+                                                  "SELECT 1"),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_next_result(NULL, &rows, NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_next_result(NULL,
+                                                   &rows,
+                                                   NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_consume_input(NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_consume_input(NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_CHECK(!d_postgres_is_busy(NULL));
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -9312,7 +12402,8 @@ rows one after another, and the largest count any of them gave. Returns how
 many results came, or -1 for a failure.
 */
 static
-int d_tests_postgres_rows_read(
+int
+d_tests_postgres_rows_read(
     struct pg_conn* _db,
     size_t*         _rows,
     size_t*         _last,
@@ -9329,7 +12420,9 @@ int d_tests_postgres_rows_read(
     *_count = 0;
 
     // each result, until none is left
-    while ((result = d_postgres_next_result(_db, &rows, &changes)) == 0)
+    while ((result = d_postgres_next_result(_db,
+                                            &rows,
+                                            &changes)) == 0)
     {
         *_rows  += rows.row_count;
         *_last   = rows.row_count;
@@ -9356,7 +12449,8 @@ d_tests_postgres_chunked_rows
   - fewer than one row; a NULL connection
 */
 static
-void d_tests_postgres_chunked_rows(void)
+void
+d_tests_postgres_chunked_rows(void)
 {
     char             schema[96] = "";
     struct pg_conn*  db         = d_tests_postgres_begin("chunks",
@@ -9367,7 +12461,8 @@ void d_tests_postgres_chunked_rows(void)
     size_t           total      = 0u;
     size_t           last       = 0u;
 
-    d_tests_postgres_start("postgres_protocol", "rows a few at a time");
+    d_tests_postgres_start("postgres_protocol",
+                           "rows a few at a time");
 
     // nothing more without a server
     if (!db)
@@ -9378,28 +12473,36 @@ void d_tests_postgres_chunked_rows(void)
     }
 
     // a row a result, and the end
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_send_query(db,
+                              "SELECT generate_series(1, 5) AS n"));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_send_query(
-                            db,
-                            "SELECT generate_series(1, 5) AS n"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_rows_read(db, &total, &last, &count) == 6);
+                        d_postgres_set_chunked_rows(db,
+                                                    1));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                      &total,
+                                                      &last,
+                                                      &count) == 6);
     D_TESTS_POSTGRES_CHECK( (total == 5u)  &&
                             (last == 0u)   &&
                             (count == 5) );
 
     // more than one, where libpq has it
-    D_TESTS_POSTGRES_OK(db,
-                        d_postgres_send_query(
-                            db,
-                            "SELECT generate_series(1, 5) AS n"));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_send_query(db,
+                              "SELECT generate_series(1, 5) AS n"));
 
     if (d_postgres_client_supports(D_POSTGRES_CLIENT_CHUNKED_ROWS))
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 2));
-        D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_rows_read(db, &total, &last, &count) == 4);
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_set_chunked_rows(db,
+                                                        2));
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                          &total,
+                                                          &last,
+                                                          &count) == 4);
         D_TESTS_POSTGRES_CHECK( (total == 5u)  &&
                                 (last == 0u)   &&
                                 (count == 5) );
@@ -9407,62 +12510,92 @@ void d_tests_postgres_chunked_rows(void)
     else
     {
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_set_chunked_rows(db, 2),
+                                d_postgres_set_chunked_rows(db,
+                                                            2),
                                 D_DB_UNSUPPORTED);
-        D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_rows_read(db, &total, &last, &count) == 1);
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                          &total,
+                                                          &last,
+                                                          &count) == 1);
         D_TESTS_POSTGRES_CHECK(total == 5u);
     }
 
     // every statement sent: two rows and the end, then a row and the end
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_send_query(db,
+                              "SELECT 1 AS n UNION ALL SELECT 2; SELECT 3"));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_send_query(
-                            db,
-                            "SELECT 1 AS n UNION ALL SELECT 2; SELECT 3"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_rows_read(db, &total, &last, &count) == 5);
+                        d_postgres_set_chunked_rows(db,
+                                                    1));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                      &total,
+                                                      &last,
+                                                      &count) == 5);
     D_TESTS_POSTGRES_CHECK( (total == 3u)  &&
                             (last == 0u)   &&
                             (count == 2) );
 
     // the statements after the first
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 1; SELECT 2"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_send_query(db,
+                                              "SELECT 1; SELECT 2"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_result(db,
+                                               &rows,
+                                               NULL));
     D_TESTS_POSTGRES_CHECK(rows.row_count == 1u);
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_rows_read(db, &total, &last, &count) == 2);
-    D_TESTS_POSTGRES_CHECK( (total == 1u) && (last == 0u) );
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_chunked_rows(db,
+                                                    1));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                      &total,
+                                                      &last,
+                                                      &count) == 2);
+    D_TESTS_POSTGRES_CHECK( (total == 1u) &&
+                            (last == 0u) );
 
     // nothing sent, or the rows begun
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_set_chunked_rows(db, 1),
+                            d_postgres_set_chunked_rows(db,
+                                                        1),
                             D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_send_query(db,
+                              "SELECT generate_series(1, 3) AS n"));
     D_TESTS_POSTGRES_OK(db,
-                        d_postgres_send_query(
-                            db,
-                            "SELECT generate_series(1, 3) AS n"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
-    D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, NULL));
+                        d_postgres_set_chunked_rows(db,
+                                                    1));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_next_result(db,
+                                               &rows,
+                                               NULL));
     D_TESTS_POSTGRES_CHECK(rows.row_count == 1u);
     d_db_rows_free(&rows);
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_set_chunked_rows(db, 1),
+                            d_postgres_set_chunked_rows(db,
+                                                        1),
                             D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-    D_TESTS_POSTGRES_CHECK(
-        d_tests_postgres_rows_read(db, &total, &last, &count) == 3);
-    D_TESTS_POSTGRES_CHECK( (total == 2u) && (count == 3) );
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                      &total,
+                                                      &last,
+                                                      &count) == 3);
+    D_TESTS_POSTGRES_CHECK( (total == 2u) &&
+                            (count == 3) );
 
     D_TESTS_POSTGRES_RESULT(db,
-                            d_postgres_set_chunked_rows(db, 0),
+                            d_postgres_set_chunked_rows(db,
+                                                        0),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
-                            d_postgres_set_chunked_rows(NULL, 1),
+                            d_postgres_set_chunked_rows(NULL,
+                                                        1),
                             D_DB_INVALID_ARGUMENT);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -9491,7 +12624,8 @@ d_tests_postgres_pipelines
   - NULL arguments
 */
 static
-void d_tests_postgres_pipelines(void)
+void
+d_tests_postgres_pipelines(void)
 {
     char             schema[96] = "";
     struct pg_conn*  db         = d_tests_postgres_begin("pipelines",
@@ -9506,7 +12640,8 @@ void d_tests_postgres_pipelines(void)
     int              consumed   = 0;
     unsigned long    waits      = 0u;
 
-    d_tests_postgres_start("postgres_protocol", "pipelines");
+    d_tests_postgres_start("postgres_protocol",
+                           "pipelines");
 
     // nothing more without a server
     if (!db)
@@ -9522,150 +12657,232 @@ void d_tests_postgres_pipelines(void)
     if (d_postgres_client_supports(D_POSTGRES_CLIENT_PIPELINE))
     {
         // rows a row a result just before, which the pipeline does not keep
-        D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
         D_TESTS_POSTGRES_OK(db,
-                            d_postgres_send_query(
-                                db,
-                                "SELECT generate_series(1, 2) AS n"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
-        D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_rows_read(db, &total, &last, &count) == 3);
-        D_TESTS_POSTGRES_OK(db, d_postgres_enter_pipeline(db));
-        D_TESTS_POSTGRES_OK(db, d_postgres_enter_pipeline(db));
+                            d_postgres_exec(db,
+                                            "CREATE TABLE t (a int)"));
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_postgres_send_query(db,
+                                  "SELECT generate_series(1, 2) AS n"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_set_chunked_rows(db,
+                                                        1));
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                          &total,
+                                                          &last,
+                                                          &count) == 3);
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_enter_pipeline(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_enter_pipeline(db));
         D_TESTS_POSTGRES_CHECK(d_postgres_pipeline_status(db) ==
                                D_POSTGRES_PIPELINE_ON);
 
         // two batches
-        D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 10 AS a"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_send_query(db,
+                                                  "SELECT 10 AS a"));
         D_TESTS_POSTGRES_OK(db,
                             d_postgres_send_query(db,
                                                   "INSERT INTO t VALUES (1)"));
         D_TESTS_POSTGRES_OK(db,
                             d_postgres_send_query(db,
                                                   "SELECT * FROM no_table"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 2"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_sync(db));
-        D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 3"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_sync(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_send_query(db,
+                                                  "SELECT 2"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_pipeline_sync(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_send_query(db,
+                                                  "SELECT 3"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_pipeline_sync(db));
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_exec(db, "SELECT 9"),
+                                d_postgres_exec(db,
+                                                "SELECT 9"),
                                 D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
 
         // the first batch: rows, a count, a failure, one skipped, the point
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-        D_TESTS_POSTGRES_CHECK(
-            (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0)  &&
-            (number == 10)                                                    &&
-            (strcmp(rows.columns[0].name, "a") == 0));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
+        D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                                  0u,
+                                                                  0u),
+                                                  &number) == 0)  &&
+                                (number == 10)                    &&
+                                (strcmp(rows.columns[0].name,
+                                        "a") == 0) );
         d_db_rows_free(&rows);
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-        D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) && (changes == 1) );
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
+        D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) &&
+                                (changes == 1) );
         d_db_rows_free(&rows);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
         D_TESTS_POSTGRES_CHECK(strstr(d_postgres_error_message(db),
                                       "no_table") != NULL);
         D_TESTS_POSTGRES_CHECK(d_postgres_pipeline_status(db) ==
                                D_POSTGRES_PIPELINE_ABORTED);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION);
-        D_TESTS_POSTGRES_CHECK(
-            d_postgres_result_is_own(
-                db,
-                D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
+        D_TESTS_POSTGRES_CHECK(d_postgres_result_is_own(
+            db,
+            D_POSTGRES_SQLSTATE_IN_FAILED_SQL_TRANSACTION));
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_DB_NOT_FOUND);
         D_TESTS_POSTGRES_CHECK(d_postgres_pipeline_status(db) ==
                                D_POSTGRES_PIPELINE_ON);
 
         // the second, and nothing after it
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-        D_TESTS_POSTGRES_CHECK(
-            (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0) &&
-            (number == 3));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
+        D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                                  0u,
+                                                                  0u),
+                                                  &number) == 0) &&
+                                (number == 3) );
         d_db_rows_free(&rows);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_DB_NOT_FOUND);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_DB_NOT_FOUND);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_DB_NOT_FOUND);
 
         // two statements at once; leaving too early
         D_TESTS_POSTGRES_OK(db,
-                            d_postgres_send_query(db, "SELECT 1; SELECT 2"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_sync(db));
+                            d_postgres_send_query(db,
+                                                  "SELECT 1; SELECT 2"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_pipeline_sync(db));
         D_TESTS_POSTGRES_RESULT(db,
                                 d_postgres_exit_pipeline(db),
                                 D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_POSTGRES_SQLSTATE_SYNTAX_ERROR);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_DB_NOT_FOUND);
 
         // rows a few at a time, for the statement asked for alone: the
         // first a row a result, the second all at once, the third a row a
         // result again
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_postgres_send_query(db,
+                                  "SELECT generate_series(1, 2) AS n"));
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_postgres_send_query(db,
+                                  "SELECT generate_series(1, 2) AS n"));
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_postgres_send_query(db,
+                                  "SELECT generate_series(1, 2) AS n"));
         D_TESTS_POSTGRES_OK(db,
-                            d_postgres_send_query(
-                                db,
-                                "SELECT generate_series(1, 2) AS n"));
+                            d_postgres_pipeline_sync(db));
         D_TESTS_POSTGRES_OK(db,
-                            d_postgres_send_query(
-                                db,
-                                "SELECT generate_series(1, 2) AS n"));
+                            d_postgres_set_chunked_rows(db,
+                                                        1));
         D_TESTS_POSTGRES_OK(db,
-                            d_postgres_send_query(
-                                db,
-                                "SELECT generate_series(1, 2) AS n"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_sync(db));
-        D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
         D_TESTS_POSTGRES_CHECK(rows.row_count == 1u);
         d_db_rows_free(&rows);
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
         D_TESTS_POSTGRES_CHECK(rows.row_count == 1u);
         d_db_rows_free(&rows);
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
         D_TESTS_POSTGRES_CHECK( (rows.row_count == 0u)     &&
                                 (rows.column_count == 1u)  &&
                                 (changes == 2) );
         d_db_rows_free(&rows);
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-        D_TESTS_POSTGRES_CHECK( (rows.row_count == 2u) && (changes == 2) );
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
+        D_TESTS_POSTGRES_CHECK( (rows.row_count == 2u) &&
+                                (changes == 2) );
         d_db_rows_free(&rows);
-        D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
-        D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_rows_read(db, &total, &last, &count) == 3);
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_set_chunked_rows(db,
+                                                        1));
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                          &total,
+                                                          &last,
+                                                          &count) == 3);
         D_TESTS_POSTGRES_CHECK( (total == 2u)  &&
                                 (last == 0u)   &&
                                 (count == 2) );
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_set_chunked_rows(db, 1),
+                                d_postgres_set_chunked_rows(db,
+                                                            1),
                                 D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
 
         // a statement after the last synchronization point, waited for
-        D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 42"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-        D_TESTS_POSTGRES_CHECK(
-            (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0) &&
-            (number == 42));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_send_query(db,
+                                                  "SELECT 42"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
+        D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                                  0u,
+                                                                  0u),
+                                                  &number) == 0) &&
+                                (number == 42) );
         d_db_rows_free(&rows);
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_DB_NOT_FOUND);
 
         // and polled for, once asked for
-        D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "SELECT 43"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_flush(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_send_query(db,
+                                                  "SELECT 43"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_pipeline_flush(db));
 
         while ( (d_postgres_is_busy(db))  &&
                 (consumed == 0)           &&
@@ -9677,43 +12894,68 @@ void d_tests_postgres_pipelines(void)
 
         D_TESTS_POSTGRES_CHECK(consumed == 0);
         D_TESTS_POSTGRES_CHECK(!d_postgres_is_busy(db));
-        D_TESTS_POSTGRES_OK(db, d_postgres_next_result(db, &rows, &changes));
-        D_TESTS_POSTGRES_CHECK(
-            (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0) &&
-            (number == 43));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_next_result(db,
+                                                   &rows,
+                                                   &changes));
+        D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                                  0u,
+                                                                  0u),
+                                                  &number) == 0) &&
+                                (number == 43) );
         d_db_rows_free(&rows);
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_sync(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_pipeline_sync(db));
         D_TESTS_POSTGRES_RESULT(db,
-                                d_postgres_next_result(db, &rows, &changes),
+                                d_postgres_next_result(db,
+                                                       &rows,
+                                                       &changes),
                                 D_DB_NOT_FOUND);
 
         // a transaction across synchronization points: each point's
         // statement, then the point
-        D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "BEGIN"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_sync(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_send_query(db,
+                                                  "BEGIN"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_pipeline_sync(db));
         D_TESTS_POSTGRES_OK(db,
                             d_postgres_send_query(db,
                                                   "INSERT INTO t VALUES (2)"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_sync(db));
-        D_TESTS_POSTGRES_OK(db, d_postgres_send_query(db, "COMMIT"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_pipeline_sync(db));
-        D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_rows_read(db, &total, &last, &count) == 1);
-        D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_rows_read(db, &total, &last, &count) == 1);
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_pipeline_sync(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_send_query(db,
+                                                  "COMMIT"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_pipeline_sync(db));
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                          &total,
+                                                          &last,
+                                                          &count) == 1);
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                          &total,
+                                                          &last,
+                                                          &count) == 1);
         D_TESTS_POSTGRES_CHECK(count == 1);
-        D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_rows_read(db, &total, &last, &count) == 1);
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_rows_read(db,
+                                                          &total,
+                                                          &last,
+                                                          &count) == 1);
 
-        D_TESTS_POSTGRES_OK(db, d_postgres_exit_pipeline(db));
-        D_TESTS_POSTGRES_OK(db, d_postgres_exit_pipeline(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exit_pipeline(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exit_pipeline(db));
         D_TESTS_POSTGRES_CHECK(d_postgres_pipeline_status(db) ==
                                D_POSTGRES_PIPELINE_OFF);
         D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_int(db, "SELECT count(*) FROM t WHERE a = 1") ==
+            d_tests_postgres_int(db,
+                                 "SELECT count(*) FROM t WHERE a = 1") ==
             0);
         D_TESTS_POSTGRES_CHECK(
-            d_tests_postgres_int(db, "SELECT count(*) FROM t WHERE a = 2") ==
+            d_tests_postgres_int(db,
+                                 "SELECT count(*) FROM t WHERE a = 2") ==
             1);
         D_TESTS_POSTGRES_RESULT(db,
                                 d_postgres_pipeline_sync(db),
@@ -9755,7 +12997,8 @@ void d_tests_postgres_pipelines(void)
     D_TESTS_POSTGRES_CHECK(d_postgres_pipeline_status(NULL) ==
                            D_POSTGRES_PIPELINE_OFF);
 
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -9771,7 +13014,8 @@ d_tests_postgres_drive_next
 continuation's.
 */
 static
-int d_tests_postgres_drive_next(
+int
+d_tests_postgres_drive_next(
     int                   _started,
     struct pg_conn*       _db,
     struct dj_db_pending* _pending,
@@ -9782,7 +13026,8 @@ int d_tests_postgres_drive_next(
     int result = _started;
 
     for (int waits = 0;
-         (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
+         ( (result == D_DB_WAIT) &&
+           (waits < D_TESTS_POSTGRES_ROUNDS) );
          ++waits)
     {
         result =
@@ -9802,7 +13047,8 @@ d_tests_postgres_drive_send
 the last continuation's.
 */
 static
-int d_tests_postgres_drive_send(
+int
+d_tests_postgres_drive_send(
     int                   _started,
     struct pg_conn*       _db,
     struct dj_db_pending* _pending,
@@ -9848,14 +13094,15 @@ _continue.
     D_DB_INVALID_ARGUMENT
 */
 static
-void d_tests_postgres_sent_without_blocking(void)
+void
+d_tests_postgres_sent_without_blocking(void)
 {
     char                schema[96] = "";
     struct pg_conn*     db         = d_tests_postgres_begin("sentnb",
                                                             schema,
                                                             sizeof(schema));
-    struct dj_db_rows    rows;
-    struct dj_db_pending pending;
+    struct dj_db_rows    rows;     // filled before it is read
+    struct dj_db_pending pending;  // filled before it is read
     int64_t             changes    = -1;
     int64_t             number     = 0;
     int                 waits      = 0;
@@ -9865,207 +13112,71 @@ void d_tests_postgres_sent_without_blocking(void)
     d_tests_postgres_start("postgres_protocol",
                            "statements sent without blocking");
 
-    memset(&rows, 0, sizeof(rows));
+    memset(&rows,
+           0,
+           sizeof(rows));
 
     // nothing more without a server, or memory
     if ( (!db) ||
          (!sql) )
     {
-        D_TESTS_POSTGRES_CHECK( (db) && (sql) );
+        D_TESTS_POSTGRES_CHECK( (db) &&
+                                (sql) );
         free(sql);
-        d_tests_postgres_end(db, schema);
+        d_tests_postgres_end(db,
+                             schema);
 
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int)"));
 
     // three statements, three results, then none
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_send(
-                                d_postgres_send_query_start(
-                                    db,
-                                    "SELECT 1 AS a; "
-                                    "INSERT INTO t VALUES (1), (2); "
-                                    "SELECT 'x' AS s",
-                                    &pending),
-                                db,
-                                &pending,
-                                NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_drive_send(d_postgres_send_query_start(
+                            db,
+                            "SELECT 1 AS a; "
+                            "INSERT INTO t VALUES (1), (2); "
+                            "SELECT 'x' AS s",
+                            &pending),
+                                                    db,
+                                                    &pending,
+                                                    NULL));
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(
-                                d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             &changes),
-                                db,
-                                &pending,
-                                &rows,
-                                &changes));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u)                 &&
-                            (strcmp(rows.columns[0].name, "a") == 0)  &&
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 &changes),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    &changes));
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 1u)  &&
+                            (strcmp(rows.columns[0].name,
+                                    "a") == 0)         &&
                             (changes == 1) );
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(
-                                d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             &changes),
-                                db,
-                                &pending,
-                                &rows,
-                                &changes));
-    D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) && (changes == 2) );
-    d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(
-                                d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             NULL),
-                                db,
-                                &pending,
-                                &rows,
-                                NULL));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)            &&
-                            (d_db_rows_value(&rows, 0u, 0u))  &&
-                            (strcmp(d_db_rows_value(&rows, 0u, 0u)->as.text,
-                                    "x") == 0) );
-    d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_next(
-                                    d_postgres_next_result_start(db,
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
                                                                  &pending,
                                                                  &rows,
                                                                  &changes),
                                     db,
                                     &pending,
                                     &rows,
-                                    &changes),
-                            D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             &changes),
-                            D_DB_NOT_FOUND);
-
-    // a result still to come: a wait, the connection held meanwhile
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query_start(
-                                db,
-                                "SELECT pg_sleep(0.2), 7",
-                                &pending));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             &changes),
-                            D_DB_WAIT);
-    D_TESTS_POSTGRES_CHECK( (pending.socket != D_DB_SOCKET_NONE) &&
-                            (pending.events == D_DB_WAIT_READ) );
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 9"),
-                            D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-    D_TESTS_POSTGRES_CHECK(
-        d_postgres_result_is_own(db,
-                                 D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(D_DB_WAIT,
-                                                        db,
-                                                        &pending,
-                                                        &rows,
-                                                        &changes));
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_value_int64(d_db_rows_value(&rows, 0u, 1u), &number) == 0) &&
-        (number == 7));
+                                    &changes));
+    D_TESTS_POSTGRES_CHECK( (rows.column_count == 0u) &&
+                            (changes == 2) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_next(
-                                    d_postgres_next_result_start(db,
-                                                                 &pending,
-                                                                 &rows,
-                                                                 &changes),
-                                    db,
-                                    &pending,
-                                    &rows,
-                                    &changes),
-                            D_DB_NOT_FOUND);
-
-    // more than the socket takes at once
-    memcpy(sql, "SELECT length('", 15u);
-    memset(sql + 15, 'y', large);
-    memcpy(sql + 15 + large, "')", 3u);
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_send(
-                                d_postgres_send_query_start(db,
-                                                            sql,
-                                                            &pending),
-                                db,
-                                &pending,
-                                &waits));
-    (void)d_test_suite_note(g_suite,
-                            "16 MiB written in %d wait(s)",
-                            waits);
-    D_TESTS_POSTGRES_CHECK(PQisnonblocking(db) == 0);
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(
-                                d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             NULL),
-                                db,
-                                &pending,
-                                &rows,
-                                NULL));
-    D_TESTS_POSTGRES_CHECK(
-        (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) == 0) &&
-        (number == (int64_t)large));
-    d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_next(
-                                    d_postgres_next_result_start(db,
-                                                                 &pending,
-                                                                 &rows,
-                                                                 NULL),
-                                    db,
-                                    &pending,
-                                    &rows,
-                                    NULL),
-                            D_DB_NOT_FOUND);
-
-    // the program's own non-blocking mode stands
-    D_TESTS_POSTGRES_CHECK(PQsetnonblocking(db, 1) == 0);
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_send(
-                                d_postgres_send_query_start(db,
-                                                            "SELECT 4",
-                                                            &pending),
-                                db,
-                                &pending,
-                                NULL));
-    D_TESTS_POSTGRES_CHECK(PQisnonblocking(db) == 1);
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(
-                                d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             NULL),
-                                db,
-                                &pending,
-                                &rows,
-                                NULL));
-    d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_next(
-                                    d_postgres_next_result_start(db,
-                                                                 &pending,
-                                                                 &rows,
-                                                                 NULL),
-                                    db,
-                                    &pending,
-                                    &rows,
-                                    NULL),
-                            D_DB_NOT_FOUND);
-    D_TESTS_POSTGRES_CHECK(PQsetnonblocking(db, 0) == 0);
-
-    // a row a result, then the rows' end, describing their column
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query_start(
-                                db,
-                                "SELECT g FROM generate_series(1, 3) g",
-                                &pending));
-    D_TESTS_POSTGRES_OK(db, d_postgres_set_chunked_rows(db, 1));
-
-    for (int64_t expected = 1; expected <= 3; ++expected)
-    {
-        D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(
-                                    d_postgres_next_result_start(db,
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
                                                                  &pending,
                                                                  &rows,
                                                                  NULL),
@@ -10073,29 +13184,213 @@ void d_tests_postgres_sent_without_blocking(void)
                                     &pending,
                                     &rows,
                                     NULL));
-        D_TESTS_POSTGRES_CHECK(
-            (rows.row_count == 1u)  &&
-            (d_db_value_int64(d_db_rows_value(&rows, 0u, 0u), &number) ==
-             0)                     &&
-            (number == expected));
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)  &&
+                            (d_db_rows_value(&rows,
+                                             0u,
+                                             0u))   &&
+                            (strcmp(d_db_rows_value(&rows,
+                                                    0u,
+                                                    0u)->as.text,
+                                    "x") == 0) );
+    d_db_rows_free(&rows);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 &changes),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    &changes),
+        D_DB_NOT_FOUND);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result_start(db,
+                                                         &pending,
+                                                         &rows,
+                                                         &changes),
+                            D_DB_NOT_FOUND);
+
+    // a result still to come: a wait, the connection held meanwhile
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_send_query_start(db,
+                                                    "SELECT pg_sleep(0.2), 7",
+                                                    &pending));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_next_result_start(db,
+                                                         &pending,
+                                                         &rows,
+                                                         &changes),
+                            D_DB_WAIT);
+    D_TESTS_POSTGRES_CHECK( (pending.socket != D_DB_SOCKET_NONE) &&
+                            (pending.events == D_DB_WAIT_READ) );
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 9"),
+                            D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
+    D_TESTS_POSTGRES_CHECK(
+        d_postgres_result_is_own(db,
+                                 D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION));
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_drive_next(D_DB_WAIT,
+                                                    db,
+                                                    &pending,
+                                                    &rows,
+                                                    &changes));
+    D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                              0u,
+                                                              1u),
+                                              &number) == 0) &&
+                            (number == 7) );
+    d_db_rows_free(&rows);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 &changes),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    &changes),
+        D_DB_NOT_FOUND);
+
+    // more than the socket takes at once
+    memcpy(sql,
+           "SELECT length('",
+           15u);
+    memset(sql + 15,
+           'y',
+           large);
+    memcpy(sql + 15 + large,
+           "')",
+           3u);
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_send(d_postgres_send_query_start(db,
+                                                                sql,
+                                                                &pending),
+                                    db,
+                                    &pending,
+                                    &waits));
+    (void)d_test_suite_note(dj_internal_suite,
+                            "16 MiB written in %d wait(s)",
+                            waits);
+    D_TESTS_POSTGRES_CHECK(PQisnonblocking(db) == 0);
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 NULL),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    NULL));
+    D_TESTS_POSTGRES_CHECK( (d_db_value_int64(d_db_rows_value(&rows,
+                                                              0u,
+                                                              0u),
+                                              &number) == 0) &&
+                            (number == (int64_t)large) );
+    d_db_rows_free(&rows);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 NULL),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    NULL),
+        D_DB_NOT_FOUND);
+
+    // the program's own non-blocking mode stands
+    D_TESTS_POSTGRES_CHECK(PQsetnonblocking(db,
+                                            1) == 0);
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_send(d_postgres_send_query_start(db,
+                                                                "SELECT 4",
+                                                                &pending),
+                                    db,
+                                    &pending,
+                                    NULL));
+    D_TESTS_POSTGRES_CHECK(PQisnonblocking(db) == 1);
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 NULL),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    NULL));
+    d_db_rows_free(&rows);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 NULL),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    NULL),
+        D_DB_NOT_FOUND);
+    D_TESTS_POSTGRES_CHECK(PQsetnonblocking(db,
+                                            0) == 0);
+
+    // a row a result, then the rows' end, describing their column
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_send_query_start(db,
+                                    "SELECT g FROM generate_series(1, 3) g",
+                                    &pending));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_set_chunked_rows(db,
+                                                    1));
+
+    for (int64_t expected = 1; expected <= 3; ++expected)
+    {
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                     &pending,
+                                                                     &rows,
+                                                                     NULL),
+                                        db,
+                                        &pending,
+                                        &rows,
+                                        NULL));
+        D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)  &&
+                                (d_db_value_int64(d_db_rows_value(&rows,
+                                                                  0u,
+                                                                  0u),
+                                                  &number) ==
+                                 0)                     &&
+                                (number == expected) );
         d_db_rows_free(&rows);
     }
 
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(
-                                d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             &changes),
-                                db,
-                                &pending,
-                                &rows,
-                                &changes));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 &changes),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    &changes));
     D_TESTS_POSTGRES_CHECK( (rows.row_count == 0u)     &&
                             (rows.column_count == 1u)  &&
                             (changes == 3) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_next(
-                                    d_postgres_next_result_start(db,
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
                                                                  &pending,
                                                                  &rows,
                                                                  NULL),
@@ -10103,25 +13398,28 @@ void d_tests_postgres_sent_without_blocking(void)
                                     &pending,
                                     &rows,
                                     NULL),
-                            D_DB_NOT_FOUND);
+        D_DB_NOT_FOUND);
 
     // a failure ends the results
-    D_TESTS_POSTGRES_OK(db, d_postgres_send_query_start(
-                                db,
-                                "SELECT 1; SELECT * FROM no_table; SELECT 3",
-                                &pending));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_next(
-                                d_postgres_next_result_start(db,
-                                                             &pending,
-                                                             &rows,
-                                                             NULL),
-                                db,
-                                &pending,
-                                &rows,
-                                NULL));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_send_query_start(
+                            db,
+                            "SELECT 1; SELECT * FROM no_table; SELECT 3",
+                            &pending));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
+                                                                 &pending,
+                                                                 &rows,
+                                                                 NULL),
+                                    db,
+                                    &pending,
+                                    &rows,
+                                    NULL));
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_next(
-                                    d_postgres_next_result_start(db,
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
                                                                  &pending,
                                                                  &rows,
                                                                  NULL),
@@ -10129,9 +13427,10 @@ void d_tests_postgres_sent_without_blocking(void)
                                     &pending,
                                     &rows,
                                     NULL),
-                            D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_next(
-                                    d_postgres_next_result_start(db,
+        D_POSTGRES_SQLSTATE_UNDEFINED_TABLE);
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_next(d_postgres_next_result_start(db,
                                                                  &pending,
                                                                  &rows,
                                                                  NULL),
@@ -10139,67 +13438,80 @@ void d_tests_postgres_sent_without_blocking(void)
                                     &pending,
                                     &rows,
                                     NULL),
-                            D_DB_NOT_FOUND);
+        D_DB_NOT_FOUND);
 
     // pipeline mode's own calls queue already
     if (d_postgres_client_supports(D_POSTGRES_CLIENT_PIPELINE))
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_enter_pipeline(db));
-        D_TESTS_POSTGRES_RESULT(db, d_postgres_send_query_start(db,
-                                                                "SELECT 1",
-                                                                &pending),
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_enter_pipeline(db));
+        D_TESTS_POSTGRES_RESULT(db,
+                                d_postgres_send_query_start(db,
+                                                            "SELECT 1",
+                                                            &pending),
                                 D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-        D_TESTS_POSTGRES_RESULT(db, d_postgres_next_result_start(db,
-                                                                 &pending,
-                                                                 &rows,
-                                                                 NULL),
+        D_TESTS_POSTGRES_RESULT(db,
+                                d_postgres_next_result_start(db,
+                                                             &pending,
+                                                             &rows,
+                                                             NULL),
                                 D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
-        D_TESTS_POSTGRES_OK(db, d_postgres_exit_pipeline(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exit_pipeline(db));
     }
 
     // arguments
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_send_query_start(NULL,
-                                                              "SELECT 1",
-                                                              &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_send_query_start(NULL,
+                                                        "SELECT 1",
+                                                        &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_send_query_start(db,
-                                                              NULL,
-                                                              &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_send_query_start(db,
+                                                        NULL,
+                                                        &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_send_query_start(db,
-                                                              "SELECT 1",
-                                                              NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_send_query_start(db,
+                                                        "SELECT 1",
+                                                        NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_send_query_continue(NULL,
-                                                                 0u,
-                                                                 &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_send_query_continue(NULL,
+                                                           0u,
+                                                           &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_next_result_start(db,
-                                                               NULL,
-                                                               &rows,
-                                                               NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_next_result_start(db,
+                                                         NULL,
+                                                         &rows,
+                                                         NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_next_result_start(db,
-                                                               &pending,
-                                                               NULL,
-                                                               NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_next_result_start(db,
+                                                         &pending,
+                                                         NULL,
+                                                         NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_next_result_continue(NULL,
-                                                                  0u,
-                                                                  &pending,
-                                                                  &rows,
-                                                                  NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_next_result_continue(NULL,
+                                                            0u,
+                                                            &pending,
+                                                            &rows,
+                                                            NULL),
                             D_DB_INVALID_ARGUMENT);
 
     // a lost connection
     d_tests_postgres_lose(db);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_send_query_start(db,
-                                                            "SELECT 1",
-                                                            &pending),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_send_query_start(db,
+                                                        "SELECT 1",
+                                                        &pending),
                             D_POSTGRES_SQLSTATE_CONNECTION_FAILURE);
     D_TESTS_POSTGRES_CHECK(d_tests_postgres_settled(&pending));
     free(sql);
-    d_tests_postgres_end(db, schema);
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
@@ -10211,7 +13523,8 @@ continuation's. The statement is read through its address, after the start
 that fills it, whose argument the call may evaluate last.
 */
 static
-int d_tests_postgres_drive_prepare(
+int
+d_tests_postgres_drive_prepare(
     int                                  _started,
     struct dj_postgres_statement* const* _statement,
     struct dj_db_pending*                _pending
@@ -10220,7 +13533,8 @@ int d_tests_postgres_drive_prepare(
     int result = _started;
 
     for (int waits = 0;
-         (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
+         ( (result == D_DB_WAIT) &&
+           (waits < D_TESTS_POSTGRES_ROUNDS) );
          ++waits)
     {
         result = d_postgres_prepare_continue(*_statement,
@@ -10236,7 +13550,8 @@ d_tests_postgres_drive_query
   Continues a run's read, as rows, until it is done.
 */
 static
-int d_tests_postgres_drive_query(
+int
+d_tests_postgres_drive_query(
     int                           _started,
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending,
@@ -10246,7 +13561,8 @@ int d_tests_postgres_drive_query(
     int result = _started;
 
     for (int waits = 0;
-         (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
+         ( (result == D_DB_WAIT) &&
+           (waits < D_TESTS_POSTGRES_ROUNDS) );
          ++waits)
     {
         result =
@@ -10264,7 +13580,8 @@ d_tests_postgres_drive_update
   Continues a run's read, as a count, until it is done.
 */
 static
-int d_tests_postgres_drive_update(
+int
+d_tests_postgres_drive_update(
     int                           _started,
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending,
@@ -10274,7 +13591,8 @@ int d_tests_postgres_drive_update(
     int result = _started;
 
     for (int waits = 0;
-         (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
+         ( (result == D_DB_WAIT) &&
+           (waits < D_TESTS_POSTGRES_ROUNDS) );
          ++waits)
     {
         result =
@@ -10292,7 +13610,8 @@ d_tests_postgres_drive_page
   Opens nothing: continues a page's read until it is given.
 */
 static
-int d_tests_postgres_drive_page(
+int
+d_tests_postgres_drive_page(
     int                           _started,
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending,
@@ -10302,7 +13621,8 @@ int d_tests_postgres_drive_page(
     int result = _started;
 
     for (int waits = 0;
-         (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
+         ( (result == D_DB_WAIT) &&
+           (waits < D_TESTS_POSTGRES_ROUNDS) );
          ++waits)
     {
         result = d_postgres_fetch_rows_continue(_statement,
@@ -10319,7 +13639,8 @@ d_tests_postgres_drive_open
   Continues a run's opening until it is open.
 */
 static
-int d_tests_postgres_drive_open(
+int
+d_tests_postgres_drive_open(
     int                           _started,
     struct dj_postgres_statement* _statement,
     struct dj_db_pending*         _pending
@@ -10328,7 +13649,8 @@ int d_tests_postgres_drive_open(
     int result = _started;
 
     for (int waits = 0;
-         (result == D_DB_WAIT) && (waits < D_TESTS_POSTGRES_ROUNDS);
+         ( (result == D_DB_WAIT) &&
+           (waits < D_TESTS_POSTGRES_ROUNDS) );
          ++waits)
     {
         result =
@@ -10345,7 +13667,8 @@ d_tests_postgres_first_int
   The first value of rows as an integer, or INT64_MIN.
 */
 static
-int64_t d_tests_postgres_first_int(
+int64_t
+d_tests_postgres_first_int(
     const struct dj_db_rows* _rows,
     size_t                   _row
 )
@@ -10353,7 +13676,10 @@ int64_t d_tests_postgres_first_int(
     int64_t value = INT64_MIN;
 
     // the value, or the sentinel
-    if (d_db_value_int64(d_db_rows_value(_rows, _row, 0u), &value) != 0)
+    if (d_db_value_int64(d_db_rows_value(_rows,
+                                         _row,
+                                         0u),
+                         &value) != 0)
     {
         return INT64_MIN;
     }
@@ -10388,7 +13714,8 @@ start and _continue; d_postgres_fetch_rows_start and _continue.
     D_DB_INVALID_ARGUMENT; pipeline mode is 08000
 */
 static
-void d_tests_postgres_statements_without_blocking(void)
+void
+d_tests_postgres_statements_without_blocking(void)
 {
     char                         schema[96] = "";
     struct pg_conn*              db         =
@@ -10399,16 +13726,19 @@ void d_tests_postgres_statements_without_blocking(void)
     struct dj_postgres_statement* insert     = NULL;
     struct dj_postgres_statement* series     = NULL;
     struct dj_postgres_statement* broken     = NULL;
-    struct dj_db_rows             rows;
-    struct dj_db_pending          pending;
-    struct dj_db_pending          refused;
+    struct dj_db_rows             rows;     // filled before it is read
+    struct dj_db_pending          pending;  // filled before it is read
+    struct dj_db_pending          refused;  // filled before it is read
     int64_t                      changes    = -1;
     const int                    busy       =
         D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION;
 
-    d_tests_postgres_start("postgres_statement", "without blocking");
+    d_tests_postgres_start("postgres_statement",
+                           "without blocking");
 
-    memset(&rows, 0, sizeof(rows));
+    memset(&rows,
+           0,
+           sizeof(rows));
 
     // nothing more without a server
     if (!db)
@@ -10418,7 +13748,9 @@ void d_tests_postgres_statements_without_blocking(void)
         return;
     }
 
-    D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, "CREATE TABLE t (a int)"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_exec(db,
+                                        "CREATE TABLE t (a int)"));
 
     // preparing; the start reads what has come, so an answer already there
     // (a loaded machine) finishes it at once, as its contract allows
@@ -10434,97 +13766,143 @@ void d_tests_postgres_statements_without_blocking(void)
     if (prepared == D_DB_WAIT)
     {
         D_TESTS_POSTGRES_CHECK(pending.socket != D_DB_SOCKET_NONE);
-        D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1"), busy);
+        D_TESTS_POSTGRES_RESULT(db,
+                                d_postgres_exec(db,
+                                                "SELECT 1"),
+                                busy);
     }
 
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_prepare(prepared,
-                                                           &add,
-                                                           &pending));
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_drive_prepare(prepared,
+                                                       &add,
+                                                       &pending));
     D_TESTS_POSTGRES_CHECK( (d_postgres_parameter_count(add) == 1u) &&
                             (d_tests_postgres_settled(&pending)) );
-    D_TESTS_POSTGRES_OK(db, d_postgres_begin_transaction(
-                                db,
-                                D_POSTGRES_TRANSACTION_DEFAULT));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_prepare(
-                                d_postgres_prepare_start(
-                                    db,
-                                    &insert,
-                                    "INSERT INTO t VALUES ($1), ($1 + 1)",
-                                    &pending),
-                                &insert,
-                                &pending));
-    D_TESTS_POSTGRES_OK(db, d_postgres_commit(db));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_postgres_begin_transaction(db,
+                                     D_POSTGRES_TRANSACTION_DEFAULT));
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_drive_prepare(d_postgres_prepare_start(
+                            db,
+                            &insert,
+                            "INSERT INTO t VALUES ($1), ($1 + 1)",
+                            &pending),
+                                                       &insert,
+                                                       &pending));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_commit(db));
 
     // running, as rows and as a count
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(add, 1, 41));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_start(add, &pending),
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(add,
+                                              1,
+                                              41));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_start(add,
+                                                     &pending),
                             D_DB_WAIT);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1"), busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_start(insert, &refused),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 1"),
                             busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_start(add, &refused),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_start(insert,
+                                                     &refused),
                             busy);
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_query(D_DB_WAIT,
-                                                         add,
-                                                         &pending,
-                                                         &rows));
-    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                         &&
-                            (d_tests_postgres_first_int(&rows, 0u) == 42)  &&
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_start(add,
+                                                     &refused),
+                            busy);
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_drive_query(D_DB_WAIT,
+                                                     add,
+                                                     &pending,
+                                                     &rows));
+    D_TESTS_POSTGRES_CHECK( (rows.row_count == 1u)                  &&
+                            (d_tests_postgres_first_int(&rows,
+                                                        0u) == 42)  &&
                             (d_tests_postgres_settled(&pending)) );
     d_db_rows_free(&rows);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_query_continue(add,
-                                                                  0u,
-                                                                  &pending,
-                                                                  &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_query_continue(add,
+                                                              0u,
+                                                              &pending,
+                                                              &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(insert, 1, 5));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_update(
-                                d_postgres_execute_start(insert, &pending),
-                                insert,
-                                &pending,
-                                &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(insert,
+                                              1,
+                                              5));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_update(d_postgres_execute_start(insert,
+                                                               &pending),
+                                      insert,
+                                      &pending,
+                                      &changes));
     D_TESTS_POSTGRES_CHECK(changes == 2);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT sum(a) FROM t") ==
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT sum(a) FROM t") ==
                            11);
 
     // a run's failure
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_text(add, 1, "not a number"));
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_query(
-                                    d_postgres_execute_start(add, &pending),
-                                    add,
-                                    &pending,
-                                    &rows),
-                            d_postgres_result_from_sqlstate("22P02"));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(add, 1, 1));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_text(add,
+                                             1,
+                                             "not a number"));
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_query(d_postgres_execute_start(add,
+                                                              &pending),
+                                     add,
+                                     &pending,
+                                     &rows),
+        d_postgres_result_from_sqlstate("22P02"));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(add,
+                                              1,
+                                              1));
 
     // a blocking call of its own, and its finalize, wait for the call
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_start(insert, &pending),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_start(insert,
+                                                     &pending),
                             D_DB_WAIT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_execute_update(insert, &changes));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_execute_update(insert,
+                                                  &changes));
     D_TESTS_POSTGRES_CHECK( (changes == 2) &&
                             (d_tests_postgres_int(db,
                                                   "SELECT count(*) FROM t") ==
                              6) );
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_start(insert, &pending),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_start(insert,
+                                                     &pending),
                             D_DB_WAIT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(insert));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(insert));
     insert = NULL;
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT count(*) FROM t") ==
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT count(*) FROM t") ==
                            8);
 
     // a prepare the server refuses: unprepared, released by finalize
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_prepare(
-                                    d_postgres_prepare_start(db,
-                                                             &broken,
-                                                             "SELEC 1",
-                                                             &pending),
-                                    &broken,
-                                    &pending),
-                            d_postgres_result_from_sqlstate("42601"));
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_prepare(d_postgres_prepare_start(db,
+                                                                &broken,
+                                                                "SELEC 1",
+                                                                &pending),
+                                       &broken,
+                                       &pending),
+        d_postgres_result_from_sqlstate("42601"));
     D_TESTS_POSTGRES_CHECK(broken != NULL);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(broken));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(broken));
     broken = NULL;
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 5") == 5);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 5") == 5);
 
     // a stale name where the next statement's is: dropped, and once more
     {
@@ -10533,165 +13911,209 @@ void d_tests_postgres_statements_without_blocking(void)
         char*                        name   = NULL;
         char                         sql[160] = "";
 
-        D_TESTS_POSTGRES_OK(db, d_postgres_prepare(db, &first, "SELECT 1"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_query_text(
-                                    db,
-                                    &name,
-                                    "SELECT name FROM "
-                                    "pg_catalog.pg_prepared_statements "
-                                    "WHERE name LIKE 'd\\_stmt\\_%' "
-                                    "AND statement = 'SELECT 1'"));
-        D_TESTS_POSTGRES_OK(db, d_postgres_finalize(first));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_prepare(db,
+                                               &first,
+                                               "SELECT 1"));
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_postgres_query_text(db,
+                                  &name,
+                                  "SELECT name FROM "
+                                  "pg_catalog.pg_prepared_statements "
+                                  "WHERE name LIKE 'd\\_stmt\\_%' "
+                                  "AND statement = 'SELECT 1'"));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_finalize(first));
         (void)snprintf(sql,
                        sizeof(sql),
                        "PREPARE \"%s\" AS SELECT 'stale'",
                        (name) ? name : "x");
-        D_TESTS_POSTGRES_OK(db, d_postgres_exec(db, sql));
-        D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_prepare(
-                                    d_postgres_prepare_start(db,
-                                                             &second,
-                                                             "SELECT 2",
-                                                             &pending),
-                                    &second,
-                                    &pending));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exec(db,
+                                            sql));
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_tests_postgres_drive_prepare(d_postgres_prepare_start(db,
+                                                                    &second,
+                                                                    "SELECT 2",
+                                                                    &pending),
+                                           &second,
+                                           &pending));
         (void)snprintf(sql,
                        sizeof(sql),
                        "SELECT count(*) FROM pg_catalog.pg_prepared_statements "
                        "WHERE name = '%s' AND statement LIKE '%%stale%%'",
                        (name) ? name : "x");
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "a stale name %s",
-                                (d_tests_postgres_int(db, sql) == 0)
+                                (d_tests_postgres_int(db,
+                                                      sql) == 0)
                                     ? "dropped"
                                     : "not met this time");
-        D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_query(
-                                    d_postgres_execute_start(second,
-                                                             &pending),
-                                    second,
-                                    &pending,
-                                    &rows));
-        D_TESTS_POSTGRES_CHECK(d_tests_postgres_first_int(&rows, 0u) == 2);
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_tests_postgres_drive_query(d_postgres_execute_start(second,
+                                                                  &pending),
+                                         second,
+                                         &pending,
+                                         &rows));
+        D_TESTS_POSTGRES_CHECK(d_tests_postgres_first_int(&rows,
+                                                          0u) == 2);
         d_db_rows_free(&rows);
-        D_TESTS_POSTGRES_OK(db, d_postgres_finalize(second));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_finalize(second));
         d_db_free(name);
     }
 
     // a cursor's pages, as execute_query's rows
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_prepare(
-                                d_postgres_prepare_start(
-                                    db,
-                                    &series,
-                                    "SELECT g, 'r' || g AS label "
-                                    "FROM generate_series(1, $1::int) g",
-                                    &pending),
-                                &series,
-                                &pending));
-    D_TESTS_POSTGRES_OK(db, d_postgres_bind_int64(series, 1, 5));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_open(
-                                d_postgres_open_cursor_start(series,
-                                                             &pending),
-                                series,
-                                &pending));
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_start(series, &refused),
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_drive_prepare(d_postgres_prepare_start(
+                            db,
+                            &series,
+                            "SELECT g, 'r' || g AS label "
+                            "FROM generate_series(1, $1::int) g",
+                            &pending),
+                                                       &series,
+                                                       &pending));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_bind_int64(series,
+                                              1,
+                                              5));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_open(d_postgres_open_cursor_start(series,
+                                                                 &pending),
+                                    series,
+                                    &pending));
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_execute_start(series,
+                                                     &refused),
                             busy);
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_exec(db, "SELECT 1"), busy);
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_exec(db,
+                                            "SELECT 1"),
+                            busy);
 
     for (int page = 0; page < 3; ++page)
     {
-        D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_page(
-                                    d_postgres_fetch_rows_start(series,
-                                                                2u,
-                                                                &pending,
-                                                                &rows),
-                                    series,
-                                    &pending,
-                                    &rows));
+        D_TESTS_POSTGRES_OK(
+            db,
+            d_tests_postgres_drive_page(d_postgres_fetch_rows_start(series,
+                                                                    2u,
+                                                                    &pending,
+                                                                    &rows),
+                                        series,
+                                        &pending,
+                                        &rows));
         D_TESTS_POSTGRES_CHECK(
-            (rows.column_count == 2u)                     &&
-            (strcmp(rows.columns[1].name, "label") == 0)  &&
-            (rows.row_count == ((page < 2) ? 2u : 1u))    &&
-            (d_tests_postgres_first_int(&rows, 0u) == (int64_t)(2 * page + 1)));
+            (rows.column_count == 2u)                   &&
+            (strcmp(rows.columns[1].name,
+                    "label") == 0)                      &&
+            (rows.row_count == ((page < 2) ? 2u : 1u))  &&
+            (d_tests_postgres_first_int(&rows,
+                                        0u) == (int64_t)(2 * page + 1)) );
         d_db_rows_free(&rows);
     }
 
-    D_TESTS_POSTGRES_RESULT(db, d_postgres_fetch_rows_start(series,
-                                                            2u,
-                                                            &pending,
-                                                            &rows),
+    D_TESTS_POSTGRES_RESULT(db,
+                            d_postgres_fetch_rows_start(series,
+                                                        2u,
+                                                        &pending,
+                                                        &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 6") == 6);
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 6") == 6);
 
     // a failure part-way through a run
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_prepare(
-                                d_postgres_prepare_start(
-                                    db,
-                                    &broken,
-                                    "SELECT 1 / (3 - g) "
-                                    "FROM generate_series(1, 5) g",
-                                    &pending),
-                                &broken,
-                                &pending));
-    D_TESTS_POSTGRES_OK(db, d_tests_postgres_drive_open(
-                                d_postgres_open_cursor_start(broken,
-                                                             &pending),
-                                broken,
-                                &pending));
-    D_TESTS_POSTGRES_RESULT(db, d_tests_postgres_drive_page(
-                                    d_postgres_fetch_rows_start(broken,
+    D_TESTS_POSTGRES_OK(db,
+                        d_tests_postgres_drive_prepare(d_postgres_prepare_start(
+                            db,
+                            &broken,
+                            "SELECT 1 / (3 - g) "
+                            "FROM generate_series(1, 5) g",
+                            &pending),
+                                                       &broken,
+                                                       &pending));
+    D_TESTS_POSTGRES_OK(
+        db,
+        d_tests_postgres_drive_open(d_postgres_open_cursor_start(broken,
+                                                                 &pending),
+                                    broken,
+                                    &pending));
+    D_TESTS_POSTGRES_RESULT(
+        db,
+        d_tests_postgres_drive_page(d_postgres_fetch_rows_start(broken,
                                                                 10u,
                                                                 &pending,
                                                                 &rows),
                                     broken,
                                     &pending,
                                     &rows),
-                            d_postgres_result_from_sqlstate("22012"));
-    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db, "SELECT 7") == 7);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(broken));
+        d_postgres_result_from_sqlstate("22012"));
+    D_TESTS_POSTGRES_CHECK(d_tests_postgres_int(db,
+                                                "SELECT 7") == 7);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(broken));
     broken = NULL;
 
     // pipeline mode
     if (d_postgres_client_supports(D_POSTGRES_CLIENT_PIPELINE))
     {
-        D_TESTS_POSTGRES_OK(db, d_postgres_enter_pipeline(db));
-        D_TESTS_POSTGRES_RESULT(db, d_postgres_execute_start(add, &pending),
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_enter_pipeline(db));
+        D_TESTS_POSTGRES_RESULT(db,
+                                d_postgres_execute_start(add,
+                                                         &pending),
                                 busy);
-        D_TESTS_POSTGRES_RESULT(db, d_postgres_prepare_start(db,
-                                                             &broken,
-                                                             "SELECT 1",
-                                                             &pending),
+        D_TESTS_POSTGRES_RESULT(db,
+                                d_postgres_prepare_start(db,
+                                                         &broken,
+                                                         "SELECT 1",
+                                                         &pending),
                                 busy);
         D_TESTS_POSTGRES_CHECK(broken == NULL);
-        D_TESTS_POSTGRES_OK(db, d_postgres_exit_pipeline(db));
+        D_TESTS_POSTGRES_OK(db,
+                            d_postgres_exit_pipeline(db));
     }
 
     // arguments, and continuations with nothing under way
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_prepare_start(NULL,
-                                                           &broken,
-                                                           "SELECT 1",
-                                                           &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_prepare_start(NULL,
+                                                     &broken,
+                                                     "SELECT 1",
+                                                     &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_prepare_start(db,
-                                                           NULL,
-                                                           "SELECT 1",
-                                                           &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_prepare_start(db,
+                                                     NULL,
+                                                     "SELECT 1",
+                                                     &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_prepare_start(db,
-                                                           &broken,
-                                                           NULL,
-                                                           &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_prepare_start(db,
+                                                     &broken,
+                                                     NULL,
+                                                     &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_prepare_start(db,
-                                                           &broken,
-                                                           "SELECT 1",
-                                                           NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_prepare_start(db,
+                                                     &broken,
+                                                     "SELECT 1",
+                                                     NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_prepare_continue(add,
-                                                              0u,
-                                                              &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_prepare_continue(add,
+                                                        0u,
+                                                        &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_execute_start(NULL, &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_execute_start(NULL,
+                                                     &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_execute_start(add, NULL),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_execute_start(add,
+                                                     NULL),
                             D_DB_INVALID_ARGUMENT);
     D_TESTS_POSTGRES_RESULT(NULL,
                             d_postgres_execute_update_continue(add,
@@ -10705,33 +14127,40 @@ void d_tests_postgres_statements_without_blocking(void)
                                                               &pending,
                                                               NULL),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_open_cursor_start(NULL,
-                                                               &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_open_cursor_start(NULL,
+                                                         &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_open_cursor_continue(add,
-                                                                  0u,
-                                                                  &pending),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_open_cursor_continue(add,
+                                                            0u,
+                                                            &pending),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_fetch_rows_start(add,
-                                                              0u,
-                                                              &pending,
-                                                              &rows),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_fetch_rows_start(add,
+                                                        0u,
+                                                        &pending,
+                                                        &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_RESULT(NULL, d_postgres_fetch_rows_continue(add,
-                                                                 0u,
-                                                                 &pending,
-                                                                 &rows),
+    D_TESTS_POSTGRES_RESULT(NULL,
+                            d_postgres_fetch_rows_continue(add,
+                                                           0u,
+                                                           &pending,
+                                                           &rows),
                             D_DB_INVALID_ARGUMENT);
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(add));
-    D_TESTS_POSTGRES_OK(db, d_postgres_finalize(series));
-    d_tests_postgres_end(db, schema);
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(add));
+    D_TESTS_POSTGRES_OK(db,
+                        d_postgres_finalize(series));
+    d_tests_postgres_end(db,
+                         schema);
 
     return;
 }
 
-// d_tests_postgres_all
+// dj_internal_all
 //   table: every test, in the headers' order.
-static void (* const d_tests_postgres_all[])(void) =
+static void (* const dj_internal_all[])(void) =
 {
     d_tests_postgres_db_common,
     d_tests_postgres_sqlstates,
@@ -10848,18 +14277,20 @@ d_tests_postgres
 in the order of the headers. Without a server to reach, its one test fails
 and says how to name one.
 */
-void d_tests_postgres(
+void
+d_tests_postgres(
     struct dj_test_suite* _suite
 )
 {
-    const size_t    count = sizeof(d_tests_postgres_all) /
-                            sizeof(d_tests_postgres_all[0]);
+    const size_t    count = sizeof(dj_internal_all) /
+                            sizeof(dj_internal_all[0]);
     struct pg_conn* setup = NULL;
 
-    g_suite = _suite;
-    g_block = NULL;
+    dj_internal_suite = _suite;
+    dj_internal_block = NULL;
 
-    (void)d_test_suite_module(_suite, "postgres");
+    (void)d_test_suite_module(_suite,
+                              "postgres");
     (void)d_test_suite_describe(_suite,
                                 "modules/db/c/postgres against a PostgreSQL "
                                 "server");
@@ -10867,21 +14298,23 @@ void d_tests_postgres(
     setup = d_tests_postgres_connect(NULL);
 
     // a server to test against
-    (void)d_test_suite_test(_suite, "a server to test against");
+    (void)d_test_suite_test(_suite,
+                            "a server to test against");
 
-    if (!D_TEST_CHECK(_suite, setup != NULL))
+    if (!D_TEST_CHECK(_suite,
+                      setup != NULL))
     {
         (void)d_test_suite_note(_suite,
                                 "no server: set DJINTERP_TEST_POSTGRES_HOST, "
                                 "_PORT, _USER, _PASSWORD or _DATABASE");
         d_tests_postgres_release();
-        g_suite = NULL;
+        dj_internal_suite = NULL;
 
         return;
     }
 
-    snprintf(g_run,
-             sizeof(g_run),
+    snprintf(dj_internal_run,
+             sizeof(dj_internal_run),
              "d_tests_postgres_%d",
              d_postgres_backend_pid(setup));
     (void)d_test_suite_note(_suite,
@@ -10892,11 +14325,11 @@ void d_tests_postgres(
 
     for (size_t i = 0u; i < count; ++i)
     {
-        d_tests_postgres_all[i]();
+        dj_internal_all[i]();
     }
 
     d_tests_postgres_release();
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

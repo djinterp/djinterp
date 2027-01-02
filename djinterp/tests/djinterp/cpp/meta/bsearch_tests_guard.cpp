@@ -6,9 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_guard.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "bsearch_tests.hpp"  // the suite's declarations
 
 
@@ -24,18 +27,34 @@ tests_guard_true_branch_indexes
   - the final index yields the last element
   - the result equals pack_element_t at the same index
 */
-bool tests_guard_true_branch_indexes()
+bool
+tests_guard_true_branch_indexes()
 {
     // head
-    D_BS_CHECK((std::is_same<pack_element_or_t<true, 0, DIkey<0>, DIkey<1>, DIkey<2>, DIkey<3> >,
+    D_BS_CHECK((std::is_same<pack_element_or_t<true,
+                                               0,
+                                               DIkey<0>,
+                                               DIkey<1>,
+                                               DIkey<2>,
+                                               DIkey<3> >,
                              DIkey<1> >::value));
 
     // interior
-    D_BS_CHECK((std::is_same<pack_element_or_t<true, 2, DIkey<0>, DIkey<1>, DIkey<2>, DIkey<3> >,
+    D_BS_CHECK((std::is_same<pack_element_or_t<true,
+                                               2,
+                                               DIkey<0>,
+                                               DIkey<1>,
+                                               DIkey<2>,
+                                               DIkey<3> >,
                              DIkey<3> >::value));
 
     // last (the pack after the fallback is 3 entries: indices 0..2)
-    D_BS_CHECK((std::is_same<pack_element_or_t<true, 2, DIkey<9>, DIkey<1>, DIkey<2>, DIkey<7> >,
+    D_BS_CHECK((std::is_same<pack_element_or_t<true,
+                                               2,
+                                               DIkey<9>,
+                                               DIkey<1>,
+                                               DIkey<2>,
+                                               DIkey<7> >,
                              DIkey<7> >::value));
 
     // agrees with the unguarded accessor over the SAME pack (the fallback
@@ -55,16 +74,29 @@ tests_guard_false_branch_returns_fallback
   - the pack contents are irrelevant when _Ok is false
   - a fallback that is itself one of the pack types is still just the fallback
 */
-bool tests_guard_false_branch_returns_fallback()
+bool
+tests_guard_false_branch_returns_fallback()
 {
     // the fallback comes back
-    D_BS_CHECK((std::is_same<pack_element_or_t<false, 0, DLookupNotFound, int, char>,
+    D_BS_CHECK((std::is_same<pack_element_or_t<false,
+                                               0,
+                                               DLookupNotFound,
+                                               int,
+                                               char>,
                              DLookupNotFound>::value));
 
     // the index does not matter
-    D_BS_CHECK((std::is_same<pack_element_or_t<false, 2, DLookupNotFound, int, char>,
+    D_BS_CHECK((std::is_same<pack_element_or_t<false,
+                                               2,
+                                               DLookupNotFound,
+                                               int,
+                                               char>,
                              DLookupNotFound>::value));
-    D_BS_CHECK((std::is_same<pack_element_or_t<false, 99, DLookupNotFound, int, char>,
+    D_BS_CHECK((std::is_same<pack_element_or_t<false,
+                                               99,
+                                               DLookupNotFound,
+                                               int,
+                                               char>,
                              DLookupNotFound>::value));
 
     // an arbitrary fallback type is honoured
@@ -89,7 +121,8 @@ tests_guard_defers_instantiation_at_invalid_index
   - the guard is what defers: a std::conditional_t here would form both branch
     types and hard-error, which is exactly why pack_element_or exists
 */
-bool tests_guard_defers_instantiation_at_invalid_index()
+bool
+tests_guard_defers_instantiation_at_invalid_index()
 {
     // lookup_npos as an index would recurse ~2^64 deep if ever instantiated;
     // the guard must keep pack_element_t untouched.  That this compiles is the
@@ -106,11 +139,13 @@ bool tests_guard_defers_instantiation_at_invalid_index()
     D_BS_CHECK((std::is_same<guarded_oob, DLookupNotFound>::value));
 
     // and the compile-time face of the same fact
-    static_assert(
-        std::is_same<
-            pack_element_or_t<false, lookup_npos, DLookupNotFound, int>,
-            DLookupNotFound>::value,
-        "false-branch pack_element_or must not instantiate pack_element_t");
+    D_STATIC_ASSERT((std::is_same<pack_element_or_t<false,
+                                                    lookup_npos,
+                                                    DLookupNotFound,
+                                                    int>,
+                                  DLookupNotFound>::value),
+                    "false-branch pack_element_or must not instantiate "
+                    "pack_element_t");
 
     return true;
 }
@@ -124,7 +159,8 @@ tests_guard_alias_matches_trait
   - they agree at an interior index
   - the alias resolves to the expected concrete type, not merely to itself
 */
-bool tests_guard_alias_matches_trait()
+bool
+tests_guard_alias_matches_trait()
 {
     // true branch
     D_BS_CHECK((std::is_same<
@@ -140,13 +176,28 @@ bool tests_guard_alias_matches_trait()
 
     // interior index
     D_BS_CHECK((std::is_same<
-                    pack_element_or_t<true, 2, DLookupNotFound, int, char, double>,
-                    pack_element_or<true, 2, DLookupNotFound, int, char, double>::type
+                    pack_element_or_t<true,
+                                      2,
+                                      DLookupNotFound,
+                                      int,
+                                      char,
+                                      double>,
+                    pack_element_or<true,
+                                    2,
+                                    DLookupNotFound,
+                                    int,
+                                    char,
+                                    double>::type
                 >::value));
 
     // resolves to the expected type
     D_BS_CHECK((std::is_same<
-                    pack_element_or_t<true, 1, DLookupNotFound, int, char, double>,
+                    pack_element_or_t<true,
+                                      1,
+                                      DLookupNotFound,
+                                      int,
+                                      char,
+                                      double>,
                     char>::value));
 
     return true;
@@ -162,14 +213,19 @@ tests_guard_independent_of_pack_contents
   - two different packs with a true-branch access at the same index differ
     accordingly
 */
-bool tests_guard_independent_of_pack_contents()
+bool
+tests_guard_independent_of_pack_contents()
 {
     // false branch, empty pack
     D_BS_CHECK((std::is_same<pack_element_or_t<false, 0, DLookupNotFound>,
                              DLookupNotFound>::value));
 
     // false branch, populated pack - same answer
-    D_BS_CHECK((std::is_same<pack_element_or_t<false, 0, DLookupNotFound, int, char>,
+    D_BS_CHECK((std::is_same<pack_element_or_t<false,
+                                               0,
+                                               DLookupNotFound,
+                                               int,
+                                               char>,
                              DLookupNotFound>::value));
 
     // true branch reads the pack in front of it

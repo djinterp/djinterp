@@ -1,1 +1,1 @@
-tests/dawk/fixtures/c_style/structure/roman_table.h:4:1: a table of contents is numbered in decimal, never in Roman numerals
+tests/dawk/fixtures/c_style/structure/roman_table.h:4:1: No table of contents may have roman numerals.

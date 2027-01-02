@@ -1,40 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                               slide_view.hpp
 *
-* slide_view header:
-*   Provides the C++23 sliding-window adaptor. slide_view<V> yields
-* all subranges of N consecutive elements of V — overlapping windows
-* of fixed size. For V = {a, b, c, d, e} and N = 3 the result is
-* {[a,b,c], [b,c,d], [c,d,e]}. Unlike chunk_view, slide_view never
-* yields a short window: if size(V) < N, the result is empty.
-*
-*   PORTABILITY:
-*   - C++11+; CRTP + view_interface + custom iterator + sentinel.
-*   - iterator_category derived from underlying. Bidi+
-*     underlyings yield a bidi slide iterator with O(1) operator--.
-*     The exhausted-state has special handling: a - from exhausted
-*     re-enters the last valid window (whose positions are still
-*     cached from when ++ set the flag).
-*   - RA underlyings yield an RA slide iterator with O(1)
-*     operator+=. Sliding by N shifts both window endpoints; if the
-*     new m_window_end would exceed m_base_end the iterator
-*     transitions to exhausted (and shifts both endpoints partially
-*     to land at the limit).
-*   - The window end is cached so operator* is O(1); operator++
-*     advances both ends by 1 (O(1) per ++ once the iterator is
-*     initialised).
-*   - The iterator carries an 'exhausted' flag set when a full
-*     window no longer fits. Sentinel comparison just checks this
-*     flag.
-*
-*   COLOCATED:
-*   re_std::views::slide(r, n) — direct form.
-*   re_std::views::slide(n)    — bound form for pipe syntax.
+* slide_view, and views::slide:
+*   Each so many elements of a range that are beside one another, each a view: a
+* window that slides on by one, for a moving average (C++23).
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::slide_view and re_std::views::slide, part of
-* re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::slide_view and re_std::views::slide,
+* part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -49,22 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/slide_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  SLIDE_VIEW
-    ----------
-    1.  Nested iterator
-    2.  Nested sentinel
-2.  SLIDE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-    ------------------------------------------
-3.  VIEWS::SLIDE
-    ------------
-*/
 
 #ifndef RE_STD_RANGES_SLIDE_VIEW_HPP
 #define RE_STD_RANGES_SLIDE_VIEW_HPP 1
@@ -74,904 +35,1405 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./common_range.hpp"               // common_range
-#include "./bidirectional_range.hpp"        // bidirectional_range
-#include "../type_traits/type_traits.hpp"   // remove_reference, decay
-#include "../iterator/iterator_traits.hpp"  // iterator_traits
-#include "../utility/declval.hpp"           // declval
-#include "./view_interface.hpp"             // view_interface
-#include "./iterator_t.hpp"                 // iterator_t
-#include "./sentinel_t.hpp"                 // sentinel_t
-#include "./subrange.hpp"                   // subrange
-#include "./all.hpp"                        // all_dispatch
-#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
+// re_std
+#include "../concepts/concept_traits.hpp"    // compares_equal, is_copyable
+#include "../iterator/iterator_checks.hpp"   // is_sentinel_for and its kin
+#include "../iterator/range_operations.hpp"  // ranges::advance, next
+#include "../optional/in_place.hpp"          // in_place, in_place_t
+#include "../type_traits/type_traits.hpp"    // conditional, enable_if, is_...
+#include "../utility/forward.hpp"            // forward
+#include "../utility/move.hpp"               // move
+#include "./all.hpp"                         // views::all
+#include "./counted.hpp"                     // views::counted
+#include "./enable_borrowed_range.hpp"       // enable_borrowed_range
+#include "./iterator_t.hpp"                  // iterator_t
+#include "./non_propagating_cache.hpp"       // non_propagating_cache
+#include "./range_adaptor_closure.hpp"       // range_adaptor_closure
+#include "./range_checks.hpp"                // is_range and its kin
+#include "./range_difference_t.hpp"          // range_difference_t
+#include "./ranges_access.hpp"               // ranges::begin, end, size
+#include "./sentinel_t.hpp"                  // sentinel_t
+#include "./view_interface.hpp"              // view_interface
+#include "./view_iterator_tags.hpp"          // the tags of a view's iterators
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // re_std
+    #include "../compare/three_way_comparable.hpp"  // three_way_comparable
+#endif
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  SLIDE_VIEW
-//==============================================================================
-
-// slide_view<View>
-//   class: yields all length-N windows of View. Never yields a
-// short window — when size(View) < N, the slide is empty.
-template<typename View>
-class slide_view : public view_interface<slide_view<View> >
+namespace internal
 {
+
+    // slide_way
+    //   trait: what a slide_view of a Base remembers: 0 nothing, for each end
+    // is had at once; 1 where the last window begins, for the range has an
+    // iterator for its end and goes backwards; 2 where the first window ends.
+    template<typename Base>
+    struct slide_way
+        : integral_constant<
+              int,
+              ( ( (is_random_access_range<Base>::value) &&
+                  (is_sized_range<Base>::value) )
+                ? 0
+                : ( ( (is_bidirectional_range<Base>::value) &&
+                      (is_common_range<Base>::value) )
+                    ? 1
+                    : 2 ) )>
+    {};
+
+    // is_slid_const
+    //   trait: whether a const view is gone through without remembering.
+    template<typename Base>
+    struct is_slid_const
+        : integral_constant<bool,
+                            ( (is_random_access_range<Base>::value) &&
+                              (is_sized_range<Base>::value) )>
+    {};
+
+}  // internal
+
+namespace ranges
+{
+
+// slide_view
+//   class: each so many elements of a View that are beside one another, each a
+// view: a window that slides on by one.
+template<typename View>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_forward_range<View>::value))
+#endif
+class slide_view
+    : public view_interface<slide_view<View> >
+{
+    static_assert(re_std::internal::is_view<View>::value,
+        "re_std::ranges: a view is made of a view; views::all makes one of a "
+        "range");
+
+    static_assert(re_std::internal::is_forward_range<View>::value,
+        "re_std::ranges::slide_view: the view is gone through more than once");
+
+    template<bool IsConst>
+    class iterator;
+
+    class sentinel;
+
+    // way
+    //   type: what is remembered of the view.
+    typedef re_std::internal::slide_way<View> way;
+
 public:
-    // base_view
-    //   type: the type of the view adapted.
-    typedef View base_view;
-
-    // difference_type
-    //   type: the signed distance between two of the view's iterators.
-    typedef typename iterator_traits<
-                          iterator_t<View>
-                      >::difference_type                difference_type;
-
-    // 1.1  Nested iterator
-    //--------------------------------------------------------------------------
-    // iterator
-    //   class: holds (window_start, window_end, base_end, exhausted).
-    // operator* returns subrange(window_start, window_end);
-    // operator++ slides both ends by 1; iteration stops when the
-    // previous-yielded window was the last fittable one.
-    class iterator
-    {
-    private:
-        // bidi_clamp
-        //   struct: the iterator category, passed through: a random-access
-        // underlying view gives a random-access slide iterator, which shifts
-        // the window in constant time.
-        template<typename Cat>
-        struct bidi_clamp
-        {
-            // type
-            //   type: Cat, unchanged.
-            typedef Cat type;
-        };
-
-    public:
-        // iterator_category
-        //   type: the iterator's category tag.
-        typedef typename bidi_clamp<
-                              typename iterator_traits<
-                                            iterator_t<View>
-                                        >::iterator_category
-                          >::type                       iterator_category;
-
-        // value_type
-        //   type: the type of an element.
-        typedef subrange<iterator_t<View>,
-                         iterator_t<View> >            value_type;
-
-        // difference_type
-        //   type: the signed distance between two iterators.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::difference_type            difference_type;
-
-        // reference
-        //   type: what dereferencing an iterator gives.
-        typedef value_type reference;
-
-        // pointer
-        //   type: void: the iterator has no operator->.
-        typedef void pointer;
-
-        /**
-         * @brief Constructs an iterator that refers to no element.
-         */
-        RE_STD_CONSTEXPR
-        iterator()
-            : m_start(),
-              m_window_end(),
-              m_base_end(),
-              m_exhausted(true)
-        {}
-
-        /**
-         * @brief Constructs an iterator at the first window, of _n elements
-         *        from _begin.
-         *
-         * @note If fewer than _n elements remain, no window fits and the
-         *       iterator is exhausted at once.
-         *
-         * @param[in] _begin  the window's first position.
-         * @param[in] _base_end  the underlying view's end.
-         * @param[in] _n  the window size; positive.
-         */
-        iterator(
-            iterator_t<View> _begin,
-            sentinel_t<View> _base_end,
-            difference_type  _n
-        )
-            : m_start(_begin),
-              m_window_end(_begin),
-              m_base_end(_base_end),
-              m_exhausted(false)
-        {
-            difference_type advanced = 0;
-            // stretch the window to its size, stopping at the end
-            while ( (advanced < _n) &&
-                    (m_window_end != m_base_end) )
-            {
-                ++m_window_end;
-                ++advanced;
-            }
-            // the range is too short for one window
-            if (advanced < _n)
-            {
-                m_exhausted = true;
-            }
-        }
-
-        /**
-         * @brief Constructs an iterator at the end: past the last window, which
-         *        stops where the underlying view does.
-         *
-         * @note Over a view with no room for a window it is the position the
-         *       first constructor gives.
-         *
-         * @param[in] _begin  the underlying view's first position.
-         * @param[in] _base_end  the underlying view's end.
-         * @param[in] _n  the window size; positive.
-         */
-        iterator(
-            iterator_t<View> _begin,
-            iterator_t<View> _base_end,
-            difference_type  _n,
-            true_type
-        )
-            : m_start(_base_end),
-              m_window_end(_base_end),
-              m_base_end(_base_end),
-              m_exhausted(true)
-        {
-            difference_type back = 0;
-            // back over the last window, stopping at the start
-            while ( (back < _n) &&
-                    (m_start != _begin) )
-            {
-                --m_start;
-                ++back;
-            }
-        }
-
-        /**
-         * @brief Returns the window's first position.
-         *
-         * @return the underlying iterator at the start of the window.
-         */
-        RE_STD_CONSTEXPR
-        iterator_t<View> base() const
-        {
-            return m_start;
-        }
-
-        /**
-         * @brief Tests whether no further window fits. The sentinel comparison
-         *        reads it.
-         *
-         * @return true when the walk is over.
-         */
-        RE_STD_CONSTEXPR
-        bool exhausted() const RE_STD_NOEXCEPT
-        {
-            return m_exhausted;
-        }
-
-        /**
-         * @brief Returns the current window.
-         *
-         * @return a subrange of its _n elements.
-         */
-        RE_STD_CONSTEXPR
-        reference operator*() const
-        {
-            return reference(m_start,
-                             m_window_end);
-        }
-
-        /**
-         * @brief Slides the window on by one element, or, if its end was the
-         *        underlying end, marks the iterator exhausted.
-         *
-         * @return *this.
-         */
-        iterator& operator++()
-        {
-            // already past the last window: nothing to move
-            if (m_exhausted)
-            {
-                return *this;
-            }
-
-            // the window's end reached the underlying end: no next window
-            if (m_window_end == m_base_end)
-            {
-                m_exhausted = true;
-            }
-            else
-            {
-                ++m_start;
-                ++m_window_end;
-            }
-
-            return *this;
-        }
-
-        /**
-         * @brief Advances the iterator to the next element.
-         *
-         * @return the iterator as it was before the increment.
-         */
-        iterator operator++(
-            int
-        )
-        {
-            iterator tmp = *this;
-            ++(*this);
-
-            return tmp;
-        }
-
-        /**
-         * @brief Slides the window back by one element.
-         *
-         * @note From the exhausted state it only clears the flag: ++ left the
-         *       positions at the last window.
-         *
-         * @note It compiles only where the underlying iterator can step back.
-         *
-         * @return *this.
-         */
-        iterator& operator--()
-        {
-            // from past the last window: back onto it
-            if (m_exhausted)
-            {
-                // the last valid window's (m_start, m_window_end)
-                // is still cached; just clear the flag.
-                m_exhausted = false;
-            }
-            else
-            {
-                --m_start;
-                --m_window_end;
-            }
-
-            return *this;
-        }
-
-        /**
-         * @brief Moves the iterator back to the previous element.
-         *
-         * @return the iterator as it was before the decrement.
-         */
-        iterator operator--(
-            int
-        )
-        {
-            iterator tmp = *this;
-            --(*this);
-
-            return tmp;
-        }
-
-        // random-access ops.
-        //   For RA underlyings, sliding by N is O(1): both
-        // m_start and m_window_end shift by N. If the new
-        // m_window_end would exceed m_base_end the iterator becomes
-        // exhausted.
-        //
-        //   Compiles only when iterator_t<View> is random-access.
-
-        /**
-         * @brief Slides the window on by _n elements, or back where _n is
-         *        negative.
-         *
-         * @param[in] _n  the number of elements to move; a negative one moves
-         *                the other way.
-         * @return *this.
-         */
-        iterator& operator+=(
-            difference_type _n
-        )
-        {
-            // a zero step moves nothing
-            if (_n == 0)
-            {
-                return *this;
-            }
-
-            // from past the last window: count that step first
-            if (m_exhausted)
-            {
-                // currently past the last valid window. Operating on
-                // exhausted iterators is well-defined only for ==/!=
-                // and negative motion back to a valid window.
-                if (_n < 0)
-                {
-                    // re-enter the last valid window then shift the
-                    // remaining n+1 places.
-                    m_exhausted = false;
-                    _n += 1;
-                }
-                else
-                {
-                    // can't go further forward
-                    return *this;
-                }
-            }
-
-            // forward: no further than the last window
-            if (_n > 0)
-            {
-                const difference_type available = m_base_end - m_window_end;
-                // the whole shift fits
-                if (_n <= available)
-                {
-                    m_start += _n;
-                    m_window_end += _n;
-                }
-                else
-                {
-                    // past last valid window — exhaust.
-                    m_start += available;
-                    m_window_end = m_base_end;
-                    m_exhausted = true;
-                }
-            }
-            else  // _n < 0
-            {
-                m_start += _n;
-                m_window_end += _n;
-            }
-
-            return *this;
-        }
-
-        /**
-         * @brief Moves the iterator back by _n elements.
-         *
-         * @param[in] _n  the number of elements to move; a negative one moves
-         *                the other way.
-         * @return *this.
-         */
-        iterator& operator-=(
-            difference_type _n
-        )
-        {
-            return *this += (-_n);
-        }
-
-        /**
-         * @brief Returns an iterator _n elements past this one.
-         *
-         * @param[in] _n  the number of elements to move.
-         * @return the moved iterator.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        iterator operator+(
-            difference_type _n
-        ) const
-        {
-            iterator tmp = *this;
-            tmp += _n;
-
-            return tmp;
-        }
-
-        /**
-         * @brief Returns an iterator _n elements past _it.
-         *
-         * @param[in] _n  the number of elements to move.
-         * @param[in] _it  the iterator to start from.
-         * @return the moved iterator.
-         */
-        friend RE_STD_CONSTEXPR
-        iterator operator+(
-            difference_type _n,
-            iterator        _it
-        )
-        {
-            return _it + _n;
-        }
-
-        /**
-         * @brief Returns an iterator _n elements before this one.
-         *
-         * @param[in] _n  the number of elements to move.
-         * @return the moved iterator.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        iterator operator-(
-            difference_type _n
-        ) const
-        {
-            iterator tmp = *this;
-            tmp -= _n;
-
-            return tmp;
-        }
-
-        /**
-         * @brief Measures the distance between two windows.
-         *
-         * @note An exhausted iterator counts as one past the last window.
-         *
-         * @param[in] _rhs  the window to measure from.
-         * @return the number of windows from _rhs to this one.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        difference_type operator-(
-            iterator const& _rhs
-        ) const
-        {
-            const difference_type lhs_offset = m_exhausted ? 1 : 0;
-            const difference_type rhs_offset = _rhs.m_exhausted ? 1 : 0;
-
-            return (m_start - _rhs.m_start) + lhs_offset - rhs_offset;
-        }
-
-        /**
-         * @brief Returns the window _n positions from the iterator.
-         *
-         * @param[in] _n  the offset from the current position.
-         * @return a subrange of that window's elements.
-         */
-        RE_STD_CONSTEXPR
-        reference operator[](
-            difference_type _n
-        ) const
-        {
-            return *(*this + _n);
-        }
-
-        /**
-         * @brief Orders two iterators by position.
-         *
-         * @param[in] _r  the iterator to compare with.
-         * @return true when this iterator is before _r.
-         */
-        RE_STD_CONSTEXPR
-        bool operator<(
-            iterator const& _r
-        ) const
-        {
-            return ((*this) - _r) < 0;
-        }
-
-        /**
-         * @brief Orders two iterators by position.
-         *
-         * @param[in] _r  the iterator to compare with.
-         * @return true when this iterator is not after _r.
-         */
-        RE_STD_CONSTEXPR
-        bool operator<=(
-            iterator const& _r
-        ) const
-        {
-            return ((*this) - _r) <= 0;
-        }
-
-        /**
-         * @brief Orders two iterators by position.
-         *
-         * @param[in] _r  the iterator to compare with.
-         * @return true when this iterator is after _r.
-         */
-        RE_STD_CONSTEXPR
-        bool operator>(
-            iterator const& _r
-        ) const
-        {
-            return ((*this) - _r) > 0;
-        }
-
-        /**
-         * @brief Orders two iterators by position.
-         *
-         * @param[in] _r  the iterator to compare with.
-         * @return true when this iterator is not before _r.
-         */
-        RE_STD_CONSTEXPR
-        bool operator>=(
-            iterator const& _r
-        ) const
-        {
-            return ((*this) - _r) >= 0;
-        }
-
-        /**
-         * @brief Compares two iterators for equality.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when both refer to the same position.
-         */
-        RE_STD_CONSTEXPR
-        bool operator==(
-            iterator const& _rhs
-        ) const
-        {
-            // two iterators are equal when both are exhausted, OR
-            // both point at the same start and neither is exhausted.
-            return ( ( (m_exhausted) &&
-                       (_rhs.m_exhausted) ) ||
-                     ( (!m_exhausted)       &&
-                       (!_rhs.m_exhausted)  &&
-                       (m_start == _rhs.m_start) ) );
-        }
-
-        /**
-         * @brief Compares two iterators for inequality.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when they refer to different positions.
-         */
-        RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator const& _rhs
-        ) const
-        {
-            return !(*this == _rhs);
-        }
-
-    private:
-        iterator_t<View> m_start;
-        iterator_t<View> m_window_end;
-        sentinel_t<View> m_base_end;
-        bool             m_exhausted;
-    };
-
-    // 1.2  Nested sentinel
-    //--------------------------------------------------------------------------
-    // sentinel
-    //   class: empty tag. Iterator-vs-sentinel comparison reads the
-    // iterator's exhausted flag.
-    class sentinel
-    {
-    public:
-        /**
-         * @brief Constructs a sentinel over a value-initialized end.
-         */
-        RE_STD_CONSTEXPR
-        sentinel()
-        {}
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel.
-         *
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is at the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            iterator const& _it,
-            sentinel const&
-        )
-        {
-            return _it.exhausted();
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _it  the iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is short of the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator const& _it,
-            sentinel const& _s
-        )
-        {
-            return !(_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is at the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            sentinel const& _s,
-            iterator const& _it
-        )
-        {
-            return (_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is short of the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            sentinel const& _s,
-            iterator const& _it
-        )
-        {
-            return !(_it == _s);
-        }
-    };
-
-    // is_common
-    //   type: true_type where the underlying end is an iterator that
-    // steps back, so that the
-    // view can be walked back from its end.
-    typedef integral_constant<bool,
-                              ( common_range<View>::value &&
-                                bidirectional_range<View>::value )> is_common;
-
-    // end_type
-    //   type: what end() gives: an iterator where the end can be one, and a
-    // sentinel elsewhere.
-    typedef typename conditional<is_common::value,
-                                 iterator,
-                                 sentinel>::type end_type;
-
     /**
-     * @brief Constructs the view over a value-initialized base.
-     */
-    RE_STD_CONSTEXPR
-    slide_view()
-        : m_base(),
-          m_n(1)
-    {}
-
-    /**
-     * @brief Constructs the view that gives each window of _n adjacent elements
-     *        of _base.
+     * @brief Makes one of a view and a number.
      *
-     * @param[in] _base  the view to adapt.
-     * @param[in] _n  the window size; positive.
+     * @param[in] _base   the view.
+     * @param[in] _count  how many elements a window has; more than 0.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     slide_view(
-        View            _base,
-        difference_type _n
+        View                     _base,
+        range_difference_t<View> _count
     )
-        : m_base(static_cast<View&&>(_base)),
-          m_n(_n)
+        : m_base(re_std::move(_base)),
+          m_count(_count),
+          m_edge()
     {}
 
     /**
-     * @brief Returns the underlying view.
+     * @brief Gives the view that it is made of.
      *
-     * @return a copy of the underlying view.
+     * @return a copy of it.
      */
+    template<typename Kept = View,
+             typename enable_if<is_copy_constructible<Kept>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    View base() const
+    Kept
+    base() const&
     {
         return m_base;
     }
 
     /**
-     * @brief Returns the window size. A non-standard accessor.
+     * @brief Gives the view that it is made of, moved.
      *
-     * @return the size.
+     * @return the view.
      */
-    RE_STD_CONSTEXPR
-    difference_type window_size() const RE_STD_NOEXCEPT
-    {
-        return m_n;
-    }
-
-    /**
-     * @brief Returns an iterator to the view's first element.
-     *
-     * @return an iterator to the first window.
-     */
-    iterator begin() const
-    {
-        return iterator(re_std::begin(m_range()),
-                        re_std::end(m_range()),
-                        m_n);
-    }
-
-    /**
-     * @brief Returns the end of the view.
-     *
-     * @return the position past the last element.
-     */
-    end_type end() const
-    {
-        return m_make_end(is_common());
-    }
-
-    /**
-     * @brief Returns the number of windows: the underlying view's size less the
-     *        window size, plus one, or 0.
-     *
-     * @note It exists only where the underlying view is sized: its return type
-     *       names re_std::size.
-     *
-     * @return the window count.
-     */
-    template<typename Base = View>
     RE_STD_CONSTEXPR_CPP14
-    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
+    View
+    base() &&
     {
-        typedef decltype(re_std::size(m_range())) size_type;
-        size_type s = re_std::size(m_range());
-        size_type n = static_cast<size_type>(m_n);
+        return re_std::move(m_base);
+    }
 
-        return (s >= n) ? (s - n + 1) : static_cast<size_type>(0);
+    /**
+     * @brief Gives an iterator to the first window.
+     *
+     * @return the iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 !( (re_std::internal::is_simple_view<Base>::value) &&
+                    (re_std::internal::is_slid_const<const Base>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<is_const<Base>::value>
+    begin()
+    {
+        return iterator<false>(first_window(
+            integral_constant<int, way::value>()));
+    }
+
+    /**
+     * @brief Gives an iterator to the first window of a const one.
+     *
+     * @return the iterator.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_slid_const<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator<is_const<Base>::value>
+    begin() const
+    {
+        return iterator<true>(ranges::begin(m_base), m_count);
+    }
+
+    /**
+     * @brief Gives the end, as an iterator, where that is had at once.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!( (re_std::internal::is_simple_view<Base>::value) &&
+                    (re_std::internal::is_slid_const<const Base>::value) )) &&
+                   ((re_std::internal::slide_way<Base>::value == 0)) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<is_const<Base>::value>
+    end()
+    {
+        return iterator<false>(
+            ranges::begin(m_base) +
+                static_cast<range_difference_t<View> >(size()),
+            m_count);
+    }
+
+    /**
+     * @brief Gives the end, as an iterator: where the last window begins, which
+     *        is looked for once, and one more.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!( (re_std::internal::is_simple_view<Base>::value) &&
+                    (re_std::internal::is_slid_const<const Base>::value) )) &&
+                   ((re_std::internal::slide_way<Base>::value == 1)) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<is_const<Base>::value>
+    end()
+    {
+        if (!m_edge.has_value())
+        {
+            m_edge.emplace(ranges::prev(ranges::end(m_base),
+                                        static_cast<range_difference_t<View> >(
+                                            m_count - 1),
+                                        ranges::begin(m_base)));
+        }
+
+        return iterator<false>(*m_edge, m_count);
+    }
+
+    /**
+     * @brief Gives the end, as an iterator, where the view has one.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!( (re_std::internal::is_simple_view<Base>::value) &&
+                    (re_std::internal::is_slid_const<const Base>::value) ))  &&
+                   ((re_std::internal::slide_way<Base>::value == 2))         &&
+                   (re_std::internal::is_common_range<Base>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<is_const<Base>::value>
+    end()
+    {
+        return iterator<false>(ranges::end(m_base),
+                               ranges::end(m_base),
+                               m_count);
+    }
+
+    /**
+     * @brief Gives the end, where the view has no iterator for it.
+     *
+     * @return a sentinel.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!( (re_std::internal::is_simple_view<Base>::value) &&
+                    (re_std::internal::is_slid_const<const Base>::value) ))  &&
+                   ((re_std::internal::slide_way<Base>::value == 2))         &&
+                   (!re_std::internal::is_common_range<Base>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    sentinel
+    end()
+    {
+        return sentinel(ranges::end(m_base));
+    }
+
+    /**
+     * @brief Gives the end of a const one.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_slid_const<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator<is_const<Base>::value>
+    end() const
+    {
+        return iterator<true>(
+            ranges::begin(m_base) +
+                static_cast<range_difference_t<Base> >(size()),
+            m_count);
+    }
+
+    /**
+     * @brief Says how many windows there are.
+     *
+     * @return how many.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    typename make_unsigned<range_difference_t<Base> >::type
+    size()
+    {
+        return static_cast<
+            typename make_unsigned<range_difference_t<Base> >::type>(
+            windows(static_cast<
+                range_difference_t<Base> >(ranges::size(m_base)),
+                    static_cast<range_difference_t<Base> >(m_count)));
+    }
+
+    /**
+     * @brief Says how many windows there are, of a const one.
+     *
+     * @return how many.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    typename make_unsigned<range_difference_t<Base> >::type
+    size() const
+    {
+        return static_cast<
+            typename make_unsigned<range_difference_t<Base> >::type>(
+            windows(static_cast<
+                range_difference_t<Base> >(ranges::size(m_base)),
+                    static_cast<range_difference_t<Base> >(m_count)));
+    }
+
+    /**
+     * @brief Says about how many windows there are.
+     *
+     * @return about how many.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    typename make_unsigned<range_difference_t<Base> >::type
+    reserve_hint()
+    {
+        return static_cast<
+            typename make_unsigned<range_difference_t<Base> >::type>(
+            windows(static_cast<range_difference_t<Base> >(
+                ranges::reserve_hint(m_base)),
+                    static_cast<range_difference_t<Base> >(m_count)));
+    }
+
+    /**
+     * @brief Says about how many windows there are, of a const one.
+     *
+     * @return about how many.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    typename make_unsigned<range_difference_t<Base> >::type
+    reserve_hint() const
+    {
+        return static_cast<
+            typename make_unsigned<range_difference_t<Base> >::type>(
+            windows(static_cast<range_difference_t<Base> >(
+                ranges::reserve_hint(m_base)),
+                    static_cast<range_difference_t<Base> >(m_count)));
     }
 
 private:
     /**
-     * @brief Returns the base as the range this view's iterators walk, which
-     *        begin() needs on a const view as well.
+     * @brief Says how many windows some elements have.
      *
-     * @return the base, not const.
+     * @param[in] _all    how many elements there are.
+     * @param[in] _count  how many a window has.
+     * @return how many.
      */
-    RE_STD_CONSTEXPR
-    View& m_range() const
+    template<typename Number>
+    static RE_STD_CONSTEXPR
+    Number
+    windows(
+        Number _all,
+        Number _count
+    )
     {
-        return const_cast<View&>(m_base);
+        return ( (_all < _count)
+                 ? static_cast<Number>(0)
+                 : static_cast<Number>(_all - _count + 1) );
     }
 
     /**
-     * @brief Returns the end as an iterator.
+     * @brief Has the first window, where its end is not asked for.
      *
-     * @return an iterator past the last element.
+     * @return an iterator.
      */
-    iterator m_make_end(
+    template<int Way>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<false>
+    first_window(
+        integral_constant<int, Way>
+    )
+    {
+        return iterator<false>(ranges::begin(m_base), m_count);
+    }
+
+    /**
+     * @brief Has the first window: its last element is looked for once.
+     *
+     * @return an iterator.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<false>
+    first_window(
+        integral_constant<int, 2>
+    )
+    {
+        if (!m_edge.has_value())
+        {
+            m_edge.emplace(ranges::next(ranges::begin(m_base),
+                                        static_cast<range_difference_t<View> >(
+                                            m_count - 1),
+                                        ranges::end(m_base)));
+        }
+
+        return iterator<false>(ranges::begin(m_base), *m_edge, m_count);
+    }
+
+    // edge_cache
+    //   type: room for what is remembered; none, where there is no need.
+    typedef typename conditional<
+        (way::value == 0),
+        re_std::internal::no_cache,
+        re_std::internal::non_propagating_cache<iterator_t<View> > >::type
+        edge_cache;
+
+    View                     m_base;
+    range_difference_t<View> m_count;
+    edge_cache               m_edge;
+};
+
+// slide_view::iterator
+//   class: slides on by one element.
+template<typename View>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_forward_range<View>::value))
+#endif
+template<bool IsConst>
+class slide_view<View>::iterator
+    : public re_std::internal::category_member<
+          true,
+          re_std::internal::input_category>
+{
+    // Base
+    //   type: the view that the other one is made of, const or not.
+    typedef re_std::internal::maybe_const<IsConst, View> Base;
+
+    // has_last
+    //   type: whether it has an iterator to the last element of the window as
+    // well.
+    typedef integral_constant<
+        bool,
+        (re_std::internal::slide_way<Base>::value == 2)> has_last;
+
+    template<bool>
+    friend class iterator;
+
+    friend slide_view;
+
+    friend class sentinel;
+
+public:
+    // iterator_concept
+    //   type: how it goes: as the view's.
+    typedef typename re_std::internal::traversal_tag<Base>::type
+        iterator_concept;
+
+    // value_type, difference_type, reference, pointer
+    //   type: the elements', and the distance's between two; and what is given.
+    typedef typename re_std::internal::counted_view<iterator_t<Base> >::type
+        value_type;
+    typedef range_difference_t<Base> difference_type;
+    typedef typename re_std::internal::counted_view<iterator_t<Base> >::type
+        reference;
+    typedef void pointer;
+
+    /**
+     * @brief Makes one of nothing.
+     */
+    RE_STD_CONSTEXPR
+    iterator() noexcept(
+        is_nothrow_default_constructible<
+            iterator_t<Base> >::value)
+        : m_current(),
+          m_last(),
+          m_count(0)
+    {}
+
+    /**
+     * @brief Makes one of a const view of one of the view.
+     *
+     * @param[in] _other  the other one.
+     */
+    template<bool WasConst,
+             typename enable_if<
+                 ( (IsConst)    &&
+                   (!WasConst)  &&
+                   (is_convertible<iterator_t<View>,
+                                iterator_t<Base> >::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator(
+        iterator<WasConst> _other
+    )
+        : m_current(re_std::move(_other.m_current)),
+          m_last(),
+          m_count(_other.m_count)
+    {}
+
+    /**
+     * @brief Gives the window.
+     *
+     * @return a view of its elements.
+     */
+    RE_STD_CONSTEXPR
+    value_type
+    operator*() const
+    {
+        return views::counted(m_current, m_count);
+    }
+
+    /**
+     * @brief Goes to the next window.
+     *
+     * @return *this.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator++()
+    {
+        ++m_current;
+        last_on(has_last());
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes to the next window.
+     *
+     * @return one that is where this one was.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator++(
+        int
+    )
+    {
+        iterator old(*this);
+
+        ++*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Goes back to the window before.
+     *
+     * @return *this.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_bidirectional_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator--()
+    {
+        --m_current;
+        last_back(has_last());
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes back to the window before.
+     *
+     * @return one that is where this one was.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_bidirectional_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator--(
+        int
+    )
+    {
+        iterator old(*this);
+
+        --*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Goes on by some windows.
+     *
+     * @param[in] _count  how many; back, where it is less than 0.
+     * @return *this.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator+=(
+        difference_type _count
+    )
+    {
+        m_current += _count;
+        last_by(_count, has_last());
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes back by some windows.
+     *
+     * @param[in] _count  how many; on, where it is less than 0.
+     * @return *this.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator-=(
+        difference_type _count
+    )
+    {
+        m_current -= _count;
+        last_by(-_count, has_last());
+
+        return *this;
+    }
+
+    /**
+     * @brief Gives an element by its distance.
+     *
+     * @param[in] _count  the distance.
+     * @return what the iterator there gives.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    value_type
+    operator[](
+        difference_type _count
+    ) const
+    {
+        return views::counted(m_current + _count, m_count);
+    }
+
+    /**
+     * @brief Gives an iterator some windows on.
+     *
+     * @param[in] _at     the iterator.
+     * @param[in] _count  how many elements.
+     * @return that one.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator+(
+        iterator        _at,
+        difference_type _count
+    )
+    {
+        _at += _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Gives an iterator some windows on.
+     *
+     * @param[in] _count  how many elements.
+     * @param[in] _at     the iterator.
+     * @return that one.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator+(
+        difference_type _count,
+        iterator        _at
+    )
+    {
+        _at += _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Gives an iterator some windows earlier.
+     *
+     * @param[in] _at     the iterator.
+     * @param[in] _count  how many elements.
+     * @return that one.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator-(
+        iterator        _at,
+        difference_type _count
+    )
+    {
+        _at -= _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Says whether two iterators are at the same element.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if they are.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return _a.is_at(_b, has_last());
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether two iterators are not.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator comes before another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator<(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_a.m_current < _b.m_current);
+    }
+
+    /**
+     * @brief Says whether an iterator comes after another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator>(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_b < _a);
+    }
+
+    /**
+     * @brief Says whether an iterator does not come after another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does not.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator<=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_b < _a);
+    }
+
+    /**
+     * @brief Says whether an iterator does not come before another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does not.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator>=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_a < _b);
+    }
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Orders two iterators.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return their order.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 ( (re_std::internal::is_random_access_range<Held>::value) &&
+                   (three_way_comparable<iterator_t<Held> >) ),
+                 int>::type = 0>
+    friend constexpr
+    auto
+    operator<=>(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_a.m_current <=> _b.m_current);
+    }
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says how far two iterators are apart.
+     *
+     * @param[in] _a  the one that is reached.
+     * @param[in] _b  the one that is begun at.
+     * @return how many elements.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_sized_sentinel_for<
+                     iterator_t<Held>,
+                     iterator_t<Held> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    difference_type
+    operator-(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return _a.after(_b, has_last());
+    }
+
+private:
+    /**
+     * @brief Makes one of where a window begins, and how many elements it has.
+     *
+     * @param[in] _current  where.
+     * @param[in] _count    how many.
+     */
+    RE_STD_CONSTEXPR
+    iterator(
+        iterator_t<Base>         _current,
+        range_difference_t<Base> _count
+    )
+        : m_current(re_std::move(_current)),
+          m_last(),
+          m_count(_count)
+    {}
+
+    /**
+     * @brief Makes one of where a window begins, its last element, and how many
+     *        it has.
+     *
+     * @param[in] _current  where it begins.
+     * @param[in] _last     the last element.
+     * @param[in] _count    how many.
+     */
+    RE_STD_CONSTEXPR
+    iterator(
+        iterator_t<Base>         _current,
+        iterator_t<Base>         _last,
+        range_difference_t<Base> _count
+    )
+        : m_current(re_std::move(_current)),
+          m_last(re_std::move(_last)),
+          m_count(_count)
+    {}
+
+    /**
+     * @brief Has the last element go on too.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    last_on(
+        true_type
+    )
+    {
+        ++m_last;
+
+        return;
+    }
+
+    /**
+     * @brief There is none.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    last_on(
+        false_type
+    )
+    {
+        return;
+    }
+
+    /**
+     * @brief Has the last element go back too.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    last_back(
+        true_type
+    )
+    {
+        --m_last;
+
+        return;
+    }
+
+    /**
+     * @brief There is none.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    last_back(
+        false_type
+    )
+    {
+        return;
+    }
+
+    /**
+     * @brief Has the last element go on too, by some.
+     *
+     * @param[in] _count  how many.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    last_by(
+        difference_type _count,
+        true_type
+    )
+    {
+        m_last += _count;
+
+        return;
+    }
+
+    /**
+     * @brief There is none.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    last_by(
+        difference_type,
+        false_type
+    )
+    {
+        return;
+    }
+
+    /**
+     * @brief Compares the last elements: a window that is past the end has
+     *        none.
+     *
+     * @param[in] _other  the other one.
+     * @return true if they are equal.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR
+    bool
+    is_at(
+        const iterator& _other,
         true_type
     ) const
     {
-        return iterator(re_std::begin(m_range()),
-                        re_std::end(m_range()),
-                        m_n,
-                        true_type());
+        return static_cast<bool>(m_last == _other.m_last);
     }
 
     /**
-     * @brief Returns the end as a sentinel.
+     * @brief Compares where the windows begin.
      *
-     * @return a sentinel past the last element.
+     * @param[in] _other  the other one.
+     * @return true if they are equal.
      */
+    template<typename = void>
     RE_STD_CONSTEXPR
-    sentinel m_make_end(
+    bool
+    is_at(
+        const iterator& _other,
         false_type
     ) const
     {
-        return sentinel();
+        return static_cast<bool>(m_current == _other.m_current);
     }
 
-    View            m_base;
-    difference_type m_n;
+    /**
+     * @brief Says how far the last elements are apart.
+     *
+     * @param[in] _other  the one that is begun at.
+     * @return how many windows.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR
+    difference_type
+    after(
+        const iterator& _other,
+        true_type
+    ) const
+    {
+        return (m_last - _other.m_last);
+    }
+
+    /**
+     * @brief Says how far the begins of the windows are apart.
+     *
+     * @param[in] _other  the one that is begun at.
+     * @return how many windows.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR
+    difference_type
+    after(
+        const iterator& _other,
+        false_type
+    ) const
+    {
+        return (m_current - _other.m_current);
+    }
+
+    // no_last
+    //   struct: what is in the place of the iterator to the last element, where
+    // there is no need.
+    struct no_last
+    {
+        /**
+         * @brief Makes one.
+         */
+        RE_STD_CONSTEXPR
+        no_last() RE_STD_NOEXCEPT
+        {}
+    };
+
+    // last_iter
+    //   type: that iterator, or nothing.
+    typedef typename conditional<has_last::value,
+                                 iterator_t<Base>,
+                                 no_last>::type last_iter;
+
+    iterator_t<Base>         m_current;
+    last_iter                m_last;
+    range_difference_t<Base> m_count;
 };
 
+// slide_view::sentinel
+//   class: the end, where that is no iterator.
+template<typename View>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_forward_range<View>::value))
+#endif
+class slide_view<View>::sentinel
+{
+    friend slide_view;
 
-//==============================================================================
-// 2.  SLIDE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-//==============================================================================
+public:
+    /**
+     * @brief Makes one of nothing.
+     */
+    template<typename Held = sentinel_t<View>,
+             typename enable_if<is_default_constructible<Held>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    sentinel() noexcept(is_nothrow_default_constructible<Held>::value)
+        : m_end()
+    {}
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return true if the window has no last element.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator<false>& _a,
+        const sentinel&        _b
+    )
+    {
+        return _b.is_past(_a);
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return true if the window has no last element.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const sentinel&        _a,
+        const iterator<false>& _b
+    )
+    {
+        return (_b == _a);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator<false>& _a,
+        const sentinel&        _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const sentinel&        _a,
+        const iterator<false>& _b
+    )
+    {
+        return !(_b == _a);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says how far it is from an iterator to the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return how many elements.
+     */
+    template<typename Held = View,
+             typename enable_if<
+                 re_std::internal::is_sized_sentinel_for<
+                     sentinel_t<Held>,
+                     iterator_t<Held> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    range_difference_t<View>
+    operator-(
+        const sentinel&        _a,
+        const iterator<false>& _b
+    )
+    {
+        return _a.from(_b);
+    }
+
+    /**
+     * @brief Says how far it is from the end back to an iterator.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return how many elements, less than 0.
+     */
+    template<typename Held = View,
+             typename enable_if<
+                 re_std::internal::is_sized_sentinel_for<
+                     sentinel_t<Held>,
+                     iterator_t<Held> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    range_difference_t<View>
+    operator-(
+        const iterator<false>& _a,
+        const sentinel&        _b
+    )
+    {
+        return -(_b - _a);
+    }
+
+private:
+    /**
+     * @brief Makes one of the view's end.
+     *
+     * @param[in] _end  that.
+     */
+    RE_STD_CONSTEXPR explicit
+    sentinel(
+        sentinel_t<View> _end
+    )
+        : m_end(re_std::move(_end))
+    {}
+
+    /**
+     * @brief Says whether the last element of a window is the end.
+     *
+     * @param[in] _at  the iterator.
+     * @return true if it is.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR
+    bool
+    is_past(
+        const iterator<false>& _at
+    ) const
+    {
+        return static_cast<bool>(_at.m_last == m_end);
+    }
+
+    /**
+     * @brief Says how far it is from there to the end.
+     *
+     * @param[in] _at  the iterator.
+     * @return how many windows.
+     */
+    template<typename = void>
+    RE_STD_CONSTEXPR
+    range_difference_t<View>
+    from(
+        const iterator<false>& _at
+    ) const
+    {
+        return (m_end - _at.m_last);
+    }
+
+    sentinel_t<View> m_end;
+};
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+template<typename Range>
+slide_view(
+    Range&&,
+    range_difference_t<Range>
+) -> slide_view<views::all_t<Range> >;
+
+#endif
+
+}  // ranges
+
+using ranges::slide_view;
+
+// enable_borrowed_range<slide_view<View> >
+//   trait: as the view's own that it is made of.
+template<typename View>
+struct enable_borrowed_range<ranges::slide_view<View> >
+    : internal::is_borrowing<View>
+{};
 
 namespace internal
 {
 
-// slide_closure
-//   struct: the closure views::slide(_n) returns, holding the window size for a
-// pipe.
-template<typename N>
-struct slide_closure : range_adaptor_closure<slide_closure<N> >
-{
-    /**
-     * @brief Constructs the closure with a value-initialized size.
-     */
-    RE_STD_CONSTEXPR
-    slide_closure()
-        : m_count()
-    {}
-
-    /**
-     * @brief Constructs the closure holding _n.
-     *
-     * @param[in] _n  the window size; positive.
-     */
-    RE_STD_CONSTEXPR explicit
-    slide_closure(
-        N _n
-    )
-        : m_count(_n)
-    {}
-
-    /**
-     * @brief Gives each window of N adjacent elements of _r, N being the held
-     *        size.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @return a slide_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    slide_view<typename internal::all_dispatch<R>::type> operator()(
-        R&& _r
-    ) const
+    // slide_fn
+    //   struct: views::slide.
+    struct slide_fn
     {
-        typedef typename internal::all_dispatch<R>::type view_type;
-        typedef typename iterator_traits<
-                              iterator_t<typename remove_reference<R>::type>
-                          >::difference_type             diff_type;
+        /**
+         * @brief Makes a view of each so many elements of a range that are
+         *        beside one another.
+         *
+         * @param[in] _range  the range, forwarded.
+         * @param[in] _count  how many elements a window has; more than 0.
+         * @return the view.
+         */
+        template<typename Range,
+                 typename enable_if<
+                     ( (is_viewable_range<Range>::value) &&
+                       (is_forward_range<Range>::value) ),
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        ranges::slide_view<ranges::views::all_t<Range> >
+        operator()(
+            Range&&                           _range,
+            ranges::range_difference_t<Range> _count
+        ) const
+        {
+            return ranges::slide_view<ranges::views::all_t<Range> >(
+                ranges::views::all(re_std::forward<Range>(_range)),
+                _count);
+        }
 
-        return slide_view<view_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<diff_type>(m_count)
-        );
-    }
-
-    N m_count;
-};
+        /**
+         * @brief Keeps the number, for a range that comes after a |.
+         *
+         * @param[in] _count  how many elements a window has; more than 0.
+         * @return the closure.
+         */
+        template<typename Given,
+                 typename enable_if<
+                     is_constructible<typename decay<Given>::type,
+                                      Given>::value,
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        adaptor_bound_to<slide_fn, Given>
+        operator()(
+            Given&& _count
+        ) const
+        {
+            return adaptor_bound_to<slide_fn, Given>(
+                in_place,
+                re_std::forward<Given>(_count));
+        }
+    };
 
 }  // internal
 
-
-//==============================================================================
-// 3.  VIEWS::SLIDE
-//==============================================================================
+namespace ranges
+{
 
 namespace views
 {
-    /**
-     * @brief Gives each window of _n adjacent elements of _r, as views::slide
-     *        does.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @param[in] _n  the window size; positive.
-     * @return a slide_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    slide_view<typename internal::all_dispatch<R>::type>
-    slide(
-        R&& _r,
-        typename iterator_traits<
-                     iterator_t<typename remove_reference<R>::type>
-                 >::difference_type                                     _n
-    )
-    {
-        typedef typename internal::all_dispatch<R>::type view_type;
 
-        return slide_view<view_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            _n
-        );
-    }
+    // slide
+    //   object: makes a view of each so many elements of a range that are
+    // beside one another.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::slide_fn slide{};
 
-    /**
-     * @brief Binds _n for a pipe: r | views::slide(_n) gives each window of _n
-     *        adjacent elements of r.
-     *
-     * @param[in] _n  the window size; positive.
-     * @return a closure that does so to the range it is applied to.
-     */
-    template<typename N>
-    RE_STD_CONSTEXPR_INLINE
-    internal::slide_closure<typename decay<N>::type>
-    slide(
-        N&& _n
-    )
-    {
-        return internal::slide_closure<typename decay<N>::type>(
-            static_cast<N&&>(_n)
-        );
-    }
-}  // namespace views
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

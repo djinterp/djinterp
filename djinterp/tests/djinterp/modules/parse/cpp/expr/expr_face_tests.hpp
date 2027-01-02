@@ -17,6 +17,8 @@
 * them. Two faces, chosen by DTEST_SPEC_MODE: a section unit sees the face,
 * the C core and the fixtures; the runner, which defines DTEST_SPEC_MODE
 * first, sees the tests and the spec provider, d_tests_parse_expr_face_spec().
+*   The module's setup installs the settings the tests are written against, so
+* that an option left 0 is the same whatever the build's knobs.
 *
 * TABLE OF CONTENTS
 * =================
@@ -35,7 +37,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/expr/expr_face_tests.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_PARSE_EXPR_FACE_TESTS_HPP
@@ -53,9 +55,9 @@
     #include <string>     // std::string
     #include <vector>     // std::vector
     // djinterp
-    #include "../../../../../../inc/djinterp/modules/parse/cpp/expr/expr.hpp"    // the face
+    #include "../../../../../../inc/djinterp/modules/parse/cpp/expr/expr.hpp"  // the face
     #include "../../../../../../inc/djinterp/modules/parse/cpp/expr/bridge.hpp"  // from C++11
-    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"        // the C core
+    #include "../../../../../../inc/djinterp/modules/parse/c/expr/expr.h"  // the C core
 #endif  // DTEST_SPEC_MODE
 
 
@@ -67,12 +69,10 @@
 
 // D_TESTS_FACE_FULL
 //   macro: 1 where the parts the suite stands on are built (the heap, the
-// scanner and the renderer) and the depth guard's knob lets its texts
-// through (16 or more); where not, each test is skipped, and says why.
-#if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1)    && \
-      (D_INTERNAL_PARSE_EXPR_SCAN == 1)    && \
-      (D_INTERNAL_PARSE_EXPR_RENDER == 1)  && \
-      (D_CFG_PARSE_EXPR_MAX_DEPTH >= 16) )
+// scanner and the renderer); where not, each test is skipped, and says why.
+#if ( (D_INTERNAL_PARSE_EXPR_HEAP == 1)  && \
+      (D_INTERNAL_PARSE_EXPR_SCAN == 1)  && \
+      (D_INTERNAL_PARSE_EXPR_RENDER == 1) )
     #define D_TESTS_FACE_FULL 1
 #else
     #define D_TESTS_FACE_FULL 0
@@ -81,8 +81,7 @@
 // D_TESTS_FACE_WITHOUT
 //   constant: the reason a test gives where D_TESTS_FACE_FULL is 0.
 #define D_TESTS_FACE_WITHOUT \
-    "the heap, the scanner or the renderer is not built, or the depth " \
-    "guard's knob is under 16"
+    "the heap, the scanner or the renderer is not built"
 
 #endif  // DTEST_SPEC_MODE
 
@@ -188,6 +187,10 @@ D_EXTERN_C_BEGIN
 // 2.  TESTS
 //==============================================================================
 
+// the module's setup and teardown (expr_face_tests_fixtures.cpp)
+bool d_tests_face_settle(void);
+bool d_tests_face_unsettle(void);
+
 // the face (expr_face_tests_face.cpp)
 bool d_tests_face_term_storage(void);
 bool d_tests_face_term_copies(void);
@@ -229,28 +232,28 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_face[] =
 {
     { "d_tests_face_term_storage",
       "a term on the heap, and in the caller's storage until it is full",
-      d_tests_face_term_storage, 0 },
+      d_tests_face_term_storage, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_term_copies",
       "copies are deep and equal; a move leaves the source empty",
-      d_tests_face_term_copies, 0 },
+      d_tests_face_term_copies, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_signature_building",
       "each form defined, refusals noted, sealed and found",
-      d_tests_face_signature_building, 0 },
+      d_tests_face_signature_building, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_sources",
       "functor, callable, array and vector sources; a throw stops a parse",
-      d_tests_face_sources, 0 },
+      d_tests_face_sources, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_diagnostics",
       "copied with their messages and facts, or left in the caller's sink",
-      d_tests_face_diagnostics, 0 },
+      d_tests_face_diagnostics, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_render",
       "into a string, through a writer and an atom writer; a throw fails",
-      d_tests_face_render, 0 },
+      d_tests_face_render, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_fold",
       "values of any type, a shared node once, holes, a throw unwinds",
-      d_tests_face_fold, 0 },
+      d_tests_face_fold, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_walk",
       "depth first, skipped and stopped, parents given",
-      d_tests_face_walk, 0 }
+      d_tests_face_walk, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_expr_face_parity
@@ -259,25 +262,25 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_parity[] =
 {
     { "d_tests_face_parity_signature",
       "the language built both ways holds the same rows",
-      d_tests_face_parity_signature, 0 },
+      d_tests_face_parity_signature, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_built",
       "terms built and copied both ways are the same, node for node",
-      d_tests_face_parity_built, 0 },
+      d_tests_face_parity_built, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_parse",
       "each text: the same term, result and diagnostics",
-      d_tests_face_parity_parse, 0 },
+      d_tests_face_parity_parse, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_options",
       "the same with the error allowance, the order and the guard set",
-      d_tests_face_parity_options, 0 },
+      d_tests_face_parity_options, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_render",
       "the same text, plain, kept groups and compact",
-      d_tests_face_parity_render, 0 },
+      d_tests_face_parity_render, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_fold",
       "the same value at each root, from the same nodes",
-      d_tests_face_parity_fold, 0 },
+      d_tests_face_parity_fold, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_parity_walk",
       "the same visits, plain, skipped and stopped; the same digest",
-      d_tests_face_parity_walk, 0 }
+      d_tests_face_parity_walk, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_expr_face_bridge
@@ -286,19 +289,19 @@ static const struct dj_test_case_spec d_tests_parse_expr_face_bridge[] =
 {
     { "d_tests_face_bridge_to",
       "a parsed term as v1's, the same shape as the face's fold",
-      d_tests_face_bridge_to, 0 },
+      d_tests_face_bridge_to, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_bridge_shares",
       "a chain's shared operand shared in v1's term too",
-      d_tests_face_bridge_shares, 0 },
+      d_tests_face_bridge_shares, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_bridge_refusals",
       "holes refused unless asked for; a root that is no node",
-      d_tests_face_bridge_refusals, 0 },
+      d_tests_face_bridge_refusals, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_bridge_from",
       "a v1 table defined in a v2 signature, which parses by it",
-      d_tests_face_bridge_from, 0 },
+      d_tests_face_bridge_from, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_face_bridge_annotated",
       "v1's annotated term deduced, its results keeping the type",
-      d_tests_face_bridge_annotated, 0 }
+      d_tests_face_bridge_annotated, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_expr_face_blocks
@@ -313,6 +316,7 @@ static const struct dj_test_block_spec d_tests_parse_expr_face_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "parity",
       "the face against the C API, node for node",
@@ -322,12 +326,14 @@ static const struct dj_test_block_spec d_tests_parse_expr_face_blocks[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL },
     { "bridge",
       "the bridge to v1's term, from C++11",
       d_tests_parse_expr_face_bridge,
       sizeof(d_tests_parse_expr_face_bridge) /
           sizeof(d_tests_parse_expr_face_bridge[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -343,7 +349,8 @@ static const struct dj_test_module_spec d_tests_parse_expr_face_module =
     d_tests_parse_expr_face_blocks,
     sizeof(d_tests_parse_expr_face_blocks) /
         sizeof(d_tests_parse_expr_face_blocks[0]),
-    NULL,
+    d_tests_face_settle,
+    d_tests_face_unsettle,
     NULL
 };
 

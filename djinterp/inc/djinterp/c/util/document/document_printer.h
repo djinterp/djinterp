@@ -17,10 +17,13 @@
 *   WHAT VARIES is a POLICY's: how text and attribute values are escaped, and
 * an element's form: PAIRED (`<a></a>` when empty), SELF_CLOSING (`<a/>`) or
 * VOIDLIKE (`<a ...>` alone, its content dropped). The XML policy escapes
-* `&`, `<` and `>`, and `"` in values, and closes an empty element itself;
-* the HTML policy escapes alike, and writes HTML's void elements (br, img,
-* meta and the rest) as void and every other element paired. A policy is a
-* table of functions, so it is chosen at run time, as DBoxedPrintPolicy is.
+* `&`, `<` and `>`, and `"` in values, and closes an empty element itself. It
+* writes a carriage return as `&#13;`, and in values a tab and a newline as
+* `&#9;` and `&#10;`, which a parser would read otherwise, and U+FFFD for what
+* XML has no character for or is not UTF-8. The HTML policy escapes the same
+* four and nothing else, and writes HTML's void elements (br, img, meta and the
+* rest) as void and every other element paired. A policy is a table of
+* functions, so it is chosen at run time, as DBoxedPrintPolicy is.
 *   A SINK takes bytes. The printer stops at the first write that fails, and
 * says so.
 *
@@ -46,7 +49,7 @@
 * path:      /inc/djinterp/c/util/document/document_printer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

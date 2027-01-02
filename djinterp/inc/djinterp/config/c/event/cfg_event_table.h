@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/config/c/event/cfg_event_table.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -160,13 +160,16 @@ TABLE OF CONTENTS
 
 // D_CFG_EVENT_TABLE_ORDERED_ITERATION
 //   brief: 1 makes d_event_table_for_each visit entries in ascending handler
-// id - global bind order. 0 visits them in bucket order, which is cheaper
-// and is fine for a build that only counts.
-//   Turning this off has a stated consequence: bucket order depends on the
-// hash and the capacity, so two tables holding the same bindings iterate
-// differently, and a dump taken under bucket order cannot be compared against
-// another build's. A dump that cannot be compared cannot serve the parity
-// oracle, so leave this ON for any build whose output is diffed.
+// id - global bind order. 0 visits them as they lie in the table's arena,
+// which is one pass however often a slot was reused, where bind order then
+// takes a search for each entry, and is fine for a build that only counts.
+//   Turning this off has a stated consequence: a freed slot goes to the next
+// letter bound, so where a letter lies depends on what was unbound before it,
+// two tables holding the same bindings iterate differently, and a dump taken
+// so cannot be compared against another build's. A dump that cannot be
+// compared cannot serve the parity oracle, so leave this ON for any build
+// whose output is diffed. A word's own order, dispatch's, is the same at
+// either setting.
 #ifndef D_CFG_EVENT_TABLE_ORDERED_ITERATION
 #   ifdef D_CFG_EVENT_ALL
 #       define D_CFG_EVENT_TABLE_ORDERED_ITERATION D_CFG_EVENT_ALL

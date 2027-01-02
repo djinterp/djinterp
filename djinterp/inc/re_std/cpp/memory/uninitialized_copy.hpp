@@ -1,28 +1,18 @@
 /*******************************************************************************
 * djinterp [re_std]                                       uninitialized_copy.hpp
 *
-* uninitialized_copy function header:
-* copy elements from [first, last) into raw uninitialized storage at
-* d_first, constructing each destination element via copy-construction.
+* uninitialized_copy:
+*   Makes copies of the elements of a range in memory that holds no objects
+* yet. What was made is ended again where one of them throws, and the
+* exception goes on.
 *
-* exception safety:
-*   strong guarantee. If any element's copy-construction throws, all
-*   previously-constructed destination elements are destroyed before
-*   the exception propagates.
-*
-* preconditions:
-*   - [d_first, d_first + (last - first)) refers to UNINITIALISED memory
-*     (not constructed objects). Calling this on already-constructed
-*     storage leaks those objects.
-*   - destination memory has appropriate alignment for the value type.
-*
-* return value:
-*   iterator to the past-the-end position in the destination range.
+*   PORTABILITY:
+*   - std has it from C++98; re_std from C++11.
+*   - constexpr from C++20 on; std's is from C++26.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <memory> at once: it
-* includes each header of its folder, memory/.
+*   int* end = uninitialized_copy(v.begin(), v.end(), place);
 *
 * OPTIONS
 * -------
@@ -37,48 +27,41 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/uninitialized_copy.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.01
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_COPY_HPP
 #define RE_STD_MEMORY_UNINITIALIZED_COPY_HPP 1
 
-// floor, for now: below C++11 this header is empty rather than an error
-// (README rule 5; re_std omits rather than degrades). The owner's ruling:
-// compile at every level first; port to C++98 only where something needs it.
+// re_std
 #include "../../config.hpp"  // RE_STD_* configuration
+
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-
-#if RE_STD_HAS_HEADER_NEW
-
-    // std
-    #include <new>  // placement new
-
-    #include "./addressof.hpp"                  // addressof
-    #include "./destroy_at.hpp"                 // destroy_at
-    #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "./raw_make.hpp"          // raw_make
+#include "./addressof.hpp"         // addressof
+#include "./raw_memory_guard.hpp"  // raw_memory_guard
 
 
 namespace re_std
 {
 
 /**
- * @brief Copy-constructs [_first, _last) into the uninitialized storage at
- *        _d_first.
+ * @brief Makes copies of the elements of a range in memory that holds no
+ *        objects yet.
  *
- * @note    If a constructor throws, the elements already built are destroyed,
- *          in order, and the exception goes on.
- *
+ * @note  What was made is ended again where one of them throws, and the
+ *        exception goes on.
  * @param[in] _first    the first element.
  * @param[in] _last     one past the last element.
- * @param[in] _d_first  the storage.
- * @return one past the last element built.
+ * @param[in] _d_first  the first place.
+ * @return one past the last object that was made.
  */
 template<typename InputIt,
          typename ForwardIt>
+RE_STD_CONSTEXPR_CPP20
 ForwardIt
 uninitialized_copy(
     InputIt   _first,
@@ -86,47 +69,21 @@ uninitialized_copy(
     ForwardIt _d_first
 )
 {
-    typedef typename iterator_traits<ForwardIt>::value_type value_type;
+    internal::raw_memory_guard<ForwardIt> guard(_d_first);
 
-    ForwardIt current = _d_first;
+    for (; _first != _last; ++_first, (void)++_d_first)
+    {
+        internal::raw_make(re_std::addressof(*_d_first),
+                           internal::raw_copied<InputIt>{ _first });
+    }
+    guard.done();
 
-    #if RE_STD_HAS_EXCEPTIONS
-        try
-        {
-            for (; _first != _last; ++_first, (void)++current)
-            {
-                ::new (static_cast<void*>(re_std::addressof(*current)))
-                    value_type(*_first);
-            }
-
-            return current;
-        }
-        catch (...)
-        {
-            // roll back any constructions that already succeeded.
-            for (; _d_first != current; ++_d_first)
-            {
-                re_std::destroy_at(re_std::addressof(*_d_first));
-            }
-            throw;
-        }
-    #else
-        // no exception support: any throw from value_type's ctor terminates
-        // the program. The loop body is the same.
-        for (; _first != _last; ++_first, (void)++current)
-        {
-            ::new (static_cast<void*>(re_std::addressof(*current)))
-                value_type(*_first);
-        }
-
-        return current;
-    #endif
+    return _d_first;
 }
 
 }  // re_std
-#endif  // RE_STD_HAS_HEADER_NEW
 
-#endif  // floor, for now
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_MEMORY_UNINITIALIZED_COPY_HPP

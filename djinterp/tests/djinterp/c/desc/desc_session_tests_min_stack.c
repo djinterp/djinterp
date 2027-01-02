@@ -5,20 +5,20 @@
 * questions and descriptions, with its refusals and suggestions, in the default
 * style and with echo; sums, pushed as their values and counted; the stack
 * named, its name a live word that comes and goes; a construction preferred;
-* every reply read back to the term it was written from; and every shape it
-* does not handle refused, never done.
+* each way to say a thing answered as one; every reply read back to the term it
+* was written from; and every shape it does not handle refused, never done.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
-#include <string.h>  // memcpy, strcmp, strlen
+#include <string.h>  // memcpy, memset, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // English
 #include "../../../../inc/djinterp/c/desc/desc_fr.h"  // French
@@ -46,9 +46,9 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_talk[] =
     { "how many numbers are on the stack?",
                                   "The stack holds four numbers." },
     { "is the stack empty?",      "No, the stack is not empty." },
-    { "is the stack not empty?",  "Yes, the stack is not empty." },
-    { "is 8 on the stack?",       "Yes, 8 is on the stack." },
-    { "is 9 on the stack?",       "No, 9 is not on the stack." },
+    { "is the stack not empty?",  "No, the stack is not empty." },
+    { "is 8 on the stack?",       "Yes, the stack holds 8." },
+    { "is 9 on the stack?",       "No, the stack does not hold 9." },
     { "describe the stack",       "The stack holds four numbers: 13, 8, 3, "
                                   "and 5; 13 is on top." },
     { "pop",                      "I popped 13; 8 is on top." },
@@ -75,14 +75,14 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_talk[] =
     { "pop",                      "The stack is empty. There is nothing to "
                                   "pop." },
     { "is the stack empty?",      "Yes, the stack is empty." },
-    { "is the stack not empty?",  "No, the stack is empty." },
-    { "isn't the stack empty?",   "No, the stack is empty." },
+    { "is the stack not empty?",  "Yes, the stack is empty." },
+    { "isn't the stack empty?",   "Yes, the stack is empty." },
     { "pop; push 1",              "The stack is empty. There is nothing to "
                                   "pop. I did none of it." },
     { "push 1, then pop",         "I pushed 1; 1 is on top.\n"
                                   "I popped 1; the stack is empty." },
     { "push -3 and 4",            "I pushed -3 and 4; 4 is on top." },
-    { "is -3 on the stack?",      "Yes, -3 is on the stack." },
+    { "is -3 on the stack?",      "Yes, the stack holds -3." },
     { "pop -1 numbers",           "I pop a whole number of numbers, at least "
                                   "one." },
     { NULL, NULL }
@@ -127,10 +127,10 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_sums[] =
                                   "more digits than a number holds: 18 at "
                                   "most." },
     { "is 2 plus 3 on the stack?",
-                                  "Yes, 2 plus 3 is on the stack." },
+                                  "Yes, the stack holds 2 plus 3." },
     { "is 1 divided by 3 on the stack?",
-                                  "No, 1 divided by 3 is not on the "
-                                  "stack." },
+                                  "No, the stack does not hold 1 divided by "
+                                  "3." },
     { "pop 2 plus 1 numbers",     "I popped 2.5, 12, and 14; 5 is on top." },
     { "pop 1 divided by 3 numbers",
                                   "I pop a whole number of numbers, at "
@@ -226,7 +226,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
                                   D_TESTS_DESC_NOW },
     { "is the program running?",  D_TESTS_DESC_CAN_SAY },
     { "was the stack cleared?",   D_TESTS_DESC_CAN_SAY },
-    { "is 5 not on the stack?",   D_TESTS_DESC_CAN_SAY },
+    { "is 5 not on the stack?",   "Yes, the stack holds 5." },
     { "is the big stack empty?",  D_TESTS_DESC_CAN_SAY },
     { "is my stack empty?",       D_TESTS_DESC_CAN_SAY },
     { "is the stack very empty?", D_TESTS_DESC_CAN_SAY },
@@ -269,7 +269,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_compared[] =
     { "is the top less than 5?",  "No, the top is not less than 5." },
     { "is the top at least 13?",  "Yes, the top is at least 13." },
     { "is the top at most 12?",   "No, the top is not at most 12." },
-    { "is the top equal to 13?",  "Yes, the top is equal to 13." },
+    { "is the top equal to 13?",  "Yes, 13 is on top." },
     { "is the top more than 20?", "No, the top is not greater than 20." },
     { "is the top fewer than 20?",
                                   "Yes, the top is less than 20." },
@@ -282,15 +282,14 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_compared[] =
     { "is the top greater than 2 plus 3?",
                                   "Yes, the top is greater than 2 plus 3." },
     { "is the top of the stack less than 13.5?",
-                                  "Yes, the top of the stack is less than "
-                                  "13.5." },
+                                  "Yes, the top is less than 13.5." },
     { "is the top greater than 1 divided by 0?",
                                   "1 divided by 0 has no value: it divides "
                                   "by 0." },
     { "is the top greater than the file?",
                                   D_TESTS_DESC_CAN_SAY },
     { "is the top bigger than 5?",
-                                  D_TESTS_DESC_CAN_SAY },
+                                  "Yes, the top is greater than 5." },
     { "push minus 2.5",           "I pushed -2.5; -2.5 is on top." },
     { "is the top less than minus 2.49?",
                                   "Yes, the top is less than -2.49." },
@@ -336,14 +335,14 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked[] =
                                   "13 is on top." },
     { "what is in the stack?",    "The stack holds three numbers: 13, 8, and "
                                   "3; 13 is on top." },
-    { "is 8 in the stack?",       "Yes, 8 is in the stack." },
-    { "is 9 in the stack?",       "No, 9 is not in the stack." },
-    { "is the stack non-empty?",  "Yes, the stack is non-empty." },
-    { "is it not non-empty?",     "No, the stack is non-empty." },
+    { "is 8 in the stack?",       "Yes, the stack holds 8." },
+    { "is 9 in the stack?",       "No, the stack does not hold 9." },
+    { "is the stack non-empty?",  "Yes, the stack is not empty." },
+    { "is it not non-empty?",     "Yes, the stack is not empty." },
     { "does the stack hold 8?",   "Yes, the stack holds 8." },
-    { "does it contain 9?",       "No, it does not contain 9." },
+    { "does it contain 9?",       "No, the stack does not hold 9." },
     { "does the stack have 5 plus 3?",
-                                  "Yes, the stack has 5 plus 3." },
+                                  "Yes, the stack holds 5 plus 3." },
     { "how many are on top?",     D_TESTS_DESC_CAN_SAY },
     { "how big is the top?",      D_TESTS_DESC_CAN_SAY },
     { "is 8 in the top?",         D_TESTS_DESC_CAN_SAY },
@@ -369,7 +368,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_owned[] =
                                   "The stack holds three numbers." },
     { "what is the stack's top?", "13 is on top." },
     { "what is the top of it?",   "13 is on top." },
-    { "is it nonempty?",          "Yes, the stack is non-empty." },
+    { "is it nonempty?",          "Yes, the stack is not empty." },
     { "call the stack todo",      "I called the stack todo." },
     { "what is todo's size?",     "The stack holds three numbers." },
     { "what is todo's top?",      "13 is on top." },
@@ -400,17 +399,17 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_other[] =
                                   "10 is on top." },
     { "peek at the top",          "10 is on top." },
     { "is anything on the stack?",
-                                  "The stack holds six numbers." },
+                                  "Yes, the stack is not empty." },
     { "is there anything in the stack?",
-                                  "The stack holds six numbers." },
+                                  "Yes, the stack is not empty." },
     { "are there numbers on the stack?",
-                                  "The stack holds six numbers." },
+                                  "Yes, the stack is not empty." },
     { "does the stack have any elements?",
-                                  "The stack holds six numbers." },
-    { "is 5 one of the numbers?", "Yes, 5 is on the stack." },
-    { "is 4 one of the numbers?", "No, 4 is not on the stack." },
+                                  "Yes, the stack is not empty." },
+    { "is 5 one of the numbers?", "Yes, the stack holds 5." },
+    { "is 4 one of the numbers?", "No, the stack does not hold 4." },
     { "does the stack have 6 in it?",
-                                  "Yes, the stack has 6." },
+                                  "Yes, the stack holds 6." },
     { "what does the stack hold?",
                                   "The stack holds six numbers: 10, 9, 8, "
                                   "7, 6, and 5; 10 is on top." },
@@ -428,6 +427,10 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_other[] =
     { "I want to push 13",        "I pushed 13; 13 is on top." },
     { "I want you to pop",        "I popped 13; 7 is on top." },
     { "I would like to push 14",  "I pushed 14; 14 is on top." },
+    { "I need to push 15",        "I pushed 15; 15 is on top." },
+    { "I need you to push 16",    "I pushed 16; 16 is on top." },
+    { "you have to pop",          "I popped 16; 15 is on top." },
+    { "you have to pop",          "I popped 15; 14 is on top." },
     { "can I push 15?",           D_TESTS_DESC_CAN_SAY },
     { "remove everything from the stack",
                                   "I cleared the stack; it is empty." },
@@ -522,7 +525,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_french[] =
     { "is the stack empty or not?",
                                   "No, the stack is not empty." },
     { "is 3 on the stack or not?",
-                                  "Yes, 3 is on the stack." },
+                                  "Yes, the stack holds 3." },
     { "is the stack empty now?",  "No, the stack is not empty." },
     { "how many numbers are on the stack now?",
                                   "The stack holds two numbers." },
@@ -535,9 +538,9 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_french[] =
     { "what remains?",
                                   "The stack holds two numbers: 4 and 3; 4 "
                                   "is on top." },
-    { "is 3 left?",               "Yes, 3 is on the stack." },
+    { "is 3 left?",               "Yes, the stack holds 3." },
     { "any numbers on the stack?",
-                                  "The stack holds two numbers." },
+                                  "Yes, the stack is not empty." },
     { "what is the size?",        "The stack holds two numbers." },
     { "what are the numbers?",
                                   "The stack holds two numbers: 4 and 3; 4 "
@@ -599,12 +602,12 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_if[] =
                                   "Nothing here is for the stack." },
     { "if the top is 3, push the file",
                                   "A stack of numbers takes numbers only." },
-    { "is the top 5 or 3?",       "Yes, the top is equal to 3." },
+    { "is the top 5 or 3?",       "Yes, 3 is on top." },
     { "is the top either 4 or 6?",
-                                  "No, the top is not equal to 4.\n"
-                                  "No, the top is not equal to 6." },
-    { "is the top 3?",            "Yes, the top is equal to 3." },
-    { "is 2 or 9 on the stack?",  "Yes, 2 is on the stack." },
+                                  "No, 4 is not on top.\n"
+                                  "No, 6 is not on top." },
+    { "is the top 3?",            "Yes, 3 is on top." },
+    { "is 2 or 9 on the stack?",  "Yes, the stack holds 2." },
     { "push either 5 or 6",       "Say which: I do one thing, not one of "
                                   "two." },
     { "never pop",                "I keep no rule not to do a thing; I do "
@@ -674,6 +677,9 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked_q[] =
                                   "No, the stack is not empty." },
     { "do you know whether the stack is empty?",
                                   "No, the stack is not empty." },
+    { "I wonder what is on top",  "8 is on top." },
+    { "I wonder whether the stack holds 9",
+                                  "No, the stack does not hold 9." },
     { NULL, NULL }
 };
 
@@ -717,8 +723,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_also[] =
     { "the stack holds 3, doesn't it?",
                                   "Yes, the stack holds 3." },
     { "the stack has got 2, hasn't it?",
-                                  "Yes, the stack has 2." },
-    { "has the stack got 9?",     "No, the stack does not have 9." },
+                                  "Yes, the stack holds 2." },
+    { "has the stack got 9?",     "No, the stack does not hold 9." },
     { "is the stack empty yet?",  "No, the stack is not empty." },
     { "does the stack still hold 1?",
                                   "Yes, the stack holds 1." },
@@ -772,7 +778,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
     { "empile 1,5",               "J'ai empilé 1,5 ; 1,5 est au sommet." },
     { "empilez -3",               "J'ai empilé -3 ; -3 est au sommet." },
     { "est-ce que 5 est sur la pile ?",
-                                  "Oui, 5 est sur la pile." },
+                                  "Oui, la pile contient 5." },
     { "est-ce que le sommet est supérieur à 5 ?",
                                   "Non, le sommet n'est pas supérieur à 5." },
     { "est-ce que le sommet est entre 1 et 5 ?",
@@ -806,6 +812,309 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
                                   "une chose ; je fais ce qu'on me dit, "
                                   "quand on me le dit." },
     { "empilez psh",              "Je ne connais pas le mot « psh »." },
+    { NULL, NULL }
+};
+
+// each way to say a thing answered as one, words a domain defines by a sentence
+// among them, and a value of the stack's own where a number goes; what no
+// template says refused (DS99 A), and a rule, as the stack keeps none (DS101 A)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_one[] =
+{
+    { "is the top bigger than 5?",
+      "The stack is empty." },
+    { "push the top",
+      "The stack is empty." },
+    // asked of what the command before puts there
+    { "push 5, describe the stack, and clear it",
+      "I pushed 5; 5 is on top.\n"
+      "The stack holds one number: 5.\n"
+      "I cleared the stack; it is empty." },
+    { "push 5, then push the top",
+      "I pushed 5; 5 is on top.\n"
+      "I pushed 5; 5 is on top." },
+    { "clear the stack",
+      "I cleared the stack; it is empty." },
+    { "push 3, 8 and 13",
+      "I pushed 3, 8, and 13; 13 is on top." },
+    { "is the top bigger than 5?",
+      "Yes, the top is greater than 5." },
+    { "is the top above 5?",
+      "Yes, the top is greater than 5." },
+    { "is 5 less than the top?",
+      "Yes, the top is greater than 5." },
+    { "is the top number smaller than 5?",
+      "No, the top is not less than 5." },
+    { "is 5 greater than the top?",
+      "No, the top is not less than 5." },
+    { "is the stack bigger than 2?",
+      "Yes, the stack holds three numbers." },
+    { "is the stack shorter than 2?",
+      "No, the stack holds three numbers." },
+    { "is 13 the top?",
+      "Yes, 13 is on top." },
+    { "is 3 the size of the stack?",
+      "Yes, the stack holds three numbers." },
+    { "is there an 8?",
+      "Yes, the stack holds 8." },
+    { "is there no 9 on the stack?",
+      "Yes, the stack does not hold 9." },
+    { "are 3 and 8 on the stack?",
+      "Yes, the stack holds 3 and 8." },
+    { "are 3 and 9 on the stack?",
+      "No, the stack does not hold 9." },
+    { "are there any numbers?",
+      "Yes, the stack is not empty." },
+    { "is the size at least 1?",
+      "Yes, the stack holds three numbers." },
+    { "is the size of the stack the top?",
+      "No, the size of the stack is not on top." },
+    { "push the top",
+      "I pushed 13; 13 is on top." },
+    { "push the size of the stack",
+      "I pushed 4; 4 is on top." },
+    { "push 7 and the top",
+      "I pushed 7 and 4; 4 is on top." },
+    { "pop once",
+      "I popped 4; 7 is on top." },
+    // an article left out, as notes and commands do
+    { "what is on stack?",
+      "The stack holds six numbers: 7, 4, 13, 13, 8, and 3; 7 is on top." },
+    { "push 6 onto stack",
+      "I pushed 6; 6 is on top." },
+    { "is top bigger than 5?",
+      "Yes, the top is greater than 5." },
+    { "pop top",
+      "I popped 6; 7 is on top." },
+    { "pop number",
+      "I popped 7; 4 is on top." },
+    { "pop numbers",
+      "A stack pops from its top; say how many: pop 2 numbers." },
+    // a command among others that asks, answered in its turn
+    { "pop and tell me the top",
+      "I popped 4; 13 is on top.\n"
+      "13 is on top." },
+    { "push 6, describe the stack, and pop",
+      "I pushed 6; 6 is on top.\n"
+      "The stack holds five numbers: 6, 13, 13, 8, and 3; 6 is on top.\n"
+      "I popped 6; 13 is on top." },
+    { "if the stack is not empty, show me the top",
+      "13 is on top." },
+    { "clear, then push the top",
+      "Push the top. By then the stack would hold too few for that, so I did "
+      "none of it." },
+    { "push no 5",
+      "I keep no rule not to do a thing; I do what I am told, when I am "
+      "told." },
+    { "push nothing",
+      "I keep no rule not to do a thing; I do what I am told, when I am "
+      "told." },
+    { "push everything",
+      "Push what? Say a number: push 5." },
+    { "the stack must hold 5",
+      "I keep no rules; I do what I am told, when I am told." },
+    { "no stack may be empty",
+      "I keep no rules; I do what I am told, when I am told." },
+    { "the top must be 5",
+      "I keep no rules; I do what I am told, when I am told." },
+    { "whenever the stack is empty, push 1",
+      "I keep no rules; I do what I am told, when I am told." },
+    { "every time it is full, pop",
+      "I keep no rules; I do what I am told, when I am told." },
+    { "if the top is above 6, push the top twice",
+      "I pushed 13 twice; 13 is on top." },
+    { NULL, NULL }
+};
+
+// the same in French, by its own templates
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_one_fr[] =
+{
+    { "empilez 3, 8 et 13",
+      "J'ai empilé 3, 8 et 13 ; 13 est au sommet." },
+    { "le sommet est-il plus grand que 5 ?",
+      "Oui, le sommet est supérieur à 5." },
+    { "5 est-il inférieur au sommet ?",
+      "Oui, le sommet est supérieur à 5." },
+    { "le sommet est-il plus petit que 5 ?",
+      "Non, le sommet n'est pas inférieur à 5." },
+    { "la pile est-elle plus grande que 2 ?",
+      "Oui, la pile contient trois nombres." },
+    { "quels sont les nombres sur la pile ?",
+      "La pile contient trois nombres : 13, 8 et 3 ; 13 est au sommet." },
+    { "y a-t-il des nombres ?",
+      "Oui, la pile n'est pas vide." },
+    { "comptez les nombres",
+      "La pile contient trois nombres." },
+    { "empilez le sommet",
+      "J'ai empilé 13 ; 13 est au sommet." },
+    { "empilez la taille de la pile",
+      "J'ai empilé 4 ; 4 est au sommet." },
+    { "la pile doit contenir 5",
+      "Je ne garde aucune règle ; je fais ce qu'on me dit, quand on me le "
+      "dit." },
+    { "chaque fois que la pile est vide, empilez 1",
+      "Je ne garde aucune règle ; je fais ce qu'on me dit, quand on me le "
+      "dit." },
+    { NULL, NULL }
+};
+
+// where it is, said once more: "on it", "on the stack", "on top", "off the
+// top"; the same facts and actions as without (DS99 A)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_where[] =
+{
+    { "is there anything on top?",
+      "No, the stack is empty." },
+    { "does the stack have no numbers in it?",
+      "Yes, the stack is empty." },
+    { "insert 3, 5 and 8 on the stack",
+      "I pushed 3, 5, and 8; 8 is on top." },
+    { "does the stack have 8 on it?",
+      "Yes, the stack holds 8." },
+    { "does it have 9 on the stack?",
+      "No, the stack does not hold 9." },
+    { "does it have more than 2 numbers in it?",
+      "Yes, the stack holds three numbers." },
+    { "does it have anything on it?",
+      "Yes, the stack is not empty." },
+    { "does it have no numbers on it?",
+      "No, the stack is not empty." },
+    { "how many numbers does the stack have on it?",
+      "The stack holds three numbers." },
+    { "what does it have on it?",
+      "The stack holds three numbers: 8, 5, and 3; 8 is on top." },
+    { "is there anything on top?",
+      "Yes, 8 is on top." },
+    { "is there a 5 on top of the stack?",
+      "No, 5 is not on top." },
+    { "insert 9 on top",
+      "I pushed 9; 9 is on top." },
+    { "pop it off the top",
+      "I popped 9; 8 is on top." },
+    { "pop a number off the stack",
+      "I popped 8; 5 is on top." },
+    { "pop 1 number from the top of the stack",
+      "I popped 5; 3 is on top." },
+    { "take everything off",
+      "I cleared the stack; it is empty." },
+    { "push 4",
+      "I pushed 4; 4 is on top." },
+    { "pop everything off the stack",
+      "I cleared the stack; it is empty." },
+    { NULL, NULL }
+};
+
+// whether it is one of several, and whether it is none of them
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_several[] =
+{
+    { "push 3, 5 and 8",
+      "I pushed 3, 5, and 8; 8 is on top." },
+    { "does the stack hold 3 or 4 numbers?",
+      "Yes, the stack holds three numbers." },
+    { "are there 1, 2 or 3 numbers on the stack?",
+      "Yes, the stack holds three numbers." },
+    { "does it hold 5 or 6 numbers?",
+      "No, the stack holds three numbers." },
+    { "does the stack hold 5 or 6?",
+      "Yes, the stack holds 5." },
+    { "does the stack hold 6 or 7?",
+      "No, the stack does not hold 6.\n"
+      "No, the stack does not hold 7." },
+    { "is 5 or 6 not on the stack?",
+      "Yes, the stack holds 5." },
+    { "is 6 or 7 not on the stack?",
+      "No, the stack does not hold 6 or 7." },
+    { "is the size not 5 or 6?",
+      "No, the size of the stack is neither 5 nor 6." },
+    { NULL, NULL }
+};
+
+// dj_internal_tests_desc_nots
+//   constant: a question with a not and the same one without, which asks the
+// same: yes before what it asks without its not, no before what is not so, and
+// French's si (DS218 A). What asks with "no" or "nothing" has no not.
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_nots[] =
+{
+    { "push 3, 5 and 8",          "I pushed 3, 5, and 8; 8 is on top." },
+    { "is 5 on the stack?",       "Yes, the stack holds 5." },
+    { "isn't 5 on the stack?",    "Yes, the stack holds 5." },
+    { "does the stack not hold 5?",
+                                  "Yes, the stack holds 5." },
+    { "is 9 on the stack?",       "No, the stack does not hold 9." },
+    { "isn't 9 on the stack?",    "No, the stack does not hold 9." },
+    { "is the stack empty?",      "No, the stack is not empty." },
+    { "isn't the stack empty?",   "No, the stack is not empty." },
+    { "the stack isn't empty, is it?",
+                                  "No, the stack is not empty." },
+    { "is the stack non-empty?",  "Yes, the stack is not empty." },
+    { "is there anything on the stack?",
+                                  "Yes, the stack is not empty." },
+    { "isn't there anything on the stack?",
+                                  "Yes, the stack is not empty." },
+    { "is there nothing on the stack?",
+                                  "No, the stack is not empty." },
+    { "isn't the top 8?",         "Yes, 8 is on top." },
+    { "isn't the top 5?",         "No, 5 is not on top." },
+    { "isn't the top more than 5?",
+                                  "Yes, the top is greater than 5." },
+    { "tell me whether 5 is not on the stack",
+                                  "Yes, the stack holds 5." },
+    { NULL, NULL }
+};
+
+// the same in French
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_nots_fr[] =
+{
+    { "empilez 3, 5 et 8",        "J'ai empilé 3, 5 et 8 ; 8 est au sommet." },
+    { "est-ce que la pile contient 5 ?",
+                                  "Oui, la pile contient 5." },
+    { "est-ce que la pile ne contient pas 5 ?",
+                                  "Si, la pile contient 5." },
+    { "la pile ne contient-elle pas 5 ?",
+                                  "Si, la pile contient 5." },
+    { "est-ce que la pile ne contient pas 9 ?",
+                                  "Non, la pile ne contient pas 9." },
+    { "la pile n'est-elle pas vide ?",
+                                  "Non, la pile n'est pas vide." },
+    { "le sommet n'est-il pas 8 ?",
+                                  "Si, 8 est au sommet." },
+    { "est-ce que des nombres n'est pas sur la pile ?",
+      "(j'ai lu : Est-ce que des nombres ne sont pas sur la pile ?)\n"
+      "Si, la pile n'est pas vide." },
+    { NULL, NULL }
+};
+
+// the same in French
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_several_fr[] =
+{
+    { "empilez 3, 5 et 8",
+      "J'ai empilé 3, 5 et 8 ; 8 est au sommet." },
+    { "la pile contient-elle 3 ou 4 nombres ?",
+      "Oui, la pile contient trois nombres." },
+    { "y a-t-il 5 ou 6 nombres sur la pile ?",
+      "Non, la pile contient trois nombres." },
+    { "la pile contient-elle 5 ou 6 ?",
+      "Oui, la pile contient 5." },
+    { NULL, NULL }
+};
+
+// where what is said stands, in French
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_where_fr[] =
+{
+    { "y a-t-il quelque chose au sommet ?",
+      "Non, la pile est vide." },
+    { "empilez 3, 5, 8 et 9",
+      "J'ai empilé 3, 5, 8 et 9 ; 9 est au sommet." },
+    { "y a-t-il un nombre au sommet de la pile ?",
+      "Oui, 9 est au sommet." },
+    { "8 est-il en haut ?",
+      "Non, 8 n'est pas au sommet." },
+    { "la pile contient-elle un nombre ?",
+      "Oui, la pile n'est pas vide." },
+    { "dépilez du sommet",
+      "J'ai dépilé 9 ; 8 est au sommet." },
+    { "dépilez deux nombres du haut",
+      "J'ai dépilé 8 et 5 ; 3 est au sommet." },
+    { "dépilez un nombre du sommet de la pile",
+      "J'ai dépilé 3 ; la pile est vide." },
     { NULL, NULL }
 };
 
@@ -1329,6 +1638,7 @@ d_tests_desc_cut(
     struct dj_desc*           session = d_desc_new(&dj_desc_en);
     struct dj_min_stack_desc* stack   = d_min_stack_desc_new(session);
 
+    // a stack, and a reply to cut
     if ( (stack != NULL)                      &&
          (d_desc_read(session,
                       said,
@@ -1609,8 +1919,8 @@ always, but for the folds a style leaves out; a bad fold line is refused
   - d_desc_fact folds a term; a term no fold fits is itself
   - a style that leaves out "container.stack:holds.there" says "There are
     two numbers on the stack.", and still "The stack is empty."
-  - a fold line with no name, no " : " or no " => ", or whose fact has a slot
-    its variant has not, is refused
+  - a fold line with no name, no " : ", no " => " or no variant, or whose
+    fact has a slot its variant has not, is refused
 */
 static void
 d_tests_desc_fold(
@@ -1624,6 +1934,8 @@ d_tests_desc_fold(
         "fold : (a $1) => (b $1)\n",
         "fold x (a $1) => (b $1)\n",
         "fold x : (a $1) (b $1)\n",
+        "fold x : => (b a)\n",
+        "fold x :  => (b a)\n",
         "fold x : (a $1) => (b $2)\n"
     };
     struct dj_desc_report      report = { 0 };
@@ -1681,7 +1993,7 @@ d_tests_desc_fold(
     D_TEST_CHECK(_suite,
                  ( (d_desc_term_equal(d_desc_fact(session,
                                                   report.readings[0].said),
-                                      report.readings[0].meaning))  &&
+                                      report.readings[0].meaning)) &&
                    (d_desc_fact(session,
                                 report.readings[0].meaning)
                     == report.readings[0].meaning) ));
@@ -1689,7 +2001,7 @@ d_tests_desc_fold(
     // not folded: its meaning what it said
     D_TEST_CHECK(_suite,
                  ( (d_desc_set_fold(session,
-                                    0u) == D_DESC_OK)               &&
+                                    0u) == D_DESC_OK) &&
                    (d_desc_read(session,
                                 said,
                                 strlen(said),
@@ -1758,6 +2070,230 @@ d_tests_desc_fold(
 }
 
 /*
+d_tests_desc_fold_parts
+  A fact's other parts folded with it: its tense, a modal and not (DS212 A).
+  Tests the following:
+  - "there is not a number on the stack" and "isn't there a number on the
+    stack?" written as the stack's fact with not, "The stack does not hold a
+    number." and "Does the stack not hold a number?"
+  - "there was a number on the stack" written "The stack held a number.", and
+    "there were no numbers on the stack" "The stack was empty."
+*/
+static void
+d_tests_desc_fold_parts(
+    struct dj_test_suite* _suite
+)
+{
+    // each sentence, and how English writes its first reading
+    static const char* const said[] =
+    {
+        "there is not a number on the stack",
+        "The stack does not hold a number.",
+        "isn't there a number on the stack?",
+        "Does the stack not hold a number?",
+        "there was a number on the stack",
+        "The stack held a number.",
+        "there were no numbers on the stack",
+        "The stack was empty.",
+        NULL
+    };
+    struct dj_desc_report     report   = { 0 };
+    char                      out[256] = { 0 };
+    struct dj_desc*           session  = d_desc_new(&dj_desc_en);
+    struct dj_min_stack_desc* stack    = d_min_stack_desc_new(session);
+
+    D_TEST_CHECK(_suite,
+                 (stack != NULL));
+
+    // each sentence: read, and its first reading written
+    for (size_t i = 0;
+         ( (stack != NULL) &&
+           (said[i] != NULL) );
+         i += 2u)
+    {
+        out[0] = '\0';
+
+        // read: its first reading written
+        if (d_desc_read(session,
+                        said[i],
+                        strlen(said[i]),
+                        &report) == D_DESC_OK)
+        {
+            (void)d_desc_say(session,
+                             report.readings[0].meaning,
+                             NULL,
+                             out,
+                             sizeof(out));
+        }
+
+        D_TEST_CHECK_TEXT(_suite,
+                          said[i],
+                          d_test_text_cstr(out),
+                          d_test_text_cstr(said[i + 1u]));
+    }
+
+    d_min_stack_desc_free(stack);
+    d_desc_free(session);
+
+    return;
+}
+
+/**
+ * @brief The stack's logic forms (desc_logic.h; DS99 A): each way to say a
+ *        thing answered as one, in English and in French, and said back as its
+ *        one sentence where the session says what was meant; and in a session
+ *        whose own words do not read each of the stack's templates.
+ *
+ * @param[in,out] _suite  the suite the checks are counted in.
+ */
+static void
+d_tests_desc_one(
+    struct dj_test_suite* _suite
+)
+{
+    static const char          own[]   = "verb describe frame=obj\n"
+                                         "verb undo past=undid frame=obj\n";
+    struct dj_tests_desc_heard heard   = { 0 };
+    struct dj_desc_lexicon*    words   = d_desc_lexicon_new(&dj_desc_en,
+                                                            "own");
+    struct dj_desc*            session = d_desc_new(&dj_desc_en);
+    struct dj_min_stack_desc*  stack   = d_min_stack_desc_new(session);
+
+    (void)d_test_suite_test(_suite,
+                            "each way to say a thing answered as one, and "
+                            "words defined by a sentence (DS99 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_one,
+                          0);
+    d_tests_desc_converse(_suite,
+                          &dj_desc_fr,
+                          dj_internal_tests_desc_one_fr,
+                          0);
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_where,
+                          0);
+    d_tests_desc_converse(_suite,
+                          &dj_desc_fr,
+                          dj_internal_tests_desc_where_fr,
+                          0);
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_several,
+                          0);
+    d_tests_desc_converse(_suite,
+                          &dj_desc_fr,
+                          dj_internal_tests_desc_several_fr,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "yes and no of a question with a not and the "
+                            "same without (DS218 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_nots,
+                          0);
+    d_tests_desc_converse(_suite,
+                          &dj_desc_fr,
+                          dj_internal_tests_desc_nots_fr,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "each said back as what was meant");
+
+    // what was meant said back, where it was said otherwise
+    D_TEST_CHECK(_suite,
+                 ( (stack != NULL) &&
+                   (d_desc_set_meant(session,
+                                     1u) == D_DESC_OK) ));
+    (void)d_desc_converse(session,
+                          "add 5 to the stack. push 6. how big is it?",
+                          42u,
+                          d_min_stack_desc_receiver(stack),
+                          NULL,
+                          d_internal_tests_desc_hear,
+                          &heard);
+    D_TEST_CHECK_TEXT(_suite,
+                      "what was meant, before each reply",
+                      d_test_text_cstr(heard.text),
+                      d_test_text_cstr(
+                          "(I read that as: Push 5.)\n"
+                          "I pushed 5; 5 is on top.\n"
+                          "I pushed 6; 6 is on top.\n"
+                          "(I read that as: How many numbers does the stack "
+                          "hold?)\n"
+                          "The stack holds two numbers."));
+
+    // a command and a question in one sentence, each in turn, and the
+    // question left where the command is not done (DS217 A)
+    (void)d_desc_set_meant(session,
+                           0u);
+    memset(&heard,
+           0,
+           sizeof(heard));
+    (void)d_desc_converse(session,
+                          "push 7 and what is on top? push a box and what is "
+                          "on top?",
+                          57u,
+                          d_min_stack_desc_receiver(stack),
+                          NULL,
+                          d_internal_tests_desc_hear,
+                          &heard);
+    D_TEST_CHECK_TEXT(_suite,
+                      "a command, then a question, each in turn",
+                      d_test_text_cstr(heard.text),
+                      d_test_text_cstr("I pushed 7; 7 is on top.\n"
+                                       "7 is on top.\n"
+                                       "A stack of numbers takes numbers "
+                                       "only."));
+    d_min_stack_desc_free(stack);
+    d_desc_free(session);
+
+    // "undo" and "describe" need an object in this session's own words, so
+    // the templates that leave it out do not read there
+    (void)d_test_suite_test(_suite,
+                            "a session whose own words read one of its "
+                            "templates not at all, answered by the rest");
+    memset(&heard,
+           0,
+           sizeof(heard));
+    session = d_desc_new(&dj_desc_en);
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_lexicon_load(words,
+                                        own,
+                                        strlen(own),
+                                        NULL,
+                                        0u) == 0) &&
+                   (d_desc_use(session,
+                               words) == D_DESC_OK) ));
+    stack = d_min_stack_desc_new(session);
+    D_TEST_CHECK(_suite,
+                 stack != NULL);
+    (void)d_desc_converse(session,
+                          "push 5. is 5 on the stack? undo. undo that.",
+                          43u,
+                          d_min_stack_desc_receiver(stack),
+                          NULL,
+                          d_internal_tests_desc_hear,
+                          &heard);
+    D_TEST_CHECK_TEXT(_suite,
+                      "each but the one it does not read",
+                      d_test_text_cstr(heard.text),
+                      d_test_text_cstr(
+                          "I pushed 5; 5 is on top.\n"
+                          "Yes, the stack holds 5.\n"
+                          "'undo' needs an object.\n"
+                          "I undid that; the stack is empty."));
+
+    d_min_stack_desc_free(stack);
+    d_desc_free(session);
+    d_desc_lexicon_free(words);
+
+    return;
+}
+
+/*
 d_tests_desc_min_stack
   The minimum stack spoken to.
   Tests the following:
@@ -1776,6 +2312,7 @@ d_tests_desc_min_stack
     (DS92 A to DS95 A); each reply naming its stack by its name, or its place
     where the style says (DS139 C)
   - one meaning for each fact (DS137 C, DS138 C)
+  - d_tests_desc_one (DS99 A)
   - the stack named, its name a live word
   - what it does not handle, refused and never done (T7)
 */
@@ -2009,6 +2546,12 @@ d_tests_desc_min_stack(
                             "fact's, said as its one sentence, but for the "
                             "folds a style leaves out (DS137 C, DS138 C)");
     d_tests_desc_fold(_suite);
+
+    (void)d_test_suite_test(_suite,
+                            "a fact's other parts folded with it: its tense, "
+                            "a modal and not (DS212 A)");
+    d_tests_desc_fold_parts(_suite);
+    d_tests_desc_one(_suite);
 
     (void)d_test_suite_test(_suite,
                             "the stack named, its name a live word");

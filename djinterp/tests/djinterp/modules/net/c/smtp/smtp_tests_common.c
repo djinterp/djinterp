@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -584,15 +584,15 @@ d_tests_smtp_commands(
             test->keyword,
             &path) == D_SMTP_OK);
 
-        const bool agrees = ( (parsed == test->parses) &&
-                              ( (!parsed) ||
-                                ( (d_tests_smtp_span_is(path.address,
-                                                        path.address_length,
-                                                        test->address)) &&
-                                  (d_tests_smtp_span_is(
-                                       path.parameters,
-                                       path.parameters_length,
-                                       test->parameters)) ) ) );
+        const bool agrees =
+            ( (parsed == test->parses) &&
+              ( (!parsed) ||
+                ( (d_tests_smtp_span_is(path.address,
+                                        path.address_length,
+                                        test->address)) &&
+                  (d_tests_smtp_span_is(path.parameters,
+                                        path.parameters_length,
+                                        test->parameters)) ) ) );
 
         result = D_TESTS_NET_ASSERT(agrees,
                                     TEST,
@@ -707,14 +707,14 @@ d_tests_smtp_base64(
                                          .length   = 0 };
 
         result =
-            D_TESTS_NET_ASSERT( (d_smtp_buffer_append_from_base64(
-                                     &decoded,
-                                     dj_internal_base64_invalid[i],
-                                     strlen(dj_internal_base64_invalid[i])) ==
-                                 D_SMTP_ERROR_PROTOCOL),
-                                TEST,
-                                dj_internal_base64_invalid[i],
-                                _suite) && result;
+            D_TESTS_NET_ASSERT((d_smtp_buffer_append_from_base64(
+                                    &decoded,
+                                    dj_internal_base64_invalid[i],
+                                    strlen(dj_internal_base64_invalid[i])) ==
+                                D_SMTP_ERROR_PROTOCOL),
+                               TEST,
+                               dj_internal_base64_invalid[i],
+                               _suite) && result;
     }
 
     (void)memcpy(storage,
@@ -1029,12 +1029,12 @@ d_tests_smtp_errors_from_net(
                                 "d_smtp_error_from_net",
                                 "places every dj_net_error by net.h's rules",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_smtp_error_from_net(
-                                      (enum dj_net_error)0x7FFF) ==
-                                  D_SMTP_ERROR_TRANSPORT),
-                                 "d_smtp_error_from_net",
-                                 "a value outside the enum is TRANSPORT",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 (d_smtp_error_from_net((enum dj_net_error)0x7FFF) ==
+                  D_SMTP_ERROR_TRANSPORT),
+                 "d_smtp_error_from_net",
+                 "a value outside the enum is TRANSPORT",
+                 _suite) && result;
     result = D_TESTS_NET_ASSERT(back,
                                 "d_smtp_error_from_net",
                                 "namesakes come back from to_net unchanged",
@@ -1131,12 +1131,12 @@ d_tests_smtp_errors_from_tls(
                                 "d_smtp_error_from_tls",
                                 "each status, with and without a cause",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_smtp_error_from_tls(
-                                      (enum dj_tls_error)0x7FFF,
-                                      D_NET_OK) == D_SMTP_ERROR_TLS),
-                                 "d_smtp_error_from_tls",
-                                 "a value outside the enum is TLS",
-                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(
+                 (d_smtp_error_from_tls((enum dj_tls_error)0x7FFF,
+                                        D_NET_OK) == D_SMTP_ERROR_TLS),
+                 "d_smtp_error_from_tls",
+                 "a value outside the enum is TLS",
+                 _suite) && result;
 
     return result;
 }

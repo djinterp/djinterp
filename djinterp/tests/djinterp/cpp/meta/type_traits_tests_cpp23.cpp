@@ -22,14 +22,18 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_cpp23.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <vector>  // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "./type_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
+
 namespace
 {
 
@@ -76,101 +80,118 @@ struct enum_negative_class_t
 
 }  // namespace
 
-// =========================================================================
-// I.   is_scoped_enum  positive cases
-// =========================================================================
 
-static_assert(is_scoped_enum<scoped_default_t>::value == true,
-              "is_scoped_enum<enum class> -> true");
-static_assert(is_scoped_enum<scoped_struct_t>::value == true,
-              "is_scoped_enum<enum struct> -> true");
-static_assert(is_scoped_enum<scoped_char_t>::value == true,
-              "is_scoped_enum<enum class : char> -> true (underlying type irrelevant)");
+//==============================================================================
+// 1.  is_scoped_enum  positive cases
+//==============================================================================
+
+D_STATIC_ASSERT(is_scoped_enum<scoped_default_t>::value == true,
+                "is_scoped_enum<enum class> -> true");
+D_STATIC_ASSERT(is_scoped_enum<scoped_struct_t>::value == true,
+                "is_scoped_enum<enum struct> -> true");
+D_STATIC_ASSERT(
+    is_scoped_enum<scoped_char_t>::value == true,
+    "is_scoped_enum<enum class : char> -> true (underlying type irrelevant)");
 
 // the shared helper from the test header
-static_assert(is_scoped_enum<type_traits_test_types::scoped_enum_t>::value == true,
-              "is_scoped_enum<shared scoped helper>");
+D_STATIC_ASSERT(
+    is_scoped_enum<type_traits_test_types::scoped_enum_t>::value == true,
+    "is_scoped_enum<shared scoped helper>");
 
-// =========================================================================
-// II.  is_scoped_enum  negative cases
-// =========================================================================
+
+//==============================================================================
+// 2.  is_scoped_enum  negative cases
+//==============================================================================
 
 // unscoped enums
-static_assert(is_scoped_enum<unscoped_default_t>::value == false,
-              "is_scoped_enum<unscoped enum> -> false");
-static_assert(is_scoped_enum<unscoped_int_t>::value == false,
-              "is_scoped_enum<unscoped enum : int> -> false (explicit underlying != scoped)");
-static_assert(is_scoped_enum<type_traits_test_types::unscoped_enum_t>::value == false,
-              "is_scoped_enum<shared unscoped helper>");
+D_STATIC_ASSERT(is_scoped_enum<unscoped_default_t>::value == false,
+                "is_scoped_enum<unscoped enum> -> false");
+D_STATIC_ASSERT(is_scoped_enum<unscoped_int_t>::value == false,
+                "is_scoped_enum<unscoped enum : int> -> false (explicit "
+                "underlying != scoped)");
+D_STATIC_ASSERT(
+    is_scoped_enum<type_traits_test_types::unscoped_enum_t>::value == false,
+    "is_scoped_enum<shared unscoped helper>");
 
 // non-enum types
-static_assert(is_scoped_enum<int>::value == false,
-              "is_scoped_enum<int> -> false");
-static_assert(is_scoped_enum<enum_negative_class_t>::value == false,
-              "is_scoped_enum<class type> -> false");
-static_assert(is_scoped_enum<void>::value == false,
-              "is_scoped_enum<void> -> false");
-static_assert(is_scoped_enum<int*>::value == false,
-              "is_scoped_enum<int*> -> false");
-static_assert(is_scoped_enum<int[5]>::value == false,
-              "is_scoped_enum<int[5]> -> false");
-static_assert(is_scoped_enum<std::vector<int>>::value == false,
-              "is_scoped_enum<vector<int>> -> false");
+D_STATIC_ASSERT(is_scoped_enum<int>::value == false,
+                "is_scoped_enum<int> -> false");
+D_STATIC_ASSERT(is_scoped_enum<enum_negative_class_t>::value == false,
+                "is_scoped_enum<class type> -> false");
+D_STATIC_ASSERT(is_scoped_enum<void>::value == false,
+                "is_scoped_enum<void> -> false");
+D_STATIC_ASSERT(is_scoped_enum<int*>::value == false,
+                "is_scoped_enum<int*> -> false");
+D_STATIC_ASSERT(is_scoped_enum<int[5]>::value == false,
+                "is_scoped_enum<int[5]> -> false");
+D_STATIC_ASSERT(is_scoped_enum<std::vector<int>>::value == false,
+                "is_scoped_enum<vector<int>> -> false");
 
-// =========================================================================
-// III. is_scoped_enum_v  (compile-time)
-// =========================================================================
+
+//==============================================================================
+// 3.  is_scoped_enum_v  (compile-time)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
-    static_assert(is_scoped_enum_v<scoped_default_t>   == true,
-                  "is_scoped_enum_v: scoped -> true");
-    static_assert(is_scoped_enum_v<unscoped_default_t> == false,
-                  "is_scoped_enum_v: unscoped -> false");
-    static_assert(is_scoped_enum_v<int>                == false,
-                  "is_scoped_enum_v: int -> false");
+    D_STATIC_ASSERT(is_scoped_enum_v<scoped_default_t>   == true,
+                    "is_scoped_enum_v: scoped -> true");
+    D_STATIC_ASSERT(is_scoped_enum_v<unscoped_default_t> == false,
+                    "is_scoped_enum_v: unscoped -> false");
+    D_STATIC_ASSERT(is_scoped_enum_v<int>                == false,
+                    "is_scoped_enum_v: int -> false");
 #endif
 
-// =========================================================================
-// IV.  RUNTIME DRIVER
-// =========================================================================
 
-bool type_traits_tests_cpp23()
+//==============================================================================
+// 4.  RUNTIME DRIVER
+//==============================================================================
+
+/*
+type_traits_tests_cpp23
+  What the static assertions above say, again at run time, each under a label
+of its own.
+*/
+bool
+type_traits_tests_cpp23()
 {
     bool verdict = true;
 
     // positive
     record_assertion(verdict,
-        is_scoped_enum<scoped_default_t>::value == true,
-        "is_scoped_enum<enum class>");
+                     is_scoped_enum<scoped_default_t>::value == true,
+                     "is_scoped_enum<enum class>");
     record_assertion(verdict,
-        is_scoped_enum<scoped_struct_t>::value == true,
-        "is_scoped_enum<enum struct>");
+                     is_scoped_enum<scoped_struct_t>::value == true,
+                     "is_scoped_enum<enum struct>");
     record_assertion(verdict,
-        is_scoped_enum<scoped_char_t>::value == true,
-        "is_scoped_enum<enum class : char>");
-    record_assertion(verdict,
+                     is_scoped_enum<scoped_char_t>::value == true,
+                     "is_scoped_enum<enum class : char>");
+    record_assertion(
+        verdict,
         is_scoped_enum<type_traits_test_types::scoped_enum_t>::value == true,
         "is_scoped_enum<shared scoped helper>");
 
     // negative - enum-but-unscoped
     record_assertion(verdict,
-        is_scoped_enum<unscoped_default_t>::value == false,
-        "is_scoped_enum<unscoped enum>");
+                     is_scoped_enum<unscoped_default_t>::value == false,
+                     "is_scoped_enum<unscoped enum>");
     record_assertion(verdict,
-        is_scoped_enum<unscoped_int_t>::value == false,
-        "is_scoped_enum<unscoped : int>");
-    record_assertion(verdict,
+                     is_scoped_enum<unscoped_int_t>::value == false,
+                     "is_scoped_enum<unscoped : int>");
+    record_assertion(
+        verdict,
         is_scoped_enum<type_traits_test_types::unscoped_enum_t>::value == false,
         "is_scoped_enum<shared unscoped helper>");
 
     // negative - non-enum
-    record_assertion(verdict,
-        ( is_scoped_enum<int>::value                  == false   &&
-          is_scoped_enum<enum_negative_class_t>::value == false  &&
-          is_scoped_enum<void>::value                  == false  &&
-          is_scoped_enum<int*>::value                  == false  &&
-          is_scoped_enum<int[5]>::value                == false  &&
-          is_scoped_enum<std::vector<int>>::value      == false ),
+    record_assertion(
+        verdict,
+        ( (is_scoped_enum<int>::value                  == false)   &&
+          (is_scoped_enum<enum_negative_class_t>::value == false)  &&
+          (is_scoped_enum<void>::value                  == false)  &&
+          (is_scoped_enum<int*>::value                  == false)  &&
+          (is_scoped_enum<int[5]>::value                == false)  &&
+          (is_scoped_enum<std::vector<int>>::value      == false) ),
         "is_scoped_enum: non-enum types all -> false");
 
     return verdict;

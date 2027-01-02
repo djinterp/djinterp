@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_memory_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -108,8 +108,7 @@ TABLE OF CONTENTS
 #include "../../meta/trait_detect.hpp"       // D_TYPE_TRAIT_* detection macros
 #include "../../meta/memory_discipline.hpp"  // DMemoryDiscipline,
                                              // discipline_of, storage bridge
-#include "../../meta/storage.hpp"            // DStorageDuration (siting
-                                             // consistency)
+#include "../../meta/storage.hpp"  // DStorageDuration (siting consistency)
 #include "./container_storage_traits.hpp"    // has_static_storage_signal,
                                              // has_dynamic_storage_signal,
                                              // storage_duration_of, and
@@ -126,7 +125,8 @@ NS_DJINTERP
 // has_memory_strategy_alias
 //   trait: detects an explicit `using memory_strategy = S;` member - the
 // container's own, highest-priority declaration of how it acquires storage.
-D_TYPE_TRAIT_HAS_TYPE(has_memory_strategy_alias, memory_strategy)
+D_TYPE_TRAIT_HAS_TYPE(has_memory_strategy_alias,
+                      memory_strategy)
 
 
 //==============================================================================
@@ -301,7 +301,7 @@ template<typename Container>
 struct container_memory_resolved
     : std::integral_constant<bool,
           ( !is_unknown_discipline(
-                container_memory_discipline<Container>::value) )>
+                 container_memory_discipline<Container>::value) )>
 {};
 
 D_TYPE_TRAIT_VALUE_BOOL(container_memory_resolved)
@@ -365,7 +365,8 @@ public:
     static constexpr const char*      siting_name =
         storage_duration_name(siting);
     static constexpr bool             siting_consistent =
-        discipline_siting_consistent(discipline, siting);
+        discipline_siting_consistent(discipline,
+                                     siting);
 };
 
 NS_END  // djinterp

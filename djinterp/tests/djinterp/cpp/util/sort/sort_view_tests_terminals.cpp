@@ -6,17 +6,16 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_view_tests_terminals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./sort_view_tests.hpp"  // corresponding header
 // std
 #include <algorithm>    // std::stable_sort
 #include <cstddef>      // std::size_t
 #include <functional>   // std::less, std::greater
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 #include <vector>       // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_view_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -25,16 +24,13 @@ NS_TESTING
 bool
 tests_sort_view_default_terminal_applies()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
-    std::size_t      i;
+    verdict result;
 
     ::djinterp::internal::DSortDefaultTerminal terminal(
         DSortAlgorithm::quick);
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -60,7 +56,7 @@ tests_sort_view_default_terminal_applies()
     // its input rather than its output.
     expected = view_sample();
 
-    for (i = 0; i < expected.size(); ++i)
+    for (std::size_t i = 0; i < expected.size(); ++i)
     {
         expected[i] = -expected[i];
     }
@@ -82,9 +78,7 @@ tests_sort_view_default_terminal_applies()
 bool
 tests_sort_view_with_terminal_applies()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
+    verdict result;
 
     ::djinterp::internal::DSortWithTerminal<std::greater<int> > descending(
         std::greater<int>(),
@@ -94,8 +88,8 @@ tests_sort_view_with_terminal_applies()
         std::less<int>(),
         DSortAlgorithm::merge);
 
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -128,22 +122,17 @@ tests_sort_view_with_terminal_applies()
 bool
 tests_sort_view_terminal_algorithm_selection()
 {
-    verdict          result;
-    std::vector<int> source;
-    std::vector<int> expected;
-    std::size_t      i;
+    verdict result;
 
-    DSortAlgorithm every[6];
+    const DSortAlgorithm every[6] = { DSortAlgorithm::bubble,
+                                      DSortAlgorithm::selection,
+                                      DSortAlgorithm::insertion,
+                                      DSortAlgorithm::merge,
+                                      DSortAlgorithm::quick,
+                                      DSortAlgorithm::heap };
 
-    every[0] = DSortAlgorithm::bubble;
-    every[1] = DSortAlgorithm::selection;
-    every[2] = DSortAlgorithm::insertion;
-    every[3] = DSortAlgorithm::merge;
-    every[4] = DSortAlgorithm::quick;
-    every[5] = DSortAlgorithm::heap;
-
-    source   = view_sample();
-    expected = source;
+    std::vector<int> source   = view_sample();
+    std::vector<int> expected = source;
 
     std::stable_sort(expected.begin(),
                      expected.end(),
@@ -151,7 +140,7 @@ tests_sort_view_terminal_algorithm_selection()
 
     //   The stored algorithm is forwarded to DSorter<DDynamicAlgorithm>, so
     // every enumerator must work and all six must agree on the answer.
-    for (i = 0; i < 6; ++i)
+    for (std::size_t i = 0; i < 6; ++i)
     {
         result.check(ranges_equal(
             ::djinterp::internal::DSortDefaultTerminal(every[i])

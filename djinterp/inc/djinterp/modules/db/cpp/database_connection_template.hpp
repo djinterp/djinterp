@@ -13,9 +13,9 @@
 * struct sqlite3, a MariaDB or MySQL one the layer's struct dj_mariadb, whose
 * MYSQL* d_mariadb_native lends, a PostgreSQL one libpq's struct pg_conn, a
 * MongoDB one the layer's struct dj_mongodb, whose mongoc_client_t*
-* d_mongodb_native lends - declared here without the clients' headers,
-* which this header does not include. A vendor no layer stands behind yet
-* keeps a void*.
+* d_mongodb_native lends, a Neo4j one the layer's struct dj_neo4j - declared
+* here without the clients' headers, which this header does not include. A
+* vendor no layer stands behind yet keeps a void*.
 *
 * HOW TO USE
 * ----------
@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_connection_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -61,6 +61,7 @@ TABLE OF CONTENTS
          7.  vendor_traits<DDatabaseType::oracle>
          8.  vendor_traits<DDatabaseType::redis>
          9.  vendor_traits<DDatabaseType::mssql>
+         10. vendor_traits<DDatabaseType::neo4j>
 2.  CONNECTION TEMPLATE
     -------------------
     1.  The template
@@ -85,11 +86,13 @@ TABLE OF CONTENTS
 
 // forward declarations
 // the C layers' connection handles, as their headers declare them: SQLite's
-// own, the MariaDB layer's, libpq's PGconn, the MongoDB layer's
+// own, the MariaDB layer's, libpq's PGconn, the MongoDB layer's, the Neo4j
+// layer's
 struct sqlite3;
 struct dj_mariadb;
 struct pg_conn;
 struct dj_mongodb;
+struct dj_neo4j;
 
 NS_DJINTERP
 NS_DB
@@ -402,6 +405,35 @@ struct vendor_traits<DDatabaseType::mssql>
     }
 };
 
+// 1.2.10
+// vendor_traits<DDatabaseType::neo4j>
+//   trait: Neo4j, through the layer's own client.
+template<>
+struct vendor_traits<DDatabaseType::neo4j>
+    : internal::vendor_traits_info<vendor_traits<DDatabaseType::neo4j>>
+{
+    using native_handle_type = struct ::dj_neo4j*;
+
+    static constexpr DDatabaseType    db_type       = DDatabaseType::neo4j;
+    static constexpr re_std::uint16_t default_port  = 7687;
+    static constexpr const char*      name          = "neo4j";
+    static constexpr const char*      display_name  = "Neo4j";
+    static constexpr bool             is_relational = false;
+    static constexpr bool             is_embedded   = false;
+    static constexpr bool             supports_ssl  = true;
+
+    static
+    DConnectionConfig make_default_config()
+    {
+        DConnectionConfig config;
+
+        config.m_host = "localhost";
+        config.m_port = default_port;
+
+        return config;
+    }
+};
+
 
 //==============================================================================
 // 2.  CONNECTION TEMPLATE
@@ -495,7 +527,8 @@ protected:
         this->m_config = traits_type::make_default_config();
     }
 
-    explicit DConnectionTemplate(
+    explicit
+    DConnectionTemplate(
         const DConnectionConfig& _config
     )
         : base_type()
@@ -512,17 +545,19 @@ protected:
     ~DConnectionTemplate() = default;
 
     DConnectionTemplate(
-        const DConnectionTemplate&
+        const DConnectionTemplate& _other
     ) = delete;
+
     DConnectionTemplate& operator=(
-        const DConnectionTemplate&
+        const DConnectionTemplate& _other
     ) = delete;
 
     DConnectionTemplate(
-        DConnectionTemplate&&
+        DConnectionTemplate&& _other
     ) noexcept = default;
+
     DConnectionTemplate& operator=(
-        DConnectionTemplate&&
+        DConnectionTemplate&& _other
     ) noexcept = default;
 };
 

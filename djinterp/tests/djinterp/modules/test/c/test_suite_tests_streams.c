@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_streams.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -22,14 +22,6 @@
 #include <stdlib.h>  // free
 #include <string.h>  // strcmp, strlen, strncmp
 
-
-// D_TESTS_TEST_SUITE_STREAM_DIR
-//   constant: where the inner runs write their streams.
-#if defined(D_TEST_OUTPUT_DIR)
-    #define D_TESTS_TEST_SUITE_STREAM_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_STREAM_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
 
 // whether a text starts with a prefix
 static bool
@@ -90,13 +82,13 @@ static const struct dj_test_block_spec
 dj_internal_tests_stream_block =
 {
     "blk", "the block", dj_internal_tests_stream_rows, 4u,
-    NULL, NULL, NULL, NULL
+    NULL, NULL, NULL, NULL, NULL
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_stream_module =
 {
-    "str", "the module", &dj_internal_tests_stream_block, 1u, NULL, NULL
+    "str", "the module", &dj_internal_tests_stream_block, 1u, NULL, NULL, NULL
 };
 
 static const struct dj_test_module_spec* const
@@ -126,21 +118,24 @@ d_internal_tests_stream_odd_reason(void)
 static const struct dj_test_case_spec
 dj_internal_tests_stream_odd_rows[] =
 {
-    { "message", "the message", d_internal_tests_stream_odd_message, 0u },
-    { "reason", "the reason", d_internal_tests_stream_odd_reason, 0u }
+    { "message", "the message", d_internal_tests_stream_odd_message, 0u,
+    NULL, NULL, __FILE__, __LINE__ },
+    { "reason", "the reason", d_internal_tests_stream_odd_reason, 0u,
+    NULL, NULL, __FILE__, __LINE__ }
 };
 
 static const struct dj_test_block_spec
 dj_internal_tests_stream_odd_block =
 {
     "a # SKIP", "the block", dj_internal_tests_stream_odd_rows, 2u,
-    NULL, NULL, NULL, NULL
+    NULL, NULL, NULL, NULL, NULL
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_stream_odd_module =
 {
-    "c\\d", "the module", &dj_internal_tests_stream_odd_block, 1u, NULL, NULL
+    "c\\d", "the module", &dj_internal_tests_stream_odd_block, 1u, NULL, NULL,
+    NULL
 };
 
 static const struct dj_test_module_spec* const
@@ -170,11 +165,9 @@ d_internal_tests_stream_run_of(
     char  flag[600] = {0};
     char* argv[4]   = { "tests", "--output=none", flag, NULL };
 
-    (void)snprintf(path,
-                   sizeof(path),
-                   "%s/%s",
-                   D_TESTS_TEST_SUITE_STREAM_DIR,
-                   "dtest_stream.txt");
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_stream.txt");
     (void)snprintf(flag,
                    sizeof(flag),
                    "%s=%s",
@@ -413,11 +406,9 @@ d_tests_test_suite_streams_imperative(void)
                                  &stream);
 
     D_TEST_REQUIRE(suite != NULL);
-    (void)snprintf(path,
-                   sizeof(path),
-                   "%s/%s",
-                   D_TESTS_TEST_SUITE_STREAM_DIR,
-                   "dtest_stream_imp.txt");
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_stream_imp.txt");
 #if D_INTERNAL_TEST_SUITE_LISTENERS
     D_TEST_EXPECT(d_test_suite_report_tap(suite,
                                           path));

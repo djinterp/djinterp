@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -78,15 +78,15 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::integral_constant, std::false_type
+#include <type_traits>  // std::enable_if, std::integral_constant, ...
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
                                         // D_VOID_T
-#include "../../meta/member_types.hpp"  // has_key_type (canonical member-type
-                                        // detection)
+#include "../../meta/member_types.hpp"  // has_key_type (member-type detection)
 #include "../../meta/multiplicity.hpp"  // DMultiplicityKind + bounds vocabulary
+#include "./interval_protocol.hpp"      // interval_static_bounds
 
 
 NS_DJINTERP
@@ -100,8 +100,8 @@ NS_DJINTERP
 //   trait: the container guard for this axis - a value_type (the class type)
 // AND a const-callable size().
 D_TYPE_TRAIT_TRUE(is_countable_container,
-    typename clean_t<Type>::value_type,
-    decltype(std::declval<const clean_t<Type>&>().size()))
+                  typename clean_t<Type>::value_type,
+                  decltype(std::declval<const clean_t<Type>&>().size()))
 
 // has_key_type
 //   Owned by meta/member_types.hpp (included above) and re-exported through
@@ -110,9 +110,12 @@ D_TYPE_TRAIT_TRUE(is_countable_container,
 // has_interval_bounds_signal
 //   trait: detects static `lower_bound` AND `upper_bound` - a closed-interval
 // carrier (distinct values -> unique multiplicity).
-D_TYPE_TRAIT_TRUE(has_interval_bounds_signal,
-    decltype(clean_t<Type>::lower_bound),
-    decltype(clean_t<Type>::upper_bound))
+template<typename Type>
+struct has_interval_bounds_signal
+    : internal::interval_static_bounds<clean_t<Type>>
+{};
+
+D_TYPE_TRAIT_VALUE_BOOL(has_interval_bounds_signal)
 
 // has_unique_insert
 //   trait: detects that the single-element insert returns a type with a
@@ -142,6 +145,11 @@ D_TYPE_TRAIT_VALUE_BOOL(has_unique_insert)
 
 NS_INTERNAL
 
+    // names_multiplicity
+    //   trait: whether Type has a static member `multiplicity`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(names_multiplicity,
+                                   multiplicity)
+
     // DMultiplicityMemberHelper
     //   helper: read the opt-in static `DMultiplicity` bound, reporting
     // presence separately so an absent member is distinguishable from a
@@ -159,7 +167,8 @@ NS_INTERNAL
     // static member `DMultiplicity`.
     template<typename Type>
     struct DMultiplicityMemberHelper<Type,
-        D_VOID_T<decltype(clean_t<Type>::multiplicity)>>
+        typename std::enable_if<
+            names_multiplicity<clean_t<Type>>::value>::type>
     {
         static constexpr bool        present = true;
         static constexpr std::size_t value   =
@@ -201,7 +210,7 @@ public:
       : (  internal::DMultiplicityMemberHelper<clean_type>::present )
               ? make_multiplicity_kind(
                     true,
-                    internal::DMultiplicityMemberHelper<clean_type>::value )
+                    internal::DMultiplicityMemberHelper<clean_type>::value)
       : (  has_interval_bounds_signal<clean_type>::value )
               ? DMultiplicityKind::unique
       : ( !has_key_type<clean_type>::value )
@@ -244,7 +253,7 @@ public:
         ( internal::DMultiplicityMemberHelper<clean_type>::present )
               ? internal::DMultiplicityMemberHelper<clean_type>::value
               : multiplicity_bound_of_kind(
-                    multiplicity_kind_of<clean_type>::value );
+                    multiplicity_kind_of<clean_type>::value);
 };
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES

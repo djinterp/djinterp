@@ -6,9 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_semantics.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_base_of, std::true_type, std::false_type
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "passthrough_tests.hpp"  // the suite's declarations
 
 
@@ -24,7 +27,8 @@ tests_semantics_strip_cv_ref
   - the stripping applies equally in the false direction
   - a reference to a non-passthrough stays false
 */
-bool tests_semantics_strip_cv_ref()
+bool
+tests_semantics_strip_cv_ref()
 {
     // positive under every cv-ref spelling
     D_PT_CHECK(is_passthrough<DPtDirect>::value);
@@ -53,7 +57,8 @@ tests_semantics_inheritance_is_transitive
   - both agree with the underlying is_base_of
   - a cv-ref spelling of the grandchild is still detected
 */
-bool tests_semantics_inheritance_is_transitive()
+bool
+tests_semantics_inheritance_is_transitive()
 {
     // DPtChild : DPtDirect : DPassthroughMarker
     D_PT_CHECK(is_passthrough<DPtChild>::value);
@@ -76,7 +81,8 @@ tests_semantics_private_inheritance_still_counts
   - a public inheritor is likewise detected (contrast on access, same result)
   - a cv-ref spelling of the private inheritor is still detected
 */
-bool tests_semantics_private_inheritance_still_counts()
+bool
+tests_semantics_private_inheritance_still_counts()
 {
     // DPtPrivate : private DPassthroughMarker
     D_PT_CHECK(is_passthrough<DPtPrivate>::value);
@@ -100,7 +106,8 @@ tests_semantics_multiple_inheritance_counts
   - the marker's presence in the base list is decisive
   - the unrelated base alone is not a passthrough
 */
-bool tests_semantics_multiple_inheritance_counts()
+bool
+tests_semantics_multiple_inheritance_counts()
 {
     // DPtMulti : DUnrelatedBase, DPassthroughMarker
     D_PT_CHECK(is_passthrough<DPtMulti>::value);
@@ -127,10 +134,12 @@ tests_semantics_marker_is_its_own_base
   - a DIFFERENT empty type is not a passthrough (the marker is specifically the
     base that counts)
 */
-bool tests_semantics_marker_is_its_own_base()
+bool
+tests_semantics_marker_is_its_own_base()
 {
     D_PT_CHECK(is_passthrough<DPassthroughMarker>::value);
-    D_PT_CHECK((std::is_base_of<DPassthroughMarker, DPassthroughMarker>::value));
+    D_PT_CHECK((std::is_base_of<DPassthroughMarker,
+                                DPassthroughMarker>::value));
 
     // qualified spelling
     D_PT_CHECK(is_passthrough<const DPassthroughMarker&>::value);
@@ -150,7 +159,8 @@ tests_semantics_pointer_to_passthrough_is_not
   - the pointee itself is a passthrough (control)
   - a reference (unlike a pointer) IS stripped and stays detected (contrast)
 */
-bool tests_semantics_pointer_to_passthrough_is_not()
+bool
+tests_semantics_pointer_to_passthrough_is_not()
 {
     D_PT_CHECK(!is_passthrough<DPtDirect*>::value);
     D_PT_CHECK(!is_passthrough<DPassthroughMarker*>::value);
@@ -174,7 +184,8 @@ tests_semantics_trait_shape_is_integral_constant
   - ::value is a constant expression
   - the conversion operator agrees with ::value
 */
-bool tests_semantics_trait_shape_is_integral_constant()
+bool
+tests_semantics_trait_shape_is_integral_constant()
 {
     using yes = is_passthrough<DPtDirect>;
     using no  = is_passthrough<plain>;
@@ -187,8 +198,10 @@ bool tests_semantics_trait_shape_is_integral_constant()
     D_PT_CHECK(std::is_same<yes::type, std::true_type>::value);
     D_PT_CHECK(std::is_same<no::type, std::false_type>::value);
 
-    static_assert(yes::value, "passthrough must be detected");
-    static_assert(!no::value, "non-passthrough must not be detected");
+    D_STATIC_ASSERT(yes::value,
+                    "passthrough must be detected");
+    D_STATIC_ASSERT(!no::value,
+                    "non-passthrough must not be detected");
 
     D_PT_CHECK(static_cast<bool>(yes()) == yes::value);
     D_PT_CHECK(static_cast<bool>(no()) == no::value);

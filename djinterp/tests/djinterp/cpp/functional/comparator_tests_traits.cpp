@@ -6,15 +6,11 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "comparator_tests.hpp"  // the suite's declarations
-
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
-// std
-#include <type_traits>
-#endif
 
 
 NS_DJINTERP
@@ -38,16 +34,19 @@ typedef decltype(djinterp::natural<int>())                  natural_t;
 typedef decltype(djinterp::by_key(get_rank()))              by_key_t;
 typedef decltype(djinterp::reversed(djinterp::natural<int>()))
                                                                reversed_t;
-typedef decltype(djinterp::less_than(djinterp::natural<int>(), 0))
+typedef decltype(djinterp::less_than(djinterp::natural<int>(),
+                                     0))
                                                                less_than_t;
-typedef decltype(djinterp::greater_than(djinterp::natural<int>(), 0))
+typedef decltype(djinterp::greater_than(djinterp::natural<int>(),
+                                        0))
                                                                greater_than_t;
 typedef decltype(djinterp::equal_under(djinterp::natural<int>()))
                                                                equal_under_t;
 
-///////////////////////////////////////////////////////////////////////////////
-///                COMPILE-TIME ASSERTIONS                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// COMPILE-TIME ASSERTIONS
+//==============================================================================
 //   The traits are a compile-time contract, so the primary verification is a
 // battery of static_asserts. The runtime predicates further below re-check
 // the same facts through ::value so the section participates in the normal
@@ -55,108 +54,82 @@ typedef decltype(djinterp::equal_under(djinterp::natural<int>()))
 
 // is_comparator: every factory / combinator output models it over its
 // operand type; non-callables and unary predicates do not.
-static_assert(
-    is_comparator<natural_t, int>::value,
-    "natural() must model is_comparator<.,int>");
-static_assert(
-    is_comparator<by_key_t, record>::value,
-    "by_key(get_rank) must model is_comparator<.,record>");
-static_assert(
-    is_comparator<reversed_t, int>::value,
-    "reversed(natural) must model is_comparator<.,int>");
-static_assert(
-    is_comparator<asc_int, int>::value,
-    "a raw binary functor must model is_comparator");
-static_assert(
-    !is_comparator<DNotCmp, int>::value,
-    "a non-callable aggregate must NOT model is_comparator");
-static_assert(
-    !is_comparator<int, int>::value,
-    "a scalar must NOT model is_comparator");
-static_assert(
-    !is_comparator<less_than_t, int>::value,
-    "a unary predicate must NOT model is_comparator (wrong arity)");
+D_STATIC_ASSERT((is_comparator<natural_t, int>::value),
+                "natural() must model is_comparator<.,int>");
+D_STATIC_ASSERT((is_comparator<by_key_t, record>::value),
+                "by_key(get_rank) must model is_comparator<.,record>");
+D_STATIC_ASSERT((is_comparator<reversed_t, int>::value),
+                "reversed(natural) must model is_comparator<.,int>");
+D_STATIC_ASSERT((is_comparator<asc_int, int>::value),
+                "a raw binary functor must model is_comparator");
+D_STATIC_ASSERT((!is_comparator<DNotCmp, int>::value),
+                "a non-callable aggregate must NOT model is_comparator");
+D_STATIC_ASSERT((!is_comparator<int, int>::value),
+                "a scalar must NOT model is_comparator");
+D_STATIC_ASSERT((!is_comparator<less_than_t, int>::value),
+                "a unary predicate must NOT model is_comparator (wrong arity)");
 
 // cv / ref qualifiers are stripped before inspection.
-static_assert(
-    is_comparator<const natural_t&, int>::value,
-    "is_comparator must see through const-ref");
+D_STATIC_ASSERT((is_comparator<const natural_t&, int>::value),
+                "is_comparator must see through const-ref");
 
 // is_binary_predicate: comparators and equal_under satisfy it; unary
 // predicates and non-callables do not.
-static_assert(
-    is_binary_predicate<natural_t, int, int>::value,
-    "natural() is a binary predicate over (int,int)");
-static_assert(
-    is_binary_predicate<equal_under_t, int, int>::value,
-    "equal_under(natural) is a binary predicate over (int,int)");
-static_assert(
-    !is_binary_predicate<less_than_t, int, int>::value,
-    "less_than result is unary, not a binary predicate");
-static_assert(
-    !is_binary_predicate<DNotCmp, int, int>::value,
-    "a non-callable is not a binary predicate");
+D_STATIC_ASSERT((is_binary_predicate<natural_t, int, int>::value),
+                "natural() is a binary predicate over (int,int)");
+D_STATIC_ASSERT((is_binary_predicate<equal_under_t, int, int>::value),
+                "equal_under(natural) is a binary predicate over (int,int)");
+D_STATIC_ASSERT((!is_binary_predicate<less_than_t, int, int>::value),
+                "less_than result is unary, not a binary predicate");
+D_STATIC_ASSERT((!is_binary_predicate<DNotCmp, int, int>::value),
+                "a non-callable is not a binary predicate");
 
 // is_unary_predicate: the one-sided binders satisfy it; comparators do not.
-static_assert(
-    is_unary_predicate<less_than_t, int>::value,
-    "less_than result is a unary predicate over int");
-static_assert(
-    is_unary_predicate<greater_than_t, int>::value,
-    "greater_than result is a unary predicate over int");
-static_assert(
-    !is_unary_predicate<natural_t, int>::value,
-    "a comparator is not a unary predicate (wrong arity)");
-static_assert(
-    !is_unary_predicate<DNotCmp, int>::value,
-    "a non-callable is not a unary predicate");
+D_STATIC_ASSERT((is_unary_predicate<less_than_t, int>::value),
+                "less_than result is a unary predicate over int");
+D_STATIC_ASSERT((is_unary_predicate<greater_than_t, int>::value),
+                "greater_than result is a unary predicate over int");
+D_STATIC_ASSERT((!is_unary_predicate<natural_t, int>::value),
+                "a comparator is not a unary predicate (wrong arity)");
+D_STATIC_ASSERT((!is_unary_predicate<DNotCmp, int>::value),
+                "a non-callable is not a unary predicate");
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 // _v shorthands agree with the ::value form.
-static_assert(
-    is_comparator_v<natural_t, int>,
-    "is_comparator_v must agree with ::value");
-static_assert(
-    !is_comparator_v<DNotCmp, int>,
-    "is_comparator_v must reject a non-callable");
-static_assert(
-    is_binary_predicate_v<natural_t, int, int>,
-    "is_binary_predicate_v must agree with ::value");
-static_assert(
-    is_unary_predicate_v<less_than_t, int>,
-    "is_unary_predicate_v must agree with ::value");
+D_STATIC_ASSERT((is_comparator_v<natural_t, int>),
+                "is_comparator_v must agree with ::value");
+D_STATIC_ASSERT((!is_comparator_v<DNotCmp, int>),
+                "is_comparator_v must reject a non-callable");
+D_STATIC_ASSERT((is_binary_predicate_v<natural_t, int, int>),
+                "is_binary_predicate_v must agree with ::value");
+D_STATIC_ASSERT((is_unary_predicate_v<less_than_t, int>),
+                "is_unary_predicate_v must agree with ::value");
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 // concepts mirror the traits.
-static_assert(
-    is_comparator_c<natural_t, int>,
-    "natural() satisfies is_comparator_c");
-static_assert(
-    is_comparator_c<asc_int, int>,
-    "a raw binary functor satisfies is_comparator_c");
-static_assert(
-    !is_comparator_c<DNotCmp, int>,
-    "a non-callable fails is_comparator_c");
-static_assert(
-    !is_comparator_c<less_than_t, int>,
-    "a unary predicate fails is_comparator_c");
-static_assert(
-    is_binary_predicate_c<equal_under_t, int, int>,
-    "equal_under satisfies is_binary_predicate_c");
-static_assert(
-    is_unary_predicate_c<greater_than_t, int>,
-    "greater_than satisfies is_unary_predicate_c");
-static_assert(
-    !is_unary_predicate_c<natural_t, int>,
-    "a comparator fails is_unary_predicate_c");
+D_STATIC_ASSERT((is_comparator_c<natural_t, int>),
+                "natural() satisfies is_comparator_c");
+D_STATIC_ASSERT((is_comparator_c<asc_int, int>),
+                "a raw binary functor satisfies is_comparator_c");
+D_STATIC_ASSERT((!is_comparator_c<DNotCmp, int>),
+                "a non-callable fails is_comparator_c");
+D_STATIC_ASSERT((!is_comparator_c<less_than_t, int>),
+                "a unary predicate fails is_comparator_c");
+D_STATIC_ASSERT((is_binary_predicate_c<equal_under_t, int, int>),
+                "equal_under satisfies is_binary_predicate_c");
+D_STATIC_ASSERT((is_unary_predicate_c<greater_than_t, int>),
+                "greater_than satisfies is_unary_predicate_c");
+D_STATIC_ASSERT((!is_unary_predicate_c<natural_t, int>),
+                "a comparator fails is_unary_predicate_c");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-///////////////////////////////////////////////////////////////////////////////
-///                RUNTIME PREDICATES                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// RUNTIME PREDICATES
+//==============================================================================
 
 /*
 test_traits_is_comparator
@@ -167,7 +140,8 @@ test_traits_is_comparator
   - cv/ref qualifiers are stripped before inspection
   Traits are C++11+; on the C++98 path the body is a no-op reporting success.
 */
-bool test_traits_is_comparator()
+bool
+test_traits_is_comparator()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     D_INTERNAL_CMP_CHECK((is_comparator<natural_t, int>::value));
@@ -191,7 +165,8 @@ test_traits_is_binary_predicate
   - unary predicates and non-callables are rejected
   C++11+; C++98 body is a no-op reporting success.
 */
-bool test_traits_is_binary_predicate()
+bool
+test_traits_is_binary_predicate()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     D_INTERNAL_CMP_CHECK((is_binary_predicate<natural_t, int, int>::value));
@@ -211,7 +186,8 @@ test_traits_is_unary_predicate
   - comparators (wrong arity) and non-callables are rejected
   C++11+; C++98 body is a no-op reporting success.
 */
-bool test_traits_is_unary_predicate()
+bool
+test_traits_is_unary_predicate()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     D_INTERNAL_CMP_CHECK((is_unary_predicate<less_than_t, int>::value));
@@ -233,7 +209,8 @@ test_traits_has_result_type
   the portable, stable assertion.
   C++11+; C++98 body is a no-op reporting success.
 */
-bool test_traits_has_result_type()
+bool
+test_traits_has_result_type()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     D_INTERNAL_CMP_CHECK((!has_result_type<DNotCmp>::value));
@@ -251,7 +228,8 @@ test_traits_value_aliases
   Absent before C++14 (and entirely on the C++98 path), so the body is a
   no-op that still reports success.
 */
-bool test_traits_value_aliases()
+bool
+test_traits_value_aliases()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -276,7 +254,8 @@ test_traits_concepts
   Absent before C++20 (and on the C++98 path), so the body is a no-op that
   still reports success.
 */
-bool test_traits_concepts()
+bool
+test_traits_concepts()
 {
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     D_INTERNAL_CMP_CHECK((is_comparator_c<natural_t, int>));
@@ -298,14 +277,15 @@ run_traits_tests
   - all is_comparator / is_*_predicate / has_result_type / value-alias /
     concept tests pass
 */
-bool run_traits_tests()
+bool
+run_traits_tests()
 {
-    return ( test_traits_is_comparator()        &&
-             test_traits_is_binary_predicate()  &&
-             test_traits_is_unary_predicate()   &&
-             test_traits_has_result_type()      &&
-             test_traits_value_aliases()        &&
-             test_traits_concepts() );
+    return ( (test_traits_is_comparator())        &&
+             (test_traits_is_binary_predicate())  &&
+             (test_traits_is_unary_predicate())   &&
+             (test_traits_has_result_type())      &&
+             (test_traits_value_aliases())        &&
+             (test_traits_concepts()) );
 }
 
 NS_END  // testing

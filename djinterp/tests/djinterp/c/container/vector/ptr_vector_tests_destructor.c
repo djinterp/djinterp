@@ -8,18 +8,21 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_destructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stdlib.h>  // free, malloc
 // djinterp
 #include "./ptr_vector_tests.h"  // d_tests_ptr_vector_free
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/ptr_vector.h"  // d_ptr_vector_free
 
 
-static int g_free_count = 0;
+static int dj_internal_free_count = 0;
 
 /**
- * @brief Frees a block, counting the call in g_free_count.
+ * @brief Frees a block, counting the call in dj_internal_free_count.
  *
  * @param[in,out] _ptr  the block; NULL does nothing.
  */
@@ -31,7 +34,7 @@ mock_free_fn(
 {
     if (_ptr)
     {
-        g_free_count++;
+        dj_internal_free_count++;
         free(_ptr);
     }
 
@@ -125,7 +128,7 @@ d_tests_ptr_vector_free_deep(
                                "Free deep NULL vector should not crash");
 
     // test 2: free deep with allocated elements
-    g_free_count = 0;
+    dj_internal_free_count = 0;
 
     struct dj_ptr_vector* vec = NULL;
 
@@ -154,12 +157,12 @@ d_tests_ptr_vector_free_deep(
         result &= D_TEST_CHECK_MSG(
                       _suite,
                       "free_deep_elements",
-                      g_free_count == 3,
+                      dj_internal_free_count == 3,
                       "Free deep should call free function for each element");
     }
 
     // test 3: free deep with NULL elements
-    g_free_count = 0;
+    dj_internal_free_count = 0;
     (void)d_ptr_vector_new(10,
                            &vec);
     if (vec)
@@ -172,7 +175,7 @@ d_tests_ptr_vector_free_deep(
                                mock_free_fn);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "free_deep_null_elements",
-                                   g_free_count == 0,
+                                   dj_internal_free_count == 0,
                                    "Free deep should skip NULL elements");
     }
 
@@ -183,11 +186,11 @@ d_tests_ptr_vector_free_deep(
     {
         d_ptr_vector_free_deep(vec,
                                NULL);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "free_deep_null_fn",
-                      true,
-                      "Free deep with NULL function should not crash");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "free_deep_null_fn",
+                             true,
+                             "Free deep with NULL function should not crash");
 
         // with no free function nothing was freed: the vector is still ours
         d_ptr_vector_free(vec);
@@ -222,7 +225,7 @@ d_tests_ptr_vector_clear_deep(
                                "Clear deep NULL vector should not crash");
 
     // test 2: clear deep with allocated elements
-    g_free_count = 0;
+    dj_internal_free_count = 0;
 
     struct dj_ptr_vector* vec = NULL;
 
@@ -245,12 +248,12 @@ d_tests_ptr_vector_clear_deep(
         d_ptr_vector_clear_deep(vec,
                                 mock_free_fn);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "clear_deep_elements",
-                      ( (g_free_count == 2) &&
-                        (vec->count == 0) ),
-                      "Clear deep should free elements and reset count");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "clear_deep_elements",
+                             ( (dj_internal_free_count == 2) &&
+                               (vec->count == 0) ),
+                             "Clear deep should free elements and reset count");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "clear_deep_preserves_capacity",
@@ -262,11 +265,11 @@ d_tests_ptr_vector_clear_deep(
         ptr1 = (int*)malloc(sizeof(int)); *ptr1 = 300;
         d_ptr_vector_push_back(vec,
                                ptr1);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "clear_deep_reusable",
-                      vec->count == 1,
-                      "Vector should be reusable after clear_deep");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "clear_deep_reusable",
+                             vec->count == 1,
+                             "Vector should be reusable after clear_deep");
 
         d_ptr_vector_free_deep(vec,
                                mock_free_fn);

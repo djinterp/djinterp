@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dext_cmake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cmake.h"  // corresponding header
 // std
@@ -299,10 +299,10 @@ d_internal_case(
 
     for (size_t at = 0; at < _length; ++at)
     {
-        lower = ( (lower)                ||
+        lower = ( (lower) ||
                   ( (_name[at] >= 'a') &&
                     (_name[at] <= 'z') ) );
-        upper = ( (upper)                ||
+        upper = ( (upper) ||
                   ( (_name[at] >= 'A') &&
                     (_name[at] <= 'Z') ) );
     }
@@ -430,7 +430,7 @@ d_internal_command(
         const bool comment_first =
             ( (*_comment < cmake->comment_count)             &&
               (cmake->comments[*_comment].within == _which)  &&
-              ( (argument >= last)                 ||
+              ( (argument >= last) ||
                 (cmake->comments[*_comment].start <
                  cmake->arguments[argument].start) ) );
 
@@ -754,10 +754,10 @@ d_ext_cmake_build(
                                "cmake");
 
     stats->generated = ( (d_cmake_generated(_text,
-                                            _text ? _length : 0u))  ||
-                         ( (_path)                                &&
+                                            _text ? _length : 0u)) ||
+                         ( (_path) &&
                            ( (strstr(_path,
-                                     "/CMakeFiles/") != NULL)   ||
+                                     "/CMakeFiles/") != NULL) ||
                              (strstr(_path,
                                      "\\CMakeFiles\\") != NULL) ) ) );
 

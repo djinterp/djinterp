@@ -17,8 +17,8 @@
 * explicitly when that distinction matters.
 *
 *   STD IS C++20; re_std IS C++98 (constexpr from C++11).
-*   The builtin is accepted in every language mode, so the function is
-* declared from C++98 down at the language floor.  RE_STD_CONSTEXPR and RE_STD_NOEXCEPT
+*   The builtin is accepted in every language mode, so the function is declared
+* from C++98 down at the language floor.  RE_STD_CONSTEXPR and RE_STD_NOEXCEPT
 * widen it to a constexpr noexcept function from C++11 - nine years ahead of
 * std, which only has it constexpr at C++20.  On C++98/03 it is an ordinary
 * runtime call that still returns the right answer.
@@ -52,7 +52,7 @@
 *                                  is_pointer_interconvertible_with_class.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS_HPP
@@ -63,9 +63,6 @@
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
-// re_std
-#include "./type_traits.hpp"  // RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS
 
 
 // =============================================================================

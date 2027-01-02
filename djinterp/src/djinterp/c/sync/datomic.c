@@ -11,22 +11,43 @@
 * path:      /src/djinterp/c/sync/datomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/datomic.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
+// djinterp
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#if D_ATOMIC_USE_STDATOMIC
+    // std
+    #include <stdatomic.h>  // atomic_load_explicit, atomic_compare_exchange_*
+#elif D_ATOMIC_USE_WINDOWS
+    // djinterp
+    #include "../../../../inc/djinterp/c/sync/sync_windows.h"  // <windows.h> lean
+    // windows
+    #include <intrin.h>   // _InterlockedExchange8, _InterlockedAnd8
+    #include <windows.h>  // InterlockedCompareExchange64, MemoryBarrier
+#endif  // D_ATOMIC_USE_STDATOMIC
 
 
 //==============================================================================
 // 1.  BACKEND PRIMITIVES
 //==============================================================================
 
-// D_INTERNAL_ATOMIC_DO_*
-//   macro (internal): one atomic primitive each, as the active backend spells
-// it, D_INTERNAL_ATOMIC_DO_<OP>(obj, arg..., vtype), for INIT, LOAD, STORE,
-// EXCHANGE and FETCH_ADD, _SUB, _OR, _XOR and _AND. The stamps of section 2
-// build every width's functions from them. On Windows, sizeof(vtype) picks
-// the Interlocked function of the width: every branch compiles for every
-// width, and the compiler drops the ones of other sizes.
+// D_INTERNAL_ATOMIC_DO_INIT
+// D_INTERNAL_ATOMIC_DO_LOAD
+// D_INTERNAL_ATOMIC_DO_STORE
+// D_INTERNAL_ATOMIC_DO_EXCHANGE
+// D_INTERNAL_ATOMIC_DO_FETCH_ADD
+// D_INTERNAL_ATOMIC_DO_FETCH_SUB
+// D_INTERNAL_ATOMIC_DO_FETCH_OR
+// D_INTERNAL_ATOMIC_DO_FETCH_XOR
+// D_INTERNAL_ATOMIC_DO_FETCH_AND
+//   macros (internal): one atomic primitive each, as the active backend
+// spells it: (obj, arg..., vtype). The stamps of section 2 build every
+// width's functions from them. On Windows, sizeof(vtype) picks the
+// Interlocked function of the width: every branch compiles for every width,
+// and the compiler drops the ones of other sizes.
 // D_INTERNAL_ATOMIC_LOAD_ORDER
 // D_INTERNAL_ATOMIC_STORE_ORDER
 // D_INTERNAL_ATOMIC_FAILURE_ORDER
@@ -273,7 +294,6 @@
 
 // 2.1    Init, load, store and exchange
 //------------------------------------------------------------------------------
-
 // D_INTERNAL_ATOMIC_IMPL_INIT
 //   macro (internal): defines d_atomic_init_<sfx>.
 #define D_INTERNAL_ATOMIC_IMPL_INIT(sfx, vtype, atype, zero)          \

@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -85,8 +85,8 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../../../c/djinterp.h"  // framework root
-#include "./mariadb_common.h"        // dj_mariadb, the layer's results
+#include "../../../../c/djinterp.h"        // framework root
+#include "./mariadb_common.h"              // dj_mariadb, the layer's results
 #include "./mariadb_connection_options.h"  // dj_mariadb_options
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
@@ -122,7 +122,8 @@ D_EXTERN_C_BEGIN
  *         D_DB_INVALID_ARGUMENT for a `NULL` `_db`.
  * @post On success the caller closes `*_db` with d_mariadb_close.
  */
-int d_mariadb_connect(
+int
+d_mariadb_connect(
     const struct dj_mariadb_options* _options,
     struct dj_mariadb**              _db
 ) D_NOTHROW;
@@ -159,7 +160,8 @@ int d_mariadb_connect(
  *         with a nonzero count.
  * @post On success the caller closes `*_db` with d_mariadb_close.
  */
-int d_mariadb_connect_with(
+int
+d_mariadb_connect_with(
     const struct dj_mariadb_options* _options,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count,
@@ -178,7 +180,8 @@ int d_mariadb_connect_with(
  * @post On success the caller closes `*_db` with d_mariadb_close; on failure
  *       `_native` is the caller's, whatever `_owned` said.
  */
-int d_mariadb_adopt(
+int
+d_mariadb_adopt(
     void*               _native,
     bool                _owned,
     struct dj_mariadb** _db
@@ -186,7 +189,8 @@ int d_mariadb_adopt(
 
 // closes a handle, and the client's connection with it when the layer owns
 // that; NULL is accepted. Returns 0.
-int d_mariadb_close(
+int
+d_mariadb_close(
     struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -209,7 +213,8 @@ int d_mariadb_close(
  *         in as before, and a MySQL server closes it, so that d_mariadb_ping
  *         then answers 2013; or D_DB_INVALID_ARGUMENT for a `NULL` handle.
  */
-int d_mariadb_change_user(
+int
+d_mariadb_change_user(
     struct dj_mariadb* _db,
     const char*        _user,
     const char*        _password,
@@ -246,7 +251,8 @@ int d_mariadb_change_user(
  *         client before Connector/C 3.0); D_DB_INVALID_ARGUMENT for a `NULL`
  *         handle.
  */
-int d_mariadb_reset_connection(
+int
+d_mariadb_reset_connection(
     struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -254,13 +260,15 @@ int d_mariadb_reset_connection(
 //------------------------------------------------------------------------------
 // liveness - whether the server still answers: 0, or the client's error
 // number (2006, gone away; 2013, lost); D_DB_INVALID_ARGUMENT for NULL
-int d_mariadb_ping(
+int
+d_mariadb_ping(
     struct dj_mariadb* _db
 ) D_NOTHROW;
 
 // the server's id for the connection, as CONNECTION_ID() and KILL see it; 0
 // for NULL
-unsigned long d_mariadb_connection_id(
+unsigned long
+d_mariadb_connection_id(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -268,7 +276,8 @@ unsigned long d_mariadb_connection_id(
 // Threads: 2  Questions: 15 ..."), in `_status`, which the caller releases
 // with d_db_free; written only on success. Returns 0, the client's error
 // number, CR_OUT_OF_MEMORY (2008), or D_DB_INVALID_ARGUMENT for NULL
-int d_mariadb_server_status(
+int
+d_mariadb_server_status(
     struct dj_mariadb* _db,
     char**             _status
 ) D_NOTHROW;
@@ -282,15 +291,18 @@ int d_mariadb_server_status(
 // warnings it raised. Any statement is the last, the layer's own among them
 // - d_mariadb_has_table asks one - so read these straight after the
 // statement they are about. A NULL handle answers 0.
-uint64_t d_mariadb_last_insert_id(
+uint64_t
+d_mariadb_last_insert_id(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
-int64_t d_mariadb_changes(
+int64_t
+d_mariadb_changes(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
-unsigned d_mariadb_warning_count(
+unsigned
+d_mariadb_warning_count(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -314,7 +326,8 @@ unsigned d_mariadb_warning_count(
  *         for a client without mysql_get_option (Connector/C before 3.0);
  *         D_DB_INVALID_ARGUMENT for a `NULL` argument.
  */
-int d_mariadb_get_option(
+int
+d_mariadb_get_option(
     const struct dj_mariadb* _db,
     int                      _option,
     void*                    _value
@@ -369,7 +382,8 @@ int d_mariadb_get_option(
  *       d_mariadb_connect_continue, or abandons the connection with
  *       d_mariadb_close; on 0 the caller closes `*_db` with d_mariadb_close.
  */
-int d_mariadb_connect_start(
+int
+d_mariadb_connect_start(
     const struct dj_mariadb_options* _options,
     struct dj_mariadb**              _db,
     struct dj_db_pending*            _pending
@@ -390,7 +404,8 @@ int d_mariadb_connect_start(
  *         settings.
  * @post As for d_mariadb_connect_start.
  */
-int d_mariadb_connect_with_start(
+int
+d_mariadb_connect_with_start(
     const struct dj_mariadb_options* _options,
     const struct dj_mariadb_setting* _settings,
     size_t                           _count,
@@ -414,7 +429,8 @@ int d_mariadb_connect_with_start(
  * @post On 0 the caller closes `*_db` with d_mariadb_close; on a failure
  *       `*_db` is `NULL`.
  */
-int d_mariadb_connect_continue(
+int
+d_mariadb_connect_continue(
     struct dj_mariadb**   _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -435,7 +451,8 @@ int d_mariadb_connect_continue(
  *         libmysqlclient, and over TLS the client cannot carry so;
  *         D_DB_INVALID_ARGUMENT for a `NULL` handle or pending call.
  */
-int d_mariadb_change_user_start(
+int
+d_mariadb_change_user_start(
     struct dj_mariadb*    _db,
     const char*           _user,
     const char*           _password,
@@ -456,7 +473,8 @@ int d_mariadb_change_user_start(
  *         cannot carry so, besides where the blocking form is;
  *         D_DB_INVALID_ARGUMENT for a `NULL` argument.
  */
-int d_mariadb_reset_connection_start(
+int
+d_mariadb_reset_connection_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
@@ -471,7 +489,8 @@ int d_mariadb_reset_connection_start(
  *         D_DB_UNSUPPORTED with libmysqlclient, and over TLS the client
  *         cannot carry so; D_DB_INVALID_ARGUMENT for a `NULL` argument.
  */
-int d_mariadb_ping_start(
+int
+d_mariadb_ping_start(
     struct dj_mariadb*    _db,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
@@ -481,19 +500,22 @@ int d_mariadb_ping_start(
 // continuation wrote, which receives what to wait for next: D_DB_WAIT, or the
 // answer the blocking form gives; D_DB_INVALID_ARGUMENT for a NULL argument,
 // or a handle with no such call under way
-int d_mariadb_change_user_continue(
+int
+d_mariadb_change_user_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
 
-int d_mariadb_reset_connection_continue(
+int
+d_mariadb_reset_connection_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
 ) D_NOTHROW;
 
-int d_mariadb_ping_continue(
+int
+d_mariadb_ping_continue(
     struct dj_mariadb*    _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -534,7 +556,8 @@ int d_mariadb_ping_continue(
  *         could not be made, or KILL QUERY failed;
  *         D_DB_INVALID_ARGUMENT for a `NULL` connection.
  */
-int d_mariadb_cancel(
+int
+d_mariadb_cancel(
     struct dj_mariadb* _db,
     char**             _message
 ) D_NOTHROW;
@@ -556,7 +579,8 @@ int d_mariadb_cancel(
  *       d_mariadb_cancel_continue, or abandons the request with
  *       d_mariadb_close.
  */
-int d_mariadb_cancel_start(
+int
+d_mariadb_cancel_start(
     struct dj_mariadb*    _db,
     struct dj_mariadb**   _canceller,
     struct dj_db_pending* _pending,
@@ -575,7 +599,8 @@ int d_mariadb_cancel_start(
  * @return as d_mariadb_cancel, and D_DB_WAIT; D_DB_INVALID_ARGUMENT for a
  *         `NULL` argument, or a handle with no request under way.
  */
-int d_mariadb_cancel_continue(
+int
+d_mariadb_cancel_continue(
     struct dj_mariadb**   _canceller,
     unsigned              _events,
     struct dj_db_pending* _pending,

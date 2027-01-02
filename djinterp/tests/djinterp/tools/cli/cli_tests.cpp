@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/cli/cli_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_tests.hpp"  // corresponding header
 // std
@@ -1463,54 +1463,55 @@ d_tests_cli_cpp_version()
 // THE SUITE
 //==============================================================================
 
-// d_tests_cli_cpp
+// dj_tests_cli_cpp
 //   constant: the suite's sections, in the order they run.
-const struct dj_test_case_spec d_tests_cli_cpp[] =
+const struct dj_test_case_spec dj_tests_cli_cpp[] =
 {
     { "cli_cpp_program",
       "a program made and run, its output to streams",
-      d_tests_cli_cpp_program, 0 },
+      d_tests_cli_cpp_program, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_cpp_halves",
       "parse_or_exit and dispatch, apart",
-      d_tests_cli_cpp_halves, 0 },
+      d_tests_cli_cpp_halves, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_cpp_reports",
       "reports with a message given whole",
-      d_tests_cli_cpp_reports, 0 },
+      d_tests_cli_cpp_reports, 0, NULL, NULL, __FILE__, __LINE__ },
 #if (D_INTERNAL_ARG_PARSER_CPP_CATCH == 1)
     { "cli_cpp_exceptions",
       "a command's exception said as the program's error",
-      d_tests_cli_cpp_exceptions, 0 },
+      d_tests_cli_cpp_exceptions, 0, NULL, NULL, __FILE__, __LINE__ },
 #endif
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     { "cli_cpp_lambdas",
       "commands as lambdas, kept and freed with the program",
-      d_tests_cli_cpp_lambdas, 0 },
+      d_tests_cli_cpp_lambdas, 0, NULL, NULL, __FILE__, __LINE__ },
 #endif
     { "cli_cpp_module_side",
       "a module's program made from its host",
-      d_tests_cli_cpp_module_side, 0 },
+      d_tests_cli_cpp_module_side, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_cpp_files",
       "files and named operands through std::string",
-      d_tests_cli_cpp_files, 0 },
+      d_tests_cli_cpp_files, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_cpp_edits",
       "edits by each rule, written back and out",
-      d_tests_cli_cpp_edits, 0 },
+      d_tests_cli_cpp_edits, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_cpp_plugins",
       "modules found, loaded, refused and unloaded",
-      d_tests_cli_cpp_plugins, 0 },
+      d_tests_cli_cpp_plugins, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_cpp_version",
       "the build each program carries, and add_build",
-      d_tests_cli_cpp_version, 0 }
+      d_tests_cli_cpp_version, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
-// d_tests_cli_cpp_block
-//   constant: d_tests_cli_cpp as a block of the C face's spec form.
-const struct dj_test_block_spec d_tests_cli_cpp_block =
+// dj_tests_cli_cpp_block
+//   constant: dj_tests_cli_cpp as a block of the C face's spec form.
+const struct dj_test_block_spec dj_tests_cli_cpp_block =
 {
     "cpp",
     "the C++ face, called from C++",
-    d_tests_cli_cpp,
-    sizeof(d_tests_cli_cpp) / sizeof(d_tests_cli_cpp[0]),
+    dj_tests_cli_cpp,
+    sizeof(dj_tests_cli_cpp) / sizeof(dj_tests_cli_cpp[0]),
+    NULL,
     NULL,
     NULL,
     NULL,

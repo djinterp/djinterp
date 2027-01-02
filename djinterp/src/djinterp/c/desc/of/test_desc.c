@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/desc/of/test_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/test_desc.h"  // corresponding header
 
@@ -1432,7 +1432,8 @@ d_internal_test_desc_case_read(
 }
 
 /**
- * @brief A block's contents: its tests, a fact each, its name the test's own.
+ * @brief A block's contents: its tests, a list of a fact each, the test's
+ *        name.
  *
  * @param[in]     _object  the block's spec described.
  * @param[in,out] _sink    the sink, one level down.
@@ -1450,9 +1451,9 @@ d_internal_test_desc_block_contents(
     int                              stopped = 0;
 
     // no level for the tests
-    if (d_desc_enter(_sink,
-                     "tests",
-                     "tests") == 0)
+    if (d_desc_enter_list(_sink,
+                          "tests",
+                          "tests") == 0)
     {
         return (_sink->stopped != 0u) ? 1 : 0;
     }
@@ -1478,8 +1479,8 @@ d_internal_test_desc_block_contents(
 }
 
 /**
- * @brief A module's contents: its blocks, a level each, keyed by the block's
- *        name.
+ * @brief A module's contents: its blocks, a list of a block's facts, each
+ *        item under the block's name, which may be a fact's of the module's.
  *
  * @param[in]     _object  the module's spec described.
  * @param[in,out] _sink    the sink, one level down.
@@ -1497,6 +1498,14 @@ d_internal_test_desc_module_contents(
     const struct dj_test_block_spec*  block = NULL;
     int                               stopped = 0;
 
+    // no level for the blocks
+    if (d_desc_enter_list(_sink,
+                          "blocks",
+                          "blocks") == 0)
+    {
+        return (_sink->stopped != 0u) ? 1 : 0;
+    }
+
     // each block, until the sink stops
     for (size_t index = 0u;
          ( (spec->blocks != NULL)  &&
@@ -1505,12 +1514,15 @@ d_internal_test_desc_module_contents(
          ++index)
     {
         block = &spec->blocks[index];
-        // no level for the block
+
+        // no level for the block: the sink's limit, or it has stopped
         if (d_desc_enter(_sink,
                          (block->name != NULL) ? block->name : "block",
                          block->descriptor) == 0)
         {
-            return (_sink->stopped != 0u) ? 1 : 0;
+            stopped = (_sink->stopped != 0u) ? 1 : 0;
+
+            break;
         }
 
         stopped = (d_desc_facts(&dj_desc_type_dj_test_block_spec,
@@ -1518,6 +1530,8 @@ d_internal_test_desc_module_contents(
                                 _sink) > 0) ? 1 : 0;
         d_desc_leave(_sink);
     }
+
+    d_desc_leave(_sink);
 
     return ( (stopped != 0) ||
              (_sink->stopped != 0u) ) ? 1 : 0;

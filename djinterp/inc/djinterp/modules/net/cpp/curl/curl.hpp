@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -77,8 +77,6 @@ TABLE OF CONTENTS
     ---------
     1.  Sinks
          1.  DBodySink
-         2.  DVersionChoice
-         3.  DOptions
     2.  The bridge to C
          1.  DStreamState
     3.  Drivers
@@ -980,8 +978,7 @@ perform_stream(
         internal::c_options(_options);
     internal::DStreamState              state(&_sink,
                                               &_meta.headers);
-    const ::dj_curl_sink                 c_sink    =
-        internal::c_sink(state);
+    const ::dj_curl_sink                 c_sink    = internal::c_sink(state);
     ::dj_curl_result                     result    =
         { D_CURL_OK, 0, 0, D_HTTP_VERSION_UNKNOWN };
 

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests_detached.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./markdown_tests.hpp"  // corresponding header
 // std
@@ -24,7 +24,7 @@
 #include <vector>  // std::vector
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <type_traits>  // std::false_type, std::is_same, std::true_type
-    #include <utility>  // std::declval, std::move
+    #include <utility>      // std::declval, std::move
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -38,8 +38,7 @@ checks of what adoption refuses.
 template<typename Parent,
          typename Child,
          typename = void>
-struct d_tests_markdown_adds_block
-:   public std::false_type
+struct d_tests_markdown_adds_block : public std::false_type
 {};
 
 template<typename Parent,
@@ -55,8 +54,7 @@ struct d_tests_markdown_adds_block<Parent,
 template<typename Parent,
          typename Child,
          typename = void>
-struct d_tests_markdown_adds_inline
-:   public std::false_type
+struct d_tests_markdown_adds_inline : public std::false_type
 {};
 
 template<typename Parent,

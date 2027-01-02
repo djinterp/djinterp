@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/bitwisedom/expr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // corresponding header
 
@@ -914,15 +914,50 @@ evaluate_node(
 
             return true;
 
-        case DExprOp::negate:       _value = ~a + 1u;               return true;
-        case DExprOp::complement:   _value = ~a;                    return true;
-        case DExprOp::logical_not:  _value = (a == 0) ? 1u : 0u;    return true;
-        case DExprOp::multiply:     _value = a * b;                 return true;
-        case DExprOp::add:          _value = a + b;                 return true;
-        case DExprOp::subtract:     _value = a - b;                 return true;
-        case DExprOp::bit_and:      _value = a & b;                 return true;
-        case DExprOp::bit_xor:      _value = a ^ b;                 return true;
-        case DExprOp::bit_or:       _value = a | b;                 return true;
+        case DExprOp::negate:
+            _value = ~a + 1u;
+
+            return true;
+
+        case DExprOp::complement:
+            _value = ~a;
+
+            return true;
+
+        case DExprOp::logical_not:
+            _value = (a == 0) ? 1u : 0u;
+
+            return true;
+
+        case DExprOp::multiply:
+            _value = a * b;
+
+            return true;
+
+        case DExprOp::add:
+            _value = a + b;
+
+            return true;
+
+        case DExprOp::subtract:
+            _value = a - b;
+
+            return true;
+
+        case DExprOp::bit_and:
+            _value = a & b;
+
+            return true;
+
+        case DExprOp::bit_xor:
+            _value = a ^ b;
+
+            return true;
+
+        case DExprOp::bit_or:
+            _value = a | b;
+
+            return true;
 
         case DExprOp::shift_left:
             _value = shift(a,
@@ -1152,9 +1187,20 @@ evaluate_wide_node(
 
             return true;
 
-        case DExprOp::bit_and: _value = a & b; return true;
-        case DExprOp::bit_xor: _value = a ^ b; return true;
-        case DExprOp::bit_or:  _value = a | b; return true;
+        case DExprOp::bit_and:
+            _value = a & b;
+
+            return true;
+
+        case DExprOp::bit_xor:
+            _value = a ^ b;
+
+            return true;
+
+        case DExprOp::bit_or:
+            _value = a | b;
+
+            return true;
 
         case DExprOp::multiply:
             // one side an integer: the other multiplied by it

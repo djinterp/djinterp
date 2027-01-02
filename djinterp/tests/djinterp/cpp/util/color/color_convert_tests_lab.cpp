@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests_lab.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_convert_tests.hpp"  // corresponding header
 // std
@@ -112,8 +112,7 @@ tests_color_convert_xyz_lab_round_trip()
                 channel_t(2)),
     };
 
-    std::size_t i = 0;
-    for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
         const DCieLab out  = color_cast<DCieLab>(probes[i]);
         const DCieXyz back = color_cast<DCieXyz>(out);
@@ -245,8 +244,7 @@ tests_color_convert_lab_round_trip_through_the_hub
 bool
 tests_color_convert_lab_round_trip_through_the_hub()
 {
-    std::size_t i = 0;
-    for (i = 0; i < cx_primary_count; ++i)
+    for (std::size_t i = 0; i < cx_primary_count; ++i)
     {
         D_CX_CHECK(cx_rgb_round_trip<DCieLab>(cx_primaries(i),
                                               channel_t(1e-3)));
@@ -276,10 +274,9 @@ tests_color_convert_lab_lightness_tracks_luminance()
         channel_t(1),
     };
 
-    channel_t   previous = channel_t(-1);
-    std::size_t i        = 0;
+    channel_t previous = channel_t(-1);
 
-    for (i = 0; i < sizeof(levels) / sizeof(levels[0]); ++i)
+    for (std::size_t i = 0; i < sizeof(levels) / sizeof(levels[0]); ++i)
     {
         const DRgb    grey(levels[i],
                            levels[i],

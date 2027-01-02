@@ -23,7 +23,7 @@
 * path:      /src/djinterp/tools/dawk/dexplain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dexplain.h"  // corresponding header
 // std
@@ -35,6 +35,7 @@
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // d_awk_parse
 #include "./dexplain_hosts.h"                            // host functions
+#include "./dstack.h"                                    // dj_internal_stack
 
 
 //==============================================================================
@@ -120,6 +121,8 @@ struct dj_awk_explanation
     bool                           reads_input;
     bool                           records;     // RS is set: "record"
     bool                           failed;
+
+    struct dj_internal_stack       stack;       // what saying it may use
 };
 
 // 1.4    Words
@@ -700,7 +703,7 @@ d_awk_role_name(
     enum dj_awk_role _role
 )
 {
-    return ( ((int)_role >= 0)          &&
+    return ( ((int)_role >= 0) &&
              (_role < D_AWK_ROLE_COUNT) )
                ? dj_internal_role_names[_role]
                : "unknown";
@@ -1298,10 +1301,8 @@ d_internal_need(
 }
 
 /**
- * @brief Walks a tree settling every name it uses: arrays, what is set and
- *        used, the extensions called, and the remarks the program earns.
- *
- * @note Recursive, as the parser is.
+ * @brief Settles the names one node uses: arrays, what is set and used, the
+ *        extensions called, and the remarks the program earns.
  *
  * @param[in,out] _ex    the explanation being built.
  * @param[in]     _node  the node.
@@ -1311,17 +1312,11 @@ d_internal_need(
  */
 static
 void
-d_internal_settle(
+d_internal_settle_node(
     struct dj_awk_explanation* _ex,
     const struct dj_awk_node*  _node
 )
 {
-    // nothing to settle in nothing
-    if (!_node)
-    {
-        return;
-    }
-
     switch (_node->kind)
     {
         case D_AWK_N_VAR:
@@ -1453,20 +1448,63 @@ d_internal_settle(
             break;
     }
 
-    // and everything beneath it
-    d_internal_settle(_ex,
-                      _node->a);
-    d_internal_settle(_ex,
-                      _node->b);
-    d_internal_settle(_ex,
-                      _node->c);
-    d_internal_settle(_ex,
-                      _node->d);
+    return;
+}
 
-    for (size_t at = 0u; at < _node->count; ++at)
+/**
+ * @brief Walks a tree settling every name it uses, a node before what is
+ *        beneath it.
+ *
+ * @note It goes down the first children in a loop, and back up by the node
+ *       above each; it calls itself for the others alone.  What the stack has
+ *       no room for is left unsettled, as it will be unsaid.
+ *
+ * @param[in,out] _ex    the explanation being built.
+ * @param[in]     _node  the tree; may be NULL.
+ */
+static
+void
+d_internal_settle(
+    struct dj_awk_explanation* _ex,
+    const struct dj_awk_node*  _node
+)
+{
+    // nothing to settle in nothing, or where the stack has no room
+    if ( (!_node) ||
+         (d_internal_stack_spent(&_ex->stack)) )
+    {
+        return;
+    }
+
+    const struct dj_awk_node* at = _node;
+
+    d_internal_settle_node(_ex,
+                           at);
+
+    while (at->a)
+    {
+        at = at->a;
+        d_internal_settle_node(_ex,
+                               at);
+    }
+
+    for (bool done = false; !done; )
     {
         d_internal_settle(_ex,
-                          _node->list[at]);
+                          at->b);
+        d_internal_settle(_ex,
+                          at->c);
+        d_internal_settle(_ex,
+                          at->d);
+
+        for (size_t child = 0u; child < at->count; ++child)
+        {
+            d_internal_settle(_ex,
+                              at->list[child]);
+        }
+
+        done = (at == _node);
+        at   = at->above;
     }
 
     return;
@@ -1838,7 +1876,7 @@ d_internal_put_string(
     }
 
     for (size_t at = 0u;
-         ( (_length == 1u)                   &&
+         ( (_length == 1u) &&
            (at < D_INTERNAL_COUNT_OF(names)) );
          ++at)
     {
@@ -1962,7 +2000,7 @@ d_internal_regex_test(
 {
     const char* const text   = _node->text;
     const size_t      length = _node->length;
-    const bool        first  = ( (length > 0u)    &&
+    const bool        first  = ( (length > 0u) &&
                                  (text[0] == '^') );
     const bool        last   = ( (length > (first ? 1u : 0u))  &&
                                  (text[length - 1u] == '$')    &&
@@ -2247,7 +2285,7 @@ d_internal_element(
     const struct dj_awk_node*  _node
 )
 {
-    const char* const name   = ( (_node->a)       &&
+    const char* const name   = ( (_node->a) &&
                                  (_node->a->text) ) ? _node->a->text
                                                               : "?";
     const size_t      length = strlen(name);
@@ -2255,7 +2293,7 @@ d_internal_element(
     d_internal_put(_t,
                    name);
     d_internal_put(_t,
-                   ( (length > 0u)              &&
+                   ( (length > 0u) &&
                      (name[length - 1u] == 's') )
                        ? "' entry for "
                        : "'s entry for ");
@@ -2383,7 +2421,7 @@ d_internal_separator(
                          said.length);
     }
 
-    _t->failed = ( (_t->failed)  ||
+    _t->failed = ( (_t->failed) ||
                    (said.failed) );
     d_internal_text_free(&said);
 
@@ -2822,7 +2860,8 @@ d_internal_operator_words(
  * @param[in]  _node      the node.
  * @param[out] _out       receives the parts.
  * @param[in]  _capacity  how many `_out` holds.
- * @return how many parts there are; 0 when they do not fit.
+ * @return how many parts there are; `_out` is given the first `_capacity` of
+ *         them.
  */
 static
 size_t
@@ -2832,31 +2871,36 @@ d_internal_concat_parts(
     size_t                     _capacity
 )
 {
-    // a concatenation's parts are its left run's and then its right
-    if ( (_node) &&
-         (_node->kind == D_AWK_N_CONCAT) )
-    {
-        size_t count = d_internal_concat_parts(_node->a,
-                                               _out,
-                                               _capacity);
+    const struct dj_awk_node* first = _node;
+    size_t                    count = 1u;
 
-        if (count < _capacity)
+    // the leftmost is what the first of the run joins
+    while ( (first) &&
+            (first->kind == D_AWK_N_CONCAT) )
+    {
+        first = first->a;
+        ++count;
+    }
+
+    const struct dj_awk_node* at = _node;
+
+    // and each other is the second of one of them, the last of the last
+    for (size_t part = count - 1u; part > 0u; --part)
+    {
+        if (part < _capacity)
         {
-            _out[count++] = _node->b;
+            _out[part] = at->b;
         }
 
-        return count;
+        at = at->a;
     }
 
-    // anything else is one part
     if (_capacity > 0u)
     {
-        _out[0] = _node;
-
-        return 1u;
+        _out[0] = first;
     }
 
-    return 0u;
+    return count;
 }
 
 /**
@@ -2882,6 +2926,15 @@ d_internal_value(
     {
         d_internal_put(_t,
                        "nothing");
+
+        return;
+    }
+
+    // what the stack has no room to say is said to be so
+    if (d_internal_stack_spent(&_ex->stack))
+    {
+        d_internal_put(_t,
+                       "a value nested too deep to say");
 
         return;
     }
@@ -3050,8 +3103,16 @@ d_internal_value(
                 d_internal_list(_ex,
                                 _t,
                                 parts,
-                                count,
-                                " and ");
+                                (count < 32u) ? count : 32u,
+                                (count > 32u) ? ", " : " and ");
+
+                if (count > 32u)
+                {
+                    d_internal_putf(_t,
+                                    " and %lu more",
+                                    (unsigned long)(count - 32u));
+                }
+
                 d_internal_put(_t,
                                ", joined together");
             }
@@ -3476,6 +3537,15 @@ d_internal_condition(
         return;
     }
 
+    // what the stack has no room to say is said to be so
+    if (d_internal_stack_spent(&_ex->stack))
+    {
+        d_internal_put(_t,
+                       "a test nested too deep to say holds");
+
+        return;
+    }
+
     // the idioms first, each only when the tree is exactly it
     if (d_internal_is_seen_idiom(_node))
     {
@@ -3489,7 +3559,7 @@ d_internal_condition(
         d_internal_put(_t,
                        " has not been seen before (");
         d_internal_put(_t,
-                       ( (element->a)       &&
+                       ( (element->a) &&
                          (element->a->text) )
                            ? element->a->text
                            : "?");
@@ -3828,10 +3898,10 @@ d_internal_is_counting_loop(
 
     *_up = (step->op == D_AWK_TOK_INCR);
 
-    return ( ( (*_up)                         &&
+    return ( ( (*_up) &&
                ( (test->op == D_AWK_TOK_LE) ||
                  (test->op == D_AWK_TOK_LT) ) ) ||
-             ( (!*_up)                        &&
+             ( (!*_up) &&
                ( (test->op == D_AWK_TOK_GE) ||
                  (test->op == D_AWK_TOK_GT) ) ) );
 }
@@ -4067,7 +4137,7 @@ d_internal_expression_statement(
                 d_internal_put(_t,
                                " in the array ");
                 d_internal_put(_t,
-                               ( (_node->a->a)       &&
+                               ( (_node->a->a) &&
                                  (_node->a->a->text) )
                                    ? _node->a->a->text
                                    : "?");
@@ -4301,7 +4371,7 @@ d_internal_embedded(
     d_internal_put_n(_t,
                      inner.data,
                      inner.length);
-    _t->failed = ( (_t->failed)   ||
+    _t->failed = ( (_t->failed) ||
                    (inner.failed) );
     d_internal_text_free(&inner);
 
@@ -4721,8 +4791,10 @@ d_internal_keyword_detail(
  * @brief One more than the most values any call of a function gives it, in a
  *        tree, or 0 where nothing calls it.
  *
- * @note Recursive, as the parser is.
+ * @note It goes along the first children in a loop, and calls itself for the
+ *       others, where the stack has room.
  *
+ * @param[in] _ex    the explanation being built.
  * @param[in] _node  the tree.
  * @param[in] _name  the function's name.
  * @return one more than the most values given; 0 where nothing calls it.
@@ -4730,34 +4802,43 @@ d_internal_keyword_detail(
 static
 size_t
 d_internal_most_given(
-    const struct dj_awk_node* _node,
-    const char*               _name
+    const struct dj_awk_explanation* _ex,
+    const struct dj_awk_node*        _node,
+    const char*                      _name
 )
 {
-    // nothing calls nothing
-    if (!_node)
+    size_t most = 0u;
+
+    // no deeper than the stack has room for
+    if (d_internal_stack_spent(&_ex->stack))
     {
         return 0u;
     }
 
-    size_t most = ( (_node->kind == D_AWK_N_CALL)  &&
-                    (_node->text)                  &&
-                    (strcmp(_node->text,
-                            _name) == 0) )
-                ? (_node->count + 1u)
-                : 0u;
-
-    const struct dj_awk_node* const fixed[4] = { _node->a, _node->b,
-                                                 _node->c, _node->d };
-
-    for (size_t at = 0u; at < (4u + _node->count); ++at)
+    for (const struct dj_awk_node* at = _node; at; at = at->a)
     {
-        const size_t below =
-            d_internal_most_given((at < 4u) ? fixed[at]
-                                            : _node->list[at - 4u],
-                                  _name);
+        // this node's own count, where it is such a call
+        if ( (at->kind == D_AWK_N_CALL)  &&
+             (at->text)                  &&
+             (strcmp(at->text,
+                     _name) == 0)        &&
+             (at->count >= most) )
+        {
+            most = at->count + 1u;
+        }
 
-        most = (below > most) ? below : most;
+        const struct dj_awk_node* const fixed[3] = { at->b, at->c, at->d };
+
+        for (size_t child = 0u; child < (3u + at->count); ++child)
+        {
+            const size_t below =
+                d_internal_most_given(_ex,
+                                      (child < 3u) ? fixed[child]
+                                                   : at->list[child - 3u],
+                                      _name);
+
+            most = (below > most) ? below : most;
+        }
     }
 
     return most;
@@ -5124,10 +5205,12 @@ d_internal_expression_items(
     bool                       _as_condition
 )
 {
-    // nothing has no item; a failed explanation makes no more
-    if ( (!_node)       ||
-         (_ex->failed)  ||
-         (_parent == D_AWK_EXPLAIN_NONE) )
+    // nothing has no item, nor what the stack has no room for; a failed
+    // explanation makes no more
+    if ( (!_node)                         ||
+         (_ex->failed)                    ||
+         (_parent == D_AWK_EXPLAIN_NONE)  ||
+         (d_internal_stack_spent(&_ex->stack)) )
     {
         return;
     }
@@ -5505,10 +5588,12 @@ d_internal_statement_items(
     const struct dj_awk_node*  _node
 )
 {
-    // nothing has no item; a failed explanation makes no more
-    if ( (!_node)       ||
-         (_ex->failed)  ||
-         (_parent == D_AWK_EXPLAIN_NONE) )
+    // nothing has no item, nor what the stack has no room for; a failed
+    // explanation makes no more
+    if ( (!_node)                         ||
+         (_ex->failed)                    ||
+         (_parent == D_AWK_EXPLAIN_NONE)  ||
+         (d_internal_stack_spent(&_ex->stack)) )
     {
         return;
     }
@@ -5988,11 +6073,14 @@ d_internal_function_item(
     {
         const size_t found[3] =
         {
-            d_internal_most_given(program->rules[at].pattern,
+            d_internal_most_given(_ex,
+                                  program->rules[at].pattern,
                                   _function->name),
-            d_internal_most_given(program->rules[at].pattern_end,
+            d_internal_most_given(_ex,
+                                  program->rules[at].pattern_end,
                                   _function->name),
-            d_internal_most_given(program->rules[at].action,
+            d_internal_most_given(_ex,
+                                  program->rules[at].action,
                                   _function->name)
         };
 
@@ -6004,7 +6092,8 @@ d_internal_function_item(
 
     for (size_t at = 0u; at < program->function_count; ++at)
     {
-        const size_t found = d_internal_most_given(program->functions[at].body,
+        const size_t found = d_internal_most_given(_ex,
+                                                   program->functions[at].body,
                                                    _function->name);
 
         given = (found > given) ? found : given;
@@ -6025,7 +6114,7 @@ d_internal_function_item(
 
     // the title names what a call gives it; its working names are said below
     for (size_t at = 0u;
-         ( (at < given)                  &&
+         ( (at < given) &&
            (at < _function->param_count) );
          ++at)
     {
@@ -6053,7 +6142,7 @@ d_internal_function_item(
                        ", given ");
 
         for (size_t at = 0u;
-             ( (at < given)                  &&
+             ( (at < given) &&
                (at < _function->param_count) );
              ++at)
         {
@@ -6794,18 +6883,18 @@ d_internal_format_detail(
                 (strchr("-+ #0",
                         _text[at])) )
         {
-            left = ( (left)             ||
+            left = ( (left) ||
                      (_text[at] == '-') );
-            zero = ( (zero)             ||
+            zero = ( (zero) ||
                      (_text[at] == '0') );
-            plus = ( (plus)             ||
+            plus = ( (plus) ||
                      (_text[at] == '+') );
             at++;
         }
 
         const size_t width_at = at;
 
-        while ( (at < _length)         &&
+        while ( (at < _length) &&
                 ( ( (_text[at] >= '0') &&
                     (_text[at] <= '9') ) ||
                   (_text[at] == '*') ) )
@@ -6822,7 +6911,7 @@ d_internal_format_detail(
         {
             prec_at = ++at;
 
-            while ( (at < _length)         &&
+            while ( (at < _length) &&
                     ( ( (_text[at] >= '0') &&
                         (_text[at] <= '9') ) ||
                       (_text[at] == '*') ) )
@@ -6897,7 +6986,7 @@ d_internal_format_detail(
             d_internal_put(_t,
                            " columns");
             d_internal_put(_t,
-                           ( (zero)  &&
+                           ( (zero) &&
                              (!left) ) ? ", filled with zeros"
                                                  : "");
         }
@@ -8291,7 +8380,7 @@ d_internal_take_error(
         _ex->error_line   = (size_t)strtoul(place + 1,
                                             &rest,
                                             10);
-        _ex->error_column = ( (rest)         &&
+        _ex->error_column = ( (rest) &&
                               (*rest == ':') )
                                 ? (size_t)strtoul(rest + 1,
                                                   NULL,
@@ -8782,6 +8871,9 @@ d_awk_explain(
     {
         return NULL;
     }
+
+    ex->stack.budget = D_AWK_STACK_BUDGET_DEFAULT;
+    d_internal_stack_begin(&ex->stack);
 
     ex->length       = (_source) ? _length : 0u;
     ex->source       = malloc(ex->length + 1u);

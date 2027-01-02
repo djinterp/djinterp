@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/compress/test_compress_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -90,13 +90,14 @@ dj_internal_tests_test_compress_payload_rows[] =
 {
     { "d_tests_test_compress_fills",
       "the run, the byte cycle, the prose and the NULs, byte for byte",
-      d_tests_test_compress_fills },
+      d_tests_test_compress_fills, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_compress_incompressible",
       "the LCG's bytes from a seed; 0 is the default seed",
-      d_tests_test_compress_incompressible },
+      d_tests_test_compress_incompressible,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_compress_corpus",
       "ten inputs, the C++ corpus's sizes; past the end refused",
-      d_tests_test_compress_corpus }
+      d_tests_test_compress_corpus, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_compress_verify_rows
@@ -106,22 +107,26 @@ dj_internal_tests_test_compress_verify_rows[] =
 {
     { "d_tests_test_compress_signatures",
       "store, deflate and brotli pass anything; gzip and zlib need magic",
-      d_tests_test_compress_signatures },
+      d_tests_test_compress_signatures, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_compress_roundtrip_store",
       "store round-trips the corpus, and hands the bytes over on asking",
-      d_tests_test_compress_roundtrip_store },
+      d_tests_test_compress_roundtrip_store,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_compress_roundtrip_every_codec",
       "every codec round-trips, or says it is not there",
-      d_tests_test_compress_roundtrip_every_codec },
+      d_tests_test_compress_roundtrip_every_codec,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_compress_verdicts",
       "passed and facade_ok judge a record as the C++ face does",
-      d_tests_test_compress_verdicts },
+      d_tests_test_compress_verdicts, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_compress_decompresses_to",
       "the payload matched byte for byte; short, long and other bytes fail",
-      d_tests_test_compress_decompresses_to },
+      d_tests_test_compress_decompresses_to,
+      0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_compress_is_valid_stream",
       "a stream the kernel wrote decodes; a cut one does not",
-      d_tests_test_compress_is_valid_stream }
+      d_tests_test_compress_is_valid_stream,
+      0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_compress_blocks

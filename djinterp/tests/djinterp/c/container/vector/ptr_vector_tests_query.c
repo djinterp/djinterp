@@ -8,15 +8,18 @@
 * path:      /tests/djinterp/c/container/vector/ptr_vector_tests_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./ptr_vector_tests.h"  // d_tests_ptr_vector_is_empty
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/ptr_vector.h"  // d_ptr_vector_is_empty
 
 
-static int g_query_test_values[] = {10, 20, 30, 40, 50};
+static int dj_internal_values[] = {10, 20, 30, 40, 50};
 
 /*
 d_tests_ptr_vector_is_empty
@@ -62,15 +65,14 @@ d_tests_ptr_vector_is_empty(
     // test 3: non-empty vector
     (void)d_ptr_vector_new_from_args(2,
                                      &vec,
-                                     &g_query_test_values[0],
-                                     &g_query_test_values[1]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1]);
     if (vec)
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_empty_nonempty",
-                                   d_container_code(
-                                       d_ptr_vector_is_empty(
-                                           vec)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_ptr_vector_is_empty(
+                                       vec)) == D_CONTAINER_STATUS_NO,
                                    "Non-empty vector should not be empty");
 
         d_ptr_vector_free(vec);
@@ -79,8 +81,8 @@ d_tests_ptr_vector_is_empty(
     // test 4: after clearing
     (void)d_ptr_vector_new_from_args(2,
                                      &vec,
-                                     &g_query_test_values[0],
-                                     &g_query_test_values[1]);
+                                     &dj_internal_values[0],
+                                     &dj_internal_values[1]);
     if (vec)
     {
         d_ptr_vector_clear(vec);
@@ -129,9 +131,8 @@ d_tests_ptr_vector_is_full(
     {
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_full_empty",
-                                   d_container_code(
-                                       d_ptr_vector_is_full(
-                                           vec)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_ptr_vector_is_full(
+                                       vec)) == D_CONTAINER_STATUS_NO,
                                    "Empty vector should not be full");
 
         d_ptr_vector_free(vec);
@@ -143,11 +144,11 @@ d_tests_ptr_vector_is_full(
     if (vec)
     {
         d_ptr_vector_push_back(vec,
-                               &g_query_test_values[0]);
+                               &dj_internal_values[0]);
         d_ptr_vector_push_back(vec,
-                               &g_query_test_values[1]);
+                               &dj_internal_values[1]);
         d_ptr_vector_push_back(vec,
-                               &g_query_test_values[2]);
+                               &dj_internal_values[2]);
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "is_full_full",
@@ -205,11 +206,11 @@ d_tests_ptr_vector_size(
     if (vec)
     {
         d_ptr_vector_push_back(vec,
-                               &g_query_test_values[0]);
+                               &dj_internal_values[0]);
         d_ptr_vector_push_back(vec,
-                               &g_query_test_values[1]);
+                               &dj_internal_values[1]);
         d_ptr_vector_push_back(vec,
-                               &g_query_test_values[2]);
+                               &dj_internal_values[2]);
         result &= D_TEST_CHECK_MSG(_suite,
                                    "size_three",
                                    d_ptr_vector_size(vec) == 3,
@@ -267,11 +268,11 @@ d_tests_ptr_vector_capacity_query(
     {
         d_ptr_vector_reserve(vec,
                              100);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "capacity_after_reserve",
-                      d_ptr_vector_capacity(vec) >= 100,
-                      "Capacity should be at least reserved amount");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "capacity_after_reserve",
+                             d_ptr_vector_capacity(vec) >= 100,
+                             "Capacity should be at least reserved amount");
 
         d_ptr_vector_free(vec);
     }

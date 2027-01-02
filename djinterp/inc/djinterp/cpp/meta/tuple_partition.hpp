@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/meta/tuple_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -309,10 +309,9 @@ template<std::size_t... Ns,
          typename...    Source>
 struct partition_tuples_trait<DSizes<Ns...>, Source...>
 {
-    static_assert(
-        internal::sum_sizes<Ns...>::value <= sizeof...(Source),
-        "partition_tuples: sum of requested sizes exceeds source "
-        "length.");
+    D_STATIC_ASSERT(internal::sum_sizes<Ns...>::value <= sizeof...(Source),
+                    "partition_tuples: sum of requested sizes exceeds source "
+                    "length.");
 
     using type = typename internal::partition_var_recurse<
         std::index_sequence<Ns...>,
@@ -406,8 +405,8 @@ template<std::size_t N,
          typename... Source>
 struct DPartitionTuplesSizedTrait
 {
-    static_assert(N > 0,
-                  "partition_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "partition_tuples_sized: chunk size N must be > 0.");
 
 private:
     static constexpr std::size_t total = sizeof...(Source);
@@ -474,17 +473,15 @@ NS_INTERNAL
     {
         constexpr std::size_t count     = Total / N;
         constexpr std::size_t remainder = Total - (count * N);
+
         // Append the remainder tuple at the end.  The remainder
         // is sliced from offset (count * N) for `remainder` elements.
-        return std::tuple_cat(
-            std::make_tuple(
-                slice_copy_at<OuterIs * N>(
-                    _src,
-                    std::make_index_sequence<N>{})...),
-            std::make_tuple(
-                slice_copy_at<count * N>(
-                    _src,
-                    std::make_index_sequence<remainder>{})));
+        return std::tuple_cat(std::make_tuple(
+            slice_copy_at<OuterIs * N>(_src,
+                                       std::make_index_sequence<N>{})...),
+                              std::make_tuple(slice_copy_at<count * N>(
+                                  _src,
+                                  std::make_index_sequence<remainder>{})));
     }
 
 NS_END  // internal
@@ -505,8 +502,8 @@ copy_tuples_sized(
     const Args&... _args
 )
 {
-    static_assert(N > 0,
-                  "copy_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "copy_tuples_sized: chunk size N must be > 0.");
 
     constexpr std::size_t total = sizeof...(Args);
     constexpr std::size_t count = total / N;
@@ -516,8 +513,8 @@ copy_tuples_sized(
     auto src = std::make_tuple(_args...);
 
     return internal::copy_uniform_outer<N, total>(
-        src,
-        std::make_index_sequence<count>{});
+               src,
+               std::make_index_sequence<count>{});
 }
 
 // copy_tuples_sized (tuple form)
@@ -531,15 +528,15 @@ copy_tuples_sized(
     const std::tuple<Inner...>& _tuple
 )
 {
-    static_assert(N > 0,
-                  "copy_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "copy_tuples_sized: chunk size N must be > 0.");
 
     constexpr std::size_t total = sizeof...(Inner);
     constexpr std::size_t count = total / N;
 
     return internal::copy_uniform_outer<N, total>(
-        _tuple,
-        std::make_index_sequence<count>{});
+               _tuple,
+               std::make_index_sequence<count>{});
 }
 
 
@@ -625,8 +622,7 @@ NS_INTERNAL
         std::index_sequence<Is...>
     )
     {
-        return std::make_tuple(
-            std::get<Offset + Is>(_src)...);
+        return std::make_tuple(std::get<Offset + Is>(_src)...);
     }
 
     // copy_var_one_chunk
@@ -648,9 +644,8 @@ NS_INTERNAL
         constexpr std::size_t length =
             DNthSize<ChunkIndex, Ns...>::value;
 
-        return copy_var_one<offset, length>(
-            _src,
-            std::make_index_sequence<length>{});
+        return copy_var_one<offset, length>(_src,
+                                            std::make_index_sequence<length>{});
     }
 
     // copy_var_outer
@@ -672,13 +667,11 @@ NS_INTERNAL
         constexpr std::size_t consumed = sum_sizes<Ns...>::value;
         constexpr std::size_t remainder = Total - consumed;
 
-        return std::tuple_cat(
-            std::make_tuple(
-                copy_var_one_chunk<Is>(_src, _sz)...),
-            std::make_tuple(
-                copy_var_one<consumed, remainder>(
-                    _src,
-                    std::make_index_sequence<remainder>{})));
+        return std::tuple_cat(std::make_tuple(copy_var_one_chunk<Is>(_src,
+                                                                     _sz)...),
+                              std::make_tuple(copy_var_one<consumed, remainder>(
+                                  _src,
+                                  std::make_index_sequence<remainder>{})));
     }
 
 NS_END  // internal
@@ -702,16 +695,16 @@ copy_tuples(
     const Args&... _args
 )
 {
-    static_assert(
+    D_STATIC_ASSERT(
         internal::sum_sizes<Ns...>::value <= sizeof...(Args),
         "copy_tuples: sum of requested sizes exceeds argument count.");
 
     auto src = std::make_tuple(_args...);
 
     return internal::copy_var_outer<sizeof...(Args)>(
-        src,
-        std::index_sequence<Ns...>{},
-        std::make_index_sequence<sizeof...(Ns)>{});
+               src,
+               std::index_sequence<Ns...>{},
+               std::make_index_sequence<sizeof...(Ns)>{});
 }
 
 // copy_tuples (tuple form)
@@ -724,14 +717,13 @@ copy_tuples(
     const std::tuple<Inner...>& _tuple
 )
 {
-    static_assert(
-        internal::sum_sizes<Ns...>::value <= sizeof...(Inner),
-        "copy_tuples: sum of requested sizes exceeds tuple size.");
+    D_STATIC_ASSERT(internal::sum_sizes<Ns...>::value <= sizeof...(Inner),
+                    "copy_tuples: sum of requested sizes exceeds tuple size.");
 
     return internal::copy_var_outer<sizeof...(Inner)>(
-        _tuple,
-        std::index_sequence<Ns...>{},
-        std::make_index_sequence<sizeof...(Ns)>{});
+               _tuple,
+               std::index_sequence<Ns...>{},
+               std::make_index_sequence<sizeof...(Ns)>{});
 }
 
 
@@ -756,9 +748,7 @@ NS_INTERNAL
         std::index_sequence<Is...>
     )
     {
-        return std::make_tuple(
-            std::move(
-                std::get<Base + Is>(_src))...);
+        return std::make_tuple(std::move(std::get<Base + Is>(_src))...);
     }
 
     template<std::size_t    N,
@@ -775,15 +765,12 @@ NS_INTERNAL
         constexpr std::size_t count     = Total / N;
         constexpr std::size_t remainder = Total - (count * N);
 
-        return std::tuple_cat(
-            std::make_tuple(
-                slice_move_at<OuterIs * N>(
-                    static_cast<SourceTuple&&>(_src),
-                    std::make_index_sequence<N>{})...),
-            std::make_tuple(
-                slice_move_at<count * N>(
-                    static_cast<SourceTuple&&>(_src),
-                    std::make_index_sequence<remainder>{})));
+        return std::tuple_cat(std::make_tuple(
+            slice_move_at<OuterIs * N>(static_cast<SourceTuple&&>(_src),
+                                       std::make_index_sequence<N>{})...),
+                              std::make_tuple(slice_move_at<count * N>(
+                                  static_cast<SourceTuple&&>(_src),
+                                  std::make_index_sequence<remainder>{})));
     }
 
 NS_END  // internal
@@ -804,18 +791,17 @@ partition_tuples_sized(
     Args&&... _args
 )
 {
-    static_assert(N > 0,
-                  "partition_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "partition_tuples_sized: chunk size N must be > 0.");
 
     constexpr std::size_t total = sizeof...(Args);
     constexpr std::size_t count = total / N;
 
-    auto src = std::forward_as_tuple(
-        static_cast<Args&&>(_args)...);
+    auto src = std::forward_as_tuple(static_cast<Args&&>(_args)...);
 
     return internal::move_uniform_outer<N, total>(
-        std::move(src),
-        std::make_index_sequence<count>{});
+               std::move(src),
+               std::make_index_sequence<count>{});
 }
 
 // partition_tuples_sized (tuple form)
@@ -830,15 +816,15 @@ partition_tuples_sized(
     std::tuple<Inner...>&& _tuple
 )
 {
-    static_assert(N > 0,
-                  "partition_tuples_sized: chunk size N must be > 0.");
+    D_STATIC_ASSERT(N > 0,
+                    "partition_tuples_sized: chunk size N must be > 0.");
 
     constexpr std::size_t total = sizeof...(Inner);
     constexpr std::size_t count = total / N;
 
     return internal::move_uniform_outer<N, total>(
-        std::move(_tuple),
-        std::make_index_sequence<count>{});
+               std::move(_tuple),
+               std::make_index_sequence<count>{});
 }
 
 
@@ -862,9 +848,7 @@ NS_INTERNAL
         std::index_sequence<Is...>
     )
     {
-        return std::make_tuple(
-            std::move(
-                std::get<Offset + Is>(_src))...);
+        return std::make_tuple(std::move(std::get<Offset + Is>(_src))...);
     }
 
     // move_var_one_chunk
@@ -886,9 +870,8 @@ NS_INTERNAL
         constexpr std::size_t length =
             DNthSize<ChunkIndex, Ns...>::value;
 
-        return move_var_one<offset, length>(
-            static_cast<SourceTuple&&>(_src),
-            std::make_index_sequence<length>{});
+        return move_var_one<offset, length>(static_cast<SourceTuple&&>(_src),
+                                            std::make_index_sequence<length>{});
     }
 
     template<std::size_t    Total,
@@ -906,15 +889,12 @@ NS_INTERNAL
         constexpr std::size_t consumed = sum_sizes<Ns...>::value;
         constexpr std::size_t remainder = Total - consumed;
 
-        return std::tuple_cat(
-            std::make_tuple(
-                move_var_one_chunk<Is>(
-                    static_cast<SourceTuple&&>(_src),
-                    _sz)...),
-            std::make_tuple(
-                move_var_one<consumed, remainder>(
-                    static_cast<SourceTuple&&>(_src),
-                    std::make_index_sequence<remainder>{})));
+        return std::tuple_cat(std::make_tuple(
+            move_var_one_chunk<Is>(static_cast<SourceTuple&&>(_src),
+                                   _sz)...),
+                              std::make_tuple(move_var_one<consumed, remainder>(
+                                  static_cast<SourceTuple&&>(_src),
+                                  std::make_index_sequence<remainder>{})));
     }
 
 NS_END  // internal
@@ -931,18 +911,16 @@ partition_tuples(
     Args&&... _args
 )
 {
-    static_assert(
-        internal::sum_sizes<Ns...>::value <= sizeof...(Args),
-        "partition_tuples: sum of requested sizes exceeds argument "
-        "count.");
+    D_STATIC_ASSERT(internal::sum_sizes<Ns...>::value <= sizeof...(Args),
+                    "partition_tuples: sum of requested sizes exceeds argument "
+                    "count.");
 
-    auto src = std::forward_as_tuple(
-        static_cast<Args&&>(_args)...);
+    auto src = std::forward_as_tuple(static_cast<Args&&>(_args)...);
 
     return internal::move_var_outer<sizeof...(Args)>(
-        std::move(src),
-        std::index_sequence<Ns...>{},
-        std::make_index_sequence<sizeof...(Ns)>{});
+               std::move(src),
+               std::index_sequence<Ns...>{},
+               std::make_index_sequence<sizeof...(Ns)>{});
 }
 
 // partition_tuples (tuple form)
@@ -955,14 +933,14 @@ partition_tuples(
     std::tuple<Inner...>&& _tuple
 )
 {
-    static_assert(
+    D_STATIC_ASSERT(
         internal::sum_sizes<Ns...>::value <= sizeof...(Inner),
         "partition_tuples: sum of requested sizes exceeds tuple size.");
 
     return internal::move_var_outer<sizeof...(Inner)>(
-        std::move(_tuple),
-        std::index_sequence<Ns...>{},
-        std::make_index_sequence<sizeof...(Ns)>{});
+               std::move(_tuple),
+               std::index_sequence<Ns...>{},
+               std::make_index_sequence<sizeof...(Ns)>{});
 }
 
 
@@ -1114,10 +1092,9 @@ partition_tuples(
              auto...        Vs>
     struct partition_pack<DSizes<Ns...>, Vs...>
     {
-        static_assert(
-            internal::sum_sizes<Ns...>::value <= sizeof...(Vs),
-            "partition_pack: sum of requested sizes exceeds pack "
-            "length.");
+        D_STATIC_ASSERT(internal::sum_sizes<Ns...>::value <= sizeof...(Vs),
+                        "partition_pack: sum of requested sizes exceeds pack "
+                        "length.");
 
         using type = typename internal::partition_pack_var_recurse<
             std::index_sequence<Ns...>,
@@ -1141,8 +1118,8 @@ partition_tuples(
              auto...     Vs>
     struct DPartitionPackSized
     {
-        static_assert(N > 0,
-                      "partition_pack_sized: chunk size N must be > 0.");
+        D_STATIC_ASSERT(N > 0,
+                        "partition_pack_sized: chunk size N must be > 0.");
 
     private:
         static constexpr std::size_t total = sizeof...(Vs);

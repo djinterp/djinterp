@@ -20,7 +20,7 @@
 * path:      /tests/ui/vparse/workbench_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // the unit under test
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor its header has
@@ -31,15 +31,17 @@
 #include <string>     // std::string, std::to_string
 #include <vector>     // std::vector
 // uxoxo
-#include "uxoxo/element.hpp"  // element_node, event, hole, option_set
-#include "uxoxo/live.hpp"     // instantiate
-#include "uxoxo/realize.hpp"  // realize
+#include "uxoxo/cpp/templates/closing.hpp"  // is_closed
+#include "uxoxo/cpp/templates/element.hpp"  // element_node, event, hole,
+                                            // option_set
+#include "uxoxo/cpp/templates/realize.hpp"  // realize
 // vparse
 #include "../../../inc/ui/vparse/elements.hpp"  // listing_type, tape_type, heat_type
 #include "../../djinterp/tools/vparse/tool_tests.hpp"  // the suite's harness and grammars
 #include "../../../inc/djinterp/tools/vparse/run.hpp"  // execute,
-                                                          // headline,
-                                                          // part_listing
+                                                       // headline,
+                                                       // part_listing
+
 
 namespace
 {
@@ -343,7 +345,7 @@ tests_workbench_face
 shows what the model holds.
   Tests the following:
   - with no runs, with a match, with a failure, with an unread grammar and
-    with two runs compared, the face instantiates: it has no hole
+    with two runs compared, the face is closed: it has no hole
   - with no runs it shows no listing, tape or heat element
   - with a notation run it has two tapes - the input's, and the grammar's
     on the Reading tab - and a heat element naming the run, and the tab
@@ -352,7 +354,7 @@ shows what the model holds.
 */
 bool tests_workbench_face()
 {
-    wb::model empty = wb::make_model();
+    wb::model empty   = wb::make_model();
     wb::model matched = wb::make_model();
     wb::model failed  = wb::make_model();
     wb::model unread  = wb::make_model();
@@ -371,10 +373,15 @@ bool tests_workbench_face()
 
     try
     {
+        // each model's face, held to having no hole left open
         for (const wb::model* each :
              { &empty, &matched, &failed, &unread, &compared })
         {
-            (void)::uxoxo::instantiate(wb::view(*each));
+            // a hole left open is a face that cannot be shown
+            if (!::uxoxo::is_closed(wb::view(*each)))
+            {
+                return false;
+            }
         }
     }
     catch (const std::exception&)
@@ -384,9 +391,9 @@ bool tests_workbench_face()
 
     const std::vector<std::string> none =
         ::uxoxo::realize<inventory>(wb::view(empty));
-    const std::vector<std::string> one =
+    const std::vector<std::string> one  =
         ::uxoxo::realize<inventory>(wb::view(matched));
-    const std::vector<std::string> two =
+    const std::vector<std::string> two  =
         ::uxoxo::realize<inventory>(wb::view(compared));
 
     if ( (count(none, wb::listing_type()->name) != 0u)  ||
@@ -406,7 +413,7 @@ bool tests_workbench_face()
     }
 
     // run 2 is selected, and compared with run 1
-    return ( (listed(two, wb::heat_type()->name, "run=2"))  &&
+    return ( (listed(two, wb::heat_type()->name, "run=2")) &&
              (listed(two, wb::heat_type()->name, "other=1")) );
 }
 

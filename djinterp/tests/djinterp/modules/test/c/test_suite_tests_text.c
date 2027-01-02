@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -177,11 +177,9 @@ d_internal_tests_test_suite_text_write(
     size_t      _length
 )
 {
-    const int written = snprintf(_path,
-                                 _size,
-                                 "%s/%s",
-                                 D_TESTS_TEST_SUITE_DIR,
-                                 _name);
+    const int written = d_tests_test_suite_path(_path,
+                                                _size,
+                                                _name);
 
     // a path that did not fit
     if ( (written < 0) ||

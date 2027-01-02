@@ -6,13 +6,22 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
 // djinterp
-#include "../../../../inc/djinterp/cpp/binary/encode.hpp"  // the write side, to
-                                                           // prove decode
-                                                           // inverts encode
+#include "../../../../inc/djinterp/cpp/binary/encode.hpp"  // the write side
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                           // re_std::uint16_t,
+                                                           // re_std::uint32_t,
+                                                           // re_std::uint64_t,
+                                                           // re_std::int8_t,
+                                                           // re_std::int16_t,
+                                                           // re_std::int32_t,
+                                                           // re_std::int64_t
 
 
 NS_DJINTERP
@@ -24,13 +33,15 @@ NS_TESTING
 // told it directly.
 template<typename _Type>
 static
-bool rt_check(
+bool
+rt_check(
     _Type _v
 )
 {
     DDecodeResult<_Type> _r = decode<_Type>(encode(_v));
 
-    return ( _r.m_ok && ( _r.m_value == _v ) );
+    return ( (_r.m_ok) &&
+             ( _r.m_value == _v ) );
 }
 
 /*
@@ -41,7 +52,8 @@ tests_decode_roundtrip_integrals
   - signed 8/16/32/64-bit boundary values (min, -1, 0, max) round-trip
   - the character types round-trip
 */
-bool tests_decode_roundtrip_integrals()
+bool
+tests_decode_roundtrip_integrals()
 {
     // unsigned boundaries
     D_DE_CHECK(rt_check<re_std::uint8_t>(0x00));
@@ -79,7 +91,8 @@ tests_decode_roundtrip_floating
   - irrational-looking values round-trip exactly (the medium is bit-exact)
   - both float and double are covered
 */
-bool tests_decode_roundtrip_floating()
+bool
+tests_decode_roundtrip_floating()
 {
     D_DE_CHECK(rt_check<float>(1.0f));
     D_DE_CHECK(rt_check<float>(-2.0f));
@@ -103,7 +116,8 @@ tests_decode_roundtrip_bool_enum
   - a uint16_t-backed enum round-trips
   - an int32_t-backed enum with a negative value round-trips
 */
-bool tests_decode_roundtrip_bool_enum()
+bool
+tests_decode_roundtrip_bool_enum()
 {
     D_DE_CHECK(rt_check<bool>(true));
     D_DE_CHECK(rt_check<bool>(false));
@@ -121,7 +135,8 @@ tests_decode_roundtrip_member
   - encoding then decoding a custom leaf recovers its payload
   - the round trip holds for several payload values including the extremes
 */
-bool tests_decode_roundtrip_member()
+bool
+tests_decode_roundtrip_member()
 {
     const re_std::uint32_t _values[] =
         { 0x00000000u, 0x0000002Au, 0xDEADBEEFu, 0xFFFFFFFFu };

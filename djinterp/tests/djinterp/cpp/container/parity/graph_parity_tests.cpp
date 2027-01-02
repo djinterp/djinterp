@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/parity/graph_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -28,15 +28,17 @@
 #include <vector>    // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../../inc/djinterp/c/container/graph/graph.h"
-#include "../../../../../inc/djinterp/c/container/graph/graph_algo.h"
-#include "../../../../../inc/djinterp/c/container/graph/graph_path.h"
-#include "../../../../../inc/djinterp/c/container/graph/graph_traverse.h"
-#include "../../../../../inc/djinterp/cpp/container/graph/graph.hpp"
-#include "../../../../../inc/djinterp/cpp/container/graph/graph_algo.hpp"
-#include "../../../../../inc/djinterp/cpp/container/graph/graph_path.hpp"
-#include "../../../../../inc/djinterp/cpp/container/graph/graph_traverse.hpp"
+#include "../../../../../inc/djinterp/c/container/graph/graph.h"  // dj_graph
+#include "../../../../../inc/djinterp/c/container/graph/graph_algo.h"  // dj_graph_partition
+#include "../../../../../inc/djinterp/c/container/graph/graph_path.h"  // dj_graph_paths
+#include "../../../../../inc/djinterp/c/container/graph/graph_traverse.h"  // dj_graph_visitor
+#include "../../../../../inc/djinterp/cpp/container/graph/graph.hpp"  // DGraph
+#include "../../../../../inc/djinterp/cpp/container/graph/graph_algo.hpp"  // DGraphPartition
+#include "../../../../../inc/djinterp/cpp/container/graph/graph_path.hpp"  // DGraphValueWeight
+#include "../../../../../inc/djinterp/cpp/container/graph/graph_traverse.hpp"  // DGraphVisitor
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
+// re_std
+#include "../../../../../inc/re_std/cpp/expected/expected.hpp"  // re_std::expected
 
 
 NS_DJINTERP
@@ -82,6 +84,8 @@ namespace
         unsigned generation;
     };
 
+    // put
+    //   function: appends a handle's two numbers.
     void
     put(
         record&        _out,
@@ -99,42 +103,117 @@ namespace
     class DSide
     {
     public:
-        virtual ~DSide() {}
+        // ~DSide
+        //   method: nothing of its own.
+        virtual
+        ~DSide()
+        {}
 
         // the changes; each gives a status, C's
-        virtual int  add_vertex(int _value, DHandle& _out) = 0;
-        virtual int  remove_vertex(DHandle _vertex) = 0;
-        virtual int  add_edge(DHandle _from, DHandle _to, double _weight,
-                              DHandle& _out) = 0;
-        virtual int  remove_edge(DHandle _edge) = 0;
-        virtual int  reconnect(DHandle _edge, DHandle _from, DHandle _to) = 0;
-        virtual int  reverse(DHandle _edge) = 0;
-        virtual void set_vertex(DHandle _vertex, int _value) = 0;
-        virtual void set_edge(DHandle _edge, double _weight) = 0;
+        virtual int add_vertex(
+            int      _value,
+            DHandle& _out
+        ) = 0;
+
+        virtual int remove_vertex(
+            DHandle _vertex
+        ) = 0;
+
+        virtual int add_edge(
+            DHandle  _from,
+            DHandle  _to,
+            double   _weight,
+            DHandle& _out
+        ) = 0;
+
+        virtual int remove_edge(
+            DHandle _edge
+        ) = 0;
+
+        virtual int reconnect(
+            DHandle _edge,
+            DHandle _from,
+            DHandle _to
+        ) = 0;
+
+        virtual int reverse(
+            DHandle _edge
+        ) = 0;
+
+        virtual void set_vertex(
+            DHandle _vertex,
+            int     _value
+        ) = 0;
+
+        virtual void set_edge(
+            DHandle _edge,
+            double  _weight
+        ) = 0;
+
         virtual void clear() = 0;
+
         virtual void copy() = 0;
 
         // what the graph holds
-        virtual void holds(record& _out) const = 0;
-        virtual void about(DHandle _vertex, record& _out) const = 0;
-        virtual void about_edge(DHandle _edge, DHandle _vertex,
-                                record& _out) const = 0;
-        virtual void between(DHandle _from, DHandle _to,
-                             record& _out) const = 0;
+        virtual void holds(
+            record& _out
+        ) const = 0;
+
+        virtual void about(
+            DHandle _vertex,
+            record& _out
+        ) const = 0;
+
+        virtual void about_edge(
+            DHandle _edge,
+            DHandle _vertex,
+            record& _out
+        ) const = 0;
+
+        virtual void between(
+            DHandle _from,
+            DHandle _to,
+            record& _out
+        ) const = 0;
 
         // what is worked out from it; a search is stopped after so many calls
-        virtual void search(DHandle _from, int _direction, bool _breadth,
-                            bool _all, int _stop, record& _out) const = 0;
-        virtual void reach(DHandle _from, DHandle _to, int _direction,
-                           record& _out) const = 0;
-        virtual void order(record& _out) const = 0;
-        virtual void components(bool _strong, record& _out) const = 0;
-        virtual void paths(DHandle _from, int _direction, int _method,
-                           record& _out) const = 0;
+        virtual void search(
+            DHandle _from,
+            int     _direction,
+            bool    _breadth,
+            bool    _all,
+            int     _stop,
+            record& _out
+        ) const = 0;
+
+        virtual void reach(
+            DHandle _from,
+            DHandle _to,
+            int     _direction,
+            record& _out
+        ) const = 0;
+
+        virtual void order(
+            record& _out
+        ) const = 0;
+
+        virtual void components(
+            bool    _strong,
+            record& _out
+        ) const = 0;
+
+        virtual void paths(
+            DHandle _from,
+            int     _direction,
+            int     _method,
+            record& _out
+        ) const = 0;
     };
 
     // ---- C
 
+    // c_vertex
+    //   function: a handle as the C face's vertex id.
     dj_graph_vertex_id
     c_vertex(
         DHandle _handle
@@ -148,6 +227,8 @@ namespace
         return out;
     }
 
+    // c_edge
+    //   function: a handle as the C face's edge id.
     dj_graph_edge_id
     c_edge(
         DHandle _handle
@@ -161,6 +242,8 @@ namespace
         return out;
     }
 
+    // from_c
+    //   function: an id of the C face's as a handle.
     template<typename Id>
     DHandle
     from_c(
@@ -182,8 +265,9 @@ namespace
         record* out;
         int     left;
 
-        bool
-        more()
+        // more
+        //   method: whether the search goes on: one step fewer is left.
+        bool more()
         {
             return (--left != 0);
         }
@@ -202,7 +286,8 @@ namespace
 
         (void)_graph;
         log->out->push_back(1);
-        put(*log->out, from_c(_vertex));
+        put(*log->out,
+            from_c(_vertex));
         log->out->push_back(static_cast<double>(_depth));
 
         return log->more();
@@ -221,7 +306,8 @@ namespace
 
         (void)_graph;
         log->out->push_back(2);
-        put(*log->out, from_c(_vertex));
+        put(*log->out,
+            from_c(_vertex));
         log->out->push_back(static_cast<double>(_depth));
 
         return log->more();
@@ -242,9 +328,12 @@ namespace
 
         (void)_graph;
         log->out->push_back(3);
-        put(*log->out, from_c(_edge));
-        put(*log->out, from_c(_from));
-        put(*log->out, from_c(_to));
+        put(*log->out,
+            from_c(_edge));
+        put(*log->out,
+            from_c(_from));
+        put(*log->out,
+            from_c(_to));
         log->out->push_back(static_cast<int>(_kind));
 
         return log->more();
@@ -255,6 +344,8 @@ namespace
     class DCSide : public DSide
     {
     public:
+        // DCSide
+        //   method: a graph of the C face with the flags given.
         explicit
         DCSide(
             unsigned _flags
@@ -267,40 +358,47 @@ namespace
             options.vertex_size = sizeof(int);
             options.edge_size   = sizeof(double);
             m_graph             = D_NULLPTR;
-            d_graph_new(&options, &m_graph);
+            d_graph_new(&options,
+                        &m_graph);
         }
 
+        // ~DCSide
+        //   method: gives the graph back.
         ~DCSide()
         {
             d_graph_free(m_graph);
         }
 
-        int
-        add_vertex(
+        // add_vertex
+        //   method: adds a vertex; its handle, and the status.
+        int add_vertex(
             int      _value,
             DHandle& _out
         ) override
         {
             struct dj_graph_vertex_id id;
-            const int status = d_container_code(
-                                   d_graph_add_vertex(m_graph, &_value, &id));
+            const int status = d_container_code(d_graph_add_vertex(m_graph,
+                                                                   &_value,
+                                                                   &id));
 
             _out = from_c(id);
 
             return status;
         }
 
-        int
-        remove_vertex(
+        // remove_vertex
+        //   method: removes a vertex with its edges; the status.
+        int remove_vertex(
             DHandle _vertex
         ) override
         {
-            return d_container_code(
-                       d_graph_remove_vertex(m_graph, c_vertex(_vertex)));
+            return d_container_code(d_graph_remove_vertex(m_graph,
+                                                          c_vertex(_vertex)));
         }
 
-        int
-        add_edge(
+        // add_edge
+        //   method: adds an edge; its handle, and the status.
+        int add_edge(
             DHandle  _from,
             DHandle  _to,
             double   _weight,
@@ -308,89 +406,98 @@ namespace
         ) override
         {
             struct dj_graph_edge_id id;
-            const int status = d_container_code(
-                                   d_graph_add_edge(
-                                       m_graph,
-                                       c_vertex(_from),
-                                       c_vertex(_to),
-                                       &_weight,
-                                       &id));
+            const int status =
+                d_container_code(d_graph_add_edge(m_graph,
+                                                  c_vertex(_from),
+                                                  c_vertex(_to),
+                                                  &_weight,
+                                                  &id));
 
             _out = from_c(id);
 
             return status;
         }
 
-        int
-        remove_edge(
+        // remove_edge
+        //   method: removes an edge; the status.
+        int remove_edge(
             DHandle _edge
         ) override
         {
-            return d_container_code(
-                       d_graph_remove_edge(m_graph, c_edge(_edge)));
+            return d_container_code(d_graph_remove_edge(m_graph,
+                                                        c_edge(_edge)));
         }
 
-        int
-        reconnect(
+        // reconnect
+        //   method: moves an edge's ends; the status.
+        int reconnect(
             DHandle _edge,
             DHandle _from,
             DHandle _to
         ) override
         {
-            return d_container_code(
-                       d_graph_reconnect_edge(
-                           m_graph,
-                           c_edge(_edge),
-                           c_vertex(_from),
-                           c_vertex(_to)));
+            return d_container_code(d_graph_reconnect_edge(m_graph,
+                                                           c_edge(_edge),
+                                                           c_vertex(_from),
+                                                           c_vertex(_to)));
         }
 
-        int
-        reverse(
+        // reverse
+        //   method: turns an edge round; the status.
+        int reverse(
             DHandle _edge
         ) override
         {
-            return d_container_code(
-                       d_graph_reverse_edge(m_graph, c_edge(_edge)));
+            return d_container_code(d_graph_reverse_edge(m_graph,
+                                                         c_edge(_edge)));
         }
 
-        void
-        set_vertex(
+        // set_vertex
+        //   method: writes a vertex's payload, where the vertex is there.
+        void set_vertex(
             DHandle _vertex,
             int     _value
         ) override
         {
-            d_graph_vertex_set(m_graph, c_vertex(_vertex), &_value);
+            d_graph_vertex_set(m_graph,
+                               c_vertex(_vertex),
+                               &_value);
 
             return;
         }
 
-        void
-        set_edge(
+        // set_edge
+        //   method: writes an edge's payload, where the edge is there.
+        void set_edge(
             DHandle _edge,
             double  _weight
         ) override
         {
-            d_graph_edge_set(m_graph, c_edge(_edge), &_weight);
+            d_graph_edge_set(m_graph,
+                             c_edge(_edge),
+                             &_weight);
 
             return;
         }
 
-        void
-        clear() override
+        // clear
+        //   method: empties the graph.
+        void clear() override
         {
             d_graph_clear(m_graph);
 
             return;
         }
 
-        void
-        copy() override
+        // copy
+        //   method: puts a copy of the graph in its place.
+        void copy() override
         {
             struct dj_graph* other = D_NULLPTR;
 
             if (d_container_code(
-                    d_graph_new_copy(m_graph, &other)) == D_CONTAINER_STATUS_OK)
+                    d_graph_new_copy(m_graph,
+                                     &other)) == D_CONTAINER_STATUS_OK)
             {
                 d_graph_free(m_graph);
                 m_graph = other;
@@ -399,8 +506,10 @@ namespace
             return;
         }
 
-        void
-        holds(
+        // holds
+        //   method: records every vertex and edge, in the order they are
+        // walked.
+        void holds(
             record& _out
         ) const override
         {
@@ -414,60 +523,77 @@ namespace
             _out.push_back(static_cast<double>(d_graph_vertex_bound(m_graph)));
             _out.push_back(static_cast<double>(d_graph_edge_bound(m_graph)));
             _out.push_back(d_container_code(
-                               d_graph_is_empty(
-                                   m_graph)) == D_CONTAINER_STATUS_OK);
+                d_graph_is_empty(m_graph)) == D_CONTAINER_STATUS_OK);
 
-            for (int status = d_container_code(
-                                  d_graph_vertex_first(m_graph, &vertex));
+            for (int status = d_container_code(d_graph_vertex_first(m_graph,
+                                                                    &vertex));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_container_code(
-                              d_graph_vertex_next(m_graph, vertex, &vertex)))
+                 status = d_container_code(d_graph_vertex_next(m_graph,
+                                                               vertex,
+                                                               &vertex)))
             {
-                d_graph_vertex_get(m_graph, vertex, &value);
-                put(_out, from_c(vertex));
+                d_graph_vertex_get(m_graph,
+                                   vertex,
+                                   &value);
+                put(_out,
+                    from_c(vertex));
                 _out.push_back(value);
             }
 
-            for (int status = d_container_code(
-                                  d_graph_vertex_last(m_graph, &vertex));
+            for (int status = d_container_code(d_graph_vertex_last(m_graph,
+                                                                   &vertex));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_container_code(
-                              d_graph_vertex_prev(m_graph, vertex, &vertex)))
+                 status = d_container_code(d_graph_vertex_prev(m_graph,
+                                                               vertex,
+                                                               &vertex)))
             {
-                put(_out, from_c(vertex));
+                put(_out,
+                    from_c(vertex));
             }
 
-            for (int status = d_container_code(
-                                  d_graph_edge_first(m_graph, &edge));
+            for (int status = d_container_code(d_graph_edge_first(m_graph,
+                                                                  &edge));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_container_code(
-                              d_graph_edge_next(m_graph, edge, &edge)))
+                 status = d_container_code(d_graph_edge_next(m_graph,
+                                                             edge,
+                                                             &edge)))
             {
                 struct dj_graph_vertex_id from;
                 struct dj_graph_vertex_id to;
 
-                d_graph_edge_get(m_graph, edge, &weight);
-                d_graph_edge_endpoints(m_graph, edge, &from, &to);
-                put(_out, from_c(edge));
-                put(_out, from_c(from));
-                put(_out, from_c(to));
+                d_graph_edge_get(m_graph,
+                                 edge,
+                                 &weight);
+                d_graph_edge_endpoints(m_graph,
+                                       edge,
+                                       &from,
+                                       &to);
+                put(_out,
+                    from_c(edge));
+                put(_out,
+                    from_c(from));
+                put(_out,
+                    from_c(to));
                 _out.push_back(weight);
             }
 
-            for (int status = d_container_code(
-                                  d_graph_edge_last(m_graph, &edge));
+            for (int status = d_container_code(d_graph_edge_last(m_graph,
+                                                                 &edge));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_container_code(
-                              d_graph_edge_prev(m_graph, edge, &edge)))
+                 status = d_container_code(d_graph_edge_prev(m_graph,
+                                                             edge,
+                                                             &edge)))
             {
-                put(_out, from_c(edge));
+                put(_out,
+                    from_c(edge));
             }
 
             return;
         }
 
-        void
-        about(
+        // about
+        //   method: records what the graph says of a vertex.
+        void about(
             DHandle _vertex,
             record& _out
         ) const override
@@ -476,41 +602,57 @@ namespace
             struct dj_graph_edge_id         edge;
             size_t                          degree = 0u;
 
-            _out.push_back(d_container_code(
-                               d_graph_contains_vertex(m_graph, vertex)) ==
+            _out.push_back(d_container_code(d_graph_contains_vertex(m_graph,
+                                                                    vertex)) ==
                            D_CONTAINER_STATUS_OK);
-            d_graph_out_degree(m_graph, vertex, &degree);
+            d_graph_out_degree(m_graph,
+                               vertex,
+                               &degree);
             _out.push_back(static_cast<double>(degree));
-            d_graph_in_degree(m_graph, vertex, &degree);
+            d_graph_in_degree(m_graph,
+                              vertex,
+                              &degree);
             _out.push_back(static_cast<double>(degree));
-            d_graph_degree(m_graph, vertex, &degree);
+            d_graph_degree(m_graph,
+                           vertex,
+                           &degree);
             _out.push_back(static_cast<double>(degree));
 
-            for (int status = d_container_code(
-                                  d_graph_out_first(m_graph, vertex, &edge));
+            for (int status = d_container_code(d_graph_out_first(m_graph,
+                                                                 vertex,
+                                                                 &edge));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_container_code(
-                              d_graph_out_next(m_graph, vertex, edge, &edge)))
+                 status = d_container_code(d_graph_out_next(m_graph,
+                                                            vertex,
+                                                            edge,
+                                                            &edge)))
             {
-                put(_out, from_c(edge));
+                put(_out,
+                    from_c(edge));
             }
 
             _out.push_back(-1);
 
-            for (int status = d_container_code(
-                                  d_graph_in_first(m_graph, vertex, &edge));
+            for (int status = d_container_code(d_graph_in_first(m_graph,
+                                                                vertex,
+                                                                &edge));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_container_code(
-                              d_graph_in_next(m_graph, vertex, edge, &edge)))
+                 status = d_container_code(d_graph_in_next(m_graph,
+                                                           vertex,
+                                                           edge,
+                                                           &edge)))
             {
-                put(_out, from_c(edge));
+                put(_out,
+                    from_c(edge));
             }
 
             return;
         }
 
-        void
-        about_edge(
+        // about_edge
+        //   method: records what the graph says of an edge and of its other
+        // end.
+        void about_edge(
             DHandle _edge,
             DHandle _vertex,
             record& _out
@@ -518,23 +660,28 @@ namespace
         {
             struct dj_graph_vertex_id other;
 
-            _out.push_back(d_container_code(
-                               d_graph_contains_edge(m_graph, c_edge(_edge))) ==
-                           D_CONTAINER_STATUS_OK);
-            d_graph_edge_opposite(m_graph, c_edge(_edge), c_vertex(_vertex),
+            _out.push_back(
+                d_container_code(d_graph_contains_edge(m_graph,
+                                                       c_edge(_edge))) ==
+                D_CONTAINER_STATUS_OK);
+            d_graph_edge_opposite(m_graph,
+                                  c_edge(_edge),
+                                  c_vertex(_vertex),
                                   &other);
             _out.push_back(d_graph_vertex_is_none(other));
 
             if (!d_graph_vertex_is_none(other))
             {
-                put(_out, from_c(other));
+                put(_out,
+                    from_c(other));
             }
 
             return;
         }
 
-        void
-        between(
+        // between
+        //   method: records the edges from one vertex to another.
+        void between(
             DHandle _from,
             DHandle _to,
             record& _out
@@ -543,29 +690,32 @@ namespace
             struct dj_graph_edge_id edge;
             size_t                  count = 0u;
 
-            _out.push_back(d_container_code(
-                               d_graph_has_edge(
-                                   m_graph, c_vertex(_from), c_vertex(_to))) ==
+            _out.push_back(d_container_code(d_graph_has_edge(m_graph,
+                                                             c_vertex(_from),
+                                                             c_vertex(_to))) ==
                            D_CONTAINER_STATUS_OK);
-            d_graph_count_edges(m_graph, c_vertex(_from), c_vertex(_to),
+            d_graph_count_edges(m_graph,
+                                c_vertex(_from),
+                                c_vertex(_to),
                                 &count);
             _out.push_back(static_cast<double>(count));
 
             if (d_container_code(
-                    d_graph_find_edge(
-                        m_graph,
-                        c_vertex(_from),
-                        c_vertex(_to),
-                        &edge)) == D_CONTAINER_STATUS_OK)
+                    d_graph_find_edge(m_graph,
+                                      c_vertex(_from),
+                                      c_vertex(_to),
+                                      &edge)) == D_CONTAINER_STATUS_OK)
             {
-                put(_out, from_c(edge));
+                put(_out,
+                    from_c(edge));
             }
 
             return;
         }
 
-        void
-        search(
+        // search
+        //   method: records a search's visits, in their order.
+        void search(
             DHandle _from,
             int     _direction,
             bool    _breadth,
@@ -585,25 +735,25 @@ namespace
 
             if (_all)
             {
-                status = (_breadth) ? d_container_code(
-                                          d_graph_bfs_all(
-                                              m_graph, way, &visitor))
-                                    : d_container_code(
-                                          d_graph_dfs_all(
-                                              m_graph, way, &visitor));
+                status =
+                    (_breadth) ? d_container_code(d_graph_bfs_all(m_graph,
+                                                                  way,
+                                                                  &visitor))
+                               : d_container_code(d_graph_dfs_all(m_graph,
+                                                                  way,
+                                                                  &visitor));
             }
             else
             {
                 status = (_breadth)
-                             ? d_container_code(
-                                   d_graph_bfs(
-                                       m_graph, c_vertex(_from), way, &visitor))
-                             : d_container_code(
-                                   d_graph_dfs(
-                                       m_graph,
-                                       c_vertex(_from),
-                                       way,
-                                       &visitor));
+                             ? d_container_code(d_graph_bfs(m_graph,
+                                                            c_vertex(_from),
+                                                            way,
+                                                            &visitor))
+                             : d_container_code(d_graph_dfs(m_graph,
+                                                            c_vertex(_from),
+                                                            way,
+                                                            &visitor));
             }
 
             _out.push_back(status);
@@ -611,8 +761,10 @@ namespace
             return;
         }
 
-        void
-        reach(
+        // reach
+        //   method: records whether one vertex is reached from another, and
+        // how.
+        void reach(
             DHandle _from,
             DHandle _to,
             int     _direction,
@@ -625,27 +777,27 @@ namespace
                    reached(d_graph_vertex_count(m_graph) + 1u);
             size_t count = 0u;
 
-            _out.push_back(d_container_code(
-                               d_graph_is_reachable(
-                                   m_graph,
-                                   c_vertex(_from),
-                                   c_vertex(_to),
-                                   way)));
-            _out.push_back(d_container_code(
-                               d_graph_reachable(
-                                   m_graph,
-                                   c_vertex(_from),
-                                   way,
-                                   &reached[0],
-                                   reached.size(),
-                                   &count)));
-            put_all(reached, count, _out);
+            _out.push_back(
+                d_container_code(d_graph_is_reachable(m_graph,
+                                                      c_vertex(_from),
+                                                      c_vertex(_to),
+                                                      way)));
+            _out.push_back(d_container_code(d_graph_reachable(m_graph,
+                                                              c_vertex(_from),
+                                                              way,
+                                                              &reached[0],
+                                                              reached.size(),
+                                                              &count)));
+            put_all(reached,
+                    count,
+                    _out);
 
             return;
         }
 
-        void
-        order(
+        // order
+        //   method: records a topological order, or the cycle that forbids one.
+        void order(
             record& _out
         ) const override
         {
@@ -655,20 +807,30 @@ namespace
                    cycle(d_graph_vertex_count(m_graph) + 1u);
             size_t count = 0u;
 
-            _out.push_back(d_container_code(
-                               d_graph_topological_sort(
-                                   m_graph, &order[0], order.size(), &count)));
-            put_all(order, count, _out);
+            _out.push_back(
+                d_container_code(d_graph_topological_sort(m_graph,
+                                                          &order[0],
+                                                          order.size(),
+                                                          &count)));
+            put_all(order,
+                    count,
+                    _out);
             _out.push_back(d_container_code(d_graph_is_acyclic(m_graph)) ==
                            D_CONTAINER_STATUS_OK);
-            d_graph_find_cycle(m_graph, &cycle[0], cycle.size(), &count);
-            put_all(cycle, count, _out);
+            d_graph_find_cycle(m_graph,
+                               &cycle[0],
+                               cycle.size(),
+                               &count);
+            put_all(cycle,
+                    count,
+                    _out);
 
             return;
         }
 
-        void
-        components(
+        // components
+        //   method: records the parts the graph falls into.
+        void components(
             bool    _strong,
             record& _out
         ) const override
@@ -682,33 +844,45 @@ namespace
 
             if (_strong)
             {
-                d_graph_strong_components(m_graph, &partition);
+                d_graph_strong_components(m_graph,
+                                          &partition);
             }
             else
             {
-                d_graph_connected_components(m_graph, &partition);
+                d_graph_connected_components(m_graph,
+                                             &partition);
             }
 
-            _out.push_back(static_cast<double>(
-                d_graph_partition_count(partition)));
+            _out.push_back(
+                static_cast<double>(d_graph_partition_count(partition)));
 
-            for (int status = d_container_code(
-                                  d_graph_vertex_first(m_graph, &vertex));
+            for (int status = d_container_code(d_graph_vertex_first(m_graph,
+                                                                    &vertex));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_container_code(
-                              d_graph_vertex_next(m_graph, vertex, &vertex)))
+                 status = d_container_code(d_graph_vertex_next(m_graph,
+                                                               vertex,
+                                                               &vertex)))
             {
-                d_graph_partition_of(partition, vertex, &count);
+                d_graph_partition_of(partition,
+                                     vertex,
+                                     &count);
                 _out.push_back(static_cast<double>(count));
             }
 
             for (size_t i = 0; i < d_graph_partition_count(partition); ++i)
             {
-                d_graph_partition_size(partition, i, &size);
-                d_graph_partition_members(partition, i, &members[0],
-                                          members.size(), &count);
+                d_graph_partition_size(partition,
+                                       i,
+                                       &size);
+                d_graph_partition_members(partition,
+                                          i,
+                                          &members[0],
+                                          members.size(),
+                                          &count);
                 _out.push_back(static_cast<double>(size));
-                put_all(members, count, _out);
+                put_all(members,
+                        count,
+                        _out);
             }
 
             d_graph_partition_free(partition);
@@ -716,8 +890,10 @@ namespace
             return;
         }
 
-        void
-        paths(
+        // paths
+        //   method: records the shortest paths from a vertex, by the method
+        // given.
+        void paths(
             DHandle _from,
             int     _direction,
             int     _method,
@@ -738,39 +914,37 @@ namespace
             switch (_method)
             {
                 case 0:
-                    status = d_container_code(
-                                 d_graph_paths_bfs(
-                                     m_graph, c_vertex(_from), way, &paths));
+                    status = d_container_code(d_graph_paths_bfs(m_graph,
+                                                                c_vertex(_from),
+                                                                way,
+                                                                &paths));
                     break;
                 case 1:
                     status = d_container_code(
-                                 d_graph_paths_dijkstra(
-                                     m_graph,
-                                     c_vertex(_from),
-                                     way,
-                                     &d_graph_weight_double,
-                                     D_NULLPTR,
-                                     &paths));
+                                 d_graph_paths_dijkstra(m_graph,
+                                                        c_vertex(_from),
+                                                        way,
+                                                        &d_graph_weight_double,
+                                                        D_NULLPTR,
+                                                        &paths));
                     break;
                 case 2:
                     status = d_container_code(
-                                 d_graph_paths_bellman_ford(
-                                     m_graph,
-                                     c_vertex(_from),
-                                     way,
-                                     &d_graph_weight_double,
-                                     D_NULLPTR,
-                                     &paths));
+                        d_graph_paths_bellman_ford(m_graph,
+                                                   c_vertex(_from),
+                                                   way,
+                                                   &d_graph_weight_double,
+                                                   D_NULLPTR,
+                                                   &paths));
                     break;
                 default:
                     status = d_container_code(
-                                 d_graph_paths_dag(
-                                     m_graph,
-                                     c_vertex(_from),
-                                     way,
-                                     &d_graph_weight_double,
-                                     D_NULLPTR,
-                                     &paths));
+                                 d_graph_paths_dag(m_graph,
+                                                   c_vertex(_from),
+                                                   way,
+                                                   &d_graph_weight_double,
+                                                   D_NULLPTR,
+                                                   &paths));
                     break;
             }
 
@@ -781,16 +955,18 @@ namespace
                 return;
             }
 
-            for (status = d_container_code(
-                              d_graph_vertex_first(m_graph, &vertex));
+            for (status = d_container_code(d_graph_vertex_first(m_graph,
+                                                                &vertex));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_container_code(
-                              d_graph_vertex_next(m_graph, vertex, &vertex)))
+                 status = d_container_code(d_graph_vertex_next(m_graph,
+                                                               vertex,
+                                                               &vertex)))
             {
                 double distance = 0.0;
                 size_t hops     = 0u;
 
-                if (d_container_code(d_graph_paths_reached(paths, vertex)) !=
+                if (d_container_code(d_graph_paths_reached(paths,
+                                                           vertex)) !=
                     D_CONTAINER_STATUS_OK)
                 {
                     _out.push_back(-1);
@@ -798,16 +974,30 @@ namespace
                     continue;
                 }
 
-                d_graph_paths_distance(paths, vertex, &distance);
-                d_graph_paths_hops(paths, vertex, &hops);
+                d_graph_paths_distance(paths,
+                                       vertex,
+                                       &distance);
+                d_graph_paths_hops(paths,
+                                   vertex,
+                                   &hops);
                 _out.push_back(distance);
                 _out.push_back(static_cast<double>(hops));
-                d_graph_paths_path(paths, vertex, &edges[0], edges.size(),
+                d_graph_paths_path(paths,
+                                   vertex,
+                                   &edges[0],
+                                   edges.size(),
                                    &count);
-                put_all(edges, count, _out);
-                d_graph_paths_vertices(paths, vertex, &vertices[0],
-                                       vertices.size(), &count);
-                put_all(vertices, count, _out);
+                put_all(edges,
+                        count,
+                        _out);
+                d_graph_paths_vertices(paths,
+                                       vertex,
+                                       &vertices[0],
+                                       vertices.size(),
+                                       &count);
+                put_all(vertices,
+                        count,
+                        _out);
             }
 
             d_graph_paths_free(paths);
@@ -816,12 +1006,18 @@ namespace
         }
 
     private:
-        DCSide(const DCSide&);
-        DCSide& operator=(const DCSide&);
+        DCSide(
+            const DCSide& _other
+        );
 
+        DCSide& operator=(
+            const DCSide& _other
+        );
+
+        // put_all
+        //   method: appends how many ids there are, and each one.
         template<typename Id>
-        static void
-        put_all(
+        static void put_all(
             const std::vector<Id>& _ids,
             size_t                 _count,
             record&                _out
@@ -831,7 +1027,8 @@ namespace
 
             for (size_t i = 0; i < _count; ++i)
             {
-                put(_out, from_c(_ids[i]));
+                put(_out,
+                    from_c(_ids[i]));
             }
 
             return;
@@ -842,22 +1039,30 @@ namespace
 
     // ---- C++
 
+    // cpp_vertex
+    //   function: a handle as the C++ face's vertex id.
     DGraphVertexId
     cpp_vertex(
         DHandle _handle
     )
     {
-        return DGraphVertexId(_handle.index, _handle.generation);
+        return DGraphVertexId(_handle.index,
+                              _handle.generation);
     }
 
+    // cpp_edge
+    //   function: a handle as the C++ face's edge id.
     DGraphEdgeId
     cpp_edge(
         DHandle _handle
     )
     {
-        return DGraphEdgeId(_handle.index, _handle.generation);
+        return DGraphEdgeId(_handle.index,
+                            _handle.generation);
     }
 
+    // from_cpp
+    //   function: an id of the C++ face's as a handle.
     template<typename Tag>
     DHandle
     from_cpp(
@@ -878,8 +1083,9 @@ namespace
     {
         DLog log;
 
-        bool
-        discover(
+        // discover
+        //   method: records the vertex as it is discovered.
+        bool discover(
             const cpp_graph& _graph,
             DGraphVertexId   _vertex,
             std::size_t      _depth
@@ -887,14 +1093,16 @@ namespace
         {
             (void)_graph;
             log.out->push_back(1);
-            put(*log.out, from_cpp(_vertex));
+            put(*log.out,
+                from_cpp(_vertex));
             log.out->push_back(static_cast<double>(_depth));
 
             return log.more();
         }
 
-        bool
-        finish(
+        // finish
+        //   method: records the vertex as it is finished.
+        bool finish(
             const cpp_graph& _graph,
             DGraphVertexId   _vertex,
             std::size_t      _depth
@@ -902,14 +1110,16 @@ namespace
         {
             (void)_graph;
             log.out->push_back(2);
-            put(*log.out, from_cpp(_vertex));
+            put(*log.out,
+                from_cpp(_vertex));
             log.out->push_back(static_cast<double>(_depth));
 
             return log.more();
         }
 
-        bool
-        edge(
+        // edge
+        //   method: records the edge, its ends and its kind.
+        bool edge(
             const cpp_graph&      _graph,
             DGraphEdgeId          _edge,
             DGraphVertexId        _from,
@@ -919,9 +1129,12 @@ namespace
         {
             (void)_graph;
             log.out->push_back(3);
-            put(*log.out, from_cpp(_edge));
-            put(*log.out, from_cpp(_from));
-            put(*log.out, from_cpp(_to));
+            put(*log.out,
+                from_cpp(_edge));
+            put(*log.out,
+                from_cpp(_from));
+            put(*log.out,
+                from_cpp(_to));
             log.out->push_back(static_cast<int>(_kind));
 
             return log.more();
@@ -933,6 +1146,8 @@ namespace
     class DCppSide : public DSide
     {
     public:
+        // DCppSide
+        //   method: a graph of the C++ face with the flags given.
         explicit
         DCppSide(
             unsigned _flags
@@ -940,17 +1155,20 @@ namespace
             : m_graph(_flags)
         {}
 
-        int
-        add_vertex(
+        // add_vertex
+        //   method: adds a vertex; its handle, and the status.
+        int add_vertex(
             int      _value,
             DHandle& _out
         ) override
         {
-            return given(m_graph.add_vertex(_value), _out);
+            return given(m_graph.add_vertex(_value),
+                         _out);
         }
 
-        int
-        remove_vertex(
+        // remove_vertex
+        //   method: removes a vertex with its edges; the status.
+        int remove_vertex(
             DHandle _vertex
         ) override
         {
@@ -959,21 +1177,24 @@ namespace
                        : D_CONTAINER_STATUS_NO;
         }
 
-        int
-        add_edge(
+        // add_edge
+        //   method: adds an edge; its handle, and the status.
+        int add_edge(
             DHandle  _from,
             DHandle  _to,
             double   _weight,
             DHandle& _out
         ) override
         {
-            return given(m_graph.add_edge(cpp_vertex(_from), cpp_vertex(_to),
+            return given(m_graph.add_edge(cpp_vertex(_from),
+                                          cpp_vertex(_to),
                                           _weight),
                          _out);
         }
 
-        int
-        remove_edge(
+        // remove_edge
+        //   method: removes an edge; the status.
+        int remove_edge(
             DHandle _edge
         ) override
         {
@@ -982,8 +1203,9 @@ namespace
                        : D_CONTAINER_STATUS_NO;
         }
 
-        int
-        reconnect(
+        // reconnect
+        //   method: moves an edge's ends; the status.
+        int reconnect(
             DHandle _edge,
             DHandle _from,
             DHandle _to
@@ -994,16 +1216,18 @@ namespace
                                                cpp_vertex(_to)));
         }
 
-        int
-        reverse(
+        // reverse
+        //   method: turns an edge round; the status.
+        int reverse(
             DHandle _edge
         ) override
         {
             return done(m_graph.reverse_edge(cpp_edge(_edge)));
         }
 
-        void
-        set_vertex(
+        // set_vertex
+        //   method: writes a vertex's payload, where the vertex is there.
+        void set_vertex(
             DHandle _vertex,
             int     _value
         ) override
@@ -1018,8 +1242,9 @@ namespace
             return;
         }
 
-        void
-        set_edge(
+        // set_edge
+        //   method: writes an edge's payload, where the edge is there.
+        void set_edge(
             DHandle _edge,
             double  _weight
         ) override
@@ -1034,16 +1259,18 @@ namespace
             return;
         }
 
-        void
-        clear() override
+        // clear
+        //   method: empties the graph.
+        void clear() override
         {
             m_graph.clear();
 
             return;
         }
 
-        void
-        copy() override
+        // copy
+        //   method: puts a copy of the graph in its place.
+        void copy() override
         {
             cpp_graph other(m_graph);
 
@@ -1052,8 +1279,10 @@ namespace
             return;
         }
 
-        void
-        holds(
+        // holds
+        //   method: records every vertex and edge, in the order they are
+        // walked.
+        void holds(
             record& _out
         ) const override
         {
@@ -1067,7 +1296,8 @@ namespace
                  !vertex.is_none();
                  vertex = m_graph.next_vertex(vertex))
             {
-                put(_out, from_cpp(vertex));
+                put(_out,
+                    from_cpp(vertex));
                 _out.push_back(m_graph.vertex(vertex));
             }
 
@@ -1075,16 +1305,20 @@ namespace
                  !vertex.is_none();
                  vertex = m_graph.prev_vertex(vertex))
             {
-                put(_out, from_cpp(vertex));
+                put(_out,
+                    from_cpp(vertex));
             }
 
             for (DGraphEdgeId edge = m_graph.first_edge();
                  !edge.is_none();
                  edge = m_graph.next_edge(edge))
             {
-                put(_out, from_cpp(edge));
-                put(_out, from_cpp(m_graph.source(edge)));
-                put(_out, from_cpp(m_graph.target(edge)));
+                put(_out,
+                    from_cpp(edge));
+                put(_out,
+                    from_cpp(m_graph.source(edge)));
+                put(_out,
+                    from_cpp(m_graph.target(edge)));
                 _out.push_back(m_graph.edge(edge));
             }
 
@@ -1092,14 +1326,16 @@ namespace
                  !edge.is_none();
                  edge = m_graph.prev_edge(edge))
             {
-                put(_out, from_cpp(edge));
+                put(_out,
+                    from_cpp(edge));
             }
 
             return;
         }
 
-        void
-        about(
+        // about
+        //   method: records what the graph says of a vertex.
+        void about(
             DHandle _vertex,
             record& _out
         ) const override
@@ -1113,25 +1349,31 @@ namespace
 
             for (DGraphEdgeId edge = m_graph.first_out_edge(vertex);
                  !edge.is_none();
-                 edge = m_graph.next_out_edge(vertex, edge))
+                 edge = m_graph.next_out_edge(vertex,
+                                              edge))
             {
-                put(_out, from_cpp(edge));
+                put(_out,
+                    from_cpp(edge));
             }
 
             _out.push_back(-1);
 
             for (DGraphEdgeId edge = m_graph.first_in_edge(vertex);
                  !edge.is_none();
-                 edge = m_graph.next_in_edge(vertex, edge))
+                 edge = m_graph.next_in_edge(vertex,
+                                             edge))
             {
-                put(_out, from_cpp(edge));
+                put(_out,
+                    from_cpp(edge));
             }
 
             return;
         }
 
-        void
-        about_edge(
+        // about_edge
+        //   method: records what the graph says of an edge and of its other
+        // end.
+        void about_edge(
             DHandle _edge,
             DHandle _vertex,
             record& _out
@@ -1145,14 +1387,16 @@ namespace
 
             if (!other.is_none())
             {
-                put(_out, from_cpp(other));
+                put(_out,
+                    from_cpp(other));
             }
 
             return;
         }
 
-        void
-        between(
+        // between
+        //   method: records the edges from one vertex to another.
+        void between(
             DHandle _from,
             DHandle _to,
             record& _out
@@ -1160,21 +1404,26 @@ namespace
         {
             const DGraphVertexId from = cpp_vertex(_from);
             const DGraphVertexId to   = cpp_vertex(_to);
-            const DGraphEdgeId   edge = m_graph.find_edge(from, to);
+            const DGraphEdgeId   edge = m_graph.find_edge(from,
+                                                          to);
 
-            _out.push_back(m_graph.has_edge(from, to));
-            _out.push_back(static_cast<double>(m_graph.count_edges(from, to)));
+            _out.push_back(m_graph.has_edge(from,
+                                            to));
+            _out.push_back(static_cast<double>(m_graph.count_edges(from,
+                                                                   to)));
 
             if (!edge.is_none())
             {
-                put(_out, from_cpp(edge));
+                put(_out,
+                    from_cpp(edge));
             }
 
             return;
         }
 
-        void
-        search(
+        // search
+        //   method: records a search's visits, in their order.
+        void search(
             DHandle _from,
             int     _direction,
             bool    _breadth,
@@ -1192,11 +1441,19 @@ namespace
 
             const re_std::expected<bool, DGraphError::value> result =
                 (_all)
-                    ? ((_breadth) ? graph_bfs_all(m_graph, way, visitor)
-                                  : graph_dfs_all(m_graph, way, visitor))
-                    : ((_breadth) ? graph_bfs(m_graph, cpp_vertex(_from), way,
+                    ? ((_breadth) ? graph_bfs_all(m_graph,
+                                                  way,
+                                                  visitor)
+                                  : graph_dfs_all(m_graph,
+                                                  way,
+                                                  visitor))
+                    : ((_breadth) ? graph_bfs(m_graph,
+                                              cpp_vertex(_from),
+                                              way,
                                               visitor)
-                                  : graph_dfs(m_graph, cpp_vertex(_from), way,
+                                  : graph_dfs(m_graph,
+                                              cpp_vertex(_from),
+                                              way,
                                               visitor));
 
             _out.push_back(result.has_value() ? D_CONTAINER_STATUS_OK
@@ -1205,8 +1462,10 @@ namespace
             return;
         }
 
-        void
-        reach(
+        // reach
+        //   method: records whether one vertex is reached from another, and
+        // how.
+        void reach(
             DHandle _from,
             DHandle _to,
             int     _direction,
@@ -1216,11 +1475,15 @@ namespace
             const DGraphDirection::value way =
                 static_cast<DGraphDirection::value>(_direction);
             const re_std::expected<bool, DGraphError::value> reachable =
-                graph_is_reachable(m_graph, cpp_vertex(_from), cpp_vertex(_to),
+                graph_is_reachable(m_graph,
+                                   cpp_vertex(_from),
+                                   cpp_vertex(_to),
                                    way);
             std::vector<DGraphVertexId> reached;
             const re_std::expected<std::size_t, DGraphError::value> count =
-                graph_reachable(m_graph, cpp_vertex(_from), way,
+                graph_reachable(m_graph,
+                                cpp_vertex(_from),
+                                way,
                                 std::back_inserter(reached));
 
             _out.push_back(reachable.has_value()
@@ -1229,33 +1492,40 @@ namespace
                                : refused(reachable.error()));
             _out.push_back(count.has_value() ? D_CONTAINER_STATUS_OK
                                              : refused(count.error()));
-            put_all(reached, _out);
+            put_all(reached,
+                    _out);
 
             return;
         }
 
-        void
-        order(
+        // order
+        //   method: records a topological order, or the cycle that forbids one.
+        void order(
             record& _out
         ) const override
         {
             std::vector<DGraphVertexId> order;
             std::vector<DGraphEdgeId>   cycle;
             const re_std::expected<std::size_t, DGraphError::value> sorted =
-                graph_topological_sort(m_graph, std::back_inserter(order));
+                graph_topological_sort(m_graph,
+                                       std::back_inserter(order));
 
             _out.push_back(sorted.has_value() ? D_CONTAINER_STATUS_OK
                                               : refused(sorted.error()));
-            put_all(order, _out);
+            put_all(order,
+                    _out);
             _out.push_back(graph_is_acyclic(m_graph));
-            graph_find_cycle(m_graph, std::back_inserter(cycle));
-            put_all(cycle, _out);
+            graph_find_cycle(m_graph,
+                             std::back_inserter(cycle));
+            put_all(cycle,
+                    _out);
 
             return;
         }
 
-        void
-        components(
+        // components
+        //   method: records the parts the graph falls into.
+        void components(
             bool    _strong,
             record& _out
         ) const override
@@ -1270,24 +1540,28 @@ namespace
                  !vertex.is_none();
                  vertex = m_graph.next_vertex(vertex))
             {
-                _out.push_back(static_cast<double>(
-                    *partition.component_of(vertex)));
+                _out.push_back(
+                    static_cast<double>(*partition.component_of(vertex)));
             }
 
             for (std::size_t i = 0; i < partition.count(); ++i)
             {
                 std::vector<DGraphVertexId> members;
 
-                partition.members(i, std::back_inserter(members));
+                partition.members(i,
+                                  std::back_inserter(members));
                 _out.push_back(static_cast<double>(*partition.size(i)));
-                put_all(members, _out);
+                put_all(members,
+                        _out);
             }
 
             return;
         }
 
-        void
-        paths(
+        // paths
+        //   method: records the shortest paths from a vertex, by the method
+        // given.
+        void paths(
             DHandle _from,
             int     _direction,
             int     _method,
@@ -1303,18 +1577,30 @@ namespace
             switch (_method)
             {
                 case 0:
-                    told(graph_paths_bfs(m_graph, from, way), _out);
+                    told(graph_paths_bfs(m_graph,
+                                         from,
+                                         way),
+                         _out);
                     break;
                 case 1:
-                    told(graph_paths_dijkstra<double>(m_graph, from, way,
-                                                      weight), _out);
+                    told(graph_paths_dijkstra<double>(m_graph,
+                                                      from,
+                                                      way,
+                                                      weight),
+                         _out);
                     break;
                 case 2:
-                    told(graph_paths_bellman_ford<double>(m_graph, from, way,
-                                                          weight), _out);
+                    told(graph_paths_bellman_ford<double>(m_graph,
+                                                          from,
+                                                          way,
+                                                          weight),
+                         _out);
                     break;
                 default:
-                    told(graph_paths_dag<double>(m_graph, from, way, weight),
+                    told(graph_paths_dag<double>(m_graph,
+                                                 from,
+                                                 way,
+                                                 weight),
                          _out);
                     break;
             }
@@ -1323,9 +1609,10 @@ namespace
         }
 
     private:
+        // given
+        //   method: a result's handle and its status, as the C face gives them.
         template<typename Result>
-        static int
-        given(
+        static int given(
             const Result& _result,
             DHandle&      _out
         )
@@ -1343,9 +1630,10 @@ namespace
             return D_CONTAINER_STATUS_OK;
         }
 
+        // done
+        //   method: a result's status, as the C face gives it.
         template<typename Result>
-        static int
-        done(
+        static int done(
             const Result& _result
         )
         {
@@ -1353,9 +1641,10 @@ namespace
                                        : refused(_result.error());
         }
 
+        // put_all
+        //   method: appends how many ids there are, and each one.
         template<typename Id>
-        static void
-        put_all(
+        static void put_all(
             const std::vector<Id>& _ids,
             record&                _out
         )
@@ -1364,15 +1653,17 @@ namespace
 
             for (std::size_t i = 0; i < _ids.size(); ++i)
             {
-                put(_out, from_cpp(_ids[i]));
+                put(_out,
+                    from_cpp(_ids[i]));
             }
 
             return;
         }
 
+        // told
+        //   method: records the paths found, or why there are none.
         template<typename Paths>
-        void
-        told(
+        void told(
             const Paths& _paths,
             record&      _out
         ) const
@@ -1401,10 +1692,14 @@ namespace
 
                 _out.push_back(static_cast<double>(*_paths->distance(vertex)));
                 _out.push_back(static_cast<double>(*_paths->hops(vertex)));
-                _paths->path(vertex, std::back_inserter(edges));
-                put_all(edges, _out);
-                _paths->vertices(vertex, std::back_inserter(vertices));
-                put_all(vertices, _out);
+                _paths->path(vertex,
+                             std::back_inserter(edges));
+                put_all(edges,
+                        _out);
+                _paths->vertices(vertex,
+                                 std::back_inserter(vertices));
+                put_all(vertices,
+                        _out);
             }
 
             return;
@@ -1435,14 +1730,19 @@ namespace
 
         std::size_t i = 0;
 
-        while ( (i < _c.size()) && (i < _cpp.size()) && (_c[i] == _cpp[i]) )
+        while ( (i < _c.size())    &&
+                (i < _cpp.size())  &&
+                (_c[i] == _cpp[i]) )
         {
             ++i;
         }
 
         std::printf("  kind %x, seed %u, step %u: %s differs at %lu of %lu "
                     "and %lu: %g in C, %g in C++\n",
-                    _flags, _seed, _step, _what,
+                    _flags,
+                    _seed,
+                    _step,
+                    _what,
                     static_cast<unsigned long>(i),
                     static_cast<unsigned long>(_c.size()),
                     static_cast<unsigned long>(_cpp.size()),
@@ -1486,26 +1786,57 @@ namespace
             {
                 a.clear();
                 b.clear();
-                _c.search(from, way, (how & 1) != 0, (how & 2) != 0, stop, a);
-                _cpp.search(from, way, (how & 1) != 0, (how & 2) != 0, stop, b);
+                _c.search(from,
+                          way,
+                          (how & 1) != 0,
+                          (how & 2) != 0,
+                          stop,
+                          a);
+                _cpp.search(from,
+                            way,
+                            (how & 1) != 0,
+                            (how & 2) != 0,
+                            stop,
+                            b);
                 ok = alike(((how & 1) != 0) ? "a search, breadth first"
                                             : "a search, depth first",
-                           _flags, _seed, _step, a, b) && ok;
+                           _flags,
+                           _seed,
+                           _step,
+                           a,
+                           b) && ok;
             }
 
             a.clear();
             b.clear();
-            _c.reach(from, to, way, a);
-            _cpp.reach(from, to, way, b);
-            ok = alike("what a vertex reaches", _flags, _seed, _step, a, b) &&
+            _c.reach(from,
+                     to,
+                     way,
+                     a);
+            _cpp.reach(from,
+                       to,
+                       way,
+                       b);
+            ok = alike("what a vertex reaches",
+                       _flags,
+                       _seed,
+                       _step,
+                       a,
+                       b) &&
                  ok;
 
             for (int method = 0; method < 4; ++method)
             {
                 a.clear();
                 b.clear();
-                _c.paths(from, way, method, a);
-                _cpp.paths(from, way, method, b);
+                _c.paths(from,
+                         way,
+                         method,
+                         a);
+                _cpp.paths(from,
+                           way,
+                           method,
+                           b);
 
                 // where a source that isn't there meets a kind or a way the
                 // method can't take, either may be named first
@@ -1518,7 +1849,12 @@ namespace
                     continue;
                 }
 
-                ok = alike(METHODS[method], _flags, _seed, _step, a, b) && ok;
+                ok = alike(METHODS[method],
+                           _flags,
+                           _seed,
+                           _step,
+                           a,
+                           b) && ok;
             }
         }
 
@@ -1526,17 +1862,28 @@ namespace
         b.clear();
         _c.order(a);
         _cpp.order(b);
-        ok = alike("the order and the cycle", _flags, _seed, _step, a, b) && ok;
+        ok = alike("the order and the cycle",
+                   _flags,
+                   _seed,
+                   _step,
+                   a,
+                   b) && ok;
 
         for (int strong = 0; strong < 2; ++strong)
         {
             a.clear();
             b.clear();
-            _c.components(strong != 0, a);
-            _cpp.components(strong != 0, b);
+            _c.components(strong != 0,
+                          a);
+            _cpp.components(strong != 0,
+                            b);
             ok = alike((strong != 0) ? "the strong components"
                                      : "the components",
-                       _flags, _seed, _step, a, b) && ok;
+                       _flags,
+                       _seed,
+                       _step,
+                       a,
+                       b) && ok;
         }
 
         return ok;
@@ -1557,8 +1904,10 @@ namespace
         DCppSide             cpp(_flags);
         std::mt19937         random(_seed);
         const DHandle        never = { 7u, 9u };
-        std::vector<DHandle> vertices(1u, never);
-        std::vector<DHandle> edges(1u, never);
+        std::vector<DHandle> vertices(1u,
+                                      never);
+        std::vector<DHandle> edges(1u,
+                                   never);
 
         for (unsigned step = 0; step < _steps; ++step)
         {
@@ -1579,8 +1928,10 @@ namespace
             {
                 case 0: case 1: case 2: case 3: case 4:
                     what = "adding a vertex";
-                    a = c.add_vertex(static_cast<int>(step), x);
-                    b = cpp.add_vertex(static_cast<int>(step), y);
+                    a = c.add_vertex(static_cast<int>(step),
+                                     x);
+                    b = cpp.add_vertex(static_cast<int>(step),
+                                       y);
                     vertices.push_back(x);
                     break;
                 case 5:
@@ -1591,13 +1942,20 @@ namespace
                 case 6: case 7: case 8: case 9: case 10: case 11: case 12:
                 case 13: case 14:
                     what = "adding an edge";
-                    a = c.add_edge(from, to, weight, x);
-                    b = cpp.add_edge(from, to, weight, y);
+                    a = c.add_edge(from,
+                                   to,
+                                   weight,
+                                   x);
+                    b = cpp.add_edge(from,
+                                     to,
+                                     weight,
+                                     y);
 
                     if (a == D_CONTAINER_STATUS_OK)
                     {
                         edges.push_back(x);
                     }
+
                     break;
                 case 15: case 16:
                     what = "removing an edge";
@@ -1606,8 +1964,12 @@ namespace
                     break;
                 case 17: case 18:
                     what = "giving an edge new endpoints";
-                    a = c.reconnect(edge, from, to);
-                    b = cpp.reconnect(edge, from, to);
+                    a = c.reconnect(edge,
+                                    from,
+                                    to);
+                    b = cpp.reconnect(edge,
+                                      from,
+                                      to);
                     break;
                 case 19: case 20:
                     what = "turning an edge";
@@ -1616,10 +1978,14 @@ namespace
                     break;
                 case 21:
                     what = "changing values";
-                    c.set_vertex(from, 5);
-                    cpp.set_vertex(from, 5);
-                    c.set_edge(edge, weight);
-                    cpp.set_edge(edge, weight);
+                    c.set_vertex(from,
+                                 5);
+                    cpp.set_vertex(from,
+                                   5);
+                    c.set_edge(edge,
+                               weight);
+                    cpp.set_edge(edge,
+                                 weight);
                     break;
                 case 22:
                     what = "a copy";
@@ -1634,6 +2000,7 @@ namespace
                         c.clear();
                         cpp.clear();
                     }
+
                     break;
             }
 
@@ -1643,9 +2010,16 @@ namespace
             {
                 std::printf("  kind %x, seed %u, step %u: %s gave %d, %u.%u in "
                             "C and %d, %u.%u in C++\n",
-                            _flags, _seed, step, what,
-                            a, x.index, x.generation,
-                            b, y.index, y.generation);
+                            _flags,
+                            _seed,
+                            step,
+                            what,
+                            a,
+                            x.index,
+                            x.generation,
+                            b,
+                            y.index,
+                            y.generation);
 
                 return false;
             }
@@ -1655,23 +2029,43 @@ namespace
 
             for (std::size_t i = 0; i < vertices.size(); ++i)
             {
-                c.about(vertices[i], r);
-                cpp.about(vertices[i], s);
+                c.about(vertices[i],
+                        r);
+                cpp.about(vertices[i],
+                          s);
             }
 
-            c.about_edge(edge, from, r);
-            cpp.about_edge(edge, from, s);
-            c.between(from, to, r);
-            cpp.between(from, to, s);
+            c.about_edge(edge,
+                         from,
+                         r);
+            cpp.about_edge(edge,
+                           from,
+                           s);
+            c.between(from,
+                      to,
+                      r);
+            cpp.between(from,
+                        to,
+                        s);
 
-            if (!alike(what, _flags, _seed, step, r, s))
+            if (!alike(what,
+                       _flags,
+                       _seed,
+                       step,
+                       r,
+                       s))
             {
                 return false;
             }
 
-            if ( ((step % 7u) == 6u)  &&
-                 (!same_answers(c, cpp, vertices, random,
-                                _flags, _seed, step)) )
+            if ( ((step % 7u) == 6u) &&
+                 (!same_answers(c,
+                                cpp,
+                                vertices,
+                                random,
+                                _flags,
+                                _seed,
+                                step)) )
             {
                 return false;
             }
@@ -1697,19 +2091,20 @@ tests_graph_parity_refused()
 {
     for (unsigned flags = 0u; flags <= D_GRAPH_FLAG_MASK; ++flags)
     {
-        struct dj_graph_options options;
+        struct dj_graph_options options;  // filled before it is read
         struct dj_graph*        graph = D_NULLPTR;
         const cpp_graph         cpp(flags);
 
         d_graph_options_init(&options);
         options.flags = flags;
 
-        const int status = d_container_code(d_graph_new(&options, &graph));
+        const int status = d_container_code(d_graph_new(&options,
+                                                        &graph));
 
         D_TEST_REQUIRE((status == D_CONTAINER_STATUS_OK) ==
                        (cpp_graph::normalize_flags(flags) == flags));
         D_TEST_REQUIRE(cpp.flags() == cpp_graph::normalize_flags(flags));
-        D_TEST_REQUIRE( (graph == D_NULLPTR)  ||
+        D_TEST_REQUIRE( (graph == D_NULLPTR) ||
                         (d_graph_flags(graph) == cpp.flags()) );
         d_graph_free(graph);
     }
@@ -1742,7 +2137,10 @@ tests_graph_parity_kinds()
 
         for (unsigned seed = 1u; seed <= 25u; ++seed)
         {
-            D_TEST_REQUIRE(script(flags, seed, 160u, false));
+            D_TEST_REQUIRE(script(flags,
+                                  seed,
+                                  160u,
+                                  false));
         }
     }
 
@@ -1770,7 +2168,10 @@ tests_graph_parity_negative()
 
         for (unsigned seed = 101u; seed <= 115u; ++seed)
         {
-            D_TEST_REQUIRE(script(flags, seed, 160u, true));
+            D_TEST_REQUIRE(script(flags,
+                                  seed,
+                                  160u,
+                                  true));
         }
     }
 
@@ -1780,6 +2181,11 @@ tests_graph_parity_negative()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,
@@ -1806,6 +2212,7 @@ main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
+          D_NULLPTR,
           D_NULLPTR }
     };
     static const struct dj_test_module_spec MODULE =
@@ -1814,6 +2221,7 @@ main(
         "C's graph against C++'s",
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
+        D_NULLPTR,
         D_NULLPTR,
         D_NULLPTR
     };

@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -174,7 +174,7 @@ public:
     D_NODISCARD
     DStatus parse(
         const DText& _line,
-        bool        _program_name_included = false
+        bool         _program_name_included = false
     );
     /**
      * @brief Parses arguments given last first; CLI11's
@@ -298,24 +298,24 @@ public:
     ) const;
     int exit(
         const DStatus& _status,
-        std::ostream& _out
+        std::ostream&  _out
     ) const;
     int exit(
         const DStatus& _status,
-        std::ostream& _out,
-        std::ostream& _err
+        std::ostream&  _out,
+        std::ostream&  _err
     ) const;
     int exit(
         const cli::DError& _error
     ) const;
     int exit(
         const cli::DError& _error,
-        std::ostream&     _out
+        std::ostream&      _out
     ) const;
     int exit(
         const cli::DError& _error,
-        std::ostream&     _out,
-        std::ostream&     _err
+        std::ostream&      _out,
+        std::ostream&      _err
     ) const;
 
     // errors: views of the last parse's report and of the definition error,
@@ -348,7 +348,7 @@ public:
         bool _enabled = true
     ) D_NOEXCEPT;
     DArgParser& response_files(
-        bool           _enabled,
+        bool            _enabled,
         DQuoting::value _quoting
     ) D_NOEXCEPT;
     bool get_response_files() const D_NOEXCEPT;
@@ -543,8 +543,8 @@ DStatus DArgParser::parse(
 )
 {
     return DStatus(d_arg_parser_parse(this,
-                                     _argc,
-                                     const_cast<char* const*>(_argv)));
+                                      _argc,
+                                      const_cast<char* const*>(_argv)));
 }
 
 // DArgParser::parse (line)
@@ -552,12 +552,12 @@ DStatus DArgParser::parse(
 inline
 DStatus DArgParser::parse(
     const DText& _line,
-    bool        _program_name_included
+    bool         _program_name_included
 )
 {
     return DStatus(d_arg_parser_parse_line(this,
-                                          _line,
-                                          _program_name_included));
+                                           _line,
+                                           _program_name_included));
 }
 
 // DArgParser::parse (vector)
@@ -622,8 +622,8 @@ DStatus DArgParser::parse(
 )
 {
     return DStatus(d_arg_parser_parse_wide(this,
-                                          _argc,
-                                          const_cast<wchar_t* const*>(_argv)));
+                                           _argc,
+                                           const_cast<wchar_t* const*>(_argv)));
 }
 
 inline
@@ -633,9 +633,9 @@ DStatus DArgParser::parse(
 )
 {
     return DStatus(d_arg_parser_parse_line_wide(this,
-                                               _line.data(),
-                                               _line.size(),
-                                               _program_name_included));
+                                                _line.data(),
+                                                _line.size(),
+                                                _program_name_included));
 }
 
 inline
@@ -671,7 +671,7 @@ DStatus DArgParser::parse_config(
 )
 {
     return DStatus(d_arg_parser_parse_config(this,
-                                            _text));
+                                             _text));
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -703,7 +703,7 @@ int DArgParser::exit(
 inline
 int DArgParser::exit(
     const DStatus& _status,
-    std::ostream& _out
+    std::ostream&  _out
 ) const
 {
     return d_arg_parser_exit_to(this,
@@ -715,8 +715,8 @@ int DArgParser::exit(
 inline
 int DArgParser::exit(
     const DStatus& _status,
-    std::ostream& _out,
-    std::ostream& _err
+    std::ostream&  _out,
+    std::ostream&  _err
 ) const
 {
     return d_arg_parser_exit_to(this,
@@ -737,7 +737,7 @@ int DArgParser::exit(
 inline
 int DArgParser::exit(
     const cli::DError& _error,
-    std::ostream&     _out
+    std::ostream&      _out
 ) const
 {
     return d_arg_command_exit_to(&this->dj_arg_parser::command,
@@ -749,8 +749,8 @@ int DArgParser::exit(
 inline
 int DArgParser::exit(
     const cli::DError& _error,
-    std::ostream&     _out,
-    std::ostream&     _err
+    std::ostream&      _out,
+    std::ostream&      _err
 ) const
 {
     return d_arg_command_exit_to(&this->dj_arg_parser::command,
@@ -823,7 +823,7 @@ DArgParser& DArgParser::response_files(
 
 inline
 DArgParser& DArgParser::response_files(
-    bool           _enabled,
+    bool            _enabled,
     DQuoting::value _quoting
 ) D_NOEXCEPT
 {
@@ -954,8 +954,8 @@ cli::DOption DArgParser::set_completion_flag(
 )
 {
     return cli::DOption(d_arg_parser_set_completion_flag(this,
-                                                        _names.get(),
-                                                        _description.get()));
+                                                         _names.get(),
+                                                         _description.get()));
 }
 
 inline
@@ -980,7 +980,7 @@ bool d_arg_parser_parse_or_exit(
 )
 {
     const DStatus result = _parser.parse(_argc,
-                                        _argv);
+                                         _argv);
 
     // the program goes on
     if (result.ok())
@@ -1004,7 +1004,7 @@ bool d_arg_parser_parse_or_exit(
 )
 {
     const DStatus result = _parser.parse(_argc,
-                                        _argv);
+                                         _argv);
 
     // the program goes on
     if (result.ok())

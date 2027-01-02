@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/arena/arena.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -72,10 +72,12 @@ TABLE OF CONTENTS
          5.  DParentedBinaryLinkPolicy
 3.  THE NODE
     --------
-    1.  DArenaNode
+    1.  The slot of one node
+         1.  DArenaNode
 4.  THE ARENA
     ---------
-    1.  DNodeArena
+    1.  The container
+         1.  DNodeArena
 5.  ALIASES
     -------
     1.  Preset arenas
@@ -340,8 +342,9 @@ using DParentedBinaryLinkPolicy = DTreeLinkPolicy<DTreeLink::left  |
 // 3.  THE NODE
 //==============================================================================
 
-// 3.1    DArenaNode
+// 3.1    The slot of one node
 //------------------------------------------------------------------------------
+// 3.1.1
 // DArenaNode
 //   struct: one node of an arena: its links, laid out as the policy says, its
 // identity, its place on the free list while dead, and its payload. The
@@ -917,8 +920,9 @@ private:
 // 4.  THE ARENA
 //==============================================================================
 
-// 4.1    DNodeArena
+// 4.1    The container
 //------------------------------------------------------------------------------
+// 4.1.1
 // DNodeArena
 //   class: the arena: a contiguous array of nodes, with the topology the link
 // policy gives them, identity tracking and a free list. Payload is the data
@@ -2036,7 +2040,10 @@ public:
             bool found = false;
 
             // the first equal tree of _b not yet taken
-            for (std::size_t at = 0; (!found) && (at < roots_b.size()); ++at)
+            for (std::size_t at = 0;
+                 ( (!found) &&
+                   (at < roots_b.size()) );
+                 ++at)
             {
                 found = ( (!taken[at]) &&
                           (same_tree(_a,
@@ -2878,8 +2885,8 @@ private:
     static
     bool m_follow(
         std::vector<std::pair<DNodeId, DNodeId>>& _work,
-        DNodeId                                    _x,
-        DNodeId                                    _y
+        DNodeId                                   _x,
+        DNodeId                                   _y
     )
     {
         // one absent, the other present

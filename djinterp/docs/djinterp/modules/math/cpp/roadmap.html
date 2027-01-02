@@ -442,7 +442,7 @@ steps 52 to 62, after the rest, no earlier step moving (S488).</p>
 <tr class="odd">
 <td>4: Calculus in expressions (4a to 4d)</td>
 <td>25 to 28</td>
-<td>0 of 4</td>
+<td>3 of 4</td>
 </tr>
 <tr class="even">
 <td>5: The compile-time face and the remaining ports (5a to 5g)</td>
@@ -477,7 +477,7 @@ steps 52 to 62, after the rest, no earlier step moving (S488).</p>
 <tr class="even">
 <td><strong>All</strong></td>
 <td><strong>1 to 62</strong></td>
-<td><strong>37 of 62</strong></td>
+<td><strong>40 of 62</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1000,36 +1000,48 @@ step fills its part:</p>
 <td>2a (whole)</td>
 </tr>
 <tr class="even">
-<td><code>token.hpp</code></td>
-<td>1, tokens</td>
-<td>2b; 2c (the comma); 3a (<code>[ ] ;</code>)</td>
+<td><code>expr_common_options.hpp</code></td>
+<td>the switches and the context, in a file of their own</td>
+<td>chunk 97; 4a (the declarations' places, chunk 98)</td>
 </tr>
 <tr class="odd">
+<td><code>token.hpp</code></td>
+<td>1, tokens</td>
+<td>2b; 2c (the comma); 3a (<code>[ ] ;</code>); 4a (<code>:</code>,
+chunk 96)</td>
+</tr>
+<tr class="even">
 <td><code>operator.hpp</code></td>
 <td>2, the operator table</td>
 <td>2b; 2c (calls, <code>!</code>); 2d (relations, logic); 3a, 3b</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>parse.hpp</code></td>
 <td>2, the parser layer</td>
 <td>2b; 2c (calls); 2d (chains, piecewise); 3a (literals); 3b (indexing,
-<code>'</code>); 3c (<code>[]</code>, blocks)</td>
+<code>'</code>); 3c (<code>[]</code>, blocks); 4a (the declarations,
+chunk 96; their places, chunk 98)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>term.hpp</code></td>
 <td>3, the term</td>
 <td>2a (whole)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>evaluate.hpp</code></td>
 <td>4, to numbers and values</td>
 <td>2b; 2c; 2d; 3b; 3c (blocks)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>function_table.hpp</code></td>
 <td>4, the function and constant tables</td>
 <td>2c; 2d (piecewise, <code>true</code>, <code>false</code>); 3c; 4a
-(rules)</td>
+(the partials' slot, chunk 95)</td>
+</tr>
+<tr class="odd">
+<td><code>partial.hpp</code></td>
+<td>4, the functions' partial derivatives</td>
+<td>4a (chunk 95)</td>
 </tr>
 <tr class="even">
 <td><code>arithmetic.hpp</code></td>
@@ -1043,25 +1055,39 @@ step fills its part:</p>
 <td>2d; 3b (relations of matrices)</td>
 </tr>
 <tr class="even">
-<td><code>render.hpp</code></td>
-<td>4, to text</td>
-<td>2b; 2c; 2d; 3a; 3b (indexing)</td>
+<td><code>binder.hpp</code></td>
+<td>4, the calls that bind a variable, and the fold that meets them</td>
+<td>4c (chunk 102)</td>
 </tr>
 <tr class="odd">
+<td><code>render.hpp</code></td>
+<td>4, to text</td>
+<td>2b; 2c; 2d; 3a; 3b (indexing); 4a (declarations, chunk 96; at a
+syntax's place, chunk 98)</td>
+</tr>
+<tr class="even">
 <td><code>substitute.hpp</code></td>
 <td>5</td>
 <td>2f</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>simplify.hpp</code></td>
 <td>5</td>
 <td>2f; 3b (matrix factors in order); 3c (blocks never square by
-structure); 4a</td>
+structure); 4a (declared domains, chunk 94)</td>
+</tr>
+<tr class="even">
+<td><code>domain.hpp</code></td>
+<td>5, the declared domains</td>
+<td>4a (chunks 94 and 96)</td>
 </tr>
 <tr class="odd">
 <td><code>expr.hpp</code></td>
 <td>6, the handle, and every header</td>
-<td>2e</td>
+<td>2e; 4a (its declarations, chunk 96); 4b (<code>integrate</code>,
+<code>derivative_at</code>, chunk 99); 4c (<code>sum</code>,
+<code>product</code>, <code>series</code>, <code>limit</code>,
+<code>taylor</code>, chunk 100; <code>expand</code>, chunk 102)</td>
 </tr>
 <tr class="even">
 <td><code>matrix_kind.hpp</code></td>
@@ -1076,22 +1102,144 @@ structure); 4a</td>
 <tr class="even">
 <td><code>derivative.hpp</code></td>
 <td>Phase 4</td>
-<td>4a</td>
+<td>4a (chunk 95)</td>
 </tr>
 <tr class="odd">
 <td><code>numeric.hpp</code></td>
 <td>Phase 4</td>
-<td>4b</td>
+<td>4b (chunks 99 and 108)</td>
 </tr>
 <tr class="even">
+<td><code>numeric_options.hpp</code></td>
+<td>Phase 4, the numeric calculus's options</td>
+<td>4b (chunks 99 and 108)</td>
+</tr>
+<tr class="odd">
+<td><code>quadrature_rule.hpp</code></td>
+<td>Phase 4, an integral's rules, their points and a range in
+pieces</td>
+<td>4b (chunk 108)</td>
+</tr>
+<tr class="even">
+<td><code>quadrature_method.hpp</code></td>
+<td>Phase 4, the rules that adapt</td>
+<td>4b (chunk 108)</td>
+</tr>
+<tr class="odd">
 <td><code>summation.hpp</code></td>
 <td>Phase 4</td>
-<td>4c</td>
+<td>4c (chunks 100 and 102)</td>
+</tr>
+<tr class="even">
+<td><code>summation_method.hpp</code></td>
+<td>Phase 4, the sums' and limits' methods</td>
+<td>4c (chunk 102)</td>
+</tr>
+<tr class="odd">
+<td><code>limit_form.hpp</code></td>
+<td>Phase 4, the forms a limit is computed in</td>
+<td>4c (chunk 104)</td>
+</tr>
+<tr class="even">
+<td><code>limit_exact.hpp</code></td>
+<td>Phase 4, a limit by rules</td>
+<td>4c (chunk 104)</td>
+</tr>
+<tr class="odd">
+<td><code>taylor_method.hpp</code></td>
+<td>Phase 4, a Taylor polynomial's coefficients as numbers</td>
+<td>4c (chunk 104)</td>
+</tr>
+<tr class="even">
+<td><code>series_method.hpp</code></td>
+<td>Phase 4, the series' methods</td>
+<td>4c (chunk 103)</td>
+</tr>
+<tr class="odd">
+<td><code>series_exact.hpp</code></td>
+<td>Phase 4, the series whose sums are rational</td>
+<td>4c (chunk 103)</td>
+</tr>
+<tr class="even">
+<td><code>pair.hpp</code></td>
+<td>4, a pair of doubles as a number</td>
+<td>4c (chunk 103)</td>
+</tr>
+<tr class="odd">
+<td><code>pair_function.hpp</code></td>
+<td>4, the language's functions in pairs</td>
+<td>4c (chunk 103)</td>
+</tr>
+<tr class="even">
+<td><code>summation_options.hpp</code></td>
+<td>Phase 4, the sums', series' and limits' options</td>
+<td>4c (chunk 100)</td>
 </tr>
 <tr class="odd">
 <td><code>antiderivative.hpp</code></td>
 <td>Phase 4</td>
-<td>4d</td>
+<td>4d (chunk 110)</td>
+</tr>
+<tr class="even">
+<td><code>antiderivative_options.hpp</code></td>
+<td>Phase 4, the antiderivative's options</td>
+<td>4d (chunk 110)</td>
+</tr>
+<tr class="odd">
+<td><code>antiderivative_form.hpp</code></td>
+<td>Phase 4, the forms one is found in</td>
+<td>4d (chunk 110)</td>
+</tr>
+<tr class="even">
+<td><code>antiderivative_writer.hpp</code></td>
+<td>Phase 4, a form written as a term</td>
+<td>4d (chunk 110)</td>
+</tr>
+<tr class="odd">
+<td><code>antiderivative_rational.hpp</code></td>
+<td>Phase 4, rational functions</td>
+<td>4d (chunk 110)</td>
+</tr>
+<tr class="even">
+<td><code>antiderivative_wave.hpp</code></td>
+<td>Phase 4, exponentials, circular and hyperbolic functions</td>
+<td>4d (chunk 110)</td>
+</tr>
+<tr class="odd">
+<td><code>antiderivative_rule.hpp</code></td>
+<td>Phase 4, the other rules, and which is tried when</td>
+<td>4d (chunk 110)</td>
+</tr>
+<tr class="even">
+<td><code>antiderivative_case.hpp</code></td>
+<td>Phase 4, the values of its letters one fails at</td>
+<td>4d (chunk 114)</td>
+</tr>
+<tr class="odd">
+<td><code>integral_exact.hpp</code></td>
+<td>Phase 4, integrals by antiderivatives</td>
+<td>4d (chunk 110)</td>
+</tr>
+<tr class="even">
+<td><code>derivative_options.hpp</code></td>
+<td>Phase 4, how a derivative is written</td>
+<td>4a (chunk 114)</td>
+</tr>
+<tr class="odd">
+<td><code>program_task.hpp</code></td>
+<td>4, what a sum, a series, a limit and an integral ask of their
+body</td>
+<td>4c (chunk 114)</td>
+</tr>
+<tr class="even">
+<td><code>program_precision.hpp</code></td>
+<td>4, a term with more digits than its type</td>
+<td>4c (chunk 114)</td>
+</tr>
+<tr class="odd">
+<td><code>memory_reserve.hpp</code></td>
+<td>4, memory kept back</td>
+<td>(chunk 114)</td>
 </tr>
 </tbody>
 </table>
@@ -1653,27 +1801,101 @@ checks them, the eigenvalues against mpmath.</label></li>
 </ul>
 <h2 id="phase-4--calculus-in-expressions">Phase 4 — Calculus in
 expressions</h2>
-<p>Proposed next, from chunk 92 (S652): 4a in three parts, the language
-onto expression core v2's parser (S190, S209, S252), declared domains
-(S251, S274, S376) and the symbolic derivative, then 4b and 4c; its zips
-for the first window after 0.9.0.</p>
+<p>Next, from chunk 92, as the owner's word of 2026.12.19 took S652: 4a
+in three parts, the language onto expression core v2's parser (S190,
+S209, S252), declared domains (S251, S274, S376) and the symbolic
+derivative, then 4b and 4c; its zips for the first window after 0.9.0.
+The first part is done in chunk 92 (S654 to S658): every text parses to
+the term or the error it gave. The second is done in chunk 94 (S661 to
+S667): a variable of simplification is a complex number unless it is
+declared real, positive, an integer, a quaternion or a matrix
+(<code>domain.hpp</code>), and each declaration's identities apply. The
+third is done in chunk 95 (S668 to S677): the symbolic derivative. The
+owner's rulings of 2026.12.20 took S661 as B: a domain declared by a
+mark in the text, as <code>x: real</code>, which chunk 96 made (S678 to
+S684), and with it 4a is done. The owner's notes of 2026.12.21 made the
+declarations' places and a name declared twice the caller's choice,
+chunk 98 (S691 to S699). 4b is done in chunk 99 (S700 to S710): the
+numeric calculus. 4c's first part is done in chunk 100 (S711 to S720):
+sums, series, limits and Taylor polynomials; its second part, the same
+as calls in a text, in chunk 102 (S728 to S740). The owner's rulings of
+2026.12.22 add to 4c a series' accuracy and the series known exactly,
+done in chunk 103 (S741 to S751), and symbolic limits with either kind
+of Taylor coefficient, done in chunk 104 (S753 to S763). The language's
+compiled form, which he took first of what S764 ordered, is done in
+chunk 106 (S768 to S774). Of the rest of S752's order, the node waits
+for the agreement of parse's side (S729), and the language's djin, with
+the entry for C it needed, is done in chunk 107 (S775 to S783); S708's
+rules for an integral, and the integral in a text, are done in chunk 108
+(S784 to S791); and 4d, antiderivatives, in chunk 110 (S795 to S806).
+What is left of Phase 4 is the node. Chunk 111 makes the compiled form a
+library of CMake's (S807 to S809), and a search end within its steps for
+terms of any depth (S810). Chunk 114 does what the owner ruled on the
+language on 2026.12.25: digits where they are asked for, antiderivatives
+by cases, a derivative's form and an error where memory runs out (S824
+to S832).</p>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>4a</strong> (step 25) The
-symbolic derivative: rules for each operator (sum, product, quotient,
-chain) and each registered function, followed by simplification. Partial
-derivatives and the gradient. Simplification's variables of declared
-domains, a variable not declared a complex number, a quaternion or a
-matrix declared kept in order (S274, S251).</label></li>
-<li><label><input type="checkbox" /><strong>4b</strong> (step 26)
-Numeric calculus: definite integrals (the quadrature rules of
-<code>calculus/integration.hpp</code>, on typed evaluation) and the
-derivative at a point.</label></li>
-<li><label><input type="checkbox" /><strong>4c</strong> (step 27) Sums,
-products, sequences and series. Taylor series from 4a. Limits, numeric
-first.</label></li>
-<li><label><input type="checkbox" /><strong>4d</strong> (step 28)
-Antiderivatives from a table of elementary forms. This is later work:
-symbolic integration in general is large.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>4a</strong> (step
+25) (chunks 92, 94, 95 and 96) The symbolic derivative: rules for each
+operator (sum, product, quotient, chain) and each registered function,
+followed by simplification. Partial derivatives and the gradient.
+Simplification's variables of declared domains, a variable not declared
+a complex number, a quaternion or a matrix declared kept in order (S274,
+S251), done in chunk 94 (S661 to S667). The derivative is chunk 95's
+(S668 to S676): <code>derivative.hpp</code>'s rules, the function
+table's partials from <code>partial.hpp</code>, the functions of the
+reals where their arguments are known real (S274), linear algebra's,
+<code>expr_derivative</code> of any order, <code>expr_gradient</code>
+and <code>diff</code>, checked against SymPy's values and against
+difference quotients on 4,000 random terms. The owner's ruling of
+2026.12.20 on S661, a domain declared by a mark in the text, is chunk
+96's (S678 to S684): <code>sqrt(x ^ 2); x: real</code>.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>4b</strong> (step
+26) (chunk 99) Numeric calculus: definite integrals (the quadrature
+rules of <code>calculus/integration.hpp</code>, on typed evaluation) and
+the derivative at a point. Chunk 99's (S700 to S710):
+<code>expr_integrate&lt;T&gt;</code>, the term compiled once, by the
+trapezoidal, Simpson's, Gauss and Legendre's and Romberg's rules in each
+type, their bits in double; <code>expr_derivative_at&lt;T&gt;</code>, by
+four differences, Ridders' by default; their options and knobs; the
+handle's <code>integrate</code> and <code>derivative_at</code>. An
+adaptive rule, infinite ranges and <code>integral(f, x, a, b)</code> in
+a text are chunk 108's (S784 to S791).</label></li>
+<li><label><input type="checkbox" /><strong>4c</strong> (step 27)
+(chunks 100, 102, 103 and 104) Sums, products, sequences and series.
+Taylor series from 4a. Limits, numeric first. Chunk 100's (S711 to
+S720): <code>expr_sum&lt;T&gt;</code> and
+<code>expr_product&lt;T&gt;</code>, compensated by default;
+<code>expr_series&lt;T&gt;</code>, by Levin's u-transformation beside a
+direct test, <code>no_convergence</code> where it does not settle;
+<code>expr_limit&lt;T&gt;</code>, by Richardson's extrapolation from
+either side or both, at an infinity in 1/x, an infinite limit said as
+one; a sequence's limit is a limit at an infinity;
+<code>expr_taylor</code>, exact coefficients about a number or a
+variable; their options and knobs; the handle's members. Chunk 102's
+(S728 to S739): the same as calls in a text,
+<code>sum(f, k, a, b)</code> and the rest, each binding a variable of
+its own; <code>inf</code>; <code>expand</code>. Chunk 103's (S741 to
+S751): a series in pairs of doubles, by five methods, to its type's last
+place, its report, and exact where its sum is a rational number the
+language finds; a failing call an error by option. Chunk 104's (S753 to
+S763): a limit by rules, exact, by Gruntz's algorithm, the numeric one
+in pairs beside it; a Taylor polynomial's coefficients as numbers;
+tolerances in epsilons; finite sums in pairs; piecewise's branch taken
+alone computed. Left, as ruled on 2026.12.22: a node for a binding call
+in parse's core, with a range written <code>k = 1..10</code>
+(S752).</label></li>
+<li><label><input type="checkbox" checked="" /><strong>4d</strong> (step
+28) (chunk 110) Antiderivatives, by rules rather than from a table (S795
+to S806): rational functions, roots, exponentials and waves, logarithms
+and inverse functions, each answer proved by its derivative; integrals
+by them between terms, across an antiderivative's jumps, exact as values
+and written out by simplification, which collects like factors since
+(S674); from C, and as the djin's command. Not a decision procedure, and
+no function that the language lacks: <code>erf</code> comes with step 36
+(S203). Since chunk 114 an answer by cases, and what each took not to be
+0 (S826, S827). Risch's procedure, behind the rules, is a step of its
+own after step 45, as ruled on 2026.12.25 (S795).</label></li>
 </ul>
 <h2 id="phase-5--the-compile-time-face-and-the-remaining-ports">Phase 5
 — The compile-time face and the remaining ports</h2>
@@ -1732,9 +1954,10 @@ derivative simplifies; what the language has no term for refused at
 compile time (S456 to S459). In double its arithmetic is the
 expression's bit for bit, its functions the language's plain ones until
 ruling 12 (S460), exp's the kernel's since chunk 63 (S480). The run-time
-derivative is 4a's (step 25), which takes the term when it comes; until
-then a compile-time derivative is reified. <code>t_reify_face.cpp</code>
-checks it at every rung (S461).</label></li>
+derivative is 4a's (step 25), which takes the term since chunk 95
+(S668); before it a compile-time derivative was reified.
+<code>t_reify_face.cpp</code> checks it at every rung
+(S461).</label></li>
 <li><label><input type="checkbox" checked="" /><strong>5e</strong> (step
 33) (chunk 58) The <code>math.hpp</code> umbrella. With this and 1c, the
 ladder's known-failures list has no math entries left: it compiles at
@@ -1793,13 +2016,22 @@ speed of <code>sqrt_c</code> in 32-bit builds (chunk 10's options), and
 (whitespace only): each list one parameter a line, its names in one
 column, as the owner aligned <code>complex_matrix.h</code>'s
 (S435).</label></li>
-<li><label><input type="checkbox" /><strong>6d</strong> (step 39) Clang
-on the 32-bit x87 (S37). MSVC, where <code>long double</code> is
-<code>double</code>. PowerPC's double-double <code>long double</code>.
-For the double family the x87 is decided: a build that uses it where
-double is evaluated wider is refused at compile time, the message naming
-the flags (ruling 4, S418); the rest stays for the other
-families.</label></li>
+</ul>
+<ul>
+<li>[~] <strong>6d</strong> (step 39) Clang on the 32-bit x87 (S37).
+MSVC, where <code>long double</code> is <code>double</code>, is done but
+for what its own log will say: the pure functions computed in pairs, the
+same bits on every platform (chunk 112, S811 to S815), and in 256 bits
+where a pair cannot tell (chunk 113, S816 to S823), the model of it a
+tier. Then <code>float</code>'s and <code>double</code>'s in
+<code>double</code>'s own arithmetic (chunk 115, S833), and the
+coordinates of <code>geometry/coord.h</code> (chunk 116, S838 to S842).
+PowerPC's double-double <code>long double</code>. For the double family
+the x87 is decided: a build that uses it where double is evaluated wider
+is refused at compile time, the message naming the flags (ruling 4,
+S418); the rest stays for the other families.</li>
+</ul>
+<ul class="task-list">
 <li><label><input type="checkbox" /><strong>6e</strong> (step 40)
 <code>_fast</code> variants where measured demand exists: rsqrt and
 normalize, sincos, exp. For exp the owner asked for one on 2026.11.24,
@@ -1839,7 +2071,8 @@ caller-provided storage and a small-size buffer. GMP is the test oracle.
 Integer overflow promotes to it instead of to <code>long double</code>
 (G2).</label></li>
 <li><label><input type="checkbox" /><strong>P3</strong> (step 45) Big
-rational: rational overflow promotes to it.</label></li>
+rational: rational overflow promotes to it. After it Risch's procedure,
+exponentials and logarithms first (S795).</label></li>
 <li><label><input type="checkbox" /><strong>P4</strong> (step 46)
 Karatsuba and Toom-3 multiplication, and fast base
 conversion.</label></li>
@@ -1954,10 +2187,11 @@ phase of pow's own, the exact powers and midpoints settled exactly,
 correctly rounded, the plain pow ours (S638 to S641). The plan for the
 slow functions (S523) goes with step 55 and after it: the float and
 double <code>_c</code> forms in double arithmetic as exp and log are,
-the exact helpers without their bit loops, the compensated kernels and
-the quaternions in pairs of doubles, the reduction's far path faster,
-which chunk 71 did, with the double sine and cosine of its first group,
-and chunk 78 the double tangent.</label></li>
+which chunk 115 did (S833), the quaternions with them, the exact helpers
+without their bit loops, the compensated kernels in pairs of doubles,
+the reduction's far path faster, which chunk 71 did, with the double
+sine and cosine of its first group, and chunk 78 the double
+tangent.</label></li>
 <li><label><input type="checkbox" /><strong>T5</strong> (step 56) erf,
 erfc and the inverse normal, with gamma, at the elementary block's end
 (S203, ruling 15).</label></li>
@@ -2007,8 +2241,8 @@ end (S246's, S249's and S253's reviews).</li>
 12-build matrix. Every new face gets a face test in the 64-build matrix.
 Every parser item gets round-trip tests.</li>
 <li><strong>CI and machines.</strong> C4a (runner), C4b (workflow), and
-C4c (CMake and CTest, including MSVC and clang-cl; MSVC has never
-compiled the math core).</li>
+C4c (CMake and CTest, including MSVC and clang-cl, which the framework's
+CI has).</li>
 <li><strong>Merging with other lanes.</strong> The net lane and the
 others merge into <code>master</code>. The ladders' known lists are
 regenerated after a merge, never merged by hand. The matrix and face
@@ -2202,10 +2436,20 @@ freeze's three reports: the square root's test in the preprocessor,
 math's headers built in the stripped testing build, and the gate's code
 reworded (S647 to S651), which stand by his rulings of 2026.12.18 at
 11:15, each as recommended; and chunk 91 proposed Phase 4 next, as he
-asked when it could start (S652, S653). The work rulings 12 to 15 make
-is Phase 9, below, in ruling 15's order. The outstanding decisions of
-<code>decisions.html</code>, its section 1, by group and urgency, and the
-suggestions of <code>comparison.html</code>'s section 9 are the owner's to
-take or leave before then.</p>
+asked when it could start (S652, S653), which his word of 2026.12.19 at
+08:43 took; and chunk 92 moved the language onto expression core v2's
+parser, step 25's first part (S654 to S658), and chunk 93 laid it over
+the owner's main of 2026.12.19, which holds chunks 88 to 91 (S659,
+S660), which stand by his word of 2026.12.19 at 20:13; and chunk 94 gave
+simplification declared domains, step 25's second part (S661 to S667),
+which stand by his rulings of 2026.12.20 at 07:06, S661 as B, a domain
+declared by a mark in the text; and chunk 95 gave the language its
+symbolic derivative, step 25's third part (S668 to S677), which stand by
+his rulings of 2026.12.20 at 12:07; and chunk 96 the declarations in the
+text, its fourth part, which completes 4a (S678 to S684). The work
+rulings 12 to 15 make is Phase 9, below, in ruling 15's order. The
+outstanding decisions of <code>decisions.html</code>, its section 1, by
+group and urgency, and the suggestions of <code>comparison.html</code>'s
+section 9 are the owner's to take or leave before then.</p>
 </body>
 </html>

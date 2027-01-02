@@ -10,5 +10,5 @@ CC=${2:-gcc}
 STD=${3:-c99}
 HERE=$(cd "$(dirname "$0")" && pwd)
 $CC -std=$STD -pedantic -Wall -Wextra -O1 -I"$R/inc" "$HERE/tally.c" \
-    $("$HERE/../probe/units.sh" "$R") -o tally
+    $("$HERE/../probe/units.sh" "$R") -o tally -lm
 echo "built tally"

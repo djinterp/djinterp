@@ -17,15 +17,16 @@
 * always `M S::*`, so specify the template arguments when it matters.
 *
 *   NOT NAMED IN THE ROADMAP ENTRY, SHIPPED ANYWAY.
-*   The roadmap listed three symbols for this milestone.  is_corresponding_member
-* is the fourth member of the same P0466R5 family, lives in the same header,
-* rides the same builtin-detection pattern, and would otherwise be the only
-* layout-compatibility symbol left uncatalogued.  Shipping it here costs one
-* file and closes the family.
+*   The roadmap listed three symbols for this milestone.
+* is_corresponding_member is the fourth member of the same P0466R5 family, lives
+* in the same header, rides the same builtin-detection pattern, and would
+* otherwise be the only layout-compatibility symbol left uncatalogued.  Shipping
+* it here costs one file and closes the family.
 *
 *   STD IS C++20; re_std IS C++98 (constexpr from C++11).
-*   The builtin is accepted in every language mode; RE_STD_CONSTEXPR and RE_STD_NOEXCEPT
-* widen the function from C++11 up, nine years ahead of std's C++20.
+*   The builtin is accepted in every language mode; RE_STD_CONSTEXPR and
+* RE_STD_NOEXCEPT widen the function from C++11 up, nine years ahead of std's
+* C++20.
 *
 *   DEGRADATION (no #error, ever):
 *   Member offsets within a common initial sequence are not derivable from the
@@ -52,7 +53,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_corresponding_member.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_CORRESPONDING_MEMBER_HPP
@@ -63,9 +64,6 @@
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-
-// re_std
-#include "./type_traits.hpp"  // RE_STD_HAS_IS_CORRESPONDING_MEMBER
 
 
 // =============================================================================

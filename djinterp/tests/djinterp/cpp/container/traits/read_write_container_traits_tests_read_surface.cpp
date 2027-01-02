@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_read_surface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
@@ -35,7 +35,8 @@ tests_has_const_index_helper
   - the associative containers are not detected: std::map's operator[] is
     non-const by design, being an inserting accessor
 */
-bool tests_has_const_index_helper()
+bool
+tests_has_const_index_helper()
 {
     bool ok = true;
 
@@ -78,7 +79,8 @@ tests_has_const_front_helper
   - the associative containers do not: a set has no front()
   - a non-const front() is not detected
 */
-bool tests_has_const_front_helper()
+bool
+tests_has_const_front_helper()
 {
     bool ok = true;
 
@@ -115,7 +117,8 @@ tests_has_const_data_helper
   - std::vector<bool> does NOT: the bit-packed specialisation offers no data()
   - the node-based and associative containers do not
 */
-bool tests_has_const_data_helper()
+bool
+tests_has_const_data_helper()
 {
     bool ok = true;
 
@@ -158,7 +161,8 @@ tests_has_const_begin_helper
     and not a semantic one
   - a non-const or private begin() is not detected
 */
-bool tests_has_const_begin_helper()
+bool
+tests_has_const_begin_helper()
 {
     bool ok = true;
 
@@ -207,7 +211,8 @@ tests_has_read_surface
   - it is a disjunction and not a conjunction, shown by a carrier satisfying
     exactly one term
 */
-bool tests_has_read_surface()
+bool
+tests_has_read_surface()
 {
     bool ok = true;
 
@@ -228,34 +233,34 @@ bool tests_has_read_surface()
 
     // the disjunction, term by term
     D_RW_CHECK(internal::has_read_surface<DRwVector>::value
-                   == (    internal::has_const_index_helper<DRwVector>::value
-                        || internal::has_const_front_helper<DRwVector>::value
-                        || internal::has_const_data_helper<DRwVector>::value
-                        || internal::has_const_begin_helper<
+                   == ( internal::has_const_index_helper<DRwVector>::value  ||
+                        internal::has_const_front_helper<DRwVector>::value  ||
+                        internal::has_const_data_helper<DRwVector>::value   ||
+                        internal::has_const_begin_helper<
                                DRwVector>::value ));
     D_RW_CHECK(internal::has_read_surface<DRwSet>::value
-                   == (    internal::has_const_index_helper<DRwSet>::value
-                        || internal::has_const_front_helper<DRwSet>::value
-                        || internal::has_const_data_helper<DRwSet>::value
-                        || internal::has_const_begin_helper<DRwSet>::value ));
+                   == ( internal::has_const_index_helper<DRwSet>::value  ||
+                        internal::has_const_front_helper<DRwSet>::value  ||
+                        internal::has_const_data_helper<DRwSet>::value   ||
+                        internal::has_const_begin_helper<DRwSet>::value ));
     D_RW_CHECK(internal::has_read_surface<DRwInert>::value
-                   == (    internal::has_const_index_helper<DRwInert>::value
-                        || internal::has_const_front_helper<DRwInert>::value
-                        || internal::has_const_data_helper<DRwInert>::value
-                        || internal::has_const_begin_helper<
+                   == ( internal::has_const_index_helper<DRwInert>::value  ||
+                        internal::has_const_front_helper<DRwInert>::value  ||
+                        internal::has_const_data_helper<DRwInert>::value   ||
+                        internal::has_const_begin_helper<
                                DRwInert>::value ));
 
     // a disjunction, not a conjunction: one term is enough
-    D_RW_CHECK(   ( internal::has_const_index_helper<DRwReadIndex>::value
-                        == true )
-               && ( internal::has_const_front_helper<DRwReadIndex>::value
-                        == false )
-               && ( internal::has_const_data_helper<DRwReadIndex>::value
-                        == false )
-               && ( internal::has_const_begin_helper<DRwReadIndex>::value
-                        == false )
-               && ( internal::has_read_surface<DRwReadIndex>::value
-                        == true ));
+    D_RW_CHECK( ( internal::has_const_index_helper<DRwReadIndex>::value
+                      == true )   &&
+                ( internal::has_const_front_helper<DRwReadIndex>::value
+                      == false )  &&
+                ( internal::has_const_data_helper<DRwReadIndex>::value
+                      == false )  &&
+                ( internal::has_const_begin_helper<DRwReadIndex>::value
+                      == false )  &&
+                ( internal::has_read_surface<DRwReadIndex>::value
+                      == true ) );
 
     return ok;
 }
@@ -279,7 +284,8 @@ tests_read_surface_excludes_metadata
     exclusion is invisible on them; it only shows on a type that has the one
     without the other
 */
-bool tests_read_surface_excludes_metadata()
+bool
+tests_read_surface_excludes_metadata()
 {
     bool ok = true;
 
@@ -307,9 +313,9 @@ bool tests_read_surface_excludes_metadata()
                    != DAccessCapability::read_write);
 
     // and the exclusion is invisible on a standard container, which has both
-    D_RW_CHECK(   ( internal::has_read_surface<DRwVector>::value == true )
-               && ( internal::has_const_begin_helper<DRwVector>::value
-                        == true ));
+    D_RW_CHECK( ( internal::has_read_surface<DRwVector>::value == true ) &&
+                ( internal::has_const_begin_helper<DRwVector>::value
+                      == true ) );
 
     return ok;
 }
@@ -327,48 +333,51 @@ tests_read_surface_std_types
     probe exists for, and the one that would break if it were dropped
   - std::vector<bool> misses data() but is observable regardless
 */
-bool tests_read_surface_std_types()
+bool
+tests_read_surface_std_types()
 {
     bool ok = true;
 
     // contiguous: all four
-    D_RW_CHECK(   ( internal::has_const_index_helper<DRwVector>::value == true )
-               && ( internal::has_const_front_helper<DRwVector>::value == true )
-               && ( internal::has_const_data_helper<DRwVector>::value  == true )
-               && ( internal::has_const_begin_helper<DRwVector>::value
-                        == true ));
+    D_RW_CHECK(
+        ( internal::has_const_index_helper<DRwVector>::value == true )  &&
+        ( internal::has_const_front_helper<DRwVector>::value == true )  &&
+        ( internal::has_const_data_helper<DRwVector>::value  == true )  &&
+        ( internal::has_const_begin_helper<DRwVector>::value
+              == true ) );
     D_RW_CHECK(internal::has_read_surface<DRwArray>::value  == true);
     D_RW_CHECK(internal::has_read_surface<DRwString>::value == true);
 
     // deque: no data()
-    D_RW_CHECK(   ( internal::has_const_index_helper<DRwDeque>::value == true )
-               && ( internal::has_const_data_helper<DRwDeque>::value == false )
-               && ( internal::has_read_surface<DRwDeque>::value      == true ));
+    D_RW_CHECK(( internal::has_const_index_helper<DRwDeque>::value == true )  &&
+               ( internal::has_const_data_helper<DRwDeque>::value == false )  &&
+               ( internal::has_read_surface<DRwDeque>::value      == true ) );
 
     // list and forward_list: no indexing
-    D_RW_CHECK(   ( internal::has_const_index_helper<DRwList>::value == false )
-               && ( internal::has_const_front_helper<DRwList>::value == true )
-               && ( internal::has_read_surface<DRwList>::value       == true ));
-    D_RW_CHECK(   ( internal::has_const_index_helper<DRwFlist>::value == false )
-               && ( internal::has_const_front_helper<DRwFlist>::value == true )
-               && ( internal::has_read_surface<DRwFlist>::value      == true ));
+    D_RW_CHECK(( internal::has_const_index_helper<DRwList>::value == false )  &&
+               ( internal::has_const_front_helper<DRwList>::value == true )   &&
+               ( internal::has_read_surface<DRwList>::value       == true ) );
+    D_RW_CHECK(
+        ( internal::has_const_index_helper<DRwFlist>::value == false )  &&
+        ( internal::has_const_front_helper<DRwFlist>::value == true )   &&
+        ( internal::has_read_surface<DRwFlist>::value      == true ) );
 
     // associative: begin() alone
-    D_RW_CHECK(   ( internal::has_const_index_helper<DRwSet>::value == false )
-               && ( internal::has_const_front_helper<DRwSet>::value == false )
-               && ( internal::has_const_data_helper<DRwSet>::value  == false )
-               && ( internal::has_const_begin_helper<DRwSet>::value == true )
-               && ( internal::has_read_surface<DRwSet>::value       == true ));
-    D_RW_CHECK(   ( internal::has_const_index_helper<DRwMap>::value == false )
-               && ( internal::has_const_begin_helper<DRwMap>::value == true )
-               && ( internal::has_read_surface<DRwMap>::value       == true ));
+    D_RW_CHECK( ( internal::has_const_index_helper<DRwSet>::value == false )  &&
+                ( internal::has_const_front_helper<DRwSet>::value == false )  &&
+                ( internal::has_const_data_helper<DRwSet>::value  == false )  &&
+                ( internal::has_const_begin_helper<DRwSet>::value == true )   &&
+                ( internal::has_read_surface<DRwSet>::value       == true ) );
+    D_RW_CHECK( ( internal::has_const_index_helper<DRwMap>::value == false )  &&
+                ( internal::has_const_begin_helper<DRwMap>::value == true )   &&
+                ( internal::has_read_surface<DRwMap>::value       == true ) );
     D_RW_CHECK(internal::has_read_surface<DRwUmap>::value == true);
 
     // the bit-packed vector: no data(), observable anyway
-    D_RW_CHECK(   ( internal::has_const_data_helper<DRwBoolVector>::value
-                        == false )
-               && ( internal::has_read_surface<DRwBoolVector>::value
-                        == true ));
+    D_RW_CHECK( ( internal::has_const_data_helper<DRwBoolVector>::value
+                      == false ) &&
+                ( internal::has_read_surface<DRwBoolVector>::value
+                      == true ) );
 
     // a non-container satisfies none
     D_RW_CHECK(internal::has_read_surface<DRwPair>::value == false);

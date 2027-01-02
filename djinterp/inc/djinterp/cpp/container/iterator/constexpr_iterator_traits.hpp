@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/constexpr_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -253,7 +253,7 @@ public:
     static constexpr bool value =
         ( ( is_iterable<cleaned>::value                        ||
             internal::has_constexpr_iter_pair<cleaned>::value  ||
-            has_constexpr_iterator_alias<cleaned>::value )                  &&
+            has_constexpr_iterator_alias<cleaned>::value ) &&
           has_constexpr_iteration<cleaned>::value );
 };
 

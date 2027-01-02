@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parse/c/man/man.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/man/man.h"  // corresponding header
 // std
@@ -27,7 +27,7 @@
 #include <string.h>  // memcmp, memcpy, memset, strlen
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // the reader
-#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"    // d_parse_grow
+#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 #include "./man_internal.h"  // dj_internal_man_build
 
 #if (D_INTERNAL_PARSE_MAN == 1)
@@ -260,10 +260,8 @@ d_internal_man_add(
     struct dj_parse_diag_sink* _sink
 )
 {
-    uint32_t                       capacity = _page->capacity;
-    struct dj_parse_man_page_node* nodes    = NULL;
-    struct dj_parse_man_page_node* node     = NULL;
-    uint32_t                       index    = _page->count;
+    uint32_t capacity = _page->capacity;
+    uint32_t index    = _page->count;
 
     // a failed page takes nothing more
     if (_page->failed != 0u)
@@ -271,12 +269,13 @@ d_internal_man_add(
         return D_PARSE_MAN_NO_NODE;
     }
 
-    nodes = (struct dj_parse_man_page_node*)d_parse_grow(
-                _page->nodes,
-                &capacity,
-                index + 1u,
-                (uint32_t)sizeof(struct dj_parse_man_page_node),
-                1);
+    struct dj_parse_man_page_node* nodes =
+        (struct dj_parse_man_page_node*)d_parse_grow(
+            _page->nodes,
+            &capacity,
+            index + 1u,
+            (uint32_t)sizeof(struct dj_parse_man_page_node),
+            1);
 
     // the array could not grow
     if (nodes == NULL)
@@ -291,7 +290,7 @@ d_internal_man_add(
     _page->nodes    = nodes;
     _page->capacity = capacity;
     _page->count    = index + 1u;
-    node            = &nodes[index];
+    struct dj_parse_man_page_node* node = &nodes[index];
     memset(node,
            0,
            sizeof(*node));
@@ -340,7 +339,6 @@ d_internal_man_copy(
 )
 {
     uint32_t capacity = _page->text_capacity;
-    char*    text     = NULL;
 
     *_at = 0u;
 
@@ -364,11 +362,11 @@ d_internal_man_copy(
                                    "text");
     }
 
-    text = (char*)d_parse_grow(_page->text,
-                               &capacity,
-                               _page->text_used + _size + 1u,
-                               1u,
-                               1);
+    char* text = (char*)d_parse_grow(_page->text,
+                                     &capacity,
+                                     _page->text_used + _size + 1u,
+                                     1u,
+                                     1);
 
     // the arena could not grow
     if (text == NULL)
@@ -442,8 +440,7 @@ d_internal_man_extend(
     struct dj_parse_diag_sink* _sink
 )
 {
-    struct dj_parse_man_page_node* node = NULL;
-    uint32_t                       at   = 0u;
+    uint32_t at = 0u;
 
     // no node, or a failed page, takes nothing
     if ( (_node == D_PARSE_MAN_NO_NODE) ||
@@ -452,7 +449,7 @@ d_internal_man_extend(
         return false;
     }
 
-    node = &_page->nodes[_node];
+    struct dj_parse_man_page_node* node = &_page->nodes[_node];
 
     // nothing to add, or no text yet: the bytes are the text
     if (_size == 0u)
@@ -1148,10 +1145,8 @@ d_parse_man_help_read(
     struct dj_parse_diag_sink* _sink
 )
 {
-    struct dj_parse_json_reader      reader = { 0 };
-    const struct dj_parse_json_node* root   = NULL;
-    bool                             ok     = true;
-    uint32_t                         i      = 0u;
+    struct dj_parse_json_reader reader = { 0 };
+    bool                        ok     = true;
 
     memset(_help,
            0,
@@ -1187,8 +1182,8 @@ d_parse_man_help_read(
     }
 
     _help->root = d_parse_json_tree_root(&_help->json);
-    root        = d_internal_man_json(_help,
-                                      _help->root);
+    const struct dj_parse_json_node* root = d_internal_man_json(_help,
+                                                                _help->root);
 
     // a description is an object
     if ( (root == NULL) ||
@@ -1210,7 +1205,7 @@ d_parse_man_help_read(
     }
 
     // each top member of its kind; a wrong one reported, then the next
-    for (i = 0u; i < dj_internal_man_tops_count; ++i)
+    for (uint32_t i = 0u; i < dj_internal_man_tops_count; ++i)
     {
         const struct dj_internal_man_top* top = &dj_internal_man_tops[i];
 
@@ -1276,7 +1271,7 @@ d_parse_man_page_init(
     struct dj_parse_man_page* _page
 )
 {
-    uint32_t capacity = 256u;
+    uint32_t capacity = 0u;
 
     memset(_page,
            0,
@@ -1362,7 +1357,7 @@ d_parse_man_page_text(
 )
 {
     const struct dj_parse_man_page_node* node = d_parse_man_page_node(_page,
-                                                                 _index);
+                                                                      _index);
 
     // no such node
     if (node == NULL)
@@ -1391,7 +1386,7 @@ d_parse_man_page_info(
 )
 {
     const struct dj_parse_man_page_node* node = d_parse_man_page_node(_page,
-                                                                 _index);
+                                                                      _index);
 
     // no such node
     if (node == NULL)

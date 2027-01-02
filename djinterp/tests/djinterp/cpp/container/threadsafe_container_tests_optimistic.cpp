@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_optimistic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -23,6 +23,8 @@
 // djinterp
 #include <djinterp/cpp/container/array/array.hpp>  // a seqlock container
 #include "threadsafe_container_tests.hpp"          // suite header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
 NS_DJINTERP
@@ -130,23 +132,23 @@ tests_optimistic_read_seqlock_copies()
     bool unlocked = false;
 
     const int sum = optimistic_read<DTcArray4, DExclusiveLockPolicy>(
-        st,
-        a,
-        m,
-        [&](const DTcArray4& _x)
-        {
-            ++calls;
-            copied   = (&_x != &a);
-            unlocked = m.try_lock();
+                        st,
+                        a,
+                        m,
+                        [&](const DTcArray4& _x)
+                        {
+                            ++calls;
+                            copied   = (&_x != &a);
+                            unlocked = m.try_lock();
 
-            // the mutex was free: give it back
-            if (unlocked)
-            {
-                m.unlock();
-            }
+                            // the mutex was free: give it back
+                            if (unlocked)
+                            {
+                                m.unlock();
+                            }
 
-            return _x[0] + _x[1] + _x[2] + _x[3];
-        });
+                            return _x[0] + _x[1] + _x[2] + _x[3];
+                        });
 
     D_TC_CHECK(sum == 10);
     D_TC_CHECK(( (calls == 1)  &&
@@ -165,13 +167,13 @@ tests_optimistic_read_seqlock_copies()
     D_TC_CHECK(!is_seqlock_container<DTcArray4>::value);
 
     const int sum = optimistic_read<DTcArray4, DExclusiveLockPolicy>(
-        st,
-        a,
-        m,
-        [](const DTcArray4& _x)
-        {
-            return _x[0] + _x[3];
-        });
+                        st,
+                        a,
+                        m,
+                        [](const DTcArray4& _x)
+                        {
+                            return _x[0] + _x[3];
+                        });
 
     D_TC_CHECK(sum == 5);
 #endif  // D_ENV_CPP_FEATURE_STL_ATOMIC_REF
@@ -216,17 +218,17 @@ tests_optimistic_read_seqlock_fallback()
     bool same  = false;
 
     const int first = optimistic_read<DTcArray4, DExclusiveLockPolicy>(
-        st,
-        a,
-        m,
-        [&](const DTcArray4& _x)
-        {
-            ++calls;
-            same = (&_x == &a);
+                          st,
+                          a,
+                          m,
+                          [&](const DTcArray4& _x)
+                          {
+                              ++calls;
+                              same = (&_x == &a);
 
-            return _x[0];
-        },
-        3);
+                              return _x[0];
+                          },
+                          3);
 
     D_TC_CHECK(first == 5);
     D_TC_CHECK(( (calls == 1) &&
@@ -261,40 +263,40 @@ tests_optimistic_read_seqlock_never_torn()
     DExclusiveLockPolicy::mutex_type m{};
     std::atomic<bool>                 done(false);
 
-    std::thread writer(
-        [&]()
-        {
-            // one publish per round
-            for (int k = 1; k <= rounds; ++k)
-            {
-                DExclusiveLockPolicy::write_lock_type guard(m);
+    std::thread writer([&]()
+                       {
+                           // one publish per round
+                           for (int k = 1; k <= rounds; ++k)
+                           {
+                               DExclusiveLockPolicy::write_lock_type guard(m);
 
-                seqlock_publish(st,
-                                a,
-                                DTcArray4(k,
-                                          k,
-                                          k,
-                                          k));
-            }
+                               seqlock_publish(st,
+                                               a,
+                                               DTcArray4(k,
+                                                         k,
+                                                         k,
+                                                         k));
+                           }
 
-            done.store(true);
-        });
+                           done.store(true);
+                       });
 
     bool whole = true;
 
     // read until the writer finishes
     while (!done.load())
     {
-        whole = whole && optimistic_read<DTcArray4, DExclusiveLockPolicy>(
-            st,
-            a,
-            m,
-            [](const DTcArray4& _x)
-            {
-                return ( (_x[0] == _x[1])  &&
-                         (_x[1] == _x[2])  &&
-                         (_x[2] == _x[3]) );
-            });
+        whole = ( (whole) &&
+                  (optimistic_read<DTcArray4, DExclusiveLockPolicy>(
+                       st,
+                       a,
+                       m,
+                       [](const DTcArray4& _x)
+                       {
+                           return ( (_x[0] == _x[1])  &&
+                                    (_x[1] == _x[2])  &&
+                                    (_x[2] == _x[3]) );
+                       })) );
     }
 
     writer.join();

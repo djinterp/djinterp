@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_macros.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_macro_where
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // dj_contiguous_filter_result
 
 
 //==============================================================================
@@ -45,18 +48,17 @@ d_tests_array_filter_macro_where(
                                   D_TEST_ARRAY_FILTER_DATA_SIZE,
                                   d_test_af_is_even);
 
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "macro_where_count",
-            res.count == 5,
-            "D_CONTIGUOUS_FILTER_WHERE(int, ..., is_even) should produce 5");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "macro_where_count",
+        res.count == 5,
+        "D_CONTIGUOUS_FILTER_WHERE(int, ..., is_even) should produce 5");
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "macro_where_ok",
-                               d_container_yes(d_contiguous_filter_result_ok(
-                                                   &res)),
-                               "D_CONTIGUOUS_FILTER_WHERE result should be ok");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "macro_where_ok",
+                         d_container_yes(d_contiguous_filter_result_ok(&res)),
+                         "D_CONTIGUOUS_FILTER_WHERE result should be ok");
 
     d_contiguous_filter_result_free(&res);
 
@@ -93,11 +95,11 @@ d_tests_array_filter_macro_where_ctx(
                                       d_test_af_is_greater_than,
                                       &threshold);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "macro_where_ctx_count",
-                  res.count == 3,
-                  "D_CONTIGUOUS_FILTER_WHERE_CTX(>6) should produce 3");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "macro_where_ctx_count",
+                         res.count == 3,
+                         "D_CONTIGUOUS_FILTER_WHERE_CTX(>6) should produce 3");
 
     d_contiguous_filter_result_free(&res);
 
@@ -245,13 +247,12 @@ d_tests_array_filter_macro_range(
     if ( (out) &&
          (res.count == 4) )
     {
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "macro_range_values",
-                ( (out[0] == 3) &&
-                  (out[3] == 6) ),
-                "D_CONTIGUOUS_FILTER_RANGE(3,7) should yield {3, 4, 5, 6}");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "macro_range_values",
+            ( (out[0] == 3) &&
+              (out[3] == 6) ),
+            "D_CONTIGUOUS_FILTER_RANGE(3,7) should yield {3, 4, 5, 6}");
     }
 
     d_contiguous_filter_result_free(&res);
@@ -288,12 +289,11 @@ d_tests_array_filter_macro_slice(
                                   10,
                                   3);
 
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "macro_slice_count",
-            res.count == 4,
-            "D_CONTIGUOUS_FILTER_SLICE(0,10,3) should produce 4 elements");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "macro_slice_count",
+        res.count == 4,
+        "D_CONTIGUOUS_FILTER_SLICE(0,10,3) should produce 4 elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -327,12 +327,11 @@ d_tests_array_filter_macro_distinct(
                                      D_TEST_ARRAY_FILTER_DATA_SIZE,
                                      d_test_af_compare_int);
 
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "macro_distinct_count",
-            res.count == 7,
-            "D_CONTIGUOUS_FILTER_DISTINCT should produce 7 unique elements");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "macro_distinct_count",
+        res.count == 7,
+        "D_CONTIGUOUS_FILTER_DISTINCT should produce 7 unique elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -373,12 +372,12 @@ d_tests_array_filter_macro_in_place(
                   new_count == 5,
                   "D_CONTIGUOUS_FILTER_IN_PLACE(is_even) should return 5");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "macro_in_place_values",
-                  ( (data[0] == 0) &&
-                    (data[4] == 8) ),
-                  "Compacted array should start with 0 and end with 8");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "macro_in_place_values",
+                         ( (data[0] == 0) &&
+                           (data[4] == 8) ),
+                         "Compacted array should start with 0 and end with 8");
 
     return result;
 }

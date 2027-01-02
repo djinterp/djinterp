@@ -22,31 +22,44 @@
 * path:      /src/djinterp/c/filesys/file_dir.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // corresponding header
 // std
 #include <errno.h>   // errno, and the codes EACCES, EEXIST, EINVAL, EIO,
-                     // ENAMETOOLONG, ENOENT, ENOMEM, ENOTDIR, EOVERFLOW and
+                     // ENAMETOOLONG, ENOENT, ENOMEM, ENOTDIR, EOVERFLOW,
                      // ERANGE
 #include <limits.h>  // INT_MAX
 #include <stddef.h>  // NULL, size_t
 #include <stdlib.h>  // free, realpath
 #include <string.h>  // memcpy, memmove, memset, strlen
-#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
-    #include <fcntl.h>     // openat, O_DIRECTORY, O_NOFOLLOW, O_CLOEXEC
-    #include <sys/stat.h>  // fstatat, S_ISLNK
-    #include <unistd.h>    // unlinkat, close
-#endif
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*, d_internal_file_alloc
-#include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
+#include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_root_length
 #include "../../../../inc/djinterp/c/filesys/file_ops.h"     // d_file_unlink
-#include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_stat_nofollow64, d_dir_exists
+#include "../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_stat_nofollow64, d_dir_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_dir.h"  // D_INTERNAL_FILE_DIR_*
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t,
-                                                     // uint64_t, UINT32_MAX
+                                                       // uint64_t, UINT32_MAX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <dirent.h>    // DIR, fdopendir, readdir, closedir, DT_*
+    #include <fcntl.h>     // open, openat, O_DIRECTORY, O_NOFOLLOW, AT_*
+    #include <sys/stat.h>  // mkdir, fstatat, S_ISDIR, S_ISLNK
+    #include <unistd.h>    // rmdir, unlinkat, getcwd, chdir, close
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <direct.h>   // _wmkdir, _wrmdir, _wgetcwd, _wchdir
+    #include <windows.h>  // FindFirstFileW, GetFullPathNameW, CreateFileW
+#endif  // D_CFG_FILE_HAS_WIN32
+
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;
@@ -380,7 +393,7 @@ d_internal_dir_type_by_stat(
     const char*      _name
 )
 {
-    struct stat st;  // filled by fstatat
+    struct stat st;  // filled before it is read: by fstatat
 
     // the entry looked up in the directory read, not along a path built
     // afresh: nothing renamed meanwhile can answer for it, and no path is
@@ -436,7 +449,7 @@ d_internal_dir_type_by_stat(
 #endif  // D_INTERNAL_FILE_DIR_TYPE_BY_STAT == 1
 
 #if ( ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) &&                                 \
-        (D_INTERNAL_FILE_WIDE != 1) )                                      ||  \
+        (D_INTERNAL_FILE_WIDE != 1) ) ||                                       \
       (D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)) )
 
 /**
@@ -2021,6 +2034,17 @@ d_dir_create(
                             "path is NULL",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_MKDIR,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_dir_create",
+                          -1);
+
     // report the failure; errno is the platform's
     if (d_internal_dir_mkdir(_path,
                              _mode) != 0)
@@ -2166,6 +2190,17 @@ d_dir_create_parents(
     uint32_t    _mode
 )
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_MKDIR,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_dir_create_parents",
+                          -1);
+
     struct dj_internal_file_path work_held = {0};
     char* const work = d_internal_file_path_room(&work_held);
 
@@ -2177,10 +2212,14 @@ d_dir_create_parents(
         return -1;
     }
 
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
     const int result = d_internal_dir_create_parents_in(_path,
                                                         _mode,
                                                         work);
 
+    D_INTERNAL_IO_QUIET_END;
     d_internal_file_path_release(&work_held);
 
     return result;
@@ -2204,6 +2243,17 @@ d_dir_remove(
                             NULL,
                             "path is NULL",
                             -1);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_RMDIR,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_dir_remove",
+                          -1);
 
     // report the failure; errno is the platform's
     if (d_internal_dir_rmdir(_path) != 0)
@@ -2264,6 +2314,17 @@ d_dir_open(
                              NULL);
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_OPEN,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_dir_open",
+                          NULL);
+
     struct dj_dir_t* const dir = d_internal_dir_new(_path,
                                                     length);
 
@@ -2289,6 +2350,11 @@ d_dir_open(
 
         return NULL;
     }
+
+    // a fault hook follows the handle by its path
+    D_INTERNAL_IO_OPENED(_path,
+                         -1,
+                         dir);
 
     return dir;
 }
@@ -2331,6 +2397,17 @@ d_dir_read64(
                             NULL,
                             "handle is NULL",
                             NULL);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_READ,
+                          NULL,
+                          NULL,
+                          -1,
+                          _dir,
+                          "d_dir_read64",
+                          NULL);
 
     // take platform entries until one is worth returning
     for (;;)
@@ -2543,6 +2620,20 @@ d_dir_close(
                             "handle is NULL",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: asked first, but the handle is released all the
+    // same, as it is when the platform's close fails (file_common.h, 6.2.6)
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_CLOSE,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            _dir,
+                                            NULL);
+
+    D_INTERNAL_IO_CLOSED(-1,
+                         _dir);
+
     const int result = d_internal_dir_release(_dir);
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
@@ -2569,6 +2660,12 @@ d_dir_close(
 
         return -1;
     }
+
+    // released, and failed at the fault point
+    D_INTERNAL_FILE_FAULT_FAIL(fault,
+                               "d_dir_close",
+                               NULL,
+                               -1);
 
     return 0;
 }
@@ -2598,6 +2695,17 @@ d_dir_get_current(
                             NULL,
                             "buffer size is 0",
                             NULL);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_CHDIR,
+                          NULL,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_dir_get_current",
+                          NULL);
 
     // report the failure; errno is the platform's
     if (!d_internal_dir_getcwd(_buf,
@@ -2632,6 +2740,17 @@ d_dir_set_current(
                             NULL,
                             "path is NULL",
                             -1);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_CHDIR,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_dir_set_current",
+                          -1);
 
     // report the failure; errno is the platform's
     if (d_internal_dir_chdir(_path) != 0)
@@ -2730,6 +2849,17 @@ d_path_resolve(
     size_t      _size
 )
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_STAT,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_path_resolve",
+                          NULL);
+
     struct dj_internal_file_path found_held = {0};
     char* const found = d_internal_file_path_room(&found_held);
 
@@ -2741,11 +2871,15 @@ d_path_resolve(
         return NULL;
     }
 
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
     char* const result = d_internal_path_resolve_in(_path,
                                                     _resolved,
                                                     _size,
                                                     found);
 
+    D_INTERNAL_IO_QUIET_END;
     d_internal_file_path_release(&found_held);
 
     return result;
@@ -2926,7 +3060,7 @@ d_internal_dir_open_held(
     // no O_NOFOLLOW at this level (Darwin hides it at a strict POSIX one):
     // the entry is looked at without following it, and what opens must be
     // the very directory looked at, or it was swapped in between
-    struct stat seen;  // filled by fstatat
+    struct stat seen;  // filled before it is read: by fstatat
 
     if (fstatat(_at,
                 _name,
@@ -2949,7 +3083,7 @@ d_internal_dir_open_held(
 
     if (fd >= 0)
     {
-        struct stat opened;  // filled by fstat
+        struct stat opened;  // filled before it is read: by fstat
 
         if ( (fstat(fd,
                     &opened) != 0)           ||
@@ -2969,7 +3103,7 @@ d_internal_dir_open_held(
     // refusal is looked at once more - only to name it, ELOOP for a link
     if (fd < 0)
     {
-        struct stat st;  // filled by fstatat
+        struct stat st;  // filled before it is read: by fstatat
         const int   code = errno;
 
         if ( ( (code == ENOTDIR) ||
@@ -3148,6 +3282,26 @@ d_dir_open_at(
         return NULL;
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point, by the path it composed: the path freed, and
+    // the failure handed back (file_common.h, 6.2.6)
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_OPEN,
+                                            path,
+                                            NULL,
+                                            -1,
+                                            NULL,
+                                            NULL);
+
+    if (fault != 0)
+    {
+        d_internal_file_free(path);
+        D_INTERNAL_FILE_FAULT_FAIL(fault,
+                                   "d_dir_open_at",
+                                   _name,
+                                   NULL);
+    }
+
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     struct dj_dir_t* const dir = d_internal_dir_open_held(_parent->fd,
                                                           _name,
@@ -3158,6 +3312,14 @@ d_dir_open_at(
                                                           length);
 #endif
     const int saved = errno;
+
+    // a fault hook follows the handle by its path
+    if (dir)
+    {
+        D_INTERNAL_IO_OPENED(path,
+                             -1,
+                             dir);
+    }
 
     d_internal_file_free(path);
     errno = saved;
@@ -3203,6 +3365,19 @@ d_dir_remove_at(
     }
 
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point, by the entry's name (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(((_flags & D_DIR_REMOVE_DIRECTORY) != 0)
+                              ? D_IO_OP_RMDIR
+                              : D_IO_OP_REMOVE,
+                          _name,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_dir_remove_at",
+                          -1);
+
     return unlinkat(_dir->fd,
                     _name,
                     ((_flags & D_DIR_REMOVE_DIRECTORY) != 0) ? AT_REMOVEDIR
@@ -3220,6 +3395,27 @@ d_dir_remove_at(
     }
 
     (void)length;
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point for a directory; a file's is d_file_unlink's
+    const int fault = ((_flags & D_DIR_REMOVE_DIRECTORY) != 0)
+                          ? D_INTERNAL_IO_FAULTED(D_IO_OP_RMDIR,
+                                                  path,
+                                                  NULL,
+                                                  -1,
+                                                  NULL,
+                                                  NULL)
+                          : 0;
+
+    if (fault != 0)
+    {
+        d_internal_file_free(path);
+        D_INTERNAL_FILE_FAULT_FAIL(fault,
+                                   "d_dir_remove_at",
+                                   _name,
+                                   -1);
+    }
 
     const int result = ((_flags & D_DIR_REMOVE_DIRECTORY) != 0)
                            ? d_internal_dir_rmdir(path)
@@ -3482,9 +3678,10 @@ d_internal_dir_remove_tree(
     struct dj_dir_t* _root
 )
 {
-    size_t                        room  = 16;
-    size_t                        depth = 1;
-    struct dj_internal_dir_frame* stack =
+    size_t                        room   = 16;
+    size_t                        depth  = 1;
+    int                           result = 0;
+    struct dj_internal_dir_frame* stack  =
         (struct dj_internal_dir_frame*)d_internal_file_alloc(room *
                                                              sizeof(*stack));
 
@@ -3502,7 +3699,8 @@ d_internal_dir_remove_tree(
     stack[0].dir  = _root;
     stack[0].name = NULL;
 
-    while (depth > 0)
+    while ( (depth > 0) &&
+            (result == 0) )
     {
         uint8_t type = DT_UNKNOWN;
 
@@ -3514,32 +3712,28 @@ d_internal_dir_remove_tree(
         // an entry: taken, unless it is "." or ".."
         if (name)
         {
-            if ( (!d_internal_dir_is_dots(name)) &&
-                 (d_internal_dir_take_entry(&stack,
-                                            &depth,
-                                            &room,
-                                            name,
-                                            type) != 0) )
+            if (!d_internal_dir_is_dots(name))
             {
-                break;
+                result = d_internal_dir_take_entry(&stack,
+                                                   &depth,
+                                                   &room,
+                                                   name,
+                                                   type);
             }
 
             continue;
         }
 
-        // a failed read, or the end and a failed removal: what is still open
-        // is closed below
-        if ( (errno != 0) ||
-             (d_internal_dir_remove_level(stack,
-                                          &depth,
-                                          _path) != 0) )
-        {
-            break;
-        }
+        // the end, or a failed read
+        result = (errno == 0) ? d_internal_dir_remove_level(stack,
+                                                            &depth,
+                                                            _path)
+                              : -1;
     }
 
-    // a failure leaves frames open
-    if (depth > 0)
+    // a failure leaves frames open, but for the root's own removal, which has
+    // closed them all by then
+    if (result != 0)
     {
         const int saved = (errno != 0) ? errno : EIO;
 
@@ -3591,6 +3785,17 @@ d_dir_remove_all(
                              -1);
     }
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point, once for the tree (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_RMDIR,
+                          _path,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_dir_remove_all",
+                          -1);
+
 #if ( D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX) ||                                     \
       D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32) )
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
@@ -3602,15 +3807,19 @@ d_dir_remove_all(
     struct dj_dir_t* const root = d_internal_dir_open_held(_path,
                                                            length);
 #endif
+    int                    result = 0;
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
 
     // the root is no directory: removed as itself, never what a link names
-    if (!root)
-    {
-        return d_internal_dir_remove_nondir(_path);
-    }
+    result = (root) ? d_internal_dir_remove_tree(_path,
+                                                 root)
+                    : d_internal_dir_remove_nondir(_path);
 
-    return d_internal_dir_remove_tree(_path,
-                                      root);
+    D_INTERNAL_IO_QUIET_END;
+
+    return result;
 #else
     D_INTERNAL_FILE_FAIL(ENOSYS,
                          "d_dir_remove_all",

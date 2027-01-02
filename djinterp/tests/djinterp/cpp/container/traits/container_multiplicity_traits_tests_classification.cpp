@@ -5,18 +5,22 @@
 * raw signals, the kind and its numeric bound and name, and the three kind
 * shorthands), checked member-for-member against the standalone traits across a
 * representative of every kind - including the interval route to unique and the
-* opt-in route to bounded_multiset.  The `_v` variable-template companions of the
-* section-1/3 bool traits (and multiplicity_bound_of_v) are verified here too,
-* gated exactly as the header emits them.
+* opt-in route to bounded_multiset.  The `_v` variable-template companions of
+* the section-1/3 bool traits (and multiplicity_bound_of_v) are verified here
+* too, gated exactly as the header emits them.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests_classification.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
+// std
+#include <forward_list>  // std::forward_list
+#include <set>           // std::set, std::multiset
+#include <vector>        // std::vector
 // djinterp
 #include "container_multiplicity_traits_tests.hpp"  // the suite's declarations
 
@@ -26,7 +30,8 @@ NS_TESTING
 
 // tests_multiplicity_container_class
 //   the assembled snapshot, one representative per kind (and per route).
-bool tests_multiplicity_container_class()
+bool
+tests_multiplicity_container_class()
 {
     bool _cmp_ok = true;
 
@@ -39,7 +44,8 @@ bool tests_multiplicity_container_class()
         D_CMP_CHECK( (!C::opt_in_bound) );
         D_CMP_CHECK( (C::kind == DMultiplicityKind::sequence) );
         D_CMP_CHECK( (C::bound == unbounded_multiplicity) );
-        D_CMP_CHECK( (cmp_cstr_eq(C::kind_name, "sequence")) );
+        D_CMP_CHECK((cmp_cstr_eq(C::kind_name,
+                                 "sequence")));
         D_CMP_CHECK( (C::is_sequence) );
         D_CMP_CHECK( (!C::is_unique) );
         D_CMP_CHECK( (!C::is_multiset) );
@@ -55,7 +61,8 @@ bool tests_multiplicity_container_class()
         D_CMP_CHECK( (C::kind == DMultiplicityKind::unique) );
         D_CMP_CHECK( (C::bound == unique_multiplicity) );
         D_CMP_CHECK( (C::bound == 1u) );
-        D_CMP_CHECK( (cmp_cstr_eq(C::kind_name, "unique")) );
+        D_CMP_CHECK((cmp_cstr_eq(C::kind_name,
+                                 "unique")));
         D_CMP_CHECK( (!C::is_sequence) );
         D_CMP_CHECK( (C::is_unique) );
         D_CMP_CHECK( (!C::is_multiset) );
@@ -68,7 +75,8 @@ bool tests_multiplicity_container_class()
         D_CMP_CHECK( (!C::unique_insert) );
         D_CMP_CHECK( (C::kind == DMultiplicityKind::unbounded_multiset) );
         D_CMP_CHECK( (C::bound == unbounded_multiplicity) );
-        D_CMP_CHECK( (cmp_cstr_eq(C::kind_name, "unbounded_multiset")) );
+        D_CMP_CHECK((cmp_cstr_eq(C::kind_name,
+                                 "unbounded_multiset")));
         D_CMP_CHECK( (!C::is_unique) );
         D_CMP_CHECK( (C::is_multiset) );
     }
@@ -92,7 +100,8 @@ bool tests_multiplicity_container_class()
         D_CMP_CHECK( (C::opt_in_bound) );
         D_CMP_CHECK( (C::kind == DMultiplicityKind::bounded_multiset) );
         D_CMP_CHECK( (C::bound == 5u) );
-        D_CMP_CHECK( (cmp_cstr_eq(C::kind_name, "bounded_multiset")) );
+        D_CMP_CHECK((cmp_cstr_eq(C::kind_name,
+                                 "bounded_multiset")));
         D_CMP_CHECK( (!C::is_unique) );
         D_CMP_CHECK( (C::is_multiset) );
     }
@@ -105,7 +114,8 @@ bool tests_multiplicity_container_class()
         D_CMP_CHECK( (!C::interval_domain) );
         D_CMP_CHECK( (!C::opt_in_bound) );
         D_CMP_CHECK( (C::kind == DMultiplicityKind::unknown) );
-        D_CMP_CHECK( (cmp_cstr_eq(C::kind_name, "unknown")) );
+        D_CMP_CHECK((cmp_cstr_eq(C::kind_name,
+                                 "unknown")));
         D_CMP_CHECK( (!C::is_sequence) );
         D_CMP_CHECK( (!C::is_unique) );
         D_CMP_CHECK( (!C::is_multiset) );
@@ -117,7 +127,8 @@ bool tests_multiplicity_container_class()
 // tests_multiplicity_variable_templates
 //   the `_v` companions agree with their `::value` forms.  Gated on variable-
 //   template support exactly as the header emits them.
-bool tests_multiplicity_variable_templates()
+bool
+tests_multiplicity_variable_templates()
 {
     bool _cmp_ok = true;
 
@@ -154,7 +165,8 @@ bool tests_multiplicity_variable_templates()
     D_CMP_CHECK( (multiplicity_bound_of_v<std::set<int>>
                      == multiplicity_bound_of<std::set<int>>::value) );
     D_CMP_CHECK( (multiplicity_bound_of_v<DOptinBounded> == 5u) );
-    D_CMP_CHECK( (multiplicity_bound_of_v<std::vector<int>> == unbounded_multiplicity) );
+    D_CMP_CHECK( (multiplicity_bound_of_v<std::vector<int>> ==
+                  unbounded_multiplicity) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 

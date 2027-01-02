@@ -114,7 +114,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -131,7 +131,7 @@ TABLE OF CONTENTS
 5.  DNullScanner
     ------------
 6.  DFileTreeCore
-    --------------
+    -------------
     1.  The guard
     2.  Axes and options surface
     3.  Construction / scanning
@@ -178,8 +178,8 @@ TABLE OF CONTENTS
 #include "../../container_failure.hpp"  // internal::container_fail_alloc
 #include "./fs_os.hpp"                              // re-exported:
                                                     // DOperatingSystem
-#include "../../../memory/pool.hpp"                 // DPool, DRawPool: the node
-                                                    // pool
+#include "../../../memory/pool.hpp"                 // DPool, DRawPool:
+                                                    // the node pool
 #include "../../container_options.hpp"              // the nine axes
 #include "../../../meta/hierarchical.hpp"           // structure_category
 #include "../../../meta/type_traits.hpp"            // clean_t, void_t
@@ -358,24 +358,31 @@ public:
     // name; permitting it here would create a node that every traversal walks
     // and no address reaches.
     DFileNodeId intern_child(
-        DFileNodeId     _parent,
+        DFileNodeId      _parent,
         const char*      _name,
         std::size_t      _len,
         DFileType        _type,
         re_std::uint64_t _size
     )
     {
-        return m_core.m_intern_child(_parent, _name, _len, _type, _size);
+        return m_core.m_intern_child(_parent,
+                                     _name,
+                                     _len,
+                                     _type,
+                                     _size);
     }
 
     // recurse
     //   descends into a child directory via the active scanner.
     void recurse(
         const std::string& _dir_path,
-        DFileNodeId       _node
+        DFileNodeId        _node
     )
     {
-        scanner_type::scan(*this, _dir_path, _node);
+        scanner_type::scan(*this,
+                           _dir_path,
+                           _node);
+
         return;
     }
 
@@ -453,8 +460,8 @@ public:
     // its storage would turn every link, every DFileNodeId you are holding
     // and the root itself into dangling pointers, and would usually appear to
     // work while it did.
-    static_assert(
-        std::is_base_of<DRawPool, pool_type>::value,
+    D_STATIC_ASSERT(
+        (std::is_base_of<DRawPool, pool_type>::value),
         "file_tree stores every node link and every DFileNodeId as a raw "
         "pointer into the pool, so the pool must never move a slot. Use a "
         "djinterp pool (memory/pool.hpp): it grows by taking another block and "
@@ -535,13 +542,12 @@ public:
                                DContainerAxis::iterability,
                                DContainerIterability::iterable>;
 
-    static_assert(
-        container_axis_value_v<options_type,
-                               DContainerAxis::structure,
-                               DContainerStructure::hierarchical>
-            == DContainerStructure::hierarchical,
-        "file_tree is hierarchical by construction: "
-        "container_opt_structure<flat> cannot be honoured.");
+    D_STATIC_ASSERT((container_axis_value_v<options_type,
+                                            DContainerAxis::structure,
+                                            DContainerStructure::hierarchical>
+                         == DContainerStructure::hierarchical),
+                    "file_tree is hierarchical by construction: "
+                    "container_opt_structure<flat> cannot be honoured.");
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -572,14 +578,18 @@ public:
 
         m_root_path = std::string(_path);
 
-        DFileEntry root_entry = m_make_entry(_path, file_type_directory, 0);
+        DFileEntry root_entry = m_make_entry(_path,
+                                             file_type_directory,
+                                             0);
 
         m_root = m_new_node(root_entry);
 
         DFileNodeId root = m_root;
 
         context_type ctx(*this);
-        Scanner::scan(ctx, m_root_path, root);
+        Scanner::scan(ctx,
+                      m_root_path,
+                      root);
 
         return root;
     }
@@ -636,7 +646,9 @@ public:
             return null_file_node;
         }
 
-        re_std::uint64_t key = m_lookup_key(_parent, _name, _len);
+        re_std::uint64_t key = m_lookup_key(_parent,
+                                            _name,
+                                            _len);
 
         auto it = m_lookup.find(key);
 
@@ -652,8 +664,9 @@ public:
             return null_file_node;
         }
 
-        if (std::memcmp(
-                m_names.data() + e.name_offset, _name, _len) != 0)
+        if (std::memcmp(m_names.data() + e.name_offset,
+                        _name,
+                        _len) != 0)
         {
             return null_file_node;
         }
@@ -667,7 +680,9 @@ public:
         const std::string& _name
     ) const
     {
-        return find_child(_parent, _name.c_str(), _name.size());
+        return find_child(_parent,
+                          _name.c_str(),
+                          _name.size());
     }
 
     // contains_child
@@ -678,7 +693,9 @@ public:
         const std::string& _name
     ) const
     {
-        return (find_child(_parent, _name.c_str(), _name.size()) !=
+        return (find_child(_parent,
+                           _name.c_str(),
+                           _name.size()) !=
                 null_file_node);
     }
 
@@ -703,9 +720,12 @@ public:
         const char* p   = _path;
         const char* end = _path + std::strlen(_path);
 
-        while (p < end && current != null_file_node)
+        while ( (p < end) &&
+                (current != null_file_node) )
         {
-            while (p < end && (*p == '/' || *p == '\\'))
+            while ( (p < end) &&
+                    ( (*p == '/') ||
+                      (*p == '\\') ) )
             {
                 ++p;
             }
@@ -717,20 +737,23 @@ public:
 
             const char* comp_start = p;
 
-            while (p < end && *p != '/' && *p != '\\')
+            while ( (p < end)    &&
+                    (*p != '/')  &&
+                    (*p != '\\') )
             {
                 ++p;
             }
 
-            std::size_t comp_len =
-                static_cast<std::size_t>(p - comp_start);
+            std::size_t comp_len = static_cast<std::size_t>(p - comp_start);
 
             if (comp_len == 0)
             {
                 continue;
             }
 
-            current = find_child(current, comp_start, comp_len);
+            current = find_child(current,
+                                 comp_start,
+                                 comp_len);
         }
 
         return current;
@@ -742,7 +765,8 @@ public:
         DFileNodeId        _root = null_file_node
     ) const
     {
-        return resolve(_path.c_str(), _root);
+        return resolve(_path.c_str(),
+                       _root);
     }
 
     // address
@@ -760,7 +784,8 @@ public:
     {
         std::vector<DFileNodeId> chain;
 
-        m_collect_labels(_id, chain);
+        m_collect_labels(_id,
+                         chain);
 
         std::string result;
 
@@ -773,8 +798,8 @@ public:
                 result += _sep;
             }
 
-            result.append(
-                m_names.data() + e.name_offset, e.name_length);
+            result.append(m_names.data() + e.name_offset,
+                          e.name_length);
         }
 
         return result;
@@ -795,7 +820,8 @@ public:
         char        _sep = '/'
     ) const
     {
-        std::string rel = address(_id, _sep);
+        std::string rel = address(_id,
+                                  _sep);
 
         if (m_root_path.empty())
         {
@@ -812,7 +838,8 @@ public:
         // don't double the separator on a root path that ends in one
         char back = result[result.size() - 1];
 
-        if (back != '/' && back != '\\')
+        if ( (back != '/') &&
+             (back != '\\') )
         {
             result += _sep;
         }
@@ -856,15 +883,14 @@ public:
         // sweep of the POOL would visit freed slots that are not nodes.
         bool ok = true;
 
-        visit_depth_first(
-            r,
-            [&](DFileNodeId _id, level_type)
-            {
-                if (!round_trips(_id))
-                {
-                    ok = false;
-                }
-            });
+        visit_depth_first(r,
+                          [&](DFileNodeId _id, level_type)
+                          {
+                              if (!round_trips(_id))
+                              {
+                                  ok = false;
+                              }
+                          });
 
         return ok;
     }
@@ -948,9 +974,9 @@ public:
         DFileNodeId _descendant
     ) const
     {
-        if (_ancestor   == null_file_node  ||
-            _descendant == null_file_node  ||
-            _ancestor   == _descendant)
+        if ( (_ancestor   == null_file_node)  ||
+             (_descendant == null_file_node)  ||
+             (_ancestor   == _descendant) )
         {
             return false;
         }
@@ -979,7 +1005,8 @@ public:
         DFileNodeId _b
     ) const
     {
-        if (_a == null_file_node || _b == null_file_node)
+        if ( (_a == null_file_node) ||
+             (_b == null_file_node) )
         {
             return null_file_node;
         }
@@ -991,12 +1018,21 @@ public:
         DFileNodeId cb = _b;
 
         // equalise levels: a common prefix is no longer than the shorter word
-        while (la > lb) { ca = ca->parent; --la; }
-        while (lb > la) { cb = cb->parent; --lb; }
+        while (la > lb)
+        {
+            ca = ca->parent;
+            --la;
+        }
+        while (lb > la)
+        {
+            cb = cb->parent;
+            --lb;
+        }
 
         while (ca != cb)
         {
-            if (ca == null_file_node || cb == null_file_node)
+            if ( (ca == null_file_node) ||
+                 (cb == null_file_node) )
             {
                 return null_file_node;
             }
@@ -1036,7 +1072,8 @@ public:
     {
         const DFileEntry& e = _id->data;
 
-        return m_names.substr(e.name_offset, e.name_length);
+        return m_names.substr(e.name_offset,
+                              e.name_length);
     }
 
     // name_pool
@@ -1104,12 +1141,17 @@ public:
         Fn          _fn
     ) const
     {
-        if (_root == null_file_node || empty())
+        if ( (_root == null_file_node) ||
+             (empty()) )
         {
             return;
         }
 
-        struct frame { DFileNodeId m_id; level_type m_level; };
+        struct frame
+        {
+            DFileNodeId m_id;
+            level_type m_level;
+        };
 
         std::vector<frame> stack;
         stack.push_back({ _root, 0 });
@@ -1119,7 +1161,8 @@ public:
             frame f = stack.back();
             stack.pop_back();
 
-            _fn(f.m_id, f.m_level);
+            _fn(f.m_id,
+                f.m_level);
 
             // push right-to-left so the leftmost child is popped first
             DFileNodeId c = f.m_id->last_child;
@@ -1143,12 +1186,17 @@ public:
         Fn          _fn
     ) const
     {
-        if (_root == null_file_node || empty())
+        if ( (_root == null_file_node) ||
+             (empty()) )
         {
             return;
         }
 
-        struct frame { DFileNodeId m_id; level_type m_level; };
+        struct frame
+        {
+            DFileNodeId m_id;
+            level_type m_level;
+        };
 
         std::vector<frame> queue;
         queue.push_back({ _root, 0 });
@@ -1160,7 +1208,8 @@ public:
             frame f = queue[scan_head];
             ++scan_head;
 
-            _fn(f.m_id, f.m_level);
+            _fn(f.m_id,
+                f.m_level);
 
             DFileNodeId c = f.m_id->first_child;
 
@@ -1232,12 +1281,13 @@ public:
         // about its DESCENDANTS, so they must be settled first. The arena has
         // no free list, so we decide BEFORE building rather than building and
         // undoing.
-        //     A DFileNodeId is a POINTER now, so it indexes nothing: the
-        //     keep-set that used to be a vector sized by arena.size() is a
-        //     hash set.
+        //   A DFileNodeId is a POINTER now, so it indexes nothing: the keep-set
+        // that used to be a vector sized by arena.size() is a hash set.
         keep_set keep;
 
-        m_mark_closure(r, _pred, keep);
+        m_mark_closure(r,
+                       _pred,
+                       keep);
 
         if (keep.find(r) == keep.end())
         {
@@ -1252,13 +1302,18 @@ public:
 
         DFileEntry root_entry =
             out.m_pool_entry(m_names.data() + re.name_offset,
-                             re.name_length, re.type, re.size);
+                             re.name_length,
+                             re.type,
+                             re.size);
 
         out.m_root = out.m_new_node(root_entry);
 
         DFileNodeId nr = out.m_root;
 
-        m_copy_kept(r, nr, out, keep);
+        m_copy_kept(r,
+                    nr,
+                    out,
+                    keep);
 
         return out;
     }
@@ -1273,18 +1328,17 @@ public:
     // bool(DFileNodeId) form above.
     template<typename Pred,
              typename std::enable_if<
-                 !is_invocable_with<Pred, DFileNodeId>::value &&
-                 is_invocable_with<Pred, const DFileEntry&>::value,
+                 ( !is_invocable_with<Pred, DFileNodeId>::value &&
+                   is_invocable_with<Pred, const DFileEntry&>::value ),
                  int>::type = 0>
     DFileTreeCore filter(
         Pred _pred
     ) const
     {
-        return filter(
-            [&_pred](DFileNodeId _id) -> bool
-            {
-                return _pred(_id->data);
-            });
+        return filter([&_pred](DFileNodeId _id) -> bool
+                      {
+                          return _pred(_id->data);
+                      });
     }
 
     // select
@@ -1301,15 +1355,14 @@ public:
     {
         std::vector<DFileNodeId> out;
 
-        visit_depth_first(
-            root(),
-            [&](DFileNodeId _id, level_type)
-            {
-                if (_pred(_id))
-                {
-                    out.push_back(_id);
-                }
-            });
+        visit_depth_first(root(),
+                          [&](DFileNodeId _id, level_type)
+                          {
+                              if (_pred(_id))
+                              {
+                                  out.push_back(_id);
+                              }
+                          });
 
         return out;
     }
@@ -1326,15 +1379,14 @@ public:
     {
         std::size_t n = 0;
 
-        visit_depth_first(
-            root(),
-            [&](DFileNodeId _id, level_type)
-            {
-                if (_pred(_id))
-                {
-                    ++n;
-                }
-            });
+        visit_depth_first(root(),
+                          [&](DFileNodeId _id, level_type)
+                          {
+                              if (_pred(_id))
+                              {
+                                  ++n;
+                              }
+                          });
 
         return n;
     }
@@ -1432,14 +1484,19 @@ public:
         const DFileEntry& re = r->data;
 
         std::string  rn = _fn(name_str(r));
-        DFileEntry   root_entry =
-            out.m_pool_entry(rn.c_str(), rn.size(), re.type, re.size);
+        DFileEntry   root_entry = out.m_pool_entry(rn.c_str(),
+                                                   rn.size(),
+                                                   re.type,
+                                                   re.size);
 
         out.m_root = out.m_new_node(root_entry);
 
         DFileNodeId nr = out.m_root;
 
-        m_copy_renamed(r, nr, out, _fn);
+        m_copy_renamed(r,
+                       nr,
+                       out,
+                       _fn);
 
         return out;
     }
@@ -1475,14 +1532,19 @@ public:
         DFileEntry mapped = _fn(re);
 
         DFileEntry root_entry =
-            out.m_pool_entry(m_names.data() + re.name_offset, re.name_length,
-                             mapped.type, mapped.size);
+            out.m_pool_entry(m_names.data() + re.name_offset,
+                             re.name_length,
+                             mapped.type,
+                             mapped.size);
 
         out.m_root = out.m_new_node(root_entry);
 
         DFileNodeId nr = out.m_root;
 
-        m_copy_transformed(r, nr, out, _fn);
+        m_copy_transformed(r,
+                           nr,
+                           out,
+                           _fn);
 
         return out;
     }
@@ -1521,8 +1583,11 @@ public:
         re_std::uint64_t _size = 0
     )
     {
-        return m_intern_child(
-            _parent, _name, std::strlen(_name), _type, _size);
+        return m_intern_child(_parent,
+                              _name,
+                              std::strlen(_name),
+                              _type,
+                              _size);
     }
 
 private:
@@ -1552,19 +1617,28 @@ private:
 
         // SEPARATION. A second child of this name would be unreachable by
         // address; it is not created.
-        DFileNodeId existing = find_child(_parent, _name, _len);
+        DFileNodeId existing = find_child(_parent,
+                                          _name,
+                                          _len);
 
         if (existing != null_file_node)
         {
             return existing;
         }
 
-        DFileEntry entry = m_pool_entry(_name, _len, _type, _size);
+        DFileEntry entry = m_pool_entry(_name,
+                                        _len,
+                                        _type,
+                                        _size);
 
         DFileNodeId id = m_new_node(entry);
 
-        m_link_child(_parent, id);
-        m_lookup.emplace(m_lookup_key(_parent, _name, _len), id);
+        m_link_child(_parent,
+                     id);
+        m_lookup.emplace(m_lookup_key(_parent,
+                                      _name,
+                                      _len),
+                         id);
 
         return id;
     }
@@ -1632,13 +1706,15 @@ private:
         re_std::uint64_t _size
     )
     {
-        re_std::uint32_t offset =
-            static_cast<re_std::uint32_t>(m_names.size());
+        re_std::uint32_t offset = static_cast<re_std::uint32_t>(m_names.size());
 
-        m_names.append(_name, _len);
+        m_names.append(_name,
+                       _len);
 
-        return DFileEntry(
-            offset, static_cast<re_std::uint16_t>(_len), _type, _size);
+        return DFileEntry(offset,
+                          static_cast<re_std::uint16_t>(_len),
+                          _type,
+                          _size);
     }
 
     // make_entry
@@ -1657,7 +1733,8 @@ private:
 
         while (*p != '\0')
         {
-            if (*p == '/' || *p == '\\')
+            if ( (*p == '/') ||
+                 (*p == '\\') )
             {
                 leaf = p + 1;
             }
@@ -1668,13 +1745,15 @@ private:
         std::size_t len = static_cast<std::size_t>(p - leaf);
 
         // trailing separator (e.g. "/foo/bar/").
-        if (len == 0 && leaf > _name)
+        if ( (len == 0) &&
+             (leaf > _name) )
         {
             const char* comp = _name;
 
             for (const char* s = _name; s < (p - 1); ++s)
             {
-                if (*s == '/' || *s == '\\')
+                if ( (*s == '/') ||
+                     (*s == '\\') )
                 {
                     comp = s + 1;
                 }
@@ -1683,14 +1762,18 @@ private:
             leaf = comp;
             len  = static_cast<std::size_t>(p - leaf);
 
-            if (len > 0 && (leaf[len - 1] == '/' ||
-                            leaf[len - 1] == '\\'))
+            if ( (len > 0) &&
+                 ( (leaf[len - 1] == '/') ||
+                   (leaf[len - 1] == '\\') ) )
             {
                 --len;
             }
         }
 
-        return m_pool_entry(leaf, len, _type, _size);
+        return m_pool_entry(leaf,
+                            len,
+                            _type,
+                            _size);
     }
 
     // 6.13   Addressing helpers
@@ -1709,7 +1792,8 @@ private:
         DFileNodeId r = root();
         DFileNodeId c = _id;
 
-        while (c != null_file_node && c != r)
+        while ( (c != null_file_node) &&
+                (c != r) )
         {
             _out.push_back(c);
 
@@ -1744,13 +1828,16 @@ private:
              c != null_file_node;
              c = c->next_sibling)
         {
-            if (m_mark_closure(c, _pred, _keep))
+            if (m_mark_closure(c,
+                               _pred,
+                               _keep))
             {
                 any = true;
             }
         }
 
-        bool k = ( any || _pred(_id) );
+        bool k = ( (any) ||
+                   (_pred(_id)) );
 
         if (k)
         {
@@ -1787,7 +1874,10 @@ private:
                                                 e.type,
                                                 e.size);
 
-            m_copy_kept(c, d, _out, _keep);
+            m_copy_kept(c,
+                        d,
+                        _out,
+                        _keep);
         }
 
         return;
@@ -1814,10 +1904,16 @@ private:
 
             std::string rn = _fn(name_str(c));
 
-            DFileNodeId d = _out.m_intern_child(
-                _dst, rn.c_str(), rn.size(), e.type, e.size);
+            DFileNodeId d = _out.m_intern_child(_dst,
+                                                rn.c_str(),
+                                                rn.size(),
+                                                e.type,
+                                                e.size);
 
-            m_copy_renamed(c, d, _out, _fn);
+            m_copy_renamed(c,
+                           d,
+                           _out,
+                           _fn);
         }
 
         return;
@@ -1849,7 +1945,10 @@ private:
                                                 mapped.type,
                                                 mapped.size);
 
-            m_copy_transformed(c, d, _out, _fn);
+            m_copy_transformed(c,
+                               d,
+                               _out,
+                               _fn);
         }
 
         return;
@@ -1868,10 +1967,11 @@ private:
     {
         // the parent used to be a dense index; it is a pointer now, so the
         // seed is its address, folded into the basis whole.
-        const re_std::uint64_t seed = d_hash_fnv1a64_fold(
-            D_HASH_FNV1A64_BASIS,
-            static_cast<re_std::uint64_t>(
-                reinterpret_cast<re_std::uintptr_t>(_parent)));
+        const re_std::uint64_t seed =
+            d_hash_fnv1a64_fold(D_HASH_FNV1A64_BASIS,
+                                static_cast<re_std::uint64_t>(
+                                    reinterpret_cast<re_std::uintptr_t>(
+                                        _parent)));
 
         return d_hash_fnv1a64_bytes(seed,
                                     _name,

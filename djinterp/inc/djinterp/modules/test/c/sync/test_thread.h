@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/c/sync/test_thread.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -89,7 +89,6 @@ D_EXTERN_C_BEGIN
 
 // 1.1    The state, the worker and the callbacks
 //------------------------------------------------------------------------------
-
 // dj_test_thread_state
 //   enum: where a struct dj_test_thread is in its life.
 enum dj_test_thread_state
@@ -117,7 +116,6 @@ typedef bool (*dj_test_predicate_fn)(void* _context);
 
 // 1.2    The struct
 //------------------------------------------------------------------------------
-
 // dj_test_thread
 //   struct: one managed thread. Read it through the functions below; its
 // fields are the functions' business. `shared` points at the counted block
@@ -135,7 +133,6 @@ struct dj_test_thread
 
 // 1.3    Its life
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes an idle thread that will run `_worker(_id, _context)`.
  *
@@ -218,7 +215,6 @@ d_test_thread_detach(
 
 // 1.4    What became of it
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives where the thread is in its life.
  *
@@ -305,7 +301,6 @@ d_test_thread_elapsed_ns(
 
 // 2.1    The struct
 //------------------------------------------------------------------------------
-
 // dj_test_thread_group
 //   struct: threads started and joined together, held in an array the group
 // grows. A struct dj_test_thread a group gives out stays valid until the next
@@ -323,7 +318,6 @@ struct dj_test_thread_group
 
 // 2.2    Filling it
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes an empty group.
  *
@@ -366,7 +360,6 @@ d_test_thread_group_add(
 
 // 2.3    Starting and joining
 //------------------------------------------------------------------------------
-
 /**
  * @brief Starts every idle thread, in order.
  *
@@ -404,7 +397,6 @@ d_test_thread_group_try_join_all_for(
 
 // 2.4    What became of them
 //------------------------------------------------------------------------------
-
 /**
  * @brief Counts the threads whose worker failed.
  *

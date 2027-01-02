@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/free.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -196,8 +196,8 @@ auto lift_to_program(
 ) -> DParsingProgram<typename clean_t<Parser>::result_type,
                      typename clean_t<Parser>::input_type>
 {
-    static_assert(is_parser<Parser>::value,
-                  "lift_to_program: argument must be a parser");
+    D_STATIC_ASSERT(is_parser<Parser>::value,
+                    "lift_to_program: argument must be a parser");
 
     using result_t  = typename clean_t<Parser>::result_type;
     using element_t = typename clean_t<Parser>::input_type;
@@ -414,7 +414,7 @@ private:
             R>(fail_p);
     }
 
-    program_type   m_program;
+    program_type  m_program;
     DParser<R, E> m_parser;
 };
 
@@ -607,8 +607,8 @@ ap_lift(
     Atom _atom
 )
 {
-    static_assert(is_parser<Atom>::value,
-                  "ap_lift: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<Atom>::value,
+                    "ap_lift: argument must be a parser expression");
 
     using result_t  = typename clean_t<Atom>::result_type;
     using element_t = typename clean_t<Atom>::input_type;
@@ -643,10 +643,9 @@ auto ap_apply(
     using state_type  = DParseState<element_t>;
     using output_type = DParseResult<out_t>;
 
-    static_assert(
-        std::is_same<typename Pf::input_type,
-                     typename Pa::input_type>::value,
-        "ap_apply: branches must share input_type");
+    D_STATIC_ASSERT((std::is_same<typename Pf::input_type,
+                        typename Pa::input_type>::value),
+                    "ap_apply: branches must share input_type");
 
     DParser<out_t, element_t> inner(
         [_pf, _pa](state_type& _state) -> output_type
@@ -816,8 +815,8 @@ sel_lift(
     Atom _atom
 )
 {
-    static_assert(is_parser<Atom>::value,
-                  "sel_lift: argument must be a parser expression");
+    D_STATIC_ASSERT(is_parser<Atom>::value,
+                    "sel_lift: argument must be a parser expression");
 
     using result_t  = typename clean_t<Atom>::result_type;
     using element_t = typename clean_t<Atom>::input_type;
@@ -843,9 +842,9 @@ DFreeSelParser<R, E> sel_select(
     PHandler _p_handler
 )
 {
-    static_assert(is_parser<PEither>::value &&
-                  is_parser<PHandler>::value,
-                  "sel_select: both arguments must be parsers");
+    D_STATIC_ASSERT(is_parser<PEither>::value &&
+                    is_parser<PHandler>::value,
+                    "sel_select: both arguments must be parsers");
 
     using either_t = sel_either_t<L, R>;
 
@@ -880,10 +879,10 @@ DFreeSelParser<Out, E> sel_branch(
     PRight  _p_right
 )
 {
-    static_assert(is_parser<PEither>::value  &&
-                  is_parser<PLeft>::value    &&
-                  is_parser<PRight>::value,
-                  "sel_branch: all three arguments must be parsers");
+    D_STATIC_ASSERT(is_parser<PEither>::value  &&
+                    is_parser<PLeft>::value    &&
+                    is_parser<PRight>::value,
+                    "sel_branch: all three arguments must be parsers");
 
     using either_t = sel_either_t<L, R>;
 

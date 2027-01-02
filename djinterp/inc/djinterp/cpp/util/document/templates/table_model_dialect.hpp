@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/table_model_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_DOCUMENT_TEMPLATES_TABLE_MODEL_DIALECT_HPP
@@ -81,23 +81,23 @@ render_table_model_to_string(
     const DDocAttributes& _frame = DDocAttributes()
 )
 {
-    DDocumentDialect _dialect = make_document_dialect(_format);
+    DDocumentDialect dialect = make_document_dialect(_format);
 
     // an unserved format renders to nothing, not to a wrong dialect
-    if (!_dialect.valid())
+    if (!dialect.valid())
     {
         return std::string();
     }
 
-    _dialect.renderer().begin_document(_frame);
+    dialect.renderer().begin_document(_frame);
 
     render_table_model(_model,
-                       _dialect.renderer(),
+                       dialect.renderer(),
                        table_render_defaults(_format));
 
-    _dialect.renderer().end_document();
+    dialect.renderer().end_document();
 
-    return _dialect.str();
+    return dialect.str();
 }
 
 NS_END  // djinterp

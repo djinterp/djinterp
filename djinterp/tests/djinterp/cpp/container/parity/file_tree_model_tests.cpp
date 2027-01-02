@@ -15,24 +15,25 @@
 * path:      /tests/djinterp/cpp/container/parity/file_tree_model_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
-#include <algorithm>   // std::sort
-#include <cstddef>     // std::size_t
-#include <cstdio>      // std::printf, std::fread, std::rewind
-#include <filesystem>  // std::filesystem
-#include <fstream>     // std::ofstream
-#include <memory>      // std::unique_ptr
-#include <random>      // std::mt19937, std::random_device
-#include <string>      // std::string
+#include <algorithm>     // std::sort
+#include <cstddef>       // std::size_t
+#include <cstdio>        // std::printf, std::fread, std::rewind
+#include <filesystem>    // std::filesystem
+#include <fstream>       // std::ofstream
+#include <ios>           // std::ios
+#include <memory>        // std::unique_ptr
+#include <random>        // std::mt19937, std::random_device
+#include <string>        // std::string
 #include <system_error>  // std::error_code
-#include <utility>     // std::move
-#include <vector>      // std::vector
+#include <utility>       // std::move
+#include <vector>        // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../../inc/djinterp/c/container/tree/file/file_tree.h"
+#include "../../../../../inc/djinterp/c/container/tree/file/file_tree.h"  // dj_file_tree
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_file_temp_stream
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 // re_std
@@ -60,8 +61,7 @@ namespace
 
         // child
         //   the place of the child so called, or how many there are
-        std::size_t
-        child(
+        std::size_t child(
             const std::string& _name
         ) const
         {
@@ -76,8 +76,9 @@ namespace
             return i;
         }
 
-        std::unique_ptr<DNode>
-        copy() const
+        // copy
+        //   method: the node and all that is below it, again.
+        std::unique_ptr<DNode> copy() const
         {
             std::unique_ptr<DNode> out(new DNode{ name, type, target, {} });
 
@@ -89,8 +90,9 @@ namespace
             return out;
         }
 
-        std::size_t
-        size() const
+        // size
+        //   method: the nodes from this one down.
+        std::size_t size() const
         {
             std::size_t total = 1;
 
@@ -165,7 +167,8 @@ namespace
     {
         const auto extra = [&_random, _separator]()
         {
-            return std::string(((_random() % 6u) == 0u) ? 1u : 0u, _separator);
+            return std::string(((_random() % 6u) == 0u) ? 1u : 0u,
+                               _separator);
         };
         std::string out = extra();
 
@@ -183,6 +186,8 @@ namespace
     // kind.
     using walked = std::vector<std::string>;
 
+    // described
+    //   function: a node on one line: its depth, name, type and target.
     std::string
     described(
         std::size_t        _depth,
@@ -195,6 +200,8 @@ namespace
                std::to_string(_type) + " " + _target;
     }
 
+    // visit
+    //   function: appends the line of the node it is shown.
     void
     visit(
         struct dj_file_tree_node* _node,
@@ -203,8 +210,12 @@ namespace
     )
     {
         static_cast<walked*>(_context)->push_back(described(
-            _depth, d_string_cstr(_node->name), static_cast<int>(_node->type),
+            _depth,
+            d_string_cstr(_node->name),
+            static_cast<int>(_node->type),
             (_node->link_target) ? d_string_cstr(_node->link_target) : ""));
+
+        return;
     }
 
     // walk
@@ -217,7 +228,9 @@ namespace
         walked&      _out
     )
     {
-        const std::string mine = described(_depth, _node.name, _node.type,
+        const std::string mine = described(_depth,
+                                           _node.name,
+                                           _node.type,
                                            _node.target);
 
         if (_before)
@@ -227,13 +240,18 @@ namespace
 
         for (const auto& each : _node.children)
         {
-            walk(*each, _depth + 1u, _before, _out);
+            walk(*each,
+                 _depth + 1u,
+                 _before,
+                 _out);
         }
 
         if (!_before)
         {
             _out.push_back(mine);
         }
+
+        return;
     }
 
     // levels
@@ -244,7 +262,8 @@ namespace
     )
     {
         walked                    out;
-        std::vector<const DNode*> level(1u, &_root);
+        std::vector<const DNode*> level(1u,
+                                        &_root);
 
         for (std::size_t depth = 0; !level.empty(); ++depth)
         {
@@ -252,7 +271,9 @@ namespace
 
             for (const DNode* node : level)
             {
-                out.push_back(described(depth, node->name, node->type,
+                out.push_back(described(depth,
+                                        node->name,
+                                        node->type,
                                         node->target));
 
                 for (const auto& each : node->children)
@@ -275,7 +296,8 @@ namespace
         std::size_t  _depth
     )
     {
-        std::string out(_depth * 2u, ' ');
+        std::string out(_depth * 2u,
+                        ' ');
 
         out += _node.name;
         out += (_node.type == D_FILE_NODE_TYPE_DIR) ? "/" : "";
@@ -286,7 +308,8 @@ namespace
 
         for (const auto& each : _node.children)
         {
-            out += drawn(*each, _depth + 1u);
+            out += drawn(*each,
+                         _depth + 1u);
         }
 
         return out;
@@ -309,49 +332,57 @@ namespace
         const bool                dir    = (_node.type ==
                                             D_FILE_NODE_TYPE_DIR);
 
-        bool ok = ( (d_container_code(
-                         d_file_tree_get_node(
-                             _c, _path.c_str(), &at)) == OK)             &&
-                    (d_file_tree_depth(at) == _depth)                    &&
+        bool ok = ( (d_container_code(d_file_tree_get_node(_c,
+                                                           _path.c_str(),
+                                                           &at)) == OK)     &&
+                    (d_file_tree_depth(at) == _depth)                       &&
+                    (d_container_code(d_file_tree_node_path(_c,
+                                                            at,
+                                                            &path)) == OK)  &&
+                    (_path == d_string_cstr(path))                          &&
+                    (d_container_code(d_file_tree_node_name(at,
+                                                            &name)) == OK)  &&
+                    (_node.name == d_string_cstr(name))                     &&
                     (d_container_code(
-                         d_file_tree_node_path(
-                             _c, at, &path)) == OK)                      &&
-                    (_path == d_string_cstr(path))                       &&
-                    (d_container_code(
-                         d_file_tree_node_name(
-                             at, &name)) == OK)                          &&
-                    (_node.name == d_string_cstr(name))                  &&
-                    (d_container_code(
-                         d_file_tree_contains(
-                             _c, _path.c_str())) == OK)                  &&
-                    (d_container_code(d_file_tree_is_dir(_c, _path.c_str())) ==
-                     (dir ? OK : NO))                                    &&
-                    (d_container_code(d_file_tree_is_file(_c, _path.c_str())) ==
-                     ((_node.type == D_FILE_NODE_TYPE_FILE) ? OK : NO))  &&
-                    (d_file_tree_child_count(_c, _path.c_str()) ==
+                         d_file_tree_contains(_c,
+                                              _path.c_str())) == OK)        &&
+                    (d_container_code(d_file_tree_is_dir(_c,
+                                                         _path.c_str())) ==
+                     (dir ? OK : NO))                                       &&
+                    (d_container_code(d_file_tree_is_file(_c,
+                                                          _path.c_str())) ==
+                     ((_node.type == D_FILE_NODE_TYPE_FILE) ? OK : NO))     &&
+                    (d_file_tree_child_count(_c,
+                                             _path.c_str()) ==
                      _node.children.size()) );
 
         d_string_free(path);
 
-        for (std::size_t i = 0; (ok) && (i < _node.children.size()); ++i)
+        for (std::size_t i = 0;
+             ( (ok) &&
+               (i < _node.children.size()) );
+             ++i)
         {
             const DNode&              child   = *_node.children[i];
             struct dj_file_tree_node* by_name = D_NULLPTR;
             struct dj_file_tree_node* by_rank = D_NULLPTR;
 
             ok = ( (d_container_code(
-                        d_file_tree_get_child_by_name(
-                            at, child.name.c_str(), &by_name)) == OK)     &&
-                   (d_container_code(
-                        d_file_tree_get_child(at, i, &by_rank)) == OK)    &&
-                   (by_name == by_rank)                                   &&
-                   (d_container_code(
-                        d_file_tree_get_parent(by_name, &parent)) == OK)  &&
-                   (parent == at)                                         &&
-                   (same_paths(_c, child,
+                        d_file_tree_get_child_by_name(at,
+                                                      child.name.c_str(),
+                                                      &by_name)) == OK)       &&
+                   (d_container_code(d_file_tree_get_child(at,
+                                                           i,
+                                                           &by_rank)) == OK)  &&
+                   (by_name == by_rank)                                       &&
+                   (d_container_code(d_file_tree_get_parent(by_name,
+                                                            &parent)) == OK)  &&
+                   (parent == at)                                             &&
+                   (same_paths(_c,
+                               child,
                                (_path.empty())
-                                   ? child.name
-                                   : (_path + _c->separator + child.name),
+                               ? child.name
+                               : (_path + _c->separator + child.name),
                                _depth + 1u)) );
         }
 
@@ -370,11 +401,23 @@ namespace
         walked after[2];
         walked across;
 
-        d_file_tree_traverse_preorder(_c, visit, &before[0]);
-        d_file_tree_traverse_postorder(_c, visit, &after[0]);
-        d_file_tree_traverse_breadth_first(_c, visit, &across);
-        walk(_model, 0u, true, before[1]);
-        walk(_model, 0u, false, after[1]);
+        d_file_tree_traverse_preorder(_c,
+                                      visit,
+                                      &before[0]);
+        d_file_tree_traverse_postorder(_c,
+                                       visit,
+                                       &after[0]);
+        d_file_tree_traverse_breadth_first(_c,
+                                           visit,
+                                           &across);
+        walk(_model,
+             0u,
+             true,
+             before[1]);
+        walk(_model,
+             0u,
+             false,
+             after[1]);
 
         return ( (before[0] == before[1])                 &&
                  (after[0] == after[1])                   &&
@@ -382,7 +425,10 @@ namespace
                  (d_file_tree_size(_c) == _model.size())  &&
                  (d_container_code(d_file_tree_is_empty(_c)) ==
                   ((_model.children.empty()) ? OK : NO))  &&
-                 (same_paths(_c, _model, "", 0u)) );
+                 (same_paths(_c,
+                             _model,
+                             "",
+                             0u)) );
     }
 
     // add
@@ -401,7 +447,9 @@ namespace
             return false;
         }
 
-        DNode* const parent = find(_root, _path, _path.size() - 1u);
+        DNode* const parent = find(_root,
+                                   _path,
+                                   _path.size() - 1u);
 
         if ( (!parent)                               ||
              (parent->type != D_FILE_NODE_TYPE_DIR)  ||
@@ -431,18 +479,28 @@ namespace
                                            {} };
         bool                 ok        = true;
 
-        if (d_container_code(
-                d_file_tree_new_with_separator("root", separator, &c)) != OK)
+        if (d_container_code(d_file_tree_new_with_separator("root",
+                                                            separator,
+                                                            &c)) != OK)
         {
             return false;
         }
 
-        for (unsigned step = 0; (ok) && (step < 120u); ++step)
+        for (unsigned step = 0;
+             ( (ok) &&
+               (step < 120u) );
+             ++step)
         {
-            const parts       path  = random_path(random, 0u);
-            const parts       other = random_path(random, 0u);
-            const std::string text  = written(path, separator, random);
-            const std::string there = written(other, separator, random);
+            const parts       path  = random_path(random,
+                                                  0u);
+            const parts       other = random_path(random,
+                                                  0u);
+            const std::string text  = written(path,
+                                              separator,
+                                              random);
+            const std::string there = written(other,
+                                              separator,
+                                              random);
             const char*       call  = "";
             int               a     = 0;
             bool              b     = true;
@@ -451,18 +509,31 @@ namespace
             {
                 case 0: case 1: case 2:
                     call = "add_file";
-                    a    = d_file_tree_add_file(c, text.c_str());
-                    b    = add(model, path, D_FILE_NODE_TYPE_FILE, "");
+                    a    = d_file_tree_add_file(c,
+                                                text.c_str());
+                    b    = add(model,
+                               path,
+                               D_FILE_NODE_TYPE_FILE,
+                               "");
                     break;
                 case 3: case 4: case 5:
                     call = "add_dir";
-                    a    = d_file_tree_add_dir(c, text.c_str());
-                    b    = add(model, path, D_FILE_NODE_TYPE_DIR, "");
+                    a    = d_file_tree_add_dir(c,
+                                               text.c_str());
+                    b    = add(model,
+                               path,
+                               D_FILE_NODE_TYPE_DIR,
+                               "");
                     break;
                 case 6:
                     call = "add_symlink";
-                    a    = d_file_tree_add_symlink(c, text.c_str(), "a/b");
-                    b    = add(model, path, D_FILE_NODE_TYPE_SYMLINK, "a/b");
+                    a    = d_file_tree_add_symlink(c,
+                                                   text.c_str(),
+                                                   "a/b");
+                    b    = add(model,
+                               path,
+                               D_FILE_NODE_TYPE_SYMLINK,
+                               "a/b");
                     break;
                 case 7: case 8:
                 {
@@ -471,47 +542,61 @@ namespace
                     parts made;
 
                     call = "mkdir_p";
-                    a    = d_file_tree_mkdir_p(c, text.c_str());
+                    a    = d_file_tree_mkdir_p(c,
+                                               text.c_str());
 
                     for (const std::string& part : path)
                     {
                         made.push_back(part);
 
-                        const DNode* const at = find(model, made, made.size());
+                        const DNode* const at = find(model,
+                                                     made,
+                                                     made.size());
 
-                        b = (b) &&
-                            ( (at) ? (at->type == D_FILE_NODE_TYPE_DIR)
-                                   : add(model, made, D_FILE_NODE_TYPE_DIR,
-                                         "") );
+                        b = ( (b) &&
+                              ( (at) ? (at->type == D_FILE_NODE_TYPE_DIR)
+                                     : add(model,
+                                           made,
+                                           D_FILE_NODE_TYPE_DIR,
+                                           "") ) );
                     }
                     break;
                 }
                 case 9:
                 {
-                    DNode* const node = find(model, path, path.size());
+                    DNode* const node = find(model,
+                                             path,
+                                             path.size());
 
                     call = "remove";
-                    a    = d_file_tree_remove(c, text.c_str());
-                    b    = ( (node) && (!path.empty()) );
+                    a    = d_file_tree_remove(c,
+                                              text.c_str());
+                    b    = ( (node) &&
+                             (!path.empty()) );
 
                     if (b)
                     {
-                        DNode* const parent = find(model, path,
+                        DNode* const parent = find(model,
+                                                   path,
                                                    path.size() - 1u);
 
-                        parent->children.erase(
-                            parent->children.begin() +
-                            static_cast<std::ptrdiff_t>(
-                                parent->child(path.back())));
+                        parent->children.erase(parent->children.begin() +
+                                               static_cast<std::ptrdiff_t>(
+                                                   parent->child(path.back())));
                     }
+
                     break;
                 }
                 case 10: case 11: case 12:
                 {
-                    DNode* const node   = find(model, path, path.size());
+                    DNode* const node   = find(model,
+                                               path,
+                                               path.size());
                     DNode* const parent = (other.empty())
                         ? D_NULLPTR
-                        : find(model, other, other.size() - 1u);
+                        : find(model,
+                               other,
+                               other.size() - 1u);
 
                     // not into itself or below: its path begins the other's
                     const bool   below  = ( (other.size() > path.size()) &&
@@ -520,7 +605,9 @@ namespace
                                                         other.begin())) );
 
                     call = "move";
-                    a    = d_file_tree_move(c, text.c_str(), there.c_str());
+                    a    = d_file_tree_move(c,
+                                            text.c_str(),
+                                            there.c_str());
                     b    = ( (node)                                  &&
                              (!path.empty())                         &&
                              (parent)                                &&
@@ -531,18 +618,19 @@ namespace
 
                     if (b)
                     {
-                        DNode* const      from = find(model, path,
+                        DNode* const      from = find(model,
+                                                      path,
                                                       path.size() - 1u);
                         const std::size_t at   = from->child(path.back());
                         std::unique_ptr<DNode> moved =
                             std::move(from->children[at]);
 
-                        from->children.erase(
-                            from->children.begin() +
-                            static_cast<std::ptrdiff_t>(at));
+                        from->children.erase(from->children.begin() +
+                                             static_cast<std::ptrdiff_t>(at));
                         moved->name = other.back();
                         parent->children.push_back(std::move(moved));
                     }
+
                     break;
                 }
                 default:
@@ -560,7 +648,8 @@ namespace
 
                     call = "new_copy";
                     a    = (d_container_code(
-                                d_file_tree_new_copy(c, &copy)) == OK) ? 0 : -1;
+                                d_file_tree_new_copy(c,
+                                                     &copy)) == OK) ? 0 : -1;
                     d_file_tree_free(c);
                     c = copy;
                     break;
@@ -568,13 +657,19 @@ namespace
             }
 
             ok = ( ((a == 0) == b) &&
-                   (same_tree(c, model)) );
+                   (same_tree(c,
+                              model)) );
 
             if (!ok)
             {
                 std::printf("  seed %u, step %u: %s of '%s' and '%s' gave %d, "
                             "not %d\n",
-                            _seed, step, call, text.c_str(), there.c_str(), a,
+                            _seed,
+                            step,
+                            call,
+                            text.c_str(),
+                            there.c_str(),
+                            a,
                             (b) ? 0 : -1);
             }
         }
@@ -583,15 +678,22 @@ namespace
         if (ok)
         {
             std::FILE* const file = d_file_temp_stream();
-            std::string      text(drawn(model, 0u).size() + 16u, '\0');
+            std::string      text(drawn(model,
+                                        0u).size() + 16u,
+                                  '\0');
 
             if (file)
             {
-                d_file_tree_print(c, file);
+                d_file_tree_print(c,
+                                  file);
                 std::rewind(file);
-                text.resize(std::fread(&text[0], 1u, text.size(), file));
+                text.resize(std::fread(&text[0],
+                                       1u,
+                                       text.size(),
+                                       file));
                 std::fclose(file);
-                ok = (text == drawn(model, 0u));
+                ok = (text == drawn(model,
+                                    0u));
             }
         }
 
@@ -608,7 +710,8 @@ namespace
         struct dj_file_tree_node* _node
     )
     {
-        std::sort(_node->children, _node->children + _node->count,
+        std::sort(_node->children,
+                  _node->children + _node->count,
                   [](const struct dj_file_tree_node* _a,
                      const struct dj_file_tree_node* _b)
                   {
@@ -623,6 +726,8 @@ namespace
                 by_name(_node->children[i]);
             }
         }
+
+        return;
     }
 
     // on_disk
@@ -653,13 +758,15 @@ namespace
             {
                 for (const auto& entry : fs::directory_iterator(_path))
                 {
-                    out->children.push_back(on_disk(entry.path(), _recursive,
+                    out->children.push_back(on_disk(entry.path(),
+                                                    _recursive,
                                                     _depth + 1u));
                 }
             }
         }
 
-        std::sort(out->children.begin(), out->children.end(),
+        std::sort(out->children.begin(),
+                  out->children.end(),
                   [](const std::unique_ptr<DNode>& _a,
                      const std::unique_ptr<DNode>& _b)
                   {
@@ -710,72 +817,100 @@ tests_file_tree_model_nothing()
     const struct dj_string*         name = D_NULLPTR;
     walked                          seen;
 
-    D_TEST_REQUIRE(d_container_code(d_file_tree_new(D_NULLPTR, &tree)) != OK);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_new(D_NULLPTR,
+                                                    &tree)) != OK);
     D_TEST_REQUIRE(tree == D_NULLPTR);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_new("root", D_NULLPTR)) == NONE);
-    D_TEST_REQUIRE(d_container_code(d_file_tree_new_copy(no, &tree)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_new_from_path(
-                           D_NULLPTR, true, &tree)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_node_new_file(D_NULLPTR, &node)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_node_new_dir(D_NULLPTR, &node)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_node_new_symlink("a", D_NULLPTR, &node)) ==
+    D_TEST_REQUIRE(d_container_code(d_file_tree_new("root",
+                                                    D_NULLPTR)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_new_copy(no,
+                                                         &tree)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_new_from_path(D_NULLPTR,
+                                                              true,
+                                                              &tree)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_node_new_file(D_NULLPTR,
+                                                              &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_node_new_dir(D_NULLPTR,
+                                                             &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_node_new_symlink("a",
+                                                                 D_NULLPTR,
+                                                                 &node)) ==
                    NONE);
     D_TEST_REQUIRE(node == D_NULLPTR);
-    D_TEST_REQUIRE(d_container_code(d_file_tree_get_root(no, &node)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_get_node(no, "a", &node)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_get_parent(D_NULLPTR, &node)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_get_child(D_NULLPTR, 0u, &node)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_get_child_by_name(D_NULLPTR, "a", &node)) ==
+    D_TEST_REQUIRE(d_container_code(d_file_tree_get_root(no,
+                                                         &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_get_node(no,
+                                                         "a",
+                                                         &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_get_parent(D_NULLPTR,
+                                                           &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_get_child(D_NULLPTR,
+                                                          0u,
+                                                          &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_get_child_by_name(D_NULLPTR,
+                                                                  "a",
+                                                                  &node)) ==
                    NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_node_path(no, D_NULLPTR, &path)) == NONE);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_node_name(D_NULLPTR, &name)) == NONE);
-    D_TEST_REQUIRE(d_file_tree_add_file(no, "a") == -1);
-    D_TEST_REQUIRE(d_file_tree_add_dir(no, "a") == -1);
-    D_TEST_REQUIRE(d_file_tree_add_symlink(no, "a", "b") == -1);
-    D_TEST_REQUIRE(d_file_tree_mkdir_p(no, "a") == -1);
-    D_TEST_REQUIRE(d_file_tree_remove(no, "a") == -1);
-    D_TEST_REQUIRE(d_file_tree_move(no, "a", "b") == -1);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_node_path(no,
+                                                          D_NULLPTR,
+                                                          &path)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_node_name(D_NULLPTR,
+                                                          &name)) == NONE);
+    D_TEST_REQUIRE(d_file_tree_add_file(no,
+                                        "a") == -1);
+    D_TEST_REQUIRE(d_file_tree_add_dir(no,
+                                       "a") == -1);
+    D_TEST_REQUIRE(d_file_tree_add_symlink(no,
+                                           "a",
+                                           "b") == -1);
+    D_TEST_REQUIRE(d_file_tree_mkdir_p(no,
+                                       "a") == -1);
+    D_TEST_REQUIRE(d_file_tree_remove(no,
+                                      "a") == -1);
+    D_TEST_REQUIRE(d_file_tree_move(no,
+                                    "a",
+                                    "b") == -1);
     D_TEST_REQUIRE(d_file_tree_size(no) == 0u);
-    D_TEST_REQUIRE(d_file_tree_child_count(no, "a") == 0u);
+    D_TEST_REQUIRE(d_file_tree_child_count(no,
+                                           "a") == 0u);
     D_TEST_REQUIRE(d_file_tree_depth(D_NULLPTR) == 0u);
     D_TEST_REQUIRE(d_container_code(d_file_tree_is_empty(no)) == NONE);
-    D_TEST_REQUIRE(d_container_code(d_file_tree_contains(no, "a")) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_contains(no,
+                                                         "a")) == NONE);
 
-    d_file_tree_traverse_preorder(no, visit, &seen);
-    d_file_tree_traverse_postorder(no, visit, &seen);
-    d_file_tree_traverse_breadth_first(no, visit, &seen);
+    d_file_tree_traverse_preorder(no,
+                                  visit,
+                                  &seen);
+    d_file_tree_traverse_postorder(no,
+                                   visit,
+                                   &seen);
+    d_file_tree_traverse_breadth_first(no,
+                                       visit,
+                                       &seen);
     d_file_tree_clear(no);
-    d_file_tree_print(no, stdout);
+    d_file_tree_print(no,
+                      stdout);
     d_file_tree_free(no);
     d_file_tree_node_free(D_NULLPTR);
     D_TEST_REQUIRE(seen.empty());
 
     // a node made by itself, and past the children there are
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_node_new_dir_with_capacity(
-                           "d", 0u, &node)) ==
-                   OK);
+    D_TEST_REQUIRE(
+        d_container_code(d_file_tree_node_new_dir_with_capacity("d",
+                                                                0u,
+                                                                &node)) ==
+        OK);
 
     struct dj_file_tree_node* child = D_NULLPTR;
 
-    D_TEST_REQUIRE(d_container_code(d_file_tree_get_child(node, 0u, &child)) ==
+    D_TEST_REQUIRE(d_container_code(d_file_tree_get_child(node,
+                                                          0u,
+                                                          &child)) ==
                    D_CONTAINER_STATUS_INDEX_RANGE);
     D_TEST_REQUIRE(child == D_NULLPTR);
     d_file_tree_node_free(node);
-    D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_node_new_symlink(
-                           "l", "there", &node)) == OK);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_node_new_symlink("l",
+                                                                 "there",
+                                                                 &node)) == OK);
     D_TEST_REQUIRE(node->type == D_FILE_NODE_TYPE_SYMLINK);
     d_file_tree_node_free(node);
 
@@ -806,28 +941,37 @@ tests_file_tree_model_disk()
     for (const char* file : { "readme", "src/main.c", "src/core/a.c",
                               "src/core/b.c", "src/core/deep/x" })
     {
-        std::ofstream out(root / file, std::ios::binary);
+        std::ofstream out(root / file,
+                          std::ios::binary);
 
-        out << std::string(std::string(file).size() * 3u, 'x');
+        out << std::string(std::string(file).size() * 3u,
+                           'x');
     }
 
     // where links can be made: Windows lets few users
     std::error_code error;
 
-    fs::create_symlink("readme", root / "link", error);
+    fs::create_symlink("readme",
+                       root / "link",
+                       error);
 
     for (const bool recursive : { true, false })
     {
         struct dj_file_tree*      tree = D_NULLPTR;
         struct dj_file_tree_node* node = D_NULLPTR;
 
-        D_TEST_REQUIRE(d_container_code(
-                           d_file_tree_new_from_path(
-                               root.string().c_str(), recursive, &tree)) == OK);
+        D_TEST_REQUIRE(
+            d_container_code(d_file_tree_new_from_path(root.string().c_str(),
+                                                       recursive,
+                                                       &tree)) == OK);
         by_name(tree->root);
-        D_TEST_REQUIRE(same_tree(tree, *on_disk(root, recursive, 0u)));
-        D_TEST_REQUIRE(d_container_code(
-                           d_file_tree_get_node(tree, "readme", &node)) == OK);
+        D_TEST_REQUIRE(same_tree(tree,
+                                 *on_disk(root,
+                                          recursive,
+                                          0u)));
+        D_TEST_REQUIRE(d_container_code(d_file_tree_get_node(tree,
+                                                             "readme",
+                                                             &node)) == OK);
         D_TEST_REQUIRE(node->file_size == re_std::uint64_t{ 18u });
         d_file_tree_free(tree);
     }
@@ -835,12 +979,14 @@ tests_file_tree_model_disk()
     struct dj_file_tree* tree = D_NULLPTR;
 
     D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_new_from_path(
-                           (root / "readme").string().c_str(), true, &tree)) ==
+        d_file_tree_new_from_path((root / "readme").string().c_str(),
+                                  true,
+                                  &tree)) ==
                    D_CONTAINER_STATUS_INVALID_ARGUMENT);
     D_TEST_REQUIRE(d_container_code(
-                       d_file_tree_new_from_path(
-                           (root / "nowhere").string().c_str(), true, &tree)) ==
+        d_file_tree_new_from_path((root / "nowhere").string().c_str(),
+                                  true,
+                                  &tree)) ==
                    D_CONTAINER_STATUS_INVALID_ARGUMENT);
     D_TEST_REQUIRE(tree == D_NULLPTR);
 
@@ -852,6 +998,11 @@ tests_file_tree_model_disk()
 NS_END  // testing
 NS_END  // djinterp
 
+/*
+main
+  Runs the suite's cases over the command line's options; its status is the
+harness's.
+*/
 int
 main(
     int   _argc,
@@ -878,6 +1029,7 @@ main(
           D_NULLPTR,
           D_NULLPTR,
           D_NULLPTR,
+          D_NULLPTR,
           D_NULLPTR }
     };
     static const struct dj_test_module_spec MODULE =
@@ -886,6 +1038,7 @@ main(
         "C's file tree against a model of one",
         BLOCKS,
         sizeof(BLOCKS) / sizeof(BLOCKS[0]),
+        D_NULLPTR,
         D_NULLPTR,
         D_NULLPTR
     };

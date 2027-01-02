@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/filesys/file_pipe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_pipe.h"  // corresponding header
 // std
@@ -22,13 +22,16 @@
 #include <string.h>  // memcpy, strchr, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_pipe.h"  // D_INTERNAL_FILE_PIPE_*
-// posix
-#if ( (D_INTERNAL_FILE_HAS_PIPES == 1) &&                                      \
-      (!D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) )
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>     // fcntl, F_GETFD, F_SETFD, FD_CLOEXEC
     #include <sys/wait.h>  // the status tests: WIFEXITED, WEXITSTATUS,
                            // WIFSIGNALED, WTERMSIG
-#endif
+#endif  // D_CFG_FILE_HAS_POSIX
 
 #if (D_INTERNAL_FILE_HAS_PIPES == 1)
 
@@ -339,6 +342,17 @@ d_pipe_open(
                             "mode must begin with 'r' or 'w'",
                             NULL);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point, by the command it runs (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_PIPE,
+                          _command,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_pipe_open",
+                          NULL);
+
     D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_TRACE,
                            0,
                            "d_pipe_open",
@@ -356,7 +370,14 @@ d_pipe_open(
                                "d_pipe_open",
                                NULL,
                                "popen failed");
+
+        return NULL;
     }
+
+    // a fault hook follows the stream by its command
+    D_INTERNAL_IO_OPENED(_command,
+                         -1,
+                         result);
 
     return result;
 }
@@ -380,7 +401,30 @@ d_pipe_close(
                             "stream is NULL",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: asked first, but the pipe is closed, and its
+    // command waited for, all the same (file_common.h, 6.2.6)
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_PIPE,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            _stream,
+                                            NULL);
+
+    D_INTERNAL_IO_CLOSED(-1,
+                         _stream);
+
     const int result = D_INTERNAL_PIPE_PCLOSE(_stream);
+
+    // closed, and failed at the fault point
+    if (result != -1)
+    {
+        D_INTERNAL_FILE_FAULT_FAIL(fault,
+                                   "d_pipe_close",
+                                   NULL,
+                                   -1);
+    }
 
     // only -1 is OUR failure; anything else is the child's business
     if (result == -1)

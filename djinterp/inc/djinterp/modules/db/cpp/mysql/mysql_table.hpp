@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mysql/mysql_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -54,6 +54,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <cstddef>      // std::size_t
+#include <optional>     // std::optional
 #include <string>       // std::string
 #include <string_view>  // std::string_view
 #include <utility>      // std::move
@@ -106,45 +108,64 @@ public:
         : base_type()
     {}
 
-    explicit DMysqlTable(
+    explicit
+    DMysqlTable(
         DMysqlConnection& _conn,
         std::string       _table_name,
         DTableKind        _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_table_name), _kind)
+        : base_type(_conn,
+                    std::move(_table_name),
+                    _kind)
     {}
 
-    explicit DMysqlTable(
+    explicit
+    DMysqlTable(
         DMysqlConnection& _conn,
         DTableSchema      _schema,
         DTableKind        _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_schema), _kind)
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind)
     {}
 
-    explicit DMysqlTable(
+    explicit
+    DMysqlTable(
         DMysqlConnection&  _conn,
         DTableSchema       _schema,
         DTableKind         _kind,
         const DSyncConfig& _sync
     )
-        : base_type(_conn, std::move(_schema), _kind, _sync)
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind,
+                    _sync)
     {}
 
     ~DMysqlTable() = default;
 
-    DMysqlTable(const DMysqlTable&)            = delete;
-    DMysqlTable& operator=(const DMysqlTable&) = delete;
+    DMysqlTable(
+        const DMysqlTable& _other
+    ) = delete;
 
-    DMysqlTable(DMysqlTable&&) noexcept            = default;
-    DMysqlTable& operator=(DMysqlTable&&) noexcept = default;
+    DMysqlTable& operator=(
+        const DMysqlTable& _other
+    ) = delete;
+
+    DMysqlTable(
+        DMysqlTable&& _other
+    ) noexcept = default;
+
+    DMysqlTable& operator=(
+        DMysqlTable&& _other
+    ) noexcept = default;
 
     // JSON - whether a column holds JSON, by index or by name: a column the
     // schema types DFieldType::json, as a query describes MySQL's JSON
     // columns; false for a column the table lacks. MySQL stores JSON as a
     // type of its own, where MariaDB's JSON is text.
-    bool
-    is_json_column(
+    bool is_json_column(
         size_type _col
     ) const noexcept
     {
@@ -153,8 +174,7 @@ public:
                       DFieldType::json) );
     }
 
-    bool
-    is_json_column(
+    bool is_json_column(
         std::string_view _name
     ) const
     {
@@ -165,8 +185,7 @@ public:
                  (is_json_column(index.value())) );
     }
 
-    static constexpr bool
-    json_is_native() noexcept
+    static constexpr bool json_is_native() noexcept
     {
         return true;
     }
@@ -183,8 +202,7 @@ public:
      *         then as it was.
      * @post The cache is stale.
      */
-    D_NODISCARD DResult<void>
-    set_optimizer_hint(
+    D_NODISCARD DResult<void> set_optimizer_hint(
         std::string _hint
     )
     {
@@ -207,8 +225,7 @@ public:
         return DResult<void>();
     }
 
-    void
-    clear_optimizer_hint()
+    void clear_optimizer_hint()
     {
         m_optimizer_hint.clear();
         this->m_select_hint.clear();
@@ -217,8 +234,7 @@ public:
         return;
     }
 
-    const std::string&
-    get_optimizer_hint() const noexcept
+    const std::string& get_optimizer_hint() const noexcept
     {
         return m_optimizer_hint;
     }
@@ -227,8 +243,7 @@ public:
     // distribution; OPTIMIZE TABLE, which rebuilds the table; CHECK TABLE,
     // which says whether it is sound. Each fails as DDatabaseTable's
     // members do, D_DB_NOT_FOUND for a table not there.
-    D_NODISCARD DResult<void>
-    analyze_table()
+    D_NODISCARD DResult<void> analyze_table()
     {
         DResult<void> ready = this->validate_connected("analyze_table");
 
@@ -247,8 +262,7 @@ public:
             });
     }
 
-    D_NODISCARD DResult<void>
-    optimize_table()
+    D_NODISCARD DResult<void> optimize_table()
     {
         DResult<void> ready = this->validate_connected("optimize_table");
 
@@ -262,14 +276,12 @@ public:
             "optimize_table",
             [this](face::DMariadb& _db) -> int
             {
-                return _db.optimize_table(
-                    this->layer_scope(),
-                    face::DStringArg(this->table_name()));
+                return _db.optimize_table(this->layer_scope(),
+                                          face::DStringArg(this->table_name()));
             });
     }
 
-    D_NODISCARD DResult<bool>
-    check_table() const
+    D_NODISCARD DResult<bool> check_table() const
     {
         DResult<void> ready = this->validate_connected("check_table");
 

@@ -11,18 +11,22 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_scan.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include <djinterp/env/env.h>  // D_ENV_OS_ID, before the knobs it decides
+// D_CFG_FILESYS_ALLOW_POSIX_FAMILY
+//   macro: lets the scanners of the POSIX family be compiled here, but on
+// Windows.
 #if !D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     #define D_CFG_FILESYS_ALLOW_POSIX_FAMILY 1
 #endif
 #include "file_tree_tests.hpp"  // D_FT_CHECK, DFtScratch, the declarations
 #include <djinterp/cpp/container/tree/file/file_tree.hpp>  // under test
-
 // std
-#include <set>  // std::set
+#include <cstddef>  // std::size_t
+#include <set>      // std::set
+#include <string>   // std::string, std::to_string
 
 NS_DJINTERP
 NS_TESTING
@@ -32,7 +36,8 @@ namespace
     // addresses
     //   every node's address in a scanned tree, with its type and size.
     template<typename Tree>
-    std::set<std::string> addresses(
+    std::set<std::string>
+    addresses(
         const Tree& _tree
     )
     {
@@ -54,7 +59,8 @@ namespace
     //   true when a scan of the scratch directory holds every entry, with
     // its type and size, each resolving and naming its file.
     template<typename Tree>
-    bool scans_scratch(
+    bool
+    scans_scratch(
         const DFtScratch& _s
     )
     {
@@ -102,7 +108,8 @@ tests_file_tree_scan_native
   - a directory's size is 0: a size is a regular file's
   - each resolves by address, and full_path names its file
 */
-bool tests_file_tree_scan_native()
+bool
+tests_file_tree_scan_native()
 {
     DFtScratch s("native");
 
@@ -120,7 +127,8 @@ tests_file_tree_scan_posix_family
     (the posix scanner gave a directory its st_size, until 2026.11.23)
   - elsewhere there is nothing to run here, and the test passes
 */
-bool tests_file_tree_scan_posix_family()
+bool
+tests_file_tree_scan_posix_family()
 {
 #if D_FILESYS_ENABLE_POSIX && D_FILESYS_ENABLE_BSD && D_FILESYS_ENABLE_LINUX
     DFtScratch s("posix");
@@ -152,7 +160,8 @@ tests_file_tree_scan_null_and_missing
   - DFileTree<none> keeps the root and touches nothing else
   - the detected backend, given a missing path, keeps the root alone
 */
-bool tests_file_tree_scan_null_and_missing()
+bool
+tests_file_tree_scan_null_and_missing()
 {
     DFtScratch                        s("null");
     DFileTree<DOperatingSystem::none> null_tree;

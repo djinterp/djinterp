@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_selection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -24,24 +24,16 @@
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
-// D_TESTS_TEST_SUITE_SEL_DIR
-//   constant: where the inner runs write their reports.
-#if defined(D_TEST_OUTPUT_DIR)
-    #define D_TESTS_TEST_SUITE_SEL_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_SEL_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
-
 // the inner tests: each says it ran, in order
 //------------------------------------------------------------------------------
 
 // dj_internal_tests_sel_ran
 //   variable: the inner tests that ran, by number, in the order they ran.
-static int dj_internal_tests_sel_ran[16];
+static D_TESTS_TEST_SUITE_PER_THREAD int dj_internal_tests_sel_ran[16];
 
 // dj_internal_tests_sel_count
 //   variable: how many have run.
-static size_t dj_internal_tests_sel_count = 0u;
+static D_TESTS_TEST_SUITE_PER_THREAD size_t dj_internal_tests_sel_count = 0u;
 
 // says that inner test _n ran
 static bool
@@ -115,15 +107,16 @@ static const struct dj_test_block_spec
 dj_internal_tests_sel_blocks[] =
 {
     { "a", "block a", dj_internal_tests_sel_a_rows, 3u,
-      NULL, NULL, NULL, NULL },
+      NULL, NULL, NULL, NULL, NULL },
     { "b", "block b", dj_internal_tests_sel_b_rows, 3u,
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_sel_module =
 {
-    "sel", "the inner module", dj_internal_tests_sel_blocks, 2u, NULL, NULL
+    "sel", "the inner module", dj_internal_tests_sel_blocks, 2u, NULL, NULL,
+    NULL
 };
 
 static const struct dj_test_module_spec* const
@@ -148,11 +141,9 @@ d_internal_tests_sel_run(
     char* argv[12]    = {NULL};
     int   argc        = 0;
 
-    (void)snprintf(path,
-                   sizeof(path),
-                   "%s/%s",
-                   D_TESTS_TEST_SUITE_SEL_DIR,
-                   "dtest_selection.txt");
+    (void)d_tests_test_suite_path(path,
+                                  sizeof(path),
+                                  "dtest_selection.txt");
     (void)snprintf(output,
                    sizeof(output),
                    "--output=%s",

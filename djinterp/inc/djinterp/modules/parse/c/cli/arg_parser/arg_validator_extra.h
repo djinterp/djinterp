@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -91,12 +91,12 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                          // size_t
 // djinterp
-#include "../../../../../c/djinterp.h"       // framework root
+#include "../../../../../c/djinterp.h"          // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text
-#include "./arg_common.h"                    // dj_arg_buffer, dj_arg_copy_fn,
-                                             // dj_arg_release_fn
-#include "./arg_type.h"                      // dj_arg_type
-#include "./arg_validator.h"                 // dj_arg_validator
+#include "./arg_common.h"  // dj_arg_buffer, dj_arg_copy_fn,
+                           // dj_arg_release_fn
+#include "./arg_type.h"                         // dj_arg_type
+#include "./arg_validator.h"                    // dj_arg_validator
 // re_std
 #include "../../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -262,8 +262,8 @@ D_EXTERN_C_END
 // CLI11's filter throwing does; a set or mapping never reads it as a value
 // that does not convert to its type.
 typedef int (*dj_arg_filter_fn)(struct dj_pack_text   _value,
-                               struct dj_arg_buffer* _out,
-                               void*                _context);
+                                struct dj_arg_buffer* _out,
+                                void*                 _context);
 
 // 2.1.2
 // Filter flags

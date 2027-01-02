@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/dvalue/dvalue_alloc_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./dvalue_alloc_tests.h"  // corresponding header
 
@@ -19,7 +19,7 @@
 #include <stdlib.h>  // malloc, realloc, before they are counted
 #include <string.h>  // memcmp
 // djinterp
-#include "../../../../../inc/djinterp/c/util/dvalue.h"              // dj_value
+#include "../../../../../inc/djinterp/c/util/dvalue.h"  // dj_value
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 
 
@@ -155,7 +155,6 @@ bool
 d_tests_dvalue_alloc_setters(void)
 {
     size_t length = 0u;
-    bool   kept   = false;
 
     struct dj_value value;  // filled before it is read
     d_value_init(&value);
@@ -174,14 +173,14 @@ d_tests_dvalue_alloc_setters(void)
     D_TEST_EXPECT(!d_value_set_table(&value));
     dj_internal_tests_dvalue_alloc_left = (size_t)-1;
 
-    kept = ( (d_value_tag(&value) == D_VALUE_TEXT)  &&
-             (d_value_text(&value,
-                           &length) != NULL)        &&
-             (length == 4u)                         &&
-             (memcmp(d_value_text(&value,
-                                  NULL),
-                     "kept",
-                     4u) == 0) );
+    bool kept = ( (d_value_tag(&value) == D_VALUE_TEXT)  &&
+                  (d_value_text(&value,
+                                &length) != NULL)        &&
+                  (length == 4u)                         &&
+                  (memcmp(d_value_text(&value,
+                                       NULL),
+                          "kept",
+                          4u) == 0) );
     D_TEST_EXPECT(kept);
 
     d_value_clear(&value);
@@ -200,9 +199,8 @@ d_tests_dvalue_alloc_push
 bool
 d_tests_dvalue_alloc_push(void)
 {
-    struct dj_value* pushed = NULL;
-    int64_t          whole  = 0;
-    bool             made   = true;
+    int64_t whole = 0;
+    bool    made  = true;
 
     struct dj_value list;  // filled before it is read
     d_value_init(&list);
@@ -211,9 +209,9 @@ d_tests_dvalue_alloc_push(void)
     // pushes until the array is full: its capacity is a power of two
     for (int64_t i = 0; i < 8; ++i)
     {
-        pushed = d_value_list_push(&list);
-        made   = ( (made) &&
-                   (pushed != NULL) );
+        struct dj_value* pushed = d_value_list_push(&list);
+        made = ( (made) &&
+                 (pushed != NULL) );
         d_value_set_integer(pushed,
                             i);
     }
@@ -315,9 +313,8 @@ d_tests_dvalue_alloc_copy
 bool
 d_tests_dvalue_alloc_copy(void)
 {
-    struct dj_value* item  = NULL;
-    bool             right = true;
-    size_t           tried = 0u;
+    bool   right = true;
+    size_t tried = 0u;
 
     struct dj_value source;  // filled before it is read
     d_value_init(&source);
@@ -329,7 +326,7 @@ d_tests_dvalue_alloc_copy(void)
     D_TEST_REQUIRE(d_value_set_text(d_value_list_push(&source),
                                     "a",
                                     1u));
-    item = d_value_list_push(&source);
+    struct dj_value* item = d_value_list_push(&source);
     D_TEST_REQUIRE( (item != NULL) &&
                     (d_value_set_table(item)) );
     item = d_value_table_insert(item,
@@ -353,14 +350,12 @@ d_tests_dvalue_alloc_copy(void)
 
     for (size_t allowed = 0u; ; ++allowed)
     {
-        bool made = false;
-
         D_TEST_REQUIRE(d_value_set_text(&copy,
                                         "old",
                                         3u));
         dj_internal_tests_dvalue_alloc_left = allowed;
-        made = d_value_copy(&copy,
-                            &source);
+        bool made = d_value_copy(&copy,
+                                 &source);
         dj_internal_tests_dvalue_alloc_left = (size_t)-1;
 
         if (made)
@@ -394,15 +389,14 @@ d_tests_dvalue_alloc_equal
 bool
 d_tests_dvalue_alloc_equal(void)
 {
-    struct dj_value* at   = NULL;
-    bool             made = true;
+    bool made = true;
 
     struct dj_value a;  // filled before it is read
     d_value_init(&a);
     struct dj_value b;  // filled before it is read
     d_value_init(&b);
 
-    at = &a;
+    struct dj_value* at = &a;
 
     for (size_t i = 0u;
          ( (made) &&

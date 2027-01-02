@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_modification.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_set_string
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // d_text_buffer_set_string
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp
 
 
 /*
@@ -34,13 +38,13 @@ d_tests_text_buffer_set_string(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "set_str_null_buf",
-                               d_container_code(d_text_buffer_set_string(
-                                                    NULL,
-                                                    "test")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "set_str_null_buf",
+                         d_container_code(d_text_buffer_set_string(NULL,
+                                                                   "test")) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -52,21 +56,21 @@ d_tests_text_buffer_set_string(
     if (buffer)
     {
         // test 2: NULL string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_str_null_str",
-                                   d_container_code(d_text_buffer_set_string(
-                                                        buffer,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL string should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_str_null_str",
+                             d_container_code(d_text_buffer_set_string(buffer,
+                                                                       NULL)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL string should return false");
 
         // test 3: replace content
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_str_replace",
-                                   d_container_ok(d_text_buffer_set_string(
-                                                      buffer,
-                                                      "Replaced")),
-                                   "Set string should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "set_str_replace",
+                      d_container_ok(d_text_buffer_set_string(buffer,
+                                                              "Replaced")),
+                      "Set string should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -78,12 +82,12 @@ d_tests_text_buffer_set_string(
                                    "Content should be 'Replaced'");
 
         // test 4: set with empty string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_str_empty",
-                                   d_container_ok(d_text_buffer_set_string(
-                                                      buffer,
-                                                      "")),
-                                   "Set empty string should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_str_empty",
+                             d_container_ok(d_text_buffer_set_string(buffer,
+                                                                     "")),
+                             "Set empty string should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "set_str_empty_len",
@@ -93,10 +97,9 @@ d_tests_text_buffer_set_string(
         // test 5: set with longer string
         result &= D_TEST_CHECK_MSG(_suite,
                                    "set_str_longer",
-                                   d_container_ok(
-                                       d_text_buffer_set_string(
-                                           buffer,
-                                           "A much longer replacement string")),
+                                   d_container_ok(d_text_buffer_set_string(
+                                       buffer,
+                                       "A much longer replacement string")),
                                    "Set with longer string should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
@@ -150,38 +153,37 @@ d_tests_text_buffer_set_buffer(
     if (buffer)
     {
         // test 2: NULL data
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_buf_null_data",
-                                   d_container_code(d_text_buffer_set_buffer(
-                                                        buffer,
-                                                        NULL,
-                                                        5)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL data should return false");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_buf_null_data",
+                             d_container_code(d_text_buffer_set_buffer(buffer,
+                                                                       NULL,
+                                                                       5)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL data should return false");
 
         // NULL data with no characters sets the empty text, as "" does
-        result &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "set_buf_null_zero",
-                ( (d_container_yes(d_text_buffer_set_buffer(buffer,
-                                                            NULL,
-                                                            0))) &&
-                  (d_text_buffer_length(buffer) == 0) ),
-                "NULL data with no characters should give the empty text");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "set_buf_null_zero",
+            ( (d_container_yes(d_text_buffer_set_buffer(buffer,
+                                                        NULL,
+                                                        0))) &&
+              (d_text_buffer_length(buffer) == 0) ),
+            "NULL data with no characters should give the empty text");
 
         // test 3: set with raw data
         data[0] = 'X';
         data[1] = 'Y';
         data[2] = 'Z';
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_buf_success",
-                                   d_container_ok(d_text_buffer_set_buffer(
-                                                      buffer,
-                                                      data,
-                                                      3)),
-                                   "Set buffer should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_buf_success",
+                             d_container_ok(d_text_buffer_set_buffer(buffer,
+                                                                     data,
+                                                                     3)),
+                             "Set buffer should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -194,19 +196,19 @@ d_tests_text_buffer_set_buffer(
                                    "Content should be 'XYZ'");
 
         // test 4: set with zero length -> the text becomes empty
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_buf_zero",
-                                   d_container_yes(d_text_buffer_set_buffer(
-                                                       buffer,
-                                                       data,
-                                                       0)),
-                                   "Set with zero length should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_buf_zero",
+                             d_container_yes(d_text_buffer_set_buffer(buffer,
+                                                                      data,
+                                                                      0)),
+                             "Set with zero length should succeed");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "set_buf_zero_len",
-                      d_text_buffer_length(buffer) == 0,
-                      "Length should be 0 after a zero-length set");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "set_buf_zero_len",
+                             d_text_buffer_length(buffer) == 0,
+                             "Length should be 0 after a zero-length set");
 
         d_text_buffer_free(buffer);
     }
@@ -234,13 +236,13 @@ d_tests_text_buffer_set_formatted(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "set_fmt_null",
-                               d_container_code(d_text_buffer_set_formatted(
-                                                    NULL,
-                                                    "test")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "set_fmt_null",
+                  d_container_code(d_text_buffer_set_formatted(NULL,
+                                                               "test")) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -252,23 +254,23 @@ d_tests_text_buffer_set_formatted(
     if (buffer)
     {
         // test 2: NULL format
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_fmt_null_fmt",
-                                   d_container_code(d_text_buffer_set_formatted(
-                                                        buffer,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL format should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "set_fmt_null_fmt",
+                      d_container_code(d_text_buffer_set_formatted(buffer,
+                                                                   NULL)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL format should return false");
 
         // test 3: formatted set
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "set_fmt_success",
-                                   d_container_ok(d_text_buffer_set_formatted(
-                                                      buffer,
-                                                      "x=%d, y=%d",
-                                                      10,
-                                                      20)),
-                                   "Formatted set should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "set_fmt_success",
+                      d_container_ok(d_text_buffer_set_formatted(buffer,
+                                                                 "x=%d, y=%d",
+                                                                 10,
+                                                                 20)),
+                      "Formatted set should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -304,14 +306,14 @@ d_tests_text_buffer_replace_char(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "replace_char_null",
-                               d_container_code(d_text_buffer_replace_char(
-                                                    NULL,
-                                                    'a',
-                                                    'b')) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "replace_char_null",
+                         d_container_code(d_text_buffer_replace_char(NULL,
+                                                                     'a',
+                                                                     'b')) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -324,13 +326,13 @@ d_tests_text_buffer_replace_char(
     if (buffer)
     {
         // test 2: replace 'a' with 'o'
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "replace_char_success",
-                                   d_container_ok(d_text_buffer_replace_char(
-                                                      buffer,
-                                                      'a',
-                                                      'o')),
-                                   "Replace char should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "replace_char_success",
+                             d_container_ok(d_text_buffer_replace_char(buffer,
+                                                                       'a',
+                                                                       'o')),
+                             "Replace char should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -346,22 +348,22 @@ d_tests_text_buffer_replace_char(
                                    "Length should be unchanged at 6");
 
         // test 3: no match
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "replace_char_no_match",
-                                   d_container_ok(d_text_buffer_replace_char(
-                                                      buffer,
-                                                      'z',
-                                                      'x')),
-                                   "Replace with no match should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "replace_char_no_match",
+                             d_container_ok(d_text_buffer_replace_char(buffer,
+                                                                       'z',
+                                                                       'x')),
+                             "Replace with no match should succeed");
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "replace_char_no_match_content",
-                                   ( (d_container_yes(d_text_buffer_get_string(
-                                                          buffer,
-                                                          &got_char))) &&
-                                     (d_strcasecmp(got_char,
-                                                   "bonono") == 0) ),
-                                   "Content should be unchanged");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "replace_char_no_match_content",
+            ( (d_container_yes(d_text_buffer_get_string(buffer,
+                                                        &got_char))) &&
+              (d_strcasecmp(got_char,
+                            "bonono") == 0) ),
+            "Content should be unchanged");
 
         d_text_buffer_free(buffer);
     }
@@ -391,14 +393,14 @@ d_tests_text_buffer_replace_string(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "replace_str_null",
-                               d_container_code(d_text_buffer_replace_string(
-                                                    NULL,
-                                                    "a",
-                                                    "b")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "replace_str_null",
+                         d_container_code(d_text_buffer_replace_string(NULL,
+                                                                       "a",
+                                                                       "b")) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -410,33 +412,33 @@ d_tests_text_buffer_replace_string(
     if (buffer)
     {
         // test 2: NULL old string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "replace_str_null_old",
-                                   d_container_code(
-                                       d_text_buffer_replace_string(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "replace_str_null_old",
+                      d_container_code(d_text_buffer_replace_string(buffer,
                                                                     NULL,
                                                                     "x")) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL old string should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL old string should return false");
 
         // test 3: NULL new string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "replace_str_null_new",
-                                   d_container_code(
-                                       d_text_buffer_replace_string(buffer,
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "replace_str_null_new",
+                      d_container_code(d_text_buffer_replace_string(buffer,
                                                                     "x",
                                                                     NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL new string should return false");
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL new string should return false");
 
         // test 4: replace all "foo" with "qux"
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "replace_str_all",
-                                   d_container_ok(d_text_buffer_replace_string(
-                                                      buffer,
-                                                      "foo",
-                                                      "qux")),
-                                   "Replace all should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "replace_str_all",
+                      d_container_ok(d_text_buffer_replace_string(buffer,
+                                                                  "foo",
+                                                                  "qux")),
+                      "Replace all should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -496,15 +498,15 @@ d_tests_text_buffer_replace_range(
     bool result = true;
 
     // test 1: NULL buffer
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "replace_range_null",
-                               d_container_code(d_text_buffer_replace_range(
-                                                    NULL,
-                                                    0,
-                                                    3,
-                                                    "abc")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "replace_range_null",
+                         d_container_code(d_text_buffer_replace_range(NULL,
+                                                                      0,
+                                                                      3,
+                                                                      "abc")) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -516,15 +518,15 @@ d_tests_text_buffer_replace_range(
     if (buffer)
     {
         // test 2: NULL replacement
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "replace_range_null_repl",
-                                   d_container_code(d_text_buffer_replace_range(
-                                                        buffer,
-                                                        0,
-                                                        5,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL replacement should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "replace_range_null_repl",
+                      d_container_code(d_text_buffer_replace_range(buffer,
+                                                                   0,
+                                                                   5,
+                                                                   NULL)) ==
+                      D_CONTAINER_STATUS_NULL_ARGUMENT,
+                      "NULL replacement should return false");
 
         // test 3: replace "Hello" with "Greetings"
         result &= D_TEST_CHECK_MSG(
@@ -611,12 +613,12 @@ d_tests_text_buffer_remove_char(
     if (buffer)
     {
         // test 2: remove middle character (index 2 = 'C')
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "remove_char_middle",
-                                   d_container_ok(d_text_buffer_remove_char(
-                                                      buffer,
-                                                      2)),
-                                   "Remove middle char should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "remove_char_middle",
+                             d_container_ok(d_text_buffer_remove_char(buffer,
+                                                                      2)),
+                             "Remove middle char should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -678,11 +680,10 @@ d_tests_text_buffer_remove_range(
     // test 1: NULL buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "remove_range_null",
-                               d_container_code(
-                                   d_text_buffer_remove_range(
-                                       NULL,
-                                       0,
-                                       5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_text_buffer_remove_range(
+                                   NULL,
+                                   0,
+                                   5)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
@@ -695,13 +696,13 @@ d_tests_text_buffer_remove_range(
     if (buffer)
     {
         // test 2: remove middle range [5, 12) => ", World"
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "remove_range_middle",
-                                   d_container_ok(d_text_buffer_remove_range(
-                                                      buffer,
-                                                      5,
-                                                      12)),
-                                   "Remove middle range should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "remove_range_middle",
+                             d_container_ok(d_text_buffer_remove_range(buffer,
+                                                                       5,
+                                                                       12)),
+                             "Remove middle range should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -760,10 +761,9 @@ d_tests_text_buffer_consume_front(
     // test 1: NULL buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "consume_front_null",
-                               d_container_code(
-                                   d_text_buffer_consume_front(
-                                       NULL,
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_text_buffer_consume_front(
+                                   NULL,
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
@@ -776,12 +776,12 @@ d_tests_text_buffer_consume_front(
     if (buffer)
     {
         // test 2: zero amount
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consume_front_zero",
-                                   d_container_ok(d_text_buffer_consume_front(
-                                                      buffer,
-                                                      0)),
-                                   "Zero consume should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consume_front_zero",
+                             d_container_ok(d_text_buffer_consume_front(buffer,
+                                                                        0)),
+                             "Zero consume should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "consume_front_zero_len",
@@ -789,12 +789,12 @@ d_tests_text_buffer_consume_front(
                                    "Length should be unchanged");
 
         // test 3: consume 7 from front
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consume_front_partial",
-                                   d_container_ok(d_text_buffer_consume_front(
-                                                      buffer,
-                                                      7)),
-                                   "Partial consume should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consume_front_partial",
+                             d_container_ok(d_text_buffer_consume_front(buffer,
+                                                                        7)),
+                             "Partial consume should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -808,12 +808,12 @@ d_tests_text_buffer_consume_front(
         // test 4: consume all remaining
         d_text_buffer_consume_front(buffer,
                                     6);
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consume_front_all",
-                                   ( (d_text_buffer_length(buffer) == 0) &&
-                                     (d_container_yes(d_text_buffer_is_empty(
-                                                          buffer)) == true) ),
-                                   "Consuming all should empty the buffer");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "consume_front_all",
+            ( (d_text_buffer_length(buffer) == 0) &&
+              (d_container_yes(d_text_buffer_is_empty(buffer)) == true) ),
+            "Consuming all should empty the buffer");
 
         d_text_buffer_free(buffer);
     }
@@ -843,10 +843,9 @@ d_tests_text_buffer_consume_back(
     // test 1: NULL buffer
     result &= D_TEST_CHECK_MSG(_suite,
                                "consume_back_null",
-                               d_container_code(
-                                   d_text_buffer_consume_back(
-                                       NULL,
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_text_buffer_consume_back(
+                                   NULL,
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
@@ -859,20 +858,20 @@ d_tests_text_buffer_consume_back(
     if (buffer)
     {
         // test 2: zero amount
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consume_back_zero",
-                                   d_container_ok(d_text_buffer_consume_back(
-                                                      buffer,
-                                                      0)),
-                                   "Zero consume should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consume_back_zero",
+                             d_container_ok(d_text_buffer_consume_back(buffer,
+                                                                       0)),
+                             "Zero consume should succeed");
 
         // test 3: consume 8 from back
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consume_back_partial",
-                                   d_container_ok(d_text_buffer_consume_back(
-                                                      buffer,
-                                                      8)),
-                                   "Partial consume should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consume_back_partial",
+                             d_container_ok(d_text_buffer_consume_back(buffer,
+                                                                       8)),
+                             "Partial consume should succeed");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -886,11 +885,11 @@ d_tests_text_buffer_consume_back(
         // test 4: consume all
         d_text_buffer_consume_back(buffer,
                                    5);
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consume_back_all",
-                                   d_container_yes(d_text_buffer_is_empty(
-                                                       buffer)),
-                                   "Consuming all should empty the buffer");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consume_back_all",
+                             d_container_yes(d_text_buffer_is_empty(buffer)),
+                             "Consuming all should empty the buffer");
 
         d_text_buffer_free(buffer);
     }

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 // djinterp
 #include "./file_tests.h"
@@ -61,6 +61,9 @@ bool d_tests_file_run_all(struct dj_test_suite* _suite)
 #if D_FILE_SPACE_IS_AVAILABLE
     d_tests_file_space_all(_suite);
 #endif
+
+    // every module's fault points (dio's fault hook)
+    d_tests_file_fault_all(_suite);
 
     d_tests_file_teardown();
 

@@ -33,43 +33,40 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/sequential_container_tests.hpp
 * link(s):   TBA
-* author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_
 #define DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_ 1
 
 // std
-#include <array>  // std::array
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
-#include <functional>
+#include <algorithm>         // std::equal
+#include <array>             // std::array
+#include <cstddef>           // std::size_t
+#include <cstdio>            // std::printf
 #include <initializer_list>  // std::initializer_list
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>  // std::false_type, std::void_t, std::declval
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>  // std::declval
-#include <vector>  // std::vector
+#include <iterator>          // std::begin, std::end
+#include <type_traits>       // std::false_type, std::void_t, std::true_type
+#include <utility>           // std::declval
+#include <vector>            // std::vector
 // djinterp
 // djinterp core is ALWAYS first and unconditional.
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/container/sequential_container.hpp"                 // the header under test
-#endif
+#include "../../../../inc/djinterp/cpp/container/sequential_container.hpp"  // the header under test
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"          // DModuleSpec + run_module
-#endif
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -106,7 +103,9 @@ class DVecSeq
 public:
     DVecSeq() = default;
 
-    DVecSeq(std::initializer_list<_Value> _init)
+    DVecSeq(
+        std::initializer_list<_Value> _init
+    )
         : m_data(_init)
     {
     }
@@ -203,15 +202,16 @@ private:
 //   element-for-element.
 template<typename _Fixture,
          typename _Value>
-bool contents_equal(
+bool
+contents_equal(
     const _Fixture&               _fixture,
     std::initializer_list<_Value> _expected
 )
 {
-    return _fixture.size() == _expected.size()
-        && std::equal(std::begin(_fixture),
-                      std::end(_fixture),
-                      _expected.begin());
+    return ( (_fixture.size() == _expected.size()) &&
+             (std::equal(std::begin(_fixture),
+                         std::end(_fixture),
+                         _expected.begin())) );
 }
 
 // can_starts_with / can_ends_with / can_contains_subsequence
@@ -272,39 +272,83 @@ struct can_contains_subsequence<_C, _S,
 
 // - declarations - visible in BOTH modes ----------------------------------
 
-// I.   traits   (sequential_container_tests_traits.cpp)
-bool tests_sequential_sequences_are_sequential();
-bool tests_sequential_ordered_associatives_pinned();
-bool tests_sequential_hashed_associatives_excluded();
-bool tests_sequential_non_containers_excluded();
-bool tests_sequential_kind_classification();
-bool tests_sequential_kind_deque_pinned();
-bool tests_sequential_kind_v_matches();
+// 1.  traits   (sequential_container_tests_traits.cpp)
+bool
+tests_sequential_sequences_are_sequential();
 
-// II.  base   (sequential_container_tests_base.cpp)
-bool tests_sequential_front_back();
-bool tests_sequential_nth();
-bool tests_sequential_is_sorted_default();
-bool tests_sequential_is_sorted_custom();
-bool tests_sequential_is_palindrome();
-bool tests_sequential_reverse();
-bool tests_sequential_rotate_left();
-bool tests_sequential_rotate_right();
-bool tests_sequential_shift_left();
-bool tests_sequential_shift_right();
-bool tests_sequential_storage_agnostic();
+bool
+tests_sequential_ordered_associatives_pinned();
 
-// III. algorithms   (sequential_container_tests_algorithms.cpp)
-bool tests_sequential_starts_with();
-bool tests_sequential_ends_with();
-bool tests_sequential_contains_subsequence();
-bool tests_sequential_algorithms_on_string();
-bool tests_sequential_algorithms_gating();
+bool
+tests_sequential_hashed_associatives_excluded();
+
+bool
+tests_sequential_non_containers_excluded();
+
+bool
+tests_sequential_kind_classification();
+
+bool
+tests_sequential_kind_deque_pinned();
+
+bool
+tests_sequential_kind_v_matches();
+
+// 2.  base   (sequential_container_tests_base.cpp)
+bool
+tests_sequential_front_back();
+
+bool
+tests_sequential_nth();
+
+bool
+tests_sequential_is_sorted_default();
+
+bool
+tests_sequential_is_sorted_custom();
+
+bool
+tests_sequential_is_palindrome();
+
+bool
+tests_sequential_reverse();
+
+bool
+tests_sequential_rotate_left();
+
+bool
+tests_sequential_rotate_right();
+
+bool
+tests_sequential_shift_left();
+
+bool
+tests_sequential_shift_right();
+
+bool
+tests_sequential_storage_agnostic();
+
+// 3.  algorithms   (sequential_container_tests_algorithms.cpp)
+bool
+tests_sequential_starts_with();
+
+bool
+tests_sequential_ends_with();
+
+bool
+tests_sequential_contains_subsequence();
+
+bool
+tests_sequential_algorithms_on_string();
+
+bool
+tests_sequential_algorithms_gating();
 
 // - spec provider - spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE
 inline
-dt::DModuleSpec sequential_container_spec()
+dt::DModuleSpec
+sequential_container_spec()
 {
     return dt::DModuleSpec{
         "sequential_container",

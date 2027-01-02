@@ -15,9 +15,11 @@
 *   The console follows c/filesys unless told otherwise. AUTO takes the backend
 * c/filesys resolved - NATIVE on Windows, POSIX on a POSIX system, STDC on
 * anything else - so a build that pins D_CFG_FILE_BACKEND pins the console with
-* it, and the two cannot disagree by accident. A freestanding implementation
-* (__STDC_HOSTED__ == 0) has no stdout to follow and resolves to NONE: no
-* default console, and d_ostream_init_console reports D_OSTREAM_UNSUPPORTED.
+* it, and the two cannot disagree by accident. A WebAssembly module whose only
+* system is its host takes HOST, the host's own streams. Any other freestanding
+* implementation (__STDC_HOSTED__ == 0) has no stdout to follow and resolves to
+* NONE: no default console, and d_ostream_init_console reports
+* D_OSTREAM_UNSUPPORTED.
 *
 *   A pinned backend the target cannot supply is a build error, as in c/filesys:
 * a silent downgrade ships a binary without the behaviour it was pinned for.
@@ -47,7 +49,7 @@
 * path:      /inc/djinterp/config/c/util/ostream/cfg_ostream.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -61,7 +63,8 @@ TABLE OF CONTENTS
          3.  D_CFG_OSTREAM_CONSOLE_STDC
          4.  D_CFG_OSTREAM_CONSOLE_POSIX
          5.  D_CFG_OSTREAM_CONSOLE_NATIVE
-         6.  D_CFG_OSTREAM_CONSOLE_BACKEND
+         6.  D_CFG_OSTREAM_CONSOLE_HOST
+         7.  D_CFG_OSTREAM_CONSOLE_BACKEND
     2.  Buffers
          1.  D_CFG_OSTREAM_BUFFER_SIZE
 2.  VALIDATION
@@ -81,6 +84,8 @@ TABLE OF CONTENTS
                                             // D_CFG_IS_INT_LITERAL
 #include "../../filesys/cfg_file_common.h"  // D_FILE_BACKEND_IS_*,
                                             // D_CFG_FILE_HAS_*
+#include "../../../../env/env.h"            // D_ENV_OS_ID,
+                                            // D_ENV_IS_OS_WASM_HOST
 
 
 //==============================================================================
@@ -115,6 +120,12 @@ TABLE OF CONTENTS
 #define D_CFG_OSTREAM_CONSOLE_NATIVE  4
 
 // 1.1.6
+// D_CFG_OSTREAM_CONSOLE_HOST
+//   constant: backend selector: the host's write, in a WebAssembly module
+// whose only system is its host.
+#define D_CFG_OSTREAM_CONSOLE_HOST    5
+
+// 1.1.7
 // D_CFG_OSTREAM_CONSOLE_BACKEND
 //   knob: which backend writes to the console; one of the selectors above.
 #ifndef D_CFG_OSTREAM_CONSOLE_BACKEND
@@ -147,7 +158,7 @@ TABLE OF CONTENTS
 #if ( (D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND) <                             \
        D_CFG_OSTREAM_CONSOLE_AUTO) ||                                          \
       (D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND) >                             \
-       D_CFG_OSTREAM_CONSOLE_NATIVE) )
+       D_CFG_OSTREAM_CONSOLE_HOST) )
     #error "D_CFG_OSTREAM_CONSOLE_BACKEND must be a console backend selector"
 #endif
 
@@ -161,6 +172,12 @@ TABLE OF CONTENTS
        D_CFG_OSTREAM_CONSOLE_NATIVE) &&                                        \
       (D_CFG_IS_OFF(D_CFG_FILE_HAS_WIN32)) )
     #error "D_CFG_OSTREAM_CONSOLE_BACKEND is NATIVE, which is Win32's"
+#endif
+
+#if ( (D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND) ==                            \
+       D_CFG_OSTREAM_CONSOLE_HOST) &&                                          \
+      (!D_ENV_IS_OS_WASM_HOST(D_ENV_OS_ID)) )
+    #error "D_CFG_OSTREAM_CONSOLE_BACKEND is HOST; the target has no wasm host"
 #endif
 
 #if ((D_CFG_OSTREAM_BUFFER_SIZE + 0) < 64)
@@ -181,6 +198,8 @@ TABLE OF CONTENTS
 #if (D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND) != D_CFG_OSTREAM_CONSOLE_AUTO)
     #define D_INTERNAL_OSTREAM_CONSOLE                                         \
         D_CFG_NORM(D_CFG_OSTREAM_CONSOLE_BACKEND)
+#elif D_ENV_IS_OS_WASM_HOST(D_ENV_OS_ID)
+    #define D_INTERNAL_OSTREAM_CONSOLE D_CFG_OSTREAM_CONSOLE_HOST
 #elif ( defined(__STDC_HOSTED__) &&                                            \
         (__STDC_HOSTED__ == 0) )
     #define D_INTERNAL_OSTREAM_CONSOLE D_CFG_OSTREAM_CONSOLE_NONE

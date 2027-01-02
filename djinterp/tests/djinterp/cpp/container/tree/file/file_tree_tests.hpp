@@ -32,15 +32,18 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FILE_TREE_TESTS_
 #define DJINTERP_TESTS_FILE_TREE_TESTS_ 1
 
 // std
-#include <cstdio>   // std::printf
-#include <string>   // std::string
+#include <cstddef>       // std::size_t
+#include <cstdio>        // std::printf
+#include <ios>           // std::ios
+#include <string>        // std::string
+#include <system_error>  // std::error_code
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifdef DTEST_SPEC_MODE
@@ -48,11 +51,15 @@
 #else
 #include <filesystem>  // the scanned directory
 #include <fstream>     // its files
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -64,7 +71,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_FT_CHECK evaluation: prints the failing
 // expression and its place, and hands the condition back.
 inline
-bool file_tree_check(
+bool
+file_tree_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -73,7 +81,10 @@ bool file_tree_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -108,7 +119,8 @@ struct DFtScratch
     bool                  m_has_link;
     bool                  m_ok;
 
-    explicit DFtScratch(
+    explicit
+    DFtScratch(
         const char* _tag
     )
         : m_root(),
@@ -119,19 +131,26 @@ struct DFtScratch
 
         m_root = std::filesystem::temp_directory_path(ec) /
                (std::string("djinterp_file_tree_") + _tag);
-        std::filesystem::remove_all(m_root, ec);
-        std::filesystem::create_directories(m_root / "sub" / "deeper", ec);
+        std::filesystem::remove_all(m_root,
+                                    ec);
+        std::filesystem::create_directories(m_root / "sub" / "deeper",
+                                            ec);
 
         if (ec)
         {
             return;
         }
 
-        m_write(m_root / "a.txt", "hello");
-        m_write(m_root / "sub" / "b.bin", "xyz");
-        m_write(m_root / "sub" / "deeper" / "c", "");
+        m_write(m_root / "a.txt",
+                "hello");
+        m_write(m_root / "sub" / "b.bin",
+                "xyz");
+        m_write(m_root / "sub" / "deeper" / "c",
+                "");
 
-        std::filesystem::create_symlink("a.txt", m_root / "link", ec);
+        std::filesystem::create_symlink("a.txt",
+                                        m_root / "link",
+                                        ec);
         m_has_link = !ec;
         m_ok       = true;
     }
@@ -140,11 +159,17 @@ struct DFtScratch
     {
         std::error_code ec;
 
-        std::filesystem::remove_all(m_root, ec);
+        std::filesystem::remove_all(m_root,
+                                    ec);
     }
 
-    DFtScratch(const DFtScratch&)            = delete;
-    DFtScratch& operator=(const DFtScratch&) = delete;
+    DFtScratch(
+        const DFtScratch& _other
+    ) = delete;
+
+    DFtScratch& operator=(
+        const DFtScratch& _other
+    ) = delete;
 
     // path
     //   the root as the generic, '/'-separated string a scan is given.
@@ -167,48 +192,84 @@ private:
         const char*                  _text
     )
     {
-        std::ofstream out(_path, std::ios::binary);
+        std::ofstream out(_path,
+                          std::ios::binary);
 
         out << _text;
+
+        return;
     }
 };
 
 #endif  // !DTEST_SPEC_MODE
 
-// I.    file_tree_common.hpp, fs_os.hpp   (file_tree_tests_common.cpp)
-bool tests_file_tree_common_values();
-bool tests_file_tree_common_build_and_address();
-bool tests_file_tree_common_separation();
-bool tests_file_tree_common_filter_and_rename();
-bool tests_file_tree_common_transform();
-bool tests_file_tree_common_axes();
+// 1.  file_tree_common.hpp, fs_os.hpp   (file_tree_tests_common.cpp)
+bool
+tests_file_tree_common_values();
 
-// II.   file_tree.hpp, the POSIX scanners   (file_tree_tests_scan.cpp)
-bool tests_file_tree_scan_native();
-bool tests_file_tree_scan_posix_family();
-bool tests_file_tree_scan_null_and_missing();
+bool
+tests_file_tree_common_build_and_address();
 
-// III.  the apple, ios and windows scanners   (file_tree_tests_foreign.cpp)
-bool tests_file_tree_foreign_selectors();
-bool tests_file_tree_foreign_off_platform();
+bool
+tests_file_tree_common_separation();
 
-// IV.   file_attributes.hpp   (file_tree_tests_attributes.cpp)
-bool tests_file_tree_attributes_encoding();
-bool tests_file_tree_attributes_metadata();
-bool tests_file_tree_attributes_populate();
+bool
+tests_file_tree_common_filter_and_rename();
 
-// V.    file_tree_path.hpp   (file_tree_tests_path.cpp)
-bool tests_file_tree_path_resolve_and_build();
-bool tests_file_tree_path_relations();
+bool
+tests_file_tree_common_transform();
 
-// VI.   file_tree_filter.hpp   (file_tree_tests_filter.cpp)
-bool tests_file_tree_filter_predicates();
-bool tests_file_tree_filter_query();
+bool
+tests_file_tree_common_axes();
 
-// VII.  file_tree_traits.hpp, file_tree_concepts.hpp
+// 2.  file_tree.hpp, the POSIX scanners   (file_tree_tests_scan.cpp)
+bool
+tests_file_tree_scan_native();
+
+bool
+tests_file_tree_scan_posix_family();
+
+bool
+tests_file_tree_scan_null_and_missing();
+
+// 3.  the apple, ios and windows scanners   (file_tree_tests_foreign.cpp)
+bool
+tests_file_tree_foreign_selectors();
+
+bool
+tests_file_tree_foreign_off_platform();
+
+// 4.  file_attributes.hpp   (file_tree_tests_attributes.cpp)
+bool
+tests_file_tree_attributes_encoding();
+
+bool
+tests_file_tree_attributes_metadata();
+
+bool
+tests_file_tree_attributes_populate();
+
+// 5.  file_tree_path.hpp   (file_tree_tests_path.cpp)
+bool
+tests_file_tree_path_resolve_and_build();
+
+bool
+tests_file_tree_path_relations();
+
+// 6.  file_tree_filter.hpp   (file_tree_tests_filter.cpp)
+bool
+tests_file_tree_filter_predicates();
+
+bool
+tests_file_tree_filter_query();
+
+// 7.  file_tree_traits.hpp, file_tree_concepts.hpp
 //       (file_tree_tests_traits.cpp)
-bool tests_file_tree_traits_detection();
-bool tests_file_tree_traits_concepts();
+bool
+tests_file_tree_traits_detection();
+
+bool
+tests_file_tree_traits_concepts();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -216,7 +277,8 @@ bool tests_file_tree_traits_concepts();
 //   function: the suite's description: one block per section, one row per
 // tests_* body.
 inline
-dt::DModuleSpec file_tree_spec()
+dt::DModuleSpec
+file_tree_spec()
 {
     return dt::DModuleSpec{
         "file_tree",

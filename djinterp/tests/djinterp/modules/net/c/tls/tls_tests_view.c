@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -482,13 +482,13 @@ d_tests_tls_view_shutdown(
                               &byte,
                               1u,
                               &count) == D_TLS_ERROR_CLOSED)             &&
-          (d_tests_tls_view_is(d_net_connection_read(
-                                   d_net_pipe_connection(&pair.pipe,
-                                                         D_NET_PIPE_B),
-                                   &byte,
-                                   1u),
-                               0u,
-                               D_NET_OK))                                &&
+          (d_tests_tls_view_is(
+               d_net_connection_read(d_net_pipe_connection(&pair.pipe,
+                                                           D_NET_PIPE_B),
+                                     &byte,
+                                     1u),
+               0u,
+               D_NET_OK))                                                &&
           (d_tests_tls_view_is(d_net_connection_write(&pair.client.base,
                                                       "x",
                                                       1u),

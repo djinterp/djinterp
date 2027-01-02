@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/css/css_tests_match.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -326,7 +326,7 @@ tests_css_match_list_specificity
 bool
 tests_css_match_list_specificity()
 {
-    const char* const            classes[] = { "x" };
+    const char* const            classes[]   = { "x" };
     dc::DStyleTargetView         target;
     const dc::DStyleMatchOptions none;
     dc::ast::DCssSelectorList    list;

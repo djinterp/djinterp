@@ -34,8 +34,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/peg.hpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_PEG_HPP
@@ -73,7 +73,8 @@ using ::djinterp::parse::DParseStatusMalformed;
 
 // peg
 //   namespace: the PEG operator family.
-namespace peg {
+namespace peg
+{
 
 // opcodes
 //   enum: this family's private opcode space. MEMO is a CALL made through
@@ -195,12 +196,14 @@ struct DSinks
 const std::size_t MEMO_COST = 4u;
 
 DOpSet make_ops();
+
 bool run(
-    DParseState<char>&    _state,
+    DParseState<char>&     _state,
     const DProgram&        _prog,
-    const DOpSet&         _ops,
+    const DOpSet&          _ops,
     std::vector<DCapture>* _caps = nullptr
 );
+
 std::string fmt(
     const DInstr& _ins
 );
@@ -218,9 +221,9 @@ std::string fmt(
 // this with a default machine.
 bool run(
     DMachine&              _machine,
-    DParseState<char>&    _state,
+    DParseState<char>&     _state,
     const DProgram&        _prog,
-    const DOpSet&         _ops,
+    const DOpSet&          _ops,
     std::vector<DCapture>* _caps = nullptr
 );
 
@@ -243,11 +246,11 @@ bool run(
  * @return whether the program matched.
  */
 bool run(
-    DMachine&           _machine,
+    DMachine&          _machine,
     DParseState<char>& _state,
-    const DProgram&     _prog,
+    const DProgram&    _prog,
     const DOpSet&      _ops,
-    const DSinks&       _sinks
+    const DSinks&      _sinks
 );
 
 /**
@@ -276,7 +279,7 @@ DLayout layout_of(
  *         address; the same size, so no address moves.
  */
 DProgram memoized(
-    const DProgram&          _prog,
+    const DProgram&         _prog,
     const std::vector<int>& _starts
 );
 

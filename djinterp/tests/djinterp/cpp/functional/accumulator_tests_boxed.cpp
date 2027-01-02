@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_boxed.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <list>  // std::list
+#include <list>    // std::list
 #include <vector>  // std::vector
 // djinterp
 #include "accumulator_tests.hpp"  // the suite's declarations
@@ -25,7 +25,8 @@ test_boxed_run_container
   - box_accumulator wraps an unboxed sum
   - run(container) reproduces the unboxed result
 */
-bool test_boxed_run_container()
+bool
+test_boxed_run_container()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -46,7 +47,8 @@ test_boxed_step_finalize
   - step() forwards through the erased interface and chains
   - finalize() produces the erased output
 */
-bool test_boxed_step_finalize()
+bool
+test_boxed_step_finalize()
 {
     DBoxedAccumulator<int, int> boxed = box_accumulator(accumulate_sum<int>());
 
@@ -64,7 +66,8 @@ test_boxed_run_non_vector_container
   - run() copies an arbitrary range (std::list) into its working buffer
   - the fold result is unaffected by the source container type
 */
-bool test_boxed_run_non_vector_container()
+bool
+test_boxed_run_non_vector_container()
 {
     std::list<int> values;
     values.push_back(4);
@@ -86,7 +89,8 @@ test_boxed_factory_deduction
   - a double-producing inner (mean) survives erasure with its output type
   - direct construction of DBoxedAccumulator works equivalently
 */
-bool test_boxed_factory_deduction()
+bool
+test_boxed_factory_deduction()
 {
     std::vector<int> values;
     values.push_back(2);
@@ -95,7 +99,8 @@ bool test_boxed_factory_deduction()
 
     DBoxedAccumulator<int, double> boxed_mean = box_accumulator(mean<int>());
 
-    D_INTERNAL_ACC_CHECK(approx_eq(boxed_mean.run(values), 4.0));
+    D_INTERNAL_ACC_CHECK(approx_eq(boxed_mean.run(values),
+                                   4.0));
 
     DBoxedAccumulator<int, int> direct(accumulate_sum<int>());
 
@@ -110,12 +115,13 @@ run_boxed_tests
   Tests the following:
   - all DBoxedAccumulator/box_accumulator tests pass
 */
-bool run_boxed_tests()
+bool
+run_boxed_tests()
 {
-    return ( test_boxed_run_container()             &&
-             test_boxed_step_finalize()             &&
-             test_boxed_run_non_vector_container()  &&
-             test_boxed_factory_deduction() );
+    return ( (test_boxed_run_container())             &&
+             (test_boxed_step_finalize())             &&
+             (test_boxed_run_non_vector_container())  &&
+             (test_boxed_factory_deduction()) );
 }
 
 NS_END  // testing

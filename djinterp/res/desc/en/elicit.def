@@ -83,15 +83,19 @@ form adj superlative
 # its forms, as the rules make them; each one not picked is then asked for
 ask verb.forms pick "Which of these are said right?"
 choice s "it {s}"
-choice past "yesterday you {past} it"
-choice part "you have {part} it"
-choice ing "you are {ing} it"
+choice past "yesterday you {past} {object?}"
+choice part "you have {part} {object?}"
+choice ing "you are {ing} {object?}"
 ask verb.form type "How is it said? {blank}"
 
 # what it takes besides its subject: each choice's name says what its
-# sentence has (bare for none, or obj, that, to and as joined by +, each of
-# which may end in "_" and a variant's name, which a sets line may give a
-# to=: French's to_de; DS164 A)
+# sentence has (bare for none, or obj, that, to, as, comp, an adjective
+# after the object, and ing, another verb's -ing form, DS206 A, joined by +,
+# each of which may end in "_" and a variant's name, which a sets line may
+# give a to=: French's to_de, and here to_bare, an infinitive with no "to"
+# after the object; DS164 A, DS207 A).
+# The review Sheet's rows answer by number (DS42 B), so a choice added since
+# they were answered is the last here, and its sentence the check's last
 ask verb.takes pick "Which of these can you say?"
 choice bare "you {base}"
 choice obj "you {base} it"
@@ -101,6 +105,10 @@ choice as "you {base} as the top"
 choice obj+that "you {base} it that it is empty"
 choice obj+to "you {base} it to stop"
 choice obj+as "you {base} it as the top"
+choice obj+to_bare "you {base} it stop" last
+choice obj+comp "you {base} it full" last
+choice ing "you {base} stopping" last
+sets verb.takes obj+to_bare to=bare
 
 # the phrases it takes: one choice for each preposition that is not on the
 # list of phrases any verb may take (core.gram's adjunct lines), nor "as"
@@ -122,7 +130,7 @@ group when during after before until since within
 group manner with without by for
 
 # what no lexicon field holds yet, kept in the review Sheet (DS36 C)
-ask verb.stative judge "Can you say “you are {ing} it now”?"
+ask verb.stative judge "Can you say “you are {ing} {object?} now”?"
 ask verb.passive judge "Can you say “it was {part} by you”?"
 ask verb.subject pick "Who or what can {base}?"
 choice person "a person"

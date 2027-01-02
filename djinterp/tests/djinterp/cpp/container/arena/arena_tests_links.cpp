@@ -9,14 +9,14 @@
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_links.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./arena_tests.hpp"  // corresponding header
 
 // std
 #include <cstddef>      // std::size_t
 #include <limits>       // std::numeric_limits
-#include <type_traits>  // std::is_same, std::is_unsigned
+#include <type_traits>  // std::is_unsigned
 // djinterp
 #include <djinterp/cpp/container/arena/arena.hpp>  // under test
 

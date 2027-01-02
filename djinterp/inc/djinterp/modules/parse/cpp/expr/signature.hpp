@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expr/signature.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -225,8 +225,12 @@ public:
         return *this;
     }
 
-    DSignature(const DSignature&)            = delete;
-    DSignature& operator=(const DSignature&) = delete;
+    DSignature(
+        const DSignature& _other
+    ) = delete;
+    DSignature& operator=(
+        const DSignature& _other
+    ) = delete;
 #endif  // C++11
 
     ~DSignature()
@@ -439,8 +443,12 @@ public:
 
 private:
 #if !D_ENV_LANG_IS_CPP11_OR_HIGHER
-    DSignature(const DSignature&);
-    DSignature& operator=(const DSignature&);
+    DSignature(
+        const DSignature& _other
+    );
+    DSignature& operator=(
+        const DSignature& _other
+    );
 #endif  // below C++11
 
     // keeps a builder's failure, so that good() answers for the whole chain

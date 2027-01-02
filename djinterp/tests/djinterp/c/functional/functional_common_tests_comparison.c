@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_comparison.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./functional_common_tests.h"  // d_tests_functional_compare_int
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -60,11 +62,11 @@ d_internal_tests_functional_compare_int_part1(
                                       &b,
                                       NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_int: a < b returns negative",
-                      result < 0,
-                      "expected negative when first is less than second");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_int: a < b returns negative",
+                         result < 0,
+                         "expected negative when first is less than second");
 
     // --- test: first greater than second returns positive ---
     a      = 20;
@@ -73,11 +75,11 @@ d_internal_tests_functional_compare_int_part1(
                                       &b,
                                       NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_int: a > b returns positive",
-                      result > 0,
-                      "expected positive when first is greater than second");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_int: a > b returns positive",
+                         result > 0,
+                         "expected positive when first is greater than second");
 
     // --- test: zero vs zero returns 0 ---
     a      = 0;
@@ -110,11 +112,11 @@ d_internal_tests_functional_compare_int_part1(
                                       &b,
                                       NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_int: negative vs positive returns negative",
-                      result < 0,
-                      "expected negative for -1 vs 1");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_int: negative vs positive returns negative",
+                         result < 0,
+                         "expected negative for -1 vs 1");
 
     // --- test: large positive values ---
     a      = 2147483647;  // INT_MAX
@@ -123,11 +125,11 @@ d_internal_tests_functional_compare_int_part1(
                                       &b,
                                       NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_int: INT_MAX > near-INT_MIN returns positive",
-                      result > 0,
-                      "expected positive for extreme range comparison");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_int: INT_MAX > near-INT_MIN returns positive",
+                         result > 0,
+                         "expected positive for extreme range comparison");
 
     // --- test: a NULL first pointer sorts first ---
     b      = 42;
@@ -135,11 +137,11 @@ d_internal_tests_functional_compare_int_part1(
                                       &b,
                                       NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_int: NULL first sorts first",
-                      result < 0,
-                      "expected negative: a missing operand sorts first");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_int: NULL first sorts first",
+                         result < 0,
+                         "expected negative: a missing operand sorts first");
 
     return all_passed;
 }
@@ -173,11 +175,11 @@ d_internal_tests_functional_compare_int_part2(
                                           NULL,
                                           NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_int: NULL second sorts last",
-                      result > 0,
-                      "expected positive: a missing operand sorts first");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_int: NULL second sorts last",
+                         result > 0,
+                         "expected positive: a missing operand sorts first");
 
     // --- test: both NULL returns 0 ---
     result = d_functional_compare_int(NULL,
@@ -197,11 +199,11 @@ d_internal_tests_functional_compare_int_part2(
                                              &b,
                                              &dummy_context);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_int: context is ignored",
-                      result < 0,
-                      "expected negative; context should not affect result");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_int: context is ignored",
+                         result < 0,
+                         "expected negative; context should not affect result");
 
     return all_passed;
 }
@@ -338,11 +340,11 @@ d_internal_tests_functional_compare_size_t_part1(
                                          &b,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_size_t: SIZE_MAX > 0 returns positive",
-                      result > 0,
-                      "expected positive for SIZE_MAX vs 0");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_size_t: SIZE_MAX > 0 returns positive",
+                         result > 0,
+                         "expected positive for SIZE_MAX vs 0");
 
     // --- test: a NULL first pointer sorts first ---
     b      = 42;
@@ -350,11 +352,11 @@ d_internal_tests_functional_compare_size_t_part1(
                                          &b,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_size_t: NULL first sorts first",
-                      result < 0,
-                      "expected negative: a missing operand sorts first");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_size_t: NULL first sorts first",
+                         result < 0,
+                         "expected negative: a missing operand sorts first");
 
     // --- test: a NULL second pointer sorts last ---
     a      = 42;
@@ -362,11 +364,11 @@ d_internal_tests_functional_compare_size_t_part1(
                                          NULL,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_size_t: NULL second sorts last",
-                      result > 0,
-                      "expected positive: a missing operand sorts first");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_size_t: NULL second sorts last",
+                         result > 0,
+                         "expected positive: a missing operand sorts first");
 
     return all_passed;
 }
@@ -524,11 +526,11 @@ d_internal_tests_functional_compare_double_part1(
                                          &b,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_double: -10.5 < -5.5 returns negative",
-                      result < 0,
-                      "expected negative for -10.5 vs -5.5");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_double: -10.5 < -5.5 returns negative",
+                         result < 0,
+                         "expected negative for -10.5 vs -5.5");
 
     // --- test: fractional difference ---
     a      = 1.001;
@@ -537,11 +539,11 @@ d_internal_tests_functional_compare_double_part1(
                                          &b,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_double: 1.001 < 1.002 returns negative",
-                      result < 0,
-                      "expected negative for small fractional difference");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_double: 1.001 < 1.002 returns negative",
+                         result < 0,
+                         "expected negative for small fractional difference");
 
     // --- test: negative vs positive ---
     a      = -0.5;
@@ -562,11 +564,11 @@ d_internal_tests_functional_compare_double_part1(
                                          &b,
                                          NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_double: NULL first sorts first",
-                      result < 0,
-                      "expected negative: a missing operand sorts first");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_double: NULL first sorts first",
+                         result < 0,
+                         "expected negative: a missing operand sorts first");
 
     return all_passed;
 }
@@ -599,11 +601,11 @@ d_internal_tests_functional_compare_double_part2(
                                              NULL,
                                              NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "compare_double: NULL second sorts last",
-                      result > 0,
-                      "expected positive: a missing operand sorts first");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "compare_double: NULL second sorts last",
+                         result > 0,
+                         "expected positive: a missing operand sorts first");
 
     // --- test: both NULL returns 0 ---
     result = d_functional_compare_double(NULL,
@@ -760,22 +762,22 @@ d_internal_tests_functional_equal_int_part1(
                                     NULL,
                                     NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "equal_int: NULL second returns false",
-                      result == false,
-                      "expected false when second pointer is NULL");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "equal_int: NULL second returns false",
+                         result == false,
+                         "expected false when second pointer is NULL");
 
     // --- test: two NULLs are equal ---
     result = d_functional_equal_int(NULL,
                                     NULL,
                                     NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "equal_int: both NULL are equal",
-                      result == true,
-                      "expected true: two missing operands are equal");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "equal_int: both NULL are equal",
+                         result == true,
+                         "expected true: two missing operands are equal");
 
     return all_passed;
 }
@@ -809,11 +811,11 @@ d_internal_tests_functional_equal_int_part2(
                                          &b,
                                          &dummy_context);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "equal_int: context is ignored",
-                      result == true,
-                      "expected true; context should not affect result");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "equal_int: context is ignored",
+                         result == true,
+                         "expected true; context should not affect result");
 
     return all_passed;
 }
@@ -946,22 +948,22 @@ d_tests_functional_equal_size_t(
                                        NULL,
                                        NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "equal_size_t: NULL second returns false",
-                      result == false,
-                      "expected false when second pointer is NULL");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "equal_size_t: NULL second returns false",
+                         result == false,
+                         "expected false when second pointer is NULL");
 
     // --- test: two NULLs are equal ---
     result = d_functional_equal_size_t(NULL,
                                        NULL,
                                        NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "equal_size_t: both NULL are equal",
-                      result == true,
-                      "expected true: two missing operands are equal");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "equal_size_t: both NULL are equal",
+                         result == true,
+                         "expected true: two missing operands are equal");
 
     return all_passed;
 }

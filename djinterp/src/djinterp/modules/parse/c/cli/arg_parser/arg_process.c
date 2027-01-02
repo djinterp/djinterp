@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_process.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -122,7 +122,7 @@ d_internal_process_run_subcommands(
     {
         struct dj_arg_command* const group = _command->subcommands.items[index];
 
-        if ( (d_arg_command_name(group)[0] == '\0')   &&
+        if ( (d_arg_command_name(group)[0] == '\0') &&
              (d_arg_command_count_all(group) > 0u) )
         {
             status = d_arg_internal_run_callback(group,
@@ -615,7 +615,7 @@ d_internal_process_env(
     {
         struct dj_arg_command* const sub = _command->subcommands.items[index];
 
-        if ( (d_arg_command_name(sub)[0] == '\0')   ||
+        if ( (d_arg_command_name(sub)[0] == '\0') ||
              ( (d_arg_command_count_all(sub) > 0u) &&
                (!sub->parse_complete_fn) ) )
         {
@@ -724,7 +724,7 @@ d_internal_process_refuse(
                                    _verb);
 
     // the second record, after a space
-    if ( (status == D_ARG_OK)          &&
+    if ( (status == D_ARG_OK) &&
          ( (_second.command != NULL) ||
            (_second.option != NULL) ) )
     {
@@ -1349,7 +1349,7 @@ d_internal_process_option_minimum(
     const size_t min = _command->require_option_min;
     const size_t max = _command->require_option_max;
 
-    return ( (min > _used)    ||
+    return ( (min > _used) ||
              ( (max > 0u) &&
                (max < _used) ) )
            ? d_internal_process_option_count(_command,
@@ -1426,7 +1426,7 @@ d_internal_process_sub_requirements(
                                                             NULL };
 
         if ( (!d_arg_command_has_flag(sub,
-                                      D_ARG_COMMAND_DISABLED))      &&
+                                      D_ARG_COMMAND_DISABLED)) &&
              (!d_internal_process_skipped(_command,
                                           sub,
                                           _used)) )
@@ -1679,12 +1679,12 @@ d_arg_internal_process_extras(
 {
     const int  prefix = _command->prefix_command;
     const bool unused = ( (_command->allow_extras ==
-                           (int)D_ARG_EXTRAS_ERROR)                     &&
+                           (int)D_ARG_EXTRAS_ERROR) &&
                           (d_arg_command_remaining_size(_command,
                                                         false) > 0u) );
 
     // unused arguments not allowed
-    if ( (unused)                                                     &&
+    if ( (unused) &&
          ( (prefix == (int)D_ARG_PREFIX_OFF) ||
            ( (prefix == (int)D_ARG_PREFIX_SEPARATOR_ONLY) &&
              (!d_arg_internal_equal_cstr(_command->missing.items[0].text,

@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/config/c/event/cfg_event_registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -75,7 +75,7 @@ TABLE OF CONTENTS
 
 // D_CFG_EVENT_REGISTRY_STAGING
 //   brief: 1 compiles the staging path - compile() into a fused word, and
-// drive() over it. This is goals section 9, evaluation freedom: the same
+// drive() over it. This is the freedom to choose when to evaluate: the same
 // dispatch with its binding moved earlier. Switching it off costs the fused
 // path and nothing else, because the fused and erased paths share one fold.
 #ifndef D_CFG_EVENT_REGISTRY_STAGING

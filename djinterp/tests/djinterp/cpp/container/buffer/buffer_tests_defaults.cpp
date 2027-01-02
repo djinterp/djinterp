@@ -2,7 +2,7 @@
 * djinterp [container]                                 buffer_tests_defaults.cpp
 *
 *   Unit tests for the default policy aliases declared in section
-* VIII of buffer.hpp:
+* 8 of buffer.hpp:
 *     DDefaultGrowthPolicy = DExponentialGrowthPolicy
 *     DDefaultCursorPolicy = DDualCursorPolicy
 *
@@ -21,15 +21,21 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_defaults.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::memcmp
+#include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "buffer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
+
 /*
 tests_default_policy_aliases
   Covers the DDefaultGrowthPolicy and DDefaultCursorPolicy
@@ -48,75 +54,75 @@ tests_default_policy_aliases
   - a buffer instantiated with the defaults supports both write
     and read operations end-to-end
 */
-bool tests_default_policy_aliases()
+bool
+tests_default_policy_aliases()
 {
     bool ok = true;
 
     // --- identity: DDefaultGrowthPolicy == DExponentialGrowthPolicy ---
     {
-        static_assert(
-            std::is_same<DDefaultGrowthPolicy,
-                         DExponentialGrowthPolicy>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<DDefaultGrowthPolicy,
+                          DExponentialGrowthPolicy>::value),
             "default_growth_policy must be exponential_growth_policy");
 
         record_assertion(ok,
-            (std::is_same<DDefaultGrowthPolicy,
-                          DExponentialGrowthPolicy>::value),
-            "default_growth_policy == exponential_growth_policy");
+                         (std::is_same<DDefaultGrowthPolicy,
+                                       DExponentialGrowthPolicy>::value),
+                         "default_growth_policy == exponential_growth_policy");
     }
 
     // --- identity: DDefaultCursorPolicy == DDualCursorPolicy ---
     {
-        static_assert(
-            std::is_same<DDefaultCursorPolicy,
-                         DDualCursorPolicy>::value,
-            "default_cursor_policy must be dual_cursor_policy");
+        D_STATIC_ASSERT((std::is_same<DDefaultCursorPolicy,
+                                      DDualCursorPolicy>::value),
+                        "default_cursor_policy must be dual_cursor_policy");
 
         record_assertion(ok,
-            (std::is_same<DDefaultCursorPolicy,
-                          DDualCursorPolicy>::value),
-            "default_cursor_policy == dual_cursor_policy");
+                         (std::is_same<DDefaultCursorPolicy,
+                                       DDualCursorPolicy>::value),
+                         "default_cursor_policy == dual_cursor_policy");
     }
 
     // --- constants exposed by the default growth policy ---
     {
         record_assertion(ok,
-            DDefaultGrowthPolicy::strategy
-                == DBufferGrowthStrategy::exponential,
-            "default_growth_policy::strategy == exponential");
+                         DDefaultGrowthPolicy::strategy
+                             == DBufferGrowthStrategy::exponential,
+                         "default_growth_policy::strategy == exponential");
 
         record_assertion(ok,
-            DDefaultGrowthPolicy::can_grow == true,
-            "default_growth_policy::can_grow == true");
+                         DDefaultGrowthPolicy::can_grow == true,
+                         "default_growth_policy::can_grow == true");
 
         record_assertion(ok,
-            DDefaultGrowthPolicy::min_capacity == 64,
-            "default_growth_policy::min_capacity == 64");
+                         DDefaultGrowthPolicy::min_capacity == 64,
+                         "default_growth_policy::min_capacity == 64");
     }
 
     // --- constants exposed by the default cursor policy ---
     {
         record_assertion(ok,
-            DDefaultCursorPolicy::model
-                == DBufferCursorModel::dual,
-            "default_cursor_policy::model == dual");
+                         DDefaultCursorPolicy::model
+                             == DBufferCursorModel::dual,
+                         "default_cursor_policy::model == dual");
 
         record_assertion(ok,
-            DDefaultCursorPolicy::has_read_cursor == true,
-            "default_cursor_policy::has_read_cursor == true");
+                         DDefaultCursorPolicy::has_read_cursor == true,
+                         "default_cursor_policy::has_read_cursor == true");
     }
 
     // --- cross-check with select_growth_policy_t<exponential> ---
     {
-        static_assert(
-            std::is_same<
-                DDefaultGrowthPolicy,
-                select_growth_policy_t<
-                    DBufferGrowthStrategy::exponential>>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<DDefaultGrowthPolicy,
+                          select_growth_policy_t<
+                              DBufferGrowthStrategy::exponential>>::value),
             "default_growth_policy must agree with "
             "select_growth_policy_t<exponential>");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (std::is_same<
                 DDefaultGrowthPolicy,
                 select_growth_policy_t<
@@ -126,15 +132,14 @@ bool tests_default_policy_aliases()
 
     // --- cross-check with select_cursor_policy_t<dual> ---
     {
-        static_assert(
-            std::is_same<
-                DDefaultCursorPolicy,
-                select_cursor_policy_t<
-                    DBufferCursorModel::dual>>::value,
-            "default_cursor_policy must agree with "
-            "select_cursor_policy_t<dual>");
+        D_STATIC_ASSERT((std::is_same<DDefaultCursorPolicy,
+                                      select_cursor_policy_t<
+                                          DBufferCursorModel::dual>>::value),
+                        "default_cursor_policy must agree with "
+                        "select_cursor_policy_t<dual>");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (std::is_same<
                 DDefaultCursorPolicy,
                 select_cursor_policy_t<
@@ -152,43 +157,48 @@ bool tests_default_policy_aliases()
         mock_buffer<DDefaultGrowthPolicy,
                     DDefaultCursorPolicy> b(8);  // tiny -> forces grow
 
-        std::size_t n_w = b.write(src, 16);
+        std::size_t n_w = b.write(src,
+                                  16);
 
         record_assertion(ok,
-            n_w == 16,
-            "defaults: write of 16 bytes through grow returns 16");
+                         n_w == 16,
+                         "defaults: write of 16 bytes through grow returns 16");
 
         record_assertion(ok,
-            b.capacity() >= 16,
-            "defaults: post-grow capacity satisfies the request");
+                         b.capacity() >= 16,
+                         "defaults: post-grow capacity satisfies the request");
 
         record_assertion(ok,
-            b.write_position() == 16,
-            "defaults: write_position advances to 16");
+                         b.write_position() == 16,
+                         "defaults: write_position advances to 16");
 
         // The read surface is only available because the cursor
         // policy is dual; failing to compile here would mean the
         // default cursor policy lost has_read_cursor == true.
         record_assertion(ok,
-            b.readable() == 16,
-            "defaults: readable() reports 16 unconsumed bytes");
+                         b.readable() == 16,
+                         "defaults: readable() reports 16 unconsumed bytes");
 
-        char        out[16];
-        std::size_t n_r = b.read(out, 16);
-
-        record_assertion(ok,
-            n_r == 16,
-            "defaults: read returns 16");
+        char        out[16];  // filled before it is read
+        std::size_t n_r = b.read(out,
+                                 16);
 
         record_assertion(ok,
-            std::memcmp(out, src, 16) == 0,
-            "defaults: round-trip payload matches byte-for-byte");
+                         n_r == 16,
+                         "defaults: read returns 16");
 
         record_assertion(ok,
-            b.read_position() == 16,
-            "defaults: read_position advances to 16");
+                         std::memcmp(out,
+                                     src,
+                                     16) == 0,
+                         "defaults: round-trip payload matches byte-for-byte");
 
         record_assertion(ok,
+                         b.read_position() == 16,
+                         "defaults: read_position advances to 16");
+
+        record_assertion(
+            ok,
             b.readable() == 0,
             "defaults: readable() reports 0 after full consumption");
     }

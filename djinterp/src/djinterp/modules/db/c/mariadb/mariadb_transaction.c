@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -39,7 +39,8 @@ d_internal_mariadb_savepoint
 quoted.
 */
 static
-int d_internal_mariadb_savepoint(
+int
+d_internal_mariadb_savepoint(
     struct dj_mariadb* _db,
     const char*        _verb,
     const char*        _name
@@ -52,7 +53,11 @@ int d_internal_mariadb_savepoint(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_mariadb_run(_db, NULL, "%s %I", _verb, _name);
+    return d_internal_mariadb_run(_db,
+                                  NULL,
+                                  "%s %I",
+                                  _verb,
+                                  _name);
 }
 
 
@@ -87,14 +92,18 @@ d_mariadb_begin_transaction(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_mariadb_run(_db, NULL, "%s", statements[_mode]);
+    return d_internal_mariadb_run(_db,
+                                  NULL,
+                                  "%s",
+                                  statements[_mode]);
 }
 
 /*
 d_mariadb_commit
   COMMIT, which with no transaction open does nothing and succeeds.
 */
-int d_mariadb_commit(
+int
+d_mariadb_commit(
     struct dj_mariadb* _db
 )
 {
@@ -104,14 +113,17 @@ int d_mariadb_commit(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_mariadb_run(_db, NULL, "COMMIT");
+    return d_internal_mariadb_run(_db,
+                                  NULL,
+                                  "COMMIT");
 }
 
 /*
 d_mariadb_rollback
   ROLLBACK, which with no transaction open does nothing and succeeds.
 */
-int d_mariadb_rollback(
+int
+d_mariadb_rollback(
     struct dj_mariadb* _db
 )
 {
@@ -121,7 +133,9 @@ int d_mariadb_rollback(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_mariadb_run(_db, NULL, "ROLLBACK");
+    return d_internal_mariadb_run(_db,
+                                  NULL,
+                                  "ROLLBACK");
 }
 
 // 1.3    State
@@ -130,7 +144,8 @@ int d_mariadb_rollback(
 d_mariadb_in_transaction
   SERVER_STATUS_IN_TRANS, as the server's last reply set it.
 */
-bool d_mariadb_in_transaction(
+bool
+d_mariadb_in_transaction(
     const struct dj_mariadb* _db
 )
 {
@@ -149,36 +164,45 @@ bool d_mariadb_in_transaction(
 d_mariadb_create_savepoint
   SAVEPOINT; a name already set moves to here, as the servers have it.
 */
-int d_mariadb_create_savepoint(
+int
+d_mariadb_create_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 )
 {
-    return d_internal_mariadb_savepoint(_db, "SAVEPOINT", _name);
+    return d_internal_mariadb_savepoint(_db,
+                                        "SAVEPOINT",
+                                        _name);
 }
 
 /*
 d_mariadb_release_savepoint
   RELEASE SAVEPOINT.
 */
-int d_mariadb_release_savepoint(
+int
+d_mariadb_release_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 )
 {
-    return d_internal_mariadb_savepoint(_db, "RELEASE SAVEPOINT", _name);
+    return d_internal_mariadb_savepoint(_db,
+                                        "RELEASE SAVEPOINT",
+                                        _name);
 }
 
 /*
 d_mariadb_rollback_to_savepoint
   ROLLBACK TO SAVEPOINT, which keeps the savepoint.
 */
-int d_mariadb_rollback_to_savepoint(
+int
+d_mariadb_rollback_to_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 )
 {
-    return d_internal_mariadb_savepoint(_db, "ROLLBACK TO SAVEPOINT", _name);
+    return d_internal_mariadb_savepoint(_db,
+                                        "ROLLBACK TO SAVEPOINT",
+                                        _name);
 }
 
 #else
@@ -211,7 +235,8 @@ d_mariadb_begin_transaction(
 d_mariadb_commit
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_commit(
+int
+d_mariadb_commit(
     struct dj_mariadb* _db
 )
 {
@@ -224,7 +249,8 @@ int d_mariadb_commit(
 d_mariadb_rollback
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_rollback(
+int
+d_mariadb_rollback(
     struct dj_mariadb* _db
 )
 {
@@ -237,7 +263,8 @@ int d_mariadb_rollback(
 d_mariadb_in_transaction
   Without a client, false.
 */
-bool d_mariadb_in_transaction(
+bool
+d_mariadb_in_transaction(
     const struct dj_mariadb* _db
 )
 {
@@ -250,7 +277,8 @@ bool d_mariadb_in_transaction(
 d_mariadb_create_savepoint
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_create_savepoint(
+int
+d_mariadb_create_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 )
@@ -265,7 +293,8 @@ int d_mariadb_create_savepoint(
 d_mariadb_release_savepoint
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_release_savepoint(
+int
+d_mariadb_release_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 )
@@ -280,7 +309,8 @@ int d_mariadb_release_savepoint(
 d_mariadb_rollback_to_savepoint
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_rollback_to_savepoint(
+int
+d_mariadb_rollback_to_savepoint(
     struct dj_mariadb* _db,
     const char*        _name
 )

@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -94,6 +94,8 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"                   // framework root
 #include "../db_common.h"                             // the vocabulary
 #include "../../config/c/sqlite/cfg_sqlite_common.h"  // layer config
+// re_std
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 D_EXTERN_C_BEGIN
@@ -174,13 +176,17 @@ enum dj_sqlite_feature
 // versions - the "library" is the one loaded at run time, the "header" the
 // one the layer was compiled against; numbers are MAJOR*1000000 + MINOR*1000
 // + PATCH, as SQLITE_VERSION_NUMBER encodes them
-const char* d_sqlite_library_version(void) D_NOTHROW;
+const char*
+d_sqlite_library_version(void) D_NOTHROW;
 
-int d_sqlite_library_version_number(void) D_NOTHROW;
+int
+d_sqlite_library_version_number(void) D_NOTHROW;
 
-int d_sqlite_header_version_number(void) D_NOTHROW;
+int
+d_sqlite_header_version_number(void) D_NOTHROW;
 
-bool d_sqlite_library_at_least(
+bool
+d_sqlite_library_at_least(
     int _major,
     int _minor,
     int _patch
@@ -195,17 +201,20 @@ bool d_sqlite_library_at_least(
 // sqlite3_threadsafe does: 0 not at all; 1 serialized, any connection on any
 // thread; 2 multi-thread, each connection on one thread at a time. A mode a
 // program chooses with sqlite3_config is not seen
-bool d_sqlite_supports(
+bool
+d_sqlite_supports(
     enum dj_sqlite_feature _feature
 ) D_NOTHROW;
 
-int d_sqlite_library_threadsafe(void) D_NOTHROW;
+int
+d_sqlite_library_threadsafe(void) D_NOTHROW;
 
 // 2.3    Result messages
 //------------------------------------------------------------------------------
 // result messages - an English description of any result this layer
 // returns, SQLite's own included; never NULL, and never to be freed
-const char* d_sqlite_result_message(
+const char*
+d_sqlite_result_message(
     int _result
 ) D_NOTHROW;
 
@@ -226,16 +235,19 @@ const char* d_sqlite_result_message(
 // SQLITE_DONE, a notice, a warning and the layer's own negative results are of
 // no kind, and d_sqlite_kind answers them without calling any function. Set
 // the function once, before the first connection: it is the process's.
-enum dj_db_vendor_kind d_sqlite_kind(
+enum dj_db_vendor_kind
+d_sqlite_kind(
     int32_t _result
 ) D_NOTHROW;
 
-void d_sqlite_kind_set(
+void
+d_sqlite_kind_set(
     dj_db_kind_fn _fn,
     void*         _user
 ) D_NOTHROW;
 
-enum dj_db_vendor_kind d_sqlite_kind_default(
+enum dj_db_vendor_kind
+d_sqlite_kind_default(
     int32_t     _result,
     const char* _sqlstate,
     void*       _user
@@ -254,7 +266,8 @@ enum dj_db_vendor_kind d_sqlite_kind_default(
 // the latest call succeeded. NULL for a NULL connection, or in a build
 // without SQLite. Valid until the next call on the connection; never to be
 // freed.
-const char* d_sqlite_error_message(
+const char*
+d_sqlite_error_message(
     struct sqlite3* _db
 ) D_NOTHROW;
 

@@ -41,7 +41,7 @@
 *                   phases are: constexpr from C++14, as
 *                   D_CONSTEXPR_CPP14_INLINE is, but kept out of line, so that
 *                   the common path that calls it, forced inline into its
-*                   callers, keeps a small frame.
+*                   callers, keeps a small frame, and small.
 *
 *   In C a header inline is the root's D_INLINE, which is a `static inline`:
 * every translation unit that uses a kernel gets its own copy, and no .c file
@@ -101,7 +101,7 @@
 * path:      /inc/djinterp/modules/math/c/core/math_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -136,6 +136,15 @@ TABLE OF CONTENTS
          4.  D_MATH_LDBL_EVAL_WIDE
     2.  The double family's refusal
          1.  D_MATH_DBL_REFUSE
+    3.  The working type
+         1.  dj_internal_math_work
+         2.  D_INTERNAL_MATH_WORK
+         3.  D_INTERNAL_MATH_WORK_MANT_DIG
+             D_INTERNAL_MATH_WORK_MIN_EXP
+             D_INTERNAL_MATH_WORK_MAX_EXP
+             D_INTERNAL_MATH_WORK_EPSILON
+             D_INTERNAL_MATH_WORK_MIN
+             D_INTERNAL_MATH_WORK_MAX
 5.  FUSED MULTIPLY-ADDS
     -------------------
     1.  Constant evaluation
@@ -240,11 +249,19 @@ TABLE OF CONTENTS
 // frame it needs rather than the rare path's. In C a static function, which
 // gcc and clang are told may go unused: gcc warns of an inline function told
 // never to inline, and both of a static one a translation unit never calls.
-#if defined(__cplusplus)
+// They are told too that it is cold, so that they make it small, keep it apart
+// from what is called often and take a branch to it to be unlikely (S819).
+#if ( defined(__cplusplus) &&                                                  \
+      ( defined(D_ENV_COMPILER_GCC) ||                                         \
+        defined(D_ENV_COMPILER_CLANG) ) )
+    #define D_MATH_FN_COLD                                                     \
+        __attribute__((noinline, cold)) D_CONSTEXPR_CPP14 inline
+#elif defined(__cplusplus)
     #define D_MATH_FN_COLD          D_NOINLINE D_CONSTEXPR_CPP14 inline
 #elif ( defined(D_ENV_COMPILER_GCC) ||                                         \
         defined(D_ENV_COMPILER_CLANG) )
-    #define D_MATH_FN_COLD          __attribute__((noinline, unused)) static
+    #define D_MATH_FN_COLD                                                     \
+        __attribute__((noinline, cold, unused)) static
 #else
     #define D_MATH_FN_COLD          D_NOINLINE static D_ENV_COMPILER_INLINE
 #endif  // __cplusplus
@@ -414,6 +431,55 @@ struct dj_math_ratio
         }
 #else
     #define D_MATH_DBL_REFUSE(_x)
+#endif
+
+// 4.3    The working type
+//------------------------------------------------------------------------------
+// The generated kernels are there twice, in long double and in double (S833).
+// Float's and double's functions take them in double, some twice as quick as
+// in an x87's long double, wherever the target evaluates double in double; and
+// where it does not, a 32-bit x87, on which a pair of doubles is not exact, in
+// long double. These names say either in one text.
+
+// 4.3.1
+// dj_internal_math_work
+//   type: what float's and double's kernels compute in.
+#if D_MATH_DBL_EVAL_WIDE
+    typedef long double dj_internal_math_work;
+#else
+    typedef double      dj_internal_math_work;
+#endif
+
+// 4.3.2
+// D_INTERNAL_MATH_WORK
+//   macro: a kernel, or a kernel's struct, for that type, from its name less
+// the family at its end. A macro, as C has no overloads, and a branch would
+// compile both kernels into each function that calls either.
+#if D_MATH_DBL_EVAL_WIDE
+    #define D_INTERNAL_MATH_WORK(_name)     _name##_ldbl
+#else
+    #define D_INTERNAL_MATH_WORK(_name)     _name##_dbl
+#endif
+
+// 4.3.3
+// D_INTERNAL_MATH_WORK_MANT_DIG, D_INTERNAL_MATH_WORK_MIN_EXP,
+// D_INTERNAL_MATH_WORK_MAX_EXP, D_INTERNAL_MATH_WORK_EPSILON,
+// D_INTERNAL_MATH_WORK_MIN, D_INTERNAL_MATH_WORK_MAX
+//   constants: <float.h>'s for that type.
+#if D_MATH_DBL_EVAL_WIDE
+    #define D_INTERNAL_MATH_WORK_MANT_DIG   LDBL_MANT_DIG
+    #define D_INTERNAL_MATH_WORK_MIN_EXP    LDBL_MIN_EXP
+    #define D_INTERNAL_MATH_WORK_MAX_EXP    LDBL_MAX_EXP
+    #define D_INTERNAL_MATH_WORK_EPSILON    LDBL_EPSILON
+    #define D_INTERNAL_MATH_WORK_MIN        LDBL_MIN
+    #define D_INTERNAL_MATH_WORK_MAX        LDBL_MAX
+#else
+    #define D_INTERNAL_MATH_WORK_MANT_DIG   DBL_MANT_DIG
+    #define D_INTERNAL_MATH_WORK_MIN_EXP    DBL_MIN_EXP
+    #define D_INTERNAL_MATH_WORK_MAX_EXP    DBL_MAX_EXP
+    #define D_INTERNAL_MATH_WORK_EPSILON    DBL_EPSILON
+    #define D_INTERNAL_MATH_WORK_MIN        DBL_MIN
+    #define D_INTERNAL_MATH_WORK_MAX        DBL_MAX
 #endif
 
 

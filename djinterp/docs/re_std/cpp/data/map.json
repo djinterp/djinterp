@@ -1,6 +1,6 @@
 {
   "header": "<map>",
-  "subtitle": "Measured 2026-12-26: 33 of 34 rows work (18 from C++98, 11 from C++11, 1 from C++17, 1 from C++20, 1 from C++23, 1 at C++26 alone). SHIPPED 2026-12-25. The whole of <map> through C++26, in 9 headers and the umbrella, on <set>'s tree and one header more of <memory>'s for what pairs need. From C++98, and constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost; and nothing is made for a key that is there already.",
+  "subtitle": "Measured 2026-12-27: 34 of 34 rows work (18 from C++98, 12 from C++11, 1 from C++17, 1 from C++20, 1 from C++23, 1 at C++26 alone). SHIPPED 2026-12-25. The whole of <map> through C++26, in 9 headers and the umbrella, on <set>'s tree and one header more of <memory>'s for what pairs need. From C++98, and constexpr from C++20 throughout, where std's is from C++26. An element never moves; whatever throws, none is lost; and nothing is made for a key that is there already.",
   "legend_blurb": "<map> is what is found by a key: in a map each key finds one thing, in a multimap as many as one likes.",
   "symbols": [
     {
@@ -475,18 +475,18 @@
       "name": "lookup",
       "group": "Finding",
       "primary_in": "C++29",
-      "secondary_min": null,
-      "constexpr_in_primary": null,
-      "constexpr_in_secondary": null,
+      "secondary_min": "C++11",
+      "constexpr_in_primary": "C++29",
+      "constexpr_in_secondary": "C++20",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "map only. In the working draft since 2026-06: what a key finds, as an optional<T&>. Not written: re_std's optional holds no reference.",
+      "notes": "map only. In the working draft since 2026-06: what a key finds, as an optional that refers to it, or none, for a key and for what the order takes for one: m.lookup(k).value_or(other). A program that compares the optional includes <optional>.",
       "depends_on": [],
-      "failure_reason": "re_std's optional has no form for a reference.",
+      "failure_reason": "It gives an optional, which starts at C++11.",
       "reexport": false
     },
     {

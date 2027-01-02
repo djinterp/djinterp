@@ -17,8 +17,56 @@
 * path:      /src/djinterp/modules/parse/c/mdoc/mdoc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CONSTANTS
+    ---------
+    1.  dj_internal_md_state
+    2.  dj_internal_md_scope
+    3.  D_INTERNAL_MD_ROW_EOLN
+    4.  D_INTERNAL_MD_ROW_ARGS
+    5.  D_INTERNAL_MD_ROW_LITERAL
+    6.  D_INTERNAL_MD_ARGS_ANY
+    7.  D_INTERNAL_MD_ARGS_SOME
+    8.  D_INTERNAL_MD_STRING_DEPTH
+2.  TYPES
+    -----
+    1.  dj_internal_md_chunk
+    2.  dj_internal_md_node
+    3.  dj_internal_md_string
+    4.  dj_internal_md_word
+    5.  dj_internal_md_parser
+    6.  dj_internal_md_text
+3.  OPERATIONS
+    ----------
+    1.  d_internal_md_take
+    2.  d_internal_md_copy
+    3.  d_internal_md_send
+    4.  d_internal_md_report
+    5.  d_internal_md_span
+    6.  d_internal_md_utf8
+    7.  d_internal_md_put_utf8
+    8.  d_internal_md_row_flags
+    9.  d_internal_md_row_args
+    10.  d_internal_md_row_pair
+    11.  d_internal_md_argument_find
+    12.  d_internal_md_is_request
+    13.  d_internal_md_prepare
+    14.  d_internal_md_next_line
+    15.  d_internal_md_split
+    16.  d_internal_md_decode
+    17.  d_internal_md_say
+    18.  d_internal_md_say_opened
+    19.  d_internal_md_request
+    20.  d_internal_md_add
+    21.  d_internal_md_close
+    22.  d_internal_md_text
+    23.  d_internal_md_parse
+*/
 
 #ifndef DJINTERP_C_PARSE_MDOC_INTERNAL_H
 #define DJINTERP_C_PARSE_MDOC_INTERNAL_H 1

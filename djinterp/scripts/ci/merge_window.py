@@ -8,16 +8,17 @@
 # state because the tree changed them after the lane's base, the line
 # endings, and the deletions a zip cannot carry. With --gates it then builds
 # the result in a scratch checkout and runs the checks over it: the ladder
-# and the style over what it changed, the fixed-width includes, the C
-# runtime's calls MSVC refuses, the C headers' linkage and definitions, every
-# header in one program, single hyphens in prose, each folder's kinds of file,
-# the nested modules' manifests, the roots' growth, the version, and no lane
-# named in a line the window adds or in a commit message; with --apply it
-# writes the result into the tree, and with --commit it commits each zip as
-# its own commit, with its lane's message. It adds a zip's files with
-# core.autocrlf set, whatever the clone's own setting, so the repository
-# keeps them LF, and it commits nothing whose text files would keep a
-# carriage return in their blobs (check_eol.py).
+# and the style over what it changed, the C sheet's findings, the
+# fixed-width includes, the C runtime's calls MSVC refuses, the C headers'
+# linkage and definitions, every header in one program, single hyphens in
+# prose, each folder's kinds of file, the nested modules' manifests, the
+# roots' growth, the version, and no lane named in a line the window adds
+# or in a commit message; with --apply it writes the result into the tree,
+# and with --commit it commits each zip as its own commit, with its lane's
+# message. It adds a zip's files with core.autocrlf set, whatever the
+# clone's own setting, so the repository keeps them LF, and it commits
+# nothing whose text files would keep a carriage return in their blobs
+# (check_eol.py).
 #   A lane zip holds whole files, at their paths under the tree's root
 # (inc/, src/, tests/, platform/, ...), CRLF throughout, except .sh files,
 # which are LF
@@ -27,7 +28,10 @@
 # --base-of for one zip), each such file is merged three ways instead: the
 # base's version, the tree's, and the zip's, with git merge-file. A clean
 # merge keeps both changes; a conflict is reported and nothing is written
-# for that file until it is resolved.
+# for that file until it is resolved. A file the tree deleted after the base,
+# which the zip's whole file would bring back, stays deleted where the zip
+# has it as the base did, and is a conflict where the zip changed it, until
+# --delete says that it goes.
 #   A zip cut on its own lane's earlier zips has for its base the lane's
 # base with those zips laid over it, in order (--base-of ZIP=REV+EARLIER):
 # each file as the earlier zips left it, and the revision's where none
@@ -65,7 +69,7 @@
 # path:      /scripts/ci/merge_window.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 import argparse
 import os
@@ -81,6 +85,7 @@ TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 # the punch lists, each with how many of a row's tab-separated fields make
 # its key (0: the whole row)
 LISTS = {'scripts/ci/crt_known.txt': 1,
+         'scripts/ci/dcheck_known.txt': 2,
          'scripts/ci/ladder_known.txt': 2,
          'scripts/ci/stdint_known.txt': 0,
          'scripts/ci/style_known.txt': 2,
@@ -360,6 +365,18 @@ def main():
                         rel, problem))
                     data = to_rule(rel, data)
             now = current(rel, written)
+            was = base_file(base, rel) if now is None and base else None
+            if was is not None:
+                # in the zip's base, and deleted from the tree since
+                if ((lf(was) if text else was) !=
+                        (lf(data) if text else data) and
+                        rel not in deletions.get(name, [])):
+                    notes.append('CONFLICT %s: deleted from the tree since '
+                                 '%s, and changed by this zip; not written '
+                                 '(--delete %s=%s leaves it deleted)' % (
+                                     rel, base_name(base), name, rel))
+                    failed = True
+                continue
             if now is None:
                 added += 1
                 result = data
@@ -405,11 +422,14 @@ def main():
             written[rel] = result
             own[rel] = result
             carried[rel] = name
+        gone = []   # what the zip's commit deletes
         for rel in deletions.get(name, []):
             if current(rel, written) is None:
                 notes.append('DELETE %s: not in the tree' % rel)
+            else:
+                gone.append(rel)
             written[rel] = None
-        removed = len(deletions.get(name, []))
+        removed = len(gone)
         print('  %-40s %3d file%s: %d new, %d changed (%d merged), %d the '
               'same%s' % (name, len(files), '' if len(files) == 1 else 's',
                           added, changed, merged, same,
@@ -417,8 +437,7 @@ def main():
                                                 else 's')) if removed else ''))
         for note in notes:
             print('    ' + note)
-        plan.append((name, message, sorted(files), deletions.get(name, []),
-                     own))
+        plan.append((name, message, sorted(own), gone, own))
 
     if options.gates:
         failed = gates(written, head,
@@ -503,11 +522,12 @@ def gates(written, head, messages=()):
                 handle.write(data)
         # the checks beside this script, over the scratch tree, each held to
         # the punch list the window's result has (or, failing that, this
-        # tree's): the ladder and the style over the changed files, the
-        # fixed-width includes, the C runtime's calls MSVC refuses, single
-        # hyphens in prose, each folder's kinds of file, the nested modules'
-        # manifests, the roots' growth, the version, and the lines the window
-        # adds and its messages, which name no lane
+        # tree's): the ladder and the style over the changed files, the C
+        # sheet's findings over the library, the fixed-width includes, the C
+        # runtime's calls MSVC refuses, single hyphens in prose, each
+        # folder's kinds of file, the nested modules' manifests, the roots'
+        # growth, the version, and the lines the window adds and its
+        # messages, which name no lane
         here = os.path.dirname(os.path.abspath(__file__))
 
         def known(name):
@@ -535,6 +555,9 @@ def gates(written, head, messages=()):
             ('the style of the changed files',
              script('check_style.py') + ['--changed', 'HEAD'] +
              known('style_known.txt')),
+            ('the C sheet\'s findings',
+             own('check_dcheck.py') and
+             own('check_dcheck.py') + known('dcheck_known.txt')),
             ('the fixed-width includes',
              script('check_stdint_includes.py') +
              known('stdint_known.txt')),

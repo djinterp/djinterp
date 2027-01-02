@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/type_traits/add_pointer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -66,14 +66,55 @@ namespace re_std
 // 1.  ADD_POINTER
 //==============================================================================
 
+namespace internal
+{
+
+    // void_of_pointer
+    //   trait: void, given a type to which a pointer can be formed.
+    template<typename Pointer>
+    struct void_of_pointer
+    {
+        // type
+        //   type: void.
+        typedef void type;
+    };
+
+    // pointer_to
+    //   trait: Type itself, to which no pointer can be formed: a function type
+    // that has const, volatile, & or && after its parameters.
+    template<typename Type,
+             typename = void>
+    struct pointer_to
+    {
+        // type
+        //   type: Type.
+        typedef Type type;
+    };
+
+    // pointer_to<Type, void>
+    //   trait: Type*, for every other type.
+    template<typename Type>
+    struct pointer_to<
+        Type,
+        typename void_of_pointer<Type*>::type>
+    {
+        // type
+        //   type: Type*.
+        typedef Type* type;
+    };
+
+}  // internal
+
 // add_pointer
-//   trait: yields a pointer to the unreferenced form of Type.
+//   trait: yields a pointer to the unreferenced form of Type, or Type itself
+// where there is no pointer to it.
 template<typename Type>
 struct add_pointer
 {
     // type
     //   type: a pointer to Type, its reference removed first.
-    typedef typename remove_reference<Type>::type* type;
+    typedef typename internal::pointer_to<
+        typename remove_reference<Type>::type>::type type;
 };
 
 

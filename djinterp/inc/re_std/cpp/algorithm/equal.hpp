@@ -12,8 +12,8 @@
 *   - The 4-arg forms (with a second end iterator) were added in C++14, and also
 *     find ranges of two lengths unequal. re_std back-ports them to C++98 (no
 *     language blocker).
-*   - std compares two random-access ranges' lengths first; re_std's 4-arg forms
-*     walk to the end of the shorter, for the same answer.
+*   - The 4-arg forms compare two random-access ranges' lengths first, and no
+*     element where they differ.
 *   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
 *
 * HOW TO USE
@@ -34,19 +34,21 @@
 * path:      /inc/re_std/cpp/algorithm/equal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  EQUAL (3-ARG, DEFAULT ==)
+1.  INTERNAL: LENGTHS THAT DIFFER
+    ------------------------------
+2.  EQUAL (3-ARG, DEFAULT ==)
     -------------------------
-2.  EQUAL (3-ARG + CUSTOM PRED)
+3.  EQUAL (3-ARG + CUSTOM PRED)
     ---------------------------
-3.  EQUAL (4-ARG, DEFAULT ==)
+4.  EQUAL (4-ARG, DEFAULT ==)
     -------------------------
-4.  EQUAL (4-ARG + CUSTOM PRED)
+5.  EQUAL (4-ARG + CUSTOM PRED)
     ---------------------------
 */
 
@@ -55,6 +57,11 @@ TABLE OF CONTENTS
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
+// re_std
+#include "../iterator/iterator_traits.hpp"             // iterator_traits
+#include "../iterator/random_access_iterator_tag.hpp"  // the tag
+#include "../type_traits/integral_constant.hpp"        // true_type, false_type
+#include "../type_traits/is_base_of.hpp"               // is_base_of
 
 
 namespace re_std
@@ -62,12 +69,84 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  EQUAL (3-ARG, DEFAULT ==)
+// 1.  INTERNAL: LENGTHS THAT DIFFER
+//==============================================================================
+
+namespace internal
+{
+
+    // is_random_access_pair
+    //   trait: whether the lengths of two ranges can be compared in one step.
+    template<typename IterA,
+             typename IterB>
+    struct is_random_access_pair
+        : integral_constant<
+              bool,
+              ( (is_base_of<
+                     random_access_iterator_tag,
+                     typename iterator_traits<IterA>::iterator_category>
+                     ::value) &&
+                (is_base_of<
+                     random_access_iterator_tag,
+                     typename iterator_traits<IterB>::iterator_category>
+                     ::value) )>
+    {};
+
+    /**
+     * @brief Whether two ranges are known to be of two lengths, before a look
+     *        at an element.
+     *
+     * @param[in] _first1  the first range's first element.
+     * @param[in] _last1   one past its last.
+     * @param[in] _first2  the second range's first element.
+     * @param[in] _last2   one past its last.
+     * @return true if they are.
+     */
+    template<typename IterA,
+             typename IterB>
+    RE_STD_CONSTEXPR_CPP14
+    bool
+    lengths_differ(
+        IterA _first1,
+        IterA _last1,
+        IterB _first2,
+        IterB _last2,
+        true_type
+    )
+    {
+        return (_last1 - _first1) != (_last2 - _first2);
+    }
+
+    /**
+     * @brief Says so where they would have to be gone through.
+     *
+     * @return false.
+     */
+    template<typename IterA,
+             typename IterB>
+    RE_STD_CONSTEXPR_CPP14
+    bool
+    lengths_differ(
+        const IterA&,
+        const IterA&,
+        const IterB&,
+        const IterB&,
+        false_type
+    )
+    {
+        return false;
+    }
+
+}  // internal
+
+
+//==============================================================================
+// 2.  EQUAL (3-ARG, DEFAULT ==)
 //==============================================================================
 
 /**
- * @brief Whether [_first1, _last1) and the range at _first2 are equal, element by
- *        element, by operator==.
+ * @brief Whether [_first1, _last1) and the range at _first2 are equal, element
+ *        by element, by operator==.
  *
  * @param[in] _first1  the first range's first element.
  * @param[in] _last1   one past its last.
@@ -101,12 +180,12 @@ equal(
 
 
 //==============================================================================
-// 2.  EQUAL (3-ARG + CUSTOM PRED)
+// 3.  EQUAL (3-ARG + CUSTOM PRED)
 //==============================================================================
 
 /**
- * @brief Whether [_first1, _last1) and the range at _first2 are equal, element by
- *        element, by _pred.
+ * @brief Whether [_first1, _last1) and the range at _first2 are equal, element
+ *        by element, by _pred.
  *
  * @param[in] _first1  the first range's first element.
  * @param[in] _last1   one past its last.
@@ -143,7 +222,7 @@ equal(
 
 
 //==============================================================================
-// 3.  EQUAL (4-ARG, DEFAULT ==)
+// 4.  EQUAL (4-ARG, DEFAULT ==)
 //==============================================================================
 
 /**
@@ -167,6 +246,18 @@ equal(
     InputIt2 _last2
 )
 {
+    if (internal::lengths_differ(
+            _first1,
+            _last1,
+            _first2,
+            _last2,
+            integral_constant<
+                bool,
+                internal::is_random_access_pair<InputIt1, InputIt2>::value>()))
+    {
+        return false;
+    }
+
     while ( (_first1 != _last1) &&
             (_first2 != _last2) )
     {
@@ -186,7 +277,7 @@ equal(
 
 
 //==============================================================================
-// 4.  EQUAL (4-ARG + CUSTOM PRED)
+// 5.  EQUAL (4-ARG + CUSTOM PRED)
 //==============================================================================
 
 /**
@@ -213,6 +304,18 @@ equal(
     BinaryPred _pred
 )
 {
+    if (internal::lengths_differ(
+            _first1,
+            _last1,
+            _first2,
+            _last2,
+            integral_constant<
+                bool,
+                internal::is_random_access_pair<InputIt1, InputIt2>::value>()))
+    {
+        return false;
+    }
+
     while ( (_first1 != _last1) &&
             (_first2 != _last2) )
     {

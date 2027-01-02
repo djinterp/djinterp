@@ -44,7 +44,7 @@
 * pass it to try_archive():
 *
 *     DArchiveOptions opt = level_options(9);
-*     byte_blob       blob;
+*     DByteBlob       blob;
 *
 *     opt.comment = "nightly";
 *     status s    = try_archive<formats::zip>(entries, blob, opt);
@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -114,54 +114,59 @@ NS_DJINTERP
 //   Aliases of the kernel's enums plus named constants, exactly as
 // compress_options.hpp does: one declaration, two vocabularies.
 
-// zip_method
+// DZipMethod
 //   type: the kernel's dj_zip_method, with its constants below.
-typedef enum dj_zip_method zip_method;
-D_STATIC const zip_method zip_method_store   = D_ZIP_METHOD_STORE;
-D_STATIC const zip_method zip_method_deflate = D_ZIP_METHOD_DEFLATE;
-D_STATIC const zip_method zip_method_bzip2   = D_ZIP_METHOD_BZIP2;
-D_STATIC const zip_method zip_method_lzma    = D_ZIP_METHOD_LZMA;
-D_STATIC const zip_method zip_method_zstd    = D_ZIP_METHOD_ZSTD;
-D_STATIC const zip_method zip_method_xz      = D_ZIP_METHOD_XZ;
+typedef enum dj_zip_method DZipMethod;
+D_CONSTEXPR_INLINE_VAR DZipMethod zip_method_store   = D_ZIP_METHOD_STORE;
+D_CONSTEXPR_INLINE_VAR DZipMethod zip_method_deflate = D_ZIP_METHOD_DEFLATE;
+D_CONSTEXPR_INLINE_VAR DZipMethod zip_method_bzip2   = D_ZIP_METHOD_BZIP2;
+D_CONSTEXPR_INLINE_VAR DZipMethod zip_method_lzma    = D_ZIP_METHOD_LZMA;
+D_CONSTEXPR_INLINE_VAR DZipMethod zip_method_zstd    = D_ZIP_METHOD_ZSTD;
+D_CONSTEXPR_INLINE_VAR DZipMethod zip_method_xz      = D_ZIP_METHOD_XZ;
 
-// zip_encryption
+// DZipEncryption
 //   type: the kernel's dj_zip_encryption, with its constants below.
-typedef enum dj_zip_encryption zip_encryption;
-D_STATIC const zip_encryption zip_encryption_none    = D_ZIP_ENCRYPTION_NONE;
-D_STATIC const zip_encryption zip_encryption_legacy  = D_ZIP_ENCRYPTION_LEGACY;
-D_STATIC const zip_encryption zip_encryption_aes_128 = D_ZIP_ENCRYPTION_AES_128;
-D_STATIC const zip_encryption zip_encryption_aes_192 = D_ZIP_ENCRYPTION_AES_192;
-D_STATIC const zip_encryption zip_encryption_aes_256 = D_ZIP_ENCRYPTION_AES_256;
+typedef enum dj_zip_encryption DZipEncryption;
+D_CONSTEXPR_INLINE_VAR DZipEncryption zip_encryption_none    =
+    D_ZIP_ENCRYPTION_NONE;
+D_CONSTEXPR_INLINE_VAR DZipEncryption zip_encryption_legacy  =
+    D_ZIP_ENCRYPTION_LEGACY;
+D_CONSTEXPR_INLINE_VAR DZipEncryption zip_encryption_aes_128 =
+    D_ZIP_ENCRYPTION_AES_128;
+D_CONSTEXPR_INLINE_VAR DZipEncryption zip_encryption_aes_192 =
+    D_ZIP_ENCRYPTION_AES_192;
+D_CONSTEXPR_INLINE_VAR DZipEncryption zip_encryption_aes_256 =
+    D_ZIP_ENCRYPTION_AES_256;
 
-// tar_format
+// DTarFormat
 //   type: the kernel's dj_tar_format, with its constants below.
-typedef enum dj_tar_format tar_format;
-D_STATIC const tar_format tar_format_ustar = D_TAR_FORMAT_USTAR;
-D_STATIC const tar_format tar_format_gnu   = D_TAR_FORMAT_GNU;
-D_STATIC const tar_format tar_format_pax   = D_TAR_FORMAT_PAX;
-D_STATIC const tar_format tar_format_v7    = D_TAR_FORMAT_V7;
+typedef enum dj_tar_format DTarFormat;
+D_CONSTEXPR_INLINE_VAR DTarFormat tar_format_ustar = D_TAR_FORMAT_USTAR;
+D_CONSTEXPR_INLINE_VAR DTarFormat tar_format_gnu   = D_TAR_FORMAT_GNU;
+D_CONSTEXPR_INLINE_VAR DTarFormat tar_format_pax   = D_TAR_FORMAT_PAX;
+D_CONSTEXPR_INLINE_VAR DTarFormat tar_format_v7    = D_TAR_FORMAT_V7;
 
-// sevenzip_method
+// DSevenzipMethod
 //   type: the kernel's dj_sevenzip_method, with its constants below.
-typedef enum dj_sevenzip_method sevenzip_method;
-D_STATIC const sevenzip_method sevenzip_method_lzma2   =
+typedef enum dj_sevenzip_method DSevenzipMethod;
+D_CONSTEXPR_INLINE_VAR DSevenzipMethod sevenzip_method_lzma2   =
     D_SEVENZIP_METHOD_LZMA2;
-D_STATIC const sevenzip_method sevenzip_method_lzma    =
+D_CONSTEXPR_INLINE_VAR DSevenzipMethod sevenzip_method_lzma    =
     D_SEVENZIP_METHOD_LZMA;
-D_STATIC const sevenzip_method sevenzip_method_bzip2   =
+D_CONSTEXPR_INLINE_VAR DSevenzipMethod sevenzip_method_bzip2   =
     D_SEVENZIP_METHOD_BZIP2;
-D_STATIC const sevenzip_method sevenzip_method_deflate =
+D_CONSTEXPR_INLINE_VAR DSevenzipMethod sevenzip_method_deflate =
     D_SEVENZIP_METHOD_DEFLATE;
-D_STATIC const sevenzip_method sevenzip_method_zstd    =
+D_CONSTEXPR_INLINE_VAR DSevenzipMethod sevenzip_method_zstd    =
     D_SEVENZIP_METHOD_ZSTD;
-D_STATIC const sevenzip_method sevenzip_method_copy    =
+D_CONSTEXPR_INLINE_VAR DSevenzipMethod sevenzip_method_copy    =
     D_SEVENZIP_METHOD_COPY;
 
 // archive_knob_unset
 //   constant: the pristine value of a numeric container knob, re-exported so a
 // C++ caller can test "was this touched?" without naming a D_ prefixed macro.
 // Aliases D_ARCHIVE_KNOB_UNSET.
-D_STATIC const int archive_knob_unset = D_ARCHIVE_KNOB_UNSET;
+D_CONSTEXPR_INLINE_VAR int archive_knob_unset = D_ARCHIVE_KNOB_UNSET;
 
 
 //==============================================================================
@@ -176,8 +181,8 @@ D_STATIC const int archive_knob_unset = D_ARCHIVE_KNOB_UNSET;
 //   struct: the ZIP container block.
 struct DZipOptions
 {
-    int          method;        // a zip_method value
-    int          encryption;    // a zip_encryption value
+    int          method;        // a DZipMethod value
+    int          encryption;    // a DZipEncryption value
     int          zip64;
     int          utf8_names;
     std::string  password;
@@ -198,7 +203,7 @@ struct DZipOptions
 //   struct: the tar container block.
 struct DTarOptions
 {
-    int  format;                // a tar_format value
+    int  format;                // a DTarFormat value
     int  numeric_owner;
 
     /**
@@ -239,7 +244,7 @@ struct DGzOptions
 //   struct: the 7z container block.
 struct DSevenzipOptions
 {
-    int          method;        // a sevenzip_method value
+    int          method;        // a DSevenzipMethod value
     int          solid;
     int          header_compression;
     int          header_encryption;
@@ -338,7 +343,7 @@ struct DArchiveOptions
         out.store_only           = (int32_t)store_only;
         out.preserve_permissions = (int32_t)preserve_permissions;
         out.preserve_mtime       = (int32_t)preserve_mtime;
-        out.comment              = span(comment);
+        out.comment              = m_span(comment);
 
         // the codec block IS a dj_compress_options; this is a base-class copy,
         // not a field-by-field translation, so it cannot drift.
@@ -348,7 +353,7 @@ struct DArchiveOptions
         out.zip.encryption         = (int32_t)zip.encryption;
         out.zip.zip64              = (int32_t)zip.zip64;
         out.zip.utf8_names         = (int32_t)zip.utf8_names;
-        out.zip.password           = span(zip.password);
+        out.zip.password           = m_span(zip.password);
 
         out.tar.format             = (int32_t)tar.format;
         out.tar.numeric_owner      = (int32_t)tar.numeric_owner;
@@ -356,19 +361,19 @@ struct DArchiveOptions
         out.gz.store_name          = (int32_t)gz.store_name;
         out.gz.store_mtime         = (int32_t)gz.store_mtime;
         out.gz.os                  = (int32_t)gz.os;
-        out.gz.original_name       = span(gz.original_name);
+        out.gz.original_name       = m_span(gz.original_name);
 
         out.sevenzip.method             = (int32_t)sevenzip.method;
         out.sevenzip.solid              = (int32_t)sevenzip.solid;
         out.sevenzip.header_compression = (int32_t)sevenzip.header_compression;
         out.sevenzip.header_encryption  = (int32_t)sevenzip.header_encryption;
         out.sevenzip.threads            = (int32_t)sevenzip.threads;
-        out.sevenzip.password           = span(sevenzip.password);
+        out.sevenzip.password           = m_span(sevenzip.password);
 
         out.rar.level              = (int32_t)rar.level;
         out.rar.solid              = (int32_t)rar.solid;
         out.rar.recovery_record    = (int32_t)rar.recovery_record;
-        out.rar.password           = span(rar.password);
+        out.rar.password           = m_span(rar.password);
 
         return out;
     }
@@ -383,7 +388,7 @@ private:
      *         expects.
      */
     static
-    dj_pack_text span(
+    dj_pack_text m_span(
         const std::string& _s
     )
     {
@@ -921,7 +926,7 @@ codec_level_options(
 inline
 DArchiveOptions
 zip_method_options(
-    zip_method _method
+    DZipMethod _method
 )
 {
     DArchiveOptions opt;
@@ -942,7 +947,7 @@ zip_method_options(
 inline
 DArchiveOptions
 zip_encrypted_options(
-    zip_encryption     _scheme,
+    DZipEncryption     _scheme,
     const std::string& _password
 )
 {

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests_api.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_tests.hpp"  // corresponding header
@@ -40,28 +40,28 @@ tests_try_api_empty_list()
     using namespace ::djinterp::formats;
 
     bool       _ok = true;
-    entry_list empty;
+    DEntryList empty;
 
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<zip>(empty,
                                            blob),
                           status_ok);
         D_AR_CHECK(::djinterp::test::looks_like_zip(blob));
 
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(try_extract<zip>(blob,
                                            out),
                           status_ok);
         D_AR_CHECK(out.empty());
     }
     {
-        byte_blob blob;
+        DByteBlob blob;
         D_AR_CHECK_STATUS(try_archive<tar>(empty,
                                            blob),
                           status_ok);
 
-        entry_list out;
+        DEntryList out;
         D_AR_CHECK_STATUS(try_extract<tar>(blob,
                                            out),
                           status_ok);

@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/meta/type_utility.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -113,7 +113,7 @@ template<typename Type,
          Type     N>
 struct DAbsValue
 {
-    D_STATIC_ASSERT(std::numeric_limits<Type>::is_integer,
+    D_STATIC_ASSERT((std::numeric_limits<Type>::is_integer),
                     "Type parameter `Type` must be an integral type.");
 
     // `Type(0) - N`, not `-N`: the same value, and no unary minus on an

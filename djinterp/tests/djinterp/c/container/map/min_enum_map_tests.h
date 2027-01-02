@@ -10,17 +10,33 @@
 * path:      /tests/djinterp/c/container/map/min_enum_map_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.01.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TEST CONFIGURATION
+    ------------------
+2.  TEST ENUMERATIONS
+    -----------------
+3.  TEST UTILITY FUNCTIONS
+    ----------------------
+4.  CORE OPERATION TESTS
+    --------------------
+5.  MEMORY MANAGEMENT TESTS
+    -----------------------
+6.  ADVANCED OPERATION TESTS
+    ------------------------
+7.  MASTER TEST RUNNER
+    ------------------
+*/
 
 #ifndef DJINTERP_MIN_ENUM_MAP_TESTS_STANDALONE_
 #define DJINTERP_MIN_ENUM_MAP_TESTS_STANDALONE_ 1
 
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strnlen (the suite's)
-#include "../../../../../inc/djinterp/c/container/map/enum_map_entry.h"  // dj_enum_map_entry (the suite's)
-#include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // dj_min_enum_map (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 

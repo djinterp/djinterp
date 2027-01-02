@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/c/db_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/c/db_common.h"  // corresponding header
 // std
@@ -43,7 +43,8 @@
  * every other byte, UTF-8 included, compares as it is.
  */
 static
-bool d_internal_db_same_name(
+bool
+d_internal_db_same_name(
     const char* _left,
     const char* _right
 )
@@ -88,7 +89,8 @@ bool d_internal_db_same_name(
  * @return `true` when its size is its C string's length.
  */
 static
-bool d_internal_db_whole_text(
+bool
+d_internal_db_whole_text(
     const struct dj_db_value* _value
 )
 {
@@ -107,7 +109,8 @@ d_db_status_message
   The wording is shared, so that every vendor layer describes the conditions
 none of them has a code for in the same words.
 */
-const char* d_db_status_message(
+const char*
+d_db_status_message(
     int _status
 )
 {
@@ -193,7 +196,8 @@ d_db_name_list_free
   The names live in the same block as the array that points at them, so one
 free releases both.
 */
-void d_db_name_list_free(
+void
+d_db_name_list_free(
     struct dj_db_name_list* _list
 )
 {
@@ -213,7 +217,8 @@ void d_db_name_list_free(
 d_db_column_list_free
   As d_db_name_list_free: the strings share the block.
 */
-void d_db_column_list_free(
+void
+d_db_column_list_free(
     struct dj_db_column_list* _list
 )
 {
@@ -234,7 +239,8 @@ d_db_free
   Exists so that memory is released by the C runtime that allocated it, which
 on Windows need not be the caller's.
 */
-void d_db_free(
+void
+d_db_free(
     void* _block
 )
 {
@@ -256,7 +262,8 @@ d_db_rows_value
 formed until both are known to be in range, where it cannot overflow: the
 values exist, and so fit in memory.
 */
-const struct dj_db_value* d_db_rows_value(
+const struct dj_db_value*
+d_db_rows_value(
     const struct dj_db_rows* _rows,
     size_t                   _row,
     size_t                   _column
@@ -279,7 +286,8 @@ d_db_rows_column_index
   Two passes: an exact match anywhere wins over a match without case earlier,
 so a query that names both "Id" and "id" finds each by its own spelling.
 */
-int d_db_rows_column_index(
+int
+d_db_rows_column_index(
     const struct dj_db_rows* _rows,
     const char*              _name,
     size_t*                  _index
@@ -296,7 +304,8 @@ int d_db_rows_column_index(
     // the name exactly
     for (size_t i = 0u; i < _rows->column_count; ++i)
     {
-        if (strcmp(_rows->columns[i].name, _name) == 0)
+        if (strcmp(_rows->columns[i].name,
+                   _name) == 0)
         {
             *_index = i;
 
@@ -307,7 +316,8 @@ int d_db_rows_column_index(
     // the name, ignoring ASCII case
     for (size_t i = 0u; i < _rows->column_count; ++i)
     {
-        if (d_internal_db_same_name(_rows->columns[i].name, _name))
+        if (d_internal_db_same_name(_rows->columns[i].name,
+                                    _name))
         {
             *_index = i;
 
@@ -326,7 +336,8 @@ d_db_value_int64
 double, and has no fraction; the range is checked before the cast, which
 outside it is undefined. NaN fails both comparisons.
 */
-int d_db_value_int64(
+int
+d_db_value_int64(
     const struct dj_db_value* _value,
     int64_t*                  _out
 )
@@ -372,7 +383,8 @@ int d_db_value_int64(
 
             // all of the text, read as an integer
             if ( (d_internal_db_whole_text(_value)) &&
-                 (d_internal_db_parse_integer(_value->as.text, &parsed)) )
+                 (d_internal_db_parse_integer(_value->as.text,
+                                              &parsed)) )
             {
                 *_out = parsed;
 
@@ -397,7 +409,8 @@ d_db_value_double
 nearest double to a value near INT64_MAX is 2^63, which int64_t cannot hold,
 so that case is refused before the cast back.
 */
-int d_db_value_double(
+int
+d_db_value_double(
     const struct dj_db_value* _value,
     double*                   _out
 )
@@ -438,7 +451,8 @@ int d_db_value_double(
 
             // all of the text, read as a number
             if ( (d_internal_db_whole_text(_value)) &&
-                 (d_internal_db_parse_real(_value->as.text, &parsed)) )
+                 (d_internal_db_parse_real(_value->as.text,
+                                           &parsed)) )
             {
                 *_out = parsed;
 
@@ -462,7 +476,8 @@ d_db_value_bool
   The words are those PostgreSQL's boolean input takes, which cover what the
 other servers write for a boolean as well.
 */
-int d_db_value_bool(
+int
+d_db_value_bool(
     const struct dj_db_value* _value,
     bool*                     _out
 )
@@ -500,7 +515,8 @@ int d_db_value_bool(
     {
         for (size_t i = 0u; i < (sizeof(words) / sizeof(words[0])); ++i)
         {
-            if (d_internal_db_same_name(_value->as.text, words[i].word))
+            if (d_internal_db_same_name(_value->as.text,
+                                        words[i].word))
             {
                 *_out = words[i].value;
 
@@ -519,7 +535,8 @@ d_db_rows_free
   The block starts with the columns, the values and the text following them,
 so one free releases everything; rows without columns hold nothing.
 */
-void d_db_rows_free(
+void
+d_db_rows_free(
     struct dj_db_rows* _rows
 )
 {

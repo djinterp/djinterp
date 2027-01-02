@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -104,12 +104,14 @@ TABLE OF CONTENTS
 #endif  // __cplusplus
 
 // std
+#include <iterator>     // std::begin, std::end
 #include <memory>       // std::shared_ptr, std::unique_ptr, std::weak_ptr
 #include <type_traits>  // std::void_t, std::true_type, std::false_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../../djinterp.hpp"                   // framework root
-#include "../../../meta/type_traits.hpp"           // void_t, through
-                                                   // type_utility.hpp
+#include "../../../meta/type_traits.hpp"           // void_t,
+                                                   // through type_utility.hpp
 #include "../../../meta/member_types.hpp"          // has_allocator_type
 #include "../../traits/node_probes.hpp"            // the node probes
 #include "../../traits/container_traits.hpp"       // container classification
@@ -295,10 +297,8 @@ NS_INTERNAL
     template<typename Type>
     struct iterable_children_check<Type,
         std::void_t<
-            decltype(std::begin(
-                std::declval<const Type&>().children())),
-            decltype(std::end(
-                std::declval<const Type&>().children()))
+            decltype(std::begin(std::declval<const Type&>().children())),
+            decltype(std::end(std::declval<const Type&>().children()))
         >> : std::true_type
     {};
 
@@ -465,10 +465,9 @@ struct has_append_child_method : std::false_type
 template<typename Type>
 struct has_append_child_method<Type,
     std::void_t<decltype(
-        std::declval<Type&>().append_child(
-            std::declval<decltype(
+        std::declval<Type&>().append_child(std::declval<decltype(
                 std::declval<const Type&>().root())>(),
-            std::declval<decltype(
+                                           std::declval<decltype(
                 std::declval<const Type&>().root())>()))>>
     : std::true_type
 {};
@@ -495,10 +494,9 @@ struct has_prepend_child_method : std::false_type
 template<typename Type>
 struct has_prepend_child_method<Type,
     std::void_t<decltype(
-        std::declval<Type&>().prepend_child(
-            std::declval<decltype(
+        std::declval<Type&>().prepend_child(std::declval<decltype(
                 std::declval<const Type&>().root())>(),
-            std::declval<decltype(
+                                            std::declval<decltype(
                 std::declval<const Type&>().root())>()))>>
     : std::true_type
 {};
@@ -523,8 +521,7 @@ struct has_detach_method : std::false_type
 template<typename Type>
 struct has_detach_method<Type,
     std::void_t<decltype(
-        std::declval<Type&>().detach(
-            std::declval<decltype(
+        std::declval<Type&>().detach(std::declval<decltype(
                 std::declval<const Type&>().root())>()))>>
     : std::true_type
 {};
@@ -551,10 +548,9 @@ struct has_move_subtree_method : std::false_type
 template<typename Type>
 struct has_move_subtree_method<Type,
     std::void_t<decltype(
-        std::declval<Type&>().move_subtree(
-            std::declval<decltype(
+        std::declval<Type&>().move_subtree(std::declval<decltype(
                 std::declval<const Type&>().root())>(),
-            std::declval<decltype(
+                                           std::declval<decltype(
                 std::declval<const Type&>().root())>()))>>
     : std::true_type
 {};
@@ -602,10 +598,9 @@ struct has_insert_after_method : std::false_type
 template<typename Type>
 struct has_insert_after_method<Type,
     std::void_t<decltype(
-        std::declval<Type&>().insert_after(
-            std::declval<decltype(
+        std::declval<Type&>().insert_after(std::declval<decltype(
                 std::declval<const Type&>().root())>(),
-            std::declval<decltype(
+                                           std::declval<decltype(
                 std::declval<const Type&>().root())>()))>>
     : std::true_type
 {};
@@ -632,10 +627,9 @@ struct has_insert_before_method : std::false_type
 template<typename Type>
 struct has_insert_before_method<Type,
     std::void_t<decltype(
-        std::declval<Type&>().insert_before(
-            std::declval<decltype(
+        std::declval<Type&>().insert_before(std::declval<decltype(
                 std::declval<const Type&>().root())>(),
-            std::declval<decltype(
+                                            std::declval<decltype(
                 std::declval<const Type&>().root())>()))>>
     : std::true_type
 {};
@@ -733,8 +727,7 @@ struct has_bump_version_method : std::false_type
 template<typename Type>
 struct has_bump_version_method<Type,
     std::void_t<decltype(
-        std::declval<Type&>().bump_version(
-            std::declval<decltype(
+        std::declval<Type&>().bump_version(std::declval<decltype(
                 std::declval<const Type&>().root())>()))>>
     : std::true_type
 {};
@@ -839,14 +832,22 @@ struct DUsesPointerHandles
 //   trait: true if root() returns a smart pointer type.
 NS_INTERNAL
 
-    template<typename H> struct is_any_smart_ptr : std::false_type {};
+    template<typename H>
+    struct is_any_smart_ptr : std::false_type
+    {};
+
     template<typename H,
              typename D>
-    struct is_any_smart_ptr<std::unique_ptr<H, D>> : std::true_type {};
+    struct is_any_smart_ptr<std::unique_ptr<H, D>> : std::true_type
+    {};
+
     template<typename H>
-    struct is_any_smart_ptr<std::shared_ptr<H>> : std::true_type {};
+    struct is_any_smart_ptr<std::shared_ptr<H>> : std::true_type
+    {};
+
     template<typename H>
-    struct is_any_smart_ptr<std::weak_ptr<H>> : std::true_type {};
+    struct is_any_smart_ptr<std::weak_ptr<H>> : std::true_type
+    {};
 
 NS_END  // internal
 
@@ -962,8 +963,8 @@ struct is_arena_backed
 NS_INTERNAL
 
     template<typename Type,
-             bool HasAlloc = has_allocator_type<Type>::value,
-             typename = void>
+             bool     HasAlloc = has_allocator_type<Type>::value,
+             typename          = void>
     struct pool_backed_check : std::false_type
     {};
 
@@ -1203,7 +1204,7 @@ struct handle_form_strategy
 
 
 //==============================================================================
-// 10.  MEMORY STRATEGY ENUM
+// 10. MEMORY STRATEGY ENUM
 //==============================================================================
 
 enum class DNaryMemoryModel
@@ -1239,7 +1240,7 @@ struct memory_model_strategy
 
 
 //==============================================================================
-// 11.  COMPLEXITY CHARACTERISTICS
+// 11. COMPLEXITY CHARACTERISTICS
 //==============================================================================
 // Infers O(1) vs O(k) complexity for common operations
 // based on which links are structurally available.
@@ -1296,7 +1297,7 @@ struct has_o1_sibling_insert
 
 
 //==============================================================================
-// 12.  N-ARY TREE IDENTITY
+// 12. N-ARY TREE IDENTITY
 //==============================================================================
 // The top-level "is this an n-ary tree?" predicate.
 // Intentionally broad: anything that has a root and a way
@@ -1313,10 +1314,10 @@ struct is_nary_tree
 
     static D_CONSTEXPR bool value =
         ( has_root_method<Type>::value &&
-          ( strategy == DNaryChildAccess::lcrs       ||
-            strategy == DNaryChildAccess::container  ||
-            strategy == DNaryChildAccess::edges      ||
-            strategy == DNaryChildAccess::hybrid ) );
+          ( (strategy == DNaryChildAccess::lcrs)       ||
+            (strategy == DNaryChildAccess::container)  ||
+            (strategy == DNaryChildAccess::edges)      ||
+            (strategy == DNaryChildAccess::hybrid) ) );
 };
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -1342,7 +1343,9 @@ struct is_nary_tree_node
         has_edges_method<Type>::value;
 
     static D_CONSTEXPR bool value =
-        ( has_lcrs || has_cont || has_edge );
+        ( has_lcrs  ||
+          has_cont  ||
+          has_edge );
 };
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
@@ -1353,7 +1356,7 @@ struct is_nary_tree_node
 
 
 //==============================================================================
-// 13.  COMBINED CLASSIFICATION
+// 13. COMBINED CLASSIFICATION
 //==============================================================================
 
 // DNaryTreeClass
@@ -1407,10 +1410,13 @@ struct DNaryTreeClass
         has_last_child_access<Type>::value;
 
     static D_CONSTEXPR bool bidirectional_siblings =
-        ( has_next_sibling && has_prev_sibling );
+        ( has_next_sibling &&
+          has_prev_sibling );
     static D_CONSTEXPR bool fully_navigable =
-        ( has_first_child && has_last_child     &&
-          has_next_sibling && has_prev_sibling  &&
+        ( has_first_child   &&
+          has_last_child    &&
+          has_next_sibling  &&
+          has_prev_sibling  &&
           has_parent );
 
     // 13.5   Handle Form
@@ -1463,7 +1469,8 @@ struct DNaryTreeClass
     static D_CONSTEXPR bool has_versioning =
         has_version<Type>::value;
     static D_CONSTEXPR bool has_change_tracking =
-        ( has_stable_identity && has_versioning );
+        ( has_stable_identity &&
+          has_versioning );
 
     // 13.10  Structural Queries
     //--------------------------------------------------------------------------

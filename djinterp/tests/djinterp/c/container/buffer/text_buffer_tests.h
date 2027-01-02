@@ -7,7 +7,7 @@
 * modification, access, search, comparison, text processing, utility,
 * conversion, and memory management.
 *
-*   NOTE: Section X (filter) is excluded because it depends on the external
+*   NOTE: Section 10 (filter) is excluded because it depends on the external
 * d_filter_expr / d_filter_evaluate API from filter.h, which is tested
 * separately.
 *
@@ -16,25 +16,18 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TEXT_BUFFER_
 #define DJINTERP_TESTS_TEXT_BUFFER_ 1
 
-// std
-#include <stddef.h>  // NULL, size_t (the suite's)
-#include <stdlib.h>  // NULL, free, size_t (the suite's)
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer (the suite's)
-#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp (the suite's)
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
 
 
-// I. creation function tests
+// creation function tests
 bool
 d_tests_text_buffer_new(
     struct dj_test_suite* _suite
@@ -554,6 +547,17 @@ d_tests_text_buffer_free(
 
 bool
 d_tests_text_buffer_memory_all(
+    struct dj_test_suite* _suite
+);
+
+// tests of a buffer without storage
+bool
+d_tests_text_buffer_without_storage(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_text_buffer_storage_searches(
     struct dj_test_suite* _suite
 );
 

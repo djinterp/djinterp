@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_operand_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 #include "./cli_operand_tests.h"  // corresponding header
 // std
@@ -407,10 +407,10 @@ const struct dj_test_case_spec dj_tests_cli_operand[] =
 {
     { "cli_operand_named",
       "named operands, and names holding a colon",
-      d_tests_cli_operand_named, 0 },
+      d_tests_cli_operand_named, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_operand_nulls",
       "NULL arguments, and the prefixes R13 refuses",
-      d_tests_cli_operand_nulls, 0 }
+      d_tests_cli_operand_nulls, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_operand_block
@@ -421,6 +421,7 @@ const struct dj_test_block_spec dj_tests_cli_operand_block =
     "operands that name no file (cli_operand.c)",
     dj_tests_cli_operand,
     sizeof(dj_tests_cli_operand) / sizeof(dj_tests_cli_operand[0]),
+    NULL,
     NULL,
     NULL,
     NULL,

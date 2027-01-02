@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/vector/vector_tests_element.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./vector_tests.h"  // d_tests_vector_push_back
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/vector.h"  // d_vector_push_back
 
 
 /*
@@ -211,13 +214,13 @@ d_tests_vector_pop_back(
     int out_value = 0;
 
     // test 1: NULL vector should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "pop_back_null_vector",
-                               d_container_code(d_vector_pop_back(
-                                                    NULL,
-                                                    &out_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL vector should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "pop_back_null_vector",
+                         d_container_code(d_vector_pop_back(NULL,
+                                                            &out_value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL vector should return D_FAILURE");
 
     struct dj_vector* vec = NULL;
 
@@ -228,13 +231,13 @@ d_tests_vector_pop_back(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "pop_back_empty",
-                                   d_container_code(d_vector_pop_back(
-                                                        vec,
-                                                        &out_value)) ==
-                                   D_CONTAINER_STATUS_EMPTY,
-                                   "Empty vector should return D_FAILURE");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "pop_back_empty",
+                             d_container_code(d_vector_pop_back(vec,
+                                                                &out_value)) ==
+                             D_CONTAINER_STATUS_EMPTY,
+                             "Empty vector should return D_FAILURE");
 
         d_vector_free(vec);
     }
@@ -250,12 +253,12 @@ d_tests_vector_pop_back(
     if (vec)
     {
         out_value = 0;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "pop_back_success",
-                                   d_container_ok(d_vector_pop_back(
-                                                      vec,
-                                                      &out_value)),
-                                   "Pop back should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "pop_back_success",
+                             d_container_ok(d_vector_pop_back(vec,
+                                                              &out_value)),
+                             "Pop back should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "pop_back_result",
@@ -303,13 +306,13 @@ d_tests_vector_pop_front(
     int out_value = 0;
 
     // test 1: NULL vector should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "pop_front_null_vector",
-                               d_container_code(d_vector_pop_front(
-                                                    NULL,
-                                                    &out_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL vector should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "pop_front_null_vector",
+                         d_container_code(d_vector_pop_front(NULL,
+                                                             &out_value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL vector should return D_FAILURE");
 
     struct dj_vector* vec = NULL;
 
@@ -320,13 +323,13 @@ d_tests_vector_pop_front(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "pop_front_empty",
-                                   d_container_code(d_vector_pop_front(
-                                                        vec,
-                                                        &out_value)) ==
-                                   D_CONTAINER_STATUS_EMPTY,
-                                   "Empty vector should return D_FAILURE");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "pop_front_empty",
+                             d_container_code(d_vector_pop_front(vec,
+                                                                 &out_value)) ==
+                             D_CONTAINER_STATUS_EMPTY,
+                             "Empty vector should return D_FAILURE");
 
         d_vector_free(vec);
     }
@@ -342,12 +345,12 @@ d_tests_vector_pop_front(
     if (vec)
     {
         out_value = 0;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "pop_front_success",
-                                   d_container_ok(d_vector_pop_front(
-                                                      vec,
-                                                      &out_value)),
-                                   "Pop front should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "pop_front_success",
+                             d_container_ok(d_vector_pop_front(vec,
+                                                               &out_value)),
+                             "Pop front should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "pop_front_result",
@@ -394,14 +397,14 @@ d_tests_vector_insert_element(
 
     // test 1: NULL vector should fail
     int value = 42;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "insert_null_vector",
-                               d_container_code(d_vector_insert_element(
-                                                    NULL,
-                                                    0,
-                                                    &value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL vector should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "insert_null_vector",
+                         d_container_code(d_vector_insert_element(NULL,
+                                                                  0,
+                                                                  &value)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL vector should return D_FAILURE");
 
     struct dj_vector* vec = NULL;
 
@@ -412,14 +415,14 @@ d_tests_vector_insert_element(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_null_value",
-                                   d_container_code(d_vector_insert_element(
-                                                        vec,
-                                                        0,
-                                                        NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL value should return D_FAILURE");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_null_value",
+                             d_container_code(d_vector_insert_element(vec,
+                                                                      0,
+                                                                      NULL)) ==
+                             D_CONTAINER_STATUS_NULL_ARGUMENT,
+                             "NULL value should return D_FAILURE");
 
         d_vector_free(vec);
     }
@@ -435,13 +438,13 @@ d_tests_vector_insert_element(
     {
         // insert in middle
         value  = 20;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_middle_success",
-                                   d_container_ok(d_vector_insert_element(
-                                                      vec,
-                                                      1,
-                                                      &value)),
-                                   "Insert at middle should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_middle_success",
+                             d_container_ok(d_vector_insert_element(vec,
+                                                                    1,
+                                                                    &value)),
+                             "Insert at middle should succeed");
 
         {
             int* arr = (int*)vec->elements;
@@ -457,13 +460,13 @@ d_tests_vector_insert_element(
 
         // test 4: negative index; -1 goes before the last element
         value  = 25;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_negative_success",
-                                   d_container_ok(d_vector_insert_element(
-                                                      vec,
-                                                      -1,
-                                                      &value)),
-                                   "Insert with negative index should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_negative_success",
+                             d_container_ok(d_vector_insert_element(vec,
+                                                                    -1,
+                                                                    &value)),
+                             "Insert with negative index should succeed");
 
         {
             int* arr = (int*)vec->elements;
@@ -473,25 +476,24 @@ d_tests_vector_insert_element(
                              (arr[2] == 25)     &&
                              (arr[3] == 30) );
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "insert_negative_before_last",
-                    correct,
-                    "-1 should insert before the last element: [10, 20, 25, 30]");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "insert_negative_before_last",
+                correct,
+                "-1 should insert before the last element: [10, 20, 25, 30]");
         }
 
         // test 5: the count, the end position, appends
         value  = 40;
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_end_position_appends",
-                                   ( (d_container_ok(d_vector_insert_element(
-                                                         vec,
-                                                         (dj_index)vec->count,
-                                                         &value)))  &&
-                                     (vec->count == 5)              &&
-                                     (((int*)vec->elements)[4] == 40) ),
-                                   "The count should append");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "insert_end_position_appends",
+            ( (d_container_ok(d_vector_insert_element(vec,
+                                                      (dj_index)vec->count,
+                                                      &value)))  &&
+              (vec->count == 5)                                  &&
+              (((int*)vec->elements)[4] == 40) ),
+            "The count should append");
 
         d_vector_free(vec);
     }
@@ -516,15 +518,15 @@ d_tests_vector_insert_element(
                   (vec->count == 0) ),
                 "-1 into an empty vector should be INDEX_RANGE, and change nothing");
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_zero_empty",
-                                   ( (d_container_ok(d_vector_insert_element(
-                                                         vec,
-                                                         0,
-                                                         &value)))  &&
-                                     (vec->count == 1)              &&
-                                     (((int*)vec->elements)[0] == 7) ),
-                                   "0 into an empty vector should append");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "insert_zero_empty",
+                      ( (d_container_ok(d_vector_insert_element(vec,
+                                                                0,
+                                                                &value)))  &&
+                        (vec->count == 1)                                  &&
+                        (((int*)vec->elements)[0] == 7) ),
+                      "0 into an empty vector should append");
 
         d_vector_free(vec);
     }
@@ -573,24 +575,24 @@ d_tests_vector_insert_elements(
 
     if (vec)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_range_zero_count",
-                                   d_container_ok(d_vector_insert_elements(
-                                                      vec,
-                                                      1,
-                                                      source,
-                                                      0)),
-                                   "Zero count should return D_SUCCESS");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_range_zero_count",
+                             d_container_ok(d_vector_insert_elements(vec,
+                                                                     1,
+                                                                     source,
+                                                                     0)),
+                             "Zero count should return D_SUCCESS");
 
         // test 3: successful range insert
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "insert_range_success",
-                                   d_container_ok(d_vector_insert_elements(
-                                                      vec,
-                                                      1,
-                                                      source,
-                                                      3)),
-                                   "Insert range should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "insert_range_success",
+                             d_container_ok(d_vector_insert_elements(vec,
+                                                                     1,
+                                                                     source,
+                                                                     3)),
+                             "Insert range should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "insert_range_count",
@@ -605,11 +607,11 @@ d_tests_vector_insert_elements(
                              (arr[3] == 300)  &&
                              (arr[4] == 40) );
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "insert_range_order",
-                          correct,
-                          "Elements should be [10, 100, 200, 300, 40]");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "insert_range_order",
+                                 correct,
+                                 "Elements should be [10, 100, 200, 300, 40]");
         }
 
         d_vector_free(vec);

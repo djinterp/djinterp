@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -153,23 +153,23 @@ template<typename Element,
          bool     ValidateRank  = true>
 class DTestTree
 {
-    static_assert(is_test_evaluable<Element>::value,
-                  "`Element` must satisfy the test object protocol "
-                  "(is_test_evaluable).");
+    D_STATIC_ASSERT((is_test_evaluable<Element>::value),
+                    "`Element` must satisfy the test object protocol "
+                    "(is_test_evaluable).");
 
-    static_assert(has_root_method<Underlying>::value,
-                  "`Underlying` must expose root() (forest backing).");
+    D_STATIC_ASSERT((has_root_method<Underlying>::value),
+                    "`Underlying` must expose root() (forest backing).");
 
-    static_assert(has_size_accessor<Underlying>::value,
-                  "`Underlying` must expose size() (forest backing).");
+    D_STATIC_ASSERT((has_size_accessor<Underlying>::value),
+                    "`Underlying` must expose size() (forest backing).");
 
-    static_assert(has_append_child_method<Underlying>::value,
-                  "`Underlying` must expose append_child(node_type*, "
-                  "value_type) (forest backing).");
+    D_STATIC_ASSERT((has_append_child_method<Underlying>::value),
+                    "`Underlying` must expose append_child(node_type*, "
+                    "value_type) (forest backing).");
 
-    static_assert(has_begin_end<Underlying>::value,
-                  "`Underlying` must expose begin()/end() for the run / "
-                  "counting surface.");
+    D_STATIC_ASSERT((has_begin_end<Underlying>::value),
+                    "`Underlying` must expose begin()/end() for the run / "
+                    "counting surface.");
 
 public:
     using value_type                = Element;
@@ -458,13 +458,14 @@ public:
     }
 
     /**
-     * @brief Counts the nodes that passed.
+     * @brief Counts the nodes that passed: passed, and xpass and flaky,
+     *        which count as passed.
      *
      * @return the count.
      */
     size_type count_passed() const
     {
-        return count_by_status(DTestStatus::passed);
+        return m_count_family(&test_status_passes);
     }
 
     /**
@@ -478,13 +479,14 @@ public:
     }
 
     /**
-     * @brief Counts the nodes skipped.
+     * @brief Counts the nodes skipped: skipped, and xfail, quarantined and
+     *        unresolved, which count as skipped.
      *
      * @return the count.
      */
     size_type count_skipped() const
     {
-        return count_by_status(DTestStatus::skipped);
+        return m_count_family(&test_status_skips);
     }
 
     /**
@@ -567,17 +569,20 @@ private:
     /**
      * @brief m_rank_admits, with the checks on.
      *
-     * @param[in] _parent  the parent's element.
-     * @param[in] _child   the child's element.
+     * @param[in] _parent   the parent's element.
+     * @param[in] _child    the child's element.
+     * @param[in] _checked  the overload's tag.
      * @return `false` when the parent's kind is a leaf; otherwise whether the
      *         child's rank is at most the parent's.
      */
     bool m_rank_admits_dispatch(
         const value_type& _parent,
         const value_type& _child,
-        std::true_type
+        std::true_type    _checked
     ) const
     {
+        static_cast<void>(_checked);
+
         const DTestKind* parent_kind = find_kind(m_kinds,
                                                  _parent.type_id());
 
@@ -597,15 +602,61 @@ private:
     /**
      * @brief m_rank_admits, with the checks compiled out.
      *
+     * @param[in] _parent   the parent's element, not read.
+     * @param[in] _child    the child's element, not read.
+     * @param[in] _checked  the overload's tag.
      * @return `true`.
      */
     bool m_rank_admits_dispatch(
-        const value_type&,
-        const value_type&,
-        std::false_type
+        const value_type& _parent,
+        const value_type& _child,
+        std::false_type   _checked
     ) const
     {
+        static_cast<void>(_parent);
+        static_cast<void>(_child);
+        static_cast<void>(_checked);
+
         return true;
+    }
+
+    // 1.1.8
+    // Counting a family of statuses
+
+    /**
+     * @brief Counts the forest's nodes whose status is one of a family, in
+     *        one walk.
+     *
+     * @param[in] _member  says whether a status is one of the family:
+     *                     test_status_passes or test_status_skips.
+     * @return the count.
+     *
+     * Statuses compare as numbers, as in count_by_status, so a node of any
+     * status type that converts to int is read as the DTestStatus of its
+     * number.
+     */
+    size_type m_count_family(
+        bool (*_member)(DTestStatus)
+    ) const
+    {
+        size_type count = 0;
+
+        // every node in the forest, in walk order
+        for (auto it = m_forest.begin();
+             it != m_forest.end();
+             ++it)
+        {
+            const DTestStatus status =
+                static_cast<DTestStatus>(static_cast<int>(it->status()));
+
+            // a node whose status is one of the family
+            if (_member(status))
+            {
+                ++count;
+            }
+        }
+
+        return count;
     }
 
     kind_container_type       m_kinds;   // the kinds, beside the tree

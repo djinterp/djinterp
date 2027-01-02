@@ -12,15 +12,17 @@
 * path:      /src/djinterp/c/container/vector/vector_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // corresponding header
 // std
+#include <stdarg.h>  // va_list, va_arg
 #include <stdlib.h>  // calloc, free, malloc, realloc
 #include <string.h>  // memmove
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+#include "../../../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul
 #include "../container_internal.h"  // d_internal_container_put
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
@@ -665,15 +667,15 @@ d_vector_common_next_capacity(
     // _current * NUM / DEN, exact (rounded down), without an intermediate
     // product: the quotient and the remainder by DEN are scaled apart, so
     // only a true result past SIZE_MAX counts as an overflow
-    else if ( d_ckd_mul(&high,
-                        (_current / (size_t)(D_VECTOR_GROWTH_DEN)),
-                        (size_t)(D_VECTOR_GROWTH_NUM))  ||
-              d_ckd_mul(&low,
-                        (_current % (size_t)(D_VECTOR_GROWTH_DEN)),
-                        (size_t)(D_VECTOR_GROWTH_NUM))  ||
-              d_ckd_add(&grown,
-                        high,
-                        (low / (size_t)(D_VECTOR_GROWTH_DEN))) )
+    else if ( (d_ckd_mul(&high,
+                         (_current / (size_t)(D_VECTOR_GROWTH_DEN)),
+                         (size_t)(D_VECTOR_GROWTH_NUM)))  ||
+              (d_ckd_mul(&low,
+                         (_current % (size_t)(D_VECTOR_GROWTH_DEN)),
+                         (size_t)(D_VECTOR_GROWTH_NUM)))  ||
+              (d_ckd_add(&grown,
+                         high,
+                         (low / (size_t)(D_VECTOR_GROWTH_DEN)))) )
     {
         // the result doesn't fit: grow as far as fits
         grown = max_capacity;

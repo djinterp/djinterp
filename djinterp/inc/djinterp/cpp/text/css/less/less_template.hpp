@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/text/css/less/less_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -113,8 +113,7 @@ NS_LESS
 // mixins) / at-keyword (for plugin and option directives) /
 // prelude content (for guards and imports).
 template<typename Backend>
-class DLessRule
-:   public ::djinterp::css::DCssRule<Backend>
+class DLessRule : public ::djinterp::css::DCssRule<Backend>
 {
 public:
     using base_type = ::djinterp::css::DCssRule<Backend>;
@@ -126,7 +125,7 @@ public:
      * @brief Constructs an empty facade, over no rule.
      */
     DLessRule()
-    :   base_type()
+        : base_type()
     {}
 
     /**
@@ -138,7 +137,7 @@ public:
     DLessRule(
         node_type* _node
     )
-    :   base_type(_node)
+        : base_type(_node)
     {}
 
     /**
@@ -150,7 +149,7 @@ public:
     DLessRule(
         const base_type& _css
     )
-    :   base_type(_css)
+        : base_type(_css)
     {}
 
     /// Less kind dispatch
@@ -839,6 +838,7 @@ NS_INTERNAL
                                       _depth + 1);
             }
         }
+
         less_emit_indent_helper(_out,
                                 _depth);
         _out << "}\n";
@@ -945,8 +945,7 @@ NS_LESS
 // `css::DCssStylesheet<Backend>` with Less-specific metadata
 // and emission. Adds NO data members beyond the CSS base.
 template<typename Backend>
-class DLessStylesheet
-:   public ::djinterp::css::DCssStylesheet<Backend>
+class DLessStylesheet : public ::djinterp::css::DCssStylesheet<Backend>
 {
 public:
     using base_type       = ::djinterp::css::DCssStylesheet<Backend>;
@@ -960,7 +959,7 @@ public:
      * @brief Constructs an empty Less stylesheet, its syntax plain CSS.
      */
     DLessStylesheet()
-    :   base_type()
+        : base_type()
     {
         this->set_syntax_mode(::djinterp::css::DCssSyntaxMode::css);
     }

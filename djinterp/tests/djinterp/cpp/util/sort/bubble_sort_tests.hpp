@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/util/sort/bubble_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -156,7 +156,7 @@ bubble_sort_keyed(
 }
 
 //   bubble_sort_ordered declares its fourth parameter as `bool` but passes it
-// to DOrderComparator, which takes a sort_order: the template cannot be
+// to DOrderComparator, which takes a DSortOrder: the template cannot be
 // instantiated.  The probe detects that without naming the call directly.
 D_TESTS_SORT_ORDERED_PROBE(bubble,
                            ::djinterp::bubble_sort_ordered)
@@ -218,7 +218,8 @@ tests_bubble_sort_entry_pointer_iterators();
 // bubble_sort_primitives_block
 //   provider: the "primitives" block of bubble_sort_spec.
 inline
-dt::DBlockSpec bubble_sort_primitives_block()
+dt::DBlockSpec
+bubble_sort_primitives_block()
 {
     return dt::DBlockSpec
     {
@@ -252,7 +253,8 @@ dt::DBlockSpec bubble_sort_primitives_block()
 // bubble_sort_apply_block
 //   provider: the "apply" block of bubble_sort_spec.
 inline
-dt::DBlockSpec bubble_sort_apply_block()
+dt::DBlockSpec
+bubble_sort_apply_block()
 {
     return dt::DBlockSpec
     {
@@ -291,7 +293,8 @@ dt::DBlockSpec bubble_sort_apply_block()
 // bubble_sort_entry_block
 //   provider: the "entry" block of bubble_sort_spec.
 inline
-dt::DBlockSpec bubble_sort_entry_block()
+dt::DBlockSpec
+bubble_sort_entry_block()
 {
     return dt::DBlockSpec
     {
@@ -331,7 +334,8 @@ dt::DBlockSpec bubble_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // bubble_sort_tests_runner.cpp.
 inline
-dt::DModuleSpec bubble_sort_spec()
+dt::DModuleSpec
+bubble_sort_spec()
 {
     return dt::DModuleSpec
     {

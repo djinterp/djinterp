@@ -14,7 +14,7 @@
 * report's packaging, the bundle writers, the archive module itself), and
 * their tests all need the same few checks, so they are gathered once in
 * djinterp::test beside the other shared test helpers. Everything here is
-* built on archive.hpp's public surface only (entry, entry_list, byte_blob,
+* built on archive.hpp's public surface only (entry, DEntryList, DByteBlob,
 * the format tags, try_archive, try_extract, format_is_writable), so it adds
 * no dependency a caller of the facade does not have, and never reaches into
 * archive.cpp.
@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/test/cpp/archive/test_archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/archive/archive.hpp"         // entry, formats
 #include "../../../../cpp/util/archive/archive_detect.hpp"  // the sniffers
 #include "../../../../cpp/util/archive/archive_options.hpp"  // DArchiveOptions
-#include "../../../../cpp/util/compress/compress.hpp"       // byte_blob,
+#include "../../../../cpp/util/compress/compress.hpp"       // DByteBlob,
                                                             // DPackStatus
 #include "../../c/archive/test_archive.h"  // d_test_archive_names_match
 
@@ -103,7 +103,6 @@ NS_TEST
 
 // 1.1    Making them
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes an archive entry with every field given, rather than filling
  *        the struct field by field at each call site.
@@ -123,7 +122,7 @@ D_INLINE
 DArchiveEntry
 make_entry(
     const std::string& _name,
-    const byte_blob&   _data,
+    const DByteBlob&   _data,
     bool               _is_directory,
     unsigned int       _mode,
     long               _mtime
@@ -153,7 +152,7 @@ D_INLINE
 DArchiveEntry
 make_file_entry(
     const std::string& _name,
-    const byte_blob&   _data
+    const DByteBlob&   _data
 )
 {
     return make_entry(_name,
@@ -202,7 +201,7 @@ make_dir_entry(
 )
 {
     return make_entry(_name,
-                      byte_blob(),
+                      DByteBlob(),
                       true,
                       0u,
                       0L);
@@ -210,7 +209,6 @@ make_dir_entry(
 
 // 1.2    Finding them
 //------------------------------------------------------------------------------
-
 /**
  * @brief Drops one trailing '/', so a directory's name compares equal whether
  *        or not a format added it (zip stores "dir/"; tar, and the entry
@@ -247,7 +245,7 @@ normalize_name(
 D_INLINE
 const DArchiveEntry*
 find_entry(
-    const entry_list&  _items,
+    const DEntryList&  _items,
     const std::string& _name
 )
 {
@@ -278,7 +276,7 @@ find_entry(
 D_INLINE
 bool
 has_entry(
-    const entry_list&  _items,
+    const DEntryList&  _items,
     const std::string& _name
 )
 {
@@ -295,7 +293,7 @@ has_entry(
 D_INLINE
 std::size_t
 count_files(
-    const entry_list& _items
+    const DEntryList& _items
 )
 {
     std::size_t n = 0;
@@ -322,7 +320,7 @@ count_files(
 D_INLINE
 std::size_t
 count_dirs(
-    const entry_list& _items
+    const DEntryList& _items
 )
 {
     std::size_t n = 0;
@@ -342,7 +340,6 @@ count_dirs(
 
 // 1.3    Their payloads
 //------------------------------------------------------------------------------
-
 /**
  * @brief Copies the contents of the regular file named `_name`, a trailing '/'
  *        aside, into `_out`.
@@ -357,9 +354,9 @@ count_dirs(
 D_INLINE
 bool
 file_data(
-    const entry_list&  _items,
+    const DEntryList&  _items,
     const std::string& _name,
-    byte_blob&         _out
+    DByteBlob&         _out
 )
 {
     const DArchiveEntry* e = find_entry(_items,
@@ -392,8 +389,8 @@ file_data(
 D_INLINE
 bool
 files_preserved(
-    const entry_list& _original,
-    const entry_list& _restored
+    const DEntryList& _original,
+    const DEntryList& _restored
 )
 {
     std::size_t i = 0;
@@ -453,7 +450,6 @@ using ::djinterp::detect_format;
 
 // 2.2    Round trips
 //------------------------------------------------------------------------------
-
 /**
  * @brief Archives `_in` in `Format` and at once extracts it into `_out`; the
  *        container's bytes between are dropped.
@@ -474,12 +470,12 @@ using ::djinterp::detect_format;
 template<typename Format>
 DPackStatus
 roundtrip(
-    const entry_list&      _in,
-    entry_list&            _out,
+    const DEntryList&      _in,
+    DEntryList&            _out,
     const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
-    byte_blob         blob{};
+    DByteBlob         blob{};
     const DPackStatus s = try_archive<Format>(_in,
                                               blob,
                                               _opt);
@@ -509,11 +505,11 @@ roundtrip(
 template<typename Format>
 bool
 roundtrip_preserves_files(
-    const entry_list&      _in,
+    const DEntryList&      _in,
     const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
-    entry_list        out{};
+    DEntryList        out{};
     const DPackStatus s = roundtrip<Format>(_in,
                                             out,
                                             _opt);

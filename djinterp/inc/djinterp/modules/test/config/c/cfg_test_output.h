@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_output.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -79,7 +79,6 @@ TABLE OF CONTENTS
 
 // 1.1    Packing
 //------------------------------------------------------------------------------
-
 // D_CFG_TEST_OUTPUT_PACK
 //   knob: what DTest's report file becomes: 0 itself, 1 compressed with
 // D_CFG_TEST_OUTPUT_CODEC, 2 an entry of one container in
@@ -110,7 +109,6 @@ TABLE OF CONTENTS
 
 // 1.2    Compressing the entries
 //------------------------------------------------------------------------------
-
 // D_CFG_TEST_OUTPUT_STORE_ONLY
 //   knob: whether the report's entries in a ZIP or 7z container are stored
 // (1) or compressed (0); -1, the default, leaves the archive options'

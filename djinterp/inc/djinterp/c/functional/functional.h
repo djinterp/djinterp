@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/functional/functional.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -177,6 +177,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_FUNCTIONAL_H
 #define DJINTERP_C_FUNCTIONAL_H 1
 
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // d_functional_map, d_functional_fold_left
@@ -1870,7 +1872,7 @@ struct dj_acc_mean_state
     )                                                                          \
     {                                                                          \
         return ( !(predicate1)(_element, _context) ||                          \
-                  (predicate2)(_element, _context) );                          \
+                 (predicate2)(_element, _context) );                           \
     }
 
 // 1.8.6
@@ -2591,7 +2593,7 @@ d_functional_last_index_of(
         return ( (_input)                              &&                      \
                  (_output)                             &&                      \
                  ( (first)(_input, &_tmp1, _context))  &&                      \
-                   (second)(&_tmp1, &_tmp2, _context)) )                       \
+                 (second)(&_tmp1, &_tmp2, _context)) )                         \
         ? (third)(&_tmp2,                                                      \
                   _output,                                                     \
                   _context)                                                    \

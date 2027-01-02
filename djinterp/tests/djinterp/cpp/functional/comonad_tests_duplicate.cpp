@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              comonad_tests_duplicate.cpp
 *
-*   Section II.3 of the comonad.hpp suite: duplicate, which nests a comonad one
+*   Section 2.3 of the comonad.hpp suite: duplicate, which nests a comonad one
 * level (W<A> -> W<W<A>>) and is defined as extend with the identity.  Covers
 * the nested structure over the std::pair and DKvPair Env instances (the
 * environment is carried on both levels) and the custom Identity comonad, the
@@ -12,10 +12,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/comonad_tests_duplicate.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair, std::declval
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -32,14 +36,16 @@ tests_duplicate_pair
     duplicate(("ctx",10)) == ("ctx", ("ctx", 10)).
 */
 static
-bool tests_duplicate_pair()
+bool
+tests_duplicate_pair()
 {
     const std::pair<std::string, std::pair<std::string, int> > r =
-        ::djinterp::duplicate(std::pair<std::string, int>("ctx", 10));
+        ::djinterp::duplicate(std::pair<std::string, int>("ctx",
+                                                          10));
 
-    return (r == std::make_pair(
-                     std::string("ctx"),
-                     std::make_pair(std::string("ctx"), 10)));
+    return (r == std::make_pair(std::string("ctx"),
+                                std::make_pair(std::string("ctx"),
+                                               10)));
 }
 
 /*
@@ -49,9 +55,11 @@ tests_duplicate_pair_extract_law
     context is the original context.
 */
 static
-bool tests_duplicate_pair_extract_law()
+bool
+tests_duplicate_pair_extract_law()
 {
-    const std::pair<std::string, int> w("ctx", 10);
+    const std::pair<std::string, int> w("ctx",
+                                        10);
 
     const std::pair<std::string, int> recovered =
         ::djinterp::extract(::djinterp::duplicate(w));
@@ -66,10 +74,12 @@ tests_duplicate_kv
     has key 3 and value kv(3,10) (field-level).
 */
 static
-bool tests_duplicate_kv()
+bool
+tests_duplicate_kv()
 {
     const ::djinterp::DKvPair<int, ::djinterp::DKvPair<int, int> > r =
-        ::djinterp::duplicate(::djinterp::DKvPair<int, int>(3, 10));
+        ::djinterp::duplicate(::djinterp::DKvPair<int, int>(3,
+                                                            10));
 
     return ( (r.key == 3)        &&
              (r.value.key == 3)  &&
@@ -79,10 +89,12 @@ bool tests_duplicate_kv()
 /*
 tests_duplicate_ident
   Tests the following:
-  - duplicate nests the Identity comonad: duplicate(ident(5)) == ident(ident(5)).
+  - duplicate nests the Identity comonad: duplicate(ident(5)) ==
+    ident(ident(5)).
 */
 static
-bool tests_duplicate_ident()
+bool
+tests_duplicate_ident()
 {
     const ident< ident<int> > r = ::djinterp::duplicate(ident<int>(5));
 
@@ -96,9 +108,11 @@ tests_duplicate_extract_law_kv_ident
     comonad too.
 */
 static
-bool tests_duplicate_extract_law_kv_ident()
+bool
+tests_duplicate_extract_law_kv_ident()
 {
-    const ::djinterp::DKvPair<int, int> wk(3, 10);
+    const ::djinterp::DKvPair<int, int> wk(3,
+                                           10);
     const ::djinterp::DKvPair<int, int> rk =
         ::djinterp::extract(::djinterp::duplicate(wk));
     const bool kv_ok = ( (rk.key == 3) &&
@@ -108,7 +122,8 @@ bool tests_duplicate_extract_law_kv_ident()
     const bool ident_ok =
         (::djinterp::extract(::djinterp::duplicate(wi)) == wi);
 
-    return (kv_ok && ident_ok);
+    return ( (kv_ok) &&
+             (ident_ok) );
 }
 
 /*
@@ -118,17 +133,22 @@ tests_duplicate_equals_extend_id
     pair and the Identity comonad.
 */
 static
-bool tests_duplicate_equals_extend_id()
+bool
+tests_duplicate_equals_extend_id()
 {
-    const std::pair<std::string, int> wp("ctx", 10);
+    const std::pair<std::string, int> wp("ctx",
+                                         10);
     const bool pair_ok =
-        (::djinterp::duplicate(wp) == ::djinterp::extend(wp, DCoId()));
+        (::djinterp::duplicate(wp) == ::djinterp::extend(wp,
+                                                         DCoId()));
 
     const ident<int> wi(5);
     const bool ident_ok =
-        (::djinterp::duplicate(wi) == ::djinterp::extend(wi, DCoId()));
+        (::djinterp::duplicate(wi) == ::djinterp::extend(wi,
+                                                         DCoId()));
 
-    return (pair_ok && ident_ok);
+    return ( (pair_ok) &&
+             (ident_ok) );
 }
 
 /*
@@ -137,11 +157,12 @@ tests_duplicate_result_type_pair
   - the result type of duplicate over pair is pair<Env, pair<Env, A>>.
 */
 static
-bool tests_duplicate_result_type_pair()
+bool
+tests_duplicate_result_type_pair()
 {
     return std::is_same<
         decltype(::djinterp::duplicate(
-            std::declval< const std::pair<std::string, int>& >())),
+                     std::declval< const std::pair<std::string, int>& >())),
         std::pair<std::string, std::pair<std::string, int> > >::value;
 }
 
@@ -151,23 +172,30 @@ tests_duplicate_result_type_kv
   - the result type of duplicate over kv is DKvPair<Key, DKvPair<Key, V>>.
 */
 static
-bool tests_duplicate_result_type_kv()
+bool
+tests_duplicate_result_type_kv()
 {
     return std::is_same<
         decltype(::djinterp::duplicate(
-            std::declval< const ::djinterp::DKvPair<int, int>& >())),
+                     std::declval< const ::djinterp::DKvPair<int, int>& >())),
         ::djinterp::DKvPair<int, ::djinterp::DKvPair<int, int> > >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec comonad_duplicate_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+comonad_duplicate_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+comonad_duplicate_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3 duplicate";
+    block.name       = "2.3 duplicate";
     block.descriptor =
         "nest one level (= extend with identity): structure, law, result types";
 

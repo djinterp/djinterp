@@ -7,7 +7,7 @@
 * append modes), removal, state queries, search, copy, ordering, validation,
 * and destruction.
 *
-*   NOTE: Section IX (filter) is excluded because it depends on the external
+*   NOTE: Section 9 (filter) is excluded because it depends on the external
 * d_filter_expr / d_filter_evaluate API from filter.h, which is tested
 * separately.
 *
@@ -16,20 +16,57 @@
 * path:      /tests/djinterp/c/container/buffer/buffer_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  INITIALIZATION FUNCTION TESTS
+    -----------------------------
+    1.  aggregation function
+2.  CAPACITY MANAGEMENT FUNCTION TESTS
+    ----------------------------------
+    1.  aggregation function
+3.  ELEMENT ACCESS FUNCTION TESTS
+    -----------------------------
+    1.  aggregation function
+4.  INSERTION (RESIZE MODE) FUNCTION TESTS
+    --------------------------------------
+    1.  aggregation function
+5.  INSERTION (APPEND MODE / CHUNKED) FUNCTION TESTS
+    ------------------------------------------------
+    1.  aggregation function
+6.  REMOVAL FUNCTION TESTS
+    ----------------------
+    1.  aggregation function
+7.  STATE QUERY FUNCTION TESTS
+    --------------------------
+    1.  aggregation function
+8.  SEARCH FUNCTION TESTS
+    ---------------------
+    1.  aggregation function
+9.  COPY FUNCTION TESTS
+    -------------------
+    1.  aggregation function
+10. ORDERING FUNCTION TESTS
+    -----------------------
+    1.  aggregation function
+11. VALIDATION FUNCTION TESTS
+    -------------------------
+    1.  aggregation function
+12. DESTRUCTION FUNCTION TESTS
+    --------------------------
+    1.  aggregation function
+13. MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_TESTS_BUFFER_COMMON_
 #define DJINTERP_TESTS_BUFFER_COMMON_ 1
 
-// std
-#include <stddef.h>  // size_t, NULL (the suite's)
-#include <stdlib.h>  // size_t, NULL, free (the suite's)
 // djinterp
-#include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // d_buffer_common_get_element (the suite's)
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"         // DTest's C face
-// re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
 //==============================================================================
@@ -56,7 +93,8 @@ d_tests_buffer_common_init_fill(
     struct dj_test_suite* _suite
 );
 
-// I.   aggregation function
+// 1.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_init_all(
     struct dj_test_suite* _suite
@@ -69,6 +107,11 @@ d_tests_buffer_common_init_all(
 
 bool
 d_tests_buffer_common_alloc(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_buffer_common_out_of_memory(
     struct dj_test_suite* _suite
 );
 
@@ -87,7 +130,8 @@ d_tests_buffer_common_resize_to_fit(
     struct dj_test_suite* _suite
 );
 
-// II.  aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_capacity_all(
     struct dj_test_suite* _suite
@@ -118,7 +162,8 @@ d_tests_buffer_common_peek_back(
     struct dj_test_suite* _suite
 );
 
-// III. aggregation function
+// 3.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_access_all(
     struct dj_test_suite* _suite
@@ -159,7 +204,8 @@ d_tests_buffer_common_insert_data(
     struct dj_test_suite* _suite
 );
 
-// IV.  aggregation function
+// 4.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_insert_all(
     struct dj_test_suite* _suite
@@ -215,7 +261,8 @@ d_tests_buffer_common_get_element_chunked(
     struct dj_test_suite* _suite
 );
 
-// V.   aggregation function
+// 5.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_chunked_all(
     struct dj_test_suite* _suite
@@ -246,7 +293,8 @@ d_tests_buffer_common_consume_back(
     struct dj_test_suite* _suite
 );
 
-// VI.  aggregation function
+// 6.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_removal_all(
     struct dj_test_suite* _suite
@@ -277,7 +325,8 @@ d_tests_buffer_common_utilization(
     struct dj_test_suite* _suite
 );
 
-// VII. aggregation function
+// 7.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_state_all(
     struct dj_test_suite* _suite
@@ -303,7 +352,8 @@ d_tests_buffer_common_find_last(
     struct dj_test_suite* _suite
 );
 
-// VIII. aggregation function
+// 8.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_search_all(
     struct dj_test_suite* _suite
@@ -324,7 +374,8 @@ d_tests_buffer_common_copy_range_to(
     struct dj_test_suite* _suite
 );
 
-// X.   aggregation function
+// 9.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_copy_all(
     struct dj_test_suite* _suite
@@ -332,7 +383,7 @@ d_tests_buffer_common_copy_all(
 
 
 //==============================================================================
-// 10.  ORDERING FUNCTION TESTS
+// 10. ORDERING FUNCTION TESTS
 //==============================================================================
 
 bool
@@ -345,7 +396,8 @@ d_tests_buffer_common_sort(
     struct dj_test_suite* _suite
 );
 
-// XI.  aggregation function
+// 10.1   aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_ordering_all(
     struct dj_test_suite* _suite
@@ -353,7 +405,7 @@ d_tests_buffer_common_ordering_all(
 
 
 //==============================================================================
-// 11.  VALIDATION FUNCTION TESTS
+// 11. VALIDATION FUNCTION TESTS
 //==============================================================================
 
 bool
@@ -371,7 +423,8 @@ d_tests_buffer_common_validate_index(
     struct dj_test_suite* _suite
 );
 
-// XII. aggregation function
+// 11.1   aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_validation_all(
     struct dj_test_suite* _suite
@@ -379,7 +432,7 @@ d_tests_buffer_common_validation_all(
 
 
 //==============================================================================
-// 12.  DESTRUCTION FUNCTION TESTS
+// 12. DESTRUCTION FUNCTION TESTS
 //==============================================================================
 
 bool
@@ -392,7 +445,8 @@ d_tests_buffer_common_free_data_deep(
     struct dj_test_suite* _suite
 );
 
-// XIII. aggregation function
+// 12.1   aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_buffer_common_destruction_all(
     struct dj_test_suite* _suite
@@ -400,7 +454,7 @@ d_tests_buffer_common_destruction_all(
 
 
 //==============================================================================
-// 13.  MODULE-LEVEL AGGREGATION
+// 13. MODULE-LEVEL AGGREGATION
 //==============================================================================
 
 bool

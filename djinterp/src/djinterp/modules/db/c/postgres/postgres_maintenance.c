@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_maintenance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -49,7 +49,8 @@ d_internal_postgres_upkeep
 the schema is settled only when there is a table to qualify.
 */
 static
-int d_internal_postgres_upkeep(
+int
+d_internal_postgres_upkeep(
     PGconn*     _db,
     const char* _words,
     const char* _schema,
@@ -62,10 +63,16 @@ int d_internal_postgres_upkeep(
     // the whole database
     if (!_table)
     {
-        return d_internal_postgres_run(_db, NULL, "%s", _words);
+        return d_internal_postgres_run(_db,
+                                       NULL,
+                                       "%s",
+                                       _words);
     }
 
-    int result = d_internal_postgres_target(_db, _schema, &schema, &owned);
+    int result = d_internal_postgres_target(_db,
+                                            _schema,
+                                            &schema,
+                                            &owned);
 
     // the schema, then the table's statement
     if (result == 0)
@@ -88,7 +95,8 @@ d_internal_postgres_upkeep_ok
   A schema only with a table, and neither empty.
 */
 static
-bool d_internal_postgres_upkeep_ok(
+bool
+d_internal_postgres_upkeep_ok(
     const char* _schema,
     const char* _table
 )
@@ -110,7 +118,8 @@ d_postgres_vacuum
   VACUUM [FULL] [ANALYZE] [table], which the server refuses inside a
 transaction.
 */
-int d_postgres_vacuum(
+int
+d_postgres_vacuum(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -123,8 +132,9 @@ int d_postgres_vacuum(
     };
 
     // parameter validation
-    if ( (!_db)                                             ||
-         (!d_internal_postgres_upkeep_ok(_schema, _table))  ||
+    if ( (!_db)                                    ||
+         (!d_internal_postgres_upkeep_ok(_schema,
+                                         _table))  ||
          ((_flags & ~(D_POSTGRES_FULL | D_POSTGRES_ANALYZE)) != 0u) )
     {
         return D_DB_INVALID_ARGUMENT;
@@ -133,14 +143,18 @@ int d_postgres_vacuum(
     const unsigned form = ( ((_flags & D_POSTGRES_FULL) != 0u) ? 1u : 0u ) |
                           ( ((_flags & D_POSTGRES_ANALYZE) != 0u) ? 2u : 0u );
 
-    return d_internal_postgres_upkeep(_db, forms[form], _schema, _table);
+    return d_internal_postgres_upkeep(_db,
+                                      forms[form],
+                                      _schema,
+                                      _table);
 }
 
 /*
 d_postgres_analyze
   ANALYZE [table].
 */
-int d_postgres_analyze(
+int
+d_postgres_analyze(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table
@@ -148,12 +162,16 @@ int d_postgres_analyze(
 {
     // parameter validation
     if ( (!_db) ||
-         (!d_internal_postgres_upkeep_ok(_schema, _table)) )
+         (!d_internal_postgres_upkeep_ok(_schema,
+                                         _table)) )
     {
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_upkeep(_db, "ANALYZE", _schema, _table);
+    return d_internal_postgres_upkeep(_db,
+                                      "ANALYZE",
+                                      _schema,
+                                      _table);
 }
 
 // 1.2    Indexes and checkpoints
@@ -162,7 +180,8 @@ int d_postgres_analyze(
 d_postgres_reindex
   REINDEX TABLE [CONCURRENTLY], which arrived with 12.
 */
-int d_postgres_reindex(
+int
+d_postgres_reindex(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -180,18 +199,18 @@ int d_postgres_reindex(
 
     // CONCURRENTLY arrived with 12
     if ( ((_flags & D_POSTGRES_CONCURRENTLY) != 0u) &&
-         (!d_postgres_supports(_db, D_POSTGRES_FEATURE_REINDEX_CONCURRENTLY)) )
+         (!d_postgres_supports(_db,
+                               D_POSTGRES_FEATURE_REINDEX_CONCURRENTLY)) )
     {
         return D_DB_UNSUPPORTED;
     }
 
-    return d_internal_postgres_upkeep(
-               _db,
-               ((_flags & D_POSTGRES_CONCURRENTLY) != 0u)
-                   ? "REINDEX TABLE CONCURRENTLY"
-                   : "REINDEX TABLE",
-               _schema,
-               _table);
+    return d_internal_postgres_upkeep(_db,
+                                      ((_flags & D_POSTGRES_CONCURRENTLY) != 0u)
+                                          ? "REINDEX TABLE CONCURRENTLY"
+                                          : "REINDEX TABLE",
+                                      _schema,
+                                      _table);
 }
 
 /*
@@ -199,7 +218,8 @@ d_postgres_checkpoint
   CHECKPOINT, which the server keeps to its superusers, and from 15 to
 pg_checkpoint's members too.
 */
-int d_postgres_checkpoint(
+int
+d_postgres_checkpoint(
     struct pg_conn* _db
 )
 {
@@ -209,7 +229,9 @@ int d_postgres_checkpoint(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_send(_db, "CHECKPOINT", NULL);
+    return d_internal_postgres_send(_db,
+                                    "CHECKPOINT",
+                                    NULL);
 }
 
 // 1.3    Sizes
@@ -219,7 +241,8 @@ d_postgres_table_size
   pg_total_relation_size() of the table's oid, found as a lookup finds a
 table.
 */
-int d_postgres_table_size(
+int
+d_postgres_table_size(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -250,7 +273,9 @@ int d_postgres_table_size(
 
     if (status == D_INTERNAL_DB_FORMAT_OK)
     {
-        status = d_internal_postgres_match_schema(_db, &sql, _schema);
+        status = d_internal_postgres_match_schema(_db,
+                                                  &sql,
+                                                  _schema);
     }
 
     int result = d_internal_postgres_format_result(status);
@@ -261,7 +286,10 @@ int d_postgres_table_size(
         return result;
     }
 
-    result = d_internal_postgres_query_int64(_db, _bytes, "%s", sql.data);
+    result = d_internal_postgres_query_int64(_db,
+                                             _bytes,
+                                             "%s",
+                                             sql.data);
     d_internal_db_buffer_release(&sql);
 
     return result;
@@ -271,7 +299,8 @@ int d_postgres_table_size(
 d_postgres_database_size
   pg_database_size() of the database's oid, or of the current one's name.
 */
-int d_postgres_database_size(
+int
+d_postgres_database_size(
     struct pg_conn* _db,
     const char*     _name,
     int64_t*        _bytes
@@ -314,7 +343,8 @@ int d_postgres_database_size(
 d_postgres_vacuum
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_vacuum(
+int
+d_postgres_vacuum(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -333,7 +363,8 @@ int d_postgres_vacuum(
 d_postgres_analyze
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_analyze(
+int
+d_postgres_analyze(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table
@@ -350,7 +381,8 @@ int d_postgres_analyze(
 d_postgres_reindex
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_reindex(
+int
+d_postgres_reindex(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -369,7 +401,8 @@ int d_postgres_reindex(
 d_postgres_checkpoint
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_checkpoint(
+int
+d_postgres_checkpoint(
     struct pg_conn* _db
 )
 {
@@ -382,7 +415,8 @@ int d_postgres_checkpoint(
 d_postgres_table_size
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_table_size(
+int
+d_postgres_table_size(
     struct pg_conn* _db,
     const char*     _schema,
     const char*     _table,
@@ -401,7 +435,8 @@ int d_postgres_table_size(
 d_postgres_database_size
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_database_size(
+int
+d_postgres_database_size(
     struct pg_conn* _db,
     const char*     _name,
     int64_t*        _bytes

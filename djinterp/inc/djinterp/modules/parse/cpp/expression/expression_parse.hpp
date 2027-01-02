@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_parse.hpp
 * link(s):   ch-parsing.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -113,10 +113,10 @@ struct DExpressionGrammar
     using atom_type  = Atom;
 
     const Signature& m_signature;
-    AtomOf            m_atom_of;
-    OpOf              m_op_of;
-    IsOpen            m_is_open;
-    IsClose           m_is_close;
+    AtomOf           m_atom_of;
+    OpOf             m_op_of;
+    IsOpen           m_is_open;
+    IsClose          m_is_close;
 };
 
 // make_expression_grammar
@@ -139,10 +139,10 @@ DExpressionGrammar<OpId, Atom, Signature,
 make_expression_grammar
 (
     const Signature& _signature,
-    AtomOf            _atom_of,
-    OpOf              _op_of,
-    IsOpen            _is_open,
-    IsClose           _is_close
+    AtomOf           _atom_of,
+    OpOf             _op_of,
+    IsOpen           _is_open,
+    IsClose          _is_close
 )
 {
     return DExpressionGrammar<OpId, Atom, Signature,
@@ -187,16 +187,21 @@ NS_INTERNAL
     D_NODISCARD
     parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                    typename Grammar::atom_type> >
-    parse_nud(parse::DParseState<Token>& _state, const Grammar& _grammar);
+    parse_nud(
+        parse::DParseState<Token>& _state,
+        const Grammar&             _grammar
+    );
 
     template<typename Token,
              typename Grammar>
     D_NODISCARD
     parse::DParseResult<DExpression<typename Grammar::op_id_type,
                                    typename Grammar::atom_type> >
-    parse_climb(parse::DParseState<Token>& _state,
-                const Grammar&             _grammar,
-                int                         _min_precedence);
+    parse_climb(
+        parse::DParseState<Token>& _state,
+        const Grammar&             _grammar,
+        int                        _min_precedence
+    );
 
     // - parse_nud (start of an expression) ---------------------------------
 
@@ -311,7 +316,7 @@ NS_INTERNAL
     (
         parse::DParseState<Token>& _state,
         const Grammar&             _grammar,
-        int                         _min_precedence
+        int                        _min_precedence
     )
     {
         using op_id_t  = typename Grammar::op_id_type;

@@ -2,9 +2,9 @@
 #*******************************************************************************
 # vparse [cl_standin]                                                       link
 #
-# Links what the stand-in for cl compiled -- a program, or, given -shared, a
-# module (a DLL) -- with the MinGW-w64 runtime and libstdc++, statically,
-# through lld -- which, unlike GNU ld, has nothing to say about a type's
+# Links what the stand-in for cl compiled - a program, or, given -shared, a
+# module (a DLL) - with the MinGW-w64 runtime and libstdc++, statically,
+# through lld - which, unlike GNU ld, has nothing to say about a type's
 # information emitted by two compilers.
 #   The command line is not link.exe's: override.cmake gives CMake a rule for
 # this script in the usual form, objects and libraries and -o. A library is
@@ -23,7 +23,7 @@
 # path:      /build/cmake/config/djinterp/tools/vparse/cl_standin/link
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-#                                                            revised: 2026.10.26
+#                                                            revised: 2026.12.29
 #*******************************************************************************
 arguments=()
 

@@ -50,8 +50,17 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ORACLE IDENTIFIER QUOTING
+    -------------------------
+2.  ORACLE TABLE
+    ------------
+*/
 
 #ifndef DJINTERP_DB_ORACLE_TABLE_HPP
 #define DJINTERP_DB_ORACLE_TABLE_HPP 1
@@ -63,6 +72,9 @@
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+// std
+#include <string>   // std::string, std::to_string
+#include <utility>  // std::move
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "./oracle.hpp"                  // DOracleConnection
@@ -74,16 +86,18 @@ NS_DJINTERP
 NS_DB
 NS_ORACLE
 
-    // =========================================================================
-    // I.   ORACLE IDENTIFIER QUOTING
-    // =========================================================================
+
+//==============================================================================
+// 1.  ORACLE IDENTIFIER QUOTING
+//==============================================================================
 
     // oracle_quote
     //   function: wraps an identifier in double quotes for Oracle SQL.
     // Oracle identifiers are case-sensitive when quoted. Escapes
     // embedded double quotes by doubling them.
     inline
-    std::string oracle_quote(
+    std::string
+    oracle_quote(
         const std::string& _id
     )
     {
@@ -108,9 +122,10 @@ NS_ORACLE
         return result;
     }
 
-    // =========================================================================
-    // II.  ORACLE TABLE
-    // =========================================================================
+
+//==============================================================================
+// 2.  ORACLE TABLE
+//==============================================================================
 
     // DOracleConnection
     //   class: forward declaration of the Oracle connection implementation.
@@ -157,52 +172,65 @@ NS_ORACLE
 
         // DOracleTable(connection, name)
         //   constructor: binds to an Oracle connection and table name.
-        explicit DOracleTable(
-                DOracleConnection& _conn,
-                std::string        _table_name,
-                DTableKind         _kind = DTableKind::base_table
-            )
-                : base_type(_conn,
-                            std::move(_table_name),
-                            _kind)
+        explicit
+        DOracleTable(
+            DOracleConnection& _conn,
+            std::string        _table_name,
+            DTableKind         _kind = DTableKind::base_table
+        )
+            : base_type(_conn,
+                        std::move(_table_name),
+                        _kind)
         {}
 
         // DOracleTable(connection, schema)
         //   constructor: binds with an explicit schema.
-        explicit DOracleTable(
-                DOracleConnection& _conn,
-                DTableSchema       _schema,
-                DTableKind         _kind = DTableKind::base_table
-            )
-                : base_type(_conn,
-                            std::move(_schema),
-                            _kind)
+        explicit
+        DOracleTable(
+            DOracleConnection& _conn,
+            DTableSchema       _schema,
+            DTableKind         _kind = DTableKind::base_table
+        )
+            : base_type(_conn,
+                        std::move(_schema),
+                        _kind)
         {}
 
         // DOracleTable(connection, schema, sync)
         //   constructor: binds with schema and sync policy.
-        explicit DOracleTable(
-                DOracleConnection& _conn,
-                DTableSchema       _schema,
-                DTableKind         _kind,
-                const DSyncConfig& _sync
-            )
-                : base_type(_conn,
-                            std::move(_schema),
-                            _kind,
-                            _sync)
+        explicit
+        DOracleTable(
+            DOracleConnection& _conn,
+            DTableSchema       _schema,
+            DTableKind         _kind,
+            const DSyncConfig& _sync
+        )
+            : base_type(_conn,
+                        std::move(_schema),
+                        _kind,
+                        _sync)
         {}
 
         // non-virtual: the base is not a polymorphic type.
         ~DOracleTable() = default;
 
         // disable copying
-        DOracleTable(const DOracleTable&)            = delete;
-        DOracleTable& operator=(const DOracleTable&) = delete;
+        DOracleTable(
+            const DOracleTable& _other
+        ) = delete;
+
+        DOracleTable& operator=(
+            const DOracleTable& _other
+        ) = delete;
 
         // enable moving
-        DOracleTable(DOracleTable&&) noexcept            = default;
-        DOracleTable& operator=(DOracleTable&&) noexcept = default;
+        DOracleTable(
+            DOracleTable&& _other
+        ) noexcept = default;
+
+        DOracleTable& operator=(
+            DOracleTable&& _other
+        ) noexcept = default;
 
         // =================================================================
         //  owner (schema) qualification
@@ -211,7 +239,9 @@ NS_ORACLE
         // set_owner
         //   function: sets the Oracle schema (owner) to which the table
         // belongs. Produces owner.table qualification in generated SQL.
-        void set_owner(std::string _owner)
+        void set_owner(
+            std::string _owner
+        )
         {
             m_owner = std::move(_owner);
 
@@ -247,7 +277,9 @@ NS_ORACLE
         // set_tablespace
         //   function: sets the tablespace clause appended to CREATE
         // TABLE statements emitted by this instance.
-        void set_tablespace(std::string _tablespace)
+        void set_tablespace(
+            std::string _tablespace
+        )
         {
             m_tablespace = std::move(_tablespace);
 
@@ -269,7 +301,9 @@ NS_ORACLE
         //   function: sets an Oracle optimizer hint string injected into
         // SELECT queries as /*+ ... */. The hint should not include the
         // comment delimiters.
-        void set_optimizer_hint(std::string _hint)
+        void set_optimizer_hint(
+            std::string _hint
+        )
         {
             m_optimizer_hint = std::move(_hint);
 
@@ -300,7 +334,9 @@ NS_ORACLE
         //   function: refreshes the local cache with data as it existed
         // at the specified system change number (SCN). Requires undo
         // retention to cover that SCN. Fails as refresh() does.
-        D_NODISCARD DResult<void> refresh_as_of_scn(re_std::uint64_t _scn)
+        D_NODISCARD DResult<void> refresh_as_of_scn(
+            re_std::uint64_t _scn
+        )
         {
             return m_refresh_flashback("refresh_as_of_scn",
                                        " AS OF SCN " + std::to_string(_scn));
@@ -311,7 +347,8 @@ NS_ORACLE
         // given SQL timestamp expression (e.g. TO_TIMESTAMP('...')).
         // Passed through verbatim. Fails as refresh() does.
         D_NODISCARD DResult<void> refresh_as_of_timestamp(
-            const std::string& _ts_expr)
+            const std::string& _ts_expr
+        )
         {
             return m_refresh_flashback("refresh_as_of_timestamp",
                                        " AS OF TIMESTAMP " + _ts_expr);
@@ -340,9 +377,9 @@ NS_ORACLE
                               : ("'" + m_owner + "'");
 
             return this->m_connection->execute(
-                "BEGIN DBMS_STATS.GATHER_TABLE_STATS("
-                + owner + ", '"
-                + this->m_schema.m_table_name + "'); END;");
+                       "BEGIN DBMS_STATS.GATHER_TABLE_STATS("
+                       + owner + ", '"
+                       + this->m_schema.m_table_name + "'); END;");
         }
 
         // purge_table
@@ -359,7 +396,7 @@ NS_ORACLE
             }
 
             return this->m_connection->execute(
-                "PURGE TABLE " + qualified_table_name());
+                       "PURGE TABLE " + qualified_table_name());
         }
 
     private:
@@ -370,7 +407,8 @@ NS_ORACLE
         // it ends.
         DResult<void> m_refresh_flashback(
             const char*        _caller,
-            const std::string& _clause)
+            const std::string& _clause
+        )
         {
             // forgetter
             //   struct: clears the clause after the table's name as it
@@ -415,7 +453,9 @@ NS_ORACLE
         //   function: concrete vendor type mapping for Oracle. Uses Oracle-
         // native types (NUMBER, VARCHAR2, RAW, CLOB, TIMESTAMP WITH
         // TIME ZONE) rather than the defaults.
-        const char* field_type_to_sql(DFieldType _type) const
+        const char* field_type_to_sql(
+            DFieldType _type
+        ) const
         {
             switch (_type)
             {

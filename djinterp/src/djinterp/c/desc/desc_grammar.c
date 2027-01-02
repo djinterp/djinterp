@@ -14,22 +14,27 @@
 * categories a pack may add to; and "adjunct [passive] [cost=N]
 * PREP[>ROLE]..." the phrases any verb with frames may take besides its
 * frames' (DS27 A), a passive line's in a passive clause only (DS32 A). A
-* slot's .framed mode takes a verb with frames only (desc_frames.c), and a
-* verb slot's .to=WORD a verb whose lexicon line says to=WORD, .to= one whose
-* line says none (DS164 A).
+* slot's .framed mode takes a verb with frames only (desc_frames.c), its
+* .takesobj, .takesthat, .takesto, .takesas, .takescomp and .takesing one with
+* a frame that takes each complement named (DS211 A, DS206 A), a verb slot's
+* .to=WORD a verb whose lexicon line says to=WORD, .to= one whose line says
+* none (DS164 A), its .se=yes, .se=intr, .se= and .se a verb whose
+* line's se= says so, and a pronoun slot's .self is its subject's own, which
+* no meaning holds (DS170 A); its .obj=to and .obj= a verb whose line's obj=
+* says so (DS168 A).
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
-#include <stdlib.h>  // realloc, strtol
+#include <stdlib.h>  // free, malloc, realloc, strtol
 #include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
                      // strlen
 // re_std
@@ -40,6 +45,61 @@
 //==============================================================================
 // 1.  CATEGORIES
 //==============================================================================
+
+/*
+d_desc_internal_category_in
+  The category's bit.
+*/
+int
+d_desc_internal_category_in(
+    const struct dj_desc_category_set* _set,
+    size_t                             _category
+)
+{
+    return ((_set->words[_category / 64u] >> (_category % 64u)) & 1u) != 0u;
+}
+
+/**
+ * @brief Puts a category in a set.
+ *
+ * @param[in,out] _set       the set.
+ * @param[in]     _category  the category's index.
+ */
+static void
+d_internal_desc_set_add(
+    struct dj_desc_category_set* _set,
+    size_t                       _category
+)
+{
+    _set->words[_category / 64u] |= (uint64_t)1u << (_category % 64u);
+
+    return;
+}
+
+/**
+ * @brief Puts each category of a set in another.
+ *
+ * @param[in,out] _set   the set.
+ * @param[in]     _with  the other, which may be the same.
+ * @return 1 when it had not every one, else 0.
+ */
+static int
+d_internal_desc_set_unite(
+    struct dj_desc_category_set*       _set,
+    const struct dj_desc_category_set* _with
+)
+{
+    int more = 0;
+
+    // each 64 of them
+    for (size_t w = 0; w < D_DESC_CATEGORY_WORDS; ++w)
+    {
+        more           |= ((_with->words[w] & ~_set->words[w]) != 0u);
+        _set->words[w] |= _with->words[w];
+    }
+
+    return more;
+}
 
 /*
 d_desc_internal_grammar_category
@@ -602,7 +662,7 @@ d_internal_desc_spec_head(
 //   constant: the modes a slot's spec names, each by its word after a ".".
 static const struct
 {
-    uint16_t    mode;  // D_DESC_MODE_*
+    uint32_t    mode;  // D_DESC_MODE_*
     const char* name;  // its word: "new"
 }
 dj_internal_desc_slot_modes[] =
@@ -615,8 +675,159 @@ dj_internal_desc_slot_modes[] =
     { D_DESC_MODE_ORDINAL,      "ordinal"      },
     { D_DESC_MODE_UNACCUSATIVE, "unaccusative" },
     { D_DESC_MODE_PASSIVE,      "passive"      },
+    { D_DESC_MODE_SELF,         "self"         },
+    { D_DESC_MODE_CLITIC,       "clitic"       },
+    { D_DESC_MODE_PERSON,       "person"       },
+    { D_DESC_MODE_INVERTED,     "inverted"     },
+    { D_DESC_MODE_TO_OF,        "to"           },
+    { D_DESC_MODE_TAKES_OBJ,    "takesobj"     },
+    { D_DESC_MODE_TAKES_THAT,   "takesthat"    },
+    { D_DESC_MODE_TAKES_TO,     "takesto"      },
+    { D_DESC_MODE_TAKES_AS,     "takesas"      },
+    { D_DESC_MODE_TAKES_COMP,   "takescomp"    },
+    { D_DESC_MODE_TAKES_ING,    "takesing"     },
     { 0u,                       NULL           }
 };
+
+/**
+ * @brief A verb slot's .se= (DS170 A): yes, a verb said with its subject's own
+ *        pronoun always; intr, one said so where it has no object; none, one
+ *        said so never; .se alone, the first two.
+ *
+ * @param[in,out] _c     the compiling.
+ * @param[in]     _text  the spec, for why.
+ * @param[in]     _size  its size in bytes.
+ * @param[in]     _word  the word after "se=", or NULL for .se alone.
+ * @param[in]     _n     its size in bytes.
+ * @param[in,out] _e     the slot's element: its modes and separator.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_spec_se(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _text,
+    size_t                           _size,
+    const char*                      _word,
+    size_t                           _n,
+    struct dj_desc_elem*             _e
+)
+{
+    const uint32_t se = (_word == NULL) ? D_INTERNAL_DESC_SE_ANY
+                        : (_n == 0u)    ? D_DESC_SE_NONE
+                        : ( (_n == 3u) &&
+                            (memcmp(_word,
+                                    "yes",
+                                    3) == 0) ) ? D_DESC_SE_YES
+                        : ( (_n == 4u) &&
+                            (memcmp(_word,
+                                    "intr",
+                                    4) == 0) ) ? D_DESC_SE_INTR
+                                               : 0xFFu;
+
+    // a word slot's of a verb only, once, and yes, intr or none
+    if ( (_e->type != D_DESC_ELEM_SLOT)       ||
+         (_e->take != D_DESC_TAKE_VERB)       ||
+         ((_e->mode & D_DESC_MODE_SE) != 0u)  ||
+         (se == 0xFFu) )
+    {
+        d_internal_desc_refuse(_c,
+                               (se == 0xFFu)
+                                   ? "se= is yes, intr or none"
+                                   : "se= is a verb slot's, given once",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    _e->separator = (_e->separator & ~(uint32_t)0xFFu) | se;
+    _e->mode     |= D_DESC_MODE_SE;
+
+    return 0;
+}
+
+/**
+ * @brief A verb slot's .obj= (DS168 A): to, a verb whose object, with an
+ *        infinitive, is one given to; none, one whose object is its object.
+ *
+ * @param[in,out] _c     the compiling.
+ * @param[in]     _text  the spec, for why.
+ * @param[in]     _size  its size in bytes.
+ * @param[in]     _word  the word after "obj=".
+ * @param[in]     _n     its size in bytes.
+ * @param[in,out] _e     the slot's element: its modes and separator.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_spec_obj(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _text,
+    size_t                           _size,
+    const char*                      _word,
+    size_t                           _n,
+    struct dj_desc_elem*             _e
+)
+{
+    const uint32_t obj = (_n == 0u) ? D_DESC_OBJ_DIRECT
+                         : ( (_n == 2u) &&
+                             (memcmp(_word,
+                                     "to",
+                                     2) == 0) ) ? D_DESC_OBJ_TO
+                                                : 0xFFu;
+
+    // a word slot's of a verb only, once, and to or none
+    if ( (_e->type != D_DESC_ELEM_SLOT)        ||
+         (_e->take != D_DESC_TAKE_VERB)        ||
+         ((_e->mode & D_DESC_MODE_OBJ) != 0u)  ||
+         (obj == 0xFFu) )
+    {
+        d_internal_desc_refuse(_c,
+                               (obj == 0xFFu)
+                                   ? "obj= is to or none"
+                                   : "obj= is a verb slot's, given once",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    _e->separator = (_e->separator & ~(uint32_t)0xFF00u) | (obj << 8);
+    _e->mode     |= D_DESC_MODE_OBJ;
+
+    return 0;
+}
+
+/**
+ * @brief Whether a word is written as a preposition is, as to= names one:
+ *        lower-case letters, '-' and UTF-8's other characters; none is.
+ *
+ * @param[in] _word  the word.
+ * @param[in] _n     its size in bytes.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_to_word(
+    const char* _word,
+    size_t      _n
+)
+{
+    // each byte of the word: a lower-case letter, a hyphen or UTF-8's
+    for (size_t i = 0; i < _n; ++i)
+    {
+        const unsigned char b = (unsigned char)_word[i];
+
+        // another
+        if (!( ( (b >= (unsigned char)'a') &&
+                 (b <= (unsigned char)'z') )  ||
+               (b == (unsigned char)'-')      ||
+               (b >= 0x80u) ))
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
 
 /**
  * @brief A verb slot's .to= (DS164 A): the word its verb's to= is, after "to=",
@@ -641,18 +852,8 @@ d_internal_desc_spec_to(
     struct dj_desc_elem*             _e
 )
 {
-    int word = 1;
-
-    // each byte of the word: a lower-case letter, a hyphen or UTF-8's
-    for (size_t i = 0; i < _n; ++i)
-    {
-        const unsigned char b = (unsigned char)_word[i];
-
-        word &= ( ( (b >= (unsigned char)'a') &&
-                    (b <= (unsigned char)'z') )  ||
-                  (b == (unsigned char)'-')      ||
-                  (b >= 0x80u) );
-    }
+    const int word = d_internal_desc_to_word(_word,
+                                             _n);
 
     // a word slot's of a verb only, once, and a word or none
     if ( (_e->type != D_DESC_ELEM_SLOT)       ||
@@ -692,10 +893,14 @@ d_internal_desc_spec_to(
 
 /**
  * @brief One of a slot's modes (dj_internal_desc_slot_modes): .new, .base,
- *        .silent, .framed, .state, .ordinal, .unaccusative or .passive; a
- *        verb's .to= (d_internal_desc_spec_to; DS164 A); or a feature it
- *        wants by the language's names (pl, acc, imp, 3.sg); English's three
- *        features are the modes they were as well.
+ *        .silent, .framed, .state, .ordinal, .unaccusative, .passive, or a
+ *        pronoun's .self (DS170 A) or .clitic (DS189 A), a clause's
+ *        .inverted (DS193 A), a category's .to (DS196 A), or a verb's
+ *        .takesobj and its like (DS211 A); a verb's .to=
+ *        (d_internal_desc_spec_to; DS164 A), .se= (d_internal_desc_spec_se;
+ *        DS170 A) or .obj= (d_internal_desc_spec_obj; DS168 A); or a feature
+ *        it wants by the language's names (pl, acc, imp, 3.sg); English's
+ *        three features are the modes they were as well.
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _text  the spec, for why.
@@ -731,8 +936,39 @@ d_internal_desc_spec_mode(
                                        _e);
     }
 
+    // .obj=: what a verb's obj= is (DS168 A)
+    if ( (_n >= 4u) &&
+         (memcmp(_mode,
+                 "obj=",
+                 4) == 0) )
+    {
+        return d_internal_desc_spec_obj(_c,
+                                        _text,
+                                        _size,
+                                        _mode + 4,
+                                        _n - 4u,
+                                        _e);
+    }
+
+    // .se= and .se: what a verb's se= is (DS170 A)
+    if ( (_n >= 2u)        &&
+         (memcmp(_mode,
+                 "se",
+                 2) == 0)  &&
+         ( (_n == 2u) ||
+           (_mode[2] == '=') ) )
+    {
+        return d_internal_desc_spec_se(_c,
+                                       _text,
+                                       _size,
+                                       (_n == 2u) ? NULL : _mode + 3,
+                                       (_n == 2u) ? 0u : _n - 3u,
+                                       _e);
+    }
+
     // a mode by its name: new, base, silent, framed, state, ordinal,
-    // unaccusative or passive
+    // unaccusative, passive, self, clitic, inverted, to, takesobj or one of
+    // the other complements
     for (size_t i = 0; dj_internal_desc_slot_modes[i].name != NULL; ++i)
     {
         // this mode's word
@@ -849,6 +1085,34 @@ d_internal_desc_spec(
         {
             return -1;
         }
+    }
+
+    // .self: a pronoun slot's that agrees (DS170 A)
+    if ( ((_e->mode & D_DESC_MODE_SELF) != 0u) &&
+         ( (_e->type != D_DESC_ELEM_SLOT)     ||
+           (_e->take != D_DESC_TAKE_PRONOUN)  ||
+           (_e->agree == 0u) ) )
+    {
+        d_internal_desc_refuse(_c,
+                               "self is a pronoun slot's that agrees",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    // .to: a category's slot that agrees, with its verb's (DS196 A)
+    if ( ((_e->mode & D_DESC_MODE_TO_OF) != 0u) &&
+         ( (_e->type != D_DESC_ELEM_SLOT)             ||
+           ((_e->take & D_DESC_TAKE_CATEGORY) == 0u)  ||
+           (_e->agree == 0u) ) )
+    {
+        d_internal_desc_refuse(_c,
+                               "to is a category slot's that agrees",
+                               _text,
+                               _size);
+
+        return -1;
     }
 
     return 0;
@@ -1609,7 +1873,7 @@ d_internal_desc_spelled(
 static const struct
 {
     const char* text;   // the attribute: "address=familiar"
-    uint8_t     field;  // 0 address, 1 asking, 2 unbound, 3 number
+    uint8_t     field;  // 0 address, 1 asking, 2 unbound, 3 number, 4 loose
     uint8_t     value;  // what the field is set to
 }
 dj_internal_desc_ways[] =
@@ -1622,6 +1886,7 @@ dj_internal_desc_ways[] =
     { "unbound",            2u, 1u                             },
     { "number=sg",          3u, 1u                             },
     { "number=pl",          3u, 2u                             },
+    { "loose",              4u, 1u                             },
     { NULL,                 0u, 0u                             }
 };
 
@@ -1630,7 +1895,8 @@ dj_internal_desc_ways[] =
  *        infinitive, and asking=marked or inverted (DS123 B), a line written
  *        only where the style asks for that way; unbound (DS128 A), a line
  *        written only where no noun was written before it in the sentence;
- *        number=sg or pl (DS151 A), the number of what it makes.
+ *        number=sg or pl (DS151 A), the number of what it makes; and loose
+ *        (DS222 A), a line whose clause's parts are in an order of its own.
  *
  * @param[in,out] _c     the compiling.
  * @param[in,out] _x     the construction.
@@ -1655,8 +1921,9 @@ d_internal_desc_attribute_way(
                      dj_internal_desc_ways[i].text,
                      _size) == 0) )
         {
-            uint8_t* const fields[4] = { &_x->address, &_x->asking,
-                                         &_x->unbound, &_x->number };
+            uint8_t* const fields[5] = { &_x->address, &_x->asking,
+                                         &_x->unbound, &_x->number,
+                                         &_x->loose };
             uint8_t* const field     = fields[dj_internal_desc_ways[i].field];
 
             *field = dj_internal_desc_ways[i].value;
@@ -1674,9 +1941,53 @@ d_internal_desc_attribute_way(
 }
 
 /**
+ * @brief A line's to= (DS196 A): the word it says before its infinitive, which
+ *        a slot's .to holds to its verb's; none for a bare infinitive.
+ *
+ * @param[in,out] _c     the compiling.
+ * @param[in,out] _x     the construction.
+ * @param[in]     _word  the word, after "to=".
+ * @param[in]     _n     its size in bytes; 0 for none.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_attribute_to(
+    struct dj_internal_desc_compile* _c,
+    struct dj_desc_construction*     _x,
+    const char*                      _word,
+    size_t                           _n
+)
+{
+    const int word = d_internal_desc_to_word(_word,
+                                             _n);
+
+    _x->led = 1u;
+    _x->to  = ( (word) &&
+                (_n != 0u) ) ? d_desc_symbol(_c->session,
+                                             _word,
+                                             _n)
+                             : 0u;
+
+    // not a word, or no room for it
+    if ( (!word) ||
+         ( (_n != 0u) &&
+           (_x->to == 0u) ) )
+    {
+        d_internal_desc_refuse(_c,
+                               (!word) ? "not a word" : "no memory",
+                               _word,
+                               _n);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+/**
  * @brief An attribute after the name: a tone (terse, plain, elegant), read or
- *        say, rank=N, cost=N; else a way of saying
- *        (d_internal_desc_attribute_way).
+ *        say, rank=N, cost=N, to=WORD (d_internal_desc_attribute_to); else a
+ *        way of saying (d_internal_desc_attribute_way).
  *
  * @param[in,out] _c     the compiling.
  * @param[in,out] _x     the construction.
@@ -1745,6 +2056,16 @@ d_internal_desc_attribute(
         _x->cost = (uint8_t)strtol(_text + 5,
                                    NULL,
                                    10);
+    }
+    else if ( (_size >= 3u) &&
+              (memcmp(_text,
+                      "to=",
+                      3) == 0) )
+    {
+        return d_internal_desc_attribute_to(_c,
+                                            _x,
+                                            _text + 3,
+                                            _size - 3u);
     }
     else
     {
@@ -1871,9 +2192,40 @@ d_internal_desc_header_name(
 }
 
 /**
+ * @brief Whether a grammar holds a category's most constructions that write
+ *        (D_INTERNAL_DESC_ORDERED), so that one more would never be tried.
+ *
+ * @param[in] _g         the grammar.
+ * @param[in] _category  the category.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_category_full(
+    const struct dj_desc_grammar* _g,
+    unsigned                      _category
+)
+{
+    size_t count = 0u;
+
+    // each construction, where there are as many in all
+    for (size_t i = 0u;
+         ( (_g->count >= D_INTERNAL_DESC_ORDERED) &&
+           (i < _g->count) );
+         ++i)
+    {
+        count += ( (_g->constructions[i].category == _category) &&
+                   (_g->constructions[i].use != D_DESC_USE_READ) ) ? 1u : 0u;
+    }
+
+    return (count >= D_INTERNAL_DESC_ORDERED);
+}
+
+/**
  * @brief The header, up to the ':': its category
  *        (d_internal_desc_header_category), its name
- *        (d_internal_desc_header_name) and its attributes.
+ *        (d_internal_desc_header_name) and its attributes; refused for one more
+ *        that writes than its category may have
+ *        (d_internal_desc_category_full).
  *
  * @param[in,out] _c      the compiling; a category may be added to the
  *                        grammar.
@@ -1940,6 +2292,19 @@ d_internal_desc_header(
         d_internal_desc_refuse(_c,
                                "a construction needs a category and a "
                                "name",
+                               _line,
+                               _colon);
+
+        return -1;
+    }
+
+    // one more that writes than the writer puts in order
+    if ( (_x->use != D_DESC_USE_READ) &&
+         (d_internal_desc_category_full(&_c->session->grammar,
+                                        _x->category)) )
+    {
+        d_internal_desc_refuse(_c,
+                               "too many constructions of a category",
                                _line,
                                _colon);
 
@@ -2014,6 +2379,22 @@ d_internal_desc_meaning(
                                _size);
 
         return -1;
+    }
+
+    // a clause with a gap of its own
+    if (d_desc_term_is(_c->session,
+                       m,
+                       "clause"))
+    {
+        // each of its parts, for (HEAD (gap))
+        for (size_t i = 2u; i < m->count; ++i)
+        {
+            _x->gapped |= ( (m->items[i]->kind == D_DESC_TERM_LIST)  &&
+                            (m->items[i]->count == 2u)               &&
+                            (d_desc_term_is(_c->session,
+                                            m->items[i]->items[1],
+                                            "gap")) ) ? 1u : 0u;
+        }
     }
 
     const unsigned fixed = d_internal_desc_fixed(m);
@@ -2144,27 +2525,21 @@ d_internal_desc_construction(
 //==============================================================================
 
 /**
- * @brief A category's bit among a grammar's: the slot's category, for one that
- *        takes a category.
+ * @brief The category a slot, a list or a run takes.
  *
  * @param[in] _e  the element.
- * @return the bit, or 0 for another element.
+ * @return its index, or -1 for another element, or one that takes none.
  */
-static uint64_t
-d_internal_desc_category_bit(
+static int
+d_internal_desc_category_taken(
     const struct dj_desc_elem* _e
 )
 {
-    // a slot, list or run of a category: its bit
-    if ( ( (_e->type == D_DESC_ELEM_SLOT)  ||
-           (_e->type == D_DESC_ELEM_LIST)  ||
-           (_e->type == D_DESC_ELEM_MANY) ) &&
-         (_e->take & D_DESC_TAKE_CATEGORY) )
-    {
-        return (uint64_t)1 << (_e->take & 0xFFu);
-    }
-
-    return 0u;
+    return ( ( (_e->type == D_DESC_ELEM_SLOT)  ||
+               (_e->type == D_DESC_ELEM_LIST)  ||
+               (_e->type == D_DESC_ELEM_MANY) ) &&
+             ((_e->take & D_DESC_TAKE_CATEGORY) != 0u) )
+               ? (int)(_e->take & 0xFFu) : -1;
 }
 
 /**
@@ -2178,10 +2553,12 @@ d_internal_desc_category_bit(
  */
 static int
 d_internal_desc_reads_none(
-    const struct dj_desc_elem* _e,
-    uint64_t                   _empty
+    const struct dj_desc_elem*         _e,
+    const struct dj_desc_category_set* _empty
 )
 {
+    const int category = d_internal_desc_category_taken(_e);
+
     // an optional or a run may read none
     if ( (_e->type == D_DESC_ELEM_OPT) ||
          (_e->type == D_DESC_ELEM_MANY) )
@@ -2190,8 +2567,10 @@ d_internal_desc_reads_none(
     }
 
     return ( ( (_e->type == D_DESC_ELEM_SLOT) ||
-               (_e->type == D_DESC_ELEM_LIST) ) &&
-             ( (d_internal_desc_category_bit(_e) & _empty) != 0u ) );
+               (_e->type == D_DESC_ELEM_LIST) )  &&
+             (category >= 0)                     &&
+             (d_desc_internal_category_in(_empty,
+                                          (size_t)category)) );
 }
 
 /**
@@ -2206,7 +2585,7 @@ d_internal_desc_one_of(
     const struct dj_desc_elem* _e
 )
 {
-    return ( (d_internal_desc_category_bit(_e) != 0u) &&
+    return ( (d_internal_desc_category_taken(_e) >= 0) &&
              ( (_e->type != D_DESC_ELEM_LIST) ||
                ((_e->mode & D_DESC_MODE_ONE) != 0u) ) );
 }
@@ -2230,14 +2609,15 @@ static int
 d_internal_desc_walk(
     const struct dj_desc_grammar*      _g,
     const struct dj_desc_construction* _x,
-    uint64_t                           _empty,
-    uint64_t*                          _firsts,
-    uint64_t*                          _alone
+    const struct dj_desc_category_set* _empty,
+    struct dj_desc_category_set*       _firsts,
+    struct dj_desc_category_set*       _alone
 )
 {
     const struct dj_desc_elem*   e = NULL;
     size_t                       words = 0;   // elements that must read some
     int                          leading = 1;
+    int                          category = -1;
 
     // each element, as reading takes it
     for (size_t i = _x->lo;
@@ -2245,15 +2625,20 @@ d_internal_desc_walk(
          i = d_desc_internal_piece_end(_g,
                                        i))
     {
-        e = &_g->elems[i];
+        e        = &_g->elems[i];
+        category = d_internal_desc_category_taken(e);
 
         // before a word: a category it may begin with
-        if (leading)
+        if ( (leading) &&
+             (category >= 0) )
         {
-            *_firsts |= d_internal_desc_category_bit(e);
-            leading   = d_internal_desc_reads_none(e,
-                                                   _empty);
+            d_internal_desc_set_add(_firsts,
+                                    (size_t)category);
         }
+
+        leading = ( (leading) &&
+                    (d_internal_desc_reads_none(e,
+                                                _empty)) );
 
         words += d_internal_desc_reads_none(e,
                                             _empty) ? 0u : 1u;
@@ -2272,7 +2657,9 @@ d_internal_desc_walk(
              (words == (d_internal_desc_reads_none(e,
                                                    _empty) ? 0u : 1u)) )
         {
-            *_alone |= d_internal_desc_category_bit(e);
+            d_internal_desc_set_add(
+                _alone,
+                (size_t)d_internal_desc_category_taken(e));
         }
     }
 
@@ -2286,21 +2673,23 @@ d_internal_desc_walk(
  *        that may read no words, whose items would be nothing.
  *
  * @param[in,out] _c      the compiling.
- * @param[out]    _empty  the categories' bits.
+ * @param[out]    _empty  the categories.
  * @return 0, or -1 with why.
  */
 static int
 d_internal_desc_empties(
     struct dj_internal_desc_compile* _c,
-    uint64_t*                        _empty
+    struct dj_desc_category_set*     _empty
 )
 {
-    const struct dj_desc_grammar*   g = &_c->session->grammar;
-    uint64_t                        firsts = 0u;
-    uint64_t                        ones = 0u;
+    const struct dj_desc_grammar*   g       = &_c->session->grammar;
+    struct dj_desc_category_set     others  = { { 0u } };
     int                             changed = 1;
+    int                             taken   = -1;
 
-    *_empty = 0u;
+    memset(_empty,
+           0,
+           sizeof(*_empty));
 
     // until a round finds no more
     while (changed)
@@ -2310,21 +2699,20 @@ d_internal_desc_empties(
         // each construction that reads
         for (size_t i = 0; i < g->count; ++i)
         {
-            firsts = 0u;
-            ones   = 0u;
-
             // one of a category not found yet that may read none
-            if ( (g->constructions[i].use != D_DESC_USE_SAY)         &&
-                 (!(*_empty &
-                    ((uint64_t)1 << g->constructions[i].category)))  &&
+            if ( (g->constructions[i].use != D_DESC_USE_SAY)  &&
+                 (!d_desc_internal_category_in(
+                      _empty,
+                      g->constructions[i].category))          &&
                  (d_internal_desc_walk(g,
                                        &g->constructions[i],
-                                       *_empty,
-                                       &firsts,
-                                       &ones)) )
+                                       _empty,
+                                       &others,
+                                       &others)) )
             {
-                *_empty |= (uint64_t)1 << g->constructions[i].category;
-                changed  = 1;
+                d_internal_desc_set_add(_empty,
+                                        g->constructions[i].category);
+                changed = 1;
             }
         }
     }
@@ -2335,10 +2723,14 @@ d_internal_desc_empties(
         // each element
         for (size_t k = g->constructions[i].lo; k < g->constructions[i].hi; ++k)
         {
+            taken = d_internal_desc_category_taken(&g->elems[k]);
+
             // a run, list or join of a category that may read none
             if ( ( (g->elems[k].type == D_DESC_ELEM_MANY) ||
-                   (g->elems[k].type == D_DESC_ELEM_LIST) ) &&
-                 (d_internal_desc_category_bit(&g->elems[k]) & *_empty) )
+                   (g->elems[k].type == D_DESC_ELEM_LIST) )  &&
+                 (taken >= 0)                                &&
+                 (d_desc_internal_category_in(_empty,
+                                              (size_t)taken)) )
             {
                 const char* name =
                     d_desc_symbol_text(_c->session,
@@ -2373,24 +2765,18 @@ d_internal_desc_left(
     struct dj_internal_desc_compile* _c
 )
 {
-    struct dj_desc_grammar*   g = &_c->session->grammar;
-    uint64_t                  reach[D_DESC_CATEGORIES_MOST] = { 0 };
-    uint64_t                  alone[D_DESC_CATEGORIES_MOST] = { 0 };
-    uint64_t                  empty = 0u;
-    uint64_t                  before = 0u;
+    struct dj_desc_grammar*     g     = &_c->session->grammar;
+    struct dj_desc_category_set empty = { { 0u } };
+
+    // what each category may begin with, and what it may read alone; none yet
+    struct dj_desc_category_set reach[D_DESC_CATEGORIES_MOST] = { { { 0u } } };
+    struct dj_desc_category_set alone[D_DESC_CATEGORIES_MOST] = { { { 0u } } };
 
     // a run of nothing refused
     if (d_internal_desc_empties(_c,
                                 &empty) != 0)
     {
         return -1;
-    }
-
-    // no category reaches any yet
-    for (size_t i = 0; i < D_DESC_CATEGORIES_MOST; ++i)
-    {
-        reach[i] = 0u;
-        alone[i] = 0u;
     }
 
     // each construction that reads: what it may begin with
@@ -2400,7 +2786,7 @@ d_internal_desc_left(
         {
             (void)d_internal_desc_walk(g,
                                        &g->constructions[i],
-                                       empty,
+                                       &empty,
                                        &reach[g->constructions[i].category],
                                        &alone[g->constructions[i].category]);
         }
@@ -2417,19 +2803,19 @@ d_internal_desc_left(
             for (size_t k = 0; k < g->category_count; ++k)
             {
                 // one it reaches: what that one reaches
-                if (reach[i] & ((uint64_t)1 << k))
+                if (d_desc_internal_category_in(&reach[i],
+                                                k))
                 {
-                    before    = reach[i];
-                    reach[i] |= reach[k];
-                    changed  |= (reach[i] != before);
+                    changed |= d_internal_desc_set_unite(&reach[i],
+                                                         &reach[k]);
                 }
 
                 // one it reads alone: what that one reads alone
-                if (alone[i] & ((uint64_t)1 << k))
+                if (d_desc_internal_category_in(&alone[i],
+                                                k))
                 {
-                    before    = alone[i];
-                    alone[i] |= alone[k];
-                    changed  |= (alone[i] != before);
+                    changed |= d_internal_desc_set_unite(&alone[i],
+                                                         &alone[k]);
                 }
             }
         }
@@ -2444,7 +2830,8 @@ d_internal_desc_left(
                                               g->categories[i]);
 
         // one that may read itself alone, endlessly
-        if (alone[i] & ((uint64_t)1 << i))
+        if (d_desc_internal_category_in(&alone[i],
+                                        i))
         {
             d_internal_desc_refuse(_c,
                                    "a category that can read itself and "
@@ -2457,7 +2844,8 @@ d_internal_desc_left(
 
         // the first that may begin with itself: left recursion
         if ( (g->left == 0u) &&
-             (reach[i] & ((uint64_t)1 << i)) )
+             (d_desc_internal_category_in(&reach[i],
+                                          i)) )
         {
             g->left = g->categories[i];
         }
@@ -2553,7 +2941,7 @@ d_internal_desc_terminal_want(
 //   constant: the modes a terminal's name says, in the order it says them.
 static const struct
 {
-    uint16_t    mode;  // D_DESC_MODE_*
+    uint32_t    mode;  // D_DESC_MODE_*
     const char* name;  // after the take: ".new"
 }
 dj_internal_desc_terminal_modes[] =
@@ -2565,6 +2953,14 @@ dj_internal_desc_terminal_modes[] =
     { D_DESC_MODE_ORDINAL,      ".ordinal"      },
     { D_DESC_MODE_UNACCUSATIVE, ".unaccusative" },
     { D_DESC_MODE_PASSIVE,      ".passive"      },
+    { D_DESC_MODE_CLITIC,       ".clitic"       },
+    { D_DESC_MODE_PERSON,       ".person"       },
+    { D_DESC_MODE_TAKES_OBJ,    ".takesobj"     },
+    { D_DESC_MODE_TAKES_THAT,   ".takesthat"    },
+    { D_DESC_MODE_TAKES_TO,     ".takesto"      },
+    { D_DESC_MODE_TAKES_AS,     ".takesas"      },
+    { D_DESC_MODE_TAKES_COMP,   ".takescomp"    },
+    { D_DESC_MODE_TAKES_ING,    ".takesing"     },
     { 0u,                       NULL            }
 };
 
@@ -2636,6 +3032,33 @@ d_internal_desc_terminal_tail(
                                 ? d_desc_symbol_text(_session,
                                                      _e->symbol)
                                 : "");
+    }
+
+    // a verb's se=: yes, intr, none, or either of the first two (DS170 A)
+    if ( (_e->type == D_DESC_ELEM_SLOT) &&
+         ((_e->mode & D_DESC_MODE_SE) != 0u) )
+    {
+        const unsigned se = D_INTERNAL_DESC_SLOT_SE(_e);
+
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            (se == D_DESC_SE_YES)    ? ".se=yes"
+                            : (se == D_DESC_SE_INTR) ? ".se=intr"
+                            : (se == D_DESC_SE_NONE) ? ".se="
+                                                     : ".se");
+    }
+
+    // a verb's obj=: to, or none (DS168 A)
+    if ( (_e->type == D_DESC_ELEM_SLOT) &&
+         ((_e->mode & D_DESC_MODE_OBJ) != 0u) )
+    {
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            (D_INTERNAL_DESC_SLOT_OBJ(_e) == D_DESC_OBJ_TO)
+                                ? ".obj=to"
+                                : ".obj=");
     }
 
     return;
@@ -2758,6 +3181,56 @@ d_desc_internal_to_takes(
              (strcmp(to,
                      d_desc_symbol_text(_session,
                                         _e->symbol)) == 0) );
+}
+
+/*
+d_desc_internal_se_takes
+  The slot's se= is its separator; a verb's is its entry's, none for a verb no
+lexicon has.
+*/
+int
+d_desc_internal_se_takes(
+    const struct dj_desc_elem*  _e,
+    const struct dj_desc_entry* _entry
+)
+{
+    const unsigned se = (_entry != NULL) ? _entry->se : D_DESC_SE_NONE;
+
+    // no .se=: any verb
+    if ((_e->mode & D_DESC_MODE_SE) == 0u)
+    {
+        return 1;
+    }
+
+    // .se: a verb said with its subject's own pronoun, always or not
+    if (D_INTERNAL_DESC_SLOT_SE(_e) == D_INTERNAL_DESC_SE_ANY)
+    {
+        return (se != D_DESC_SE_NONE);
+    }
+
+    return (se == D_INTERNAL_DESC_SLOT_SE(_e));
+}
+
+/*
+d_desc_internal_obj_takes
+  The slot's obj= is its separator's second byte; a verb's is its entry's, its
+object its object for a verb no lexicon has.
+*/
+int
+d_desc_internal_obj_takes(
+    const struct dj_desc_elem*  _e,
+    const struct dj_desc_entry* _entry
+)
+{
+    const unsigned obj = (_entry != NULL) ? _entry->obj : D_DESC_OBJ_DIRECT;
+
+    // no .obj=: any verb
+    if ((_e->mode & D_DESC_MODE_OBJ) == 0u)
+    {
+        return 1;
+    }
+
+    return (obj == D_INTERNAL_DESC_SLOT_OBJ(_e));
 }
 
 /*
@@ -3860,7 +4333,8 @@ d_internal_desc_open(
             return -1;
         }
 
-        g->open |= (uint64_t)1u << (unsigned)i;
+        d_internal_desc_set_add(&g->open,
+                                i);
         ++opened;
     }
 
@@ -4456,7 +4930,7 @@ d_internal_desc_fold_slots(
         // a splice before the last item, or a part with one
         if ( ( (item->kind == D_DESC_TERM_SLOT)                 &&
                ((item->flags & D_DESC_TERM_FLAG_SPLICE) != 0u)  &&
-               (i + 1u != _t->count) )                         ||
+               (i + 1u != _t->count) ) ||
              (d_internal_desc_fold_slots(item,
                                          _slots) != 0) )
         {
@@ -4521,7 +4995,7 @@ d_internal_desc_fold_class_ok(
     const size_t cat = (dot != NULL) ? (size_t)(dot - _class) : _size;
 
     return ( (d_desc_internal_category_find(_class,
-                                            cat) != 0u)  &&
+                                            cat) != 0u) &&
              ( (dot == NULL) ||
                (cat + 1u < _size) ) );
 }
@@ -4778,7 +5252,7 @@ d_internal_desc_fold(
                                                               " : ");
     const size_t            arrow = d_internal_desc_fold_find(_line,
                                                               _size,
-                                                              colon,
+                                                              colon + 3u,
                                                               " => ");
     size_t                  start = 4u;
     size_t                  end   = colon;
@@ -4797,7 +5271,7 @@ d_internal_desc_fold(
     }
 
     // no name, no " : " or no " => "
-    if ( (start >= colon)  ||
+    if ( (start >= colon) ||
          (arrow >= _size) )
     {
         d_internal_desc_refuse(_c,
@@ -4813,7 +5287,7 @@ d_internal_desc_fold(
                                      _line,
                                      start,
                                      &end,
-                                     &fold) != 0)  ||
+                                     &fold) != 0) ||
          (d_internal_desc_fold_terms(_c,
                                      _line + colon + 3u,
                                      arrow - colon - 3u,
@@ -5087,4 +5561,221 @@ d_desc_internal_grammar_scoped(
     }
 
     return 0;
+}
+
+
+//==============================================================================
+// 7.  THE INDEX
+//==============================================================================
+
+/**
+ * @brief Where a name is looked for first in the table of names.
+ *
+ * @param[in] _name  the name, a symbol.
+ * @param[in] _size  the table's entries, a power of 2.
+ * @return the entry.
+ */
+static size_t
+d_internal_desc_named_slot(
+    uint32_t _name,
+    size_t   _size
+)
+{
+    // Knuth's multiplier, its high bits folded onto the low ones kept
+    const uint32_t mixed = _name * 2654435761u;
+
+    return (size_t)(mixed ^ (mixed >> 16)) & (_size - 1u);
+}
+
+/**
+ * @brief The table of names filled: each construction at its name's entry or
+ *        the next free one; of several of one name, the first.
+ *
+ * @param[in,out] _g  the grammar: its table, every entry 0, and no fuller than
+ *                    half.
+ */
+static void
+d_internal_desc_index_names(
+    struct dj_desc_grammar* _g
+)
+{
+    // each construction
+    for (size_t i = 0; i < _g->count; ++i)
+    {
+        size_t at = d_internal_desc_named_slot(_g->constructions[i].name,
+                                               _g->named_size);
+
+        // past the entries of other names
+        while ( (_g->named[at] != 0u) &&
+                (_g->constructions[_g->named[at] - 1u].name !=
+                 _g->constructions[i].name) )
+        {
+            at = (at + 1u) & (_g->named_size - 1u);
+        }
+
+        // the first of its name
+        if (_g->named[at] == 0u)
+        {
+            _g->named[at] = (uint32_t)i + 1u;
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief The lines filled: each category's constructions that write, those with
+ *        the more of their meaning fixed first, then by rank, then as the
+ *        grammar has them.
+ *
+ * @param[in,out] _g  the grammar: its lines have room for each construction.
+ */
+static void
+d_internal_desc_index_lines(
+    struct dj_desc_grammar* _g
+)
+{
+    uint32_t used = 0u;
+
+    // each category a grammar may have
+    for (size_t category = 0; category < D_DESC_CATEGORIES_MOST; ++category)
+    {
+        const uint32_t first = used;
+
+        _g->line_first[category] = first;
+
+        // each construction of it that writes, moved back to its place
+        for (size_t i = 0; i < _g->count; ++i)
+        {
+            const struct dj_desc_construction* const x =
+                &_g->constructions[i];
+            uint32_t                                 k = used;
+
+            // another category's, or a reader's
+            if ( (x->category != category) ||
+                 (x->use == D_DESC_USE_READ) )
+            {
+                continue;
+            }
+
+            // past those it goes before
+            for (; k > first; --k)
+            {
+                const struct dj_desc_construction* const before =
+                    &_g->constructions[_g->lines[k - 1u]];
+
+                // one it goes after
+                if ( (before->fixed > x->fixed) ||
+                     ( (before->fixed == x->fixed) &&
+                       (before->rank <= x->rank) ) )
+                {
+                    break;
+                }
+
+                _g->lines[k] = _g->lines[k - 1u];
+            }
+
+            _g->lines[k] = (uint16_t)i;
+            ++used;
+        }
+    }
+
+    _g->line_first[D_DESC_CATEGORIES_MOST] = used;
+
+    return;
+}
+
+/*
+d_desc_internal_grammar_index
+  Kept by the set's digest, as the parsers are: a set that changes is indexed
+again at its next use.
+*/
+int
+d_desc_internal_grammar_index(
+    struct dj_desc* _session
+)
+{
+    struct dj_desc_grammar* const g      = &_session->grammar;
+    const uint64_t                digest = d_desc_internal_grammar_digest(
+                                               _session);
+    size_t                        size   = 64u;
+
+    // made already
+    if (g->indexed == digest)
+    {
+        return 0;
+    }
+
+    // the names' table no fuller than half
+    while (size < g->count * 2u)
+    {
+        size *= 2u;
+    }
+
+    free(g->named);
+    free(g->lines);
+    g->named      = (uint32_t*)malloc(size * sizeof(*g->named));
+    g->lines      = (uint16_t*)malloc((g->count + 1u) * sizeof(*g->lines));
+    g->named_size = size;
+    g->indexed    = 0u;
+
+    // no memory: none
+    if ( (g->named == NULL) ||
+         (g->lines == NULL) )
+    {
+        free(g->named);
+        free(g->lines);
+        g->named = NULL;
+        g->lines = NULL;
+
+        return -1;
+    }
+
+    memset(g->named,
+           0,
+           size * sizeof(*g->named));
+    d_internal_desc_index_names(g);
+    d_internal_desc_index_lines(g);
+    g->indexed = digest;
+
+    return 0;
+}
+
+/*
+d_desc_internal_grammar_named
+  Through the table; with none, through the constructions.
+*/
+size_t
+d_desc_internal_grammar_named(
+    const struct dj_desc_grammar* _g,
+    uint32_t                      _name
+)
+{
+    // through the table, where there is one
+    if (_g->named != NULL)
+    {
+        size_t at = d_internal_desc_named_slot(_name,
+                                               _g->named_size);
+
+        // past the entries of other names, to its own or a free one
+        while ( (_g->named[at] != 0u) &&
+                (_g->constructions[_g->named[at] - 1u].name != _name) )
+        {
+            at = (at + 1u) & (_g->named_size - 1u);
+        }
+
+        return (_g->named[at] != 0u) ? (size_t)_g->named[at] - 1u
+                                     : _g->count;
+    }
+
+    // each construction, for the one named
+    for (size_t i = 0; i < _g->count; ++i)
+    {
+        if (_g->constructions[i].name == _name)
+        {
+            return i;
+        }
+    }
+
+    return _g->count;
 }

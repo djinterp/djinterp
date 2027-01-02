@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -22,32 +22,24 @@
 #include <string.h>  // strcmp
 
 
-// D_TESTS_TEST_SUITE_MEM_DIR
-//   constant: where the inner runs write their reports and state files.
-#if defined(D_TEST_OUTPUT_DIR)
-    #define D_TESTS_TEST_SUITE_MEM_DIR D_TEST_OUTPUT_DIR
-#else
-    #define D_TESTS_TEST_SUITE_MEM_DIR "."
-#endif  // D_TEST_OUTPUT_DIR
-
 // the inner tests: each says it ran, in order; two fail when asked
 //------------------------------------------------------------------------------
 
 // dj_internal_tests_mem_ran
 //   variable: the inner tests that ran, by number, in the order they ran.
-static int dj_internal_tests_mem_ran[16];
+static D_TESTS_TEST_SUITE_PER_THREAD int dj_internal_tests_mem_ran[16];
 
 // dj_internal_tests_mem_count
 //   variable: how many have run.
-static size_t dj_internal_tests_mem_count = 0u;
+static D_TESTS_TEST_SUITE_PER_THREAD size_t dj_internal_tests_mem_count = 0u;
 
 // dj_internal_tests_mem_fail
 //   variable: whether a2 and b2 fail.
-static bool dj_internal_tests_mem_fail = false;
+static D_TESTS_TEST_SUITE_PER_THREAD bool dj_internal_tests_mem_fail = false;
 
 // dj_internal_tests_mem_flaky
 //   variable: how often a1 has run; it fails on its first run of a pair.
-static size_t dj_internal_tests_mem_flaky = 0u;
+static D_TESTS_TEST_SUITE_PER_THREAD size_t dj_internal_tests_mem_flaky = 0u;
 
 // says that inner test _n ran, passing unless it is told to fail
 static bool
@@ -126,28 +118,30 @@ static const struct dj_test_block_spec
 dj_internal_tests_mem_blocks[] =
 {
     { "a", "block a", dj_internal_tests_mem_a_rows, 2u,
-      NULL, NULL, NULL, NULL },
+      NULL, NULL, NULL, NULL, NULL },
     { "b", "block b", dj_internal_tests_mem_b_rows, 2u,
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 };
 
 static const struct dj_test_block_spec
 dj_internal_tests_mem_flip_blocks[] =
 {
     { "f", "block f", dj_internal_tests_mem_flip_rows, 1u,
-      NULL, NULL, NULL, NULL }
+      NULL, NULL, NULL, NULL, NULL }
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_mem_module =
 {
-    "mem", "the inner module", dj_internal_tests_mem_blocks, 2u, NULL, NULL
+    "mem", "the inner module", dj_internal_tests_mem_blocks, 2u, NULL, NULL,
+    NULL
 };
 
 static const struct dj_test_module_spec
 dj_internal_tests_mem_flip_module =
 {
     "flip", "a flaky module", dj_internal_tests_mem_flip_blocks, 1u, NULL,
+    NULL,
     NULL
 };
 
@@ -177,11 +171,9 @@ d_internal_tests_mem_path(
     const char* _name
 )
 {
-    (void)snprintf(_path,
-                   _size,
-                   "%s/%s",
-                   D_TESTS_TEST_SUITE_MEM_DIR,
-                   _name);
+    (void)d_tests_test_suite_path(_path,
+                                  _size,
+                                  _name);
 
     return;
 }
@@ -356,7 +348,7 @@ d_tests_test_suite_memory_file(void)
     text = d_tests_test_suite_read_file(path);
     D_TEST_REQUIRE(text != NULL);
     D_TEST_EXPECT(strcmp(text,
-                         "djinterp-test-state 1\n"
+                         "djinterp-test-state 2\n"
                          "failed 900 m/b/a\n"
                          "passed 25 m/b/z\n"
                          "passed 7 m/c/back\\\\slash\\nline\n"
@@ -414,7 +406,8 @@ d_tests_test_suite_memory_refuses
   A file that is not a state file.
   Tests the following:
   - text that is not one, one a newer version wrote, a line with no path or
-    a result that is not one, is not read
+    a result that is not one, is not read; the first version's is read, and
+    a save writes the second's
   - an empty file is a state with no test, and a CR before each LF is read
   - a run whose state file cannot be read runs no test, ends with an error,
     and leaves the file as it was
@@ -424,7 +417,7 @@ d_tests_test_suite_memory_refuses(void)
 {
     static const char* const bad[]   = {
         "hello\n",
-        "djinterp-test-state 2\n",
+        "djinterp-test-state 3\n",
         "djinterp-test-state 1\npassed 3\n",
         "djinterp-test-state 1\npassed 3 \n",
         "djinterp-test-state 1\nwon 3 m/b/t\n",
@@ -552,7 +545,7 @@ d_tests_test_suite_memory_rerun(void)
     text = d_tests_test_suite_read_file(path);
     D_TEST_EXPECT( (text != NULL) &&
                    (strcmp(text,
-                           "djinterp-test-state 1\n"
+                           "djinterp-test-state 2\n"
                            "passed 0 " D_TESTS_MEM_A1 "\n"
                            "passed 0 " D_TESTS_MEM_A2 "\n"
                            "passed 0 " D_TESTS_MEM_B1 "\n"
@@ -696,7 +689,7 @@ d_tests_test_suite_memory_kept(void)
     text = d_tests_test_suite_read_file(path);
     D_TEST_EXPECT( (text != NULL) &&
                    (strcmp(text,
-                           "djinterp-test-state 1\n"
+                           "djinterp-test-state 2\n"
                            "passed 0 " D_TESTS_MEM_A1 "\n"
                            "failed 0 " D_TESTS_MEM_A2 "\n"
                            "failed 5 " D_TESTS_MEM_B1 "\n") == 0) );
@@ -870,7 +863,7 @@ d_tests_test_suite_memory_imperative(void)
 #if D_INTERNAL_TEST_SUITE_LISTENERS
     D_TEST_EXPECT( (report != NULL) &&
                    (strcmp(report,
-                           "djinterp-test-state 1\n"
+                           "djinterp-test-state 2\n"
                            "passed 4 imp/blk/bad\n"
                            "passed 3 imp/blk/good\n") == 0) );
 #endif  // D_INTERNAL_TEST_SUITE_LISTENERS

@@ -1,26 +1,13 @@
 /*******************************************************************************
 * djinterp [re_std]                                              variant_get.hpp
 *
-* variant get<I>/get<T> header:
-*   Type-safe access to a variant's active alternative. Throws
-* bad_variant_access if the requested alternative is not active.
-*
-*   FORMS:
-*     get<I>(v)   — by index (I < sizeof...(Types))
-*     get<T>(v)   — by type (T must appear exactly once in Types)
-*
-*   Each form ships in 4 ref-qualified overloads:
-*     T&        get<.>(variant<...>&)
-*     T const&  get<.>(variant<...> const&)
-*     T&&       get<.>(variant<...>&&)
-*     T const&& get<.>(variant<...> const&&)
-*
-*   get<T> simply dispatches to get<I> where I is the index of T in
-* the alternative list — same approach std uses.
+* get, for a variant:
+*   The alternative of a number, or of a type that is there once; what is asked
+* and not there throws bad_variant_access.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::get and re_std::T, part of re_std's
+*   Include this header for re_std::get of a variant, part of re_std's
 * <variant>; it needs C++11 or later.
 *
 * OPTIONS
@@ -36,18 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/variant/variant_get.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
+*                                                            revised: 2026.12.26
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  GET<I> — BY INDEX
-    -----------------
-2.  GET<T> — BY TYPE (dispatches to get<I>)
-    ---------------------------------------
-*/
 
 #ifndef RE_STD_VARIANT_GET_HPP
 #define RE_STD_VARIANT_GET_HPP 1
@@ -57,219 +35,205 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>                   // size_t
-#include "./variant.hpp"             // variant, va_type_at, T, index_of
-#include "./bad_variant_access.hpp"  // bad_variant_access
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../utility/move.hpp"       // move
+#include "./bad_variant_access.hpp"  // throw_bad_variant_access
+#include "./variant.hpp"             // variant
+#include "./variant_match.hpp"       // variant_index_of
+#include "./variant_visitation.hpp"  // variant_access
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  GET<I> — BY INDEX
-//==============================================================================
-
 /**
- * @brief Returns alternative I of variant, checking that it holds it.
+ * @brief Gives alternative Index; throws bad_variant_access where the
+ *        variant holds another.
  *
- * @warning With exceptions off, the access is undefined when the variant holds
- *          another alternative.
- *
- * @param[in,out] _v  the variant.
- * @return a reference to alternative I; throws bad_variant_access when _v holds
- *         another.
+ * @param[in] _variant  the variant.
+ * @return a reference to it.
  */
-template<std::size_t I,
+template<std::size_t Index,
          typename... Types>
-typename internal::va_type_at<I, Types...>::type&
+RE_STD_CONSTEXPR
+typename internal::type_at<Index, Types...>::type&
 get(
-    variant<Types...>& _v
+    variant<Types...>& _variant
 )
 {
-    if (_v.index() != I)
-    {
-#if RE_STD_HAS_EXCEPTIONS
-        throw bad_variant_access();
-#endif
-    }
+    static_assert((Index < sizeof...(Types)),
+        "re_std::get: the variant has no alternative of that number");
 
-    return _v.template _ref<I>();
+    return ( (_variant.index() == Index)
+             ? internal::variant_access::at<Index>(_variant)
+             : ( internal::throw_bad_variant_access(),
+                 internal::variant_access::at<Index>(
+                     _variant) ) );
 }
 
 /**
- * @brief Returns alternative I of a const variant, checking that it holds it.
+ * @brief Gives alternative Index of a variant that is an rvalue; throws
+ *        bad_variant_access where the variant holds another.
  *
- * @warning With exceptions off, the access is undefined when the variant holds
- *          another alternative.
- *
- * @param[in] _v  the variant.
- * @return a const reference to alternative I; throws bad_variant_access when _v
- *         holds another.
+ * @param[in] _variant  the variant.
+ * @return a reference to it.
  */
-template<std::size_t I,
+template<std::size_t Index,
          typename... Types>
-typename internal::va_type_at<I, Types...>::type const&
+RE_STD_CONSTEXPR
+typename internal::type_at<Index, Types...>::type&&
 get(
-    variant<Types...> const& _v
+    variant<Types...>&& _variant
 )
 {
-    if (_v.index() != I)
-    {
-#if RE_STD_HAS_EXCEPTIONS
-        throw bad_variant_access();
-#endif
-    }
+    static_assert((Index < sizeof...(Types)),
+        "re_std::get: the variant has no alternative of that number");
 
-    return _v.template _ref<I>();
+    return ( (_variant.index() == Index)
+             ? internal::variant_access::at<Index>(re_std::move(_variant))
+             : ( internal::throw_bad_variant_access(),
+                 internal::variant_access::at<Index>(
+                     re_std::move(_variant)) ) );
 }
 
 /**
- * @brief Returns alternative I of an rvalue variant, checking that it holds it.
+ * @brief Gives alternative Index of a const variant; throws bad_variant_access
+ *        where the variant holds another.
  *
- * @warning With exceptions off, the access is undefined when the variant holds
- *          another alternative.
- *
- * @param[in] _v  the variant.
- * @return an rvalue reference to alternative I; throws bad_variant_access when
- *         _v holds another.
+ * @param[in] _variant  the variant.
+ * @return a reference to it.
  */
-template<std::size_t I,
+template<std::size_t Index,
          typename... Types>
-typename internal::va_type_at<I, Types...>::type&&
+RE_STD_CONSTEXPR
+const typename internal::type_at<Index, Types...>::type&
 get(
-    variant<Types...>&& _v
+    const variant<Types...>& _variant
 )
 {
-    typedef typename internal::va_type_at<I, Types...>::type T;
-    if (_v.index() != I)
-    {
-#if RE_STD_HAS_EXCEPTIONS
-        throw bad_variant_access();
-#endif
-    }
+    static_assert((Index < sizeof...(Types)),
+        "re_std::get: the variant has no alternative of that number");
 
-    return static_cast<T&&>(_v.template _ref<I>());
+    return ( (_variant.index() == Index)
+             ? internal::variant_access::at<Index>(_variant)
+             : ( internal::throw_bad_variant_access(),
+                 internal::variant_access::at<Index>(
+                     _variant) ) );
 }
 
 /**
- * @brief Returns alternative I of a const rvalue variant, checking that it
- *        holds it.
+ * @brief Gives alternative Index of a const variant that is an rvalue; throws
+ *        bad_variant_access where the variant holds another.
  *
- * @warning With exceptions off, the access is undefined when the variant holds
- *          another alternative.
- *
- * @param[in] _v  the variant.
- * @return a const rvalue reference to alternative I; throws bad_variant_access
- *         when _v holds another.
+ * @param[in] _variant  the variant.
+ * @return a reference to it.
  */
-template<std::size_t I,
+template<std::size_t Index,
          typename... Types>
-typename internal::va_type_at<I, Types...>::type const&&
+RE_STD_CONSTEXPR
+const typename internal::type_at<Index, Types...>::type&&
 get(
-    variant<Types...> const&& _v
+    const variant<Types...>&& _variant
 )
 {
-    typedef typename internal::va_type_at<I, Types...>::type T;
-    if (_v.index() != I)
-    {
-#if RE_STD_HAS_EXCEPTIONS
-        throw bad_variant_access();
-#endif
-    }
+    static_assert((Index < sizeof...(Types)),
+        "re_std::get: the variant has no alternative of that number");
 
-    return static_cast<T const&&>(_v.template _ref<I>());
-}
-
-
-//==============================================================================
-// 2.  GET<T> — BY TYPE (dispatches to get<I>)
-//==============================================================================
-
-/**
- * @brief Returns the alternative T of variant, by its index; T must appear
- *        once.
- *
- * @warning With exceptions off, the access is undefined when the variant holds
- *          another alternative.
- *
- * @param[in,out] _v  the variant.
- * @return a reference to the T; throws bad_variant_access when _v holds
- *         another.
- */
-template<typename T,
-         typename... Types>
-T&
-get(
-    variant<Types...>& _v
-)
-{
-    return get<internal::index_of<T, Types...>::value>(_v);
+    return ( (_variant.index() == Index)
+             ? internal::variant_access::at<Index>(re_std::move(_variant))
+             : ( internal::throw_bad_variant_access(),
+                 internal::variant_access::at<Index>(
+                     re_std::move(_variant)) ) );
 }
 
 /**
- * @brief Returns the alternative T of a const variant, by its index; T must
- *        appear once.
+ * @brief Gives the Type; throws bad_variant_access where the variant
+ *        holds another alternative.
  *
- * @warning With exceptions off, the access is undefined when the variant holds
- *          another alternative.
- *
- * @param[in] _v  the variant.
- * @return a const reference to the T; throws bad_variant_access when _v holds
- *         another.
+ * @param[in] _variant  the variant.
+ * @return a reference to it.
  */
-template<typename T,
+template<typename    Type,
          typename... Types>
-T const&
+RE_STD_CONSTEXPR
+Type&
 get(
-    variant<Types...> const& _v
+    variant<Types...>& _variant
 )
 {
-    return get<internal::index_of<T, Types...>::value>(_v);
+    static_assert((internal::variant_has_once<Type, Types...>::value),
+        "re_std::get: a type names an alternative that is there once");
+
+    return re_std::get<internal::variant_index_of<Type, Types...>::value>(
+        _variant);
 }
 
 /**
- * @brief Returns the alternative T of an rvalue variant, by its index; T must
- *        appear once.
+ * @brief Gives the Type of a variant that is an rvalue; throws
+ *        bad_variant_access where the variant holds another alternative.
  *
- * @warning With exceptions off, the access is undefined when the variant holds
- *          another alternative.
- *
- * @param[in] _v  the variant.
- * @return an rvalue reference to the T; throws bad_variant_access when _v holds
- *         another.
+ * @param[in] _variant  the variant.
+ * @return a reference to it.
  */
-template<typename T,
+template<typename    Type,
          typename... Types>
-T&&
+RE_STD_CONSTEXPR
+Type&&
 get(
-    variant<Types...>&& _v
+    variant<Types...>&& _variant
 )
 {
-    return get<internal::index_of<T, Types...>::value>(
-        static_cast<variant<Types...>&&>(_v));
+    static_assert((internal::variant_has_once<Type, Types...>::value),
+        "re_std::get: a type names an alternative that is there once");
+
+    return re_std::get<internal::variant_index_of<Type, Types...>::value>(
+        re_std::move(_variant));
 }
 
 /**
- * @brief Returns the alternative T of a const rvalue variant, by its index; T
- *        must appear once.
+ * @brief Gives the Type of a const variant; throws bad_variant_access where the
+ *        variant holds another alternative.
  *
- * @warning With exceptions off, the access is undefined when the variant holds
- *          another alternative.
- *
- * @param[in] _v  the variant.
- * @return a const rvalue reference to the T; throws bad_variant_access when _v
- *         holds another.
+ * @param[in] _variant  the variant.
+ * @return a reference to it.
  */
-template<typename T,
+template<typename    Type,
          typename... Types>
-T const&&
+RE_STD_CONSTEXPR
+const Type&
 get(
-    variant<Types...> const&& _v
+    const variant<Types...>& _variant
 )
 {
-    return get<internal::index_of<T, Types...>::value>(
-        static_cast<variant<Types...> const&&>(_v));
+    static_assert((internal::variant_has_once<Type, Types...>::value),
+        "re_std::get: a type names an alternative that is there once");
+
+    return re_std::get<internal::variant_index_of<Type, Types...>::value>(
+        _variant);
+}
+
+/**
+ * @brief Gives the Type of a const variant that is an rvalue; throws
+ *        bad_variant_access where the variant holds another alternative.
+ *
+ * @param[in] _variant  the variant.
+ * @return a reference to it.
+ */
+template<typename    Type,
+         typename... Types>
+RE_STD_CONSTEXPR
+const Type&&
+get(
+    const variant<Types...>&& _variant
+)
+{
+    static_assert((internal::variant_has_once<Type, Types...>::value),
+        "re_std::get: a type names an alternative that is there once");
+
+    return re_std::get<internal::variant_index_of<Type, Types...>::value>(
+        re_std::move(_variant));
 }
 
 }  // re_std

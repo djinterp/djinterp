@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_ycbcr_tests_comparison.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_ycbcr_tests.hpp"  // corresponding header
 // std
@@ -207,10 +207,10 @@ tests_color_ycbcr_equality_is_constexpr()
     D_CONSTEXPR bool same = (a == b);
     D_CONSTEXPR bool diff = (a == c);
 
-    static_assert(same,
-                  "operator== true case must be constexpr");
-    static_assert(!diff,
-                  "operator== false case must be constexpr");
+    D_STATIC_ASSERT(same,
+                    "operator== true case must be constexpr");
+    D_STATIC_ASSERT(!diff,
+                    "operator== false case must be constexpr");
 
     D_CY_CHECK(same);
     D_CY_CHECK(!diff);

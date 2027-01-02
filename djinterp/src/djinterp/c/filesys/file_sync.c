@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_sync.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_sync.h"  // corresponding header
 // std
@@ -22,8 +22,23 @@
 #include <stdio.h>  // FILE, fflush
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
-#include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_descriptor_stream
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
+#include "../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_descriptor_stream
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_sync.h"  // D_INTERNAL_FILE_SYNC_*
+#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_IS_OFF
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>   // fcntl, F_FULLFSYNC where Apple's systems have it
+    #include <unistd.h>  // fsync, fdatasync
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <io.h>       // _get_osfhandle
+    #include <windows.h>  // FlushFileBuffers, GetFileType
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 //==============================================================================
@@ -44,15 +59,6 @@
 #else
     #define D_INTERNAL_SYNC_F_FULLFSYNC 51
 #endif  // F_FULLFSYNC
-
-// D_INTERNAL_SYNC_EDQUOT
-//   constant: the errno for an exhausted quota, where the platform names one,
-// or -1, which no errno is, where it does not.
-#ifdef EDQUOT
-    #define D_INTERNAL_SYNC_EDQUOT EDQUOT
-#else
-    #define D_INTERNAL_SYNC_EDQUOT (-1)
-#endif  // EDQUOT
 
 /**
  * @brief Says whether a failed F_FULLFSYNC spoke about the data rather than
@@ -76,7 +82,7 @@ d_internal_sync_lost(
 {
     return ( (_code == EIO)     ||
              (_code == ENOSPC)  ||
-             (_code == D_INTERNAL_SYNC_EDQUOT) );
+             (_code == EDQUOT) );
 }
 
 #endif  // !D_FILE_BACKEND_IS_STDC && !_HAS_WIN32 && _SYNC_FULL
@@ -148,6 +154,17 @@ d_file_sync_fd(
                             "descriptor is negative",
                             -1);
 
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_SYNC,
+                          NULL,
+                          NULL,
+                          _fd,
+                          NULL,
+                          "d_file_sync_fd",
+                          -1);
+
     // a failed sync means the data is not durable, whatever else happened
     if (d_internal_file_sync_raw(_fd) != 0)
     {
@@ -183,6 +200,10 @@ d_file_sync_stream(
                             NULL,
                             "stream is NULL",
                             -1);
+
+    // its fault point is d_file_sync_fd's; its flush is marked as djinterp's
+    // all the same, so that a wrapped C library does not count it
+    D_INTERNAL_IO_FAULT_SCOPE;
 
     // stdio first: fsync cannot flush what it cannot see
     if (fflush(_stream) != 0)
@@ -224,6 +245,17 @@ d_file_flush_stream(
     FILE* _stream
 )
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_SYNC,
+                          NULL,
+                          NULL,
+                          -1,
+                          _stream,
+                          "d_file_flush_stream",
+                          EOF);
+
     const int result = fflush(_stream);
 
     // a failure means the kernel did not accept the buffered data

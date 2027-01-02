@@ -52,7 +52,7 @@
 * OPTIONS
 * -------
 *   The algorithm: a tag at compile time, or a DSortAlgorithm value at run time
-* (DSorter<> and sort's value forms). The comparator and the sort_order, at each
+* (DSorter<> and sort's value forms). The comparator and the DSortOrder, at each
 * call.
 *
 * CONFIGURATION
@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/util/sort/sort_dispatch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -93,7 +93,7 @@ TABLE OF CONTENTS
 #include <iterator>    // std::iterator_traits
 // djinterp
 #include "../../djinterp.hpp"    // framework root
-#include "./sort_common.hpp"     // sort_order,
+#include "./sort_common.hpp"     // DSortOrder,
                                  // internal::DOrderComparator
 #include "./bubble_sort.hpp"     // bubble_sort, bubble_sort_traits
 #include "./selection_sort.hpp"  // selection_sort, *_traits
@@ -242,8 +242,7 @@ typedef DQuickSortTag DDefaultSortTag;
 // is_sort_tag
 //   trait: true when Type is one of the algorithm tags.
 template<typename Type>
-struct is_sort_tag
-    : std::is_base_of<DSortTagBase, Type>
+struct is_sort_tag : std::is_base_of<DSortTagBase, Type>
 {};
 
 
@@ -259,43 +258,37 @@ template<DSortAlgorithm Algorithm>
 struct sort_algorithm_traits;
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::bubble>
-    : bubble_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::bubble> : bubble_sort_traits
 {
     typedef DBubbleSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::selection>
-    : selection_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::selection> : selection_sort_traits
 {
     typedef DSelectionSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::insertion>
-    : insertion_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::insertion> : insertion_sort_traits
 {
     typedef DInsertionSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::merge>
-    : merge_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::merge> : merge_sort_traits
 {
     typedef DMergeSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::quick>
-    : quick_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::quick> : quick_sort_traits
 {
     typedef DQuickSortTag tag;
 };
 
 template<>
-struct sort_algorithm_traits<DSortAlgorithm::heap>
-    : heap_sort_traits
+struct sort_algorithm_traits<DSortAlgorithm::heap> : heap_sort_traits
 {
     typedef DHeapSortTag tag;
 };
@@ -689,7 +682,7 @@ public:
         RandomIterator    _first,
         RandomIterator    _last,
         Comparator        _comparator,
-        sort_order::value _order
+        DSortOrder::value _order
     ) const
     {
         internal::DOrderComparator<Comparator> wrapped(_comparator,
@@ -881,7 +874,7 @@ public:
         RandomIterator    _first,
         RandomIterator    _last,
         Comparator        _comparator,
-        sort_order::value _order
+        DSortOrder::value _order
     ) const
     {
         internal::DOrderComparator<Comparator> wrapped(_comparator,
@@ -978,7 +971,7 @@ NS_INTERNAL
             RandomIterator    _first,
             RandomIterator    _last,
             Comparator        _comparator,
-            sort_order::value _order
+            DSortOrder::value _order
         ) const
         {
             DSorter<DDefaultSortTag>()(_first,
@@ -1063,7 +1056,7 @@ NS_INTERNAL
             RandomIterator    _first,
             RandomIterator    _last,
             Comparator        _comparator,
-            sort_order::value _order
+            DSortOrder::value _order
         ) const
         {
             DSorter<SortTag>()(_first,
@@ -1149,7 +1142,7 @@ NS_INTERNAL
             RandomIterator    _first,
             RandomIterator    _last,
             Comparator        _comparator,
-            sort_order::value _order
+            DSortOrder::value _order
         ) const
         {
             DSorter<DDynamicAlgorithm> sorter(_algorithm);

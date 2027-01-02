@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/functional/filter_tests_operations.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_op_take
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strdup
 
 
 //==============================================================================
@@ -396,13 +399,13 @@ d_tests_filter_op_range_slice(
                                op->type == D_FILTER_OP_SLICE,
                                "slice should set D_FILTER_OP_SLICE");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "slice_params",
-                  ( (op->params.start == 1)  &&
-                    (op->params.end == 10)   &&
-                    (op->params.step == 3) ),
-                  "slice(1,10,3) should store start=1, end=10, step=3");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slice_params",
+                         ( (op->params.start == 1)  &&
+                           (op->params.end == 10)   &&
+                           (op->params.step == 3) ),
+                         "slice(1,10,3) should store start=1, end=10, step=3");
 
     // test 4: slice step=0 defaults to 1
     d_tests_filter_op_release(op);
@@ -465,17 +468,17 @@ d_tests_filter_op_where(
                                op->type == D_FILTER_OP_WHERE,
                                "where_context should set D_FILTER_OP_WHERE");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "where_context_predicate",
-                  op->params.test == pred_greater_than_context,
-                  "where_context should store the predicate function");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "where_context_predicate",
+                         op->params.test == pred_greater_than_context,
+                         "where_context should store the predicate function");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "where_context_context",
-                  op->params.context == &threshold,
-                  "where_context should store the context pointer");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "where_context_context",
+                         op->params.context == &threshold,
+                         "where_context should store the context pointer");
 
     // test 3: where_not stores predicate with WHERE_NOT type
     d_tests_filter_op_release(op);
@@ -499,17 +502,17 @@ d_tests_filter_op_where(
     d_tests_filter_op_release(op);
     op     = d_filter_where_not_context(pred_greater_than_context,
                                         &threshold);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "where_not_context_type",
-                  op->type == D_FILTER_OP_WHERE_NOT,
-                  "where_not_context should set D_FILTER_OP_WHERE_NOT");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "where_not_context_type",
+                         op->type == D_FILTER_OP_WHERE_NOT,
+                         "where_not_context should set D_FILTER_OP_WHERE_NOT");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "where_not_context_context",
-                  op->params.context == &threshold,
-                  "where_not_context should store the context pointer");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "where_not_context_context",
+                         op->params.context == &threshold,
+                         "where_not_context should store the context pointer");
 
     d_tests_filter_op_release(op);
 

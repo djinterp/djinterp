@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/option/option_core_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./option_core_tests.h"  // corresponding header
 
@@ -434,7 +434,7 @@ d_tests_core_statuses(
         for (size_t j = 0u; j < i; ++j)
         {
             if ( (strcmp(name,
-                         d_option_status_name(statuses[j])) == 0)  ||
+                         d_option_status_name(statuses[j])) == 0) ||
                  (strcmp(message,
                          d_option_status_message(statuses[j])) == 0) )
             {
@@ -460,7 +460,7 @@ d_tests_core_statuses(
                      "outside the enum",
                      ( (strcmp(d_option_status_name(
                                    (enum dj_option_status)0x7777),
-                               "UNKNOWN") == 0)  &&
+                               "UNKNOWN") == 0) &&
                        (strcmp(d_option_status_message(
                                    (enum dj_option_status)0x7777),
                                "unknown status") == 0) ),
@@ -643,7 +643,7 @@ d_tests_core_order(
                      "less, greater and equal, across the whole key range");
     D_TEST_CHECK_MSG(_suite,
                      "null side",
-                     ( (d_option_key_less(NULL, &low, NULL) == 0)  &&
+                     ( (d_option_key_less(NULL, &low, NULL) == 0) &&
                        (d_option_key_less(&low, NULL, NULL) == 0) ),
                      "a null side compares equal, so a sort never faults");
     D_TEST_CHECK_MSG(_suite,
@@ -740,13 +740,13 @@ d_tests_core_carriers(
                      ( (d_option_carrier_eq(&seven,
                                             &nine,
                                             &d_internal_core_same_parity,
-                                            &calls))  &&
+                                            &calls)) &&
                        (calls == 1) ),
                      "a comparator decides in place of the bytes, with its "
                      "context");
     D_TEST_CHECK_MSG(_suite,
                      "null carrier",
-                     ( (!d_option_carrier_eq(NULL, &seven, NULL, NULL))  &&
+                     ( (!d_option_carrier_eq(NULL, &seven, NULL, NULL)) &&
                        (!d_option_carrier_eq(&seven, NULL, NULL, NULL)) ),
                      "a null side is never equal");
 
@@ -807,13 +807,13 @@ d_tests_core_identity(
     D_TEST_CHECK_MSG(_suite,
                      "values",
                      ( (!d_option_eq(&a, a_bytes, &a, b_bytes,
-                                     NULL, NULL, NULL))  &&
+                                     NULL, NULL, NULL)) &&
                        (d_option_eq(&a, a_bytes, &a, c_bytes,
                                     NULL, NULL, NULL)) ),
                      "one key: identical exactly when the values are");
     D_TEST_CHECK_MSG(_suite,
                      "unary",
-                     ( (d_option_eq(&u1, NULL, &u2, NULL, NULL, NULL, NULL))  &&
+                     ( (d_option_eq(&u1, NULL, &u2, NULL, NULL, NULL, NULL)) &&
                        (!d_option_eq(&u1, NULL, &a, a_bytes,
                                      NULL, NULL, NULL)) ),
                      "two unary cells with one key are identical; a unary "
@@ -823,7 +823,7 @@ d_tests_core_identity(
                      ( (d_option_eq(&a, a_bytes, &a, b_bytes,
                                     &d_internal_core_project_fixed,
                                     NULL,
-                                    &fixed))  &&
+                                    &fixed)) &&
                        (!d_option_eq(&a, a_bytes, &u1, NULL,
                                      &d_internal_core_project_fixed,
                                      NULL,
@@ -832,7 +832,7 @@ d_tests_core_identity(
     D_TEST_CHECK_MSG(_suite,
                      "value half",
                      ( (d_option_value_eq(&a, a_bytes, &other_key, c_bytes,
-                                          NULL, NULL, NULL))  &&
+                                          NULL, NULL, NULL)) &&
                        (!d_option_value_eq(&a, a_bytes, &a, b_bytes,
                                            NULL, NULL, NULL)) ),
                      "the value half alone ignores the keys");
@@ -881,7 +881,7 @@ d_tests_core_slots(
 
     D_TEST_CHECK_MSG(_suite,
                      "slot",
-                     ( (d_option_slot(&cell, bytes) == (void*)&block[1])  &&
+                     ( (d_option_slot(&cell, bytes) == (void*)&block[1]) &&
                        (d_option_slot_const(&cell, bytes) ==
                         (const void*)&block[1]) ),
                      "the slot is the block at the cell's offset");
@@ -960,7 +960,7 @@ d_tests_core_slots(
     D_TEST_CHECK_MSG(_suite,
                      "write: unary",
                      ( (d_option_result_status(&r) ==
-                        (int32_t)D_OPTION_STATUS_NO_VALUE)  &&
+                        (int32_t)D_OPTION_STATUS_NO_VALUE) &&
                        (!d_option_is_assigned(&unary)) ),
                      "a unary cell is NO_VALUE, and stays unassigned");
     r = d_option_write(&cell, NULL, &in, sizeof(in));
@@ -973,7 +973,7 @@ d_tests_core_slots(
     D_TEST_CHECK_MSG(_suite,
                      "write: width",
                      ( (d_option_result_status(&r) ==
-                        (int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH)  &&
+                        (int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH) &&
                        (block[1] == 40) ),
                      "a width that differs is VALUE_TYPE_MISMATCH, and "
                      "writes nothing");
@@ -1051,7 +1051,7 @@ d_tests_core_policies(
     r      = d_option_set_override(&out.set, &base.set, &delta.set, &policy);
     D_TEST_CHECK_MSG(_suite,
                      "keep",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (d_internal_core_holds(&out.set, k_rep, v_keep, 3u)) ),
                      "the base wins a shared key; extensions are added");
 
@@ -1059,7 +1059,7 @@ d_tests_core_policies(
     r      = d_option_set_override(&out.set, &base.set, &delta.set, &policy);
     D_TEST_CHECK_MSG(_suite,
                      "subset",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (d_internal_core_holds(&out.set, k_rep, v_rep, 2u)) ),
                      "the delta wins a shared key; extensions are dropped");
 
@@ -1071,7 +1071,7 @@ d_tests_core_policies(
                                                  &policy);
     D_TEST_CHECK_MSG(_suite,
                      "no delta-only hook",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (d_internal_core_holds(&out.set, k_rep, v_rep, 2u)) ),
                      "a policy with no rule for delta-only keys drops them");
 
@@ -1079,7 +1079,7 @@ d_tests_core_policies(
     r      = d_option_set_override(&out.set, &base.set, &delta.set, &policy);
     D_TEST_CHECK_MSG(_suite,
                      "filter",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (d_internal_core_holds(&out.set, k_fil, v_fil, 2u)) ),
                      "only the delta's keys stay, the delta winning");
 
@@ -1098,7 +1098,7 @@ d_tests_core_policies(
     r = d_option_set_override(&out.set, &base.set, &delta.set, &policy);
     D_TEST_CHECK_MSG(_suite,
                      "strict without extensions",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (d_internal_core_holds(&out.set, k_rep, v_rep, 2u)) ),
                      "strict with no extension is subset");
 
@@ -1173,7 +1173,7 @@ d_tests_core_modes_and_laws(
     d_internal_core_init(&empty);
     D_TEST_CHECK_MSG(_suite,
                      "identity",
-                     ( (d_option_set_is_identity(&empty.set))  &&
+                     ( (d_option_set_is_identity(&empty.set)) &&
                        (!d_option_set_is_identity(&base.set)) ),
                      "the monoid identity is the empty set");
 
@@ -1302,7 +1302,7 @@ d_tests_core_engine(
 
         D_TEST_CHECK_MSG(_suite,
                          "order",
-                         ( (r.is_ok)  &&
+                         ( (r.is_ok) &&
                            (d_internal_core_holds(&out.set, keys, values,
                                                   3u)) ),
                          "the base's order, then extensions in the delta's");
@@ -1687,7 +1687,7 @@ d_tests_core_compose(
                              &replace);
     D_TEST_CHECK_MSG(_suite,
                      "no deltas",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (d_internal_core_holds(&out.set, k0, v0, 2u)) ),
                      "no deltas give the base itself");
 

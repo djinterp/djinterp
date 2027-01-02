@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests_helpers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/http/http.hpp"  // HTTP helpers
 // djinterp
@@ -24,7 +24,6 @@
 // std
 #include <cstddef>  // std::size_t
 #include <cstring>  // std::strcmp
-#include <string>   // std::string
 
 
 // D_TESTS_NET_CHECK

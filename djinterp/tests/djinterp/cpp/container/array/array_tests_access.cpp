@@ -10,13 +10,14 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <type_traits>  // std::is_same
 #include <utility>      // std::declval
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "array_tests.hpp"  // suite header (normal face)
 
 
@@ -31,9 +32,13 @@ tests_access_subscript_and_at
   - const access through a const reference
   - at() on a const array returns a const reference
 */
-bool tests_access_subscript_and_at()
+bool
+tests_access_subscript_and_at()
 {
-    mi4 a(1, 2, 3, 4);
+    mi4 a(1,
+          2,
+          3,
+          4);
 
     a[1]    = 20;
     a.at(2) = 30;
@@ -41,7 +46,8 @@ bool tests_access_subscript_and_at()
     D_AY_CHECK(a[2] == 30);
 
     const mi4& c = a;
-    D_AY_CHECK(c[0] == 1 && c.at(3) == 4);
+    D_AY_CHECK( (c[0] == 1) &&
+                (c.at(3) == 4) );
     D_AY_CHECK((std::is_same<decltype(c.at(0)), const int&>::value));
     D_AY_CHECK((std::is_same<decltype(a[0]), int&>::value));
 
@@ -56,15 +62,21 @@ tests_access_front_back_data
   - data() is the address of element 0, and data() + i of element i
   - const data() is const int*
 */
-bool tests_access_front_back_data()
+bool
+tests_access_front_back_data()
 {
-    mi4 a(1, 2, 3, 4);
+    mi4 a(1,
+          2,
+          3,
+          4);
 
-    D_AY_CHECK(a.front() == 1 && a.back() == 4);
+    D_AY_CHECK( (a.front() == 1) &&
+                (a.back() == 4) );
 
     a.front() = 10;
     a.back()  = 40;
-    D_AY_CHECK(a[0] == 10 && a[3] == 40);
+    D_AY_CHECK( (a[0] == 10) &&
+                (a[3] == 40) );
 
     D_AY_CHECK(a.data() == &a[0]);
     D_AY_CHECK(a.data() + 3 == &a[3]);
@@ -85,21 +97,29 @@ tests_access_size_queries
   - an extent-0 array reports 0 and empty
   - the queries are constant expressions
 */
-bool tests_access_size_queries()
+bool
+tests_access_size_queries()
 {
     mi4 a;
-    D_AY_CHECK(a.size() == 4 && a.max_size() == 4 && a.capacity() == 4);
+    D_AY_CHECK( (a.size() == 4)      &&
+                (a.max_size() == 4)  &&
+                (a.capacity() == 4) );
     D_AY_CHECK(!a.empty());
 
     mi0 z;
-    D_AY_CHECK(z.size() == 0 && z.max_size() == 0 && z.capacity() == 0);
+    D_AY_CHECK( (z.size() == 0)      &&
+                (z.max_size() == 0)  &&
+                (z.capacity() == 0) );
     D_AY_CHECK(z.empty());
 
     ini4 n;
-    D_AY_CHECK(n.size() == 4 && !n.empty());
+    D_AY_CHECK( (n.size() == 4) &&
+                (!n.empty()) );
 
-    static_assert(mi4().size() == 4, "size() is a constant expression");
-    static_assert(mi0().empty(), "empty() is a constant expression");
+    D_STATIC_ASSERT(mi4().size() == 4,
+                    "size() is a constant expression");
+    D_STATIC_ASSERT(mi0().empty(),
+                    "empty() is a constant expression");
 
     return true;
 }
@@ -113,7 +133,8 @@ tests_access_immutable_is_read_only
   - data() on a non-const immutable array is const int*
   - reads through [], at(), front() and back() still work
 */
-bool tests_access_immutable_is_read_only()
+bool
+tests_access_immutable_is_read_only()
 {
     D_AY_CHECK(!(is_detected<ay_mut_index_t, ii4>::value));
     D_AY_CHECK(!(is_detected<ay_mut_at_t, ii4>::value));
@@ -125,9 +146,14 @@ bool tests_access_immutable_is_read_only()
     D_AY_CHECK((std::is_same<decltype(std::declval<ii4&>().data()),
                              const int*>::value));
 
-    ii4 i(1, 2, 3, 4);
-    D_AY_CHECK(i[1] == 2 && i.at(2) == 3);
-    D_AY_CHECK(i.front() == 1 && i.back() == 4);
+    ii4 i(1,
+          2,
+          3,
+          4);
+    D_AY_CHECK( (i[1] == 2) &&
+                (i.at(2) == 3) );
+    D_AY_CHECK( (i.front() == 1) &&
+                (i.back() == 4) );
 
     return true;
 }
@@ -140,7 +166,8 @@ tests_access_constexpr_cell_is_writable
   - writes through [], at(), front() and back() land
   - data() is int*
 */
-bool tests_access_constexpr_cell_is_writable()
+bool
+tests_access_constexpr_cell_is_writable()
 {
     D_AY_CHECK((is_detected<ay_mut_index_t, ci4>::value));
     D_AY_CHECK((is_detected<ay_mut_at_t, cni4>::value));
@@ -149,7 +176,9 @@ bool tests_access_constexpr_cell_is_writable()
     c[0]      = 5;
     c.at(1)   = 6;
     c.back()  = 8;
-    D_AY_CHECK(c.front() == 5 && c[1] == 6 && c[3] == 8);
+    D_AY_CHECK( (c.front() == 5)  &&
+                (c[1] == 6)       &&
+                (c[3] == 8) );
 
     D_AY_CHECK((std::is_same<decltype(c.data()), int*>::value));
 

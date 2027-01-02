@@ -15,14 +15,16 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_class_iface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
+#include <cstddef>      // std::size_t
 #include <stack>        // std::stack
 #include <type_traits>  // std::is_same
 #include <utility>      // std::move
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -51,19 +53,25 @@ namespace
         int m_w;
         int m_h;
 
+        // legacy_rect
+        //   method: an empty rectangle.
         legacy_rect()
             : m_w(0),
               m_h(0)
         {}
 
+        // legacy_rect
+        //   method: a rectangle of the sides given.
         legacy_rect(
-                int _w,
-                int _h
-            )
+            int _w,
+            int _h
+        )
             : m_w(_w),
               m_h(_h)
         {}
 
+        // compute_area
+        //   method: the area, by the name the old interface has for it.
         int compute_area() const
         {
             return m_w * m_h;
@@ -91,17 +99,22 @@ namespace
 
         rect_adapter() = default;
 
+        // area
+        //   method: the new interface's area, asked of the old.
         int area() const override
         {
             return this->adaptee_ref().compute_area();   // const adaptee_ref()
         }
 
-        // raw : expose adaptee_ref() (both overloads) for direct testing.
+        // raw
+        //   method: expose adaptee_ref() (both overloads) for direct testing.
         adaptee_type& raw()
         {
             return this->adaptee_ref();
         }
 
+        // raw
+        //   method: the const overload, exposed too.
         const adaptee_type& raw() const
         {
             return this->adaptee_ref();
@@ -119,6 +132,8 @@ namespace
         using base = DInterfaceAdapter<stack_deque, std::stack<int>>;
         using base::base;
 
+        // push_back
+        //   method: a stack's push, by a sequence's name.
         void push_back(
             int _v
         )
@@ -128,6 +143,8 @@ namespace
             return;
         }
 
+        // pop_back
+        //   method: a stack's pop, by a sequence's name.
         void pop_back()
         {
             this->adaptee().pop();
@@ -135,11 +152,15 @@ namespace
             return;
         }
 
+        // back
+        //   method: a stack's top, by a sequence's name.
         int& back()
         {
             return this->adaptee().top();
         }
 
+        // count
+        //   method: a stack's size, by another name.
         std::size_t count()
         {
             return this->adaptee().size();
@@ -152,6 +173,8 @@ namespace
     {
         int m_n;
 
+        // counter_box
+        //   method: a count of zero.
         counter_box()
             : m_n(0)
         {}
@@ -167,6 +190,8 @@ namespace
         using base = DInterfaceAdapter<boxed_counter, counter_box, DByPointer>;
         using base::base;
 
+        // bump
+        //   method: adds one to the count.
         void bump()
         {
             this->adaptee().m_n++;                 // non-const adaptee()
@@ -174,6 +199,8 @@ namespace
             return;
         }
 
+        // value
+        //   method: the count.
         int value() const
         {
             return this->adaptee().m_n;            // const adaptee()
@@ -188,10 +215,14 @@ namespace
     {
         int m_total;
 
+        // accumulator
+        //   method: a total of zero.
         accumulator()
             : m_total(0)
         {}
 
+        // add
+        //   method: adds to the total, and gives it.
         int add(
             int _n
         )
@@ -206,6 +237,8 @@ namespace
     //   type: an argument transform for DForwardWithTransform.
     struct doubler
     {
+        // operator()
+        //   method: twice its argument.
         int operator()(
             int _x
         ) const
@@ -222,18 +255,22 @@ tests_class_adapter_basic
   - the target method resolves to the adaptee implementation
   - mutation through the non-const adaptee_ref() is reflected
 */
-bool tests_class_adapter_basic()
+bool
+tests_class_adapter_basic()
 {
-    legacy_rect  r(3, 4);
+    legacy_rect  r(3,
+                   4);
     rect_adapter a(r);
 
     bool ok = true;
 
-    ok = ok && (a.area() == 12);
+    ok = ( (ok) &&
+           (a.area() == 12) );
 
     // mutate through non-const adaptee_ref()
     a.raw().m_w = 5;
-    ok = ok && (a.area() == 20);
+    ok = ( (ok) &&
+           (a.area() == 20) );
 
     return ok;
 }
@@ -245,18 +282,22 @@ tests_class_adapter_polymorphism
   - a base-class reference dispatches to the adapter's override
   - a base-class pointer does the same
 */
-bool tests_class_adapter_polymorphism()
+bool
+tests_class_adapter_polymorphism()
 {
-    legacy_rect  r(6, 7);
+    legacy_rect  r(6,
+                   7);
     rect_adapter a(r);
 
     bool ok = true;
 
     shape_iface& iface = a;
-    ok = ok && (iface.area() == 42);
+    ok = ( (ok) &&
+           (iface.area() == 42) );
 
     shape_iface* p = &a;
-    ok = ok && (p->area() == 42);
+    ok = ( (ok) &&
+           (p->area() == 42) );
 
     return ok;
 }
@@ -270,7 +311,8 @@ tests_class_adapter_constructors
   - move-from-adaptee construction
   - target_type / adaptee_type aliases
 */
-bool tests_class_adapter_constructors()
+bool
+tests_class_adapter_constructors()
 {
     bool ok = true;
 
@@ -278,21 +320,28 @@ bool tests_class_adapter_constructors()
     rect_adapter a1;
     a1.raw().m_w = 2;
     a1.raw().m_h = 3;
-    ok = ok && (a1.area() == 6);
+    ok = ( (ok) &&
+           (a1.area() == 6) );
 
     // copy-adaptee ctor
-    legacy_rect  r(4, 5);
+    legacy_rect  r(4,
+                   5);
     rect_adapter a2(r);
-    ok = ok && (a2.area() == 20);
+    ok = ( (ok) &&
+           (a2.area() == 20) );
 
     // move-adaptee ctor
-    rect_adapter a3(legacy_rect(2, 8));
-    ok = ok && (a3.area() == 16);
+    rect_adapter a3(legacy_rect(2,
+                                8));
+    ok = ( (ok) &&
+           (a3.area() == 16) );
 
-    static_assert(std::is_same<rect_adapter::target_type, shape_iface>::value,
-                  "target_type");
-    static_assert(std::is_same<rect_adapter::adaptee_type, legacy_rect>::value,
-                  "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<rect_adapter::target_type,
+                                  shape_iface>::value),
+                    "target_type");
+    D_STATIC_ASSERT((std::is_same<rect_adapter::adaptee_type,
+                                  legacy_rect>::value),
+                    "adaptee_type");
 
     return ok;
 }
@@ -304,15 +353,19 @@ tests_class_adapter_const_adaptee_ref
   - a const adapter reaches the adaptee through const adaptee_ref()
   - the const target method reads through it correctly
 */
-bool tests_class_adapter_const_adaptee_ref()
+bool
+tests_class_adapter_const_adaptee_ref()
 {
-    legacy_rect        r(3, 9);
+    legacy_rect        r(3,
+                         9);
     const rect_adapter a(r);
 
     bool ok = true;
 
-    ok = ok && (a.raw().compute_area() == 27); // const adaptee_ref() via raw()
-    ok = ok && (a.area() == 27);               // const adaptee_ref() via area()
+    ok = ( (ok) &&
+           (a.raw().compute_area() == 27) );  // const adaptee_ref() via raw()
+    ok = ( (ok) &&
+           (a.area() == 27) );  // const adaptee_ref() via area()
 
     return ok;
 }
@@ -326,7 +379,8 @@ tests_interface_adapter_by_value
   - non-const delegation (push/pop/top/size) round-trips
   - adaptee_type / ownership_policy aliases
 */
-bool tests_interface_adapter_by_value()
+bool
+tests_interface_adapter_by_value()
 {
     bool ok = true;
 
@@ -334,26 +388,33 @@ bool tests_interface_adapter_by_value()
     stack_deque sd;
     sd.push_back(10);
     sd.push_back(20);
-    ok = ok && (sd.count() == 2);
-    ok = ok && (sd.back() == 20);
+    ok = ( (ok) &&
+           (sd.count() == 2) );
+    ok = ( (ok) &&
+           (sd.back() == 20) );
 
     sd.pop_back();
-    ok = ok && (sd.count() == 1);
-    ok = ok && (sd.back() == 10);
+    ok = ( (ok) &&
+           (sd.count() == 1) );
+    ok = ( (ok) &&
+           (sd.back() == 10) );
 
     // value ctor (move a prebuilt adaptee in)
     std::stack<int> st;
     st.push(7);
     st.push(8);
     stack_deque sd2(std::move(st));
-    ok = ok && (sd2.count() == 2);
-    ok = ok && (sd2.back() == 8);
+    ok = ( (ok) &&
+           (sd2.count() == 2) );
+    ok = ( (ok) &&
+           (sd2.back() == 8) );
 
-    static_assert(std::is_same<stack_deque::adaptee_type,
-                               std::stack<int>>::value,
-                  "adaptee_type");
-    static_assert(std::is_same<stack_deque::ownership_policy, DByValue>::value,
-                  "default ownership is by_value");
+    D_STATIC_ASSERT((std::is_same<stack_deque::adaptee_type,
+                                  std::stack<int>>::value),
+                    "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<stack_deque::ownership_policy,
+                                  DByValue>::value),
+                    "default ownership is by_value");
 
     return ok;
 }
@@ -366,7 +427,8 @@ tests_interface_adapter_by_pointer
   - non-const adaptee() mutates the pointee
   - const adaptee() reads it back
 */
-bool tests_interface_adapter_by_pointer()
+bool
+tests_interface_adapter_by_pointer()
 {
     counter_box   box;
     boxed_counter c(&box);
@@ -375,8 +437,10 @@ bool tests_interface_adapter_by_pointer()
 
     c.bump();
     c.bump();
-    ok = ok && (box.m_n == 2);
-    ok = ok && (c.value() == 2);
+    ok = ( (ok) &&
+           (box.m_n == 2) );
+    ok = ( (ok) &&
+           (c.value() == 2) );
 
     return ok;
 }
@@ -388,7 +452,8 @@ tests_interface_adapter_const_adaptee
   Tests the following:
   - a const adapter reads its adaptee through const adaptee()
 */
-bool tests_interface_adapter_const_adaptee()
+bool
+tests_interface_adapter_const_adaptee()
 {
     counter_box box;
     box.m_n = 5;
@@ -397,7 +462,8 @@ bool tests_interface_adapter_const_adaptee()
 
     bool ok = true;
 
-    ok = ok && (c.value() == 5);
+    ok = ( (ok) &&
+           (c.value() == 5) );
 
     return ok;
 }
@@ -409,18 +475,26 @@ tests_forward_as_is
   - invoke() calls the named member with the given arguments
   - state changes on the adaptee persist across calls
 */
-bool tests_forward_as_is()
+bool
+tests_forward_as_is()
 {
     accumulator acc;
 
     bool ok = true;
 
-    const int r1 = DForwardAsIs::invoke(acc, &accumulator::add, 5);
-    ok = ok && (r1 == 5);
-    ok = ok && (acc.m_total == 5);
+    const int r1 = DForwardAsIs::invoke(acc,
+                                        &accumulator::add,
+                                        5);
+    ok = ( (ok) &&
+           (r1 == 5) );
+    ok = ( (ok) &&
+           (acc.m_total == 5) );
 
-    const int r2 = DForwardAsIs::invoke(acc, &accumulator::add, 3);
-    ok = ok && (r2 == 8);
+    const int r2 = DForwardAsIs::invoke(acc,
+                                        &accumulator::add,
+                                        3);
+    ok = ( (ok) &&
+           (r2 == 8) );
 
     return ok;
 }
@@ -431,7 +505,8 @@ tests_forward_with_transform
   Tests the following:
   - each argument is passed through the transform before the member call
 */
-bool tests_forward_with_transform()
+bool
+tests_forward_with_transform()
 {
     accumulator acc;
     doubler     d;
@@ -440,11 +515,13 @@ bool tests_forward_with_transform()
 
     // add(double(5)) == add(10)
     const int r = DForwardWithTransform<doubler>::invoke(acc,
-                                                          &accumulator::add,
-                                                          d,
-                                                          5);
-    ok = ok && (r == 10);
-    ok = ok && (acc.m_total == 10);
+                                                         &accumulator::add,
+                                                         d,
+                                                         5);
+    ok = ( (ok) &&
+           (r == 10) );
+    ok = ( (ok) &&
+           (acc.m_total == 10) );
 
     return ok;
 }

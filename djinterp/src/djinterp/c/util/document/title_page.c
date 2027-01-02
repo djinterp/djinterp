@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/util/document/title_page.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/document/title_page.h"  // corresponding header
 // std
@@ -576,8 +576,8 @@ d_doc_title_page_to_string(
     struct dj_string*               _out
 )
 {
-    struct dj_doc_plain_renderer plain;     // filled by its init
-    struct dj_doc_renderer       renderer;  // filled by the plain init
+    struct dj_doc_plain_renderer plain;     // filled before it is read
+    struct dj_doc_renderer       renderer;  // filled before it is read
     const char*                  text   = NULL;
     size_t                       length = 0u;
     int32_t                      ok     = 0;

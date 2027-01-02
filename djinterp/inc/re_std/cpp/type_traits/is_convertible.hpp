@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_convertible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -57,10 +57,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./integral_constant.hpp"  // integral_constant
-#include "./true_type.hpp"          // true_type
 #include "./false_type.hpp"         // false_type
+#include "./integral_constant.hpp"  // integral_constant
+#include "./is_array.hpp"           // is_array
+#include "./is_function.hpp"        // is_function
 #include "./is_void.hpp"            // is_void
+#include "./true_type.hpp"          // true_type
 #include "./void_t.hpp"             // void_t
 #include "../utility/declval.hpp"   // declval
 
@@ -97,16 +99,55 @@ namespace internal
 
 }  // internal
 
+namespace internal
+{
+
+    // is_never_returned
+    //   trait: whether no function can return a To: an array or a function
+    // type. As a parameter either would become a pointer.
+    template<typename To>
+    struct is_never_returned
+        : integral_constant<bool,
+            ( (is_array<To>::value) ||
+              (is_function<To>::value) )>
+    {};
+
+    // is_convertible_if
+    //   trait: whether From implicitly converts to To, where one of the two is
+    // void or To is never returned: only void to void.
+    template<typename From,
+             typename To,
+             bool     IsPlain>
+    struct is_convertible_if
+        : integral_constant<bool,
+            ( (is_void<From>::value) &&
+              (is_void<To>::value) )>
+    {};
+
+    // is_convertible_if<From, To, true>
+    //   trait: the same for any other two: the probe answers.
+    template<typename From,
+             typename To>
+    struct is_convertible_if<From, To, true>
+        : is_convertible_probe_<From, To>
+    {};
+
+}  // internal
+
 // is_convertible
-//   trait: whether From implicitly converts to To.  Both-void is true; a
-// single void operand is false; otherwise the SFINAE probe decides.
+//   trait: whether From implicitly converts to To, as in a function that
+// returns a To.  Both-void is true; a single void operand is false, and so is
+// an array or a function for To; otherwise the SFINAE probe decides.
 template<typename From,
          typename To>
 struct is_convertible
     : integral_constant<bool,
-        ( ( is_void<From>::value && is_void<To>::value ) ||
-          ( !is_void<From>::value && !is_void<To>::value &&
-            internal::is_convertible_probe_<From, To>::value ) )>
+        internal::is_convertible_if<
+            From,
+            To,
+            ( (!is_void<From>::value)  &&
+              (!is_void<To>::value)    &&
+              (!internal::is_never_returned<To>::value) )>::value>
 {};
 
 

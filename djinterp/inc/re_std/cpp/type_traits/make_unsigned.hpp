@@ -6,6 +6,9 @@
 * [meta.trans.sign]:
 *   - if Type is unsigned, Type is yielded (idempotent);
 *   - if Type is signed, the corresponding unsigned type;
+*   - if Type is an enumeration, char, wchar_t, char8_t, char16_t or
+*     char32_t, the unsigned integer type of the same size, the one of
+*     smallest rank;
 *   - cv-qualifiers on the input are preserved on the output.
 *
 *     make_unsigned<int>::type           -> unsigned int
@@ -14,9 +17,8 @@
 *     make_unsigned<const int>::type     -> const unsigned int
 *
 *   PORTABILITY:
-*   See make_signed for a discussion of bool, enum, and floating-point
-* handling. This trait mirrors make_signed in scope: integral mapping
-* only.
+*   See make_signed, which this trait mirrors: bool and the floating-point
+* types have no counterpart.
 *
 * HOW TO USE
 * ----------
@@ -37,7 +39,7 @@
 * path:      /inc/re_std/cpp/type_traits/make_unsigned.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -53,7 +55,8 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_MAKE_UNSIGNED_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"        // RE_STD_* configuration
+#include "./integers_by_size.hpp"  // internal::unsigned_by_size
 
 
 namespace re_std
@@ -68,9 +71,13 @@ namespace internal
 {
 
     // make_unsigned_unqualified
-    //   trait: maps the unqualified integral type.
+    //   trait: maps the unqualified integral type. An enumeration and a
+    // character type go by their size; for what has no counterpart there is no
+    // type.
     template<typename Type>
-    struct make_unsigned_unqualified;
+    struct make_unsigned_unqualified
+        : unsigned_by_size<Type, goes_by_size<Type>::value>
+    {};
 
     // make_unsigned_unqualified<signed char>
     //   trait: maps signed char to unsigned char.
@@ -183,6 +190,28 @@ namespace internal
         //   type: unsigned char.
         typedef unsigned char type;
     };
+
+    #if defined(__SIZEOF_INT128__)
+        // make_unsigned_unqualified<int128>
+        //   trait: maps the compiler's signed integer of 128 bits.
+        template<>
+        struct make_unsigned_unqualified<int128>
+        {
+            // type
+            //   type: uint128.
+            typedef uint128 type;
+        };
+
+        // make_unsigned_unqualified<uint128>
+        //   trait: maps the compiler's unsigned integer of 128 bits.
+        template<>
+        struct make_unsigned_unqualified<uint128>
+        {
+            // type
+            //   type: uint128.
+            typedef uint128 type;
+        };
+    #endif
 
 }  // internal
 

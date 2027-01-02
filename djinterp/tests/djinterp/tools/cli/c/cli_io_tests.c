@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_io_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_io_tests.h"  // corresponding header
 // std
@@ -51,10 +51,10 @@
 // the kit or the runtime keeps.
 #define D_TESTS_CLI_IO_BIG     (1024u * 1024u + 7u)
 
-// BYTES
+// dj_internal_bytes
 //   constant: text a file holds that no conversion may touch: a NUL, a CR
 // before an LF, a lone CR, a byte that is no UTF-8, and UTF-8 that is.
-static const char BYTES[] = "a\0b\r\nc\rd\xff" "e\xc3\xa9\n";
+static const char dj_internal_bytes[] = "a\0b\r\nc\rd\xff" "e\xc3\xa9\n";
 
 /**
  * @brief Makes the bytes of the big round trip: every byte value, over and
@@ -436,12 +436,12 @@ d_internal_cli_io_to_read(
 {
     return ( (d_tests_arg_files_file(_files,
                                      "empty.txt",
-                                     ""))                  &&
+                                     ""))                              &&
              (d_tests_arg_files_folder(_files,
-                                       "dir"))             &&
+                                       "dir"))                         &&
              (d_tests_cli_file_write("bytes.bin",
-                                     BYTES,
-                                     sizeof(BYTES) - 1u))  &&
+                                     dj_internal_bytes,
+                                     sizeof(dj_internal_bytes) - 1u))  &&
              (d_tests_cli_file_write("big.bin",
                                      _big,
                                      D_TESTS_CLI_IO_BIG)) );
@@ -488,8 +488,8 @@ d_tests_cli_io_reading(void)
                                 "the files to read could not be made")) &&
              (d_internal_cli_io_read_back("R01",
                                           "bytes.bin",
-                                          BYTES,
-                                          sizeof(BYTES) - 1u)) );
+                                          dj_internal_bytes,
+                                          sizeof(dj_internal_bytes) - 1u)) );
     held = ( (d_internal_cli_io_read_back("R02",
                                           "empty.txt",
                                           "",
@@ -636,8 +636,9 @@ d_internal_cli_io_umask(
 }
 
 /**
- * @brief The permission bits a write gives: a new file's under the umask,
- *        a replaced file's own, whatever they were.
+ * @brief The permission bits a write gives: a new file's under the umask;
+ *        a replaced file's own, whatever they were, but its set-user-ID bit,
+ *        which a rewritten file does not keep.
  *
  * @param[in,out] _files  the scratch directory.
  * @return whether every check held.
@@ -660,7 +661,13 @@ d_internal_cli_io_modes(
                                                   "old"))  &&
                           (d_tests_arg_files_mode(_files,
                                                   "tool.sh",
-                                                  0755u)) );
+                                                  0755u))  &&
+                          (d_tests_arg_files_file(_files,
+                                                  "owner.sh",
+                                                  "old"))  &&
+                          (d_tests_arg_files_mode(_files,
+                                                  "owner.sh",
+                                                  04755u)) );
 
     held =
         ( (D_TESTS_CLI_CHECK(held,
@@ -678,7 +685,11 @@ d_internal_cli_io_modes(
                  (d_cli_write_file("tool.sh",
                                    "new",
                                    3u) == 0)                       &&
-                 (d_internal_cli_io_mode("tool.sh") == 0755u) ),
+                 (d_internal_cli_io_mode("tool.sh") == 0755u)      &&
+                 (d_cli_write_file("owner.sh",
+                                   "new",
+                                   3u) == 0)                       &&
+                 (d_internal_cli_io_mode("owner.sh") == 0755u) ),
                "W03",
                "a new file's mode under the umask; a replaced file's kept")) );
 
@@ -786,11 +797,11 @@ d_internal_cli_io_files(
                                 "the files to write over could not be made")) &&
              (D_TESTS_CLI_CHECK(
                   ( (d_cli_write_file("new.bin",
-                                      BYTES,
-                                      sizeof(BYTES) - 1u) == 0) &&
+                                      dj_internal_bytes,
+                                      sizeof(dj_internal_bytes) - 1u) == 0) &&
                     (d_tests_cli_file_holds("new.bin",
-                                            BYTES,
-                                            sizeof(BYTES) - 1u)) ),
+                                            dj_internal_bytes,
+                                            sizeof(dj_internal_bytes) - 1u)) ),
                   "W01",
                   "a new file, its bytes as they are")) );
     held = ( (D_TESTS_CLI_CHECK(
@@ -840,7 +851,7 @@ directory must hold what the section made and nothing else.
   - writing files on every system: a new one, one replaced, an empty one, a big
     one; a directory and a missing directory refused, with nothing made
   - the permission bits a write gives: a new file's under the umask, a replaced
-    file's own, whatever they were
+    file's own, whatever they were, but its set-user-ID bit
   - writing through symbolic links: the file a link leads to is replaced and the
     link kept; a link that leads nowhere is replaced as a file would be; a link
     that cannot be followed - round a loop - fails the write, and is kept
@@ -873,7 +884,7 @@ d_tests_cli_io_writing(void)
     static const char* const made[] =
     {
         "old.txt", "dir", "new.bin", "empty.txt", "big.bin",
-        "private.txt", "tool.sh", "target.txt", "link.txt",
+        "private.txt", "tool.sh", "owner.sh", "target.txt", "link.txt",
         "dangling.txt", "loop.txt", NULL
     };
 
@@ -1041,8 +1052,8 @@ d_tests_cli_io_standard(void)
     }
 
     held = d_tests_cli_file_write("in.bin",
-                                  BYTES,
-                                  sizeof(BYTES) - 1u);
+                                  dj_internal_bytes,
+                                  sizeof(dj_internal_bytes) - 1u);
 
     int saved = d_tests_cli_redirect(0,
                                      "in.bin");
@@ -1056,11 +1067,11 @@ d_tests_cli_io_standard(void)
 
     d_tests_cli_restore(0,
                         saved);
-    held = D_TESTS_CLI_CHECK(( (held)                          &&
-                               (read_ == 0)                    &&
-                               (length == sizeof(BYTES) - 1u)  &&
+    held = D_TESTS_CLI_CHECK(( (held)                                      &&
+                               (read_ == 0)                                &&
+                               (length == sizeof(dj_internal_bytes) - 1u)  &&
                                (memcmp(data,
-                                       BYTES,
+                                       dj_internal_bytes,
                                        length) == 0) ),
                              "I01",
                              "standard input read whole, its bytes as "
@@ -1070,18 +1081,19 @@ d_tests_cli_io_standard(void)
     saved = d_tests_cli_redirect(1,
                                  "out.bin");
 
-    const int wrote = (saved >= 0) ? d_cli_write_file("-",
-                                                      BYTES,
-                                                      sizeof(BYTES) - 1u)
-                                   : -1;
+    const int wrote =
+        (saved >= 0) ? d_cli_write_file("-",
+                                        dj_internal_bytes,
+                                        sizeof(dj_internal_bytes) - 1u)
+                     : -1;
 
     d_tests_cli_restore(1,
                         saved);
     held = ( (D_TESTS_CLI_CHECK(
                   ( (wrote == 0) &&
                     (d_tests_cli_file_holds("out.bin",
-                                            BYTES,
-                                            sizeof(BYTES) - 1u)) ),
+                                            dj_internal_bytes,
+                                            sizeof(dj_internal_bytes) - 1u)) ),
                   "I02",
                   "standard output written, its bytes as they "
                   "are")) &&
@@ -1145,28 +1157,28 @@ const struct dj_test_case_spec dj_tests_cli_io[] =
 {
     { "cli_io_streams",
       "the standard streams' names, the two sinks, no terminal",
-      d_tests_cli_io_streams, 0 },
+      d_tests_cli_io_streams, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_colour",
       "colour's modes, and what refuses auto",
-      d_tests_cli_io_colour, 0 },
+      d_tests_cli_io_colour, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_columns",
       "COLUMNS off a terminal, the terminal's width on one",
-      d_tests_cli_io_columns, 0 },
+      d_tests_cli_io_columns, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_reading",
       "files read byte for byte; missing ones refused",
-      d_tests_cli_io_reading, 0 },
+      d_tests_cli_io_reading, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_writing",
       "files written, POSIX modes and links kept",
-      d_tests_cli_io_writing, 0 },
+      d_tests_cli_io_writing, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_special",
       "a device and a FIFO written to, not replaced",
-      d_tests_cli_io_special, 0 },
+      d_tests_cli_io_special, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_standard",
       "`-` as standard input and output, bytes as they are",
-      d_tests_cli_io_standard, 0 },
+      d_tests_cli_io_standard, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_io_nulls",
       "EINVAL for every pointer not given",
-      d_tests_cli_io_nulls, 0 }
+      d_tests_cli_io_nulls, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_io_block
@@ -1177,6 +1189,7 @@ const struct dj_test_block_spec dj_tests_cli_io_block =
     "the streams and files the kit reads and writes (cli_io.c)",
     dj_tests_cli_io,
     sizeof(dj_tests_cli_io) / sizeof(dj_tests_cli_io[0]),
+    NULL,
     NULL,
     NULL,
     NULL,

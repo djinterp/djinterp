@@ -6,9 +6,16 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_adaptivity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <array>   // std::array
+#include <deque>   // std::deque
+#include <list>    // std::list
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "read_only_container_tests.hpp"  // the suite's declarations
 
 
@@ -24,7 +31,8 @@ tests_read_only_observers_mirror_the_container
   - the invariant holds across contiguous, node and fixed-size containers
   - it is the OBSERVERS that mirror; the mutators are absent by design
 */
-bool tests_read_only_observers_mirror_the_container()
+bool
+tests_read_only_observers_mirror_the_container()
 {
     // vector: every observer present on both sides
     D_RO_CHECK(ro_observers_match(
@@ -37,9 +45,9 @@ bool tests_read_only_observers_mirror_the_container()
                    ro_probe<std::array<int, 4> >()));
 
     // list: no subscript, no data on either side
-    D_RO_CHECK(ro_observers_match(
-                   ro_probe<dj::DReadOnlyContainer<std::list<int> > >(),
-                   ro_probe<std::list<int> >()));
+    D_RO_CHECK(
+        ro_observers_match(ro_probe<dj::DReadOnlyContainer<std::list<int> > >(),
+                           ro_probe<std::list<int> >()));
 
     // deque: subscript but no data on either side
     D_RO_CHECK(ro_observers_match(
@@ -47,14 +55,14 @@ bool tests_read_only_observers_mirror_the_container()
                    ro_probe<std::deque<int> >()));
 
     // string
-    D_RO_CHECK(ro_observers_match(
-                   ro_probe<dj::DReadOnlyContainer<std::string> >(),
-                   ro_probe<std::string>()));
+    D_RO_CHECK(
+        ro_observers_match(ro_probe<dj::DReadOnlyContainer<std::string> >(),
+                           ro_probe<std::string>()));
 
     // the mutating side, by contrast, does NOT mirror
     D_RO_CHECK(ro_any_mutator(ro_probe<std::vector<int> >()));
     D_RO_CHECK(!ro_any_mutator(
-                   ro_probe<dj::DReadOnlyContainer<std::vector<int> > >()));
+                    ro_probe<dj::DReadOnlyContainer<std::vector<int> > >()));
 
     return true;
 }
@@ -70,7 +78,8 @@ tests_read_only_omits_subscript_for_list
   - a container that DOES offer subscript keeps it, so the omission is
     specific rather than blanket
 */
-bool tests_read_only_omits_subscript_for_list()
+bool
+tests_read_only_omits_subscript_for_list()
 {
     typedef dj::DReadOnlyContainer<std::list<int> > list_handle;
 
@@ -107,7 +116,8 @@ tests_read_only_omits_data_for_node_containers
   - it is present for the contiguous ones
   - the handle agrees with its held container in every case
 */
-bool tests_read_only_omits_data_for_node_containers()
+bool
+tests_read_only_omits_data_for_node_containers()
 {
     // a list has no contiguous storage
     D_RO_CHECK(!ro_has_data<std::list<int> >::value);
@@ -144,7 +154,8 @@ tests_read_only_supports_array_and_string
   - a character container wraps and observes correctly
   - both offer the full contiguous observation surface
 */
-bool tests_read_only_supports_array_and_string()
+bool
+tests_read_only_supports_array_and_string()
 {
     // a fixed-size container is never empty and knows its own size
     std::array<int, 3> raw = { { 7, 8, 9 } };
@@ -178,9 +189,9 @@ bool tests_read_only_supports_array_and_string()
 
     // both carry the full contiguous surface and no mutator
     D_RO_CHECK(!ro_any_mutator(
-                   ro_probe<dj::DReadOnlyContainer<std::array<int, 3> > >()));
-    D_RO_CHECK(!ro_any_mutator(
-                   ro_probe<dj::DReadOnlyContainer<std::string> >()));
+                    ro_probe<dj::DReadOnlyContainer<std::array<int, 3> > >()));
+    D_RO_CHECK(
+        !ro_any_mutator(ro_probe<dj::DReadOnlyContainer<std::string> >()));
 
     return true;
 }
@@ -194,7 +205,8 @@ tests_read_only_is_usable_in_constant_expressions
   - size, empty, subscript and front all answer in a constant expression
   - the compile-time answers agree with the run-time ones
 */
-bool tests_read_only_is_usable_in_constant_expressions()
+bool
+tests_read_only_is_usable_in_constant_expressions()
 {
     typedef dj::DReadOnlyContainer<std::array<int, 3> > handle;
 
@@ -202,12 +214,18 @@ bool tests_read_only_is_usable_in_constant_expressions()
     constexpr std::array<int, 3> raw = { { 4, 5, 6 } };
     constexpr handle             h(raw);
 
-    static_assert(h.size() == 3u, "size in a constant expression");
-    static_assert(!h.empty(),     "empty in a constant expression");
-    static_assert(h[0] == 4,      "subscript in a constant expression");
-    static_assert(h[2] == 6,      "subscript in a constant expression");
-    static_assert(h.front() == 4, "front in a constant expression");
-    static_assert(h.back() == 6,  "back in a constant expression");
+    D_STATIC_ASSERT(h.size() == 3u,
+                    "size in a constant expression");
+    D_STATIC_ASSERT(!h.empty(),
+                    "empty in a constant expression");
+    D_STATIC_ASSERT(h[0] == 4,
+                    "subscript in a constant expression");
+    D_STATIC_ASSERT(h[2] == 6,
+                    "subscript in a constant expression");
+    D_STATIC_ASSERT(h.front() == 4,
+                    "front in a constant expression");
+    D_STATIC_ASSERT(h.back() == 6,
+                    "back in a constant expression");
 
     // the same values at run time
     D_RO_CHECK(h.size() == 3u);
@@ -219,7 +237,8 @@ bool tests_read_only_is_usable_in_constant_expressions()
     // a default-constructed handle is a constant expression too
     constexpr handle d;
 
-    static_assert(d.size() == 3u, "default ctor is constexpr");
+    D_STATIC_ASSERT(d.size() == 3u,
+                    "default ctor is constexpr");
     D_RO_CHECK(d.size() == 3u);
 
     return true;
@@ -234,7 +253,8 @@ tests_read_only_detection_battery_is_sound
   - they report FALSE for members those containers genuinely lack
   - the two roll-up helpers agree with the individual detectors
 */
-bool tests_read_only_detection_battery_is_sound()
+bool
+tests_read_only_detection_battery_is_sound()
 {
     // a vector really has these
     D_RO_CHECK(ro_has_push_back<std::vector<int> >::value);
@@ -271,12 +291,20 @@ bool tests_read_only_detection_battery_is_sound()
     const ro_caps vec = ro_probe<std::vector<int> >();
 
     D_RO_CHECK(ro_any_mutator(vec) ==
-               (vec.m_push_back || vec.m_push_front || vec.m_emplace_back  ||
-                vec.m_pop_back  || vec.m_pop_front  || vec.m_clear         ||
-                vec.m_resize    || vec.m_reserve    || vec.m_insert        ||
-                vec.m_erase));
-    D_RO_CHECK(ro_observers_match(vec, vec));
-    D_RO_CHECK(!ro_observers_match(vec, ro_probe<std::list<int> >()));
+               ( (vec.m_push_back)     ||
+                 (vec.m_push_front)    ||
+                 (vec.m_emplace_back)  ||
+                 (vec.m_pop_back)      ||
+                 (vec.m_pop_front)     ||
+                 (vec.m_clear)         ||
+                 (vec.m_resize)        ||
+                 (vec.m_reserve)       ||
+                 (vec.m_insert)        ||
+                 (vec.m_erase) ));
+    D_RO_CHECK(ro_observers_match(vec,
+                                  vec));
+    D_RO_CHECK(!ro_observers_match(vec,
+                                   ro_probe<std::list<int> >()));
 
     return true;
 }

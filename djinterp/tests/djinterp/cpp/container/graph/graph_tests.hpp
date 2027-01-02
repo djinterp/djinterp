@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -51,46 +51,104 @@ NS_TESTING
 
 // 1.1    The graph (graph_tests_graph.cpp)
 //------------------------------------------------------------------------------
-bool tests_graph_handles();
-bool tests_graph_hash();
-bool tests_graph_kinds();
-bool tests_graph_vertices();
-bool tests_graph_edges();
-bool tests_graph_reconnect();
-bool tests_graph_walks();
-bool tests_graph_lifetime();
-bool tests_graph_moves();
-bool tests_graph_safety();
-bool tests_graph_allocator();
-bool tests_graph_bare();
-bool tests_graph_emplace();
+bool
+tests_graph_handles();
+
+bool
+tests_graph_hash();
+
+bool
+tests_graph_kinds();
+
+bool
+tests_graph_vertices();
+
+bool
+tests_graph_edges();
+
+bool
+tests_graph_reconnect();
+
+bool
+tests_graph_walks();
+
+bool
+tests_graph_lifetime();
+
+bool
+tests_graph_moves();
+
+bool
+tests_graph_safety();
+
+bool
+tests_graph_allocator();
+
+bool
+tests_graph_bare();
+
+bool
+tests_graph_emplace();
 
 // 1.2    Searches, algorithms and paths (graph_tests_search.cpp)
 //------------------------------------------------------------------------------
-bool tests_graph_bfs();
-bool tests_graph_dfs();
-bool tests_graph_reach();
-bool tests_graph_order();
-bool tests_graph_cycles();
-bool tests_graph_components();
-bool tests_graph_paths();
-bool tests_graph_path_errors();
+bool
+tests_graph_bfs();
+
+bool
+tests_graph_dfs();
+
+bool
+tests_graph_reach();
+
+bool
+tests_graph_order();
+
+bool
+tests_graph_cycles();
+
+bool
+tests_graph_components();
+
+bool
+tests_graph_paths();
+
+bool
+tests_graph_path_errors();
 
 // 1.3    The options (graph_tests_options.cpp)
 //------------------------------------------------------------------------------
-bool tests_graph_option_kinds();
-bool tests_graph_option_property();
-bool tests_graph_option_index_type();
-bool tests_graph_option_bounds();
-bool tests_graph_option_tree();
-bool tests_graph_option_index();
-bool tests_graph_option_lock();
+bool
+tests_graph_option_kinds();
+
+bool
+tests_graph_option_property();
+
+bool
+tests_graph_option_index_type();
+
+bool
+tests_graph_option_bounds();
+
+bool
+tests_graph_option_tree();
+
+bool
+tests_graph_option_index();
+
+bool
+tests_graph_option_lock();
 
 // 1.4    Layouts (graph_tests_layout.cpp)
 //------------------------------------------------------------------------------
-bool tests_graph_layout_same();
-bool tests_graph_layout_owned();
-bool tests_graph_layout_options();
+bool
+tests_graph_layout_same();
+
+bool
+tests_graph_layout_owned();
+
+bool
+tests_graph_layout_options();
 
 
 //==============================================================================
@@ -105,7 +163,8 @@ bool tests_graph_layout_options();
  *
  * @return the module spec.
  */
-const struct dj_test_module_spec* tests_graph_spec();
+const struct dj_test_module_spec*
+tests_graph_spec();
 
 NS_END  // testing
 NS_END  // djinterp

@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_program_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_program_tests.h"  // corresponding header
 // std
@@ -653,10 +653,10 @@ d_internal_cli_make_single(
                                      NULL) == D_ARG_OK) );
 }
 
-// HELP_ROOT
+// dj_internal_help_root
 //   constant: COMMANDS' root help.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char HELP_ROOT[] =
+static const char dj_internal_help_root[] =
     "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
     "A probe of the kit.\n"
     "\n"
@@ -685,7 +685,7 @@ static const char HELP_ROOT[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char HELP_ROOT[] =
+static const char dj_internal_help_root[] =
     "a probe of the kit\n"
     "\n"
     "\n"
@@ -714,10 +714,10 @@ static const char HELP_ROOT[] =
     D_TESTS_CLI_COMPLETION_WIDE;
 #endif
 
-// HELP_SHOW
+// dj_internal_help_show
 //   constant: `show`'s help.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char HELP_SHOW[] =
+static const char dj_internal_help_show[] =
     "Usage: prog show [OPTION]... SHEET\n"
     "List what a sheet holds.\n"
     "\n"
@@ -738,7 +738,7 @@ static const char HELP_SHOW[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char HELP_SHOW[] =
+static const char dj_internal_help_show[] =
     "list what a sheet holds\n"
     "\n"
     "\n"
@@ -763,10 +763,10 @@ static const char HELP_SHOW[] =
     "          --level N [3]       how far to go\n";
 #endif
 
-// HELP_ONE
+// dj_internal_help_one
 //   constant: `group one`'s help.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char HELP_ONE[] =
+static const char dj_internal_help_one[] =
     "Usage: prog group one [OPTION]...\n"
     "The group's first command.\n"
     "\n"
@@ -782,7 +782,7 @@ static const char HELP_ONE[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char HELP_ONE[] =
+static const char dj_internal_help_one[] =
     "the group's first command\n"
     "\n"
     "\n"
@@ -802,10 +802,10 @@ static const char HELP_ONE[] =
     "          --level N [3]       how far to go\n";
 #endif
 
-// HELP_HELP
+// dj_internal_help_help
 //   constant: `help`'s help.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char HELP_HELP[] =
+static const char dj_internal_help_help[] =
     "Usage: prog help [OPTION]... [COMMAND]...\n"
     "Display help for a command.\n"
     "\n"
@@ -825,7 +825,7 @@ static const char HELP_HELP[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char HELP_HELP[] =
+static const char dj_internal_help_help[] =
     "display help for a command\n"
     "\n"
     "\n"
@@ -850,10 +850,10 @@ static const char HELP_HELP[] =
     "          --level N [3]       how far to go\n";
 #endif
 
-// HELP_SINGLE
+// dj_internal_help_single
 //   constant: SINGLE's help.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char HELP_SINGLE[] =
+static const char dj_internal_help_single[] =
     "Usage: prog [OPTION]... [FILE]...\n"
     "A probe of the kit.\n"
     "\n"
@@ -874,7 +874,7 @@ static const char HELP_SINGLE[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char HELP_SINGLE[] =
+static const char dj_internal_help_single[] =
     "a probe of the kit\n"
     "\n"
     "\n"
@@ -900,25 +900,25 @@ static const char HELP_SINGLE[] =
 static const struct dj_tests_cli_case dj_internal_endings[] =
 {
     { "E01", "prog --help", 0,
-      HELP_ROOT,
+      dj_internal_help_root,
       "" },
     { "E02", "prog -h", 0,
-      HELP_ROOT,
+      dj_internal_help_root,
       "" },
     { "E03", "prog --version", 0,
       "prog 1.2\n",
       "" },
     { "E04", "prog show --help", 0,
-      HELP_SHOW,
+      dj_internal_help_show,
       "" },
     { "E05", "prog show s.json --help", 0,
-      HELP_SHOW,
+      dj_internal_help_show,
       "" },
     { "E06", "prog --version show", 0,
       "prog 1.2\n",
       "" },
     { "E07", "prog --help -- show", 0,
-      HELP_ROOT,
+      dj_internal_help_root,
       "" },
     { "E08", "prog --frob", 2,
       "",
@@ -1038,13 +1038,13 @@ static const struct dj_tests_cli_case dj_internal_commands[] =
 static const struct dj_tests_cli_case dj_internal_standard[] =
 {
     { "S01", "prog help", 0,
-      HELP_ROOT,
+      dj_internal_help_root,
       "" },
     { "S02", "prog help show", 0,
-      HELP_SHOW,
+      dj_internal_help_show,
       "" },
     { "S03", "prog help group one", 0,
-      HELP_ONE,
+      dj_internal_help_one,
       "" },
     { "S04", "prog help frob", 2,
       "",
@@ -1055,7 +1055,7 @@ static const struct dj_tests_cli_case dj_internal_standard[] =
       "prog: error: help: 'frob' is not a command\n"
       "Try 'prog help --help' for more information.\n" },
     { "S06", "prog help --help", 0,
-      HELP_HELP,
+      dj_internal_help_help,
       "" },
 #if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
     { "S07", "prog completion", 2,
@@ -1204,7 +1204,7 @@ static const struct dj_tests_cli_case dj_internal_single[] =
       "prog: error: the following argument was not expected: --version\n"
       "Try 'prog --help' for more information.\n" },
     { "U05", "prog --help", 0,
-      HELP_SINGLE,
+      dj_internal_help_single,
       "" },
     { "U06", "prog -- -n", 0,
       "files=-n n=0\n",
@@ -1217,10 +1217,10 @@ static const struct dj_tests_cli_case dj_internal_single[] =
       "" }
 };
 
-// REPORTS
+// dj_internal_reports
 //   constant: what d_tests_cli_program_reports's reports come to at the
 // default verbosity: every report but the notes of a level.
-static const char REPORTS[] =
+static const char dj_internal_reports[] =
     "prog: error: cannot go\n"
     "prog: warning: Mixed Case 5%\n"
     "prog: note: a note\n"
@@ -1230,17 +1230,17 @@ static const char REPORTS[] =
     "prog: error: nowhere\n"
     "f.c:10: warning: through a list\n";
 
-// REPORTS_QUIET
+// dj_internal_reports_quiet
 //   constant: what they come to after `-q`: the errors.
-static const char REPORTS_QUIET[] =
+static const char dj_internal_reports_quiet[] =
     "prog: error: cannot go\n"
     "a.txt:3:7: error: at a column\n"
     "prog: error: nowhere\n";
 
-// REPORTS_COLOURED
+// dj_internal_reports_coloured
 //   constant: what they come to after `-vv --color=always`: every report,
 // coloured as GCC colours them.
-static const char REPORTS_COLOURED[] =
+static const char dj_internal_reports_coloured[] =
     "\033[1mprog:\033[0m \033[1;31merror:\033[0m cannot go\n"
     "\033[1mprog:\033[0m \033[1;35mwarning:\033[0m Mixed Case 5%\n"
     "\033[1mprog:\033[0m \033[1;36mnote:\033[0m a note\n"
@@ -1252,9 +1252,9 @@ static const char REPORTS_COLOURED[] =
     "\033[1mprog:\033[0m \033[1;36mnote:\033[0m at -v\n"
     "\033[1mprog:\033[0m \033[1;36mnote:\033[0m at -vv\n";
 
-// REPORTS_ENDING
+// dj_internal_reports_ending
 //   constant: what the reports that end a command come to.
-static const char REPORTS_ENDING[] =
+static const char dj_internal_reports_ending[] =
     "prog: error: no good\n"
     "Try 'prog --help' for more information.\n"
     "prog: error: show: --out: 'x' is a directory\n"
@@ -1274,13 +1274,13 @@ static const char REPORTS_ENDING[] =
 static const struct dj_tests_cli_case dj_internal_slash[] =
 {
     { "H01", "prog /?", 0,
-      HELP_ROOT,
+      dj_internal_help_root,
       "" },
     { "H02", "prog show /?", 0,
-      HELP_SHOW,
+      dj_internal_help_show,
       "" },
     { "H03", "prog show s.json /?", 0,
-      HELP_SHOW,
+      dj_internal_help_show,
       "" },
     { "H04", "prog show -- /?", 0,
       "show /? all=0 out=- define=- level=-\n",
@@ -1624,14 +1624,14 @@ static const struct dj_tests_cli_case dj_internal_plain[] =
                        "Commands: one, two\n"
                        "Try 'prog group --help' for more information.\n") },
     { "Q12", "prog --help", 0,
-      HELP_ROOT,
+      dj_internal_help_root,
       "" }
 };
 
-// REPORTS_PLAIN
+// dj_internal_reports_plain
 //   constant: what every report comes to on PLAIN after `-vv`: an error
 // without its word, a warning and a note with theirs.
-static const char REPORTS_PLAIN[] =
+static const char dj_internal_reports_plain[] =
     "prog: cannot go\n"
     "prog: warning: Mixed Case 5%\n"
     "prog: note: a note\n"
@@ -1643,10 +1643,10 @@ static const char REPORTS_PLAIN[] =
     "prog: note: at -v\n"
     "prog: note: at -vv\n";
 
-// REPORTS_PLAIN_COLOURED
+// dj_internal_reports_plain_coloured
 //   constant: the same after `-vv --color=always`: an error's locus bold, as
 // GCC writes it, and nothing after it coloured.
-static const char REPORTS_PLAIN_COLOURED[] =
+static const char dj_internal_reports_plain_coloured[] =
     "\033[1mprog:\033[0m cannot go\n"
     "\033[1mprog:\033[0m \033[1;35mwarning:\033[0m Mixed Case 5%\n"
     "\033[1mprog:\033[0m \033[1;36mnote:\033[0m a note\n"
@@ -1658,9 +1658,9 @@ static const char REPORTS_PLAIN_COLOURED[] =
     "\033[1mprog:\033[0m \033[1;36mnote:\033[0m at -v\n"
     "\033[1mprog:\033[0m \033[1;36mnote:\033[0m at -vv\n";
 
-// REPORTS_PLAIN_ENDING
+// dj_internal_reports_plain_ending
 //   constant: what the reports that end a command come to on PLAIN.
-static const char REPORTS_PLAIN_ENDING[] =
+static const char dj_internal_reports_plain_ending[] =
     "prog: no good\n"
     "Try 'prog --help' for more information.\n"
     "prog: show: --out: 'x' is a directory\n"
@@ -1711,7 +1711,7 @@ static const struct dj_tests_cli_case dj_internal_abbreviated[] =
       "prog: error: the following argument was not expected: --frob\n"
       "Try 'prog --help' for more information.\n" },
     { "J10", "prog --he", 0,
-      HELP_ROOT,
+      dj_internal_help_root,
       "" }
 };
 
@@ -1806,11 +1806,11 @@ static const struct dj_tests_cli_case dj_internal_layout[] =
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// HELP_RESPONDING
+// dj_internal_help_responding
 //   constant: RESPONDING's root help: COMMANDS', and `@FILE` before help and
 // version where the parser reads response files.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char HELP_RESPONDING[] =
+static const char dj_internal_help_responding[] =
     "Usage: prog [OPTION]... COMMAND [ARGUMENT]...\n"
     "A probe of the kit.\n"
     "\n"
@@ -1840,7 +1840,7 @@ static const char HELP_RESPONDING[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char HELP_RESPONDING[] =
+static const char dj_internal_help_responding[] =
     "a probe of the kit\n"
     "\n"
     "\n"
@@ -1871,11 +1871,11 @@ static const char HELP_RESPONDING[] =
     D_TESTS_CLI_COMPLETION_WIDE;
 #endif
 
-// HELP_SHOW_RESPONDING
+// dj_internal_help_show_responding
 //   constant: RESPONDING's help of `show`: COMMANDS', and `@FILE` after its
 // Global options.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char HELP_SHOW_RESPONDING[] =
+static const char dj_internal_help_show_responding[] =
     "Usage: prog show [OPTION]... SHEET\n"
     "List what a sheet holds.\n"
     "\n"
@@ -1898,7 +1898,7 @@ static const char HELP_SHOW_RESPONDING[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char HELP_SHOW_RESPONDING[] =
+static const char dj_internal_help_show_responding[] =
     "list what a sheet holds\n"
     "\n"
     "\n"
@@ -1925,11 +1925,11 @@ static const char HELP_SHOW_RESPONDING[] =
     "place\n";
 #endif
 
-// HELP_ONE_RESPONDING
+// dj_internal_help_one_responding
 //   constant: RESPONDING's help of `group one`: COMMANDS', and `@FILE` after
 // its Global options.
 #if (D_INTERNAL_CLI_FORMATTER == 1)
-static const char HELP_ONE_RESPONDING[] =
+static const char dj_internal_help_one_responding[] =
     "Usage: prog group one [OPTION]...\n"
     "The group's first command.\n"
     "\n"
@@ -1947,7 +1947,7 @@ static const char HELP_ONE_RESPONDING[] =
 #else
 // where the kit's formatter is not built (D_CFG_CLI_FORMATTER 0), the
 // argument parser lays the help out itself, and this is its layout.
-static const char HELP_ONE_RESPONDING[] =
+static const char dj_internal_help_one_responding[] =
     "the group's first command\n"
     "\n"
     "\n"
@@ -1972,30 +1972,30 @@ static const char HELP_ONE_RESPONDING[] =
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 // D_TESTS_CLI_HELP_RESPONDING
-//   constant: the root's help on RESPONDING: HELP_RESPONDING where the
-// parser reads response files, and COMMANDS' own where it does not.
+//   constant: the root's help on RESPONDING: dj_internal_help_responding where
+// the parser reads response files, and COMMANDS' own where it does not.
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
-    #define D_TESTS_CLI_HELP_RESPONDING HELP_RESPONDING
+    #define D_TESTS_CLI_HELP_RESPONDING dj_internal_help_responding
 #else
-    #define D_TESTS_CLI_HELP_RESPONDING HELP_ROOT
+    #define D_TESTS_CLI_HELP_RESPONDING dj_internal_help_root
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 // D_TESTS_CLI_HELP_SHOW_RESPONDING
-//   constant: show's help on RESPONDING: HELP_SHOW_RESPONDING where the
-// parser reads response files, and COMMANDS' own where it does not.
+//   constant: show's help on RESPONDING: dj_internal_help_show_responding where
+// the parser reads response files, and COMMANDS' own where it does not.
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
-    #define D_TESTS_CLI_HELP_SHOW_RESPONDING HELP_SHOW_RESPONDING
+    #define D_TESTS_CLI_HELP_SHOW_RESPONDING dj_internal_help_show_responding
 #else
-    #define D_TESTS_CLI_HELP_SHOW_RESPONDING HELP_SHOW
+    #define D_TESTS_CLI_HELP_SHOW_RESPONDING dj_internal_help_show
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 // D_TESTS_CLI_HELP_ONE_RESPONDING
-//   constant: one's help on RESPONDING: HELP_ONE_RESPONDING where the
-// parser reads response files, and COMMANDS' own where it does not.
+//   constant: one's help on RESPONDING: dj_internal_help_one_responding where
+// the parser reads response files, and COMMANDS' own where it does not.
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
-    #define D_TESTS_CLI_HELP_ONE_RESPONDING HELP_ONE_RESPONDING
+    #define D_TESTS_CLI_HELP_ONE_RESPONDING dj_internal_help_one_responding
 #else
-    #define D_TESTS_CLI_HELP_ONE_RESPONDING HELP_ONE
+    #define D_TESTS_CLI_HELP_ONE_RESPONDING dj_internal_help_one
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
 // dj_internal_responding
@@ -3277,23 +3277,23 @@ d_tests_cli_program_reports(void)
     bool held = d_internal_cli_reports_after("R01",
                                              d_internal_cli_make_commands,
                                              "prog show s.json",
-                                             REPORTS);
+                                             dj_internal_reports);
 
     held = ( (d_internal_cli_reports_after("R02",
                                            d_internal_cli_make_commands,
                                            "prog -q show s.json",
-                                           REPORTS_QUIET)) &&
+                                           dj_internal_reports_quiet)) &&
              (held) );
     held =
         ( (d_internal_cli_reports_after("R03",
                                         d_internal_cli_make_commands,
                                         "prog show s.json -vv --color=always",
-                                        REPORTS_COLOURED)) &&
+                                        dj_internal_reports_coloured)) &&
           (held) );
 
     return ( (d_internal_cli_reports_ending("R04",
                                             d_internal_cli_make_commands,
-                                            REPORTS_ENDING)) &&
+                                            dj_internal_reports_ending)) &&
              (held) );
 }
 
@@ -3733,9 +3733,9 @@ struct dj_tests_cli_version_case
     const char*         build;
 };
 
-// VERSION_LINES
+// dj_internal_version_lines
 //   constant: what VERSIONED says of its build, and its own lines.
-static const char VERSION_LINES[] =
+static const char dj_internal_version_lines[] =
     "compiler: Probe CC 4.5.6\n"
     "language: C99\n"
     "system: Probe OS, probe-64\n"
@@ -3751,17 +3751,17 @@ static const struct dj_tests_cli_version_case dj_internal_versions[] =
 {
     { "V01", "prog --version",           d_internal_cli_make_versioned, NULL },
     { "V02", "prog --version -v",        d_internal_cli_make_versioned,
-      VERSION_LINES },
+      dj_internal_version_lines },
     { "V03", "prog -v --version",        d_internal_cli_make_versioned,
-      VERSION_LINES },
+      dj_internal_version_lines },
     { "V04", "prog -vv --version",       d_internal_cli_make_versioned,
-      VERSION_LINES },
+      dj_internal_version_lines },
     { "V05", "prog --version --verbose", d_internal_cli_make_versioned,
-      VERSION_LINES },
+      dj_internal_version_lines },
     { "V06", "prog --version -q",        d_internal_cli_make_versioned, NULL },
     { "V07", "prog -v --version -q",     d_internal_cli_make_versioned, NULL },
     { "V08", "prog show --version -v",   d_internal_cli_make_versioned,
-      VERSION_LINES },
+      dj_internal_version_lines },
     { "V09", "prog --version -v",        d_internal_cli_make_commands,  "" },
     { "V10", "prog --version -v",        d_internal_cli_make_partial,
       "compiler: Probe CC\n"
@@ -4067,18 +4067,19 @@ d_tests_cli_program_plain(void)
     held = ( (d_internal_cli_reports_after("Q13",
                                            d_internal_cli_make_plain,
                                            "prog show s.json -vv",
-                                           REPORTS_PLAIN)) &&
+                                           dj_internal_reports_plain)) &&
              (held) );
     held =
         ( (d_internal_cli_reports_after("Q14",
                                         d_internal_cli_make_plain,
                                         "prog show s.json -vv --color=always",
-                                        REPORTS_PLAIN_COLOURED)) &&
+                                        dj_internal_reports_plain_coloured)) &&
           (held) );
-    held = ( (d_internal_cli_reports_ending("Q15",
-                                            d_internal_cli_make_plain,
-                                            REPORTS_PLAIN_ENDING)) &&
-             (held) );
+    held =
+        ( (d_internal_cli_reports_ending("Q15",
+                                         d_internal_cli_make_plain,
+                                         dj_internal_reports_plain_ending)) &&
+          (held) );
 
     return ( (d_internal_cli_failed_making("Q16",
                                            D_CLI_PROGRAM_COMMANDS |
@@ -4315,58 +4316,58 @@ const struct dj_test_case_spec dj_tests_cli_program[] =
 {
     { "cli_program_making",
       "fields, options, standard commands and contexts",
-      d_tests_cli_program_making, 0 },
+      d_tests_cli_program_making, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_endings",
       "how runs end, and output that refuses",
-      d_tests_cli_program_endings, 0 },
+      d_tests_cli_program_endings, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_commands",
       "commands reached and run",
-      d_tests_cli_program_commands, 0 },
+      d_tests_cli_program_commands, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_standard",
       "the standard commands, and each shell's script",
-      d_tests_cli_program_standard, 0 },
+      d_tests_cli_program_standard, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_options",
       "the program's own options",
-      d_tests_cli_program_options, 0 },
+      d_tests_cli_program_options, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_failures",
       "the failures a command line meets",
-      d_tests_cli_program_failures, 0 },
+      d_tests_cli_program_failures, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_reports",
       "every report at each verbosity, and in colour",
-      d_tests_cli_program_reports, 0 },
+      d_tests_cli_program_reports, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_single",
       "a program of one command",
-      d_tests_cli_program_single, 0 },
+      d_tests_cli_program_single, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_slash",
       "`/?` as help where asked, a path elsewhere",
-      d_tests_cli_program_slash, 0 },
+      d_tests_cli_program_slash, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_arguments",
       "the arguments parsed; main's taken again on Windows",
-      d_tests_cli_program_arguments, 0 },
+      d_tests_cli_program_arguments, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_version",
       "versions, the kit's build, and lines a program adds",
-      d_tests_cli_program_version, 0 },
+      d_tests_cli_program_version, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_repeats",
       "an option given twice differently, said at -v",
-      d_tests_cli_program_repeats, 0 },
+      d_tests_cli_program_repeats, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_digits",
       "a digit option, and numbers it leaves alone",
-      d_tests_cli_program_digits, 0 },
+      d_tests_cli_program_digits, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_plain",
       "errors without their word; help as it was",
-      d_tests_cli_program_plain, 0 },
+      d_tests_cli_program_plain, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_layout",
       "help in the argument parser's own layout",
-      d_tests_cli_program_layout, 0 },
+      d_tests_cli_program_layout, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_abbreviations",
       "unique prefixes of long names; ambiguous refused",
-      d_tests_cli_program_abbreviations, 0 },
+      d_tests_cli_program_abbreviations, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_nulls",
       "every call given NULL, nothing written",
-      d_tests_cli_program_nulls, 0 },
+      d_tests_cli_program_nulls, 0, NULL, NULL, __FILE__, __LINE__ },
     { "cli_program_responses",
       "`@FILE` on every page",
-      d_tests_cli_program_responses, 0 }
+      d_tests_cli_program_responses, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_tests_cli_program_block
@@ -4377,6 +4378,7 @@ const struct dj_test_block_spec dj_tests_cli_program_block =
     "the program (cli_program.c)",
     dj_tests_cli_program,
     sizeof(dj_tests_cli_program) / sizeof(dj_tests_cli_program[0]),
+    NULL,
     NULL,
     NULL,
     NULL,

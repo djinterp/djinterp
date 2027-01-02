@@ -1,36 +1,26 @@
 /*******************************************************************************
 * djinterp [re_std]                                            partial_order.hpp
 *
-* partial_order customisation point object header:
-*   Per [cmp.alg]: a niebloid that produces a partial_ordering result
-* for the inputs. Dispatch hierarchy:
+* partial_order, which orders two values of one type as far as they can be:
+*   The first of these that serves is taken:
 *
-*     (a) Floating-point special case — implicit on this path since
-*         built-in <=> on floating-point already returns
-*         partial_ordering.
-*     (b) ADL partial_order(t, u) returning a value that constructs
-*         partial_ordering.
-*     (c) Built-in t <=> u with result castable to partial_ordering.
-*     (d) Otherwise: ill-formed.
+*     (1) a partial_order(t, u) that argument-dependent lookup finds, made into
+*         a partial_ordering if it can be;
+*     (2) t <=> u, whichever ordering that is: for a floating-point number
+*         beside a NaN, unordered;
+*     (3) weak_order(t, u).
 *
-*   partial_order is the most permissive of the three _order
-* niebloids in terms of which inputs it accepts — partial_ordering
-* is the weakest category and every category converts to it. So a
-* user type whose operator<=> returns strong_ordering or
-* weak_ordering will still work with partial_order via path (c).
+*   Otherwise, and for two values of different types, the call is no candidate.
 *
-*   IMPLEMENTATION:
-*   Same priority<N> + ADL-poison-pill pattern as strong_order /
-* weak_order.
-*
-*   PORTABILITY:
-*   Definition gated on RE_STD_LANG_IS_CPP20_OR_HIGHER.
+*   BELOW C++20, where there is no <=>, (2) is for integers, enumerations and
+* pointers alone; there floating-point numbers are compared by <, > and ==, for
+* the same result. Below C++17 the values of an ordering are no constant
+* expressions (partial_ordering.hpp), and so neither is this.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::partial_order, re_std::priority,
-* re_std::impl and re_std::partial_order_fn, part of re_std's <compare>; it
-* needs C++20 or later.
+*   Include this header for re_std::partial_order, part of re_std's <compare>;
+* it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -42,11 +32,11 @@
 * chooses what it declares.
 *
 *
-* requires:  C++20 <--> C++26
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/compare/partial_order.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_COMPARE_PARTIAL_ORDER_HPP
@@ -55,135 +45,164 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
+#include "../type_traits/type_traits.hpp"  // decay, enable_if,
+                                           // is_floating_point
+#include "./order_ways.hpp"        // order_rank, built_in_order
 #include "./partial_ordering.hpp"  // partial_ordering
+#include "./weak_order.hpp"        // weak_order
 
 
 namespace re_std
 {
 
-namespace _partial_order_cpo
+namespace internal
 {
 
-    // priority
-    //   struct: overload priority: priority<N> derives from priority<N - 1>, so
-    // a call passing priority<N>() prefers the most specific overload that
-    // compiles.
-    template<int N>
-    struct priority : priority<N - 1> {};
-
-    // priority<0>
-    //   struct: the lowest priority, where the chain of bases ends.
-    template<>
-    struct priority<0> {};
+namespace partial_order_fn
+{
 
     /**
-     * @brief Declared deleted: a poison pill, so the unqualified
-     *        partial_order(t, u) in the CPO finds only what argument-dependent
-     *        lookup finds, not the CPO itself.
+     * @brief Declared and never defined: with it here, an unqualified
+     *        partial_order(t, u) finds what argument-dependent lookup finds
+     *        alone, and not the object below.
      */
     void
-    partial_order() = delete;
+    partial_order();
 
     /**
-     * @brief The CPO's first way: a partial_order(t, u) found by
-     *        argument-dependent lookup, converted to partial_ordering.
+     * @brief Orders by the values' own partial_order, which argument-dependent
+     *        lookup finds.
      *
      * @param[in] _t  the left value, forwarded.
      * @param[in] _u  the right value, forwarded.
-     * @return the result, as partial_ordering.
+     * @return what that gives, as a partial_ordering.
      */
     template<typename T,
              typename U>
     constexpr
     auto
-    impl(
-        priority<2>,
+    way(
         T&& _t,
-        U&& _u
-    ) noexcept(noexcept(partial_ordering(partial_order(
-                  static_cast<T&&>(_t), static_cast<U&&>(_u)))))
-        -> decltype(partial_ordering(partial_order(
-                        static_cast<T&&>(_t), static_cast<U&&>(_u))))
-    {
-        return partial_ordering(partial_order(
-                   static_cast<T&&>(_t), static_cast<U&&>(_u)));
-    }
+        U&& _u,
+        order_rank<3>
+    ) RE_STD_RETURNS(
+          partial_ordering(partial_order(static_cast<T&&>(_t),
+                                         static_cast<U&&>(_u))))
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
 
     /**
-     * @brief The CPO's second way: the built-in <=>, converted to
-     *        partial_ordering.
+     * @brief Orders two floating-point numbers as <=> would.
+     *
+     * @param[in] _t  the left number.
+     * @param[in] _u  the right number.
+     * @return less, equivalent or greater, or unordered beside a NaN.
+     */
+    template<typename T,
+             typename U>
+    RE_STD_CONSTEXPR_CPP17
+    typename enable_if<
+        is_floating_point<typename decay<T>::type>::value,
+        partial_ordering>::type
+    way(
+        T&& _t,
+        U&& _u,
+        order_rank<2>
+    ) noexcept
+    {
+        return (_t < _u)  ? partial_ordering::less
+             : (_t > _u)  ? partial_ordering::greater
+             : (_t == _u) ? partial_ordering::equivalent
+                          : partial_ordering::unordered;
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Orders by <=>, or below C++20 two built-in values as it would.
      *
      * @param[in] _t  the left value, forwarded.
      * @param[in] _u  the right value, forwarded.
-     * @return the result, as partial_ordering.
+     * @return what that gives, as a partial_ordering.
      */
     template<typename T,
              typename U>
     constexpr
     auto
-    impl(
-        priority<1>,
+    way(
         T&& _t,
-        U&& _u
-    ) noexcept(noexcept(partial_ordering(
-                  static_cast<T&&>(_t) <=> static_cast<U&&>(_u))))
-        -> decltype(partial_ordering(
-                        static_cast<T&&>(_t) <=> static_cast<U&&>(_u)))
-    {
-        return partial_ordering(
-                   static_cast<T&&>(_t) <=> static_cast<U&&>(_u));
-    }
+        U&& _u,
+        order_rank<1>
+    ) RE_STD_RETURNS(
+          partial_ordering(built_in_order()(static_cast<T&&>(_t),
+                                            static_cast<U&&>(_u))))
 
-}  // namespace _partial_order_cpo
+    /**
+     * @brief Orders by re_std::weak_order, which says as much or more.
+     *
+     * @param[in] _t  the left value, forwarded.
+     * @param[in] _u  the right value, forwarded.
+     * @return what that gives, as a partial_ordering.
+     */
+    template<typename T,
+             typename U>
+    constexpr
+    auto
+    way(
+        T&& _t,
+        U&& _u,
+        order_rank<0>
+    ) RE_STD_RETURNS(
+          partial_ordering(re_std::weak_order(static_cast<T&&>(_t),
+                                              static_cast<U&&>(_u))))
 
-namespace _partial_order_cpo_obj
-{
-
-    // partial_order_fn
-    //   struct: the type of the partial_order customization point object.
-    struct partial_order_fn
+    // object
+    //   struct: the type of re_std::partial_order.
+    struct object
     {
         /**
-         * @brief Orders _t and _u as partial_ordering: by a partial_order(t, u)
-         *        found by argument-dependent lookup, else by <=>.
+         * @brief Orders two values of one type, the first of the ways above
+         *        that serves them. Where none does, or the types differ, the
+         *        call is no candidate.
          *
          * @param[in] _t  the left value, forwarded.
          * @param[in] _u  the right value, forwarded.
          * @return the ordering.
          */
         template<typename T,
-                 typename U>
+                 typename U,
+                 typename = typename enable_if<
+                     same_when_decayed<T, U>::value>::type>
         constexpr
         auto operator()(
             T&& _t,
             U&& _u
-        ) const
-            noexcept(noexcept(_partial_order_cpo::impl(
-                _partial_order_cpo::priority<2>{},
-                static_cast<T&&>(_t),
-                static_cast<U&&>(_u))))
-            -> decltype(_partial_order_cpo::impl(
-                _partial_order_cpo::priority<2>{},
-                static_cast<T&&>(_t),
-                static_cast<U&&>(_u)))
-        {
-            return _partial_order_cpo::impl(
-                _partial_order_cpo::priority<2>{},
-                static_cast<T&&>(_t),
-                static_cast<U&&>(_u));
-        }
+        ) const RE_STD_RETURNS(
+                    way(static_cast<T&&>(_t),
+                        static_cast<U&&>(_u),
+                        order_rank<3>()))
     };
 
-}  // namespace _partial_order_cpo_obj
+}  // partial_order_fn
 
-inline constexpr _partial_order_cpo_obj::partial_order_fn partial_order = {};
+}  // internal
+
+// partial_order
+//   constant: the object itself.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+inline constexpr internal::partial_order_fn::object partial_order =
+    internal::partial_order_fn::object();
+#else
+static constexpr internal::partial_order_fn::object partial_order =
+    internal::partial_order_fn::object();
+#endif
 
 }  // re_std
 
-#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_COMPARE_PARTIAL_ORDER_HPP

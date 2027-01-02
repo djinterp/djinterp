@@ -6,6 +6,9 @@
 * layout (desc_layout.h, desc_layout.hpp), each language's pack, tables,
 * constructions and questions, the specs' lines, and each module's data -
 * then writes each, or, with --check, says which differ from what is there.
+* Before it makes any, it holds each word of a language other than English
+* to a concept (DS136 B: desc_gen_concepts.c), and refuses one that names
+* none.
 *
 *   desc_gen [--root DIR] [--check | --update] [--report] [--selftest]
 *     --root DIR  the djinterp folder, the one res/ and src/ are in; by
@@ -22,11 +25,12 @@
 *                 layout made by hand for English, French and Latin
 *     --read KIND PATH
 *                 reads one file as the generator does, and says "taken",
-*                 or "refused: " and why: KIND dims, lists, msg, rules (read
-*                 with English's language.def), language (PATH the folder
-*                 that holds a language.def), or elicit, whose logical lines
-*                 it prints; the readers' differential holds these to the
-*                 specs (abnf_differential.py)
+*                 or "refused: " and why: KIND dims, lists, msg,
+*                 concepts, rules (read with English's language.def),
+*                 language (PATH the folder that holds a language.def), or
+*                 elicit, whose logical lines it prints; the readers'
+*                 differential holds these to the specs
+*                 (abnf_differential.py)
 *   It exits 0, 1 for a file that differs, a self-test that does or a file
 * --read refuses, or 2 for data it cannot read, said on standard output
 * after "desc_gen: ".
@@ -36,7 +40,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -453,7 +457,7 @@ d_internal_desc_gen_own_frames(
     // English, or a variant of it: none asked
     if ( (strncmp(_lang->tag,
                   "en",
-                  2u) == 0)          &&
+                  2u) == 0) &&
          ( (_lang->tag[2] == '\0') ||
            (_lang->tag[2] == '-') ) )
     {
@@ -608,7 +612,8 @@ d_internal_desc_gen_language(
 /**
  * @brief Makes every file, in gen_desc.py's order: the layout, each
  *        language's pack, tables and constructions, each language's
- *        questions, the specs, and each module's data.
+ *        questions, the specs, and each module's data; each word's concept
+ *        checked first (DS136 B).
  *
  * @param[in,out] _gen   the run; the files kept.
  * @param[out]    _data  the tree's data.
@@ -635,6 +640,10 @@ d_internal_desc_gen_everything(
     held = (held == 0) ? d_desc_gen_load(_gen,
                                          res,
                                          _data)
+                       : -1;
+    held = (held == 0) ? d_desc_gen_check_concepts(_gen,
+                                                   res,
+                                                   _data)
                        : -1;
     held = (held == 0) ? d_desc_gen_lay_out(_gen,
                                             _data)
@@ -957,7 +966,8 @@ d_internal_desc_gen_read_lang(
  *        "taken" or "refused: why"; for elicit, its logical lines instead.
  *
  * @param[in,out] _gen   the run.
- * @param[in]     _kind  dims, lists, msg, rules, language or elicit.
+ * @param[in]     _kind  dims, lists, msg, concepts, rules, language or
+ *                       elicit.
  * @param[in]     _path  the file; for language, its folder.
  * @return 0 taken; 1 refused, said; -1 for a kind not known, said.
  */
@@ -1013,6 +1023,13 @@ d_internal_desc_gen_read_one(
                     "msg") == 0)
     {
         held = d_desc_gen_read_messages(_gen,
+                                        _path,
+                                        &out);
+    }
+    else if (strcmp(_kind,
+                    "concepts") == 0)
+    {
+        held = d_desc_gen_read_concepts(_gen,
                                         _path,
                                         &out);
     }

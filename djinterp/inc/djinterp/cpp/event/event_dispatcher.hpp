@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/event/event_dispatcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -402,7 +402,7 @@ private:
 //------------------------------------------------------------------------------
 // 3.1.1
 // DEventDispatcher
-//   class: the unified event front end, composing an DEventRegistry and an
+//   class: the unified event front end, composing a DEventRegistry and an
 // DEventQueue. Binding, masking, and queries delegate to the registry;
 // deferred delivery delegates to the queue; the queue is always processed
 // against this dispatcher's own registry.
@@ -451,7 +451,8 @@ public:
      * @brief Enables the handler identified by _id.
      *
      * @param[in] _id  the handler's id.
-     * @return true if the handler was found and enabled.
+     * @return true if the handler was found and enabled; false where it is
+     *         not found, or was enabled already.
      */
     bool enable(
         DHandlerId _id
@@ -464,7 +465,8 @@ public:
      * @brief Disables the handler identified by _id.
      *
      * @param[in] _id  the handler's id.
-     * @return true if the handler was found and disabled.
+     * @return true if the handler was found and disabled; false where it is
+     *         not found, or was disabled already.
      */
     bool disable(
         DHandlerId _id
@@ -812,6 +814,9 @@ drive(
 //==============================================================================
 // 5.  STRUCTURAL DETECTION HELPERS
 //==============================================================================
+// This section and the next: with D_CFG_EVENT_TRAIT_DETECTORS 1.
+
+#if (D_INTERNAL_EVENT_TRAIT_DETECTORS == 1)
 
 NS_INTERNAL
 
@@ -1305,13 +1310,17 @@ struct event_dispatcher_has_queue
             clean_t<Dispatcher>, Event, void, Args...>::value;
 };
 
+#endif  // D_INTERNAL_EVENT_TRAIT_DETECTORS == 1
+
 
 //==============================================================================
 // 7.  CONCEPT CONSTRAINTS
 //==============================================================================
-// From C++20, where concepts compile.
+// From C++20, where concepts compile, with D_CFG_EVENT_USE_CONCEPTS 1 and the
+// traits of section 6.
 
-#if D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#if ( (D_INTERNAL_EVENT_USE_CONCEPTS == 1) &&                                 \
+      (D_INTERNAL_EVENT_TRAIT_DETECTORS == 1) )
 
 // 7.1    The dispatcher
 //------------------------------------------------------------------------------
@@ -1430,7 +1439,7 @@ concept full_event_dispatcher_for =
       (event_dispatcher_fireable_for<Dispatcher, Event, Args...>)  &&
       (event_dispatcher_queueable_for<Dispatcher, Event, Args...>) );
 
-#endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
+#endif  // D_INTERNAL_EVENT_USE_CONCEPTS && D_INTERNAL_EVENT_TRAIT_DETECTORS
 
 NS_END  // djinterp
 

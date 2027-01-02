@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/functional/fn_builder_tests_execution.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./fn_builder_tests.h"  // d_tests_fn_builder_execute_validation
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../inc/djinterp/c/memory/dmemory.h"  // d_memset
+#include "../../../../inc/djinterp/c/functional/fn_builder.h"  // dj_fn_builder
 
 
 //==============================================================================
@@ -264,12 +268,12 @@ d_tests_fn_builder_execute_validation(
                                      output,
                                      &out_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "execute: NULL input returns false, out_count 0",
-                      ( (result == false) &&
-                        (out_count == 0) ),
-                      "validation should reject NULL input");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "execute: NULL input returns false, out_count 0",
+                         ( (result == false) &&
+                           (out_count == 0) ),
+                         "validation should reject NULL input");
 
     // ---- NULL output ----
     out_count = 999;
@@ -280,12 +284,12 @@ d_tests_fn_builder_execute_validation(
                                      NULL,
                                      &out_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "execute: NULL output returns false, out_count 0",
-                      ( (result == false) &&
-                        (out_count == 0) ),
-                      "validation should reject NULL output");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "execute: NULL output returns false, out_count 0",
+                         ( (result == false) &&
+                           (out_count == 0) ),
+                         "validation should reject NULL output");
 
     // ---- NULL _out_count ----
     result = d_fn_builder_execute(builder,
@@ -296,11 +300,11 @@ d_tests_fn_builder_execute_validation(
                                   NULL);
 
     // the count is optional
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "execute: NULL out_count is allowed",
-                      result == true,
-                      "the run succeeds without reporting a count");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "execute: NULL out_count is allowed",
+                         result == true,
+                         "the run succeeds without reporting a count");
 
     // ---- zero count ----
     out_count = 999;
@@ -342,13 +346,12 @@ d_tests_fn_builder_execute_validation(
                                      NULL,
                                      &out_count);
 
-    all_passed &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "execute: all invalid returns false, out_count 0",
-            ( (result == false) &&
-              (out_count == 0) ),
-            "all-invalid should still write out_count and return false");
+    all_passed &= D_TEST_CHECK_MSG(
+        _suite,
+        "execute: all invalid returns false, out_count 0",
+        ( (result == false) &&
+          (out_count == 0) ),
+        "all-invalid should still write out_count and return false");
 
     d_fn_builder_free(builder);
 
@@ -483,30 +486,30 @@ d_tests_fn_builder_execute_transforms_only(
                                        output,
                                        &out_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "transforms_only: single transform returns 5 elements",
-                      ( (result == true) &&
-                        (out_count == 5) ),
-                      "no filtering means all pass");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "transforms_only: single transform returns 5 elements",
+                         ( (result == true) &&
+                           (out_count == 5) ),
+                         "no filtering means all pass");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "transforms_only: single double produces 2,4,6,8,10",
-                      ( (output[0] == 2)  &&
-                        (output[1] == 4)  &&
-                        (output[2] == 6)  &&
-                        (output[3] == 8)  &&
-                        (output[4] == 10) ),
-                      "each element should be doubled");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "transforms_only: single double produces 2,4,6,8,10",
+                         ( (output[0] == 2)  &&
+                           (output[1] == 4)  &&
+                           (output[2] == 6)  &&
+                           (output[3] == 8)  &&
+                           (output[4] == 10) ),
+                         "each element should be doubled");
 
     // original unchanged
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "transforms_only: original input unchanged",
-                      ( (input[0] == 1) &&
-                        (input[4] == 5) ),
-                      "execute should not modify the source array");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "transforms_only: original input unchanged",
+                         ( (input[0] == 1) &&
+                           (input[4] == 5) ),
+                         "execute should not modify the source array");
 
     d_fn_builder_free(builder);
 
@@ -528,12 +531,12 @@ d_tests_fn_builder_execute_transforms_only(
                                   output,
                                   &out_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "transforms_only: two transforms returns 5 elements",
-                      ( (result == true) &&
-                        (out_count == 5) ),
-                      "no filtering means all pass");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "transforms_only: two transforms returns 5 elements",
+                         ( (result == true) &&
+                           (out_count == 5) ),
+                         "no filtering means all pass");
 
     // (1*2)+10=12, (2*2)+10=14, (3*2)+10=16, (4*2)+10=18, (5*2)+10=20
     all_passed &= D_TEST_CHECK_MSG(
@@ -598,13 +601,13 @@ d_tests_fn_builder_execute_predicates_only(
                                      (out_count == 3) ),
                                    "2, 4, 6 should pass");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "predicates_only: filtered values are 2, 4, 6",
-                      ( (output[0] == 2)  &&
-                        (output[1] == 4)  &&
-                        (output[2] == 6) ),
-                      "original (untransformed) values should be copied");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "predicates_only: filtered values are 2, 4, 6",
+                         ( (output[0] == 2)  &&
+                           (output[1] == 4)  &&
+                           (output[2] == 6) ),
+                         "original (untransformed) values should be copied");
 
     d_fn_builder_free(builder);
 
@@ -651,12 +654,12 @@ d_tests_fn_builder_execute_predicates_only(
                                   output,
                                   &out_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "predicates_only: always_false produces out_count 0",
-                      ( (result == true) &&
-                        (out_count == 0) ),
-                      "no elements should pass");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "predicates_only: always_false produces out_count 0",
+                         ( (result == true) &&
+                           (out_count == 0) ),
+                         "no elements should pass");
 
     d_fn_builder_free(builder);
 
@@ -672,12 +675,12 @@ d_tests_fn_builder_execute_predicates_only(
                                   output,
                                   &out_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "predicates_only: all-pass predicate keeps all 6",
-                      ( (result == true) &&
-                        (out_count == 6) ),
-                      "all elements are positive");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "predicates_only: all-pass predicate keeps all 6",
+                         ( (result == true) &&
+                           (out_count == 6) ),
+                         "all elements are positive");
 
     d_fn_builder_free(builder);
 
@@ -735,15 +738,15 @@ d_tests_fn_builder_execute_combined(
                                      (out_count == 5) ),
                                    "every doubled value is even");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "combined: output contains TRANSFORMED values",
-                      ( (output[0] == 2)  &&
-                        (output[1] == 4)  &&
-                        (output[2] == 6)  &&
-                        (output[3] == 8)  &&
-                        (output[4] == 10) ),
-                      "the inputs, doubled: 2, 4, 6, 8, 10");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "combined: output contains TRANSFORMED values",
+                         ( (output[0] == 2)  &&
+                           (output[1] == 4)  &&
+                           (output[2] == 6)  &&
+                           (output[3] == 8)  &&
+                           (output[4] == 10) ),
+                         "the inputs, doubled: 2, 4, 6, 8, 10");
 
     d_fn_builder_free(builder);
 
@@ -826,19 +829,19 @@ d_tests_fn_builder_execute_combined(
                                       &out_count);
 
         // 1+10=11(odd), 2+10=12(even), 3+10=13(odd), 4+10=14(even)
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "combined: add_ten -> is_even keeps 2 of 4",
-                          ( (result == true) &&
-                            (out_count == 2) ),
-                          "12 and 14 are even");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "combined: add_ten -> is_even keeps 2 of 4",
+                             ( (result == true) &&
+                               (out_count == 2) ),
+                             "12 and 14 are even");
 
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "combined: add_ten -> is_even values are 12, 14",
-                          ( (output[0] == 12) &&
-                            (output[1] == 14) ),
-                          "transformed even values should be output");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "combined: add_ten -> is_even values are 12, 14",
+                             ( (output[0] == 12) &&
+                               (output[1] == 14) ),
+                             "transformed even values should be output");
 
         d_fn_builder_free(builder);
     }
@@ -888,14 +891,14 @@ d_tests_fn_builder_execute_order(
                                        output,
                                        &out_count);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "order: is_even -> double keeps 2 and 4, doubled",
-                      ( (result == true)  &&
-                        (out_count == 2)  &&
-                        (output[0] == 4)  &&
-                        (output[1] == 8) ),
-                      "the predicate runs before the transformer");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "order: is_even -> double keeps 2 and 4, doubled",
+                         ( (result == true)  &&
+                           (out_count == 2)  &&
+                           (output[0] == 4)  &&
+                           (output[1] == 8) ),
+                         "the predicate runs before the transformer");
 
     d_fn_builder_free(builder);
 
@@ -1168,13 +1171,12 @@ d_tests_fn_builder_execute_transform_failure(
                                          output,
                                          &out_count);
 
-        all_passed &=
-            D_TEST_CHECK_MSG(
-                _suite,
-                "transform_fail: single element failure returns false",
-                ( (result == false) &&
-                  (out_count == 0) ),
-                "failure on any element should abort");
+        all_passed &= D_TEST_CHECK_MSG(
+            _suite,
+            "transform_fail: single element failure returns false",
+            ( (result == false) &&
+              (out_count == 0) ),
+            "failure on any element should abort");
 
         d_fn_builder_free(builder);
     }
@@ -1236,13 +1238,13 @@ d_tests_fn_builder_execute_pingpong(
                                      (out_count == 3) ),
                                    "no filtering, all pass through");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "pingpong: 3-transform order correct: -12, -14, -16",
-                      ( (output[0] == -12)  &&
-                        (output[1] == -14)  &&
-                        (output[2] == -16) ),
-                      "double(1)=2, +10=12, negate=-12");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "pingpong: 3-transform order correct: -12, -14, -16",
+                         ( (output[0] == -12)  &&
+                           (output[1] == -14)  &&
+                           (output[2] == -16) ),
+                         "double(1)=2, +10=12, negate=-12");
 
     d_fn_builder_free(builder);
 
@@ -1277,13 +1279,13 @@ d_tests_fn_builder_execute_pingpong(
                                      (out_count == 3) ),
                                    "even number of swaps should work");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "pingpong: 4-transform order correct: 144, 196, 256",
-                      ( (output[0] == 144)  &&
-                        (output[1] == 196)  &&
-                        (output[2] == 256) ),
-                      "double(1)=2, +10=12, neg=-12, sq=144");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "pingpong: 4-transform order correct: 144, 196, 256",
+                         ( (output[0] == 144)  &&
+                           (output[1] == 196)  &&
+                           (output[2] == 256) ),
+                         "double(1)=2, +10=12, neg=-12, sq=144");
 
     d_fn_builder_free(builder);
 
@@ -1309,13 +1311,13 @@ d_tests_fn_builder_execute_pingpong(
                                      (out_count == 3) ),
                                    "single transform uses only temp_a");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "pingpong: 1 transform values correct: 11, 12, 13",
-                      ( (output[0] == 11)  &&
-                        (output[1] == 12)  &&
-                        (output[2] == 13) ),
-                      "each element + 10");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "pingpong: 1 transform values correct: 11, 12, 13",
+                         ( (output[0] == 11)  &&
+                           (output[1] == 12)  &&
+                           (output[2] == 13) ),
+                         "each element + 10");
 
     d_fn_builder_free(builder);
 
@@ -1344,13 +1346,13 @@ d_tests_fn_builder_execute_pingpong(
                                      (out_count == 3) ),
                                    "two transforms use temp_a and temp_b");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "pingpong: 2-transform values correct: -2, -4, -6",
-                      ( (output[0] == -2)  &&
-                        (output[1] == -4)  &&
-                        (output[2] == -6) ),
-                      "double then negate");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "pingpong: 2-transform values correct: -2, -4, -6",
+                         ( (output[0] == -2)  &&
+                           (output[1] == -4)  &&
+                           (output[2] == -6) ),
+                         "double then negate");
 
     d_fn_builder_free(builder);
 
@@ -1383,13 +1385,13 @@ d_tests_fn_builder_execute_pingpong(
                                      (out_count == 3) ),
                                    "all negated sums are even");
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "pingpong: 3 transforms + filter values correct",
-                      ( (output[0] == -12)  &&
-                        (output[1] == -14)  &&
-                        (output[2] == -16) ),
-                      "ping-pong result fed to predicate correctly");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "pingpong: 3 transforms + filter values correct",
+                         ( (output[0] == -12)  &&
+                           (output[1] == -14)  &&
+                           (output[2] == -16) ),
+                         "ping-pong result fed to predicate correctly");
 
     d_fn_builder_free(builder);
 

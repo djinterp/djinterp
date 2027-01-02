@@ -10,7 +10,7 @@
 *
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/modules/test/cpp/test_common/test_common_tests_runner.cpp
-* author(s): DTest contributors
+* author(s): Samuel 'teer' Neal-Blim
 ******************************************************************************/
 
 #define DTEST_SPEC_MODE                    // suite exposes its spec provider, not fixtures

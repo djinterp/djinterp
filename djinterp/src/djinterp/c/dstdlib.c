@@ -16,14 +16,16 @@
 * path:      /src/djinterp/c/dstdlib.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dstdlib.h"  // corresponding header
 // std
-#include <errno.h>   // EINVAL, ENOENT, ENOMEM, ERANGE, errno
+#include <errno.h>   // errno, ERANGE
 #include <stdlib.h>  // getenv(_s), _dupenv_s, setenv, unsetenv, _putenv_s,
                      // malloc, free
 #include <string.h>  // memcpy, strchr, strlen
+// djinterp
+#include "../../../inc/djinterp/env/c/env_errno.h"  // EINVAL, ENOENT, ENOMEM
 
 
 /**

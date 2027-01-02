@@ -21,7 +21,7 @@
 * path:      /src/ui/bitwisedom/app.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/app.hpp"  // corresponding header
 
@@ -40,7 +40,6 @@
 #include <map>           // std::map
 #include <system_error>  // std::error_code
 #include <utility>       // std::move
-#include <variant>       // std::get_if
 // windows
 #if defined(_WIN32)
     // NOMINMAX
@@ -89,6 +88,7 @@ namespace
 
 using uxoxo::event;
 using uxoxo::option_set;
+using uxoxo::option_value;
 
 /**
  * @brief The local date, as the generator's banner wants it, through dtime's
@@ -155,21 +155,21 @@ as_number(
     double             _fallback
 )
 {
-    const ::djinterp::DOptionValue* const found = _payload.find(_key);
+    const option_value* const found = _payload.find(_key);
 
     if (found == nullptr)
     {
         return _fallback;
     }
 
-    if (const long* const whole = std::get_if<long>(found))
+    if (found->is_integer())
     {
-        return static_cast<double>(*whole);
+        return static_cast<double>(found->as_integer());
     }
 
-    if (const double* const real = std::get_if<double>(found))
+    if (found->is_double())
     {
-        return *real;
+        return found->as_double();
     }
 
     return _fallback;
@@ -6106,6 +6106,52 @@ void DApp::m_drop_row(
 namespace
 {
 
+// DTextField
+//   struct: a row's text the inspector edits whole: the field's name, as the
+// event has it, and the member that keeps it.
+struct DTextField
+{
+    const char*         name;
+    std::string DRow::* member;
+};
+
+// text_fields
+//   constant: a row's texts, by their names.
+const DTextField text_fields[] =
+{
+    { "name",   &DRow::name },
+    { "short",  &DRow::short_name },
+    { "note",   &DRow::note },
+    { "prefix", &DRow::prefix },
+    { "suffix", &DRow::suffix },
+    { "expr",   &DRow::expr },
+    { "params", &DRow::params },
+    { "body",   &DRow::body }
+};
+
+// DFlagField
+//   struct: a row's flag the inspector sets: the field's name, as the event
+// has it, and the member that keeps it.
+struct DFlagField
+{
+    const char*  name;
+    bool DRow::* member;
+};
+
+// flag_fields
+//   constant: a row's flags, by their names.
+const DFlagField flag_fields[] =
+{
+    { "emit",          &DRow::emit },
+    { "collapsed",     &DRow::collapsed },
+    { "isolate",       &DRow::isolate },
+    { "name_children", &DRow::name_children },
+    { "exclusive",     &DRow::exclusive },
+    { "negative",      &DRow::negative },
+    { "callable",      &DRow::callable },
+    { "transparent",   &DRow::transparent }
+};
+
 /*
 write_field
   One of a row's fields, as the inspector edits it - or the Add node
@@ -6133,22 +6179,30 @@ write_field(
                                                        "");
     const std::vector<int> ranges = range_choices(_sheet);
 
-    if      (field == "name")       { r.name       = text; }
-    else if (field == "short")      { r.short_name = text; }
-    else if (field == "note")       { r.note       = text; }
-    else if (field == "prefix")     { r.prefix     = text; }
-    else if (field == "suffix")     { r.suffix     = text; }
-    else if (field == "expr")       { r.expr       = text; }
-    else if (field == "params")     { r.params     = text; }
-    else if (field == "body")       { r.body       = text; }
-    else if (field == "emit")       { r.emit       = flag; }
-    else if (field == "collapsed")  { r.collapsed  = flag; }
-    else if (field == "isolate")    { r.isolate    = flag; }
-    else if (field == "name_children") { r.name_children = flag; }
-    else if (field == "exclusive")  { r.exclusive  = flag; }
-    else if (field == "negative")   { r.negative   = flag; }
-    else if (field == "callable")   { r.callable   = flag; }
-    else if (field == "digits")
+    // a text, as it was typed
+    for (const DTextField& each : text_fields)
+    {
+        if (field == each.name)
+        {
+            r.*(each.member) = text;
+
+            return;
+        }
+    }
+
+    // a flag, as it was set
+    for (const DFlagField& each : flag_fields)
+    {
+        if (field == each.name)
+        {
+            r.*(each.member) = flag;
+
+            return;
+        }
+    }
+
+    // a field worked out: a number, a colour, a range, a choice
+    if (field == "digits")
     {
         r.digits = static_cast<int>(std::clamp<long>(number, 0, 64));
     }
@@ -6156,10 +6210,6 @@ write_field(
     {
         r.colour      = 0;
         r.transparent = false;
-    }
-    else if (field == "transparent")
-    {
-        r.transparent = flag;
     }
     else if (field == "bit")
     {
@@ -6562,35 +6612,35 @@ const char* const QUIET[] = { "window.focus", "window.arranged" };
  *         characters, its line breaks made spaces.
  */
 std::string
-value_text(
-    const ::djinterp::DOptionValue& _value
+written_value(
+    const option_value& _value
 )
 {
-    if (const bool* const flag = std::get_if<bool>(&_value))
+    if (_value.is_bool())
     {
-        return *flag ? "true" : "false";
+        return _value.as_bool() ? "true" : "false";
     }
 
-    if (const long* const whole = std::get_if<long>(&_value))
+    if (_value.is_integer())
     {
-        return std::to_string(*whole);
+        return std::to_string(_value.as_integer());
     }
 
-    if (const double* const real = std::get_if<double>(&_value))
+    if (_value.is_double())
     {
         char written[32];  // filled before it is read
 
         std::snprintf(written,
                       sizeof(written),
                       "%g",
-                      *real);
+                      _value.as_double());
 
         return written;
     }
 
-    const std::string& text = std::get<std::string>(_value);
-    std::string        line = text.substr(0,
-                                          48);
+    const std::string text = _value.as_string();
+    std::string       line = text.substr(0,
+                                         48);
 
     std::replace(line.begin(),
                  line.end(),
@@ -6632,15 +6682,15 @@ void DApp::m_note_action(
 
     std::string detail;
 
-    for (const auto& entry : _event.payload.m_entries)
+    for (const auto& entry : _event.payload)
     {
-        if (entry.first == "document")
+        if (entry.key() == "document")
         {
             continue;
         }
 
-        detail += (detail.empty() ? "" : ", ") + entry.first + " " +
-                  value_text(entry.second);
+        detail += (detail.empty() ? "" : ", ") + std::string(entry.key()) +
+                  " " + written_value(entry.value());
     }
 
     const long           owner    = _event.payload.as_long("document",
@@ -6665,19 +6715,19 @@ void DApp::m_note_action(
                             local);
     }
 
-    std::vector<DActionEntry>&            actions = m_shell.actions;
-    const ::djinterp::DOptionValue* const target  =
+    std::vector<DActionEntry>& actions = m_shell.actions;
+    const option_value* const  target  =
         _event.payload.find("target");
 
     // the same action again, on the same target: one more time
     if ( (!actions.empty())                    &&
          (actions.back().kind == _event.kind)  &&
          (actions.back().sheet == sheet)       &&
-         ( (actions.back().detail == detail)  ||
+         ( (actions.back().detail == detail) ||
            ( (target != nullptr)  &&
-             (detail.find("target " + value_text(*target)) !=
+             (detail.find("target " + written_value(*target)) !=
               std::string::npos)  &&
-             (actions.back().detail.find("target " + value_text(*target)) !=
+             (actions.back().detail.find("target " + written_value(*target)) !=
               std::string::npos) ) ) )
     {
         ++actions.back().times;

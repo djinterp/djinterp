@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_classic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // djinterp [test] : mediator_tests_classic.cpp
 //   The classic, virtual-dispatch layer (section 3): DColleagueId, the
@@ -19,7 +19,10 @@
 #include <type_traits>  // std::is_same
 #include <vector>       // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "mediator_tests.hpp"  // the suite's declarations
+// re_std
+#include "../../../../../inc/re_std/cpp/any/any.hpp"  // re_std::any
 
 
 NS_DJINTERP
@@ -34,6 +37,8 @@ namespace
         std::vector<int> m_received;        // payload of every delivered event
         DColleagueId     m_last_sender = static_cast<DColleagueId>(-1);
 
+        // on_event
+        //   method: keeps the sender and the int it was sent.
         void on_event(
             DColleagueId       _sender,
             const re_std::any& _event
@@ -45,7 +50,8 @@ namespace
             return;
         }
 
-        // do_send : drives the protected send() with an int payload.
+        // do_send
+        //   method: drives the protected send() with an int payload.
         void do_send(
             int _value
         )
@@ -55,7 +61,8 @@ namespace
             return;
         }
 
-        // bound_mediator : surfaces the protected mediator() accessor.
+        // bound_mediator
+        //   method: surfaces the protected mediator() accessor.
         DMediatorBase* bound_mediator() const
         {
             return this->mediator();
@@ -69,10 +76,11 @@ tests_colleague_id_type
   Tests the following:
   - DColleagueId is std::size_t
 */
-bool tests_colleague_id_type()
+bool
+tests_colleague_id_type()
 {
-    static_assert(std::is_same<DColleagueId, std::size_t>::value,
-                  "colleague_id is std::size_t");
+    D_STATIC_ASSERT((std::is_same<DColleagueId, std::size_t>::value),
+                    "colleague_id is std::size_t");
 
     return std::is_same<DColleagueId, std::size_t>::value;
 }
@@ -84,19 +92,25 @@ tests_colleague_base_defaults
   - a fresh colleague reports id() == 0 and a null bound mediator
   - set_mediator(m, id) records both the pointer and the id
 */
-bool tests_colleague_base_defaults()
+bool
+tests_colleague_base_defaults()
 {
     DConcreteMediator med;
     test_colleague    c;
 
     bool ok = true;
 
-    ok = ok && (c.id() == 0);
-    ok = ok && (c.bound_mediator() == nullptr);
+    ok = ( (ok) &&
+           (c.id() == 0) );
+    ok = ( (ok) &&
+           (c.bound_mediator() == nullptr) );
 
-    c.set_mediator(&med, 7);
-    ok = ok && (c.id() == 7);
-    ok = ok && (c.bound_mediator() == &med);
+    c.set_mediator(&med,
+                   7);
+    ok = ( (ok) &&
+           (c.id() == 7) );
+    ok = ( (ok) &&
+           (c.bound_mediator() == &med) );
 
     return ok;
 }
@@ -109,7 +123,8 @@ tests_concrete_mediator_add
   - each colleague is bound to the registering mediator
   - colleague_count reflects the number added
 */
-bool tests_concrete_mediator_add()
+bool
+tests_concrete_mediator_add()
 {
     DConcreteMediator med;
     test_colleague    a, b, c;
@@ -120,11 +135,20 @@ bool tests_concrete_mediator_add()
 
     bool ok = true;
 
-    ok = ok && (ida == 0 && idb == 1 && idc == 2);
-    ok = ok && (a.id() == 0 && b.id() == 1 && c.id() == 2);
-    ok = ok && (a.bound_mediator() == &med);
-    ok = ok && (b.bound_mediator() == &med);
-    ok = ok && (med.colleague_count() == 3);
+    ok = ( (ok) &&
+           ( (ida == 0)  &&
+             (idb == 1)  &&
+             (idc == 2) ) );
+    ok = ( (ok) &&
+           ( (a.id() == 0)  &&
+             (b.id() == 1)  &&
+             (c.id() == 2) ) );
+    ok = ( (ok) &&
+           (a.bound_mediator() == &med) );
+    ok = ( (ok) &&
+           (b.bound_mediator() == &med) );
+    ok = ( (ok) &&
+           (med.colleague_count() == 3) );
 
     return ok;
 }
@@ -137,7 +161,8 @@ tests_concrete_mediator_broadcast
   - the originating colleague does not receive its own event
   - recipients observe the correct payload and the sender's id
 */
-bool tests_concrete_mediator_broadcast()
+bool
+tests_concrete_mediator_broadcast()
 {
     DConcreteMediator med;
     test_colleague    a, b, c;
@@ -150,11 +175,18 @@ bool tests_concrete_mediator_broadcast()
 
     bool ok = true;
 
-    ok = ok && (a.m_received.empty());
-    ok = ok && (b.m_received.size() == 1 && b.m_received[0] == 42);
-    ok = ok && (c.m_received.size() == 1 && c.m_received[0] == 42);
-    ok = ok && (b.m_last_sender == ida);
-    ok = ok && (c.m_last_sender == ida);
+    ok = ( (ok) &&
+           (a.m_received.empty()) );
+    ok = ( (ok) &&
+           ( (b.m_received.size() == 1) &&
+             (b.m_received[0] == 42) ) );
+    ok = ( (ok) &&
+           ( (c.m_received.size() == 1) &&
+             (c.m_received[0] == 42) ) );
+    ok = ( (ok) &&
+           (b.m_last_sender == ida) );
+    ok = ( (ok) &&
+           (c.m_last_sender == ida) );
 
     return ok;
 }
@@ -167,7 +199,8 @@ tests_concrete_mediator_remove
   - a removed colleague no longer receives broadcasts
   - the remaining colleagues still receive
 */
-bool tests_concrete_mediator_remove()
+bool
+tests_concrete_mediator_remove()
 {
     DConcreteMediator med;
     test_colleague    a, b, c;
@@ -181,8 +214,11 @@ bool tests_concrete_mediator_remove()
     bool ok = (med.colleague_count() == 2);
 
     a.do_send(9);
-    ok = ok && (b.m_received.empty());
-    ok = ok && (c.m_received.size() == 1 && c.m_received[0] == 9);
+    ok = ( (ok) &&
+           (b.m_received.empty()) );
+    ok = ( (ok) &&
+           ( (c.m_received.size() == 1) &&
+             (c.m_received[0] == 9) ) );
 
     return ok;
 }
@@ -194,14 +230,16 @@ tests_colleague_send_no_mediator
   - an unbound colleague reports a null mediator
   - send() neither routes anywhere nor throws
 */
-bool tests_colleague_send_no_mediator()
+bool
+tests_colleague_send_no_mediator()
 {
     test_colleague solo;
 
     bool ok = (solo.bound_mediator() == nullptr);
 
     solo.do_send(123);        // must be a no-op, not a crash
-    ok = ok && (solo.m_received.empty());
+    ok = ( (ok) &&
+           (solo.m_received.empty()) );
 
     return ok;
 }

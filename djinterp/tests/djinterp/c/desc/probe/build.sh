@@ -17,7 +17,7 @@ EXTRA=${6:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
 UNITS=$("$HERE/units.sh" "$R" stack)
 LRUNITS=$("$HERE/units.sh" "$R" stack lr)
-FORMUNITS=$("$HERE/units.sh" "$R" stack elicit)
+FORMUNITS=$("$HERE/units.sh" "$R" stack elicit sheet)
 FLAGS="-std=$STD -pedantic -Wall -Wextra -O1 -g $EXTRA -I$R/inc"
 T="$R/tests/djinterp"
 RUN="$R/build/cmake/config/testing/djinterp"
@@ -32,11 +32,11 @@ for c in $("$HERE/dtest_units.sh" "$R" | grep -v -x -F -f "$O/units.txt"); do
         -o "$O/dt_$(basename "$c" .c).o"
 done
 
-$CC $FLAGS "$HERE/desc_talk.c" $UNITS -o desc_talk
+$CC $FLAGS "$HERE/desc_talk.c" $UNITS -o desc_talk -lm
 # desc_conflicts writes a file: the tree's portable fopen, filesys's, which
 # needs POSIX (units.sh's "files", DS81 A)
 $CC $FLAGS -D_XOPEN_SOURCE=700 "$HERE/desc_conflicts.c" \
-    $("$HERE/units.sh" "$R" stack lr files) -o desc_conflicts
+    $("$HERE/units.sh" "$R" stack lr files) -o desc_conflicts -lm
 $CC $FLAGS -I"$T/c/desc" "$RUN/c/desc/desc_session_tests_runner.c" \
     "$T/c/desc/desc_session_tests.c" "$T/c/desc/desc_session_tests_data.c" \
     "$T/c/desc/desc_session_tests_lr.c" "$T/c/desc/desc_session_tests_glr.c" \
@@ -44,9 +44,11 @@ $CC $FLAGS -I"$T/c/desc" "$RUN/c/desc/desc_session_tests_runner.c" \
     "$T/c/desc/desc_session_tests_pack.c" \
     "$T/c/desc/desc_session_tests_frames.c" \
     "$T/c/desc/desc_session_tests_elicit.c" \
+    "$T/c/desc/desc_session_tests_logic.c" \
     "$T/c/desc/desc_session_tests_min_stack.c" \
+    "$T/c/desc/desc_session_tests_dss.c" \
     $FORMUNITS "$R/src/djinterp/c/text/numeric/number_to_string_en.c" "$O"/dt_*.o \
-    -o desc_session_tests
+    -o desc_session_tests -lm
 
 # the C++ face is header-only: its tests link the same C units, built as C;
 # at C++98 DTest's variadic macros are the extension djinterp's ladder allows

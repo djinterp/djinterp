@@ -6,10 +6,11 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_reducers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
-#include <vector>  // std::vector
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp
 #include "accumulator_tests.hpp"  // the suite's declarations
 
@@ -24,7 +25,8 @@ test_reducers_sum
   - mixed positive/negative values total correctly
   - a single value reduces to itself
 */
-bool test_reducers_sum()
+bool
+test_reducers_sum()
 {
     std::vector<int> values;
     values.push_back(10);
@@ -49,7 +51,8 @@ test_reducers_product
   - a normal product multiplies every element
   - a zero element collapses the product to zero
 */
-bool test_reducers_product()
+bool
+test_reducers_product()
 {
     std::vector<int> empty_vec;
 
@@ -79,7 +82,8 @@ test_reducers_count
   - count() ignores element values and returns the element tally
   - the output is std::size_t
 */
-bool test_reducers_count()
+bool
+test_reducers_count()
 {
     std::vector<int> values;
     values.push_back(0);
@@ -100,7 +104,8 @@ test_reducers_count_if
   - count_if tallies matches (even numbers here)
   - no matches yields zero
 */
-bool test_reducers_count_if()
+bool
+test_reducers_count_if()
 {
     std::vector<int> values;
     values.push_back(1);
@@ -128,7 +133,8 @@ test_reducers_min
   - duplicates of the minimum do not perturb the result
   - negatives are handled
 */
-bool test_reducers_min()
+bool
+test_reducers_min()
 {
     std::vector<int> values;
     values.push_back(3);
@@ -153,7 +159,8 @@ test_reducers_max
   - the maximum of a mixed set is found
   - a single value reduces to itself
 */
-bool test_reducers_max()
+bool
+test_reducers_max()
 {
     std::vector<int> values;
     values.push_back(3);
@@ -173,7 +180,8 @@ test_reducers_min_by
   - min_by compares by the projected key (point::x)
   - the full element is returned, not the key
 */
-bool test_reducers_min_by()
+bool
+test_reducers_min_by()
 {
     std::vector<point> values;
     values.push_back(point{ 5, 1 });
@@ -195,7 +203,8 @@ test_reducers_max_by
   - max_by compares by the projected key (point::y)
   - the full element is returned
 */
-bool test_reducers_max_by()
+bool
+test_reducers_max_by()
 {
     std::vector<point> values;
     values.push_back(point{ 5, 1 });
@@ -218,7 +227,8 @@ test_reducers_empty_edges
   - min/max over no elements yield the value-initialised sentinel (0),
     since the "seen" flag was never set
 */
-bool test_reducers_empty_edges()
+bool
+test_reducers_empty_edges()
 {
     std::vector<int> empty_vec;
 
@@ -237,17 +247,18 @@ run_reducers_tests
   Tests the following:
   - all sum/product/count/min/max family tests pass
 */
-bool run_reducers_tests()
+bool
+run_reducers_tests()
 {
-    return ( test_reducers_sum()       &&
-             test_reducers_product()   &&
-             test_reducers_count()     &&
-             test_reducers_count_if()  &&
-             test_reducers_min()       &&
-             test_reducers_max()       &&
-             test_reducers_min_by()    &&
-             test_reducers_max_by()    &&
-             test_reducers_empty_edges() );
+    return ( (test_reducers_sum())       &&
+             (test_reducers_product())   &&
+             (test_reducers_count())     &&
+             (test_reducers_count_if())  &&
+             (test_reducers_min())       &&
+             (test_reducers_max())       &&
+             (test_reducers_min_by())    &&
+             (test_reducers_max_by())    &&
+             (test_reducers_empty_edges()) );
 }
 
 NS_END  // testing

@@ -6,15 +6,14 @@
 * path:      /tests/djinterp/cpp/util/sort/selection_sort_tests_primitives.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./selection_sort_tests.hpp"  // corresponding header
 // std
 #include <cstddef>     // std::ptrdiff_t
 #include <functional>  // std::less, std::greater
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./selection_sort_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -26,11 +25,9 @@ tests_selection_sort_min_index_earliest_wins()
     verdict                  result;
     std::vector<int>         data;
     std::vector<DKeyedValue> keyed;
-    std::ptrdiff_t           zero;
-    std::ptrdiff_t           five;
 
-    zero = 0;
-    five = 5;
+    std::ptrdiff_t zero = 0;
+    std::ptrdiff_t five = 5;
 
     //   [3, 1, 4, 1, 5]: two minima.  A candidate must STRICTLY precede the
     // incumbent to displace it, so the earlier 1 wins - one of the two
@@ -92,14 +89,13 @@ tests_selection_sort_pass_sub_run()
 {
     verdict          result;
     std::vector<int> data;
-    std::vector<int> original;
 
     data.push_back(9);
     data.push_back(3);
     data.push_back(2);
     data.push_back(1);
     data.push_back(0);
-    original = data;
+    std::vector<int> original = data;
 
     //   A run of fewer than two elements is already sorted.
     ::djinterp::internal::selection_pass(data.begin(),

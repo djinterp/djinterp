@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/container/sorted_container/sorted_container_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -39,8 +39,8 @@ main()
     //       std::string("sorted_container_tests.pdf"));
 
     return dt::run_module(
-        tt::sorted_container_spec(),
-        "sorted_container.hpp unit tests",
-        "The SORTEDNESS axis: is_sorted_range and its ordered-only gate",
-        opts);
+               tt::sorted_container_spec(),
+               "sorted_container.hpp unit tests",
+               "The SORTEDNESS axis: is_sorted_range and its ordered-only gate",
+               opts);
 }

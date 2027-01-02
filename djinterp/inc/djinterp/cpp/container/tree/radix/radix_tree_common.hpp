@@ -5,7 +5,7 @@
 *   Everything text_radix_tree and binary_radix_tree share: key traits, node
 * shape traits, the option surface, the prefix utilities, the node bases, and
 * the traversal frame. radix_tree_traits.hpp is gone - its contents are sections
-* I-IV below.
+* 1-4 below.
 *   What changed, and why:
 *     1. The traits header could not coexist with the framework. It opened
 *        `namespace djinterp` and redefined void_t and clean_t there, on the
@@ -110,7 +110,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -119,18 +119,18 @@ TABLE OF CONTENTS
 1.  KEY TRAITS
     ----------
     1.  Sfinae guards
-    2.  key_bits_t - the bit carrier
-    3.  key_bit_width
+    2.  The bits of a key
+    3.  The width of a key
 2.  KEY CATEGORY
     ------------
 3.  NODE SHAPE TRAITS
     -----------------
 4.  CONTAINER INTERFACE TRAITS
     --------------------------
-    1.  _v shorthands
+    1.  Variable templates
 5.  OPTIONS
     -------
-    1.  DContainerOption (bridge - retained, deprecated)
+    1.  The legacy bitmask (retained, deprecated)
 6.  TEXT PREFIX UTILITIES - THE MEET
     --------------------------------
 7.  BINARY PREFIX UTILITIES - THE MEET, BITWISE
@@ -159,22 +159,22 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::enable_if, std::is_pointer, std::false_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../../djinterp.hpp"        // framework root
-#include "../../container_options.hpp"  // the nine axes
+#include "../../../djinterp.hpp"           // framework root
+#include "../../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_STATIC_MEMBER
+#include "../../container_options.hpp"     // the nine axes
+#include "./radix_tree_common_codes.hpp"   // its enum's values
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"            // re_std::uintptr_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uintptr_t
 #include "../../../../../re_std/cpp/type_traits/bool_constant.hpp"  // re_std::bool_constant
-// re_std::string_view - basic_string_view<char>, back-ported to C++98. This
-// used to be std::string_view, which is C++17, and the TEXT half of this
-// module was gated away below that. THE GATE IS GONE: re_std back-ports the
-// view, so text keys now work everywhere binary keys do, and nothing here has
-// a C++17 floor any more.
 #include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // string_view
 
 // D_RADIX_HAVE_TEXT_KEYS
 //   retained, and now always 1, so a downstream #if on it still compiles.
-// There is nothing left for it to gate.
+// There is nothing left for it to gate: the text half of this module needed
+// C++17 while it read std::string_view, and re_std::string_view, a
+// basic_string_view<char> back-ported to C++98, works wherever binary keys do.
 #define D_RADIX_HAVE_TEXT_KEYS 1
 
 NS_DJINTERP
@@ -256,7 +256,7 @@ template<typename Type>
 using enable_if_binary_key =
     typename std::enable_if<is_binary_key<Type>::value>::type;
 
-// 1.2    key_bits_t - the bit carrier
+// 1.2    The bits of a key
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -308,18 +308,18 @@ NS_INTERNAL
     D_CONSTEXPR_INLINE key_bits_t<Key>
     key_bits_impl(
         Key            _key,
-        std::true_type /*pointer*/
+        std::true_type /*_pointer*/
     ) D_NOEXCEPT
     {
         return static_cast<key_bits_t<Key>>(
-            reinterpret_cast<re_std::uintptr_t>(_key));
+                   reinterpret_cast<re_std::uintptr_t>(_key));
     }
 
     template<typename Key>
     D_CONSTEXPR_INLINE key_bits_t<Key>
     key_bits_impl(
         Key             _key,
-        std::false_type /*integral*/
+        std::false_type /*_pointer*/
     ) D_NOEXCEPT
     {
         return static_cast<key_bits_t<Key>>(_key);
@@ -339,11 +339,11 @@ key_bits(
     Key _key
 ) D_NOEXCEPT
 {
-    return internal::key_bits_impl(
-        _key, typename std::is_pointer<Key>::type());
+    return internal::key_bits_impl(_key,
+                                   typename std::is_pointer<Key>::type());
 }
 
-// 1.3    key_bit_width
+// 1.3    The width of a key
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
@@ -416,7 +416,7 @@ NS_INTERNAL
         Type,
         typename std::enable_if<
             ( is_binary_key<Type>::value &&
-             !is_text_key<Type>::value )>::type>
+              !is_text_key<Type>::value )>::type>
     {
         static D_CONSTEXPR DRadixKeyCategory value =
             DRadixKeyCategory::binary;
@@ -526,19 +526,10 @@ NS_INTERNAL
         static D_CONSTEXPR bool value = true;
     };
 
-    template<typename Type,
-             typename = void>
-    struct has_option_flags_helper
-    {
-        static D_CONSTEXPR bool value = false;
-    };
-
-    template<typename Type>
-    struct has_option_flags_helper<
-        Type, void_t<decltype(clean_t<Type>::option_flags)>>
-    {
-        static D_CONSTEXPR bool value = true;
-    };
+    // has_option_flags_helper
+    //   helper: detects a static `option_flags` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_option_flags_helper,
+                                   option_flags)
 
 NS_END  // internal
 
@@ -549,7 +540,8 @@ struct has_options_type
 
 template<typename Type>
 struct has_option_flags
-    : re_std::bool_constant<internal::has_option_flags_helper<Type>::value>
+    : re_std::bool_constant<
+          internal::has_option_flags_helper<clean_t<Type>>::value>
 {};
 
 template<typename Type>
@@ -560,7 +552,7 @@ struct is_radix_tree_base
             has_radix_value<Type>::value )>
 {};
 
-// 4.1    _v shorthands
+// 4.1    Variable templates
 //------------------------------------------------------------------------------
 //   Inline variables are C++17.  The framework gates them; so do we, and the
 // ::value form below C++17 is always available.  (The old header wrote 27 of
@@ -640,7 +632,7 @@ D_STATIC_CONSTEXPR DContainerStructure radix_axis_structure =
 D_STATIC_CONSTEXPR DContainerMultiplicity radix_axis_multiplicity =
     DContainerMultiplicity::unique;
 
-// 5.1    DContainerOption (bridge - retained, deprecated)
+// 5.1    The legacy bitmask (retained, deprecated)
 //------------------------------------------------------------------------------
 // DContainerOption
 //   enum: the legacy bitmask. Each axis maps ONTO the framework's, exactly:
@@ -654,22 +646,23 @@ D_STATIC_CONSTEXPR DContainerMultiplicity radix_axis_multiplicity =
 //           -> DContainerStorageKind{static_storage, dynamic_storage}
 //
 //   Prefer the framework axes. The conversions below are the migration path.
+//   Values: radix_tree_common_codes.hpp, 1.
 enum class DContainerOption : unsigned
 {
-    none         = 0x00u,
+    none         = D_CONTAINER_OPTION_NONE_V,
 
     // mutability axis (bits 0-2)   -> DContainerLifetime
-    writable     = 0x01u,
-    immutable    = 0x02u,
-    compile_time = 0x04u,
+    writable     = D_CONTAINER_OPTION_WRITABLE_V,
+    immutable    = D_CONTAINER_OPTION_IMMUTABLE_V,
+    compile_time = D_CONTAINER_OPTION_COMPILE_TIME_V,
 
     // ordering axis (bits 3-4)     -> DContainerOrdering
-    ordered      = 0x08u,
-    unordered    = 0x10u,
+    ordered      = D_CONTAINER_OPTION_ORDERED_V,
+    unordered    = D_CONTAINER_OPTION_UNORDERED_V,
 
     // storage axis (bits 5-6)      -> DContainerStorageKind
-    fixed_size   = 0x20u,
-    dynamic_size = 0x40u
+    fixed_size   = D_CONTAINER_OPTION_FIXED_SIZE_V,
+    dynamic_size = D_CONTAINER_OPTION_DYNAMIC_SIZE_V
 };
 
 // --- bitwise operators ---
@@ -682,7 +675,7 @@ operator|(
 ) D_NOEXCEPT
 {
     return static_cast<DContainerOption>(
-        static_cast<unsigned>(_lhs) | static_cast<unsigned>(_rhs));
+               static_cast<unsigned>(_lhs) | static_cast<unsigned>(_rhs));
 }
 
 D_CONSTEXPR_INLINE
@@ -693,7 +686,7 @@ operator&(
 ) D_NOEXCEPT
 {
     return static_cast<DContainerOption>(
-        static_cast<unsigned>(_lhs) & static_cast<unsigned>(_rhs));
+               static_cast<unsigned>(_lhs) & static_cast<unsigned>(_rhs));
 }
 
 D_CONSTEXPR_INLINE
@@ -704,7 +697,7 @@ operator^(
 ) D_NOEXCEPT
 {
     return static_cast<DContainerOption>(
-        static_cast<unsigned>(_lhs) ^ static_cast<unsigned>(_rhs));
+               static_cast<unsigned>(_lhs) ^ static_cast<unsigned>(_rhs));
 }
 
 D_CONSTEXPR_INLINE
@@ -760,7 +753,10 @@ D_STATIC_CONSTEXPR DContainerOption container_option_storage_mask =
         static_cast<unsigned>(DContainerOption::fixed_size) |
         static_cast<unsigned>(DContainerOption::dynamic_size));
 
-// the old macro spellings, retained.
+// D_CONTAINER_OPTION_MUTABILITY_MASK
+// D_CONTAINER_OPTION_ORDERING_MASK
+// D_CONTAINER_OPTION_STORAGE_MASK
+//   constants: the three masks above by their old macro spellings, retained.
 #define D_CONTAINER_OPTION_MUTABILITY_MASK \
     (::djinterp::container_option_mutability_mask)
 #define D_CONTAINER_OPTION_ORDERING_MASK \
@@ -845,11 +841,12 @@ container_option_axis_valid(
 {
     return (
         ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_mutability(_flags))) <= 1u )  &&
+                                           container_option_mutability(
+                                               _flags))) <= 1u )  &&
         ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_ordering(_flags))) <= 1u )    &&
-        ( internal::popcount_constexpr(static_cast<unsigned>(
-              container_option_storage(_flags))) <= 1u ) );
+            container_option_ordering(_flags))) <= 1u )           &&
+        ( internal::popcount_constexpr(
+            static_cast<unsigned>(container_option_storage(_flags))) <= 1u ) );
 }
 
 // radix_tree_option_resolve
@@ -887,9 +884,11 @@ radix_lifetime_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
-    return ( container_option_has(_flags, DContainerOption::compile_time)
+    return ( container_option_has(_flags,
+                                  DContainerOption::compile_time)
                  ? DContainerLifetime::constexpr_storage
-           : container_option_has(_flags, DContainerOption::immutable)
+           : container_option_has(_flags,
+                                  DContainerOption::immutable)
                  ? DContainerLifetime::immutable
                  : DContainerLifetime::mutable_storage );
 }
@@ -900,7 +899,8 @@ radix_ordering_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
-    return ( container_option_has(_flags, DContainerOption::ordered)
+    return ( container_option_has(_flags,
+                                  DContainerOption::ordered)
                  ? DContainerOrdering::ordered
                  : DContainerOrdering::unordered );
 }
@@ -911,7 +911,8 @@ radix_storage_kind_of(
     DContainerOption _flags
 ) D_NOEXCEPT
 {
-    return ( container_option_has(_flags, DContainerOption::fixed_size)
+    return ( container_option_has(_flags,
+                                  DContainerOption::fixed_size)
                  ? DContainerStorageKind::static_storage
                  : DContainerStorageKind::dynamic_storage );
 }
@@ -970,7 +971,8 @@ common_prefix_length(
     std::size_t i   = 0u;
     std::size_t len = ( (_a.size() < _b.size()) ? _a.size() : _b.size() );
 
-    while ( (i < len) && (_a[i] == _b[i]) )
+    while ( (i < len) &&
+            (_a[i] == _b[i]) )
     {
         ++i;
     }
@@ -990,10 +992,12 @@ text_prefix_compare(
 {
     DTextPrefixMatchResult r = {};
 
-    r.m_common_len    = common_prefix_length(_key, _edge);
+    r.m_common_len    = common_prefix_length(_key,
+                                             _edge);
     r.m_key_consumed  = (r.m_common_len == _key.size());
     r.m_edge_consumed = (r.m_common_len == _edge.size());
-    r.m_exact         = (r.m_key_consumed && r.m_edge_consumed);
+    r.m_exact         = ( (r.m_key_consumed) &&
+                          (r.m_edge_consumed) );
 
     return r;
 }
@@ -1025,8 +1029,8 @@ bit_at(
 ) D_NOEXCEPT
 {
     return static_cast<bool>(
-        ( key_bits(_key) >> ((sizeof(Key) * 8u) - 1u - _pos) ) &
-        static_cast<key_bits_t<Key>>(1));
+               ( key_bits(_key) >> ((sizeof(Key) * 8u) - 1u - _pos) ) &
+               static_cast<key_bits_t<Key>>(1));
 }
 
 // binary_prefix_length
@@ -1045,7 +1049,10 @@ binary_prefix_length(
 {
     std::size_t i = 0u;
 
-    while ( (i < _max_bits) && (bit_at(_a, i) == bit_at(_b, i)) )
+    while ( (i < _max_bits) &&
+            (bit_at(_a,
+                    i) == bit_at(_b,
+                                 i)) )
     {
         ++i;
     }
@@ -1082,7 +1089,7 @@ struct DRadixTerminal
           m_value()
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DRadixTerminal(
         const Value& _v
     )
@@ -1091,7 +1098,7 @@ struct DRadixTerminal
           m_value(_v)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DRadixTerminal(
         Value&& _v
     )
@@ -1140,7 +1147,7 @@ struct DRadixTraversalFrame
     NodePtr     m_node;
     std::size_t m_child_index;
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DRadixTraversalFrame(
         NodePtr _n
     ) D_NOEXCEPT
@@ -1151,7 +1158,7 @@ struct DRadixTraversalFrame
 
 
 //==============================================================================
-// 10.  CONSTANTS
+// 10. CONSTANTS
 //==============================================================================
 //   These were object-like macros.  A macro does not respect namespaces, cannot
 // be qualified, and will happily rewrite an unrelated identifier in a header
@@ -1170,6 +1177,9 @@ D_STATIC_CONSTEXPR std::size_t radix_alpha_size = 256u;
 // structure, alphabet of two.
 D_STATIC_CONSTEXPR std::size_t radix_binary_branches = 2u;
 
+// D_RADIX_ALPHA_SIZE
+// D_RADIX_BINARY_BRANCHES
+//   constants: the two counts above by their old macro spellings, retained.
 #define D_RADIX_ALPHA_SIZE        (::djinterp::radix_alpha_size)
 #define D_RADIX_BINARY_BRANCHES   (::djinterp::radix_binary_branches)
 

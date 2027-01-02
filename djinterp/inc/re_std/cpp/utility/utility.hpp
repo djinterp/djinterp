@@ -21,8 +21,6 @@
 *   - integer_sequence's recursive fallback is O(N) instantiation
 *     depth; the builtin path (Clang/MSVC __make_integer_seq, GCC
 *     __integer_pack) is O(1) and is preferred when available.
-*   - cmp_* uses std::is_signed and std::make_unsigned (justified
-*     localised exception); re_std::make_unsigned not yet shipped.
 *   - in_place_t / in_place themselves live in optional/, monostate in
 *     variant/, and ignore and what makes a tuple of a pair in tuple/, per
 *     the project's earlier sequencing.
@@ -49,7 +47,7 @@
 * path:      /inc/re_std/cpp/utility/utility.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_HPP

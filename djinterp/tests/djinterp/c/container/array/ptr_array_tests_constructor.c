@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/ptr_array_tests_constructor.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./ptr_array_tests.h"  // d_tests_ptr_array_new
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/ptr_array.h"  // dj_ptr_array
 
 
 //==============================================================================
@@ -86,11 +89,11 @@ d_tests_ptr_array_new(
     // test 2: creation with positive initial size
     (void)d_ptr_array_new(10,
                           &arr);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "new_positive_size",
-                  arr != NULL,
-                  "Should create array with positive initial size");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_positive_size",
+                         arr != NULL,
+                         "Should create array with positive initial size");
 
     if (arr)
     {
@@ -246,13 +249,13 @@ d_tests_ptr_array_new_from_arr(
                                    "Array should have 3 elements");
 
         // test 4: element pointers are preserved (shallow copy)
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_from_arr_pointers",
-                      ( (arr->elements[0] == source[0])  &&
-                        (arr->elements[1] == source[1])  &&
-                        (arr->elements[2] == source[2]) ),
-                      "Element pointers should match source pointers");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "new_from_arr_pointers",
+                             ( (arr->elements[0] == source[0])  &&
+                               (arr->elements[1] == source[1])  &&
+                               (arr->elements[2] == source[2]) ),
+                             "Element pointers should match source pointers");
 
         // verify values through pointers
         result &= D_TEST_CHECK_MSG(_suite,
@@ -334,14 +337,14 @@ d_tests_ptr_array_new_from_args(
                                    "Array should have 4 elements");
 
         // test 3: element pointers are correctly stored
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_from_args_pointers",
-                      ( (arr->elements[0] == &values[0])  &&
-                        (arr->elements[1] == &values[1])  &&
-                        (arr->elements[2] == &values[2])  &&
-                        (arr->elements[3] == &values[3]) ),
-                      "Element pointers should match argument pointers");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "new_from_args_pointers",
+                             ( (arr->elements[0] == &values[0])  &&
+                               (arr->elements[1] == &values[1])  &&
+                               (arr->elements[2] == &values[2])  &&
+                               (arr->elements[3] == &values[3]) ),
+                             "Element pointers should match argument pointers");
 
         // verify values
         result &= D_TEST_CHECK_MSG(_suite,
@@ -430,11 +433,11 @@ d_tests_ptr_array_new_copy(
                           "Copy should have same element pointers");
 
             // verify arrays are independent
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_copy_independent",
-                          copy->elements != original->elements,
-                          "Copy elements array should be independent");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_copy_independent",
+                                 copy->elements != original->elements,
+                                 "Copy elements array should be independent");
 
             d_ptr_array_free(copy);
         }
@@ -479,11 +482,11 @@ d_tests_ptr_array_new_merge(
     // test 1: merge with zero count returns empty array
     (void)d_ptr_array_new_merge(0,
                                 &merged);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "new_merge_zero",
-                  merged != NULL,
-                  "Merge with zero count should return valid array");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_merge_zero",
+                         merged != NULL,
+                         "Merge with zero count should return valid array");
 
     if (merged)
     {
@@ -551,15 +554,15 @@ d_tests_ptr_array_new_merge(
                                        "Merged array should have 5 elements");
 
             // verify order: arr1 elements first, then arr2
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_merge_order",
-                          ( (merged->elements[0] == &values1[0])  &&
-                            (merged->elements[1] == &values1[1])  &&
-                            (merged->elements[2] == &values2[0])  &&
-                            (merged->elements[3] == &values2[1])  &&
-                            (merged->elements[4] == &values2[2]) ),
-                          "Merged elements should be in correct order");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_merge_order",
+                                 ( (merged->elements[0] == &values1[0])  &&
+                                   (merged->elements[1] == &values1[1])  &&
+                                   (merged->elements[2] == &values2[0])  &&
+                                   (merged->elements[3] == &values2[1])  &&
+                                   (merged->elements[4] == &values2[2]) ),
+                                 "Merged elements should be in correct order");
 
             d_ptr_array_free(merged);
         }
@@ -870,13 +873,12 @@ d_tests_ptr_array_new_slice_through(
 
         if (slice)
         {
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "new_slice_range_single_element",
-                    ( (slice->count == 1) &&
-                      (slice->elements[0] == &values[2]) ),
-                    "Single-element slice should have element at index 2");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "new_slice_range_single_element",
+                ( (slice->count == 1) &&
+                  (slice->elements[0] == &values[2]) ),
+                "Single-element slice should have element at index 2");
 
             d_ptr_array_free(slice);
         }

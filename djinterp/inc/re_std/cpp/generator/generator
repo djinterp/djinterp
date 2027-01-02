@@ -1,0 +1,42 @@
+/*******************************************************************************
+* djinterp [re_std]                                                   generator
+*
+* generator umbrella header:
+*   Aggregates the headers under /inc/re_std/cpp/generator/. Mirrors the
+* standard <generator> and adds no symbols of its own. As std's it brings
+* ranges::elements_of too.
+*
+*   A LANGUAGE FEATURE IS UNDER IT: where the compiler has no coroutines, the
+* header is empty, and RE_STD_HAS_COROUTINE is 0.
+*
+* HOW TO USE
+* ----------
+*   Include this header for re_std::generator and re_std::pmr::generator.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   RE_STD_HAS_COROUTINE, which coroutine_traits.hpp finds and a build may
+* define to 0 first.
+*
+*
+* requires:  C++20 <--> C++26
+* path:      /inc/re_std/cpp/generator/generator
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                       created: 2026.12.27
+*                                                            revised: 2026.12.27
+*******************************************************************************/
+
+#ifndef RE_STD_GENERATOR
+#define RE_STD_GENERATOR 1
+
+// re_std
+#include "../../config.hpp"           // RE_STD_* configuration
+#include "../ranges/elements_of.hpp"  // ranges::elements_of
+#include "./generator.hpp"            // generator, pmr::generator
+
+
+#endif  // RE_STD_GENERATOR

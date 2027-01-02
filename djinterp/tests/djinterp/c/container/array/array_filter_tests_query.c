@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_count_where
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // d_contiguous_filter_count_where
 
 
 //==============================================================================
@@ -49,11 +52,11 @@ d_tests_array_filter_count_where(
                                                  d_test_af_is_even,
                                                  NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "count_where_even",
-                  cnt == 5,
-                  "count_where(is_even) on {0..9} should return 5");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "count_where_even",
+                         cnt == 5,
+                         "count_where(is_even) on {0..9} should return 5");
 
     // test 2: count > 5 -> 4 elements (6,7,8,9)
     int threshold = 5;
@@ -75,11 +78,11 @@ d_tests_array_filter_count_where(
                                           d_test_af_always_true,
                                           NULL);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "count_where_all",
-                  cnt == D_TEST_ARRAY_FILTER_DATA_SIZE,
-                  "count_where(always_true) should return full count");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "count_where_all",
+                         cnt == D_TEST_ARRAY_FILTER_DATA_SIZE,
+                         "count_where(always_true) should return full count");
 
     // test 4: always_false -> 0
     cnt = d_contiguous_filter_count_where(data,
@@ -146,13 +149,12 @@ d_tests_array_filter_any_match(
     // test 1: at least one even in {0..9} -> true
     result &= D_TEST_CHECK_MSG(_suite,
                                "any_match_even",
-                               d_container_yes(
-                                   d_contiguous_filter_any_match(
-                                       data,
-                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                       sizeof(int),
-                                       d_test_af_is_even,
-                                       NULL)),
+                               d_container_yes(d_contiguous_filter_any_match(
+                                   data,
+                                   D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                   sizeof(int),
+                                   d_test_af_is_even,
+                                   NULL)),
                                "any_match(is_even) on {0..9} should be true");
 
     // test 2: none > 100 -> false
@@ -160,25 +162,23 @@ d_tests_array_filter_any_match(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "any_match_none",
-                               d_container_code(
-                                   d_contiguous_filter_any_match(
-                                       data,
-                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                       sizeof(int),
-                                       d_test_af_is_greater_than,
-                                       &threshold)) == D_CONTAINER_STATUS_NO,
+                               d_container_code(d_contiguous_filter_any_match(
+                                   data,
+                                   D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                   sizeof(int),
+                                   d_test_af_is_greater_than,
+                                   &threshold)) == D_CONTAINER_STATUS_NO,
                                "any_match(>100) on {0..9} should be false");
 
     // test 3: empty array -> false
     result &= D_TEST_CHECK_MSG(_suite,
                                "any_match_empty",
-                               d_container_code(
-                                   d_contiguous_filter_any_match(
-                                       data,
-                                       0,
-                                       sizeof(int),
-                                       d_test_af_is_even,
-                                       NULL)) == D_CONTAINER_STATUS_NO,
+                               d_container_code(d_contiguous_filter_any_match(
+                                   data,
+                                   0,
+                                   sizeof(int),
+                                   d_test_af_is_even,
+                                   NULL)) == D_CONTAINER_STATUS_NO,
                                "any_match on empty array should be false");
 
     // test 4: single matching element
@@ -186,16 +186,15 @@ d_tests_array_filter_any_match(
 
         int single = 4;
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "any_match_single",
-                                   d_container_yes(
-                                       d_contiguous_filter_any_match(
-                                           &single,
-                                           1,
-                                           sizeof(int),
-                                           d_test_af_is_even,
-                                           NULL)),
-                                   "any_match(is_even) on {4} should be true");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "any_match_single",
+            d_container_yes(d_contiguous_filter_any_match(&single,
+                                                          1,
+                                                          sizeof(int),
+                                                          d_test_af_is_even,
+                                                          NULL)),
+            "any_match(is_even) on {4} should be true");
     }
 
     return result;
@@ -227,13 +226,12 @@ d_tests_array_filter_all_match(
     // test 1: not all even in {0..9} -> false
     result &= D_TEST_CHECK_MSG(_suite,
                                "all_match_mixed",
-                               d_container_code(
-                                   d_contiguous_filter_all_match(
-                                       data,
-                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                       sizeof(int),
-                                       d_test_af_is_even,
-                                       NULL)) == D_CONTAINER_STATUS_NO,
+                               d_container_code(d_contiguous_filter_all_match(
+                                   data,
+                                   D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                   sizeof(int),
+                                   d_test_af_is_even,
+                                   NULL)) == D_CONTAINER_STATUS_NO,
                                "all_match(is_even) on {0..9} should be false");
 
     // test 2: all even in {2, 4, 6, 8} -> true
@@ -243,41 +241,38 @@ d_tests_array_filter_all_match(
     all_even[3] = 8;
 
     result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "all_match_all_even",
-                  d_container_yes(d_contiguous_filter_all_match(
-                                      all_even,
-                                      4,
-                                      sizeof(int),
-                                      d_test_af_is_even,
-                                      NULL)),
-                  "all_match(is_even) on {2,4,6,8} should be true");
+        _suite,
+        "all_match_all_even",
+        d_container_yes(d_contiguous_filter_all_match(all_even,
+                                                      4,
+                                                      sizeof(int),
+                                                      d_test_af_is_even,
+                                                      NULL)),
+        "all_match(is_even) on {2,4,6,8} should be true");
 
     // test 3: all > -1 in {0..9} -> true
     int threshold = -1;
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "all_match_ctx",
-                               d_container_yes(
-                                   d_contiguous_filter_all_match(
-                                       data,
-                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                       sizeof(int),
-                                       d_test_af_is_greater_than,
-                                       &threshold)),
+                               d_container_yes(d_contiguous_filter_all_match(
+                                   data,
+                                   D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                   sizeof(int),
+                                   d_test_af_is_greater_than,
+                                   &threshold)),
                                "all_match(>-1) on {0..9} should be true");
 
     // test 4: empty array -> true (vacuous truth)
     result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "all_match_empty",
-                  d_container_yes(d_contiguous_filter_all_match(
-                                      data,
-                                      0,
-                                      sizeof(int),
-                                      d_test_af_is_even,
-                                      NULL)),
-                  "all_match on empty array should be true (vacuous truth)");
+        _suite,
+        "all_match_empty",
+        d_container_yes(d_contiguous_filter_all_match(data,
+                                                      0,
+                                                      sizeof(int),
+                                                      d_test_af_is_even,
+                                                      NULL)),
+        "all_match on empty array should be true (vacuous truth)");
 
     return result;
 }
@@ -309,37 +304,35 @@ d_tests_array_filter_none_match(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "none_match_true",
-                               d_container_yes(
-                                   d_contiguous_filter_none_match(
-                                       data,
-                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                       sizeof(int),
-                                       d_test_af_is_greater_than,
-                                       &threshold)),
+                               d_container_yes(d_contiguous_filter_none_match(
+                                   data,
+                                   D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                   sizeof(int),
+                                   d_test_af_is_greater_than,
+                                   &threshold)),
                                "none_match(>100) on {0..9} should be true");
 
     // test 2: none even in {0..9} -> false (there are even numbers)
     result &= D_TEST_CHECK_MSG(_suite,
                                "none_match_false",
-                               d_container_code(
-                                   d_contiguous_filter_none_match(
-                                       data,
-                                       D_TEST_ARRAY_FILTER_DATA_SIZE,
-                                       sizeof(int),
-                                       d_test_af_is_even,
-                                       NULL)) == D_CONTAINER_STATUS_NO,
+                               d_container_code(d_contiguous_filter_none_match(
+                                   data,
+                                   D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                   sizeof(int),
+                                   d_test_af_is_even,
+                                   NULL)) == D_CONTAINER_STATUS_NO,
                                "none_match(is_even) on {0..9} should be false");
 
     // test 3: empty array -> true
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "none_match_empty",
-                               d_container_yes(d_contiguous_filter_none_match(
-                                                   data,
-                                                   0,
-                                                   sizeof(int),
-                                                   d_test_af_is_even,
-                                                   NULL)),
-                               "none_match on empty array should be true");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "none_match_empty",
+        d_container_yes(d_contiguous_filter_none_match(data,
+                                                       0,
+                                                       sizeof(int),
+                                                       d_test_af_is_even,
+                                                       NULL)),
+        "none_match on empty array should be true");
 
     return result;
 }

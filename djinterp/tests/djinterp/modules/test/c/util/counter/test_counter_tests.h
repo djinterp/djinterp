@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/test/c/util/counter/test_counter_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -161,19 +161,19 @@ dj_internal_tests_test_counter_counter_rows[] =
 {
     { "d_tests_test_counter_options_init",
       "the options start at the knobs: the step, the floor, the capacity",
-      d_tests_test_counter_options_init },
+      d_tests_test_counter_options_init, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_init",
       "init and D_TEST_COUNTER_INIT agree; init_with refuses a step of 0",
-      d_tests_test_counter_init },
+      d_tests_test_counter_init, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_record",
       "an occurrence moves by the step, either sign, held at the floor",
-      d_tests_test_counter_record },
+      d_tests_test_counter_record, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_operations",
       "the five operations are counter.h's, on the counter it begins with",
-      d_tests_test_counter_operations },
+      d_tests_test_counter_operations, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_null",
       "every function takes NULL: queries answer 0, operations fail",
-      d_tests_test_counter_null }
+      d_tests_test_counter_null, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_counter_tally_rows
@@ -183,25 +183,25 @@ dj_internal_tests_test_counter_tally_rows[] =
 {
     { "d_tests_test_counter_tally_zero",
       "a zero-filled tally is usable, on the knobs' options",
-      d_tests_test_counter_tally_zero },
+      d_tests_test_counter_tally_zero, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_tally_init",
       "init takes options and refuses a bad limit, policy or step",
-      d_tests_test_counter_tally_init },
+      d_tests_test_counter_tally_init, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_tally_track",
       "keys are tracked once, in order, at addresses that do not move",
-      d_tests_test_counter_tally_track },
+      d_tests_test_counter_tally_track, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_tally_full",
       "past the limit a key is refused, or counted in the overflow",
-      d_tests_test_counter_tally_full },
+      d_tests_test_counter_tally_full, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_tally_count",
       "record and increment count by key; reset zeroes, clear forgets",
-      d_tests_test_counter_tally_count },
+      d_tests_test_counter_tally_count, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_tally_merge",
       "merge adds key by key, tracks new keys, and carries the overflow",
-      d_tests_test_counter_tally_merge },
+      d_tests_test_counter_tally_merge, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_tally_null",
       "a NULL tally tracks nothing and counts zero",
-      d_tests_test_counter_tally_null }
+      d_tests_test_counter_tally_null, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_counter_event_rows
@@ -211,16 +211,16 @@ dj_internal_tests_test_counter_event_rows[] =
 {
     { "d_tests_test_counter_event_tally",
       "a tally binding records its key once per firing of its event",
-      d_tests_test_counter_event_tally },
+      d_tests_test_counter_event_tally, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_event_counter",
       "a test counter's binding moves it by its step per firing",
-      d_tests_test_counter_event_counter },
+      d_tests_test_counter_event_counter, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_event_full",
       "a full tally loses the occurrence, or counts it in the overflow",
-      d_tests_test_counter_event_full },
+      d_tests_test_counter_event_full, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_counter_event_null",
       "no tally, no counter or no binding: firing passes and moves nothing",
-      d_tests_test_counter_event_null }
+      d_tests_test_counter_event_null, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_counter_blocks

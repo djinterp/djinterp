@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/modules/db/c/mariadb/mariadb_sizes_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // the unit first, whole: it defines D_INTERNAL_MARIADB_SOURCE before any
 // include, as the layer's own sources must
@@ -48,25 +48,34 @@ no attributes, which a read would fault on. Checks the following:
   - the connection is as it was: its count, no attributes, no client
 */
 static
-void d_tests_mariadb_sizes_attributes(
+void
+d_tests_mariadb_sizes_attributes(
     struct dj_test_suite* _suite
 )
 {
 #if (D_INTERNAL_MARIADB_QUERY_ATTRIBUTES == 1)
     const size_t      count = (SIZE_MAX / sizeof(char*)) + 1u;
-    struct dj_mariadb db;
+    struct dj_mariadb db;  // filled before it is read
     int               result = 0;
 
-    (void)d_test_suite_test(_suite, "the attribute names' bytes");
-    memset(&db, 0, sizeof(db));
+    (void)d_test_suite_test(_suite,
+                            "the attribute names' bytes");
+    memset(&db,
+           0,
+           sizeof(db));
     db.attribute_count = count;
     result             = d_internal_mariadb_bind_attributes(&db);
-    D_TEST_CHECK(_suite, result == D_INTERNAL_MARIADB_OUT_OF_MEMORY);
-    D_TEST_CHECK(_suite, db.attribute_count == count);
-    D_TEST_CHECK(_suite, db.attributes == NULL);
-    D_TEST_CHECK(_suite, db.native == NULL);
+    D_TEST_CHECK(_suite,
+                 result == D_INTERNAL_MARIADB_OUT_OF_MEMORY);
+    D_TEST_CHECK(_suite,
+                 db.attribute_count == count);
+    D_TEST_CHECK(_suite,
+                 db.attributes == NULL);
+    D_TEST_CHECK(_suite,
+                 db.native == NULL);
 #else
-    (void)d_test_suite_test(_suite, "the attribute names' bytes");
+    (void)d_test_suite_test(_suite,
+                            "the attribute names' bytes");
     (void)d_test_suite_skip(_suite,
                             "this client has no query attributes, and the "
                             "layer no site");
@@ -79,14 +88,17 @@ void d_tests_mariadb_sizes_attributes(
 d_tests_mariadb_sizes
   The suite's section: a count too large for each checked size.
 */
-void d_tests_mariadb_sizes(
+void
+d_tests_mariadb_sizes(
     struct dj_test_suite* _suite
 )
 {
-    (void)d_test_suite_module(_suite, "mariadb_sizes");
+    (void)d_test_suite_module(_suite,
+                              "mariadb_sizes");
     (void)d_test_suite_describe(_suite,
                                 "modules/db/c/mariadb: sizes that would wrap");
-    (void)d_test_suite_block(_suite, "mariadb_query");
+    (void)d_test_suite_block(_suite,
+                             "mariadb_query");
     d_tests_mariadb_sizes_attributes(_suite);
 
     return;

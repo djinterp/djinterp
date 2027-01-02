@@ -9,7 +9,7 @@
 *
 * HOW TO USE
 * ----------
-*   Use BITWISEDOM_VERSION and BITWISEDOM_PROGRAM wherever the program, the
+*   Use BITWISEDOM_VERSION and D_BITWISEDOM_PROGRAM wherever the program, the
 * window or a module says what it is.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/tools/bitwisedom/version.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -36,7 +36,7 @@ TABLE OF CONTENTS
     -----------
     1.  The version
          1.  BITWISEDOM_VERSION
-         2.  BITWISEDOM_PROGRAM
+         2.  D_BITWISEDOM_PROGRAM
 */
 
 #ifndef DJINTERP_TOOLS_BITWISEDOM_VERSION_HPP
@@ -58,10 +58,10 @@ TABLE OF CONTENTS
 #endif  // BITWISEDOM_VERSION
 
 // 1.1.2
-// BITWISEDOM_PROGRAM
+// D_BITWISEDOM_PROGRAM
 //   constant: the program's own name, as diagnostics begin and a module of
 // the program names the program it belongs to.
-#define BITWISEDOM_PROGRAM "bitwisedom"
+#define D_BITWISEDOM_PROGRAM "bitwisedom"
 
 
 #endif  // DJINTERP_TOOLS_BITWISEDOM_VERSION_HPP

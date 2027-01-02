@@ -9,9 +9,11 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 

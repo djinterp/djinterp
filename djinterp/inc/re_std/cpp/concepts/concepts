@@ -1,0 +1,109 @@
+/*******************************************************************************
+* djinterp [re_std]                                                     concepts
+*
+* <concepts>, whole:
+*   The standard's concepts, which start at C++20 with the language's; and
+* ranges::swap, which is here from C++11. concept_traits.hpp has the traits by
+* which re_std asks much the same below C++20.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /inc/re_std/cpp/concepts/concepts
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
+*                                                            revised: 2026.12.26
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CONCEPTS OF THE LANGUAGE
+    ------------------------
+2.  CONCEPTS OF COMPARISON
+    ----------------------
+3.  CONCEPTS OF OBJECTS
+    -------------------
+4.  CONCEPTS OF WHAT IS CALLED
+    --------------------------
+5.  BELOW C++20
+    -----------
+*/
+
+#ifndef RE_STD_CONCEPTS_CONCEPTS_UMBRELLA
+#define RE_STD_CONCEPTS_CONCEPTS_UMBRELLA 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+
+//==============================================================================
+// 1.  CONCEPTS OF THE LANGUAGE
+//==============================================================================
+
+// re_std
+#include "./assignable_from.hpp"        // assignable_from
+#include "./common_reference_with.hpp"  // common_reference_with
+#include "./common_with.hpp"            // common_with
+#include "./constructible_from.hpp"     // constructible_from
+#include "./convertible_to.hpp"         // convertible_to
+#include "./copy_constructible.hpp"     // copy_constructible
+#include "./default_initializable.hpp"  // default_initializable
+#include "./derived_from.hpp"           // derived_from
+#include "./destructible.hpp"           // destructible
+#include "./floating_point.hpp"         // floating_point
+#include "./integral.hpp"               // integral
+#include "./move_constructible.hpp"     // move_constructible
+#include "./same_as.hpp"                // same_as
+#include "./signed_integral.hpp"        // signed_integral
+#include "./unsigned_integral.hpp"      // unsigned_integral
+#include "./swappable.hpp"              // swappable
+#include "./swappable_with.hpp"         // swappable_with
+#include "./ranges_swap.hpp"            // ranges::swap
+
+
+//==============================================================================
+// 2.  CONCEPTS OF COMPARISON
+//==============================================================================
+
+// re_std
+#include "./boolean_testable.hpp"             // boolean_testable
+#include "./comparison_common_type_with.hpp"  // comparison_common_type_with
+#include "./equality_comparable.hpp"          // equality_comparable
+#include "./equality_comparable_with.hpp"     // equality_comparable_with
+#include "./totally_ordered.hpp"              // totally_ordered
+#include "./totally_ordered_with.hpp"         // totally_ordered_with
+
+
+//==============================================================================
+// 3.  CONCEPTS OF OBJECTS
+//==============================================================================
+
+// re_std
+#include "./copyable.hpp"     // copyable
+#include "./movable.hpp"      // movable
+#include "./regular.hpp"      // regular
+#include "./semiregular.hpp"  // semiregular
+
+
+//==============================================================================
+// 4.  CONCEPTS OF WHAT IS CALLED
+//==============================================================================
+
+// re_std
+#include "./equivalence_relation.hpp"  // equivalence_relation
+#include "./invocable.hpp"             // invocable
+#include "./predicate.hpp"             // predicate
+#include "./regular_invocable.hpp"     // regular_invocable
+#include "./relation.hpp"              // relation
+#include "./strict_weak_order.hpp"     // strict_weak_order
+
+
+//==============================================================================
+// 5.  BELOW C++20
+//==============================================================================
+
+// re_std
+#include "./concept_traits.hpp"  // internal traits, as these concepts
+
+
+#endif  // RE_STD_CONCEPTS_CONCEPTS_UMBRELLA

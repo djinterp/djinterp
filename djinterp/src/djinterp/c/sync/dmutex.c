@@ -13,12 +13,34 @@
 * path:      /src/djinterp/c/sync/dmutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/dmutex.h"  // corresponding header
 
 // std
 #include <stdlib.h>  // free, malloc
+#include <time.h>    // struct timespec, and POSIX's clock_gettime, nanosleep
+// djinterp
+#include "../../../../inc/djinterp/env/c/env_errno.h"  // EBUSY, ETIMEDOUT
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
+#if D_MUTEX_HAS_C11_THREADS
+    // std
+    #include <threads.h>  // mtx_lock, cnd_timedwait, thrd_create, call_once
+#endif  // D_MUTEX_HAS_C11_THREADS
+#if D_MUTEX_HAS_PTHREAD
+    // posix
+    #include <pthread.h>  // pthread_mutex_lock, pthread_cond_timedwait
+    #include <sched.h>    // sched_yield
+    #include <unistd.h>   // sysconf, _SC_NPROCESSORS_ONLN, _POSIX_TIMEOUTS
+#endif  // D_MUTEX_HAS_PTHREAD
+#if D_MUTEX_HAS_WINDOWS_THREADS
+    // djinterp
+    #include "../../../../inc/djinterp/c/sync/sync_windows.h"  // <windows.h> lean
+    // windows
+    #include <process.h>  // _beginthreadex, _endthreadex
+    #include <windows.h>  // AcquireSRWLockExclusive, SleepConditionVariableSRW
+#endif  // D_MUTEX_HAS_WINDOWS_THREADS
 
 
 // D_INTERNAL_MUTEX_HAS_TIMEOUTS
@@ -98,7 +120,6 @@ d_internal_mutex_nap_until(
 
 // 1.1    Plain
 //------------------------------------------------------------------------------
-
 #if D_MUTEX_HAS_C11_THREADS
 
 /*
@@ -1051,7 +1072,6 @@ d_recursive_mutex_unlock(
 
 // 2.1    Lifetime, identity and scheduling
 //------------------------------------------------------------------------------
-
 #if D_MUTEX_HAS_C11_THREADS
 
 /*
@@ -1124,6 +1144,8 @@ void
 d_thread_yield(void)
 {
     thrd_yield();
+
+    return;
 }
 
 /*
@@ -1292,6 +1314,8 @@ d_thread_yield(void)
         nanosleep(&ts,
                   NULL);
     #endif
+
+    return;
 }
 
 /*
@@ -1481,6 +1505,8 @@ void
 d_thread_yield(void)
 {
     SwitchToThread();
+
+    return;
 }
 
 /*

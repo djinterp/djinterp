@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/test_face_laws.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 /*
 test_face_laws.cpp
@@ -26,10 +26,12 @@ someone gives the face its own implementation.
 */
 
 // std
-#include <cstdio>  // std::printf
-#include <cstring>
+#include <cstddef>  // std::size_t
+#include <cstdio>   // std::printf
 // djinterp
-#include "../../../../inc/djinterp/cpp/functional/functional_face.hpp"
+#include "../../../../inc/djinterp/cpp/functional/functional_face.hpp"  // the header under test
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // intmax_t
 
 
 namespace
@@ -37,31 +39,54 @@ namespace
     std::size_t g_checked = 0;
     std::size_t g_passed  = 0;
 
-    void ck(
+    // ck
+    //   function: counts one check, and names it where it fails.
+    void
+    ck(
         bool        _c,
         const char* _label
     )
     {
         g_checked = g_checked + 1;
 
-        if (_c) { g_passed = g_passed + 1; }
-        else    { std::printf("    FAIL  %s\n", _label); }
+        if (_c)
+        {
+            g_passed = g_passed + 1;
+        }
+        else
+        {
+            std::printf("    FAIL  %s\n",
+                        _label);
+        }
+
+        return;
     }
 }
 
 extern "C"
 {
+    // face_double
+    //   function: the C face's doubling of an intmax_t.
     static
-    bool face_double(
+    bool
+    face_double(
         const void* _i,
         void*       _o,
         void*       _x
     )
     {
-        (void)_x; *(intmax_t*)_o = (*(const intmax_t*)_i) * 2; return true;
+        (void)_x;
+        *(intmax_t*)_o = (*(const intmax_t*)_i) * 2;
+
+        return true;
     }
+
+    // face_k_inc
+    //   function: a step of the C face that gives its argument plus one,
+    // present.
     static
-    void face_k_inc(
+    void
+    face_k_inc(
         const void* _v,
         void*       _oc,
         void*       _x
@@ -69,41 +94,63 @@ extern "C"
     {
         (void)_x;
         intmax_t n = (*(const intmax_t*)_v) + 1;
-        d_maybe_just((struct dj_maybe*)_oc, &n);
+        d_maybe_just((struct dj_maybe*)_oc,
+                     &n);
+
+        return;
     }
 }
 
-int main()
+/*
+main
+  The layout, cost and parity laws of the C++ face, checked in turn; 0 when
+each holds.
+*/
+int
+main()
 {
     using namespace djinterp::face;
 
     std::printf("djinterp [functional] C++ face: Layout / Cost / Parity\n");
 
     // ---- Cost law: a wrapper adds nothing -------------------------------
-    ck(sizeof(DReducer)   == sizeof(dj_reducer),   "reducer costs its C struct");
-    ck(sizeof(DSemigroup) == sizeof(dj_semigroup), "semigroup costs its C struct");
-    ck(sizeof(DMonoid)    == sizeof(dj_monoid),    "monoid costs its C struct");
-    ck(sizeof(DProducer)  == sizeof(dj_producer),  "producer costs its C struct");
+    ck(sizeof(DReducer)  == sizeof(dj_reducer),
+       "reducer costs its C struct");
+    ck(sizeof(DSemigroup) == sizeof(dj_semigroup),
+       "semigroup costs its C struct");
+    ck(sizeof(DMonoid)    == sizeof(dj_monoid),
+       "monoid costs its C struct");
+    ck(sizeof(DProducer)  == sizeof(dj_producer),
+       "producer costs its C struct");
 
     // ---- Layout law: the cell IS the C layout, from the shared macro ----
     {
-        D_MAYBE_DECLARE(c_cell, intmax_t);
+        D_MAYBE_DECLARE(c_cell,
+                        intmax_t);
         typedef DMaybe<intmax_t>::cell cpp_cell;
 
         ck(sizeof(cpp_cell) == sizeof(struct c_cell),
            "maybe cell: C and C++ agree on size");
-        ck(offsetof(cpp_cell, has_value) == offsetof(struct c_cell, has_value),
+        ck(offsetof(cpp_cell,
+                    has_value) == offsetof(struct c_cell,
+                                           has_value),
            "maybe cell: tag at the same offset");
-        ck(offsetof(cpp_cell, value) == offsetof(struct c_cell, value),
+        ck(offsetof(cpp_cell,
+                    value) == offsetof(struct c_cell,
+                                       value),
            "maybe cell: value at the same offset");
     }
     {
-        D_RESULT_DECLARE(c_rcell, intmax_t, intmax_t);
+        D_RESULT_DECLARE(c_rcell,
+                         intmax_t,
+                         intmax_t);
         typedef DResult<intmax_t, intmax_t>::cell cpp_rcell;
 
         ck(sizeof(cpp_rcell) == sizeof(struct c_rcell),
            "result cell: C and C++ agree on size");
-        ck(offsetof(cpp_rcell, payload) == offsetof(struct c_rcell, payload),
+        ck(offsetof(cpp_rcell,
+                    payload) == offsetof(struct c_rcell,
+                                         payload),
            "result cell: union at the same offset");
         ck(sizeof(cpp_rcell) < (sizeof(intmax_t) * 2 + sizeof(void*)),
            "result cell: the arms still share storage");
@@ -122,15 +169,24 @@ int main()
         DMonoid   m = DMonoid::sum_intmax();
         dj_monoid c = d_monoid_sum_intmax();
 
-        m.mconcat(data, 4, &via_face);
-        d_mconcat(&c, data, 4, &via_core);
+        m.mconcat(data,
+                  4,
+                  &via_face);
+        d_mconcat(&c,
+                  data,
+                  4,
+                  &via_core);
 
-        ck(via_face == via_core, "parity: mconcat");
-        ck(via_face == 26,       "parity: and the answer is right");
+        ck(via_face == via_core,
+           "parity: mconcat");
+        ck(via_face == 26,
+           "parity: and the answer is right");
 
         m.mempty(&via_face);
-        d_mempty(&c, &via_core);
-        ck(via_face == via_core, "parity: mempty");
+        d_mempty(&c,
+                 &via_core);
+        ck(via_face == via_core,
+           "parity: mempty");
     }
     {
         // the forgetful map must land on the same semigroup the C one does
@@ -148,25 +204,37 @@ int main()
         DMaybe<intmax_t> a(21);
         DMaybe<intmax_t> b;
 
-        a.map(b, face_double);
-        ck(b.is_just() && b.value_or(0) == 42, "parity: maybe map");
+        a.map(b,
+              face_double);
+        ck(( (b.is_just()) &&
+             (b.value_or(0) == 42) ),
+           "parity: maybe map");
 
         DMaybe<intmax_t> c;
-        a.bind(c, face_k_inc);
-        ck(c.is_just() && c.value_or(0) == 22, "parity: maybe bind");
+        a.bind(c,
+               face_k_inc);
+        ck(( (c.is_just()) &&
+             (c.value_or(0) == 22) ),
+           "parity: maybe bind");
 
         // both arms must hold DISTINCT values, or swapping them is invisible
         DMaybe<intmax_t> left(1);
         DMaybe<intmax_t> right(2);
         DMaybe<intmax_t> chosen;
-        left.alt(right, chosen);
-        ck(chosen.value_or(0) == 1, "parity: alt is left-biased through the face");
-        right.alt(left, chosen);
-        ck(chosen.value_or(0) == 2, "parity: alt order is observable");
+        left.alt(right,
+                 chosen);
+        ck(chosen.value_or(0) == 1,
+           "parity: alt is left-biased through the face");
+        right.alt(left,
+                  chosen);
+        ck(chosen.value_or(0) == 2,
+           "parity: alt order is observable");
 
         DMaybe<intmax_t> empty;
-        empty.alt(a, chosen);
-        ck(chosen.value_or(0) == 21, "parity: alt falls through an empty left");
+        empty.alt(a,
+                  chosen);
+        ck(chosen.value_or(0) == 21,
+           "parity: alt falls through an empty left");
     }
     {
         // the face's reducer drives the same way the C one does
@@ -177,9 +245,15 @@ int main()
         DReducer           r = m.as_reducer();
         dj_reducing_state  st;
 
-        d_reducing_state_init(&st, &acc);
-        ck(r.drive(st, data, 3, sizeof(intmax_t)) == 3, "parity: drive count");
-        ck(acc == 12, "parity: drive result");
+        d_reducing_state_init(&st,
+                              &acc);
+        ck(r.drive(st,
+                   data,
+                   3,
+                   sizeof(intmax_t)) == 3,
+           "parity: drive count");
+        ck(acc == 12,
+           "parity: drive result");
     }
     {
         // a carrier folded through the face equals the same carrier in C
@@ -189,13 +263,17 @@ int main()
         intmax_t acc = 0;
         dj_reducing_state st;
 
-        d_reducing_state_init(&st, &acc);
-        ck(cell.drive(r, st) == 1 && acc == 9,
+        d_reducing_state_init(&st,
+                              &acc);
+        ck(( (cell.drive(r,
+                         st) == 1) &&
+             (acc == 9) ),
            "parity: a face carrier folds on the C spine");
     }
 
     std::printf("\n  %lu / %lu assertions passed\n",
-                (unsigned long)g_passed, (unsigned long)g_checked);
+                (unsigned long)g_passed,
+                (unsigned long)g_checked);
 
     return (g_passed == g_checked) ? 0 : 1;
 }

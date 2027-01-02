@@ -14,45 +14,34 @@
 # Their figures are meant at -O2: configure with
 # -DCMAKE_BUILD_TYPE=RelWithDebInfo, which is GCC's and Clang's -O2 (Release
 # is -O3).
+#   The nightly's optimized job builds them, so that one that no longer
+# compiles or links shows.
 #
 # path:      /build/cmake/config/bench/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-#                                                            revised: 2026.11.30
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 
 set(_bench "${DJINTERP_TESTS_ROOT}/bench/util/ostream")
 set(_c     "${DJINTERP_SRC_ROOT}/djinterp/c")
 
-# the stream's units, and the environment's over them
+# the stream's two destinations that the runtime does without. The rest is the
+# tree's own libraries': c/filesys has the files they write, and links the
+# runtime, which has the stream, its formatting and its strings. A leaf lists
+# none of their units, so one that they gain reaches the benchmarks too
 add_library(djinterp_bench_stream STATIC
-    "${_c}/util/sink_common.c"
-    "${_c}/util/ostream/ostream.c"
-    "${_c}/util/ostream/ostream_string.c"
     "${_c}/util/ostream/ostream_file.c"
     "${_c}/util/ostream/ostream_console.c"
-    "${_c}/text/ostream_format.c"
-    "${_c}/dstring.c"
-    "${_c}/string_fn.c"
-    "${_c}/djinterp.c"
-    "${_c}/memory/dmemory.c"
-    "${_c}/memory/mem_common.c"
-    "${_c}/memory/mem_source.c"
-    "${_c}/filesys/file_open.c"
-    "${_c}/filesys/file_common.c"
-    "${_c}/filesys/file_desc.c"
-    "${_c}/filesys/file_io.c"
-    "${_c}/filesys/file_path.c"
-    "${_c}/filesys/file_seek.c"
-    "${_c}/filesys/file_stat.c"
 )
+target_link_libraries(djinterp_bench_stream PUBLIC djinterp_c_filesys)
 target_include_directories(djinterp_bench_stream PUBLIC "${DJINTERP_INC_ROOT}")
 target_compile_definitions(djinterp_bench_stream PUBLIC _XOPEN_SOURCE=700)
 set_target_properties(djinterp_bench_stream PROPERTIES
     C_STANDARD 11  FOLDER "djinterp/bench")
 
+# the template engine and the environment's printer, with the options it reads
 add_library(djinterp_bench_env STATIC
-    "${_c}/dstdlib.c"
     "${_c}/option/option_env.c"
     "${_c}/option/option_env_registry.c"
     "${_c}/option/option_set_common.c"
@@ -61,9 +50,6 @@ add_library(djinterp_bench_env STATIC
     "${_c}/text/ostream_template.c"
 )
 target_link_libraries(djinterp_bench_env PUBLIC djinterp_bench_stream)
-if(NOT WIN32)
-    target_link_libraries(djinterp_bench_env PUBLIC m)
-endif()
 set_target_properties(djinterp_bench_env PROPERTIES
     C_STANDARD 11  FOLDER "djinterp/bench")
 

@@ -19,38 +19,40 @@
 *        type from container's DOrderingKind, both in one unit.
 *
 * CONTENTS
-*   I.    VALUES   (math_vocabulary_tests_values.cpp)
-*   II.   TRAITS   (math_vocabulary_tests_traits.cpp)
-*   III.  NAMES    (math_vocabulary_tests_names.cpp)
+*   1.  VALUES   (math_vocabulary_tests_values.cpp)
+*   2.  TRAITS   (math_vocabulary_tests_traits.cpp)
+*   3.  NAMES    (math_vocabulary_tests_names.cpp)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MATH_VOCABULARY_TESTS_
 #define DJINTERP_TESTS_MATH_VOCABULARY_TESTS_ 1
 
 // std
-#include <cstddef>      // std::size_t
 #include <cstdio>       // std::printf
-#include <type_traits>  // std::is_same, std::underlying_type
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/meta/math_vocabulary.hpp>  // under test
 #include <djinterp/cpp/container/traits/ordered_container_traits.hpp>  // DOrderingKind
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -61,7 +63,8 @@ namespace dt = ::djinterp::test;
 //   function: routes one D_MV_CHECK evaluation: prints the failing expression
 // and its place, and hands the condition back.
 inline
-bool math_vocabulary_check(
+bool
+math_vocabulary_check(
     bool        _condition,
     const char* _expression,
     const char* _file,
@@ -70,7 +73,10 @@ bool math_vocabulary_check(
 {
     if (!_condition)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expression);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expression);
     }
 
     return _condition;
@@ -91,21 +97,38 @@ bool math_vocabulary_check(
     }                                                                         \
     while (0)
 
-// I.   VALUES   (math_vocabulary_tests_values.cpp)
-bool tests_values_unknown_is_zero_and_default();
-bool tests_values_underlying_types();
-bool tests_values_order_strength_is_a_ladder();
-bool tests_values_sentinels_and_sizes();
-bool tests_values_compile_time_pairs();
+// 1.  VALUES   (math_vocabulary_tests_values.cpp)
+bool
+tests_values_unknown_is_zero_and_default();
 
-// II.  TRAITS   (math_vocabulary_tests_traits.cpp)
-bool tests_traits_cardinality();
-bool tests_traits_closure();
-bool tests_traits_algebraic_structure();
-bool tests_traits_relation_property_bits();
+bool
+tests_values_underlying_types();
 
-// III. NAMES    (math_vocabulary_tests_names.cpp)
-bool tests_names_order_strength_beside_ordering_kind();
+bool
+tests_values_order_strength_is_a_ladder();
+
+bool
+tests_values_sentinels_and_sizes();
+
+bool
+tests_values_compile_time_pairs();
+
+// 2.  TRAITS   (math_vocabulary_tests_traits.cpp)
+bool
+tests_traits_cardinality();
+
+bool
+tests_traits_closure();
+
+bool
+tests_traits_algebraic_structure();
+
+bool
+tests_traits_relation_property_bits();
+
+// 3.  NAMES    (math_vocabulary_tests_names.cpp)
+bool
+tests_names_order_strength_beside_ordering_kind();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -113,7 +136,8 @@ bool tests_names_order_strength_beside_ordering_kind();
 //   function: the suite's description: one block per section, one row per
 // tests_* body.
 inline
-dt::DModuleSpec math_vocabulary_spec()
+dt::DModuleSpec
+math_vocabulary_spec()
 {
     return dt::DModuleSpec{
         "math_vocabulary",

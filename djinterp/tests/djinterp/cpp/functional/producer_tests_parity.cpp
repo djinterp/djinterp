@@ -14,12 +14,12 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
 #include <cstddef>  // std::size_t
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "./producer_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/producer.h"  // the C kernel
@@ -42,9 +42,12 @@ namespace
     )
     {
         intmax_t    buffer[64];
-        std::size_t n = d_producer_collect(&_producer, buffer, 64);
+        std::size_t n = d_producer_collect(&_producer,
+                                           buffer,
+                                           64);
 
-        return std::vector<intmax_t>(buffer, buffer + n);
+        return std::vector<intmax_t>(buffer,
+                                     buffer + n);
     }
 
     struct producer_parity_range
@@ -85,7 +88,8 @@ test_parity_c_kernel
   - take_n and drop_n over a range: the same prefix and suffix, past the
     end included
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool verdict = true;
 
@@ -94,35 +98,48 @@ bool test_parity_c_kernel()
          ++i)
     {
         const producer_parity_range& r = k_producer_ranges[i];
-        struct dj_producer_range_state st;
-        struct dj_producer             p =
-            d_producer_range(&st, r.m_start, r.m_end, r.m_step);
+        struct dj_producer_range_state st;  // filled before it is read
+        struct dj_producer             p = d_producer_range(&st,
+                                                            r.m_start,
+                                                            r.m_end,
+                                                            r.m_step);
 
         D_PRODUCER_CHECK(c_drain(p) ==
-                         range(r.m_start, r.m_end, r.m_step).collect());
+                         range(r.m_start,
+                               r.m_end,
+                               r.m_step).collect());
 
-        p = d_producer_iota(&st, r.m_start, r.m_end);
-        D_PRODUCER_CHECK(c_drain(p) == iota(r.m_start, r.m_end).collect());
+        p = d_producer_iota(&st,
+                            r.m_start,
+                            r.m_end);
+        D_PRODUCER_CHECK(c_drain(p) == iota(r.m_start,
+                                            r.m_end).collect());
     }
 
     // repeat_n
     for (std::size_t n = 0; n < 4; ++n)
     {
         const intmax_t                  v = 7;
-        struct dj_producer_repeat_state st;
-        struct dj_producer              p =
-            d_producer_repeat_n(&st, &v, sizeof(v), n);
+        struct dj_producer_repeat_state st;  // filled before it is read
+        struct dj_producer              p = d_producer_repeat_n(&st,
+                                                                &v,
+                                                                sizeof(v),
+                                                                n);
 
-        D_PRODUCER_CHECK(c_drain(p) == repeat_n(v, n).collect());
+        D_PRODUCER_CHECK(c_drain(p) == repeat_n(v,
+                                                n).collect());
     }
 
     // from_array against from_container
     {
         const intmax_t                 a[] = { 4, -1, 9, 0, 2 };
-        std::vector<intmax_t>          v(a, a + 5);
-        struct dj_producer_array_state st;
-        struct dj_producer             p =
-            d_producer_from_array(&st, a, 5, sizeof(a[0]));
+        std::vector<intmax_t>          v(a,
+                                         a + 5);
+        struct dj_producer_array_state st;  // filled before it is read
+        struct dj_producer             p = d_producer_from_array(&st,
+                                                                 a,
+                                                                 5,
+                                                                 sizeof(a[0]));
 
         D_PRODUCER_CHECK(c_drain(p) == from_container(v).collect());
     }
@@ -130,21 +147,33 @@ bool test_parity_c_kernel()
     // take_n and drop_n over range(0, 6)
     for (std::size_t n = 0; n <= 8; n += 2)
     {
-        struct dj_producer_range_state inner_state;
-        struct dj_producer             inner;
-        struct dj_producer_take_state  take_state;
-        struct dj_producer_drop_state  drop_state;
-        struct dj_producer             p;
+        struct dj_producer_range_state inner_state;  // filled before it is read
+        struct dj_producer_take_state  take_state;   // filled before it is read
+        struct dj_producer_drop_state  drop_state;   // filled before it is read
 
-        inner = d_producer_range(&inner_state, 0, 6, 1);
-        p     = d_producer_take_n(&take_state, &inner, n);
+        struct dj_producer inner = d_producer_range(&inner_state,
+                                                    0,
+                                                    6,
+                                                    1);
+        struct dj_producer p = d_producer_take_n(&take_state,
+                                                 &inner,
+                                                 n);
         D_PRODUCER_CHECK(c_drain(p) ==
-                         take_n(range<intmax_t>(0, 6), n).collect());
+                         take_n(range<intmax_t>(0,
+                                                6),
+                                n).collect());
 
-        inner = d_producer_range(&inner_state, 0, 6, 1);
-        p     = d_producer_drop_n(&drop_state, &inner, n);
+        inner = d_producer_range(&inner_state,
+                                 0,
+                                 6,
+                                 1);
+        p     = d_producer_drop_n(&drop_state,
+                                  &inner,
+                                  n);
         D_PRODUCER_CHECK(c_drain(p) ==
-                         drop_n(range<intmax_t>(0, 6), n).collect());
+                         drop_n(range<intmax_t>(0,
+                                                6),
+                                n).collect());
     }
 
     return verdict;

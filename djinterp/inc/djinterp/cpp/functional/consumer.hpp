@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/consumer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -836,9 +836,8 @@ print_to(
 {
     return internal::DPrintToHelper<
         Stream,
-        typename std::decay<Sep>::type>(
-            _stream,
-            std::forward<Sep>(_separator));
+        typename std::decay<Sep>::type>(_stream,
+                                        std::forward<Sep>(_separator));
 }
 
 // print_to (default separator)
@@ -851,7 +850,8 @@ print_to(
 )
 {
     return internal::DPrintToHelper<Stream,
-                                        char>(_stream, '\n');
+                                        char>(_stream,
+                                              '\n');
 }
 
 // write_to
@@ -906,8 +906,8 @@ filtered(
     return internal::DFilteredConsumerHelper<
         typename std::decay<Consumer>::type,
         typename std::decay<Predicate>::type>(
-            std::forward<Consumer>(_consumer),
-            std::forward<Predicate>(_predicate));
+               std::forward<Consumer>(_consumer),
+               std::forward<Predicate>(_predicate));
 }
 
 // mapped
@@ -926,9 +926,8 @@ mapped(
 {
     return internal::DMappedConsumerHelper<
         typename std::decay<Consumer>::type,
-        typename std::decay<Function>::type>(
-            std::forward<Consumer>(_consumer),
-            std::forward<Function>(_function));
+        typename std::decay<Function>::type>(std::forward<Consumer>(_consumer),
+                                             std::forward<Function>(_function));
 }
 
 // tee
@@ -945,7 +944,7 @@ tee(
 {
     return internal::DTeeConsumerHelper<
         typename std::decay<Consumers>::type...>(
-            std::forward<Consumers>(_consumers)...);
+               std::forward<Consumers>(_consumers)...);
 }
 
 // batched
@@ -957,13 +956,13 @@ D_CONSTEXPR internal::DBatchedConsumerHelper<
     typename std::decay<Consumer>::type
 >
 batched(
-    Consumer&& _consumer,
+    Consumer&&  _consumer,
     std::size_t _stride
 )
 {
     return internal::DBatchedConsumerHelper<
-        typename std::decay<Consumer>::type>(
-            std::forward<Consumer>(_consumer), _stride);
+        typename std::decay<Consumer>::type>(std::forward<Consumer>(_consumer),
+                                             _stride);
 }
 
 // take
@@ -975,13 +974,13 @@ internal::DTakeConsumerHelper<
     typename std::decay<Consumer>::type
 >
 take(
-    Consumer&& _consumer,
+    Consumer&&  _consumer,
     std::size_t _n
 )
 {
     return internal::DTakeConsumerHelper<
-        typename std::decay<Consumer>::type>(
-            std::forward<Consumer>(_consumer), _n);
+        typename std::decay<Consumer>::type>(std::forward<Consumer>(_consumer),
+                                             _n);
 }
 
 // drop
@@ -992,13 +991,13 @@ D_CONSTEXPR internal::DDropConsumerHelper<
     typename std::decay<Consumer>::type
 >
 drop(
-    Consumer&& _consumer,
+    Consumer&&  _consumer,
     std::size_t _n
 )
 {
     return internal::DDropConsumerHelper<
-        typename std::decay<Consumer>::type>(
-            std::forward<Consumer>(_consumer), _n);
+        typename std::decay<Consumer>::type>(std::forward<Consumer>(_consumer),
+                                             _n);
 }
 
 // conditional
@@ -1021,10 +1020,9 @@ conditional(
     return internal::conditional_consumer_helper<
         typename std::decay<Predicate>::type,
         typename std::decay<IfTrue>::type,
-        typename std::decay<IfFalse>::type>(
-            std::forward<Predicate>(_predicate),
-            std::forward<IfTrue>(_if_true),
-            std::forward<IfFalse>(_if_false));
+        typename std::decay<IfFalse>::type>(std::forward<Predicate>(_predicate),
+                                            std::forward<IfTrue>(_if_true),
+                                            std::forward<IfFalse>(_if_false));
 }
 
 // fallback
@@ -1044,8 +1042,8 @@ fallback(
     return internal::DFallbackConsumerHelper<
         typename std::decay<Primary>::type,
         typename std::decay<Secondary>::type>(
-            std::forward<Primary>(_primary),
-            std::forward<Secondary>(_secondary));
+               std::forward<Primary>(_primary),
+               std::forward<Secondary>(_secondary));
 }
 
 

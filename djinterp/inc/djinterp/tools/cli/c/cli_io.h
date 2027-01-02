@@ -15,10 +15,11 @@
 *   Files are named in UTF-8 on every system and opened through djinterp's
 * filesys, which converts a name for Windows' wide calls; `-` is the
 * standard stream the call reads or writes (R11). A file is read whole, and
-* written whole or not at all (R20): into a new file beside it, flushed to
-* the disk, then renamed over it, keeping the old file's permissions and
-* writing through a symbolic link to where it points. What no file can stand
-* in for - a device such as /dev/null, a pipe, a socket - is written to.
+* written whole or not at all (R20), by filesys's d_file_write_all_with: into
+* a new file beside it, flushed to the disk, then renamed over it, keeping the
+* old file's permissions and writing through a symbolic link to where it
+* points. What no file can stand in for - a device such as /dev/null, a pipe,
+* a socket - is written to.
 *
 * HOW TO USE
 * ----------
@@ -44,7 +45,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -268,16 +269,20 @@ d_cli_read_file(
 /**
  * @brief Writes a file whole or not at all, or writes standard output.
  *
- * @note A file is written into a new one beside it, named after it and
- *       `.~` and six characters, flushed to the disk and renamed over it,
- *       so that a reader sees the old file or the new one and never a part
- *       of either; a failure removes the new file and leaves the old one as
- *       it was. A file that already existed keeps its permissions; a new
- *       one has those filesys gives a file it writes
- *       (D_CFG_FILE_WRITE_CREATE_MODE), under the umask. A name that is a
- *       symbolic link is written where the link points, and the link stays;
- *       a link that leads nowhere is replaced by the file, and one that
- *       cannot be followed for another reason fails the write with it.
+ * @note A file is written into a new one beside it, flushed to the disk and
+ *       renamed over it, as filesys replaces one (d_file_write_all_with), so
+ *       that a reader sees the old file or the new one and never a part of
+ *       either; a failure removes the new file and leaves the old one as it
+ *       was. One failure comes after the rename: on POSIX the folder is
+ *       flushed last, and where that is refused the file is written, but a
+ *       crash might still undo it. A file that already existed keeps its
+ *       permissions - who may read, write and run it, and no set-user-ID,
+ *       set-group-ID or sticky bit; a new one has those filesys gives a
+ *       file it writes (D_CFG_FILE_WRITE_CREATE_MODE), under the umask. A
+ *       name that is a symbolic link is written where the link points, and
+ *       the link stays; a link that leads nowhere is replaced by the file,
+ *       and one that cannot be followed for another reason fails the write
+ *       with it.
  *       A device, a pipe or a socket - `-o /dev/null`, `-o /dev/stdout` -
  *       is opened and written to, as nothing can be renamed over it; that
  *       write is not whole-or-nothing, as none can be.

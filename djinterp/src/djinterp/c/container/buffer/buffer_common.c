@@ -11,12 +11,17 @@
 * path:      /src/djinterp/c/container/buffer/buffer_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // corresponding header
+// std
+#include <stdarg.h>  // va_list, va_arg
+#include <stdlib.h>  // malloc, realloc, free, qsort
+#include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 #include "../container_internal.h"  // d_internal_container_put
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 
 
 //==============================================================================
@@ -197,8 +202,15 @@ d_buffer_common_init_from_data(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    // calculate total capacity
-    size_t total = _source_count + _extra_capacity;
+    size_t total = 0;
+
+    // a sum that wraps would allocate less than the copy below writes
+    if (d_ckd_add(&total,
+                  _source_count,
+                  _extra_capacity))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
+    }
 
     if (total < D_BUFFER_DEFAULT_CAPACITY)
     {
@@ -424,13 +436,15 @@ d_buffer_common_alloc(
     void* mem = malloc(bytes);
 
     // ensure that memory allocation was successful
-    if (mem)
+    if (!mem)
     {
-        // zero-initialize
-        d_memset(mem,
-                 0,
-                 (_capacity * _element_size));
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
+
+    // zero-initialize
+    d_memset(mem,
+             0,
+             bytes);
 
     *_out = mem;
 
@@ -2090,7 +2104,7 @@ d_buffer_common_find_last(
 
 
 //==============================================================================
-// 10.  FILTER
+// 10. FILTER
 //==============================================================================
 
 /*
@@ -2141,12 +2155,12 @@ d_buffer_common_filter(
 
     for (i = 0; i < _count; ++i)
     {
-        if (d_filter_chain_matches_element(_chain,
-                                           d_internal_buffer_common_element_at(
-                                               _elements,
-                                               i,
-                                               _element_size),
-                                           _element_size))
+        if (d_filter_chain_matches_element(
+                _chain,
+                d_internal_buffer_common_element_at(_elements,
+                                                    i,
+                                                    _element_size),
+                _element_size))
         {
             ++matches;
         }
@@ -2326,12 +2340,12 @@ d_buffer_common_filter_indices(
 
     for (i = 0; i < _count; ++i)
     {
-        if (d_filter_chain_matches_element(_chain,
-                                           d_internal_buffer_common_element_at(
-                                               _elements,
-                                               i,
-                                               _element_size),
-                                           _element_size))
+        if (d_filter_chain_matches_element(
+                _chain,
+                d_internal_buffer_common_element_at(_elements,
+                                                    i,
+                                                    _element_size),
+                _element_size))
         {
             ++matches;
         }
@@ -2368,12 +2382,12 @@ d_buffer_common_filter_indices(
 
     for (i = 0; i < _count; ++i)
     {
-        if (d_filter_chain_matches_element(_chain,
-                                           d_internal_buffer_common_element_at(
-                                               _elements,
-                                               i,
-                                               _element_size),
-                                           _element_size))
+        if (d_filter_chain_matches_element(
+                _chain,
+                d_internal_buffer_common_element_at(_elements,
+                                                    i,
+                                                    _element_size),
+                _element_size))
         {
             indices[w++] = (dj_index)i;
         }
@@ -2410,12 +2424,12 @@ d_buffer_common_count_matching(
 
     for (size_t i = 0; i < _count; ++i)
     {
-        if (d_filter_chain_matches_element(_chain,
-                                           d_internal_buffer_common_element_at(
-                                               _elements,
-                                               i,
-                                               _element_size),
-                                           _element_size))
+        if (d_filter_chain_matches_element(
+                _chain,
+                d_internal_buffer_common_element_at(_elements,
+                                                    i,
+                                                    _element_size),
+                _element_size))
         {
             ++matches;
         }
@@ -2620,7 +2634,7 @@ d_buffer_common_filter_chunked(
 
 
 //==============================================================================
-// 11.  COPY
+// 11. COPY
 //==============================================================================
 
 /*
@@ -2725,7 +2739,7 @@ d_buffer_common_copy_range_to(
 
 
 //==============================================================================
-// 12.  ORDERING
+// 12. ORDERING
 //==============================================================================
 
 /*
@@ -2837,7 +2851,7 @@ d_buffer_common_sort(
 
 
 //==============================================================================
-// 13.  VALIDATION
+// 13. VALIDATION
 //==============================================================================
 
 /*
@@ -2885,7 +2899,7 @@ d_buffer_common_validate_index(
 
 
 //==============================================================================
-// 14.  DESTRUCTION
+// 14. DESTRUCTION
 //==============================================================================
 
 /*

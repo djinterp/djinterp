@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <string.h>  // strcmp, memcmp
@@ -16,15 +16,15 @@
 
 
 // the bindings most tests resolve against
-static const struct dj_test_interp_row g_interp_rows[] =
+static const struct dj_test_interp_row dj_internal_interp_rows[] =
 {
     { "name", "Ada" },
     { "n",    "42"  }
 };
 
-static const struct dj_test_interp_table g_interp_table =
+static const struct dj_test_interp_table dj_internal_interp_table =
 {
-    g_interp_rows,
+    dj_internal_interp_rows,
     2
 };
 
@@ -119,7 +119,7 @@ d_tests_interp_engine_substitution(
     later.rows  = later_rows;
     later.count = 1;
     frames[0]   = d_interp_frame_make(&interp_lookup,
-                                      (void*)&g_interp_table);
+                                      (void*)&dj_internal_interp_table);
 
     struct dj_interp_chain chain = {0};
 
@@ -134,11 +134,11 @@ d_tests_interp_engine_substitution(
                         out,
                         sizeof(out),
                         &report);
-    bool ok = (strcmp(out,
-                      "hello Ada!") == 0)                &&
-              (report.resolved == 1)                     &&
-              (report.missed == 0)                       &&
-              (report.pieces == 3);
+    bool ok = ( (strcmp(out,
+                        "hello Ada!") == 0)  &&
+                (report.resolved == 1)       &&
+                (report.missed == 0)         &&
+                (report.pieces == 3) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_hit",
                                ok,
@@ -149,10 +149,10 @@ d_tests_interp_engine_substitution(
                         out,
                         sizeof(out),
                         &report);
-    ok      = (strcmp(out,
-                      "Ada has 42 and {gone}") == 0)     &&
-              (report.resolved == 2)                     &&
-              (report.missed == 1);
+    ok      = ( (strcmp(out,
+                        "Ada has 42 and {gone}") == 0)  &&
+                (report.resolved == 2)                  &&
+                (report.missed == 1) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_miss",
                                ok,
@@ -173,15 +173,15 @@ d_tests_interp_engine_substitution(
                                "a second pass completes a partial one");
 
     frames[0] = d_interp_frame_make(&interp_lookup,
-                                    (void*)&g_interp_table);
+                                    (void*)&dj_internal_interp_table);
     (void)interp_render("{ gone } {  } {\tgone\n}",
                         &chain,
                         out,
                         sizeof(out),
                         &report);
-    ok      = (strcmp(out,
-                      "{ gone } {  } {\tgone\n}") == 0)  &&
-              (report.missed == 3);
+    ok      = ( (strcmp(out,
+                        "{ gone } {  } {\tgone\n}") == 0) &&
+                (report.missed == 3) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_miss_as_written",
                                ok,
@@ -192,8 +192,8 @@ d_tests_interp_engine_substitution(
                         out,
                         sizeof(out),
                         &report);
-    ok      = (report.written == 0)                      &&
-              (report.pieces == 0);
+    ok      = ( (report.written == 0) &&
+                (report.pieces == 0) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_empty_text",
                                ok,
@@ -223,7 +223,7 @@ d_tests_interp_engine_escapes(
 
     bool result = true;
     frames[0] = d_interp_frame_make(&interp_lookup,
-                                    (void*)&g_interp_table);
+                                    (void*)&dj_internal_interp_table);
 
     struct dj_interp_chain chain = {0};
 
@@ -238,10 +238,10 @@ d_tests_interp_engine_escapes(
                         out,
                         sizeof(out),
                         &report);
-    bool ok = (strcmp(out,
-                      "{name} is Ada") == 0)         &&
-              (report.resolved == 1)                 &&
-              (report.missed == 0);
+    bool ok = ( (strcmp(out,
+                        "{name} is Ada") == 0)  &&
+                (report.resolved == 1)          &&
+                (report.missed == 0) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_brace_escape",
                                ok,
@@ -265,9 +265,9 @@ d_tests_interp_engine_escapes(
                         out,
                         sizeof(out),
                         &report);
-    ok      = (strcmp(out,
-                      "Ada and Ada") == 0)           &&
-              (report.resolved == 2);
+    ok      = ( (strcmp(out,
+                        "Ada and Ada") == 0) &&
+                (report.resolved == 2) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_padded_key",
                                ok,
@@ -279,9 +279,9 @@ d_tests_interp_engine_escapes(
                               out,
                               sizeof(out),
                               &report);
-    ok      = (strcmp(out,
-                      "$name costs $5, Ada$") == 0)  &&
-              (report.resolved == 1);
+    ok      = ( (strcmp(out,
+                        "$name costs $5, Ada$") == 0) &&
+                (report.resolved == 1) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_sigil_escape",
                                ok,
@@ -293,9 +293,9 @@ d_tests_interp_engine_escapes(
                               out,
                               sizeof(out),
                               &report);
-    ok      = (strcmp(out,
-                      "hi $gone.") == 0)             &&
-              (report.missed == 1);
+    ok      = ( (strcmp(out,
+                        "hi $gone.") == 0) &&
+                (report.missed == 1) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "engine_sigil_miss",
                                ok,
@@ -401,23 +401,23 @@ d_tests_interp_engine_chain(
                         out,
                         sizeof(out),
                         &report);
-    ok      = (strcmp(out,
-                      "{x}") == 0)                &&
-              (report.missed == 1);
+    ok      = ( (strcmp(out,
+                        "{x}") == 0) &&
+                (report.missed == 1) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_none",
                                ok,
                                "with no chain every key misses");
 
-    ok      = (!d_interp_chain_init(NULL,
-                                    frames,
-                                    2))           &&
-              (!d_interp_chain_init(&chain,
-                                    NULL,
-                                    1))           &&
-              d_interp_chain_init(&chain,
-                                  NULL,
-                                  0);
+    ok      = ( (!d_interp_chain_init(NULL,
+                                      frames,
+                                      2))  &&
+                (!d_interp_chain_init(&chain,
+                                      NULL,
+                                      1))  &&
+                (d_interp_chain_init(&chain,
+                                     NULL,
+                                     0)) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_init_unusable",
                                ok,
@@ -426,16 +426,16 @@ d_tests_interp_engine_chain(
     const char* value  = NULL;
     size_t      length = 0;
 
-    ok      = (!d_interp_chain_resolve(&chain,
-                                       NULL,
-                                       1,
-                                       &value,
-                                       &length))  &&
-              (!d_interp_chain_resolve(&chain,
-                                       "x",
-                                       1,
-                                       &value,
-                                       &length));
+    ok      = ( (!d_interp_chain_resolve(&chain,
+                                         NULL,
+                                         1,
+                                         &value,
+                                         &length)) &&
+                (!d_interp_chain_resolve(&chain,
+                                         "x",
+                                         1,
+                                         &value,
+                                         &length)) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "chain_resolve_unusable",
                                ok,
@@ -464,7 +464,7 @@ d_tests_interp_engine_sink(
 
     bool result = true;
     frames[0] = d_interp_frame_make(&interp_lookup,
-                                    (void*)&g_interp_table);
+                                    (void*)&dj_internal_interp_table);
 
     struct dj_interp_chain chain = {0};
 
@@ -493,15 +493,15 @@ d_tests_interp_engine_sink(
 
     struct dj_interp_sink sink = {0};
 
-    ok      = d_interp_sink_init(&sink,
-                                 NULL,
-                                 0)       &&
-              (!d_interp_sink_init(&sink,
-                                   NULL,
-                                   4))    &&
-              (!d_interp_sink_init(NULL,
-                                   out,
-                                   4));
+    ok      = ( (d_interp_sink_init(&sink,
+                                    NULL,
+                                    0))   &&
+                (!d_interp_sink_init(&sink,
+                                     NULL,
+                                     4))  &&
+                (!d_interp_sink_init(NULL,
+                                     out,
+                                     4)) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "sink_init_edges",
                                ok,
@@ -510,20 +510,20 @@ d_tests_interp_engine_sink(
     (void)d_interp_sink_init(&sink,
                              out,
                              2);
-    ok      = d_interp_sink_append(&sink,
-                                   "ab",
-                                   0)     &&
-              d_interp_sink_append(&sink,
-                                   "ab",
-                                   2)     &&
-              (!d_interp_sink_append(&sink,
-                                     "c",
-                                     1))  &&
-              (!d_interp_sink_append(&sink,
-                                     NULL,
-                                     1))  &&
-              (sink.written == 2)         &&
-              (sink.overflow == 1);
+    ok      = ( (d_interp_sink_append(&sink,
+                                      "ab",
+                                      0))   &&
+                (d_interp_sink_append(&sink,
+                                      "ab",
+                                      2))   &&
+                (!d_interp_sink_append(&sink,
+                                       "c",
+                                       1))  &&
+                (!d_interp_sink_append(&sink,
+                                       NULL,
+                                       1))  &&
+                (sink.written == 2)         &&
+                (sink.overflow == 1) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "sink_append_edges",
                                ok,
@@ -553,7 +553,7 @@ d_tests_interp_engine_own_scanners(
 
     bool result = true;
     frames[0] = d_interp_frame_make(&interp_lookup,
-                                    (void*)&g_interp_table);
+                                    (void*)&dj_internal_interp_table);
 
     struct dj_interp_chain chain = {0};
 
@@ -604,9 +604,9 @@ d_tests_interp_engine_own_scanners(
                         &sink,
                         &report);
     out[sink.written] = '\0';
-    ok      = (strcmp(out,
-                      "[[gone]]") == 0)  &&
-              (report.missed == 1);
+    ok      = ( (strcmp(out,
+                        "[[gone]]") == 0) &&
+                (report.missed == 1) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "own_scanner_raw",
                                ok,
@@ -625,9 +625,9 @@ d_tests_interp_engine_own_scanners(
                         &sink,
                         &report);
     out[sink.written] = '\0';
-    ok      = (strcmp(out,
-                      "gone") == 0)      &&
-              (report.missed == 1);
+    ok      = ( (strcmp(out,
+                        "gone") == 0) &&
+                (report.missed == 1) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "own_scanner_no_raw",
                                ok,
@@ -664,12 +664,12 @@ d_tests_interp_engine_unusable(
     (void)d_interp_sink_init(&sink,
                              out,
                              sizeof(out));
-    bool ok = (!d_interpolate(NULL,
-                              NULL,
-                              &sink,
-                              &report))  &&
-              (report.pieces == 0)       &&
-              (report.written == 0);
+    bool ok = ( (!d_interpolate(NULL,
+                                NULL,
+                                &sink,
+                                &report))  &&
+                (report.pieces == 0)       &&
+                (report.written == 0) );
     result &= D_TEST_CHECK_MSG(_suite,
                                "unusable_no_scanner",
                                ok,
@@ -705,7 +705,7 @@ d_tests_interp_engine_unusable(
 
 /*
 d_tests_interp_engine_all
-  Section II: the engine.
+  Section 2: the engine.
 */
 bool
 d_tests_interp_engine_all(

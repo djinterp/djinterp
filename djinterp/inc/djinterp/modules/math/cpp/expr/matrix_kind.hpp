@@ -100,7 +100,9 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) it declares section 1 and expr_transpose, and the rest is the
+* language's own source's alone. It compiles from C++11, as the run-time
 * language does, and is empty below it.
 *
 *
@@ -108,23 +110,29 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  SHAPES
-    ------
+1.  SHAPES AND VALUES
+    -----------------
     1.  The shape
          1.  expr_shape
+    2.  Making and reading a value
+         1.  expr_matrix_rank
+         2.  expr_matrix
+         3.  expr_vector
+         4.  expr_is_matrix
+         5.  expr_shape_of
+         6.  expr_element
 2.  THE KIND
     --------
     1.  Its storage
-         1.  expr_matrix_rank
-         2.  expr_matrix_storage
-         3.  expr_matrix_box
-         4.  Reading a box
+         1.  expr_matrix_storage
+         2.  expr_matrix_box
+         3.  Reading a box
     2.  Its entries
          1.  expr_matrix_retain
              expr_matrix_release
@@ -138,7 +146,7 @@ TABLE OF CONTENTS
          2.  expr_matrix_adopt
 3.  MATRIX VALUES
     -------------
-    1.  Making and reading
+    1.  Making and reading, defined
          1.  expr_matrix
          2.  expr_vector
          3.  expr_is_matrix
@@ -159,6 +167,7 @@ TABLE OF CONTENTS
          2.  expr_transpose_value
          3.  expr_matrix_each
              expr_matrix_complex_of
+         4.  expr_transpose, defined
     4.  Blocks
          1.  expr_matrix_beside
              expr_matrix_stacked

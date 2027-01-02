@@ -13,6 +13,9 @@
 * them walked to its first base and applied outward; bases are kept, a few
 * hundred by place, so the deltas of a walk through history do not inflate
 * the same base again and again.
+*   Nothing of a pack or its index is taken at its word: a table, a place or
+* a size past the file it is in is refused, and so is a chain of deltas that
+* comes round to where it began.
 *   Parsing is git's, and as lenient: a commit's tree, parents, author and
 * committer, encoding and message; a tag's object, type, name and tagger;
 * a tree's entries in order.
@@ -22,7 +25,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_object.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header: dj_git_repo layout
 // std
@@ -57,6 +60,12 @@
 // D_INTERNAL_REF_DELTA
 //   constant: a pack's type of a delta whose base is named.
 #define D_INTERNAL_REF_DELTA 7u
+
+// D_INTERNAL_NESTED_MOST
+//   constant: how many bases outside their delta's pack are read one within
+//   another. A pack git keeps holds every base of its own deltas, so more is
+//   a ring that runs through packs.
+#define D_INTERNAL_NESTED_MOST 64u
 
 
 //==============================================================================
@@ -298,7 +307,7 @@ d_internal_resolve_path(
 )
 {
     // absolute: as it is
-    if ( (_path[0] == '/')     ||
+    if ( (_path[0] == '/') ||
          ( (_path[0] != '\0') &&
            (_path[1] == ':') ) )
     {
@@ -353,27 +362,6 @@ bool
 d_internal_read_any(
     struct dj_git_repo*            _repo,
     const struct dj_git_oid*       _oid,
-    struct dj_internal_raw_object* _out
-);
-
-/**
- * @brief The object at a place in a pack: its deltas walked back, place by
- *        place, to a base, then applied outward.
- *
- * @param[in,out] _repo    the repository.
- * @param[in]     _store   the store's index.
- * @param[in]     _pack    the pack's index in its store.
- * @param[in]     _offset  the object's place in the pack.
- * @param[out]    _out     receives the object.
- * @return true when read; false otherwise, the repository saying why.
- */
-static
-bool
-d_internal_packed_at(
-    struct dj_git_repo*            _repo,
-    size_t                         _store,
-    size_t                         _pack,
-    uint64_t                       _offset,
     struct dj_internal_raw_object* _out
 );
 
@@ -608,7 +596,7 @@ d_internal_stores(
     }
 
     const char* const named = getenv("GIT_OBJECT_DIRECTORY");
-    char* const       own   = ( (named)            &&
+    char* const       own   = ( (named) &&
                                 (named[0] != '\0') )
                               ? d_git_path_join("",
                                                 named)
@@ -740,7 +728,7 @@ d_internal_index_layout(
 
     // the fanout's room, and version 2's number
     if ( (_pack->idx_length < (head + (2u * _hash))) ||
-         ( (two)                                   &&
+         ( (two) &&
            (d_internal_be32(&_pack->idx[4]) != 2u) ) )
     {
         return false;
@@ -749,7 +737,16 @@ d_internal_index_layout(
     _pack->version = (two) ? 2u : 1u;
     _pack->count   = d_internal_be32(&fanout[255u * 4u]);
 
-    const size_t count = _pack->count;
+    // what the tables of fixed size and the trailer take, in 64 bits, where
+    // no count can wrap the sum
+    const uint64_t each  = _hash + ((two) ? 8u : 4u);
+    const uint64_t whole = head + (_pack->count * each) + (2u * _hash);
+
+    // an index too short for its count
+    if (_pack->idx_length < whole)
+    {
+        return false;
+    }
 
     // version 1: a place and a name, together
     if (!two)
@@ -757,17 +754,18 @@ d_internal_index_layout(
         _pack->oids   = &_pack->idx[head + 4u];
         _pack->stride = 4u + _hash;
 
-        return (_pack->idx_length >= (head + (count * (4u + _hash))
-                                      + (2u * _hash)));
+        return true;
     }
 
-    _pack->oids    = &_pack->idx[head];
-    _pack->stride  = _hash;
-    _pack->offsets = &_pack->idx[head + (count * _hash) + (count * 4u)];
-    _pack->large   = &_pack->offsets[count * 4u];
+    const size_t count = _pack->count;
 
-    return (_pack->idx_length >= (head + (count * (_hash + 8u))
-                                  + (2u * _hash)));
+    _pack->oids        = &_pack->idx[head];
+    _pack->stride      = _hash;
+    _pack->offsets     = &_pack->idx[head + (count * _hash) + (count * 4u)];
+    _pack->large       = &_pack->offsets[count * 4u];
+    _pack->large_count = (_pack->idx_length - (size_t)whole) / 8u;
+
+    return true;
 }
 
 /**
@@ -921,7 +919,7 @@ d_internal_packs(
 
     // each index
     for (size_t at = 0u;
-         ( (loaded)     &&
+         ( (loaded) &&
            (at < count) );
          ++at)
     {
@@ -1003,33 +1001,48 @@ d_internal_pack_find(
  * @brief Where in the pack an object of its index begins: a place of 4 bytes,
  *        or, its top bit set, one of 8 from the table of large places.
  *
- * @param[in] _pack   the pack.
- * @param[in] _index  the object's index.
- * @return the place.
+ * @param[in]  _pack   the pack.
+ * @param[in]  _index  the object's index.
+ * @param[out] _out    receives the place.
+ * @return true when the index gives one; false for a large place past the end
+ *         of its table.
  */
 static
-uint64_t
+bool
 d_internal_pack_offset(
     const struct dj_git_pack* _pack,
-    size_t                    _index
+    size_t                    _index,
+    uint64_t*                 _out
 )
 {
     // version 1 keeps the place before the name
     if (_pack->version == 1u)
     {
-        return d_internal_be32(&_pack->oids[(_index * _pack->stride) - 4u]);
+        *_out = d_internal_be32(&_pack->oids[_index * _pack->stride] - 4);
+
+        return true;
     }
 
     const uint32_t small = d_internal_be32(&_pack->offsets[_index * 4u]);
+    const size_t   large = small & 0x7FFFFFFFu;
 
-    // a large place
-    if ((small & 0x80000000u) != 0u)
+    // a place of 4 bytes
+    if (small == large)
     {
-        return d_internal_be64(&_pack->large[(size_t)(small & 0x7FFFFFFFu)
-                                             * 8u]);
+        *_out = small;
+
+        return true;
     }
 
-    return small;
+    // a large place, within its table
+    if (large >= _pack->large_count)
+    {
+        return false;
+    }
+
+    *_out = d_internal_be64(&_pack->large[large * 8u]);
+
+    return true;
 }
 
 /**
@@ -1053,8 +1066,41 @@ d_internal_compare_offsets(
 }
 
 /**
+ * @brief Every object's place in a pack, in order, so that each object's end is
+ *        the next one's start.
+ *
+ * @param[in,out] _pack  the pack, room made for its places.
+ * @return true when the index gives them all; false otherwise.
+ */
+static
+bool
+d_internal_pack_sort(
+    struct dj_git_pack* _pack
+)
+{
+    // each place
+    for (size_t at = 0u; at < _pack->count; ++at)
+    {
+        // one the index does not have
+        if (!d_internal_pack_offset(_pack,
+                                    at,
+                                    &_pack->sorted[at]))
+        {
+            return false;
+        }
+    }
+
+    qsort(_pack->sorted,
+          _pack->count,
+          sizeof(*_pack->sorted),
+          d_internal_compare_offsets);
+
+    return true;
+}
+
+/**
  * @brief The pack opened, its header checked against its index, and every
- *        object's place in order, so each object's end is the next one's start.
+ *        object's place in order.
  *
  * @param[in,out] _repo  the repository.
  * @param[in,out] _pack  the pack.
@@ -1073,24 +1119,27 @@ d_internal_pack_open(
         return true;
     }
 
-    uint8_t header[12] = {0};
+    const size_t hash       = d_git_repo_hash_size(_repo);
+    uint8_t      header[12] = {0};
 
     _pack->file   = d_git_file_open(_pack->path,
                                     &_pack->file_size);
     _pack->sorted = malloc(((size_t)_pack->count + 1u)
                            * sizeof(*_pack->sorted));
 
-    // the pack, its header, and room for its places
-    if ( (!_pack->file)              ||
-         (!_pack->sorted)            ||
+    // the pack, its header and trailer, and its places
+    if ( (!_pack->file)                                 ||
+         (!_pack->sorted)                               ||
+         (_pack->file_size < (12u + hash))              ||
          (!d_git_file_read_at(_pack->file,
                               0u,
                               header,
-                              12u))  ||
+                              12u))                     ||
          (memcmp(header,
                  "PACK",
-                 4u) != 0)           ||
-         (d_internal_be32(&header[8]) != _pack->count) )
+                 4u) != 0)                              ||
+         (d_internal_be32(&header[8]) != _pack->count)  ||
+         (!d_internal_pack_sort(_pack)) )
     {
         d_git_file_close(_pack->file);
         free(_pack->sorted);
@@ -1101,18 +1150,6 @@ d_internal_pack_open(
                                "cannot read pack",
                                _pack->path);
     }
-
-    // each place
-    for (size_t at = 0u; at < _pack->count; ++at)
-    {
-        _pack->sorted[at] = d_internal_pack_offset(_pack,
-                                                   at);
-    }
-
-    qsort(_pack->sorted,
-          _pack->count,
-          sizeof(*_pack->sorted),
-          d_internal_compare_offsets);
 
     return true;
 }
@@ -1134,8 +1171,9 @@ d_internal_pack_end(
     size_t                    _hash
 )
 {
-    size_t low  = 0u;
-    size_t high = _pack->count;
+    const uint64_t trailer = _pack->file_size - _hash;
+    size_t         low     = 0u;
+    size_t         high    = _pack->count;
 
     // the first place past this one
     while (low < high)
@@ -1153,8 +1191,10 @@ d_internal_pack_end(
         }
     }
 
-    return (low < _pack->count) ? _pack->sorted[low]
-                                : (_pack->file_size - _hash);
+    return ( (low < _pack->count) &&
+             (_pack->sorted[low] < trailer) )
+           ? _pack->sorted[low]
+           : trailer;
 }
 
 
@@ -1298,7 +1338,7 @@ d_internal_entry_header(
  *
  * @param[in]  _pack   the pack.
  * @param[in]  _entry  the object's header.
- * @param[out] _out    receives the bytes.
+ * @param[out] _out    receives the bytes; nothing when it fails.
  * @return true when inflated to its size; false otherwise.
  */
 static
@@ -1309,9 +1349,11 @@ d_internal_entry_inflate(
     struct dj_git_inflated*         _out
 )
 {
+    const uint64_t most   = (size_t)-1 / 2u;
     const uint64_t length = _entry->end - _entry->stream;
-    uint8_t* const bytes  = ( (length > 0u) &&
-                              (length <= (uint64_t)((size_t)-1 / 2u)) )
+    uint8_t* const bytes  = ( (length > 0u)     &&
+                              (length <= most)  &&
+                              (_entry->size <= most) )
                             ? malloc((size_t)length)
                             : NULL;
 
@@ -1345,8 +1387,20 @@ d_internal_entry_inflate(
         _out->bytes = malloc(1u);
     }
 
-    return ( (inflated) &&
-             (_out->bytes) );
+    // one that did not inflate, or not to its size, leaves nothing
+    if ( (!inflated)     ||
+         (!_out->bytes)  ||
+         (_out->length != _entry->size) )
+    {
+        free(_out->bytes);
+        memset(_out,
+               0,
+               sizeof(*_out));
+
+        return false;
+    }
+
+    return true;
 }
 
 /**
@@ -1477,21 +1531,27 @@ d_internal_delta_apply(
     struct dj_internal_raw_object* _out
 )
 {
-    size_t   at          = 0u;
-    uint64_t base_size   = 0u;
-    uint64_t result_size = 0u;
+    // the most a byte of the delta can give: a copy of its base, 16 MiB at a
+    // time
+    const uint64_t each        = (_base_size > 0xFFFFFFu)
+                                 ? 0xFFFFFFu
+                                 : ( (_base_size > 0u) ? _base_size : 1u );
+    size_t         at          = 0u;
+    uint64_t       base_size   = 0u;
+    uint64_t       result_size = 0u;
 
-    // the sizes, the base's as it is
+    // the sizes, the base's as it is, the result's one the delta can fill
     if ( (!d_internal_varint(_delta,
                              _length,
                              &at,
-                             &base_size))    ||
+                             &base_size))             ||
          (!d_internal_varint(_delta,
                              _length,
                              &at,
-                             &result_size))  ||
-         (base_size != _base_size)           ||
-         (result_size > (uint64_t)((size_t)-1 / 2u)) )
+                             &result_size))           ||
+         (base_size != _base_size)                    ||
+         (result_size > (uint64_t)((size_t)-1 / 2u))  ||
+         ((result_size / each) > (uint64_t)(_length - at)) )
     {
         return false;
     }
@@ -1702,11 +1762,47 @@ d_internal_cache_keep(
 }
 
 /**
- * @brief The base a delta needs: back along its pack, or named anywhere.
+ * @brief Where a delta's base is in the delta's own pack: back along it, or
+ *        where its index has the name.
+ *
+ * @param[in]  _pack   the pack.
+ * @param[in]  _entry  the delta's header.
+ * @param[in]  _hash   the length of a name, in bytes.
+ * @param[out] _out    receives the place.
+ * @return true when the pack has it; false for a name it does not.
+ */
+static
+bool
+d_internal_base_place(
+    const struct dj_git_pack*       _pack,
+    const struct dj_internal_entry* _entry,
+    size_t                          _hash,
+    uint64_t*                       _out
+)
+{
+    // a place back along the pack
+    if (_entry->type == D_INTERNAL_OFS_DELTA)
+    {
+        *_out = _entry->base_offset;
+
+        return true;
+    }
+
+    const size_t index = d_internal_pack_find(_pack,
+                                              &_entry->base_oid,
+                                              _hash);
+
+    return ( (index != D_GIT_REPO_NONE) &&
+             (d_internal_pack_offset(_pack,
+                                     index,
+                                     _out)) );
+}
+
+/**
+ * @brief The base of a delta that names one its own pack does not have, read
+ *        from wherever it is.
  *
  * @param[in,out] _repo   the repository.
- * @param[in]     _store  the store's index.
- * @param[in]     _pack   the pack's index in its store.
  * @param[in]     _entry  the delta's header.
  * @param[out]    _out    receives the base.
  * @return true when read; false otherwise, the repository saying why.
@@ -1715,25 +1811,27 @@ static
 bool
 d_internal_delta_base(
     struct dj_git_repo*             _repo,
-    size_t                          _store,
-    size_t                          _pack,
     const struct dj_internal_entry* _entry,
     struct dj_internal_raw_object*  _out
 )
 {
-    // a place back along the pack, or a name
-    if (_entry->type == D_INTERNAL_OFS_DELTA)
+    // bases that lead through packs without end
+    if (_repo->nested >= D_INTERNAL_NESTED_MOST)
     {
-        return d_internal_packed_at(_repo,
-                                    _store,
-                                    _pack,
-                                    _entry->base_offset,
-                                    _out);
+        return d_git_repo_fail(_repo,
+                               "a delta's bases run through too many packs",
+                               NULL);
     }
 
-    return d_internal_read_any(_repo,
-                               &_entry->base_oid,
-                               _out);
+    ++_repo->nested;
+
+    const bool read = d_internal_read_any(_repo,
+                                          &_entry->base_oid,
+                                          _out);
+
+    --_repo->nested;
+
+    return read;
 }
 
 /**
@@ -1854,7 +1952,9 @@ d_internal_chain_grow(
  * @param[out]    _out     receives the object.
  * @return true when read; false otherwise, the repository saying why.
  *
- * A base named is read by name, which may lead to another pack.
+ * A base named is looked for in the same pack, then read by name, which may
+ * lead to another. A chain of more deltas than the pack has objects has come
+ * round to where it was.
  *
  * Long as a chain of deltas is followed to its base, from the cache or the
  * pack, before it is applied.
@@ -1870,6 +1970,7 @@ d_internal_packed_at(
 )
 {
     struct dj_git_pack* const pack     = &_repo->stores[_store].packs[_pack];
+    const size_t              hash     = d_git_repo_hash_size(_repo);
     struct dj_internal_entry* chain    = NULL;
     size_t                    count    = 0u;
     size_t                    capacity = 0u;
@@ -1894,10 +1995,11 @@ d_internal_packed_at(
         {
             break;
         }
-        else if ( (!d_internal_entry_header(_repo,
+        else if ( (count > pack->count)               ||
+                  (!d_internal_entry_header(_repo,
                                             pack,
                                             at,
-                                            &entry)) ||
+                                            &entry))  ||
                   (!d_internal_chain_grow(&chain,
                                           count,
                                           &capacity)) )
@@ -1914,18 +2016,17 @@ d_internal_packed_at(
         {
             chain[count++] = entry;
 
-            // a place back goes on back; a named base ends the walk
-            if (entry.type == D_INTERNAL_OFS_DELTA)
+            // a base of this pack goes on; one from elsewhere ends the walk
+            if (d_internal_base_place(pack,
+                                      &entry,
+                                      hash,
+                                      &at))
             {
-                at = entry.base_offset;
-
                 continue;
             }
 
-            // the named base, read
+            // the base from elsewhere, read
             if (!d_internal_delta_base(_repo,
-                                       _store,
-                                       _pack,
                                        &entry,
                                        _out))
             {
@@ -2236,7 +2337,7 @@ d_internal_read_any(
                                     &there)) ||
              (there) )
         {
-            return ( (there)              &&
+            return ( (there) &&
                      (_out->data != NULL) );
         }
 
@@ -2255,17 +2356,20 @@ d_internal_read_any(
             const size_t              index  = d_internal_pack_find(record,
                                                                     _oid,
                                                                     hash);
+            uint64_t                  offset = 0u;
 
             // the object's place, read
             if (index != D_GIT_REPO_NONE)
             {
                 return ( (d_internal_pack_open(_repo,
-                                               record)) &&
+                                               record))     &&
+                         (d_internal_pack_offset(record,
+                                                 index,
+                                                 &offset))  &&
                          (d_internal_packed_at(_repo,
                                                store,
                                                pack,
-                                               d_internal_pack_offset(record,
-                                                                      index),
+                                               offset,
                                                _out)) );
             }
         }
@@ -2355,7 +2459,7 @@ d_git_repo_has(
                                   _repo->stores[store].path,
                                   _oid);
         struct dj_git_file_info info  = {0};
-        const bool              loose = ( (path)                   &&
+        const bool              loose = ( (path) &&
                                           (d_git_file_info(path,
                                                            &info)) );
 
@@ -2486,8 +2590,9 @@ d_internal_parse_person(
     _out->email        = open + 1;
     _out->email_length = (size_t)(close - open) - 1u;
 
-    const char* at  = close + 1;
-    const char* end = _text + _length;
+    const char* at   = close + 1;
+    const char* end  = _text + _length;
+    bool        fits = true;
 
     // the spaces before the time
     while ( (at < end) &&
@@ -2496,12 +2601,16 @@ d_internal_parse_person(
         ++at;
     }
 
-    // the time's digits
+    // the time's digits; one past 64 bits reads as 0, as git reads it
     while ( (at < end)    &&
             (*at >= '0')  &&
             (*at <= '9') )
     {
-        _out->time = (_out->time * 10) + (*at - '0');
+        const int digit = *at - '0';
+
+        fits       = ( (fits) &&
+                       (_out->time <= ((INT64_MAX - digit) / 10)) );
+        _out->time = (fits) ? ((_out->time * 10) + digit) : 0;
         ++at;
     }
 
@@ -2716,7 +2825,7 @@ d_git_repo_parse_commit(
                                   key,
                                   sizeof(key)))
     {
-        tree = ( (tree)                ||
+        tree = ( (tree) ||
                  (strcmp(key,
                          "tree") == 0) );
 
@@ -2977,7 +3086,7 @@ d_git_tree_find(
         d_git_object_release(&tree);
 
         // the entry, a tree when more of the path follows
-        if ( (!found)                    ||
+        if ( (!found) ||
              ( (slash)             &&
                (slash[1] != '\0')  &&
                (entry.mode != 040000u) ) )
@@ -3231,7 +3340,7 @@ d_internal_prefix_search(
 
     // each store
     for (size_t store = 0u;
-         ( (_prefix->found < 2u)        &&
+         ( (_prefix->found < 2u) &&
            (store < _repo->store_count) );
          ++store)
     {
@@ -3477,7 +3586,7 @@ d_internal_midx_chain(
 
     // each layer's name, a line each
     for (char* line = text;
-         ( (line)          &&
+         ( (line) &&
            (*line != '\0') );)
     {
         char* const end  = strchr(line,
@@ -3671,7 +3780,7 @@ d_internal_auto_abbrev(
 
     // every pack's objects
     for (size_t store = 0u;
-         ( (d_internal_stores(_repo))   &&
+         ( (d_internal_stores(_repo)) &&
            (store < _repo->store_count) );
          ++store)
     {

@@ -50,7 +50,7 @@
 * path:      /inc/re_std/cpp/compare/three_way_comparable_with.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_COMPARE_THREE_WAY_COMPARABLE_WITH_HPP
@@ -65,10 +65,10 @@
 #include <compare>  // partial_ordering
 
 // re_std
-#include "./three_way_comparable.hpp"             // three_way_comparable
-#include "../concepts/common_reference_with.hpp"  // common_reference_with
-#include "../type_traits/common_reference.hpp"    // common_reference
-#include "../type_traits/remove_reference.hpp"    // remove_reference
+#include "./three_way_comparable.hpp"                   // three_way_comparable
+#include "../concepts/comparison_common_type_with.hpp"  // the common type
+#include "../type_traits/common_reference.hpp"          // common_reference
+#include "../type_traits/remove_reference.hpp"          // remove_reference
 
 
 namespace re_std
@@ -84,9 +84,7 @@ namespace re_std
     concept three_way_comparable_with
         =  three_way_comparable<T, Cat>
         && three_way_comparable<U, Cat>
-        && common_reference_with<
-               const typename remove_reference<T>::type&,
-               const typename remove_reference<U>::type&>
+        && internal::comparison_common_type_with<T, U>
         && three_way_comparable<
                typename common_reference<
                    const typename remove_reference<T>::type&,

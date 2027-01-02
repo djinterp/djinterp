@@ -12,13 +12,13 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 // std
-#include <string.h>  // memcmp, memset
+#include <string.h>  // memcmp
 
 
 /*
@@ -679,12 +679,12 @@ d_tests_ssh_view_elsewhere(
     return ( (D_TESTS_NET_ASSERT(kept,
                                  "channel views",
                                  "a channel failed elsewhere says why",
-                                 _suite))  &&
-             (D_TESTS_NET_ASSERT( (d_tests_ssh_view_gone()) &&
-                                  (released),
-                                  "channel views",
-                                  "a session gone leaves a closed connection",
-                                  _suite)) );
+                                 _suite)) &&
+             (D_TESTS_NET_ASSERT(( (d_tests_ssh_view_gone()) &&
+                                   (released) ),
+                                 "channel views",
+                                 "a session gone leaves a closed connection",
+                                 _suite)) );
 }
 
 /*
@@ -744,15 +744,15 @@ d_tests_ssh_view_unopened(
                          (d_net_connection_is_complete(&zeroed.base))  &&
                          (d_tests_ssh_view_closed(&zeroed.base)) );
 
-    return ( (D_TESTS_NET_ASSERT( (refused) &&
-                                  (asked_nothing),
-                                  "channel views",
-                                  "a refused channel is a closed connection",
-                                  _suite))  &&
+    return ( (D_TESTS_NET_ASSERT(( (refused) &&
+                                   (asked_nothing) ),
+                                 "channel views",
+                                 "a refused channel is a closed connection",
+                                 _suite))  &&
              (D_TESTS_NET_ASSERT(unauthenticated,
                                  "channel views",
                                  "so is one refused for its session",
-                                 _suite))   &&
+                                 _suite))  &&
              (D_TESTS_NET_ASSERT(freed,
                                  "channel views",
                                  "a zeroed channel freed is one too",

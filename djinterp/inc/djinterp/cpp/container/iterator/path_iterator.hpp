@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/path_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -133,7 +133,8 @@ path_reaches(
             return true;
         }
 
-        node = _policy.parent(_container, node);
+        node = _policy.parent(_container,
+                              node);
     }
 
     return false;
@@ -176,7 +177,8 @@ path_level(
 
         ++level;
 
-        node = _policy.parent(_container, node);
+        node = _policy.parent(_container,
+                              node);
     }
 
     return 0;
@@ -246,10 +248,10 @@ public:
     // its end.
     D_CONSTEXPR_CPP14
     DPathIterator(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
-        index_type        _node,
-        index_type        _anchor
+        index_type       _node,
+        index_type       _anchor
     )
         : m_policy(_policy),
           m_container(&_container),
@@ -264,9 +266,9 @@ public:
     //   the past-the-end iterator of any path anchored at _anchor.
     D_CONSTEXPR_CPP14
     DPathIterator(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
-        index_type        _anchor,
+        index_type       _anchor,
         path_iterator_end_tag
     )
         : m_policy(_policy),
@@ -337,7 +339,8 @@ public:
     // any address rooted there. Guard with is_anchor().
     component_type component() const
     {
-        return m_policy.component(*m_container, m_node);
+        return m_policy.component(*m_container,
+                                  m_node);
     }
 
     // 2.3    Traversal
@@ -425,7 +428,8 @@ private:
 
             ++level;
 
-            node = m_policy.parent(*m_container, node);
+            node = m_policy.parent(*m_container,
+                                   node);
         }
 
         // the anchor is not on this node's parent chain: there is no path
@@ -455,7 +459,8 @@ private:
             return;
         }
 
-        m_node = m_policy.parent(*m_container, m_node);
+        m_node = m_policy.parent(*m_container,
+                                 m_node);
 
         // a parent chain that misses the anchor is malformed; end the walk
         if (m_policy.is_null(m_node))
@@ -499,10 +504,10 @@ public:
     // DPathView
     //   constructs a view of path(_node), anchored at _anchor.
     DPathView(
-        Policy            _policy,
+        Policy           _policy,
         const Container& _container,
-        index_type        _node,
-        index_type        _anchor
+        index_type       _node,
+        index_type       _anchor
     )
         : m_policy(_policy),
           m_container(&_container),
@@ -515,7 +520,10 @@ public:
     D_CONSTEXPR_CPP14
     iterator begin() const
     {
-        return iterator(m_policy, *m_container, m_node, m_anchor);
+        return iterator(m_policy,
+                        *m_container,
+                        m_node,
+                        m_anchor);
     }
 
     // end
@@ -534,7 +542,10 @@ public:
     // it. A node that DOES reach the anchor always yields at least itself.
     bool empty() const
     {
-        return !path_reaches(m_policy, *m_container, m_node, m_anchor);
+        return !path_reaches(m_policy,
+                             *m_container,
+                             m_node,
+                             m_anchor);
     }
 
     // level
@@ -543,7 +554,10 @@ public:
     // contributes no label.
     std::size_t level() const
     {
-        return path_level(m_policy, *m_container, m_node, m_anchor);
+        return path_level(m_policy,
+                          *m_container,
+                          m_node,
+                          m_anchor);
     }
 
     // size
@@ -588,11 +602,10 @@ make_path_view(
     Index            _anchor
 )
 {
-    return DPathView<Policy, Container>(
-        _policy,
-        _container,
-        _node,
-        _anchor);
+    return DPathView<Policy, Container>(_policy,
+                                        _container,
+                                        _node,
+                                        _anchor);
 }
 
 // make_path_iterator
@@ -609,11 +622,10 @@ make_path_iterator(
     Index            _anchor
 )
 {
-    return DPathIterator<Policy, Container>(
-        _policy,
-        _container,
-        _node,
-        _anchor);
+    return DPathIterator<Policy, Container>(_policy,
+                                            _container,
+                                            _node,
+                                            _anchor);
 }
 
 NS_END  // djinterp

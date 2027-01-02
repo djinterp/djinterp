@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/sort/insertion_sort_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -154,7 +154,7 @@ insertion_sort_keyed(
 }
 
 //   the probe asks whether insertion_sort_ordered takes the shared
-// (It, It, Cmp, sort_order::value) shape, without naming the call.
+// (It, It, Cmp, DSortOrder::value) shape, without naming the call.
 D_TESTS_SORT_ORDERED_PROBE(insertion,
                            ::djinterp::insertion_sort_ordered)
 
@@ -212,7 +212,8 @@ tests_insertion_sort_entry_pointer_iterators();
 // insertion_sort_primitives_block
 //   provider: the "primitives" block of insertion_sort_spec.
 inline
-dt::DBlockSpec insertion_sort_primitives_block()
+dt::DBlockSpec
+insertion_sort_primitives_block()
 {
     return dt::DBlockSpec
     {
@@ -241,7 +242,8 @@ dt::DBlockSpec insertion_sort_primitives_block()
 // insertion_sort_apply_block
 //   provider: the "apply" block of insertion_sort_spec.
 inline
-dt::DBlockSpec insertion_sort_apply_block()
+dt::DBlockSpec
+insertion_sort_apply_block()
 {
     return dt::DBlockSpec
     {
@@ -280,7 +282,8 @@ dt::DBlockSpec insertion_sort_apply_block()
 // insertion_sort_entry_block
 //   provider: the "entry" block of insertion_sort_spec.
 inline
-dt::DBlockSpec insertion_sort_entry_block()
+dt::DBlockSpec
+insertion_sort_entry_block()
 {
     return dt::DBlockSpec
     {
@@ -320,7 +323,8 @@ dt::DBlockSpec insertion_sort_entry_block()
 //   provider: the module spec for this suite, handed to run_module by
 // insertion_sort_tests_runner.cpp.
 inline
-dt::DModuleSpec insertion_sort_spec()
+dt::DModuleSpec
+insertion_sort_spec()
 {
     return dt::DModuleSpec
     {

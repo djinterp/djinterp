@@ -12,15 +12,22 @@
 * path:      /src/djinterp/c/container/buffer/text_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
+// std
+#include <ctype.h>   // isspace, toupper, tolower
+#include <stdarg.h>  // va_list, va_start, va_arg, va_end
+#include <stdio.h>   // vsnprintf
+#include <stdlib.h>  // malloc, calloc, free, realloc
+#include <string.h>  // memchr, memcmp, strlen, memmove
 // djinterp
 #include "../container_internal.h"  // d_internal_container_put
-#include "../../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_sub,
-                                                       // d_ckd_mul
+#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_sub,
+                                                    // d_ckd_mul
 #include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
-#include "../../../../../inc/djinterp/c/dio.h"         // d_vformat_length
+#include "../../../../../inc/djinterp/c/dio.h"             // d_vformat_length
+#include "../../../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 
 
 //==============================================================================
@@ -678,6 +685,12 @@ d_text_buffer_ensure_capacity(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
+    // storage where there was none holds the empty text
+    if (!_buffer->data)
+    {
+        new_data[0] = '\0';
+    }
+
     _buffer->data     = new_data;
     _buffer->capacity = new_capacity;
 
@@ -800,7 +813,7 @@ d_internal_text_buffer_make_room(
 
     if ( (d_ckd_add(&bytes,
                     d_text_buffer_total_length(_buffer),
-                    _more))  ||
+                    _more)) ||
          (d_ckd_add(&bytes,
                     bytes,
                     1)) )
@@ -943,10 +956,9 @@ d_text_buffer_append_buffer(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status =
-        d_internal_text_buffer_make_room(_buffer,
-                                         _length,
-                                         &_data);
+    dj_container_status_t status = d_internal_text_buffer_make_room(_buffer,
+                                                                    _length,
+                                                                    &_data);
 
     if (d_container_failed(status))
     {
@@ -1015,10 +1027,9 @@ d_text_buffer_append_chars(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    dj_container_status_t status =
-        d_internal_text_buffer_make_room(_buffer,
-                                         _count,
-                                         NULL);
+    dj_container_status_t status = d_internal_text_buffer_make_room(_buffer,
+                                                                    _count,
+                                                                    NULL);
 
     if (d_container_failed(status))
     {
@@ -2489,7 +2500,7 @@ d_text_buffer_find_char_from(
 
 /*
 d_text_buffer_find_string
-  Finds a character or substring in a text buffer.
+  The search from the text's start.
 */
 dj_container_status_t
 d_text_buffer_find_string(
@@ -2498,47 +2509,18 @@ d_text_buffer_find_string(
     size_t*                      _out
 )
 {
-
-    if (!_out)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    *_out = 0;
-
-    if (!_buffer)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    if (!_buffer->data)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO);
-    }
-
-    if (!_string)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    const char* fp = d_internal_text_buffer_find(_buffer->data,
-                                                 _buffer->count,
-                                                 _string,
-                                                 strlen(_string));
-
-    if (!fp)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO);
-    }
-
-    *_out = (size_t)(fp - _buffer->data);
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_text_buffer_find_string_from(_buffer,
+                                          _string,
+                                          0,
+                                          _out);
 }
 
 /*
 d_text_buffer_find_string_from
-  Finds a character or substring in a text buffer.
+  An empty string is answered for before the text is read: it is found where
+the search starts, the text's end included, and so in a buffer without
+storage, which has no address to give. A start at the end is answered for
+too, so that nothing is added to a NULL address.
 */
 dj_container_status_t
 d_text_buffer_find_string_from(
@@ -2548,7 +2530,6 @@ d_text_buffer_find_string_from(
     size_t*                      _out
 )
 {
-
     if (!_out)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
@@ -2556,23 +2537,24 @@ d_text_buffer_find_string_from(
 
     *_out = 0;
 
-    if (!_buffer)
+    if ( (!_buffer) ||
+         (!_string) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (!_buffer->data)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO);
-    }
+    const size_t length    = strlen(_string);
+    const size_t start_pos = D_NEG_IDX(_start,
+                                       _buffer->count);
 
-    if (!_string)
+    // the empty string is wherever a search may start, the end included
+    if ( (length == 0) &&
+         (start_pos <= _buffer->count) )
     {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
+        *_out = start_pos;
 
-    size_t start_pos = D_NEG_IDX(_start,
-                                 _buffer->count);
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
 
     if (start_pos >= _buffer->count)
     {
@@ -2582,7 +2564,7 @@ d_text_buffer_find_string_from(
     const char* fp = d_internal_text_buffer_find(_buffer->data + start_pos,
                                                  _buffer->count - start_pos,
                                                  _string,
-                                                 strlen(_string));
+                                                 length);
 
     if (!fp)
     {
@@ -2641,7 +2623,9 @@ d_text_buffer_find_last_char(
 
 /*
 d_text_buffer_find_last_string
-  Finds a character or substring in a text buffer.
+  From the last place the string fits back to the first. The empty one fits
+last after the last character, which is said before the text is read: a
+buffer without storage has no address to compare at.
 */
 dj_container_status_t
 d_text_buffer_find_last_string(
@@ -2657,30 +2641,27 @@ d_text_buffer_find_last_string(
 
     *_out = 0;
 
-    if (!_buffer)
+    if ( (!_buffer) ||
+         (!_string) )
     {
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    if (!_buffer->data)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO);
-    }
-
-    if (!_string)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    size_t slen = strlen(_string);
+    const size_t slen = strlen(_string);
 
     if (slen > _buffer->count)
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    // from the last place it fits back to the first; an empty string fits
-    // after the last character
+    // every text ends with the empty string, even with no storage
+    if (slen == 0)
+    {
+        *_out = _buffer->count;
+
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
     for (size_t at = _buffer->count - slen + 1; at > 0; --at)
     {
         if (memcmp(_buffer->data + at - 1,
@@ -2977,10 +2958,10 @@ d_text_buffer_compare_n(
 
     // a buffer without storage holds the empty text
     return d_internal_text_buffer_compare(
-        _buffer1->data,
-        (_buffer1->count < _n) ? _buffer1->count : _n,
-        _buffer2->data,
-        (_buffer2->count < _n) ? _buffer2->count : _n);
+               _buffer1->data,
+               (_buffer1->count < _n) ? _buffer1->count : _n,
+               _buffer2->data,
+               (_buffer2->count < _n) ? _buffer2->count : _n);
 }
 
 /*
@@ -3887,7 +3868,10 @@ d_text_buffer_copy_to_buffer(
 
 /*
 d_text_buffer_copy_to_buffer_n
-  Copies buffer contents into a destination character buffer.
+  The cap on characters and the room in the destination each limit the copy
+apart: as an else to the cap, the room let a capped count larger than the
+destination be written past it. No text to copy, for want of a source or of
+storage, is the empty text, and the destination holds "" after it too.
 */
 size_t
 d_text_buffer_copy_to_buffer_n(
@@ -3897,12 +3881,17 @@ d_text_buffer_copy_to_buffer_n(
     size_t                       _max_chars
 )
 {
-
-    if ( (!_source)        ||
-         (!_source->data)  ||
-         (!_destination)   ||
+    if ( (!_destination) ||
          (_destination_size == 0) )
     {
+        return 0;
+    }
+
+    if ( (!_source) ||
+         (!_source->data) )
+    {
+        _destination[0] = '\0';
+
         return 0;
     }
 
@@ -3914,9 +3903,7 @@ d_text_buffer_copy_to_buffer_n(
         copy_count = _max_chars;
     }
 
-    //   and, separately, the room in the destination, less its terminator:
-    // as an else to the cap above, a capped count larger than the
-    // destination was written past it
+    // the room in the destination, less its terminator
     if (copy_count >= _destination_size)
     {
         copy_count = _destination_size - 1;

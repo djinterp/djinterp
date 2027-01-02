@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/tools/ui/types.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_TYPES_HPP
@@ -54,7 +54,7 @@
 #include <array>    // std::array
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../cpp/djinterp.hpp"                       // framework root
+#include "../../cpp/djinterp.hpp"  // framework root
 #include "../../cpp/util/color/color_rgb.hpp"  // DRgb, DRgba, lerp, channel_t
 #include "../../modules/math/cpp/linear_algebra/vector.hpp"  // linalg::vector
 #include "../../modules/math/cpp/linear_algebra/transform.hpp"  // linalg::to_array

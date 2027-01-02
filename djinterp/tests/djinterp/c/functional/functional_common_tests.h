@@ -11,22 +11,19 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_COMMON_STANDALONE_
 #define DJINTERP_TESTING_FUNCTIONAL_COMMON_STANDALONE_ 1
 
-// std
-#include <stddef.h>  // NULL, size_t (the suite's)
-#include <stdio.h>   // printf (the suite's)
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../inc/djinterp/c/functional/functional_common.h"  // bool
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
-// i.    identity function tests
+// 1.  identity function tests
 bool
 d_tests_functional_identity_transformer(
     struct dj_test_suite* _suite
@@ -37,7 +34,7 @@ d_tests_functional_identity_predicate(
     struct dj_test_suite* _suite
 );
 
-// ii.   constant function tests
+// 2.  constant function tests
 bool
 d_tests_functional_constant_true(
     struct dj_test_suite* _suite
@@ -48,7 +45,7 @@ d_tests_functional_constant_false(
     struct dj_test_suite* _suite
 );
 
-// iii.  comparison utility tests
+// 3.  comparison utility tests
 bool
 d_tests_functional_compare_int(
     struct dj_test_suite* _suite
@@ -74,7 +71,7 @@ d_tests_functional_equal_size_t(
     struct dj_test_suite* _suite
 );
 
-// iv.   predicate utility tests
+// 4.  predicate utility tests
 bool
 d_tests_functional_is_null(
     struct dj_test_suite* _suite
@@ -85,7 +82,7 @@ d_tests_functional_is_not_null(
     struct dj_test_suite* _suite
 );
 
-// v.    fold tests
+// 5.  fold tests
 bool
 d_tests_functional_fold_left(
     struct dj_test_suite* _suite
@@ -96,7 +93,7 @@ d_tests_functional_fold_right(
     struct dj_test_suite* _suite
 );
 
-// vi.   iteration and query tests
+// 6.  iteration and query tests
 bool
 d_tests_functional_for_each(
     struct dj_test_suite* _suite
@@ -132,7 +129,7 @@ d_tests_functional_find_if(
     struct dj_test_suite* _suite
 );
 
-// vii.  the fc groups: higher-order functions, quantifiers and utilities,
+// 7.  the fc groups: higher-order functions, quantifiers and utilities,
 // each with its own aggregation
 //   higher-order functions (map, filter, folds, for_each)
 bool
@@ -222,7 +219,7 @@ d_tests_fc_utility_all(
     struct dj_test_suite* _suite
 );
 
-// viii. all tests aggregation
+// 8.  all tests aggregation
 bool
 d_tests_functional_common_all(
     struct dj_test_suite* _suite

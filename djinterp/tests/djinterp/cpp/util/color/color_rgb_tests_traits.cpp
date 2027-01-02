@@ -6,11 +6,11 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./color_rgb_tests.hpp"  // corresponding header
 // std
-#include <type_traits>  // std::is_same, std::integral_constant, std::is_same
+#include <type_traits>  // std::is_same, std::integral_constant
 
 
 NS_DJINTERP

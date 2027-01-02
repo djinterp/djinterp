@@ -37,7 +37,7 @@
 * path:      /tests/re_std/cpp/move_family_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MOVE_FAMILY_TESTS_
@@ -417,7 +417,7 @@ move_family_spec()
                 { "operator[]",            "indexed access yields an xvalue.",   &tests_move_iterator_index             },
                 { "operator->",            "arrow returns the base iterator.",   &tests_move_iterator_arrow             },
                 { "make_move_iterator",    "factory wraps an iterator.",         &tests_move_iterator_make              },
-                { "category / concept",    "category preserved; concept input.", &tests_move_iterator_category          }
+                { "category / concept",    "the base's category; std's concept.", &tests_move_iterator_category          }
             }
         },
         dt::DBlockSpec

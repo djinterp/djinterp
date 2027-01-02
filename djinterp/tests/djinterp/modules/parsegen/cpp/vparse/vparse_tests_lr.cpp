@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -52,7 +52,7 @@ enum
 //   function: digits and '+' into tokens; false on any other character.
 bool lex(
     const std::string& _text,
-    vp::lr::DTokens&    _out
+    vp::lr::DTokens&   _out
 )
 {
     _out.clear();
@@ -123,7 +123,7 @@ vp::lr::DTable arith_table()
 //   function: lexes one input and runs it against the table.
 vp::lr::DResult run_arith(
     const std::string& _text,
-    vp::DMachine&       _machine,
+    vp::DMachine&      _machine,
     const vp::DOpSet&  _ops
 )
 {
@@ -200,9 +200,9 @@ bool tests_lr_trace_and_limits()
     const vp::DOpSet         ops     = vp::lr::make_ops();
     vp::DOpSet               partial = vp::lr::make_ops();
     std::vector<std::string> trace;
-    vp::DMachine              traced;
-    vp::DMachine              limited;
-    vp::DMachine              missing;
+    vp::DMachine             traced;
+    vp::DMachine             limited;
+    vp::DMachine             missing;
 
     traced.m_trace       = &trace;
     limited.m_step_limit = 2;

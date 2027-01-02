@@ -1,6 +1,6 @@
 {
   "header": "<random>",
-  "subtitle": "Measured 2026-12-23: 42 of 42 rows work (38 from C++98, 4 from C++11 or C++20). SHIPPED 2026-12-23. The whole of <random> through C++26, in 33 headers, three of internals aside, and the umbrella. The engines give the standard's numbers, bit for bit; the distributions have one algorithm each, so that a program gets the same numbers with every compiler and library, which std does not promise. The engines, and the distributions but the three made of weights, are constexpr from C++14, where std's are not at all.",
+  "subtitle": "Measured 2026-12-27: 42 of 42 rows work (38 from C++98, 3 from C++11, 1 from C++20). SHIPPED 2026-12-23. The whole of <random> through C++26, in 33 headers, three of internals aside, and the umbrella. The engines give the standard's numbers, bit for bit; the distributions have one algorithm each, so that a program gets the same numbers with every compiler and library, which std does not promise. The engines, and the distributions but the three made of weights, are constexpr from C++14, where std's are not at all.",
   "legend_blurb": "<random> provides random numbers: engines that make bits, distributions that shape them, and the system's own source.",
   "symbols": [
     {
@@ -376,7 +376,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Unconstrained by concepts below C++20 and above alike: a call that does not fit is no overload.",
+      "notes": "A function object, as every algorithm of ranges. The generator's or the distribution's own generate_random is asked where there is one; two iterators are a range of their own. Refuses a generator that gives no unsigned numbers, and a range that they cannot be written to.",
       "depends_on": [
         "<ranges>"
       ],

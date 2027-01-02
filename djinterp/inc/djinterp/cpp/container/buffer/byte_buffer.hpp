@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/byte_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -116,23 +116,24 @@ TABLE OF CONTENTS
 // std
 #include <algorithm>    // std::min
 #include <cstddef>      // std::size_t, std::ptrdiff_t
-#include <cstring>      // std::memcpy, std::memset
+#include <cstdlib>      // std::abort
+#include <cstring>      // std::memcpy
 #include <functional>   // std::hash
+#include <ios>          // std::streamsize
 #include <iterator>     // std::reverse_iterator
 #include <limits>       // std::numeric_limits
 #include <new>          // std::nothrow
 #include <ostream>      // std::ostream
-#include <cstdlib>      // std::abort
 #include <stdexcept>    // std::out_of_range
 #include <string_view>  // std::string_view, its comparison and hash
-#include <type_traits>  // std::enable_if, std::enable_if_t
+#include <type_traits>  // std::enable_if_t
 // djinterp
-#include "../../djinterp.hpp"       // framework root
-#include "../../binary/encode.hpp"  // DByte, DByteString, encode_into,
-                                    // DEncodeLengthType
-#include "../../binary/decode.hpp"  // DByteReader, DDecodeResult, decode<T>
+#include "../../djinterp.hpp"        // framework root
+#include "../../binary/encode.hpp"   // DByte, DByteString, encode_into,
+                                     // DEncodeLengthType
+#include "../../binary/decode.hpp"   // DByteReader, DDecodeResult, decode<T>
 #include "../container_failure.hpp"  // container_fail_alloc
-#include "./buffer.hpp"             // DDefaultGrowthPolicy, DBufferBase
+#include "./buffer.hpp"              // DDefaultGrowthPolicy, DBufferBase
 
 // the library's feature macros come with the framework root
 #if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                         \
@@ -215,7 +216,7 @@ public:
     //   creates a byte buffer initialized with _len bytes copied from _data.
     DByteBuffer(
         const DByte* _data,
-        size_type   _len
+        size_type    _len
     )
         : base_type(),
           m_data(nullptr),
@@ -223,7 +224,8 @@ public:
     {
         if (_data)
         {
-            m_start_with(_data, _len);
+            m_start_with(_data,
+                         _len);
         }
     }
 
@@ -238,7 +240,8 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        m_start_with(_bytes.data(), _bytes.size());
+        m_start_with(_bytes.data(),
+                     _bytes.size());
     }
 
     // destructor
@@ -334,7 +337,8 @@ public:
         size_type    _len
     ) noexcept
     {
-        return this->write(_data, _len);
+        return this->write(_data,
+                           _len);
     }
 
     // append (DByteString)
@@ -343,7 +347,8 @@ public:
         const DByteString& _bytes
     ) noexcept
     {
-        return append(_bytes.data(), _bytes.size());
+        return append(_bytes.data(),
+                      _bytes.size());
     }
 
     // append (single byte)
@@ -352,7 +357,8 @@ public:
         DByte _b
     ) noexcept
     {
-        return append(&_b, 1);
+        return append(&_b,
+                      1);
     }
 
     // append (another byte_buffer)
@@ -361,7 +367,8 @@ public:
         const DByteBuffer& _other
     )
     {
-        return append(_other.data(), _other.size());
+        return append(_other.data(),
+                      _other.size());
     }
 
     // append_fill
@@ -372,7 +379,8 @@ public:
         size_type _count
     ) noexcept
     {
-        return this->write_fill(static_cast<char>(_b), _count);
+        return this->write_fill(static_cast<char>(_b),
+                                _count);
     }
 
     // push_back
@@ -383,7 +391,8 @@ public:
         DByte _b
     ) noexcept
     {
-        append(&_b, 1);
+        append(&_b,
+               1);
 
         return;
     }
@@ -407,7 +416,8 @@ public:
         const Type& _value
     )
     {
-        encode_into(*this, _value);
+        encode_into(*this,
+                    _value);
 
         return *this;
     }
@@ -420,7 +430,8 @@ public:
     // shapes.
     DByteReader reader() const noexcept
     {
-        return DByteReader(this->data(), this->size());
+        return DByteReader(this->data(),
+                           this->size());
     }
 
     // get
@@ -433,12 +444,12 @@ public:
              typename CP = CursorPolicy>
     std::enable_if_t<CP::has_read_cursor, DDecodeResult<clean_t<Type>>> get()
     {
-        DByteReader _rd(this->data(), this->size());
+        DByteReader _rd(this->data(),
+                        this->size());
 
         const size_type _before = _rd.remaining();
 
-        DDecodeResult<clean_t<Type>> _result =
-            decode<Type>(_rd);
+        DDecodeResult<clean_t<Type>> _result = decode<Type>(_rd);
 
         if (_result.m_ok)
         {
@@ -464,7 +475,8 @@ public:
 
         const DByte* _p = this->data();
 
-        return DByteString(_p, _p + this->size());
+        return DByteString(_p,
+                           _p + this->size());
     }
 
     // bytes
@@ -482,14 +494,17 @@ public:
         std::size_t _cap
     ) const noexcept
     {
-        if ( (!_buf) || (_cap == 0) )
+        if ( (!_buf) ||
+             (_cap == 0) )
         {
             return 0;
         }
 
         std::size_t _n = (std::min)(this->size(), _cap);
 
-        std::memcpy(_buf, this->data(), _n);
+        std::memcpy(_buf,
+                    this->data(),
+                    _n);
 
         return _n;
     }
@@ -640,14 +655,13 @@ public:
 
     reference back() noexcept
     {
-        return reinterpret_cast<DByte*>(
-            m_data)[this->write_position() - 1];
+        return reinterpret_cast<DByte*>(m_data)[this->write_position() - 1];
     }
 
     const_reference back() const noexcept
     {
         return reinterpret_cast<const DByte*>(
-            m_data)[this->write_position() - 1];
+                   m_data)[this->write_position() - 1];
     }
 
     // --- data access --- data() returns a pointer to the start of the
@@ -721,10 +735,12 @@ public:
     // The readable region is written as RAW BYTES; intended for
     // binary ostreams (a text stream will see arbitrary octets).
 
-    template<typename GP, typename CP>
-    friend std::ostream&
-    operator<<(std::ostream&                _os,
-               const DByteBuffer<GP, CP>& _buf);
+    template<typename GP,
+             typename CP>
+    friend std::ostream& operator<<(
+        std::ostream&              _os,
+        const DByteBuffer<GP, CP>& _buf
+    );
 
 private:
     // --- CRTP contract (accessed by DBufferBase) ---
@@ -754,7 +770,7 @@ private:
         if constexpr (CursorPolicy::has_read_cursor)
         {
             return reinterpret_cast<const DByte*>(
-                m_data + this->m_cursors.m_read_pos);
+                       m_data + this->m_cursors.m_read_pos);
         }
         else
         {
@@ -772,7 +788,7 @@ private:
         if constexpr (CursorPolicy::has_read_cursor)
         {
             return reinterpret_cast<DByte*>(
-                m_data + this->m_cursors.m_read_pos);
+                       m_data + this->m_cursors.m_read_pos);
         }
         else
         {
@@ -832,8 +848,10 @@ private:
         }
 
         m_allocate(GrowthPolicy::can_grow ?
-                   GrowthPolicy::compute(0, _len) : _len);
-        this->write(_data, _len);
+                   GrowthPolicy::compute(0,
+                                         _len) : _len);
+        this->write(_data,
+                    _len);
 
         return;
     }
@@ -846,7 +864,8 @@ private:
     {
         m_allocate(GrowthPolicy::can_grow ?
                    _other.size() : _other.capacity());
-        this->write(_other.data(), _other.size());
+        this->write(_other.data(),
+                    _other.size());
 
         return;
     }
@@ -887,7 +906,9 @@ private:
                 _copy_len = _new_capacity;
             }
 
-            std::memcpy(_new_data, m_data, _copy_len);
+            std::memcpy(_new_data,
+                        m_data,
+                        _copy_len);
 
             delete[] m_data;
         }
@@ -905,17 +926,18 @@ private:
 
 // --- ostream operator (out-of-class definition) ---
 
-template<typename GP, typename CP>
-std::ostream& operator<<(
+template<typename GP,
+         typename CP>
+std::ostream&
+operator<<(
     std::ostream&              _os,
     const DByteBuffer<GP, CP>& _buf
 )
 {
     if (_buf.size() > 0)
     {
-        _os.write(
-            reinterpret_cast<const char*>(_buf.data()),
-            static_cast<std::streamsize>(_buf.size()));
+        _os.write(reinterpret_cast<const char*>(_buf.data()),
+                  static_cast<std::streamsize>(_buf.size()));
     }
 
     return _os;
@@ -965,7 +987,8 @@ make_byte_buffer(
     std::size_t  _len
 )
 {
-    return DByteBuffer<>(_data, _len);
+    return DByteBuffer<>(_data,
+                         _len);
 }
 
 // make_fixed_byte_buffer
@@ -1003,9 +1026,8 @@ NS_INTERNAL
         const Buffer& _buffer
     ) noexcept
     {
-        return std::string_view(
-            reinterpret_cast<const char*>(_buffer.data()),
-            _buffer.size());
+        return std::string_view(reinterpret_cast<const char*>(_buffer.data()),
+                                _buffer.size());
     }
 
 NS_END  // internal

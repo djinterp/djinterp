@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/container_metadata.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -75,11 +75,12 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <stdexcept>    // std::out_of_range
-#include <string>       // std::string
-#include <type_traits>  // std::false_type, std::true_type
-#include <utility>      // std::pair
-#include <vector>       // std::vector
+#include <initializer_list>  // std::initializer_list
+#include <stdexcept>         // std::out_of_range
+#include <string>            // std::string
+#include <type_traits>       // std::false_type, std::true_type
+#include <utility>           // std::pair
+#include <vector>            // std::vector
 // djinterp
 #include "../djinterp.hpp"          // framework root
 #include "./container_failure.hpp"  // internal::container_fail
@@ -125,7 +126,8 @@ public:
     DContainerMetadata(
         std::initializer_list<value_type> _init
     )
-        : m_entries(_init.begin(), _init.end())
+        : m_entries(_init.begin(),
+                    _init.end())
     {}
 
     // --- key-value surface ---
@@ -139,7 +141,8 @@ public:
         // overwrite in place when the key is already present
         for (value_type& _entry : m_entries)
         {
-            if (m_key_equal(m_get_key(_entry), _key))
+            if (m_key_equal(m_get_key(_entry),
+                            _key))
             {
                 m_get_value(_entry) = static_cast<Value&&>(_value);
 
@@ -148,7 +151,8 @@ public:
         }
 
         // otherwise append a new entry
-        m_entries.push_back(value_type(_key, static_cast<Value&&>(_value)));
+        m_entries.push_back(value_type(_key,
+                                       static_cast<Value&&>(_value)));
 
         return;
     }
@@ -161,7 +165,8 @@ public:
     {
         for (const value_type& _entry : m_entries)
         {
-            if (m_key_equal(m_get_key(_entry), _key))
+            if (m_key_equal(m_get_key(_entry),
+                            _key))
             {
                 return &m_get_value(_entry);
             }
@@ -177,7 +182,8 @@ public:
     {
         for (value_type& _entry : m_entries)
         {
-            if (m_key_equal(m_get_key(_entry), _key))
+            if (m_key_equal(m_get_key(_entry),
+                            _key))
             {
                 return &m_get_value(_entry);
             }
@@ -220,7 +226,8 @@ public:
     {
         for (iterator _it = m_entries.begin(); _it != m_entries.end(); ++_it)
         {
-            if (m_key_equal(m_get_key(*_it), _key))
+            if (m_key_equal(m_get_key(*_it),
+                            _key))
             {
                 m_entries.erase(_it);
 

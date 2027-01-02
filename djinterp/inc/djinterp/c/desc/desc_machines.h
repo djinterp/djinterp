@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/c/desc/desc_machines.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -280,6 +280,8 @@ struct dj_desc_text_state
     uint32_t           written;                     // pairs on the line
     uint32_t           open;                        // 1 inside a line or a
                                                     // text value
+    uint32_t           carry;                       // line: a character a
+                                                    // text's piece cut
     const char*        path[D_DESC_TEXT_PATH_MAX];  // line: the levels' keys
 };
 
@@ -372,8 +374,9 @@ struct dj_desc_json_state
     uint32_t           flags;   // D_DESC_JSON_*
     uint32_t           depth;   // objects open, the outermost's excluded
     uint64_t           empty;   // bit per level: 1 while nothing is in it
+    uint64_t           lists;   // bit per level: 1 when it is a list
     uint32_t           text;    // 1 inside a text value
-    uint32_t           reserved;
+    uint32_t           carry;   // a character a text's piece cut
 };
 
 // 3.2    The machine
@@ -442,6 +445,11 @@ d_desc_json_machine(void);
 //   constant: a collected item that is a level opened: its key, label and
 // depth.
 #define D_DESC_ITEM_ENTER  1u
+
+// 4.1.1.3
+// D_DESC_ITEM_LIST
+//   constant: a collected item that is a list opened, as D_DESC_ITEM_ENTER.
+#define D_DESC_ITEM_LIST  2u
 
 // 4.1.2
 // dj_desc_item

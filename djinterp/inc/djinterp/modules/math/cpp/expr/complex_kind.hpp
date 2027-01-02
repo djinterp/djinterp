@@ -95,27 +95,43 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the run-time
-* language does, and is empty below it.
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 and 3 are the language's own source's alone. It
+* compiles from C++11, as the run-time language does, and is empty below it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/complex_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE KIND
+1.  COMPLEX VALUES
+    --------------
+    1.  Making and reading
+         1.  expr_complex_rank
+         2.  expr_is_complex
+         3.  expr_complex
+         4.  expr_complex_of
+             expr_complex_to
+    2.  The parts
+         1.  expr_real
+             expr_imag
+         2.  expr_conj
+         3.  expr_arg
+    3.  Functions
+         1.  expr_complex_apply_as
+         2.  expr_complex_apply
+2.  THE KIND
     --------
     1.  Its storage
-         1.  expr_complex_rank
-         2.  expr_complex_storage
-         3.  expr_complex_box
-         4.  Reading a value
+         1.  expr_complex_storage
+         2.  expr_complex_box
+         3.  Reading a value
     2.  Making a complex number
          1.  expr_complex_kind
          2.  expr_complex_adopt
@@ -132,8 +148,8 @@ TABLE OF CONTENTS
          7.  expr_complex_exact
     4.  Its table
          1.  expr_complex_kind
-2.  COMPLEX VALUES
-    --------------
+3.  COMPLEX VALUES, DEFINED
+    -----------------------
     1.  Making and reading
          1.  expr_is_complex
          2.  expr_complex
@@ -144,9 +160,6 @@ TABLE OF CONTENTS
              expr_imag
          2.  expr_conj
          3.  expr_arg
-    3.  Functions
-         1.  expr_complex_apply_as
-         2.  expr_complex_apply
 */
 
 #ifndef DJINTERP_MATH_EXPR_COMPLEX_KIND_HPP
@@ -158,32 +171,24 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cmath>      // std::isnan, std::isinf, std::signbit
-#include <cstddef>    // std::size_t
-#include <iomanip>    // std::setprecision
-#include <limits>     // std::numeric_limits
-#include <locale>     // std::locale
-#include <new>        // std::nothrow
-#include <sstream>    // std::ostringstream
-#include <string>     // std::string
+#include <cstddef>  // std::size_t
 // djinterp
-// struct dj_complex_*, ours of abs and arg
-#include "../../c/complex/complex_number.h"
-#include "../../c/number/value.h"              // dj_math_boxed_kind, holders
-#include "../complex.hpp"                      // math::complex<T>,
-                                               // complex_number.h's face
-#include "../math_common.hpp"                  // NS_MATH
-#include "../value.hpp"                        // value, value_root_of
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../complex.hpp"                    // math::complex<T>
+#include "../math_common.hpp"                // NS_MATH
+#include "../value.hpp"                      // value
+
 
 NS_DJINTERP
 NS_MATH
 
 
 //==============================================================================
-// 1.  THE KIND
+// 1.  COMPLEX VALUES
 //==============================================================================
 
-// 1.1    Its storage
+// 1.1    Making and reading
 //------------------------------------------------------------------------------
 // 1.1.1
 // expr_complex_rank
@@ -194,9 +199,280 @@ NS_MATH
 // (S238), whose tables handle a complex operand (S271).
 D_CONSTEXPR_VAR int expr_complex_rank = 900;
 
+// 1.1.2
+// expr_is_complex
+//   function: whether a value is a complex number: a value of the kind, by
+// its rank.
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_is_complex(
+    const value& _value
+);
+
+// 1.1.3
+// expr_complex
+/**
+ * @brief The complex number of two real parts, the language's complex(x, y),
+ *        which makes the numbers a sum cannot, a part of -0 or an infinity,
+ *        as C11's CMPLX does (S271).
+ *
+ * @param[in] _re  the real part, a real number.
+ * @param[in] _im  the imaginary part, a real number.
+ * @return an argument's error, the first; a domain error where a part is no
+ *         real number, a boolean, none, a matrix or a complex number; the
+ *         real part itself where both are exact and _im is 0; otherwise the
+ *         complex number, its parts exact where both are, and else each its
+ *         nearest in the wider of their floating-point types (S266),
+ *         carrying both parts' flags.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_complex(
+    const value& _re,
+    const value& _im
+);
+
+// 1.1.4
+// expr_complex_of, expr_complex_to
+/**
+ * @brief The value of a math::complex<T>: a complex number of the kind, its
+ *        parts dense in T, as given, never made real.
+ *
+ * @param[in] _z  the complex number, of float, double or long double parts.
+ * @return the value; D_MATH_VALUE_ERROR_MEMORY where storage is not had.
+ */
+template<typename Type>
+D_NODISCARD value
+expr_complex_of(
+    const math::complex<Type>& _z
+);
+
+/**
+ * @brief A number's nearest math::complex<T>.
+ *
+ * @param[in]  _value  the value.
+ * @param[out] _out    the nearest complex number of T's parts: a complex
+ *                     number's parts each its nearest T, and a real number
+ *                     with an imaginary part of +0; as it was where the
+ *                     value is no number, or a quaternion.
+ * @return whether the value is a real or complex number.
+ */
+template<typename Type>
+bool
+expr_complex_to(
+    const value&         _value,
+    math::complex<Type>& _out
+);
+
+// 1.2    The parts
+//------------------------------------------------------------------------------
+// The language's real, imag, conj and arg of a number (arithmetic.hpp): an
+// error passes, and what is no number, a boolean, none or a matrix, is a
+// domain error; every result carries the argument's flags. The language's
+// of a matrix are each element's, by matrix_kind.hpp's expr_matrix_each (S350).
+
+// 1.2.1
+// expr_real, expr_imag
+/**
+ * @brief A number's real part, and its imaginary part.
+ *
+ * @param[in] _value  the number.
+ * @return a complex number's part, as it holds it, a dense part a value of
+ *         its type; of a real number, the number itself, and an imaginary
+ *         part of 0: an exact 0 for an exact number, a +0 of its type for a
+ *         float, a double or a long double, and a long double's +0 for any
+ *         other inexact kind; an error, or a domain error, as section 1.2
+ *         says.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_real(
+    const value& _value
+);
+
+D_NODISCARD D_MATH_EXPR_FN value
+expr_imag(
+    const value& _value
+);
+
+// 1.2.2
+// expr_conj
+/**
+ * @brief A number's conjugate.
+ *
+ * @param[in] _value  the number.
+ * @return a complex number's conjugate, its imaginary part negated, a
+ *         dense one's by complex_number.h's conj, its sign flipped whatever it
+ *         holds; a real number itself; an error, or a domain error, as section
+ *         1.2 says.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_conj(
+    const value& _value
+);
+
+// 1.2.3
+// expr_arg
+/**
+ * @brief A number's argument, the angle atan2(im, re), in (-pi, pi].
+ *
+ * @param[in] _value  the number.
+ * @return of an exact real number, an exact 0 where it is 0 or more, 0
+ *         among them, as C's carg(0) and every system's arg(0) are, and pi in
+ *         long double where it is negative; of a float, a double or a long
+ *         double x, carg(x + 0i) in its type: +0, or pi where x is negative
+ *         or -0, a NaN for a NaN; of a complex number, complex_number.h's
+ *         d_internal_complex_arg_pure of its parts in their type, exact ones'
+ *         nearest long doubles, as a function's value is in the tower's kind
+ *         (S271), never exact, as atan2(b, a) is rational only where b is 0
+ *         (Lindemann); an error, or a domain error, as section 1.2 says.
+ */
+D_NODISCARD D_MATH_EXPR_FN value
+expr_arg(
+    const value& _value
+);
+
+// 1.3    Functions
+//------------------------------------------------------------------------------
+// A function's principal complex value in the parts' floating-point type, as
+// the language's functions of a complex number take it (arithmetic.hpp, S271,
+// S336): the operation is math::complex<T>'s _c form, F_c, so
+// complex_number.h's pure body, one answer at every level, where the face's own
+// name and the fold in a complex type give the plain name at run time (S336).
 NS_INTERNAL
 
-    // 1.1.2
+    // What a function asks of the kind, which section 2 defines: a dense
+    // value, the type a number computes in, and the wider of two (2.2.2,
+    // 2.1.3).
+    template<typename Type>
+    value
+    expr_complex_dense(
+        const math::complex<Type>& _z,
+        unsigned                   _flags
+    );
+
+    D_MATH_EXPR_FN dj_math_value_kind
+    expr_complex_type_of(
+        const dj_math_value& _x
+    );
+
+    D_MATH_EXPR_FN dj_math_value_kind
+    expr_complex_widest(
+        dj_math_value_kind _a,
+        dj_math_value_kind _b
+    );
+
+    // 1.3.1
+    // expr_complex_apply_as
+    //   function: _op of the _count numbers at _x, at most two, in Type, each
+    // its nearest math::complex<Type>, a real one's imaginary part +0; the
+    // result dense, never made real, with _flags.
+    template<typename Type,
+             typename Op>
+    value
+    expr_complex_apply_as(
+        const value* _x,
+        std::size_t  _count,
+        const Op&    _op,
+        unsigned     _flags
+    )
+    {
+        math::complex<Type> z[2];
+
+        // each operand its nearest complex number of Type
+        for (std::size_t i = 0; i < _count; ++i)
+        {
+            static_cast<void>(expr_complex_to(_x[i], z[i]));
+        }
+
+        return expr_complex_dense(_op(z), _flags);
+    }
+
+NS_END  // internal
+
+// 1.3.2
+// expr_complex_apply
+/**
+ * @brief An operation of numbers, real or complex, as a complex number in the
+ *        widest floating-point type of theirs.
+ *
+ * @param[in] _x      the operands, at most two, each a number.
+ * @param[in] _count  their number.
+ * @param[in] _op     the operation: a struct whose member template
+ *                    operator()(const math::complex<T>* _z) gives it in T,
+ *                    its operands at _z.
+ * @return the operation in the widest of the operands' floating-point types,
+ *         a long double where every operand is exact or of a boxed kind that
+ *         is not, each operand its nearest complex number there and a real
+ *         one's imaginary part +0; dense, never made real (S266); with every
+ *         operand's flags. D_MATH_VALUE_ERROR_MEMORY where storage is not
+ *         had.
+ */
+template<typename Op>
+D_NODISCARD value
+expr_complex_apply(
+    const value* _x,
+    std::size_t  _count,
+    const Op&    _op
+)
+{
+    dj_math_value_kind widest = D_MATH_VALUE_NONE;
+    unsigned           flags  = 0u;
+
+    // the widest type the operands ask, and their flags
+    for (std::size_t i = 0; i < _count; ++i)
+    {
+        widest = internal::expr_complex_widest(
+                     widest,
+                     internal::expr_complex_type_of(_x[i].c_value()));
+        flags |= _x[i].flags();
+    }
+
+    // that type; a long double for exact operands and a boxed kind's
+    if (widest == D_MATH_VALUE_FLOAT)
+    {
+        return internal::expr_complex_apply_as<float>(_x, _count, _op, flags);
+    }
+
+    if (widest == D_MATH_VALUE_DOUBLE)
+    {
+        return internal::expr_complex_apply_as<double>(_x, _count, _op, flags);
+    }
+
+    return internal::expr_complex_apply_as<long double>(_x,
+                                                        _count,
+                                                        _op,
+                                                        flags);
+}
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <cmath>    // std::isnan, std::isinf, std::signbit
+#include <iomanip>  // std::setprecision
+#include <limits>   // std::numeric_limits
+#include <locale>   // std::locale
+#include <new>      // std::nothrow
+#include <sstream>  // std::ostringstream
+#include <string>   // std::string
+// djinterp
+// struct dj_complex_*, ours of abs and arg
+#include "../../c/complex/complex_number.h"
+#include "../../c/number/value.h"  // dj_math_boxed_kind, holders
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 2.  THE KIND
+//==============================================================================
+
+// 2.1    Its storage
+//------------------------------------------------------------------------------
+NS_INTERNAL
+
+    // 2.1.1
     // expr_complex_storage
     //   enum: how a complex number holds its parts: as values, both exact,
     // or both of one boxed kind that is not; or dense, as the C core's
@@ -209,7 +485,7 @@ NS_INTERNAL
         long_doubles = 4    // a math::complex<long double>
     };
 
-    // 1.1.3
+    // 2.1.2
     // expr_complex_box
     //   struct: a complex number's storage: its holders, how it holds its
     // parts, and the parts, in the members its storage names, the others 0.
@@ -237,7 +513,7 @@ NS_INTERNAL
         {}
     };
 
-    // 1.1.4
+    // 2.1.3
     // Reading a value
     //   functions: whether a C value is a complex number, by its kind's rank,
     // as value.h's kinds know their values; a complex number's box; and a
@@ -323,7 +599,7 @@ NS_INTERNAL
     // boxed kind's for any other inexact number, which computes on its
     // parts as values. The widest asked of the operands is the operation's,
     // by these kinds' order.
-    inline dj_math_value_kind
+    D_MATH_EXPR_FN dj_math_value_kind
     expr_complex_type_of(
         const dj_math_value& _x
     )
@@ -361,7 +637,7 @@ NS_INTERNAL
     // expr_complex_widest
     //   function: the wider of two kinds expr_complex_type_of gives, in the
     // order none, float, double, long double, boxed.
-    inline dj_math_value_kind
+    D_MATH_EXPR_FN dj_math_value_kind
     expr_complex_widest(
         dj_math_value_kind _a,
         dj_math_value_kind _b
@@ -394,18 +670,18 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    Making a complex number
+// 2.2    Making a complex number
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.2.1
+    // 2.2.1
     // expr_complex_kind
-    //   function: the kind's table, section 1.4's; declared here, for the
+    //   function: the kind's table, section 2.4's; declared here, for the
     // values made before it.
     inline const dj_math_boxed_kind*
     expr_complex_kind();
 
-    // 1.2.2
+    // 2.2.2
     // expr_complex_adopt, expr_complex_dense
     //   functions: a value of the kind holding _box, with _flags, the box's
     // one holder becoming the value's; and a value of the kind of the dense
@@ -528,7 +804,7 @@ NS_INTERNAL
         return expr_complex_dense(math::complex<Type>(re, im), _flags);
     }
 
-    // 1.2.3
+    // 2.2.3
     // expr_complex_made
     //   function: the complex number of the parts _re and _im, two real
     // numbers, with _flags and theirs, as S266 makes it: a part's error, the
@@ -602,14 +878,14 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.3    Its entries
+// 2.3    Its entries
 //------------------------------------------------------------------------------
 // value.h's dj_math_boxed_kind entries, each given values as that header says:
 // one operand a complex number, the other a number of a rank no higher,
 // neither an error, a boolean or none.
 NS_INTERNAL
 
-    // 1.3.1
+    // 2.3.1
     // expr_complex_retain, expr_complex_release
     //   functions: one holder more of _box, and one fewer, by value.h's
     // count (S134); the last release gives the box back.
@@ -639,7 +915,7 @@ NS_INTERNAL
         return;
     }
 
-    // 1.3.2
+    // 2.3.2
     // expr_complex_unary
     //   function: -_x, both parts negated, and |_x|, the modulus, as the
     // banner says.
@@ -717,7 +993,7 @@ NS_INTERNAL
         return expr_complex_made(-box.re, -box.im, flags).detach();
     }
 
-    // 1.3.3
+    // 2.3.3
     // expr_complex_binary
     //   function: _a _op _b, one of them a complex number and the other a
     // number, as the banner says: exactly where both are exact; in the
@@ -926,7 +1202,7 @@ NS_INTERNAL
         return expr_complex_value_binary(_op, a, b, flags).detach();
     }
 
-    // 1.3.4
+    // 2.3.4
     // expr_complex_cmp
     //   function: how _a stands to _b, one of them a complex number: equal
     // where each part of one is equal to the other's, a real number's
@@ -960,7 +1236,7 @@ NS_INTERNAL
         return D_MATH_VALUE_UNORDERED;
     }
 
-    // 1.3.5
+    // 2.3.5
     // expr_complex_convert
     //   function: a complex number as an inline number of the kind _to: a
     // float, a double or a long double, its real part's nearest, where its
@@ -1033,7 +1309,7 @@ NS_INTERNAL
         return true;
     }
 
-    // 1.3.6
+    // 2.3.6
     // expr_complex_text
     //   function: a complex number as the value layer's text, as the banner
     // says. Into _buffer, at most _size characters, the closing NUL among
@@ -1181,7 +1457,7 @@ NS_INTERNAL
         return text.size();
     }
 
-    // 1.3.7
+    // 2.3.7
     // expr_complex_exact
     //   function: whether a complex number is exact: where it holds its
     // parts as values, each exact (S325).
@@ -1199,11 +1475,11 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.4    Its table
+// 2.4    Its table
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.4.1
+    // 2.4.1
     // expr_complex_kind
     //   function: the kind's table: its name, "complex", its rank, a number
     // but not exact in every value, and its entries, its exact entry
@@ -1233,16 +1509,15 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  COMPLEX VALUES
+// 3.  COMPLEX VALUES, DEFINED
 //==============================================================================
 
-// 2.1    Making and reading
+// 3.1    Making and reading
 //------------------------------------------------------------------------------
-// 2.1.1
+// 3.1.1
 // expr_is_complex
-//   function: whether a value is a complex number: a value of the kind, by
-// its rank.
-D_NODISCARD inline bool
+//   function: 1.1.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN bool
 expr_is_complex(
     const value& _value
 )
@@ -1316,23 +1591,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.1.2
+// 3.1.2
 // expr_complex
-/**
- * @brief The complex number of two real parts, the language's complex(x, y),
- *        which makes the numbers a sum cannot, a part of -0 or an infinity,
- *        as C11's CMPLX does (S271).
- *
- * @param[in] _re  the real part, a real number.
- * @param[in] _im  the imaginary part, a real number.
- * @return an argument's error, the first; a domain error where a part is no
- *         real number, a boolean, none, a matrix or a complex number; the
- *         real part itself where both are exact and _im is 0; otherwise the
- *         complex number, its parts exact where both are, and else each its
- *         nearest in the wider of their floating-point types (S266),
- *         carrying both parts' flags.
- */
-D_NODISCARD inline value
+//   function: 1.1.3's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_complex(
     const value& _re,
     const value& _im
@@ -1350,15 +1612,9 @@ expr_complex(
     return internal::expr_complex_made(_re, _im, 0u);
 }
 
-// 2.1.3
+// 3.1.3
 // expr_complex_of, expr_complex_to
-/**
- * @brief The value of a math::complex<T>: a complex number of the kind, its
- *        parts dense in T, as given, never made real.
- *
- * @param[in] _z  the complex number, of float, double or long double parts.
- * @return the value; D_MATH_VALUE_ERROR_MEMORY where storage is not had.
- */
+//   functions: 1.1.4's, defined.
 template<typename Type>
 D_NODISCARD value
 expr_complex_of(
@@ -1368,16 +1624,6 @@ expr_complex_of(
     return internal::expr_complex_dense(_z, 0u);
 }
 
-/**
- * @brief A number's nearest math::complex<T>.
- *
- * @param[in]  _value  the value.
- * @param[out] _out    the nearest complex number of T's parts: a complex
- *                     number's parts each its nearest T, and a real number
- *                     with an imaginary part of +0; as it was where the
- *                     value is no number, or a quaternion.
- * @return whether the value is a real or complex number.
- */
 template<typename Type>
 bool
 expr_complex_to(
@@ -1404,12 +1650,8 @@ expr_complex_to(
     return true;
 }
 
-// 2.2    The parts
+// 3.2    The parts
 //------------------------------------------------------------------------------
-// The language's real, imag, conj and arg of a number (arithmetic.hpp): an
-// error passes, and what is no number, a boolean, none or a matrix, is a
-// domain error; every result carries the argument's flags. The language's
-// of a matrix are each element's, by matrix_kind.hpp's expr_matrix_each (S350).
 NS_INTERNAL
 
     // expr_complex_number_failed
@@ -1444,20 +1686,10 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 2.2.1
+// 3.2.1
 // expr_real, expr_imag
-/**
- * @brief A number's real part, and its imaginary part.
- *
- * @param[in] _value  the number.
- * @return a complex number's part, as it holds it, a dense part a value of
- *         its type; of a real number, the number itself, and an imaginary
- *         part of 0: an exact 0 for an exact number, a +0 of its type for a
- *         float, a double or a long double, and a long double's +0 for any
- *         other inexact kind; an error, or a domain error, as section 2.2
- *         says.
- */
-D_NODISCARD inline value
+//   functions: 1.2.1's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_real(
     const value& _value
 )
@@ -1475,7 +1707,7 @@ expr_real(
         _value.flags());
 }
 
-D_NODISCARD inline value
+D_NODISCARD D_MATH_EXPR_FN value
 expr_imag(
     const value& _value
 )
@@ -1520,18 +1752,10 @@ expr_imag(
         _value.flags());
 }
 
-// 2.2.2
+// 3.2.2
 // expr_conj
-/**
- * @brief A number's conjugate.
- *
- * @param[in] _value  the number.
- * @return a complex number's conjugate, its imaginary part negated, a
- *         dense one's by complex_number.h's conj, its sign flipped whatever it
- *         holds; a real number itself; an error, or a domain error, as section
- *         2.2 says.
- */
-D_NODISCARD inline value
+//   function: 1.2.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_conj(
     const value& _value
 )
@@ -1576,23 +1800,10 @@ expr_conj(
     return internal::expr_complex_made(box.re, -box.im, _value.flags());
 }
 
-// 2.2.3
+// 3.2.3
 // expr_arg
-/**
- * @brief A number's argument, the angle atan2(im, re), in (-pi, pi].
- *
- * @param[in] _value  the number.
- * @return of an exact real number, an exact 0 where it is 0 or more, 0
- *         among them, as C's carg(0) and every system's arg(0) are, and pi in
- *         long double where it is negative; of a float, a double or a long
- *         double x, carg(x + 0i) in its type: +0, or pi where x is negative
- *         or -0, a NaN for a NaN; of a complex number, complex_number.h's
- *         d_internal_complex_arg_pure of its parts in their type, exact ones'
- *         nearest long doubles, as a function's value is in the tower's kind
- *         (S271), never exact, as atan2(b, a) is rational only where b is 0
- *         (Lindemann); an error, or a domain error, as section 2.2 says.
- */
-D_NODISCARD inline value
+//   function: 1.2.3's, defined.
+D_NODISCARD D_MATH_EXPR_FN value
 expr_arg(
     const value& _value
 )
@@ -1663,100 +1874,10 @@ expr_arg(
                                           _value.flags());
 }
 
-// 2.3    Functions
-//------------------------------------------------------------------------------
-// A function's principal complex value in the parts' floating-point type, as
-// the language's functions of a complex number take it (arithmetic.hpp, S271,
-// S336): the operation is math::complex<T>'s _c form, F_c, so
-// complex_number.h's pure body, one answer at every level, where the face's own
-// name and the fold in a complex type give the plain name at run time (S336).
-NS_INTERNAL
-
-    // 2.3.1
-    // expr_complex_apply_as
-    //   function: _op of the _count numbers at _x, at most two, in Type, each
-    // its nearest math::complex<Type>, a real one's imaginary part +0; the
-    // result dense, never made real, with _flags.
-    template<typename Type,
-             typename Op>
-    value
-    expr_complex_apply_as(
-        const value* _x,
-        std::size_t  _count,
-        const Op&    _op,
-        unsigned     _flags
-    )
-    {
-        math::complex<Type> z[2];
-
-        // each operand its nearest complex number of Type
-        for (std::size_t i = 0; i < _count; ++i)
-        {
-            static_cast<void>(expr_complex_to(_x[i], z[i]));
-        }
-
-        return expr_complex_dense(_op(z), _flags);
-    }
-
-NS_END  // internal
-
-// 2.3.2
-// expr_complex_apply
-/**
- * @brief An operation of numbers, real or complex, as a complex number in the
- *        widest floating-point type of theirs.
- *
- * @param[in] _x      the operands, at most two, each a number.
- * @param[in] _count  their number.
- * @param[in] _op     the operation: a struct whose member template
- *                    operator()(const math::complex<T>* _z) gives it in T,
- *                    its operands at _z.
- * @return the operation in the widest of the operands' floating-point types,
- *         a long double where every operand is exact or of a boxed kind that
- *         is not, each operand its nearest complex number there and a real
- *         one's imaginary part +0; dense, never made real (S266); with every
- *         operand's flags. D_MATH_VALUE_ERROR_MEMORY where storage is not
- *         had.
- */
-template<typename Op>
-D_NODISCARD value
-expr_complex_apply(
-    const value* _x,
-    std::size_t  _count,
-    const Op&    _op
-)
-{
-    dj_math_value_kind widest = D_MATH_VALUE_NONE;
-    unsigned           flags  = 0u;
-
-    // the widest type the operands ask, and their flags
-    for (std::size_t i = 0; i < _count; ++i)
-    {
-        widest = internal::expr_complex_widest(
-                     widest,
-                     internal::expr_complex_type_of(_x[i].c_value()));
-        flags |= _x[i].flags();
-    }
-
-    // that type; a long double for exact operands and a boxed kind's
-    if (widest == D_MATH_VALUE_FLOAT)
-    {
-        return internal::expr_complex_apply_as<float>(_x, _count, _op, flags);
-    }
-
-    if (widest == D_MATH_VALUE_DOUBLE)
-    {
-        return internal::expr_complex_apply_as<double>(_x, _count, _op, flags);
-    }
-
-    return internal::expr_complex_apply_as<long double>(_x,
-                                                        _count,
-                                                        _op,
-                                                        flags);
-}
-
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

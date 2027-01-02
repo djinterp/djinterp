@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_handle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_HANDLE_HPP
@@ -28,46 +28,6 @@ namespace
     //==========================================================================
     // 12. CALCULUS
     //==========================================================================
-
-    // d_tests_numeric
-    //   the stubs of Phase 4's numeric entries, in one type.
-    template<typename Type>
-    bool
-    d_tests_numeric(
-        const m::expr_term& _term
-    )
-    {
-        const m::expr_bindings y = m::at("y", 1);
-
-        return ( (d_tests_not_yet(m::expr_integrate<Type>(_term,
-                                                          "x",
-                                                          Type(0),
-                                                          Type(1)),
-                                  "expr_integrate<Type>: not yet (step 26, "
-                                  "4b)"))                                    &&
-                 (d_tests_not_yet(m::expr_integrate<Type>(
-                                      _term,
-                                      "x",
-                                      Type(0),
-                                      Type(1),
-                                      y,
-                                      m::expr_quadrature::simpson),
-                                  "expr_integrate<Type>: not yet (step 26, "
-                                  "4b)"))                                    &&
-                 (d_tests_not_yet(m::expr_derivative_at<Type>(_term,
-                                                              "x",
-                                                              Type(2)),
-                                  "expr_derivative_at<Type>: not yet (step "
-                                  "26, 4b)"))                                &&
-                 (d_tests_not_yet(m::expr_sum<Type>(_term, "x", 1, 10, y),
-                                  "expr_sum<Type>: not yet (step 27, 4c)"))  &&
-                 (d_tests_not_yet(m::expr_product<Type>(_term, "x", 1, 10),
-                                  "expr_product<Type>: not yet (step 27, "
-                                  "4c)"))                                    &&
-                 (d_tests_not_yet(m::expr_limit<Type>(_term, "x", Type(0)),
-                                  "expr_limit<Type>: not yet (step 27, "
-                                  "4c)")) );
-    }
 
     // d_tests_units
     //   im, jm and km (S271, S275): from step 22 (3d) names of the constant
@@ -173,34 +133,22 @@ namespace
     }
 
     // d_tests_calculus
-    //   the stubs of Phase 4.
+    //   Phase 4's entries, every one filled: 4b's, in chunk 99, are section
+    // 18's; 4c's, in chunk 100, section 19's; and 4d's, in chunk 110, section
+    // 24's. Here the last answers, where its stub once did.
     void
     d_tests_calculus()
     {
-        const m::expr_term sum = d_tests_x_plus_1();
+        const m::expr_result<m::expr_term> made =
+            m::expr_antiderivative(d_tests_x_plus_1(), "x");
 
         D_TESTS_EXPECT( (static_cast<int>(m::expr_quadrature::trapezoid) ==
                              1) &&
                         (static_cast<int>(m::expr_quadrature::romberg) == 4),
                         "the quadrature rules numbered 1 to 4");
-        D_TESTS_EXPECT( d_tests_numeric<float>(sum),
-                        "the numeric entries in float: not yet");
-        D_TESTS_EXPECT( d_tests_numeric<double>(sum),
-                        "the numeric entries in double: not yet");
-        D_TESTS_EXPECT( d_tests_numeric<long double>(sum),
-                        "the numeric entries in long double: not yet");
-        D_TESTS_EXPECT( d_tests_not_yet(m::expr_taylor(sum,
-                                                       "x",
-                                                       m::expr_number(
-                                                           m::value(0)),
-                                                       4),
-                                        "expr_taylor: not yet (step 27, "
-                                        "4c)"),
-                        "expr_taylor: not yet");
-        D_TESTS_EXPECT( d_tests_not_yet(m::expr_antiderivative(sum, "x"),
-                                        "expr_antiderivative: not yet (step "
-                                        "28, 4d)"),
-                        "expr_antiderivative: not yet");
+        D_TESTS_EXPECT( (made.is_ok()) &&
+                        (m::expr_render(made.value()) == "x ^ 2 / 2 + x"),
+                        "expr_antiderivative: no stub");
 
         return;
     }
@@ -460,18 +408,15 @@ namespace
                         "simplify: the error held");
 
         // diff
-        D_TESTS_EXPECT( (d_tests_holds(held.diff("x"),
-                                       m::expr_derivative(sum, "x")
-                                           .error())) &&
-                        (d_tests_holds_not_yet(held.diff("x"),
-                                               "expr_derivative: not yet "
-                                               "(step 25, 4a)")),
-                        "diff: a handle of expr_derivative's error, not_yet "
-                        "until step 25");
-        D_TESTS_EXPECT( d_tests_holds_not_yet(held.diff("x", 3),
-                                              "expr_derivative: not yet "
-                                              "(step 25, 4a)"),
-                        "diff of order 3: the same");
+        D_TESTS_EXPECT( (held.diff("x").ok())         &&
+                        (d_tests_same(held.diff("x").term(),
+                                      m::expr_derivative(sum, "x")
+                                          .value()))  &&
+                        (held.diff("x").str() == "1"),
+                        "diff: a handle of expr_derivative's term, 1");
+        D_TESTS_EXPECT( (held.diff("x", 3).ok()) &&
+                        (held.diff("x", 3).str() == "0"),
+                        "diff of order 3: 0");
         D_TESTS_EXPECT( (d_tests_holds(failed.diff("x"), bracket)) &&
                         (d_tests_holds(failed.diff("x", 3), bracket)),
                         "diff: the error held, not the derivative's");
@@ -544,8 +489,8 @@ namespace
     }
 
     // d_tests_handle_chains
-    //   members chained, roadmap Phase 2's examples among them, each as it
-    // answers until steps 18 and 22; and an error passed through every
+    //   members chained, roadmap Phase 2's examples among them, the
+    // derivative's since step 25 (4a); and an error passed through every
     // member to the chain's end.
     void
     d_tests_handle_chains()
@@ -554,18 +499,19 @@ namespace
         const m::expr          broken  = m::parse("1 + (2");
         const m::expr_error    bracket = broken.error();
         const m::expr_bindings at      = m::at("x", 2.0);
-        const char* const      later   = "expr_derivative: not yet (step 25, "
-                                         "4a)";
+        const char* const      derived = "2 * x * sin(x) + x ^ 2 * cos(x)";
 
         // roadmap Phase 2's examples
-        D_TESTS_EXPECT( (f.diff("x").simplify().str() == later),
-                        "f.diff(x).simplify().str(): the derivative's "
-                        "message, until step 25");
-        D_TESTS_EXPECT( d_tests_not_yet(f.diff("x").simplify()
-                                            .eval<double>(at),
-                                        later),
-                        "f.diff(x).simplify().eval<double>(at x = 2): the "
-                        "derivative's error, until step 25");
+        D_TESTS_EXPECT( (f.diff("x").simplify().str() == derived),
+                        "f.diff(x).simplify().str(): 2 * x * sin(x) + "
+                        "x ^ 2 * cos(x)");
+        D_TESTS_EXPECT( (f.diff("x").simplify().eval<double>(at).is_ok()) &&
+                        (std::fabs(f.diff("x").simplify().eval<double>(at)
+                                       .value() -
+                                   (4.0 * std::sin(2.0) +
+                                    4.0 * std::cos(2.0))) <= 1e-12),
+                        "f.diff(x).simplify().eval<double>(at x = 2): "
+                        "4 sin 2 + 4 cos 2");
         D_TESTS_EXPECT( d_tests_is_value(m::parse("1/3 + 1/6").eval(),
                                          m::value::ratio(1, 2)),
                         "parse(1/3 + 1/6).eval(): exactly 1/2");
@@ -579,10 +525,11 @@ namespace
         const m::expr_result<m::expr> mapped =
             m::try_parse("x^2 * sin(x)").map(diff_x);
 
-        D_TESTS_EXPECT( (mapped.is_ok()) &&
-                        (d_tests_holds_not_yet(mapped.value(), later)),
+        D_TESTS_EXPECT( (mapped.is_ok())       &&
+                        (mapped.value().ok())  &&
+                        (mapped.value().str() == derived),
                         "try_parse(text).map(diff): the handle of the "
-                        "derivative's error, until step 25");
+                        "derivative");
         D_TESTS_EXPECT( d_tests_fails_with(m::try_parse("1 + (2")
                                                .map(diff_x),
                                            bracket),
@@ -720,17 +667,57 @@ namespace
                           m::expr_result<m::value> >::value),
                          "expr_evaluate");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_substitute(t, "x", t)),
-                                       m::expr_term>::value) &&
+                                       m::expr_term>::value)  &&
                          (std::is_same<decltype(m::expr_simplify(t)),
+                                       m::expr_term>::value)  &&
+                         (std::is_same<decltype(m::expr_simplify(
+                                           t, m::expr_declarations())),
                                        m::expr_term>::value),
                          "expr_substitute, expr_simplify");
+        D_STATIC_ASSERT( (std::is_same<decltype(m::declare(
+                                           "x", m::expr_domain::real)),
+                                       m::expr_declarations>::value)  &&
+                         (std::is_same<decltype(m::declare("A", 2, 2)),
+                                       m::expr_declarations>::value)  &&
+                         (std::is_same<decltype(m::expr_domain_of(
+                                           m::expr_declarations(), "x")),
+                                       m::expr_declaration>::value)   &&
+                         (std::is_same<decltype(m::expr_known_real(
+                                           t, m::expr_declarations())),
+                                       bool>::value)                  &&
+                         (std::is_same<decltype(m::expr_known_nonnegative(
+                                           t, m::expr_declarations())),
+                                       bool>::value)                  &&
+                         (std::is_same<decltype(m::expr_known_positive(
+                                           t, m::expr_declarations())),
+                                       bool>::value)                  &&
+                         (std::is_same<decltype(m::expr_known_integer(
+                                           t, m::expr_declarations())),
+                                       bool>::value),
+                         "the declared domains' entries");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_derivative(t, "x")),
                                        m::expr_result<m::expr_term> >::value) &&
-                         (std::is_same<decltype(m::expr_gradient(
+                         (std::is_same<decltype(m::expr_derivative(t, "x", 2)),
+                                       m::expr_result<m::expr_term> >::value),
+                         "expr_derivative");
+        D_STATIC_ASSERT( (std::is_same<decltype(m::expr_derivative(
+                                           t, "x", m::expr_declarations())),
+                          m::expr_result<m::expr_term> >::value) &&
+                         (std::is_same<decltype(m::expr_derivative(
+                                           t, "x", 2,
+                                           m::expr_declarations())),
+                          m::expr_result<m::expr_term> >::value),
+                         "expr_derivative with declarations");
+        D_STATIC_ASSERT( (std::is_same<decltype(m::expr_gradient(
                                            t, std::vector<std::string>())),
                           m::expr_result<std::vector<
+                                           m::expr_term> > >::value) &&
+                         (std::is_same<decltype(m::expr_gradient(
+                                           t, std::vector<std::string>(),
+                                           m::expr_declarations())),
+                          m::expr_result<std::vector<
                                            m::expr_term> > >::value),
-                         "expr_derivative, expr_gradient");
+                         "expr_gradient, with declarations or none");
         D_STATIC_ASSERT( (std::is_same<decltype(m::expr_integrate<float>(
                                            t, "x", 0.0f, 1.0f)),
                           m::expr_result<float> >::value)        &&
@@ -761,9 +748,18 @@ namespace
                                        m::expr>::value)                    &&
                          (std::is_same<decltype(h.simplify()),
                                        m::expr>::value)                    &&
+                         (std::is_same<decltype(h.simplify(
+                                           m::expr_declarations())),
+                                       m::expr>::value)                    &&
                          (std::is_same<decltype(h.diff("x")),
                                        m::expr>::value)                    &&
                          (std::is_same<decltype(h.diff("x", 2)),
+                                       m::expr>::value)                    &&
+                         (std::is_same<decltype(h.diff(
+                                           "x", m::expr_declarations())),
+                                       m::expr>::value)                    &&
+                         (std::is_same<decltype(h.diff(
+                                           "x", 2, m::expr_declarations())),
                                        m::expr>::value)                    &&
                          (std::is_same<decltype(m::parse("")),
                                        m::expr>::value)                    &&

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_machine_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -72,20 +72,20 @@ static const struct dj_test_case_spec
 dj_internal_tests_test_suite_machine_rows[] =
 {
     { "d_tests_test_suite_machine_schema",
-      "thirty variables, declared once, with the knobs as defaults",
-      d_tests_test_suite_machine_schema },
+      "sixty-two variables, declared once, with the knobs as defaults",
+      d_tests_test_suite_machine_schema, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_suite_machine_defaults",
       "a frame that binds nothing, or none at all, reads the knobs",
-      d_tests_test_suite_machine_defaults },
+      d_tests_test_suite_machine_defaults, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_suite_machine_bound",
       "bindings made by text become a run's options",
-      d_tests_test_suite_machine_bound },
+      d_tests_test_suite_machine_bound, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_suite_machine_refused",
       "a value out of range or unknown is refused; an unbuilt mode by name",
-      d_tests_test_suite_machine_refused },
+      d_tests_test_suite_machine_refused, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_suite_machine_djin",
       "the djin test: registered, bound by full name and the environment",
-      d_tests_test_suite_machine_djin }
+      d_tests_test_suite_machine_djin, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_suite_machine_blocks

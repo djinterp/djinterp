@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/render/c/cells2d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/cells2d.h"  // its header
 // std
@@ -188,12 +188,14 @@ d_cells2d_outline(
     const struct dj_point2d b       = d_camera2d_to_window(&_cells->camera,
                                                            _box.x1,
                                                            _box.y1);
-    const long              x0      = (long)floor(a.x + 0.5) - 1;
-    const long              y0      = (long)floor(a.y + 0.5) - 1;
-    const long              x1      = (long)fmax((double)x0 + 2.0,
-                                                 floor(b.x + 0.5));
-    const long              y1      = (long)fmax((double)y0 + 2.0,
-                                                 floor(b.y + 0.5));
+    const long              x0      = d_cells2d_internal_cell(a.x + 0.5) - 1;
+    const long              y0      = d_cells2d_internal_cell(a.y + 0.5) - 1;
+    const long              x1      = d_cells2d_internal_cell(
+                                          fmax((double)x0 + 2.0,
+                                               floor(b.x + 0.5)));
+    const long              y1      = d_cells2d_internal_cell(
+                                          fmax((double)y0 + 2.0,
+                                               floor(b.y + 0.5)));
     const long              columns = (long)_cells->columns;
     const long              rows    = (long)_cells->rows;
 

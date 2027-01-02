@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -77,7 +77,6 @@ TABLE OF CONTENTS
 
 // std
 #include <stdarg.h>  // va_list
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/modules/db/c/postgres/postgres_common.h"  // layer
@@ -123,7 +122,8 @@ TABLE OF CONTENTS
 // and 08000 when it is not; for no result at all, 08006 when the connection
 // is lost, 08000 in pipeline mode, where libpq refuses every call that waits
 // for its result, and 53200, memory, otherwise
-int d_internal_postgres_result(
+int
+d_internal_postgres_result(
     const PGconn*   _db,
     const PGresult* _result
 );
@@ -141,7 +141,8 @@ int d_internal_postgres_result(
  *         the next statement.
  * @post On success with `_out`, the caller frees `*_out` with PQclear.
  */
-int d_internal_postgres_take(
+int
+d_internal_postgres_take(
     PGconn*    _db,
     PGresult*  _result,
     PGresult** _out
@@ -149,7 +150,8 @@ int d_internal_postgres_take(
 
 // the layer's result for how formatting ended: 0, or 53200, or
 // D_DB_INVALID_ARGUMENT for a format or value the formatter would not write
-int d_internal_postgres_format_result(
+int
+d_internal_postgres_format_result(
     enum dj_internal_db_format_status _state
 );
 
@@ -157,11 +159,13 @@ int d_internal_postgres_format_result(
 // client; _end_copy abandons that COPY, and every one the SQL starts after
 // it, reading every result to the last, so that the connection takes a
 // statement again
-bool d_internal_postgres_copying(
+bool
+d_internal_postgres_copying(
     ExecStatusType _status
 );
 
-void d_internal_postgres_end_copy(
+void
+d_internal_postgres_end_copy(
     PGconn*        _db,
     ExecStatusType _status
 );
@@ -169,7 +173,8 @@ void d_internal_postgres_end_copy(
 // pipelined - whether the connection is in pipeline mode, a failure having
 // aborted it or not; false wherever the libpq compiled against or loaded has
 // no pipelines (d_postgres_client_supports)
-bool d_internal_postgres_pipelined(
+bool
+d_internal_postgres_pipelined(
     const PGconn* _db
 );
 
@@ -182,16 +187,19 @@ bool d_internal_postgres_pipelined(
 // `_result` is the mark for `_db` (d_postgres_result_is_own). Without
 // thread-local storage nothing is marked, and _answered says true for the
 // four codes the layer may give: 25001, 25P02, 3F000 and 42P02
-int d_internal_postgres_answer(
+int
+d_internal_postgres_answer(
     const PGconn* _db,
     int           _result
 );
 
-void d_internal_postgres_heard(
+void
+d_internal_postgres_heard(
     const PGconn* _db
 );
 
-bool d_internal_postgres_answered(
+bool
+d_internal_postgres_answered(
     const PGconn* _db,
     int           _result
 );
@@ -214,7 +222,8 @@ bool d_internal_postgres_answered(
  * which it does for every call that waits (08000 as well), so a connection
  * in it is reported ready.
  */
-int d_internal_postgres_ready(
+int
+d_internal_postgres_ready(
     const PGconn* _db
 );
 
@@ -232,19 +241,23 @@ int d_internal_postgres_ready(
 // everything is written: the layer's other calls - COPY's among them - need
 // it off, and turning it off then clears no failure's message, as libpq 15
 // and later would once every result is read.
-double d_internal_postgres_now(void);
+double
+d_internal_postgres_now(void);
 
-int d_internal_postgres_pend(
+int
+d_internal_postgres_pend(
     int                   _socket,
     unsigned              _events,
     struct dj_db_pending* _pending
 );
 
-void d_internal_postgres_settled(
+void
+d_internal_postgres_settled(
     struct dj_db_pending* _pending
 );
 
-bool d_internal_postgres_nonblocking_on(
+bool
+d_internal_postgres_nonblocking_on(
     PGconn* _db
 );
 
@@ -264,7 +277,8 @@ bool d_internal_postgres_nonblocking_on(
  * @return 0, everything written; D_DB_WAIT; or, for trouble libpq reports,
  *         08006 when the connection is lost and 08000 when it is not.
  */
-int d_internal_postgres_flush(
+int
+d_internal_postgres_flush(
     PGconn*               _db,
     unsigned              _events,
     bool                  _turned_on,
@@ -281,7 +295,8 @@ int d_internal_postgres_flush(
  * @return 0, PQgetResult then answering without waiting; D_DB_WAIT; or
  *         08006 when the connection is lost, 08000 for other trouble.
  */
-int d_internal_postgres_arrived(
+int
+d_internal_postgres_arrived(
     PGconn*               _db,
     struct dj_db_pending* _pending
 );
@@ -295,11 +310,13 @@ int d_internal_postgres_arrived(
 //------------------------------------------------------------------------------
 // checks - neither allocates nor fails. _name_ok is false for a NULL or empty
 // name; _schema_ok for an empty one, NULL meaning the current schema
-bool d_internal_postgres_name_ok(
+bool
+d_internal_postgres_name_ok(
     const char* _name
 );
 
-bool d_internal_postgres_schema_ok(
+bool
+d_internal_postgres_schema_ok(
     const char* _schema
 );
 
@@ -311,19 +328,22 @@ bool d_internal_postgres_schema_ok(
 // connection `_context` points to, and fails for want of memory or for text
 // that is not valid in the connection's encoding, leaving the buffer's length
 // as it was. _quoting gathers both, for d_internal_db_format.
-bool d_internal_postgres_quote_name(
+bool
+d_internal_postgres_quote_name(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _name
 );
 
-bool d_internal_postgres_quote_value(
+bool
+d_internal_postgres_quote_value(
     void*                         _context,
     struct dj_internal_db_buffer* _out,
     const char*                   _text
 );
 
-struct dj_internal_db_quoting d_internal_postgres_quoting(
+struct dj_internal_db_quoting
+d_internal_postgres_quoting(
     PGconn* _db
 );
 
@@ -342,7 +362,8 @@ struct dj_internal_db_quoting d_internal_postgres_quoting(
  *         gives it for an unqualified CREATE, when no schema of the search
  *         path exists; or the failure to ask.
  */
-int d_internal_postgres_target(
+int
+d_internal_postgres_target(
     PGconn*      _db,
     const char*  _schema,
     const char** _use,
@@ -353,7 +374,8 @@ int d_internal_postgres_target(
 //------------------------------------------------------------------------------
 // clauses - the words a flag adds to a statement when it is set in _flags
 // ("IF EXISTS ", " CASCADE"), or "" when it is not
-const char* d_internal_postgres_clause(
+const char*
+d_internal_postgres_clause(
     unsigned    _flags,
     unsigned    _flag,
     const char* _words
@@ -384,7 +406,8 @@ const char* d_internal_postgres_clause(
  *         ready for the next statement.
  * @post On success with `_rows`, the caller frees `*_rows` with PQclear.
  */
-int d_internal_postgres_send(
+int
+d_internal_postgres_send(
     PGconn*     _db,
     const char* _sql,
     PGresult**  _rows
@@ -399,7 +422,8 @@ int d_internal_postgres_send(
  * @param[in]  _args    the format's arguments.
  * @return as section 4 says.
  */
-int d_internal_postgres_vrun(
+int
+d_internal_postgres_vrun(
     PGconn*     _db,
     PGresult**  _rows,
     const char* _format,
@@ -407,7 +431,8 @@ int d_internal_postgres_vrun(
 );
 
 // as d_internal_postgres_vrun, taking the arguments directly
-int d_internal_postgres_run(
+int
+d_internal_postgres_run(
     PGconn*     _db,
     PGresult**  _rows,
     const char* _format,
@@ -425,56 +450,64 @@ int d_internal_postgres_run(
 // double; _bool reads t or f; each reads text of another shape, or a number
 // the type cannot hold, as D_DB_INVALID_ARGUMENT. _changes reads how many
 // rows the statement counted, 0 for one that counts none.
-int d_internal_postgres_vquery(
+int
+d_internal_postgres_vquery(
     PGconn*     _db,
     char**      _value,
     const char* _format,
     va_list     _args
 );
 
-int d_internal_postgres_query(
+int
+d_internal_postgres_query(
     PGconn*     _db,
     char**      _value,
     const char* _format,
     ...
 );
 
-int d_internal_postgres_vquery_int64(
+int
+d_internal_postgres_vquery_int64(
     PGconn*     _db,
     int64_t*    _value,
     const char* _format,
     va_list     _args
 );
 
-int d_internal_postgres_query_int64(
+int
+d_internal_postgres_query_int64(
     PGconn*     _db,
     int64_t*    _value,
     const char* _format,
     ...
 );
 
-int d_internal_postgres_vquery_double(
+int
+d_internal_postgres_vquery_double(
     PGconn*     _db,
     double*     _value,
     const char* _format,
     va_list     _args
 );
 
-int d_internal_postgres_vquery_bool(
+int
+d_internal_postgres_vquery_bool(
     PGconn*     _db,
     bool*       _value,
     const char* _format,
     va_list     _args
 );
 
-int d_internal_postgres_query_bool(
+int
+d_internal_postgres_query_bool(
     PGconn*     _db,
     bool*       _value,
     const char* _format,
     ...
 );
 
-int d_internal_postgres_vchanges(
+int
+d_internal_postgres_vchanges(
     PGconn*     _db,
     int64_t*    _changes,
     const char* _format,
@@ -487,11 +520,13 @@ int d_internal_postgres_vchanges(
 // Whole results
 // rows - a column's type, and its type's name, from the type's OID, as
 // postgres_query.h tabulates them; "" names a type not tabulated
-enum dj_db_type d_internal_postgres_oid_type(
+enum dj_db_type
+d_internal_postgres_oid_type(
     Oid _oid
 );
 
-const char* d_internal_postgres_oid_name(
+const char*
+d_internal_postgres_oid_name(
     Oid _oid
 );
 
@@ -505,7 +540,8 @@ const char* d_internal_postgres_oid_name(
  * @post `_result` is freed whatever happens. On success the caller releases
  *       `_rows` with d_db_rows_free.
  */
-int d_internal_postgres_collect_rows(
+int
+d_internal_postgres_collect_rows(
     PGresult*          _result,
     struct dj_db_rows* _rows
 );
@@ -517,12 +553,14 @@ int d_internal_postgres_collect_rows(
 // result's columns into a builder that has none yet; _keep_rows adds every
 // row of a result. Each returns false when memory ran out, the builder then
 // the caller's to release; neither frees the result.
-bool d_internal_postgres_describe_columns(
+bool
+d_internal_postgres_describe_columns(
     const PGresult*             _result,
     struct dj_internal_db_rows* _builder
 );
 
-bool d_internal_postgres_keep_rows(
+bool
+d_internal_postgres_keep_rows(
     const PGresult*             _result,
     struct dj_internal_db_rows* _builder
 );
@@ -546,7 +584,8 @@ bool d_internal_postgres_keep_rows(
  * always does. Atomic either way: the server alone decides whether the
  * object is there.
  */
-int d_internal_postgres_tolerate(
+int
+d_internal_postgres_tolerate(
     PGconn*     _db,
     int         _tolerated,
     const char* _format,
@@ -608,7 +647,8 @@ struct dj_internal_postgres_path
  *         `NULL` argument, a name that is `NULL` or empty, or a table missing
  *         where the object needs one.
  */
-int d_internal_postgres_has(
+int
+d_internal_postgres_has(
     PGconn*                                 _db,
     enum dj_internal_postgres_object        _object,
     const struct dj_internal_postgres_path* _path,
@@ -626,7 +666,8 @@ int d_internal_postgres_has(
  *         for d_internal_postgres_has.
  * @post On success the caller releases `_names` with d_db_name_list_free.
  */
-int d_internal_postgres_list(
+int
+d_internal_postgres_list(
     PGconn*                                 _db,
     enum dj_internal_postgres_object        _object,
     const struct dj_internal_postgres_path* _path,
@@ -642,7 +683,8 @@ int d_internal_postgres_list(
  * @param[in]     _schema  the schema; `NULL` for the current one.
  * @return as d_internal_db_format.
  */
-enum dj_internal_db_format_status d_internal_postgres_match_schema(
+enum dj_internal_db_format_status
+d_internal_postgres_match_schema(
     PGconn*                       _db,
     struct dj_internal_db_buffer* _sql,
     const char*                   _schema

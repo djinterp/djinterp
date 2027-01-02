@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./color_rgb_tests.hpp"  // corresponding header
 // std
@@ -133,12 +133,12 @@ tests_color_rgb_construction_is_constexpr()
                          channel_t(0),
                          channel_t(0));
 
-    static_assert(zero.r == channel_t(0),
-                  "default ctor must be constexpr");
-    static_assert(red.r == channel_t(1),
-                  "channel ctor must be constexpr");
-    static_assert(red.g == channel_t(0),
-                  "channel ctor must be constexpr");
+    D_STATIC_ASSERT(zero.r == channel_t(0),
+                    "default ctor must be constexpr");
+    D_STATIC_ASSERT(red.r == channel_t(1),
+                    "channel ctor must be constexpr");
+    D_STATIC_ASSERT(red.g == channel_t(0),
+                    "channel ctor must be constexpr");
 
     D_CR_CHECK(zero.r == channel_t(0));
     D_CR_CHECK(red.r == channel_t(1));
@@ -335,14 +335,14 @@ tests_color_rgba_construction_is_constexpr()
     D_CONSTEXPR DRgba composed(colour,
                                channel_t(0.5));
 
-    static_assert(zero.a == channel_t(0),
-                  "default ctor must be constexpr");
-    static_assert(made.a == channel_t(0.4),
-                  "channel ctor must be constexpr");
-    static_assert(composed.r == channel_t(1),
-                  "composing ctor is constexpr");
-    static_assert(composed.a == channel_t(0.5),
-                  "composing ctor is constexpr");
+    D_STATIC_ASSERT(zero.a == channel_t(0),
+                    "default ctor must be constexpr");
+    D_STATIC_ASSERT(made.a == channel_t(0.4),
+                    "channel ctor must be constexpr");
+    D_STATIC_ASSERT(composed.r == channel_t(1),
+                    "composing ctor is constexpr");
+    D_STATIC_ASSERT(composed.a == channel_t(0.5),
+                    "composing ctor is constexpr");
 
     D_CR_CHECK(zero.a == channel_t(0));
     D_CR_CHECK(made.a == channel_t(0.4));

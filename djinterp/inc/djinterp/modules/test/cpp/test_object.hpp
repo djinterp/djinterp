@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_object.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -327,8 +327,8 @@ template<typename    StatusType        = re_std::uint8_t,
          typename... Options>
 struct DTestObject
 {
-    static_assert(std::is_arithmetic<StatusType>::value,
-                  "`StatusType` must be an arithmetic type.");
+    D_STATIC_ASSERT((std::is_arithmetic<StatusType>::value),
+                    "`StatusType` must be an arithmetic type.");
 
     using status_type = StatusType;
     // the metadata protocol: a consumer asking for metadata_container_type_t
@@ -734,7 +734,6 @@ using DTaggedTest = DTestObject<re_std::uint8_t,
 
 // 5.1    make_test
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes an evaluated DBasicTest.
  *
@@ -755,7 +754,6 @@ make_test(
 
 // 5.2    make_interior
 //------------------------------------------------------------------------------
-
 /**
  * @brief Makes a pending DBasicTest of type id `_type_id`.
  *

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -1011,7 +1011,7 @@ d_internal_tests_desc_keep_end(
 static const struct dj_desc_machine dj_internal_tests_desc_keeping =
 {
     d_internal_tests_desc_keep_begin, d_internal_tests_desc_keep_fact, NULL,
-    NULL, NULL, d_internal_tests_desc_keep_end
+    NULL, NULL, d_internal_tests_desc_keep_end, NULL
 };
 
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_FACTS
@@ -1189,7 +1189,11 @@ d_tests_desc_units_options(
                      (uint32_t)D_CFG_DESC_RING);
     }
 #else
+    // the djin left out: none to give, and none to register
     (void)unnamed;
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_djin() == NULL) &&
+                   (!d_desc_register(NULL).is_ok) ));
 #endif
 
     return;
@@ -1334,8 +1338,8 @@ d_tests_desc_units_frame_option(
 /*
 d_tests_desc_units_reading_options
   A session's reading, as the djin holds it (DS156 A): desc.fold,
-desc.noun_is, desc.check_all, desc.lr_exact, desc.lr_budget and
-desc.grammar_strict.
+desc.noun_is, desc.check_all, desc.lr_exact, desc.lr_budget,
+desc.grammar_strict and desc.meant (DS99 A).
   Tests the following:
   - each the knob's by default
   - each set by name or number; a name not its own and a budget below 0
@@ -1352,17 +1356,19 @@ d_tests_desc_units_reading_options(
                             "A)");
     D_TEST_CHECK(_suite,
                  ( (d_desc_option_fold() ==
-                    (uint32_t)D_CFG_DESC_FOLD)       &&
+                    (uint32_t)D_CFG_DESC_FOLD)            &&
                    (d_desc_option_noun_is() ==
-                    (uint32_t)D_CFG_DESC_NOUN_IS)    &&
+                    (uint32_t)D_CFG_DESC_NOUN_IS)         &&
                    (d_desc_option_check_all() ==
-                    (uint32_t)D_CFG_DESC_CHECK_ALL)  &&
+                    (uint32_t)D_CFG_DESC_CHECK_ALL)       &&
                    (d_desc_option_lr_exact() ==
-                    (uint32_t)D_CFG_DESC_LR_EXACT)   &&
+                    (uint32_t)D_CFG_DESC_LR_EXACT)        &&
                    (d_desc_option_lr_budget() ==
-                    (uint32_t)D_CFG_DESC_LR_BUDGET)  &&
+                    (uint32_t)D_CFG_DESC_LR_BUDGET)       &&
                    (d_desc_option_grammar_strict() ==
-                    (uint32_t)D_CFG_DESC_GRAMMAR_STRICT) ));
+                    (uint32_t)D_CFG_DESC_GRAMMAR_STRICT)  &&
+                   (d_desc_option_meant() ==
+                    (uint32_t)D_CFG_DESC_MEANT) ));
 #if D_DESC_OPTIONS_BUILT
     D_TEST_CHECK(_suite,
                  ( (d_option_env_put(d_desc_djin(),
@@ -1377,12 +1383,15 @@ d_tests_desc_units_reading_options(
                                      "lr_budget=1000").is_ok)     &&
                    (d_option_env_put(d_desc_djin(),
                                      "grammar_strict=on").is_ok)  &&
+                   (d_option_env_put(d_desc_djin(),
+                                     "meant=on").is_ok)           &&
                    (d_desc_option_fold() == 0u)                   &&
                    (d_desc_option_noun_is() == 0u)                &&
                    (d_desc_option_check_all() == 0u)              &&
                    (d_desc_option_lr_exact() == 1u)               &&
                    (d_desc_option_lr_budget() == 1000u)           &&
-                   (d_desc_option_grammar_strict() == 1u) ));
+                   (d_desc_option_grammar_strict() == 1u)         &&
+                   (d_desc_option_meant() == 1u) ));
     D_TEST_CHECK(_suite,
                  ( (!d_option_env_put(d_desc_djin(),
                                       "fold=maybe").is_ok)    &&
@@ -1393,11 +1402,13 @@ d_tests_desc_units_reading_options(
     d_option_env_clear(d_desc_djin());
     D_TEST_CHECK(_suite,
                  ( (d_desc_option_fold() ==
-                    (uint32_t)D_CFG_DESC_FOLD)       &&
+                    (uint32_t)D_CFG_DESC_FOLD)            &&
                    (d_desc_option_lr_budget() ==
-                    (uint32_t)D_CFG_DESC_LR_BUDGET)  &&
+                    (uint32_t)D_CFG_DESC_LR_BUDGET)       &&
                    (d_desc_option_grammar_strict() ==
-                    (uint32_t)D_CFG_DESC_GRAMMAR_STRICT) ));
+                    (uint32_t)D_CFG_DESC_GRAMMAR_STRICT)  &&
+                   (d_desc_option_meant() ==
+                    (uint32_t)D_CFG_DESC_MEANT) ));
 #endif
 
     return;

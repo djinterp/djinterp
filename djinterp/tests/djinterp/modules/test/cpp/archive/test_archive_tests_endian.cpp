@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests_endian.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "./test_archive_tests.hpp"  // corresponding header
@@ -31,7 +31,7 @@ tests_archive_read_u16_le_byte_order
 */
 bool tests_archive_read_u16_le_byte_order()
 {
-    dj::byte_blob b;
+    dj::DByteBlob b;
 
     ta_put_u16(b, 0x1234u);
 
@@ -41,7 +41,7 @@ bool tests_archive_read_u16_le_byte_order()
     D_TA_CHECK(avi::read_u16_le(b.data(), 0) == 0x1234u);
 
     // the reverse ordering decodes differently
-    dj::byte_blob rev;
+    dj::DByteBlob rev;
 
     rev.push_back(static_cast<char>(0x12u));
     rev.push_back(static_cast<char>(0x34u));
@@ -50,7 +50,7 @@ bool tests_archive_read_u16_le_byte_order()
                avi::read_u16_le(b.data(), 0));
 
     // zero
-    dj::byte_blob z(2u, static_cast<char>(0));
+    dj::DByteBlob z(2u, static_cast<char>(0));
 
     D_TA_CHECK(avi::read_u16_le(z.data(), 0) == 0u);
 
@@ -69,31 +69,31 @@ tests_archive_read_u16_le_range_and_offset
 bool tests_archive_read_u16_le_range_and_offset()
 {
     // the extremes
-    dj::byte_blob hi;
+    dj::DByteBlob hi;
 
     ta_put_u16(hi, 0xFFFFu);
     D_TA_CHECK(avi::read_u16_le(hi.data(), 0) == 0xFFFFu);
 
-    dj::byte_blob top;
+    dj::DByteBlob top;
 
     ta_put_u16(top, 0x8000u);
     D_TA_CHECK(avi::read_u16_le(top.data(), 0) == 0x8000u);
 
     // a high byte in each position must not sign-extend
-    dj::byte_blob a;
+    dj::DByteBlob a;
 
     a.push_back(static_cast<char>(0xFFu));
     a.push_back(static_cast<char>(0x00u));
     D_TA_CHECK(avi::read_u16_le(a.data(), 0) == 0x00FFu);
 
-    dj::byte_blob c;
+    dj::DByteBlob c;
 
     c.push_back(static_cast<char>(0x00u));
     c.push_back(static_cast<char>(0xFFu));
     D_TA_CHECK(avi::read_u16_le(c.data(), 0) == 0xFF00u);
 
     // the offset selects the pair
-    dj::byte_blob many;
+    dj::DByteBlob many;
 
     ta_put_u16(many, 0x1111u);
     ta_put_u16(many, 0x2222u);
@@ -120,7 +120,7 @@ tests_archive_read_u32_le_byte_order
 */
 bool tests_archive_read_u32_le_byte_order()
 {
-    dj::byte_blob b;
+    dj::DByteBlob b;
 
     ta_put_u32(b, 0x12345678uL);
 
@@ -132,10 +132,10 @@ bool tests_archive_read_u32_le_byte_order()
     D_TA_CHECK(avi::read_u32_le(b.data(), 0) == 0x12345678uL);
 
     // each byte occupies its own octet
-    dj::byte_blob o0;
-    dj::byte_blob o1;
-    dj::byte_blob o2;
-    dj::byte_blob o3;
+    dj::DByteBlob o0;
+    dj::DByteBlob o1;
+    dj::DByteBlob o2;
+    dj::DByteBlob o3;
 
     ta_put_u32(o0, 0x000000FFuL);
     ta_put_u32(o1, 0x0000FF00uL);
@@ -148,8 +148,8 @@ bool tests_archive_read_u32_le_byte_order()
     D_TA_CHECK(avi::read_u32_le(o3.data(), 0) == 0xFF000000uL);
 
     // the two signatures the sniffers actually compare
-    dj::byte_blob local = ta_local_header("n", dj::byte_blob(), 0u);
-    dj::byte_blob eocd  = ta_eocd(0u);
+    dj::DByteBlob local = ta_local_header("n", dj::DByteBlob(), 0u);
+    dj::DByteBlob eocd  = ta_eocd(0u);
 
     D_TA_CHECK(avi::read_u32_le(local.data(), 0) == 0x04034b50uL);
     D_TA_CHECK(avi::read_u32_le(eocd.data(), 0) == 0x06054b50uL);
@@ -168,25 +168,25 @@ tests_archive_read_u32_le_range_and_offset
 */
 bool tests_archive_read_u32_le_range_and_offset()
 {
-    dj::byte_blob hi;
+    dj::DByteBlob hi;
 
     ta_put_u32(hi, 0xFFFFFFFFuL);
     D_TA_CHECK(avi::read_u32_le(hi.data(), 0) == 0xFFFFFFFFuL);
 
     // the top bit alone
-    dj::byte_blob top;
+    dj::DByteBlob top;
 
     ta_put_u32(top, 0x80000000uL);
     D_TA_CHECK(avi::read_u32_le(top.data(), 0) == 0x80000000uL);
     D_TA_CHECK(avi::read_u32_le(top.data(), 0) > 0x7FFFFFFFuL);
 
     // zero
-    dj::byte_blob z(4u, static_cast<char>(0));
+    dj::DByteBlob z(4u, static_cast<char>(0));
 
     D_TA_CHECK(avi::read_u32_le(z.data(), 0) == 0uL);
 
     // the offset selects the quad
-    dj::byte_blob many;
+    dj::DByteBlob many;
 
     ta_put_u32(many, 0x11111111uL);
     ta_put_u32(many, 0x22222222uL);

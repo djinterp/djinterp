@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/cpp/text/markdown/markdown_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -117,7 +117,7 @@ TABLE OF CONTENTS
 #include <ostream>      // std::ostream
 #include <sstream>      // std::ostringstream
 #include <string>       // std::string, std::to_string
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 #include <utility>      // std::move
 #include <vector>       // std::vector
 // djinterp
@@ -235,7 +235,7 @@ public:
      * @brief Constructs an empty facade, over no block.
      */
     DMarkdownBlock()
-    :   m_node(D_NULLPTR)
+        : m_node(D_NULLPTR)
     {}
 
     /**
@@ -247,7 +247,7 @@ public:
     DMarkdownBlock(
         node_type* _node
     )
-    :   m_node(_node)
+        : m_node(_node)
     {}
 
     /// identity
@@ -365,7 +365,7 @@ public:
      */
     const DMarkdownString& text() const
     {
-        return (m_node != D_NULLPTR) ? m_node->text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->text : m_empty();
     }
 
     /**
@@ -426,7 +426,7 @@ public:
      */
     const DMarkdownString& language() const
     {
-        return (m_node != D_NULLPTR) ? m_node->language : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->language : m_empty();
     }
 
     /**
@@ -447,7 +447,7 @@ public:
      */
     const DMarkdownString& info_string() const
     {
-        return (m_node != D_NULLPTR) ? m_node->info_string : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->info_string : m_empty();
     }
 
     /// lists
@@ -565,7 +565,7 @@ public:
     const std::vector<DMarkdownTableAlignment>& column_alignments() const
     {
         return (m_node != D_NULLPTR) ? m_node->column_alignments
-                                     : s_empty_alignments();
+                                     : m_empty_alignments();
     }
 
     /**
@@ -720,7 +720,7 @@ private:
      * @return the empty string.
      */
     static
-    const DMarkdownString& s_empty()
+    const DMarkdownString& m_empty()
     {
         static const DMarkdownString e;
 
@@ -734,7 +734,7 @@ private:
      * @return the empty list.
      */
     static
-    const std::vector<DMarkdownTableAlignment>& s_empty_alignments()
+    const std::vector<DMarkdownTableAlignment>& m_empty_alignments()
     {
         static const std::vector<DMarkdownTableAlignment> e;
 
@@ -767,7 +767,7 @@ public:
      * @brief Constructs an empty facade, over no inline.
      */
     DMarkdownInline()
-    :   m_node(D_NULLPTR)
+        : m_node(D_NULLPTR)
     {}
 
     /**
@@ -779,7 +779,7 @@ public:
     DMarkdownInline(
         node_type* _node
     )
-    :   m_node(_node)
+        : m_node(_node)
     {}
 
     /// identity
@@ -896,7 +896,7 @@ public:
      */
     const DMarkdownString& text() const
     {
-        return (m_node != D_NULLPTR) ? m_node->text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->text : m_empty();
     }
 
     /**
@@ -935,7 +935,7 @@ public:
      */
     const DMarkdownString& url() const
     {
-        return (m_node != D_NULLPTR) ? m_node->url : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->url : m_empty();
     }
 
     /**
@@ -955,7 +955,7 @@ public:
      */
     const DMarkdownString& title() const
     {
-        return (m_node != D_NULLPTR) ? m_node->title : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->title : m_empty();
     }
 
     /**
@@ -975,7 +975,7 @@ public:
      */
     const DMarkdownString& alt_text() const
     {
-        return (m_node != D_NULLPTR) ? m_node->alt_text : s_empty();
+        return (m_node != D_NULLPTR) ? m_node->alt_text : m_empty();
     }
 
     /**
@@ -1097,7 +1097,7 @@ private:
      * @return the empty string.
      */
     static
-    const DMarkdownString& s_empty()
+    const DMarkdownString& m_empty()
     {
         static const DMarkdownString e;
 
@@ -1240,8 +1240,8 @@ NS_INTERNAL
         const std::string& _url
     )
     {
-        static const char* const hex  = "0123456789ABCDEF";
-        static const char* const keep = ";/?:@&=+$,-_.!~*'()#";
+        static const char* const HEX_DIGITS = "0123456789ABCDEF";
+        static const char* const KEPT_MARKS = ";/?:@&=+$,-_.!~*'()#";
         std::string              encoded;
 
         for (std::size_t i = 0; i < _url.size(); ++i)
@@ -1256,7 +1256,7 @@ NS_INTERNAL
             if ( (escape)           ||
                  (std::isalnum(c))  ||
                  ( (c != 0) &&
-                   (std::strchr(keep,
+                   (std::strchr(KEPT_MARKS,
                                 c) != D_NULLPTR) ) )
             {
                 encoded += static_cast<char>(c);
@@ -1264,9 +1264,10 @@ NS_INTERNAL
             }
 
             encoded += '%';
-            encoded += hex[c >> 4];
-            encoded += hex[c & 0x0F];
+            encoded += HEX_DIGITS[c >> 4];
+            encoded += HEX_DIGITS[c & 0x0F];
         }
+
         markdown_html_escape_helper(_out,
                                     encoded);
 
@@ -1638,7 +1639,8 @@ NS_INTERNAL
      *
      * @note In a tight list a paragraph is written as its inlines alone, as
      *       CommonMark has it, <li>text</li>, and any other block starts a new
-     *       line, as cmark's does: <li>\n<pre>, and a block after inlines.
+     *       line, as cmark's does: a pre straight after the li, and a block
+     *       after inlines.
      *
      * @param[in,out] _out    the stream.
      * @param[in]     _item   the item.
@@ -1696,6 +1698,7 @@ NS_INTERNAL
                                             *child);
             line_start = true;
         }
+
         _out << "</li>\n";
 
         return;
@@ -1749,6 +1752,7 @@ NS_INTERNAL
                                                 *child);
             }
         }
+
         _out << (ordered ? "</ol>\n" : "</ul>\n");
 
         return;
@@ -1799,6 +1803,7 @@ NS_INTERNAL
             _out << "</" << cell << ">\n";
             ++column;
         }
+
         _out << "</tr>\n";
 
         return;
@@ -1882,6 +1887,7 @@ NS_INTERNAL
                                            header);
             _out << (header ? "</thead>\n" : "</tbody>\n");
         }
+
         _out << "</table>\n";
 
         return;
@@ -2077,6 +2083,7 @@ NS_INTERNAL
 
             _out << c;
         }
+
         _out << '>';
 
         return;
@@ -2112,6 +2119,7 @@ NS_INTERNAL
 
             _out << _title[i];
         }
+
         _out << '"';
 
         return;
@@ -2150,6 +2158,7 @@ NS_INTERNAL
                                                    *_node.children[i]);
                 }
             }
+
             if (_node.inline_kind != K::link)
             {
                 _out << mark;
@@ -2578,6 +2587,7 @@ NS_INTERNAL
                 _pipe);
             first = false;
         }
+
         _out << '\n';
 
         return;
@@ -2637,6 +2647,7 @@ NS_INTERNAL
                     _rows.push_back(part->children[j].get());
                 }
             }
+
             if ( (part->block_kind == K::table_header) &&
                  (_rows.size() != 1u) )
             {
@@ -2723,6 +2734,7 @@ NS_INTERNAL
         {
             _out << ' ' << ((i < _cells.size()) ? _cells[i] : "") << " |";
         }
+
         _out << '\n';
 
         return;
@@ -2776,10 +2788,12 @@ NS_INTERNAL
                                                        cells[r].back());
                 }
             }
+
             ok = ( (ok)                 &&
                    (!cells[0].empty())  &&
                    (cells[r].size() <= cells[0].size()) );
         }
+
         if (!ok)
         {
             markdown_emit_table_html_helper(_out,
@@ -2805,6 +2819,7 @@ NS_INTERNAL
                     : (align == A::right)  ? " ---: |"
                     :                        " --- |" );
         }
+
         _out << '\n';
         for (std::size_t r = 1; r < cells.size(); ++r)
         {
@@ -2812,9 +2827,37 @@ NS_INTERNAL
                                               cells[r],
                                               columns);
         }
+
         _out << '\n';
 
         return;
+    }
+
+    /**
+     * @brief Joins what a container's blocks are written as.
+     *
+     * @param[in] _node  the container.
+     * @param[in] _pipe  how a table is written, as
+     *                   markdown_emit_table_md_helper says.
+     * @return the blocks' texts, one after another.
+     */
+    inline
+    std::string
+    markdown_join_children_md_helper(
+        const DMarkdownDefaultNode& _node,
+        bool                        _pipe
+    )
+    {
+        std::string joined;
+
+        for (const std::string& block :
+             markdown_render_children_md_helper(_node,
+                                                _pipe))
+        {
+            joined += block;
+        }
+
+        return joined;
     }
 
     /**
@@ -2870,23 +2913,16 @@ NS_INTERNAL
                 _out << '\n';
                 break;
             case K::block_quote:
-            {
-                std::string inner;
-                for (const std::string& block :
-                     markdown_render_children_md_helper(_node,
-                                                        _pipe))
-                {
-                    inner += block;
-                }
                 markdown_emit_prefixed_md_helper(
                     _out,
-                    markdown_trim_newlines_helper(inner),
+                    markdown_trim_newlines_helper(
+                        markdown_join_children_md_helper(_node,
+                                                         _pipe)),
                     "> ",
                     "> ",
                     ">");
                 _out << '\n';
                 break;
-            }
             case K::ordered_list:
                 markdown_emit_list_md_helper(_out,
                                              _node,
@@ -2922,12 +2958,8 @@ NS_INTERNAL
                 break;
             default:
                 // the document, and kinds with no syntax of their own
-                for (const std::string& block :
-                     markdown_render_children_md_helper(_node,
-                                                        _pipe))
-                {
-                    _out << block;
-                }
+                _out << markdown_join_children_md_helper(_node,
+                                                         _pipe);
                 break;
         }
 
@@ -2990,6 +3022,7 @@ NS_INTERNAL
             markdown_emit_block_plaintext_helper(_out,
                                                  *_node.children[i]);
         }
+
         if (!_node.is_block)
         {
             return;
@@ -3298,6 +3331,7 @@ NS_INTERNAL
                                                _depth + 1);
             }
         }
+
         _out << indent << "</" << name << ">\n";
 
         return;
@@ -3330,7 +3364,7 @@ public:
      * @brief Constructs an empty document, through the backend's factory.
      */
     DMarkdownDocument()
-    :   m_doc(Backend::make_markdown_document())
+        : m_doc(Backend::make_markdown_document())
     {}
 
     /**
@@ -3342,7 +3376,7 @@ public:
     DMarkdownDocument(
         DMarkdownFlavor _flavor
     )
-    :   m_doc(Backend::make_markdown_document())
+        : m_doc(Backend::make_markdown_document())
     {
         m_doc.flavor = _flavor;
     }
@@ -3356,7 +3390,7 @@ public:
     DMarkdownDocument(
         document_type&& _doc
     )
-    :   m_doc(std::move(_doc))
+        : m_doc(std::move(_doc))
     {}
 
     /// flavor

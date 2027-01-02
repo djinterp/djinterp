@@ -5,6 +5,8 @@
 * section 11's last third: linear algebra's functions, eigenvalues, negative
 * powers, the empty matrix and blocks. The test includes the parts in order,
 * one program; each part includes the one before it.
+*   It tests the matrices' kind from inside, so it is empty in the compiled form
+* (D_CFG_MATH_EXPR_COMPILED 1), whose headers do not define it.
 *
 *
 * requires:  C++11 <--> C++26
@@ -19,7 +21,7 @@
 
 #include "./t_expr_face_arithmetic.hpp" // the part before
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 
 namespace
@@ -299,28 +301,6 @@ namespace
         }
 
         return elements;
-    }
-
-    // d_tests_near
-    //   whether a value is a number within _tolerance of _want: a long
-    // double's, given for the x87's digits, 2^11 times as wide where long
-    // double is double, as with MSVC.
-    bool
-    d_tests_near(
-        const m::value& _x,
-        long double     _want,
-        long double     _tolerance
-    )
-    {
-        const bool  narrow = ( (_x.kind() == D_MATH_VALUE_LONG_DOUBLE) &&
-                               (std::numeric_limits<long double>::digits <=
-                                    std::numeric_limits<double>::digits) );
-        long double x      = 0.0L;
-
-        return ( (_x.is_number())  &&
-                 (_x.to(x))        &&
-                 (std::fabs(x - _want) <=
-                      (narrow ? (2048.0L * _tolerance) : _tolerance)) );
     }
 
     // d_tests_element_near
@@ -1886,7 +1866,7 @@ namespace
     }
 }  // namespace
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // C++11, where the language is defined
 
 
 #endif  // DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_ALGEBRA_HPP

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                               alternative_tests_asum.cpp
 *
-*   Section II.3 of the alternative.hpp suite: asum, which folds a Foldable of
+*   Section 2.3 of the alternative.hpp suite: asum, which folds a Foldable of
 * alternatives with alt from aempty ("take the first that succeeds").  Covers
 * the first-success selection, the empty foldable (yields aempty), all-empty
 * input, single-element inputs, the leading-empties-skipped case, a non-int
@@ -13,10 +13,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/alternative_tests_asum.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <vector>       // std::vector
 // djinterp
 #include "alternative_tests.hpp"  // the suite's declarations
 
@@ -32,7 +36,8 @@ tests_asum_first_success
   - asum returns the first engaged element: [none, some(3), some(9)] -> some(3).
 */
 static
-bool tests_asum_first_success()
+bool
+tests_asum_first_success()
 {
     std::vector< opt<int> > xs;
 
@@ -50,7 +55,8 @@ tests_asum_empty
     survives with nothing to choose.
 */
 static
-bool tests_asum_empty()
+bool
+tests_asum_empty()
 {
     std::vector< opt<int> > xs;
 
@@ -63,7 +69,8 @@ tests_asum_all_none
   - asum of all-empty elements is empty.
 */
 static
-bool tests_asum_all_none()
+bool
+tests_asum_all_none()
 {
     std::vector< opt<int> > xs;
 
@@ -79,7 +86,8 @@ tests_asum_single_some
   - asum of a single engaged element is that element.
 */
 static
-bool tests_asum_single_some()
+bool
+tests_asum_single_some()
 {
     std::vector< opt<int> > xs;
 
@@ -94,7 +102,8 @@ tests_asum_single_none
   - asum of a single empty element is empty.
 */
 static
-bool tests_asum_single_none()
+bool
+tests_asum_single_none()
 {
     std::vector< opt<int> > xs;
 
@@ -109,7 +118,8 @@ tests_asum_first_of_many
   - with every element engaged, asum returns the FIRST: [1,2,3] -> some(1).
 */
 static
-bool tests_asum_first_of_many()
+bool
+tests_asum_first_of_many()
 {
     std::vector< opt<int> > xs;
 
@@ -126,7 +136,8 @@ tests_asum_skip_leading_none
   - leading empties are skipped: [none, none, some(7)] -> some(7).
 */
 static
-bool tests_asum_skip_leading_none()
+bool
+tests_asum_skip_leading_none()
 {
     std::vector< opt<int> > xs;
 
@@ -143,7 +154,8 @@ tests_asum_string_element
   - asum selects the first engaged element at a non-int element type.
 */
 static
-bool tests_asum_string_element()
+bool
+tests_asum_string_element()
 {
     std::vector< opt<std::string> > xs;
 
@@ -161,7 +173,8 @@ tests_asum_over_bag
     fixture of alternatives yields the first engaged element.
 */
 static
-bool tests_asum_over_bag()
+bool
+tests_asum_over_bag()
 {
     bag< opt<int> > b;
 
@@ -178,7 +191,8 @@ tests_asum_over_bag_empty
   - asum of an empty non-vector foldable is aempty.
 */
 static
-bool tests_asum_over_bag_empty()
+bool
+tests_asum_over_bag_empty()
 {
     bag< opt<int> > b;
 
@@ -193,7 +207,8 @@ tests_asum_foldable_value_type
     for the bag fixture).
 */
 static
-bool tests_asum_foldable_value_type()
+bool
+tests_asum_foldable_value_type()
 {
     const bool vec_elem =
         std::is_same<
@@ -205,18 +220,25 @@ bool tests_asum_foldable_value_type()
             ::djinterp::foldable_value_type_t< bag< opt<int> > >,
             opt<int> >::value;
 
-    return (vec_elem && bag_elem);
+    return ( (vec_elem) &&
+             (bag_elem) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec alternative_asum_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+alternative_asum_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+alternative_asum_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3 asum";
+    block.name       = "2.3 asum";
     block.descriptor =
         "choose across a foldable of alternatives: first success, empties, generic";
 

@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/functional/compose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -112,9 +112,11 @@ TABLE OF CONTENTS
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-///////////////////////////////////////////////////////////////////////////////
-//   C++11+ PRIMARY IMPLEMENTATION                                            //
-///////////////////////////////////////////////////////////////////////////////
+
+
+//==============================================================================
+// C++11+ PRIMARY IMPLEMENTATION
+//==============================================================================
 
 NS_DJINTERP
 
@@ -358,6 +360,7 @@ struct is_memoized
 //==============================================================================
 
 NS_INTERNAL
+
     // composed_transformer_helper
     //   helper: composition of two transformers with optional contexts.
     // Mirrors dj_composed_transformer from compose.h but is fully typed.
@@ -370,12 +373,12 @@ NS_INTERNAL
         template<typename F1Fwd,
                  typename F2Fwd>
         D_CONSTEXPR
-        composed_transformer_helper
-        (
+        composed_transformer_helper(
             F1Fwd&& _first,
             F2Fwd&& _second
-        ) : m_first(std::forward<F1Fwd>(_first))
-          , m_second(std::forward<F2Fwd>(_second))
+        )
+            : m_first(std::forward<F1Fwd>(_first)),
+              m_second(std::forward<F2Fwd>(_second))
         {}
 
         template<typename Input>
@@ -435,8 +438,8 @@ NS_INTERNAL
             FunctionFwd&& _function,
             ArgFwd&&      _arg
         )
-            : m_fn(std::forward<FunctionFwd>(_function))
-            , m_bound(std::forward<ArgFwd>(_arg))
+            : m_fn(std::forward<FunctionFwd>(_function)),
+              m_bound(std::forward<ArgFwd>(_arg))
         {}
 
         template<typename... Args>
@@ -448,7 +451,8 @@ NS_INTERNAL
             std::declval<const Function&>()(std::forward<Args>(_args)...,
                                             std::declval<const BoundArg&>()))
         {
-            return m_fn(std::forward<Args>(_args)..., m_bound);
+            return m_fn(std::forward<Args>(_args)...,
+                        m_bound);
         }
 
     private:
@@ -561,17 +565,15 @@ template<typename First,
 D_CONSTEXPR
 internal::composed_transformer_helper<typename std::decay<First>::type,
                                       typename std::decay<Second>::type>
-compose_transformer
-(
+compose_transformer(
     First&&  _first,
     Second&& _second
 )
 {
     return internal::composed_transformer_helper<
         typename std::decay<First>::type,
-        typename std::decay<Second>::type>(
-            std::forward<First>(_first),
-            std::forward<Second>(_second));
+        typename std::decay<Second>::type>(std::forward<First>(_first),
+                                           std::forward<Second>(_second));
 }
 
 // compose
@@ -582,17 +584,15 @@ template<typename Outer,
 D_CONSTEXPR
 internal::composed_transformer_helper<typename std::decay<Inner>::type,
                                       typename std::decay<Outer>::type>
-compose
-(
+compose(
     Outer&& _outer,
     Inner&& _inner
 )
 {
     return internal::composed_transformer_helper<
         typename std::decay<Inner>::type,
-        typename std::decay<Outer>::type>(
-            std::forward<Inner>(_inner),
-            std::forward<Outer>(_outer));
+        typename std::decay<Outer>::type>(std::forward<Inner>(_inner),
+                                          std::forward<Outer>(_outer));
 }
 
 // pipe
@@ -604,17 +604,15 @@ template<typename First,
 D_CONSTEXPR
 internal::composed_transformer_helper<typename std::decay<First>::type,
                                       typename std::decay<Second>::type>
-pipe
-(
+pipe(
     First&&  _first,
     Second&& _second
 )
 {
     return internal::composed_transformer_helper<
         typename std::decay<First>::type,
-        typename std::decay<Second>::type>(
-            std::forward<First>(_first),
-            std::forward<Second>(_second));
+        typename std::decay<Second>::type>(std::forward<First>(_first),
+                                           std::forward<Second>(_second));
 }
 
 
@@ -662,9 +660,9 @@ NS_INTERNAL
     struct compose_all_fold<Function1, Function2, Rest...>
     {
         using tail = compose_all_fold<Function2, Rest...>;
-        using type = decltype(djinterp::compose(
-            std::declval<Function1>(),
-            std::declval<typename tail::type>()));
+        using type =
+            decltype(djinterp::compose(std::declval<Function1>(),
+                                       std::declval<typename tail::type>()));
 
         template<typename    F1,
                  typename    F2,
@@ -676,10 +674,9 @@ NS_INTERNAL
             R&&... _rest
         )
         {
-            return djinterp::compose(
-                std::forward<F1>(_f1),
-                tail::apply(std::forward<F2>(_f2),
-                            std::forward<R>(_rest)...));
+            return djinterp::compose(std::forward<F1>(_f1),
+                                     tail::apply(std::forward<F2>(_f2),
+                                                 std::forward<R>(_rest)...));
         }
     };
 
@@ -748,7 +745,7 @@ compose_all(
 )
 {
     return internal::compose_all_fold<Functions...>::apply(
-        std::forward<Functions>(_functions)...);
+               std::forward<Functions>(_functions)...);
 }
 
 // pipe_all (left-to-right)
@@ -762,7 +759,7 @@ pipe_all(
 )
 {
     return internal::pipe_all_fold<Functions...>::apply(
-        std::forward<Functions>(_functions)...);
+               std::forward<Functions>(_functions)...);
 }
 
 
@@ -778,18 +775,15 @@ template<typename Function,
 D_CONSTEXPR
 internal::DPartialConsumerHelper<typename std::decay<Function>::type,
                                   typename std::decay<Arg>::type>
-partial_back
-(
+partial_back(
     Function&& _function,
     Arg&&      _arg
 )
 {
     return internal::DPartialConsumerHelper<
         typename std::decay<Function>::type,
-        typename std::decay<Arg>::type>(
-            std::forward<Function>(_function),
-            std::forward<Arg>(_arg)
-        );
+        typename std::decay<Arg>::type>(std::forward<Function>(_function),
+                                        std::forward<Arg>(_arg));
 }
 
 // Note: partial_front (bind_front) is already provided in functional.hpp
@@ -812,7 +806,7 @@ tap(
 )
 {
     return internal::DTapHelper<typename std::decay<Function>::type>(
-        std::forward<Function>(_function));
+               std::forward<Function>(_function));
 }
 
 
@@ -828,15 +822,13 @@ template<typename Function,
          typename Input,
          typename Output = callable_result_t<Function, const Input&>>
 internal::memoize_helper<typename std::decay<Function>::type, Input, Output>
-memoize
-(
+memoize(
     Function&& _function
 )
 {
     return internal::memoize_helper<
         typename std::decay<Function>::type, Input, Output>(
-            std::forward<Function>(_function)
-        );
+               std::forward<Function>(_function));
 }
 
 
@@ -845,6 +837,7 @@ memoize
 //==============================================================================
 
 NS_INTERNAL
+
     // DFixHelper
     //   helper: Y combinator for expressing recursive lambdas.
     template<typename Function>
@@ -876,7 +869,8 @@ NS_INTERNAL
                 std::declval<const DFixHelper&>(),
                 std::forward<Args>(_args)...))
         {
-            return m_fn(*this, std::forward<Args>(_args)...);
+            return m_fn(*this,
+                        std::forward<Args>(_args)...);
         }
 
     private:
@@ -900,18 +894,20 @@ fix(
 )
 {
     return internal::DFixHelper<typename std::decay<Function>::type>(
-        std::forward<Function>(_function));
+               std::forward<Function>(_function));
 }
 
 NS_END  // djinterp
 
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
-///////////////////////////////////////////////////////////////////////////////
-//   C++98 FALLBACK IMPLEMENTATION                                            //
-//   Binary compose / pipe / compose_transformer + memoize. Variadic,       //
-//   fix(), and the predicate traits/concepts are unavailable in C++98      //
-//   and are omitted from this arm.                                         //
-///////////////////////////////////////////////////////////////////////////////
+
+
+//==============================================================================
+// C++98 FALLBACK IMPLEMENTATION
+//==============================================================================
+// Binary compose, pipe and compose_transformer, and memoize. The variadic
+// forms, fix() and the predicate traits and concepts are unavailable in C++98
+// and are omitted from this arm.
 
 NS_DJINTERP
 
@@ -943,8 +939,8 @@ NS_INTERNAL
             const First&  _first,
             const Second& _second
         )
-            : m_first(_first)
-            , m_second(_second)
+            : m_first(_first),
+              m_second(_second)
         {}
 
         template<typename Input>
@@ -991,7 +987,7 @@ compose_transformer(
 )
 {
     return internal::composed_transformer_helper<First, Second>(_first,
-                                                                  _second);
+                                                                _second);
 }
 
 // compose
@@ -1005,7 +1001,8 @@ compose(
     const G& _g
 )
 {
-    return internal::composed_transformer_helper<G, F>(_g, _f);
+    return internal::composed_transformer_helper<G, F>(_g,
+                                                       _f);
 }
 
 // pipe
@@ -1020,7 +1017,8 @@ pipe(
     const G& _g
 )
 {
-    return internal::composed_transformer_helper<F, G>(_f, _g);
+    return internal::composed_transformer_helper<F, G>(_f,
+                                                       _g);
 }
 
 
@@ -1050,8 +1048,8 @@ NS_INTERNAL
         memoize_helper(
             const Function& _function
         )
-            : m_fn(_function)
-            , m_cache()
+            : m_fn(_function),
+              m_cache()
         {}
 
         Output operator()(
@@ -1078,6 +1076,8 @@ NS_INTERNAL
         void clear_cache() const
         {
             m_cache.clear();
+
+            return;
         }
 
         // cache_size

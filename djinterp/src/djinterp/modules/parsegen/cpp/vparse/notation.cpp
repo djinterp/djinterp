@@ -7,10 +7,9 @@
 * requires:  C++98 <--> C++26
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/notation.cpp
 * link(s):   TBA
-* author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
+*                                                            revised: 2027.01.01
 *******************************************************************************/
-// djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
 #include "djinterp/modules/parsegen/cpp/vparse/gen.hpp"      // gen::compile
@@ -26,9 +25,11 @@ NS_DJINTERP
 NS_PARSEGEN
 NS_VPARSE
 
-namespace notation {
+namespace notation
+{
 
-namespace {
+namespace
+{
 
 const std::string WS      = " \t\n\r";
 const std::string IDSTART = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -163,12 +164,12 @@ DRuleset meta_grammar()
 // PLUS expands `x+` into `x x*`.
 DRuleset read_ruleset(
     const std::vector<peg::DCapture>& _caps,
-    const std::string&               _text
+    const std::string&                _text
 )
 {
     DRuleset out;
-    int     curi   = -1;
-    int     curalt = 0;
+    int      curi   = -1;
+    int      curalt = 0;
 
     for (const peg::DCapture& c : _caps)
     {
@@ -256,7 +257,7 @@ DRuleset parse_grammar(
 )
 {
     const peg::DProgram grammar_parser = gen::compile(meta_grammar());
-    const DOpSet       ops            = peg::make_ops();
+    const DOpSet        ops            = peg::make_ops();
 
     DMachine                   reader;
     DParseState<char>         state(_text.data(),

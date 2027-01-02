@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mariadb/mariadb_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -128,44 +128,64 @@ public:
           m_galera_sync_on_commit(false)
     {}
 
-    explicit DMariadbTable(
+    explicit
+    DMariadbTable(
         DMariadbConnection& _conn,
         std::string         _table_name,
         DTableKind          _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_table_name), _kind),
+        : base_type(_conn,
+                    std::move(_table_name),
+                    _kind),
           m_system_versioned(),
           m_galera_sync_on_commit(false)
     {}
 
-    explicit DMariadbTable(
+    explicit
+    DMariadbTable(
         DMariadbConnection& _conn,
         DTableSchema        _schema,
         DTableKind          _kind = DTableKind::base_table
     )
-        : base_type(_conn, std::move(_schema), _kind),
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind),
           m_system_versioned(),
           m_galera_sync_on_commit(false)
     {}
 
-    explicit DMariadbTable(
+    explicit
+    DMariadbTable(
         DMariadbConnection& _conn,
         DTableSchema        _schema,
         DTableKind          _kind,
         const DSyncConfig&  _sync
     )
-        : base_type(_conn, std::move(_schema), _kind, _sync),
+        : base_type(_conn,
+                    std::move(_schema),
+                    _kind,
+                    _sync),
           m_system_versioned(),
           m_galera_sync_on_commit(false)
     {}
 
     ~DMariadbTable() = default;
 
-    DMariadbTable(const DMariadbTable&)            = delete;
-    DMariadbTable& operator=(const DMariadbTable&) = delete;
+    DMariadbTable(
+        const DMariadbTable& _other
+    ) = delete;
 
-    DMariadbTable(DMariadbTable&&) noexcept            = default;
-    DMariadbTable& operator=(DMariadbTable&&) noexcept = default;
+    DMariadbTable& operator=(
+        const DMariadbTable& _other
+    ) = delete;
+
+    DMariadbTable(
+        DMariadbTable&& _other
+    ) noexcept = default;
+
+    DMariadbTable& operator=(
+        DMariadbTable&& _other
+    ) noexcept = default;
 
     /**
      * @brief Describes the table's columns, as DDatabaseTable's
@@ -173,8 +193,7 @@ public:
      *
      * @return nothing; a failure as DDatabaseTable's fetch_schema.
      */
-    D_NODISCARD DResult<void>
-    fetch_schema()
+    D_NODISCARD DResult<void> fetch_schema()
     {
         DResult<void> described = base_type::fetch_schema();
 
@@ -190,8 +209,7 @@ public:
     // is_system_versioned - whether the table keeps its rows' history, as
     // the server answered when fetch_schema or a refresh from the history
     // last asked; false before either
-    bool
-    is_system_versioned() const noexcept
+    bool is_system_versioned() const noexcept
     {
         return m_system_versioned.value_or(false);
     }
@@ -206,8 +224,7 @@ public:
      * @post As refresh(), but commit() refuses the cache until a plain
      *       refresh() reads the table again.
      */
-    D_NODISCARD DResult<void>
-    refresh_as_of(
+    D_NODISCARD DResult<void> refresh_as_of(
         std::chrono::system_clock::time_point _when
     )
     {
@@ -218,8 +235,7 @@ public:
 
     // refresh_as_of - as above, the point given as SQL: a TIMESTAMP literal,
     // an expression, or TRANSACTION and a transaction's id, as written
-    D_NODISCARD DResult<void>
-    refresh_as_of(
+    D_NODISCARD DResult<void> refresh_as_of(
         const std::string& _point_sql
     )
     {
@@ -237,8 +253,7 @@ public:
      * @return nothing; a failure as refresh_as_of's.
      * @post As refresh_as_of.
      */
-    D_NODISCARD DResult<void>
-    refresh_between(
+    D_NODISCARD DResult<void> refresh_between(
         std::chrono::system_clock::time_point _from,
         std::chrono::system_clock::time_point _to
     )
@@ -250,8 +265,7 @@ public:
     }
 
     // refresh_between - as above, the points given as SQL, as written
-    D_NODISCARD DResult<void>
-    refresh_between(
+    D_NODISCARD DResult<void> refresh_between(
         const std::string& _from_sql,
         const std::string& _to_sql
     )
@@ -263,8 +277,7 @@ public:
 
     // refresh_all_versions - every version of the rows the query selects,
     // current and past; as refresh_as_of
-    D_NODISCARD DResult<void>
-    refresh_all_versions()
+    D_NODISCARD DResult<void> refresh_all_versions()
     {
         return m_refresh_history("refresh_all_versions",
                                  " FOR SYSTEM_TIME ALL");
@@ -286,8 +299,7 @@ public:
      *         while a cache without a key that was read holds changes not
      *         yet committed.
      */
-    D_NODISCARD DResult<row_type>
-    insert_row_returning(
+    D_NODISCARD DResult<row_type> insert_row_returning(
         const row_type& _row
     )
     {
@@ -297,7 +309,8 @@ public:
         // a server with RETURNING
         if (ready)
         {
-            ready = this->check_row_width(_row, "insert_row_returning");
+            ready = this->check_row_width(_row,
+                                          "insert_row_returning");
         }
 
         if (ready)
@@ -337,7 +350,9 @@ public:
 
         for (size_type c = 0; c < this->cols(); ++c)
         {
-            written[c] = !this->left_to_database(_row[c], c, keys);
+            written[c] = !this->left_to_database(_row[c],
+                                                 c,
+                                                 keys);
         }
 
         DResult<std::string> sql = this->insert_sql(written);
@@ -355,11 +370,16 @@ public:
             return db::internal::fail(std::move(statement.error()));
         }
 
-        for (size_type c = 0; (ready) && (c < this->cols()); ++c)
+        for (size_type c = 0;
+             ( (ready) &&
+               (c < this->cols()) );
+             ++c)
         {
             if (written[c])
             {
-                ready = this->bind_value(**statement, ++number, _row[c]);
+                ready = this->bind_value(**statement,
+                                         ++number,
+                                         _row[c]);
             }
         }
 
@@ -418,8 +438,7 @@ public:
      *                    keyword.
      * @return the rows deleted; a failure as insert_row_returning's.
      */
-    D_NODISCARD DResult<std::vector<row_type>>
-    delete_returning(
+    D_NODISCARD DResult<std::vector<row_type>> delete_returning(
         const std::string& _where
     )
     {
@@ -493,7 +512,8 @@ public:
         ready = m_after_write(keys,
                               [this, &deleted, &keys]() -> void
                               {
-                                  m_forget_keys(deleted, keys);
+                                  m_forget_keys(deleted,
+                                                keys);
 
                                   return;
                               });
@@ -510,8 +530,7 @@ public:
     // the cluster has applied what came before them (wsrep_sync_wait = 1), so
     // that a refresh on any node sees the commit; a server without Galera
     // has no such setting, and the commit is as any other
-    void
-    set_galera_sync_on_commit(
+    void set_galera_sync_on_commit(
         bool _enabled
     ) noexcept
     {
@@ -520,8 +539,7 @@ public:
         return;
     }
 
-    bool
-    is_galera_sync_on_commit() const noexcept
+    bool is_galera_sync_on_commit() const noexcept
     {
         return m_galera_sync_on_commit;
     }
@@ -534,8 +552,7 @@ public:
      * @return nothing; a failure as DDatabaseTable's commit; and the
      *         failure of setting wsrep_sync_wait, but for its absence (1193).
      */
-    D_NODISCARD DResult<void>
-    commit()
+    D_NODISCARD DResult<void> commit()
     {
         DResult<void> committed = base_type::commit();
 
@@ -548,7 +565,8 @@ public:
                 "commit",
                 [](face::DMariadb& _db) -> int
                 {
-                    const int result = _db.set_variable("wsrep_sync_wait", "1");
+                    const int result = _db.set_variable("wsrep_sync_wait",
+                                                        "1");
 
                     // no Galera, no setting
                     return (result == 1193) ? 0 : result;
@@ -562,32 +580,27 @@ public:
     // RETURNING (10.5.0), system versioning (10.3.4), sequences (10.3.0),
     // the INET6 type (10.5.0) and the UUID type (10.7.0); false while the
     // table has no open connection
-    bool
-    has_returning_support() const noexcept
+    bool has_returning_support() const noexcept
     {
         return m_supports(D_MARIADB_FEATURE_RETURNING);
     }
 
-    bool
-    has_system_versioning_support() const noexcept
+    bool has_system_versioning_support() const noexcept
     {
         return m_supports(D_MARIADB_FEATURE_SYSTEM_VERSIONING);
     }
 
-    bool
-    has_sequences_support() const noexcept
+    bool has_sequences_support() const noexcept
     {
         return m_supports(D_MARIADB_FEATURE_SEQUENCES);
     }
 
-    bool
-    has_inet6_type_support() const noexcept
+    bool has_inet6_type_support() const noexcept
     {
         return m_supports(D_MARIADB_FEATURE_INET6);
     }
 
-    bool
-    has_uuid_type_support() const noexcept
+    bool has_uuid_type_support() const noexcept
     {
         return m_supports(D_MARIADB_FEATURE_UUID);
     }
@@ -598,8 +611,7 @@ protected:
 
 private:
     // m_supports - the layer's answer for the connected server
-    bool
-    m_supports(
+    bool m_supports(
         dj_mariadb_feature _feature
     ) const noexcept
     {
@@ -609,8 +621,7 @@ private:
 
     // m_require_returning - a query failure, D_DB_UNSUPPORTED, before
     // MariaDB 10.5.0
-    DResult<void>
-    m_require_returning(
+    DResult<void> m_require_returning(
         const char* _caller
     ) const
     {
@@ -630,8 +641,7 @@ private:
     // history, by asking for it: a table that keeps none, or a server too old
     // for the clause, refuses the query; a failure of another kind is
     // returned, the answer still unknown
-    DResult<void>
-    m_detect_system_versioning()
+    DResult<void> m_detect_system_versioning()
     {
         DResult<std::string> name = this->qualified_name();
 
@@ -659,8 +669,7 @@ private:
 
     // m_refresh_history - a refresh from the table's history, through the
     // clause after its name, which the table forgets as the call ends
-    DResult<void>
-    m_refresh_history(
+    DResult<void> m_refresh_history(
         const char*        _caller,
         const std::string& _clause
     )
@@ -713,22 +722,22 @@ private:
     // m_point_sql - a point in time as the session reads one: the moment
     // from the Unix epoch, which FROM_UNIXTIME gives in the session's time
     // zone, to the microsecond
-    static std::string
-    m_point_sql(
+    static std::string m_point_sql(
         std::chrono::system_clock::time_point _when
     )
     {
-        const long long micros =
-            static_cast<long long>(
-                std::chrono::duration_cast<std::chrono::microseconds>(
-                    _when.time_since_epoch()).count());
+        const long long micros = static_cast<long long>(
+            std::chrono::duration_cast<std::chrono::microseconds>(
+                _when.time_since_epoch()).count());
         const long long whole    = (micros >= 0) ? (micros / 1000000)
                                                  : -((-micros) / 1000000);
         std::string     fraction = std::to_string(((micros >= 0) ? micros
                                                                  : -micros) %
                                                   1000000);
 
-        fraction.insert(0, 6u - fraction.size(), '0');
+        fraction.insert(0,
+                        6u - fraction.size(),
+                        '0');
 
         return "FROM_UNIXTIME(" + std::string((micros < 0) ? "-" : "") +
                std::to_string((whole >= 0) ? whole : -whole) + "." + fraction +
@@ -736,8 +745,7 @@ private:
     }
 
     // m_column_list - the schema's columns, by name, for RETURNING
-    std::string
-    m_column_list() const
+    std::string m_column_list() const
     {
         std::string columns;
 
@@ -756,8 +764,7 @@ private:
     // without one, and left as it is where it was never read; refresh()'s
     // failure
     template<typename Function>
-    DResult<void>
-    m_after_write(
+    DResult<void> m_after_write(
         const std::vector<size_type>& _keys,
         Function&&                    _by_key
     )
@@ -780,8 +787,7 @@ private:
 
     // m_forget_keys - the cache's rows of the keys given, and the rows read
     // of them, removed
-    void
-    m_forget_keys(
+    void m_forget_keys(
         const std::vector<row_type>&  _rows,
         const std::vector<size_type>& _keys
     )
@@ -792,7 +798,9 @@ private:
         {
             row_type key;
 
-            if (this->key_of(record, _keys, key))
+            if (this->key_of(record,
+                             _keys,
+                             key))
             {
                 gone.insert(std::move(key));
             }
@@ -808,7 +816,9 @@ private:
             {
                 row_type key;
 
-                if ( (!this->key_of(record, _keys, key)) ||
+                if ( (!this->key_of(record,
+                                    _keys,
+                                    key)) ||
                      (gone.find(key) == gone.end()) )
                 {
                     kept.push_back(std::move(record));

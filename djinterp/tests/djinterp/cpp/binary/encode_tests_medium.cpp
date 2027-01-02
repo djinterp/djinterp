@@ -6,9 +6,14 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_medium.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
+// std
+#include <type_traits>  // std::is_same, std::is_signed
+#include <vector>       // std::vector
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
 NS_DJINTERP
@@ -23,7 +28,8 @@ tests_encode_medium_types
   - DEncodeLengthType is an 8-byte unsigned integer (the leading-count width)
   - a DByteString composes from byte values and reads them back in order
 */
-bool tests_encode_medium_types()
+bool
+tests_encode_medium_types()
 {
     // byte: one unsigned octet
     D_EN_CHECK((std::is_same<DByte, unsigned char>::value));

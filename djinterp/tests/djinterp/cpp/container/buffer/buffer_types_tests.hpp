@@ -5,25 +5,27 @@
 * selected by DTEST_SPEC_MODE:
 *     - default: the declarations of every tests_* predicate, which the
 *       buffer_types_tests_<section>.cpp files define;
-*     - DTEST_SPEC_MODE: the same, and buffer_types_spec(), which the runner hands to
-*       run_module.
+*     - DTEST_SPEC_MODE: the same, and buffer_types_spec(), which the runner
+*       hands to run_module.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/buffer/buffer_types_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_BUFFER_TYPES_TESTS_
 #define DJINTERP_TEST_BUFFER_TYPES_TESTS_ 1
 
+// std
+#include <vector>  // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/container/buffer/byte_buffer.hpp"  // the header under test
 #include "../../../../../inc/djinterp/cpp/container/buffer/text_buffer.hpp"  // the header under test
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 #endif  // DTEST_SPEC_MODE
 
 
@@ -31,21 +33,40 @@ NS_DJINTERP
 NS_TESTING
 
 // - section: text (buffer_types_tests_text.cpp)
-bool tests_text_buffer_model();
-bool tests_text_buffer_terminator();
-bool tests_text_buffer_own_text();
-bool tests_text_buffer_fixed();
-bool tests_text_buffer_format();
+bool
+tests_text_buffer_model();
+
+bool
+tests_text_buffer_terminator();
+
+bool
+tests_text_buffer_own_text();
+
+bool
+tests_text_buffer_fixed();
+
+bool
+tests_text_buffer_format();
 
 // - section: bytes (buffer_types_tests_bytes.cpp)
-bool tests_byte_buffer_model();
-bool tests_byte_buffer_own_bytes();
-bool tests_byte_buffer_values();
+bool
+tests_byte_buffer_model();
+
+bool
+tests_byte_buffer_own_bytes();
+
+bool
+tests_byte_buffer_values();
 
 // - section: limits (buffer_types_tests_limits.cpp)
-bool tests_buffer_growth_saturates();
-bool tests_buffer_reserve_too_much();
-bool tests_buffer_no_memory();
+bool
+tests_buffer_growth_saturates();
+
+bool
+tests_buffer_reserve_too_much();
+
+bool
+tests_buffer_no_memory();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -60,7 +81,8 @@ buffer_types_spec()
     dt::DModuleSpec m;
 
     m.name       = "buffer_types";
-    m.descriptor = "Growable text and bytes, over every growth and cursor policy.";
+    m.descriptor =
+        "Growable text and bytes, over every growth and cursor policy.";
     m.blocks     =
     {
         dt::DBlockSpec{

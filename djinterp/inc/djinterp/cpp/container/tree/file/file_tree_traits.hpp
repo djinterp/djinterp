@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -86,6 +86,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <type_traits>  // std::false_type, std::true_type, std::decay
+#include <utility>      // std::declval
 // djinterp
 #include "../../../djinterp.hpp"                   // framework root
 #include "./file_tree_common.hpp"                  // DFileNodeId, DFileType -
@@ -307,7 +308,13 @@ NS_INTERNAL
     // by visit_depth_first / visit_breadth_first.
     struct file_tree_noop_visitor
     {
-        void operator()(DFileNodeId, std::size_t) const {}
+        void operator()(
+            DFileNodeId,
+            std::size_t /*_n*/
+        ) const
+        {
+            return;
+        }
     };
 
 NS_END  // internal
@@ -536,7 +543,8 @@ struct DFileTreeClass
         has_breadth_first_method<Type>::value;
 
     static constexpr bool is_traversable =
-        ( is_dfs_traversable || is_bfs_traversable );
+        ( is_dfs_traversable ||
+          is_bfs_traversable );
 
     // 8.4    Mutation Surface
     //--------------------------------------------------------------------------

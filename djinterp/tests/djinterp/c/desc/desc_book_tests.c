@@ -13,7 +13,8 @@
 * every part not written is the same bytes, and the shared strings' counts
 * are right. A worksheet with no rows, a tab added (DS42 B), to the Excel
 * package and to the openpyxl one, whose sheets each declare the
-* relationships' namespace (DS102 A), and what the unit refuses, after.
+* relationships' namespace (DS102 A), a count past what a long holds, a
+* damaged package, and what the unit refuses, after.
 *   Built and run by the djinterp program's leaf, which links the archive
 * and compress modules and zlib.
 *
@@ -22,14 +23,16 @@
 * path:      /tests/djinterp/c/desc/desc_book_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // std
+#include <limits.h>   // LONG_MAX
 #include <stdbool.h>  // bool, true
 #include <stddef.h>   // NULL, size_t
+#include <stdio.h>    // snprintf
 #include <stdlib.h>   // free, malloc
-#include <string.h>   // strcmp, strlen, strstr
+#include <string.h>   // memcpy, strcmp, strlen, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // under test
 #include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // zip
@@ -371,6 +374,33 @@ d_internal_tests_desc_book_same(
     free(read);
 
     return same;
+}
+
+/**
+ * @brief A text without its last byte.
+ *
+ * @param[in] _text  the text, of a byte at least.
+ * @return the copy, malloc'd; NULL for no memory.
+ */
+static
+char*
+d_internal_tests_desc_book_cut(
+    const char* _text
+)
+{
+    const size_t length = strlen(_text) - 1u;
+    char* const  cut    = (char*)malloc(length + 1u);
+
+    // the copy, ended
+    if (cut != NULL)
+    {
+        memcpy(cut,
+               _text,
+               length);
+        cut[length] = '\0';
+    }
+
+    return cut;
 }
 
 /**
@@ -989,6 +1019,169 @@ d_tests_desc_book_add_openpyxl(void)
 }
 
 /*
+d_tests_desc_book_count
+  Shared strings whose count of references is past what a long holds.
+  Tests the following:
+  - the count stops at what a long holds, and the references of the cells
+    set do not take it further
+  - the strings are read, and a cell set, as with any other count
+*/
+static
+bool
+d_tests_desc_book_count(void)
+{
+    struct dj_tests_desc_book_part
+        parts[D_TESTS_DESC_BOOK_COUNT(dj_internal_tests_desc_book_excel)];
+
+    memcpy(parts,
+           dj_internal_tests_desc_book_excel,
+           sizeof(parts));
+
+    // the shared strings, the package's last part, with such a count
+    parts[D_TESTS_DESC_BOOK_COUNT(parts) - 1u].text =
+        "<sst xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/"
+        "main\" count=\"99999999999999999999\" uniqueCount=\"5\"><si><t>"
+        "verb</t></si><si><t>gloss</t></si><si><t>call</t></si><si><t>push"
+        "</t></si><si><t>a</t></si></sst>";
+
+    void*                      zip      = NULL;
+    size_t                     size     = 0u;
+    struct dj_desc_book* const book     = d_internal_tests_desc_book_round(
+        parts,
+        D_TESTS_DESC_BOOK_COUNT(parts),
+        d_internal_tests_desc_book_excel_set,
+        &zip,
+        &size);
+    struct dj_desc_tab* const  verbs    = d_desc_book_tab(
+        book,
+        D_TESTS_DESC_BOOK_VERBS,
+        NULL,
+        0u);
+    char* const                sst      =
+        d_internal_tests_desc_book_read(zip,
+                                        size,
+                                        "xl/sharedStrings.xml");
+    char                       most[64] = { 0 };
+    bool                       held     = true;
+
+    (void)snprintf(most,
+                   sizeof(most),
+                   " count=\"%ld\" uniqueCount=\"8\"",
+                   LONG_MAX);
+
+    held = D_TEST_EXPECT( (sst != NULL) &&
+                          (strstr(sst,
+                                  most) != NULL) ) && held;
+    held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(verbs,
+                                                               0u,
+                                                               1u)),
+                              d_test_text_cstr("gloss")) && held;
+    held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(verbs,
+                                                               1u,
+                                                               2u)),
+                              d_test_text_cstr("yes")) && held;
+
+    free(sst);
+    free(zip);
+    d_desc_book_free(book);
+
+    return held;
+}
+
+/*
+d_tests_desc_book_damaged
+  A package damaged as no program writes one, read and written no further
+than its parts go.
+  Tests the following:
+  - shared strings whose tag has a count, unended, inside another
+    attribute's value, and a quote after the tag: a cell set, saved, and
+    read back
+  - relationships whose end tag the part cuts short: no tab added, and the
+    tabs there read as before
+*/
+static
+bool
+d_tests_desc_book_damaged(void)
+{
+    struct dj_tests_desc_book_part
+        parts[D_TESTS_DESC_BOOK_COUNT(dj_internal_tests_desc_book_excel)];
+
+    memcpy(parts,
+           dj_internal_tests_desc_book_excel,
+           sizeof(parts));
+
+    // the shared strings, the package's last part
+    parts[D_TESTS_DESC_BOOK_COUNT(parts) - 1u].text =
+        "<sst xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/"
+        "main\" note=\" count='\" count=\"5\" uniqueCount=\"5\"><si><t>"
+        "verb</t></si><si><t>gloss</t></si><si><t>call</t></si><si><t>push"
+        "</t></si><si><t>a</t></si></sst><!-- ' -->";
+
+    void*                zip   = NULL;
+    size_t               size  = 0u;
+    struct dj_desc_book* book  = d_internal_tests_desc_book_round(
+        parts,
+        D_TESTS_DESC_BOOK_COUNT(parts),
+        d_internal_tests_desc_book_excel_set,
+        &zip,
+        &size);
+    struct dj_desc_tab*  verbs = d_desc_book_tab(book,
+                                                 D_TESTS_DESC_BOOK_VERBS,
+                                                 NULL,
+                                                 0u);
+    bool                 held  = true;
+
+    held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(verbs,
+                                                               0u,
+                                                               1u)),
+                              d_test_text_cstr("gloss")) && held;
+    held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(verbs,
+                                                               1u,
+                                                               2u)),
+                              d_test_text_cstr("yes")) && held;
+
+    free(zip);
+    d_desc_book_free(book);
+
+    // the workbook's relationships, their last byte gone: the end tag's '>'
+    char* const cut = d_internal_tests_desc_book_cut(
+        dj_internal_tests_desc_book_excel[3].text);
+
+    memcpy(parts,
+           dj_internal_tests_desc_book_excel,
+           sizeof(parts));
+    parts[3].text = (cut != NULL) ? cut : "";
+    zip           = d_internal_tests_desc_book_zip(
+        parts,
+        D_TESTS_DESC_BOOK_COUNT(parts),
+        &size);
+    book          = d_desc_book_open(zip,
+                                     size,
+                                     NULL,
+                                     0u);
+    held          = D_TEST_EXPECT( (book != NULL) &&
+                                   (d_desc_book_add_tab(book,
+                                                        "Nouns",
+                                                        NULL,
+                                                        0u) ==
+                                    NULL) ) && held;
+    verbs         = d_desc_book_tab(book,
+                                    D_TESTS_DESC_BOOK_VERBS,
+                                    NULL,
+                                    0u);
+    held          = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(verbs,
+                                                                        0u,
+                                                                        1u)),
+                                       d_test_text_cstr("gloss")) && held;
+
+    free(cut);
+    free(zip);
+    d_desc_book_free(book);
+
+    return held;
+}
+
+/*
 d_tests_desc_book_refusals
   What the workbook refuses.
   Tests the following:
@@ -1077,22 +1270,28 @@ static const struct dj_test_case_spec dj_internal_tests_desc_book_cases[] =
 {
     { "desc_book_calc",
       "a package as LibreOffice Calc writes one",
-      d_tests_desc_book_calc, 0 },
+      d_tests_desc_book_calc, 0, NULL, NULL, __FILE__, __LINE__ },
     { "desc_book_openpyxl",
       "a package as openpyxl writes one",
-      d_tests_desc_book_openpyxl, 0 },
+      d_tests_desc_book_openpyxl, 0, NULL, NULL, __FILE__, __LINE__ },
     { "desc_book_excel",
       "a package as Excel writes one, and an empty worksheet",
-      d_tests_desc_book_excel, 0 },
+      d_tests_desc_book_excel, 0, NULL, NULL, __FILE__, __LINE__ },
     { "desc_book_add",
       "a tab added, as the package writes its own",
-      d_tests_desc_book_add, 0 },
+      d_tests_desc_book_add, 0, NULL, NULL, __FILE__, __LINE__ },
     { "desc_book_add_openpyxl",
       "a tab added to a package as openpyxl writes one",
-      d_tests_desc_book_add_openpyxl, 0 },
+      d_tests_desc_book_add_openpyxl, 0, NULL, NULL, __FILE__, __LINE__ },
+    { "desc_book_count",
+      "a count of references past what a long holds",
+      d_tests_desc_book_count, 0, NULL, NULL, __FILE__, __LINE__ },
+    { "desc_book_damaged",
+      "a damaged package, read and written within its parts",
+      d_tests_desc_book_damaged, 0, NULL, NULL, __FILE__, __LINE__ },
     { "desc_book_refusals",
       "what the workbook refuses",
-      d_tests_desc_book_refusals, 0 }
+      d_tests_desc_book_refusals, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 /*
@@ -1115,6 +1314,7 @@ main(
           NULL,
           NULL,
           NULL,
+          NULL,
           NULL }
     };
     const struct dj_test_module_spec        module    =
@@ -1123,6 +1323,7 @@ main(
         "desc's workbook",
         blocks,
         1u,
+        NULL,
         NULL,
         NULL
     };

@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -152,8 +152,10 @@ NS_INTERNAL
         char _c
     )
     {
-        return ( (_c == ' ')  || (_c == '\t') ||
-                 (_c == '\r') || (_c == '\n') );
+        return ( (_c == ' ')   ||
+                 (_c == '\t')  ||
+                 (_c == '\r')  ||
+                 (_c == '\n') );
     }
 
     // grid_trim
@@ -167,17 +169,20 @@ NS_INTERNAL
         std::size_t _b = 0;
         std::size_t _e = _text.size();
 
-        while ((_b < _e) && grid_is_space(_text[_b]))
+        while ( (_b < _e) &&
+                (grid_is_space(_text[_b])) )
         {
             ++_b;
         }
 
-        while ((_e > _b) && grid_is_space(_text[_e - 1]))
+        while ( (_e > _b) &&
+                (grid_is_space(_text[_e - 1])) )
         {
             --_e;
         }
 
-        return _text.substr(_b, _e - _b);
+        return _text.substr(_b,
+                            _e - _b);
     }
 
     // looks_like_separator
@@ -205,7 +210,8 @@ NS_INTERNAL
             }
 
             // anything that is not a delimiter or trimmable is real content
-            if ((_c != _opts.m_delimiter) && (!grid_is_space(_c)))
+            if ( (_c != _opts.m_delimiter) &&
+                 (!grid_is_space(_c)) )
             {
                 return false;
             }
@@ -231,7 +237,8 @@ scan_line(
     DGridLine _g;
 
     _g.m_line_offset  = _line_offset;
-    _g.m_is_separator = internal::looks_like_separator(_line, _opts);
+    _g.m_is_separator = internal::looks_like_separator(_line,
+                                                       _opts);
 
     // record every delimiter's column
     for (std::size_t _i = 0; _i < _line.size(); ++_i)
@@ -248,7 +255,8 @@ scan_line(
         const std::size_t _b = _g.m_delimiters[_i] + 1;
         const std::size_t _e = _g.m_delimiters[_i + 1];
 
-        std::string _text = _line.substr(_b, _e - _b);
+        std::string _text = _line.substr(_b,
+                                         _e - _b);
 
         if (_opts.m_trim == DTrimPolicy::trim)
         {
@@ -280,7 +288,8 @@ scan_grid(
 
         std::string _line;
 
-        while ((!_state.at_end()) && (*_state.current() != '\n'))
+        while ( (!_state.at_end()) &&
+                (*_state.current() != '\n') )
         {
             _line.push_back(*_state.current());
             _state.advance(1);
@@ -303,7 +312,9 @@ scan_grid(
             }
         }
 
-        const DGridLine _g = scan_line(_line, _begin, _opts);
+        const DGridLine _g = scan_line(_line,
+                                       _begin,
+                                       _opts);
 
         // a line with no delimiters is not part of the grid
         if (_g.m_delimiters.size() < 2)
@@ -373,7 +384,8 @@ span_of(
     for (std::size_t _i = 0; _i < _boundaries.size(); ++_i)
     {
         // strictly interior to the cell: a boundary the cell has swallowed
-        if ((_boundaries[_i] > _begin) && (_boundaries[_i] < _end))
+        if ( (_boundaries[_i] > _begin) &&
+             (_boundaries[_i] < _end) )
         {
             ++_covered;
         }
@@ -457,11 +469,17 @@ NS_INTERNAL
             // once, at its anchor, and the covered positions defer to it
             if (_fit > 1)
             {
-                _model.merge(_r, _c, 1, _fit, _line.m_cells[_i]);
+                _model.merge(_r,
+                             _c,
+                             1,
+                             _fit,
+                             _line.m_cells[_i]);
             }
             else
             {
-                _model.set(_r, _c, _line.m_cells[_i]);
+                _model.set(_r,
+                           _c,
+                           _line.m_cells[_i]);
             }
 
             _c += _fit;
@@ -502,12 +520,33 @@ NS_INTERNAL
             const std::size_t _fit =
                 ((_c + _span) > _width) ? (_width - _c) : _span;
 
-            _level.push_back(DHeaderCell<std::string>(_line.m_cells[_i], _fit));
+            _level.push_back(DHeaderCell<std::string>(_line.m_cells[_i],
+                                                      _fit));
 
             _c += _fit;
         }
 
         return _level;
+    }
+
+    // separator_row
+    //   function: the first separator line's place, or the count of the lines
+    // where a grid has none.
+    inline
+    std::size_t
+    separator_row(
+        const std::vector<DGridLine>& _lines
+    )
+    {
+        std::size_t _at = 0;
+
+        while ( (_at < _lines.size()) &&
+                (!_lines[_at].m_is_separator) )
+        {
+            ++_at;
+        }
+
+        return _at;
     }
 
 NS_END  // internal
@@ -540,13 +579,15 @@ parse_table(
 
     const std::size_t _origin = _state.m_offset;
 
-    const std::vector<DGridLine> _lines = scan_grid(_state, _opts);
+    const std::vector<DGridLine> _lines = scan_grid(_state,
+                                                    _opts);
 
     // a grid needs at least one delimited line
     if (_lines.empty())
     {
         return result_type::make_error(
-            parse::DParseStatusMalformed, _origin,
+            parse::DParseStatusMalformed,
+            _origin,
             "parse_table: no delimited line found - a table is a grid of rows "
             "bounded by the cell delimiter.");
     }
@@ -557,25 +598,15 @@ parse_table(
     if (_width == 0)
     {
         return result_type::make_error(
-            parse::DParseStatusMalformed, _origin,
+            parse::DParseStatusMalformed,
+            _origin,
             "parse_table: the grid resolves no columns - a row needs at least "
             "two delimiters to bound one cell.");
     }
 
     // the separator splits the header block from the body
-    std::size_t _sep = _lines.size();
-
-    for (std::size_t _i = 0; _i < _lines.size(); ++_i)
-    {
-        if (_lines[_i].m_is_separator)
-        {
-            _sep = _i;
-
-            break;
-        }
-    }
-
-    const bool _has_headers = (_sep < _lines.size());
+    const std::size_t _sep         = internal::separator_row(_lines);
+    const bool        _has_headers = (_sep < _lines.size());
 
     // the body is everything after the separator, or the whole grid without one
     std::vector<const DGridLine*> _body;
@@ -593,19 +624,25 @@ parse_table(
         _body.push_back(&_lines[_i]);
     }
 
-    model_type _model(_body.size(), _width);
+    model_type _model(_body.size(),
+                      _width);
 
     // 1. the body: every row's spans read off the boundaries
     for (std::size_t _r = 0; _r < _body.size(); ++_r)
     {
-        const std::size_t _covered =
-            internal::fill_row(_model, *_body[_r], _bounds, _r);
+        const std::size_t _covered = internal::fill_row(_model,
+                                                        *_body[_r],
+                                                        _bounds,
+                                                        _r);
 
         // the cell_count policy, applied
-        if (!internal::row_span_ok(_opts.m_cell_count, _covered, _width))
+        if (!internal::row_span_ok(_opts.m_cell_count,
+                                   _covered,
+                                   _width))
         {
             return result_type::make_error(
-                parse::DParseStatusMalformed, _body[_r]->m_line_offset,
+                parse::DParseStatusMalformed,
+                _body[_r]->m_line_offset,
                 "parse_table: a row does not cover the table's columns.  Its "
                 "cells' spans must total the grid's width; relax this with a "
                 "cell_count policy (truncate / pad / lenient).");
@@ -614,14 +651,15 @@ parse_table(
 
     // 2. the header block: each line above the separator is a level, outermost
     //    first, its groupings read the same way the body's merges are
-    if (_has_headers && (_sep > 0))
+    if ( (_has_headers) &&
+         (_sep > 0) )
     {
         DHeaderStack<std::string> _stack;
 
         for (std::size_t _i = 0; _i < _sep; ++_i)
         {
-            _stack.push_back(
-                internal::header_level_of(*(&_lines[_i]), _bounds));
+            _stack.push_back(internal::header_level_of(*(&_lines[_i]),
+                                                       _bounds));
         }
 
         _model.metadata().set_column_headers(_stack);
@@ -642,9 +680,11 @@ parse_table_text(
     const DParseGridOptions& _opts = DParseGridOptions()
 )
 {
-    parse::DParseState<char> _state(_text.data(), _text.size());
+    parse::DParseState<char> _state(_text.data(),
+                                    _text.size());
 
-    return parse_table<Cell, Metadata>(_state, _opts);
+    return parse_table<Cell, Metadata>(_state,
+                                       _opts);
 }
 
 
@@ -668,8 +708,8 @@ renders_to_same_text(
     const DParseGridOptions& _opts = DParseGridOptions()
 )
 {
-    parse::DParseResult<DTableModelValue<>> _r =
-        parse_table_text<>(_text, _opts);
+    parse::DParseResult<DTableModelValue<>> _r = parse_table_text<>(_text,
+                                                                    _opts);
 
     if (!_r.ok())
     {
@@ -693,7 +733,8 @@ models_equal(
     const DTableModelValue<Cell, Metadata>& _b
 )
 {
-    if ((_a.rows() != _b.rows()) || (_a.cols() != _b.cols()))
+    if ( (_a.rows() != _b.rows()) ||
+         (_a.cols() != _b.cols()) )
     {
         return false;
     }
@@ -708,17 +749,23 @@ models_equal(
         for (std::size_t _c = 0; _c < _a.cols(); ++_c)
         {
             // the cover must agree position by position ...
-            const DRegionValue _oa = _a.layout().owner_of(_r, _c);
-            const DRegionValue _ob = _b.layout().owner_of(_r, _c);
+            const DRegionValue _oa = _a.layout().owner_of(_r,
+                                                          _c);
+            const DRegionValue _ob = _b.layout().owner_of(_r,
+                                                          _c);
 
-            if ( (_oa.m_row0 != _ob.m_row0) || (_oa.m_col0 != _ob.m_col0) ||
-                 (_oa.m_rows != _ob.m_rows) || (_oa.m_cols != _ob.m_cols) )
+            if ( (_oa.m_row0 != _ob.m_row0)  ||
+                 (_oa.m_col0 != _ob.m_col0)  ||
+                 (_oa.m_rows != _ob.m_rows)  ||
+                 (_oa.m_cols != _ob.m_cols) )
             {
                 return false;
             }
 
             // ... and so must the value each position reports
-            if (!(_a.at(_r, _c) == _b.at(_r, _c)))
+            if (!(_a.at(_r,
+                        _c) == _b.at(_r,
+                                     _c)))
             {
                 return false;
             }
@@ -744,17 +791,20 @@ survives_round_trip(
 {
     const std::string _text = render(_model);
 
-    parse::DParseState<char> _state(_text.data(), _text.size());
+    parse::DParseState<char> _state(_text.data(),
+                                    _text.size());
 
     parse::DParseResult<DTableModelValue<Cell, Metadata>> _r =
-        parse_table<Cell, Metadata>(_state, _opts);
+        parse_table<Cell, Metadata>(_state,
+                                    _opts);
 
     if (!_r.ok())
     {
         return false;
     }
 
-    return models_equal(_model, _r.value());
+    return models_equal(_model,
+                        _r.value());
 }
 
 NS_END  // djinterp

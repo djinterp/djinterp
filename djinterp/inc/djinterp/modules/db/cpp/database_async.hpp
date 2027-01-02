@@ -59,29 +59,31 @@
 * path:      /inc/djinterp/modules/db/cpp/database_async.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  OPERATIONS
-    ----------
-    1.  Their steps
-         1.  internal::async_steps
-         2.  internal::at_once_steps
-    2.  The operation
-         1.  DAsyncOperation
-2.  AWAITING
-    --------
+1.  CONFIGURATION
+    -------------
     1.  Levels
          1.  D_INTERNAL_DB_ASYNC_AWAIT
-    2.  The loop
+2.  OPERATIONS
+    ----------
+    1.  Their steps
+         1.  async_steps
+         2.  at_once_steps
+    2.  The operation
+         1.  DAsyncOperation
+3.  AWAITING
+    --------
+    1.  The loop
          1.  DDbWakeup
-         2.  concepts::db_event_loop
-    3.  The awaitable
+         2.  db_event_loop
+    2.  The awaitable
          1.  DAsyncAwaitable
-3.  DEFINITIONS
+4.  DEFINITIONS
     -----------
     1.  The operation
     2.  The awaitable
@@ -99,7 +101,6 @@ TABLE OF CONTENTS
 #include <functional>   // std::function
 #include <memory>       // std::unique_ptr
 #include <optional>     // std::optional
-#include <stdexcept>    // std::logic_error
 #include <utility>      // std::move
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
@@ -108,7 +109,13 @@ TABLE OF CONTENTS
 #include "../c/db_common.h"           // dj_db_pending, dj_db_wait, D_DB_*
 
 
-// 2.1.1
+//==============================================================================
+// 1.  CONFIGURATION
+//==============================================================================
+
+// 1.1    Levels
+//------------------------------------------------------------------------------
+// 1.1.1
 // D_INTERNAL_DB_ASYNC_AWAIT
 //   constant: 1 from C++20 where the language and the library have
 // coroutines and concepts: DAsyncOperation's on(loop), awaited. The
@@ -116,7 +123,7 @@ TABLE OF CONTENTS
 // __cpp_impl_coroutine, which env's D_ENV_CPP_FEATURE_LANG_IMPL_COROUTINE
 // misspells (__cpp_IMPL_coroutine) and so never reports.
 #if ( (D_ENV_LANG_IS_CPP20_OR_HIGHER)              &&                         \
-      ( defined(__cpp_impl_coroutine)  ||                                     \
+      ( defined(__cpp_impl_coroutine) ||                                      \
         (D_ENV_CPP_FEATURE_LANG_IMPL_COROUTINE) )  &&                         \
       (D_ENV_CPP_FEATURE_STL_COROUTINE)            &&                         \
       (D_ENV_CPP_FEATURE_LANG_CONCEPTS)            &&                         \
@@ -127,7 +134,6 @@ TABLE OF CONTENTS
 #endif
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
-    #include <concepts>   // the concept's requirements
     #include <coroutine>  // std::coroutine_handle
 #endif  // D_INTERNAL_DB_ASYNC_AWAIT
 
@@ -136,14 +142,14 @@ NS_DB
 
 
 //==============================================================================
-// 1.  OPERATIONS
+// 2.  OPERATIONS
 //==============================================================================
 
-// 1.1    Their steps
+// 2.1    Their steps
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 1.1.1
+    // 2.1.1
     // async_steps
     //   class template: what one kind of operation does, behind
     // DAsyncOperation: begun once, advanced with what came until it is done,
@@ -164,22 +170,27 @@ NS_INTERNAL
         DResult<bool> begin(
             dj_db_pending& _pending
         ) = 0;
+
         virtual
         DResult<bool> advance(
             unsigned       _events,
             dj_db_pending& _pending
         ) = 0;
+
         virtual
         DResult<Result> take() = 0;
+
         virtual
         void ended() noexcept = 0;
+
         virtual
         DResult<void> cancel() = 0;
+
         virtual
         void abandon() noexcept = 0;
     };
 
-    // 1.1.2
+    // 2.1.2
     // at_once_steps
     //   class template: an operation a vendor makes without waiting on
     // anything - SQLite's, which has no socket - done as it begins: the
@@ -188,7 +199,8 @@ NS_INTERNAL
     class at_once_steps final : public async_steps<Result>
     {
     public:
-        explicit at_once_steps(
+        explicit
+        at_once_steps(
             std::function<DResult<Result>()> _run
         )
             : m_run(std::move(_run)),
@@ -248,9 +260,9 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 1.2    The operation
+// 2.2    The operation
 //------------------------------------------------------------------------------
-// 1.2.1
+// 2.2.1
 // DAsyncOperation
 //   class template: one operation that does not block, as the banner
 // describes. Before start() it has done nothing; from then until done() it
@@ -279,21 +291,24 @@ public:
     using result_type = Result;
 
     DAsyncOperation() noexcept;
+
     explicit
     DAsyncOperation(
         std::unique_ptr<internal::async_steps<Result>> _steps
     ) noexcept;
 
     DAsyncOperation(
-        const DAsyncOperation&
+        const DAsyncOperation& _other
     ) = delete;
+
     DAsyncOperation& operator=(
-        const DAsyncOperation&
+        const DAsyncOperation& _other
     ) = delete;
 
     DAsyncOperation(
         DAsyncOperation&& _other
     ) noexcept;
+
     DAsyncOperation& operator=(
         DAsyncOperation&& _other
     ) noexcept;
@@ -330,7 +345,9 @@ public:
     // state - whether the operation was started, and whether it is done;
     // what it waits for while under way, nothing pending otherwise
     bool started() const noexcept;
+
     bool done() const noexcept;
+
     const dj_db_pending& pending() const noexcept;
 
     /**
@@ -398,14 +415,14 @@ private:
 
 
 //==============================================================================
-// 2.  AWAITING
+// 3.  AWAITING
 //==============================================================================
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
 
-// 2.2    The loop
+// 3.1    The loop
 //------------------------------------------------------------------------------
-// 2.2.1
+// 3.1.1
 // DDbWakeup
 //   class: what a loop calls, once, when what an operation waits for has
 // come, with what came, as dj_db_wait. Small and copyable, for a loop to
@@ -428,7 +445,8 @@ public:
         unsigned _events
     ) const noexcept
     {
-        m_function(m_context, _events);
+        m_function(m_context,
+                   _events);
 
         return;
     }
@@ -440,7 +458,7 @@ private:
 
 NS_CONCEPTS
 
-    // 2.2.2
+    // 3.1.2
     // db_event_loop
     //   concept: a program's loop, which an operation awaited waits through:
     // watch(pending, wakeup) arranges for the wakeup to be called once what
@@ -452,14 +470,15 @@ NS_CONCEPTS
                  const dj_db_pending& _pending,
                  DDbWakeup           _wakeup)
         {
-            _loop.watch(_pending, _wakeup);
+            _loop.watch(_pending,
+                        _wakeup);
         };
 
 NS_END  // concepts
 
-// 2.3    The awaitable
+// 3.2    The awaitable
 //------------------------------------------------------------------------------
-// 2.3.1
+// 3.2.1
 // DAsyncAwaitable
 //   class template: an operation awaited through a loop. Ready at once for
 // an operation done as it starts; otherwise the coroutine sleeps while the
@@ -479,9 +498,11 @@ public:
     {}
 
     bool await_ready();
+
     void await_suspend(
         std::coroutine_handle<> _handle
     );
+
     DResult<Result> await_resume();
 
 private:
@@ -502,10 +523,10 @@ private:
 
 
 //==============================================================================
-// 3.  DEFINITIONS
+// 4.  DEFINITIONS
 //==============================================================================
 
-// 3.1    The operation
+// 4.1    The operation
 //------------------------------------------------------------------------------
 template<typename Result>
 DAsyncOperation<Result>::DAsyncOperation() noexcept
@@ -565,28 +586,28 @@ DAsyncOperation<Result>::operator=(
 }
 
 template<typename Result>
-DAsyncOperation<Result>::~DAsyncOperation()
+DAsyncOperation<Result>::
+~DAsyncOperation()
 {
     m_abandon();
 }
 
 template<typename Result>
-void DAsyncOperation<Result>::start()
+void
+DAsyncOperation<Result>::start()
 {
     // something to start
     if (!m_steps)
     {
-        internal::broken_precondition(
-            DPrecondition::logic_error,
-            "DAsyncOperation start: no operation");
+        internal::broken_precondition(DPrecondition::logic_error,
+                                      "DAsyncOperation start: no operation");
     }
 
     // and once
     if (m_phase != DPhase::idle)
     {
-        internal::broken_precondition(
-            DPrecondition::logic_error,
-            "DAsyncOperation start: started already");
+        internal::broken_precondition(DPrecondition::logic_error,
+                                      "DAsyncOperation start: started already");
     }
 
     m_phase = DPhase::waiting;
@@ -596,44 +617,49 @@ void DAsyncOperation<Result>::start()
 }
 
 template<typename Result>
-void DAsyncOperation<Result>::resume(
+void
+DAsyncOperation<Result>::resume(
     unsigned _events
 )
 {
     // only an operation under way goes on
     if (m_phase != DPhase::waiting)
     {
-        internal::broken_precondition(
-            DPrecondition::logic_error,
-            "DAsyncOperation resume: not under way");
+        internal::broken_precondition(DPrecondition::logic_error,
+                                      "DAsyncOperation resume: not under way");
     }
 
-    m_run(m_steps->advance(_events, m_pending));
+    m_run(m_steps->advance(_events,
+                           m_pending));
 
     return;
 }
 
 template<typename Result>
-bool DAsyncOperation<Result>::started() const noexcept
+bool
+DAsyncOperation<Result>::started() const noexcept
 {
     return (m_phase != DPhase::idle);
 }
 
 template<typename Result>
-bool DAsyncOperation<Result>::done() const noexcept
+bool
+DAsyncOperation<Result>::done() const noexcept
 {
     return ( (m_phase == DPhase::finished) ||
              (m_phase == DPhase::handed) );
 }
 
 template<typename Result>
-const dj_db_pending& DAsyncOperation<Result>::pending() const noexcept
+const dj_db_pending&
+DAsyncOperation<Result>::pending() const noexcept
 {
     return m_pending;
 }
 
 template<typename Result>
-DResult<Result> DAsyncOperation<Result>::result()
+DResult<Result>
+DAsyncOperation<Result>::result()
 {
     // a result kept, not yet handed over
     if (m_phase != DPhase::finished)
@@ -654,7 +680,8 @@ DResult<Result> DAsyncOperation<Result>::result()
 }
 
 template<typename Result>
-DResult<void> DAsyncOperation<Result>::cancel()
+DResult<void>
+DAsyncOperation<Result>::cancel()
 {
     // only what is under way can be stopped
     if (m_phase == DPhase::waiting)
@@ -669,14 +696,16 @@ DResult<void> DAsyncOperation<Result>::cancel()
 
 template<typename Result>
 template<typename Loop>
-auto DAsyncOperation<Result>::on(
+auto
+DAsyncOperation<Result>::on(
     Loop& _loop
 )
 {
-    static_assert(concepts::db_event_loop<Loop>,
-                  "a loop has watch(const dj_db_pending&, DDbWakeup)");
+    D_STATIC_ASSERT(concepts::db_event_loop<Loop>,
+                    "a loop has watch(const dj_db_pending&, DDbWakeup)");
 
-    return DAsyncAwaitable<Result, Loop>(*this, _loop);
+    return DAsyncAwaitable<Result, Loop>(*this,
+                                         _loop);
 }
 
 #endif  // D_INTERNAL_DB_ASYNC_AWAIT
@@ -688,7 +717,8 @@ result can fail too, and is kept the same way. The connection is let go
 either way.
 */
 template<typename Result>
-void DAsyncOperation<Result>::m_run(
+void
+DAsyncOperation<Result>::m_run(
     DResult<bool> _stepped
 ) noexcept
 {
@@ -717,7 +747,8 @@ void DAsyncOperation<Result>::m_run(
 }
 
 template<typename Result>
-void DAsyncOperation<Result>::m_abandon() noexcept
+void
+DAsyncOperation<Result>::m_abandon() noexcept
 {
     // only an operation under way has anything to give up
     if (m_phase == DPhase::waiting)
@@ -731,7 +762,8 @@ void DAsyncOperation<Result>::m_abandon() noexcept
 }
 
 template<typename Result>
-void DAsyncOperation<Result>::m_unpend() noexcept
+void
+DAsyncOperation<Result>::m_unpend() noexcept
 {
     m_pending.socket     = D_DB_SOCKET_NONE;
     m_pending.events     = 0u;
@@ -744,7 +776,7 @@ void DAsyncOperation<Result>::m_unpend() noexcept
 
 #if D_INTERNAL_DB_ASYNC_AWAIT
 
-// 3.2    The awaitable
+// 4.2    The awaitable
 //------------------------------------------------------------------------------
 /*
 DAsyncAwaitable::await_ready
@@ -753,7 +785,8 @@ SQLite operation - never sleeps.
 */
 template<typename Result,
          typename Loop>
-bool DAsyncAwaitable<Result, Loop>::await_ready()
+bool
+DAsyncAwaitable<Result, Loop>::await_ready()
 {
     // started here, unless the program started it
     if (!m_operation->started())
@@ -771,19 +804,23 @@ it: nothing of the awaitable is touched after watch.
 */
 template<typename Result,
          typename Loop>
-void DAsyncAwaitable<Result, Loop>::await_suspend(
+void
+DAsyncAwaitable<Result, Loop>::await_suspend(
     std::coroutine_handle<> _handle
 )
 {
     m_handle = _handle;
-    m_loop->watch(m_operation->pending(), DDbWakeup(&m_woken, this));
+    m_loop->watch(m_operation->pending(),
+                  DDbWakeup(&m_woken,
+                            this));
 
     return;
 }
 
 template<typename Result,
          typename Loop>
-DResult<Result> DAsyncAwaitable<Result, Loop>::await_resume()
+DResult<Result>
+DAsyncAwaitable<Result, Loop>::await_resume()
 {
     return m_operation->result();
 }
@@ -796,7 +833,8 @@ whose watch throws ends the program, as a noexcept function does.
 */
 template<typename Result,
          typename Loop>
-void DAsyncAwaitable<Result, Loop>::m_woken(
+void
+DAsyncAwaitable<Result, Loop>::m_woken(
     void*    _self,
     unsigned _events
 ) noexcept
@@ -809,7 +847,8 @@ void DAsyncAwaitable<Result, Loop>::m_woken(
     if (!self->m_operation->done())
     {
         self->m_loop->watch(self->m_operation->pending(),
-                            DDbWakeup(&m_woken, self));
+                            DDbWakeup(&m_woken,
+                                      self));
 
         return;
     }

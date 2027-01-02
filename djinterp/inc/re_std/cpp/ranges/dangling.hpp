@@ -1,21 +1,15 @@
 /*******************************************************************************
 * djinterp [re_std]                                                 dangling.hpp
 *
-* dangling tag header:
-*   Provides the placeholder type returned in lieu of an iterator or
-* subrange when a range-based algorithm is called on an rvalue range
-* that is not a borrowed_range. Holding the result of such a call gives
-* a dangling object instead of an iterator into a destroyed range.
-*
-*   PORTABILITY:
-*   Standalone empty class. Available unconditionally on C++98+.
-*   The C++20 standard adds constexpr default constructors; since
-* dangling is an aggregate with no members both default and copy
-* construction are implicitly constexpr on C++11+.
+* dangling:
+*   What an algorithm gives back in the place of an iterator of a range that was
+* handed to it as an rvalue, and is gone when it returns: a type that cannot be
+* taken for one.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::dangling, part of re_std's <ranges>.
+*   Include this header for re_std::ranges::dangling, part of re_std's <ranges>;
+* it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -27,19 +21,12 @@
 * chooses what it declares.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/dangling.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  DANGLING
-    --------
-*/
 
 #ifndef RE_STD_RANGES_DANGLING_HPP
 #define RE_STD_RANGES_DANGLING_HPP 1
@@ -47,64 +34,40 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  DANGLING
-//==============================================================================
-
-// dangling
-//   class: placeholder returned by range algorithms in lieu of an
-// iterator (or subrange) when the source range is an rvalue and is
-// not a borrowed_range. Carries no state; its sole purpose is to
-// prevent users from inadvertently holding an iterator into a range
-// that has already been destroyed.
-// note: declared in the top-level re_std namespace (matching std::ranges::
-// dangling). The C++20 surface for using-decls in re_std::ranges:: is
-// re-exported by the umbrella header.
-class dangling
+namespace ranges
 {
-public:
-    /**
-     * @brief Constructs a dangling; trivially, and constexpr from C++11.
-     */
-    dangling() RE_STD_NOEXCEPT
-    {}
 
-    /**
-     * @brief Constructs a dangling from one argument, which it discards.
-     *
-     * @note C++20 has dangling constructible from any arguments, so that an
-     *       algorithm can build its result type from its own argument pack
-     *       whatever that pack holds.
-     */
-    template<typename Type>
-    dangling(
-        Type const&
-    ) RE_STD_NOEXCEPT
-    {}
+    // dangling
+    //   struct: what stands for an iterator, or for a subrange, of a range that
+    // is gone when it is given back. Made of anything, and good for nothing.
+    struct dangling
+    {
+        dangling() = default;
 
-#if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-    /**
-     * @brief Constructs a dangling from two or more arguments, which it
-     *        discards. C++11 and later.
-     */
-    template<typename T1,
-             typename T2,
-             typename... Rest>
-    dangling(
-        T1 const&,
-        T2 const&,
-        Rest const&...
-    ) RE_STD_NOEXCEPT
-    {}
-#endif
-};
+        /**
+         * @brief Makes one of what would have been given.
+         */
+        template<typename... Args>
+        RE_STD_CONSTEXPR
+        dangling(
+            Args&&...
+        ) RE_STD_NOEXCEPT
+        {}
+    };
+
+}  // ranges
+
+using ranges::dangling;
 
 }  // re_std
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_RANGES_DANGLING_HPP

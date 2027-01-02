@@ -6,9 +6,11 @@
 * path:      /tests/djinterp/c/functional/filter_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./filter_tests.h"  // corresponding header
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
@@ -41,6 +43,7 @@ d_tests_filter_run_all
   - Iterator interface
   - Fluent filter builder
   - Convenience macros
+  - Completeness of what is made from a chain
 */
 bool
 d_tests_filter_run_all(
@@ -59,6 +62,7 @@ d_tests_filter_run_all(
     result &= d_tests_filter_iterator_all(_suite);
     result &= d_tests_filter_builder_all(_suite);
     result &= d_tests_filter_macros_all(_suite);
+    result &= d_tests_filter_complete_all(_suite);
 
     return result;
 }

@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_provisos.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::is_base_of, std::true_type
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Merge provisos
-// ===========================================================================
+
+//==============================================================================
+// 5.  Merge provisos
+//==============================================================================
 //   Three traits attached to a defined merge: the result type, the possibility
 // of a key conflict, and the possibility of an overflow.  Two of the three are
 // LEFT-BIASED - the result is taken as the left operand, and the overflow
@@ -37,23 +40,20 @@ tests_merge_result_type
     the mistake its unconditional shape invites
   - it is asymmetric: swapping the operands changes the result
 */
-bool tests_merge_result_type()
+bool
+tests_merge_result_type()
 {
     bool ok = true;
 
     // the left operand
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmVector, DCmVector>,
-                     DCmVector>::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmVector, DCmDeque>,
-                     DCmVector>::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmSet, DCmMultiset>,
-                     DCmSet>::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmMap, DCmMultimap>,
-                     DCmMap>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmVector, DCmVector>,
+                                   DCmVector>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmVector, DCmDeque>,
+                                   DCmVector>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmSet, DCmMultiset>,
+                                   DCmSet>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmMap, DCmMultimap>,
+                                   DCmMap>::value);
 
     // cleaned
     D_CM_STATIC_CHECK(
@@ -62,14 +62,12 @@ bool tests_merge_result_type()
     D_CM_STATIC_CHECK(
         std::is_same<merge_result_type_t<volatile DCmVector, DCmVector>,
                      DCmVector>::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmVector&&, DCmVector>,
-                     DCmVector>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmVector&&, DCmVector>,
+                                   DCmVector>::value);
 
     // defined even where the merge is not
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmVector, DCmSet>,
-                     DCmVector>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmVector, DCmSet>,
+                                   DCmVector>::value);
     D_CM_STATIC_CHECK(
         std::is_same<merge_result_type_t<int, DCmVector>, int>::value);
     D_CM_CHECK((is_mergeable<int, DCmVector>::value) == false);
@@ -106,7 +104,8 @@ tests_merge_has_key_conflict
     does depend on order
   - the sequence and bag kinds never conflict, having no keys
 */
-bool tests_merge_has_key_conflict()
+bool
+tests_merge_has_key_conflict()
 {
     bool ok = true;
 
@@ -156,7 +155,8 @@ tests_merge_has_key_conflict_needs_keyed_merge
     multimaps), and a map without a keyed merge (a map against a set), both
     occur and both report false
 */
-bool tests_merge_has_key_conflict_needs_keyed_merge()
+bool
+tests_merge_has_key_conflict_needs_keyed_merge()
 {
     bool ok = true;
 
@@ -169,39 +169,39 @@ bool tests_merge_has_key_conflict_needs_keyed_merge()
 
     // the conjunction, re-derived
     D_CM_CHECK((merge_has_key_conflict<DCmMap, DCmMap>::value)
-                   == (    ( (merge_kind_of<DCmMap, DCmMap>::value)
-                                 == DMergeKind::keyed_merge )
-                        && (    ( merge_discipline_of<DCmMap>::value
-                                      == DMergeDiscipline::map )
-                             || ( merge_discipline_of<DCmMap>::value
-                                      == DMergeDiscipline::map ) ) ));
+                   == ( ( (merge_kind_of<DCmMap, DCmMap>::value)
+                              == DMergeKind::keyed_merge ) &&
+                        ( ( merge_discipline_of<DCmMap>::value
+                                == DMergeDiscipline::map ) ||
+                          ( merge_discipline_of<DCmMap>::value
+                                == DMergeDiscipline::map ) ) ));
     D_CM_CHECK((merge_has_key_conflict<DCmMultimap, DCmMultimap>::value)
-                   == (    ( (merge_kind_of<DCmMultimap,
-                                            DCmMultimap>::value)
-                                 == DMergeKind::keyed_merge )
-                        && (    ( merge_discipline_of<DCmMultimap>::value
-                                      == DMergeDiscipline::map )
-                             || ( merge_discipline_of<DCmMultimap>::value
-                                      == DMergeDiscipline::map ) ) ));
+                   == ( ( (merge_kind_of<DCmMultimap,
+                                         DCmMultimap>::value)
+                              == DMergeKind::keyed_merge ) &&
+                        ( ( merge_discipline_of<DCmMultimap>::value
+                                == DMergeDiscipline::map ) ||
+                          ( merge_discipline_of<DCmMultimap>::value
+                                == DMergeDiscipline::map ) ) ));
 
     // the conjuncts are independent: keyed without a map
-    D_CM_CHECK(   ( (merge_kind_of<DCmMultimap, DCmMultimap>::value)
-                        == DMergeKind::keyed_merge )
-               && ( (merge_has_key_conflict<DCmMultimap,
-                                            DCmMultimap>::value) == false ));
+    D_CM_CHECK( ( (merge_kind_of<DCmMultimap, DCmMultimap>::value)
+                      == DMergeKind::keyed_merge ) &&
+                ( (merge_has_key_conflict<DCmMultimap,
+                                          DCmMultimap>::value) == false ) );
 
     // ... and a map without a keyed merge
-    D_CM_CHECK(   ( merge_discipline_of<DCmMap>::value
-                        == DMergeDiscipline::map )
-               && ( (merge_kind_of<DCmMap, DCmSet>::value)
-                        != DMergeKind::keyed_merge )
-               && ( (merge_has_key_conflict<DCmMap, DCmSet>::value)
-                        == false ));
+    D_CM_CHECK( ( merge_discipline_of<DCmMap>::value
+                      == DMergeDiscipline::map )    &&
+                ( (merge_kind_of<DCmMap, DCmSet>::value)
+                      != DMergeKind::keyed_merge )  &&
+                ( (merge_has_key_conflict<DCmMap, DCmSet>::value)
+                      == false ) );
 
     // a conflict implies a keyed merge
-    D_CM_CHECK(   !(merge_has_key_conflict<DCmMap, DCmMap>::value)
-               || ( (merge_kind_of<DCmMap, DCmMap>::value)
-                        == DMergeKind::keyed_merge ));
+    D_CM_CHECK( (!(merge_has_key_conflict<DCmMap, DCmMap>::value)) ||
+                ( (merge_kind_of<DCmMap, DCmMap>::value)
+                      == DMergeKind::keyed_merge ) );
 
     return ok;
 }
@@ -218,7 +218,8 @@ tests_merge_may_overflow
   - std::array is the standard bounded carrier and std::vector the unbounded
     one, so the verdict is not confined to synthetic types
 */
-bool tests_merge_may_overflow()
+bool
+tests_merge_may_overflow()
 {
     bool ok = true;
 
@@ -243,11 +244,11 @@ bool tests_merge_may_overflow()
 
     // the conjunction, re-derived
     D_CM_CHECK((DMergeMayOverflow<DCmArray, DCmArray>::value)
-                   == (    (is_mergeable<DCmArray, DCmArray>::value)
-                        && internal::has_tuple_size_helper<DCmArray>::value ));
+                   == ( (is_mergeable<DCmArray, DCmArray>::value) &&
+                        (internal::has_tuple_size_helper<DCmArray>::value) ));
     D_CM_CHECK((DMergeMayOverflow<DCmArray, DCmSet>::value)
-                   == (    (is_mergeable<DCmArray, DCmSet>::value)
-                        && internal::has_tuple_size_helper<DCmArray>::value ));
+                   == ( (is_mergeable<DCmArray, DCmSet>::value) &&
+                        (internal::has_tuple_size_helper<DCmArray>::value) ));
 
     return ok;
 }
@@ -265,69 +266,70 @@ tests_merge_may_overflow_routes
   - the disjunction is re-derived term by term on a carrier of each route
   - a carrier with none of the four reports false though the merge is defined
 */
-bool tests_merge_may_overflow_routes()
+bool
+tests_merge_may_overflow_routes()
 {
     bool ok = true;
 
     // route 1: a static extent
-    D_CM_CHECK(   ( internal::has_extent_helper<DCmExtent>::value == true )
-               && ( (DMergeMayOverflow<DCmExtent, DCmSeq>::value) == true ));
+    D_CM_CHECK( ( internal::has_extent_helper<DCmExtent>::value == true ) &&
+                ( (DMergeMayOverflow<DCmExtent, DCmSeq>::value) == true ) );
 
     // route 2: a tuple_size specialization
-    D_CM_CHECK(   ( internal::has_tuple_size_helper<DCmArray>::value == true )
-               && ( (DMergeMayOverflow<DCmArray, DCmArray>::value)
-                        == true ));
+    D_CM_CHECK( ( internal::has_tuple_size_helper<DCmArray>::value == true ) &&
+                ( (DMergeMayOverflow<DCmArray, DCmArray>::value)
+                      == true ) );
 
     // route 3: static interval bounds
-    D_CM_CHECK(   ( internal::has_static_bounds_helper<
-                        DCmStaticBounds>::value == true )
-               && ( (DMergeMayOverflow<DCmStaticBounds, DCmSeq>::value)
-                        == true ));
+    D_CM_CHECK( ( internal::has_static_bounds_helper<
+                        DCmStaticBounds>::value == true ) &&
+                ( (DMergeMayOverflow<DCmStaticBounds, DCmSeq>::value)
+                      == true ) );
 
     // route 4: a capacity() with no reserve()
-    D_CM_CHECK(   ( internal::has_capacity_helper<DCmCapacityOnly>::value
-                        == true )
-               && ( internal::has_reserve_helper<DCmCapacityOnly>::value
-                        == false )
-               && ( (DMergeMayOverflow<DCmCapacityOnly, DCmSeq>::value)
-                        == true ));
+    D_CM_CHECK( ( internal::has_capacity_helper<DCmCapacityOnly>::value
+                      == true )   &&
+                ( internal::has_reserve_helper<DCmCapacityOnly>::value
+                      == false )  &&
+                ( (DMergeMayOverflow<DCmCapacityOnly, DCmSeq>::value)
+                      == true ) );
 
     // ... and the anti-signal switching route 4 off
-    D_CM_CHECK(   ( internal::has_capacity_helper<
-                        DCmCapacityReserve>::value == true )
-               && ( internal::has_reserve_helper<
-                        DCmCapacityReserve>::value == true )
-               && ( (DMergeMayOverflow<DCmCapacityReserve, DCmSeq>::value)
-                        == false ));
+    D_CM_CHECK( ( internal::has_capacity_helper<
+                        DCmCapacityReserve>::value == true )  &&
+                ( internal::has_reserve_helper<
+                        DCmCapacityReserve>::value == true )  &&
+                ( (DMergeMayOverflow<DCmCapacityReserve, DCmSeq>::value)
+                      == false ) );
 
     // ... which is why a std::vector is not bounded
-    D_CM_CHECK(   ( internal::has_capacity_helper<DCmVector>::value == true )
-               && ( (DMergeMayOverflow<DCmVector, DCmVector>::value)
-                        == false ));
+    D_CM_CHECK( ( internal::has_capacity_helper<DCmVector>::value == true ) &&
+                ( (DMergeMayOverflow<DCmVector, DCmVector>::value)
+                      == false ) );
 
     // the disjunction, re-derived on a carrier of each route
     D_CM_CHECK((DMergeMayOverflow<DCmExtent, DCmSeq>::value)
-                   == (    (is_mergeable<DCmExtent, DCmSeq>::value)
-                        && (    internal::has_extent_helper<DCmExtent>::value
-                             || internal::has_tuple_size_helper<
-                                    DCmExtent>::value
-                             || internal::has_static_bounds_helper<
-                                    DCmExtent>::value
-                             || (    internal::has_capacity_helper<
-                                         DCmExtent>::value
-                                  && !internal::has_reserve_helper<
-                                          DCmExtent>::value ) ) ));
+                   == ( (is_mergeable<DCmExtent, DCmSeq>::value) &&
+                        ( (internal::has_extent_helper<DCmExtent>::value)  ||
+                          (internal::has_tuple_size_helper<
+                                    DCmExtent>::value)                     ||
+                          (internal::has_static_bounds_helper<
+                                    DCmExtent>::value)                     ||
+                          ( (internal::has_capacity_helper<
+                                         DCmExtent>::value) &&
+                            (!internal::has_reserve_helper<
+                                          DCmExtent>::value) ) ) ));
 
     // a half-open domain is not a bound, so it does not reach the proviso
-    D_CM_CHECK(   ( (is_mergeable<DCmLowerBoundOnly, DCmSeq>::value)
-                        == true )
-               && ( (DMergeMayOverflow<DCmLowerBoundOnly, DCmSeq>::value)
-                        == false ));
+    D_CM_CHECK( ( (is_mergeable<DCmLowerBoundOnly, DCmSeq>::value)
+                      == true ) &&
+                ( (DMergeMayOverflow<DCmLowerBoundOnly, DCmSeq>::value)
+                      == false ) );
 
     // none of the four, merge defined
-    D_CM_CHECK(   ( (is_mergeable<DCmUnbounded, DCmSeq>::value) == true )
-               && ( (DMergeMayOverflow<DCmUnbounded, DCmSeq>::value)
-                        == false ));
+    D_CM_CHECK( ( (is_mergeable<DCmUnbounded, DCmSeq>::value) == true ) &&
+                ( (DMergeMayOverflow<DCmUnbounded, DCmSeq>::value)
+                      == false ) );
 
     return ok;
 }
@@ -351,7 +353,8 @@ tests_merge_may_overflow_is_left_biased
   - the right operand's boundedness is not consulted at all: two carriers
     differing only in the right operand's bounds give the same verdict
 */
-bool tests_merge_may_overflow_is_left_biased()
+bool
+tests_merge_may_overflow_is_left_biased()
 {
     bool ok = true;
 
@@ -376,12 +379,10 @@ bool tests_merge_may_overflow_is_left_biased()
                    == (DMergeMayOverflow<DCmUnbounded, DCmSeq>::value));
 
     // ... and the result type is what it reads
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmArray, DCmVector>,
-                     DCmArray>::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmVector, DCmArray>,
-                     DCmVector>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmArray, DCmVector>,
+                                   DCmArray>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmVector, DCmArray>,
+                                   DCmVector>::value);
 
     return ok;
 }
@@ -398,26 +399,43 @@ tests_provisos_cv_ref
   - the result-type alias strips qualification from the left operand
   - the volatile spellings in particular
 */
-bool tests_provisos_cv_ref()
+bool
+tests_provisos_cv_ref()
 {
     bool ok = true;
 
-    D_CM_CV_REF_AGREE2(merge_has_key_conflict, DCmMap, DCmMap, true);
-    D_CM_CV_REF_AGREE2(merge_has_key_conflict, DCmMultimap, DCmMultimap,
+    D_CM_CV_REF_AGREE2(merge_has_key_conflict,
+                       DCmMap,
+                       DCmMap,
+                       true);
+    D_CM_CV_REF_AGREE2(merge_has_key_conflict,
+                       DCmMultimap,
+                       DCmMultimap,
                        false);
-    D_CM_CV_REF_AGREE2(merge_has_key_conflict, DCmVector, DCmVector, false);
+    D_CM_CV_REF_AGREE2(merge_has_key_conflict,
+                       DCmVector,
+                       DCmVector,
+                       false);
 
-    D_CM_CV_REF_AGREE2(DMergeMayOverflow, DCmArray, DCmArray, true);
-    D_CM_CV_REF_AGREE2(DMergeMayOverflow, DCmVector, DCmVector, false);
-    D_CM_CV_REF_AGREE2(DMergeMayOverflow, DCmArray, DCmVector, true);
+    D_CM_CV_REF_AGREE2(DMergeMayOverflow,
+                       DCmArray,
+                       DCmArray,
+                       true);
+    D_CM_CV_REF_AGREE2(DMergeMayOverflow,
+                       DCmVector,
+                       DCmVector,
+                       false);
+    D_CM_CV_REF_AGREE2(DMergeMayOverflow,
+                       DCmArray,
+                       DCmVector,
+                       true);
 
     // the alias strips qualification
     D_CM_STATIC_CHECK(
         std::is_same<merge_result_type_t<const volatile DCmArray&, DCmSeq>,
                      DCmArray>::value);
-    D_CM_STATIC_CHECK(
-        std::is_same<merge_result_type_t<DCmVector&&, DCmSeq>,
-                     DCmVector>::value);
+    D_CM_STATIC_CHECK(std::is_same<merge_result_type_t<DCmVector&&, DCmSeq>,
+                                   DCmVector>::value);
 
     return ok;
 }
@@ -434,7 +452,8 @@ tests_provisos_companions
   - the block is gated on variable-template support, as the header's own
     definitions are
 */
-bool tests_provisos_companions()
+bool
+tests_provisos_companions()
 {
     bool ok = true;
 

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/graph/graph_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/graph/graph_path.h"  // corresponding header
 // std
@@ -84,7 +84,7 @@ struct dj_graph_heap
  */
 static
 dj_container_status_t
-d_graph_internal_paths_new(
+d_internal_graph_paths_new(
     const struct dj_graph*  _graph,
     uint32_t                _source,
     struct dj_graph_paths** _out
@@ -100,7 +100,7 @@ d_graph_internal_paths_new(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
-    paths->source     = d_graph_internal_vertex_id(_graph,
+    paths->source     = d_internal_graph_vertex_id(_graph,
                                                    _source);
     paths->bound      = bound;
     paths->reached    = (unsigned char*)calloc(bound,
@@ -131,7 +131,7 @@ d_graph_internal_paths_new(
     for (size_t slot = 0u; slot < bound; ++slot)
     {
         const struct dj_graph_slot* head =
-            d_graph_internal_slot(&_graph->vertices,
+            d_internal_graph_slot(&_graph->vertices,
                                   (uint32_t)slot);
 
         paths->edge[slot]   = D_INTERNAL_GRAPH_NIL;
@@ -162,7 +162,7 @@ d_graph_internal_paths_new(
  */
 static
 void
-d_graph_internal_paths_set(
+d_internal_graph_paths_set(
     const struct dj_graph* _graph,
     struct dj_graph_paths* _paths,
     uint32_t               _vertex,
@@ -174,7 +174,7 @@ d_graph_internal_paths_set(
     _paths->reached[_vertex]  = 1u;
     _paths->distance[_vertex] = _distance;
     _paths->edge[_vertex]     = _edge;
-    _paths->edge_gen[_vertex] = d_graph_internal_slot(&_graph->edges,
+    _paths->edge_gen[_vertex] = d_internal_graph_slot(&_graph->edges,
                                                       _edge)->generation;
     _paths->parent[_vertex]   = _parent;
 
@@ -194,7 +194,7 @@ d_graph_internal_paths_set(
  */
 static
 dj_container_status_t
-d_graph_internal_weigh(
+d_internal_graph_weigh(
     const struct dj_graph* _graph,
     dj_graph_weight_fn     _weight,
     void*                  _context,
@@ -203,12 +203,12 @@ d_graph_internal_weigh(
 )
 {
     const void* payload = (_graph->edges.payload_size != 0u)
-                              ? d_graph_internal_payload(&_graph->edges,
+                              ? d_internal_graph_payload(&_graph->edges,
                                                          _edge)
                               : NULL;
 
     *_out = _weight(_graph,
-                    d_graph_internal_edge_id(_graph,
+                    d_internal_graph_edge_id(_graph,
                                              _edge),
                     payload,
                     _context);
@@ -236,7 +236,7 @@ d_graph_internal_weigh(
  */
 static
 dj_container_status_t
-d_graph_internal_paths_args(
+d_internal_graph_paths_args(
     const struct dj_graph*    _graph,
     struct dj_graph_vertex_id _source,
     enum dj_graph_direction   _direction,
@@ -271,14 +271,14 @@ d_graph_internal_paths_args(
     }
 
     // the paths start at a live vertex
-    if (!d_graph_internal_live(&_graph->vertices,
+    if (!d_internal_graph_live(&_graph->vertices,
                                _source.index,
                                _source.generation))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    *_walk = d_graph_internal_walk_of(_graph,
+    *_walk = d_internal_graph_walk_of(_graph,
                                       walk);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -298,7 +298,7 @@ d_graph_internal_paths_args(
  */
 static
 dj_container_status_t
-d_graph_internal_heap_push(
+d_internal_graph_heap_push(
     struct dj_graph_heap* _heap,
     double                _key,
     uint32_t              _vertex
@@ -369,7 +369,7 @@ d_graph_internal_heap_push(
  */
 static
 struct dj_graph_heap_entry
-d_graph_internal_heap_pop(
+d_internal_graph_heap_pop(
     struct dj_graph_heap* _heap
 )
 {
@@ -442,7 +442,7 @@ d_graph_internal_heap_pop(
  */
 static
 dj_container_status_t
-d_graph_internal_dag_order(
+d_internal_graph_dag_order(
     const struct dj_graph* _graph,
     uint32_t               _source,
     uint32_t               _walk,
@@ -476,7 +476,7 @@ d_graph_internal_dag_order(
     uint32_t              top    = 1u;
 
     colour[_source] = 1u;
-    cursor[_source] = d_graph_internal_cursor_begin(_graph,
+    cursor[_source] = d_internal_graph_cursor_begin(_graph,
                                                     _source,
                                                     _walk);
     stack[0]        = _source;
@@ -498,11 +498,11 @@ d_graph_internal_dag_order(
             continue;
         }
 
-        const uint32_t other = d_graph_internal_other(_graph,
+        const uint32_t other = d_internal_graph_other(_graph,
                                                       cursor[vertex].edge,
                                                       vertex);
 
-        d_graph_internal_cursor_next(_graph,
+        d_internal_graph_cursor_next(_graph,
                                      vertex,
                                      _walk,
                                      &cursor[vertex]);
@@ -515,7 +515,7 @@ d_graph_internal_dag_order(
         else if (colour[other] == 0u)
         {
             colour[other] = 1u;
-            cursor[other] = d_graph_internal_cursor_begin(_graph,
+            cursor[other] = d_internal_graph_cursor_begin(_graph,
                                                           other,
                                                           _walk);
             stack[top]    = other;
@@ -614,7 +614,7 @@ d_graph_paths_bfs(
     *_out = NULL;
 
     uint32_t              walk   = D_INTERNAL_GRAPH_WALK_OUT;
-    dj_container_status_t status = d_graph_internal_paths_args(_graph,
+    dj_container_status_t status = d_internal_graph_paths_args(_graph,
                                                                _source,
                                                                _direction,
                                                                &walk);
@@ -627,7 +627,7 @@ d_graph_paths_bfs(
 
     struct dj_graph_paths* paths = NULL;
 
-    status = d_graph_internal_paths_new(_graph,
+    status = d_internal_graph_paths_new(_graph,
                                         _source.index,
                                         &paths);
 
@@ -656,20 +656,21 @@ d_graph_paths_bfs(
     while (head < tail)
     {
         const uint32_t vertex = queue[head];
-        struct dj_graph_cursor cursor = d_graph_internal_cursor_begin(_graph,
+        struct dj_graph_cursor cursor = d_internal_graph_cursor_begin(_graph,
                                                                       vertex,
                                                                       walk);
 
         head += 1u;
 
         // each edge to a vertex not yet reached is that vertex's path
-        for (; cursor.edge != D_INTERNAL_GRAPH_NIL;
-             d_graph_internal_cursor_next(_graph,
+        for (;
+             cursor.edge != D_INTERNAL_GRAPH_NIL;
+             d_internal_graph_cursor_next(_graph,
                                           vertex,
                                           walk,
                                           &cursor))
         {
-            const uint32_t other = d_graph_internal_other(_graph,
+            const uint32_t other = d_internal_graph_other(_graph,
                                                           cursor.edge,
                                                           vertex);
 
@@ -678,7 +679,7 @@ d_graph_paths_bfs(
                 continue;
             }
 
-            d_graph_internal_paths_set(_graph,
+            d_internal_graph_paths_set(_graph,
                                        paths,
                                        other,
                                        paths->distance[vertex] + 1.0,
@@ -709,7 +710,7 @@ d_graph_paths_bfs(
  */
 static
 bool
-d_graph_internal_relax(
+d_internal_graph_relax(
     const struct dj_graph* _graph,
     struct dj_graph_paths* _paths,
     uint32_t               _edge,
@@ -730,7 +731,7 @@ d_graph_internal_relax(
     if ( (_paths->reached[_far] == 0u) ||
          (distance < _paths->distance[_far]) )
     {
-        d_graph_internal_paths_set(_graph,
+        d_internal_graph_paths_set(_graph,
                                    _paths,
                                    _far,
                                    distance,
@@ -762,7 +763,7 @@ d_graph_internal_relax(
  */
 static
 dj_container_status_t
-d_graph_internal_dijkstra_run(
+d_internal_graph_dijkstra_run(
     const struct dj_graph* _graph,
     uint32_t               _source,
     uint32_t               _walk,
@@ -771,9 +772,9 @@ d_graph_internal_dijkstra_run(
     struct dj_graph_paths* _paths
 )
 {
-    unsigned char*        settled = (unsigned char*)calloc(
-                                            _paths->bound,
-                                            sizeof(unsigned char));
+    unsigned char*        settled =
+        (unsigned char*)calloc(_paths->bound,
+                               sizeof(unsigned char));
     struct dj_graph_heap  heap    = { NULL, 0u, 0u, 0u };
     dj_container_status_t status  =
         d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
@@ -781,7 +782,7 @@ d_graph_internal_dijkstra_run(
     // the source first, where the marks could be had
     if (settled)
     {
-        status = d_graph_internal_heap_push(&heap,
+        status = d_internal_graph_heap_push(&heap,
                                             0.0,
                                             _source);
     }
@@ -791,7 +792,7 @@ d_graph_internal_dijkstra_run(
             (heap.size > 0u) )
     {
         const struct dj_graph_heap_entry entry =
-            d_graph_internal_heap_pop(&heap);
+            d_internal_graph_heap_pop(&heap);
 
         // an entry left behind by a shorter path found later
         if (settled[entry.vertex] != 0u)
@@ -802,24 +803,25 @@ d_graph_internal_dijkstra_run(
         settled[entry.vertex] = 1u;
 
         struct dj_graph_cursor cursor =
-            d_graph_internal_cursor_begin(_graph,
+            d_internal_graph_cursor_begin(_graph,
                                           entry.vertex,
                                           _walk);
 
         // each edge from it, weighed, may shorten its other end's path
-        for (; ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&
-                 (d_container_ok(status)) );
-             d_graph_internal_cursor_next(_graph,
+        for (;
+             ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&
+               (d_container_ok(status)) );
+             d_internal_graph_cursor_next(_graph,
                                           entry.vertex,
                                           _walk,
                                           &cursor))
         {
-            const uint32_t other  = d_graph_internal_other(_graph,
+            const uint32_t other  = d_internal_graph_other(_graph,
                                                            cursor.edge,
                                                            entry.vertex);
             double         weight = 0.0;
 
-            status = d_graph_internal_weigh(_graph,
+            status = d_internal_graph_weigh(_graph,
                                             _weight,
                                             _context,
                                             cursor.edge,
@@ -836,14 +838,14 @@ d_graph_internal_dijkstra_run(
             // a settled vertex keeps its path; another may take this edge
             if ( (d_container_ok(status))  &&
                  (settled[other] == 0u)    &&
-                 (d_graph_internal_relax(_graph,
+                 (d_internal_graph_relax(_graph,
                                          _paths,
                                          cursor.edge,
                                          entry.vertex,
                                          other,
                                          weight)) )
             {
-                status = d_graph_internal_heap_push(&heap,
+                status = d_internal_graph_heap_push(&heap,
                                                     _paths->distance[other],
                                                     other);
             }
@@ -858,7 +860,7 @@ d_graph_internal_dijkstra_run(
 
 /*
 d_graph_paths_dijkstra
-  The search itself is d_graph_internal_dijkstra_run's. Every weight is checked
+  The search itself is d_internal_graph_dijkstra_run's. Every weight is checked
 as it is read, and a refused one ends the search with nothing kept.
 */
 dj_container_status_t
@@ -885,7 +887,7 @@ d_graph_paths_dijkstra(
     }
 
     uint32_t              walk   = D_INTERNAL_GRAPH_WALK_OUT;
-    dj_container_status_t status = d_graph_internal_paths_args(_graph,
+    dj_container_status_t status = d_internal_graph_paths_args(_graph,
                                                                _source,
                                                                _direction,
                                                                &walk);
@@ -898,7 +900,7 @@ d_graph_paths_dijkstra(
 
     struct dj_graph_paths* paths = NULL;
 
-    status = d_graph_internal_paths_new(_graph,
+    status = d_internal_graph_paths_new(_graph,
                                         _source.index,
                                         &paths);
 
@@ -908,7 +910,7 @@ d_graph_paths_dijkstra(
         return status;
     }
 
-    status = d_graph_internal_dijkstra_run(_graph,
+    status = d_internal_graph_dijkstra_run(_graph,
                                            _source.index,
                                            walk,
                                            _weight,
@@ -943,7 +945,7 @@ d_graph_paths_dijkstra(
  */
 static
 dj_container_status_t
-d_graph_internal_bellman_round(
+d_internal_graph_bellman_round(
     const struct dj_graph* _graph,
     struct dj_graph_paths* _paths,
     uint32_t               _walk,
@@ -959,11 +961,11 @@ d_graph_internal_bellman_round(
     // each edge in the graph, once
     while (edge != D_INTERNAL_GRAPH_NIL)
     {
-        const struct dj_graph_edge_slot* slot = d_graph_internal_edge(_graph,
+        const struct dj_graph_edge_slot* slot = d_internal_graph_edge(_graph,
                                                                       edge);
         double                           weight = 0.0;
         const dj_container_status_t      status =
-            d_graph_internal_weigh(_graph,
+            d_internal_graph_weigh(_graph,
                                    _weight,
                                    _context,
                                    edge,
@@ -976,7 +978,7 @@ d_graph_internal_bellman_round(
 
         // along it, unless the walk goes only against it
         if ( (_walk != D_INTERNAL_GRAPH_WALK_IN) &&
-             (d_graph_internal_relax(_graph,
+             (d_internal_graph_relax(_graph,
                                      _paths,
                                      edge,
                                      slot->source,
@@ -988,7 +990,7 @@ d_graph_internal_bellman_round(
 
         // against it, unless the walk goes only along it
         if ( (_walk != D_INTERNAL_GRAPH_WALK_OUT) &&
-             (d_graph_internal_relax(_graph,
+             (d_internal_graph_relax(_graph,
                                      _paths,
                                      edge,
                                      slot->target,
@@ -1035,7 +1037,7 @@ d_graph_paths_bellman_ford(
     }
 
     uint32_t              walk   = D_INTERNAL_GRAPH_WALK_OUT;
-    dj_container_status_t status = d_graph_internal_paths_args(_graph,
+    dj_container_status_t status = d_internal_graph_paths_args(_graph,
                                                                _source,
                                                                _direction,
                                                                &walk);
@@ -1048,7 +1050,7 @@ d_graph_paths_bellman_ford(
 
     struct dj_graph_paths* paths = NULL;
 
-    status = d_graph_internal_paths_new(_graph,
+    status = d_internal_graph_paths_new(_graph,
                                         _source.index,
                                         &paths);
 
@@ -1066,7 +1068,7 @@ d_graph_paths_bellman_ford(
             (changed)                 &&
             (round < _graph->vertices.count) )
     {
-        status = d_graph_internal_bellman_round(_graph,
+        status = d_internal_graph_bellman_round(_graph,
                                                 paths,
                                                 walk,
                                                 _weight,
@@ -1079,7 +1081,7 @@ d_graph_paths_bellman_ford(
     if ( (d_container_ok(status)) &&
          (changed) )
     {
-        status = d_graph_internal_bellman_round(_graph,
+        status = d_internal_graph_bellman_round(_graph,
                                                 paths,
                                                 walk,
                                                 _weight,
@@ -1125,7 +1127,7 @@ d_graph_paths_bellman_ford(
  */
 static
 dj_container_status_t
-d_graph_internal_dag_run(
+d_internal_graph_dag_run(
     const struct dj_graph* _graph,
     uint32_t               _source,
     uint32_t               _walk,
@@ -1143,7 +1145,7 @@ d_graph_internal_dag_run(
     // the order the source's reach finishes in, where there is room for it
     if (order)
     {
-        status = d_graph_internal_dag_order(_graph,
+        status = d_internal_graph_dag_order(_graph,
                                             _source,
                                             _walk,
                                             order,
@@ -1157,21 +1159,22 @@ d_graph_internal_dag_run(
         count -= 1u;
 
         const uint32_t         vertex = order[count];
-        struct dj_graph_cursor cursor = d_graph_internal_cursor_begin(_graph,
+        struct dj_graph_cursor cursor = d_internal_graph_cursor_begin(_graph,
                                                                       vertex,
                                                                       _walk);
 
         // each edge from it, weighed, may shorten its other end's path
-        for (; ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&
-                 (d_container_ok(status)) );
-             d_graph_internal_cursor_next(_graph,
+        for (;
+             ( (cursor.edge != D_INTERNAL_GRAPH_NIL) &&
+               (d_container_ok(status)) );
+             d_internal_graph_cursor_next(_graph,
                                           vertex,
                                           _walk,
                                           &cursor))
         {
             double weight = 0.0;
 
-            status = d_graph_internal_weigh(_graph,
+            status = d_internal_graph_weigh(_graph,
                                             _weight,
                                             _context,
                                             cursor.edge,
@@ -1179,15 +1182,14 @@ d_graph_internal_dag_run(
 
             if (d_container_ok(status))
             {
-                (void)d_graph_internal_relax(
-                          _graph,
-                          _paths,
-                          cursor.edge,
-                          vertex,
-                          d_graph_internal_other(_graph,
-                                                 cursor.edge,
-                                                 vertex),
-                          weight);
+                (void)d_internal_graph_relax(_graph,
+                                             _paths,
+                                             cursor.edge,
+                                             vertex,
+                                             d_internal_graph_other(_graph,
+                                                                    cursor.edge,
+                                                                    vertex),
+                                             weight);
             }
         }
     }
@@ -1200,7 +1202,7 @@ d_graph_internal_dag_run(
 /*
 d_graph_paths_dag
   Only a direction can be ordered, so a walk both ways is refused before
-anything is made; the pass itself is d_graph_internal_dag_run's.
+anything is made; the pass itself is d_internal_graph_dag_run's.
 */
 dj_container_status_t
 d_graph_paths_dag(
@@ -1226,7 +1228,7 @@ d_graph_paths_dag(
     }
 
     uint32_t              walk   = D_INTERNAL_GRAPH_WALK_OUT;
-    dj_container_status_t status = d_graph_internal_paths_args(_graph,
+    dj_container_status_t status = d_internal_graph_paths_args(_graph,
                                                                _source,
                                                                _direction,
                                                                &walk);
@@ -1245,7 +1247,7 @@ d_graph_paths_dag(
 
     struct dj_graph_paths* paths = NULL;
 
-    status = d_graph_internal_paths_new(_graph,
+    status = d_internal_graph_paths_new(_graph,
                                         _source.index,
                                         &paths);
 
@@ -1255,7 +1257,7 @@ d_graph_paths_dag(
         return status;
     }
 
-    status = d_graph_internal_dag_run(_graph,
+    status = d_internal_graph_dag_run(_graph,
                                       _source.index,
                                       walk,
                                       _weight,
@@ -1289,7 +1291,7 @@ d_graph_paths_dag(
  */
 static
 bool
-d_graph_internal_paths_has(
+d_internal_graph_paths_has(
     const struct dj_graph_paths* _paths,
     struct dj_graph_vertex_id    _vertex
 )
@@ -1309,7 +1311,7 @@ d_graph_internal_paths_has(
  */
 static
 size_t
-d_graph_internal_paths_length(
+d_internal_graph_paths_length(
     const struct dj_graph_paths* _paths,
     uint32_t                     _vertex
 )
@@ -1356,7 +1358,7 @@ d_graph_paths_reached(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    return d_container_status_of(d_graph_internal_paths_has(_paths,
+    return d_container_status_of(d_internal_graph_paths_has(_paths,
                                                             _vertex)
                                      ? D_CONTAINER_STATUS_OK
                                      : D_CONTAINER_STATUS_NO);
@@ -1387,7 +1389,7 @@ d_graph_paths_distance(
     }
 
     // only a reached vertex has a distance
-    if (!d_graph_internal_paths_has(_paths,
+    if (!d_internal_graph_paths_has(_paths,
                                     _vertex))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
@@ -1423,13 +1425,13 @@ d_graph_paths_hops(
     }
 
     // only a reached vertex has a path
-    if (!d_graph_internal_paths_has(_paths,
+    if (!d_internal_graph_paths_has(_paths,
                                     _vertex))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    *_out = d_graph_internal_paths_length(_paths,
+    *_out = d_internal_graph_paths_length(_paths,
                                           _vertex.index);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -1460,7 +1462,7 @@ d_graph_paths_edge_to(
     }
 
     // a vertex not reached, or the source, which no edge arrives at
-    if ( (!d_graph_internal_paths_has(_paths,
+    if ( (!d_internal_graph_paths_has(_paths,
                                       _vertex)) ||
          (_paths->edge[_vertex.index] == D_INTERNAL_GRAPH_NIL) )
     {
@@ -1503,13 +1505,13 @@ d_graph_paths_path(
     }
 
     // only a reached vertex has a path
-    if (!d_graph_internal_paths_has(_paths,
+    if (!d_internal_graph_paths_has(_paths,
                                     _vertex))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    const size_t length = d_graph_internal_paths_length(_paths,
+    const size_t length = d_internal_graph_paths_length(_paths,
                                                         _vertex.index);
 
     // the path must fit the caller's buffer
@@ -1564,13 +1566,13 @@ d_graph_paths_vertices(
     }
 
     // only a reached vertex has a path
-    if (!d_graph_internal_paths_has(_paths,
+    if (!d_internal_graph_paths_has(_paths,
                                     _vertex))
     {
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    const size_t length = d_graph_internal_paths_length(_paths,
+    const size_t length = d_internal_graph_paths_length(_paths,
                                                         _vertex.index) + 1u;
 
     // the path's vertices must fit the caller's buffer

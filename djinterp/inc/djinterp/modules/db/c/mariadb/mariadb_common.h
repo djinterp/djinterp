@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -112,6 +112,8 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"                     // framework root
 #include "../db_common.h"                               // the vocabulary
 #include "../../config/c/mariadb/cfg_mariadb_common.h"  // layer config
+// re_std
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 D_EXTERN_C_BEGIN
@@ -217,11 +219,14 @@ enum dj_mariadb_feature
 // client - the client library's version string and number (MAJOR*10000 +
 // MINOR*100 + PATCH, as mysql_get_client_version gives it), and whether it is
 // MariaDB's rather than Oracle's; "", 0 and false in a build without one
-const char* d_mariadb_client_version(void) D_NOTHROW;
+const char*
+d_mariadb_client_version(void) D_NOTHROW;
 
-unsigned long d_mariadb_client_version_number(void) D_NOTHROW;
+unsigned long
+d_mariadb_client_version_number(void) D_NOTHROW;
 
-bool d_mariadb_client_is_mariadb(void) D_NOTHROW;
+bool
+d_mariadb_client_is_mariadb(void) D_NOTHROW;
 
 // nonblocking tls - whether the client's calls that do not block
 // (mariadb_connection.h 1.8) can go over TLS: false for Connector/C before
@@ -231,7 +236,8 @@ bool d_mariadb_client_is_mariadb(void) D_NOTHROW;
 // one; true otherwise. Where it is false, every start refuses a connection
 // under TLS with D_DB_UNSUPPORTED, and a connect's start one that would ask
 // for it: connect without blocking with D_MARIADB_SSL_DISABLED, or block
-bool d_mariadb_client_nonblocking_tls(void) D_NOTHROW;
+bool
+d_mariadb_client_nonblocking_tls(void) D_NOTHROW;
 
 // 2.2    Result messages
 //------------------------------------------------------------------------------
@@ -243,7 +249,8 @@ bool d_mariadb_client_nonblocking_tls(void) D_NOTHROW;
 // any other client or server number, a note that d_mariadb_error_message
 // describes it, since only the connection keeps that text. Never NULL, and
 // never to be freed.
-const char* d_mariadb_result_message(
+const char*
+d_mariadb_result_message(
     int _result
 ) D_NOTHROW;
 
@@ -261,19 +268,23 @@ const char* d_mariadb_result_message(
 // version for old clients, and libmysqlclient keeps it); its version number
 // (MAJOR*10000 + MINOR*100 + PATCH), MariaDB's true one either way; and
 // whether it is of the flavor named, at that version or later
-enum dj_mariadb_flavor d_mariadb_server_flavor(
+enum dj_mariadb_flavor
+d_mariadb_server_flavor(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
-const char* d_mariadb_server_version(
+const char*
+d_mariadb_server_version(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
-unsigned long d_mariadb_server_version_number(
+unsigned long
+d_mariadb_server_version_number(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
-bool d_mariadb_server_at_least(
+bool
+d_mariadb_server_at_least(
     const struct dj_mariadb* _db,
     enum dj_mariadb_flavor   _flavor,
     unsigned                 _major,
@@ -293,7 +304,8 @@ bool d_mariadb_server_at_least(
 // query attributes - needs the client the layer was built with to have it
 // too: Connector/C from 3.0, or libmysqlclient from 5.7.3, 5.7.4 and 8.0.23,
 // Connector/C having no query attributes
-bool d_mariadb_supports(
+bool
+d_mariadb_supports(
     const struct dj_mariadb* _db,
     enum dj_mariadb_feature  _feature
 ) D_NOTHROW;
@@ -308,7 +320,8 @@ bool d_mariadb_supports(
 // the client's handle - the MYSQL* inside, for the client's own calls: cast
 // it to MYSQL* where mysql.h is included. It stays the layer's: close the
 // handle with d_mariadb_close, never with mysql_close. NULL for NULL.
-void* d_mariadb_native(
+void*
+d_mariadb_native(
     struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -318,15 +331,18 @@ void* d_mariadb_native(
 // its message (mysql_error, "" for none) and its SQLSTATE (mysql_sqlstate,
 // "00000" for none). A result of the layer's own, negative, leaves them as
 // they were. A NULL handle answers 0 and "".
-unsigned d_mariadb_error_code(
+unsigned
+d_mariadb_error_code(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
-const char* d_mariadb_error_message(
+const char*
+d_mariadb_error_message(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
-const char* d_mariadb_sqlstate(
+const char*
+d_mariadb_sqlstate(
     const struct dj_mariadb* _db
 ) D_NOTHROW;
 
@@ -347,17 +363,20 @@ const char* d_mariadb_sqlstate(
 // internal. Success and the layer's own negative results are of no kind, and
 // d_mariadb_kind answers them without calling any function. Set the function
 // once, before the first connection: it is the process's.
-enum dj_db_vendor_kind d_mariadb_kind(
+enum dj_db_vendor_kind
+d_mariadb_kind(
     const struct dj_mariadb* _db,
     int32_t                  _result
 ) D_NOTHROW;
 
-void d_mariadb_kind_set(
+void
+d_mariadb_kind_set(
     dj_db_kind_fn _fn,
     void*         _user
 ) D_NOTHROW;
 
-enum dj_db_vendor_kind d_mariadb_kind_default(
+enum dj_db_vendor_kind
+d_mariadb_kind_default(
     int32_t     _result,
     const char* _sqlstate,
     void*       _user

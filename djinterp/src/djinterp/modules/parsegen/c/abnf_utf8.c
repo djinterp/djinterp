@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_utf8.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // djinterp
@@ -263,7 +263,7 @@ d_parsegen_utf8_range(
         // a range that must split goes back as its two halves
         if ( (d_internal_split(first,
                                last,
-                               &at))  &&
+                               &at)) &&
              (depth + 2u <= D_INTERNAL_UTF8_PIECES) )
         {
             firsts[depth]  = at + 1u;

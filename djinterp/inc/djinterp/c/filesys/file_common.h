@@ -5,11 +5,19 @@
 *   Every c/filesys/file_*.h includes this one and nothing else of djinterp's
 * filesys tree, so a program that wants only one capability - reading a file,
 * say - compiles and links exactly this plus that one module.
-*   It owns what genuinely crosses module boundaries: the platform includes,
-* the portable types (offsets, file status, directory entries, dj_dir_t), the
-* POSIX constants that a non-POSIX target lacks, and the notification hook. It
-* contains no configuration logic - every D_CFG_FILE_* knob is resolved in
+*   It owns what genuinely crosses module boundaries: the platform headers
+* its own declarations need, the portable types (offsets, file status,
+* directory entries, dj_dir_t), the POSIX constants that a non-POSIX target
+* lacks, and the notification hook. Each module includes the platform headers
+* whose calls it makes itself, Windows' through file_windows.h. It contains no
+* configuration logic - every D_CFG_FILE_* knob is resolved in
 * cfg_file_common.h and only read here.
+*   FAULT POINTS. Each operation that reaches the platform first asks the
+* calling thread's fault hook (dio.h, section 5) whether to fail, as a test
+* arms it to (DTest's test_fault.h): a refused open, a full disk, a short
+* read or write, a rename that fails. A failure so made sets errno and
+* raises the notice the platform's own would; a close still closes, as a
+* failed close does. D_CFG_TEST_FAULTS 0 builds the points out.
 *   TWO WIDTHS. Whatever holds an offset, a size, a timestamp, an inode number
 * or a capacity is declared twice, each with a fixed layout: a 32-bit twin
 * (dj_stat32_t, d_file_stat32) and a 64-bit one (dj_stat64_t, d_file_stat64).
@@ -59,7 +67,7 @@
 * path:      /inc/djinterp/c/filesys/file_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -68,10 +76,6 @@ TABLE OF CONTENTS
 1.  PLATFORM SUPPORT
     ----------------
     1.  Windows headers
-         1.  FSCTL_GET_REPARSE_POINT
-         2.  MAXIMUM_REPARSE_DATA_BUFFER_SIZE
-         3.  SYMBOLIC_LINK_FLAG_DIRECTORY
-         4.  SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
     2.  POSIX headers
 2.  LANGUAGE SUPPORT
     ----------------
@@ -138,6 +142,8 @@ TABLE OF CONTENTS
          3.  D_INTERNAL_FILE_NOTIFY_PATH
          4.  D_INTERNAL_FILE_FAIL
          5.  D_INTERNAL_FILE_REQUIRE
+         6.  D_INTERNAL_FILE_FAULT_FAIL
+         7.  D_INTERNAL_FILE_FAULT
     3.  Interrupted calls
          1.  D_INTERNAL_FILE_RETRY_EINTR
     4.  Large files
@@ -152,93 +158,48 @@ TABLE OF CONTENTS
 #define DJINTERP_C_FILESYS_FILE_COMMON_H 1
 
 // std
-#include <errno.h>   // errno, EINTR
-#include <stdarg.h>  // va_list, for file_desc's variadic open
-#include <stddef.h>  // size_t, NULL
-#include <stdio.h>   // FILE, and the whences SEEK_SET, SEEK_CUR, SEEK_END
-#include <stdlib.h>  // malloc, realloc, free: the allocator defaults
-#include <string.h>  // memcpy, memset, strlen, for the filesys sources
+#include <errno.h>   // errno: the failure and EINTR macros of 6.2, 6.3
+#include <stddef.h>  // size_t, wchar_t
 // djinterp
 #include "../djinterp.h"                             // framework root
-#include "../memory/dmemory.h"                       // unused by filesys
+#include "../../config/cfg_common.h"                 // D_CFG_IS_*
 #include "../../config/c/filesys/cfg_file_common.h"  // knobs, D_INTERNAL_FILE_*
+#include "../../env/c/env_errno.h"  // EINTR, and every filesys source's own
+#include "../../env/env.h"  // D_ENV_LANG_IS_C99_OR_HIGHER
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t, uint8_t,
-                                              // uint32_t, uint64_t
+                                                // uint32_t, uint64_t
 
 
 //==============================================================================
 // 1.  PLATFORM SUPPORT
 //==============================================================================
-// the operating-system headers the filesys modules call into, included once
-// here behind the detected backend so that no module repeats the platform gate.
+// the operating-system headers this header's own declarations need. The
+// fallbacks of 4.2 test what <sys/stat.h>, <unistd.h> and <dirent.h> define,
+// so those come first: several systems spell S_*, R_OK, W_OK and X_OK
+// differently, and glibc's DT_* are an enum the fallbacks would break. The
+// Win32 helpers of 6.5 take DWORD. Each filesys source includes the headers
+// whose names it uses itself, under the same gates.
 
 // 1.1    Windows headers
 //------------------------------------------------------------------------------
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
-    // WIN32_LEAN_AND_MEAN
-    //   macro: keeps <windows.h> to its core, unless the user chose first.
-    #ifndef WIN32_LEAN_AND_MEAN
-        #define WIN32_LEAN_AND_MEAN
-    #endif  // WIN32_LEAN_AND_MEAN
-
+    // djinterp
+    #include "./file_windows.h"  // <windows.h> lean, the SDK's gaps filled
     // windows
-    #include <windows.h>    // the Win32 API: HANDLE, DWORD, CreateFileA
-    #include <winioctl.h>   // FSCTL_GET_REPARSE_POINT
-    #include <io.h>         // _open, _read, _write, _close, _commit, _dup
-    #include <fcntl.h>      // O_* open flags
-    #include <sys/types.h>  // the types <sys/stat.h> needs
-    #include <sys/stat.h>   // _stat64 and the S_* mode bits
-    #include <direct.h>     // _mkdir, _rmdir, _getcwd, _chdir
-    #include <share.h>      // _SH_* sharing modes, for _fsopen
-
-    // 1.1.1
-    // FSCTL_GET_REPARSE_POINT
-    //   constant: the reparse-point ioctl, for SDKs whose <winioctl.h>
-    // predates it.
-    #ifndef FSCTL_GET_REPARSE_POINT
-        #define FSCTL_GET_REPARSE_POINT 0x000900A8
-    #endif  // FSCTL_GET_REPARSE_POINT
-
-    // 1.1.2
-    // MAXIMUM_REPARSE_DATA_BUFFER_SIZE
-    //   constant: the largest reparse-point buffer, for SDKs that omit it.
-    #ifndef MAXIMUM_REPARSE_DATA_BUFFER_SIZE
-        #define MAXIMUM_REPARSE_DATA_BUFFER_SIZE (16 * 1024)
-    #endif  // MAXIMUM_REPARSE_DATA_BUFFER_SIZE
-
-    // 1.1.3
-    // SYMBOLIC_LINK_FLAG_DIRECTORY
-    //   constant: CreateSymbolicLink's directory-link flag, for SDKs that
-    // omit it.
-    #ifndef SYMBOLIC_LINK_FLAG_DIRECTORY
-        #define SYMBOLIC_LINK_FLAG_DIRECTORY 0x1
-    #endif  // SYMBOLIC_LINK_FLAG_DIRECTORY
-
-    // 1.1.4
-    // SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
-    //   constant: CreateSymbolicLink's Developer Mode flag, for SDKs that
-    // predate Windows 10 1703.
-    #ifndef SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
-        #define SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE 0x2
-    #endif  // SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
+    #include <windows.h>    // DWORD, BY_HANDLE_FILE_INFORMATION, for 6.5
+    #include <sys/types.h>  // what <sys/stat.h> needs ahead of it
+    #include <sys/stat.h>   // S_IRUSR, S_ISREG, where the CRT has them
 #endif  // D_CFG_FILE_HAS_WIN32
 
 // 1.2    POSIX headers
 //------------------------------------------------------------------------------
 #if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
     // posix
-    #include <unistd.h>     // read, write, close, fsync, ftruncate, readlink
-    #include <fcntl.h>      // open, fcntl and the O_* / F_* constants
-    #include <sys/types.h>  // off_t, mode_t
-    #include <sys/stat.h>   // stat, lstat, fstat, mkdir, chmod, umask
-    #include <dirent.h>     // DIR, opendir, readdir, closedir
-    #include <libgen.h>     // nothing: file_path is lexical and uses none
-
-    #if D_CFG_IS_ON(D_CFG_FILE_HAS_FLOCK)
-        // posix
-        #include <sys/file.h>  // flock and the LOCK_* operations
-    #endif
+    #include <sys/types.h>  // off_t, for D_INTERNAL_FILE_ASSERT_LARGE_FILES
+    #include <sys/stat.h>   // S_IRUSR, S_ISREG, S_IFLNK
+    #include <dirent.h>     // DT_DIR, DT_REG and the other DT_* types
+    #include <unistd.h>     // F_OK, R_OK, W_OK, X_OK
 #endif  // D_CFG_FILE_HAS_POSIX
 
 
@@ -1012,6 +973,51 @@ d_internal_file_notify_emit(
     #define D_INTERNAL_FILE_REQUIRE(_cond, _code, _fn, _path, _msg, _ret)      \
         ((void)0)
 #endif
+
+// 6.2.6
+// D_INTERNAL_FILE_FAULT_FAIL
+//   macro: a fault point's answer acted on: given the errno value a test's
+// fault hook failed the operation with, sets errno to it whatever the build
+// reports through, raises the error notice the platform's failure would, and
+// hands back the operation's failure; given 0, nothing.
+#define D_INTERNAL_FILE_FAULT_FAIL(_fault, _fn, _path, _ret)                   \
+    do                                                                         \
+    {                                                                          \
+        if ((_fault) != 0)                                                     \
+        {                                                                      \
+            errno = (_fault);                                                  \
+            D_INTERNAL_FILE_NOTIFY(D_FILE_NOTIFY_ERROR,                        \
+                                   (_fault),                                   \
+                                   (_fn),                                      \
+                                   D_INTERNAL_FILE_NOTIFY_PATH(_path),         \
+                                   "failed at a test's fault point");          \
+            return (_ret);                                                     \
+        }                                                                      \
+    }                                                                          \
+    while (0)
+
+// 6.2.7
+// D_INTERNAL_FILE_FAULT
+//   macro: a test's fault point, at the head of an operation, after its
+// parameter checks: asks the calling thread's fault hook (dio.h's
+// D_INTERNAL_IO_FAULTED, so a source with fault points includes dio.h) and
+// fails the operation as it answers (6.2.6). Nothing is left of it with
+// D_CFG_TEST_FAULTS 0.
+#define D_INTERNAL_FILE_FAULT(_op, _path, _target, _fd, _stream, _fn, _ret)  \
+    do                                                                         \
+    {                                                                          \
+        const int d_internal_file_fault = D_INTERNAL_IO_FAULTED((_op),         \
+                                                                (_path),       \
+                                                                (_target),     \
+                                                                (_fd),         \
+                                                                (_stream),     \
+                                                                NULL);         \
+        D_INTERNAL_FILE_FAULT_FAIL(d_internal_file_fault,                      \
+                                   (_fn),                                      \
+                                   (_path),                                    \
+                                   (_ret));                                    \
+    }                                                                          \
+    while (0)
 
 // 6.3    Interrupted calls
 //------------------------------------------------------------------------------

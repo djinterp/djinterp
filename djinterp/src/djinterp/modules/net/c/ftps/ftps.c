@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/ftps/ftps.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftps/ftps.h"  // corresponding header
 // std
@@ -208,13 +208,12 @@ d_internal_write(
     int32_t*                  _status
 )
 {
-    const enum dj_tls_error status =
-        d_tls_session_write_all(d_internal_session(
-                                    (struct dj_ftps_client*)_layer,
-                                    _connection),
-                                _data,
-                                _size,
-                                NULL);
+    const enum dj_tls_error status = d_tls_session_write_all(
+        d_internal_session((struct dj_ftps_client*)_layer,
+                           _connection),
+        _data,
+        _size,
+        NULL);
 
     *_status = (int32_t)status;
 
@@ -241,10 +240,9 @@ d_internal_shutdown(
     int32_t*                  _status
 )
 {
-    const enum dj_tls_error status =
-        d_tls_session_shutdown(d_internal_session(
-                                   (struct dj_ftps_client*)_layer,
-                                   _connection));
+    const enum dj_tls_error status = d_tls_session_shutdown(
+        d_internal_session((struct dj_ftps_client*)_layer,
+                           _connection));
 
     *_status = (int32_t)status;
 

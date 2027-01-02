@@ -23,10 +23,7 @@
 *
 * CONFIGURATION
 * -------------
-*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
-* that includes the module and the color_*.c files are not needed; undefined
-* (the default), the functions are inline and each .c emits the one external
-* definition C linking needs.
+*   None: no knob of its own changes it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -34,7 +31,7 @@
 * path:      /inc/djinterp/c/util/color/color_lab.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -59,7 +56,7 @@ TABLE OF CONTENTS
 #include <math.h>  // fabs
 // djinterp
 #include "../../djinterp.h"  // framework root
-#include "./color_common.h"  // D_COLOR_FN
+#include "./color_common.h"  // D_CONSTEXPR_CPP14_INLINE, d_color_clamp_range
 
 
 //   C linkage for everything below, so that C and C++ see one set of names.
@@ -101,7 +98,7 @@ struct dj_color_lab
  * @param[in] _z  Z tristimulus value.
  * @return a dj_color_xyz with the given values.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_xyz
 d_color_xyz_make(
     float _x,
@@ -122,7 +119,7 @@ d_color_xyz_make(
  * @param[in] _b  blue-yellow b*.
  * @return a dj_color_lab with the given channels.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_lab
 d_color_lab_make(
     float _l,
@@ -164,7 +161,7 @@ d_color_lab_make(
  * @param[in] _t  normalized tristimulus ratio.
  * @return f(_t) per the CIE L*a*b* definition.
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_lab_f(
     float _t
@@ -188,7 +185,7 @@ d_color_lab_f(
  * @param[in] _t  value in f-space.
  * @return f^-1(_t) per the CIE L*a*b* definition.
  */
-D_COLOR_FN_RT
+D_INLINE
 float
 d_color_lab_f_inv(
     float _t
@@ -215,7 +212,7 @@ d_color_lab_f_inv(
  * @param[in] _xyz  color to test.
  * @return true if x, y, z are all >= 0, false otherwise.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 bool
 d_color_xyz_is_valid(
     struct dj_color_xyz _xyz
@@ -232,7 +229,7 @@ d_color_xyz_is_valid(
  * @param[in] _lab  color to test.
  * @return true if L* is in range, false otherwise.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 bool
 d_color_lab_is_valid(
     struct dj_color_lab _lab
@@ -248,7 +245,7 @@ d_color_lab_is_valid(
  * @param[in] _xyz  color to clamp.
  * @return a dj_color_xyz with non-negative values.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_xyz
 d_color_xyz_clamp(
     struct dj_color_xyz _xyz
@@ -265,7 +262,7 @@ d_color_xyz_clamp(
  * @param[in] _lab  color to clamp.
  * @return a dj_color_lab with channels constrained to canonical ranges.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 struct dj_color_lab
 d_color_lab_clamp(
     struct dj_color_lab _lab

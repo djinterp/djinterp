@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_iteration.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./functional_common_tests.h"  // d_tests_functional_for_each
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -175,14 +177,14 @@ d_tests_functional_for_each(
                           test_helper_increment_int,
                           NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each: increment all elements",
-                      ( (data[0] == 11)  &&
-                        (data[1] == 21)  &&
-                        (data[2] == 31)  &&
-                        (data[3] == 41) ),
-                      "expected {11, 21, 31, 41} after incrementing");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each: increment all elements",
+                         ( (data[0] == 11)  &&
+                           (data[1] == 21)  &&
+                           (data[2] == 31)  &&
+                           (data[3] == 41) ),
+                         "expected {11, 21, 31, 41} after incrementing");
 
     // --- test: single element ---
     data[0] = 99;
@@ -216,11 +218,11 @@ d_tests_functional_for_each(
                           NULL,
                           NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each: NULL apply does not crash",
-                      true,
-                      "expected no crash with NULL apply function");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each: NULL apply does not crash",
+                         true,
+                         "expected no crash with NULL apply function");
 
     // --- test: zero count does not crash ---
     data[0] = 50;
@@ -243,11 +245,11 @@ d_tests_functional_for_each(
                           test_helper_increment_int,
                           NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each: zero element_size leaves data unchanged",
-                      data[0] == 50,
-                      "expected data unchanged when element_size is 0");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each: zero element_size leaves data unchanged",
+                         data[0] == 50,
+                         "expected data unchanged when element_size is 0");
 
     return all_passed;
 }
@@ -320,11 +322,11 @@ d_tests_functional_for_each_const(
                                 test_helper_sum_to_context,
                                 &sum);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each_const: NULL input leaves sum unchanged",
-                      sum == 0,
-                      "expected 0 when input is NULL");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each_const: NULL input leaves sum unchanged",
+                         sum == 0,
+                         "expected 0 when input is NULL");
 
     // --- test: NULL apply does not crash ---
     d_functional_for_each_const(data,
@@ -333,11 +335,11 @@ d_tests_functional_for_each_const(
                                 NULL,
                                 &sum);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each_const: NULL apply does not crash",
-                      true,
-                      "expected no crash with NULL apply function");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each_const: NULL apply does not crash",
+                         true,
+                         "expected no crash with NULL apply function");
 
     // --- test: zero count does not modify context ---
     sum = 0;
@@ -347,11 +349,11 @@ d_tests_functional_for_each_const(
                                 test_helper_sum_to_context,
                                 &sum);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "for_each_const: zero count leaves context unchanged",
-                      sum == 0,
-                      "expected 0 when count is 0");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "for_each_const: zero count leaves context unchanged",
+                         sum == 0,
+                         "expected 0 when count is 0");
 
     // --- test: zero element_size does not modify context ---
     sum = 0;
@@ -361,12 +363,11 @@ d_tests_functional_for_each_const(
                                 test_helper_sum_to_context,
                                 &sum);
 
-    all_passed &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "for_each_const: zero element_size leaves context unchanged",
-            sum == 0,
-            "expected 0 when element_size is 0");
+    all_passed &= D_TEST_CHECK_MSG(
+        _suite,
+        "for_each_const: zero element_size leaves context unchanged",
+        sum == 0,
+        "expected 0 when element_size is 0");
 
     return all_passed;
 }
@@ -415,11 +416,11 @@ d_tests_functional_any(
                                    test_helper_is_positive,
                                    NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "any: some positive in mixed array returns true",
-                      result == true,
-                      "expected true; element 5 is positive");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "any: some positive in mixed array returns true",
+                         result == true,
+                         "expected true; element 5 is positive");
 
     // --- test: no elements match ---
     data[0] = -3;
@@ -448,11 +449,11 @@ d_tests_functional_any(
                                 test_helper_is_positive,
                                 NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "any: all positive returns true",
-                      result == true,
-                      "expected true when all elements are positive");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "any: all positive returns true",
+                         result == true,
+                         "expected true when all elements are positive");
 
     // --- test: single matching element ---
     data[0] = 1;
@@ -475,11 +476,11 @@ d_tests_functional_any(
                                 test_helper_is_positive,
                                 NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "any: single negative element returns false",
-                      result == false,
-                      "expected false for single negative element");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "any: single negative element returns false",
+                         result == false,
+                         "expected false for single negative element");
 
     // --- test: NULL input returns false ---
     result = d_functional_any(NULL,
@@ -576,11 +577,11 @@ d_tests_functional_all(
                                    test_helper_is_positive,
                                    NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "all: all positive returns true",
-                      result == true,
-                      "expected true when all elements are positive");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "all: all positive returns true",
+                         result == true,
+                         "expected true when all elements are positive");
 
     // --- test: one element doesn't match ---
     data[0] = 1;
@@ -594,11 +595,11 @@ d_tests_functional_all(
                                 test_helper_is_positive,
                                 NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "all: one non-positive returns false",
-                      result == false,
-                      "expected false; element -3 is not positive");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "all: one non-positive returns false",
+                         result == false,
+                         "expected false; element -3 is not positive");
 
     // --- test: no elements match ---
     data[0] = -1;
@@ -610,11 +611,11 @@ d_tests_functional_all(
                                 test_helper_is_positive,
                                 NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "all: no positive returns false",
-                      result == false,
-                      "expected false when no elements are positive");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "all: no positive returns false",
+                         result == false,
+                         "expected false when no elements are positive");
 
     // --- test: single matching element ---
     data[0] = 1;
@@ -637,11 +638,11 @@ d_tests_functional_all(
                                 test_helper_is_positive,
                                 NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "all: single negative returns false",
-                      result == false,
-                      "expected false for single negative element");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "all: single negative returns false",
+                         result == false,
+                         "expected false for single negative element");
 
     // --- test: NULL input returns false ---
     result = d_functional_all(NULL,
@@ -738,11 +739,11 @@ d_tests_functional_none(
                                     test_helper_is_positive,
                                     NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "none: no positive returns true",
-                      result == true,
-                      "expected true when no elements are positive");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "none: no positive returns true",
+                         result == true,
+                         "expected true when no elements are positive");
 
     // --- test: some elements match ---
     data[0] = -1;
@@ -782,11 +783,11 @@ d_tests_functional_none(
                                  test_helper_is_positive,
                                  NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "none: single positive returns false",
-                      result == false,
-                      "expected false for single positive element");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "none: single positive returns false",
+                         result == false,
+                         "expected false for single positive element");
 
     // --- test: single non-matching element ---
     data[0] = -1;
@@ -1089,12 +1090,12 @@ d_tests_functional_find_if(
                                     test_helper_is_even,
                                     NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "find_if: first element matches returns &data[0]",
-                      ( (result != NULL) &&
-                        (result == (void*)&data[0]) ),
-                      "expected pointer to first element");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "find_if: first element matches returns &data[0]",
+                         ( (result != NULL) &&
+                           (result == (void*)&data[0]) ),
+                         "expected pointer to first element");
 
     // --- test: only last element matches ---
     data[0] = 1;
@@ -1108,19 +1109,19 @@ d_tests_functional_find_if(
                                     test_helper_is_even,
                                     NULL);
 
-    all_passed &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "find_if: only last element matches (non-NULL)",
-                      result != NULL,
-                      "expected non-NULL when last element is even");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "find_if: only last element matches (non-NULL)",
+                         result != NULL,
+                         "expected non-NULL when last element is even");
 
     if (result != NULL)
     {
-        all_passed &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "find_if: only last element matches value",
-                          *(int*)result == 8,
-                          "expected value 8 at last matching position");
+        all_passed &=
+            D_TEST_CHECK_MSG(_suite,
+                             "find_if: only last element matches value",
+                             *(int*)result == 8,
+                             "expected value 8 at last matching position");
     }
 
     // --- test: NULL input returns NULL ---

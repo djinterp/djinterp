@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_SEQUENCE_TESTS_
@@ -51,19 +51,24 @@
 #include <vector>            // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/sequence/sequence.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED FIXTURES                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED FIXTURES
+//==============================================================================
 //   Aliases, one element type, and one comparison helper.  Definitions only -
 // no shared mutable state - so the header is safe to include from every
 // section TU.
@@ -100,25 +105,33 @@ struct probe
           m_moved_from(false)
     {}
 
-    explicit probe(int _value)
+    explicit
+    probe(
+        int _value
+    )
         : m_value     (_value),
           m_moved_from(false)
     {}
 
-    probe(const probe& _other)
+    probe(
+        const probe& _other
+    )
         : m_value     (_other.m_value),
           m_moved_from(false)
     {}
 
-    probe(probe&& _other) noexcept
+    probe(
+        probe&& _other
+    ) noexcept
         : m_value     (_other.m_value),
           m_moved_from(false)
     {
         _other.m_moved_from = true;
     }
 
-    probe&
-    operator=(const probe& _other)
+    probe& operator=(
+        const probe& _other
+    )
     {
         m_value      = _other.m_value;
         m_moved_from = false;
@@ -126,8 +139,9 @@ struct probe
         return *this;
     }
 
-    probe&
-    operator=(probe&& _other) noexcept
+    probe& operator=(
+        probe&& _other
+    ) noexcept
     {
         m_value             = _other.m_value;
         m_moved_from        = false;
@@ -149,8 +163,9 @@ struct probe
 // Compares through the public index operator and size(), so it exercises the
 // same surface a caller would.
 template<typename _Type>
-bool matches(
-    const DSequence<_Type>&       _seq,
+bool
+matches(
+    const DSequence<_Type>&      _seq,
     std::initializer_list<_Type> _expected
 )
 {
@@ -173,113 +188,270 @@ bool matches(
     return true;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: construction (sequence_tests_construction.cpp)
-bool tests_ctor_default();
-bool tests_ctor_variadic_single();
-bool tests_ctor_variadic_two();
-bool tests_ctor_variadic_many();
-bool tests_ctor_variadic_class_type();
-bool tests_ctor_variadic_two_class_type();
-bool tests_ctor_variadic_is_explicit();
-bool tests_ctor_variadic_sfinae_mixed_types();
-bool tests_ctor_initializer_list();
-bool tests_ctor_initializer_list_empty();
-bool tests_ctor_iterator_pair_pointer();
-bool tests_ctor_iterator_pair_vector();
-bool tests_ctor_iterator_pair_non_contiguous();
-bool tests_ctor_iterator_pair_empty_range();
-bool tests_ctor_pointer_count();
-bool tests_ctor_pointer_count_zero();
-bool tests_ctor_vector_copy();
-bool tests_ctor_vector_move();
-bool tests_ctor_count_value_fill();
-bool tests_ctor_count_value_zero();
-bool tests_ctor_copy();
-bool tests_ctor_move();
+bool
+tests_ctor_default();
+
+bool
+tests_ctor_variadic_single();
+
+bool
+tests_ctor_variadic_two();
+
+bool
+tests_ctor_variadic_many();
+
+bool
+tests_ctor_variadic_class_type();
+
+bool
+tests_ctor_variadic_two_class_type();
+
+bool
+tests_ctor_variadic_is_explicit();
+
+bool
+tests_ctor_variadic_sfinae_mixed_types();
+
+bool
+tests_ctor_initializer_list();
+
+bool
+tests_ctor_initializer_list_empty();
+
+bool
+tests_ctor_iterator_pair_pointer();
+
+bool
+tests_ctor_iterator_pair_vector();
+
+bool
+tests_ctor_iterator_pair_non_contiguous();
+
+bool
+tests_ctor_iterator_pair_empty_range();
+
+bool
+tests_ctor_pointer_count();
+
+bool
+tests_ctor_pointer_count_zero();
+
+bool
+tests_ctor_vector_copy();
+
+bool
+tests_ctor_vector_move();
+
+bool
+tests_ctor_count_value_fill();
+
+bool
+tests_ctor_count_value_zero();
+
+bool
+tests_ctor_copy();
+
+bool
+tests_ctor_move();
 
 // - section: element access (sequence_tests_element_access.cpp)
-bool tests_index_operator();
-bool tests_index_operator_const();
-bool tests_index_operator_mutates();
-bool tests_front();
-bool tests_front_const();
-bool tests_front_mutates();
-bool tests_back();
-bool tests_back_const();
-bool tests_back_mutates();
-bool tests_data_const();
-bool tests_data_mutable();
-bool tests_data_contiguous();
+bool
+tests_index_operator();
+
+bool
+tests_index_operator_const();
+
+bool
+tests_index_operator_mutates();
+
+bool
+tests_front();
+
+bool
+tests_front_const();
+
+bool
+tests_front_mutates();
+
+bool
+tests_back();
+
+bool
+tests_back_const();
+
+bool
+tests_back_mutates();
+
+bool
+tests_data_const();
+
+bool
+tests_data_mutable();
+
+bool
+tests_data_contiguous();
 
 // - section: capacity (sequence_tests_capacity.cpp)
-bool tests_size();
-bool tests_empty();
-bool tests_capacity_tracks_modification();
+bool
+tests_size();
+
+bool
+tests_empty();
+
+bool
+tests_capacity_tracks_modification();
 
 // - section: iteration (sequence_tests_iteration.cpp)
-bool tests_begin_end();
-bool tests_begin_end_const();
-bool tests_cbegin_cend();
-bool tests_range_for();
-bool tests_iterator_mutates();
-bool tests_iterator_std_algorithms();
-bool tests_iteration_empty();
+bool
+tests_begin_end();
+
+bool
+tests_begin_end_const();
+
+bool
+tests_cbegin_cend();
+
+bool
+tests_range_for();
+
+bool
+tests_iterator_mutates();
+
+bool
+tests_iterator_std_algorithms();
+
+bool
+tests_iteration_empty();
 
 // - section: modification (sequence_tests_modification.cpp)
-bool tests_push_back_copy();
-bool tests_push_back_move();
-bool tests_append();
-bool tests_append_empty_source();
-bool tests_append_to_empty();
-bool tests_append_self();
-bool tests_clear();
-bool tests_reserve();
-bool tests_resize_grow();
-bool tests_resize_shrink();
-bool tests_resize_zero();
+bool
+tests_push_back_copy();
+
+bool
+tests_push_back_move();
+
+bool
+tests_append();
+
+bool
+tests_append_empty_source();
+
+bool
+tests_append_to_empty();
+
+bool
+tests_append_self();
+
+bool
+tests_clear();
+
+bool
+tests_reserve();
+
+bool
+tests_resize_grow();
+
+bool
+tests_resize_shrink();
+
+bool
+tests_resize_zero();
 
 // - section: subsequence (sequence_tests_subsequence.cpp)
-bool tests_sub();
-bool tests_sub_zero_count();
-bool tests_sub_full();
-bool tests_sub_at_end();
-bool tests_head();
-bool tests_head_zero();
-bool tests_head_full();
-bool tests_tail();
-bool tests_tail_zero();
-bool tests_tail_full();
-bool tests_subsequence_is_a_copy();
+bool
+tests_sub();
+
+bool
+tests_sub_zero_count();
+
+bool
+tests_sub_full();
+
+bool
+tests_sub_at_end();
+
+bool
+tests_head();
+
+bool
+tests_head_zero();
+
+bool
+tests_head_full();
+
+bool
+tests_tail();
+
+bool
+tests_tail_zero();
+
+bool
+tests_tail_full();
+
+bool
+tests_subsequence_is_a_copy();
 
 // - section: comparison (sequence_tests_comparison.cpp)
-bool tests_equality();
-bool tests_equality_self();
-bool tests_equality_different_size();
-bool tests_equality_different_elements();
-bool tests_equality_empty();
-bool tests_inequality();
+bool
+tests_equality();
+
+bool
+tests_equality_self();
+
+bool
+tests_equality_different_size();
+
+bool
+tests_equality_different_elements();
+
+bool
+tests_equality_empty();
+
+bool
+tests_inequality();
 
 // - section: conversion (sequence_tests_conversion.cpp)
-bool tests_vec();
-bool tests_vec_reflects_contents();
-bool tests_release();
-bool tests_release_empties_source();
+bool
+tests_vec();
+
+bool
+tests_vec_reflects_contents();
+
+bool
+tests_release();
+
+bool
+tests_release_empties_source();
 
 // - section: factories (sequence_tests_factories.cpp)
-bool tests_make_sequence_variadic();
-bool tests_make_sequence_variadic_two();
-bool tests_make_sequence_variadic_single();
-bool tests_make_sequence_variadic_class_type();
-bool tests_make_sequence_pointer_count();
-bool tests_make_sequence_c_array();
+bool
+tests_make_sequence_variadic();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_make_sequence_variadic_two();
+
+bool
+tests_make_sequence_variadic_single();
+
+bool
+tests_make_sequence_variadic_class_type();
+
+bool
+tests_make_sequence_pointer_count();
+
+bool
+tests_make_sequence_c_array();
+
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 
@@ -288,7 +460,8 @@ bool tests_make_sequence_c_array();
 // sequence.hpp, one test per tests_* predicate.  Compiled only in the runner
 // TU.
 inline
-::djinterp::test::DModuleSpec sequence_spec()
+::djinterp::test::DModuleSpec
+sequence_spec()
 {
     namespace dt = ::djinterp::test;
 

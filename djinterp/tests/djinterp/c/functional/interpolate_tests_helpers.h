@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #ifndef DJINTERP_TESTS_INTERPOLATE_HELPERS_
 #define DJINTERP_TESTS_INTERPOLATE_HELPERS_ 1
@@ -62,7 +62,7 @@ interp_lookup(
 
     for (size_t index = 0; index < table->count; index = index + 1)
     {
-        if ( (strlen(table->rows[index].key) == _key_length)              &&
+        if ( (strlen(table->rows[index].key) == _key_length) &&
              (memcmp(table->rows[index].key,
                      _key,
                      _key_length) == 0)     )

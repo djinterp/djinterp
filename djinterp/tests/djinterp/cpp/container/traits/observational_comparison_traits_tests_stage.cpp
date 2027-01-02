@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_stage.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::integral_constant
 // djinterp
 #include "observational_comparison_traits_tests.hpp"  // the suite
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// V.   Stage of a comparison
-// ===========================================================================
+
+//==============================================================================
+// 5.  Stage of a comparison
+//==============================================================================
 //   A comparison carries the latest stage of the accesses it uses, so it is
 // compile-time only when BOTH operands are - the meet of meta/lifetime.hpp.
 // Each operand's stage is PROXIED by a static size signal, which is a
@@ -40,7 +43,8 @@ tests_has_static_size_helper
     misses a genuinely compile-time-sized type.  That is a limitation of the
     proxy rather than of the idea, and is pinned here so it stays visible
 */
-bool tests_has_static_size_helper()
+bool
+tests_has_static_size_helper()
 {
     bool ok = true;
 
@@ -81,7 +85,8 @@ tests_observed_access_stage_of
     whole of the decision
   - a raw array reads runtime, following the helper's miss noted above
 */
-bool tests_observed_access_stage_of()
+bool
+tests_observed_access_stage_of()
 {
     bool ok = true;
 
@@ -138,7 +143,8 @@ tests_observational_stage_of
   - a single runtime operand is enough to settle the pair, which is the whole
     content of "compile-time only when BOTH are"
 */
-bool tests_observational_stage_of()
+bool
+tests_observational_stage_of()
 {
     bool ok = true;
 
@@ -192,7 +198,8 @@ tests_is_compile_time_comparison
   - it agrees with the conjunction of the two operands' own helper readings,
     which is the property the header claims for it
 */
-bool tests_is_compile_time_comparison()
+bool
+tests_is_compile_time_comparison()
 {
     bool ok = true;
 
@@ -218,27 +225,27 @@ bool tests_is_compile_time_comparison()
                     == false));
 
     // its definition
-    D_OC_CHECK((is_compile_time_comparison<DOctArray, DOctArray>::value
-                    == is_compile_time(
-                           observational_stage_of<DOctArray,
-                                                  DOctArray>::value)));
-    D_OC_CHECK((is_compile_time_comparison<DOctArray, DOctVector>::value
-                    == is_compile_time(
-                           observational_stage_of<DOctArray,
-                                                  DOctVector>::value)));
+    D_OC_CHECK(
+        (is_compile_time_comparison<DOctArray, DOctArray>::value
+             == is_compile_time(observational_stage_of<DOctArray,
+                                                       DOctArray>::value)));
+    D_OC_CHECK(
+        (is_compile_time_comparison<DOctArray, DOctVector>::value
+             == is_compile_time(observational_stage_of<DOctArray,
+                                                       DOctVector>::value)));
 
     // the conjunction the header claims
     D_OC_CHECK((is_compile_time_comparison<DOctArray, DOctVector>::value
-                    == (   internal::has_static_size_helper<DOctArray>::value
-                        && internal::has_static_size_helper<
+                    == ( internal::has_static_size_helper<DOctArray>::value &&
+                         internal::has_static_size_helper<
                                DOctVector>::value )));
     D_OC_CHECK((is_compile_time_comparison<DOctArray, DOctPair>::value
-                    == (   internal::has_static_size_helper<DOctArray>::value
-                        && internal::has_static_size_helper<
+                    == ( internal::has_static_size_helper<DOctArray>::value &&
+                         internal::has_static_size_helper<
                                DOctPair>::value )));
     D_OC_CHECK((is_compile_time_comparison<DOctBare, DOctBare>::value
-                    == (   internal::has_static_size_helper<DOctBare>::value
-                        && internal::has_static_size_helper<
+                    == ( internal::has_static_size_helper<DOctBare>::value &&
+                         internal::has_static_size_helper<
                                DOctBare>::value )));
 
     return ok;
@@ -261,19 +268,20 @@ tests_stage_range
   - so every comparison includes the runtime stage, whatever else it includes
   - and none is ever produced, so a stage is never empty
 */
-bool tests_stage_range()
+bool
+tests_stage_range()
 {
     bool ok = true;
 
     // the single-type stage is one of two values
-    D_OC_CHECK(   ( observed_access_stage_of<DOctArray>::value
-                        == DLifetime::both )
-               || ( observed_access_stage_of<DOctArray>::value
-                        == DLifetime::runtime ));
-    D_OC_CHECK(   ( observed_access_stage_of<DOctVector>::value
-                        == DLifetime::both )
-               || ( observed_access_stage_of<DOctVector>::value
-                        == DLifetime::runtime ));
+    D_OC_CHECK( ( observed_access_stage_of<DOctArray>::value
+                      == DLifetime::both ) ||
+                ( observed_access_stage_of<DOctArray>::value
+                      == DLifetime::runtime ) );
+    D_OC_CHECK( ( observed_access_stage_of<DOctVector>::value
+                      == DLifetime::both ) ||
+                ( observed_access_stage_of<DOctVector>::value
+                      == DLifetime::runtime ) );
     D_OC_CHECK(observed_access_stage_of<DOctArray>::value
                    != DLifetime::compile_time);
     D_OC_CHECK(observed_access_stage_of<DOctArray>::value != DLifetime::none);
@@ -326,37 +334,38 @@ tests_stage_level_orthogonality
     case
   - moving one axis leaves the other where it was
 */
-bool tests_stage_level_orthogonality()
+bool
+tests_stage_level_orthogonality()
 {
     bool ok = true;
 
     // fine level, compile-observable
-    D_OC_CHECK(   ( observational_level_of<DOctArray>::value
-                        == DObservationalLevel::seq )
-               && ( observed_access_stage_of<DOctArray>::value
-                        == DLifetime::both ));
+    D_OC_CHECK( ( observational_level_of<DOctArray>::value
+                      == DObservationalLevel::seq ) &&
+                ( observed_access_stage_of<DOctArray>::value
+                      == DLifetime::both ) );
 
     // fine level, runtime only
-    D_OC_CHECK(   ( observational_level_of<DOctVector>::value
-                        == DObservationalLevel::seq )
-               && ( observed_access_stage_of<DOctVector>::value
-                        == DLifetime::runtime ));
+    D_OC_CHECK( ( observational_level_of<DOctVector>::value
+                      == DObservationalLevel::seq ) &&
+                ( observed_access_stage_of<DOctVector>::value
+                      == DLifetime::runtime ) );
 
     // coarsest level, compile-observable
-    D_OC_CHECK(   ( observational_level_of<DOctPair>::value
-                        == DObservationalLevel::none )
-               && ( observed_access_stage_of<DOctPair>::value
-                        == DLifetime::both ));
-    D_OC_CHECK(   ( observational_level_of<DOctStaticSizedBare>::value
-                        == DObservationalLevel::none )
-               && ( observed_access_stage_of<DOctStaticSizedBare>::value
-                        == DLifetime::both ));
+    D_OC_CHECK( ( observational_level_of<DOctPair>::value
+                      == DObservationalLevel::none ) &&
+                ( observed_access_stage_of<DOctPair>::value
+                      == DLifetime::both ) );
+    D_OC_CHECK( ( observational_level_of<DOctStaticSizedBare>::value
+                      == DObservationalLevel::none ) &&
+                ( observed_access_stage_of<DOctStaticSizedBare>::value
+                      == DLifetime::both ) );
 
     // coarsest level, runtime only
-    D_OC_CHECK(   ( observational_level_of<DOctBare>::value
-                        == DObservationalLevel::none )
-               && ( observed_access_stage_of<DOctBare>::value
-                        == DLifetime::runtime ));
+    D_OC_CHECK( ( observational_level_of<DOctBare>::value
+                      == DObservationalLevel::none ) &&
+                ( observed_access_stage_of<DOctBare>::value
+                      == DLifetime::runtime ) );
 
     // a comparison may be settled at compile time and settle nothing
     D_OC_CHECK((is_compile_time_comparison<DOctPair, DOctPair>::value
@@ -365,16 +374,16 @@ bool tests_stage_level_orthogonality()
                     == DObservationalLevel::none));
 
     // moving one axis leaves the other alone: same level, differing stage
-    D_OC_CHECK(   ( observational_level_of<DOctStaticSizedSize>::value
-                        == observational_level_of<DOctSizeOnly>::value )
-               && ( observed_access_stage_of<DOctStaticSizedSize>::value
-                        != observed_access_stage_of<DOctSizeOnly>::value ));
+    D_OC_CHECK( ( observational_level_of<DOctStaticSizedSize>::value
+                      == observational_level_of<DOctSizeOnly>::value ) &&
+                ( observed_access_stage_of<DOctStaticSizedSize>::value
+                      != observed_access_stage_of<DOctSizeOnly>::value ) );
 
     // ... and same stage, differing level
-    D_OC_CHECK(   ( observed_access_stage_of<DOctArray>::value
-                        == observed_access_stage_of<DOctPair>::value )
-               && ( observational_level_of<DOctArray>::value
-                        != observational_level_of<DOctPair>::value ));
+    D_OC_CHECK( ( observed_access_stage_of<DOctArray>::value
+                      == observed_access_stage_of<DOctPair>::value ) &&
+                ( observational_level_of<DOctArray>::value
+                      != observational_level_of<DOctPair>::value ) );
 
     return ok;
 }
@@ -389,23 +398,40 @@ tests_stage_cv_ref
   - is_compile_time_comparison, which forwards to the pair trait rather than
     cleaning for itself, is invariant by consequence
 */
-bool tests_stage_cv_ref()
+bool
+tests_stage_cv_ref()
 {
     bool ok = true;
 
-    D_OC_CV_REF_AGREE(observed_access_stage_of, DOctArray,  DLifetime::both);
-    D_OC_CV_REF_AGREE(observed_access_stage_of, DOctPair,   DLifetime::both);
-    D_OC_CV_REF_AGREE(observed_access_stage_of, DOctVector, DLifetime::runtime);
-    D_OC_CV_REF_AGREE(observed_access_stage_of, DOctBare,   DLifetime::runtime);
+    D_OC_CV_REF_AGREE(observed_access_stage_of,
+                      DOctArray,
+                      DLifetime::both);
+    D_OC_CV_REF_AGREE(observed_access_stage_of,
+                      DOctPair,
+                      DLifetime::both);
+    D_OC_CV_REF_AGREE(observed_access_stage_of,
+                      DOctVector,
+                      DLifetime::runtime);
+    D_OC_CV_REF_AGREE(observed_access_stage_of,
+                      DOctBare,
+                      DLifetime::runtime);
 
-    D_OC_CV_REF_PAIR_AGREE(observational_stage_of, DOctArray, DOctArray,
+    D_OC_CV_REF_PAIR_AGREE(observational_stage_of,
+                           DOctArray,
+                           DOctArray,
                            DLifetime::both);
-    D_OC_CV_REF_PAIR_AGREE(observational_stage_of, DOctArray, DOctVector,
+    D_OC_CV_REF_PAIR_AGREE(observational_stage_of,
+                           DOctArray,
+                           DOctVector,
                            DLifetime::runtime);
 
-    D_OC_CV_REF_PAIR_AGREE(is_compile_time_comparison, DOctArray, DOctArray,
+    D_OC_CV_REF_PAIR_AGREE(is_compile_time_comparison,
+                           DOctArray,
+                           DOctArray,
                            true);
-    D_OC_CV_REF_PAIR_AGREE(is_compile_time_comparison, DOctArray, DOctVector,
+    D_OC_CV_REF_PAIR_AGREE(is_compile_time_comparison,
+                           DOctArray,
+                           DOctVector,
                            false);
 
     // both operands volatile at once
@@ -420,14 +446,15 @@ bool tests_stage_cv_ref()
 
 /*
 tests_stage_companions
-  Verifies the `_t` aliases and the `_v` companions of section V.
+  Verifies the `_t` aliases and the `_v` companions of section 5.
   Tests the following:
   - both `_t` aliases are the integral_constants naming the stage
   - the three `_v` companions agree with their traits' ::value
   - all are usable in a constant expression
   - the `_v` half is gated on variable-template support
 */
-bool tests_stage_companions()
+bool
+tests_stage_companions()
 {
     bool ok = true;
 

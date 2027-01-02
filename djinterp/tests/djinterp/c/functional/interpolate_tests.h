@@ -11,16 +11,28 @@
 * path:      /tests/djinterp/c/functional/interpolate_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  SCANNER TESTS
+    -------------
+    1.  aggregation function
+2.  ENGINE TESTS
+    ------------
+    1.  aggregation function
+3.  MODULE-LEVEL AGGREGATION
+    ------------------------
+*/
+
 #ifndef DJINTERP_TESTS_INTERPOLATE_
 #define DJINTERP_TESTS_INTERPOLATE_ 1
 
-// std
-#include <stddef.h>  // size_t
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../inc/djinterp/c/functional/interpolate.h"  // under test
+#include "../../../../inc/djinterp/c/functional/interpolate.h"   // under test
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
@@ -43,7 +55,8 @@ d_tests_interp_sigil_scanner(
     struct dj_test_suite* _suite
 );
 
-// I.   aggregation function
+// 1.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_interp_scanner_all(
     struct dj_test_suite* _suite
@@ -84,7 +97,8 @@ d_tests_interp_engine_unusable(
     struct dj_test_suite* _suite
 );
 
-// II.  aggregation function
+// 2.1    aggregation function
+//------------------------------------------------------------------------------
 bool
 d_tests_interp_engine_all(
     struct dj_test_suite* _suite

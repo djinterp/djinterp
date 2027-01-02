@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/functional/pipeline_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./pipeline_tests.h"  // corresponding header
 // djinterp
@@ -28,13 +28,13 @@ d_tests_pipeline_all(
 
     bool all_passed = true;
 
-    // i.   pipeline creation
+    // 1.  pipeline creation
     all_passed &= d_tests_pipeline_creation_all(_suite);
 
-    // ii.  pipeline operations (chainable)
+    // 2.  pipeline operations (chainable)
     all_passed &= d_tests_pipeline_operations_all(_suite);
 
-    // iii. pipeline finalization
+    // 3.  pipeline finalization
     all_passed &= d_tests_pipeline_finalization_all(_suite);
 
     return all_passed;

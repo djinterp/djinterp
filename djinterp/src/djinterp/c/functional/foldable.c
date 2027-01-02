@@ -8,9 +8,11 @@
 * path:      /src/djinterp/c/functional/foldable.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/foldable.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
 
 
 /**
@@ -187,7 +189,7 @@ d_internal_foldable_first_step(
     (void)_context;
 
     // a NULL state or accumulator is a caller error
-    if ( (!_state)              ||
+    if ( (!_state) ||
          (!_state->accumulator) )
     {
         return;

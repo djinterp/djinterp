@@ -1431,8 +1431,21 @@ d_math_exp2_c_dbl(
         return (double)0;
     }
 
-    return d_internal_math_exp_scale_dbl(
-        d_internal_math_exp2_split_of_ldbl(x));
+    {
+        // the quick kernel's, to 2^-(P + 8), or the accurate one's
+        const struct dj_internal_math_exp_split_ldbl quick =
+            d_internal_math_exp2_split_of_ldbl(x);
+
+        if (d_internal_math_exp_suffices_dbl(quick, 0.015625L))
+        {
+            return d_internal_math_exp_scale_dbl(quick);
+        }
+
+        return d_internal_math_exp_settled_dbl(
+            d_internal_math_exp2_pair_split_of_ldbl(
+                d_internal_math_pair_of_ldbl(x, 0.0L)),
+            D_INTERNAL_MATH_BIG_EXP2, x, 0.0L);
+    }
 #else
     // 2^-54: below it in size 2^x rounds to 1
     const double tiny = 1.0 / 18014398509481984.0;
@@ -1931,15 +1944,24 @@ d_math_expm1_c_dbl(
             return d_internal_math_infinity_dbl();
         }
 
-        return d_internal_math_exp_scale_dbl(
-            d_internal_math_exp_split_of_ldbl(x));
+        return d_internal_math_exp_settled_dbl(
+            d_internal_math_exp_split_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_EXPM1, x, 0.0L);
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
+        // the quick kernel's, to 2^-(P + 6), or the accurate one's
+        const struct dj_internal_math_pair_ldbl quick =
             d_internal_math_expm1_of_ldbl(x);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        if (d_internal_math_suffices_dbl(quick, 0.03125L))
+        {
+            return d_internal_math_round_pair_dbl(quick.high, quick.low);
+        }
+
+        return d_internal_math_settled_dbl(
+            d_internal_math_expm1_accurate_of_ldbl(x),
+            D_INTERNAL_MATH_BIG_EXPM1, x, 0.0L);
     }
 #else
     // the last argument whose exponential is finite, as exp's

@@ -80,7 +80,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -203,6 +203,8 @@ NS_TEST
 // (the fixture DPrivateMembers). In a partial specialization's argument
 // every compiler checks it. The probe is still the expression's decltype.
 
+D_ENV_PP_VARIADIC_QUIET_BEGIN
+
 // 1.1    D_TEST_TYPE_PROBE
 //------------------------------------------------------------------------------
 // D_TEST_TYPE_PROBE
@@ -215,7 +217,6 @@ NS_TEST
 //   D_TEST_TYPE_PROBE(p_value_type, typename Type::value_type)
 //   ...
 //   is_detected<p_value_type, my_type>::value
-D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_TYPE_PROBE(PROBE_NAME, ...)                                    \
     template<typename Type>                                                   \
     using PROBE_NAME = __VA_ARGS__;
@@ -974,7 +975,6 @@ struct DCvrefReport
 
 // 5.3    trait_across_cvref
 //------------------------------------------------------------------------------
-
 /**
  * @brief Asks `Trait` about all eight cv and reference forms of `Type`.
  *
@@ -1516,6 +1516,8 @@ NS_END  // fixtures
 // 7.  PINS IN THE BUILD
 //==============================================================================
 
+D_ENV_PP_VARIADIC_QUIET_BEGIN
+
 // 7.1    D_TEST_STATIC
 //------------------------------------------------------------------------------
 // D_TEST_STATIC
@@ -1533,7 +1535,6 @@ NS_END  // fixtures
 //
 // Usage:
 //   D_TEST_STATIC(is_bool_trait<is_test_kind_set<int>>::value);
-D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_STATIC(...)                                                    \
     static_assert((__VA_ARGS__), "djinterp test: " #__VA_ARGS__)
 D_ENV_PP_VARIADIC_QUIET_END
@@ -1552,6 +1553,8 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
+D_ENV_PP_VARIADIC_QUIET_BEGIN
+
 // 8.1    D_TEST_TRAIT_CONCEPT_AGREE
 //------------------------------------------------------------------------------
 // D_TEST_TRAIT_CONCEPT_AGREE
@@ -1561,7 +1564,6 @@ D_ENV_PP_VARIADIC_QUIET_END
 //
 // Usage:
 //   D_TEST_TRAIT_CONCEPT_AGREE(is_test_evaluable, test_evaluable, DBasicTest)
-D_ENV_PP_VARIADIC_QUIET_BEGIN
 #define D_TEST_TRAIT_CONCEPT_AGREE(TRAIT, CONCEPT, ...)                       \
     ( (TRAIT<__VA_ARGS__>::value) == (CONCEPT<__VA_ARGS__>) )
 D_ENV_PP_VARIADIC_QUIET_END

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_transaction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -61,7 +61,8 @@ d_internal_postgres_savepoint
 whose words come before the quoted name.
 */
 static
-int d_internal_postgres_savepoint(
+int
+d_internal_postgres_savepoint(
     PGconn*     _db,
     const char* _words,
     const char* _name
@@ -74,7 +75,11 @@ int d_internal_postgres_savepoint(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_run(_db, NULL, "%s%I", _words, _name);
+    return d_internal_postgres_run(_db,
+                                   NULL,
+                                   "%s%I",
+                                   _words,
+                                   _name);
 }
 
 
@@ -91,7 +96,7 @@ with the code that warning carries, 25001.
 */
 int
 d_postgres_begin_transaction(
-    struct pg_conn*                  _db,
+    struct pg_conn*                   _db,
     enum dj_postgres_transaction_mode _mode
 )
 {
@@ -121,7 +126,8 @@ d_postgres_commit
   Nothing is sent outside a transaction. A failed one is rolled back, which
 is what the server would make of the COMMIT, and reported as 25P02.
 */
-int d_postgres_commit(
+int
+d_postgres_commit(
     struct pg_conn* _db
 )
 {
@@ -138,7 +144,9 @@ int d_postgres_commit(
 
         case PQTRANS_INERROR:
         {
-            const int result = d_internal_postgres_send(_db, "ROLLBACK", NULL);
+            const int result = d_internal_postgres_send(_db,
+                                                        "ROLLBACK",
+                                                        NULL);
 
             return (result == 0)
                        ? d_internal_postgres_answer(
@@ -151,14 +159,17 @@ int d_postgres_commit(
             break;
     }
 
-    return d_internal_postgres_send(_db, "COMMIT", NULL);
+    return d_internal_postgres_send(_db,
+                                    "COMMIT",
+                                    NULL);
 }
 
 /*
 d_postgres_rollback
   Nothing is sent outside a transaction.
 */
-int d_postgres_rollback(
+int
+d_postgres_rollback(
     struct pg_conn* _db
 )
 {
@@ -170,7 +181,9 @@ int d_postgres_rollback(
 
     return (PQtransactionStatus(_db) == PQTRANS_IDLE)
                ? 0
-               : d_internal_postgres_send(_db, "ROLLBACK", NULL);
+               : d_internal_postgres_send(_db,
+                                          "ROLLBACK",
+                                          NULL);
 }
 
 // 1.3    State
@@ -179,7 +192,8 @@ int d_postgres_rollback(
 d_postgres_in_transaction
   Open, whether it has failed or not.
 */
-bool d_postgres_in_transaction(
+bool
+d_postgres_in_transaction(
     const struct pg_conn* _db
 )
 {
@@ -194,7 +208,8 @@ bool d_postgres_in_transaction(
 d_postgres_in_failed_transaction
   Open and failed: only a rollback ends it.
 */
-bool d_postgres_in_failed_transaction(
+bool
+d_postgres_in_failed_transaction(
     const struct pg_conn* _db
 )
 {
@@ -248,36 +263,45 @@ d_postgres_transaction_status(
 d_postgres_create_savepoint
   SAVEPOINT, which the server refuses outside a transaction.
 */
-int d_postgres_create_savepoint(
+int
+d_postgres_create_savepoint(
     struct pg_conn* _db,
     const char*     _name
 )
 {
-    return d_internal_postgres_savepoint(_db, "SAVEPOINT ", _name);
+    return d_internal_postgres_savepoint(_db,
+                                         "SAVEPOINT ",
+                                         _name);
 }
 
 /*
 d_postgres_release_savepoint
   RELEASE SAVEPOINT.
 */
-int d_postgres_release_savepoint(
+int
+d_postgres_release_savepoint(
     struct pg_conn* _db,
     const char*     _name
 )
 {
-    return d_internal_postgres_savepoint(_db, "RELEASE SAVEPOINT ", _name);
+    return d_internal_postgres_savepoint(_db,
+                                         "RELEASE SAVEPOINT ",
+                                         _name);
 }
 
 /*
 d_postgres_rollback_to_savepoint
   ROLLBACK TO SAVEPOINT, which also mends a failed transaction.
 */
-int d_postgres_rollback_to_savepoint(
+int
+d_postgres_rollback_to_savepoint(
     struct pg_conn* _db,
     const char*     _name
 )
 {
-    return d_internal_postgres_savepoint(_db, "ROLLBACK TO SAVEPOINT ", _name);
+    return d_internal_postgres_savepoint(_db,
+                                         "ROLLBACK TO SAVEPOINT ",
+                                         _name);
 }
 
 #else
@@ -296,7 +320,7 @@ d_postgres_begin_transaction
 */
 int
 d_postgres_begin_transaction(
-    struct pg_conn*                  _db,
+    struct pg_conn*                   _db,
     enum dj_postgres_transaction_mode _mode
 )
 {
@@ -310,7 +334,8 @@ d_postgres_begin_transaction(
 d_postgres_commit
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_commit(
+int
+d_postgres_commit(
     struct pg_conn* _db
 )
 {
@@ -323,7 +348,8 @@ int d_postgres_commit(
 d_postgres_rollback
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_rollback(
+int
+d_postgres_rollback(
     struct pg_conn* _db
 )
 {
@@ -336,7 +362,8 @@ int d_postgres_rollback(
 d_postgres_in_transaction
   Without libpq, false.
 */
-bool d_postgres_in_transaction(
+bool
+d_postgres_in_transaction(
     const struct pg_conn* _db
 )
 {
@@ -349,7 +376,8 @@ bool d_postgres_in_transaction(
 d_postgres_in_failed_transaction
   Without libpq, false.
 */
-bool d_postgres_in_failed_transaction(
+bool
+d_postgres_in_failed_transaction(
     const struct pg_conn* _db
 )
 {
@@ -376,7 +404,8 @@ d_postgres_transaction_status(
 d_postgres_create_savepoint
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_create_savepoint(
+int
+d_postgres_create_savepoint(
     struct pg_conn* _db,
     const char*     _name
 )
@@ -391,7 +420,8 @@ int d_postgres_create_savepoint(
 d_postgres_release_savepoint
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_release_savepoint(
+int
+d_postgres_release_savepoint(
     struct pg_conn* _db,
     const char*     _name
 )
@@ -406,7 +436,8 @@ int d_postgres_release_savepoint(
 d_postgres_rollback_to_savepoint
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_rollback_to_savepoint(
+int
+d_postgres_rollback_to_savepoint(
     struct pg_conn* _db,
     const char*     _name
 )

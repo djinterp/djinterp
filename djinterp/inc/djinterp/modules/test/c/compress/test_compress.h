@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/test/c/compress/test_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -120,7 +120,6 @@ D_EXTERN_C_BEGIN
 
 // 1.1    The fills
 //------------------------------------------------------------------------------
-
 /**
  * @brief Writes `_n` copies of the byte `_c`: the most compressible input
  *        there is (one run), for a codec's run-length paths.
@@ -494,7 +493,6 @@ struct dj_test_compress_roundtrip
 
 // 3.2    The round trip
 //------------------------------------------------------------------------------
-
 /**
  * @brief Runs `_in` through the compress kernel under `_codec`, then
  *        decompresses what came out and holds it against `_in`.
@@ -536,7 +534,7 @@ d_test_compress_roundtrip(
                                                   ? _out_compressed
                                                   : &own;
     size_t                            from  = kept->size;
-    struct dj_ostream                 os;  // filled by d_ostream_init_string
+    struct dj_ostream                 os;  // filled before it is read
     struct dj_pack_comparing_sink     check = { NULL, 0u, 0u, 0 };
 
     r.available  = (d_codec_is_available(_codec) != 0);
@@ -590,7 +588,6 @@ d_test_compress_roundtrip(
 
 // 3.3    The verdicts
 //------------------------------------------------------------------------------
-
 /**
  * @brief The strict verdict: the codec is there, the cycle succeeded, and
  *        the output is the input.
@@ -708,7 +705,6 @@ d_test_compress_facade_roundtrip_ok(
 
 // 3.4    Another module's bytes
 //------------------------------------------------------------------------------
-
 /**
  * @brief Says whether `_compressed` decodes under `_codec` to `_expected`:
  *        the check for a suite verifying that another module wrote a stream

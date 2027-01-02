@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/util/document/templates/document_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -145,14 +145,14 @@ struct DDocumentColumn
 // to_string() renders it through the plain renderer for text / debugging.
 //
 // Usage:
-//   DDocumentTable _t;
-//   _t.add_column("Module")
-//     .add_column("Units", DTextAlignment::right)
-//     .add_column("Pass",  DTextAlignment::right);
-//   _t.add_row({ "color", "12", "12" });
-//   _t.add_row({ "table", "40", "39" });
-//   DPlainDocumentRenderer _r;
-//   _t.render(_r);                       // or: std::string s = _t.to_string();
+//   DDocumentTable t;
+//   t.add_column("Module")
+//    .add_column("Units", DTextAlignment::right)
+//    .add_column("Pass",  DTextAlignment::right);
+//   t.add_row({ "color", "12", "12" });
+//   t.add_row({ "table", "40", "39" });
+//   DPlainDocumentRenderer r;
+//   t.render(r);                         // or: std::string s = t.to_string();
 class DDocumentTable
 {
 public:
@@ -170,7 +170,7 @@ public:
         : m_columns(),
           m_rows(),
           m_caption(),
-          m_caption_level(k_default_caption_level),
+          m_caption_level(m_default_caption_level),
           m_attrs()
     {}
 
@@ -179,7 +179,7 @@ public:
     // empty caption emits nothing.  Returns *this for fluent assembly.
     DDocumentTable& set_caption(
         std::string _caption,
-        size_type   _level = k_default_caption_level
+        size_type   _level = m_default_caption_level
     )
     {
         m_caption       = static_cast<std::string&&>(_caption);
@@ -325,41 +325,36 @@ public:
         }
 
         // per-column hint bags, built once and reused across every row
-        std::vector<DDocAttributes> _col_attrs;
-        std::vector<DDocAttributes> _cell_attrs;
+        std::vector<DDocAttributes> col_attrs;
+        std::vector<DDocAttributes> cell_attrs;
 
-        build_column_attrs(_col_attrs,
-                           _cell_attrs);
+        m_build_column_attrs(col_attrs,
+                             cell_attrs);
 
         _renderer.begin_table(m_attrs);
 
         // declare the columns (header + alignment / width / style hints)
-        size_type _c = 0;
-
-        for (_c = 0; _c < m_columns.size(); ++_c)
+        for (size_type c = 0; c < m_columns.size(); ++c)
         {
-            _renderer.table_column(m_columns[_c].header,
-                                   _col_attrs[_c]);
+            _renderer.table_column(m_columns[c].header,
+                                   col_attrs[c]);
         }
 
         // emit the data rows
-        size_type _r = 0;
-
-        for (_r = 0; _r < m_rows.size(); ++_r)
+        for (size_type r = 0; r < m_rows.size(); ++r)
         {
             _renderer.begin_row(DDocAttributes());
 
-            const row_type& _row = m_rows[_r];
-            size_type       _k   = 0;
+            const row_type& row = m_rows[r];
 
-            for (_k = 0; _k < _row.size(); ++_k)
+            for (size_type k = 0; k < row.size(); ++k)
             {
                 // a cell inherits its column's style when one exists; cells
                 // past the declared columns carry no style
                 _renderer.cell(
-                    _row[_k],
-                    (_k < _cell_attrs.size()) ? _cell_attrs[_k]
-                                              : DDocAttributes());
+                    row[k],
+                    (k < cell_attrs.size()) ? cell_attrs[k]
+                                            : DDocAttributes());
             }
 
             _renderer.end_row();
@@ -375,20 +370,20 @@ public:
     // convenient text face, and the one used in tests.
     D_NODISCARD std::string to_string() const
     {
-        DPlainDocumentRenderer _r;
+        DPlainDocumentRenderer r;
 
-        render(_r);
+        render(r);
 
-        return _r.str();
+        return r.str();
     }
 
 private:
-    // build_column_attrs
+    // m_build_column_attrs
     //   fold each column's typed hints into two DDocAttributes vectors: the
     // per-column bag handed to table_column (alignment + width + style + the
     // column's `extra`), and the per-column cell bag handed to each cell (its
     // style alone).  Built once per render, not per cell.
-    void build_column_attrs(
+    void m_build_column_attrs(
         std::vector<DDocAttributes>& _col_attrs,
         std::vector<DDocAttributes>& _cell_attrs
     ) const
@@ -396,53 +391,51 @@ private:
         _col_attrs.reserve(m_columns.size());
         _cell_attrs.reserve(m_columns.size());
 
-        size_type _c = 0;
-
-        for (_c = 0; _c < m_columns.size(); ++_c)
+        for (size_type c = 0; c < m_columns.size(); ++c)
         {
-            const DDocumentColumn& _col = m_columns[_c];
+            const DDocumentColumn& col = m_columns[c];
 
             // start the column bag from any dialect-specific extras, then layer
             // the typed hints on top
-            DDocAttributes _ca = _col.extra;
+            DDocAttributes ca = col.extra;
 
-            _ca.set(doc_attr_align,
-                    std::string(align_to_string(_col.align)));
+            ca.set(doc_attr_align,
+                   std::string(align_to_string(col.align)));
 
             // a width of 0 means "size to content" - no hint emitted
-            if (_col.width > size_type(0))
+            if (col.width > size_type(0))
             {
-                _ca.set(doc_attr_width,
-                        std::to_string(_col.width));
+                ca.set(doc_attr_width,
+                       std::to_string(col.width));
             }
 
             // a style name is optional
-            if (!_col.style.empty())
+            if (!col.style.empty())
             {
-                _ca.set(doc_attr_style,
-                        _col.style);
+                ca.set(doc_attr_style,
+                       col.style);
             }
 
-            _col_attrs.push_back(_ca);
+            _col_attrs.push_back(ca);
 
             // the cell bag carries only the column's style (if any)
-            DDocAttributes _da;
+            DDocAttributes da;
 
-            if (!_col.style.empty())
+            if (!col.style.empty())
             {
-                _da.set(doc_attr_style,
-                        _col.style);
+                da.set(doc_attr_style,
+                       col.style);
             }
 
-            _cell_attrs.push_back(_da);
+            _cell_attrs.push_back(da);
         }
 
         return;
     }
 
-    // k_default_caption_level
+    // m_default_caption_level
     //   the heading level a caption is emitted at when none is given.
-    static D_CONSTEXPR_VAR size_type k_default_caption_level = size_type(3);
+    static D_CONSTEXPR_VAR size_type m_default_caption_level = size_type(3);
 
     // storage
 
@@ -461,18 +454,20 @@ private:
 // make_document_table
 //   function: a DDocumentTable whose columns are the given headers, all left-
 // aligned and auto-width - the common quick start before rows are added.
-D_NODISCARD inline DDocumentTable make_document_table(
+D_NODISCARD inline
+DDocumentTable
+make_document_table(
     std::initializer_list<std::string> _headers
 )
 {
-    DDocumentTable _t;
+    DDocumentTable t;
 
-    for (const std::string& _h : _headers)
+    for (const std::string& h : _headers)
     {
-        _t.add_column(_h);
+        t.add_column(h);
     }
 
-    return _t;
+    return t;
 }
 
 NS_END  // djinterp

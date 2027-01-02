@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_gzip.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -31,7 +31,7 @@ gzip_byte
 static
 unsigned
 gzip_byte(
-    const byte_blob& _stream,
+    const DByteBlob& _stream,
     std::size_t      _at
 )
 {
@@ -49,14 +49,14 @@ static
 bool
 gzip_unavailable_both_ways(void)
 {
-    byte_blob   out;
+    DByteBlob   out;
     DGzipHeader header;
 
-    D_CP_CHECK(try_compress_gzip(byte_blob("x"),
+    D_CP_CHECK(try_compress_gzip(DByteBlob("x"),
                                  out,
                                  header) ==
                status_unavailable);
-    D_CP_CHECK(try_decompress_gzip(byte_blob("x"),
+    D_CP_CHECK(try_decompress_gzip(DByteBlob("x"),
                                    out,
                                    header) ==
                status_unavailable);
@@ -76,10 +76,10 @@ tests_compress_gzip_default_header
 bool
 tests_compress_gzip_default_header()
 {
-    const byte_blob in = test::make_text(3000);
-    byte_blob       plain;
-    byte_blob       paired;
-    byte_blob       back;
+    const DByteBlob in = test::make_text(3000);
+    DByteBlob       plain;
+    DByteBlob       paired;
+    DByteBlob       back;
     DGzipHeader     header;
 
     if (!codec_is_available<codecs::gzip>())
@@ -123,10 +123,10 @@ tests_compress_gzip_header_round_trip
 bool
 tests_compress_gzip_header_round_trip()
 {
-    const byte_blob   in   = test::make_text(500);
+    const DByteBlob   in   = test::make_text(500);
     const std::string name = "r\xC3\xA9sum\xC3\xA9.txt";
-    byte_blob         stream;
-    byte_blob         back;
+    DByteBlob         stream;
+    DByteBlob         back;
     DGzipHeader       header;
     DGzipHeader       read;
 
@@ -187,9 +187,9 @@ tests_compress_gzip_names
 bool
 tests_compress_gzip_names()
 {
-    const byte_blob in = test::make_text(100);
-    byte_blob       stream;
-    byte_blob       back;
+    const DByteBlob in = test::make_text(100);
+    DByteBlob       stream;
+    DByteBlob       back;
     DGzipHeader     header;
     DGzipHeader     read;
 
@@ -246,9 +246,9 @@ tests_compress_gzip_os_choices
 bool
 tests_compress_gzip_os_choices()
 {
-    const byte_blob  in = test::make_text(64);
-    byte_blob        stream;
-    byte_blob        other;
+    const DByteBlob  in = test::make_text(64);
+    DByteBlob        stream;
+    DByteBlob        other;
     DGzipHeader      header;
     DCompressOptions opt;
 
@@ -302,9 +302,9 @@ tests_compress_gzip_corrupt
 bool
 tests_compress_gzip_corrupt()
 {
-    const byte_blob in = test::make_text(400);
-    byte_blob       stream;
-    byte_blob       back;
+    const DByteBlob in = test::make_text(400);
+    DByteBlob       stream;
+    DByteBlob       back;
     DGzipHeader     read;
 
     if (!codec_is_available<codecs::gzip>())
@@ -313,7 +313,7 @@ tests_compress_gzip_corrupt()
     }
 
     read.name = "kept?";
-    D_CP_CHECK(try_decompress_gzip(byte_blob("not a gzip stream"),
+    D_CP_CHECK(try_decompress_gzip(DByteBlob("not a gzip stream"),
                                    back,
                                    read) != status_ok);
     D_CP_CHECK( (read.name.empty()) &&

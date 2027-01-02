@@ -1,23 +1,15 @@
 /*******************************************************************************
 * djinterp [re_std]                                            forward_range.hpp
 *
-* forward_range concept-trait header:
-*   Provides the C++20 forward_range concept as a SFINAE-detection
-* trait. forward_range<T>::value is true iff range<T> AND the
-* iterator says of itself that it is a forward iterator, or more.
-*
-*   PORTABILITY:
-*   C++11+. Variable spelling C++14+.
-*
-*   SIMPLIFICATION:
-*   See input_range.hpp — the same check is used here, accepting iterator
-* types that may not formally model the C++20 forward_iterator concept beyond
-* what they say.
+* forward_range<T>:
+*   Whether a type is a range that is read more than once, by a class template
+* with a value, which can be asked from C++11 on. The concept of this name, from
+* C++20, is re_std::ranges::forward_range.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::forward_range and re_std::forward_range_v,
-* part of re_std's <ranges>.
+*   Include this header for re_std::forward_range and
+* re_std::ranges::forward_range, part of re_std's <ranges>.
 *
 * OPTIONS
 * -------
@@ -32,18 +24,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/forward_range.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.24
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  FORWARD_RANGE
-    -------------
-2.  FORWARD_RANGE_V
-    ---------------
-*/
 
 #ifndef RE_STD_RANGES_FORWARD_RANGE_HPP
 #define RE_STD_RANGES_FORWARD_RANGE_HPP 1
@@ -51,60 +34,26 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES &&                               \
-      RE_STD_LANG_IS_CPP11_OR_HIGHER )
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"   // false_type, is_base_of
-#include "../iterator/iter_concept.hpp"     // iterator_kind
-#include "./range.hpp"                      // range
-#include "./iterator_t.hpp"                 // iterator_t
+// re_std
+#include "./range_checks.hpp"  // is_forward_range, and the concept
 
 
 namespace re_std
 {
 
-namespace internal
-{
-
-// forward_range_helper
-//   struct: false: the answer where Type is not a range.
-template<typename Type,
-         bool     IsRange = range<Type>::value>
-struct forward_range_helper
-    : false_type
-{};
-
-// forward_range_helper<Type, true>
-//   struct: whether a range's iterator is of a kind that derives from
-// forward_iterator_tag.
-template<typename Type>
-struct forward_range_helper<Type, true>
-    : is_base_of<forward_iterator_tag,
-                 typename iterator_kind<iterator_t<Type> >::type>
-{};
-
-}  // internal
-
-
-//==============================================================================
-// 1.  FORWARD_RANGE
-//==============================================================================
-
 // forward_range
-//   struct: whether Type is a range that can be walked more than once, as C++20
-// std::ranges::forward_range.
+//   trait: whether a type is a range that is read more than once.
 template<typename Type>
 struct forward_range
-    : internal::forward_range_helper<Type>
+    : internal::is_forward_range<Type>
 {};
-
-
-//==============================================================================
-// 2.  FORWARD_RANGE_V
-//==============================================================================
 
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
+// forward_range_v
+//   constant: the same.
 template<typename Type>
 RE_STD_CONSTEXPR bool forward_range_v = forward_range<Type>::value;
 
@@ -112,7 +61,7 @@ RE_STD_CONSTEXPR bool forward_range_v = forward_range<Type>::value;
 
 }  // re_std
 
-#endif  // alias templates + C++11
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_RANGES_FORWARD_RANGE_HPP

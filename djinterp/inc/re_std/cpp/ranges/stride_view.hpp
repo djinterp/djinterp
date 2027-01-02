@@ -1,34 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                              stride_view.hpp
 *
-* stride_view header:
-*   Provides the C++23 stride adaptor. stride_view<V> yields every
-* Nth element of an underlying view V — V[0], V[N], V[2N], V[3N],
-* ... — stopping at the first index that reaches or exceeds the
-* underlying end.
-*
-*   PORTABILITY:
-*   - C++11+; CRTP + view_interface + custom iterator + sentinel.
-*   - iterator_category derived from the underlying. Forward
-*     underlyings yield a forward stride iterator. Bidirectional
-*     underlyings yield a bidirectional iterator — the m_missing
-*     field tracks the short-of-step overshoot on the final ++ so a
-*     subsequent - lands on the last stride boundary that ++
-*     yielded.
-*   - random-access underlyings yield a random-access
-*     stride iterator with O(1) operator+= / -= / +(n) / -(n) / [n]
-*     and proper ordering. The += / -= operations compute the
-*     "ideal" position as (real + missing) and recompute missing
-*     after the move.
-*
-*   COLOCATED:
-*   re_std::views::stride(r, n) — direct form.
-*   re_std::views::stride(n)    — bound form for pipe syntax.
+* stride_view, and views::stride:
+*   The first element of a range, and each that is so many after the one before:
+* the even numbers of all (C++23).
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::stride_view and re_std::views::stride, part
-* of re_std's <ranges>; it needs C++11 or later.
+*   Include this header for re_std::ranges::stride_view and
+* re_std::views::stride, part of re_std's <ranges>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -43,22 +23,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/ranges/stride_view.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  STRIDE_VIEW
-    -----------
-    1.  Nested iterator
-    2.  Nested sentinel
-2.  STRIDE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-    -------------------------------------------
-3.  VIEWS::STRIDE
-    -------------
-*/
 
 #ifndef RE_STD_RANGES_STRIDE_VIEW_HPP
 #define RE_STD_RANGES_STRIDE_VIEW_HPP 1
@@ -68,860 +35,1247 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./common_range.hpp"               // common_range
-#include "./sized_range.hpp"                // sized_range
-#include "../type_traits/type_traits.hpp"   // remove_reference, decay
-#include "../iterator/iterator_traits.hpp"  // iterator_traits
-#include "../utility/declval.hpp"           // declval
-#include "./view_interface.hpp"             // view_interface
-#include "./iterator_t.hpp"                 // iterator_t
-#include "./sentinel_t.hpp"                 // sentinel_t
-#include "./all.hpp"                        // all_dispatch
-#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
+// re_std
+#include "../concepts/concept_traits.hpp"    // compares_equal, is_copyable
+#include "../iterator/algorithm_requirements.hpp"  // is_indirectly_swappable
+#include "../iterator/default_sentinel.hpp"  // default_sentinel_t
+#include "../iterator/iter_move.hpp"         // ranges::iter_move
+#include "../iterator/iter_swap.hpp"         // ranges::iter_swap
+#include "../iterator/iterator_checks.hpp"   // is_sentinel_for and its kin
+#include "../iterator/range_operations.hpp"  // ranges::advance, next
+#include "../optional/in_place.hpp"          // in_place, in_place_t
+#include "../type_traits/type_traits.hpp"    // conditional, enable_if, is_...
+#include "../utility/declval.hpp"            // declval
+#include "../utility/forward.hpp"            // forward
+#include "../utility/move.hpp"               // move
+#include "./all.hpp"                         // views::all
+#include "./divided_up.hpp"                  // divided_up, lacked_by_last
+#include "./enable_borrowed_range.hpp"       // enable_borrowed_range
+#include "./iterator_t.hpp"                  // iterator_t
+#include "./range_adaptor_closure.hpp"       // range_adaptor_closure
+#include "./range_checks.hpp"                // is_range and its kin
+#include "./range_difference_t.hpp"          // range_difference_t
+#include "./range_reference_t.hpp"           // range_reference_t
+#include "./range_rvalue_reference_t.hpp"    // range_rvalue_reference_t
+#include "./range_value_t.hpp"               // range_value_t
+#include "./ranges_access.hpp"               // ranges::begin, end, size
+#include "./sentinel_t.hpp"                  // sentinel_t
+#include "./view_interface.hpp"              // view_interface
+#include "./view_iterator_tags.hpp"          // the tags of a view's iterators
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // re_std
+    #include "../compare/three_way_comparable.hpp"  // three_way_comparable
+#endif
 
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  STRIDE_VIEW
-//==============================================================================
-
-// stride_view<View>
-//   class: every Nth element of View. The N value is set at
-// construction; N must be at least 1.
-template<typename View>
-class stride_view : public view_interface<stride_view<View> >
+namespace internal
 {
+
+    // stride_category
+    //   trait: the category of an iterator that goes on by some elements at
+    // once: as the Base's, random access at most.
+    template<typename Base>
+    struct stride_category
+        : category_of<ranges::iterator_t<Base> >
+    {};
+
+}  // internal
+
+namespace ranges
+{
+
+// stride_view
+//   class: the first element of a View, and each that is so many after it.
+template<typename View>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_input_range<View>::value))
+#endif
+class stride_view
+    : public view_interface<stride_view<View> >
+{
+    static_assert(re_std::internal::is_view<View>::value,
+        "re_std::ranges: a view is made of a view; views::all makes one of a "
+        "range");
+
+    static_assert(re_std::internal::is_input_range<View>::value,
+        "re_std::ranges::stride_view: the view is one that is read");
+
+    template<bool IsConst>
+    class iterator;
+
 public:
-    // base_view
-    //   type: the type of the view adapted.
-    typedef View base_view;
-
-    // difference_type
-    //   type: the signed distance between two of the view's iterators.
-    typedef typename iterator_traits<
-                          iterator_t<View>
-                      >::difference_type                difference_type;
-
-    // 1.1  Nested iterator
-    //--------------------------------------------------------------------------
-    // iterator
-    //   class: wraps the underlying iterator. operator++ advances
-    // by step, clamping at the underlying end. operator-- retreats
-    // by step (compensating for any "missing" overshoot from a
-    // previous clamped ++) when the underlying iterator is
-    // bidirectional or stronger.
-    class iterator
-    {
-    private:
-        // bidi_clamp
-        //   trait: passthrough, so RA underlyings yield an RA stride
-        // iterator.
-        // Retained as a single seam should a future re_std version
-        // need to clamp again (e.g. for spec compliance on a
-        // contiguous-only underlying).
-        template<typename Cat>
-        struct bidi_clamp
-        {
-            // type
-            //   type: Cat, unchanged.
-            typedef Cat type;
-        };
-
-    public:
-        // iterator_category
-        //   type: the underlying iterator's category where it is forward or
-        // bidirectional; bidirectional where it is random-access, through
-        // bidi_clamp.
-        typedef typename bidi_clamp<
-                              typename iterator_traits<
-                                            iterator_t<View>
-                                        >::iterator_category
-                          >::type iterator_category;
-
-        // value_type
-        //   type: the type of an element.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::value_type                         value_type;
-
-        // difference_type
-        //   type: the signed distance between two iterators.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::difference_type                    difference_type;
-
-        // reference
-        //   type: what dereferencing an iterator gives.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::reference                          reference;
-
-        // pointer
-        //   type: what operator-> gives.
-        typedef typename iterator_traits<
-                              iterator_t<View>
-                          >::pointer                            pointer;
-
-        /**
-         * @brief Constructs an iterator that refers to no element.
-         */
-        RE_STD_CONSTEXPR
-        iterator()
-            : m_it(),
-              m_end(),
-              m_step(1),
-              m_missing(0)
-        {}
-
-        /**
-         * @brief Constructs an iterator at _it, stepping by _step.
-         *
-         * @param[in] _it  the position in the underlying range.
-         * @param[in] _end  the underlying view's end.
-         * @param[in] _step  the step; positive.
-         * @param[in] _missing  at the end, how far short of a whole step the
-         *                      last one fell; 0 elsewhere.
-         */
-        RE_STD_CONSTEXPR
-        iterator(
-            iterator_t<View> _it,
-            sentinel_t<View> _end,
-            difference_type  _step,
-            difference_type  _missing = 0
-        )
-            : m_it(_it),
-              m_end(_end),
-              m_step(_step),
-              m_missing(_missing)
-        {}
-
-        /**
-         * @brief Returns the underlying iterator.
-         *
-         * @return a copy of the underlying iterator.
-         */
-        RE_STD_CONSTEXPR
-        iterator_t<View> base() const
-        {
-            return m_it;
-        }
-
-        /**
-         * @brief Returns the element the iterator refers to.
-         *
-         * @return the current element.
-         */
-        RE_STD_CONSTEXPR
-        reference operator*() const
-        {
-            return *m_it;
-        }
-
-        /**
-         * @brief Advances by the step, no further than the end.
-         *
-         * @note A step cut short at the end is kept as the shortfall, so that
-         *       operator-- returns to the last element ++ gave.
-         *
-         * @return *this.
-         */
-        iterator& operator++()
-        {
-            difference_type left = m_step;
-            // advance one step, stopping at the end
-            while ( (left > 0) &&
-                    (m_it != m_end) )
-            {
-                ++m_it;
-                --left;
-            }
-            // 0 normally; positive iff we hit end short
-            m_missing = left;
-
-            return *this;
-        }
-
-        /**
-         * @brief Advances the iterator to the next element.
-         *
-         * @return the iterator as it was before the increment.
-         */
-        iterator operator++(
-            int
-        )
-        {
-            iterator tmp = *this;
-            ++(*this);
-
-            return tmp;
-        }
-
-        /**
-         * @brief Moves back by the step, less any shortfall kept at the end,
-         *        and clears the shortfall.
-         *
-         * @note It compiles only where the underlying iterator can step back.
-         *
-         * @return *this.
-         */
-        iterator& operator--()
-        {
-            difference_type retreat = m_step - m_missing;
-            // step back, the shortfall left out
-            while (retreat > 0)
-            {
-                --m_it;
-                --retreat;
-            }
-            m_missing = 0;
-
-            return *this;
-        }
-
-        /**
-         * @brief Moves the iterator back to the previous element.
-         *
-         * @return the iterator as it was before the decrement.
-         */
-        iterator operator--(
-            int
-        )
-        {
-            iterator tmp = *this;
-            --(*this);
-
-            return tmp;
-        }
-
-        // random-access ops.
-        //   Compile only when iterator_t<View> supports operator+=,
-        // operator-, operator<, etc. SFINAE-lazy via template
-        // instantiation — these member templates instantiate only
-        // when used by the caller.
-
-        /**
-         * @brief Advances by _n steps, no further than the end, or back where
-         *        _n is negative.
-         *
-         * @note It keeps how far short of a whole step the end is, and takes
-         *       that off the way back.
-         *
-         * @param[in] _n  the number of elements to move; a negative one moves
-         *                the other way.
-         * @return *this.
-         */
-        iterator& operator+=(
-            difference_type _n
-        )
-        {
-            // forward: no further than the end
-            if (_n > 0)
-            {
-                const difference_type shift     = _n * m_step;
-                const difference_type available = m_end - m_it;
-                // the whole shift fits
-                if (shift <= available)
-                {
-                    m_it += shift;
-                    m_missing = 0;
-                }
-                else
-                {
-                    m_it = m_end;
-                    m_missing = shift - available;
-                }
-            }
-            // back: the first of the steps is short by what the end was
-            else if (_n < 0)
-            {
-                m_it += _n * m_step + m_missing;
-                m_missing = 0;
-            }
-
-            return *this;
-        }
-
-        /**
-         * @brief Moves the iterator back by _n elements.
-         *
-         * @param[in] _n  the number of elements to move; a negative one moves
-         *                the other way.
-         * @return *this.
-         */
-        iterator& operator-=(
-            difference_type _n
-        )
-        {
-            return *this += (-_n);
-        }
-
-        /**
-         * @brief Returns an iterator _n elements past this one.
-         *
-         * @param[in] _n  the number of elements to move.
-         * @return the moved iterator.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        iterator operator+(
-            difference_type _n
-        ) const
-        {
-            iterator tmp = *this;
-            tmp += _n;
-
-            return tmp;
-        }
-
-        /**
-         * @brief Returns an iterator _n elements past _it.
-         *
-         * @param[in] _n  the number of elements to move.
-         * @param[in] _it  the iterator to start from.
-         * @return the moved iterator.
-         */
-        friend RE_STD_CONSTEXPR
-        iterator operator+(
-            difference_type _n,
-            iterator        _it
-        )
-        {
-            return _it + _n;
-        }
-
-        /**
-         * @brief Returns an iterator _n elements before this one.
-         *
-         * @param[in] _n  the number of elements to move.
-         * @return the moved iterator.
-         */
-        RE_STD_CONSTEXPR_CPP14
-        iterator operator-(
-            difference_type _n
-        ) const
-        {
-            iterator tmp = *this;
-            tmp -= _n;
-
-            return tmp;
-        }
-
-        /**
-         * @brief Measures the distance between two iterators, in steps.
-         *
-         * @note Each position counts with its shortfall, so that the end
-         *       measures as a whole step.
-         *
-         * @param[in] _rhs  the iterator to measure from.
-         * @return the number of steps from _rhs to this one.
-         */
-        RE_STD_CONSTEXPR
-        difference_type operator-(
-            iterator const& _rhs
-        ) const
-        {
-            return ((m_it - _rhs.m_it) + (m_missing - _rhs.m_missing)) / m_step;
-        }
-
-        /**
-         * @brief Returns the element _n positions from the iterator.
-         *
-         * @param[in] _n  the offset from the current position.
-         * @return the element at that offset.
-         */
-        RE_STD_CONSTEXPR
-        reference operator[](
-            difference_type _n
-        ) const
-        {
-            return *(*this + _n);
-        }
-
-        /**
-         * @brief Orders two iterators by position, each counted with its
-         *        shortfall.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when this iterator is before _rhs.
-         */
-        RE_STD_CONSTEXPR
-        bool operator<(
-            iterator const& _rhs
-        ) const
-        {
-            return (m_it - _rhs.m_it) + (m_missing - _rhs.m_missing) < 0;
-        }
-
-        /**
-         * @brief Orders two iterators by position.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when this iterator is not after _rhs.
-         */
-        RE_STD_CONSTEXPR
-        bool operator<=(
-            iterator const& _rhs
-        ) const
-        {
-            return !(_rhs < *this);
-        }
-
-        /**
-         * @brief Orders two iterators by position.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when this iterator is after _rhs.
-         */
-        RE_STD_CONSTEXPR
-        bool operator>(
-            iterator const& _rhs
-        ) const
-        {
-            return _rhs < *this;
-        }
-
-        /**
-         * @brief Orders two iterators by position.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when this iterator is not before _rhs.
-         */
-        RE_STD_CONSTEXPR
-        bool operator>=(
-            iterator const& _rhs
-        ) const
-        {
-            return !(*this < _rhs);
-        }
-
-        /**
-         * @brief Compares two iterators for equality.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when both refer to the same position.
-         */
-        RE_STD_CONSTEXPR
-        bool operator==(
-            iterator const& _rhs
-        ) const
-        {
-            return (m_it == _rhs.m_it);
-        }
-
-        /**
-         * @brief Compares two iterators for inequality.
-         *
-         * @param[in] _rhs  the iterator to compare with.
-         * @return true when they refer to different positions.
-         */
-        RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator const& _rhs
-        ) const
-        {
-            return (m_it != _rhs.m_it);
-        }
-
-    private:
-        iterator_t<View> m_it;
-        sentinel_t<View> m_end;
-        difference_type  m_step;
-
-        // m_missing
-        //   variable: the number of positions short of a full stride
-        // the last ++ fell when it hit the underlying end. Zero
-        // for every non-end iterator. When non-zero, operator--
-        // retreats by (step - missing) to land on the actual last
-        // stride boundary rather than (last_stride_boundary - 1).
-        //
-        //   Example: base = [0..7], step = 3, stride boundaries at
-        // positions {0, 3, 6}. After yielding 6, ++ tries to advance
-        // 3 more but the underlying has only 2 left, so the iterator
-        // lands at end (position 8) with m_missing = 1. A subsequent
-        // - retreats 3 - 1 = 2 positions, landing back at position
-        // 6 (the last valid stride boundary). Without m_missing the
-        // retreat would be a full 3, landing at the wrong position.
-        difference_type m_missing;
-    };
-
-    // 1.2  Nested sentinel
-    //--------------------------------------------------------------------------
-    // sentinel
-    //   class: the stride_view's sentinel, which the iterator meets at the end.
-    class sentinel
-    {
-    public:
-        /**
-         * @brief Constructs a sentinel over a value-initialized end.
-         */
-        RE_STD_CONSTEXPR
-        sentinel()
-            : m_end()
-        {}
-
-        /**
-         * @brief Constructs a sentinel at the underlying range's end.
-         *
-         * @param[in] _e  the underlying view's sentinel.
-         */
-        RE_STD_CONSTEXPR explicit
-        sentinel(
-            sentinel_t<View> _e
-        )
-            : m_end(_e)
-        {}
-
-        /**
-         * @brief Returns the underlying sentinel.
-         *
-         * @return a copy of the underlying sentinel.
-         */
-        RE_STD_CONSTEXPR
-        sentinel_t<View> base() const
-        {
-            return m_end;
-        }
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel.
-         *
-         * @param[in] _it  the iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is at the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            iterator const& _it,
-            sentinel const& _s
-        )
-        {
-            return (_it.base() == _s.m_end);
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _it  the iterator.
-         * @param[in] _s  the sentinel.
-         * @return true when the iterator is short of the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            iterator const& _it,
-            sentinel const& _s
-        )
-        {
-            return !(_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator has reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is at the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator==(
-            sentinel const& _s,
-            iterator const& _it
-        )
-        {
-            return (_it == _s);
-        }
-
-        /**
-         * @brief Tests whether the iterator has not reached the sentinel.
-         *
-         * @param[in] _s  the sentinel.
-         * @param[in] _it  the iterator.
-         * @return true when the iterator is short of the end.
-         */
-        friend RE_STD_CONSTEXPR
-        bool operator!=(
-            sentinel const& _s,
-            iterator const& _it
-        )
-        {
-            return !(_it == _s);
-        }
-
-    private:
-        sentinel_t<View> m_end;
-    };
-
-    // is_common
-    //   type: true_type where the underlying end is an iterator and the
-    // size is known, so that the
-    // view can be walked back from its end.
-    typedef integral_constant<bool,
-                              ( common_range<View>::value &&
-                                sized_range<View>::value )> is_common;
-
-    // end_type
-    //   type: what end() gives: an iterator where the end can be one, and a
-    // sentinel elsewhere.
-    typedef typename conditional<is_common::value,
-                                 iterator,
-                                 sentinel>::type end_type;
-
     /**
-     * @brief Constructs the view over a value-initialized base.
-     */
-    RE_STD_CONSTEXPR
-    stride_view()
-        : m_base(),
-          m_step(1)
-    {}
-
-    /**
-     * @brief Constructs the view that keeps every _step-th element of _base,
-     *        from the first.
+     * @brief Makes one of a view and a number.
      *
-     * @note A step of 0 or less is undefined behaviour.
-     *
-     * @param[in] _base  the view to adapt.
-     * @param[in] _step  the step; positive.
+     * @param[in] _base    the view.
+     * @param[in] _stride  how many elements on the next one is; more than 0.
      */
-    RE_STD_CONSTEXPR
+    RE_STD_CONSTEXPR explicit
     stride_view(
-        View            _base,
-        difference_type _step
+        View                     _base,
+        range_difference_t<View> _stride
     )
-        : m_base(static_cast<View&&>(_base)),
-          m_step(_step)
+        : m_base(re_std::move(_base)),
+          m_stride(_stride)
     {}
 
     /**
-     * @brief Returns the underlying view.
+     * @brief Gives the view that it is made of.
      *
-     * @return a copy of the underlying view.
+     * @return a copy of it.
      */
+    template<typename Kept = View,
+             typename enable_if<is_copy_constructible<Kept>::value,
+                                int>::type = 0>
     RE_STD_CONSTEXPR
-    View base() const
+    Kept
+    base() const&
     {
         return m_base;
     }
 
     /**
-     * @brief Returns the step. A non-standard accessor.
+     * @brief Gives the view that it is made of, moved.
      *
-     * @return the step.
+     * @return the view.
      */
-    RE_STD_CONSTEXPR
-    difference_type stride() const RE_STD_NOEXCEPT
-    {
-        return m_step;
-    }
-
-    /**
-     * @brief Returns an iterator to the view's first element.
-     *
-     * @return an iterator to the first element.
-     */
-    RE_STD_CONSTEXPR
-    iterator begin() const
-    {
-        return iterator(re_std::begin(m_range()),
-                        re_std::end(m_range()),
-                        m_step);
-    }
-
-    /**
-     * @brief Returns the end of the view.
-     *
-     * @return the position past the last element.
-     */
-    end_type end() const
-    {
-        return m_make_end(is_common());
-    }
-
-    /**
-     * @brief Returns the number of elements: the underlying view's size divided
-     *        by the step, rounded up.
-     *
-     * @note It exists only where the underlying view is sized: its return type
-     *       names re_std::size.
-     *
-     * @return the element count.
-     */
-    template<typename Base = View>
     RE_STD_CONSTEXPR_CPP14
-    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
+    View
+    base() &&
     {
-        typedef decltype(re_std::size(m_range())) size_type;
-        size_type s    = re_std::size(m_range());
-        size_type step = static_cast<size_type>(m_step);
+        return re_std::move(m_base);
+    }
 
-        // ceiling division
-        return (s + step - 1) / step;
+    /**
+     * @brief Gives the number.
+     *
+     * @return it.
+     */
+    RE_STD_CONSTEXPR
+    range_difference_t<View>
+    stride() const RE_STD_NOEXCEPT
+    {
+        return m_stride;
+    }
+
+    /**
+     * @brief Gives an iterator to the first element.
+     *
+     * @return the iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 !re_std::internal::is_simple_view<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<is_const<Base>::value>
+    begin()
+    {
+        return iterator<false>(*this, ranges::begin(m_base));
+    }
+
+    /**
+     * @brief Gives an iterator to the first element, of a const one.
+     *
+     * @return the iterator.
+     */
+    template<typename Base = const View,
+             typename enable_if<re_std::internal::is_range<Base>::value,
+                                int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator<is_const<Base>::value>
+    begin() const
+    {
+        return iterator<true>(*this, ranges::begin(m_base));
+    }
+
+    /**
+     * @brief Gives the end, as an iterator that knows how much the last one
+     *        lacks.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!re_std::internal::is_simple_view<Base>::value) &&
+                   (re_std::internal::stepped_end_way<Base>::value == 2) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<is_const<Base>::value>
+    end()
+    {
+        return iterator<false>(
+            *this,
+            ranges::end(m_base),
+            re_std::internal::lacked_by_last<range_difference_t<Base> >(
+                static_cast<range_difference_t<Base> >(ranges::size(m_base)),
+                m_stride));
+    }
+
+    /**
+     * @brief Gives the end, as an iterator, where none goes back from it.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!re_std::internal::is_simple_view<Base>::value) &&
+                   (re_std::internal::stepped_end_way<Base>::value == 1) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator<is_const<Base>::value>
+    end()
+    {
+        return iterator<false>(*this, ranges::end(m_base));
+    }
+
+    /**
+     * @brief Gives the end, where there is no iterator for it.
+     *
+     * @return what is reached there.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 ( (!re_std::internal::is_simple_view<Base>::value) &&
+                   (re_std::internal::stepped_end_way<Base>::value == 0) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    default_sentinel_t
+    end()
+    {
+        return default_sentinel_t();
+    }
+
+    /**
+     * @brief Gives the end of a const one, as an iterator that knows how much
+     *        the last one lacks.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 ( (re_std::internal::is_range<Base>::value) &&
+                   (re_std::internal::stepped_end_way<Base>::value == 2) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator<is_const<Base>::value>
+    end() const
+    {
+        return iterator<true>(
+            *this,
+            ranges::end(m_base),
+            re_std::internal::lacked_by_last<range_difference_t<Base> >(
+                static_cast<range_difference_t<Base> >(ranges::size(m_base)),
+                m_stride));
+    }
+
+    /**
+     * @brief Gives the end of a const one, as an iterator, where none goes back
+     *        from it.
+     *
+     * @return an iterator.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 ( (re_std::internal::is_range<Base>::value) &&
+                   (re_std::internal::stepped_end_way<Base>::value == 1) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator<is_const<Base>::value>
+    end() const
+    {
+        return iterator<true>(*this, ranges::end(m_base));
+    }
+
+    /**
+     * @brief Gives the end of a const one, where there is no iterator for it.
+     *
+     * @return what is reached there.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 ( (re_std::internal::is_range<Base>::value) &&
+                   (re_std::internal::stepped_end_way<Base>::value == 0) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    default_sentinel_t
+    end() const
+    {
+        return default_sentinel_t();
+    }
+
+    /**
+     * @brief Says how many there are.
+     *
+     * @return how many.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    typename make_unsigned<range_difference_t<Base> >::type
+    size()
+    {
+        return static_cast<
+            typename make_unsigned<range_difference_t<Base> >::type>(
+            re_std::internal::divided_up<range_difference_t<Base> >(
+                static_cast<range_difference_t<Base> >(ranges::size(m_base)),
+                static_cast<range_difference_t<Base> >(m_stride)));
+    }
+
+    /**
+     * @brief Says how many there are, of a const one.
+     *
+     * @return how many.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    typename make_unsigned<range_difference_t<Base> >::type
+    size() const
+    {
+        return static_cast<
+            typename make_unsigned<range_difference_t<Base> >::type>(
+            re_std::internal::divided_up<range_difference_t<Base> >(
+                static_cast<range_difference_t<Base> >(ranges::size(m_base)),
+                static_cast<range_difference_t<Base> >(m_stride)));
+    }
+
+    /**
+     * @brief Says about how many there are.
+     *
+     * @return about how many.
+     */
+    template<typename Base = View,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    typename make_unsigned<range_difference_t<Base> >::type
+    reserve_hint()
+    {
+        return static_cast<
+            typename make_unsigned<range_difference_t<Base> >::type>(
+            re_std::internal::divided_up<range_difference_t<Base> >(
+                static_cast<range_difference_t<Base> >(
+                    ranges::reserve_hint(m_base)),
+                static_cast<range_difference_t<Base> >(m_stride)));
+    }
+
+    /**
+     * @brief Says about how many there are, of a const one.
+     *
+     * @return about how many.
+     */
+    template<typename Base = const View,
+             typename enable_if<
+                 re_std::internal::is_approximately_sized_range<Base>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    typename make_unsigned<range_difference_t<Base> >::type
+    reserve_hint() const
+    {
+        return static_cast<
+            typename make_unsigned<range_difference_t<Base> >::type>(
+            re_std::internal::divided_up<range_difference_t<Base> >(
+                static_cast<range_difference_t<Base> >(
+                    ranges::reserve_hint(m_base)),
+                static_cast<range_difference_t<Base> >(m_stride)));
+    }
+
+private:
+    View                     m_base;
+    range_difference_t<View> m_stride;
+};
+
+// stride_view::iterator
+//   class: goes on by so many elements at once.
+template<typename View>
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    requires ((re_std::internal::is_view<View>::value) &&
+              (re_std::internal::is_input_range<View>::value))
+#endif
+template<bool IsConst>
+class stride_view<View>::iterator
+    : public re_std::internal::category_member<
+          re_std::internal::is_forward_range<
+              re_std::internal::maybe_const<IsConst, View> >::value,
+          re_std::internal::stride_category<
+              re_std::internal::maybe_const<IsConst, View> >>
+{
+    // Base
+    //   type: the view that the other one is made of, const or not.
+    typedef re_std::internal::maybe_const<IsConst, View> Base;
+
+    // Parent
+    //   type: the view, const or not.
+    typedef re_std::internal::maybe_const<IsConst, stride_view> Parent;
+
+    template<bool>
+    friend class iterator;
+
+    friend stride_view;
+
+public:
+    // iterator_concept
+    //   type: how it goes: as the view's.
+    typedef typename re_std::internal::traversal_tag<Base>::type
+        iterator_concept;
+
+    // value_type, difference_type, reference, pointer
+    //   type: the elements', and the distance's between two; and what is given.
+    typedef range_value_t<Base> value_type;
+    typedef range_difference_t<Base> difference_type;
+    typedef range_reference_t<Base> reference;
+    typedef void pointer;
+
+    /**
+     * @brief Makes one of nothing.
+     */
+    template<typename Held = iterator_t<Base>,
+             typename Other = sentinel_t<Base>,
+             typename enable_if<
+                 ( (is_default_constructible<Held>::value) &&
+                   (is_default_constructible<Other>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator() noexcept(
+        ( (is_nothrow_default_constructible<Held>::value) &&
+          (is_nothrow_default_constructible<Other>::value) ))
+        : m_current(),
+          m_end(),
+          m_stride(0),
+          m_lacks(0)
+    {}
+
+    /**
+     * @brief Makes one of a const view of one of the view.
+     *
+     * @param[in] _other  the other one.
+     */
+    template<bool WasConst,
+             typename enable_if<
+                 ( (IsConst)                                &&
+                   (!WasConst)                              &&
+                   (is_convertible<iterator_t<View>,
+                                iterator_t<Base> >::value)  &&
+                   (is_convertible<sentinel_t<View>,
+                                sentinel_t<Base> >::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    iterator(
+        iterator<WasConst> _other
+    )
+        : m_current(re_std::move(_other.m_current)),
+          m_end(re_std::move(_other.m_end)),
+          m_stride(_other.m_stride),
+          m_lacks(_other.m_lacks)
+    {}
+
+    /**
+     * @brief Gives the iterator of the view.
+     *
+     * @return a reference to it.
+     */
+    RE_STD_CONSTEXPR
+    const iterator_t<Base>&
+    base() const& RE_STD_NOEXCEPT
+    {
+        return m_current;
+    }
+
+    /**
+     * @brief Gives the iterator of the view, moved.
+     *
+     * @return the iterator.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator_t<Base>
+    base() &&
+    {
+        return re_std::move(m_current);
+    }
+
+    /**
+     * @brief Gives the element.
+     *
+     * @return what the view's iterator gives.
+     */
+    RE_STD_CONSTEXPR
+    reference
+    operator*() const
+    {
+        return *m_current;
+    }
+
+    /**
+     * @brief Goes to the element so many after this.
+     *
+     * @return *this.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator++()
+    {
+        m_lacks = ranges::advance(m_current, m_stride, m_end);
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes to the element so many after this.
+     *
+     * @return one that is where this one was.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_forward_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator++(
+        int
+    )
+    {
+        iterator old(*this);
+
+        ++*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Goes to the element so many after this, of a range
+     *        that is read once.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 !re_std::internal::is_forward_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    operator++(
+        int
+    )
+    {
+        ++*this;
+
+        return;
+    }
+
+    /**
+     * @brief Goes back to the element so many before this.
+     *
+     * @return *this.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_bidirectional_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator--()
+    {
+        ranges::advance(m_current,
+                        static_cast<difference_type>(m_lacks - m_stride));
+        m_lacks = 0;
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes back to the element so many before this.
+     *
+     * @return one that is where this one was.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_bidirectional_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator--(
+        int
+    )
+    {
+        iterator old(*this);
+
+        --*this;
+
+        return old;
+    }
+
+    /**
+     * @brief Goes on by some elements.
+     *
+     * @param[in] _count  how many; back, where it is less than 0.
+     * @return *this.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator+=(
+        difference_type _count
+    )
+    {
+        if (_count > 0)
+        {
+            ranges::advance(m_current,
+                            static_cast<difference_type>(m_stride *
+                                                         (_count - 1)));
+            m_lacks = ranges::advance(m_current, m_stride, m_end);
+        }
+        else if (_count < 0)
+        {
+            ranges::advance(m_current,
+                            static_cast<difference_type>((m_stride * _count) +
+                                                         m_lacks));
+            m_lacks = 0;
+        }
+
+        return *this;
+    }
+
+    /**
+     * @brief Goes back by some elements.
+     *
+     * @param[in] _count  how many; on, where it is less than 0.
+     * @return *this.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR_CPP14
+    iterator&
+    operator-=(
+        difference_type _count
+    )
+    {
+        *this += -_count;
+
+        return *this;
+    }
+
+    /**
+     * @brief Gives an element by its distance.
+     *
+     * @param[in] _count  the distance.
+     * @return what the iterator there gives.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    reference
+    operator[](
+        difference_type _count
+    ) const
+    {
+        return *(*this + _count);
+    }
+
+    /**
+     * @brief Gives an iterator some elements on.
+     *
+     * @param[in] _at     the iterator.
+     * @param[in] _count  how many elements.
+     * @return that one.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator+(
+        iterator        _at,
+        difference_type _count
+    )
+    {
+        _at += _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Gives an iterator some elements on.
+     *
+     * @param[in] _count  how many elements.
+     * @param[in] _at     the iterator.
+     * @return that one.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator+(
+        difference_type _count,
+        iterator        _at
+    )
+    {
+        _at += _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Gives an iterator some elements earlier.
+     *
+     * @param[in] _at     the iterator.
+     * @param[in] _count  how many elements.
+     * @return that one.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    iterator
+    operator-(
+        iterator        _at,
+        difference_type _count
+    )
+    {
+        _at -= _count;
+
+        return _at;
+    }
+
+    /**
+     * @brief Says whether two iterators are at the same element.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if they are.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::compares_equal<
+                     iterator_t<Held>,
+                     iterator_t<Held> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return static_cast<bool>(_a.m_current == _b.m_current);
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether two iterators are not.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return the opposite.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::compares_equal<
+                     iterator_t<Held>,
+                     iterator_t<Held> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return true if it is.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const iterator& _a,
+        const default_sentinel_t&
+    )
+    {
+        return static_cast<bool>(_a.m_current == _a.m_end);
+    }
+
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator is at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return true if it is.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator==(
+        const default_sentinel_t& _a,
+        const iterator&           _b
+    )
+    {
+        return (_b == _a);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the iterator.
+     * @param[in] _b  the end.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const iterator&           _a,
+        const default_sentinel_t& _b
+    )
+    {
+        return !(_a == _b);
+    }
+
+    /**
+     * @brief Says whether an iterator is not at the end.
+     *
+     * @param[in] _a  the end.
+     * @param[in] _b  the iterator.
+     * @return the opposite.
+     */
+    friend RE_STD_CONSTEXPR
+    bool
+    operator!=(
+        const default_sentinel_t& _a,
+        const iterator&           _b
+    )
+    {
+        return !(_b == _a);
+    }
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says whether an iterator comes before another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator<(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_a.m_current < _b.m_current);
+    }
+
+    /**
+     * @brief Says whether an iterator comes after another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator>(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_b < _a);
+    }
+
+    /**
+     * @brief Says whether an iterator does not come after another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does not.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator<=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_b < _a);
+    }
+
+    /**
+     * @brief Says whether an iterator does not come before another.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return true if it does not.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_random_access_range<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    bool
+    operator>=(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return !(_a < _b);
+    }
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Orders two iterators.
+     *
+     * @param[in] _a  the one.
+     * @param[in] _b  the other.
+     * @return their order.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 ( (re_std::internal::is_random_access_range<Held>::value) &&
+                   (three_way_comparable<iterator_t<Held> >) ),
+                 int>::type = 0>
+    friend constexpr
+    auto
+    operator<=>(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return (_a.m_current <=> _b.m_current);
+    }
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Says how far two iterators are apart.
+     *
+     * @param[in] _a  the one that is reached.
+     * @param[in] _b  the one that is begun at.
+     * @return how many elements.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_sized_sentinel_for<
+                     iterator_t<Held>,
+                     iterator_t<Held> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    difference_type
+    operator-(
+        const iterator& _a,
+        const iterator& _b
+    )
+    {
+        return apart(static_cast<difference_type>(_a.m_current - _b.m_current),
+                     _a,
+                     _b,
+                     re_std::internal::is_forward_range<Base>());
+    }
+
+    /**
+     * @brief Says how many are left.
+     *
+     * @param[in] _b  the iterator.
+     * @return how many.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_sized_sentinel_for<
+                     sentinel_t<Held>,
+                     iterator_t<Held> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    difference_type
+    operator-(
+        const default_sentinel_t&,
+        const iterator& _b
+    )
+    {
+        return re_std::internal::divided_up<difference_type>(
+            static_cast<difference_type>(_b.m_end - _b.m_current),
+            _b.m_stride);
+    }
+
+    /**
+     * @brief Says how many are left, as a number less than 0.
+     *
+     * @param[in] _a  the iterator.
+     * @return how many, less than 0.
+     */
+    template<typename Held = Base,
+             typename enable_if<
+                 re_std::internal::is_sized_sentinel_for<
+                     sentinel_t<Held>,
+                     iterator_t<Held> >::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR
+    difference_type
+    operator-(
+        const iterator& _a,
+        const default_sentinel_t&
+    )
+    {
+        return -(default_sentinel_t() - _a);
+    }
+
+    /**
+     * @brief Gives the element, to be moved from.
+     *
+     * @param[in] _at  the iterator.
+     * @return what the view's own iter_move gives.
+     */
+    friend RE_STD_CONSTEXPR
+    range_rvalue_reference_t<Base>
+    iter_move(
+        const iterator& _at
+    ) noexcept(
+        noexcept(ranges::iter_move(
+            re_std::declval<const iterator_t<Base>&>())))
+    {
+        return ranges::iter_move(_at.m_current);
+    }
+
+    /**
+     * @brief Exchanges two elements.
+     *
+     * @param[in] _a  an iterator to the one.
+     * @param[in] _b  an iterator to the other.
+     */
+    template<typename Held = iterator_t<Base>,
+             typename enable_if<
+                 re_std::internal::is_indirectly_swappable<Held>::value,
+                 int>::type = 0>
+    friend RE_STD_CONSTEXPR_CPP14
+    void
+    iter_swap(
+        const iterator& _a,
+        const iterator& _b
+    ) noexcept(
+        noexcept(ranges::iter_swap(
+            re_std::declval<const Held&>(),
+            re_std::declval<const Held&>())))
+    {
+        ranges::iter_swap(_a.m_current, _b.m_current);
+
+        return;
     }
 
 private:
     /**
-     * @brief Returns the base as the range this view's iterators walk, which
-     *        begin() needs on a const view as well.
+     * @brief Makes one of a view and where it is in that.
      *
-     * @return the base, not const.
+     * @param[in] _parent   the view.
+     * @param[in] _current  where.
+     * @param[in] _lacks    how many elements the last step lacks.
      */
     RE_STD_CONSTEXPR
-    View& m_range() const
-    {
-        return const_cast<View&>(m_base);
-    }
+    iterator(
+        Parent&                  _parent,
+        iterator_t<Base>         _current,
+        range_difference_t<Base> _lacks = 0
+    )
+        : m_current(re_std::move(_current)),
+          m_end(ranges::end(_parent.m_base)),
+          m_stride(_parent.m_stride),
+          m_lacks(_lacks)
+    {}
 
     /**
-     * @brief Returns the end as an iterator.
+     * @brief Says how many steps are between two, by what each lacks.
      *
-     * @return an iterator past the last element.
+     * @param[in] _between  how many elements are between them.
+     * @param[in] _a        the one that is reached.
+     * @param[in] _b        the one that is begun at.
+     * @return how many.
      */
-    iterator m_make_end(
+    template<typename = void>
+    static RE_STD_CONSTEXPR
+    difference_type
+    apart(
+        difference_type _between,
+        const iterator& _a,
+        const iterator& _b,
         true_type
-    ) const
+    )
     {
-        const difference_type past =
-            static_cast<difference_type>(re_std::size(m_range())) % m_step;
-
-        return iterator(re_std::end(m_range()),
-                        re_std::end(m_range()),
-                        m_step,
-                        (past == 0) ? 0 : (m_step - past));
+        return static_cast<difference_type>(
+            (_between + _a.m_lacks - _b.m_lacks) / _a.m_stride);
     }
 
     /**
-     * @brief Returns the end as a sentinel.
+     * @brief The same of a range that is read once, where none knows what it
+     *        lacks.
      *
-     * @return a sentinel past the last element.
+     * @param[in] _between  how many elements are between them.
+     * @param[in] _a        the one that is reached.
+     * @return how many.
      */
-    RE_STD_CONSTEXPR
-    sentinel m_make_end(
+    template<typename = void>
+    static RE_STD_CONSTEXPR
+    difference_type
+    apart(
+        difference_type _between,
+        const iterator& _a,
+        const iterator&,
         false_type
-    ) const
+    )
     {
-        return sentinel(re_std::end(m_range()));
+        return ( (_between < 0)
+                 ? static_cast<difference_type>(
+                       -re_std::internal::divided_up<difference_type>(
+                           static_cast<
+                               difference_type>(-_between), _a.m_stride))
+                 : re_std::internal::divided_up<difference_type>(
+                       _between, _a.m_stride) );
     }
 
-    View            m_base;
-    difference_type m_step;
+    iterator_t<Base>         m_current;
+    sentinel_t<Base>         m_end;
+    range_difference_t<Base> m_stride;
+    range_difference_t<Base> m_lacks;
 };
 
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-//==============================================================================
-// 2.  STRIDE_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
-//==============================================================================
+template<typename Range>
+stride_view(
+    Range&&,
+    range_difference_t<Range>
+) -> stride_view<views::all_t<Range> >;
+
+#endif
+
+}  // ranges
+
+using ranges::stride_view;
+
+// enable_borrowed_range<stride_view<View> >
+//   trait: as the view's own that it is made of.
+template<typename View>
+struct enable_borrowed_range<ranges::stride_view<View> >
+    : internal::is_borrowing<View>
+{};
 
 namespace internal
 {
 
-// stride_closure
-//   struct: the closure views::stride(_n) returns, holding the step for a pipe.
-template<typename N>
-struct stride_closure : range_adaptor_closure<stride_closure<N> >
-{
-    /**
-     * @brief Constructs the closure with a value-initialized step.
-     */
-    RE_STD_CONSTEXPR
-    stride_closure()
-        : m_step()
-    {}
-
-    /**
-     * @brief Constructs the closure holding _n.
-     *
-     * @param[in] _n  the step; positive.
-     */
-    RE_STD_CONSTEXPR explicit
-    stride_closure(
-        N _n
-    )
-        : m_step(_n)
-    {}
-
-    /**
-     * @brief Keeps every N-th element of _r, from the first, N being the held
-     *        step.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @return a stride_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    stride_view<typename internal::all_dispatch<R>::type> operator()(
-        R&& _r
-    ) const
+    // stride_fn
+    //   struct: views::stride.
+    struct stride_fn
     {
-        typedef typename internal::all_dispatch<R>::type view_type;
-        typedef typename iterator_traits<
-                              iterator_t<typename remove_reference<R>::type>
-                          >::difference_type             diff_type;
+        /**
+         * @brief Makes a view of the first element of a range, and each that is
+         *        so many after it.
+         *
+         * @param[in] _range   the range, forwarded.
+         * @param[in] _stride  how many elements on the next one is; more than
+         *                     0.
+         * @return the view.
+         */
+        template<typename Range,
+                 typename enable_if<
+                     ( (is_viewable_range<Range>::value) &&
+                       (is_input_range<Range>::value) ),
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        ranges::stride_view<ranges::views::all_t<Range> >
+        operator()(
+            Range&&                           _range,
+            ranges::range_difference_t<Range> _stride
+        ) const
+        {
+            return ranges::stride_view<ranges::views::all_t<Range> >(
+                ranges::views::all(re_std::forward<Range>(_range)),
+                _stride);
+        }
 
-        return stride_view<view_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<diff_type>(m_step)
-        );
-    }
-
-    N m_step;
-};
+        /**
+         * @brief Keeps the number, for a range that comes after a |.
+         *
+         * @param[in] _stride  how many elements on the next one is; more than
+         *                     0.
+         * @return the closure.
+         */
+        template<typename Given,
+                 typename enable_if<
+                     is_constructible<typename decay<Given>::type,
+                                      Given>::value,
+                     int>::type = 0>
+        RE_STD_CONSTEXPR
+        adaptor_bound_to<stride_fn, Given>
+        operator()(
+            Given&& _stride
+        ) const
+        {
+            return adaptor_bound_to<stride_fn, Given>(
+                in_place,
+                re_std::forward<Given>(_stride));
+        }
+    };
 
 }  // internal
 
-
-//==============================================================================
-// 3.  VIEWS::STRIDE
-//==============================================================================
+namespace ranges
+{
 
 namespace views
 {
-    /**
-     * @brief Keeps every _n-th element of _r, from the first, as views::stride
-     *        does.
-     *
-     * @param[in] _r  the range: a view, or a range views::all can wrap.
-     * @param[in] _n  the step; positive.
-     * @return a stride_view over _r.
-     */
-    template<typename R>
-    RE_STD_CONSTEXPR_INLINE
-    stride_view<typename internal::all_dispatch<R>::type>
-    stride(
-        R&& _r,
-        typename iterator_traits<
-                     iterator_t<typename remove_reference<R>::type>
-                 >::difference_type                                     _n
-    )
-    {
-        typedef typename internal::all_dispatch<R>::type view_type;
 
-        return stride_view<view_type>(
-            internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            _n
-        );
-    }
+    // stride
+    //   object: makes a view of the first element of a range, and each that is
+    // so many after it.
+    #if RE_STD_LANG_HAS_INLINE_VARIABLES
+        inline
+    #endif
+    RE_STD_CONSTEXPR re_std::internal::stride_fn stride{};
 
-    /**
-     * @brief Binds _n for a pipe: r | views::stride(_n) keeps every _n-th
-     *        element of r, from the first.
-     *
-     * @param[in] _n  the step; positive.
-     * @return a closure that does so to the range it is applied to.
-     */
-    template<typename N>
-    RE_STD_CONSTEXPR_INLINE
-    internal::stride_closure<typename decay<N>::type>
-    stride(
-        N&& _n
-    )
-    {
-        return internal::stride_closure<typename decay<N>::type>(
-            static_cast<N&&>(_n)
-        );
-    }
-}  // namespace views
+}  // views
+
+}  // ranges
+
+namespace views = ranges::views;
 
 }  // re_std
 

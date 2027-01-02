@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_bsd.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -97,6 +97,7 @@ struct DBsdScanner
         }
 #else
         (void)_dtype;
+
         return file_type_unknown;
 #endif  // DT_DIR
     }
@@ -109,7 +110,7 @@ struct DBsdScanner
     void scan(
         Ctx&               _ctx,
         const std::string& _dir_path,
-        DFileNodeId       _parent
+        DFileNodeId        _parent
     )
     {
         DIR* dir = ::opendir(_dir_path.c_str());
@@ -143,12 +144,14 @@ struct DBsdScanner
 
             // size needed for regular files; type needed when the directory
             // stream couldn't tell us.
-            if (type == file_type_unknown ||
-                type == file_type_regular)
+            if ( (type == file_type_unknown) ||
+                 (type == file_type_regular) )
             {
                 struct stat st;
 
-                if (::fstatat(dfd, child_name, &st,
+                if (::fstatat(dfd,
+                              child_name,
+                              &st,
                               AT_SYMLINK_NOFOLLOW) == 0)
                 {
                     if (type == file_type_unknown)
@@ -165,12 +168,16 @@ struct DBsdScanner
                 }
             }
 
-            DFileNodeId id =
-                _ctx.intern_child(_parent, child_name, child_len, type, sz);
+            DFileNodeId id = _ctx.intern_child(_parent,
+                                               child_name,
+                                               child_len,
+                                               type,
+                                               sz);
 
             if (type == file_type_directory)
             {
-                _ctx.recurse(_dir_path + "/" + child_name, id);
+                _ctx.recurse(_dir_path + "/" + child_name,
+                             id);
             }
         }
 

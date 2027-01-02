@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/dxml.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dxml.h"  // corresponding header
 // std
@@ -433,7 +433,7 @@ d_xml_attribute(
         }
 
         // an attribute without `=` and a quoted value ends the walk
-        if ( (at >= length)                         ||
+        if ( (at >= length) ||
              (text[at] != '=') )
         {
             return false;
@@ -448,8 +448,8 @@ d_xml_attribute(
         }
 
         // the value must be quoted
-        if ( (at >= length)         ||
-             ( (text[at] != '"')  &&
+        if ( (at >= length) ||
+             ( (text[at] != '"') &&
                (text[at] != '\'') ) )
         {
             return false;

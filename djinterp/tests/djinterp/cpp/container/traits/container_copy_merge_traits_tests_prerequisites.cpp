@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_prerequisites.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_base_of, std::true_type, std::is_same
 // djinterp
 #include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +17,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Operand prerequisites
-// ===========================================================================
+
+//==============================================================================
+// 1.  Operand prerequisites
+//==============================================================================
 //   One trait, three conjuncts: both operands must be containers, and their
 // elements must combine.  The element clause is itself a three-way
 // disjunction - same type, or convertible in either direction - which makes
@@ -35,7 +38,8 @@ tests_merge_elements_compatible
     one-directional - it is the DISJUNCTION of the two directions that makes it
     so, not either term alone
 */
-bool tests_merge_elements_compatible()
+bool
+tests_merge_elements_compatible()
 {
     bool ok = true;
 
@@ -86,7 +90,8 @@ tests_merge_elements_needs_containers
     value_type and every associative mark but no begin()/end() still fails
   - each conjunct is separately necessary, shown by holding one side fixed
 */
-bool tests_merge_elements_needs_containers()
+bool
+tests_merge_elements_needs_containers()
 {
     bool ok = true;
 
@@ -110,13 +115,13 @@ bool tests_merge_elements_needs_containers()
                                           DCmMapLike>::value) == false);
 
     // each conjunct separately necessary
-    D_CM_CHECK(   ( (merge_elements_compatible<DCmSeq, DCmSeq>::value)
-                        == true )
-               && ( (merge_elements_compatible<DCmSeq,
-                                               DCmNotContainer>::value)
-                        == false )
-               && ( (merge_elements_compatible<DCmNotContainer,
-                                               DCmSeq>::value) == false ));
+    D_CM_CHECK( ( (merge_elements_compatible<DCmSeq, DCmSeq>::value)
+                      == true )   &&
+                ( (merge_elements_compatible<DCmSeq,
+                                             DCmNotContainer>::value)
+                      == false )  &&
+                ( (merge_elements_compatible<DCmNotContainer,
+                                             DCmSeq>::value) == false ) );
 
     return ok;
 }
@@ -140,7 +145,8 @@ tests_merge_elements_convertibility_is_either_way
     exactly one of the two conversion terms is carrying it
   - the same-type term carries pairs that neither conversion term does
 */
-bool tests_merge_elements_convertibility_is_either_way()
+bool
+tests_merge_elements_convertibility_is_either_way()
 {
     bool ok = true;
 
@@ -155,15 +161,15 @@ bool tests_merge_elements_convertibility_is_either_way()
 
     // the disjunction, term by term, in the order that needs the LAST term
     D_CM_CHECK((merge_elements_compatible<DCmTo, DCmFrom>::value)
-                   == (    (elements_same_type<DCmTo, DCmFrom>::value)
-                        || (elements_convertible<DCmTo, DCmFrom>::value)
-                        || (elements_convertible<DCmFrom, DCmTo>::value) ));
+                   == ( (elements_same_type<DCmTo, DCmFrom>::value)    ||
+                        (elements_convertible<DCmTo, DCmFrom>::value)  ||
+                        (elements_convertible<DCmFrom, DCmTo>::value) ));
 
     // ... and in the order that needs the middle term
     D_CM_CHECK((merge_elements_compatible<DCmFrom, DCmTo>::value)
-                   == (    (elements_same_type<DCmFrom, DCmTo>::value)
-                        || (elements_convertible<DCmFrom, DCmTo>::value)
-                        || (elements_convertible<DCmTo, DCmFrom>::value) ));
+                   == ( (elements_same_type<DCmFrom, DCmTo>::value)    ||
+                        (elements_convertible<DCmFrom, DCmTo>::value)  ||
+                        (elements_convertible<DCmTo, DCmFrom>::value) ));
 
     // the same-type term carries what neither conversion term does
     D_CM_CHECK((elements_same_type<DCmSeq, DCmSeq>::value) == true);
@@ -182,16 +188,30 @@ tests_merge_elements_cv_ref
   - a trait cleaning only one of its two arguments would show here and not in a
     one-operand sweep
 */
-bool tests_merge_elements_cv_ref()
+bool
+tests_merge_elements_cv_ref()
 {
     bool ok = true;
 
-    D_CM_CV_REF_AGREE2(merge_elements_compatible, DCmVector, DCmVector, true);
-    D_CM_CV_REF_AGREE2(merge_elements_compatible, DCmSeq, DCmSeq, true);
-    D_CM_CV_REF_AGREE2(merge_elements_compatible, DCmFrom, DCmTo, true);
-    D_CM_CV_REF_AGREE2(merge_elements_compatible, DCmVector, DCmVecString,
+    D_CM_CV_REF_AGREE2(merge_elements_compatible,
+                       DCmVector,
+                       DCmVector,
+                       true);
+    D_CM_CV_REF_AGREE2(merge_elements_compatible,
+                       DCmSeq,
+                       DCmSeq,
+                       true);
+    D_CM_CV_REF_AGREE2(merge_elements_compatible,
+                       DCmFrom,
+                       DCmTo,
+                       true);
+    D_CM_CV_REF_AGREE2(merge_elements_compatible,
+                       DCmVector,
+                       DCmVecString,
                        false);
-    D_CM_CV_REF_AGREE2(merge_elements_compatible, DCmSeq, DCmNotContainer,
+    D_CM_CV_REF_AGREE2(merge_elements_compatible,
+                       DCmSeq,
+                       DCmNotContainer,
                        false);
 
     return ok;
@@ -214,7 +234,8 @@ tests_merge_elements_companions
   - the block is gated on variable-template support, as the header's own
     definition is
 */
-bool tests_merge_elements_companions()
+bool
+tests_merge_elements_companions()
 {
     bool ok = true;
 

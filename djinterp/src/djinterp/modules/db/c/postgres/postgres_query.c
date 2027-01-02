@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -51,7 +51,8 @@ d_internal_postgres_vexec
 formatted and sent, its rows discarded.
 */
 static
-int d_internal_postgres_vexec(
+int
+d_internal_postgres_vexec(
     PGconn*     _db,
     const char* _format,
     va_list     _args
@@ -64,7 +65,10 @@ int d_internal_postgres_vexec(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_vrun(_db, NULL, _format, _args);
+    return d_internal_postgres_vrun(_db,
+                                    NULL,
+                                    _format,
+                                    _args);
 }
 
 /*
@@ -73,7 +77,8 @@ d_internal_postgres_exec_as
 argument of "%s", so that a `%` in it stays text.
 */
 static
-int d_internal_postgres_exec_as(
+int
+d_internal_postgres_exec_as(
     PGconn*     _db,
     const char* _format,
     ...
@@ -81,9 +86,12 @@ int d_internal_postgres_exec_as(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result = d_internal_postgres_vexec(_db, _format, args);
+    const int result = d_internal_postgres_vexec(_db,
+                                                 _format,
+                                                 args);
 
     va_end(args);
 
@@ -95,7 +103,8 @@ d_internal_postgres_changes_as
   As d_internal_postgres_exec_as, for the count.
 */
 static
-int d_internal_postgres_changes_as(
+int
+d_internal_postgres_changes_as(
     PGconn*     _db,
     int64_t*    _changes,
     const char* _format,
@@ -104,7 +113,8 @@ int d_internal_postgres_changes_as(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int result = d_internal_postgres_vchanges(_db,
                                                     _changes,
@@ -121,7 +131,8 @@ d_internal_postgres_text_as
   As d_internal_postgres_exec_as, for a single value as text.
 */
 static
-int d_internal_postgres_text_as(
+int
+d_internal_postgres_text_as(
     PGconn*     _db,
     char**      _value,
     const char* _format,
@@ -130,9 +141,13 @@ int d_internal_postgres_text_as(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result = d_internal_postgres_vquery(_db, _value, _format, args);
+    const int result = d_internal_postgres_vquery(_db,
+                                                  _value,
+                                                  _format,
+                                                  args);
 
     va_end(args);
 
@@ -144,7 +159,8 @@ d_internal_postgres_double_as
   As d_internal_postgres_exec_as, for a single value as a double.
 */
 static
-int d_internal_postgres_double_as(
+int
+d_internal_postgres_double_as(
     PGconn*     _db,
     double*     _value,
     const char* _format,
@@ -153,10 +169,13 @@ int d_internal_postgres_double_as(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result =
-        d_internal_postgres_vquery_double(_db, _value, _format, args);
+    const int result = d_internal_postgres_vquery_double(_db,
+                                                         _value,
+                                                         _format,
+                                                         args);
 
     va_end(args);
 
@@ -174,7 +193,8 @@ int d_internal_postgres_double_as(
 d_postgres_exec
   The SQL as written.
 */
-int d_postgres_exec(
+int
+d_postgres_exec(
     struct pg_conn* _db,
     const char*     _sql
 )
@@ -185,14 +205,17 @@ int d_postgres_exec(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_exec_as(_db, "%s", _sql);
+    return d_internal_postgres_exec_as(_db,
+                                       "%s",
+                                       _sql);
 }
 
 /*
 d_postgres_execf
   The caller's format.
 */
-int d_postgres_execf(
+int
+d_postgres_execf(
     struct pg_conn* _db,
     const char*     _format,
     ...
@@ -200,9 +223,12 @@ int d_postgres_execf(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result = d_internal_postgres_vexec(_db, _format, args);
+    const int result = d_internal_postgres_vexec(_db,
+                                                 _format,
+                                                 args);
 
     va_end(args);
 
@@ -215,7 +241,8 @@ int d_postgres_execf(
 d_postgres_exec_changes
   The SQL as written, its count read from the command tag.
 */
-int d_postgres_exec_changes(
+int
+d_postgres_exec_changes(
     struct pg_conn* _db,
     int64_t*        _changes,
     const char*     _sql
@@ -229,14 +256,18 @@ int d_postgres_exec_changes(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_changes_as(_db, _changes, "%s", _sql);
+    return d_internal_postgres_changes_as(_db,
+                                          _changes,
+                                          "%s",
+                                          _sql);
 }
 
 /*
 d_postgres_execf_changes
   The caller's format, its count read from the command tag.
 */
-int d_postgres_execf_changes(
+int
+d_postgres_execf_changes(
     struct pg_conn* _db,
     int64_t*        _changes,
     const char*     _format,
@@ -253,7 +284,8 @@ int d_postgres_execf_changes(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int result = d_internal_postgres_vchanges(_db,
                                                     _changes,
@@ -271,7 +303,8 @@ int d_postgres_execf_changes(
 d_postgres_query_int64
   The SQL as written, its value read as an integer.
 */
-int d_postgres_query_int64(
+int
+d_postgres_query_int64(
     struct pg_conn* _db,
     int64_t*        _value,
     const char*     _sql
@@ -285,14 +318,18 @@ int d_postgres_query_int64(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_query_int64(_db, _value, "%s", _sql);
+    return d_internal_postgres_query_int64(_db,
+                                           _value,
+                                           "%s",
+                                           _sql);
 }
 
 /*
 d_postgres_query_int64f
   The caller's format, its value read as an integer.
 */
-int d_postgres_query_int64f(
+int
+d_postgres_query_int64f(
     struct pg_conn* _db,
     int64_t*        _value,
     const char*     _format,
@@ -309,10 +346,13 @@ int d_postgres_query_int64f(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result =
-        d_internal_postgres_vquery_int64(_db, _value, _format, args);
+    const int result = d_internal_postgres_vquery_int64(_db,
+                                                        _value,
+                                                        _format,
+                                                        args);
 
     va_end(args);
 
@@ -323,7 +363,8 @@ int d_postgres_query_int64f(
 d_postgres_query_double
   The SQL as written, its value read as a double.
 */
-int d_postgres_query_double(
+int
+d_postgres_query_double(
     struct pg_conn* _db,
     double*         _value,
     const char*     _sql
@@ -337,14 +378,18 @@ int d_postgres_query_double(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_double_as(_db, _value, "%s", _sql);
+    return d_internal_postgres_double_as(_db,
+                                         _value,
+                                         "%s",
+                                         _sql);
 }
 
 /*
 d_postgres_query_doublef
   The caller's format, its value read as a double.
 */
-int d_postgres_query_doublef(
+int
+d_postgres_query_doublef(
     struct pg_conn* _db,
     double*         _value,
     const char*     _format,
@@ -361,10 +406,13 @@ int d_postgres_query_doublef(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result =
-        d_internal_postgres_vquery_double(_db, _value, _format, args);
+    const int result = d_internal_postgres_vquery_double(_db,
+                                                         _value,
+                                                         _format,
+                                                         args);
 
     va_end(args);
 
@@ -375,7 +423,8 @@ int d_postgres_query_doublef(
 d_postgres_query_text
   The SQL as written, its value copied out.
 */
-int d_postgres_query_text(
+int
+d_postgres_query_text(
     struct pg_conn* _db,
     char**          _value,
     const char*     _sql
@@ -389,14 +438,18 @@ int d_postgres_query_text(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_text_as(_db, _value, "%s", _sql);
+    return d_internal_postgres_text_as(_db,
+                                       _value,
+                                       "%s",
+                                       _sql);
 }
 
 /*
 d_postgres_query_textf
   The caller's format, its value copied out.
 */
-int d_postgres_query_textf(
+int
+d_postgres_query_textf(
     struct pg_conn* _db,
     char**          _value,
     const char*     _format,
@@ -413,9 +466,13 @@ int d_postgres_query_textf(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result = d_internal_postgres_vquery(_db, _value, _format, args);
+    const int result = d_internal_postgres_vquery(_db,
+                                                  _value,
+                                                  _format,
+                                                  args);
 
     va_end(args);
 
@@ -426,7 +483,8 @@ int d_postgres_query_textf(
 d_postgres_query_bool
   The SQL as written, its value read as t or f.
 */
-int d_postgres_query_bool(
+int
+d_postgres_query_bool(
     struct pg_conn* _db,
     bool*           _value,
     const char*     _sql
@@ -440,14 +498,18 @@ int d_postgres_query_bool(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_query_bool(_db, _value, "%s", _sql);
+    return d_internal_postgres_query_bool(_db,
+                                          _value,
+                                          "%s",
+                                          _sql);
 }
 
 /*
 d_postgres_query_boolf
   The caller's format, its value read as t or f.
 */
-int d_postgres_query_boolf(
+int
+d_postgres_query_boolf(
     struct pg_conn* _db,
     bool*           _value,
     const char*     _format,
@@ -464,10 +526,13 @@ int d_postgres_query_boolf(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    const int result =
-        d_internal_postgres_vquery_bool(_db, _value, _format, args);
+    const int result = d_internal_postgres_vquery_bool(_db,
+                                                       _value,
+                                                       _format,
+                                                       args);
 
     va_end(args);
 
@@ -480,7 +545,8 @@ int d_postgres_query_boolf(
 d_postgres_query_rows
   PQexecParams with no parameters: one statement, its rows as text.
 */
-int d_postgres_query_rows(
+int
+d_postgres_query_rows(
     PGconn*            _db,
     struct dj_db_rows* _rows,
     const char*        _sql
@@ -504,11 +570,16 @@ int d_postgres_query_rows(
         return ready;
     }
 
-    const int result =
-        d_internal_postgres_take(_db,
-                                 PQexecParams(_db, _sql, 0, NULL, NULL, NULL,
-                                              NULL, 0),
-                                 &result_rows);
+    const int result = d_internal_postgres_take(_db,
+                                                PQexecParams(_db,
+                                                             _sql,
+                                                             0,
+                                                             NULL,
+                                                             NULL,
+                                                             NULL,
+                                                             NULL,
+                                                             0),
+                                                &result_rows);
 
     // a failure has no rows to read
     if (result != 0)
@@ -516,7 +587,8 @@ int d_postgres_query_rows(
         return result;
     }
 
-    return d_internal_postgres_collect_rows(result_rows, _rows);
+    return d_internal_postgres_collect_rows(result_rows,
+                                            _rows);
 }
 
 /*
@@ -525,7 +597,8 @@ d_postgres_query_rows_params
 parameter's type, as an unspecified type lets it; 65535 is the protocol's
 limit, which libpq would refuse without an SQLSTATE.
 */
-int d_postgres_query_rows_params(
+int
+d_postgres_query_rows_params(
     PGconn*            _db,
     struct dj_db_rows* _rows,
     const char*        _sql,
@@ -554,11 +627,16 @@ int d_postgres_query_rows_params(
         return ready;
     }
 
-    const int result =
-        d_internal_postgres_take(_db,
-                                 PQexecParams(_db, _sql, (int)_count, NULL,
-                                              _values, NULL, NULL, 0),
-                                 &result_rows);
+    const int result = d_internal_postgres_take(_db,
+                                                PQexecParams(_db,
+                                                             _sql,
+                                                             (int)_count,
+                                                             NULL,
+                                                             _values,
+                                                             NULL,
+                                                             NULL,
+                                                             0),
+                                                &result_rows);
 
     // a failure has no rows to read
     if (result != 0)
@@ -566,14 +644,16 @@ int d_postgres_query_rows_params(
         return result;
     }
 
-    return d_internal_postgres_collect_rows(result_rows, _rows);
+    return d_internal_postgres_collect_rows(result_rows,
+                                            _rows);
 }
 
 /*
 d_postgres_query_rowsf
   Formatted with the connection's quoting, then as d_postgres_query_rows.
 */
-int d_postgres_query_rowsf(
+int
+d_postgres_query_rowsf(
     PGconn*            _db,
     struct dj_db_rows* _rows,
     const char*        _format,
@@ -602,10 +682,14 @@ int d_postgres_query_rowsf(
     const struct dj_internal_db_quoting quoting =
         d_internal_postgres_quoting(_db);
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
-    int result = d_internal_postgres_format_result(
-        d_internal_db_vformat(&sql, &quoting, _format, args));
+    int result =
+        d_internal_postgres_format_result(d_internal_db_vformat(&sql,
+                                                                &quoting,
+                                                                _format,
+                                                                args));
 
     va_end(args);
 
@@ -617,10 +701,16 @@ int d_postgres_query_rowsf(
 
     PGresult* result_rows = NULL;
 
-    result = d_internal_postgres_take(
-                 _db,
-                 PQexecParams(_db, sql.data, 0, NULL, NULL, NULL, NULL, 0),
-                 &result_rows);
+    result = d_internal_postgres_take(_db,
+                                      PQexecParams(_db,
+                                                   sql.data,
+                                                   0,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   0),
+                                      &result_rows);
     d_internal_db_buffer_release(&sql);
 
     // a failure has no rows to read
@@ -629,7 +719,8 @@ int d_postgres_query_rowsf(
         return result;
     }
 
-    return d_internal_postgres_collect_rows(result_rows, _rows);
+    return d_internal_postgres_collect_rows(result_rows,
+                                            _rows);
 }
 
 // 1.5    Quoting
@@ -638,16 +729,21 @@ int d_postgres_query_rowsf(
 d_postgres_quote_identifier
   The layer's own quoting, into a string of its own.
 */
-char* d_postgres_quote_identifier(
+char*
+d_postgres_quote_identifier(
     const char* _name
 )
 {
     struct dj_internal_db_buffer quoted = { NULL, 0u, 0u };
 
     // a name, quoted and terminated, or nothing
-    if ( (!_name)                                                 ||
-         (!d_internal_postgres_quote_name(NULL, &quoted, _name))  ||
-         (!d_internal_db_buffer_append(&quoted, "", 1u)) )
+    if ( (!_name)                                  ||
+         (!d_internal_postgres_quote_name(NULL,
+                                          &quoted,
+                                          _name))  ||
+         (!d_internal_db_buffer_append(&quoted,
+                                       "",
+                                       1u)) )
     {
         d_internal_db_buffer_release(&quoted);
 
@@ -662,7 +758,8 @@ d_postgres_quote_literal
   libpq's quoting, copied into memory of the layer's, so that d_db_free
 releases it on every C runtime; NULL is the keyword.
 */
-char* d_postgres_quote_literal(
+char*
+d_postgres_quote_literal(
     struct pg_conn* _db,
     const char*     _text
 )
@@ -676,12 +773,18 @@ char* d_postgres_quote_literal(
     }
 
     const bool ok = (_text)
-                        ? d_internal_postgres_quote_value(_db, &quoted, _text)
-                        : d_internal_db_buffer_append(&quoted, "NULL", 4u);
+                        ? d_internal_postgres_quote_value(_db,
+                                                          &quoted,
+                                                          _text)
+                        : d_internal_db_buffer_append(&quoted,
+                                                      "NULL",
+                                                      4u);
 
     // the value, terminated, or nothing
     if ( (!ok) ||
-         (!d_internal_db_buffer_append(&quoted, "", 1u)) )
+         (!d_internal_db_buffer_append(&quoted,
+                                       "",
+                                       1u)) )
     {
         d_internal_db_buffer_release(&quoted);
 
@@ -705,7 +808,8 @@ char* d_postgres_quote_literal(
 d_postgres_exec
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_exec(
+int
+d_postgres_exec(
     struct pg_conn* _db,
     const char*     _sql
 )
@@ -720,7 +824,8 @@ int d_postgres_exec(
 d_postgres_execf
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_execf(
+int
+d_postgres_execf(
     struct pg_conn* _db,
     const char*     _format,
     ...
@@ -736,7 +841,8 @@ int d_postgres_execf(
 d_postgres_exec_changes
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_exec_changes(
+int
+d_postgres_exec_changes(
     struct pg_conn* _db,
     int64_t*        _changes,
     const char*     _sql
@@ -753,7 +859,8 @@ int d_postgres_exec_changes(
 d_postgres_execf_changes
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_execf_changes(
+int
+d_postgres_execf_changes(
     struct pg_conn* _db,
     int64_t*        _changes,
     const char*     _format,
@@ -771,7 +878,8 @@ int d_postgres_execf_changes(
 d_postgres_query_int64
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_int64(
+int
+d_postgres_query_int64(
     struct pg_conn* _db,
     int64_t*        _value,
     const char*     _sql
@@ -788,7 +896,8 @@ int d_postgres_query_int64(
 d_postgres_query_int64f
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_int64f(
+int
+d_postgres_query_int64f(
     struct pg_conn* _db,
     int64_t*        _value,
     const char*     _format,
@@ -806,7 +915,8 @@ int d_postgres_query_int64f(
 d_postgres_query_double
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_double(
+int
+d_postgres_query_double(
     struct pg_conn* _db,
     double*         _value,
     const char*     _sql
@@ -823,7 +933,8 @@ int d_postgres_query_double(
 d_postgres_query_doublef
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_doublef(
+int
+d_postgres_query_doublef(
     struct pg_conn* _db,
     double*         _value,
     const char*     _format,
@@ -841,7 +952,8 @@ int d_postgres_query_doublef(
 d_postgres_query_text
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_text(
+int
+d_postgres_query_text(
     struct pg_conn* _db,
     char**          _value,
     const char*     _sql
@@ -858,7 +970,8 @@ int d_postgres_query_text(
 d_postgres_query_textf
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_textf(
+int
+d_postgres_query_textf(
     struct pg_conn* _db,
     char**          _value,
     const char*     _format,
@@ -876,7 +989,8 @@ int d_postgres_query_textf(
 d_postgres_query_bool
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_bool(
+int
+d_postgres_query_bool(
     struct pg_conn* _db,
     bool*           _value,
     const char*     _sql
@@ -893,7 +1007,8 @@ int d_postgres_query_bool(
 d_postgres_query_boolf
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_boolf(
+int
+d_postgres_query_boolf(
     struct pg_conn* _db,
     bool*           _value,
     const char*     _format,
@@ -911,7 +1026,8 @@ int d_postgres_query_boolf(
 d_postgres_query_rows
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_rows(
+int
+d_postgres_query_rows(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     const char*        _sql
@@ -928,7 +1044,8 @@ int d_postgres_query_rows(
 d_postgres_query_rows_params
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_rows_params(
+int
+d_postgres_query_rows_params(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     const char*        _sql,
@@ -949,7 +1066,8 @@ int d_postgres_query_rows_params(
 d_postgres_query_rowsf
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_query_rowsf(
+int
+d_postgres_query_rowsf(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     const char*        _format,
@@ -967,7 +1085,8 @@ int d_postgres_query_rowsf(
 d_postgres_quote_identifier
   Without libpq, NULL.
 */
-char* d_postgres_quote_identifier(
+char*
+d_postgres_quote_identifier(
     const char* _name
 )
 {
@@ -980,7 +1099,8 @@ char* d_postgres_quote_identifier(
 d_postgres_quote_literal
   Without libpq, NULL.
 */
-char* d_postgres_quote_literal(
+char*
+d_postgres_quote_literal(
     struct pg_conn* _db,
     const char*     _text
 )

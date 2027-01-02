@@ -1,18 +1,19 @@
 # djinterp - .github/workflows/ci.yml
 #
 #   On every push to main and every pull request: the merge window's gates
-# over what the push or the request changed (the ladder and the style over the
-# changed files, the fixed-width includes, the C runtime's calls MSVC refuses,
-# the C headers' linkage and their functions' definitions, what re_std's
-# umbrella headers bring in, every header in one program, single hyphens in
-# prose, each folder's kinds of file, the nested modules' manifests, the roots'
-# growth, the version, and no lane named in an
+# over what the push or the request changed (the ladder, in six parts side by
+# side, and the style over the changed files, the fixed-width includes, the C
+# runtime's calls MSVC refuses, the C headers' linkage and their functions'
+# definitions, what re_std's umbrella headers bring in, every header in one
+# program, single hyphens in prose, each folder's kinds of file, the nested
+# modules' manifests, the roots' growth, the version, and no lane named in an
 # added line or a commit message), then a build and the tests that need no
-# server, with GCC, Clang and MSVC; and, with GCC and Clang, the suites
+# server, with GCC, Clang and MSVC; and, with GCC and Clang, djinterp's four
+# programs with their tests (scripts/ci/check_programs.sh), and the suites
 # labelled needs-server against real servers: PostgreSQL and MariaDB as
 # service containers, MongoDB's replica set and standalone server started by
-# scripts/ci/mongodb_up.sh, Dovecot's LMTP by scripts/ci/lmtp_up.sh, and
-# OpenSSH's sshd by scripts/ci/sshd_up.sh.
+# scripts/ci/mongodb_up.sh, Neo4j by scripts/ci/neo4j_up.sh, Dovecot's LMTP
+# by scripts/ci/lmtp_up.sh, and OpenSSH's sshd by scripts/ci/sshd_up.sh.
 # And the wasm module's checks: its small C library and the module, built
 # for wasm32 with clang 18 and run in node 22, against the same programs
 # built natively. And filesys's two: its width harnesses run natively and in
@@ -58,44 +59,9 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           BEFORE: ${{ github.event.before }}
         run: |
-          if [ "$EVENT" = "pull_request" ]; then
-            base="$PR_BASE"
-          elif [ -n "$BEFORE" ] && \
-               [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
-            base="$BEFORE"
-          else
-            base="$(git rev-parse HEAD~1)"
-          fi
-          # a forced push leaves the commit before it out of the clone and off
-          # HEAD's history: fetch it by its id, then check from HEAD's commit
-          # with its tree (the same history signed again), else from where
-          # the two part
-          if [ "$EVENT" != "pull_request" ] && [ "$base" = "$BEFORE" ]; then
-            if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-              git fetch --no-tags --quiet origin "$base" || true
-            fi
-            if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-              base="$(git rev-parse HEAD~1)"
-            elif ! git merge-base --is-ancestor "$base" HEAD; then
-              tree="$(git rev-parse "$base^{tree}")"
-              same="$(git log --first-parent --format='%H %T' HEAD |
-                      awk -v t="$tree" '!f && $2 == t { print $1; f = 1 }')"
-              if [ -n "$same" ]; then
-                base="$same"
-              else
-                base="$(git merge-base "$base" HEAD || git rev-parse HEAD~1)"
-              fi
-            fi
-          fi
+          base="$(bash scripts/ci/push_base.sh)"
           echo "rev=$base" >> "$GITHUB_OUTPUT"
           git log --format='%B' "$base..HEAD" > "$RUNNER_TEMP/messages.txt"
-
-      - name: the ladder over the changed units
-        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
-        run: >
-          python3 -I scripts/ci/ladder.py
-          --changed "${{ steps.base.outputs.rev }}"
-          --known scripts/ci/ladder_known.txt
 
       - name: the style of the changed files
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
@@ -144,6 +110,16 @@ jobs:
           python3 -I scripts/ci/check_one_program.py
           --flag=-fno-exceptions c++98 c++11 c++17 c++20
 
+      #   macOS and the BSDs have LLVM's C++ library, and Linux GCC's, which
+      # every build here links: what LLVM's lacks shows in no other step
+      - name: every header with LLVM's C++ library
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libc++-18-dev libc++abi-18-dev
+          python3 -I scripts/ci/check_one_program.py --cxx clang++-18 \
+              --flag=-stdlib=libc++ c++98 c++11 c++17 c++20 c++23
+
       - name: single hyphens in prose
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         run: python3 -I scripts/ci/check_hyphens.py
@@ -179,6 +155,38 @@ jobs:
           --base "${{ steps.base.outputs.rev }}"
           --message "$RUNNER_TEMP/messages.txt"
 
+  #   The ladder over the changed units, in six parts side by side: a window
+  # that touches a thousand headers compiles tens of thousands of times, and
+  # a pull request waits for the last of them.
+  ladder:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    name: ladder (${{ matrix.part }} of 6)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: the base
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="$(bash scripts/ci/push_base.sh)"
+          echo "rev=$base" >> "$GITHUB_OUTPUT"
+
+      - name: the ladder over the changed units
+        run: >
+          python3 -I scripts/ci/ladder.py
+          --changed "${{ steps.base.outputs.rev }}"
+          --shard ${{ matrix.part }}/6
+          --known scripts/ci/ladder_known.txt
+
   build:
     strategy:
       fail-fast: false
@@ -201,6 +209,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      #   libclang is for the suite of parse's front ends that read C and C++
+      # through it (parse_clang_tests); the Windows image has one
       - name: the outside libraries
         if: runner.os == 'Linux'
         working-directory: .
@@ -211,7 +221,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libssl-dev libcurl4-openssl-dev \
-                                  libssh2-1-dev zlib1g-dev $MORE
+                                  libssh2-1-dev zlib1g-dev libclang-18-dev \
+                                  $MORE
 
       #   zlib, from the runner's vcpkg: CMake finds it through ZLIB_ROOT,
       # and the tests load its DLL from the PATH, so that the gzip code
@@ -243,20 +254,45 @@ jobs:
           cmake --build "$RUNNER_TEMP/build" --config Debug --parallel 4
           ${KEEP:+-- $KEEP}
 
+      #   the longest suite, desc's session in C, takes five to seven minutes
+      # of one core in a debug build, and it has three others beside it here
       - name: test
         if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
         run: >
           ctest --test-dir "$RUNNER_TEMP/build" -C Debug
           --label-exclude needs-server --output-on-failure --parallel 4
-          --timeout 600 ${{ matrix.tests }}
+          --timeout 1200 ${{ matrix.tests }}
 
-  servers:
+  #   djinterp's four programs, each a CMake leaf of its own that the build
+  # above leaves out, and their tests: the djinterp language's command line,
+  # djman, bitwisedom's and vparse's.
+  programs:
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: gcc,   cc: gcc,   cxx: g++ }
           - { name: clang, cc: clang, cxx: clang++ }
+    name: programs (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the programs, built and tested
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: bash scripts/ci/check_programs.sh "$RUNNER_TEMP/programs"
+
+  #   One compiler meets MongoDB's 8.0 and the other its newest release, so
+  # that a new server's changes show here first.
+  servers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: gcc,   cc: gcc,   cxx: g++,     mongodb: "8.0" }
+          - { name: clang, cc: clang, cxx: clang++, mongodb: "9.0" }
     name: servers (${{ matrix.name }})
     runs-on: ubuntu-24.04
     services:
@@ -300,12 +336,19 @@ jobs:
                                   zlib1g-dev
 
       - name: MongoDB, a replica set and a standalone server
-        run: bash scripts/ci/mongodb_up.sh 8.0 >> "$GITHUB_ENV"
+        run: bash scripts/ci/mongodb_up.sh ${{ matrix.mongodb }} >> "$GITHUB_ENV"
 
       #   Dovecot's LMTP for LMTP's live tests: on a socket and on TCP, as
       # the runner's user; its six settings are all the script prints
       - name: Dovecot's LMTP
         run: bash scripts/ci/lmtp_up.sh >> "$GITHUB_ENV"
+
+      #   one compiler meets Neo4j's long-term release and the other its
+      # newest, so that a new server's changes show here first
+      - name: Neo4j
+        run: >
+          bash scripts/ci/neo4j_up.sh
+          ${{ matrix.name == 'gcc' && '5.26' || '2026.11' }} >> "$GITHUB_ENV"
 
       #   OpenSSH's sshd for the SSH client's live tests and SFTP's, as the
       # runner's user; its settings are all the script prints

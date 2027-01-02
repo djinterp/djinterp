@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/test/c/archive/test_archive_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -86,16 +86,16 @@ dj_internal_tests_test_archive_entry_rows[] =
 {
     { "d_tests_test_archive_making",
       "an entry with every field, and the file, text and directory forms",
-      d_tests_test_archive_making },
+      d_tests_test_archive_making, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_archive_names",
       "one trailing '/' aside, and no more",
-      d_tests_test_archive_names },
+      d_tests_test_archive_names, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_archive_finding",
       "find, has, and the counts of files and directories",
-      d_tests_test_archive_finding },
+      d_tests_test_archive_finding, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_archive_payloads",
       "a file's bytes, and whether a set came back whole",
-      d_tests_test_archive_payloads }
+      d_tests_test_archive_payloads, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_archive_format_rows
@@ -105,16 +105,16 @@ dj_internal_tests_test_archive_format_rows[] =
 {
     { "d_tests_test_archive_zip_probes",
       "a zip's directory, its count and its methods; a cut one is no zip",
-      d_tests_test_archive_zip_probes },
+      d_tests_test_archive_zip_probes, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_archive_tar_probes",
       "the ustar magic and the two zero blocks; a cut tar is not ended",
-      d_tests_test_archive_tar_probes },
+      d_tests_test_archive_tar_probes, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_archive_gzip_probe",
       "the gzip framing on a gzip the kernel wrote",
-      d_tests_test_archive_gzip_probe },
+      d_tests_test_archive_gzip_probe, 0u, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_test_archive_roundtrips",
       "zip and tar keep every file; no record and a bad format refused",
-      d_tests_test_archive_roundtrips }
+      d_tests_test_archive_roundtrips, 0u, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // dj_internal_tests_test_archive_blocks

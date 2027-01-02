@@ -28,10 +28,13 @@
 * own observable or another, while it runs. Each notify walks the slots in
 * force when it began, so a slot connected meanwhile waits for the next
 * notify, and a slot disconnected before its turn is skipped, so a scoped
-* connection still guards an object destroyed during a notify. What runs
-* is a copy of the callable, which lives until it returns though its own
-* slot is cleared. (The event registry, as the C core, still runs a handler
-* unbound during an occurrence; its handlers own their state.)
+* connection still guards an object destroyed during a notify. What runs in a
+* delegate or an event is a copy of the callable, which lives until it returns
+* though its own slot is cleared; so what a callable changes in itself, such as
+* a count that a mutable lambda captured by value, is lost when it returns, and
+* belongs in what it refers to. An observer shares its callables, whose own
+* state lasts. (The event registry, as the C core, still runs a handler unbound
+* during an occurrence; its handlers own their state.)
 *   The Callable template parameter on each class controls what gets stored.
 * Default for delegate/event is a raw function pointer (zero overhead,
 * stateless lambdas decay to it). Default for observer is std::function
@@ -45,7 +48,8 @@
 * ----------
 *   Include it, pick the tier - delegate for one slot, event for N fixed slots,
 * observer for any number - connect callables, and notify (or call it) to
-* invoke them; an observer's connection handle disconnects when it goes.
+* invoke them. An observer's connection handle, dropped, leaves its callable
+* connected; a DScopedConnection disconnects it when it goes.
 *
 * OPTIONS
 * -------
@@ -60,7 +64,7 @@
 * path:      /inc/djinterp/cpp/paradigm/observer/observer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -100,10 +104,12 @@ TABLE OF CONTENTS
 #include <functional>   // std::function
 #include <memory>       // std::shared_ptr, std::make_shared
 #include <type_traits>  // std::enable_if, std::is_same
+#include <utility>      // std::move
 #include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_traits.hpp"   // conjunction
+#include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_HAS_STATIC_MEMBER
 #include "../../meta/type_utility.hpp"  // void_t
 
 
@@ -120,7 +126,7 @@ NS_DJINTERP
 template<typename>
 struct sig_decompose;
 
-template<typename Ret,
+template<typename    Ret,
          typename... Args>
 struct sig_decompose<Ret(Args...)>
 {
@@ -156,7 +162,8 @@ public:
      *
      * @param[in] _alive  the slot's flag, shared with the observer.
      */
-    explicit DConnection(
+    explicit
+    DConnection(
         std::shared_ptr<bool> _alive
     )
         : m_alive(std::move(_alive))
@@ -273,10 +280,11 @@ public:
 
     // no copy
     DScopedConnection(
-        const DScopedConnection&
+        const DScopedConnection& _other
     ) = delete;
+
     DScopedConnection& operator=(
-        const DScopedConnection&
+        const DScopedConnection& _other
     ) = delete;
 
     // disconnect
@@ -429,7 +437,9 @@ template<typename Signature,
 class DDelegate;
 
 // partial specialisation that decomposes R(Args...)
-template<typename Ret, typename... Args, typename Callable>
+template<typename    Ret,
+         typename... Args,
+         typename    Callable>
 class DDelegate<Ret(Args...), Callable>
 {
 public:
@@ -535,8 +545,9 @@ public:
      *         is not void.
      *
      * A copy of the callable runs, so it may replace or clear the delegate
-     * while it runs; the change reaches the next notify. A Callable that
-     * moves but does not copy runs in place, and must do neither.
+     * while it runs; the change reaches the next notify, and one it makes in
+     * itself does not. A Callable that moves but does not copy runs in place,
+     * and must do neither.
      */
     Ret notify(
         Args... _args
@@ -558,8 +569,8 @@ public:
      * is ever instantiated.
      */
     void notify_dispatch(
-        std::true_type,
-        Args... _args
+        std::true_type /*_is_void*/,
+        Args...        _args
     ) const
     {
         if (m_fn)
@@ -580,8 +591,8 @@ public:
      * @return the callable's result, or `Ret{}` when none is attached.
      */
     Ret notify_dispatch(
-        std::false_type,
-        Args... _args
+        std::false_type /*_is_void*/,
+        Args...         _args
     ) const
     {
         if (m_fn)
@@ -602,8 +613,8 @@ public:
      * @return the callable's result.
      */
     Ret m_run(
-        std::true_type,
-        Args... _args
+        std::true_type /*_copies*/,
+        Args...        _args
     ) const
     {
         const Callable fn = m_fn;
@@ -620,8 +631,8 @@ public:
      * @return the callable's result.
      */
     Ret m_run(
-        std::false_type,
-        Args... _args
+        std::false_type /*_copies*/,
+        Args...         _args
     ) const
     {
         return m_fn(_args...);
@@ -676,8 +687,8 @@ private:
 //   Fixed-capacity inline array of callables.  No heap.  No connection handles.
 //
 //   Cost:       Capacity x (sizeof(Callable) + sizeof(size_t))
-//               + sizeof(size_t): each slot's callable and its stamp, the
-//               connect that filled it, and the count of connects.
+//               + sizeof(size_t): each slot's callable and its stamp, which
+//               a connect makes anew, and the count of stamps made.
 //               e.g. event<void(int), 4> ~ 72 bytes with fn_ptr.
 //   Heap:       never (unless Callable itself allocates).
 //   Captures:   no (with fn_ptr default).  Override Callable for captures.
@@ -699,9 +710,9 @@ private:
 
 // forward declarations
 // primary template (unspecialised)
-template<typename Signature,
+template<typename    Signature,
          std::size_t Capacity,
-         typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
+         typename    Callable = typename sig_decompose<Signature>::fn_ptr_type>
 class event;
 
 // DSlotId
@@ -738,7 +749,14 @@ public:
         : m_slots(),
           m_stamps(),
           m_connects(0)
-    {}
+    {
+        // a stamp for each slot, no two alike, so that callables put in
+        // through at() are told apart as connected ones are
+        for (auto& stamp : m_stamps)
+        {
+            stamp = ++m_connects;
+        }
+    }
 
     // ---- connect / disconnect -----------------------------------------------
 
@@ -873,8 +891,9 @@ public:
      *
      * It walks the slots filled when it began: a callable connected while it
      * runs waits for the next notify, one disconnected before its turn is
-     * skipped, and each runs as a copy, so it may clear its own slot; a
-     * Callable that moves but does not copy runs in place.
+     * skipped, and each runs as a copy, so it may clear its own slot, and what
+     * it changes in itself is lost; a Callable that moves but does not copy
+     * runs in place.
      */
     void notify(
         Args... _args
@@ -978,10 +997,12 @@ public:
             {
                 if (write != read)
                 {
+                    // the stamp goes with its callable; the slot left empty
+                    // takes a new one
                     m_slots[write]  = std::move(m_slots[read]);
                     m_slots[read]   = Callable{};
                     m_stamps[write] = m_stamps[read];
-                    m_stamps[read]  = 0;
+                    m_stamps[read]  = ++m_connects;
                 }
 
                 ++write;
@@ -1001,9 +1022,9 @@ private:
      * @param[in] _args  the arguments, passed to the callable.
      */
     void m_run(
-        std::true_type,
-        DSlotId _id,
-        Args... _args
+        std::true_type /*_copies*/,
+        DSlotId        _id,
+        Args...        _args
     ) const
     {
         const Callable slot = m_slots[_id];
@@ -1023,9 +1044,9 @@ private:
      * @param[in] _args  the arguments, passed to the callable.
      */
     void m_run(
-        std::false_type,
-        DSlotId _id,
-        Args... _args
+        std::false_type /*_copies*/,
+        DSlotId         _id,
+        Args...         _args
     ) const
     {
         m_slots[_id](_args...);
@@ -1049,7 +1070,8 @@ private:
     {
         for (std::size_t n = 0; n < Capacity; ++n)
         {
-            const std::size_t i = ( (_from + n) % Capacity );
+            const std::size_t sum = (_from + n);
+            const std::size_t i   = (sum < Capacity) ? sum : (sum - Capacity);
 
             if ( (m_stamps[i] == _stamp) &&
                  (static_cast<bool>(m_slots[i])) )
@@ -1103,7 +1125,9 @@ template<typename Signature,
 class observer;
 
 // partial specialisation
-template<typename Ret, typename... Args, typename Callable>
+template<typename    Ret,
+         typename... Args,
+         typename    Callable>
 class observer<Ret(Args...), Callable>
 {
 public:
@@ -1328,9 +1352,8 @@ private:
 //==============================================================================
 // 6.  OBSERVER TRAITS
 //==============================================================================
-//   SFINAE detection.
-//   Mirrors the menu_traits pattern in menu.hpp: detail namespace holds
-// fine-grained detectors, top-level traits compose them.
+//   SFINAE detection: an inner namespace holds fine-grained detectors, and
+// the traits compose them.
 //
 //   These let generic code discover observer capabilities at compile time
 // without coupling to concrete types:
@@ -1345,6 +1368,7 @@ private:
 namespace observer_traits
 {
 NS_INTERNAL
+
     // ---- method detectors ---------------------------------------------------
 
     // has_connect
@@ -1357,7 +1381,7 @@ NS_INTERNAL
     template<typename Type>
     struct has_connect<Type, void_t<
         decltype(std::declval<Type>().connect(
-            std::declval<typename Type::callable_type>()))
+                     std::declval<typename Type::callable_type>()))
     >> : std::true_type
     {};
 
@@ -1457,17 +1481,10 @@ NS_INTERNAL
     // ---- capacity detector --------------------------------------------------
 
     // has_static_capacity
-    //   True if T::capacity is a valid static constexpr member.
-    template<typename,
-             typename = void>
-    struct has_static_capacity : std::false_type
-    {};
-
-    template<typename Type>
-    struct has_static_capacity<Type, void_t<
-        decltype(Type::capacity)
-    >> : std::true_type
-    {};
+    //   trait: whether Type has a static member `capacity`. A container's
+    // capacity() is no such member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(has_static_capacity,
+                                   capacity)
 
     /***********************************************************************/
 
@@ -1510,7 +1527,7 @@ NS_INTERNAL
     struct connect_returns_connection<Type, typename std::enable_if<
         std::is_same<
             decltype(std::declval<Type>().connect(
-                std::declval<typename Type::callable_type>())),
+                         std::declval<typename Type::callable_type>())),
             DConnection
         >::value
     >::type> : std::true_type
@@ -1527,7 +1544,7 @@ NS_INTERNAL
     struct connect_returns_slot_id<Type, typename std::enable_if<
         std::is_same<
             decltype(std::declval<Type>().connect(
-                std::declval<typename Type::callable_type>())),
+                         std::declval<typename Type::callable_type>())),
             DSlotId
         >::value
     >::type> : std::true_type
@@ -1544,7 +1561,7 @@ NS_INTERNAL
     struct connect_returns_void<Type, typename std::enable_if<
         std::is_void<
             decltype(std::declval<Type>().connect(
-                std::declval<typename Type::callable_type>()))
+                         std::declval<typename Type::callable_type>()))
         >::value
     >::type> : std::true_type
     {};
@@ -1708,7 +1725,8 @@ struct is_bounded : std::false_type
 
 template<typename Type>
 struct is_bounded<Type, typename std::enable_if<
-    internal::has_static_capacity<Type>::value && (Type::capacity > 0)
+    ( internal::has_static_capacity<Type>::value &&
+      (Type::capacity > 0) )
 >::type> : std::true_type
 {};
 

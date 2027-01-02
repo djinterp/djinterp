@@ -34,17 +34,23 @@
 *     value is complex the face's from chunk 42 (S342), not_yet for
 *     linear algebra of a number not real, and jm and km NaNs in both parts
 *     (S275).
-*   Build (from the repo root), at any level from C++98:
+*   Build (from the repo root), at any level from C++98, with expression core
+* v2's C units, which the language's parser calls, compiled first as C99, as
+* scripts/ci/check_math_tests.sh builds them:
+*     cc -std=c99 -D_XOPEN_SOURCE=700 -Iinc -c                                \
+*         src/djinterp/modules/parse/c/expr/[a-z]*.c                           \
+*         src/djinterp/modules/parse/c/diagnostic.c                            \
+*         src/djinterp/modules/parse/c/storage.c
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
 *         tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp\
-*         -o t_cf
+*         *.o -o t_cf
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.01
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
@@ -521,12 +527,13 @@ namespace
                         (table.find("min")->max_arity == m::expr_variadic)  &&
                         (table.find("max") != D_NULLPTR)                    &&
                         (table.find("max")->max_arity == m::expr_variadic)  &&
-                        (table.size() == 58),
+                        (table.size() == 64),
                         "log1p, expm1, asinh, acosh, atanh and sign of one "
                         "argument, min and max of any number from 1 (S203, "
                         "S338), transpose (S350), the quaternions' quat, "
                         "parts and rotate (S275), and rotmat, rotquat and "
-                        "slerp (S391): 58 functions");
+                        "slerp (S391); with the calls that bind a variable, "
+                        "64 functions");
 
         const char* const names[] = {
             "sqrt", "cbrt", "sin", "cos", "tan", "asin", "acos", "atan",
@@ -992,20 +999,21 @@ namespace
         D_TESTS_EXPECT( (d_tests_valued("sqrt(-9/4)",
                                         d_tests_complex(0, 1, 3, 2)))  &&
                         (d_tests_dense_is(d_tests_value_of("sqrt(-2)"),
-                                          sqrt(m::complex<long double>(
+                                          sqrt_c(m::complex<long double>(
                                               -2.0L))))                &&
                         (d_tests_dense_is(d_tests_value_of("log(-1)"),
-                                          log(m::complex<long double>(
+                                          log_c(m::complex<long double>(
                                               -1.0L))))                &&
                         (d_tests_dense_is(d_tests_value_of("(-8) ^ (1/3)"),
-                                          pow(m::complex<long double>(-8.0L),
-                                              m::complex<long double>(
-                                                  1.0L / 3.0L))))      &&
+                                          pow_c(m::complex<long double>(-8.0L),
+                                                m::complex<long double>(
+                                                    1.0L / 3.0L))))    &&
                         (d_tests_valued("cbrt(-8)", m::value(-2)))     &&
                         (d_tests_valued("(-8) ^ 2", m::value(64))),
                         "of exact arguments: exact where the value is a "
-                        "Gaussian rational, otherwise long double's; cbrt(-8) "
-                        "-2, the real root, and (-8) ^ 2 real");
+                        "Gaussian rational, otherwise long double's pure "
+                        "body's; cbrt(-8) -2, the real root, and (-8) ^ 2 "
+                        "real");
 
         return;
     }

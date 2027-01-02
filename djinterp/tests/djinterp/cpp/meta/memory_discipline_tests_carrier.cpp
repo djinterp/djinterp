@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_carrier.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same, std::integral_constant
@@ -27,7 +27,8 @@ tests_memory_discipline_carrier
   - the five named aliases carry their corresponding value
   - distinct values yield distinct carrier types
 */
-bool tests_memory_discipline_carrier()
+bool
+tests_memory_discipline_carrier()
 {
     // the carrier reports its value
     D_MD_CHECK(memory_discipline_constant<DMemoryDiscipline::none>::value
@@ -55,11 +56,13 @@ bool tests_memory_discipline_carrier()
 
     // distinct values are distinct types
     D_MD_CHECK((!std::is_same<none_discipline, arena_discipline>::value));
-    D_MD_CHECK((!std::is_same<individual_discipline, pooled_discipline>::value));
+    D_MD_CHECK((!std::is_same<individual_discipline,
+                              pooled_discipline>::value));
 
     // an alias matches the corresponding carrier instantiation
     D_MD_CHECK((std::is_same<pooled_discipline,
-                             memory_discipline_constant<DMemoryDiscipline::pooled>>::value));
+                             memory_discipline_constant<
+                                 DMemoryDiscipline::pooled>>::value));
 
     return true;
 }

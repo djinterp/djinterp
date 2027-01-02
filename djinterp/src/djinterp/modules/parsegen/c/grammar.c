@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parsegen/c/grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // corresponding header
 // std
@@ -154,7 +154,7 @@ d_parsegen_grammar_init_heap(
     // allocated
     if ( (d_ckd_mul(&node_bytes,
                     (size_t)nodes,
-                    sizeof(struct dj_parsegen_node)))   ||
+                    sizeof(struct dj_parsegen_node))) ||
          (d_ckd_mul(&rule_bytes,
                     (size_t)rules,
                     sizeof(struct dj_parsegen_rule))) )
@@ -1223,7 +1223,7 @@ d_internal_terminals(
     }
 
     // one alphabet or the other, since no family runs both at once
-    if ( (byte_node != D_PARSEGEN_NO_NODE)  &&
+    if ( (byte_node != D_PARSEGEN_NO_NODE) &&
          (token_node != D_PARSEGEN_NO_NODE) )
     {
         (void)d_parse_diag_emit(

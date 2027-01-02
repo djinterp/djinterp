@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parsegen/c/stage.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/stage.h"  // corresponding header
 // std
@@ -144,7 +144,7 @@ d_parsegen_frontend_read(
             sizeof(ops->read),
             _diag);
 
-    if ( (!ops)      ||
+    if ( (!ops) ||
          (!_grammar) )
     {
         return -1;

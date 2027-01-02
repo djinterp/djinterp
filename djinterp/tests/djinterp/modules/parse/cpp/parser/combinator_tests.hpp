@@ -5,15 +5,15 @@
 * primitives.hpp. Two faces, selected by DTEST_SPEC_MODE:
 *     - default: the declarations of every tests_* predicate, which the
 *       combinator_tests_<section>.cpp files define;
-*     - DTEST_SPEC_MODE: the same, and combinator_spec(), which the runner hands to
-*       run_module.
+*     - DTEST_SPEC_MODE: the same, and combinator_spec(), which the runner
+*       hands to run_module.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/parser/combinator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_COMBINATOR_TESTS_

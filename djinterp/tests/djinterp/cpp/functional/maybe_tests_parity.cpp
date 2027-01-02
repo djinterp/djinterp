@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -24,14 +24,16 @@
 
 
 // the C kernel's cell for an int, declared once at file scope
-D_MAYBE_DECLARE(dj_parity_maybe_int, int);
+D_MAYBE_DECLARE(dj_parity_maybe_int,
+                int);
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   THE CASES, AND EACH FACE'S CALLABLES                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  THE CASES, AND EACH FACE'S CALLABLES
+//==============================================================================
 
 namespace
 {
@@ -59,6 +61,8 @@ namespace
     // the C face's callables, one per operation; the C++ face's are lambdas
     // beside each check, doing the same
 
+    // c_double
+    //   function: the C face's doubling of an int.
     bool
     c_double(
         const void* _input,
@@ -72,6 +76,9 @@ namespace
         return true;
     }
 
+    // c_half_if_even
+    //   function: the C face's step that can give nothing: half of an even int,
+    // and nothing of an odd one.
     void
     c_half_if_even(
         const void* _value,
@@ -88,7 +95,8 @@ namespace
         {
             int half = v / 2;
 
-            (void)d_maybe_just(out, &half);
+            (void)d_maybe_just(out,
+                               &half);
         }
         else
         {
@@ -98,6 +106,8 @@ namespace
         return;
     }
 
+    // c_is_even
+    //   function: the C face's test for an even int.
     bool
     c_is_even(
         const void* _element,
@@ -113,7 +123,7 @@ namespace
     //   helper: a C cell holding the case, and the view onto it.
     void
     c_cell(
-        const maybe_parity_case& _case,
+        const maybe_parity_case&    _case,
         struct dj_parity_maybe_int& _cell
     )
     {
@@ -121,7 +131,8 @@ namespace
 
         if (_case.m_held)
         {
-            (void)d_maybe_just(&view, &_case.m_value);
+            (void)d_maybe_just(&view,
+                               &_case.m_value);
         }
         else
         {
@@ -154,14 +165,16 @@ namespace
             return false;
         }
 
-        return (!_cell.has_value) || (_cell.value == _m.value_or(0));
+        return ( (!_cell.has_value) ||
+                 (_cell.value == _m.value_or(0)) );
     }
 
 }   // namespace
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  THE SECTION                                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  THE SECTION
+//==============================================================================
 
 /*
 test_parity_c_kernel
@@ -176,7 +189,8 @@ test_parity_c_kernel
   - filter: keeping even values gives the same cell
   - alt: every pair of cases gives the same cell, the first when it holds
 */
-bool test_parity_c_kernel()
+bool
+test_parity_c_kernel()
 {
     bool verdict = true;
 
@@ -184,32 +198,44 @@ bool test_parity_c_kernel()
     {
         const maybe_parity_case& c = k_maybe_cases[i];
 
-        struct dj_parity_maybe_int cell;
-        struct dj_parity_maybe_int out;
-        struct dj_maybe            in_view;
-        struct dj_maybe            out_view;
+        struct dj_parity_maybe_int cell;  // filled before it is read
+        struct dj_parity_maybe_int out;   // filled before it is read
         DMaybe<int>                m = cpp_maybe(c);
         int                        fallback = -99;
         int                        got      = 0;
 
-        c_cell(c, cell);
-        in_view  = D_MAYBE_VIEW(cell);
-        out_view = D_MAYBE_VIEW(out);
+        c_cell(c,
+               cell);
+        struct dj_maybe in_view = D_MAYBE_VIEW(cell);
+        struct dj_maybe out_view = D_MAYBE_VIEW(out);
 
         // just and nothing, and value_or
-        D_MAYBE_CHECK(same(cell, m));
+        D_MAYBE_CHECK(same(cell,
+                           m));
         D_MAYBE_CHECK(d_maybe_is_just(&in_view) == m.has_value());
         // the C kernel answers whether the held value was written
-        D_MAYBE_CHECK(d_maybe_value_or(&in_view, &got, &fallback) ==
+        D_MAYBE_CHECK(d_maybe_value_or(&in_view,
+                                       &got,
+                                       &fallback) ==
                       m.has_value());
         D_MAYBE_CHECK(got == m.value_or(fallback));
 
         // map
-        D_MAYBE_CHECK(d_maybe_map(&in_view, &out_view, &c_double, NULL));
-        D_MAYBE_CHECK(same(out, m.map([](const int& _v) { return _v * 2; })));
+        D_MAYBE_CHECK(d_maybe_map(&in_view,
+                                  &out_view,
+                                  &c_double,
+                                  NULL));
+        D_MAYBE_CHECK(same(out,
+                           m.map([](const int& _v)
+                                 {
+                                     return _v * 2;
+                                 })));
 
         // bind
-        D_MAYBE_CHECK(d_maybe_bind(&in_view, &out_view, &c_half_if_even, NULL));
+        D_MAYBE_CHECK(d_maybe_bind(&in_view,
+                                   &out_view,
+                                   &c_half_if_even,
+                                   NULL));
         D_MAYBE_CHECK(same(out,
                            m.and_then([](const int& _v)
                            {
@@ -220,33 +246,42 @@ bool test_parity_c_kernel()
         // filter, in place on a copy of the cell
         {
             DMaybe<int> kept = m.filter([](const int& _v)
-                               {
-                                   return (_v % 2) == 0;
-                               });
+                                        {
+                                            return (_v % 2) == 0;
+                                        });
 
             // the C kernel answers whether a value was held and admitted
             out = cell;
-            D_MAYBE_CHECK(d_maybe_filter(&out_view, &c_is_even, NULL) ==
+            D_MAYBE_CHECK(d_maybe_filter(&out_view,
+                                         &c_is_even,
+                                         NULL) ==
                           kept.has_value());
-            D_MAYBE_CHECK(same(out, kept));
+            D_MAYBE_CHECK(same(out,
+                               kept));
         }
 
         // alt, against every case as the second
         for (std::size_t j = 0; j < k_maybe_case_count; ++j)
         {
-            struct dj_parity_maybe_int second;
-            struct dj_maybe            second_view;
+            struct dj_parity_maybe_int second;  // filled before it is read
             DMaybe<int>                m2 = cpp_maybe(k_maybe_cases[j]);
 
-            c_cell(k_maybe_cases[j], second);
-            second_view = D_MAYBE_VIEW(second);
+            c_cell(k_maybe_cases[j],
+                   second);
+            struct dj_maybe second_view = D_MAYBE_VIEW(second);
 
-            DMaybe<int> either = m.or_else([&m2]() { return m2; });
+            DMaybe<int> either = m.or_else([&m2]()
+                                           {
+                                               return m2;
+                                           });
 
             // the C kernel answers whether the result holds a value
-            D_MAYBE_CHECK(d_maybe_alt(&in_view, &second_view, &out_view) ==
+            D_MAYBE_CHECK(d_maybe_alt(&in_view,
+                                      &second_view,
+                                      &out_view) ==
                           either.has_value());
-            D_MAYBE_CHECK(same(out, either));
+            D_MAYBE_CHECK(same(out,
+                               either));
         }
     }
 

@@ -7,7 +7,7 @@
 * type, held in inline storage, whose cells may be overwritten but whose shape
 * never changes. It is the table analogue of `std::array` lifted to two
 * coordinates: value-mutable, no growth.
-*   Its place on the first few axes (Part I, in order):
+*   Its place on the first few axes (Part 1, in order):
 *     - Lifetime  : mutable_storage  - an ordinary runtime object.
 *     - Storage   : static_storage   - an inline std::array, no allocation; the
 *                                       compile-time bounds are exactly what an
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -73,18 +73,19 @@ TABLE OF CONTENTS
 #include <algorithm>    // std::stable_sort
 #include <array>        // std::array
 #include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <stdexcept>    // std::out_of_range
 #include <type_traits>  // std::enable_if, std::false_type, std::true_type
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                      // framework root
 #include "../container_failure.hpp"                // internal::container_fail
-#include "./table_base.hpp"                        // DTableBase, row/column
-                                                   // views
+#include "./table_base.hpp"                        // DTableBase,
+                                                   // row/column views
 #include "../container_options.hpp"                // axis enums, options base
 #include "../traits/mutable_container_traits.hpp"  // DMutability grade
 #include "../../binary/encode_options.hpp"         // enc_tau<E>,
-                                                   // put_length<L,E>, serial
-                                                   // enums
+                                                   // put_length<L,E>,
+                                                   // serial enums
 #include "../../binary/decode_options.hpp"         // dec_tau<E>,
                                                    // get_length<L,E>
 // re_std
@@ -285,20 +286,20 @@ public:
 
     constexpr
     DFixedTable(
-        const DFixedTable&
+        const DFixedTable& _other
     ) = default;
 
     constexpr
     DFixedTable(
-        DFixedTable&&
+        DFixedTable&& _other
     ) = default;
 
     DFixedTable& operator=(
-        const DFixedTable&
+        const DFixedTable& _other
     ) = default;
 
     DFixedTable& operator=(
-        DFixedTable&&
+        DFixedTable&& _other
     ) = default;
 
     ~DFixedTable() = default;
@@ -394,7 +395,8 @@ public:
     )
     {
         // reject an index outside the rectangular domain I_T
-        if (!this->contains(_r, _c))
+        if (!this->contains(_r,
+                            _c))
         {
             internal::container_fail<std::out_of_range>("fixed_table::at");
         }
@@ -410,7 +412,8 @@ public:
         size_type _r
     )
     {
-        return row_type(m_cells.data() + (_r * Cols), Cols);
+        return row_type(m_cells.data() + (_r * Cols),
+                        Cols);
     }
 
     D_NODISCARD
@@ -449,7 +452,9 @@ public:
     D_NODISCARD
     DJINTERP_TABLE_MUT_CONSTEXPR row_iterator row_begin() noexcept
     {
-        return row_iterator(m_cells.data(), 0, Cols);
+        return row_iterator(m_cells.data(),
+                            0,
+                            Cols);
     }
 
     D_NODISCARD
@@ -517,11 +522,13 @@ public:
             perm[i] = i;
         }
 
-        std::stable_sort(perm.begin(), perm.end(),
-            [&cself, &_cmp](size_type _a, size_type _b)
-            {
-                return _cmp(cself.row(_a), cself.row(_b));
-            });
+        std::stable_sort(perm.begin(),
+                         perm.end(),
+                         [&cself, &_cmp](size_type _a, size_type _b)
+                         {
+                             return _cmp(cself.row(_a),
+                                         cself.row(_b));
+                         });
 
         // materialize the reordered grid, then adopt it (I_T unchanged)
         storage_type reordered{};
@@ -555,8 +562,7 @@ public:
     DFixedTable<
         clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
         Rows,
-        Cols>
-    map(
+        Cols> map(
         Fn _fn
     ) const
     {
@@ -616,7 +622,8 @@ public:
 
         for (const_pointer p = data(); p != (data() + this->size()); ++p)
         {
-            encode_leaf_into<E>(_sink, *p);
+            encode_leaf_into<E>(_sink,
+                                *p);
         }
 
         return;
@@ -632,11 +639,14 @@ public:
         re_std::uint64_t _r = 0;
         re_std::uint64_t _c = 0;
 
-        if (!internal::get_length<L, E>(_reader, _r))
+        if (!internal::get_length<L, E>(_reader,
+                                        _r))
         {
             return decode_failure<DFixedTable>();
         }
-        if (!internal::get_length<L, E>(_reader, _c))
+
+        if (!internal::get_length<L, E>(_reader,
+                                        _c))
         {
             return decode_failure<DFixedTable>();
         }
@@ -652,7 +662,10 @@ public:
         for (std::size_t i = 0; i < (Rows * Cols); ++i)
         {
             DDecodeResult<Type> _cell = decode_leaf<E, Type>(_reader);
-            if (!_cell.m_ok) { return decode_failure<DFixedTable>(); }
+            if (!_cell.m_ok)
+            {
+                return decode_failure<DFixedTable>();
+            }
 
             _cells[i] = static_cast<Type&&>(_cell.m_value);
         }
@@ -701,40 +714,41 @@ namespace table_axis_conformance
 
     // Iterability: iterable, and non-const (element-mutable -> settable
     // cursor).
-    static_assert(is_iterable_container_v<DFixedTableProbe>,
-                  "fixed_table must classify as iterable.");
-    static_assert(iteration_mode_of<DFixedTableProbe>::value
-                      == DIterationMode::non_const,
-                  "fixed_table iteration must be non-const (element-mutable).");
+    D_STATIC_ASSERT(is_iterable_container_v<DFixedTableProbe>,
+                    "fixed_table must classify as iterable.");
+    D_STATIC_ASSERT(iteration_mode_of<DFixedTableProbe>::value
+                        == DIterationMode::non_const,
+                    "fixed_table iteration must be non-const "
+                    "(element-mutable).");
 
     // Boundedness: fixed capacity kappa = R*C < infinity.
-    static_assert(is_bounded_container_v<DFixedTableProbe>,
-                  "fixed_table must classify as bounded.");
-    static_assert(!is_unbounded_container_v<DFixedTableProbe>,
-                  "fixed_table must not classify as unbounded.");
+    D_STATIC_ASSERT(is_bounded_container_v<DFixedTableProbe>,
+                    "fixed_table must classify as bounded.");
+    D_STATIC_ASSERT(!is_unbounded_container_v<DFixedTableProbe>,
+                    "fixed_table must not classify as unbounded.");
 
     // Multiplicity: comparator-less, position-keyed -> sequence (m = infinity).
-    static_assert(multiplicity_kind_of<DFixedTableProbe>::value
-                      == DMultiplicityKind::sequence,
-                  "fixed_table must classify as a sequence (m = infinity).");
+    D_STATIC_ASSERT(multiplicity_kind_of<DFixedTableProbe>::value
+                        == DMultiplicityKind::sequence,
+                    "fixed_table must classify as a sequence (m = infinity).");
 
     // Sortedness / Ordering: ordered, and order-dependent (not sorted in
     // itself).
-    static_assert(is_ordered_container_v<DFixedTableProbe>,
-                  "fixed_table must classify as ordered.");
-    static_assert(sortedness_of<DFixedTableProbe>::value
-                      == DSortedness::order_dependent,
-                  "fixed_table must classify as order-dependent (unsorted).");
+    D_STATIC_ASSERT(is_ordered_container_v<DFixedTableProbe>,
+                    "fixed_table must classify as ordered.");
+    D_STATIC_ASSERT(sortedness_of<DFixedTableProbe>::value
+                        == DSortedness::order_dependent,
+                    "fixed_table must classify as order-dependent (unsorted).");
 
     // Structure: uniformly nested (rank-2) -> hierarchical.
-    static_assert(is_hierarchical_container_v<DFixedTableProbe>,
-                  "fixed_table must classify as hierarchical (uniformly "
-                  "nested).");
-    static_assert(!is_flat_container_v<DFixedTableProbe>,
-                  "fixed_table must not classify as flat.");
-    static_assert(structure_kind_of<DFixedTableProbe>::value
-                      == DStructureKind::hierarchical,
-                  "fixed_table structure_kind must be hierarchical.");
+    D_STATIC_ASSERT(is_hierarchical_container_v<DFixedTableProbe>,
+                    "fixed_table must classify as hierarchical (uniformly "
+                    "nested).");
+    D_STATIC_ASSERT(!is_flat_container_v<DFixedTableProbe>,
+                    "fixed_table must not classify as flat.");
+    D_STATIC_ASSERT(structure_kind_of<DFixedTableProbe>::value
+                        == DStructureKind::hierarchical,
+                    "fixed_table structure_kind must be hierarchical.");
 
     // Filterability and Transformability (composite, detection-only): a
     // filter/transform SOURCE. No cell-level build (push_back), so a re-typed
@@ -762,13 +776,13 @@ make_fixed_table(
     Rest&&... _rest
 )
 {
-    static_assert(((1 + sizeof...(Rest)) == (Rows * Cols)),
-                  "make_fixed_table: the number of cell values must equal "
-                  "Rows * Cols.");
+    D_STATIC_ASSERT(((1 + sizeof...(Rest)) == (Rows * Cols)),
+                    "make_fixed_table: the number of cell values must equal "
+                    "Rows * Cols.");
 
     return DFixedTable<clean_t<First>, Rows, Cols>(
-        static_cast<First&&>(_first),
-        static_cast<Rest&&>(_rest)...);
+               static_cast<First&&>(_first),
+               static_cast<Rest&&>(_rest)...);
 }
 
 // operator== / operator!=

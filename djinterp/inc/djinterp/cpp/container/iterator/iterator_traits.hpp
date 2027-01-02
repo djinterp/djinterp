@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -86,8 +86,7 @@ TABLE OF CONTENTS
 #include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_TRUE
 #include "../../meta/type_traits.hpp"      // void_t, through type_utility.hpp
 #include "./iterator_category_traits.hpp"  // container-level is_*_iterable,
-                                           // iterator_category_of (canonical
-                                           // home)
+                                           // iterator_category_of
 
 
 NS_DJINTERP
@@ -304,8 +303,8 @@ template<typename Type>
 struct is_contiguous_iterator
 {
     static constexpr bool value =
-        ( is_random_access_iterator<Type>::value          &&
-          ( std::is_pointer<Type>::value                  ||
+        ( is_random_access_iterator<Type>::value &&
+          ( std::is_pointer<Type>::value ||
             internal::has_contiguous_tag<Type>::value ) );
 };
 
@@ -442,9 +441,9 @@ struct is_input_iterable : std::false_type
 template<typename Type>
 struct is_input_iterable<Type,
     typename std::enable_if<
-        is_iterable<Type>::value  &&
-        is_input_iterator<
-            internal::safe_begin_iterator_t<Type>>::value
+        ( is_iterable<Type>::value &&
+          is_input_iterator<
+            internal::safe_begin_iterator_t<Type>>::value )
     >::type> : std::true_type
 {};
 
@@ -468,9 +467,9 @@ struct is_output_iterable : std::false_type
 template<typename Type>
 struct is_output_iterable<Type,
     typename std::enable_if<
-        is_iterable<Type>::value  &&
-        is_output_iterator<
-            internal::safe_begin_iterator_t<Type>>::value
+        ( is_iterable<Type>::value &&
+          is_output_iterator<
+            internal::safe_begin_iterator_t<Type>>::value )
     >::type> : std::true_type
 {};
 
@@ -496,10 +495,10 @@ struct is_output_iterable<Type,
 
 // --- const iteration ---
 D_TYPE_TRAIT_TRUE(has_cbegin,
-    decltype(std::declval<const Type&>().cbegin()))
+                  decltype(std::declval<const Type&>().cbegin()))
 
 D_TYPE_TRAIT_TRUE(has_cend,
-    decltype(std::declval<const Type&>().cend()))
+                  decltype(std::declval<const Type&>().cend()))
 
 // has_const_iteration
 //   trait: true if container supports const iteration via cbegin()/cend().
@@ -511,7 +510,7 @@ private:
 
 public:
     static constexpr bool value =
-        ( has_cbegin<cleaned>::value  &&
+        ( has_cbegin<cleaned>::value &&
           has_cend<cleaned>::value );
 };
 
@@ -526,16 +525,16 @@ public:
 // --- reverse iteration ---
 
 D_TYPE_TRAIT_TRUE(has_rbegin,
-    decltype(std::declval<Type&>().rbegin()))
+                  decltype(std::declval<Type&>().rbegin()))
 
 D_TYPE_TRAIT_TRUE(has_rend,
-    decltype(std::declval<Type&>().rend()))
+                  decltype(std::declval<Type&>().rend()))
 
 D_TYPE_TRAIT_TRUE(has_crbegin,
-    decltype(std::declval<const Type&>().crbegin()))
+                  decltype(std::declval<const Type&>().crbegin()))
 
 D_TYPE_TRAIT_TRUE(has_crend,
-    decltype(std::declval<const Type&>().crend()))
+                  decltype(std::declval<const Type&>().crend()))
 
 // has_reverse_iteration
 //   trait: true if container supports reverse iteration via rbegin()/rend().

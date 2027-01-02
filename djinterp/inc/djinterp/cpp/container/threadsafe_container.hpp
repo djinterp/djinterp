@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/container/threadsafe_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -107,6 +107,7 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../djinterp.hpp"                           // framework root
+#include "../meta/trait_detect.hpp"                  // D_TYPE_TRAIT_*
 #include "../sync/threadsafe.hpp"                    // lock policies
 #include "../sync/concurrency_strategy_tags.hpp"     // strategy tags
 #include "./traits/threadsafe_container_traits.hpp"  // is_locked_container
@@ -274,11 +275,11 @@ protected:
 
     // non-copyable: mutex cannot be copied
     DThreadsafeContainerBase(
-        const DThreadsafeContainerBase&
+        const DThreadsafeContainerBase& _other
     ) = delete;
 
     DThreadsafeContainerBase& operator=(
-        const DThreadsafeContainerBase&
+        const DThreadsafeContainerBase& _other
     ) = delete;
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
@@ -286,11 +287,11 @@ protected:
     // moves).  std::mutex and the shared mutexes don't move, so under a real
     // policy these are deleted and the container doesn't move.
     DThreadsafeContainerBase(
-        DThreadsafeContainerBase&&
+        DThreadsafeContainerBase&& _other
     ) = default;
 
     DThreadsafeContainerBase& operator=(
-        DThreadsafeContainerBase&&
+        DThreadsafeContainerBase&& _other
     ) = default;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -351,11 +352,11 @@ NS_INTERNAL
         }
 
         DWriteCount(
-            const DWriteCount&
+            const DWriteCount& _other
         ) = delete;
 
         DWriteCount& operator=(
-            const DWriteCount&
+            const DWriteCount& _other
         ) = delete;
 
         ~DWriteCount();
@@ -386,16 +387,16 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     DConstLockedRef(
-        DConstLockedRef&&
+        DConstLockedRef&& _other
     ) = default;
 #endif
 
     DConstLockedRef(
-        const DConstLockedRef&
+        const DConstLockedRef& _other
     ) = delete;
 
     DConstLockedRef& operator=(
-        const DConstLockedRef&
+        const DConstLockedRef& _other
     ) = delete;
 
     const Container* operator->() const noexcept
@@ -465,16 +466,16 @@ public:
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     DLockedRef(
-        DLockedRef&&
+        DLockedRef&& _other
     ) = default;
 #endif
 
     DLockedRef(
-        const DLockedRef&
+        const DLockedRef& _other
     ) = delete;
 
     DLockedRef& operator=(
-        const DLockedRef&
+        const DLockedRef& _other
     ) = delete;
 
     Container* operator->() noexcept
@@ -735,8 +736,7 @@ struct DAtomicState
         const snapshot& _snap
     ) const noexcept
     {
-        return (m_version.load(
-            std::memory_order_acquire) ==
+        return (m_version.load(std::memory_order_acquire) ==
                 _snap.m_version);
     }
 };
@@ -744,7 +744,8 @@ struct DAtomicState
 // ~DWriteCount
 //   destructor: counts the handle's write, if it has a state to count on.
 inline
-internal::DWriteCount::~DWriteCount()
+internal::DWriteCount::
+~DWriteCount()
 {
     // a handle that still counts a write
     if (m_state != nullptr)
@@ -803,6 +804,15 @@ struct is_seqlock_element<Type,
 
 #endif  // D_ENV_CPP_FEATURE_STL_ATOMIC_REF
 
+NS_INTERNAL
+
+    // seqlock_names_extent
+    //   trait: whether Type has a static member `extent`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(seqlock_names_extent,
+                                   extent)
+
+NS_END  // internal
+
 // is_seqlock_container
 //   trait: true when Container keeps `Container::extent` elements of a
 // seqlock element type contiguously at data(), writable through a
@@ -819,7 +829,9 @@ struct is_seqlock_container : std::false_type
 template<typename Container>
 struct is_seqlock_container<Container, std::void_t<
     typename Container::value_type,
-    decltype(Container::extent),
+    typename std::enable_if<
+        internal::seqlock_names_extent<Container>::value
+    >::type,
     typename std::enable_if<
         std::is_same<decltype(std::declval<Container&>().data()),
                      typename Container::value_type*>::value
@@ -859,7 +871,8 @@ seqlock_load(
     for (std::size_t i = 0; i < Container::extent; ++i)
     {
         out[i] = std::atomic_ref<value_type>(
-            const_cast<value_type&>(in[i])).load(std::memory_order_relaxed);
+                     const_cast<value_type&>(in[i])).load(
+                     std::memory_order_relaxed);
     }
 
     return;
@@ -890,7 +903,7 @@ seqlock_store(
     for (std::size_t i = 0; i < Container::extent; ++i)
     {
         std::atomic_ref<value_type>(out[i]).store(in[i],
-                                                 std::memory_order_relaxed);
+                                                  std::memory_order_relaxed);
     }
 
     return;
@@ -908,9 +921,9 @@ seqlock_store(
 template<typename Container>
 void
 seqlock_store_one(
-    Container&                                _dst,
-    std::size_t                               _i,
-    const typename Container::value_type&     _value
+    Container&                            _dst,
+    std::size_t                           _i,
+    const typename Container::value_type& _value
 ) noexcept
 {
     using value_type = typename Container::value_type;
@@ -1063,9 +1076,9 @@ template<typename Container,
          typename Policy>
 class DPublishRef
 {
-    static_assert(is_seqlock_container<Container>::value,
-                  "DPublishRef: the seqlock doesn't cover this container; "
-                  "use DLockedRef.");
+    D_STATIC_ASSERT((is_seqlock_container<Container>::value),
+                    "DPublishRef: the seqlock doesn't cover this container; "
+                    "use DLockedRef.");
 
 public:
     using container_type = Container;
@@ -1109,11 +1122,11 @@ public:
     }
 
     DPublishRef(
-        const DPublishRef&
+        const DPublishRef& _other
     ) = delete;
 
     DPublishRef& operator=(
-        const DPublishRef&
+        const DPublishRef& _other
     ) = delete;
 
     // ~DPublishRef
@@ -1192,7 +1205,7 @@ public:
     explicit
     DExponentialBackoff(
         unsigned _initial_spins = 4,
-        unsigned _max_spins = 1024
+        unsigned _max_spins     = 1024
     ) noexcept
         : m_current(_initial_spins),
           m_max(_max_spins)
@@ -1203,7 +1216,8 @@ public:
         if (m_current <= m_max)
         {
             for (unsigned i = 0;
-                 i < m_current; ++i)
+                 i < m_current;
+                 ++i)
             {
                 m_spin_pause();
             }
@@ -1214,6 +1228,8 @@ public:
         {
             d_thread_yield();
         }
+
+        return;
     }
 
     void reset() noexcept
@@ -1252,6 +1268,7 @@ private:
     #else
         // no-op on other architectures
     #endif
+
         return;
     }
 
@@ -1290,10 +1307,10 @@ cas_loop(
     {
         Type desired = _update_fn(current);
 
-        if (_target.compare_exchange_weak(
-                current, desired,
-                std::memory_order_acq_rel,
-                std::memory_order_acquire))
+        if (_target.compare_exchange_weak(current,
+                                          desired,
+                                          std::memory_order_acq_rel,
+                                          std::memory_order_acquire))
         {
             return true;
         }
@@ -1359,11 +1376,10 @@ public:
         typename Policy::mutex_type& _mutex
     )
     {
-        typename Policy::read_lock_type guard(
-            _mutex);
+        typename Policy::read_lock_type guard(_mutex);
 
-        m_data.assign(
-            std::begin(_c), std::end(_c));
+        m_data.assign(std::begin(_c),
+                      std::end(_c));
     }
 
     const_iterator begin() const noexcept
@@ -1446,11 +1462,11 @@ public:
     ~DBatchGuard() = default;
 
     DBatchGuard(
-        const DBatchGuard&
+        const DBatchGuard& _other
     ) = delete;
 
     DBatchGuard& operator=(
-        const DBatchGuard&
+        const DBatchGuard& _other
     ) = delete;
 
     // record
@@ -1504,15 +1520,15 @@ public:
     {}
 
     DLockedBatch(
-        DLockedBatch&&
+        DLockedBatch&& _other
     ) = default;
 
     DLockedBatch(
-        const DLockedBatch&
+        const DLockedBatch& _other
     ) = delete;
 
     DLockedBatch& operator=(
-        const DLockedBatch&
+        const DLockedBatch& _other
     ) = delete;
 
     // record
@@ -1564,8 +1580,8 @@ template<typename Container,
 class DLockedRange
 {
 public:
-    using const_iterator = decltype(std::begin(
-                               std::declval<const Container&>()));
+    using const_iterator =
+        decltype(std::begin(std::declval<const Container&>()));
 
     DLockedRange(
         const Container&             _c,
@@ -1576,11 +1592,11 @@ public:
     {}
 
     DLockedRange(
-        const DLockedRange&
+        const DLockedRange& _other
     ) = delete;
 
     DLockedRange& operator=(
-        const DLockedRange&
+        const DLockedRange& _other
     ) = delete;
 
     const_iterator begin() const

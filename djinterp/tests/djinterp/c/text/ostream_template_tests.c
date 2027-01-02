@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/text/ostream_template_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./ostream_template_tests.h"  // corresponding header
 // std
@@ -33,8 +33,8 @@
 #include <stdio.h>    // printf, snprintf
 #include <string.h>   // memcmp, memset, strlen, strcmp
 // djinterp
-#include "../../../../inc/djinterp/c/util/ostream/ostream.h"     // streams
-#include "../../../../inc/djinterp/c/text/ostream_template.h"    // the engine
+#include "../../../../inc/djinterp/c/util/ostream/ostream.h"   // streams
+#include "../../../../inc/djinterp/c/text/ostream_template.h"  // the engine
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
@@ -408,6 +408,10 @@ d_tests_template_text(void)
                                "!xml",
                                "&lt;a href=&#39;x&#39;&gt;&amp;&quot;"
                                "\xEF\xBF\xBD"));
+    D_TESTS_TEMPLATE_CHECK(d_tests_template_is(
+                               d_ostream_value_text("a\tb\r\nc"),
+                               "!xml",
+                               "a&#9;b&#13;&#10;c"));
 
     // NONE: empty, or JSON's null; raw text is untouched
     D_TESTS_TEMPLATE_CHECK(d_tests_template_is(d_ostream_value_none(),

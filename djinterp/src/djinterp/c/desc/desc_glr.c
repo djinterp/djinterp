@@ -30,7 +30,7 @@
 * path:      /src/djinterp/c/desc/desc_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
@@ -995,7 +995,8 @@ d_internal_desc_glr_is(
         return 0;
     }
 
-    // a reading: the same rule, end, features and term
+    // a reading: the same rule, end, features and term, and the same word
+    // before its verb's infinitive (DS206 A)
     if (_key->by_result)
     {
         return ( (_kept->lhs == _key->lhs)                &&
@@ -1003,7 +1004,9 @@ d_internal_desc_glr_is(
                  (r->end == _key->result->end)            &&
                  (r->features == _key->result->features)  &&
                  (d_desc_term_equal(r->term,
-                                    _key->result->term)) );
+                                    _key->result->term))  &&
+                 (d_desc_internal_to_same(r->verb,
+                                          _key->result->verb)) );
     }
 
     // parts: the same said, result, kids and handle
@@ -3978,9 +3981,13 @@ d_desc_internal_glr_read(
     memset(&options,
            0,
            sizeof(options));
-    options.value_size = (uint32_t)sizeof(uint64_t);
-    options.reduce     = d_internal_desc_glr_reduce;
-    options.reduce_ctx = &parse;
+    options.value_size    = (uint32_t)sizeof(uint64_t);
+    options.reduce        = d_internal_desc_glr_reduce;
+    options.reduce_ctx    = &parse;
+    // every production whole, whatever the build's knob or parsegen's row
+    // asks: the readings are made again from whole families, which a
+    // binarized forest does not hold
+    options.binarize_from = D_PARSEGEN_BINARIZE_NEVER;
 
     // a parse past the budget
     if ( (d_parsegen_parse(glr->tables,

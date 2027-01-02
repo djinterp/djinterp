@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_stream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // djinterp
@@ -175,25 +175,23 @@ d_tests_net_dispatch_edges(
     (void)d_net_connection_init(&liar,
                                 &LIAR_OPERATIONS);
 
-    const bool refused = ( (d_tests_net_result_is(
-                                d_net_connection_read(NULL,
-                                                      &octet,
-                                                      1u),
-                                0u,
-                                D_NET_ERROR_INVALID_ARGUMENT))  &&
-                           (d_tests_net_result_is(
-                                d_net_connection_read(&empty,
-                                                      &octet,
-                                                      1u),
-                                0u,
-                                D_NET_ERROR_INVALID_ARGUMENT))  &&
-                           (d_tests_net_result_is(
-                                d_net_connection_write(&liar,
-                                                       NULL,
+    const bool refused =
+        ( (d_tests_net_result_is(d_net_connection_read(NULL,
+                                                       &octet,
                                                        1u),
-                                0u,
-                                D_NET_ERROR_INVALID_ARGUMENT))  &&
-                           (!d_net_connection_is_open(&empty)) );
+                                 0u,
+                                 D_NET_ERROR_INVALID_ARGUMENT))  &&
+          (d_tests_net_result_is(d_net_connection_read(&empty,
+                                                       &octet,
+                                                       1u),
+                                 0u,
+                                 D_NET_ERROR_INVALID_ARGUMENT))  &&
+          (d_tests_net_result_is(d_net_connection_write(&liar,
+                                                        NULL,
+                                                        1u),
+                                 0u,
+                                 D_NET_ERROR_INVALID_ARGUMENT))  &&
+          (!d_net_connection_is_open(&empty)) );
     const bool nothing = ( (d_tests_net_result_is(d_net_connection_read(&liar,
                                                                         NULL,
                                                                         0u),
@@ -311,13 +309,13 @@ d_tests_net_complete(
                           (missing) );
     }
 
-    return D_TESTS_NET_ASSERT( (d_net_connection_is_complete(&adopted))   &&
-                               (!d_net_connection_is_complete(&refused))  &&
-                               (!d_net_connection_is_complete(NULL))      &&
-                               (missing),
-                               "d_net_connection_is_complete",
-                               "complete only with all four operations",
-                               _suite);
+    return D_TESTS_NET_ASSERT(( (d_net_connection_is_complete(&adopted))   &&
+                                (!d_net_connection_is_complete(&refused))  &&
+                                (!d_net_connection_is_complete(NULL))      &&
+                                (missing) ),
+                              "d_net_connection_is_complete",
+                              "complete only with all four operations",
+                              _suite);
 }
 
 /*

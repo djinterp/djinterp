@@ -1,21 +1,17 @@
 /*******************************************************************************
 * djinterp [re_std]                                                monostate.hpp
 *
-* monostate header:
-*   Empty trivial unit type. Used as the first alternative in a
-* variant when the natural first alternative isn't default-
-* constructible. variant<monostate, expensive_t> is default-
-* constructible to the monostate state; variant<expensive_t>
-* would not be unless expensive_t had a default ctor.
-*
-*   All instances compare equal; ordering is reflexive (always
-* false for < and > between two monostates, true for == and >=
-* and <=).
+* monostate:
+*   A type of one value, with nothing in it: the first alternative of a variant
+* that is to be made of nothing where its other alternatives cannot be, or that
+* is to be able to hold none of them.
+*   Any two of them are equal.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::monostate, part of re_std's <variant>; it
-* needs C++11 or later.
+*   Include this header for re_std::monostate, part of re_std's <variant>, and
+* of <utility> as C++26 has it; it needs C++11 or later. Its hash is in
+* monostate_hash.hpp.
 *
 * OPTIONS
 * -------
@@ -30,18 +26,9 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/variant/monostate.hpp
 * link(s):   TBA
-* author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
+*                                                            revised: 2026.12.26
 *******************************************************************************/
-
-/*
-TABLE OF CONTENTS
-=================
-1.  MONOSTATE
-    ---------
-2.  COMPARISON OPERATORS
-    --------------------
-*/
 
 #ifndef RE_STD_VARIANT_MONOSTATE_HPP
 #define RE_STD_VARIANT_MONOSTATE_HPP 1
@@ -51,33 +38,26 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // re_std
+    #include "../compare/strong_ordering.hpp"  // strong_ordering
+#endif
+
 
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  MONOSTATE
-//==============================================================================
-
 // monostate
-//   class: empty type. Trivially default-constructible, trivially
-// copyable, trivially destructible.
-struct monostate {};
-
-
-//==============================================================================
-// 2.  COMPARISON OPERATORS
-//==============================================================================
-// all monostates compare equal. Ordering relations are total but
-// trivial.
+//   struct: the type of one value.
+struct monostate
+{};
 
 /**
- * @brief Compares two monostates with ==: all monostates are equal.
+ * @brief Compares two of them by ==: they are equal.
  *
  * @return true.
  */
-RE_STD_CONSTEXPR inline
+RE_STD_CONSTEXPR_INLINE
 bool
 operator==(
     monostate,
@@ -87,12 +67,14 @@ operator==(
     return true;
 }
 
+#if !RE_STD_LANG_IS_CPP20_OR_HIGHER
+
 /**
- * @brief Compares two monostates with !=: all monostates are equal.
+ * @brief Compares two of them by !=: they are equal.
  *
  * @return false.
  */
-RE_STD_CONSTEXPR inline
+RE_STD_CONSTEXPR_INLINE
 bool
 operator!=(
     monostate,
@@ -103,11 +85,11 @@ operator!=(
 }
 
 /**
- * @brief Compares two monostates with <: all monostates are equal.
+ * @brief Compares two of them by <: they are equal.
  *
  * @return false.
  */
-RE_STD_CONSTEXPR inline
+RE_STD_CONSTEXPR_INLINE
 bool
 operator<(
     monostate,
@@ -118,11 +100,11 @@ operator<(
 }
 
 /**
- * @brief Compares two monostates with >: all monostates are equal.
+ * @brief Compares two of them by >: they are equal.
  *
  * @return false.
  */
-RE_STD_CONSTEXPR inline
+RE_STD_CONSTEXPR_INLINE
 bool
 operator>(
     monostate,
@@ -133,11 +115,11 @@ operator>(
 }
 
 /**
- * @brief Compares two monostates with <=: all monostates are equal.
+ * @brief Compares two of them by <=: they are equal.
  *
  * @return true.
  */
-RE_STD_CONSTEXPR inline
+RE_STD_CONSTEXPR_INLINE
 bool
 operator<=(
     monostate,
@@ -148,11 +130,11 @@ operator<=(
 }
 
 /**
- * @brief Compares two monostates with >=: all monostates are equal.
+ * @brief Compares two of them by >=: they are equal.
  *
  * @return true.
  */
-RE_STD_CONSTEXPR inline
+RE_STD_CONSTEXPR_INLINE
 bool
 operator>=(
     monostate,
@@ -161,6 +143,25 @@ operator>=(
 {
     return true;
 }
+
+#else
+
+/**
+ * @brief Orders two of them: they are equal.
+ *
+ * @return equal.
+ */
+constexpr
+strong_ordering
+operator<=>(
+    monostate,
+    monostate
+) noexcept
+{
+    return strong_ordering::equal;
+}
+
+#endif  // !RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 }  // re_std
 

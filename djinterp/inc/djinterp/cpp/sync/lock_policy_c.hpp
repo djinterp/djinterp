@@ -3,21 +3,32 @@
 *
 * C-backed lock policies for the thread-safe framework.
 *   Provides lock policies that use platform C APIs (pthreads on POSIX,
-* CRITICAL_SECTION and SRWLOCK on Windows) instead of the C++ standard
-* library's mutexes, for code that interoperates with C code using the same
-* mutexes, or that needs recursive or spin-lock semantics the standard C++
-* policies do not offer:
+* djinterp's C mutex, CRITICAL_SECTION and SRWLOCK on Windows) instead of the
+* C++ standard library's mutexes, for code that interoperates with C code
+* using the same mutexes, or that needs recursive or spin-lock semantics the
+* standard C++ policies do not offer:
 *
-*   DCExclusive  the platform's exclusive mutex (pthread_mutex,
-*                CRITICAL_SECTION)
+*   DCExclusive  an exclusive mutex (pthread_mutex; on Windows, dj_mutex_t)
 *   DCShared     the platform's read-write lock (pthread_rwlock, SRWLOCK)
-*   DCRecursive  the platform's recursive mutex
+*   DCRecursive  the platform's recursive mutex (a recursive pthread_mutex,
+*                CRITICAL_SECTION)
 *   DCSpinlock   a test-and-set spinlock (std::atomic_flag)
 *
-*   DCExclusive keeps other threads out everywhere, but whether its holder may
-* take it again is the platform's: the CRITICAL_SECTION it wraps on Windows
-* lets it, the default pthread mutex does not. Code meant for both takes it
-* once.
+*   DCExclusive keeps every thread out while it is held, its holder included,
+* on every platform: its holder's try_lock fails. On Windows it wraps
+* djinterp's C mutex, dj_mutex_t, whose Windows backend refuses its holder,
+* where a CRITICAL_SECTION would let it in; a program that uses it there links
+* djinterp's C sync library. Its holder's lock() is refused there rather than
+* left to deadlock, as a default pthread mutex would: it throws
+* std::system_error (resource_deadlock_would_occur), as std::mutex may, or
+* ends the program where exceptions are off. DCRecursive is the policy whose
+* holder may take it again.
+*   What a refused lock() does is the build's and the program's to choose
+* (ruled 2026.12.22): cfg_lock_policy_c.h's D_CFG_LOCK_POLICY_C_RELOCK picks
+* throwing or ending the program, and D_CFG_LOCK_POLICY_C_CHECKED makes the
+* POSIX mutex an error-checking one, so that its holder is refused there too
+* rather than deadlocked; at run time, set_relock_handler installs a handler a
+* refused lock() calls first, to log it, say it, or answer it its own way.
 *   The header is empty below C++11.
 *
 * HOW TO USE
@@ -28,30 +39,36 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time.
+*   set_relock_handler: a handler, with its context, that a refused lock()
+* calls before it throws or ends the program; NULL removes it.
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it.
+*   cfg_lock_policy_c.h: D_CFG_LOCK_POLICY_C_RELOCK, what a refused lock()
+* does (THROW, the default, or ABORT); D_CFG_LOCK_POLICY_C_CHECKED, whether the
+* POSIX mutex refuses its holder (0, the default, or 1).
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/cpp/sync/lock_policy_c.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  THE PLATFORM MUTEXES
+1.  A REFUSED RELOCK
+    ----------------
+    1.  set_relock_handler
+2.  THE PLATFORM MUTEXES
     --------------------
-2.  THE C-BACKED GUARDS
+3.  THE C-BACKED GUARDS
     -------------------
-3.  THE C-BACKED POLICIES
+4.  THE C-BACKED POLICIES
     ---------------------
-4.  THE SPINLOCK POLICY
+5.  THE SPINLOCK POLICY
     -------------------
 */
 
@@ -66,23 +83,27 @@ TABLE OF CONTENTS
 
 #ifndef __cplusplus
     #error "lock_policy_c.hpp can only be used in C++ compilation mode"
-#endif
+#endif  // __cplusplus
 
 // djinterp
-#include "../djinterp.hpp"    // framework root
-#include "./lock_policy.hpp"  // DThreadSafetyLevel
-#include "./sync_common.hpp"  // DBackoff
+#include "../djinterp.hpp"                            // framework root
+#include "./lock_policy.hpp"                          // DThreadSafetyLevel
+#include "./sync_common.hpp"                          // DBackoff
+#include "../../config/cpp/sync/cfg_lock_policy_c.h"  // D_CFG_LOCK_POLICY_C_*
+#include "../../env/c/env_attributes.h"               // D_NORETURN
+// std
+#if (D_INTERNAL_LOCK_POLICY_C_RELOCK == D_LOCK_POLICY_C_RELOCK_THROW)
+    #include <system_error>  // std::system_error, std::errc
+#endif  // D_INTERNAL_LOCK_POLICY_C_RELOCK
+#include <cstdlib>  // std::abort
 
 // D_HAS_PTHREADS
 //   feature: 1 where this header wraps POSIX threads; the platform's headers
 // come with it.
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-    #ifndef WIN32_LEAN_AND_MEAN
-        // WIN32_LEAN_AND_MEAN
-        //   macro: keeps <windows.h> to its core, where the build has not
-        // said otherwise.
-        #define WIN32_LEAN_AND_MEAN
-    #endif
+    // djinterp
+    #include "../../c/sync/sync_windows.h"  // <windows.h> lean
+    #include "../../c/sync/dmutex.h"        // dj_mutex_t, d_mutex_lock
     // windows
     #include <windows.h>  // SRWLOCK, CRITICAL_SECTION
 #elif defined(_POSIX_VERSION)  ||                                             \
@@ -104,13 +125,197 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  THE PLATFORM MUTEXES
+// 1.  A REFUSED RELOCK
+//==============================================================================
+// a lock() that cannot take its mutex - its caller holds it already, or the
+// system failed the wait - never returns: it calls the program's handler, if
+// one is installed, and then throws or ends the program as the build says
+// (cfg_lock_policy_c.h).
+
+NS_INTERNAL
+
+// relock_hook
+//   struct: the program's handler for a refused lock(), and its context,
+// guarded by a flag so that the two are read and written together.
+struct relock_hook
+{
+    std::atomic_flag busy;
+    fn_callback      handler;
+    void*            context;
+};
+
+/**
+ * @brief The one hook the program has: a function's static, shared by every
+ *        unit that includes this header.
+ *
+ * @return the hook.
+ */
+inline
+relock_hook&
+relock_hook_of()
+{
+    static relock_hook hook = { ATOMIC_FLAG_INIT, NULL, NULL };
+
+    return hook;
+}
+
+/**
+ * @brief Answers a refused lock(): the program's handler first, where one is
+ *        installed; then throws std::system_error
+ *        (resource_deadlock_would_occur) or ends the program, as
+ *        D_INTERNAL_LOCK_POLICY_C_RELOCK says. Does not return.
+ */
+D_NORETURN
+inline
+void
+relock_refused()
+{
+    relock_hook& hook = relock_hook_of();
+
+    // the handler and its context, read together
+    while (hook.busy.test_and_set(std::memory_order_acquire))
+    {
+    }
+
+    const fn_callback handler = hook.handler;
+    void* const       context = hook.context;
+
+    hook.busy.clear(std::memory_order_release);
+
+    // the program's say, before the build's
+    if (handler != NULL)
+    {
+        handler(context);
+    }
+
+#if (D_INTERNAL_LOCK_POLICY_C_RELOCK == D_LOCK_POLICY_C_RELOCK_THROW)
+    throw std::system_error(
+        std::make_error_code(std::errc::resource_deadlock_would_occur));
+#else
+    std::abort();
+#endif  // D_INTERNAL_LOCK_POLICY_C_RELOCK
+}
+
+NS_END  // internal
+
+// 1.1
+/**
+ * @brief Installs the program's handler for a refused lock(), with the context
+ *        it is handed; NULL removes it.
+ *
+ * A refused lock() calls the handler, then throws or ends the program as the
+ * build says (D_CFG_LOCK_POLICY_C_RELOCK). The handler may log the refusal,
+ * throw an exception of its own, or end the program its own way; if it
+ * returns, the build's answer follows. It is called on the refused thread,
+ * which still holds the mutex where it was its own relock that was refused.
+ *
+ * @param[in] _handler  the handler; or NULL for none.
+ * @param[in] _context  what it is handed.
+ */
+inline
+void
+set_relock_handler(
+    fn_callback _handler,
+    void*       _context
+)
+{
+    internal::relock_hook& hook = internal::relock_hook_of();
+
+    while (hook.busy.test_and_set(std::memory_order_acquire))
+    {
+    }
+
+    hook.handler = _handler;
+    hook.context = _context;
+    hook.busy.clear(std::memory_order_release);
+
+    return;
+}
+
+
+//==============================================================================
+// 2.  THE PLATFORM MUTEXES
 //==============================================================================
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
 
+// DCMutexC
+//   class: wraps djinterp's C mutex, dj_mutex_t, which keeps every thread out
+// while it is held, its holder included.
+class DCMutexC
+{
+public:
+    /**
+     * @brief Prepares the mutex (d_mutex_init).
+     */
+    DCMutexC()
+    {
+        d_mutex_init(&m_mutex);
+    }
+
+    /**
+     * @brief Releases what the mutex holds (d_mutex_destroy); no thread may
+     *        hold it.
+     */
+    ~DCMutexC()
+    {
+        d_mutex_destroy(&m_mutex);
+    }
+
+    /**
+     * @brief Takes the mutex, waiting while another thread holds it.
+     *
+     * @warning The mutex is not recursive: its holder's lock() is refused,
+     *          as is a wait the system fails. A refusal calls the program's
+     *          relock handler, then throws std::system_error
+     *          (resource_deadlock_would_occur) or ends the program, as the
+     *          build says (cfg_lock_policy_c.h); it never returns without
+     *          the mutex.
+     */
+    void lock()
+    {
+        if (d_mutex_lock(&m_mutex) != D_MUTEX_SUCCESS)
+        {
+            internal::relock_refused();
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Lets the mutex go; the calling thread must hold it.
+     */
+    void unlock()
+    {
+        d_mutex_unlock(&m_mutex);
+
+        return;
+    }
+
+    /**
+     * @brief Takes the mutex if no thread holds it, its caller included,
+     *        without waiting.
+     *
+     * @return `true` when it took it.
+     */
+    bool try_lock()
+    {
+        return (d_mutex_trylock(&m_mutex) == D_MUTEX_SUCCESS);
+    }
+
+private:
+    DCMutexC(
+        const DCMutexC& _other
+    ) D_DELETE;
+    DCMutexC& operator=(
+        const DCMutexC& _other
+    ) D_DELETE;
+
+    dj_mutex_t m_mutex;
+};
+
 // DCMutexWin32
-//   class: wraps CRITICAL_SECTION.
+//   class: wraps CRITICAL_SECTION, which lets its holder take it again.
 class DCMutexWin32
 {
 public:
@@ -164,10 +369,10 @@ public:
 
 private:
     DCMutexWin32(
-        const DCMutexWin32&
+        const DCMutexWin32& _other
     ) D_DELETE;
     DCMutexWin32& operator=(
-        const DCMutexWin32&
+        const DCMutexWin32& _other
     ) D_DELETE;
 
     CRITICAL_SECTION m_cs;
@@ -252,10 +457,10 @@ public:
 
 private:
     DCRwlockWin32(
-        const DCRwlockWin32&
+        const DCRwlockWin32& _other
     ) D_DELETE;
     DCRwlockWin32& operator=(
-        const DCRwlockWin32&
+        const DCRwlockWin32& _other
     ) D_DELETE;
 
     SRWLOCK m_srw;
@@ -264,17 +469,31 @@ private:
 #elif D_HAS_PTHREADS
 
 // DCMutexPosix
-//   class: wraps pthread_mutex_t.
+//   class: wraps pthread_mutex_t: the default one; or, where
+// D_CFG_LOCK_POLICY_C_CHECKED is 1, an error-checking one, which refuses its
+// holder's lock().
 class DCMutexPosix
 {
 public:
     /**
-     * @brief Initializes the pthread mutex with the default attributes.
+     * @brief Initializes the pthread mutex: with the default attributes, or as
+     *        an error-checking mutex where D_CFG_LOCK_POLICY_C_CHECKED is 1.
      */
     DCMutexPosix()
     {
+#if D_CFG_IS_ON(D_CFG_LOCK_POLICY_C_CHECKED)
+        pthread_mutexattr_t attr;  // filled by pthread_mutexattr_init
+
+        pthread_mutexattr_init(&attr);
+        pthread_mutexattr_settype(&attr,
+                                  PTHREAD_MUTEX_ERRORCHECK);
+        pthread_mutex_init(&m_mutex,
+                           &attr);
+        pthread_mutexattr_destroy(&attr);
+#else
         pthread_mutex_init(&m_mutex,
                            NULL);
+#endif  // D_CFG_LOCK_POLICY_C_CHECKED
     }
 
     /**
@@ -288,11 +507,21 @@ public:
     /**
      * @brief Takes the mutex, waiting while another thread holds it.
      *
-     * The platform call reports no failure, and none is returned.
+     * @warning The mutex is not recursive. Where D_CFG_LOCK_POLICY_C_CHECKED
+     *          is 1 its holder's lock() is refused, as is a wait the system
+     *          fails, and answered as DCMutexC answers it; where it is 0 the
+     *          holder's lock() deadlocks, and a failure is not reported.
      */
     void lock()
     {
+#if D_CFG_IS_ON(D_CFG_LOCK_POLICY_C_CHECKED)
+        if (pthread_mutex_lock(&m_mutex) != 0)
+        {
+            internal::relock_refused();
+        }
+#else
         pthread_mutex_lock(&m_mutex);
+#endif  // D_CFG_LOCK_POLICY_C_CHECKED
 
         return;
     }
@@ -308,7 +537,8 @@ public:
     }
 
     /**
-     * @brief Takes the mutex if no thread holds it, without waiting.
+     * @brief Takes the mutex if no thread holds it, its caller included,
+     *        without waiting.
      *
      * @return `true` when it took it.
      */
@@ -319,10 +549,10 @@ public:
 
 private:
     DCMutexPosix(
-        const DCMutexPosix&
+        const DCMutexPosix& _other
     ) D_DELETE;
     DCMutexPosix& operator=(
-        const DCMutexPosix&
+        const DCMutexPosix& _other
     ) D_DELETE;
 
     pthread_mutex_t m_mutex;
@@ -393,10 +623,10 @@ public:
 
 private:
     DCRecursiveMutexPosix(
-        const DCRecursiveMutexPosix&
+        const DCRecursiveMutexPosix& _other
     ) D_DELETE;
     DCRecursiveMutexPosix& operator=(
-        const DCRecursiveMutexPosix&
+        const DCRecursiveMutexPosix& _other
     ) D_DELETE;
 
     pthread_mutex_t m_mutex;
@@ -484,10 +714,10 @@ public:
 
 private:
     DCRwlockPosix(
-        const DCRwlockPosix&
+        const DCRwlockPosix& _other
     ) D_DELETE;
     DCRwlockPosix& operator=(
-        const DCRwlockPosix&
+        const DCRwlockPosix& _other
     ) D_DELETE;
 
     pthread_rwlock_t m_rwlock;
@@ -497,7 +727,7 @@ private:
 
 
 //==============================================================================
-// 2.  THE C-BACKED GUARDS
+// 3.  THE C-BACKED GUARDS
 //==============================================================================
 
 // DCLockGuard
@@ -529,10 +759,10 @@ public:
     }
 
     DCLockGuard(
-        const DCLockGuard&
+        const DCLockGuard& _other
     ) D_DELETE;
     DCLockGuard& operator=(
-        const DCLockGuard&
+        const DCLockGuard& _other
     ) D_DELETE;
 
 private:
@@ -569,10 +799,10 @@ public:
     }
 
     DCSharedGuard(
-        const DCSharedGuard&
+        const DCSharedGuard& _other
     ) D_DELETE;
     DCSharedGuard& operator=(
-        const DCSharedGuard&
+        const DCSharedGuard& _other
     ) D_DELETE;
 
 private:
@@ -581,19 +811,19 @@ private:
 
 
 //==============================================================================
-// 3.  THE C-BACKED POLICIES
+// 4.  THE C-BACKED POLICIES
 //==============================================================================
 
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
 
 // DCExclusive
-//   struct: lock policy using Win32 CRITICAL_SECTION, which lets its holder
-// take it again (see the banner).
+//   struct: lock policy using djinterp's C mutex, dj_mutex_t, which keeps its
+// holder out as a default pthread mutex does (see the banner).
 struct DCExclusive
 {
-    typedef DCMutexWin32                    mutex_type;
-    typedef DCLockGuard<DCMutexWin32>      read_lock_type;
-    typedef DCLockGuard<DCMutexWin32>      write_lock_type;
+    typedef DCMutexC                    mutex_type;
+    typedef DCLockGuard<DCMutexC>      read_lock_type;
+    typedef DCLockGuard<DCMutexC>      write_lock_type;
 
     static const bool is_threadsafe = true;
     static const bool is_shared     = false;
@@ -624,9 +854,8 @@ struct DCShared
 };
 
 // DCRecursive
-//   struct: lock policy using Win32 recursive
-// CRITICAL_SECTION (CRITICAL_SECTION is recursive by
-// default on Windows).
+//   struct: lock policy using Win32 CRITICAL_SECTION, which is recursive: its
+// holder may take it again.
 struct DCRecursive
 {
     typedef DCMutexWin32                    mutex_type;
@@ -703,7 +932,7 @@ struct DCRecursive
 
 
 //==============================================================================
-// 4.  THE SPINLOCK POLICY
+// 5.  THE SPINLOCK POLICY
 //==============================================================================
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER

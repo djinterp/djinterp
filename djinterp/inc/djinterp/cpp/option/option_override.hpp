@@ -17,10 +17,11 @@
 * early.
 *
 *   It gives one option-aware merge metafunction, merge_args_union<B, D>,
-* the args concatenated, D's first, so that a first-match find_arg makes
-* the delta win without a separate dedupe; and four policies for direct
-* use: DOverrideReplace, DKeepDelta; DOverrideSubset, DDropExtras;
-* DOverrideStrict, DStrictSubset; and DArgUnionDelta, DWithOnBoth<DKeepDelta,
+* the args concatenated, D's first, so that a search that takes the first
+* match has the delta win without a separate dedupe; and policies for direct
+* use: DOverrideReplace, DKeepDelta; DOverrideKeep, DKeepBase; DOverrideSubset,
+* DDropExtras; DOverrideStrict, DStrictSubset; DOverrideFilter,
+* DDropUnmatchedBase; and DArgUnionDelta, DWithOnBoth<DKeepDelta,
 * merge_args_union>.
 *
 * HOW TO USE
@@ -42,7 +43,7 @@
 * path:      /inc/djinterp/cpp/option/option_override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -186,8 +187,8 @@ NS_INTERNAL
     // replace_or_append_arg
     //   trait: walk In..., emit Out... where each arg satisfying
     // Predicate is replaced by New.  If no arg matched at the end,
-    // append New.  (Formerly used by the removed merge_actual_only;
-    //  currently unused � see the section II note.)
+    // append New.  For a program's own policies, as option_swap_arg and
+    // rebuild_option_from_tuple are: nothing here uses them.
     template<template<typename> typename Predicate,
              typename                    New,
              typename                    Out,
@@ -285,36 +286,22 @@ NS_END  // internal
 // 2.  MERGING ARGUMENTS
 //==============================================================================
 
-// NOTE: `merge_actual_only` was removed here.  It belonged to the
-// obsolete `actual<>` value-merge feature: it depended on the
-// `is_actual` / `option_actual_tag_t<>` / `option_has_actual_v<>`
-// vocabulary, which was retired together with the `actual<>` option
-// carrier (no longer defined anywhere in the option layer).  Its only
-// consumers, the `value_only_delta` / `value_only_strict` policies in
-// section V, were never instantiated and have likewise been removed.
-// The generic swap helpers in section I (option_swap_arg,
-// replace_or_append_arg, rebuild_option_from_tuple) are left in place
-// but are now unused; remove them too if a full cleanup is desired.
-
 // 2.1    Merging arguments
 //------------------------------------------------------------------------------
 // 2.1.1
 // merge_args_union
-//   trait: concatenated args with D's first, B's second.  Because
-// option_find_arg / find_arg return the FIRST match, putting D's
-// args first means D wins for any role queried by predicate (actual,
-// default_, verifier, description, opposes, ...) without requiring
-// the metafn to know any specific predicate.  The result tuple may
-// carry duplicates by tag role; downstream queries skip them by
-// design.
+//   trait: concatenated args with D's first, B's second.  For a program
+// whose search of the args takes the FIRST match, D wins in any role (a
+// value, a verifier, a description, ...), and the metafn needs to know none
+// of them.  The result may carry duplicates by role, which such a search
+// skips.
 // Primary template: a neutral fallback for operands that are NOT a matching
-// pair of same-keyed options.  It exists so DArgUnionDelta (section V) can
+// pair of same-keyed options.  It exists so DArgUnionDelta (section 5) can
 // satisfy the container-agnostic OverridePolicy concept, whose probe forms
 // on_both<int, int> == merge_args_union<int, int>::type.  Every REAL engine
 // call supplies two options sharing a key and therefore selects one of the
 // partial specializations below; the primary is only ever reached by the
-// concept probe (or by deliberate misuse, which now yields `dropped` rather
-// than a hard error).
+// concept probe (or by misuse, which yields DDropped rather than an error).
 template<typename B,
          typename D>
 struct merge_args_union
@@ -655,11 +642,12 @@ using option_set_override_t =
 using DOverrideReplace = DKeepDelta;
 
 // DOverrideKeep
-//   type: keep_base: the base wins, the delta ignored.
+//   type: DKeepBase: the base wins, the delta ignored.
 using DOverrideKeep = DKeepBase;
 
 // DOverrideSubset
-//   type: DDropExtras: the delta must overlap the base.
+//   type: DDropExtras: the delta wins on a shared key, and a key only it has
+// is dropped.
 using DOverrideSubset = DDropExtras;
 
 // DOverrideStrict
@@ -670,18 +658,12 @@ using DOverrideStrict = DStrictSubset;
 //   type: DDropUnmatchedBase: only the delta's keys are kept.
 using DOverrideFilter = DDropUnmatchedBase;
 
-// NOTE: `value_only_delta` / `value_only_strict` removed with the
-// obsolete `merge_actual_only` (see section II).  If the value-only
-// merge feature is reinstated, restore the `actual<>` vocabulary
-// first, then re-add these two aliases.
-
 // 5.1    Ready-made policies
 //------------------------------------------------------------------------------
 // 5.1.1
 // DArgUnionDelta
 //   type: union of args (D first, B second).  All B args are
-// preserved; D args win on any tag-role lookup via find_arg's
-// first-match semantics.
+// preserved; D args win in a search that takes the first match.
 using DArgUnionDelta =
     DWithOnBoth<DKeepDelta, merge_args_union>;
 

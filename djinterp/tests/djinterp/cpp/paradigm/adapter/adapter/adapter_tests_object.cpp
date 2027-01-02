@@ -15,13 +15,16 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_object.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
+#include <cstddef>      // std::size_t
 #include <memory>       // std::shared_ptr, std::unique_ptr, std::make_shared
 #include <type_traits>  // std::is_same
+#include <utility>      // std::move
 // djinterp
+#include "../../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "adapter_tests.hpp"  // the suite's declarations
 
 
@@ -35,20 +38,21 @@ tests_object_adapter_typedefs
   - adaptee_type / adaptation_policy / ownership_policy resolve correctly
   - the default ownership policy is DByReference
 */
-bool tests_object_adapter_typedefs()
+bool
+tests_object_adapter_typedefs()
 {
     using oa = DObjectAdapter<legacy_seq, legacy_policy, DByPointer>;
 
-    static_assert(std::is_same<oa::adaptee_type, legacy_seq>::value,
-                  "adaptee_type");
-    static_assert(std::is_same<oa::adaptation_policy, legacy_policy>::value,
-                  "adaptation_policy");
-    static_assert(std::is_same<oa::ownership_policy, DByPointer>::value,
-                  "ownership_policy");
-    static_assert(
-        std::is_same<
-            DObjectAdapter<legacy_seq, legacy_policy>::ownership_policy,
-            DByReference>::value,
+    D_STATIC_ASSERT((std::is_same<oa::adaptee_type, legacy_seq>::value),
+                    "adaptee_type");
+    D_STATIC_ASSERT((std::is_same<oa::adaptation_policy, legacy_policy>::value),
+                    "adaptation_policy");
+    D_STATIC_ASSERT((std::is_same<oa::ownership_policy, DByPointer>::value),
+                    "ownership_policy");
+    D_STATIC_ASSERT(
+        (std::is_same<DObjectAdapter<legacy_seq,
+                                     legacy_policy>::ownership_policy,
+                      DByReference>::value),
         "default ownership is by_reference");
 
     return true;
@@ -62,7 +66,8 @@ tests_object_adapter_by_reference
   - size()/get() delegation and write-through get()
   - adaptee() aliases the original object
 */
-bool tests_object_adapter_by_reference()
+bool
+tests_object_adapter_by_reference()
 {
 #if D_ADAPTER_BYREF_FIXED
     legacy_seq s;
@@ -72,12 +77,16 @@ bool tests_object_adapter_by_reference()
 
     bool ok = true;
 
-    ok = ok && (a.size() == 3);
-    ok = ok && (a.get(0) == 10);
+    ok = ( (ok) &&
+           (a.size() == 3) );
+    ok = ( (ok) &&
+           (a.get(0) == 10) );
 
     a.get(1) = 99;
-    ok = ok && (s.m_data[1] == 99);
-    ok = ok && (&a.adaptee() == &s);
+    ok = ( (ok) &&
+           (s.m_data[1] == 99) );
+    ok = ( (ok) &&
+           (&a.adaptee() == &s) );
 
     return ok;
 #else
@@ -96,7 +105,8 @@ tests_object_adapter_by_pointer
   - non-const get() writes through to the adaptee
   - adaptee() aliases the pointee; mutation through it is visible via size()
 */
-bool tests_object_adapter_by_pointer()
+bool
+tests_object_adapter_by_pointer()
 {
     legacy_seq s;
     s.m_data = { 10, 20, 30 };
@@ -105,18 +115,24 @@ bool tests_object_adapter_by_pointer()
 
     bool ok = true;
 
-    ok = ok && (a.size() == 3);
-    ok = ok && (a.get(0) == 10);
-    ok = ok && (a.get(2) == 30);
+    ok = ( (ok) &&
+           (a.size() == 3) );
+    ok = ( (ok) &&
+           (a.get(0) == 10) );
+    ok = ( (ok) &&
+           (a.get(2) == 30) );
 
     // write-through non-const get()
     a.get(1) = 99;
-    ok = ok && (s.m_data[1] == 99);
+    ok = ( (ok) &&
+           (s.m_data[1] == 99) );
 
     // non-const adaptee()
-    ok = ok && (&a.adaptee() == &s);
+    ok = ( (ok) &&
+           (&a.adaptee() == &s) );
     a.adaptee().append(40);
-    ok = ok && (a.size() == 4);
+    ok = ( (ok) &&
+           (a.size() == 4) );
 
     return ok;
 }
@@ -130,7 +146,8 @@ tests_object_adapter_by_value
   - non-const adaptee() reaches the owned object
   (size() is intentionally unexercised for owning policies - see BUG 2.)
 */
-bool tests_object_adapter_by_value()
+bool
+tests_object_adapter_by_value()
 {
     legacy_seq s;
     s.m_data = { 1, 2, 3 };
@@ -139,15 +156,20 @@ bool tests_object_adapter_by_value()
 
     bool ok = true;
 
-    ok = ok && (a.get(0) == 1);
-    ok = ok && (a.get(2) == 3);
+    ok = ( (ok) &&
+           (a.get(0) == 1) );
+    ok = ( (ok) &&
+           (a.get(2) == 3) );
 
     // write-through mutates the copy, not the source
     a.get(0) = 7;
-    ok = ok && (a.get(0) == 7);
-    ok = ok && (s.m_data[0] == 1);
+    ok = ( (ok) &&
+           (a.get(0) == 7) );
+    ok = ( (ok) &&
+           (s.m_data[0] == 1) );
 
-    ok = ok && (a.adaptee().num_elements() == 3);
+    ok = ( (ok) &&
+           (a.adaptee().num_elements() == 3) );
 
     return ok;
 }
@@ -160,7 +182,8 @@ tests_object_adapter_by_shared_ptr
   - write-through get() is visible through the original shared_ptr
   - non-const adaptee() reaches the managed object
 */
-bool tests_object_adapter_by_shared_ptr()
+bool
+tests_object_adapter_by_shared_ptr()
 {
     std::shared_ptr<legacy_seq> sp = std::make_shared<legacy_seq>();
     sp->m_data = { 5, 6 };
@@ -169,14 +192,18 @@ bool tests_object_adapter_by_shared_ptr()
 
     bool ok = true;
 
-    ok = ok && (a.get(0) == 5);
-    ok = ok && (a.get(1) == 6);
+    ok = ( (ok) &&
+           (a.get(0) == 5) );
+    ok = ( (ok) &&
+           (a.get(1) == 6) );
 
     // shared ownership: mutation visible through the original handle
     a.get(0) = 50;
-    ok = ok && (sp->m_data[0] == 50);
+    ok = ( (ok) &&
+           (sp->m_data[0] == 50) );
 
-    ok = ok && (a.adaptee().num_elements() == 2);
+    ok = ( (ok) &&
+           (a.adaptee().num_elements() == 2) );
 
     return ok;
 }
@@ -189,7 +216,8 @@ tests_object_adapter_by_unique_ptr
   - get() delegation and write-through get()
   - non-const adaptee() reaches the managed object
 */
-bool tests_object_adapter_by_unique_ptr()
+bool
+tests_object_adapter_by_unique_ptr()
 {
     std::unique_ptr<legacy_seq> up(new legacy_seq());
     up->m_data = { 7, 8, 9 };
@@ -198,13 +226,17 @@ bool tests_object_adapter_by_unique_ptr()
 
     bool ok = true;
 
-    ok = ok && (a.get(0) == 7);
-    ok = ok && (a.get(2) == 9);
+    ok = ( (ok) &&
+           (a.get(0) == 7) );
+    ok = ( (ok) &&
+           (a.get(2) == 9) );
 
     a.get(2) = 90;
-    ok = ok && (a.get(2) == 90);
+    ok = ( (ok) &&
+           (a.get(2) == 90) );
 
-    ok = ok && (a.adaptee().num_elements() == 3);
+    ok = ( (ok) &&
+           (a.adaptee().num_elements() == 3) );
 
     return ok;
 }
@@ -218,7 +250,8 @@ tests_object_adapter_const_access
   - const get() returns a const reference to the element
   - const adaptee() returns a const reference aliasing the original
 */
-bool tests_object_adapter_const_access()
+bool
+tests_object_adapter_const_access()
 {
     legacy_seq s;
     s.m_data = { 11, 22, 33 };
@@ -227,13 +260,17 @@ bool tests_object_adapter_const_access()
 
     bool ok = true;
 
-    ok = ok && (a.size() == 3);
+    ok = ( (ok) &&
+           (a.size() == 3) );
 
     const int& e = a.get(1);
-    ok = ok && (e == 22);
+    ok = ( (ok) &&
+           (e == 22) );
 
-    ok = ok && (a.adaptee().num_elements() == 3);
-    ok = ok && (&a.adaptee() == &s);
+    ok = ( (ok) &&
+           (a.adaptee().num_elements() == 3) );
+    ok = ( (ok) &&
+           (&a.adaptee() == &s) );
 
     return ok;
 }
@@ -245,7 +282,8 @@ tests_object_adapter_forward
   - forward(v) routes through legacy_policy::forward (append + return new size)
   - repeated forwards accumulate on the adaptee
 */
-bool tests_object_adapter_forward()
+bool
+tests_object_adapter_forward()
 {
     legacy_seq s;
     s.m_data = { 1, 2 };
@@ -255,13 +293,18 @@ bool tests_object_adapter_forward()
     bool ok = true;
 
     const std::size_t n1 = a.forward(3);
-    ok = ok && (n1 == 3);
-    ok = ok && (s.m_data.size() == 3);
-    ok = ok && (s.m_data[2] == 3);
+    ok = ( (ok) &&
+           (n1 == 3) );
+    ok = ( (ok) &&
+           (s.m_data.size() == 3) );
+    ok = ( (ok) &&
+           (s.m_data[2] == 3) );
 
     const std::size_t n2 = a.forward(4);
-    ok = ok && (n2 == 4);
-    ok = ok && (s.m_data[3] == 4);
+    ok = ( (ok) &&
+           (n2 == 4) );
+    ok = ( (ok) &&
+           (s.m_data[3] == 4) );
 
     return ok;
 }

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_keyed.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -42,7 +42,11 @@ struct tb_person
 //   type: a projection functor onto tb_person::name.
 struct tb_by_name
 {
-    const std::string& operator()(const tb_person& _p) const
+    // operator()
+    //   method: a person's name, which is the key.
+    const std::string& operator()(
+        const tb_person& _p
+    ) const
     {
         return _p.m_name;
     }
@@ -53,7 +57,10 @@ using tb_by_id = int tb_person::*;
 // tb_ids / tb_names
 //   function: the keys or names of a keyed table, in its order.
 template<typename Table>
-std::vector<int> tb_ids(const Table& _t)
+std::vector<int>
+tb_ids(
+    const Table& _t
+)
 {
     std::vector<int> out;
 
@@ -65,8 +72,15 @@ std::vector<int> tb_ids(const Table& _t)
     return out;
 }
 
+/*
+tb_names
+  The names of a table's rows, in their order.
+*/
 template<typename Table>
-std::vector<std::string> tb_names(const Table& _t)
+std::vector<std::string>
+tb_names(
+    const Table& _t
+)
 {
     std::vector<std::string> out;
 
@@ -90,7 +104,8 @@ tests_keyed_table_construction
   - size, empty, operator[], at (std::out_of_range), the iterators
   - the member constants and key_type
 */
-bool tests_keyed_table_construction()
+bool
+tests_keyed_table_construction()
 {
     using map_type = DKeyedTable<tb_person, tb_by_id>;
 
@@ -99,12 +114,16 @@ bool tests_keyed_table_construction()
     D_TBL_CHECK(none.size() == 0);
 
     auto t = make_keyed_table<tb_person>(
-        { { 3, "c" }, { 1, "a" }, { 2, "b" }, { 1, "A" } }, &tb_person::m_id);
+                 { { 3, "c" }, { 1, "a" }, { 2, "b" }, { 1, "A" } },
+                 &tb_person::m_id);
     D_TBL_CHECK(t.size() == 3);
     D_TBL_CHECK(tb_ids(t) == std::vector<int>({ 1, 2, 3 }));
     D_TBL_CHECK(t[0].m_name == "A");
     D_TBL_CHECK(t.at(2).m_name == "c");
-    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t] { (void)t.at(3); }));
+    D_TBL_CHECK(tbl_throws<std::out_of_range>([&t]
+                                              {
+                                                  (void)t.at(3);
+                                              }));
     D_TBL_CHECK((t.cend() - t.cbegin()) == 3);
 
     D_TBL_CHECK((std::is_same<map_type::key_type, int>::value));
@@ -131,10 +150,12 @@ tests_keyed_table_lookup
   - find returns the record or nullptr; index_of its position or npos
   - contains_key and count_key (0 or 1 for a map)
 */
-bool tests_keyed_table_lookup()
+bool
+tests_keyed_table_lookup()
 {
-    auto t = make_keyed_table<tb_person>(
-        { { 10, "j" }, { 30, "l" }, { 20, "k" } }, &tb_person::m_id);
+    auto t =
+        make_keyed_table<tb_person>({ { 10, "j" }, { 30, "l" }, { 20, "k" } },
+                                    &tb_person::m_id);
 
     D_TBL_CHECK(t.key_of(tb_person{ 7, "x" }) == 7);
 
@@ -169,7 +190,8 @@ tests_keyed_table_insert_erase
   - erase_at removes by position; erase_key by key, returning the count
   - clear empties the table
 */
-bool tests_keyed_table_insert_erase()
+bool
+tests_keyed_table_insert_erase()
 {
     DKeyedTable<tb_person, tb_by_id> t(&tb_person::m_id);
 
@@ -201,10 +223,12 @@ tests_keyed_table_multi
   - count_key counts the run; the bounds bracket it
   - erase_key removes the whole run and returns its length
 */
-bool tests_keyed_table_multi()
+bool
+tests_keyed_table_multi()
 {
     auto t = make_multikeyed_table<tb_person>(
-        { { 2, "b1" }, { 1, "a" }, { 2, "b2" } }, &tb_person::m_id);
+                 { { 2, "b1" }, { 1, "a" }, { 2, "b2" } },
+                 &tb_person::m_id);
 
     D_TBL_CHECK(!decltype(t)::unique_keys);
     D_TBL_CHECK(decltype(t)::multiplicity_grade
@@ -229,7 +253,8 @@ tests_keyed_table_projection
   - a functor projection keys on its result type (std::string here)
   - std::greater<> keeps the table in descending key order
 */
-bool tests_keyed_table_projection()
+bool
+tests_keyed_table_projection()
 {
     DKeyedTable<tb_person, tb_by_name> by_name{
         { 1, "kiwi" }, { 2, "apple" }, { 3, "fig" } };
@@ -240,7 +265,8 @@ bool tests_keyed_table_projection()
     D_TBL_CHECK(by_name.find(std::string("pear")) == nullptr);
 
     DKeyedTable<tb_person, tb_by_id, std::greater<>> down(
-        { { 1, "a" }, { 3, "c" }, { 2, "b" } }, &tb_person::m_id);
+        { { 1, "a" }, { 3, "c" }, { 2, "b" } },
+        &tb_person::m_id);
     D_TBL_CHECK(tb_ids(down) == std::vector<int>({ 3, 2, 1 }));
     D_TBL_CHECK(down.lower_bound(2) == 1);
     D_TBL_CHECK(down.index_of(1) == 2);

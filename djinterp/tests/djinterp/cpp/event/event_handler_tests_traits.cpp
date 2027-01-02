@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/event/event_handler_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -46,6 +46,36 @@ bool tests_handler_traits_is_invocable()
     // too few parameters for the payload: not invocable.
     ok = D_EH_CHECK((!handler_traits<DHVoidNullary, DEvUnary>::is_invocable)
                 ) && ok;
+
+    return ok;
+}
+
+// tests_handler_traits_lvalues
+bool tests_handler_traits_lvalues()
+{
+    bool ok = true;
+
+    // dispatch passes the payload's elements as lvalues, so a handler may take
+    // one by reference and change it...
+    ok = D_EH_CHECK((handler_traits<DHRefUnary, DEvUnary>::is_invocable)
+                ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHRefUnary, DEvUnary>::is_compatible)
+                ) && ok;
+    ok = D_EH_CHECK((handler_traits<DHRefUnary, DEvUnary>::is_nothrow)
+                ) && ok;
+
+    // ...and one that takes an rvalue alone could not be called.
+    ok = D_EH_CHECK((!handler_traits<DHRvalueUnary, DEvUnary>::is_invocable)
+                ) && ok;
+    ok = D_EH_CHECK((!handler_traits<DHRvalueUnary, DEvUnary>::is_compatible)
+                ) && ok;
+
+    // the result is the one the call has: the overload for an lvalue.
+    ok = D_EH_CHECK(
+        (std::is_same<
+            handler_traits<DHOverloadedUnary, DEvUnary>::return_type, DVerdict
+        >::value)
+    ) && ok;
 
     return ok;
 }

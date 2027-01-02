@@ -56,7 +56,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/cli/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.12.02
+#                                                            revised: 2027.01.01
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -236,8 +236,9 @@ endfunction()
 #   function: one build of the C++ suite at a C++ level, run as a test held
 # to the count expected_sections.txt gives `_key`; anything after the key
 # is a compile option of the C++ sources - the one that turns exceptions
-# off. C++98 without extensions is the framework's strict ISO mode. The
-# suite's C sources, the C suites' support, the scratch directories and
+# off. C++98 without extensions is the framework's strict ISO mode, where
+# that has the 64-bit integer DTest counts in (DJINTERP_CLI_STRICT_INT64).
+# The suite's C sources, the C suites' support, the scratch directories and
 # DTest, are C99, as the libraries are.
 function(djinterp_cli_cpp_test _target _level _key)
     add_executable(${_target} ${_cpp_sources})
@@ -250,7 +251,8 @@ function(djinterp_cli_cpp_test _target _level _key)
         C_STANDARD_REQUIRED   ON
         C_EXTENSIONS          OFF)
 
-    if(_level EQUAL 98)
+    if( (_level EQUAL 98) AND
+        (DJINTERP_CLI_STRICT_INT64) )
         target_compile_definitions(${_target} PRIVATE
             $<$<COMPILE_LANGUAGE:CXX>:D_CFG_ENV_ISO_STRICT=1>
             $<$<COMPILE_LANGUAGE:CXX>:RE_STD_CFG_ISO_STRICT=1>)
@@ -305,6 +307,13 @@ target_link_libraries(djinterp_cli_testing PUBLIC
     ${_filesys}
     ${_forms}
     ${CMAKE_DL_LIBS})
+
+# float_text.c, one of the parser's sources, rounds through floor, which a
+# UNIX keeps in its math library apart from C's own; PUBLIC, so that each
+# suite linked with this one has it
+if(UNIX)
+    target_link_libraries(djinterp_cli_parser_testing PUBLIC m)
+endif()
 
 # the libraries as a program's modules link them, so that the kit's own
 # function makes the probes
@@ -449,6 +458,20 @@ set(_cpp_sources
     "${_parser_tests}/arg_tests_files.c"
     "${_dtest}"
     "${CMAKE_CURRENT_LIST_DIR}/cli_cpp_tests_runner.cpp")
+
+# strict ISO C++98 has a 64-bit integer only where the platform's int64_t is
+# `long`. Where it is `long long` - on Windows, on macOS and on a 32-bit
+# target - re_std leaves int64_t out, DTest's C face does not compile, and
+# C++98 is built without the strict mode's two knobs
+include(CheckCXXSourceCompiles)
+
+set(CMAKE_REQUIRED_FLAGS "${CMAKE_CXX98_STANDARD_COMPILE_OPTION}")
+check_cxx_source_compiles("
+#include <stdint.h>
+long* same(int64_t* _value) { return _value; }
+int main() { return 0; }
+" DJINTERP_CLI_STRICT_INT64)
+unset(CMAKE_REQUIRED_FLAGS)
 
 set(_cpp_built "")
 

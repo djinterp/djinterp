@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parse/c/diagnostic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // corresponding header
 // std
@@ -246,7 +246,7 @@ d_internal_parse_diag_tag_at(
 )
 {
     struct dj_internal_parse_diag_tag tag = {0};
-    const char* const                 p = _pattern + _at;
+    const char* const                 p   = _pattern + _at;
 
     tag.kind   = 0;
     tag.name   = NULL;
@@ -1311,6 +1311,94 @@ d_parse_diag_emit_flagged(
                                1u);
 }
 
+#if (D_INTERNAL_PARSE_DIAG_TEXT == 1)
+
+// D_INTERNAL_DIAG_PATTERN_ROW
+//   macro: a row's template, as a case of the switch over its code, so that two
+// rows of one number do not compile.
+#define D_INTERNAL_DIAG_PATTERN_ROW(_module, _number, _name, _class, _grade,  \
+                                    _template, _facts)                        \
+    case (_number): return (_template);
+
+/*
+d_parse_diag_core_pattern
+  The table itself, as a switch.
+*/
+const char*
+d_parse_diag_core_pattern(
+    uint16_t _code
+)
+{
+    switch (_code)
+    {
+        D_PARSE_CORE_CODES(D_INTERNAL_DIAG_PATTERN_ROW,
+                           d_internal_m)
+        default:
+            return NULL;
+    }
+}
+
+#else
+
+/*
+d_parse_diag_core_pattern
+  No text is carried, so no template is kept.
+*/
+const char*
+d_parse_diag_core_pattern(
+    uint16_t _code
+)
+{
+    (void)_code;
+
+    return NULL;
+}
+
+#endif  // D_INTERNAL_PARSE_DIAG_TEXT
+
+/*
+d_parse_diag_emit_core
+  Rejects a severity outside the enum, then fills a zeroed dj_parse_diag_report
+with the code's own template and hands it to d_parse_diag_report as a report of
+one, with no notes.
+*/
+int
+d_parse_diag_emit_core(
+    struct dj_parse_diag_sink*       _sink,
+    int                              _severity,
+    uint16_t                         _domain,
+    uint16_t                         _code,
+    struct dj_parse_span             _span,
+    const struct dj_parse_diag_fact* _facts,
+    uint16_t                         _fact_count
+)
+{
+    // reject a severity outside the enum before it is narrowed
+    if ( (_severity < 0) ||
+         (_severity >= (int)D_PARSE_SEVERITY_COUNT) )
+    {
+        return -1;
+    }
+
+    struct dj_parse_diag_report report = {0};
+
+    memset(&report,
+           0,
+           sizeof(report));
+
+    report.severity   = (uint8_t)_severity;
+    report.domain     = _domain;
+    report.code       = _code;
+    report.fact_count = _fact_count;
+    report.span       = _span;
+    report.pattern    = d_parse_diag_core_pattern(_code);
+    report.facts      = _facts;
+
+    return d_parse_diag_report(_sink,
+                               &report,
+                               1u);
+}
+
 /*
 d_parse_diag_emit
   d_parse_diag_emit_flagged with no flags.
@@ -1407,7 +1495,7 @@ d_parse_diag_find(
 )
 {
     // nothing to search
-    if ( (!_sink)        ||
+    if ( (!_sink) ||
          (!_sink->items) )
     {
         return -1;

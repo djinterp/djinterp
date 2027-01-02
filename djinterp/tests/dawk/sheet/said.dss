@@ -1,0 +1,38 @@
+#  Made by dsheet from said_en.txt, a sentence each rule: say one there,
+#  where why it is a rule is said too, and make this again.
+
+@set source.tree true;
+
+#  No function may be void.
+file fn-def[returns=void] {
+    violation: "No function may be void.";
+    severity:  warn;
+}
+#  No function may be static.
+file fn-def[static] {
+    violation: "No function may be static.";
+    severity:  advise;
+}
+#  An empty line must come before each return.
+file statement[kind=return]:not([blank-before]):is(statement + *) {
+    violation: "An empty line must come before each return.";
+    severity:  warn;
+    repair:    blank-before 1;
+}
+file statement[kind=return]:not([blank-before]):is(comment + *) {
+    violation: "An empty line must come before each return.";
+    severity:  warn;
+}
+
+file label { start-column: 1; repair: shift; }
+file label,
+file group[open="{"]
+{
+#  a line of the sheet's own, kept
+    start-column: 5;
+}
+#  No function may be void.
+file fn-def[returns=void] {
+    violation: "No function may be void.";
+    severity:  warn;
+}

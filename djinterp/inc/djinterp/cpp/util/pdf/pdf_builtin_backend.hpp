@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/cpp/util/pdf/pdf_builtin_backend.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -965,7 +965,7 @@ public:
         const std::string& _value
     ) D_OVERRIDE
     {
-        const std::string pdfkey = info_key_name(_key);
+        const std::string pdfkey = m_info_key_name(_key);
         const std::string key    = pdfkey.empty() ? _key : pdfkey;
 
         for (std::size_t i = 0; i < m_meta.size(); ++i)
@@ -991,7 +991,7 @@ public:
 
     /**
      * @brief Reports text, vector graphics, metadata and images; compression as
-     *        compressing() says; no custom fonts, outlines, annotations or
+     *        m_compressing() says; no custom fonts, outlines, annotations or
      *        encryption.
      *
      * @return the feature set.
@@ -1008,7 +1008,7 @@ public:
         caps.outlines        = false;
         caps.annotations     = false;
         caps.encryption      = false;
-        caps.compression     = compressing();
+        caps.compression     = m_compressing();
 
         return caps;
     }
@@ -1080,7 +1080,7 @@ public:
      */
     std::string serialize() D_OVERRIDE
     {
-        return build_document();
+        return m_build_document();
     }
 
     /**
@@ -1106,7 +1106,7 @@ public:
             return false;
         }
 
-        std::string pdf     = build_document();
+        std::string pdf     = m_build_document();
         std::size_t written =
             std::fwrite(pdf.data(),
                         1,
@@ -1128,7 +1128,7 @@ private:
      * @return the names; Courier always first, so every page has a usable font
      *         resource.
      */
-    std::vector<std::string> collect_fonts() const
+    std::vector<std::string> m_collect_fonts() const
     {
         std::vector<std::string> names;
 
@@ -1176,7 +1176,7 @@ private:
      * @return the 1-based index, or 1 where the name is not in the list.
      */
     static
-    std::size_t font_index(
+    std::size_t m_font_index(
         const std::vector<std::string>& _names,
         const std::string&              _name
     )
@@ -1202,7 +1202,7 @@ private:
      * @param[in] _fonts  the collected font names.
      * @return the content stream's bytes.
      */
-    std::string build_content_stream(
+    std::string m_build_content_stream(
         const DPageRecord&              _page,
         const std::vector<std::string>& _fonts
     ) const
@@ -1211,9 +1211,9 @@ private:
 
         for (std::size_t i = 0; i < _page.ops.size(); ++i)
         {
-            emit_op(s,
-                    _page.ops[i],
-                    _fonts);
+            m_emit_op(s,
+                      _page.ops[i],
+                      _fonts);
         }
 
         return s;
@@ -1227,7 +1227,7 @@ private:
      * @param[in]     _fonts  the collected font names.
      */
     static
-    void emit_op(
+    void m_emit_op(
         std::string&                    _s,
         const DDrawOp&                  _op,
         const std::vector<std::string>& _fonts
@@ -1236,13 +1236,13 @@ private:
         switch (_op.kind)
         {
             case op_kind::text:
-                emit_text_op(_s,
-                             _op,
-                             _fonts);
+                m_emit_text_op(_s,
+                               _op,
+                               _fonts);
                 break;
             case op_kind::line:
-                emit_line_op(_s,
-                             _op);
+                m_emit_line_op(_s,
+                               _op);
                 break;
             case op_kind::save_state:
                 _s += "q\n";
@@ -1251,19 +1251,19 @@ private:
                 _s += "Q\n";
                 break;
             case op_kind::path:
-                emit_paint_setup(_s,
-                                 _op.paint);
-                emit_path_geometry(_s,
-                                   _op.path);
-                _s += paint_suffix(_op.paint);
+                m_emit_paint_setup(_s,
+                                   _op.paint);
+                m_emit_path_geometry(_s,
+                                     _op.path);
+                _s += m_paint_suffix(_op.paint);
                 break;
             case op_kind::image:
-                emit_image_op(_s,
-                              _op);
+                m_emit_image_op(_s,
+                                _op);
                 break;
             default:
-                emit_rect_op(_s,
-                             _op);
+                m_emit_rect_op(_s,
+                               _op);
                 break;
         }
 
@@ -1279,14 +1279,14 @@ private:
      * @param[in]     _fonts  the collected font names.
      */
     static
-    void emit_text_op(
+    void m_emit_text_op(
         std::string&                    _s,
         const DDrawOp&                  _op,
         const std::vector<std::string>& _fonts
     )
     {
-        std::size_t fidx = font_index(_fonts,
-                                      base_font_name(_op.font));
+        std::size_t fidx = m_font_index(_fonts,
+                                        base_font_name(_op.font));
 
         _s += "BT\n";
         _s += "/F" + internal::pdf_num(static_cast<double>(fidx)) + " " +
@@ -1309,7 +1309,7 @@ private:
      * @param[in]     _op  the line operation.
      */
     static
-    void emit_line_op(
+    void m_emit_line_op(
         std::string&   _s,
         const DDrawOp& _op
     )
@@ -1333,7 +1333,7 @@ private:
      * @param[in]     _op  the image operation.
      */
     static
-    void emit_image_op(
+    void m_emit_image_op(
         std::string&   _s,
         const DDrawOp& _op
     )
@@ -1360,18 +1360,18 @@ private:
      * @param[in]     _op  the rectangle operation.
      */
     static
-    void emit_rect_op(
+    void m_emit_rect_op(
         std::string&   _s,
         const DDrawOp& _op
     )
     {
-        emit_paint_setup(_s,
-                         _op.paint);
+        m_emit_paint_setup(_s,
+                           _op.paint);
         _s += internal::pdf_num(_op.rect.x) + " " +
               internal::pdf_num(_op.rect.y) + " " +
               internal::pdf_num(_op.rect.width) + " " +
               internal::pdf_num(_op.rect.height) + " re";
-        _s += paint_suffix(_op.paint);
+        _s += m_paint_suffix(_op.paint);
 
         return;
     }
@@ -1384,7 +1384,7 @@ private:
      * @param[in]     _paint  the paint.
      */
     static
-    void emit_paint_setup(
+    void m_emit_paint_setup(
         std::string&     _s,
         const DPdfPaint& _paint
     )
@@ -1412,7 +1412,7 @@ private:
      * @param[in]     _path  the path.
      */
     static
-    void emit_path_geometry(
+    void m_emit_path_geometry(
         std::string&    _s,
         const DPdfPath& _path
     )
@@ -1466,7 +1466,7 @@ private:
      *         neither.
      */
     static
-    std::string paint_suffix(
+    std::string m_paint_suffix(
         const DPdfPaint& _paint
     )
     {
@@ -1496,7 +1496,7 @@ private:
      * @return true if the setting asks for it, or leaves it to the knob and the
      *         knob does, and the build has zlib.
      */
-    bool compressing() const
+    bool m_compressing() const
     {
         const bool wanted =
             ( (m_compression == DPdfCompression::flate) ||
@@ -1520,7 +1520,7 @@ private:
      * @return the samples.
      */
     static
-    std::string image_samples(
+    std::string m_image_samples(
         const DPdfImage& _img,
         std::size_t&     _colors,
         const char*&     _space
@@ -1587,7 +1587,7 @@ private:
      * @param[in]     _level    Flate's level.
      */
     static
-    void emit_image_object(
+    void m_emit_image_object(
         std::string&              _out,
         std::vector<std::size_t>& _offsets,
         int                       _obj_num,
@@ -1598,9 +1598,9 @@ private:
     {
         std::size_t colors = 3;
         const char* cs     = "/DeviceRGB";
-        std::string data   = image_samples(_img,
-                                           colors,
-                                           cs);
+        std::string data   = m_image_samples(_img,
+                                             colors,
+                                             cs);
         std::string packed;
 
         _flate = ( (_flate) &&
@@ -1670,7 +1670,7 @@ private:
      * @param[in]     _level    Flate's level.
      */
     static
-    void emit_content_object(
+    void m_emit_content_object(
         std::string&              _out,
         std::vector<std::size_t>& _offsets,
         int                       _obj_num,
@@ -1737,7 +1737,7 @@ private:
      * @param[in] _fonts  the collected font names.
      * @return the layout.
      */
-    DLayout plan_layout(
+    DLayout m_plan_layout(
         const std::vector<std::string>& _fonts
     ) const
     {
@@ -1787,7 +1787,7 @@ private:
      * @param[in]     _layout   the layout.
      */
     static
-    void emit_catalog_and_tree(
+    void m_emit_catalog_and_tree(
         std::string&              _out,
         std::vector<std::size_t>& _offsets,
         const DLayout&            _layout
@@ -1839,7 +1839,7 @@ private:
      * @param[in,out] _out      the file so far.
      * @param[in,out] _offsets  each object's byte offset, by number.
      */
-    void emit_info(
+    void m_emit_info(
         std::string&              _out,
         std::vector<std::size_t>& _offsets
     ) const
@@ -1851,7 +1851,7 @@ private:
 
         for (std::size_t i = 0; i < m_meta.size(); ++i)
         {
-            std::string pdfkey = info_key_name(m_meta[i].key);
+            std::string pdfkey = m_info_key_name(m_meta[i].key);
 
             if (pdfkey.empty())
             {
@@ -1878,7 +1878,7 @@ private:
      * @param[in]     _fonts    the collected font names.
      */
     static
-    void emit_fonts(
+    void m_emit_fonts(
         std::string&                    _out,
         std::vector<std::size_t>&       _offsets,
         const DLayout&                  _layout,
@@ -1911,7 +1911,7 @@ private:
      * @param[in]     _p        the page's index.
      * @param[in]     _flate    true to compress its content stream.
      */
-    void emit_page(
+    void m_emit_page(
         std::string&                    _out,
         std::vector<std::size_t>&       _offsets,
         const DLayout&                  _layout,
@@ -1930,8 +1930,8 @@ private:
 
         if (!_layout.synth_page)
         {
-            content = build_content_stream(m_pages[_p],
-                                           _fonts);
+            content = m_build_content_stream(m_pages[_p],
+                                             _fonts);
         }
 
         internal::pdf_begin_object(_out,
@@ -1961,12 +1961,12 @@ private:
         _out += " >>\n";
         _out += "endobj\n";
 
-        emit_content_object(_out,
-                            _offsets,
-                            content_obj,
-                            content,
-                            _flate,
-                            compression_level());
+        m_emit_content_object(_out,
+                              _offsets,
+                              content_obj,
+                              content,
+                              _flate,
+                              compression_level());
 
         return;
     }
@@ -1981,7 +1981,7 @@ private:
      *                             object 0.
      */
     static
-    void emit_xref_and_trailer(
+    void m_emit_xref_and_trailer(
         std::string&                    _out,
         const std::vector<std::size_t>& _offsets,
         std::size_t                     _total_objs
@@ -2034,11 +2034,11 @@ private:
      *
      * @return the PDF's bytes.
      */
-    std::string build_document() const
+    std::string m_build_document() const
     {
-        const std::vector<std::string> fonts  = collect_fonts();
-        const DLayout                  layout = plan_layout(fonts);
-        const bool                     flate  = compressing();
+        const std::vector<std::string> fonts  = m_collect_fonts();
+        const DLayout                  layout = m_plan_layout(fonts);
+        const bool                     flate  = m_compressing();
         std::vector<std::size_t>       offsets(layout.total_objs + 1,
                                                0);
         std::string                    out;
@@ -2046,39 +2046,39 @@ private:
         out += "%PDF-1.4\n";
         out += "%\xE2\xE3\xCF\xD3\n";
 
-        emit_catalog_and_tree(out,
-                              offsets,
-                              layout);
-        emit_info(out,
-                  offsets);
-        emit_fonts(out,
-                   offsets,
-                   layout,
-                   fonts);
+        m_emit_catalog_and_tree(out,
+                                offsets,
+                                layout);
+        m_emit_info(out,
+                    offsets);
+        m_emit_fonts(out,
+                     offsets,
+                     layout,
+                     fonts);
 
         for (std::size_t im = 0; im < layout.image_count; ++im)
         {
-            emit_image_object(out,
-                              offsets,
-                              layout.first_image_obj + static_cast<int>(im),
-                              m_images[im],
-                              flate,
-                              compression_level());
+            m_emit_image_object(out,
+                                offsets,
+                                layout.first_image_obj + static_cast<int>(im),
+                                m_images[im],
+                                flate,
+                                compression_level());
         }
 
         for (std::size_t p = 0; p < layout.page_count; ++p)
         {
-            emit_page(out,
-                      offsets,
-                      layout,
-                      fonts,
-                      p,
-                      flate);
+            m_emit_page(out,
+                        offsets,
+                        layout,
+                        fonts,
+                        p,
+                        flate);
         }
 
-        emit_xref_and_trailer(out,
-                              offsets,
-                              layout.total_objs);
+        m_emit_xref_and_trailer(out,
+                                offsets,
+                                layout.total_objs);
 
         return out;
     }
@@ -2094,7 +2094,7 @@ private:
      * @return the PDF name, or "" if the key is not a recognized Info field.
      */
     static
-    std::string info_key_name(
+    std::string m_info_key_name(
         const std::string& _key
     )
     {

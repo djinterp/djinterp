@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/db/config/c/mongodb/cfg_mongodb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -272,8 +272,8 @@ TABLE OF CONTENTS
 
 // 6.1.2
 // D_MONGODB_FLOOR_SERVER_VERSION
-//   query: the oldest server the layer is written and tested for, 4.2, the
-// oldest the driver's 2.x line connects to.
+//   query: the oldest server the layer is written and tested for, 4.2. The
+// driver has a floor of its own: from 2.6 on it connects to 4.4 and later.
 #define D_MONGODB_FLOOR_SERVER_VERSION 40200
 
 

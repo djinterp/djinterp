@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                                  cofree_tests_extend.cpp
 *
-*   Section II.3 (extend) of the cofree.hpp suite, plus the comonad face of the
+*   Section 2.3 (extend) of the cofree.hpp suite, plus the comonad face of the
 * registration: cofree_extend re-decorates every node with a function of that
 * node's WHOLE sub-tree, and the generic extract / extend / duplicate reach the
 * head / co-bind through comonad_traits.  Covers extract, a context-dependent
@@ -14,10 +14,15 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/cofree_tests_extend.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "cofree_tests.hpp"  // the suite's declarations
 
@@ -34,10 +39,13 @@ tests_extract_head
     [3,2,1] is 3.
 */
 static
-bool tests_extract_head()
+bool
+tests_extract_head()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     return (::djinterp::extract(chain) == 3);
 }
@@ -48,11 +56,13 @@ tests_extract_leaf
   - extract of a single-node chain is that node's head.
 */
 static
-bool tests_extract_leaf()
+bool
+tests_extract_leaf()
 {
     typedef ::djinterp::DCofree< opt, int > cf_t;
 
-    const cf_t single = cf_t::make(5, cf_t::layer_type());
+    const cf_t single = cf_t::make(5,
+                                   cf_t::layer_type());
 
     return (::djinterp::extract(single) == 5);
 }
@@ -64,18 +74,24 @@ tests_extend_suffix_sum
     the suffix sum over [3,2,1] gives [6,3,1] (3+2+1, 2+1, 1).
 */
 static
-bool tests_extend_suffix_sum()
+bool
+tests_extend_suffix_sum()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     const ::djinterp::DCofree< opt, int > decorated =
-        ::djinterp::extend(chain, DSuffixSum());
+        ::djinterp::extend(chain,
+                           DSuffixSum());
 
     const std::vector<int> v = chain_to_vector(decorated);
 
-    return ( (v.size() == 3) &&
-             (v[0] == 6) && (v[1] == 3) && (v[2] == 1) );
+    return ( (v.size() == 3)  &&
+             (v[0] == 6)      &&
+             (v[1] == 3)      &&
+             (v[2] == 1) );
 }
 
 /*
@@ -85,13 +101,17 @@ tests_extend_head_is_identity
     node with its own head leaves the head values unchanged.
 */
 static
-bool tests_extend_head_is_identity()
+bool
+tests_extend_head_is_identity()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     const ::djinterp::DCofree< opt, int > decorated =
-        ::djinterp::extend(chain, DHeadOfNode());
+        ::djinterp::extend(chain,
+                           DHeadOfNode());
 
     return (chain_to_vector(decorated) == chain_to_vector(chain));
 }
@@ -103,13 +123,17 @@ tests_extend_type_change
     cofree<opt, size_t> holding [3,2,1] over [3,2,1].
 */
 static
-bool tests_extend_type_change()
+bool
+tests_extend_type_change()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     const ::djinterp::DCofree< opt, std::size_t > decorated =
-        ::djinterp::extend(chain, suffix_len());
+        ::djinterp::extend(chain,
+                           suffix_len());
 
     const std::vector<std::size_t> v = chain_to_vector(decorated);
 
@@ -126,16 +150,22 @@ tests_cofree_extend_direct
     the same suffix-sum decoration.
 */
 static
-bool tests_cofree_extend_direct()
+bool
+tests_cofree_extend_direct()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     const std::vector<int> v =
-        chain_to_vector(::djinterp::cofree_extend(chain, DSuffixSum()));
+        chain_to_vector(::djinterp::cofree_extend(chain,
+                                                  DSuffixSum()));
 
-    return ( (v.size() == 3) &&
-             (v[0] == 6) && (v[1] == 3) && (v[2] == 1) );
+    return ( (v.size() == 3)  &&
+             (v[0] == 6)      &&
+             (v[1] == 3)      &&
+             (v[2] == 1) );
 }
 
 /*
@@ -144,15 +174,20 @@ tests_extend_matches_cofree_extend
   - the generic extend and cofree_extend agree.
 */
 static
-bool tests_extend_matches_cofree_extend()
+bool
+tests_extend_matches_cofree_extend()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(4, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(4,
+                                         DIdHead(),
+                                         DDescend());
 
     const std::vector<int> via_generic =
-        chain_to_vector(::djinterp::extend(chain, DSuffixSum()));
+        chain_to_vector(::djinterp::extend(chain,
+                                           DSuffixSum()));
     const std::vector<int> via_direct =
-        chain_to_vector(::djinterp::cofree_extend(chain, DSuffixSum()));
+        chain_to_vector(::djinterp::cofree_extend(chain,
+                                                  DSuffixSum()));
 
     return (via_generic == via_direct);
 }
@@ -163,13 +198,17 @@ tests_extend_preserves_structure
   - extend neither adds nor drops nodes.
 */
 static
-bool tests_extend_preserves_structure()
+bool
+tests_extend_preserves_structure()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(4, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(4,
+                                         DIdHead(),
+                                         DDescend());
 
     const ::djinterp::DCofree< opt, int > decorated =
-        ::djinterp::extend(chain, DSuffixSum());
+        ::djinterp::extend(chain,
+                           DSuffixSum());
 
     return (chain_to_vector(decorated).size() == chain_to_vector(chain).size());
 }
@@ -181,13 +220,17 @@ tests_extract_extend_law
     applied to the whole original tree.  DSuffixSum([3,2,1]) is 6.
 */
 static
-bool tests_extract_extend_law()
+bool
+tests_extract_extend_law()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     const int head_of_extended =
-        ::djinterp::extract(::djinterp::extend(chain, DSuffixSum()));
+        ::djinterp::extract(::djinterp::extend(chain,
+                                               DSuffixSum()));
     const int f_of_whole = DSuffixSum()(chain);
 
     return ( (head_of_extended == f_of_whole) &&
@@ -201,10 +244,13 @@ tests_duplicate_extract_law
     is the original tree (verified through its contents).
 */
 static
-bool tests_duplicate_extract_law()
+bool
+tests_duplicate_extract_law()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     const ::djinterp::DCofree< opt, int > recovered =
         ::djinterp::extract(::djinterp::duplicate(chain));
@@ -219,19 +265,25 @@ tests_duplicate_structure
     to its head recovers the original head sequence [3,2,1].
 */
 static
-bool tests_duplicate_structure()
+bool
+tests_duplicate_structure()
 {
     const ::djinterp::DCofree< opt, int > chain =
-        ::djinterp::unfold_cofree< opt >(3, DIdHead(), DDescend());
+        ::djinterp::unfold_cofree< opt >(3,
+                                         DIdHead(),
+                                         DDescend());
 
     // duplicate -> cofree<opt, cofree<opt,int>>; map each sub-tree to its head
     const ::djinterp::DCofree< opt, int > heads =
-        ::djinterp::functor_map(::djinterp::duplicate(chain), DHeadOfNode());
+        ::djinterp::functor_map(::djinterp::duplicate(chain),
+                                DHeadOfNode());
 
     const std::vector<int> v = chain_to_vector(heads);
 
-    return ( (v.size() == 3) &&
-             (v[0] == 3) && (v[1] == 2) && (v[2] == 1) );
+    return ( (v.size() == 3)  &&
+             (v[0] == 3)      &&
+             (v[1] == 2)      &&
+             (v[2] == 1) );
 }
 
 /*
@@ -240,11 +292,12 @@ tests_duplicate_result_type
   - the result type of duplicate is cofree<F, cofree<F, A>>.
 */
 static
-bool tests_duplicate_result_type()
+bool
+tests_duplicate_result_type()
 {
     return std::is_same<
         decltype(::djinterp::duplicate(
-            std::declval< const ::djinterp::DCofree< opt, int >& >())),
+                     std::declval< const ::djinterp::DCofree< opt, int >& >())),
         ::djinterp::DCofree< opt, ::djinterp::DCofree< opt, int > > >::value;
 }
 
@@ -254,24 +307,31 @@ tests_extend_result_type
   - the result type of extend is cofree<F, decorated_type>.
 */
 static
-bool tests_extend_result_type()
+bool
+tests_extend_result_type()
 {
     return std::is_same<
         decltype(::djinterp::extend(
-            std::declval< const ::djinterp::DCofree< opt, int >& >(),
-            std::declval< suffix_len >())),
+                     std::declval< const ::djinterp::DCofree< opt, int >& >(),
+                     std::declval< suffix_len >())),
         ::djinterp::DCofree< opt, std::size_t > >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec cofree_extend_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+cofree_extend_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+cofree_extend_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "II.3b cofree_extend / extract / duplicate";
+    block.name       = "2.3.2 cofree_extend / extract / duplicate";
     block.descriptor =
         "co-bind over whole sub-trees; extract; duplicate; comonad laws";
 

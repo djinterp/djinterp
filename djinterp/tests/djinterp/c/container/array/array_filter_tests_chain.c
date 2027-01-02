@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_chain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_apply_chain
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // dj_contiguous_filter_result
 
 
 //==============================================================================
@@ -27,6 +30,8 @@ d_tests_array_filter_apply_chain
   - NULL chain is handled safely
   - NULL elements is handled safely
   - Chain with where produces correct filtered subset
+  - Chain with the one index of d_filter_at gives that element, and one with an
+    empty list of indices gives none, as d_filter_apply_chain has it
 */
 bool
 d_tests_array_filter_apply_chain(
@@ -53,11 +58,11 @@ d_tests_array_filter_apply_chain(
                                         sizeof(int),
                                         chain);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "chain_single_op_count",
-                  res.count == 5,
-                  "Chain with take_first(5) should produce 5 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "chain_single_op_count",
+                         res.count == 5,
+                         "Chain with take_first(5) should produce 5 elements");
 
     d_contiguous_filter_result_free(&res);
     d_filter_chain_free(chain);
@@ -74,24 +79,24 @@ d_tests_array_filter_apply_chain(
                                           sizeof(int),
                                           chain);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "chain_multi_op_count",
-                  res.count == 3,
-                  "Chain skip(2)->take(3) should produce 3 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "chain_multi_op_count",
+                         res.count == 3,
+                         "Chain skip(2)->take(3) should produce 3 elements");
 
     int* out = (int*)res.data;
 
     if ( (out) &&
          (res.count == 3) )
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "chain_multi_op_values",
-                      ( (out[0] == 2)  &&
-                        (out[1] == 3)  &&
-                        (out[2] == 4) ),
-                      "Chain skip(2)->take(3) should yield {2, 3, 4}");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "chain_multi_op_values",
+                             ( (out[0] == 2)  &&
+                               (out[1] == 3)  &&
+                               (out[2] == 4) ),
+                             "Chain skip(2)->take(3) should yield {2, 3, 4}");
     }
 
     d_contiguous_filter_result_free(&res);
@@ -178,6 +183,53 @@ d_tests_array_filter_apply_chain(
 
     d_contiguous_filter_result_free(&res);
     d_filter_chain_free(chain);
+
+    // the one index of d_filter_at, which no list holds
+    {
+        struct dj_filter_operation* op = d_filter_at(3);
+
+        chain = d_filter_chain_new();
+        d_filter_chain_add(chain,
+                           op);
+        free(op);
+        res = d_contiguous_filter_apply_chain(data,
+                                              D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                              sizeof(int),
+                                              chain);
+
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain_at",
+                      ( (res.status == D_FILTER_RESULT_SUCCESS)  &&
+                        (res.count == 1)                         &&
+                        (((int*)res.data)[0] == 3) ),
+                      "Chain with at(3) should produce that element");
+
+        d_contiguous_filter_result_free(&res);
+        d_filter_chain_free(chain);
+
+        // an empty list
+        op    = d_filter_at_indices(NULL,
+                                    0);
+        chain = d_filter_chain_new();
+        d_filter_chain_add(chain,
+                           op);
+        free(op);
+        res = d_contiguous_filter_apply_chain(data,
+                                              D_TEST_ARRAY_FILTER_DATA_SIZE,
+                                              sizeof(int),
+                                              chain);
+
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "chain_no_indices",
+                      ( (res.status == D_FILTER_RESULT_EMPTY) &&
+                        (res.count == 0) ),
+                      "Chain with an empty list should select nothing");
+
+        d_contiguous_filter_result_free(&res);
+        d_filter_chain_free(chain);
+    }
 
     return result;
 }
@@ -305,11 +357,11 @@ d_tests_array_filter_apply_intersection(
                                                combo,
                                                d_test_af_compare_int);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "intersection_count",
-                  res.count == 3,
-                  "Intersection of (even)&(>3) should yield 3 elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "intersection_count",
+                         res.count == 3,
+                         "Intersection of (even)&(>3) should yield 3 elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -325,11 +377,11 @@ d_tests_array_filter_apply_intersection(
                                                  NULL,
                                                  d_test_af_compare_int);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "intersection_null",
-                  res.status < 0,
-                  "NULL intersection combinator should return error");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "intersection_null",
+                         res.status < 0,
+                         "NULL intersection combinator should return error");
 
     d_contiguous_filter_result_free(&res);
 
@@ -376,11 +428,11 @@ d_tests_array_filter_apply_difference(
                                              diff,
                                              d_test_af_compare_int);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "difference_count",
-                  res.count == 5,
-                  "Difference (all)-(even) should yield 5 odd elements");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "difference_count",
+                         res.count == 5,
+                         "Difference (all)-(even) should yield 5 odd elements");
 
     d_contiguous_filter_result_free(&res);
 
@@ -396,11 +448,11 @@ d_tests_array_filter_apply_difference(
                                                NULL,
                                                d_test_af_compare_int);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "difference_null",
-                  res.status < 0,
-                  "NULL difference combinator should return error");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "difference_null",
+                         res.status < 0,
+                         "NULL difference combinator should return error");
 
     d_contiguous_filter_result_free(&res);
 

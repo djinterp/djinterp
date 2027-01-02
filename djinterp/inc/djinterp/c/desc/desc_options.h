@@ -32,7 +32,9 @@
 * is answered for each instead (DS93 A); a program gives them to its session.
 * So too a session's reading (DS156 A): `fold` (off, on), `noun_is` (off,
 * on), `check_all` (first, every), `lr_exact` (off, on), `lr_budget` (0 for
-* parsegen's cap, or the most items) and `grammar_strict` (off, on).
+* parsegen's cap, or the most items), `grammar_strict` (off, on) and `meant`
+* (off, on), whether a sentence is said back as what it was taken to mean
+* (DS99 A).
 * d_desc_option_give gives a session every one of them at once (DS159 A).
 * `language` (en, fr) is the language the djin makes its sessions on, and so
 * the one `djinterp desc form` asks about a word in (DS127 A).
@@ -50,7 +52,8 @@
 * desc.<type>.<name> for a declared type; desc.ties, desc.tie_rules,
 * desc.tie_offer, desc.tree, desc.frame_phrases, desc.clarify,
 * desc.clarify_list, desc.fold, desc.noun_is, desc.check_all, desc.lr_exact,
-* desc.lr_budget, desc.grammar_strict and desc.language, for the run alone.
+* desc.lr_budget, desc.grammar_strict, desc.language and desc.meant, for the
+* run alone.
 *
 * CONFIGURATION
 * -------------
@@ -65,7 +68,7 @@
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -99,7 +102,8 @@ TABLE OF CONTENTS
               21. D_DESC_VAR_LR_BUDGET
               22. D_DESC_VAR_GRAMMAR_STRICT
               23. D_DESC_VAR_LANGUAGE
-              24. D_DESC_VARS
+              24. D_DESC_VAR_MEANT
+              25. D_DESC_VARS
     2.  Registering
 2.  THE TIES
     --------
@@ -124,6 +128,7 @@ TABLE OF CONTENTS
     4.  d_desc_option_lr_exact
     5.  d_desc_option_lr_budget
     6.  d_desc_option_grammar_strict
+    7.  d_desc_option_meant
 7.  A SESSION GIVEN THEM
     --------------------
     1.  d_desc_option_give
@@ -291,14 +296,27 @@ D_EXTERN_C_BEGIN
 #define D_DESC_VAR_LANGUAGE  22u
 
 // 1.1.2.24
+// D_DESC_VAR_MEANT
+//   constant: desc.meant's place among the djin's declarations (DS99 A).
+#define D_DESC_VAR_MEANT  23u
+
+// 1.1.2.25
 // D_DESC_VARS
 //   constant: how many variables the djin declares.
-#define D_DESC_VARS           23u
+#define D_DESC_VARS           24u
+
+D_EXTERN_C_END
+
+#endif  // D_DESC_OPTIONS_BUILT
+
+#if RE_STD_HAS_INT64
+
+D_EXTERN_C_BEGIN
 
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
  *
- * @return the frame; never null.
+ * @return the frame; null in a build without the djin (D_DESC_OPTIONS_BUILT 0).
  */
 struct dj_option_env*
 d_desc_djin(void);
@@ -309,7 +327,7 @@ d_desc_djin(void);
  * @brief Registers desc's djin, so the registry's settings reach it.
  *
  * @param[in,out] _registry  the registry; null for the program's.
- * @return as d_option_env_registry_add.
+ * @return as d_option_env_registry_add; INVALID_ARGUMENT without the djin.
  */
 struct dj_option_result
 d_desc_register(
@@ -318,7 +336,7 @@ d_desc_register(
 
 D_EXTERN_C_END
 
-#endif  // D_DESC_OPTIONS_BUILT
+#endif  // RE_STD_HAS_INT64
 
 
 //==============================================================================
@@ -508,12 +526,25 @@ d_desc_option_lr_budget(void);
 uint32_t
 d_desc_option_grammar_strict(void);
 
+// 6.7    d_desc_option_meant
+//------------------------------------------------------------------------------
+/**
+ * @brief Whether a sentence offered to a receiver of logic forms is said back
+ *        as its form's one sentence (DS99 A), as the djin holds it:
+ *        desc.meant, else D_CFG_DESC_MEANT. A program gives it to
+ *        d_desc_set_meant.
+ *
+ * @return 1 for on, 0 for off.
+ */
+uint32_t
+d_desc_option_meant(void);
+
 
 //==============================================================================
 // 7.  A SESSION GIVEN THEM
 //==============================================================================
 //   Every setting the djin holds for a session, in one call (DS159 A): the
-// ties' three, clarify and clarify_list, and the six of a session's reading.
+// ties' three, clarify and clarify_list, and the seven of a session's reading.
 // It is a unit of its own, desc_options_give.c, which a program links where
 // it links desc's sessions too; a program of the djin without a session, as
 // the log's, links desc_options.c alone.
@@ -527,9 +558,9 @@ struct dj_desc;
  *        desc.ties, desc.tie_offer and desc.tie_rules (d_desc_set_ties_text,
  *        the session's machine kept), desc.clarify, desc.clarify_list,
  *        desc.fold, desc.noun_is, desc.check_all, desc.lr_exact,
- *        desc.lr_budget and desc.grammar_strict, each the knob's where the
- *        run set none. The budget is given where it differs from the
- *        session's, so that the readers it keeps are kept.
+ *        desc.lr_budget, desc.grammar_strict and desc.meant, each the knob's
+ *        where the run set none. The budget is given where it differs from
+ *        the session's, so that the readers it keeps are kept.
  *
  * @param[in,out] _session  the session.
  * @return D_DESC_OK; D_DESC_BAD_ARGUMENT for no session; or the first

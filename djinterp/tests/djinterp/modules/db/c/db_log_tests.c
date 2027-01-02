@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./db_log_tests.h"  // corresponding header
 // std
@@ -22,8 +22,11 @@
 #include <string.h>  // strcmp
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // under test
-#include "../../../../../inc/djinterp/c/option/option_env.h"   // reading
+#include "../../../../../inc/djinterp/c/option/option_env.h"  // reading
 #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // own
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
+                                                          // INT32_MIN
 
 
 //==============================================================================
@@ -32,11 +35,11 @@
 
 // D_TESTS_DB_LOG_CHECK
 //   macro: records one check against the open test.
-#define D_TESTS_DB_LOG_CHECK(_cond)  D_TEST_CHECK(g_suite, _cond)
+#define D_TESTS_DB_LOG_CHECK(_cond)  D_TEST_CHECK(dj_internal_suite, _cond)
 
-// g_suite
+// dj_internal_suite
 //   state: the suite every check goes to, set by the section.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
 // dj_tests_db_log_row
 //   struct: what a row must be: its enumerator, its code, its class and
@@ -56,10 +59,11 @@ table, with a name, its class and its grade; and the table holds them all,
 in their order.
 */
 static
-void d_tests_db_log_rows(
-    const struct dj_msg_module*        _module,
+void
+d_tests_db_log_rows(
+    const struct dj_msg_module*       _module,
     const struct dj_tests_db_log_row* _rows,
-    size_t                             _count
+    size_t                            _count
 )
 {
     D_TESTS_DB_LOG_CHECK(_module->count == _count);
@@ -68,16 +72,16 @@ void d_tests_db_log_rows(
     {
         const struct dj_msg_code* code = _rows[i].code;
 
-        D_TESTS_DB_LOG_CHECK( (code->number == _rows[i].number)       &&
-                               (code->module == _module)              &&
-                               (code->class_id == _rows[i].class_id)  &&
-                               (code->grade == _rows[i].grade) );
+        D_TESTS_DB_LOG_CHECK( (code->number == _rows[i].number)      &&
+                              (code->module == _module)              &&
+                              (code->class_id == _rows[i].class_id)  &&
+                              (code->grade == _rows[i].grade) );
         D_TESTS_DB_LOG_CHECK( (i < _module->count) &&
-                               (_module->codes[i] == code) );
+                              (_module->codes[i] == code) );
 #if D_CFG_LOG_CODES
-        D_TESTS_DB_LOG_CHECK( (code->name != NULL)   &&
-                               (code->text != NULL)  &&
-                               (code->facts != NULL) );
+        D_TESTS_DB_LOG_CHECK( (code->name != NULL)  &&
+                              (code->text != NULL)  &&
+                              (code->facts != NULL) );
 #endif  // D_CFG_LOG_CODES
     }
 
@@ -89,14 +93,17 @@ d_tests_db_log_templates
   Every template compiles against its facts.
 */
 static
-void d_tests_db_log_templates(
+void
+d_tests_db_log_templates(
     const struct dj_msg_module* _module
 )
 {
     const struct dj_msg_code*       bad = NULL;
-    struct dj_ostream_template_error error;
+    struct dj_ostream_template_error error;  // filled before it is read
 
-    D_TESTS_DB_LOG_CHECK(d_log_module_check(_module, &bad, &error) ==
+    D_TESTS_DB_LOG_CHECK(d_log_module_check(_module,
+                                            &bad,
+                                            &error) ==
                           D_OSTREAM_TEMPLATE_OK);
     D_TESTS_DB_LOG_CHECK(bad == NULL);
 
@@ -118,7 +125,8 @@ d_tests_db_log_own
   - every template compiles against its facts
 */
 static
-void d_tests_db_log_own(void)
+void
+d_tests_db_log_own(void)
 {
     static const struct dj_tests_db_log_row rows[] =
     {
@@ -136,10 +144,13 @@ void d_tests_db_log_own(void)
           D_MSG_CLASS_IO_WOULD_BLOCK, D_MSG_GRADE_SOFT }
     };
 
-    (void)d_test_suite_block(g_suite, "db_log");
-    (void)d_test_suite_test(g_suite, "db's own");
+    (void)d_test_suite_block(dj_internal_suite,
+                             "db_log");
+    (void)d_test_suite_test(dj_internal_suite,
+                            "db's own");
 
-    D_TESTS_DB_LOG_CHECK(strcmp(dj_log_module_db.name, "db") == 0);
+    D_TESTS_DB_LOG_CHECK(strcmp(dj_log_module_db.name,
+                                "db") == 0);
     d_tests_db_log_rows(&dj_log_module_db,
                         rows,
                         sizeof(rows) / sizeof(rows[0]));
@@ -158,7 +169,8 @@ d_tests_db_log_vendor
   - every template compiles against its facts
 */
 static
-void d_tests_db_log_vendor(void)
+void
+d_tests_db_log_vendor(void)
 {
     static const struct dj_tests_db_log_row rows[] =
     {
@@ -184,9 +196,11 @@ void d_tests_db_log_vendor(void)
           D_MSG_CLASS_ACCESS_DENIED, D_MSG_GRADE_FAILED }
     };
 
-    (void)d_test_suite_test(g_suite, "the kinds");
+    (void)d_test_suite_test(dj_internal_suite,
+                            "the kinds");
 
-    D_TESTS_DB_LOG_CHECK(strcmp(dj_log_module_db_vendor.name, "db.vendor") ==
+    D_TESTS_DB_LOG_CHECK(strcmp(dj_log_module_db_vendor.name,
+                                "db.vendor") ==
                          0);
     d_tests_db_log_rows(&dj_log_module_db_vendor,
                         rows,
@@ -206,19 +220,23 @@ d_tests_db_log_add
   - a vendor's message comes back as the knob allows: itself by default
 */
 static
-void d_tests_db_log_add(void)
+void
+d_tests_db_log_add(void)
 {
     const char* const message = "duplicate key value";
 
-    (void)d_test_suite_test(g_suite, "registering");
+    (void)d_test_suite_test(dj_internal_suite,
+                            "registering");
 
     D_TESTS_DB_LOG_CHECK(d_db_log_add() == 0);
     D_TESTS_DB_LOG_CHECK(d_db_log_add() == 0);
-    D_TESTS_DB_LOG_CHECK(
-        d_log_code_find("db", 2u, (int32_t)D_DB_NOT_FOUND) ==
-        &dj_log_code_db_not_found);
-    D_TESTS_DB_LOG_CHECK(
-        d_log_code_find("db", 2u, (int32_t)D_DB_OK) == NULL);
+    D_TESTS_DB_LOG_CHECK(d_log_code_find("db",
+                                         2u,
+                                         (int32_t)D_DB_NOT_FOUND) ==
+                         &dj_log_code_db_not_found);
+    D_TESTS_DB_LOG_CHECK(d_log_code_find("db",
+                                         2u,
+                                         (int32_t)D_DB_OK) == NULL);
     D_TESTS_DB_LOG_CHECK(
         d_log_code_find("db.vendor",
                         9u,
@@ -229,7 +247,8 @@ void d_tests_db_log_add(void)
                         9u,
                         (int32_t)D_DB_VENDOR_KIND_NONE) == NULL);
 
-    (void)d_test_suite_test(g_suite, "the vendor's message");
+    (void)d_test_suite_test(dj_internal_suite,
+                            "the vendor's message");
 
 #if (D_INTERNAL_DB_LOG_VENDOR_MESSAGE == 1)
     D_TESTS_DB_LOG_CHECK(d_db_log_vendor_message(message) == message);
@@ -249,27 +268,39 @@ d_tests_db_log_names
   - code, sqlstate and message have no name; db's own table names none
 */
 static
-void d_tests_db_log_names(void)
+void
+d_tests_db_log_names(void)
 {
     const char* name = NULL;
 
-    (void)d_test_suite_test(g_suite, "the kinds' names");
+    (void)d_test_suite_test(dj_internal_suite,
+                            "the kinds' names");
 
-    name = d_log_fact_otel_name(&dj_log_module_db_vendor, "system", 6u);
+    name = d_log_fact_otel_name(&dj_log_module_db_vendor,
+                                "system",
+                                6u);
     D_TESTS_DB_LOG_CHECK( (name != NULL) &&
-                          (strcmp(name, "db.system.name") == 0) );
-    name = d_log_fact_otel_name(&dj_log_module_db_vendor, "status_code", 11u);
+                          (strcmp(name,
+                                  "db.system.name") == 0) );
+    name = d_log_fact_otel_name(&dj_log_module_db_vendor,
+                                "status_code",
+                                11u);
     D_TESTS_DB_LOG_CHECK( (name != NULL) &&
-                          (strcmp(name, "db.response.status_code") == 0) );
-    D_TESTS_DB_LOG_CHECK(
-        d_log_fact_otel_name(&dj_log_module_db_vendor, "code", 4u) == NULL);
-    D_TESTS_DB_LOG_CHECK(
-        d_log_fact_otel_name(&dj_log_module_db_vendor, "sqlstate", 8u) ==
-        NULL);
-    D_TESTS_DB_LOG_CHECK(
-        d_log_fact_otel_name(&dj_log_module_db_vendor, "message", 7u) == NULL);
-    D_TESTS_DB_LOG_CHECK(
-        d_log_fact_otel_name(&dj_log_module_db, "system", 6u) == NULL);
+                          (strcmp(name,
+                                  "db.response.status_code") == 0) );
+    D_TESTS_DB_LOG_CHECK(d_log_fact_otel_name(&dj_log_module_db_vendor,
+                                              "code",
+                                              4u) == NULL);
+    D_TESTS_DB_LOG_CHECK(d_log_fact_otel_name(&dj_log_module_db_vendor,
+                                              "sqlstate",
+                                              8u) ==
+                         NULL);
+    D_TESTS_DB_LOG_CHECK(d_log_fact_otel_name(&dj_log_module_db_vendor,
+                                              "message",
+                                              7u) == NULL);
+    D_TESTS_DB_LOG_CHECK(d_log_fact_otel_name(&dj_log_module_db,
+                                              "system",
+                                              6u) == NULL);
 
     return;
 }
@@ -286,12 +317,16 @@ d_tests_db_log_status_is(
     const char* _want
 )
 {
-    char         text[D_DB_LOG_STATUS_CODE_SIZE];
-    const size_t length = d_db_log_status_code(_system, _code, _sqlstate,
-                                               text, sizeof(text));
+    char         text[D_DB_LOG_STATUS_CODE_SIZE];  // filled before it is read
+    const size_t length = d_db_log_status_code(_system,
+                                               _code,
+                                               _sqlstate,
+                                               text,
+                                               sizeof(text));
 
     return ( (length == strlen(_want)) &&
-             (strcmp(text, _want) == 0) ) ? 1 : 0;
+             (strcmp(text,
+                     _want) == 0) ) ? 1 : 0;
 }
 
 /*
@@ -308,39 +343,79 @@ d_tests_db_log_status_code
   - too little room gives 0 and an empty text
 */
 static
-void d_tests_db_log_status_code(void)
+void
+d_tests_db_log_status_code(void)
 {
-    char text[8];
+    char text[8];  // filled before it is read
 
-    (void)d_test_suite_test(g_suite, "the status code");
+    (void)d_test_suite_test(dj_internal_suite,
+                            "the status code");
 
-    D_TESTS_DB_LOG_CHECK(
-        d_tests_db_log_status_is("postgresql", 7, "23505", "23505"));
-    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("postgresql", 7, NULL, ""));
-    D_TESTS_DB_LOG_CHECK(
-        d_tests_db_log_status_is("postgresql", 7, "2350", ""));
-    D_TESTS_DB_LOG_CHECK(
-        d_tests_db_log_status_is("mysql", 1062, "23000", "1062"));
-    D_TESTS_DB_LOG_CHECK(
-        d_tests_db_log_status_is("mariadb", 1045, NULL, "1045"));
-    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("sqlite", 19, NULL, "19"));
-    D_TESTS_DB_LOG_CHECK(
-        d_tests_db_log_status_is("mongodb", 11000, NULL, "11000"));
-    D_TESTS_DB_LOG_CHECK(
-        d_tests_db_log_status_is("other_sql", 1071, "42000", "42000/1071"));
-    D_TESTS_DB_LOG_CHECK(
-        d_tests_db_log_status_is("other_sql", 0, "42000", "42000"));
-    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is(NULL, 5, NULL, "5"));
-    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is(NULL, 5, "4200", "5"));
-    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("sqlite", -7, NULL, "-7"));
-    D_TESTS_DB_LOG_CHECK(
-        d_tests_db_log_status_is("mysql", INT32_MIN, NULL, "-2147483648"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("postgresql",
+                                                  7,
+                                                  "23505",
+                                                  "23505"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("postgresql",
+                                                  7,
+                                                  NULL,
+                                                  ""));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("postgresql",
+                                                  7,
+                                                  "2350",
+                                                  ""));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("mysql",
+                                                  1062,
+                                                  "23000",
+                                                  "1062"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("mariadb",
+                                                  1045,
+                                                  NULL,
+                                                  "1045"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("sqlite",
+                                                  19,
+                                                  NULL,
+                                                  "19"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("mongodb",
+                                                  11000,
+                                                  NULL,
+                                                  "11000"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("other_sql",
+                                                  1071,
+                                                  "42000",
+                                                  "42000/1071"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("other_sql",
+                                                  0,
+                                                  "42000",
+                                                  "42000"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is(NULL,
+                                                  5,
+                                                  NULL,
+                                                  "5"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is(NULL,
+                                                  5,
+                                                  "4200",
+                                                  "5"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("sqlite",
+                                                  -7,
+                                                  NULL,
+                                                  "-7"));
+    D_TESTS_DB_LOG_CHECK(d_tests_db_log_status_is("mysql",
+                                                  INT32_MIN,
+                                                  NULL,
+                                                  "-2147483648"));
 
     text[0] = 'x';
-    D_TESTS_DB_LOG_CHECK( (d_db_log_status_code("other_sql", 1071, "42000",
-                                                text, sizeof(text)) == 0u) &&
+    D_TESTS_DB_LOG_CHECK( (d_db_log_status_code("other_sql",
+                                                1071,
+                                                "42000",
+                                                text,
+                                                sizeof(text)) == 0u) &&
                           (text[0] == '\0') );
-    D_TESTS_DB_LOG_CHECK(d_db_log_status_code("sqlite", 19, NULL, NULL, 0u) ==
+    D_TESTS_DB_LOG_CHECK(d_db_log_status_code("sqlite",
+                                              19,
+                                              NULL,
+                                              NULL,
+                                              0u) ==
                          0u);
 
     return;
@@ -356,33 +431,38 @@ d_tests_db_log_settings
     and names it as its default's knob
 */
 static
-void d_tests_db_log_settings(void)
+void
+d_tests_db_log_settings(void)
 {
     struct dj_option_env* const djin = d_db_djin();
 
-    (void)d_test_suite_test(g_suite, "db's djin");
+    (void)d_test_suite_test(dj_internal_suite,
+                            "db's djin");
 
     D_TESTS_DB_LOG_CHECK(djin != NULL);
     D_TESTS_DB_LOG_CHECK(d_option_env_verify(djin).is_ok);
-    D_TESTS_DB_LOG_CHECK( (djin->name != NULL)             &&
-                          (strcmp(djin->name, "db") == 0)  &&
+    D_TESTS_DB_LOG_CHECK( (djin->name != NULL)  &&
+                          (strcmp(djin->name,
+                                  "db") == 0)   &&
                           (djin->scope_count == 1u) );
     D_TESTS_DB_LOG_CHECK( (d_db_settings == 1)                &&
                           (d_db_setting_vendor_message == 0)  &&
                           (d_db_scopes == 1)                  &&
                           (d_db_scope_log == 0) );
-    D_TESTS_DB_LOG_CHECK(d_option_env_bool(djin,
-                                           D_OPTION_ENV_DJIN_SCOPE(db, log),
-                                           D_OPTION_ENV_DJIN_VAR(
-                                               db,
-                                               vendor_message)) ==
-                         (D_CFG_DB_LOG_VENDOR_MESSAGE != 0));
-    D_TESTS_DB_LOG_CHECK(d_option_env_source(djin,
-                                             D_OPTION_ENV_DJIN_SCOPE(db, log),
-                                             D_OPTION_ENV_DJIN_VAR(
-                                                 db,
-                                                 vendor_message)) ==
-                         (int32_t)D_OPTION_ENV_SOURCE_DEFAULT);
+    D_TESTS_DB_LOG_CHECK(
+        d_option_env_bool(djin,
+                          D_OPTION_ENV_DJIN_SCOPE(db,
+                                                  log),
+                          D_OPTION_ENV_DJIN_VAR(db,
+                                                vendor_message)) ==
+        (D_CFG_DB_LOG_VENDOR_MESSAGE != 0));
+    D_TESTS_DB_LOG_CHECK(
+        d_option_env_source(djin,
+                            D_OPTION_ENV_DJIN_SCOPE(db,
+                                                    log),
+                            D_OPTION_ENV_DJIN_VAR(db,
+                                                  vendor_message)) ==
+        (int32_t)D_OPTION_ENV_SOURCE_DEFAULT);
 
     return;
 }
@@ -402,19 +482,23 @@ run's setting allows it.
   - taken off the registry, the djin reads its default again
 */
 static
-void d_tests_db_log_register(void)
+void
+d_tests_db_log_register(void)
 {
     static struct dj_option_env_registry registry;
     static const char* const  message = "UNIQUE constraint failed: t.c";
-    struct dj_option_result   result;
 
-    (void)d_test_suite_test(g_suite, "db's djin in a registry");
+    (void)d_test_suite_test(dj_internal_suite,
+                            "db's djin in a registry");
 
-    result = d_option_env_registry_init(&registry, "tests");
+    struct dj_option_result result = d_option_env_registry_init(&registry,
+                                                                "tests");
     D_TESTS_DB_LOG_CHECK(result.is_ok);
     result = d_db_register(&registry);
     D_TESTS_DB_LOG_CHECK(result.is_ok);
-    D_TESTS_DB_LOG_CHECK(d_option_env_registry_find(&registry, "db", 2u) ==
+    D_TESTS_DB_LOG_CHECK(d_option_env_registry_find(&registry,
+                                                    "db",
+                                                    2u) ==
                          d_db_djin());
     result = d_db_register(&registry);
     D_TESTS_DB_LOG_CHECK(d_option_result_status(&result) ==
@@ -460,14 +544,16 @@ void d_tests_db_log_register(void)
 #endif
 
     // off the registry: the default again
-    result = d_option_env_registry_remove(&registry, d_db_djin());
+    result = d_option_env_registry_remove(&registry,
+                                          d_db_djin());
     D_TESTS_DB_LOG_CHECK(result.is_ok);
-    D_TESTS_DB_LOG_CHECK(d_option_env_source(d_db_djin(),
-                                             D_OPTION_ENV_DJIN_SCOPE(db, log),
-                                             D_OPTION_ENV_DJIN_VAR(
-                                                 db,
-                                                 vendor_message)) ==
-                         (int32_t)D_OPTION_ENV_SOURCE_DEFAULT);
+    D_TESTS_DB_LOG_CHECK(
+        d_option_env_source(d_db_djin(),
+                            D_OPTION_ENV_DJIN_SCOPE(db,
+                                                    log),
+                            D_OPTION_ENV_DJIN_VAR(db,
+                                                  vendor_message)) ==
+        (int32_t)D_OPTION_ENV_SOURCE_DEFAULT);
     D_TESTS_DB_LOG_CHECK(d_db_log_vendor_message(message) ==
                          ((D_CFG_DB_LOG_VENDOR_MESSAGE != 0) ? message
                                                              : NULL));
@@ -484,14 +570,17 @@ void d_tests_db_log_register(void)
 d_tests_db_log
   The suite's section.
 */
-void d_tests_db_log(
+void
+d_tests_db_log(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
+    dj_internal_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "db_log");
-    (void)d_test_suite_describe(_suite, "db's codes for the log");
+    (void)d_test_suite_module(_suite,
+                              "db_log");
+    (void)d_test_suite_describe(_suite,
+                                "db's codes for the log");
 
     d_tests_db_log_own();
     d_tests_db_log_vendor();
@@ -501,7 +590,7 @@ void d_tests_db_log(
     d_tests_db_log_settings();
     d_tests_db_log_register();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

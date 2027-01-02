@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -105,10 +105,12 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::size_t
 #include <memory>       // std::allocator, std::allocator_traits
 #include <tuple>        // std::get, std::tuple
-#include <type_traits>  // std::false_type, std::true_type
+#include <type_traits>  // std::enable_if, std::false_type, std::true_type
+#include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"              // framework root
+#include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_HAS_STATIC_MEMBER
 #include "../../meta/type_traits.hpp"      // void_t, through type_utility.hpp
 #include "../traits/container_traits.hpp"  // has_data_method
 // re_std
@@ -154,14 +156,14 @@ public:
         : m_data{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DLeafNode(
         const value_type& _val
     )
         : m_data(_val)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DLeafNode(
         value_type&& _val
     )
@@ -220,7 +222,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DDynamicNode(
         const value_type& _val
     )
@@ -228,7 +230,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DDynamicNode(
         value_type&& _val
     )
@@ -240,7 +242,7 @@ public:
     //--------------------------------------------------------------------------
     D_CONSTEXPR
     DDynamicNode(
-        std::allocator_arg_t,
+        std::allocator_arg_t  /*_arg*/,
         const allocator_type& _alloc
     )
         : m_data{},
@@ -249,7 +251,7 @@ public:
 
     D_CONSTEXPR
     DDynamicNode(
-        std::allocator_arg_t,
+        std::allocator_arg_t  /*_arg*/,
         const allocator_type& _alloc,
         const value_type&     _val
     )
@@ -327,7 +329,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DTupleNode(
         const value_type& _val
     )
@@ -335,7 +337,7 @@ public:
           m_edges{}
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DTupleNode(
         value_type&& _val
     )
@@ -359,8 +361,9 @@ public:
     D_CONSTEXPR
     auto& get_edge_group()
     {
-        static_assert(Index < edge_groups,
-                      "Edge index out of bounds.");
+        D_STATIC_ASSERT(Index < edge_groups,
+                        "Edge index out of bounds.");
+
         return std::get<Index>(m_edges);
     }
 
@@ -368,8 +371,9 @@ public:
     D_CONSTEXPR
     const auto& get_edge_group() const
     {
-        static_assert(Index < edge_groups,
-                      "Edge index out of bounds.");
+        D_STATIC_ASSERT(Index < edge_groups,
+                        "Edge index out of bounds.");
+
         return std::get<Index>(m_edges);
     }
 
@@ -1218,7 +1222,7 @@ struct node_derives_from
 
 
 //==============================================================================
-// 10.  SELF-REFERENTIAL NODE DETECTION
+// 10. SELF-REFERENTIAL NODE DETECTION
 //==============================================================================
 // Integration with djinterp::self / djinterp::resolve_self.
 
@@ -1241,7 +1245,7 @@ struct node_is_self
 
 
 //==============================================================================
-// 11.  TOPOLOGY DETECTION
+// 11. TOPOLOGY DETECTION
 //==============================================================================
 // Probes for node structural types (dynamic containers, heterogeneous
 // tuples) to power constexpr traversal logic.
@@ -1318,84 +1322,33 @@ D_STATIC_CONSTEXPR std::size_t dynamic_link_extent =
 
 NS_INTERNAL
 
-    // has_num_links
-    //   helper trait: true iff N exposes a `num_links` static member. Used as
-    // the disambiguation predicate between num_links-priority and
-    // edge_groups-fallback specializations of node_link_count_helper below.
-    //
-    //   PRIOR ART: an earlier revision of this header attempted
-    // to express the negation inline as
-    //     !void_t<decltype(N::num_links)*, int*>() — that is malformed.
-    // `void_t` is a TYPE alias resolving to `void`, not a callable, and `void`
-    // cannot be negated with `!`. Negative-detection in SFINAE has to go
-    // through a boolean trait first; that's what this helper provides.
-    template<typename N,
-             typename = void>
-    struct has_num_links : std::false_type
-    {};
-
-    // has_num_links<N, void_t<decltype(clean_t<N>::num_links)>>
-    //   trait: the case where `decltype(clean_t<N>::num_links)` is well-formed;
-    // it reports true.
-    template<typename N>
-    struct has_num_links<N, void_t<decltype(clean_t<N>::num_links)>>
-        : std::true_type
-    {};
-
-    // node_link_count_helper
-    //   trait: prioritized extraction of compile-time link count. Priority:
-    // num_links > edge_groups > dynamic_link_extent.
-    template<typename N,
-             typename = void,
-             typename = void>
-    struct node_link_count_helper
-        : std::integral_constant<std::size_t, dynamic_link_extent>
-    {};
-
-    // node_link_count_helper — num_links present
-    // node_link_count_helper<N, void_t<decltype(clean_t<N>::num_links)>, Dummy>
-    //   trait: the case where N declares num_links; it reports
-    // `clean_t<N>::num_links`.
-    template<typename N,
-             typename Dummy>
-    struct node_link_count_helper<N,
-        void_t<decltype(clean_t<N>::num_links)>,
-        Dummy>
-        : std::integral_constant<std::size_t, clean_t<N>::num_links>
-    {};
-
-    // node_link_count_helper — only edge_groups present
-    //   (num_links takes priority via partial ordering)
-    // node_link_count_helper (specialization)
-    //   trait: the case where N declares edge_groups but not num_links; it
-    // reports `clean_t<N>::edge_groups`.
-    template<typename N>
-    struct node_link_count_helper<N,
-        typename std::enable_if<
-            !has_num_links<N>::value
-        >::type,
-        void_t<decltype(clean_t<N>::edge_groups)>>
-        : std::integral_constant<std::size_t, clean_t<N>::edge_groups>
-    {};
+    // node_names_num_links / node_names_edge_groups
+    //   traits: whether Type has the static member `num_links`, or
+    // `edge_groups`.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(node_names_num_links,
+                                   num_links)
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(node_names_edge_groups,
+                                   edge_groups)
 
 NS_END  // internal
 
 // node_link_count
-//   trait: extracts the compile-time link count of N. Resolves to
-// dynamic_link_extent for dynamically sized nodes. Prefers `num_links` over
-// `edge_groups` when both are present.
+//   trait: extracts the compile-time link count of N, its `num_links`.
+// Resolves to dynamic_link_extent for a node that declares none; the edge
+// groups of a heterogeneous node are node_edge_group_count's.
 template<typename N,
          typename = void>
 struct node_link_count
     : std::integral_constant<std::size_t, dynamic_link_extent>
 {};
 
-// node_link_count<N, void_t<decltype(clean_t<N>::num_links)>>
+// node_link_count (specialization)
 //   trait: the case where N declares num_links; it reports
 // `clean_t<N>::num_links`.
 template<typename N>
 struct node_link_count<N,
-    void_t<decltype(clean_t<N>::num_links)>>
+    typename std::enable_if<
+        internal::node_names_num_links<clean_t<N>>::value>::type>
     : std::integral_constant<std::size_t, clean_t<N>::num_links>
 {};
 
@@ -1416,12 +1369,13 @@ struct node_edge_group_count
     : std::integral_constant<std::size_t, 0>
 {};
 
-// node_edge_group_count<N, void_t<decltype(clean_t<N>::edge_groups)>>
+// node_edge_group_count (specialization)
 //   trait: the case where N declares edge_groups; it reports
 // `clean_t<N>::edge_groups`.
 template<typename N>
 struct node_edge_group_count<N,
-    void_t<decltype(clean_t<N>::edge_groups)>>
+    typename std::enable_if<
+        internal::node_names_edge_groups<clean_t<N>>::value>::type>
     : std::integral_constant<std::size_t, clean_t<N>::edge_groups>
 {};
 
@@ -1435,7 +1389,7 @@ struct node_edge_group_count<N,
 
 
 //==============================================================================
-// 12.  LINK UTILITIES
+// 12. LINK UTILITIES
 //==============================================================================
 
 NS_INTERNAL
@@ -1491,7 +1445,8 @@ is_null_link(
     const LinkType& _link
 )
 {
-    return internal::is_null_link_test(_link, 0);
+    return internal::is_null_link_test(_link,
+                                       0);
 }
 
 // ###########################################################################
@@ -1500,7 +1455,7 @@ is_null_link(
 
 
 //==============================================================================
-// 13.  VERTEX ARITY REGIMES AND PAYLOAD
+// 13. VERTEX ARITY REGIMES AND PAYLOAD
 //==============================================================================
 //   The monograph classifies a vertex by the ARITY of its node - the
 // capacity of the edge collection K_N - into four regimes:
@@ -1542,10 +1497,10 @@ NS_INTERNAL
     struct has_fixed_link_block
     {
         static constexpr bool value =
-            ( ( node_link_count<N>::value != dynamic_link_extent &&
-                node_link_count<N>::value != 0 )                    ||
+            ( ( (node_link_count<N>::value != dynamic_link_extent) &&
+                (node_link_count<N>::value != 0) ) ||
               ( is_heterogeneous_node<N>::value &&
-                node_edge_group_count<N>::value != 0 ) );
+                (node_edge_group_count<N>::value != 0) ) );
     };
 
     // has_unbounded_edges
@@ -1557,8 +1512,8 @@ NS_INTERNAL
     {
         static constexpr bool value =
             ( ( is_dynamic_node<N>::value &&
-                node_link_count<N>::value == dynamic_link_extent )  ||
-              is_nary_node<N>::value                                ||
+                (node_link_count<N>::value == dynamic_link_extent) )  ||
+              is_nary_node<N>::value                                  ||
               is_graph_node<N>::value );
     };
 
@@ -1574,7 +1529,8 @@ NS_INTERNAL
 
         static constexpr DVertexArity value =
             // a fixed block AND an unbounded overflow -> hybrid
-            ( fixed_block && unbounded )
+            ( fixed_block &&
+              unbounded )
                 ? DVertexArity::hybrid
 
             // an unbounded edge collection -> n-ary

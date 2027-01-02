@@ -497,6 +497,10 @@ within 80 characters. An include that the group's column would push past
 comments keep their column. There should be at least two spaces between
 the end of the include directive and the beginning of its trailing
 <code>//</code> comment whenever possible.</p>
+<p><code>scripts/ci/include_summaries.py --fix</code> sets a group's
+comments in their column, and lists each summary divided inside an item,
+for a hand. <code>check_style.py</code> counts both as warnings
+(<code>I</code> and <code>D</code>).</p>
 <p>An include of <code>djinterp.h</code> or <code>djinterp.hpp</code>,
 regardless of its relative path, must use the exact summary
 <code>// framework root</code>, with one exception: a source file's
@@ -586,6 +590,10 @@ it would change. A group it cannot align without breaking a line anew,
 one that would pass 80 characters or reach its backslash, it leaves for
 a hand and <code>check_style.py</code> counts as a warning
 (<code>K</code>)</li>
+<li><code>scripts/ci/bool_operators.py --conditions --fix</code> also
+starts a group's conditions in one column and sets a lone operator one
+space after its member. <code>check_style.py</code> counts both as
+warnings (<code>J</code> and <code>Z</code>)</li>
 </ul>
 <div class="sourceCode" id="cbbool2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cbbool2-1"><a href="#cbbool2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#elif ( defined(__GNUC__)      &amp;&amp;                                              </span><span class="op">\</span></span>
 <span id="cbbool2-2"><a href="#cbbool2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">        !defined(__cplusplus)  &amp;&amp;                                              </span><span class="op">\</span></span>

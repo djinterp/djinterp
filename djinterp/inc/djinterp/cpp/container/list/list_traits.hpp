@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/container/list/list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -51,16 +51,16 @@ TABLE OF CONTENTS
 =================
 1.  LIST-METHOD DETECTION
     ---------------------
-    1.  splice_after
+    1.  Splice after a position
     2.  Unique - collapses consecutive equal elements
     3.  Unique with equality predicate
     4.  Merge - in-place merge of two sorted lists
     5.  Merge with comparator
-    6.  Remove(value)
-    7.  remove_if(pred)
-    8.  sort()
-    9.  Sort(cmp)
-    10. reverse()
+    6.  Remove by value
+    7.  Remove by predicate
+    8.  Sort
+    9.  Sort with comparator
+    10. Reverse
 2.  ITERATOR-RETURN METHOD DETECTION
     --------------------------------
 3.  STABILITY-TAG DETECTION
@@ -111,7 +111,7 @@ NS_INTERNAL
     {
         template<typename Arg>
         bool operator()(
-            Arg&&
+            Arg &&
         ) const noexcept
         {
             return false;
@@ -127,7 +127,7 @@ NS_INTERNAL
                  typename B>
         bool operator()(
             A&&,
-            B&&
+            B &&
         ) const noexcept
         {
             return false;
@@ -154,7 +154,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.1    splice_after
+    // 1.1    Splice after a position
     //--------------------------------------------------------------------------
     // std::forward_list signature. Distinct from splice. because callers that
     // work over forward-only lists must use the "after" form to avoid an O(n)
@@ -199,8 +199,7 @@ NS_INTERNAL
     struct has_unique_pred_helper<
         Type,
         void_t<decltype(
-            std::declval<Type&>().unique(
-                list_traits_dummy_binary_pred{}))>
+            std::declval<Type&>().unique(list_traits_dummy_binary_pred{}))>
     > : std::true_type
     {};
 
@@ -215,8 +214,7 @@ NS_INTERNAL
     struct has_merge_helper<
         Type,
         void_t<decltype(
-            std::declval<Type&>().merge(
-                std::declval<Type&>()))>
+            std::declval<Type&>().merge(std::declval<Type&>()))>
     > : std::true_type
     {};
 
@@ -231,13 +229,12 @@ NS_INTERNAL
     struct has_merge_cmp_helper<
         Type,
         void_t<decltype(
-            std::declval<Type&>().merge(
-                std::declval<Type&>(),
-                list_traits_dummy_binary_pred{}))>
+            std::declval<Type&>().merge(std::declval<Type&>(),
+                                        list_traits_dummy_binary_pred{}))>
     > : std::true_type
     {};
 
-    // 1.6    Remove(value)
+    // 1.6    Remove by value
     //--------------------------------------------------------------------------
     // list-specific: removes ALL elements matching. value, distinct from
     // std::set::erase(value) and from the generic mutable-container
@@ -256,7 +253,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.7    remove_if(pred)
+    // 1.7    Remove by predicate
     //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
@@ -267,12 +264,11 @@ NS_INTERNAL
     struct has_list_remove_if_helper<
         Type,
         void_t<decltype(
-            std::declval<Type&>().remove_if(
-                list_traits_dummy_unary_pred{}))>
+            std::declval<Type&>().remove_if(list_traits_dummy_unary_pred{}))>
     > : std::true_type
     {};
 
-    // 1.8    sort()
+    // 1.8    Sort
     //--------------------------------------------------------------------------
     // list-specific in-place sort (distinct from std::sort,. which requires
     // random access).
@@ -288,7 +284,7 @@ NS_INTERNAL
     > : std::true_type
     {};
 
-    // 1.9    Sort(cmp)
+    // 1.9    Sort with comparator
     //--------------------------------------------------------------------------
     template<typename Type,
              typename = void>
@@ -299,12 +295,11 @@ NS_INTERNAL
     struct has_list_sort_cmp_helper<
         Type,
         void_t<decltype(
-            std::declval<Type&>().sort(
-                list_traits_dummy_binary_pred{}))>
+            std::declval<Type&>().sort(list_traits_dummy_binary_pred{}))>
     > : std::true_type
     {};
 
-    // 1.10   reverse()
+    // 1.10   Reverse
     //--------------------------------------------------------------------------
     // in-place reversal. Standard on std::list and. std::forward_list.
     template<typename Type,
@@ -548,7 +543,8 @@ NS_INTERNAL
     // static member function or a non-static data member of that name opts
     // into nothing. (Read by decltype and a cast to bool until 2026.11.11,
     // the function read as true and the data member was a hard error.)
-    D_TYPE_TRAIT_OPT_IN(has_node_stable_tag_helper, is_node_stable)
+    D_TYPE_TRAIT_OPT_IN(has_node_stable_tag_helper,
+                        is_node_stable)
 
 NS_END  // internal
 
@@ -585,7 +581,7 @@ struct has_node_stable_tag
 template<typename Type>
 struct is_list_container
     : djinterp::bool_constant<
-          ( has_splice_method<Type>::value      ||
+          ( has_splice_method<Type>::value ||
             has_splice_after_method<Type>::value )>
 {};
 

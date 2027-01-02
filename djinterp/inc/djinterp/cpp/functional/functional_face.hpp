@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/functional/functional_face.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_FACE_HPP
@@ -99,7 +99,8 @@ class DReducer
 {
 public:
     DReducer()
-        : m_core(d_reducer_make(nullptr, nullptr))
+        : m_core(d_reducer_make(nullptr,
+                                nullptr))
     {}
 
     explicit
@@ -145,8 +146,11 @@ public:
         std::size_t        _element_size
     ) const
     {
-        return d_reducer_drive_array(&m_core, &_state, _elements,
-                                     _count, _element_size);
+        return d_reducer_drive_array(&m_core,
+                                     &_state,
+                                     _elements,
+                                     _count,
+                                     _element_size);
     }
 
     const dj_reducer& core() const
@@ -204,7 +208,10 @@ public:
         const void* _right
     ) const
     {
-        return d_mappend(&m_core, _result, _left, _right);
+        return d_mappend(&m_core,
+                         _result,
+                         _left,
+                         _right);
     }
 
     bool reduce(
@@ -213,7 +220,10 @@ public:
         void*       _accumulator
     ) const
     {
-        return d_semigroup_reduce(&m_core, _elements, _count, _accumulator);
+        return d_semigroup_reduce(&m_core,
+                                  _elements,
+                                  _count,
+                                  _accumulator);
     }
 
     DReducer as_reducer() const
@@ -294,7 +304,8 @@ public:
         void* _out
     ) const
     {
-        return d_mempty(&m_core, _out);
+        return d_mempty(&m_core,
+                        _out);
     }
 
     bool mconcat(
@@ -303,7 +314,10 @@ public:
         void*       _out
     ) const
     {
-        return d_mconcat(&m_core, _elements, _count, _out);
+        return d_mconcat(&m_core,
+                         _elements,
+                         _count,
+                         _out);
     }
 
     DSemigroup forget() const
@@ -351,7 +365,8 @@ public:
         void* _out
     )
     {
-        return m_core.next(m_core.state, _out);
+        return m_core.next(m_core.state,
+                           _out);
     }
 
     std::size_t collect(
@@ -359,16 +374,21 @@ public:
         std::size_t _capacity
     )
     {
-        return d_producer_collect(&m_core, _out_array, _capacity);
+        return d_producer_collect(&m_core,
+                                  _out_array,
+                                  _capacity);
     }
 
     std::size_t drive(
-        const DReducer&     _reducer,
+        const DReducer&    _reducer,
         dj_reducing_state& _state,
         void*              _scratch
     )
     {
-        return d_producer_drive(&m_core, &_reducer.core(), &_state, _scratch);
+        return d_producer_drive(&m_core,
+                                &_reducer.core(),
+                                &_state,
+                                _scratch);
     }
 
     const dj_producer& core() const
@@ -407,7 +427,8 @@ public:
     )
     {
         m_view = m_make_view();
-        d_maybe_just(&m_view, &_value);
+        d_maybe_just(&m_view,
+                     &_value);
     }
 
     bool is_just() const
@@ -424,7 +445,8 @@ public:
         const T& _value
     )
     {
-        return d_maybe_just(&m_view, &_value);
+        return d_maybe_just(&m_view,
+                            &_value);
     }
 
     bool clear()
@@ -438,29 +460,37 @@ public:
     {
         T out;
 
-        d_maybe_value_or(&m_view, &out, &_fallback);
+        d_maybe_value_or(&m_view,
+                         &out,
+                         &_fallback);
 
         return out;
     }
 
     template<typename U>
     bool map(
-        DMaybe<U>&      _out,
+        DMaybe<U>&     _out,
         fn_transformer _transform,
         void*          _context = 0
     )
     {
-        return d_maybe_map(&m_view, &_out.view(), _transform, _context);
+        return d_maybe_map(&m_view,
+                           &_out.view(),
+                           _transform,
+                           _context);
     }
 
     template<typename U>
     bool bind(
-        DMaybe<U>&  _out,
+        DMaybe<U>& _out,
         fn_kleisli _arrow,
         void*      _context = 0
     )
     {
-        return d_maybe_bind(&m_view, &_out.view(), _arrow, _context);
+        return d_maybe_bind(&m_view,
+                            &_out.view(),
+                            _arrow,
+                            _context);
     }
 
     bool alt(
@@ -468,15 +498,19 @@ public:
         DMaybe<T>&       _out
     ) const
     {
-        return d_maybe_alt(&m_view, &_second.view(), &_out.view());
+        return d_maybe_alt(&m_view,
+                           &_second.view(),
+                           &_out.view());
     }
 
     std::size_t drive(
-        const DReducer&     _reducer,
+        const DReducer&    _reducer,
         dj_reducing_state& _state
     ) const
     {
-        return d_maybe_drive(&m_view, &_reducer.core(), &_state);
+        return d_maybe_drive(&m_view,
+                             &_reducer.core(),
+                             &_state);
     }
 
     dj_maybe& view()
@@ -538,14 +572,16 @@ public:
         const T& _value
     )
     {
-        return d_result_ok(&m_view, &_value);
+        return d_result_ok(&m_view,
+                           &_value);
     }
 
     bool set_err(
         const E& _error
     )
     {
-        return d_result_err(&m_view, &_error);
+        return d_result_err(&m_view,
+                            &_error);
     }
 
     T value_or(
@@ -554,7 +590,9 @@ public:
     {
         T out;
 
-        d_result_value_or(&m_view, &out, &_fallback);
+        d_result_value_or(&m_view,
+                          &out,
+                          &_fallback);
 
         return out;
     }
@@ -563,32 +601,39 @@ public:
         E& _out
     ) const
     {
-        return d_result_error(&m_view, &_out);
+        return d_result_error(&m_view,
+                              &_out);
     }
 
     template<typename U>
     bool map(
-        DResult<U, E>&  _out,
+        DResult<U, E>& _out,
         fn_transformer _transform,
         void*          _ctx = 0
     )
     {
-        return d_result_map(&m_view, &_out.view(), _transform, _ctx);
+        return d_result_map(&m_view,
+                            &_out.view(),
+                            _transform,
+                            _ctx);
     }
 
     bool to_maybe(
         DMaybe<T>& _out
     ) const
     {
-        return d_result_to_maybe(&m_view, &_out.view());
+        return d_result_to_maybe(&m_view,
+                                 &_out.view());
     }
 
     std::size_t drive(
-        const DReducer&     _reducer,
+        const DReducer&    _reducer,
         dj_reducing_state& _state
     ) const
     {
-        return d_result_drive(&m_view, &_reducer.core(), &_state);
+        return d_result_drive(&m_view,
+                              &_reducer.core(),
+                              &_state);
     }
 
     dj_result& view()
@@ -604,7 +649,8 @@ public:
     // the cell: THE layout, from the shared macro, not restated here
     struct cell
     {
-        D_RESULT_FIELDS(T, E)
+        D_RESULT_FIELDS(T,
+                        E)
     };
 
     const cell& storage() const

@@ -54,32 +54,26 @@
 * path:      /inc/djinterp/modules/parse/cpp/expression/expression_static.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CRTP BASE                             (static_expr<Derived>)
-      ------------------------------------------------------------
-
-II.   NODES                                 (static_leaf / static_apply)
-      ------------------------------------------------------------------
-
-III.  FACTORIES                             (make_static_leaf / make_static_apply)
-      ----------------------------------------------------------------------------
-
-IV.   COMPILE-TIME SHAPE                     (static_arity / _size / _depth)
-      ----------------------------------------------------------------------
-
-V.    COMPILE-TIME FOLD                      (static_evaluate)
-      --------------------------------------------------------
-
-VI.   REIFY                                  (static term -> dynamic expression)
-      --------------------------------------------------------------------------
-
-VII.  DETECTION                              (is_static_expr / _leaf / _apply)
-      ------------------------------------------------------------------------
+1.  CRTP BASE  (static_expr<Derived>)
+    ---------------------------------
+2.  NODES  (static_leaf / static_apply)
+    -----------------------------------
+3.  FACTORIES  (make_static_leaf / _apply)
+    --------------------------------------
+4.  COMPILE-TIME SHAPE  (static_arity / _size / _depth)
+    ---------------------------------------------------
+5.  COMPILE-TIME FOLD  (static_evaluate)
+    ------------------------------------
+6.  REIFY  (static term -> dynamic expression)
+    ------------------------------------------
+7.  DETECTION  (is_static_expr / _leaf / _apply)
+    --------------------------------------------
 */
 
 #ifndef DJINTERP_PARSE_EXPRESSION_STATIC_HPP
@@ -101,15 +95,15 @@ VII.  DETECTION                              (is_static_expr / _leaf / _apply)
 // djinterp
 #include "./expression.hpp"  // DExpression
 // re_std
-#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
-                                                                        // make_index_sequence
+#include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // index_sequence
 
 
 NS_DJINTERP
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    CRTP BASE  (static_expr<Derived>)                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  CRTP BASE  (static_expr<Derived>)
+//==============================================================================
 
 // DStaticExpr
 //   class: the CRTP base every static expression node derives from.  It
@@ -131,12 +125,14 @@ public:
 protected:
     // only derived nodes construct the base; constexpr, so that every node
     // is a literal type and a static term can be a constant
-    D_CONSTEXPR DStaticExpr() {}
+    D_CONSTEXPR DStaticExpr()
+    {}
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   NODES  (static_leaf / static_apply)                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  NODES  (static_leaf / static_apply)
+//==============================================================================
 
 NS_INTERNAL
 
@@ -208,7 +204,10 @@ public:
     // atom
     //   the value carried at this leaf.
     D_NODISCARD D_CONSTEXPR
-    const Atom& atom() const { return m_atom; }
+    const Atom& atom() const
+    {
+        return m_atom;
+    }
 
 private:
     Atom m_atom;
@@ -247,20 +246,27 @@ public:
     //   the operator's runtime id (the tag's value) - the bridge to the
     // dynamic term.
     D_NODISCARD D_CONSTEXPR
-    op_id_type op_id() const { return OpTag::value; }
+    op_id_type op_id() const
+    {
+        return OpTag::value;
+    }
 
     // operands
     //   the tuple of operand nodes.
     D_NODISCARD D_CONSTEXPR
-    const operands_type& operands() const { return m_operands; }
+    const operands_type& operands() const
+    {
+        return m_operands;
+    }
 
 private:
     operands_type m_operands;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             III.  FACTORIES                                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  FACTORIES
+//==============================================================================
 
 // make_static_leaf
 //   function: a static leaf carrying an atom (its type deduced).
@@ -293,9 +299,10 @@ make_static_apply
         _operands...);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             IV.   COMPILE-TIME SHAPE                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  COMPILE-TIME SHAPE
+//==============================================================================
 //   The shape of a static term is known from its type; these read the node
 // constants as ordinary (constexpr) calls.
 
@@ -303,23 +310,39 @@ make_static_apply
 //   function: the number of immediate operands of a node (0 for a leaf).
 template<typename Node>
 D_NODISCARD D_CONSTEXPR
-std::size_t static_arity(const Node&) { return Node::arity; }
+std::size_t static_arity(
+    const Node&
+)
+{
+    return Node::arity;
+}
 
 // static_size
 //   function: the total node count of a term.
 template<typename Node>
 D_NODISCARD D_CONSTEXPR
-std::size_t static_size(const Node&) { return Node::node_size; }
+std::size_t static_size(
+    const Node&
+)
+{
+    return Node::node_size;
+}
 
 // static_depth
 //   function: the height of a term.
 template<typename Node>
 D_NODISCARD D_CONSTEXPR
-std::size_t static_depth(const Node&) { return Node::node_depth; }
+std::size_t static_depth(
+    const Node&
+)
+{
+    return Node::node_depth;
+}
 
-///////////////////////////////////////////////////////////////////////////////
-///             V.    COMPILE-TIME FOLD  (static_evaluate)                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  COMPILE-TIME FOLD  (static_evaluate)
+//==============================================================================
 //   The compile-time catamorphism.  static_evaluate is the static twin of
 // expression_ops.hpp's evaluate: _on_leaf : Atom -> R interprets a leaf and
 // _on_apply : (op_id, std::array<R, N>) -> R collapses an application from
@@ -335,9 +358,11 @@ template<typename Result,
          typename OnApply>
 D_CONSTEXPR_CPP14
 Result
-static_evaluate(const DStaticLeaf<Atom>& _leaf,
-                OnLeaf                     _on_leaf,
-                OnApply                    _on_apply);
+static_evaluate(
+    const DStaticLeaf<Atom>& _leaf,
+    OnLeaf                   _on_leaf,
+    OnApply                  _on_apply
+);
 
 template<typename Result,
          typename OpTag,
@@ -346,9 +371,11 @@ template<typename Result,
          typename OnApply>
 D_CONSTEXPR_CPP14
 Result
-static_evaluate(const DStaticApply<OpTag, Operands...>& _apply,
-                OnLeaf                                     _on_leaf,
-                OnApply                                    _on_apply);
+static_evaluate(
+    const DStaticApply<OpTag, Operands...>& _apply,
+    OnLeaf                                  _on_leaf,
+    OnApply                                 _on_apply
+);
 
 NS_INTERNAL
 
@@ -367,8 +394,8 @@ NS_INTERNAL
     Result
     static_evaluate_apply(
         const DStaticApply<OpTag, Operands...>& _apply,
-        OnLeaf                                    _on_leaf,
-        OnApply                                   _on_apply,
+        OnLeaf                                  _on_leaf,
+        OnApply                                 _on_apply,
         re_std::index_sequence<Indices...>
     )
     {
@@ -400,7 +427,7 @@ Result
 static_evaluate
 (
     const DStaticLeaf<Atom>& _leaf,
-    OnLeaf                     _on_leaf,
+    OnLeaf                   _on_leaf,
     OnApply                    /*_on_apply*/
 )
 {
@@ -418,8 +445,8 @@ Result
 static_evaluate
 (
     const DStaticApply<OpTag, Operands...>& _apply,
-    OnLeaf                                    _on_leaf,
-    OnApply                                   _on_apply
+    OnLeaf                                  _on_leaf,
+    OnApply                                 _on_apply
 )
 {
     return internal::static_evaluate_apply<Result>(
@@ -429,9 +456,10 @@ static_evaluate
         re_std::make_index_sequence<sizeof...(Operands)>{});
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             VI.   REIFY  (static term -> dynamic expression)           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  REIFY  (static term -> dynamic expression)
+//==============================================================================
 //   Lowers a static term into the dynamic expression<OpId, Atom>, so a term
 // built (and folded) at compile time can enter the runtime machinery -
 // rewriting, rendering, substitution.  The target OpId / Atom are named
@@ -446,7 +474,9 @@ template<typename OpId,
          typename LeafAtom>
 D_NODISCARD
 DExpression<OpId, Atom>
-reify(const DStaticLeaf<LeafAtom>& _leaf);
+reify(
+    const DStaticLeaf<LeafAtom>& _leaf
+);
 
 template<typename OpId,
          typename Atom,
@@ -454,7 +484,9 @@ template<typename OpId,
          typename... Operands>
 D_NODISCARD
 DExpression<OpId, Atom>
-reify(const DStaticApply<OpTag, Operands...>& _apply);
+reify(
+    const DStaticApply<OpTag, Operands...>& _apply
+);
 
 NS_INTERNAL
 
@@ -521,9 +553,10 @@ reify
         re_std::make_index_sequence<sizeof...(Operands)>{});
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///             VII.  DETECTION                                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  DETECTION
+//==============================================================================
 
 // is_static_leaf
 //   trait: whether a type is a static_leaf<...>.

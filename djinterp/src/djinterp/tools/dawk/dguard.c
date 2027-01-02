@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dguard.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dguard.h"  // corresponding header
 // std
@@ -46,7 +46,7 @@ d_internal_symbol(
     size_t at = 0;
 
     // blanks before the symbol aside
-    while ( (_text[at] == ' ')  ||
+    while ( (_text[at] == ' ') ||
             (_text[at] == '\t') )
     {
         ++at;
@@ -267,7 +267,7 @@ d_guard_build(
                 {
                     const char* at = open + 2;
 
-                    while ( (*at == ' ')  ||
+                    while ( (*at == ' ') ||
                             (*at == '\t') )
                     {
                         ++at;
@@ -288,7 +288,7 @@ d_guard_build(
 
                     const bool one_word = (at > word);
 
-                    while ( (*at == ' ')  ||
+                    while ( (*at == ' ') ||
                             (*at == '\t') )
                     {
                         ++at;
@@ -296,7 +296,7 @@ d_guard_build(
 
                     const char* tail = close + 2;
 
-                    while ( (*tail == ' ')  ||
+                    while ( (*tail == ' ') ||
                             (*tail == '\t') )
                     {
                         ++tail;
@@ -351,7 +351,7 @@ d_guard_build(
     // one.  The extension owns the syntax - it knows what a guard comment
     // looks like, two spaces and `//` by this tree's measured convention -
     // and the sheet's derivation owns the value.
-    if ( (endif_line != 0)         &&
+    if ( (endif_line != 0) &&
          (endif_symbol[0] == '\0') )
     {
         struct dj_node* const guard_node = d_node_at(_tree,

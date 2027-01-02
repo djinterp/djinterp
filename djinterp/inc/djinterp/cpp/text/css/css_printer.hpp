@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/text/css/css_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -156,8 +156,8 @@ public:
         Sink           _sink,
         DCssRenderMode _mode = DCssRenderMode::pretty
     )
-    :   m_sink(std::move(_sink)),
-        m_mode(_mode)
+        : m_sink(std::move(_sink)),
+          m_mode(_mode)
     {}
 
     /**
@@ -315,9 +315,9 @@ public:
         const std::string& _path,
         DCssRenderMode     _mode = DCssRenderMode::pretty
     )
-    :   m_file(_path.c_str(),
-               std::ios::out | std::ios::binary),
-        m_mode(_mode)
+        : m_file(_path.c_str(),
+                 std::ios::out | std::ios::binary),
+          m_mode(_mode)
     {}
 
     /**

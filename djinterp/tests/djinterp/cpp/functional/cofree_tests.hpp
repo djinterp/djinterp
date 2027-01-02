@@ -24,43 +24,58 @@
 * linkage) and exposes exactly one block-provider, declared below.
 *
 *   SECTIONS (mirroring cofree.hpp's table of contents):
-*     I.      the cofree type ............ cofree_tests_type.cpp
-*     II.3a   cofree_map / functor_map ... cofree_tests_map.cpp
-*     II.3b   cofree_extend / extend ..... cofree_tests_extend.cpp
-*     II.3c   unfold_cofree .............. cofree_tests_unfold.cpp
-*     III.    registration & protocol .... cofree_tests_protocol.cpp
-*     IV-VI.  DEnvLayer / recursion ...... cofree_tests_recursion.cpp
+*     1.  the cofree type ............ cofree_tests_type.cpp
+*     2.3.1   cofree_map / functor_map ... cofree_tests_map.cpp
+*     2.3.2   cofree_extend / extend ..... cofree_tests_extend.cpp
+*     2.3.3   unfold_cofree .............. cofree_tests_unfold.cpp
+*     3.  registration & protocol .... cofree_tests_protocol.cpp
+*     4-6.  DEnvLayer / recursion ...... cofree_tests_recursion.cpp
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/cofree_tests.hpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  FUNCTOR FIXTURE:  opt<T>  (the F layer)
+    ---------------------------------------
+2.  CHAIN WALKER
+    ------------
+3.  NAMED FUNCTORS
+    --------------
+4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+    -----------------------------------------------
+5.  opt FUNCTOR REGISTRATION
+    ------------------------
+*/
 
 #ifndef DJINTERP_FUNCTIONAL_COFREE_TESTS_
 #define DJINTERP_FUNCTIONAL_COFREE_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <memory>  // std::shared_ptr
-#include <string>  // std::string, std::to_string
+#include <cstddef>      // std::size_t
+#include <memory>       // std::shared_ptr
+#include <string>       // std::string, std::to_string
 #include <type_traits>  // std::true_type, std::decay
-#include <utility>
-#include <vector>  // std::vector
+#include <vector>       // std::vector
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>  // framework root
-#include <djinterp/cpp/functional/cofree.hpp>
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
+#include <djinterp/cpp/djinterp.hpp>                    // framework root
+#include <djinterp/cpp/functional/cofree.hpp>           // the header under test
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DBlockSpec
 
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   FUNCTOR FIXTURE:  opt<T>  (the F layer)             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  FUNCTOR FIXTURE:  opt<T>  (the F layer)
+//==============================================================================
 
 // opt
 //   fixture: a maybe-like single-argument functor - engaged (one child) or
@@ -88,16 +103,18 @@ struct opt
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  CHAIN WALKER                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  CHAIN WALKER
+//==============================================================================
 
 // chain_to_vector
 //   helper: walk a linear cofree<opt, A> (head, then the single opt child, and
 // so on) into a std::vector<A> of its head values, root first.  Lets map /
 // extend / unfold results be compared by contents.
 template<typename _A>
-std::vector<_A> chain_to_vector(
+std::vector<_A>
+chain_to_vector(
     const ::djinterp::DCofree< ::djinterp::testing::opt, _A >& _node
 )
 {
@@ -121,9 +138,10 @@ std::vector<_A> chain_to_vector(
     return _out;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. NAMED FUNCTORS                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  NAMED FUNCTORS
+//==============================================================================
 
 // - head maps (A -> B) -
 
@@ -295,7 +313,8 @@ struct DMaxAlg
         const opt<int>& _folded
     ) const
     {
-        return (_folded.m_has && (_folded.m_val > _ann)) ? _folded.m_val : _ann;
+        return ( (_folded.m_has) &&
+                 (_folded.m_val > _ann) ) ? _folded.m_val : _ann;
     }
 };
 
@@ -314,23 +333,36 @@ struct DJoinAlg
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  SECTION BLOCK-PROVIDERS  (the runner's surface)      ///
-///////////////////////////////////////////////////////////////////////////////
 
-::djinterp::test::DBlockSpec cofree_type_block();
-::djinterp::test::DBlockSpec cofree_map_block();
-::djinterp::test::DBlockSpec cofree_extend_block();
-::djinterp::test::DBlockSpec cofree_unfold_block();
-::djinterp::test::DBlockSpec cofree_protocol_block();
-::djinterp::test::DBlockSpec cofree_recursion_block();
+//==============================================================================
+// 4.  SECTION BLOCK-PROVIDERS  (the runner's surface)
+//==============================================================================
+
+::djinterp::test::DBlockSpec
+cofree_type_block();
+
+::djinterp::test::DBlockSpec
+cofree_map_block();
+
+::djinterp::test::DBlockSpec
+cofree_extend_block();
+
+::djinterp::test::DBlockSpec
+cofree_unfold_block();
+
+::djinterp::test::DBlockSpec
+cofree_protocol_block();
+
+::djinterp::test::DBlockSpec
+cofree_recursion_block();
 
 NS_END  // testing
 NS_END  // djinterp
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   opt FUNCTOR REGISTRATION                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  opt FUNCTOR REGISTRATION
+//==============================================================================
 //   opt<T> is registered as a Functor (in namespace djinterp, where the primary
 // lives) so cofree can map over its F-layer.  map applies the function to the
 // engaged value or preserves the empty layer.

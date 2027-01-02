@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/filesys/file_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // corresponding header
 // std
@@ -28,7 +28,14 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_*
-#include "../../../../inc/djinterp/c/text/unicode/utf.h"                // text's codec
+#include "../../../../inc/djinterp/c/text/unicode/utf.h"  // text's codec
+#include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_IS_ON, D_CFG_NORM
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <windows.h>  // CreateFileW, GetFileInformationByHandleEx
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 //==============================================================================
@@ -722,7 +729,7 @@ d_internal_file_long_form(
     if ( (_buf[0] == L'\\')         &&
          ( ( (_buf[1] == L'\\') &&
              ( (_buf[2] == L'?') ||
-               (_buf[2] == L'.') ) )                ||
+               (_buf[2] == L'.') ) ) ||
            ( (_buf[1] == L'?') &&
              (_buf[2] == L'?') ) )  &&
          (_buf[3] == L'\\') )
@@ -1285,7 +1292,7 @@ d_internal_file_utf16_to_wtf8(
                                             _in_count - at,
                                             D_UTF_ALLOW_SURROGATES,
                                             &point);
-        char         bytes[D_UTF8_MAX_BYTES];
+        char         bytes[D_UTF8_MAX_BYTES];  // filled before it is read
         const size_t size  = d_utf8_encode_ex(point,
                                               D_UTF_ALLOW_SURROGATES,
                                               bytes);

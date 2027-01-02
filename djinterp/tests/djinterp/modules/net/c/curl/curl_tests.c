@@ -9,9 +9,11 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./curl_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t
 
 
 /*

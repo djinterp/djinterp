@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/net/cpp/tls/tls.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -1152,10 +1152,10 @@ public:
         std::size_t _size
     ) D_OVERRIDE
     {
-        return (m_state) ? from_c(::d_net_connection_read(
-                                        &m_state->session.base,
-                                        _buffer,
-                                        _size))
+        return (m_state) ? from_c(
+                               ::d_net_connection_read(&m_state->session.base,
+                                                       _buffer,
+                                                       _size))
                          : DIoResult(0u,
                                      DIoError::closed);
     }
@@ -1174,10 +1174,10 @@ public:
         std::size_t _size
     ) D_OVERRIDE
     {
-        return (m_state) ? from_c(::d_net_connection_write(
-                                        &m_state->session.base,
-                                        _data,
-                                        _size))
+        return (m_state) ? from_c(
+                               ::d_net_connection_write(&m_state->session.base,
+                                                        _data,
+                                                        _size))
                          : DIoResult(0u,
                                      DIoError::closed);
     }
@@ -1222,8 +1222,8 @@ public:
         DShutdownMode::value _mode
     ) D_OVERRIDE
     {
-        return (m_state) ? from_c(::d_net_connection_shutdown(
-                                        &m_state->session.base,
+        return (m_state) ? from_c(
+            ::d_net_connection_shutdown(&m_state->session.base,
                                         to_c(_mode)))
                          : DIoError::closed;
     }

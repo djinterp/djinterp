@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_statement.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -146,7 +146,8 @@ D_EXTERN_C_BEGIN
  * @post On success the caller releases `*_statement` with
  *       d_mariadb_finalize.
  */
-int d_mariadb_prepare(
+int
+d_mariadb_prepare(
     struct dj_mariadb*            _db,
     struct dj_mariadb_statement** _statement,
     const char*                   _sql
@@ -166,7 +167,8 @@ int d_mariadb_prepare(
  *         layer cannot read.
  * @post As for d_mariadb_prepare.
  */
-int d_mariadb_preparef(
+int
+d_mariadb_preparef(
     struct dj_mariadb*            _db,
     struct dj_mariadb_statement** _statement,
     const char*                   _format,
@@ -190,7 +192,8 @@ int d_mariadb_preparef(
  *         the statement released all the same.
  * @post `_statement` is invalid.
  */
-int d_mariadb_finalize(
+int
+d_mariadb_finalize(
     struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
 
@@ -199,11 +202,13 @@ int d_mariadb_finalize(
 // describing - _parameter_count is the number of `?` the statement has, 0
 // for NULL; _statement_connection is the connection it belongs to, NULL for
 // NULL or once that connection is closed
-size_t d_mariadb_parameter_count(
+size_t
+d_mariadb_parameter_count(
     const struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
 
-struct dj_mariadb* d_mariadb_statement_connection(
+struct dj_mariadb*
+d_mariadb_statement_connection(
     const struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
 
@@ -234,7 +239,8 @@ struct dj_mariadb* d_mariadb_statement_connection(
  *       d_mariadb_finalize, and continues it with d_mariadb_prepare_continue
  *       while the answer is D_DB_WAIT.
  */
-int d_mariadb_prepare_start(
+int
+d_mariadb_prepare_start(
     struct dj_mariadb*            _db,
     struct dj_mariadb_statement** _statement,
     const char*                   _sql,
@@ -253,7 +259,8 @@ int d_mariadb_prepare_start(
  *         unprepared; D_DB_INVALID_ARGUMENT for a `NULL` argument, or a
  *         statement with no prepare under way.
  */
-int d_mariadb_prepare_continue(
+int
+d_mariadb_prepare_continue(
     struct dj_mariadb_statement* _statement,
     unsigned                     _events,
     struct dj_db_pending*        _pending
@@ -275,36 +282,42 @@ int d_mariadb_prepare_continue(
 // (2034) for a parameter the statement does not have; CR_OUT_OF_MEMORY
 // (2008); or D_DB_INVALID_ARGUMENT for a NULL statement, or text or bytes
 // longer than the client can send.
-int d_mariadb_bind_null(
+int
+d_mariadb_bind_null(
     struct dj_mariadb_statement* _statement,
     size_t                       _index
 ) D_NOTHROW;
 
-int d_mariadb_bind_bool(
+int
+d_mariadb_bind_bool(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     bool                         _value
 ) D_NOTHROW;
 
-int d_mariadb_bind_int64(
+int
+d_mariadb_bind_int64(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     int64_t                      _value
 ) D_NOTHROW;
 
-int d_mariadb_bind_double(
+int
+d_mariadb_bind_double(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     double                       _value
 ) D_NOTHROW;
 
-int d_mariadb_bind_text(
+int
+d_mariadb_bind_text(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     const char*                  _text
 ) D_NOTHROW;
 
-int d_mariadb_bind_blob(
+int
+d_mariadb_bind_blob(
     struct dj_mariadb_statement* _statement,
     size_t                       _index,
     const void*                  _bytes,
@@ -315,7 +328,8 @@ int d_mariadb_bind_blob(
 //------------------------------------------------------------------------------
 // clearing - every parameter NULL again: 0, or D_DB_INVALID_ARGUMENT for a
 // NULL statement
-int d_mariadb_clear_bindings(
+int
+d_mariadb_clear_bindings(
     struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
 
@@ -341,7 +355,8 @@ int d_mariadb_clear_bindings(
  * @post A run of its own that was open has ended, read to its end. Every
  *       result the statement produced has been read; its values stay bound.
  */
-int d_mariadb_execute_update(
+int
+d_mariadb_execute_update(
     struct dj_mariadb_statement* _statement,
     int64_t*                     _changes
 ) D_NOTHROW;
@@ -364,7 +379,8 @@ int d_mariadb_execute_update(
  *       kept; its values stay bound. On success the caller releases `_rows`
  *       with d_db_rows_free.
  */
-int d_mariadb_execute_query(
+int
+d_mariadb_execute_query(
     struct dj_mariadb_statement* _statement,
     struct dj_db_rows*           _rows
 ) D_NOTHROW;
@@ -386,7 +402,8 @@ int d_mariadb_execute_query(
  *         D_DB_INVALID_ARGUMENT for a `NULL` statement, or one whose
  *         connection is closed.
  */
-int d_mariadb_open_cursor(
+int
+d_mariadb_open_cursor(
     struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
 
@@ -409,7 +426,8 @@ int d_mariadb_open_cursor(
  *         argument, no rows asked for, or no run open.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mariadb_fetch_rows(
+int
+d_mariadb_fetch_rows(
     struct dj_mariadb_statement* _statement,
     size_t                       _max,
     struct dj_db_rows*           _rows
@@ -420,7 +438,8 @@ int d_mariadb_fetch_rows(
 // connection is free again: 0, or the client's error number for a result
 // after the first that failed, the run ended all the same; 0 for a statement
 // with no run open; D_DB_INVALID_ARGUMENT for NULL
-int d_mariadb_close_cursor(
+int
+d_mariadb_close_cursor(
     struct dj_mariadb_statement* _statement
 ) D_NOTHROW;
 
@@ -457,7 +476,8 @@ int d_mariadb_close_cursor(
  *       d_mariadb_execute_update_continue or
  *       d_mariadb_execute_query_continue.
  */
-int d_mariadb_execute_start(
+int
+d_mariadb_execute_start(
     struct dj_mariadb_statement* _statement,
     struct dj_db_pending*        _pending
 ) D_NOTHROW;
@@ -475,7 +495,8 @@ int d_mariadb_execute_start(
  *         for a `NULL` statement or pending call, or a statement with no run
  *         sent, or whose results d_mariadb_execute_query_continue reads.
  */
-int d_mariadb_execute_update_continue(
+int
+d_mariadb_execute_update_continue(
     struct dj_mariadb_statement* _statement,
     unsigned                     _events,
     struct dj_db_pending*        _pending,
@@ -496,7 +517,8 @@ int d_mariadb_execute_update_continue(
  *         d_mariadb_execute_update_continue reads.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mariadb_execute_query_continue(
+int
+d_mariadb_execute_query_continue(
     struct dj_mariadb_statement* _statement,
     unsigned                     _events,
     struct dj_db_pending*        _pending,
@@ -515,7 +537,8 @@ int d_mariadb_execute_query_continue(
  *         D_DB_INVALID_ARGUMENT for a `NULL` argument, or a statement whose
  *         connection is closed.
  */
-int d_mariadb_open_cursor_start(
+int
+d_mariadb_open_cursor_start(
     struct dj_mariadb_statement* _statement,
     struct dj_db_pending*        _pending
 ) D_NOTHROW;
@@ -530,7 +553,8 @@ int d_mariadb_open_cursor_start(
  * @return as d_mariadb_open_cursor_start; D_DB_INVALID_ARGUMENT also for a
  *         statement with no run being opened.
  */
-int d_mariadb_open_cursor_continue(
+int
+d_mariadb_open_cursor_continue(
     struct dj_mariadb_statement* _statement,
     unsigned                     _events,
     struct dj_db_pending*        _pending
@@ -551,7 +575,8 @@ int d_mariadb_open_cursor_continue(
  *         D_DB_INVALID_ARGUMENT as d_mariadb_fetch_rows gives it.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mariadb_fetch_rows_start(
+int
+d_mariadb_fetch_rows_start(
     struct dj_mariadb_statement* _statement,
     size_t                       _max,
     struct dj_db_pending*        _pending,
@@ -571,7 +596,8 @@ int d_mariadb_fetch_rows_start(
  *         statement with no page under way.
  * @post As for d_mariadb_fetch_rows_start.
  */
-int d_mariadb_fetch_rows_continue(
+int
+d_mariadb_fetch_rows_continue(
     struct dj_mariadb_statement* _statement,
     unsigned                     _events,
     struct dj_db_pending*        _pending,

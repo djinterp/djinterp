@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_document.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -162,7 +162,8 @@ struct dj_mongodb_write_counts
  * @post On success, when `_id` is not `NULL`, the caller releases `*_id`
  *       with d_db_free; d_mongodb_last_insert_id answers the same id.
  */
-int d_mongodb_insert_one(
+int
+d_mongodb_insert_one(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -176,7 +177,8 @@ int d_mongodb_insert_one(
 // went in, on any failure as well as success - 0 where none did, a
 // refusal's too - where _inserted is not NULL. A failure is the first write
 // error's code
-int d_mongodb_insert_many(
+int
+d_mongodb_insert_many(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -202,7 +204,8 @@ int d_mongodb_insert_many(
  * @return as the header describes.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_find(
+int
+d_mongodb_find(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -225,7 +228,8 @@ int d_mongodb_find(
  * @return as the header describes; D_DB_NOT_FOUND when none matches.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_find_one(
+int
+d_mongodb_find_one(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -258,7 +262,8 @@ int d_mongodb_find_one(
  * @return as d_mongodb_find.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_find_keyed(
+int
+d_mongodb_find_keyed(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -275,7 +280,8 @@ int d_mongodb_find_keyed(
 // arrayFilters, collation, hint, let, comment, bypassDocumentValidation,
 // writeConcern. Each writes what the server counted where _counts is not
 // NULL, only on success; an upsert's new _id is d_mongodb_last_insert_id's
-int d_mongodb_update_one(
+int
+d_mongodb_update_one(
     struct dj_mongodb*              _db,
     const char*                     _database,
     const char*                     _collection,
@@ -285,7 +291,8 @@ int d_mongodb_update_one(
     struct dj_mongodb_write_counts* _counts
 ) D_NOTHROW;
 
-int d_mongodb_update_many(
+int
+d_mongodb_update_many(
     struct dj_mongodb*              _db,
     const char*                     _database,
     const char*                     _collection,
@@ -295,7 +302,8 @@ int d_mongodb_update_many(
     struct dj_mongodb_write_counts* _counts
 ) D_NOTHROW;
 
-int d_mongodb_replace_one(
+int
+d_mongodb_replace_one(
     struct dj_mongodb*              _db,
     const char*                     _database,
     const char*                     _collection,
@@ -310,7 +318,8 @@ int d_mongodb_replace_one(
 // deleting - the first document the filter matches, or every one; the
 // options are a delete's: collation, hint, let, comment, writeConcern. Each
 // writes how many went where _deleted is not NULL, only on success
-int d_mongodb_delete_one(
+int
+d_mongodb_delete_one(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -319,7 +328,8 @@ int d_mongodb_delete_one(
     int64_t*           _deleted
 ) D_NOTHROW;
 
-int d_mongodb_delete_many(
+int
+d_mongodb_delete_many(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -338,7 +348,8 @@ int d_mongodb_delete_many(
 // 0 for a collection that is not there. The estimate is the count command,
 // which no transaction may hold: inside one it is D_DB_UNSUPPORTED, refused
 // before it is sent, which the server would do by ending the transaction
-int d_mongodb_count_documents(
+int
+d_mongodb_count_documents(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -347,7 +358,8 @@ int d_mongodb_count_documents(
     int64_t*           _count
 ) D_NOTHROW;
 
-int d_mongodb_estimated_document_count(
+int
+d_mongodb_estimated_document_count(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -375,7 +387,8 @@ int d_mongodb_estimated_document_count(
  * @return as the header describes.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_distinct(
+int
+d_mongodb_distinct(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -407,7 +420,8 @@ int d_mongodb_distinct(
  * @return as the header describes.
  * @post On success the caller releases `_rows` with d_db_rows_free.
  */
-int d_mongodb_aggregate(
+int
+d_mongodb_aggregate(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -428,7 +442,8 @@ int d_mongodb_aggregate(
 // D_DB_NOT_FOUND - none matched, or an upsert inserted one and the options
 // asked for it as it was; the write still made. Rows are written only on
 // success, and released with d_db_rows_free
-int d_mongodb_find_one_and_update(
+int
+d_mongodb_find_one_and_update(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -438,7 +453,8 @@ int d_mongodb_find_one_and_update(
     struct dj_db_rows* _rows
 ) D_NOTHROW;
 
-int d_mongodb_find_one_and_replace(
+int
+d_mongodb_find_one_and_replace(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -448,7 +464,8 @@ int d_mongodb_find_one_and_replace(
     struct dj_db_rows* _rows
 ) D_NOTHROW;
 
-int d_mongodb_find_one_and_delete(
+int
+d_mongodb_find_one_and_delete(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _collection,
@@ -489,7 +506,8 @@ int d_mongodb_find_one_and_delete(
  *         options, which the flags say; the driver's code for a model's
  *         field it does not take.
  */
-int d_mongodb_bulk_write(
+int
+d_mongodb_bulk_write(
     struct dj_mongodb*              _db,
     const char*                     _database,
     const char*                     _collection,
@@ -516,7 +534,8 @@ int d_mongodb_bulk_write(
  * @return as d_mongodb_bulk_write; D_DB_UNSUPPORTED for a server before
  *         8.0 or a driver before 1.28 (D_MONGODB_FEATURE_BULK_WRITE).
  */
-int d_mongodb_client_bulk_write(
+int
+d_mongodb_client_bulk_write(
     struct dj_mongodb*              _db,
     const char*                     _operations,
     unsigned                        _flags,

@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/text/numeric/number_to_string_it.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -54,6 +54,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_IT_FLAGS
+#include "./number_to_string_it_codes.h"  // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
 
@@ -79,11 +80,11 @@ extern "C"
 //------------------------------------------------------------------------------
 // 1.1.1
 // dj_nts_it_flag
-//   enum: what a call's flags may combine; the default is the knob's.
+//   enum: what a call's flags may combine; the default is the knob's. Values:
+// number_to_string_it_codes.h, 1.
 enum dj_nts_it_flag
 {
-    // '.' between the groups of thousands in an abbreviated ordinal: "1.234°".
-    D_NTS_IT_FLAG_GROUP_DOTS = 1u << 0,
+    D_NTS_IT_FLAG_GROUP_DOTS = D_NTS_IT_FLAG_GROUP_DOTS_V,
     // the knob's, D_CFG_NTS_IT_FLAGS
     D_NTS_IT_FLAGS_DEFAULT   = D_CFG_NTS_IT_FLAGS
 };

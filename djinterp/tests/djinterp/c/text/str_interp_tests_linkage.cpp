@@ -12,15 +12,20 @@
 * path:      /tests/djinterp/c/text/str_interp_tests_linkage.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./str_interp_tests.h"                          // corresponding header
 // std
 #include <cstddef>  // std::size_t, NULL
 // djinterp
-#include "./str_interp_tests.h"                          // corresponding header
 #include "../../../../inc/djinterp/c/text/str_interp.h"  // dj_str_interp_context
 
 
+/*
+d_tests_str_interp_cpp_interp
+  A context made, one specifier added, "Hello, %who!" interpolated and the
+context freed, each through the header as C++ reads it.
+*/
 int
 d_tests_str_interp_cpp_interp(
     char*       _buffer,

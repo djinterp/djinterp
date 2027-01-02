@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/functional/comparator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -81,9 +81,11 @@ TABLE OF CONTENTS
 #endif
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-///////////////////////////////////////////////////////////////////////////////
-//   C++11+ PRIMARY IMPLEMENTATION                                            //
-///////////////////////////////////////////////////////////////////////////////
+
+
+//==============================================================================
+// C++11+ PRIMARY IMPLEMENTATION
+//==============================================================================
 
 NS_DJINTERP
 
@@ -186,7 +188,8 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return m_fn(_a, _b);
+            return m_fn(_a,
+                        _b);
         }
 
     private:
@@ -257,7 +260,8 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return m_inner(_b, _a);
+            return m_inner(_b,
+                           _a);
         }
 
     private:
@@ -282,8 +286,8 @@ NS_INTERNAL
             PFwd&& _primary,
             SFwd&& _secondary
         )
-            : m_primary(std::forward<PFwd>(_primary))
-            , m_secondary(std::forward<SFwd>(_secondary))
+            : m_primary(std::forward<PFwd>(_primary)),
+              m_secondary(std::forward<SFwd>(_secondary))
         {}
 
         template<typename A,
@@ -294,17 +298,20 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            if (m_primary(_a, _b))
+            if (m_primary(_a,
+                          _b))
             {
                 return true;
             }
 
-            if (m_primary(_b, _a))
+            if (m_primary(_b,
+                          _a))
             {
                 return false;
             }
 
-            return m_secondary(_a, _b);
+            return m_secondary(_a,
+                               _b);
         }
 
     private:
@@ -329,8 +336,8 @@ NS_INTERNAL
             CFwd&& _comparator,
             KFwd&& _key_fn
         )
-            : m_comparator(std::forward<CFwd>(_comparator))
-            , m_key_fn(std::forward<KFwd>(_key_fn))
+            : m_comparator(std::forward<CFwd>(_comparator)),
+              m_key_fn(std::forward<KFwd>(_key_fn))
         {}
 
         template<typename A,
@@ -341,7 +348,8 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return m_comparator(m_key_fn(_a), m_key_fn(_b));
+            return m_comparator(m_key_fn(_a),
+                                m_key_fn(_b));
         }
 
     private:
@@ -374,7 +382,8 @@ NS_INTERNAL
         {
             return then_helper<
                 typename std::decay<Primary>::type, Secondary>(
-                    std::forward<Primary>(_primary), m_secondary);
+                       std::forward<Primary>(_primary),
+                       m_secondary);
         }
 
     private:
@@ -394,8 +403,7 @@ NS_INTERNAL
         ) const
         {
             return reversed_helper<
-                typename std::decay<Inner>::type>(
-                    std::forward<Inner>(_inner));
+                typename std::decay<Inner>::type>(std::forward<Inner>(_inner));
         }
     };
 
@@ -434,8 +442,7 @@ by_key(
 )
 {
     return internal::by_key_helper<
-        typename std::decay<KeyFn>::type>(
-            std::forward<KeyFn>(_key_fn));
+        typename std::decay<KeyFn>::type>(std::forward<KeyFn>(_key_fn));
 }
 
 // by_member
@@ -455,7 +462,7 @@ by_member(
 )
 {
     return internal::by_key_helper<internal::member_accessor<Class, Member>>(
-        internal::member_accessor<Class, Member>(_member_ptr));
+               internal::member_accessor<Class, Member>(_member_ptr));
 }
 
 // by_function
@@ -471,7 +478,7 @@ by_function(
 )
 {
     return internal::by_function_helper<typename std::decay<Fn>::type>(
-                                            std::forward<Fn>(_fn));
+               std::forward<Fn>(_fn));
 }
 
 // reversed
@@ -488,7 +495,7 @@ reversed(
 {
     return internal::reversed_helper<
         typename std::decay<Comparator>::type>(
-            std::forward<Comparator>(_comparator));
+               std::forward<Comparator>(_comparator));
 }
 
 // reversed (no-arg, adapter form)
@@ -520,8 +527,8 @@ then(
     return internal::then_helper<
         typename std::decay<Primary>::type,
         typename std::decay<Secondary>::type>(
-            std::forward<Primary>(_primary),
-            std::forward<Secondary>(_secondary));
+               std::forward<Primary>(_primary),
+               std::forward<Secondary>(_secondary));
 }
 
 // then (single-arg, adapter form)
@@ -538,7 +545,7 @@ then(
 {
     return internal::then_adapter<
         typename std::decay<Secondary>::type>(
-            std::forward<Secondary>(_secondary));
+               std::forward<Secondary>(_secondary));
 }
 
 // lifted
@@ -562,9 +569,8 @@ lifted(
 {
     return internal::lifted_helper<
         typename std::decay<Comparator>::type,
-        typename std::decay<KeyFn>::type>(
-            std::forward<Comparator>(_comparator),
-            std::forward<KeyFn>(_key_fn));
+        typename std::decay<KeyFn>::type>(std::forward<Comparator>(_comparator),
+                                          std::forward<KeyFn>(_key_fn));
 }
 
 
@@ -587,7 +593,7 @@ NS_INTERNAL
                  typename P>
         static
         auto m_test(
-            int
+            int _n
         ) -> decltype(
             std::declval<const T&>().apply(std::declval<P>()),
             std::true_type{});
@@ -672,7 +678,10 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return !m_comparator(_a, _b) && !m_comparator(_b, _a);
+            return ( (!m_comparator(_a,
+                                    _b)) &&
+                     (!m_comparator(_b,
+                                    _a)) );
         }
 
     private:
@@ -706,7 +715,8 @@ NS_INTERNAL
             const V& _v
         ) const
         {
-            return m_comparator(_v, m_bound);
+            return m_comparator(_v,
+                                m_bound);
         }
 
     private:
@@ -736,7 +746,8 @@ NS_INTERNAL
             const V& _v
         ) const
         {
-            return m_comparator(m_bound, _v);
+            return m_comparator(m_bound,
+                                _v);
         }
 
     private:
@@ -762,7 +773,7 @@ equal_under(
 {
     return internal::equal_under_helper<
         typename std::decay<Comparator>::type>(
-            std::forward<Comparator>(_comparator));
+               std::forward<Comparator>(_comparator));
 }
 
 // less_than
@@ -780,9 +791,8 @@ less_than(
 {
     return internal::less_than_helper<
         typename std::decay<Comparator>::type,
-        typename std::decay<Bound>::type>(
-            std::forward<Comparator>(_comparator),
-            std::forward<Bound>(_bound));
+        typename std::decay<Bound>::type>(std::forward<Comparator>(_comparator),
+                                          std::forward<Bound>(_bound));
 }
 
 // greater_than
@@ -801,9 +811,8 @@ greater_than(
 {
     return internal::greater_than_helper<
         typename std::decay<Comparator>::type,
-        typename std::decay<Bound>::type>(
-            std::forward<Comparator>(_comparator),
-            std::forward<Bound>(_bound));
+        typename std::decay<Bound>::type>(std::forward<Comparator>(_comparator),
+                                          std::forward<Bound>(_bound));
 }
 
 
@@ -821,7 +830,7 @@ greater_than(
 //
 //   The comparator's own detection is expression-based and self-contained
 // (each detector is a bespoke int/ellipsis overload pair, the same idiom
-// already used by is_comparator_adapter_helper in section IV). The general
+// already used by is_comparator_adapter_helper in section 4). The general
 // predicate shapes are not this module's: is_unary_predicate and
 // is_binary_predicate are functional_common.hpp's, the functional module's
 // one predicate vocabulary.
@@ -840,7 +849,7 @@ NS_INTERNAL
         template<typename F>
         static
         auto m_test(
-            int
+            int _n
         ) -> decltype(
             static_cast<bool>(
                 std::declval<const F&>()(std::declval<const A&>(),
@@ -870,7 +879,7 @@ NS_INTERNAL
         template<typename T>
         static
         std::true_type m_test(
-            typename T::result_type*
+            typename T::result_type* _result
         );
 
         template<typename>
@@ -940,7 +949,8 @@ concept is_binary_predicate_c =
              const A&  _a,
              const B&  _b)
 {
-    static_cast<bool>(_fn(_a, _b));
+    static_cast<bool>(_fn(_a,
+                          _b));
 };
 
 // is_unary_predicate_c
@@ -969,9 +979,11 @@ concept is_comparator_c = is_binary_predicate_c<Cmp, T, T>;
 NS_END  // djinterp
 
 #else  // !D_ENV_LANG_IS_CPP11_OR_HIGHER
-///////////////////////////////////////////////////////////////////////////////
-//   C++98 FALLBACK IMPLEMENTATION                                            //
-///////////////////////////////////////////////////////////////////////////////
+
+
+//==============================================================================
+// C++98 FALLBACK IMPLEMENTATION
+//==============================================================================
 
 NS_DJINTERP
 
@@ -1056,7 +1068,8 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return m_fn(_a, _b);
+            return m_fn(_a,
+                        _b);
         }
 
     private:
@@ -1126,7 +1139,8 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return m_inner(_b, _a);
+            return m_inner(_b,
+                           _a);
         }
 
     private:
@@ -1148,8 +1162,8 @@ NS_INTERNAL
             const Primary&   _primary,
             const Secondary& _secondary
         )
-            : m_primary(_primary)
-            , m_secondary(_secondary)
+            : m_primary(_primary),
+              m_secondary(_secondary)
         {}
 
         template<typename A,
@@ -1159,17 +1173,20 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            if (m_primary(_a, _b))
+            if (m_primary(_a,
+                          _b))
             {
                 return true;
             }
 
-            if (m_primary(_b, _a))
+            if (m_primary(_b,
+                          _a))
             {
                 return false;
             }
 
-            return m_secondary(_a, _b);
+            return m_secondary(_a,
+                               _b);
         }
 
     private:
@@ -1192,8 +1209,8 @@ NS_INTERNAL
             const Comparator& _comparator,
             const KeyFn&      _key_fn
         )
-            : m_comparator(_comparator)
-            , m_key_fn(_key_fn)
+            : m_comparator(_comparator),
+              m_key_fn(_key_fn)
         {}
 
         template<typename A,
@@ -1203,7 +1220,8 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return m_comparator(m_key_fn(_a), m_key_fn(_b));
+            return m_comparator(m_key_fn(_a),
+                                m_key_fn(_b));
         }
 
     private:
@@ -1240,7 +1258,7 @@ NS_INTERNAL
         ) const
         {
             return then_helper<Primary, Secondary>(_primary,
-                                                     m_secondary);
+                                                   m_secondary);
         }
 
     private:
@@ -1266,7 +1284,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 10.  FACTORIES (C++98)
+// 10. FACTORIES (C++98)
 //==============================================================================
 
 // natural
@@ -1301,7 +1319,7 @@ by_member(
 {
     return internal::by_key_helper<
         internal::member_accessor<Class, Member> >(
-            internal::member_accessor<Class, Member>(_member_ptr));
+               internal::member_accessor<Class, Member>(_member_ptr));
 }
 
 // by_function
@@ -1348,7 +1366,7 @@ then(
 )
 {
     return internal::then_helper<Primary, Secondary>(_primary,
-                                                        _secondary);
+                                                     _secondary);
 }
 
 // then (single-arg, adapter form)
@@ -1374,12 +1392,12 @@ lifted(
 )
 {
     return internal::lifted_helper<Comparator, KeyFn>(_comparator,
-                                                        _key_fn);
+                                                      _key_fn);
 }
 
 
 //==============================================================================
-// 11.  PIPELINE OPERATORS (C++98)
+// 11. PIPELINE OPERATORS (C++98)
 //==============================================================================
 
 // operator| (comparator | then_adapter)
@@ -1410,7 +1428,7 @@ operator|(
 
 
 //==============================================================================
-// 12.  DERIVED PREDICATES (C++98)
+// 12. DERIVED PREDICATES (C++98)
 //==============================================================================
 
 NS_INTERNAL
@@ -1438,8 +1456,10 @@ NS_INTERNAL
             const B& _b
         ) const
         {
-            return !m_comparator(_a, _b)
-                && !m_comparator(_b, _a);
+            return ( (!m_comparator(_a,
+                                    _b)) &&
+                     (!m_comparator(_b,
+                                    _a)) );
         }
 
     private:
@@ -1459,8 +1479,8 @@ NS_INTERNAL
             const Comparator& _comparator,
             const Bound&      _bound
         )
-            : m_comparator(_comparator)
-            , m_bound(_bound)
+            : m_comparator(_comparator),
+              m_bound(_bound)
         {}
 
         template<typename V>
@@ -1468,7 +1488,8 @@ NS_INTERNAL
             const V& _v
         ) const
         {
-            return m_comparator(_v, m_bound);
+            return m_comparator(_v,
+                                m_bound);
         }
 
     private:
@@ -1489,8 +1510,8 @@ NS_INTERNAL
             const Comparator& _comparator,
             const Bound&      _bound
         )
-            : m_comparator(_comparator)
-            , m_bound(_bound)
+            : m_comparator(_comparator),
+              m_bound(_bound)
         {}
 
         template<typename V>
@@ -1498,7 +1519,8 @@ NS_INTERNAL
             const V& _v
         ) const
         {
-            return m_comparator(m_bound, _v);
+            return m_comparator(m_bound,
+                                _v);
         }
 
     private:
@@ -1528,7 +1550,7 @@ less_than(
 )
 {
     return internal::less_than_helper<Comparator, Bound>(_comparator,
-                                                            _bound);
+                                                         _bound);
 }
 
 // greater_than
@@ -1541,7 +1563,7 @@ greater_than(
 )
 {
     return internal::greater_than_helper<Comparator, Bound>(_comparator,
-                                                                _bound);
+                                                            _bound);
 }
 
 NS_END  // djinterp

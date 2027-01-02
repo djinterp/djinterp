@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/spine.hpp
 * link(s):   ch-command.tex, ch-behavior.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -703,7 +703,10 @@ public:
      * @return the flags.
      */
     D_NODISCARD
-    const std::vector<std::string>& flags() const { return m_flags; }
+    const std::vector<std::string>& flags() const
+    {
+        return m_flags;
+    }
 
     /**
      * @brief The --key=value bindings, in the order given.
@@ -722,7 +725,10 @@ public:
      * @return the operands.
      */
     D_NODISCARD
-    const std::vector<std::string>& operands() const { return m_operands; }
+    const std::vector<std::string>& operands() const
+    {
+        return m_operands;
+    }
 
 private:
     std::vector<std::string>                         m_flags;
@@ -1023,7 +1029,10 @@ public:
      * @return the name.
      */
     D_NODISCARD
-    const std::string& name() const { return m_name; }
+    const std::string& name() const
+    {
+        return m_name;
+    }
 
     /**
      * @brief Applies the command's handler to its options and the value
@@ -1131,7 +1140,10 @@ public:
      * @return how many.
      */
     D_NODISCARD
-    std::size_t size() const { return m_specs.size(); }
+    std::size_t size() const
+    {
+        return m_specs.size();
+    }
 
     /**
      * @brief Says whether no command is registered.
@@ -1139,7 +1151,10 @@ public:
      * @return whether none is.
      */
     D_NODISCARD
-    bool empty() const { return m_specs.empty(); }
+    bool empty() const
+    {
+        return m_specs.empty();
+    }
 
 private:
     std::vector<spec_type> m_specs;

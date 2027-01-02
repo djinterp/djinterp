@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/render/c/render2d_tests_letters.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./render2d_tests.h"  // corresponding header
 
@@ -269,6 +269,54 @@ d_internal_render2d_make(
                               12u);
     d_internal_render2d_table(_font,
                               NULL);
+
+    return;
+}
+
+/**
+ * @brief Makes the A with a ring of a font eight glyphs: the triangle, and
+ *        then itself seven times over.
+ *
+ * @param[in,out] _font  the font, made.
+ */
+static
+void
+d_internal_render2d_endless(
+    struct dj_internal_render2d_font* _font
+)
+{
+    static const long BEGIN[9]  =
+        { -1, 0, 0, 600, 1100, 0x0023, 1, 0, 0 };
+    static const long ITSELF[4] = { 0x0023, 3, 0, 0 };
+    static const long LAST[4]   = { 0x0003, 3, 0, 0 };
+    // the fifth table is of the letters, and the next of where each begins
+    const uint8_t*    rows      = _font->bytes + 12u + (16u * 4u);
+    const size_t      glyf      = ((size_t)rows[10] << 8) | rows[11];
+    uint8_t*          places    =
+        _font->bytes + (((size_t)rows[26] << 8) | rows[27]);
+    const size_t      begin     = (_font->length - glyf) / 2u;
+
+    d_internal_render2d_words(_font,
+                              BEGIN,
+                              9u);
+
+    for (size_t part = 0u; part < 6u; ++part)
+    {
+        d_internal_render2d_words(_font,
+                                  ITSELF,
+                                  4u);
+    }
+
+    d_internal_render2d_words(_font,
+                              LAST,
+                              4u);
+
+    const size_t end = (_font->length - glyf) / 2u;
+
+    places[6] = (uint8_t)(begin >> 8);
+    places[7] = (uint8_t)(begin & 0xFFu);
+    places[8] = (uint8_t)(end >> 8);
+    places[9] = (uint8_t)(end & 0xFFu);
 
     return;
 }
@@ -751,6 +799,7 @@ d_tests_render2d_letters_damaged
     every byte in turn made 0, 255 and one more: whatever becomes of it, its
     letters are drawn and measured, and nothing outside it is read, as a
     sanitizer tells
+  - a letter made of itself, many times over, has a few parts and no more
 */
 bool
 d_tests_render2d_letters_damaged(void)
@@ -812,6 +861,20 @@ d_tests_render2d_letters_damaged(void)
         free(bytes);
     }
 
+    d_internal_render2d_endless(&made);
+    D_TEST_REQUIRE(d_font2d_init_truetype(&font,
+                                          made.bytes,
+                                          made.length,
+                                          0u) == D_FONT2D_OK);
+    d_path2d_clear(&path);
+    d_font2d_add_glyph(&font,
+                       0xC5u,
+                       10.0,
+                       0.0,
+                       0.0,
+                       &path);
+    D_TEST_EXPECT( (path.verb_count > 0u) &&
+                   (path.verb_count < 1000u) );
     d_path2d_release(&path);
 
     return true;

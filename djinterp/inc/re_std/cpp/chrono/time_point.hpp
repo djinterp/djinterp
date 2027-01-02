@@ -16,9 +16,8 @@
 * is the single most valuable thing this class does.
 *
 *   For the same reason there is no conversion between time_points of
-* different clocks. C++20 adds clock_cast for the conversions that are
-* actually defined; that is part of the calendar and time-zone surface
-* and is not implemented here.
+* different clocks. The ones that are actually defined are clock_cast's
+* (C++20), in clock_cast.hpp.
 *
 *   DEFAULT CONSTRUCTION IS THE EPOCH, NOT GARBAGE:
 *   This is the opposite of duration, whose default constructor leaves
@@ -51,7 +50,7 @@
 * path:      /inc/re_std/cpp/chrono/time_point.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TIME_POINT_HPP

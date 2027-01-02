@@ -11,22 +11,23 @@
 * path:      /tests/djinterp/c/functional/test_interp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <stdint.h>  // intmax_t
 #include <stdio.h>   // printf
 #include <string.h>  // strlen, memcmp, strcmp
 // djinterp
 #include "../../../../inc/djinterp/c/functional/interpolate.h"  // bool
 #include "../../../../inc/djinterp/c/functional/extractor.h"  // dj_contramap_comparator
-#include "../../../../inc/djinterp/c/functional/reducer.h"  // bool
+#include "../../../../inc/djinterp/c/functional/reducer.h"      // bool
 #include "../../../../inc/djinterp/c/functional/sequence.h"  // size_t, d_sorted
 #include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t
 
 
-static size_t g_ck = 0;
-static size_t g_ok = 0;
+static size_t dj_internal_ck = 0;
+static size_t dj_internal_ok = 0;
 
 /**
  * @brief Records one check: counts it, and names it when it fails.
@@ -41,10 +42,10 @@ ck(
     const char* _label
 )
 {
-    g_ck++;
+    dj_internal_ck++;
     if (_condition)
     {
-        g_ok++;
+        dj_internal_ok++;
     }
     else
     {
@@ -510,8 +511,8 @@ main(void)
         }
     }
     printf("\n  %lu / %lu assertions passed\n",
-           (unsigned long)g_ok,
-           (unsigned long)g_ck);
+           (unsigned long)dj_internal_ok,
+           (unsigned long)dj_internal_ck);
 
-    return (g_ok == g_ck) ? 0 : 1;
+    return (dj_internal_ok == dj_internal_ck) ? 0 : 1;
 }

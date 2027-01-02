@@ -16,15 +16,16 @@
 # lines in the banner becomes one; empty lines at a file's start or end go,
 # so a file ends with its last line's own newline.
 # A raw string's lines are never touched, nor test data read byte for byte
-# (fixtures, expected output, corpora, and dawk's test tree). check_style.py
+# (fixtures, expected output, corpora, and the folders of it that
+# tree_rules.py names, dawk's test tree in djinterp's). check_style.py
 # reports a file this would change as E.
 #
 #   usage:   python3 scripts/ci/blank_lines.py [--fix] [--stats] ROOT [PATH...]
 #   options: --fix      rewrite each file that breaks the rule
 #            --stats    counts by folder in place of the list
-#   PATH defaults to inc, src, tests and build/cmake/config/testing, the
-# tests' runners. A file named as a PATH is held to the walk's own test: one
-# of another kind, or test data, is left as it is, so a zip's whole list of
+#   PATH defaults to the folders tree_rules.py names, the library's and the
+# tests'. A file named as a PATH is held to the walk's own test: one of
+# another kind, or test data, is left as it is, so a zip's whole list of
 # files can be given. Without --fix it lists each file it would change and
 # exits 1 if there is any.
 #*******************************************************************************
@@ -32,7 +33,10 @@ import os
 import re
 import sys
 
-EXTENSIONS = ('.h', '.hpp', '.c', '.cpp', '.inl', '.tpp')
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tree_rules
+
 # data a test or a tool reads byte for byte, as check_hyphens.py has it
 DATA_PARTS = ('/fixtures/', '/fixture/', '/expected/', '/golden/', '/corpus/',
               '/data/', '/samples/', '/testdata/')
@@ -195,15 +199,10 @@ def fix(text):
     return result, changed
 
 
-# folders whose every file is a test's data: dawk's checker and fixer read
-# them, and compare what they print, lines and columns, byte for byte
-DATA_ROOTS = ('tests/dawk/',)
-
-
 def is_data(path):
     """Whether a path is test data, read byte for byte."""
     path = path.replace(os.sep, '/')
-    return (path.startswith(DATA_ROOTS) or
+    return (path.startswith(tree_rules.DATA_ROOTS) or
             any(p in '/' + path for p in DATA_PARTS))
 
 
@@ -215,7 +214,7 @@ def files(root, paths):
         if os.path.isfile(full):
             rel = os.path.relpath(full, root)
             # another kind of file, or test data read byte for byte
-            if rel.endswith(EXTENSIONS) and not is_data(rel):
+            if tree_rules.is_code(rel) and not is_data(rel):
                 yield rel
             continue
         for folder, subfolders, names in os.walk(full):
@@ -223,8 +222,7 @@ def files(root, paths):
                                    if d not in ('.git', 'bin', 'build'))
             for name in sorted(names):
                 rel = os.path.relpath(os.path.join(folder, name), root)
-                if name.endswith(EXTENSIONS) and \
-                        not is_data(rel):
+                if tree_rules.is_code(rel) and not is_data(rel):
                     yield rel
 
 
@@ -233,7 +231,7 @@ def main(argv):
     stats = '--stats' in argv
     args = [a for a in argv if not a.startswith('--')]
     root = args[0]
-    paths = args[1:] or ['inc', 'src', 'tests', 'build/cmake/config/testing']
+    paths = args[1:] or tree_rules.CODE
     total_files = 0
     total_runs = 0
     by_area = {}

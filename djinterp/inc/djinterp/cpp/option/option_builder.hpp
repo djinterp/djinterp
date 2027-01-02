@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/option/option_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -80,16 +80,13 @@ TABLE OF CONTENTS
 #include <tuple>        // std::tuple
 #include <type_traits>  // std::void_t, std::true_type, std::false_type
 // djinterp
-#include "../djinterp.hpp"              // framework root
-#include "../meta/tuple_partition.hpp"  // tuple partitioning
-//   partition_wrap_except_t lives here, NOT in tuple_partition.hpp above.
-// It was missing: the original dtuple_wrap_partition.hpp was lost from the
-// tree and the reconstruction that replaced it never got an include here,
-// so line 196's use of the engine had no declaration in scope at any tier.
+#include "../djinterp.hpp"                    // framework root
+#include "../meta/tuple_partition.hpp"        // tuple partitioning
 #include "../meta/dtuple_wrap_partition.hpp"  // partition_wrap_except
 #include "../meta/passthrough.hpp"            // is_passthrough
 #include "./option.hpp"                       // DOption<>
 #include "./option_set.hpp"                   // DOptionSet<>
+
 
 NS_DJINTERP
 

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/db/c/mongodb/mongodb_query.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MONGODB_SOURCE
 //   macro: this file is one of the MongoDB layer's own sources, for which
@@ -66,7 +66,8 @@ struct dj_internal_mongodb_found_id
  * @return the number; 0 where it is not there, or not a number.
  */
 static
-int64_t d_internal_mongodb_number_at(
+int64_t
+d_internal_mongodb_number_at(
     const bson_t* _document,
     const char*   _path
 )
@@ -74,8 +75,11 @@ int64_t d_internal_mongodb_number_at(
     bson_iter_t top;
     bson_iter_t found;
 
-    return ( (bson_iter_init(&top, _document))                 &&
-             (bson_iter_find_descendant(&top, _path, &found))  &&
+    return ( (bson_iter_init(&top,
+                             _document))          &&
+             (bson_iter_find_descendant(&top,
+                                        _path,
+                                        &found))  &&
              (BSON_ITER_HOLDS_NUMBER(&found)) )
                ? bson_iter_as_int64(&found)
                : 0;
@@ -90,7 +94,8 @@ int64_t d_internal_mongodb_number_at(
  * @return how many documents were upserted.
  */
 static
-int64_t d_internal_mongodb_upserts(
+int64_t
+d_internal_mongodb_upserts(
     const bson_t*                        _reply,
     struct dj_internal_mongodb_found_id* _id
 )
@@ -102,9 +107,12 @@ int64_t d_internal_mongodb_upserts(
     _id->found = false;
 
     // each entry of upserted, {index, _id}
-    if ( (bson_iter_init_find(&field, _reply, "upserted"))  &&
-         (BSON_ITER_HOLDS_ARRAY(&field))                    &&
-         (bson_iter_recurse(&field, &entry)) )
+    if ( (bson_iter_init_find(&field,
+                              _reply,
+                              "upserted"))  &&
+         (BSON_ITER_HOLDS_ARRAY(&field))    &&
+         (bson_iter_recurse(&field,
+                            &entry)) )
     {
         while (bson_iter_next(&entry))
         {
@@ -113,8 +121,10 @@ int64_t d_internal_mongodb_upserts(
             ++count;
 
             if ( (BSON_ITER_HOLDS_DOCUMENT(&entry))  &&
-                 (bson_iter_recurse(&entry, &id))    &&
-                 (bson_iter_find(&id, "_id")) )
+                 (bson_iter_recurse(&entry,
+                                    &id))            &&
+                 (bson_iter_find(&id,
+                                 "_id")) )
             {
                 _id->value = *bson_iter_value(&id);
                 _id->found = true;
@@ -138,7 +148,8 @@ int64_t d_internal_mongodb_upserts(
  * reply does not say.
  */
 static
-void d_internal_mongodb_find_and_modify_counts(
+void
+d_internal_mongodb_find_and_modify_counts(
     const bson_t*                        _command,
     const bson_t*                        _reply,
     struct dj_mongodb_write_counts*      _counts,
@@ -156,7 +167,8 @@ void d_internal_mongodb_find_and_modify_counts(
                                                    "remove")) &&
                               (bson_iter_as_bool(&field)) );
 
-    _id->found = ( (bson_iter_init(&top, _reply)) &&
+    _id->found = ( (bson_iter_init(&top,
+                                   _reply)) &&
                    (bson_iter_find_descendant(&top,
                                               "lastErrorObject.upserted",
                                               &upserted)) );
@@ -198,7 +210,8 @@ void d_internal_mongodb_find_and_modify_counts(
  *         findAndModify.
  */
 static
-bool d_internal_mongodb_command_counts(
+bool
+d_internal_mongodb_command_counts(
     const bson_t*                        _command,
     const bson_t*                        _reply,
     struct dj_mongodb_write_counts*      _counts,
@@ -215,32 +228,41 @@ bool d_internal_mongodb_command_counts(
     _id->found        = false;
 
     // the command is its first field
-    if ( (!bson_iter_init(&first, _command)) ||
+    if ( (!bson_iter_init(&first,
+                          _command)) ||
          (!bson_iter_next(&first)) )
     {
         return false;
     }
 
     const char* const name = bson_iter_key(&first);
-    const int64_t     n    = d_internal_mongodb_number_at(_reply, "n");
+    const int64_t     n    = d_internal_mongodb_number_at(_reply,
+                                                          "n");
 
     // each kind of write, as its reply counts
-    if (strcmp(name, "insert") == 0)
+    if (strcmp(name,
+               "insert") == 0)
     {
         _counts->inserted = n;
     }
-    else if (strcmp(name, "delete") == 0)
+    else if (strcmp(name,
+                    "delete") == 0)
     {
         _counts->deleted = n;
     }
-    else if (strcmp(name, "update") == 0)
+    else if (strcmp(name,
+                    "update") == 0)
     {
-        _counts->upserted = d_internal_mongodb_upserts(_reply, _id);
+        _counts->upserted = d_internal_mongodb_upserts(_reply,
+                                                       _id);
         _counts->matched  = n - _counts->upserted;
-        _counts->modified = d_internal_mongodb_number_at(_reply, "nModified");
+        _counts->modified = d_internal_mongodb_number_at(_reply,
+                                                         "nModified");
     }
-    else if ( (strcmp(name, "findAndModify") == 0) ||
-              (strcmp(name, "findandmodify") == 0) )
+    else if ( (strcmp(name,
+                      "findAndModify") == 0) ||
+              (strcmp(name,
+                      "findandmodify") == 0) )
     {
         d_internal_mongodb_find_and_modify_counts(_command,
                                                   _reply,
@@ -267,7 +289,8 @@ bool d_internal_mongodb_command_counts(
  *         text's failure.
  */
 static
-int d_internal_mongodb_prepare(
+int
+d_internal_mongodb_prepare(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _text,
@@ -275,7 +298,8 @@ int d_internal_mongodb_prepare(
     const char**       _name
 )
 {
-    *_name = d_internal_mongodb_database(_db, _database);
+    *_name = d_internal_mongodb_database(_db,
+                                         _database);
 
     // a database to run it on
     if (!*_name)
@@ -285,7 +309,10 @@ int d_internal_mongodb_prepare(
         return _db->error;
     }
 
-    return d_internal_mongodb_read_document(_db, _text, true, _command);
+    return d_internal_mongodb_read_document(_db,
+                                            _text,
+                                            true,
+                                            _command);
 }
 
 /**
@@ -300,7 +327,8 @@ int d_internal_mongodb_prepare(
  * @return 0, or D_MONGODB_LAYER_NO_MEMORY for the reply.
  */
 static
-int d_internal_mongodb_after(
+int
+d_internal_mongodb_after(
     struct dj_mongodb* _db,
     const bson_t*      _command,
     const bson_t*      _reply,
@@ -311,19 +339,25 @@ int d_internal_mongodb_after(
     struct dj_mongodb_write_counts      counts = { 0, 0, 0, 0, 0 };
     struct dj_internal_mongodb_found_id id;  // filled before it is read
     const bool                         writes =
-        d_internal_mongodb_command_counts(_command, _reply, &counts, &id);
+        d_internal_mongodb_command_counts(_command,
+                                          _reply,
+                                          &counts,
+                                          &id);
 
     // a write's count and its new _id
     if (writes)
     {
-        d_internal_mongodb_wrote(_db, &counts);
-        d_internal_mongodb_new_id(_db, (id.found) ? &id.value : NULL);
+        d_internal_mongodb_wrote(_db,
+                                 &counts);
+        d_internal_mongodb_new_id(_db,
+                                  (id.found) ? &id.value : NULL);
     }
 
     // the reply, written out, when it is wanted
     if (_text)
     {
-        char* const text = d_internal_mongodb_json(_reply, _db->format);
+        char* const text = d_internal_mongodb_json(_reply,
+                                                   _db->format);
 
         if (!text)
         {
@@ -355,7 +389,8 @@ int d_internal_mongodb_after(
  * @return as d_mongodb_exec.
  */
 static
-int d_internal_mongodb_exec_text(
+int
+d_internal_mongodb_exec_text(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _changes,
@@ -380,7 +415,11 @@ int d_internal_mongodb_exec_text(
 
     bson_init(&reply);
     result = (result == 0)
-                 ? d_internal_mongodb_run(_db, name, &command, false, &reply)
+                 ? d_internal_mongodb_run(_db,
+                                          name,
+                                          &command,
+                                          false,
+                                          &reply)
                  : result;
     result = (result == 0)
                  ? d_internal_mongodb_after(_db,
@@ -408,7 +447,8 @@ int d_internal_mongodb_exec_text(
  * @return as d_mongodb_execf.
  */
 static
-int d_internal_mongodb_vexec(
+int
+d_internal_mongodb_vexec(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _changes,
@@ -460,7 +500,8 @@ int d_internal_mongodb_vexec(
  * @return as d_mongodb_query_rows.
  */
 static
-int d_internal_mongodb_rows_of(
+int
+d_internal_mongodb_rows_of(
     struct dj_mongodb* _db,
     const char*        _name,
     const bson_t*      _command,
@@ -492,11 +533,13 @@ int d_internal_mongodb_rows_of(
         mongoc_cursor_destroy(cursor);
     }
     else if ( (result == 0) &&
-              ( (!d_internal_mongodb_rows_column(&builder, false))  ||
+              ( (!d_internal_mongodb_rows_column(&builder,
+                                                 false))          ||
                 (!d_internal_mongodb_rows_document(&builder,
                                                    &reply,
-                                                   _db->format))    ||
-                (!d_internal_db_rows_finish(&builder, _rows)) ) )
+                                                   _db->format))  ||
+                (!d_internal_db_rows_finish(&builder,
+                                            _rows)) ) )
     {
         d_internal_db_rows_release(&builder);
         result = d_internal_mongodb_answer(_db,
@@ -519,7 +562,8 @@ int d_internal_mongodb_rows_of(
  * @return as d_mongodb_query_rows.
  */
 static
-int d_internal_mongodb_query_text(
+int
+d_internal_mongodb_query_text(
     struct dj_mongodb* _db,
     const char*        _database,
     struct dj_db_rows* _rows,
@@ -548,7 +592,10 @@ int d_internal_mongodb_query_text(
                                                     &name);
 
     result = (result == 0)
-                 ? d_internal_mongodb_rows_of(_db, name, &command, _rows)
+                 ? d_internal_mongodb_rows_of(_db,
+                                              name,
+                                              &command,
+                                              _rows)
                  : result;
     bson_destroy(&command);
 
@@ -566,20 +613,26 @@ int d_internal_mongodb_query_text(
 d_mongodb_exec
   The command as written, its reply discarded.
 */
-int d_mongodb_exec(
+int
+d_mongodb_exec(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _command
 )
 {
-    return d_internal_mongodb_exec_text(_db, _database, NULL, NULL, _command);
+    return d_internal_mongodb_exec_text(_db,
+                                        _database,
+                                        NULL,
+                                        NULL,
+                                        _command);
 }
 
 /*
 d_mongodb_execf
   The caller's format.
 */
-int d_mongodb_execf(
+int
+d_mongodb_execf(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _format,
@@ -588,7 +641,8 @@ int d_mongodb_execf(
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int result = d_internal_mongodb_vexec(_db,
                                                 _database,
@@ -608,7 +662,8 @@ int d_mongodb_execf(
 d_mongodb_exec_changes
   The command as written, its count read by what it is.
 */
-int d_mongodb_exec_changes(
+int
+d_mongodb_exec_changes(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _changes,
@@ -635,7 +690,8 @@ int d_mongodb_exec_changes(
 d_mongodb_execf_changes
   The caller's format.
 */
-int d_mongodb_execf_changes(
+int
+d_mongodb_execf_changes(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _changes,
@@ -654,7 +710,8 @@ int d_mongodb_execf_changes(
 
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int result = d_internal_mongodb_vexec(_db,
                                                 _database,
@@ -674,7 +731,8 @@ int d_mongodb_execf_changes(
 d_mongodb_command
   The command as written, its reply written out.
 */
-int d_mongodb_command(
+int
+d_mongodb_command(
     struct dj_mongodb* _db,
     const char*        _database,
     char**             _reply,
@@ -701,7 +759,8 @@ int d_mongodb_command(
 d_mongodb_commandf
   The caller's format.
 */
-int d_mongodb_commandf(
+int
+d_mongodb_commandf(
     struct dj_mongodb* _db,
     const char*        _database,
     char**             _reply,
@@ -720,7 +779,8 @@ int d_mongodb_commandf(
 
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int result = d_internal_mongodb_vexec(_db,
                                                 _database,
@@ -740,21 +800,26 @@ int d_mongodb_commandf(
 d_mongodb_query_rows
   The command as written, read into rows.
 */
-int d_mongodb_query_rows(
+int
+d_mongodb_query_rows(
     struct dj_mongodb* _db,
     const char*        _database,
     struct dj_db_rows* _rows,
     const char*        _command
 )
 {
-    return d_internal_mongodb_query_text(_db, _database, _rows, _command);
+    return d_internal_mongodb_query_text(_db,
+                                         _database,
+                                         _rows,
+                                         _command);
 }
 
 /*
 d_mongodb_query_rowsf
   The caller's format, then as d_mongodb_query_rows.
 */
-int d_mongodb_query_rowsf(
+int
+d_mongodb_query_rowsf(
     struct dj_mongodb* _db,
     const char*        _database,
     struct dj_db_rows* _rows,
@@ -779,7 +844,8 @@ int d_mongodb_query_rowsf(
 
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int formatted = d_internal_mongodb_vformat(_db,
                                                      &text,
@@ -813,7 +879,8 @@ int d_mongodb_query_rowsf(
 d_mongodb_exec
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_exec(
+int
+d_mongodb_exec(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _command
@@ -830,7 +897,8 @@ int d_mongodb_exec(
 d_mongodb_execf
   Without the driver, D_DB_UNSUPPORTED; the arguments are not read.
 */
-int d_mongodb_execf(
+int
+d_mongodb_execf(
     struct dj_mongodb* _db,
     const char*        _database,
     const char*        _format,
@@ -848,7 +916,8 @@ int d_mongodb_execf(
 d_mongodb_exec_changes
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_exec_changes(
+int
+d_mongodb_exec_changes(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _changes,
@@ -867,7 +936,8 @@ int d_mongodb_exec_changes(
 d_mongodb_execf_changes
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_execf_changes(
+int
+d_mongodb_execf_changes(
     struct dj_mongodb* _db,
     const char*        _database,
     int64_t*           _changes,
@@ -887,7 +957,8 @@ int d_mongodb_execf_changes(
 d_mongodb_command
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_command(
+int
+d_mongodb_command(
     struct dj_mongodb* _db,
     const char*        _database,
     char**             _reply,
@@ -906,7 +977,8 @@ int d_mongodb_command(
 d_mongodb_commandf
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_commandf(
+int
+d_mongodb_commandf(
     struct dj_mongodb* _db,
     const char*        _database,
     char**             _reply,
@@ -926,7 +998,8 @@ int d_mongodb_commandf(
 d_mongodb_query_rows
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_query_rows(
+int
+d_mongodb_query_rows(
     struct dj_mongodb* _db,
     const char*        _database,
     struct dj_db_rows* _rows,
@@ -945,7 +1018,8 @@ int d_mongodb_query_rows(
 d_mongodb_query_rowsf
   Without the driver, D_DB_UNSUPPORTED.
 */
-int d_mongodb_query_rowsf(
+int
+d_mongodb_query_rowsf(
     struct dj_mongodb* _db,
     const char*        _database,
     struct dj_db_rows* _rows,

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/container/array/array_tests_empty.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -24,6 +24,7 @@
 // djinterp
 #include "./array_tests.h"  // d_tests_array_run_empty_tests
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array.h"  // dj_array
 
 
 // D_TESTS_ARRAY_BOTH
@@ -212,22 +213,21 @@ d_tests_array_insert_positions(
                                3,
                                &arr);
     test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "insert_element_end_position",
-                       d_container_code(d_array_insert_element(
-                                            arr,
-                                            sizeof(int),
-                                            &nine,
-                                            3)) == D_CONTAINER_STATUS_OK,
-                       "an insert at the end position was refused");
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "insert_element_end_position_values",
-                       ( (arr->count == 4) &&
-                         (memcmp(arr->elements,
-                                 at_end,
-                                 sizeof(at_end)) == 0) ),
-                       "an insert at the end position did not append");
+        _suite,
+        "insert_element_end_position",
+        d_container_code(d_array_insert_element(arr,
+                                                sizeof(int),
+                                                &nine,
+                                                3)) == D_CONTAINER_STATUS_OK,
+        "an insert at the end position was refused");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "insert_element_end_position_values",
+                         ( (arr->count == 4) &&
+                           (memcmp(arr->elements,
+                                   at_end,
+                                   sizeof(at_end)) == 0) ),
+                         "an insert at the end position did not append");
     d_array_free(arr);
 
     // one element at -1, before the last
@@ -239,14 +239,14 @@ d_tests_array_insert_positions(
                                  sizeof(int),
                                  &nine,
                                  -1);
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "insert_element_negative",
-                       ( (arr->count == 4) &&
-                         (memcmp(arr->elements,
-                                 before,
-                                 sizeof(before)) == 0) ),
-                       "an insert at -1 did not go before the last element");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "insert_element_negative",
+                         ( (arr->count == 4) &&
+                           (memcmp(arr->elements,
+                                   before,
+                                   sizeof(before)) == 0) ),
+                         "an insert at -1 did not go before the last element");
     d_array_free(arr);
 
     // two elements at -1, before the last: the batch once took -1 against
@@ -255,25 +255,23 @@ d_tests_array_insert_positions(
                                data,
                                3,
                                &arr);
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "insert_elements_negative",
-                                    d_container_code(
-                                        d_array_insert_elements(
-                                            arr,
-                                            sizeof(int),
-                                            pair,
-                                            2,
-                                            -1)) == D_CONTAINER_STATUS_OK,
-                                    "a batch insert at -1 failed");
-    test_result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "insert_elements_negative_values",
-            ( (arr->count == 5) &&
-              (memcmp(arr->elements,
-                      batch,
-                      sizeof(batch)) == 0) ),
-            "a batch insert at -1 did not go before the last element");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "insert_elements_negative",
+        d_container_code(d_array_insert_elements(arr,
+                                                 sizeof(int),
+                                                 pair,
+                                                 2,
+                                                 -1)) == D_CONTAINER_STATUS_OK,
+        "a batch insert at -1 failed");
+    test_result &= D_TEST_CHECK_MSG(
+        _suite,
+        "insert_elements_negative_values",
+        ( (arr->count == 5) &&
+          (memcmp(arr->elements,
+                  batch,
+                  sizeof(batch)) == 0) ),
+        "a batch insert at -1 did not go before the last element");
     d_array_free(arr);
 
     // two elements at the end position
@@ -286,14 +284,14 @@ d_tests_array_insert_positions(
                                   pair,
                                   2,
                                   3);
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "insert_elements_end_position",
-                       ( (arr->count == 5) &&
-                         (memcmp(arr->elements,
-                                 tail,
-                                 sizeof(tail)) == 0) ),
-                       "a batch insert at the end position did not append");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "insert_elements_end_position",
+                         ( (arr->count == 5) &&
+                           (memcmp(arr->elements,
+                                   tail,
+                                   sizeof(tail)) == 0) ),
+                         "a batch insert at the end position did not append");
     d_array_free(arr);
 
     // past the end: refused, and the array as it was
@@ -301,16 +299,16 @@ d_tests_array_insert_positions(
                                data,
                                3,
                                &arr);
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "insert_elements_past_end",
-                       d_container_code(d_array_insert_elements(arr,
-                                                                sizeof(int),
-                                                                pair,
-                                                                2,
-                                                                4)) ==
-                       D_CONTAINER_STATUS_INDEX_RANGE,
-                       "a batch insert past the end was not refused");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "insert_elements_past_end",
+                         d_container_code(d_array_insert_elements(arr,
+                                                                  sizeof(int),
+                                                                  pair,
+                                                                  2,
+                                                                  4)) ==
+                         D_CONTAINER_STATUS_INDEX_RANGE,
+                         "a batch insert past the end was not refused");
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "insert_elements_past_end_unchanged",
                                     ( (arr->count == 3) &&
@@ -358,117 +356,114 @@ d_tests_array_zero_constructors(
     struct dj_array_s* arr_s = NULL;
 
     // a merge of no sized arrays, and a fill of none
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "s_new_merge_none",
-                       ( (d_container_code(d_array_s_new_merge(sizeof(int),
-                                                               0,
-                                                               &arr_s)) ==
-                          D_CONTAINER_STATUS_OK)  &&
-                         (arr_s != NULL)          &&
-                         (arr_s->count == 0) ),
-                       "a merge of no arrays is not an empty array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "s_new_merge_none",
+                         ( (d_container_code(d_array_s_new_merge(sizeof(int),
+                                                                 0,
+                                                                 &arr_s)) ==
+                            D_CONTAINER_STATUS_OK)  &&
+                           (arr_s != NULL)          &&
+                           (arr_s->count == 0) ),
+                         "a merge of no arrays is not an empty array");
     d_array_s_free(arr_s);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "s_new_fill_none",
-                       ( (d_container_code(d_array_s_new_fill(sizeof(int),
-                                                              0,
-                                                              &x,
-                                                              &arr_s)) ==
-                          D_CONTAINER_STATUS_OK)  &&
-                         (arr_s != NULL)          &&
-                         (arr_s->count == 0) ),
-                       "a fill of no elements is not an empty array");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "s_new_fill_none",
+                         ( (d_container_code(d_array_s_new_fill(sizeof(int),
+                                                                0,
+                                                                &x,
+                                                                &arr_s)) ==
+                            D_CONTAINER_STATUS_OK)  &&
+                           (arr_s != NULL)          &&
+                           (arr_s->count == 0) ),
+                         "a fill of no elements is not an empty array");
     d_array_s_free(arr_s);
 
     struct dj_array* arr = NULL;
 
     // a slice from the end position, and from an empty array
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "new_slice_end_position",
-                       ( (d_container_code(d_array_new_slice(source,
-                                                             sizeof(int),
-                                                             5,
-                                                             &arr)) ==
-                          D_CONTAINER_STATUS_OK)  &&
-                         (arr != NULL)            &&
-                         (arr->count == 0) ),
-                       "a slice from the end position is not empty");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_slice_end_position",
+                         ( (d_container_code(d_array_new_slice(source,
+                                                               sizeof(int),
+                                                               5,
+                                                               &arr)) ==
+                            D_CONTAINER_STATUS_OK)  &&
+                           (arr != NULL)            &&
+                           (arr->count == 0) ),
+                         "a slice from the end position is not empty");
     d_array_free(arr);
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "new_slice_of_empty",
-                                    ( (d_container_code(d_array_new_slice(
-                                                            empty,
-                                                            sizeof(int),
-                                                            0,
-                                                            &arr)) ==
-                                       D_CONTAINER_STATUS_OK)  &&
-                                      (arr != NULL)            &&
-                                      (arr->count == 0) ),
-                                    "a slice of an empty array is not empty");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_slice_of_empty",
+                         ( (d_container_code(d_array_new_slice(empty,
+                                                               sizeof(int),
+                                                               0,
+                                                               &arr)) ==
+                            D_CONTAINER_STATUS_OK)  &&
+                           (arr != NULL)            &&
+                           (arr->count == 0) ),
+                         "a slice of an empty array is not empty");
     d_array_free(arr);
 
     // a range of an empty array names no element
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "new_copy_range_of_empty",
-                       d_container_code(d_array_new_copy_through(empty,
-                                                                 sizeof(int),
-                                                                 0,
-                                                                 0,
-                                                                 &arr)) ==
-                       D_CONTAINER_STATUS_INDEX_RANGE,
-                       "a range of an empty array was not refused");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_copy_range_of_empty",
+                         d_container_code(d_array_new_copy_through(empty,
+                                                                   sizeof(int),
+                                                                   0,
+                                                                   0,
+                                                                   &arr)) ==
+                         D_CONTAINER_STATUS_INDEX_RANGE,
+                         "a range of an empty array was not refused");
 
     // the reversed slice from index 2, from -2, and from the end position
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "new_slice_reverse_start",
-                       ( (d_container_code(
-                              d_array_new_slice_reverse(
-                                  source,
-                                  sizeof(int),
-                                  2,
-                                  &arr)) == D_CONTAINER_STATUS_OK)  &&
-                         (arr != NULL)                              &&
-                         (arr->count == 3)                          &&
-                         (memcmp(arr->elements,
-                                 from_two,
-                                 sizeof(from_two)) == 0) ),
-                       "the reversed slice did not start at index 2");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "new_slice_reverse_start",
+                         ( (d_container_code(d_array_new_slice_reverse(
+                             source,
+                             sizeof(int),
+                             2,
+                             &arr)) == D_CONTAINER_STATUS_OK)  &&
+                           (arr != NULL)                       &&
+                           (arr->count == 3)                   &&
+                           (memcmp(arr->elements,
+                                   from_two,
+                                   sizeof(from_two)) == 0) ),
+                         "the reversed slice did not start at index 2");
     d_array_free(arr);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "s_new_slice_reverse_negative",
-                       ( (d_container_code(
-                              d_array_s_new_slice_reverse(
-                                  source,
-                                  sizeof(int),
-                                  -2,
-                                  &arr_s)) == D_CONTAINER_STATUS_OK)  &&
-                         (arr_s != NULL)                              &&
-                         (arr_s->count == 2)                          &&
-                         (memcmp(arr_s->elements,
-                                 last_two,
-                                 sizeof(last_two)) == 0) ),
-                       "the reversed slice did not start at index -2");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "s_new_slice_reverse_negative",
+                         ( (d_container_code(d_array_s_new_slice_reverse(
+                             source,
+                             sizeof(int),
+                             -2,
+                             &arr_s)) == D_CONTAINER_STATUS_OK)  &&
+                           (arr_s != NULL)                       &&
+                           (arr_s->count == 2)                   &&
+                           (memcmp(arr_s->elements,
+                                   last_two,
+                                   sizeof(last_two)) == 0) ),
+                         "the reversed slice did not start at index -2");
     d_array_s_free(arr_s);
 
     test_result &= D_TEST_CHECK_MSG(
                        _suite,
                        "new_slice_reverse_end_position",
-                       ( (d_container_code(
-                              d_array_new_slice_reverse(
-                                  source,
-                                  sizeof(int),
-                                  5,
-                                  &arr)) == D_CONTAINER_STATUS_OK)  &&
-                         (arr != NULL)                              &&
+                       ( (d_container_code(d_array_new_slice_reverse(
+                           source,
+                           sizeof(int),
+                           5,
+                           &arr)) == D_CONTAINER_STATUS_OK)  &&
+                         (arr != NULL)                       &&
                          (arr->count == 0) ),
                        "the reversed slice from the end position is not empty");
     d_array_free(arr);
@@ -499,29 +494,29 @@ d_tests_array_slice_positions(
 
     void* slice = NULL;
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "slice_end_position",
-                       ( (d_container_code(d_array_slice(data,
-                                                         5,
-                                                         5,
-                                                         sizeof(int),
-                                                         &slice)) ==
-                          D_CONTAINER_STATUS_OK) &&
-                         (slice == NULL) ),
-                       "a slice from the end position is not NULL with OK");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slice_end_position",
+                         ( (d_container_code(d_array_slice(data,
+                                                           5,
+                                                           5,
+                                                           sizeof(int),
+                                                           &slice)) ==
+                            D_CONTAINER_STATUS_OK) &&
+                           (slice == NULL) ),
+                         "a slice from the end position is not NULL with OK");
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "slice_no_source",
-                       ( (d_container_code(d_array_slice(NULL,
-                                                         0,
-                                                         0,
-                                                         sizeof(int),
-                                                         &slice)) ==
-                          D_CONTAINER_STATUS_OK) &&
-                         (slice == NULL) ),
-                       "a slice of no elements is not NULL with OK");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slice_no_source",
+                         ( (d_container_code(d_array_slice(NULL,
+                                                           0,
+                                                           0,
+                                                           sizeof(int),
+                                                           &slice)) ==
+                            D_CONTAINER_STATUS_OK) &&
+                           (slice == NULL) ),
+                         "a slice of no elements is not NULL with OK");
 
     test_result &= D_TEST_CHECK_MSG(_suite,
                                     "slice_past_end",
@@ -533,59 +528,59 @@ d_tests_array_slice_positions(
                                     D_CONTAINER_STATUS_INDEX_RANGE,
                                     "a slice past the end was not refused");
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "slice_range_empty",
-                                    ( (d_container_code(d_array_slice_range(
-                                                            data,
-                                                            5,
-                                                            2,
-                                                            2,
-                                                            sizeof(int),
-                                                            &slice)) ==
-                                       D_CONTAINER_STATUS_OK) &&
-                                      (slice == NULL) ),
-                                    "an empty range is not NULL with OK");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slice_range_empty",
+                         ( (d_container_code(d_array_slice_range(data,
+                                                                 5,
+                                                                 2,
+                                                                 2,
+                                                                 sizeof(int),
+                                                                 &slice)) ==
+                            D_CONTAINER_STATUS_OK) &&
+                           (slice == NULL) ),
+                         "an empty range is not NULL with OK");
 
-    test_result &= D_TEST_CHECK_MSG(_suite,
-                                    "slice_range_to_end",
-                                    ( (d_container_code(d_array_slice_range(
-                                                            data,
-                                                            5,
-                                                            1,
-                                                            5,
-                                                            sizeof(int),
-                                                            &slice)) ==
-                                       D_CONTAINER_STATUS_OK)  &&
-                                      (slice != NULL)          &&
-                                      (memcmp(slice,
-                                              to_end,
-                                              sizeof(to_end)) == 0) ),
-                                    "a range cannot end at the end");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slice_range_to_end",
+                         ( (d_container_code(d_array_slice_range(data,
+                                                                 5,
+                                                                 1,
+                                                                 5,
+                                                                 sizeof(int),
+                                                                 &slice)) ==
+                            D_CONTAINER_STATUS_OK)  &&
+                           (slice != NULL)          &&
+                           (memcmp(slice,
+                                   to_end,
+                                   sizeof(to_end)) == 0) ),
+                         "a range cannot end at the end");
     free(slice);
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "slice_range_backwards",
-                       d_container_code(d_array_slice_range(data,
-                                                            5,
-                                                            3,
-                                                            2,
-                                                            sizeof(int),
-                                                            &slice)) ==
-                       D_CONTAINER_STATUS_INDEX_RANGE,
-                       "a range that ends before it starts was not refused");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slice_range_backwards",
+                         d_container_code(d_array_slice_range(data,
+                                                              5,
+                                                              3,
+                                                              2,
+                                                              sizeof(int),
+                                                              &slice)) ==
+                         D_CONTAINER_STATUS_INDEX_RANGE,
+                         "a range that ends before it starts was not refused");
 
-    test_result &= D_TEST_CHECK_MSG(
-                       _suite,
-                       "slice_range_null_source",
-                       d_container_code(d_array_slice_range(NULL,
-                                                            3,
-                                                            0,
-                                                            1,
-                                                            sizeof(int),
-                                                            &slice)) ==
-                       D_CONTAINER_STATUS_NULL_ARGUMENT,
-                       "a NULL source with elements was not refused");
+    test_result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "slice_range_null_source",
+                         d_container_code(d_array_slice_range(NULL,
+                                                              3,
+                                                              0,
+                                                              1,
+                                                              sizeof(int),
+                                                              &slice)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "a NULL source with elements was not refused");
 
     return test_result;
 }

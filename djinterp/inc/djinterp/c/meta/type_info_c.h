@@ -3,9 +3,9 @@
 *
 *   The C face's extensions to the common type information: the extended
 * descriptor's qualifier and storage-class bits (24 restrict, 25 _Atomic, 26
-* static, 27 extern, 28 inline, 29 _Noreturn), a setter for each, the
-* predefined static const type constants _Generic needs, and, under C11,
-* type detection through _Generic.
+* static, 27 extern, 28 inline, 29 _Noreturn), a setter for each, a constant
+* for each primitive and each compound kind, and, under C11, type detection
+* through _Generic.
 *
 * HOW TO USE
 * ----------
@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/meta/type_info_c.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -59,7 +59,27 @@ TABLE OF CONTENTS
     6.  D_TYPE_SET_NORETURN
 3.  PREDEFINED TYPE CONSTANTS (FOR _GENERIC)
     ----------------------------------------
-    1.  D_INTERNAL_PRIM_CONST
+    1.  D_TYPE_C_VOID
+    2.  D_TYPE_C_BOOL
+    3.  D_TYPE_C_CHAR
+    4.  D_TYPE_C_SCHAR
+    5.  D_TYPE_C_UCHAR
+    6.  D_TYPE_C_SHORT
+    7.  D_TYPE_C_USHORT
+    8.  D_TYPE_C_INT
+    9.  D_TYPE_C_UINT
+    10. D_TYPE_C_LONG
+    11. D_TYPE_C_ULONG
+    12. D_TYPE_C_LLONG
+    13. D_TYPE_C_ULLONG
+    14. D_TYPE_C_FLOAT
+    15. D_TYPE_C_DOUBLE
+    16. D_TYPE_C_LDOUBLE
+    17. D_TYPE_C_STRUCT
+    18. D_TYPE_C_UNION
+    19. D_TYPE_C_ENUM
+    20. D_TYPE_C_FUNCTION
+    21. D_TYPE_C_CUSTOM
 4.  _GENERIC TYPE DETECTION (C11)
     -----------------------------
     1.  D_TYPE_OF_EXPR
@@ -71,8 +91,6 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "./type_info_common.h"  // dj_type_info_ex, the shared bits
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
@@ -192,24 +210,114 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  PREDEFINED TYPE CONSTANTS (FOR _GENERIC)
 //==============================================================================
+// One for each row of D_TYPE_PRIMITIVE_X, in its order, then one for each
+// compound kind but NONE. Each is its builder's call, so it is a constant
+// expression in C as well, and D_TYPE_OF_EXPR's value is one too.
 
 // 3.1
-// D_INTERNAL_PRIM_CONST
-//   macro: X-macro callback that expands each primitive entry into a
-// `static const dj_type_info16` constant named D_TYPE_C_<name>.
-#define D_INTERNAL_PRIM_CONST(name, id, ctype, sz, sgn)                        \
-    static const dj_type_info16 D_TYPE_C_##name = D_TYPE_MAKE_PRIM(id);
+// D_TYPE_C_VOID
+//   constant: the type info of void.
+#define D_TYPE_C_VOID        D_TYPE_VOID_()
 
-D_TYPE_PRIMITIVE_X(D_INTERNAL_PRIM_CONST)
+// 3.2
+// D_TYPE_C_BOOL
+//   constant: the type info of bool.
+#define D_TYPE_C_BOOL        D_TYPE_BOOL_()
 
-#undef D_INTERNAL_PRIM_CONST
+// 3.3
+// D_TYPE_C_CHAR
+//   constant: the type info of char.
+#define D_TYPE_C_CHAR        D_TYPE_CHAR_()
 
-// compound constants for _Generic default paths
-static const dj_type_info16 D_TYPE_C_STRUCT   = D_TYPE_STRUCT_();
-static const dj_type_info16 D_TYPE_C_UNION    = D_TYPE_UNION_();
-static const dj_type_info16 D_TYPE_C_ENUM     = D_TYPE_ENUM_();
-static const dj_type_info16 D_TYPE_C_FUNCTION = D_TYPE_FUNCTION_();
-static const dj_type_info16 D_TYPE_C_CUSTOM   = D_TYPE_CUSTOM_();
+// 3.4
+// D_TYPE_C_SCHAR
+//   constant: the type info of signed char.
+#define D_TYPE_C_SCHAR       D_TYPE_SCHAR_()
+
+// 3.5
+// D_TYPE_C_UCHAR
+//   constant: the type info of unsigned char.
+#define D_TYPE_C_UCHAR       D_TYPE_UCHAR_()
+
+// 3.6
+// D_TYPE_C_SHORT
+//   constant: the type info of short.
+#define D_TYPE_C_SHORT       D_TYPE_SHORT_()
+
+// 3.7
+// D_TYPE_C_USHORT
+//   constant: the type info of unsigned short.
+#define D_TYPE_C_USHORT      D_TYPE_USHORT_()
+
+// 3.8
+// D_TYPE_C_INT
+//   constant: the type info of int.
+#define D_TYPE_C_INT         D_TYPE_INT_()
+
+// 3.9
+// D_TYPE_C_UINT
+//   constant: the type info of unsigned int.
+#define D_TYPE_C_UINT        D_TYPE_UINT_()
+
+// 3.10
+// D_TYPE_C_LONG
+//   constant: the type info of long.
+#define D_TYPE_C_LONG        D_TYPE_LONG_()
+
+// 3.11
+// D_TYPE_C_ULONG
+//   constant: the type info of unsigned long.
+#define D_TYPE_C_ULONG       D_TYPE_ULONG_()
+
+// 3.12
+// D_TYPE_C_LLONG
+//   constant: the type info of long long.
+#define D_TYPE_C_LLONG       D_TYPE_LLONG_()
+
+// 3.13
+// D_TYPE_C_ULLONG
+//   constant: the type info of unsigned long long.
+#define D_TYPE_C_ULLONG      D_TYPE_ULLONG_()
+
+// 3.14
+// D_TYPE_C_FLOAT
+//   constant: the type info of float.
+#define D_TYPE_C_FLOAT       D_TYPE_FLOAT_()
+
+// 3.15
+// D_TYPE_C_DOUBLE
+//   constant: the type info of double.
+#define D_TYPE_C_DOUBLE      D_TYPE_DOUBLE_()
+
+// 3.16
+// D_TYPE_C_LDOUBLE
+//   constant: the type info of long double.
+#define D_TYPE_C_LDOUBLE     D_TYPE_LDOUBLE_()
+
+// 3.17
+// D_TYPE_C_STRUCT
+//   constant: the type info of a struct.
+#define D_TYPE_C_STRUCT      D_TYPE_STRUCT_()
+
+// 3.18
+// D_TYPE_C_UNION
+//   constant: the type info of a union.
+#define D_TYPE_C_UNION       D_TYPE_UNION_()
+
+// 3.19
+// D_TYPE_C_ENUM
+//   constant: the type info of an enum.
+#define D_TYPE_C_ENUM        D_TYPE_ENUM_()
+
+// 3.20
+// D_TYPE_C_FUNCTION
+//   constant: the type info of a function.
+#define D_TYPE_C_FUNCTION    D_TYPE_FUNCTION_()
+
+// 3.21
+// D_TYPE_C_CUSTOM
+//   constant: the type info of a custom type.
+#define D_TYPE_C_CUSTOM      D_TYPE_CUSTOM_()
 
 
 //==============================================================================

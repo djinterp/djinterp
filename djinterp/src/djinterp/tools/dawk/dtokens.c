@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/dtokens.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtokens.h"  // corresponding header
 // std
@@ -187,7 +187,7 @@ d_tokens_read(
     d_lex_destroy(lexer);
 
     // a failure is reported, when a report is wanted
-    if ( (!ok)     &&
+    if ( (!ok) &&
          (_report) )
     {
         (void)fprintf(_report,
@@ -366,7 +366,7 @@ d_tokens_clang_name(
 
     // the punctuator's spelling, in Clang's table
     for (size_t at = 0u;
-         ( (spelling)                                        &&
+         ( (spelling) &&
            (at < (sizeof(dj_internal_tokens_punctuators) /
                   sizeof(dj_internal_tokens_punctuators[0]))) );
          ++at)
@@ -409,7 +409,7 @@ d_internal_tokens_text(
 
     // the token's text, its line splices taken out
     for (size_t at = 0u;
-         ( (at < length)       &&
+         ( (at < length) &&
            (used + 1u < _size) );
          ++at)
     {
@@ -419,13 +419,13 @@ d_internal_tokens_text(
             size_t next = at + 1u;
 
             // CR LF, as well as LF
-            if ( (next < length)      &&
+            if ( (next < length) &&
                  (text[next] == '\r') )
             {
                 ++next;
             }
 
-            if ( (next < length)      &&
+            if ( (next < length) &&
                  (text[next] == '\n') )
             {
                 at = next;
@@ -473,13 +473,13 @@ d_internal_tokens_text_is(
         {
             size_t next = at + 1u;
 
-            if ( (next < length)      &&
+            if ( (next < length) &&
                  (text[next] == '\r') )
             {
                 ++next;
             }
 
-            if ( (next < length)      &&
+            if ( (next < length) &&
                  (text[next] == '\n') )
             {
                 at = next;
@@ -489,7 +489,7 @@ d_internal_tokens_text_is(
         }
 
         // a character that differs, or a spelling too short
-        if ( (used == _length)         ||
+        if ( (used == _length) ||
              (_text[used] != text[at]) )
         {
             return false;
@@ -850,7 +850,7 @@ d_internal_clang_next(
     }
 
     // the column after the last colon, the line after the one before it
-    while ( (number > loc)         &&
+    while ( (number > loc) &&
             (*(number - 1) != ':') )
     {
         --number;
@@ -862,7 +862,7 @@ d_internal_clang_next(
     --number;
 
     // back to the column's colon
-    while ( (number > loc)         &&
+    while ( (number > loc) &&
             (*(number - 1) != ':') )
     {
         --number;
@@ -994,19 +994,19 @@ d_internal_clang_lead(
     size_t            at     = 0u;
 
     // splices before the token, which Clang counts in it
-    while ( (at < length)      &&
+    while ( (at < length) &&
             (text[at] == '\\') )
     {
         size_t next = at + 1u;
 
-        if ( (next < length)      &&
+        if ( (next < length) &&
              (text[next] == '\r') )
         {
             ++next;
         }
 
         // a backslash with no line end after it is no splice
-        if ( (next >= length)     ||
+        if ( (next >= length) ||
              (text[next] != '\n') )
         {
             break;
@@ -1051,13 +1051,13 @@ d_internal_clang_same_written(
     // byte for byte, each side's carriage returns passed over
     for (;;)
     {
-        while ( (at_a < _a_length)  &&
+        while ( (at_a < _a_length) &&
                 (_a[at_a] == '\r') )
         {
             ++at_a;
         }
 
-        while ( (at_b < _b_length)  &&
+        while ( (at_b < _b_length) &&
                 (_b[at_b] == '\r') )
         {
             ++at_b;
@@ -1110,7 +1110,7 @@ d_internal_clang_matches(
 {
     const char* const name    = d_tokens_clang_name(_file,
                                                     _token);
-    const bool        written = ( (_token->kind == D_TOKEN_COMMENT)    ||
+    const bool        written = ( (_token->kind == D_TOKEN_COMMENT) ||
                                   (_token->kind == D_TOKEN_RAW_STRING) );
     const size_t      lead    = (written)
                                 ? d_internal_clang_lead(_file,
@@ -1448,7 +1448,7 @@ d_internal_tokens_capitals(
             return false;
         }
 
-        capital = ( (capital)    ||
+        capital = ( (capital) ||
                     (isupper(c)) );
     }
 
@@ -1627,7 +1627,7 @@ d_internal_tokens_space_define(
         _state->define_step = 3;
         _state->body_first  = true;
 
-        if ( (!spaced)                   &&
+        if ( (!spaced) &&
              (d_internal_tokens_is(token,
                                    "(")) )
         {
@@ -1997,7 +1997,7 @@ d_internal_tokens_same_files(
     }
 
     // one file has more
-    if ( (same)               &&
+    if ( (same) &&
          (a.count != b.count) )
     {
         same = false;
@@ -2344,7 +2344,7 @@ d_internal_moved_close(
 )
 {
     // a closer of the open bracket's kind closes it
-    if ( (*_depth > 1u)                       &&
+    if ( (*_depth > 1u) &&
          (_stack[*_depth - 1u].kind == _kind) )
     {
         _moved->opener[_c] = _stack[*_depth - 1u].opener;
@@ -2427,7 +2427,7 @@ d_internal_moved_step(
             top->head  = D_INTERNAL_MOVED_NONE;
             top->label = false;
         }
-        else if ( (top->label)                &&
+        else if ( (top->label) &&
                   (d_internal_tokens_is(token,
                                         ":")) )
         {
@@ -2493,7 +2493,7 @@ d_internal_moved_structure(
                                               (stack) );
 
     for (size_t c = 0u;
-         ( (ok)    &&
+         ( (ok) &&
            (c < n) );
          ++c)
     {
@@ -2513,7 +2513,7 @@ d_internal_moved_structure(
     }
 
     for (size_t c = 0u;
-         ( (ok)                &&
+         ( (ok) &&
            (c < _moved->count) );
          ++c)
     {

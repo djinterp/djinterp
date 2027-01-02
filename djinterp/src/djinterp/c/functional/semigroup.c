@@ -8,9 +8,11 @@
 * path:      /src/djinterp/c/functional/semigroup.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/semigroup.h"  // corresponding header
+// std
+#include <string.h>  // memcpy
 
 
 /**
@@ -118,7 +120,7 @@ d_internal_semigroup_step(
     const struct dj_semigroup* semigroup = (const struct dj_semigroup*)_context;
 
     // an unset combine, or no accumulator, leaves the fold as it was
-    if ( (!semigroup->mappend)  ||
+    if ( (!semigroup->mappend) ||
          (!_state->accumulator) )
     {
         return;

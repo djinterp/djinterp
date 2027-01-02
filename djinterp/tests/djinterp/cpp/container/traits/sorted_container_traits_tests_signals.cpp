@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 // djinterp
 #include "sorted_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   Sortedness signals
-// ===========================================================================
+
+//==============================================================================
+// 1.  Sortedness signals
+//==============================================================================
 //   Three detectors, one per way a type can declare an ordering guarantee: a
 // comparator alias, a pair of interval bounds, or an explicit opt-in constant.
 // The first two only NAME what they look for; the third READS it, which is the
@@ -37,7 +38,8 @@ tests_has_key_compare_helper
   - the detection is independent of the order axis: it is a plain alias probe,
     and the cascade decides where its answer is consulted
 */
-bool tests_has_key_compare_helper()
+bool
+tests_has_key_compare_helper()
 {
     bool ok = true;
 
@@ -87,7 +89,8 @@ tests_has_interval_bounds_helper
   - std::set is NOT detected, though it has members of both names, because
     they are non-static member functions - see tests_interval_bounds_shapes
 */
-bool tests_has_interval_bounds_helper()
+bool
+tests_has_interval_bounds_helper()
 {
     bool ok = true;
 
@@ -98,9 +101,8 @@ bool tests_has_interval_bounds_helper()
                    == true);
 
     // half an interval is no interval
-    D_SR_CHECK(
-        internal::has_interval_bounds_helper<DSrtBoundsLowerOnly>::value
-            == false);
+    D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBoundsLowerOnly>::value
+                   == false);
 
     // ordinary containers
     D_SR_CHECK(internal::has_interval_bounds_helper<DSrtVector>::value
@@ -123,83 +125,67 @@ bool tests_has_interval_bounds_helper()
 
 /*
 tests_interval_bounds_shapes
-  Verifies exactly WHICH declarations the interval probe accepts, since the
-  answer is broader than the name suggests.
+  Verifies exactly WHICH declarations the interval probe accepts: a pair of
+  static members, and nothing else of those names.
 
-  The helper names both members through decltype and never evaluates either.
-  decltype of an id-expression is well-formed for a static constant, for a
-  NON-STATIC data member, and for a static member function - and ill-formed
-  only for a non-static member function.  So of the five shapes a pair of
-  members called lower_bound/upper_bound could take, the probe accepts four and
-  rejects one, and two of the four accepted are not intervals at all:
+  The probe names each member by its address, as the interval protocol's check
+  does (interval_protocol.hpp, 1.1). A static member's address is a plain
+  pointer and a non-static member's is a pointer to member, so of the shapes a
+  pair of members called lower_bound and upper_bound could take:
 
-    static constexpr data members ...... accepted, and correct
-    non-static data members ............ accepted, WRONGLY - these are
-                                         per-object fields, not a domain
-    static member functions ............ accepted, WRONGLY - a function is not
-                                         a bound
-    non-static member functions ........ rejected, correctly - the std::set
-                                         shape, and the reason std::set is not
-                                         mistaken for an interval carrier
-    only one of the two ................ rejected, correctly
+    static constexpr data members ...... accepted: the intended shape
+    static member functions ............ accepted, as math's interval probe
+                                         takes them
+    non-static data members ............ rejected: per-object fields are not a
+                                         domain
+    non-static member functions ........ rejected: std::set's shape
+    only one of the two ................ rejected: half an interval is none
 
-  Both false positives propagate all the way to sortedness::sorted, so a type
-  that merely happens to carry two members of these names claims an ordering
-  guarantee it never made.  Tightening the probe - requiring the members be
-  static, or constant-evaluable - would close it.  Until then the behaviour is
-  pinned so that any change to it is a deliberate one.
+  Until 2026-12-31 the probe named the members by decltype alone. It took the
+  fields then; and where Microsoft's extensions are on, as MinGW's GCC has
+  them, it took the non-static member functions too, since that compiler reads
+  such a name, standing alone, as a pointer to member.
 
   Tests the following:
   - each of the five shapes above, on its own fixture
-  - both false positives carried through to the final classification
-  - the one correct rejection likewise carried through
+  - each verdict carried through to the final classification
 */
-bool tests_interval_bounds_shapes()
+bool
+tests_interval_bounds_shapes()
 {
     bool ok = true;
 
-    // accepted, and correct
+    // accepted - the intended shape
     D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBounds>::value
                    == true);
     D_SR_CHECK(sortedness_of<DSrtBounds>::value == DSortedness::sorted);
 
-    // accepted, wrongly - per-object fields are not a domain
-    D_SR_CHECK(
-        internal::has_interval_bounds_helper<DSrtBoundsNonstatic>::value
-            == true);
-    D_SR_CHECK(sortedness_of<DSrtBoundsNonstatic>::value
-                   == DSortedness::sorted);
-    D_SR_CHECK(is_sorted_container<DSrtBoundsNonstatic>::value == true);
-
-    // accepted, wrongly - a function is not a bound
-    D_SR_CHECK(
-        internal::has_interval_bounds_helper<DSrtBoundsFunctions>::value
-            == true);
+    // accepted - static functions, as math's probe takes them
+    D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBoundsFunctions>::value
+                   == true);
     D_SR_CHECK(sortedness_of<DSrtBoundsFunctions>::value
                    == DSortedness::sorted);
     D_SR_CHECK(is_sorted_container<DSrtBoundsFunctions>::value == true);
 
-    // rejected, correctly - the std::set shape
-    D_SR_CHECK(
-        internal::has_interval_bounds_helper<
+    // rejected - per-object fields are not a domain
+    D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBoundsNonstatic>::value
+                   == false);
+    D_SR_CHECK(sortedness_of<DSrtBoundsNonstatic>::value
+                   == DSortedness::order_dependent);
+    D_SR_CHECK(is_sorted_container<DSrtBoundsNonstatic>::value == false);
+
+    // rejected - the std::set shape, under any compiler
+    D_SR_CHECK(internal::has_interval_bounds_helper<
             DSrtBoundsMemberFunctions>::value == false);
     D_SR_CHECK(sortedness_of<DSrtBoundsMemberFunctions>::value
                    == DSortedness::order_dependent);
     D_SR_CHECK(internal::has_interval_bounds_helper<DSrtSet>::value == false);
 
-    // rejected, correctly - half an interval
-    D_SR_CHECK(
-        internal::has_interval_bounds_helper<DSrtBoundsLowerOnly>::value
-            == false);
+    // rejected - half an interval
+    D_SR_CHECK(internal::has_interval_bounds_helper<DSrtBoundsLowerOnly>::value
+                   == false);
     D_SR_CHECK(sortedness_of<DSrtBoundsLowerOnly>::value
                    == DSortedness::order_dependent);
-
-    // the two accepted-but-wrong shapes are indistinguishable from the right
-    // one at the classification level, which is what makes them worth pinning
-    D_SR_CHECK(sortedness_of<DSrtBoundsNonstatic>::value
-                   == sortedness_of<DSrtBounds>::value);
-    D_SR_CHECK(sortedness_of<DSrtBoundsFunctions>::value
-                   == sortedness_of<DSrtBounds>::value);
 
     return ok;
 }
@@ -219,7 +205,8 @@ tests_sorted_invariant_helper
     asserts, zero denies
   - the answer propagates to the classification unchanged
 */
-bool tests_sorted_invariant_helper()
+bool
+tests_sorted_invariant_helper()
 {
     bool ok = true;
 
@@ -291,22 +278,21 @@ tests_sorted_invariant_shapes
     FUNCTION is read for its address, so two declarations of the same name and
     the same apparent intent give opposite answers when the constant is false
 */
-bool tests_sorted_invariant_shapes()
+bool
+tests_sorted_invariant_shapes()
 {
     bool ok = true;
 
     // a static member function is no constant, so it asserts nothing
-    D_SR_CHECK(
-        internal::sorted_invariant_helper<DSrtInvariantFunction>::value
-            == false);
+    D_SR_CHECK(internal::sorted_invariant_helper<DSrtInvariantFunction>::value
+                   == false);
     D_SR_CHECK(sortedness_of<DSrtInvariantFunction>::value
                    == DSortedness::order_dependent);
     D_SR_CHECK(is_sorted_container<DSrtInvariantFunction>::value == false);
 
     // nor is a non-static data member, read without an object
-    D_SR_CHECK(
-        internal::sorted_invariant_helper<DSrtInvariantNonStatic>::value
-            == false);
+    D_SR_CHECK(internal::sorted_invariant_helper<DSrtInvariantNonStatic>::value
+                   == false);
     D_SR_CHECK(sortedness_of<DSrtInvariantNonStatic>::value
                    == DSortedness::order_dependent);
 
@@ -328,10 +314,10 @@ bool tests_sorted_invariant_shapes()
     // the two signals are joined by a disjunction, so either alone suffices
     // and both together are no different
     D_SR_CHECK(sortedness_of<DSrtBothSignals>::value == DSortedness::sorted);
-    D_SR_CHECK(   ( internal::has_interval_bounds_helper<
-                        DSrtBothSignals>::value == true )
-               && ( internal::sorted_invariant_helper<
-                        DSrtBothSignals>::value == true ));
+    D_SR_CHECK( ( internal::has_interval_bounds_helper<
+                        DSrtBothSignals>::value == true ) &&
+                ( internal::sorted_invariant_helper<
+                        DSrtBothSignals>::value == true ) );
     D_SR_CHECK(sortedness_of<DSrtBothSignals>::value
                    == sortedness_of<DSrtBounds>::value);
     D_SR_CHECK(sortedness_of<DSrtBothSignals>::value
@@ -349,24 +335,40 @@ tests_signals_cv_ref
   - the volatile spellings in particular, which a probe phrased on the
     unstripped type would lose
 */
-bool tests_signals_cv_ref()
+bool
+tests_signals_cv_ref()
 {
     bool ok = true;
 
-    D_SR_CV_REF_AGREE(internal::has_key_compare_helper, DSrtSet,    true);
-    D_SR_CV_REF_AGREE(internal::has_key_compare_helper, DSrtUset,   false);
-    D_SR_CV_REF_AGREE(internal::has_key_compare_helper, DSrtVector, false);
+    D_SR_CV_REF_AGREE(internal::has_key_compare_helper,
+                      DSrtSet,
+                      true);
+    D_SR_CV_REF_AGREE(internal::has_key_compare_helper,
+                      DSrtUset,
+                      false);
+    D_SR_CV_REF_AGREE(internal::has_key_compare_helper,
+                      DSrtVector,
+                      false);
 
-    D_SR_CV_REF_AGREE(internal::has_interval_bounds_helper, DSrtBounds, true);
-    D_SR_CV_REF_AGREE(internal::has_interval_bounds_helper, DSrtVector, false);
     D_SR_CV_REF_AGREE(internal::has_interval_bounds_helper,
-                      DSrtBoundsLowerOnly, false);
+                      DSrtBounds,
+                      true);
+    D_SR_CV_REF_AGREE(internal::has_interval_bounds_helper,
+                      DSrtVector,
+                      false);
+    D_SR_CV_REF_AGREE(internal::has_interval_bounds_helper,
+                      DSrtBoundsLowerOnly,
+                      false);
 
     D_SR_CV_REF_AGREE(internal::sorted_invariant_helper,
-                      DSrtInvariantTrue, true);
+                      DSrtInvariantTrue,
+                      true);
     D_SR_CV_REF_AGREE(internal::sorted_invariant_helper,
-                      DSrtInvariantFalse, false);
-    D_SR_CV_REF_AGREE(internal::sorted_invariant_helper, DSrtVector, false);
+                      DSrtInvariantFalse,
+                      false);
+    D_SR_CV_REF_AGREE(internal::sorted_invariant_helper,
+                      DSrtVector,
+                      false);
 
     // spelled out on one carrier of each probe
     D_SR_CHECK(internal::has_key_compare_helper<volatile DSrtMap>::value

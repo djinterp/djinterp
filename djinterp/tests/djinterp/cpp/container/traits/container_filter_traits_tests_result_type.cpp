@@ -11,12 +11,21 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_filter_traits_tests_result_type.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.10.15
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // std
-#include <type_traits>  // std::is_same
+#include <array>          // std::array
+#include <deque>          // std::deque
+#include <forward_list>   // std::forward_list
+#include <list>           // std::list
+#include <map>            // std::map
+#include <set>            // std::set, std::multiset
+#include <string>         // std::string
+#include <type_traits>    // std::is_same
+#include <unordered_set>  // std::unordered_set
+#include <vector>         // std::vector
 // djinterp
 #include "container_filter_traits_tests.hpp"  // the suite's declarations
 
@@ -26,7 +35,8 @@ NS_TESTING
 
 // tests_filter_result_type
 //   the output container type across the three cases.
-bool tests_filter_result_type()
+bool
+tests_filter_result_type()
 {
     bool _cf_ok = true;
 
@@ -61,10 +71,11 @@ bool tests_filter_result_type()
     // not a source -> void
     D_CF_CHECK( (std::is_same<filter_result_type_t<int>, void>::value) );
     D_CF_CHECK( (std::is_same<filter_result_type_t<value_only>, void>::value) );
-    D_CF_CHECK( (std::is_same<filter_result_type_t<DIterableNoValue>, void>::value) );
+    D_CF_CHECK( (std::is_same<filter_result_type_t<DIterableNoValue>,
+                              void>::value) );
 
-    // cv/ref qualification is stripped: a qualified source resolves as its clean
-    // type (filterable -> itself), not to void
+    // cv/ref qualification is stripped: a qualified source resolves as its
+    // clean type (filterable -> itself), not to void
     D_CF_CHECK( (std::is_same<filter_result_type_t<const std::vector<int>&>,
                               std::vector<int>>::value) );
 

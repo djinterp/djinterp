@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_seqlock.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -20,6 +20,8 @@
 // djinterp
 #include <djinterp/cpp/container/array/array.hpp>  // a seqlock container
 #include "threadsafe_container_tests.hpp"          // suite header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t
 
 
 NS_DJINTERP
@@ -200,8 +202,8 @@ tests_locked_batch()
 
     {
         DLockedBatch<DLockedRef<DTcVec<DTcExcl>, DTcExcl>> g(c,
-                                                            c.mutex(),
-                                                            st);
+                                                             c.mutex(),
+                                                             st);
 
         g->push_(1);
         g.record();
@@ -223,8 +225,8 @@ tests_locked_batch()
 
     {
         DLockedBatch<DPublishRef<DTcSeqArray4, DExclusiveLockPolicy>> g(a,
-                                                                          m,
-                                                                          sa);
+                                                                        m,
+                                                                        sa);
 
         (*g)[0] = 9;
         g.record();

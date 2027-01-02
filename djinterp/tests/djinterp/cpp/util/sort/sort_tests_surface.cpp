@@ -6,14 +6,13 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_tests_surface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+#include "./sort_tests.hpp"  // corresponding header
 // std
 #include <functional>  // std::less, std::greater
 #include <vector>      // std::vector
-// djinterp
-// djinterp [test]
-#include "./sort_tests.hpp"  // corresponding header
+
 
 NS_DJINTERP
 NS_TESTING
@@ -22,9 +21,7 @@ NS_TESTING
 bool
 tests_sort_facade_include_guards()
 {
-    bool ok;
-
-    ok = true;
+    bool ok = true;
 
     //   This translation unit includes sort.hpp and nothing else from the
     // subsystem - no test support header, no individual algorithm header.
@@ -82,9 +79,7 @@ tests_sort_facade_include_guards()
 bool
 tests_sort_facade_view_is_not_included()
 {
-    bool ok;
-
-    ok = true;
+    bool ok = true;
 
     //   sort_view.hpp is DELIBERATELY absent from the facade: the bridge to
     // the view subsystem is opt-in, so that including <sort.hpp> does not
@@ -106,12 +101,9 @@ tests_sort_facade_view_is_not_included()
 bool
 tests_sort_facade_core_symbols_visible()
 {
-    bool             ok;
     std::vector<int> data;
-    sort_traits      properties;
-    DSortedRun<int>  run;
 
-    ok = true;
+    bool ok = true;
 
     //   A representative symbol from each aggregated header, named and used,
     // so the facade is checked as a compiling interface rather than as a set
@@ -121,7 +113,7 @@ tests_sort_facade_core_symbols_visible()
     //   From sort_common.hpp, the order enum; from comparator.hpp, the
     // algebra the facade brings in with it.
     ok = ( (ok) &&
-           (sort_order::ascending != sort_order::descending) );
+           (DSortOrder::ascending != DSortOrder::descending) );
     ok = ( (ok) &&
            (natural<int>()(1, 2)) );
     ok = ( (ok) &&
@@ -137,7 +129,7 @@ tests_sort_facade_core_symbols_visible()
            (algorithm_tag_t<DSortAlgorithm::heap>::value ==
             DSortAlgorithm::heap) );
 
-    properties = properties_of(DSortAlgorithm::merge);
+    sort_traits properties = properties_of(DSortAlgorithm::merge);
     ok         = ( (ok) &&
                    (properties.is_stable) );
     ok         = ( (ok) &&
@@ -185,7 +177,7 @@ tests_sort_facade_core_symbols_visible()
            (data[2] == 3) );
 
     //   From sort_monoid.hpp: the run type, the algebra and the factories.
-    run = make_sorted_run(data);
+    DSortedRun<int> run = make_sorted_run(data);
     ok  = ( (ok) &&
             (run.size() == 3) );
     ok  = ( (ok) &&

@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/util/metadata/metadata_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -117,12 +117,11 @@ D_TYPE_TRAIT_HAS_TYPE(has_metadata_nested_type,
 //   trait: true when `Type` exposes `metadata` as a data member, a member
 // function taking no arguments, or a nested type alias.
 template<typename Type>
-struct has_metadata
-    : std::integral_constant<
-          bool,
-          ( (has_metadata_data_member<Type>::value)  ||
-            (has_metadata_method<Type>::value)       ||
-            (has_metadata_nested_type<Type>::value) )>
+struct has_metadata : std::integral_constant<
+                          bool,
+                          ( (has_metadata_data_member<Type>::value)  ||
+                            (has_metadata_method<Type>::value)       ||
+                            (has_metadata_nested_type<Type>::value) )>
 {};
 
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES

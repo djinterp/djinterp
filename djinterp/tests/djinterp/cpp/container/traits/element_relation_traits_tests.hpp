@@ -3,46 +3,50 @@
 *
 *   Declarations, shared helpers, and helper TYPES for the
 * element_relation_traits.hpp unit-test suite.  Where the other container traits
-* read a container's SHAPE, this reads what its ELEMENTS admit: the =tau (and <tau)
-* the content hierarchy is parameterised over.  Three levels - ELEMENT (does the
-* value_type admit ==, <, the full relational set, or <=> ?), CONTAINER (does the
-* container compare as a whole?), and CROSS (for two container types, are their
-* elements the same / convertible / cross-comparable?) - each summarised by a
-* comparison DEGREE (none < equality < partial_order < total_order < three_way).
+* read a container's SHAPE, this reads what its ELEMENTS admit: the =tau (and
+* <tau) the content hierarchy is parameterised over.  Three levels - ELEMENT
+* (does the
+* value_type admit ==, <, the full relational set, or <=> ?), CONTAINER (does
+* the container compare as a whole?), and CROSS (for two container types, are
+* their elements the same / convertible / cross-comparable?) - each summarised
+* by a comparison DEGREE (none < equality < partial_order < total_order <
+* three_way).
 *
-*   MECHANISM.  The traits are compile-time facts; each check compares a constant
-* reading against its expected result.  A failing check prints the offending
-* expression and drives the function's bool result to false, which the runner turns
-* into a non-zero exit code.
+*   MECHANISM.  The traits are compile-time facts; each check compares a
+* constant reading against its expected result.  A failing check prints the
+* offending expression and drives the function's bool result to false, which the
+* runner turns into a non-zero exit code.
 *
-*   HELPER TYPES.  Because the standard fundamental element types reach three_way
-* under C++20 (int / char admit <=>), the intermediate rungs are pinned by custom
-* ELEMENT types with controlled operator sets, wrapped in box<E> (a container-shaped
-* type whose value_type is E):
+*   HELPER TYPES.  Because the standard fundamental element types reach
+* three_way under C++20 (int / char admit <=>), the intermediate rungs are
+* pinned by custom ELEMENT types with controlled operator sets, wrapped in
+* box<E> (a container-shaped type whose value_type is E):
 *     - DElemNone   no operators                       -> element degree none
 *     - DElemEq     operator== only                    -> equality
 *     - DElemLt     operator== and operator<           -> partial_order
 *     - DElemTotal  ==, <, <=, >, >= (no <=>)           -> total_order
 *     - elem_3way   defaulted <=> (C++20)               -> three_way
-*   and custom CONTAINER types with explicitly declared comparison operators pin the
-* container-degree ladder independently of the library's C++20 comparison quirks:
+*   and custom CONTAINER types with explicitly declared comparison operators pin
+* the container-degree ladder independently of the library's C++20 comparison
+* quirks:
 *     - DCmpEq / DCmpPartial / DCmpTotal / cmp_3way  (int elements)
-*     - DCmpTotalEqelem  (declares all five, but DElemEq elements -> element caps)
+*     - DCmpTotalEqelem  (declares all five, but DElemEq elements -> element
+*       caps)
 *   The standard containers (std::vector, std::string) and a non-container (int)
 * supply the realistic and boundary cases.
 *
-*   NOTE (three-way).  The <=> level and the elem_3way / cmp_3way fixtures are gated
-* on D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON; below C++20 the level is
-* simply unreachable and those checks are compiled out.  (Also: the header's
-* internal element_inequality_helper has no public consumer, so it is not reachable
-* through these tests.)
+*   NOTE (three-way).  The <=> level and the elem_3way / cmp_3way fixtures are
+* gated on D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON; below C++20 the
+* level is simply unreachable and those checks are compiled out.  (Also: the
+* header's internal element_inequality_helper has no public consumer, so it is
+* not reachable through these tests.)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/element_relation_traits_tests.hpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_ELEMENT_RELATION_TRAITS_TESTS_
@@ -50,18 +54,16 @@
 
 // std
 #include <cstdio>  // std::printf
-#include <string>
-#include <type_traits>
-#include <vector>
 // djinterp
-// djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
+// djinterp (bare include; the leaf CMakeLists adds
+// inc/djinterp/cpp/container/traits)
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/element_relation_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -75,10 +77,10 @@
 
 // D_ER_CHECK
 //   macro: the per-suite runtime check (unique letters: ER = Element Relation).
-// Records a failure into the enclosing function's `_er_ok` accumulator and prints
-// the offending expression.  Always pass the condition already wrapped in
-// parentheses so interior template commas (elements_same_type<A, B>, etc.) survive
-// macro argument splitting.
+// Records a failure into the enclosing function's `_er_ok` accumulator and
+// prints the offending expression.  Always pass the condition already wrapped
+// in parentheses so interior template commas (elements_same_type<A, B>, etc.)
+// survive macro argument splitting.
 #define D_ER_CHECK(_cond)                                                     \
     do {                                                                      \
         if (!(_cond)) {                                                       \
@@ -90,7 +92,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -108,12 +114,15 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the degree name spellings can be
 // checked directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool er_cstr_eq(
+bool
+er_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : er_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : er_cstr_eq(_a + 1,
+                                              _b + 1)) );
 }
 
 // ===========================================================================
@@ -128,7 +137,7 @@ struct DElemNone
 struct DElemEq
 {
     bool operator==(
-        const DElemEq&
+        const DElemEq& _other
     ) const;
 };
 
@@ -136,10 +145,11 @@ struct DElemEq
 struct DElemLt
 {
     bool operator==(
-        const DElemLt&
+        const DElemLt& _other
     ) const;
+
     bool operator<(
-        const DElemLt&
+        const DElemLt& _other
     ) const;
 };
 
@@ -147,19 +157,23 @@ struct DElemLt
 struct DElemTotal
 {
     bool operator==(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
+
     bool operator<(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
+
     bool operator<=(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
+
     bool operator>(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
+
     bool operator>=(
-        const DElemTotal&
+        const DElemTotal& _other
     ) const;
 };
 
@@ -168,7 +182,7 @@ struct DElemTotal
 struct elem_3way
 {
     auto operator<=>(
-        const elem_3way&
+        const elem_3way& _other
     ) const = default;
 };
 #endif  // D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
@@ -177,8 +191,9 @@ struct elem_3way
 // Helper container types
 // ===========================================================================
 
-// box<E>: a container-shaped type carrying value_type = E, with NO container-level
-// comparison operators of its own (so its container degree is capped at none)
+// box<E>: a container-shaped type carrying value_type = E, with NO
+// container-level comparison operators of its own (so its container degree is
+// capped at none)
 template<typename _Elem>
 struct box
 {
@@ -186,11 +201,12 @@ struct box
 };
 
 // DConvertFromInt: constructible FROM int but not convertible back TO int - an
-// asymmetric conversion, so box<int> -> box<DConvertFromInt> converts one way only
+// asymmetric conversion, so box<int> -> box<DConvertFromInt> converts one way
+// only
 struct DConvertFromInt
 {
     DConvertFromInt(
-        int
+        int _n
     );
 };
 
@@ -200,61 +216,74 @@ struct DConvertFromInt
 struct DCmpEq
 {
     using value_type = int;
+
     bool operator==(
-        const DCmpEq&
+        const DCmpEq& _other
     ) const;
 };
 
 struct DCmpPartial
 {
     using value_type = int;
+
     bool operator==(
-        const DCmpPartial&
+        const DCmpPartial& _other
     ) const;
+
     bool operator<(
-        const DCmpPartial&
+        const DCmpPartial& _other
     ) const;
 };
 
 struct DCmpTotal
 {
     using value_type = int;
+
     bool operator==(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
+
     bool operator<(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
+
     bool operator<=(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
+
     bool operator>(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
+
     bool operator>=(
-        const DCmpTotal&
+        const DCmpTotal& _other
     ) const;
 };
 
-// declares the full relational set, but its ELEMENTS (DElemEq) support only == -
-// so container_comparison_degree_of is capped at equality by the elements
+// declares the full relational set, but its ELEMENTS (DElemEq) support only ==
+// - so container_comparison_degree_of is capped at equality by the elements
 struct DCmpTotalEqelem
 {
     using value_type = DElemEq;
+
     bool operator==(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
+
     bool operator<(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
+
     bool operator<=(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
+
     bool operator>(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
+
     bool operator>=(
-        const DCmpTotalEqelem&
+        const DCmpTotalEqelem& _other
     ) const;
 };
 
@@ -262,8 +291,9 @@ struct DCmpTotalEqelem
 struct cmp_3way
 {
     using value_type = int;
+
     auto operator<=>(
-        const cmp_3way&
+        const cmp_3way& _other
     ) const = default;
 };
 #endif  // D_ENV_CPP_FEATURE_LANG_IMPL_THREE_WAY_COMPARISON
@@ -273,32 +303,66 @@ struct cmp_3way
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - II.  Element relation (on the value_type) -
-bool tests_element_type_of();
-bool tests_has_equality_comparable_elements();
-bool tests_has_less_than_comparable_elements();
-bool tests_has_totally_ordered_elements();
-bool tests_has_three_way_comparable_elements();
+// - 2.  Element relation (on the value_type) -
+bool
+tests_element_type_of();
 
-// - III. Comparison degree -
-bool tests_comparison_degree_name();
-bool tests_comparison_degree_rank_and_weaker();
-bool tests_element_comparison_degree_of();
+bool
+tests_has_equality_comparable_elements();
 
-// - IV.  Container-level comparison -
-bool tests_has_container_equality_and_less();
-bool tests_has_three_way_comparable_container();
-bool tests_container_comparison_degree_of();
-bool tests_is_equality_comparable_container();
-bool tests_is_ordered_comparable_container();
+bool
+tests_has_less_than_comparable_elements();
 
-// - V.   Cross-container element compatibility -
-bool tests_elements_same_type();
-bool tests_elements_convertible();
-bool tests_elements_mutually_convertible();
-bool tests_cross_elements_equality_comparable();
-bool tests_cross_elements_ordered();
-bool tests_variable_templates();
+bool
+tests_has_totally_ordered_elements();
+
+bool
+tests_has_three_way_comparable_elements();
+
+// - 3. Comparison degree -
+bool
+tests_comparison_degree_name();
+
+bool
+tests_comparison_degree_rank_and_weaker();
+
+bool
+tests_element_comparison_degree_of();
+
+// - 4.  Container-level comparison -
+bool
+tests_has_container_equality_and_less();
+
+bool
+tests_has_three_way_comparable_container();
+
+bool
+tests_container_comparison_degree_of();
+
+bool
+tests_is_equality_comparable_container();
+
+bool
+tests_is_ordered_comparable_container();
+
+// - 5.   Cross-container element compatibility -
+bool
+tests_elements_same_type();
+
+bool
+tests_elements_convertible();
+
+bool
+tests_elements_mutually_convertible();
+
+bool
+tests_cross_elements_equality_comparable();
+
+bool
+tests_cross_elements_ordered();
+
+bool
+tests_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

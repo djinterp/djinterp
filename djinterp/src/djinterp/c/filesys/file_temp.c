@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/filesys/file_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_temp.h"  // corresponding header
 // std
@@ -29,15 +29,32 @@
 #include <time.h>    // clock, time
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
 #include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_open
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"     // d_dir_entry_path
-#include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
+#include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_root_length
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_temp.h"  // D_INTERNAL_FILE_TEMP_*
-#include "../../../../inc/djinterp/c/util/dhash.h"           // d_hash_splitmix64_next
+#include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_splitmix64_next
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+#include "../../../../inc/djinterp/env/env.h"  // D_ENV_COMPILER_MSVC_FAMILY
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, uintptr_t,
-                                                     // UINT64_C
+                                                       // UINT64_C
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>   // O_CREAT, O_EXCL, O_RDWR
+    #include <unistd.h>  // getpid
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <fcntl.h>    // O_CREAT, O_EXCL, O_RDWR
+    #include <windows.h>  // GetTempPathW, QueryPerformanceCounter
+#endif  // D_CFG_FILE_HAS_WIN32
+
 
 // the large-file interface this source needs (file_common.h, 6.4.1)
 D_INTERNAL_FILE_ASSERT_LARGE_FILES;
@@ -392,6 +409,17 @@ wrapper adds only the failure notice, and ENOSYS where there is no tmpfile
 FILE*
 d_file_temp_stream(void)
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_TEMP,
+                          NULL,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_temp_stream",
+                          NULL);
+
     FILE* const result = d_internal_temp_anonymous();
 
     // report the failure; errno is the platform's
@@ -402,7 +430,14 @@ d_file_temp_stream(void)
                                "d_file_temp_stream",
                                NULL,
                                "tmpfile failed");
+
+        return NULL;
     }
+
+    // a fault hook follows the stream, which has no path
+    D_INTERNAL_IO_OPENED(NULL,
+                         -1,
+                         result);
 
     return result;
 }
@@ -447,8 +482,26 @@ d_file_temp_create(
     char* _template
 )
 {
-    return d_internal_file_temp_create(_template,
-                                       D_INTERNAL_FILE_TEMP_MODE);
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_TEMP,
+                          _template,
+                          NULL,
+                          -1,
+                          NULL,
+                          "d_file_temp_create",
+                          -1);
+
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
+    const int result = d_internal_file_temp_create(_template,
+                                                   D_INTERNAL_FILE_TEMP_MODE);
+
+    D_INTERNAL_IO_QUIET_END;
+
+    return result;
 }
 
 #if (D_INTERNAL_FILE_TEMP_TMPNAM == 1)
@@ -550,6 +603,22 @@ d_file_temp_name(
     size_t _maxsize
 )
 {
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point: its code handed back, as its failures' are
+    // (file_common.h, 6.2.6)
+    const int fault = D_INTERNAL_IO_FAULTED(D_IO_OP_TEMP,
+                                            NULL,
+                                            NULL,
+                                            -1,
+                                            NULL,
+                                            NULL);
+
+    D_INTERNAL_FILE_FAULT_FAIL(fault,
+                               "d_file_temp_name",
+                               NULL,
+                               fault);
+
     struct dj_internal_file_path dir_held = {0};
     char* const dir = d_internal_file_path_room(&dir_held);
 
@@ -561,10 +630,14 @@ d_file_temp_name(
         return ENOMEM;
     }
 
+    // what it does for itself through other calls is not asked about again
+    D_INTERNAL_IO_QUIET_BEGIN;
+
     const int result = d_internal_file_temp_name_in(_s,
                                                     _maxsize,
                                                     dir);
 
+    D_INTERNAL_IO_QUIET_END;
     d_internal_file_path_release(&dir_held);
 
     return result;

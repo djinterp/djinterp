@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/functional/transducer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -109,7 +109,7 @@ TABLE OF CONTENTS
 // djinterp functional module remains usable. The same dataflow
 // shape can be expressed in C++11 by composing view.hpp adapters
 // with accumulator combinators and producer / consumer chains.
-#if ( D_ENV_CPP_FEATURE_LANG_GENERIC_LAMBDAS  &&                              \
+#if ( D_ENV_CPP_FEATURE_LANG_GENERIC_LAMBDAS &&                               \
       D_ENV_CPP_FEATURE_LANG_DECLTYPE_AUTO )
 
 NS_DJINTERP
@@ -160,7 +160,7 @@ NS_INTERNAL
         template<typename T>
         static
         std::true_type m_test(
-            const DTransducerBase<T>*
+            const DTransducerBase<T>* _transducer
         );
 
         static
@@ -248,8 +248,8 @@ public:
     DReducingState(
         AccFwd&& _acc
     )
-        : m_acc(std::forward<AccFwd>(_acc))
-        , m_done(false)
+        : m_acc(std::forward<AccFwd>(_acc)),
+          m_done(false)
     {}
 
     // accumulator (mutable)
@@ -339,7 +339,8 @@ NS_INTERNAL
                 auto& _state,
                 const auto& _value) mutable
             {
-                _downstream(_state, fn(_value));
+                _downstream(_state,
+                            fn(_value));
             };
         }
 
@@ -380,7 +381,8 @@ NS_INTERNAL
             {
                 if (pred(_value))
                 {
-                    _downstream(_state, _value);
+                    _downstream(_state,
+                                _value);
                 }
             };
         }
@@ -424,7 +426,8 @@ NS_INTERNAL
                     return;
                 }
 
-                _downstream(_state, _value);
+                _downstream(_state,
+                            _value);
                 --remaining;
 
                 if (remaining == 0)
@@ -471,7 +474,8 @@ NS_INTERNAL
                     return;
                 }
 
-                _downstream(_state, _value);
+                _downstream(_state,
+                            _value);
             };
         }
 
@@ -517,7 +521,8 @@ NS_INTERNAL
                     return;
                 }
 
-                _downstream(_state, _value);
+                _downstream(_state,
+                            _value);
             };
         }
 
@@ -558,13 +563,15 @@ NS_INTERNAL
                 auto& _state,
                 const auto& _value) mutable
             {
-                if (still_dropping && pred(_value))
+                if ( (still_dropping) &&
+                     (pred(_value)) )
                 {
                     return;
                 }
 
                 still_dropping = false;
-                _downstream(_state, _value);
+                _downstream(_state,
+                            _value);
             };
         }
 
@@ -612,7 +619,8 @@ NS_INTERNAL
                 }
 
                 seen->push_back(_value);
-                _downstream(_state, _value);
+                _downstream(_state,
+                            _value);
             };
         }
     };
@@ -649,7 +657,8 @@ NS_INTERNAL
                 const auto& _value) mutable
             {
                 side(_value);
-                _downstream(_state, _value);
+                _downstream(_state,
+                            _value);
             };
         }
 
@@ -698,7 +707,8 @@ NS_INTERNAL
                         return;
                     }
 
-                    _downstream(_state, element);
+                    _downstream(_state,
+                                element);
                 }
             };
         }
@@ -725,8 +735,8 @@ NS_INTERNAL
             T1Fwd&& _t1,
             T2Fwd&& _t2
         )
-            : m_t1(std::forward<T1Fwd>(_t1))
-            , m_t2(std::forward<T2Fwd>(_t2))
+            : m_t1(std::forward<T1Fwd>(_t1)),
+              m_t2(std::forward<T2Fwd>(_t2))
         {}
 
         template<typename Downstream>
@@ -762,8 +772,7 @@ map(
 )
 {
     return internal::DMapTransducerHelper<
-        typename std::decay<Function>::type>(
-            std::forward<Function>(_function));
+        typename std::decay<Function>::type>(std::forward<Function>(_function));
 }
 
 // filter
@@ -778,7 +787,7 @@ filter(
 {
     return internal::DFilterTransducerHelper<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // filter_not
@@ -792,10 +801,10 @@ filter_not(
     Predicate _predicate
 )
 {
-    return filter(
-        [_predicate](const auto& _v) {
-            return !_predicate(_v);
-        });
+    return filter([_predicate](const auto& _v)
+                  {
+                      return !_predicate(_v);
+                  });
 }
 
 // take_transducer
@@ -835,7 +844,7 @@ take_while(
 {
     return internal::DTakeWhileTransducerHelper<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // drop_while
@@ -850,7 +859,7 @@ drop_while(
 {
     return internal::DDropWhileTransducerHelper<
         typename std::decay<Predicate>::type>(
-            std::forward<Predicate>(_predicate));
+               std::forward<Predicate>(_predicate));
 }
 
 // distinct
@@ -884,7 +893,7 @@ tap(
 {
     return internal::DTapTransducerHelper<
         typename std::decay<SideEffect>::type>(
-            std::forward<SideEffect>(_side_effect));
+               std::forward<SideEffect>(_side_effect));
 }
 
 // flat_map
@@ -900,8 +909,7 @@ flat_map(
 )
 {
     return internal::DFlatMapTransducerHelper<
-        typename std::decay<Function>::type>(
-            std::forward<Function>(_function));
+        typename std::decay<Function>::type>(std::forward<Function>(_function));
 }
 
 
@@ -917,21 +925,18 @@ flat_map(
 // `compose(a, b, c)` means "first a, then b, then c".
 template<typename T1,
          typename T2>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 internal::DComposedTransducer<typename std::decay<T1>::type,
                               typename std::decay<T2>::type>
-compose
-(
+compose(
     T1&& _t1,
     T2&& _t2
 )
 {
     return internal::DComposedTransducer<
         typename std::decay<T1>::type,
-        typename std::decay<T2>::type>(
-            std::forward<T1>(_t1),
-            std::forward<T2>(_t2));
+        typename std::decay<T2>::type>(std::forward<T1>(_t1),
+                                       std::forward<T2>(_t2));
 }
 
 // compose (variadic)
@@ -952,14 +957,15 @@ compose(
     Rest&&... _rest
 )
 -> decltype(
-    compose(compose(std::forward<T1>(_t1), std::forward<T2>(_t2)),
+    compose(compose(std::forward<T1>(_t1),
+                    std::forward<T2>(_t2)),
             std::forward<T3>(_t3),
             std::forward<Rest>(_rest)...))
 {
-    return compose(
-        compose(std::forward<T1>(_t1), std::forward<T2>(_t2)),
-        std::forward<T3>(_t3),
-        std::forward<Rest>(_rest)...);
+    return compose(compose(std::forward<T1>(_t1),
+                           std::forward<T2>(_t2)),
+                   std::forward<T3>(_t3),
+                   std::forward<Rest>(_rest)...);
 }
 
 NS_INTERNAL
@@ -985,14 +991,16 @@ template<typename T1,
                is_transducer<T2>::value ),
              int>::type = 0>
 D_CONSTEXPR
-auto operator|
-(
+auto
+operator|(
     T1&& _t1,
     T2&& _t2
 )
--> decltype(compose(std::forward<T1>(_t1), std::forward<T2>(_t2)))
+-> decltype(compose(std::forward<T1>(_t1),
+                    std::forward<T2>(_t2)))
 {
-    return compose(std::forward<T1>(_t1), std::forward<T2>(_t2));
+    return compose(std::forward<T1>(_t1),
+                   std::forward<T2>(_t2));
 }
 
 
@@ -1048,7 +1056,8 @@ transduce(
             break;
         }
 
-        wrapped(state, element);
+        wrapped(state,
+                element);
     }
 
     return state.accumulator();
@@ -1074,8 +1083,10 @@ transduce_into_vector(
         _state.accumulator().push_back(_value);
     };
 
-    return transduce(_transducer, reducer,
-                     std::vector<OutValue>{}, _container);
+    return transduce(_transducer,
+                     reducer,
+                     std::vector<OutValue>{},
+                     _container);
 }
 
 // transduce_into_accumulator
@@ -1118,7 +1129,8 @@ transduce_into_accumulator(
             break;
         }
 
-        wrapped(state, element);
+        wrapped(state,
+                element);
     }
 
     return _accumulator.finalize();
@@ -1171,7 +1183,8 @@ transduce_producer_to_consumer(
             break;
         }
 
-        wrapped(state, step.value);
+        wrapped(state,
+                step.value);
     }
 
     return;
@@ -1327,7 +1340,8 @@ template<typename Fn,
 concept reducer_c =
     requires(const Fn& _fn, DReducingState<Acc>& _st, const Value& _v)
     {
-        _fn(_st, _v);
+        _fn(_st,
+            _v);
     };
 
 // transducer_c

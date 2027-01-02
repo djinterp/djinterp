@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/config/c/util/output/cfg_output_packaging.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_UTIL_OUTPUT_CFG_OUTPUT_PACKAGING_H
@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 // D_CFG_OUTPUT_PACK
 //   brief: what a document becomes on its way to the sink: 0 itself (the
 // default), 1 compressed with D_CFG_OUTPUT_CODEC, 2 an entry of one container
-// in D_CFG_OUTPUT_FORMAT. enum dj_pack_mode's order, and pack_mode's: none,
+// in D_CFG_OUTPUT_FORMAT. enum dj_pack_mode's order, and DPackMode's: none,
 // compress, archive.
 #ifndef D_CFG_OUTPUT_PACK
 #   define D_CFG_OUTPUT_PACK 0
@@ -111,7 +111,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_OUTPUT_PACK
 //   brief: D_CFG_OUTPUT_PACK as the integer a new configuration holds: C's
 // enum dj_pack_mode, and what output_config's constructor converts to
-// pack_mode.
+// DPackMode.
 #define D_INTERNAL_OUTPUT_PACK  D_CFG_NORM(D_CFG_OUTPUT_PACK)
 
 // D_INTERNAL_OUTPUT_CODEC
@@ -123,7 +123,7 @@ TABLE OF CONTENTS
 // D_INTERNAL_OUTPUT_FORMAT
 //   brief: D_CFG_OUTPUT_FORMAT as the integer a new configuration holds: C's
 // enum dj_format_id, and what output_config's constructor converts to
-// format_id.
+// DFormatId.
 #define D_INTERNAL_OUTPUT_FORMAT  D_CFG_NORM(D_CFG_OUTPUT_FORMAT)
 
 

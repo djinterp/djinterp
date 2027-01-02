@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // corresponding header
 
@@ -171,18 +171,18 @@ tests_lmtp_live()
                        "Subject: djinterp's C++ LMTP test\r\n\r\n"
                        "Delivered by cpp_net_lmtp_tests.\r\n");
 
-        result = D_TESTS_NET_CHECK( (sent.has_value())                    &&
-                                    (sent->deliveries[0].code / 100u == 2u),
-                                    "the mailbox that takes mail took it") &&
+        result = D_TESTS_NET_CHECK(( (sent.has_value()) &&
+                                     (sent->deliveries[0].code / 100u == 2u) ),
+                                   "the mailbox that takes mail took it") &&
                  result;
 
         // the rest needs the report
         if (!sent.has_value())
         {
-            (void)::d_test_suite_note_current("live: failure %d, reply %u",
-                                              static_cast<int>(
-                                                  sent.error().code),
-                                              sent.error().server_reply.code);
+            (void)::d_test_suite_note_current(
+                      "live: failure %d, reply %u",
+                      static_cast<int>(sent.error().code),
+                      sent.error().server_reply.code);
 
             continue;
         }
@@ -190,8 +190,8 @@ tests_lmtp_live()
         if (refused_at < envelope.recipients.size())
         {
             result = D_TESTS_NET_CHECK(
-                         (sent->recipients[refused_at].code / 100u == 5u) &&
-                         (sent->deliveries[refused_at].code == 0u),
+                         ( (sent->recipients[refused_at].code / 100u == 5u) &&
+                           (sent->deliveries[refused_at].code == 0u) ),
                          "the unknown mailbox is refused at RCPT") && result;
         }
 
@@ -200,9 +200,9 @@ tests_lmtp_live()
             const unsigned int last = sent->deliveries[full_at].code;
 
             result = D_TESTS_NET_CHECK(
-                         (sent->recipients[full_at].code / 100u == 2u) &&
-                         ( (last / 100u == 4u) ||
-                           (last / 100u == 5u) ),
+                         ( (sent->recipients[full_at].code / 100u == 2u) &&
+                           ( (last / 100u == 4u) ||
+                             (last / 100u == 5u) ) ),
                          "the full mailbox is refused after the data, "
                          "alone") && result;
         }

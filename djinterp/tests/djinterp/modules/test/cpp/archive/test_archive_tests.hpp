@@ -10,7 +10,7 @@
 *   This is a property of the framework, not of the module under test, and it
 * applies to every DTest runner rather than to this suite alone.  A runner
 * includes test_defaults.hpp to reach run_module; test_defaults.hpp includes
-* output/test_report_runner.hpp; and that header spells `byte_blob` in two
+* output/test_report_runner.hpp; and that header spells `DByteBlob` in two
 * places - DPendingDoc::bytes and write_bytes_to_file's parameter - which is a
 * typedef reachable only through the archive include guarded by
 * D_TEST_REPORT_ENABLE_ARCHIVE.  Without the macro the runner does not compile
@@ -62,8 +62,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests.hpp
 * link(s):   TBA
-* author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -167,7 +167,7 @@ namespace dj = ::djinterp;
 // order every ZIP structural field uses.
 inline
 void ta_put_u16(
-    dj::byte_blob& _b,
+    dj::DByteBlob& _b,
     unsigned int   _v
 )
 {
@@ -182,7 +182,7 @@ void ta_put_u16(
 //   function: appends a 32-bit value to _b in little-endian order.
 inline
 void ta_put_u32(
-    dj::byte_blob& _b,
+    dj::DByteBlob& _b,
     unsigned long  _v
 )
 {
@@ -202,13 +202,13 @@ void ta_put_u32(
 // compression method _method.  Thirty fixed bytes, then the name, then the
 // (notionally already compressed) data.
 inline
-dj::byte_blob ta_local_header(
+dj::DByteBlob ta_local_header(
     const std::string&   _name,
-    const dj::byte_blob& _data,
+    const dj::DByteBlob& _data,
     unsigned int         _method
 )
 {
-    dj::byte_blob b;
+    dj::DByteBlob b;
 
     ta_put_u32(b, 0x04034b50UL);                 //  0 signature
     ta_put_u16(b, 20u);                          //  4 version needed
@@ -235,11 +235,11 @@ dj::byte_blob ta_local_header(
 //   function: a bare 22-byte end-of-central-directory record advertising
 // _total members and no archive comment.
 inline
-dj::byte_blob ta_eocd(
+dj::DByteBlob ta_eocd(
     unsigned int _total
 )
 {
-    dj::byte_blob b;
+    dj::DByteBlob b;
 
     ta_put_u32(b, 0x06054b50UL);   //  0 signature
     ta_put_u16(b, 0u);             //  4 this disk
@@ -259,12 +259,12 @@ dj::byte_blob ta_eocd(
 struct ta_zip_member
 {
     std::string     name;
-    dj::byte_blob data;
+    dj::DByteBlob data;
     unsigned int    method;
 
     ta_zip_member(
         const std::string&     _name,
-        const dj::byte_blob& _data,
+        const dj::DByteBlob& _data,
         unsigned int           _method
     )
         : name(_name),
@@ -279,11 +279,11 @@ struct ta_zip_member
 // written: the module's sniffers read the local-header chain from the front
 // and the EOCD from the back, and neither consults the directory in between.
 inline
-dj::byte_blob ta_make_zip(
+dj::DByteBlob ta_make_zip(
     const std::vector<ta_zip_member>& _members
 )
 {
-    dj::byte_blob b;
+    dj::DByteBlob b;
     std::size_t     i = 0;
 
     for (i = 0; i < _members.size(); ++i)
@@ -302,11 +302,11 @@ dj::byte_blob ta_make_zip(
 //   function: a 512-byte tar header block carrying _name and the ustar magic
 // at offset 257 - the marker tar_has_ustar_magic looks for.
 inline
-dj::byte_blob ta_tar_header_block(
+dj::DByteBlob ta_tar_header_block(
     const std::string& _name
 )
 {
-    dj::byte_blob b(512u, static_cast<char>(0));
+    dj::DByteBlob b(512u, static_cast<char>(0));
     std::size_t     i = 0;
 
     for (i = 0; (i < _name.size()) && (i < 100u); ++i)
@@ -329,11 +329,11 @@ dj::byte_blob ta_tar_header_block(
 //   function: a synthetic tar stream - _n header blocks followed by the
 // mandatory two 512-byte zero blocks.
 inline
-dj::byte_blob ta_make_tar_blocks(
+dj::DByteBlob ta_make_tar_blocks(
     std::size_t _n
 )
 {
-    dj::byte_blob b;
+    dj::DByteBlob b;
     std::size_t     i = 0;
 
     for (i = 0; i < _n; ++i)
@@ -351,11 +351,11 @@ dj::byte_blob ta_make_tar_blocks(
 //   function: the three bytes looks_like_gzip inspects - the two magic bytes
 // plus the DEFLATE method code - followed by _tail filler.
 inline
-dj::byte_blob ta_make_gzip_header(
+dj::DByteBlob ta_make_gzip_header(
     std::size_t _tail = 16u
 )
 {
-    dj::byte_blob b;
+    dj::DByteBlob b;
 
     b.push_back(static_cast<char>(0x1Fu));
     b.push_back(static_cast<char>(0x8Bu));
@@ -370,13 +370,13 @@ dj::byte_blob ta_make_gzip_header(
 // embedded NULs) and one directory - used wherever a test needs a realistic
 // list without building one inline.
 inline
-dj::entry_list ta_sample_entries()
+dj::DEntryList ta_sample_entries()
 {
-    dj::entry_list items;
+    dj::DEntryList items;
 
     items.push_back(dt::make_text_entry("readme.txt", "hello, world"));
     items.push_back(dt::make_file_entry("data/blob.bin",
-                                        dj::byte_blob("a\0b\0c", 5)));
+                                        dj::DByteBlob("a\0b\0c", 5)));
     items.push_back(dt::make_dir_entry("data"));
 
     return items;
@@ -410,11 +410,11 @@ const char* ta_status_name(
 template<typename _Format>
 inline
 bool ta_format_contract_holds(
-    const dj::entry_list& _in,
+    const dj::DEntryList& _in,
     const char*           _name
 )
 {
-    dj::byte_blob blob;
+    dj::DByteBlob blob;
     const dj::DPackStatus cs = dj::try_archive<_Format>(_in, blob,
                                                         dj::DArchiveOptions());
 
@@ -431,7 +431,7 @@ bool ta_format_contract_holds(
         }
 
         // and the round-trip driver must surface the same refusal
-        dj::entry_list out;
+        dj::DEntryList out;
 
         if (dt::roundtrip<_Format>(_in, out) != cs)
         {
@@ -445,7 +445,7 @@ bool ta_format_contract_holds(
     }
 
     // a succeeding writer must produce something extractable
-    dj::entry_list out;
+    dj::DEntryList out;
 
     if (dt::roundtrip<_Format>(_in, out) != dj::status_ok)
     {

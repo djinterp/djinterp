@@ -88,7 +88,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -141,6 +141,8 @@ TABLE OF CONTENTS
 #include "../db_common.h"                                 // the vocabulary
 #include "./postgres_common_codes.h"                      // its enums' values
 #include "../../config/c/postgres/cfg_postgres_common.h"  // layer config
+// re_std
+#include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 D_EXTERN_C_BEGIN
@@ -395,7 +397,8 @@ bool d_postgres_result_sqlstate(
     char _sqlstate[6]
 ) D_NOTHROW;
 
-int d_postgres_result_from_sqlstate(
+int
+d_postgres_result_from_sqlstate(
     const char* _sqlstate
 ) D_NOTHROW;
 
@@ -406,7 +409,8 @@ int d_postgres_result_from_sqlstate(
 // SQLSTATE, the manual's words for its class ("syntax error or access rule
 // violation" for 42P10), since only the connection keeps the message itself
 // (d_postgres_error_message). Never NULL, and never to be freed.
-const char* d_postgres_result_message(
+const char*
+d_postgres_result_message(
     int _result
 ) D_NOTHROW;
 
@@ -425,16 +429,19 @@ const char* d_postgres_result_message(
 // negative results are of no kind, and d_postgres_kind answers them without
 // calling any function. Set the function once, before the first connection: it
 // is the process's.
-enum dj_db_vendor_kind d_postgres_kind(
+enum dj_db_vendor_kind
+d_postgres_kind(
     int32_t _result
 ) D_NOTHROW;
 
-void d_postgres_kind_set(
+void
+d_postgres_kind_set(
     dj_db_kind_fn _fn,
     void*         _user
 ) D_NOTHROW;
 
-enum dj_db_vendor_kind d_postgres_kind_default(
+enum dj_db_vendor_kind
+d_postgres_kind_default(
     int32_t     _result,
     const char* _sqlstate,
     void*       _user
@@ -452,9 +459,11 @@ enum dj_db_vendor_kind d_postgres_kind_default(
 // the layer was compiled against declares it, and the library loaded is of
 // its release or later; 0 and false in a build without libpq, and false for a
 // value outside enum dj_postgres_client_feature. Neither can fail.
-int d_postgres_client_version_number(void) D_NOTHROW;
+int
+d_postgres_client_version_number(void) D_NOTHROW;
 
-bool d_postgres_client_supports(
+bool
+d_postgres_client_supports(
     enum dj_postgres_client_feature _feature
 ) D_NOTHROW;
 
@@ -473,15 +482,18 @@ bool d_postgres_client_supports(
 // is; its number, as PQserverVersion gives it (160004 for 16.4); and whether
 // it is MAJOR.MINOR or later, PostgreSQL's numbering since 10 having only the
 // two parts (16.4: major 16, minor 4)
-const char* d_postgres_server_version(
+const char*
+d_postgres_server_version(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
-int d_postgres_server_version_number(
+int
+d_postgres_server_version_number(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
-bool d_postgres_server_at_least(
+bool
+d_postgres_server_at_least(
     const struct pg_conn* _db,
     unsigned              _major,
     unsigned              _minor
@@ -491,7 +503,8 @@ bool d_postgres_server_at_least(
 //------------------------------------------------------------------------------
 // features - whether the server can do it, by its major version; `false` for
 // a value outside enum dj_postgres_feature
-bool d_postgres_supports(
+bool
+d_postgres_supports(
     const struct pg_conn*    _db,
     enum dj_postgres_feature _feature
 ) D_NOTHROW;
@@ -506,7 +519,8 @@ bool d_postgres_supports(
 // application_name, and from 14 default_transaction_read_only and
 // in_hot_standby. libpq's copy, valid until the setting next changes; NULL
 // for a setting the server does not report, or a NULL argument
-const char* d_postgres_parameter_status(
+const char*
+d_postgres_parameter_status(
     const struct pg_conn* _db,
     const char*           _name
 ) D_NOTHROW;
@@ -522,7 +536,8 @@ const char* d_postgres_parameter_status(
 // PQerrorMessage gives it ("ERROR:  relation \"t\" does not exist\n...");
 // "" for none, or for NULL. A result of the layer's own, negative, leaves it
 // as it was. libpq's buffer, valid until the next call on the connection.
-const char* d_postgres_error_message(
+const char*
+d_postgres_error_message(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
@@ -549,7 +564,8 @@ const char* d_postgres_error_message(
  * @return `true` for every negative result, for 53200, and for a result of
  *         the other six codes the layer gave on its own; `false` otherwise.
  */
-bool d_postgres_result_is_own(
+bool
+d_postgres_result_is_own(
     const struct pg_conn* _db,
     int                   _result
 ) D_NOTHROW;

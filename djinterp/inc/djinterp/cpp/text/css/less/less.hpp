@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/text/css/less/less.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -100,6 +100,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../djinterp.hpp"  // framework root
 #include "../css.hpp"             // css_internal_streq_ci
+#include "./less_codes.hpp"       // its enums' values
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -121,22 +122,22 @@ using DLessString = ::djinterp::css::DCssString;
 //   constant: prefix character for Less variables ("@").
 #ifndef D_LESS_VARIABLE_PREFIX
     #define D_LESS_VARIABLE_PREFIX      "@"
-#endif
+#endif  // D_LESS_VARIABLE_PREFIX
 
 // D_LESS_INTERPOLATION_OPEN / CLOSE
 //   constant: delimiters for Less interpolation ("@{name}").
 #ifndef D_LESS_INTERPOLATION_OPEN
     #define D_LESS_INTERPOLATION_OPEN   "@{"
-#endif
+#endif  // D_LESS_INTERPOLATION_OPEN
 #ifndef D_LESS_INTERPOLATION_CLOSE
     #define D_LESS_INTERPOLATION_CLOSE  "}"
-#endif
+#endif  // D_LESS_INTERPOLATION_CLOSE
 
 // D_LESS_ESCAPE_PREFIX
 //   constant: prefix for Less string escaping (`~"..."`).
 #ifndef D_LESS_ESCAPE_PREFIX
     #define D_LESS_ESCAPE_PREFIX        "~"
-#endif
+#endif  // D_LESS_ESCAPE_PREFIX
 
 
 //==============================================================================
@@ -233,18 +234,18 @@ enum class DLessAtRuleKind : re_std::uint8_t
 //==============================================================================
 
 // DLessImportOption
-//   enum: bitmask of options applicable to `@import` in Less.
-// Multiple flags may be combined.
+//   enum: bitmask of options applicable to `@import` in Less. Multiple flags
+// may be combined. Values: less_codes.hpp, 1.
 enum DLessImportOption : unsigned
 {
-    lio_none      = 0u,
-    lio_reference = 1u << 0,    // (reference) - import without emit
-    lio_inline_   = 1u << 1,    // (inline) - copy raw content
-    lio_less      = 1u << 2,    // (less) - force Less parsing
-    lio_css       = 1u << 3,    // (css) - emit unchanged
-    lio_once      = 1u << 4,    // (once) - default behaviour
-    lio_multiple  = 1u << 5,    // (multiple) - re-import
-    lio_optional  = 1u << 6     // (optional) - skip if missing
+    lio_none      = D_LESS_IMPORT_OPTION_LIO_NONE_V,
+    lio_reference = D_LESS_IMPORT_OPTION_LIO_REFERENCE_V,
+    lio_inline_   = D_LESS_IMPORT_OPTION_LIO_INLINE_V,
+    lio_less      = D_LESS_IMPORT_OPTION_LIO_LESS_V,
+    lio_css       = D_LESS_IMPORT_OPTION_LIO_CSS_V,
+    lio_once      = D_LESS_IMPORT_OPTION_LIO_ONCE_V,
+    lio_multiple  = D_LESS_IMPORT_OPTION_LIO_MULTIPLE_V,
+    lio_optional  = D_LESS_IMPORT_OPTION_LIO_OPTIONAL_V
 };
 
 // DLessMergeMode
@@ -264,22 +265,22 @@ enum class DLessMergeMode : re_std::uint8_t
 //==============================================================================
 
 // DLessRuleCategory
-//   enum: bitmask describing the categorical properties of a
-// Less rule kind. Backed by `unsigned`.
+//   enum: bitmask describing the categorical properties of a Less rule kind.
+// Backed by `unsigned`. Values: less_codes.hpp, 2.
 enum DLessRuleCategory : unsigned
 {
-    lrc_none           = 0u,
-    lrc_declaration    = 1u <<  0,  // declares a variable / mixin
-    lrc_mixin          = 1u <<  1,  // mixin-related (def / call)
-    lrc_invocation     = 1u <<  2,  // calls a mixin
-    lrc_extension      = 1u <<  3,  // :extend(...)
-    lrc_guard          = 1u <<  4,  // `when` clause
-    lrc_import         = 1u <<  5,  // @import / @plugin
-    lrc_namespace      = 1u <<  6,  // #ns { ... } scope
-    lrc_interpolation  = 1u <<  7,  // `@{name}` inside selector / property
-    lrc_detached       = 1u <<  8,  // detached ruleset declaration / call
-    lrc_grouping       = 1u <<  9,  // hosts nested rules
-    lrc_property_ref   = 1u << 10   // $name reference
+    lrc_none          = D_LESS_RULE_CATEGORY_LRC_NONE_V,
+    lrc_declaration   = D_LESS_RULE_CATEGORY_LRC_DECLARATION_V,
+    lrc_mixin         = D_LESS_RULE_CATEGORY_LRC_MIXIN_V,
+    lrc_invocation    = D_LESS_RULE_CATEGORY_LRC_INVOCATION_V,
+    lrc_extension     = D_LESS_RULE_CATEGORY_LRC_EXTENSION_V,
+    lrc_guard         = D_LESS_RULE_CATEGORY_LRC_GUARD_V,
+    lrc_import        = D_LESS_RULE_CATEGORY_LRC_IMPORT_V,
+    lrc_namespace     = D_LESS_RULE_CATEGORY_LRC_NAMESPACE_V,
+    lrc_interpolation = D_LESS_RULE_CATEGORY_LRC_INTERPOLATION_V,
+    lrc_detached      = D_LESS_RULE_CATEGORY_LRC_DETACHED_V,
+    lrc_grouping      = D_LESS_RULE_CATEGORY_LRC_GROUPING_V,
+    lrc_property_ref  = D_LESS_RULE_CATEGORY_LRC_PROPERTY_REF_V
 };
 
 /**

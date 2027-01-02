@@ -6,7 +6,7 @@
 * suite's translation units share.
 *
 *   sections (one .cpp each):
-*     sort_common_tests_order.cpp             sort_order - the enumerators,
+*     sort_common_tests_order.cpp             DSortOrder - the enumerators,
 *                                             their parity with the C
 *                                             module's dj_sort_order, and the
 *                                             C++98 shape
@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -55,10 +55,10 @@ TABLE OF CONTENTS
 // language gates are needed by both faces of this header.
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/sort_common.hpp"     // sort_order
+#include "../../../../../inc/djinterp/cpp/util/sort/sort_common.hpp"  // DSortOrder
 #include "../../../../../inc/djinterp/cpp/util/sort/insertion_sort.hpp"  // insertion_sort
-#include "../../../../../inc/djinterp/cpp/functional/comparator.hpp"     // is_comparator
-#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"         // D_SORT_ORDER_NONE
+#include "../../../../../inc/djinterp/cpp/functional/comparator.hpp"  // is_comparator
+#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"  // D_SORT_ORDER_NONE
 // djinterp [test]
 #include "./sort_support.hpp"  // DKeyedValue, make_keyed, shape_random
 #endif  // !DTEST_SPEC_MODE
@@ -250,7 +250,7 @@ struct DIntKeyOf
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// order - sort_order
+// order - DSortOrder
 bool
 tests_sort_common_order_enumerators();
 
@@ -304,12 +304,13 @@ tests_sort_common_include_guard();
 // sort_common_order_block
 //   provider: the "order" block of sort_common_spec.
 inline
-dt::DBlockSpec sort_common_order_block()
+dt::DBlockSpec
+sort_common_order_block()
 {
     return dt::DBlockSpec
     {
         "order",
-        "sort_order",
+        "DSortOrder",
         {
             {
                 "sort_common_order_enumerators",
@@ -333,7 +334,8 @@ dt::DBlockSpec sort_common_order_block()
 // sort_common_order_comparator_block
 //   provider: the "order_comparator" block of sort_common_spec.
 inline
-dt::DBlockSpec sort_common_order_comparator_block()
+dt::DBlockSpec
+sort_common_order_comparator_block()
 {
     return dt::DBlockSpec
     {
@@ -382,7 +384,8 @@ dt::DBlockSpec sort_common_order_comparator_block()
 // sort_common_algebra_block
 //   provider: the "algebra" block of sort_common_spec.
 inline
-dt::DBlockSpec sort_common_algebra_block()
+dt::DBlockSpec
+sort_common_algebra_block()
 {
     return dt::DBlockSpec
     {
@@ -416,7 +419,8 @@ dt::DBlockSpec sort_common_algebra_block()
 // sort_common_header_block
 //   provider: the "header" block of sort_common_spec.
 inline
-dt::DBlockSpec sort_common_header_block()
+dt::DBlockSpec
+sort_common_header_block()
 {
     return dt::DBlockSpec
     {
@@ -436,12 +440,13 @@ dt::DBlockSpec sort_common_header_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_common_tests_runner.cpp.
 inline
-dt::DModuleSpec sort_common_spec()
+dt::DModuleSpec
+sort_common_spec()
 {
     return dt::DModuleSpec
     {
         "sort_common.hpp",
-        "the shared vocabulary: the sort_order direction and its parity with "
+        "the shared vocabulary: the DSortOrder direction and its parity with "
         "the C module, the run-time DOrderComparator wrapper, the functional "
         "comparator algebra driven through a sort, and the include guard.",
         {

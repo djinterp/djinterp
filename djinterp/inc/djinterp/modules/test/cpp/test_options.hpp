@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -375,8 +375,7 @@ enum class DTestRepeatUntil
 // D_TEST_SUITE_TIMEOUT_*: fail a test that ran past it, once it returns
 // (`after`); end the run, naming the test, the moment it passes (`watchdog`,
 // built with D_CFG_TEST_TIMEOUT_WATCHDOG); or run each test in a child
-// process, killed at its limit (`isolate`, built with D_CFG_TEST_ISOLATE
-// where fork exists).
+// process, killed at its limit (`isolate`, built with D_CFG_TEST_ISOLATE).
 enum class DTestTimeoutMode
 {
     after    = 0,
@@ -424,6 +423,38 @@ enum class DTestKeepTemp
     never  = 0,
     failed = 1,
     always = 2
+};
+
+// DTestJobsMode
+//   enum: how a run's jobs run (test_jobs.h), value for value the C face's
+// D_TEST_JOBS_AUTO and kin: a pool of worker processes where the system
+// forks (`automatic`, the default); worker processes forked once (`pool`);
+// a child process for each test (`child`); or threads (`thread`).
+enum class DTestJobsMode
+{
+    automatic = 0,
+    pool      = 1,
+    child     = 2,
+    thread    = 3
+};
+
+// DTestJobsReport
+//   enum: how a run's jobs are told, value for value the C face's
+// D_TEST_JOBS_ORDERED and _ENDED: in the run's order, or as each ends.
+enum class DTestJobsReport
+{
+    ordered = 0,
+    ended   = 1
+};
+
+// DTestJobsOrder
+//   enum: the order a run's jobs are handed out in within a block, value for
+// value the C face's D_TEST_JOBS_LONGEST and _RUN: the longest first by the
+// state file's last times, or the run's order.
+enum class DTestJobsOrder
+{
+    longest = 0,
+    run     = 1
 };
 
 // DTestOutputPack
@@ -1068,6 +1099,41 @@ enum class DTestOption
     state,            // field<std::string>    (a state file's path)
     rerun_failed,     // field<bool>           (last time's failures only)
     failed_first,     // field<bool>           (last time's failures first)
+    value_width,      // field<std::size_t>    (a value shown; 0 all of it)
+    xpass_fails,      // field<bool>           (an unexpected pass fails)
+    each,             // field<int>            (D_TEST_EACH_*: a table's cases)
+    snapshot,         // field<int>            (D_TEST_SNAPSHOT_*)
+    snapshot_path,    // field<std::string>    (a snapshot's path's template)
+    snapshot_redact,  // field<std::string>    (a snapshot's rules)
+    retries,          // field<std::size_t>    (more runs of a failing test)
+    flaky_fails,      // field<bool>           (a flaky test fails the run)
+    quarantine,       // field<std::string>    (failures that count not)
+    assume,           // field<std::string>    (probes held to hold)
+    deny,             // field<std::string>    (probes held not to)
+    unknown_probe_fails,  // field<bool>       (asking an unknown one fails)
+    list_probes,      // field<bool>           (print the probes, run none)
+    jobs,             // field<std::size_t>    (tests at a time; 0 the cores)
+    jobs_mode,        // field<DTestJobsMode>  (how they run)
+    jobs_report,      // field<DTestJobsReport> (how they are told)
+    jobs_order,       // field<DTestJobsOrder> (the order handed out)
+    progress,         // field<int>            (D_TEST_SUITE_PROGRESS_*)
+    durations,        // field<std::size_t>    (the slowest listed; 0 none)
+    focus_fails,      // field<bool>           (focus forbidden: it fails)
+    watch,            // field<bool>           (run again after a change)
+    watch_paths,      // field<std::string>    (what a watch watches)
+    watch_run,        // field<std::string>    (a command before it does)
+    watch_interval,   // field<unsigned long>  (how often it looks, in ms)
+    shard,            // field<std::string>    (K/N of a split run; "" all)
+    shard_by,         // field<int>            (D_TEST_SUITE_SHARD_BY_*)
+    shard_env,        // field<bool>           (with none, Bazel's shard)
+    list_format,      // field<int>            (D_TEST_SUITE_LIST_*)
+    type_names,       // field<bool>           (typed cases by their types)
+    clock_step,       // field<unsigned long>  (a test clock's step, in us)
+    clock_rate,       // field<unsigned long>  (its rate, in thousandths)
+    clock_scope,      // field<int>            (D_TEST_CLOCK_THREAD, _PROCESS)
+    child,            // field<int>            (D_TEST_CHILD_FORK, _EXEC)
+    mock_calls,       // field<int>            (D_TEST_MOCK_CALLS_*)
+    transcript_shell, // field<std::string>    (a transcript's shell)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1183,6 +1249,49 @@ struct DTestOptionSet
               D_INTERNAL_TEST_SUITE_SEED)),
           rerun_failed(false),
           failed_first(D_INTERNAL_TEST_SUITE_FAILED_FIRST != 0),
+          value_width(
+              static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_VALUE_WIDTH)),
+          xpass_fails(D_INTERNAL_TEST_SUITE_XPASS_FAILS != 0),
+          each(D_INTERNAL_TEST_SUITE_EACH),
+          snapshot(D_INTERNAL_TEST_SUITE_SNAPSHOT),
+          snapshot_path(D_CFG_TEST_SNAPSHOT_PATH),
+          snapshot_redact(D_CFG_TEST_SNAPSHOT_REDACT),
+          retries(static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_RETRIES)),
+          flaky_fails(D_INTERNAL_TEST_SUITE_FLAKY_FAILS != 0),
+          quarantine(D_CFG_TEST_QUARANTINE),
+          assume(D_CFG_TEST_ASSUME),
+          deny(D_CFG_TEST_DENY),
+          unknown_probe_fails(D_INTERNAL_TEST_SUITE_UNKNOWN_PROBE_FAILS != 0),
+          list_probes(false),
+          jobs(static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_JOBS)),
+          jobs_mode(static_cast<DTestJobsMode>(
+              D_INTERNAL_TEST_SUITE_JOBS_MODE)),
+          jobs_report(static_cast<DTestJobsReport>(
+              D_INTERNAL_TEST_SUITE_JOBS_REPORT)),
+          jobs_order(static_cast<DTestJobsOrder>(
+              D_INTERNAL_TEST_SUITE_JOBS_ORDER)),
+          progress(D_INTERNAL_TEST_SUITE_PROGRESS),
+          durations(
+              static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_DURATIONS)),
+          focus_fails(D_INTERNAL_TEST_SUITE_FOCUS_FAILS != 0),
+          watch(D_INTERNAL_TEST_SUITE_WATCH != 0),
+          watch_paths(D_CFG_TEST_WATCH_PATHS),
+          watch_run(D_CFG_TEST_WATCH_RUN),
+          watch_interval(static_cast<unsigned long>(
+              D_INTERNAL_TEST_SUITE_WATCH_INTERVAL)),
+          shard(D_CFG_TEST_SHARD),
+          shard_by(D_INTERNAL_TEST_SUITE_SHARD_BY),
+          shard_env(D_INTERNAL_TEST_SUITE_SHARD_ENV != 0),
+          list_format(D_INTERNAL_TEST_SUITE_LIST_FORMAT),
+          type_names(D_INTERNAL_TEST_SUITE_TYPE_NAMES != 0),
+          clock_step(static_cast<unsigned long>(
+              D_INTERNAL_TEST_SUITE_CLOCK_STEP_US)),
+          clock_rate(static_cast<unsigned long>(
+              D_INTERNAL_TEST_SUITE_CLOCK_RATE)),
+          clock_scope(D_INTERNAL_TEST_SUITE_CLOCK_SCOPE),
+          child(D_INTERNAL_TEST_SUITE_CHILD),
+          mock_calls(D_INTERNAL_TEST_SUITE_MOCK_CALLS),
+          transcript_shell(D_CFG_TEST_TRANSCRIPT_SHELL),
           report_junit(),
           report_tap(),
           report_json(),
@@ -1276,6 +1385,41 @@ struct DTestOptionSet
     re_std::uint32_t        seed;             // seed
     bool                    rerun_failed;     // rerun_failed
     bool                    failed_first;     // failed_first
+    std::size_t             value_width;      // value_width
+    bool                    xpass_fails;      // xpass_fails
+    int                     each;             // each
+    int                     snapshot;         // snapshot
+    std::string             snapshot_path;    // snapshot_path
+    std::string             snapshot_redact;  // snapshot_redact
+    std::size_t             retries;          // retries
+    bool                    flaky_fails;      // flaky_fails
+    std::string             quarantine;       // quarantine
+    std::string             assume;           // assume
+    std::string             deny;             // deny
+    bool                    unknown_probe_fails;  // unknown_probe_fails
+    bool                    list_probes;      // list_probes
+    std::size_t             jobs;             // jobs
+    DTestJobsMode           jobs_mode;        // jobs_mode
+    DTestJobsReport         jobs_report;      // jobs_report
+    DTestJobsOrder          jobs_order;       // jobs_order
+    int                     progress;         // progress
+    std::size_t             durations;        // durations
+    bool                    focus_fails;      // focus_fails
+    bool                    watch;            // watch
+    std::string             watch_paths;      // watch_paths
+    std::string             watch_run;        // watch_run
+    unsigned long           watch_interval;   // watch_interval
+    std::string             shard;            // shard
+    int                     shard_by;         // shard_by
+    bool                    shard_env;        // shard_env
+    int                     list_format;      // list_format
+    bool                    type_names;       // type_names
+    unsigned long           clock_step;       // clock_step
+    unsigned long           clock_rate;       // clock_rate
+    int                     clock_scope;      // clock_scope
+    int                     child;            // child
+    int                     mock_calls;       // mock_calls
+    std::string             transcript_shell; // transcript_shell
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
@@ -1443,6 +1587,111 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(failed_first,
                          failed_first,
                          bool)
+    D_INTERNAL_TEST_SLOT(value_width,
+                         value_width,
+                         std::size_t)
+    D_INTERNAL_TEST_SLOT(xpass_fails,
+                         xpass_fails,
+                         bool)
+    D_INTERNAL_TEST_SLOT(each,
+                         each,
+                         int)
+    D_INTERNAL_TEST_SLOT(snapshot,
+                         snapshot,
+                         int)
+    D_INTERNAL_TEST_SLOT(snapshot_path,
+                         snapshot_path,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(snapshot_redact,
+                         snapshot_redact,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(retries,
+                         retries,
+                         std::size_t)
+    D_INTERNAL_TEST_SLOT(flaky_fails,
+                         flaky_fails,
+                         bool)
+    D_INTERNAL_TEST_SLOT(quarantine,
+                         quarantine,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(assume,
+                         assume,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(deny,
+                         deny,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(unknown_probe_fails,
+                         unknown_probe_fails,
+                         bool)
+    D_INTERNAL_TEST_SLOT(list_probes,
+                         list_probes,
+                         bool)
+    D_INTERNAL_TEST_SLOT(jobs,
+                         jobs,
+                         std::size_t)
+    D_INTERNAL_TEST_SLOT(jobs_mode,
+                         jobs_mode,
+                         DTestJobsMode)
+    D_INTERNAL_TEST_SLOT(jobs_report,
+                         jobs_report,
+                         DTestJobsReport)
+    D_INTERNAL_TEST_SLOT(jobs_order,
+                         jobs_order,
+                         DTestJobsOrder)
+    D_INTERNAL_TEST_SLOT(progress,
+                         progress,
+                         int)
+    D_INTERNAL_TEST_SLOT(durations,
+                         durations,
+                         std::size_t)
+    D_INTERNAL_TEST_SLOT(focus_fails,
+                         focus_fails,
+                         bool)
+    D_INTERNAL_TEST_SLOT(watch,
+                         watch,
+                         bool)
+    D_INTERNAL_TEST_SLOT(watch_paths,
+                         watch_paths,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(watch_run,
+                         watch_run,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(watch_interval,
+                         watch_interval,
+                         unsigned long)
+    D_INTERNAL_TEST_SLOT(shard,
+                         shard,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(shard_by,
+                         shard_by,
+                         int)
+    D_INTERNAL_TEST_SLOT(shard_env,
+                         shard_env,
+                         bool)
+    D_INTERNAL_TEST_SLOT(list_format,
+                         list_format,
+                         int)
+    D_INTERNAL_TEST_SLOT(type_names,
+                         type_names,
+                         bool)
+    D_INTERNAL_TEST_SLOT(clock_step,
+                         clock_step,
+                         unsigned long)
+    D_INTERNAL_TEST_SLOT(clock_rate,
+                         clock_rate,
+                         unsigned long)
+    D_INTERNAL_TEST_SLOT(clock_scope,
+                         clock_scope,
+                         int)
+    D_INTERNAL_TEST_SLOT(child,
+                         child,
+                         int)
+    D_INTERNAL_TEST_SLOT(mock_calls,
+                         mock_calls,
+                         int)
+    D_INTERNAL_TEST_SLOT(transcript_shell,
+                         transcript_shell,
+                         std::string)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1660,6 +1909,146 @@ D_INTERNAL_TEST_RO(run_failed_first,
                    DTestOption::failed_first,
                    failed_first,
                    bool)
+D_INTERNAL_TEST_RO(run_value_width,
+                   DTestOption::value_width,
+                   value_width,
+                   std::size_t)
+D_INTERNAL_TEST_RO(run_xpass_fails,
+                   DTestOption::xpass_fails,
+                   xpass_fails,
+                   bool)
+D_INTERNAL_TEST_RO(run_each,
+                   DTestOption::each,
+                   each,
+                   int)
+D_INTERNAL_TEST_RO(run_snapshot,
+                   DTestOption::snapshot,
+                   snapshot,
+                   int)
+D_INTERNAL_TEST_RO(run_snapshot_path,
+                   DTestOption::snapshot_path,
+                   snapshot_path,
+                   std::string)
+D_INTERNAL_TEST_RO(run_snapshot_redact,
+                   DTestOption::snapshot_redact,
+                   snapshot_redact,
+                   std::string)
+D_INTERNAL_TEST_RO(run_retries,
+                   DTestOption::retries,
+                   retries,
+                   std::size_t)
+D_INTERNAL_TEST_RO(run_flaky_fails,
+                   DTestOption::flaky_fails,
+                   flaky_fails,
+                   bool)
+D_INTERNAL_TEST_RO(run_quarantine,
+                   DTestOption::quarantine,
+                   quarantine,
+                   std::string)
+D_INTERNAL_TEST_RO(run_assume,
+                   DTestOption::assume,
+                   assume,
+                   std::string)
+D_INTERNAL_TEST_RO(run_deny,
+                   DTestOption::deny,
+                   deny,
+                   std::string)
+D_INTERNAL_TEST_RO(run_unknown_probe_fails,
+                   DTestOption::unknown_probe_fails,
+                   unknown_probe_fails,
+                   bool)
+D_INTERNAL_TEST_RO(run_list_probes,
+                   DTestOption::list_probes,
+                   list_probes,
+                   bool)
+D_INTERNAL_TEST_RO(run_jobs,
+                   DTestOption::jobs,
+                   jobs,
+                   std::size_t)
+D_INTERNAL_TEST_RO(run_jobs_mode,
+                   DTestOption::jobs_mode,
+                   jobs_mode,
+                   DTestJobsMode)
+D_INTERNAL_TEST_RO(run_jobs_report,
+                   DTestOption::jobs_report,
+                   jobs_report,
+                   DTestJobsReport)
+D_INTERNAL_TEST_RO(run_jobs_order,
+                   DTestOption::jobs_order,
+                   jobs_order,
+                   DTestJobsOrder)
+D_INTERNAL_TEST_RO(run_progress,
+                   DTestOption::progress,
+                   progress,
+                   int)
+D_INTERNAL_TEST_RO(run_durations,
+                   DTestOption::durations,
+                   durations,
+                   std::size_t)
+D_INTERNAL_TEST_RO(run_focus_fails,
+                   DTestOption::focus_fails,
+                   focus_fails,
+                   bool)
+D_INTERNAL_TEST_RO(run_watch,
+                   DTestOption::watch,
+                   watch,
+                   bool)
+D_INTERNAL_TEST_RO(run_watch_paths,
+                   DTestOption::watch_paths,
+                   watch_paths,
+                   std::string)
+D_INTERNAL_TEST_RO(run_watch_run,
+                   DTestOption::watch_run,
+                   watch_run,
+                   std::string)
+D_INTERNAL_TEST_RO(run_watch_interval,
+                   DTestOption::watch_interval,
+                   watch_interval,
+                   unsigned long)
+D_INTERNAL_TEST_RO(run_shard,
+                   DTestOption::shard,
+                   shard,
+                   std::string)
+D_INTERNAL_TEST_RO(run_shard_by,
+                   DTestOption::shard_by,
+                   shard_by,
+                   int)
+D_INTERNAL_TEST_RO(run_shard_env,
+                   DTestOption::shard_env,
+                   shard_env,
+                   bool)
+D_INTERNAL_TEST_RO(run_list_format,
+                   DTestOption::list_format,
+                   list_format,
+                   int)
+D_INTERNAL_TEST_RO(run_type_names,
+                   DTestOption::type_names,
+                   type_names,
+                   bool)
+D_INTERNAL_TEST_RO(run_clock_step,
+                   DTestOption::clock_step,
+                   clock_step,
+                   unsigned long)
+D_INTERNAL_TEST_RO(run_clock_rate,
+                   DTestOption::clock_rate,
+                   clock_rate,
+                   unsigned long)
+D_INTERNAL_TEST_RO(run_clock_scope,
+                   DTestOption::clock_scope,
+                   clock_scope,
+                   int)
+D_INTERNAL_TEST_RO(run_child,
+                   DTestOption::child,
+                   child,
+                   int)
+D_INTERNAL_TEST_RO(run_mock_calls,
+                   DTestOption::mock_calls,
+                   mock_calls,
+                   int)
+D_INTERNAL_TEST_RO(run_transcript_shell,
+                   DTestOption::transcript_shell,
+                   transcript_shell,
+                   std::string)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,
@@ -1865,7 +2254,6 @@ NS_END  // internal
 
 // 2.6    default_test_options
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the framework's default configuration: numbered, ordinal,
  *        untimed, plain text wrapped by word at 80 columns, to the console,
@@ -1887,7 +2275,6 @@ default_test_options()
 
 // 2.7    resolve
 //------------------------------------------------------------------------------
-
 /**
  * @brief Gives the flat configuration of the node `_ctx` describes.
  *
@@ -2398,12 +2785,12 @@ NS_INTERNAL
             DTestRoute&
         )
         {
-            static_assert(sizeof(Override) == 0,
-                          "test route: this option is not supported as a "
-                          "route override.  Routes honor DNumbering, DTiming "
-                          "and DColor (as tristate toggles), DShow, "
-                          "DDocument, DFormatTest, and DDestination and "
-                          "DDestinationAdd.");
+            D_STATIC_ASSERT(sizeof(Override) == 0,
+                            "test route: this option is not supported as a "
+                            "route override.  Routes honor DNumbering, DTiming "
+                            "and DColor (as tristate toggles), DShow, "
+                            "DDocument, DFormatTest, and DDestination and "
+                            "DDestinationAdd.");
 
             return;
         }
@@ -2604,7 +2991,6 @@ NS_END  // internal
 
 // 3.6    make_routes
 //------------------------------------------------------------------------------
-
 /**
  * @brief Lowers a pack of DRoute types to a run-time std::vector<DTestRoute>,
  *        in the order declared, ready for the `routes` slot.

@@ -8,14 +8,14 @@
 * path:      /src/djinterp/modules/parsegen/c/termset.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/termset.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <string.h>  // memset, memcpy
 // djinterp
-#include "../../../../../inc/djinterp/c/dbit.h"           // d_bit_count_ones64
+#include "../../../../../inc/djinterp/c/dbit.h"          // d_bit_count_ones64
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // d_arena_allocate_array
 #include "../../../../../inc/djinterp/c/util/dhash.h"    // d_hash_fnv1a64_u64
 
@@ -117,7 +117,7 @@ d_parsegen_termset_alloc(
     uint32_t                    _width
 )
 {
-    if ( (!_set)   ||
+    if ( (!_set) ||
          (!_arena) )
     {
         return -1;
@@ -176,7 +176,7 @@ d_parsegen_termset_clear(
     struct dj_parsegen_termset* _set
 )
 {
-    if ( (!_set)        ||
+    if ( (!_set) ||
          (!_set->words) )
     {
         return;
@@ -436,7 +436,7 @@ d_parsegen_termset_count(
     const struct dj_parsegen_termset* _set
 )
 {
-    if ( (!_set)        ||
+    if ( (!_set) ||
          (!_set->words) )
     {
         return 0u;
@@ -465,7 +465,7 @@ d_parsegen_termset_hash(
 )
 {
     // no set digests as the basis alone
-    if ( (!_set)        ||
+    if ( (!_set) ||
          (!_set->words) )
     {
         return D_HASH_FNV1A64_BASIS;

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/sync/sync_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -98,17 +98,17 @@ protected:
     ~DNoncopyable() = default;
 
     DNoncopyable(
-        DNoncopyable&&
+        DNoncopyable&& _other
     ) noexcept = default;
     DNoncopyable& operator=(
-        DNoncopyable&&
+        DNoncopyable&& _other
     ) noexcept = default;
 
     DNoncopyable(
-        const DNoncopyable&
+        const DNoncopyable& _other
     ) = delete;
     DNoncopyable& operator=(
-        const DNoncopyable&
+        const DNoncopyable& _other
     ) = delete;
 };
 
@@ -124,16 +124,16 @@ protected:
     ~DNonmovable() = default;
 
     DNonmovable(
-        const DNonmovable&
+        const DNonmovable& _other
     ) = delete;
     DNonmovable& operator=(
-        const DNonmovable&
+        const DNonmovable& _other
     ) = delete;
     DNonmovable(
-        DNonmovable&&
+        DNonmovable&& _other
     ) = delete;
     DNonmovable& operator=(
-        DNonmovable&&
+        DNonmovable&& _other
     ) = delete;
 };
 
@@ -297,13 +297,13 @@ public:
     }
 
     DScopeGuard(
-        const DScopeGuard&
+        const DScopeGuard& _other
     ) = delete;
     DScopeGuard& operator=(
-        const DScopeGuard&
+        const DScopeGuard& _other
     ) = delete;
     DScopeGuard& operator=(
-        DScopeGuard&&
+        DScopeGuard&& _other
     ) = delete;
 
     /**

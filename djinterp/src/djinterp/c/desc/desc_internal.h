@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -66,6 +66,15 @@ TABLE OF CONTENTS
     5.  Packs
     6.  Writing
     7.  Offering
+    8.  Reading apart
+8.  WHAT A SENTENCE MEANS TO A DOMAIN
+    ---------------------------------
+    1.  Kinds
+    2.  Lines
+    3.  Sayings
+    4.  The declarations
+    5.  Making them
+    6.  Forms
 */
 
 #ifndef DJINTERP_SRC_DESC_INTERNAL_H
@@ -76,6 +85,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"    // the API
+#include "../../../../inc/djinterp/c/desc/desc_logic.h"      // logic forms
 #include "../../../../inc/djinterp/c/text/text_intern.h"     // symbols
 #include "../../../../inc/djinterp/c/memory/arena.h"         // dj_arena
 #include "../../../../inc/djinterp/c/util/dhash.h"           // d_hash_*
@@ -175,6 +185,11 @@ d_desc_internal_arena_text(
 //   constant: digits and st, nd, rd or th.
 #define D_DESC_TOKEN_ORDINAL    0x08u
 
+// D_DESC_TOKEN_SUBJECT
+//   constant: a pronoun put back before its verb, a question's inversion taken
+// back: its subject's, which no other case's slot reads (DS193 A).
+#define D_DESC_TOKEN_SUBJECT    0x10u
+
 // dj_desc_token
 //   struct: one token of a sentence: where it is, its text lower-cased (a
 // quoted text's contents as written), and that text's symbol.
@@ -228,6 +243,55 @@ d_desc_internal_tokenize(
     size_t                _size,
     struct dj_desc_token* _out,
     size_t                _capacity
+);
+
+/**
+ * @brief The features of a word that is a pronoun a hyphen can join, one
+ *        flagged clitic (DS189 A), as a subject's or as another.
+ *
+ * @param[in] _session  the session: its lexicons.
+ * @param[in] _text     the word.
+ * @param[in] _size     its size in bytes.
+ * @param[in] _subject  1 for a subject's form, "il"; 0 for any other, an
+ *                      object's or the subject's own, "le", "lui", "se".
+ * @return Its features, or 0 for a word that is none.
+ */
+dj_desc_features
+d_desc_internal_clitic(
+    const struct dj_desc* _session,
+    const char*           _text,
+    size_t                _size,
+    int                   _subject
+);
+
+/**
+ * @brief A sentence's tokens with its question's inversion taken back (DS193
+ *        A), where its language puts a subject's pronoun after its verb and a
+ *        hyphen (dj_desc_inversion): the mark that says it first
+ *        (D_INTERNAL_DESC_ASKED), and the pronoun before its verb and what
+ *        stays before that, "n'est-il pas vide" as the mark, "il" "n'" "est"
+ *        "pas" "vide"; or the pronoun left out, for a noun said before its
+ *        verb, "la pile est-elle vide" as the mark, "la" "pile" "est" "vide".
+ *
+ * @note A word moved begins where the words it goes before do, and spans
+ *       none, so that what a reading quotes of the sentence is as it was
+ *       written.
+ *
+ * @param[in,out] _session  the session: its language, and its scratch.
+ * @param[in]     _tokens   the tokens.
+ * @param[in]     _count    how many.
+ * @param[in]     _without  1 to leave the pronoun out, else 0.
+ * @param[out]    _out      the tokens after: room for _count of them.
+ * @return How many, or 0 for a sentence with no pronoun put so, one whose
+ *         pronoun is no noun's, or no memory.
+ */
+size_t
+d_desc_internal_uninvert(
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    int                         _without,
+    struct dj_desc_token*       _out
 );
 
 // 2.2    Characters
@@ -564,6 +628,68 @@ d_desc_internal_lexicon_find_own(
     unsigned                      _category
 );
 
+// D_INTERNAL_DESC_KEY
+//   constant: the bytes of a key's text, its end among them.
+#define D_INTERNAL_DESC_KEY  256u
+
+// dj_desc_key
+//   struct: a text as the lexicons' indexes key it, lowered, and its hash,
+// which every lexicon looks for.
+struct dj_desc_key
+{
+    uint64_t   hash;                       // its hash
+    size_t     size;                       // its bytes, the end left out
+    uint16_t   words;                      // how many words it has
+    char       text[D_INTERNAL_DESC_KEY];  // it, terminated
+};
+
+/**
+ * @brief A key with nothing in it yet.
+ *
+ * @param[out] _key  the key.
+ */
+void
+d_desc_internal_key_begin(
+    struct dj_desc_key* _key
+);
+
+/**
+ * @brief A text put after what a key has: lower-cased, a run of spaces and tabs
+ *        one space, none before its first word.
+ *
+ * @param[in,out] _key    the key.
+ * @param[in]     _space  nonzero for a space between, where the key has
+ *                        something already.
+ * @param[in]     _text   the text.
+ * @param[in]     _size   its size in bytes.
+ * @return 0; or -1 when it is too long for a key, which then is of no use.
+ */
+int
+d_desc_internal_key_add(
+    struct dj_desc_key* _key,
+    int                 _space,
+    const char*         _text,
+    size_t              _size
+);
+
+/**
+ * @brief A lexicon's analyses of a key, as d_desc_lexicon_analyse gives a
+ *        text's.
+ *
+ * @param[in]  _lexicon   the lexicon.
+ * @param[in]  _key       the key.
+ * @param[out] _out       the analyses.
+ * @param[in]  _capacity  how many fit.
+ * @return How many there are, those past _capacity counted.
+ */
+size_t
+d_desc_internal_key_analyse(
+    const struct dj_desc_lexicon* _lexicon,
+    const struct dj_desc_key*     _key,
+    struct dj_desc_analysis*      _out,
+    size_t                        _capacity
+);
+
 // 3.2    Forms
 //------------------------------------------------------------------------------
 //   every form an entry has, and its lemma, through the language: a
@@ -602,6 +728,22 @@ d_desc_internal_form_named(
     unsigned                       _category,
     const char*                    _name,
     size_t                         _size
+);
+
+/**
+ * @brief Whether features say each dimension wanted, as it is wanted: not
+ *        merely do not deny it, as d_desc_features_agree has it (DS170 A).
+ *
+ * @param[in] _language  the language: its layout.
+ * @param[in] _features  the features.
+ * @param[in] _want      what is wanted.
+ * @return 1 when they do, else 0.
+ */
+int
+d_desc_internal_features_say(
+    const struct dj_desc_language* _language,
+    dj_desc_features               _features,
+    dj_desc_features               _want
 );
 
 /**
@@ -654,6 +796,28 @@ d_desc_internal_form_choose(
  */
 size_t
 d_desc_internal_entry_form(
+    const struct dj_desc_language* _language,
+    const struct dj_desc_entry*    _entry,
+    unsigned                       _form,
+    char*                          _out,
+    size_t                         _capacity
+);
+
+/**
+ * @brief Writes an entry's form in its language's other spelling (DS173 A):
+ *        none where it lists the form, else d_desc_inflect_other's.
+ *
+ * @param[in]  _language  the language.
+ * @param[in]  _entry     the entry.
+ * @param[in]  _form      the form.
+ * @param[out] _out       the text, terminated where it fits.
+ * @param[in]  _capacity  its size in bytes.
+ * @return The bytes the form needs, as snprintf counts them; 0 and an empty
+ *         text where it is spelled one way, or for a form its category does
+ *         not have.
+ */
+size_t
+d_desc_internal_entry_form_other(
     const struct dj_desc_language* _language,
     const struct dj_desc_entry*    _entry,
     unsigned                       _form,
@@ -892,8 +1056,113 @@ d_desc_internal_flag_find(
 //   constant: a verb whose to= is the slot's word (its symbol), or none where
 // the slot names none (.to=): French's "vous essayez d'empiler" after
 // essayer to=de, "vous voulez empiler" after vouloir, which says none
-// (DS164 A).
+// (DS164 A); English's "make it stop" after make to=bare (DS207 A).
 #define D_DESC_MODE_TO           0x1000u
+
+// D_DESC_MODE_SE
+//   constant: a verb whose se= is the slot's (its separator, D_DESC_SE_*):
+// .se=yes, a verb said with its subject's own pronoun always; .se=intr, one
+// said so where it has no object; .se= one said so never; .se either of the
+// first two, D_INTERNAL_DESC_SE_ANY (DS170 A).
+#define D_DESC_MODE_SE           0x2000u
+
+// D_DESC_MODE_SELF
+//   constant: a pronoun no meaning holds, its subject's own (DS170 A): read
+// agreeing with the slot it agrees with, and written as the pronoun of that
+// slot's person and number, in the form the slot wants: French's "vous" of
+// "vous vous rappelez", "se" of "la pile se vide".
+#define D_DESC_MODE_SELF         0x4000u
+
+// D_DESC_MODE_OBJ
+//   constant: a verb whose obj= is the slot's (its separator's second byte,
+// D_DESC_OBJ_*): .obj=to, one whose object, with an infinitive, is one given
+// to; .obj= one whose object is its object (DS168 A).
+#define D_DESC_MODE_OBJ          0x8000u
+
+// D_DESC_MODE_CLITIC
+//   constant: a pronoun flagged clitic only, one a question can put after its
+// verb and a hyphen: French's "empile-t-il 5 ?" (DS189 A).
+#define D_DESC_MODE_CLITIC       0x10000u
+
+// D_DESC_MODE_INVERTED
+//   constant: a clause asked inverted, after the mark that says so
+// (D_INTERNAL_DESC_ASKED; DS193 A): written with a hyphen and its subject's
+// pronoun after its verb, and no mark, and read once they are taken back
+// (d_desc_internal_uninvert).
+#define D_DESC_MODE_INVERTED     0x20000u
+
+// D_DESC_MODE_TO_OF
+//   constant: a category's slot, .to, that agrees with a verb's: its part is
+// said by a line whose to= is the word that verb's lexicon line says, and read
+// by any at a cost where it is another: French's {TO.to@2}, "vous commencez à
+// dépiler" and "vous essayez de dépiler" by one line of a clause (DS196 A).
+#define D_DESC_MODE_TO_OF        0x40000u
+
+// D_DESC_MODE_TAKES_OBJ to D_DESC_MODE_TAKES_ING
+//   constants: a verb with a frame that takes the complement, and, where a slot
+// names several, one with a frame that takes them all: English's
+// {verb.base.takesobj.takesthat}, tell of "tell me the stack is empty", and
+// not push (DS211 A). They stand in the order of D_DESC_FRAME_OBJ to
+// D_DESC_FRAME_ING (4.8).
+
+// D_DESC_MODE_TAKES_OBJ
+//   constant: a verb whose frame takes an object.
+#define D_DESC_MODE_TAKES_OBJ    0x80000u
+
+// D_DESC_MODE_TAKES_THAT
+//   constant: a verb whose frame takes a clause after "that".
+#define D_DESC_MODE_TAKES_THAT   0x100000u
+
+// D_DESC_MODE_TAKES_TO
+//   constant: a verb whose frame takes an infinitive.
+#define D_DESC_MODE_TAKES_TO     0x200000u
+
+// D_DESC_MODE_TAKES_AS
+//   constant: a verb whose frame takes what its object is taken as.
+#define D_DESC_MODE_TAKES_AS     0x400000u
+
+// D_DESC_MODE_TAKES_COMP
+//   constant: a verb whose frame takes what its object is kept or found as.
+#define D_DESC_MODE_TAKES_COMP   0x800000u
+
+// D_DESC_MODE_TAKES_ING
+//   constant: a verb whose frame takes an -ing form, what one begins, stops or
+// likes doing (DS206 A).
+#define D_DESC_MODE_TAKES_ING    0x1000000u
+
+// D_DESC_MODE_PERSON
+//   constant: a noun or a pronoun flagged person only, one that says a person:
+// French's "chez l'utilisateur" (DS221 A).
+#define D_DESC_MODE_PERSON       0x2000000u
+
+// D_INTERNAL_DESC_MODE_TAKES
+//   macro: the complements a slot's modes name, as a frame's bits
+// (D_DESC_FRAME_*); 0 for none.
+#define D_INTERNAL_DESC_MODE_TAKES(_mode)                                      \
+    (((unsigned)(_mode) >> 19) & 0x3Fu)
+
+// D_INTERNAL_DESC_ASKED
+//   constant: the mark a grammar puts before a clause asked inverted, an
+// inverted question mark in UTF-8: never written, and read in the place of the
+// hyphen before the subject's pronoun (DS193 A).
+#define D_INTERNAL_DESC_ASKED    "\xC2\xBF"
+
+// D_INTERNAL_DESC_SE_ANY
+//   constant: a .se slot's se=: a verb said with its subject's own pronoun,
+// always or where it has no object (DS170 A).
+#define D_INTERNAL_DESC_SE_ANY   3u
+
+// D_INTERNAL_DESC_SLOT_SE
+//   macro: the se= a verb slot's .se= takes (D_DESC_SE_*, or
+// D_INTERNAL_DESC_SE_ANY): its separator's first byte (DS170 A).
+#define D_INTERNAL_DESC_SLOT_SE(_e)                                            \
+    ((unsigned)((_e)->separator & 0xFFu))
+
+// D_INTERNAL_DESC_SLOT_OBJ
+//   macro: the obj= a verb slot's .obj= takes (D_DESC_OBJ_*): its separator's
+// second byte (DS168 A).
+#define D_INTERNAL_DESC_SLOT_OBJ(_e)                                           \
+    ((unsigned)(((_e)->separator >> 8) & 0xFFu))
 
 // dj_desc_elem
 //   struct: one element of a pattern. A slot's number is 0-based; an OPT's or
@@ -908,13 +1177,16 @@ struct dj_desc_elem
     uint8_t            bit;         // OPT, ALT: its first bit among the
                                     // choices
     uint16_t           take;        // D_DESC_TAKE_*
-    uint16_t           mode;        // D_DESC_MODE_*
+    uint32_t           mode;        // D_DESC_MODE_*
     uint32_t           symbol;      // LIT: its word; LIST: its conjunction;
                                     // LEMMA: the word's lemma or sense; a
                                     // verb SLOT .to=: its verb's to=, 0
                                     // for none (DS164 A)
     uint32_t           separator;   // LIST: between items; AGREE: the plural
-                                    // form
+                                    // form; a verb SLOT: its .se= and
+                                    // .obj= (D_INTERNAL_DESC_SLOT_SE,
+                                    // D_INTERNAL_DESC_SLOT_OBJ; DS170 A,
+                                    // DS168 A)
     dj_desc_features   want;        // SLOT, LEMMA: D_DESC_FEATURE_* it wants
     uint16_t           lo;          // OPT, ALT: its first word's element
     uint16_t           hi;          // OPT, ALT: the element past its last
@@ -933,6 +1205,12 @@ struct dj_desc_elem
 // D_DESC_USE_SAY
 //   constant: written, never read.
 #define D_DESC_USE_SAY     2u
+
+// D_INTERNAL_DESC_ORDERED
+//   constant: how many constructions of one category the writer puts in order,
+// the most a category may have that write: a grammar with more is refused when
+// loaded (DS193 A).
+#define D_INTERNAL_DESC_ORDERED  1024u
 
 // dj_desc_construction
 //   struct: a pattern of words and the term it means.
@@ -966,6 +1244,19 @@ struct dj_desc_construction
                                             // (DS163 A); in writing, what
                                             // agrees with the slot it
                                             // fills takes it (DS167 A)
+    uint8_t                      loose;     // loose: 1: its clause's parts
+                                            // are put in the order a clause
+                                            // has them as it is read, and
+                                            // found in any as it is written
+                                            // (DS222 A)
+    uint8_t                      gapped;    // 1: its meaning is a clause with
+                                            // a (gap) of its own, which a
+                                            // (fill ...) fills (DS222 A)
+    uint8_t                      led;       // 1: the line says to=, the word
+                                            // its infinitive is said after
+                                            // (DS196 A)
+    uint32_t                     to;        // that word's symbol; 0 for none,
+                                            // a bare infinitive
     uint8_t                      clause;    // where its meaning says a
                                             // clause: 0 nowhere, 1 the
                                             // meaning, 2 + i its item i;
@@ -988,11 +1279,37 @@ struct dj_desc_construction
     uint16_t                     datives;   // of those, the slots that read
                                             // DAT, a receiver said first
                                             // (DS97 A), a bit each
+    uint16_t                     takes;     // the .to slots, whose parts are
+                                            // what the verb takes, a bit each
+                                            // (DS196 A)
 };
+
+// D_INTERNAL_DESC_FILL
+//   constant: what heads a meaning made of a clause with its gap filled (DS222
+// A): (fill $1 X), the clause $1 with X where its (gap) is: French's "qui"
+// and a clause with no subject, (question (fill $1 (wh who))).
+#define D_INTERNAL_DESC_FILL "fill"
+
+// D_INTERNAL_DESC_ADD
+//   constant: what heads a meaning made of a clause with a part more (DS222
+// A): (add $2 (wh $1)), the clause $2 with the part in its place among the
+// others, "quand" and a clause.
+#define D_INTERNAL_DESC_ADD  "add"
 
 // D_DESC_CATEGORIES_MOST
 //   constant: the most categories a grammar has (D_CFG_DESC_CATEGORIES).
 #define D_DESC_CATEGORIES_MOST ((unsigned)D_CFG_DESC_CATEGORIES)
+
+// D_DESC_CATEGORY_WORDS
+//   constant: how many 64 bits a set of them is.
+#define D_DESC_CATEGORY_WORDS ((D_DESC_CATEGORIES_MOST + 63u) / 64u)
+
+// dj_desc_category_set
+//   struct: some of a grammar's categories, a bit each by its index.
+struct dj_desc_category_set
+{
+    uint64_t words[D_DESC_CATEGORY_WORDS];
+};
 
 // 4.3    Expect lines
 //------------------------------------------------------------------------------
@@ -1088,9 +1405,8 @@ struct dj_desc_grammar
                                                   // 5's parser reads it; the
                                                   // chart reader, the
                                                   // oracle, refuses it
-    uint64_t                       open;          // the categories a pack
-                                                  // may add to, a bit each
-                                                  // by its index ("open"
+    struct dj_desc_category_set    open;          // the categories a pack
+                                                  // may add to ("open"
                                                   // lines)
     struct dj_desc_adjunct*        adjuncts;      // the phrases any verb
                                                   // may take (4.8)
@@ -1101,6 +1417,22 @@ struct dj_desc_grammar
                                                   // core's first (DS137 C)
     size_t                         fold_count;    // how many
     size_t                         fold_capacity; // how many fit
+    uint32_t*                      named;         // the index, made for a
+                                                  // set at its first use
+                                                  // (desc_grammar.c, 7):
+                                                  // where each construction
+                                                  // is, by its name's symbol,
+                                                  // a hash table of places
+                                                  // and 1, 0 for none
+    size_t                         named_size;    // its entries, a power of 2
+    uint16_t*                      lines;         // each category's that
+                                                  // write, in the order the
+                                                  // writer weighs them
+    uint32_t                       line_first[D_DESC_CATEGORIES_MOST + 1u];
+                                                  // where each category's
+                                                  // begin, and the end
+    uint64_t                       indexed;       // the digest of the set the
+                                                  // index is for; 0 for none
 };
 
 /**
@@ -1116,6 +1448,47 @@ d_desc_internal_grammar_category(
     struct dj_desc* _session,
     const char*     _name,
     size_t          _size
+);
+
+/**
+ * @brief Whether a set of categories has one.
+ *
+ * @param[in] _set       the set.
+ * @param[in] _category  the category's index.
+ * @return 1 when it has, else 0.
+ */
+int
+d_desc_internal_category_in(
+    const struct dj_desc_category_set* _set,
+    size_t                             _category
+);
+
+/**
+ * @brief The grammar's index made for the set as it stands, where it is not
+ *        yet: where each construction is by its name, and each category's
+ *        constructions that write, those with the more of their meaning fixed
+ *        first, then by rank, then as the grammar has them.
+ *
+ * @param[in,out] _session  the session: its grammar.
+ * @return 0; or -1 with no memory, and there is no index.
+ */
+int
+d_desc_internal_grammar_index(
+    struct dj_desc* _session
+);
+
+/**
+ * @brief Where a construction is in a grammar, by its name: the first of that
+ *        name, by the index where there is one.
+ *
+ * @param[in] _g     the grammar, its index for it as it stands or none.
+ * @param[in] _name  the construction's name, a symbol.
+ * @return Its index, or the grammar's count for none.
+ */
+size_t
+d_desc_internal_grammar_named(
+    const struct dj_desc_grammar* _g,
+    uint32_t                      _name
 );
 
 // 4.5    Terminals and pieces by name
@@ -1160,6 +1533,39 @@ d_desc_internal_terminal_name(
 int
 d_desc_internal_to_takes(
     const struct dj_desc*       _session,
+    const struct dj_desc_elem*  _e,
+    const struct dj_desc_entry* _entry
+);
+
+/**
+ * @brief Whether a slot's .se= takes a verb (DS170 A): a slot without it takes
+ *        any; .se=yes a verb said with its subject's own pronoun always,
+ *        .se=intr one said so where it has no object, .se= one said so
+ *        never, and .se either of the first two. A verb no lexicon has is
+ *        said so never.
+ *
+ * @param[in] _e      the slot.
+ * @param[in] _entry  the verb's entry, or NULL for none.
+ * @return 1 when it does, else 0.
+ */
+int
+d_desc_internal_se_takes(
+    const struct dj_desc_elem*  _e,
+    const struct dj_desc_entry* _entry
+);
+
+/**
+ * @brief Whether a slot's .obj= takes a verb (DS168 A): a slot without it
+ *        takes any; .obj=to a verb whose object, with an infinitive, is one
+ *        given to, .obj= one whose object is its object. A verb no lexicon
+ *        has is the second.
+ *
+ * @param[in] _e      the slot.
+ * @param[in] _entry  the verb's entry, or NULL for none.
+ * @return 1 when it does, else 0.
+ */
+int
+d_desc_internal_obj_takes(
     const struct dj_desc_elem*  _e,
     const struct dj_desc_entry* _entry
 );
@@ -1286,19 +1692,20 @@ d_desc_internal_grammar_scoped(
 //------------------------------------------------------------------------------
 //   a verb's frames (DS26 A; L31 B, L32 B, L59 B), its lexicon entry's frame=
 // fields: what it takes besides its subject - an object, a "that" clause, "to"
-// and a verb, a name as - and the phrases it takes, each a preposition and the
-// role it marks. A clause of a verb with frames is read only as one of them
-// lets, each phrase in the role its frame gives; one a frame does not list
-// may be an adjunct, a phrase any verb may take (DS27 A; a grammar's adjunct
+// and a verb, a name as, an adjective after its object (DS207 A), another
+// verb's -ing form (DS206 A) - and the phrases it takes, each a preposition and
+// the role it marks. A clause of a verb with frames is read only as one of them
+// lets, each phrase in the role its frame gives; one a frame does not list may
+// be an adjunct, a phrase any verb may take (DS27 A; a grammar's adjunct
 // lines), at the cost its line gives. A verb with no frame reads as it did.
 // Frames are a lexicon line's: a word a lexicon's source gives takes none and
 // hides none, so a session keeps what it looks up while its layers stay as
 // they were.
 
-// D_DESC_FRAME_OBJ to D_DESC_FRAME_AS
+// D_DESC_FRAME_OBJ to D_DESC_FRAME_ING
 //   constants: what a frame says its verb takes besides its phrases, a bit
-// each, by the role its construction writes: (obj O), (that C), (to C) and
-// (as N).
+// each, by the role its construction writes: (obj O), (that C), (to C), (as
+// N), (comp A) and (ing C).
 
 // D_DESC_FRAME_OBJ
 //   constant: an object.
@@ -1315,6 +1722,16 @@ d_desc_internal_grammar_scoped(
 // D_DESC_FRAME_AS
 //   constant: what a thing is called or named.
 #define D_DESC_FRAME_AS            0x08u
+
+// D_DESC_FRAME_COMP
+//   constant: what its object is kept, left or found as, an adjective after
+// it: "keep the stack empty" (DS207 A).
+#define D_DESC_FRAME_COMP          0x10u
+
+// D_DESC_FRAME_ING
+//   constant: what its subject begins, stops or likes doing, a verb's -ing
+// form: "stop pushing 5" (DS206 A).
+#define D_DESC_FRAME_ING           0x20u
 
 // D_DESC_FRAME_MARKS
 //   constant: the most phrases one frame lists, D_CFG_DESC_FRAME_PHRASES
@@ -1411,8 +1828,9 @@ struct dj_desc_adjunct
 // said first that no frame's "+" lets (DS109 C), or a phrase none of its
 // frames lists, or a complement said that none takes, or one
 // each of them needs and is not said; or, where a frame lacks only a phrase
-// it needs (DS79 A), that phrase, with the complements the others lack; and
-// the token after the clause, where reading had to go on from.
+// it needs (DS79 A), that phrase, with the complements the others lack; or a
+// word said before its infinitive that is not the verb's (DS196 A); and the
+// token after the clause, where reading had to go on from.
 struct dj_desc_refusal
 {
     const char*   verb;          // the verb's lemma, or NULL for none kept
@@ -1428,6 +1846,10 @@ struct dj_desc_refusal
     uint8_t       dative;        // 1 for a receiver said first, as an
                                  // object, that no frame's "+" lets
                                  // (DS109 C), else 0
+    uint8_t       led;           // 1 for an infinitive said after another
+                                 // word than its verb's (DS196 A), else 0
+    const char*   word;          // that word, or NULL for none said
+    const char*   to;            // the verb's to=, or NULL for none
     size_t        end;           // the token after the clause
 };
 
@@ -1489,17 +1911,22 @@ d_desc_internal_frames_plan(
 );
 
 /**
- * @brief Whether a verb has frames: its lemma's entry, the first through the
- *        session's layers' own entries, has any.
+ * @brief Whether a slot's modes take a verb by its frames, read or written: a
+ *        .framed slot one that has any, its lemma's entry, the first through
+ *        the session's layers' own entries, having them; a .takesobj slot and
+ *        its like one with a frame that takes each complement they name,
+ *        whether it must or may (DS211 A); any other slot any verb.
  *
  * @param[in,out] _session  the session: the lookups it keeps.
+ * @param[in]     _mode     the slot's modes, D_DESC_MODE_*.
  * @param[in]     _lemma    the verb's lemma, as an entry or a symbol holds
  *                          it: kept by its address.
- * @return 1 when it has, else 0.
+ * @return 1 when they do, else 0.
  */
 int
-d_desc_internal_frames_has(
+d_desc_internal_frames_mode(
     struct dj_desc* _session,
+    uint32_t        _mode,
     const char*     _lemma
 );
 
@@ -1512,6 +1939,9 @@ d_desc_internal_frames_has(
  * @param[in,out] _session  the session: its words and scratch.
  * @param[in]     _x        the construction.
  * @param[in]     _slots    the slots' terms.
+ * @param[in]     _word     the last verb it read, whose own frames may let
+ *                          what its sense's first word's do not, where it is
+ *                          the clause's (DS195 A); `NULL` for none.
  * @param[in,out] _made     its meaning, made new from its slots: a phrase's
  *                          role is written over in it.
  * @param[in,out] _added    what it adds to the penalty: an adjunct's cost.
@@ -1526,9 +1956,86 @@ d_desc_internal_frames_fit(
     struct dj_desc*                    _session,
     const struct dj_desc_construction* _x,
     const struct dj_desc_term* const*  _slots,
+    const struct dj_desc_entry*        _word,
     struct dj_desc_term*               _made,
     unsigned*                          _added,
     struct dj_desc_refusal*            _why
+);
+
+/**
+ * @brief The clause a term says where a construction's meaning says one: the
+ *        term itself, or one of its items.
+ *
+ * @param[in] _x     the construction.
+ * @param[in] _term  the term.
+ * @return the clause, its verb a symbol; `NULL` where the term has none there.
+ */
+const struct dj_desc_term*
+d_desc_internal_frames_clause(
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term*         _term
+);
+
+/**
+ * @brief A clause with its gap filled, or with a part more in its place
+ *        (D_INTERNAL_DESC_FILL, D_INTERNAL_DESC_ADD; DS222 A).
+ *
+ * @param[in,out] _session  the session: its symbols and scratch.
+ * @param[in]     _clause   the clause.
+ * @param[in]     _part     what fills its gap; or the part, (HEAD ...).
+ * @param[in]     _add      1 for a part more, 0 to fill the gap.
+ * @return the clause, made new; `NULL` for a term that is none, one with no
+ *         gap, or one that has the part, and when the scratch is spent.
+ */
+struct dj_desc_term*
+d_desc_internal_clause_made(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    const struct dj_desc_term* _part,
+    int                        _add
+);
+
+/**
+ * @brief A clause as d_desc_internal_clause_made was given it: one of its parts
+ *        taken out, or what the part is replaced by a gap.
+ *
+ * @param[in,out] _session  the session: its symbols and scratch.
+ * @param[in]     _clause   the clause.
+ * @param[in]     _at       the part's index in it.
+ * @param[in]     _add      1 to take the part out, 0 to leave a gap in it.
+ * @return the clause, made new, or `NULL` when the scratch is spent.
+ */
+const struct dj_desc_term*
+d_desc_internal_clause_less(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    size_t                     _at,
+    int                        _add
+);
+
+/**
+ * @brief Whether a verb's frames let it take what a clause gives it, as a
+ *        construction writes the clause (DS195 A): some frame lists each
+ *        complement it has, its object, a clause, an infinitive, a name as and
+ *        an adjective, and each phrase, or an adjunct line does and the verb
+ *        does not refuse it (DS221 A).
+ *
+ * @param[in,out] _session  the session: its words.
+ * @param[in]     _x        the construction.
+ * @param[in]     _slots    the slots' terms, the construction's meaning fitted
+ *                          to the term.
+ * @param[in]     _said     the term, as d_desc_internal_frames_unmap gives it.
+ * @param[in]     _verb     the verb's entry, or `NULL` for one no lexicon has.
+ * @return 2 when they do, or it has none; 1 when they do and each needs what
+ *         the clause does not say; else 0.
+ */
+int
+d_desc_internal_frames_let(
+    struct dj_desc*                    _session,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_term* const*  _slots,
+    const struct dj_desc_term*         _said,
+    const struct dj_desc_entry*        _verb
 );
 
 /**
@@ -1541,6 +2048,8 @@ d_desc_internal_frames_fit(
  * @param[in,out] _session  the session: its words and scratch.
  * @param[in]     _x        the construction.
  * @param[in]     _term     the term.
+ * @param[in]     _verb     the entry the clause's verb is written with
+ *                          (DS195 A), or `NULL` for one no lexicon has.
  * @return the term, or a copy of it with roles written over; `NULL` when the
  *         scratch is spent.
  */
@@ -1548,7 +2057,8 @@ const struct dj_desc_term*
 d_desc_internal_frames_unmap(
     struct dj_desc*                    _session,
     const struct dj_desc_construction* _x,
-    const struct dj_desc_term*         _term
+    const struct dj_desc_term*         _term,
+    const struct dj_desc_entry*        _verb
 );
 
 
@@ -1785,6 +2295,9 @@ struct dj_desc_result
     struct dj_desc_tally          values;    // numbers seen as values
     struct dj_desc_tally          counts;    // and as counts
     const struct dj_desc_entry*   entry;     // a word's: its entry and form
+    const struct dj_desc_construction* line; // a category's: what read it
+    const struct dj_desc_entry*   verb;      // a category's that means a verb:
+                                             // the word read (DS196 A)
     const char*                   skipped;   // the fillers left out, or NULL
     dj_desc_features              features;  // D_DESC_FEATURE_*
     uint8_t                       form;      // a word's form
@@ -2037,6 +2550,22 @@ struct dj_desc_piece
 //   the reader's own matching at a token, for step 5's lattice, and what it
 // says it expected there, for the message of a sentence step 5's parser
 // cannot read.
+
+/**
+ * @brief Whether two verbs say the same word before their infinitive, or
+ *        neither one (DS206 A): two readings of one term a to= parts are two,
+ *        "arrêtez" of "arrêtez d'empiler 5" and of "arrêtez-vous pour empiler
+ *        5", which the infinitive after them tells apart.
+ *
+ * @param[in] _a  a reading's verb, or `NULL` for none.
+ * @param[in] _b  another's, or `NULL`.
+ * @return 1 when they do, else 0.
+ */
+int
+d_desc_internal_to_same(
+    const struct dj_desc_entry* _a,
+    const struct dj_desc_entry* _b
+);
 
 /**
  * @brief What fills a word slot - or takes a number, a text, a word - at a
@@ -2349,6 +2878,7 @@ struct dj_desc_symbols
     uint32_t statement, question, command, clause, np, name, det, the;
     uint32_t plural, num, and_, or_, either, quantity, pronoun, apposition;
     uint32_t comma, semicolon, colon, open, close, a, an;
+    uint32_t fill, add;  // D_INTERNAL_DESC_FILL, D_INTERNAL_DESC_ADD
 };
 
 // dj_desc_seen
@@ -2469,6 +2999,9 @@ struct dj_desc
     // whether a word's 's reads as "is" as well as the possessive (DS149
     // A): D_CFG_DESC_NOUN_IS, d_desc_set_noun_is
     uint8_t                          noun_is;
+    // whether a sentence said otherwise than its logic form's one sentence is
+    // said back as it (DS99 A): D_CFG_DESC_MEANT, d_desc_set_meant
+    uint8_t                          meant;
     // whether a check says each finding that fails or the first (DS154 C):
     // D_CFG_DESC_CHECK_ALL, d_desc_set_check_all
     uint8_t                          check_all;
@@ -2491,6 +3024,9 @@ struct dj_desc
     // how many receivers the group offered the last sentence has, for each
     // reply to name its receiver among those of its kind (DS139 C)
     uint8_t                          group_count;
+    // whether the question a receiver is being given was asked with a not,
+    // for the yes or the no of its answer (DS218 A; d_desc_answer)
+    uint8_t                          asks_not;
     uint16_t                         asked_size;
     char                             asked_text[D_CFG_DESC_REPORT_TEXT];
     const struct dj_desc_receiver*   about[D_CFG_DESC_GROUP];
@@ -2938,6 +3474,553 @@ d_desc_internal_converse(
     const struct dj_desc_style* _style,
     fn_desc_put                 _put,
     void*                       _context
+);
+
+// 7.8    Reading apart
+//------------------------------------------------------------------------------
+/**
+ * @brief Reads a sentence apart from the session's last reading, whose terms,
+ *        text and report it leaves as they are: a declaration's template (DS99
+ *        A). Its own terms are made in the arena given, and nothing is heard,
+ *        said back or suggested.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in,out] _arena    the arena, which holds the readings' terms.
+ * @param[in]     _text     the sentence; it must last as long as the readings.
+ * @param[in]     _size     its size in bytes.
+ * @param[out]    _report   the report.
+ * @return the report's status.
+ */
+int
+d_desc_internal_read_apart(
+    struct dj_desc*        _session,
+    struct dj_arena*       _arena,
+    const char*            _text,
+    size_t                 _size,
+    struct dj_desc_report* _report
+);
+
+/**
+ * @brief A meaning as a receiver is given it (d_desc_offer): a request asked
+ *        politely as its command (DS98 A), a question said under a verb of
+ *        telling or knowing as that question (DS110 C).
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _meaning  the meaning, in its receiver's senses.
+ * @return the meaning.
+ */
+const struct dj_desc_term*
+d_desc_internal_given(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning
+);
+
+/**
+ * @brief A clause's fields put in the grammar's order (DS144 A), as a fold's
+ *        are: those after its verb sorted by their rank, each rank's in the
+ *        order they came.
+ *
+ * @param[in]     _session  the session: its symbols.
+ * @param[in,out] _items    the clause's items.
+ * @param[in]     _count    how many.
+ */
+void
+d_desc_internal_clause_order(
+    const struct dj_desc*       _session,
+    const struct dj_desc_term** _items,
+    size_t                      _count
+);
+
+
+//==============================================================================
+// 8.  WHAT A SENTENCE MEANS TO A DOMAIN
+//==============================================================================
+//   a domain's declarations (desc_logic.h; DS99 A), read by desc_logic.c, the
+// forms made with them by desc_logic_form.c, and said by desc_logic_say.c.
+
+// D_INTERNAL_DESC_LOGIC_ITEMS
+//   constant: the most items a list of a meaning or a form may have to be held
+// to a domain's sayings.
+#define D_INTERNAL_DESC_LOGIC_ITEMS   64u
+
+// 8.1    Kinds
+//------------------------------------------------------------------------------
+// D_INTERNAL_DESC_KIND_*
+//   constants: what a kind's things are.
+
+// D_INTERNAL_DESC_KIND_OWN
+//   constant: own: the domain's own thing, its receiver.
+#define D_INTERNAL_DESC_KIND_OWN      1u
+
+// D_INTERNAL_DESC_KIND_THING
+//   constant: thing: a thing by its noun or its name.
+#define D_INTERNAL_DESC_KIND_THING    2u
+
+// D_INTERNAL_DESC_KIND_NUMBER
+//   constant: number: an exact number, or a sum.
+#define D_INTERNAL_DESC_KIND_NUMBER   3u
+
+// D_INTERNAL_DESC_KIND_WHOLE
+//   constant: whole: how many, said before a noun.
+#define D_INTERNAL_DESC_KIND_WHOLE    4u
+
+// D_INTERNAL_DESC_KIND_WORD
+//   constant: word: a name, one no lexicon has among them.
+#define D_INTERNAL_DESC_KIND_WORD     5u
+
+// D_INTERNAL_DESC_KIND_TEXT
+//   constant: text: a text in quotes.
+#define D_INTERNAL_DESC_KIND_TEXT     6u
+
+// D_INTERNAL_DESC_KIND_ANY
+//   constant: any: anything, for what a refuse line's template refuses.
+#define D_INTERNAL_DESC_KIND_ANY      7u
+
+// dj_internal_desc_type
+//   struct: a kind line: "kind NAME CLASS : PHRASE, PHRASE ...", its phrases
+// how a slot of it is said in a template, the first, and its other nouns; "kind
+// NAME CLASS of NAME : ...", one that stands where the kind it is of does.
+struct dj_internal_desc_type
+{
+    const char*                name;       // its name
+    const char*                phrase;     // how a slot of it is said, then the
+                                           // others, commas between
+    const struct dj_desc_term* said;       // what that reads as; a word's,
+                                           // where a template has one
+    uint32_t                   nouns[D_CFG_DESC_LOGIC_NOUNS];
+                                           // its nouns, in the domain's senses
+    uint8_t                    noun_count; // how many
+    uint8_t                    klass;      // D_INTERNAL_DESC_KIND_*
+    uint8_t                    of;         // the kind it is one of: its place
+                                           // and one, or 0 for none
+};
+
+// 8.2    Lines
+//------------------------------------------------------------------------------
+// D_INTERNAL_DESC_LINE_*
+//   constants: what a line declares.
+
+// D_INTERNAL_DESC_LINE_FACT
+//   constant: fact NAME : TEMPLATE.
+#define D_INTERNAL_DESC_LINE_FACT     1u
+
+// D_INTERNAL_DESC_LINE_DO
+//   constant: do NAME : TEMPLATE, or do NAME once : TEMPLATE.
+#define D_INTERNAL_DESC_LINE_DO       2u
+
+// D_INTERNAL_DESC_LINE_DEFINE
+//   constant: define TEMPLATE = SENTENCE.
+#define D_INTERNAL_DESC_LINE_DEFINE   3u
+
+// D_INTERNAL_DESC_LINE_REFUSE
+//   constant: refuse KEY : TEMPLATE.
+#define D_INTERNAL_DESC_LINE_REFUSE   4u
+
+// D_INTERNAL_DESC_LINE_SHAPE
+//   constant: refuse KEY SHAPE.
+#define D_INTERNAL_DESC_LINE_SHAPE    5u
+
+// D_INTERNAL_DESC_SHAPE_*
+//   constants: the shapes a refuse line names.
+
+// D_INTERNAL_DESC_SHAPE_QUESTION
+//   constant: question: one the declarations do not have.
+#define D_INTERNAL_DESC_SHAPE_QUESTION   0u
+
+// D_INTERNAL_DESC_SHAPE_STATEMENT
+//   constant: statement: one they do not have.
+#define D_INTERNAL_DESC_SHAPE_STATEMENT  1u
+
+// D_INTERNAL_DESC_SHAPE_COMMAND
+//   constant: command: one whose verb they have, said as none of its templates.
+#define D_INTERNAL_DESC_SHAPE_COMMAND    2u
+
+// D_INTERNAL_DESC_SHAPE_TIME
+//   constant: time: a question of another time, of how often, or with a modal.
+#define D_INTERNAL_DESC_SHAPE_TIME       3u
+
+// D_INTERNAL_DESC_SHAPE_MORE
+//   constant: more: a command that says more than its template, %s the word.
+#define D_INTERNAL_DESC_SHAPE_MORE       4u
+
+// D_INTERNAL_DESC_SHAPE_NOT
+//   constant: not: a command not to do a thing.
+#define D_INTERNAL_DESC_SHAPE_NOT        5u
+
+// D_INTERNAL_DESC_SHAPE_OR
+//   constant: or: a command to do one of several.
+#define D_INTERNAL_DESC_SHAPE_OR         6u
+
+// D_INTERNAL_DESC_SHAPE_RULE
+//   constant: rule: a rule told.
+#define D_INTERNAL_DESC_SHAPE_RULE       7u
+
+// D_INTERNAL_DESC_SHAPE_NONE
+//   constant: none: said after why, where one of several commands is refused.
+#define D_INTERNAL_DESC_SHAPE_NONE       8u
+
+// D_INTERNAL_DESC_SHAPE_OTHER
+//   constant: other: said after one of several commands not the domain's.
+#define D_INTERNAL_DESC_SHAPE_OTHER      9u
+
+// D_INTERNAL_DESC_SHAPES
+//   constant: how many shapes there are.
+#define D_INTERNAL_DESC_SHAPES          10u
+
+// dj_internal_desc_line
+//   struct: a line of a domain's declarations but a kind's and a shape's.
+struct dj_internal_desc_line
+{
+    const char*  name;    // the fact's or the action's name, or the message's
+                          // key; "" for a define line
+    const char*  left;    // its template
+    const char*  right;   // a define line's sentence, or NULL
+    uint32_t     number;  // its line in its part
+    uint8_t      what;    // D_INTERNAL_DESC_LINE_*
+};
+
+// dj_internal_desc_slot
+//   struct: a slot, "<number>", "<number 2>": its kind, by its place among the
+// kinds, and its number among the slots of the kind; and where its phrase
+// stands in a template's text.
+struct dj_internal_desc_slot
+{
+    uint8_t   kind;    // its kind
+    uint8_t   number;  // 1, or the number it has
+    uint32_t  start;   // its phrase's first byte
+    uint32_t  size;    // its size in bytes
+};
+
+// dj_internal_desc_atom
+//   struct: a fact or an action declared: its name, and its arguments' kinds,
+// in the order the kinds are declared.
+struct dj_internal_desc_atom
+{
+    const char*                   name;                    // its name
+    struct dj_internal_desc_slot  args[D_CFG_DESC_SLOTS];  // its arguments
+    uint8_t                       count;                   // how many
+    uint8_t                       act;                     // 1 an action
+    uint8_t                       once;                    // 1 an action done
+                                                           // once, however it
+                                                           // is told
+};
+
+// 8.3    Sayings
+//------------------------------------------------------------------------------
+// D_INTERNAL_DESC_MOOD_*
+//   constants: what a template's sentence is.
+
+// D_INTERNAL_DESC_MOOD_STATEMENT
+//   constant: a statement.
+#define D_INTERNAL_DESC_MOOD_STATEMENT  0x1u
+
+// D_INTERNAL_DESC_MOOD_QUESTION
+//   constant: a question.
+#define D_INTERNAL_DESC_MOOD_QUESTION   0x2u
+
+// D_INTERNAL_DESC_MOOD_COMMAND
+//   constant: a command.
+#define D_INTERNAL_DESC_MOOD_COMMAND    0x4u
+
+// D_INTERNAL_DESC_GIVES_*
+//   constants: what a saying's form is.
+
+// D_INTERNAL_DESC_GIVES_FACT
+//   constant: a fact, said, asked or a condition's.
+#define D_INTERNAL_DESC_GIVES_FACT      0x1u
+
+// D_INTERNAL_DESC_GIVES_ASKED
+//   constant: a fact asked, whatever says it: "count the numbers".
+#define D_INTERNAL_DESC_GIVES_ASKED     0x2u
+
+// D_INTERNAL_DESC_GIVES_ACT
+//   constant: an action.
+#define D_INTERNAL_DESC_GIVES_ACT       0x4u
+
+// D_INTERNAL_DESC_GIVES_REFUSAL
+//   constant: none: refused with its line's message.
+#define D_INTERNAL_DESC_GIVES_REFUSAL   0x8u
+
+// dj_internal_desc_saying
+//   struct: a template read: the clause it means, its slots $1 to $12, and the
+// form that says.
+struct dj_internal_desc_saying
+{
+    const struct dj_desc_term* pattern;                  // its clause
+    const struct dj_desc_term* means;                    // its form; NULL a
+                                                         // refusal's
+    uint32_t                   line;                     // its line, by its
+                                                         // place
+    uint8_t                    kinds[D_CFG_DESC_SLOTS];  // each slot's kind
+    uint8_t                    count;                    // how many slots
+    uint8_t                    mood;                     // D_INTERNAL_DESC_
+                                                         // MOOD_*
+    uint8_t                    gives;                    // D_INTERNAL_DESC_
+                                                         // GIVES_*
+    uint8_t                    value;                    // "the V of $1 is
+                                                         // $2": the slot that
+                                                         // is V's value, from
+                                                         // 1; else 0
+};
+
+// 8.4    The declarations
+//------------------------------------------------------------------------------
+// dj_desc_logic
+//   struct: a domain's declarations: their lines, and what the session's
+// grammar and words make of them, made at the first form asked for, and again
+// once the set of grammars is another (d_desc_digest), or, where some do not
+// read, once its words are.
+struct dj_desc_logic
+{
+    const struct dj_desc_pack*       pack;        // its messages, its name the
+                                                  // domain's
+    char*                            text;        // its own copy, cut into
+                                                  // NUL-ended words
+    unsigned                         first;       // the line of the pack it
+                                                  // begins at
+    struct dj_internal_desc_type     kinds[D_CFG_DESC_LOGIC_KINDS];
+    size_t                           kind_count;  // how many
+    struct dj_internal_desc_line*    lines;       // its lines
+    size_t                           line_count;  // how many
+    struct dj_internal_desc_atom*    atoms;       // its facts and actions
+    size_t                           atom_count;  // how many
+    const char*                      shapes[D_INTERNAL_DESC_SHAPES];
+                                                  // each shape's message's key,
+                                                  // or NULL
+    struct dj_internal_desc_saying*  sayings;     // its templates, read
+    size_t                           said;        // how many
+    size_t                           room;        // how many fit
+    struct dj_arena                  keep;        // their terms
+    struct dj_arena                  scratch;     // a template's reading's
+    uint64_t                         digest;      // the set they were read in;
+                                                  // 0 none yet
+    uint64_t                         words;       // the words, likewise
+    size_t                           bad;         // how many do not read in it,
+                                                  // and are left out
+    char                             why[D_CFG_DESC_REPORT_TEXT];
+                                                  // why the first does not
+};
+
+// 8.5    Making them
+//------------------------------------------------------------------------------
+/**
+ * @brief A domain's declarations, of a pack's logic part.
+ *
+ * @param[in]  _pack          the pack, which holds them: its messages.
+ * @param[in]  _text          the part.
+ * @param[in]  _size          its size in bytes.
+ * @param[in]  _line          the line of the pack it begins at.
+ * @param[out] _why           why a line is refused; may be NULL.
+ * @param[in]  _why_capacity  its size in bytes.
+ * @param[out] _status        D_DESC_OK, D_DESC_BAD_TEXT or D_DESC_NO_MEMORY.
+ * @return The declarations, or NULL.
+ */
+struct dj_desc_logic*
+d_desc_internal_logic_new(
+    const struct dj_desc_pack* _pack,
+    const char*                _text,
+    size_t                     _size,
+    unsigned                   _line,
+    char*                      _why,
+    size_t                     _why_capacity,
+    int*                       _status
+);
+
+/**
+ * @brief Frees a domain's declarations.
+ *
+ * @param[in,out] _logic  the declarations; NULL is left alone.
+ */
+void
+d_desc_internal_logic_free(
+    struct dj_desc_logic* _logic
+);
+
+/**
+ * @brief Reads a domain's templates with the session's grammar, where they are
+ *        not read yet in the set it holds.
+ *
+ * @note One the session's words do not read is left out: a session may have
+ *       words of its own, which say nothing against the pack, and a sentence
+ *       they do not read needs no template. d_desc_logic_check refuses it.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in,out] _logic    the declarations: their sayings, how many texts are
+ *                          left out, and why the first is.
+ * @return D_DESC_OK or D_DESC_NO_MEMORY.
+ */
+int
+d_desc_internal_logic_make(
+    struct dj_desc*       _session,
+    struct dj_desc_logic* _logic
+);
+
+// 8.6    Forms
+//------------------------------------------------------------------------------
+/**
+ * @brief A meaning made plain, what is the same to every domain one way: a
+ *        possessive as "of", how many as the count asked, no plural beside a
+ *        count, "non-" as not, a passive that says by whom as the active, and
+ *        equal to X as X.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _term     the meaning, or a part of it.
+ * @return the plain meaning; NULL when the scratch is spent.
+ */
+const struct dj_desc_term*
+d_desc_internal_logic_plain(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term
+);
+
+/**
+ * @brief Where in a clause what it is about is said: its subject, or, where it
+ *        says what is done to a thing, that thing.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _clause   the clause, plain.
+ * @return the place of its (subj X) or (obj X), the one said first, or its
+ *         count for a clause with neither.
+ */
+size_t
+d_desc_internal_logic_subject(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _clause
+);
+
+/**
+ * @brief An argument as it is where "not" is said outside its fact and not
+ *        within: of some K, every K, and of every K, some; of no K, not every
+ *        K, and of not every K, no K; of each of several, one of them, and of
+ *        one, each.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _arg      the argument.
+ * @return the argument, itself for one thing or a value; NULL when the scratch
+ *         is spent.
+ */
+const struct dj_desc_term*
+d_desc_internal_logic_turn(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _arg
+);
+
+/**
+ * @brief The kind of a name.
+ *
+ * @param[in] _logic  the declarations.
+ * @param[in] _name   the name.
+ * @return its place, or the count of kinds for none of it.
+ */
+size_t
+d_desc_internal_logic_named(
+    const struct dj_desc_logic* _logic,
+    const char*                 _name
+);
+
+/**
+ * @brief Whether a kind is another, or a kind of it.
+ *
+ * @param[in] _logic  the declarations.
+ * @param[in] _kind   the kind, by its place, or the count of kinds.
+ * @param[in] _of     the other, by its place.
+ * @return 1 when it is, else 0.
+ */
+int
+d_desc_internal_logic_is(
+    const struct dj_desc_logic* _logic,
+    size_t                      _kind,
+    size_t                      _of
+);
+
+/**
+ * @brief A meaning of the declarations' own, a define line's sentence, as its
+ *        form, its slots left as they are.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in,out] _logic    the declarations: the sayings made so far.
+ * @param[in]     _plain    the meaning, plain, its slots in it.
+ * @param[out]    _gives    D_INTERNAL_DESC_GIVES_*.
+ * @return the form without its head: a fact, or an action; NULL for none.
+ */
+const struct dj_desc_term*
+d_desc_internal_logic_defined(
+    struct dj_desc*            _session,
+    struct dj_desc_logic*      _logic,
+    const struct dj_desc_term* _plain,
+    uint8_t*                   _gives
+);
+
+/**
+ * @brief A sentence of the declarations' own, in the domain's senses, as its
+ *        form (d_desc_logic_form).
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in,out] _logic    the declarations, made.
+ * @param[in]     _meaning  the sentence, a meaning.
+ * @param[in]     _given    1 for a condition said alone, which is no rule: "a
+ *                          cart must be full" after "when"; else 0.
+ * @param[in]     _it       the kind "it" is in it, its place and one: what the
+ *                          rule it is a condition of is of; or 0.
+ * @param[out]    _form     its form; NULL unless D_DESC_OK.
+ * @param[out]    _reply    why it is refused; may be NULL.
+ * @return as d_desc_logic_form.
+ */
+int
+d_desc_internal_logic_back(
+    struct dj_desc*             _session,
+    struct dj_desc_logic*       _logic,
+    const struct dj_desc_term*  _meaning,
+    int                         _given,
+    size_t                      _it,
+    const struct dj_desc_term** _form,
+    struct dj_desc_reply*       _reply
+);
+
+/**
+ * @brief A form with its slots filled by what they bound: a list's item that is
+ *        a slot, its term; one left out (_skip) dropped.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _form     the form, or a pattern.
+ * @param[in]     _bound    each slot's term.
+ * @param[in]     _skip     a slot, from 1, whose items are dropped; 0 for none.
+ * @return the term, or NULL for a slot nothing bound or a spent scratch.
+ */
+const struct dj_desc_term*
+d_desc_internal_logic_fill(
+    struct dj_desc*                   _session,
+    const struct dj_desc_term*        _form,
+    const struct dj_desc_term* const* _bound,
+    unsigned                          _skip
+);
+
+/**
+ * @brief How many words a term holds that no lexicon had, and the first.
+ *
+ * @param[in]     _term   the term, or NULL.
+ * @param[in,out] _first  the first, set where none was found before.
+ * @return how many.
+ */
+size_t
+d_desc_internal_logic_unknown(
+    const struct dj_desc_term*  _term,
+    const struct dj_desc_term** _first
+);
+
+/**
+ * @brief A domain's message, in the address of the reply (d_desc_replying).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _logic    the declarations: their pack.
+ * @param[in] _key      the message's key, or NULL.
+ * @return the message, "" where the pack has none.
+ */
+const char*
+d_desc_internal_logic_says(
+    const struct dj_desc*       _session,
+    const struct dj_desc_logic* _logic,
+    const char*                 _key
 );
 
 D_EXTERN_C_END

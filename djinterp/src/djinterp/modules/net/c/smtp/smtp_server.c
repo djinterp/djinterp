@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_server.h"  // corresponding header
 // std
@@ -327,7 +327,7 @@ d_internal_smtp_join(
 
     // the parts in order, the absent ones left out
     for (size_t i = 0;
-         ( (i < 3)               &&
+         ( (i < 3) &&
            (result == D_SMTP_OK) );
          ++i)
     {
@@ -1387,8 +1387,8 @@ d_internal_smtp_on_mail(
         return d_internal_smtp_fault(_session,
                                      530u,
                                      "5.7.0",
-                                     (config->require_tls &&
-                                      !_session->info.secure)
+                                     ( (config->require_tls) &&
+                                       (!_session->info.secure) )
                                      ? "Must issue a STARTTLS command first"
                                      : "Authentication required");
     }
@@ -1860,13 +1860,13 @@ d_internal_smtp_deliveries(
                   "Message rejected")
             : shared;
 
-        result = (verdict.code != 0) ? d_internal_smtp_refuse(_session,
-                                                              &verdict)
-                                     : d_internal_smtp_respond(
-                                           _session,
-                                           250u,
-                                           "2.0.0",
-                                           "Message accepted");
+        result =
+            (verdict.code != 0) ? d_internal_smtp_refuse(_session,
+                                                         &verdict)
+                                : d_internal_smtp_respond(_session,
+                                                          250u,
+                                                          "2.0.0",
+                                                          "Message accepted");
     }
 
     return result;

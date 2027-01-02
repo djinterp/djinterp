@@ -30,6 +30,7 @@
 *           parse/c/expr/...     -> D_INTERNAL_PARSE_EXPR_HEAP /
 *                                 D_INTERNAL_PARSE_EXPR_RENDER /
 *                                 D_INTERNAL_PARSE_EXPR_SCAN /
+*                                 D_INTERNAL_PARSE_EXPR_DESCRIBE /
 *                                 D_CFG_PARSE_EXPR_MAX_DEPTH /
 *                                 D_CFG_PARSE_EXPR_MAX_ERRORS /
 *                                 D_CFG_PARSE_EXPR_ERROR_ORDER
@@ -51,7 +52,7 @@
 *           the parse sources  -> D_INTERNAL_PARSE_HEAP
 *           parse/cpp/parsers/ -> D_INTERNAL_PARSE_LIBCLANG
 * requires: cfg_common.h (helpers, and the testing preset it applies);
-*           cfg_log.h, for two knobs' defaults
+*           cfg_log.h, for two knobs' defaults; cfg_desc.h, for one's
 *
 * HOW TO USE
 * ----------
@@ -66,9 +67,8 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_PARSE_ALL sets every gate left unset, except D_CFG_PARSE_LIBCLANG.
-* Each knob is validated here, and a value out of range stops the build with
-* an error that names it.
+*   D_CFG_PARSE_ALL sets every gate left unset. Each knob is validated here,
+* and a value out of range stops the build with an error that names it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/parse/config/c/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -108,6 +108,7 @@ TABLE OF CONTENTS
          10. D_CFG_PARSE_LOG_CODES
          11. D_CFG_PARSE_LIBCLANG
          12. D_CFG_PARSE_MAN
+         13. D_CFG_PARSE_EXPR_DESCRIBE
     4.  Validation
 2.  SIZING CONSTANTS
     ----------------
@@ -164,6 +165,7 @@ TABLE OF CONTENTS
          17. D_INTERNAL_PARSE_COMMONMARK_HEAP
          18. D_INTERNAL_PARSE_MDOC_HEAP
          19. D_INTERNAL_PARSE_MAN
+         20. D_INTERNAL_PARSE_EXPR_DESCRIBE
     2.  Aggregate consequences
          1.  D_INTERNAL_PARSE_HEAP
 */
@@ -177,6 +179,8 @@ TABLE OF CONTENTS
 // (1) the log's knobs, which two of parse's default to; no code
 #include "../../../../config/c/log/cfg_log.h"  // D_CFG_LOG_ENABLED,
                                                // D_CFG_LOG_CODES
+// (2) desc's knobs, one of which one of parse's defaults to; no code
+#include "../../../../config/c/desc/cfg_desc.h"  // D_CFG_DESC_ENABLED
 
 
 //==============================================================================
@@ -439,17 +443,19 @@ TABLE OF CONTENTS
 
 // 1.3.11
 // D_CFG_PARSE_LIBCLANG
-//   brief: 1 asks for the libclang parsers - parsers/c/c_parser.hpp,
-// parsers/cpp/cpp_parser.hpp, cpp_def_parser.hpp and clang_util.hpp - where
-// <clang-c/Index.h> is found; 0 compiles them to nothing, wherever libclang
-// is installed. Default 0, and not set by D_CFG_PARSE_ALL: the parsers still
-// use the arena's API from before its rename, and a parse context from
-// before it took a template argument, so they do not compile. Until they are
-// ported to today's, 1 stops the build with one error that says so, rather
-// than with theirs; an aggregate turning everything on must not ask for them.
-// The port then decides the default.
+//   brief: 1 compiles the front ends that read C and C++ through libclang -
+// parsers/c/c_parser.hpp, parsers/cpp/cpp_parser.hpp and cpp_def_parser.hpp,
+// and what they share, clang_util.hpp - and their sources, for a program that
+// links libclang; 0 compiles them to nothing, wherever libclang is installed.
+// Where <clang-c/Index.h> is not found, 1 compiles the front ends still, and
+// each of their parses fails with clang_status::unavailable. Default 0, since
+// the library is an outside one; D_CFG_PARSE_ALL asks for it with the rest.
 #ifndef D_CFG_PARSE_LIBCLANG
-#   define D_CFG_PARSE_LIBCLANG             0
+#   if defined(D_CFG_PARSE_ALL)
+#       define D_CFG_PARSE_LIBCLANG         D_CFG_PARSE_ALL
+#   else
+#       define D_CFG_PARSE_LIBCLANG         0
+#   endif
 #endif  // D_CFG_PARSE_LIBCLANG
 
 // 1.3.12
@@ -466,6 +472,21 @@ TABLE OF CONTENTS
 #       define D_CFG_PARSE_MAN              1
 #   endif
 #endif  // D_CFG_PARSE_MAN
+
+// 1.3.13
+// D_CFG_PARSE_EXPR_DESCRIBE
+//   brief: 1 compiles expr/describe.h and describe.c, desc's descriptions of a
+// signature, its operators and roles, a term and its nodes; 0 leaves them
+// out, and nothing of the expression core names desc. A program that
+// describes none of them links none of them either way. Nothing is built
+// where desc is not. Default: desc's own D_CFG_DESC_ENABLED.
+#ifndef D_CFG_PARSE_EXPR_DESCRIBE
+#   if defined(D_CFG_PARSE_ALL)
+#       define D_CFG_PARSE_EXPR_DESCRIBE    D_CFG_PARSE_ALL
+#   else
+#       define D_CFG_PARSE_EXPR_DESCRIBE    D_CFG_DESC_ENABLED
+#   endif
+#endif  // D_CFG_PARSE_EXPR_DESCRIBE
 
 // 1.4    Validation
 //------------------------------------------------------------------------------
@@ -514,10 +535,6 @@ TABLE OF CONTENTS
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_LIBCLANG)
 #   error "D_CFG_PARSE_LIBCLANG must be 0 or 1"
 #endif
-// the libclang parsers, asked for before they are ported, said so in one line
-#if D_CFG_IS_ON(D_CFG_PARSE_LIBCLANG)
-#   error "D_CFG_PARSE_LIBCLANG: the libclang parsers are not ported yet; use 0"
-#endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_DIAG_TEXT)
 #   error "D_CFG_PARSE_DIAG_TEXT must be 0 or 1"
 #endif
@@ -532,6 +549,9 @@ TABLE OF CONTENTS
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_MAN)
 #   error "D_CFG_PARSE_MAN must be 0 or 1"
+#endif
+#if !D_CFG_IS_BOOL(D_CFG_PARSE_EXPR_DESCRIBE)
+#   error "D_CFG_PARSE_EXPR_DESCRIBE must be 0 or 1"
 #endif
 
 
@@ -918,12 +938,18 @@ TABLE OF CONTENTS
 
 // 3.1.12
 // D_INTERNAL_PARSE_LIBCLANG
-//   brief: 1 when the libclang parsers are compiled; read by the four
-// parsers/ headers. 0 until they are ported: D_CFG_PARSE_LIBCLANG on stops
-// the build at its check in 1.4, and the parsers compiling to nothing leaves
-// that error the only one. Once ported, it is 1 where the knob is on and the
-// compiler finds <clang-c/Index.h>, which __has_include looks for.
-#define D_INTERNAL_PARSE_LIBCLANG           0
+//   brief: 1 when the front ends read through libclang: D_CFG_PARSE_LIBCLANG
+// is on, and the compiler finds <clang-c/Index.h>, which __has_include looks
+// for. Read by parsers/cpp/clang_util.hpp and the front ends' sources, which
+// include it; their headers go by the knob alone.
+#if D_CFG_IS_ON(D_CFG_PARSE_LIBCLANG) && defined(__has_include)
+#   if __has_include(<clang-c/Index.h>)
+#       define D_INTERNAL_PARSE_LIBCLANG    1
+#   endif
+#endif
+#ifndef D_INTERNAL_PARSE_LIBCLANG
+#   define D_INTERNAL_PARSE_LIBCLANG        0
+#endif  // D_INTERNAL_PARSE_LIBCLANG
 
 // 3.1.13
 // D_INTERNAL_PARSE_DIAG_TEXT
@@ -1000,6 +1026,18 @@ TABLE OF CONTENTS
 #   define D_INTERNAL_PARSE_MAN             1
 #else
 #   define D_INTERNAL_PARSE_MAN             0
+#endif
+
+// 3.1.20
+// D_INTERNAL_PARSE_EXPR_DESCRIBE
+//   brief: 1 when the expression core's descriptions are compiled:
+// D_CFG_PARSE_EXPR_DESCRIBE, where desc is built. Read by expr/describe.h and
+// describe.c.
+#if ( D_CFG_IS_ON(D_CFG_PARSE_EXPR_DESCRIBE) && \
+      (D_CFG_DESC_ENABLED) )
+#   define D_INTERNAL_PARSE_EXPR_DESCRIBE   1
+#else
+#   define D_INTERNAL_PARSE_EXPR_DESCRIBE   0
 #endif
 
 // 3.2    Aggregate consequences

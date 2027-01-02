@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/db/c/postgres/postgres_protocol.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_POSTGRES_SOURCE
 //   macro: this file is one of the PostgreSQL layer's own sources, for which
@@ -61,7 +61,8 @@ d_internal_postgres_trouble
 says which of the layer's two codes it is.
 */
 static
-int d_internal_postgres_trouble(
+int
+d_internal_postgres_trouble(
     const PGconn* _db
 )
 {
@@ -76,7 +77,8 @@ d_internal_postgres_copy_text
 releases it on every C runtime; NULL when memory ran out.
 */
 static
-char* d_internal_postgres_copy_text(
+char*
+d_internal_postgres_copy_text(
     const char* _text
 )
 {
@@ -84,8 +86,12 @@ char* d_internal_postgres_copy_text(
     const char* const           text = (_text) ? _text : "";
 
     // the text, terminated
-    if ( (!d_internal_db_buffer_append(&copy, text, strlen(text))) ||
-         (!d_internal_db_buffer_append(&copy, "", 1u)) )
+    if ( (!d_internal_db_buffer_append(&copy,
+                                       text,
+                                       strlen(text))) ||
+         (!d_internal_db_buffer_append(&copy,
+                                       "",
+                                       1u)) )
     {
         d_internal_db_buffer_release(&copy);
 
@@ -104,7 +110,8 @@ results sent all the same. Returns 0, or the trouble that kept the request
 from being made.
 */
 static
-int d_internal_postgres_ask(
+int
+d_internal_postgres_ask(
     PGconn* _db,
     bool    _pipelined
 )
@@ -131,13 +138,15 @@ d_internal_postgres_await
 NULL when libpq has none.
 */
 static
-int d_internal_postgres_await(
+int
+d_internal_postgres_await(
     PGconn*    _db,
     bool       _pipelined,
     PGresult** _next
 )
 {
-    const int asked = d_internal_postgres_ask(_db, _pipelined);
+    const int asked = d_internal_postgres_ask(_db,
+                                              _pipelined);
 
     *_next = (asked == 0) ? PQgetResult(_db) : NULL;
 
@@ -150,7 +159,8 @@ d_internal_postgres_count
 for one that counts none.
 */
 static
-int64_t d_internal_postgres_count(
+int64_t
+d_internal_postgres_count(
     PGresult* _result
 )
 {
@@ -159,7 +169,8 @@ int64_t d_internal_postgres_count(
 
     // a count, or nothing
     if ( (tuples[0] == '\0') ||
-         (!d_internal_db_parse_integer(tuples, &count)) )
+         (!d_internal_db_parse_integer(tuples,
+                                       &count)) )
     {
         return 0;
     }
@@ -180,7 +191,8 @@ d_postgres_copy_in_start
 was no COPY FROM STDIN, and a COPY to the client is ended as the layer ends
 one everywhere.
 */
-int d_postgres_copy_in_start(
+int
+d_postgres_copy_in_start(
     struct pg_conn* _db,
     const char*     _sql
 )
@@ -200,7 +212,8 @@ int d_postgres_copy_in_start(
         return ready;
     }
 
-    PGresult* const started = PQexec(_db, _sql);
+    PGresult* const started = PQexec(_db,
+                                     _sql);
 
     // the server waiting for rows
     if ( (started) &&
@@ -211,7 +224,9 @@ int d_postgres_copy_in_start(
         return 0;
     }
 
-    const int result = d_internal_postgres_take(_db, started, NULL);
+    const int result = d_internal_postgres_take(_db,
+                                                started,
+                                                NULL);
 
     return (result == 0) ? D_DB_INVALID_ARGUMENT : result;
 }
@@ -221,7 +236,8 @@ d_postgres_copy_in_data
   PQputCopyData counts its bytes in an int, so a larger buffer goes in
 pieces; in blocking mode it answers 1 or -1, and -1 for no COPY at all.
 */
-int d_postgres_copy_in_data(
+int
+d_postgres_copy_in_data(
     struct pg_conn* _db,
     const void*     _data,
     size_t          _size
@@ -244,7 +260,9 @@ int d_postgres_copy_in_data(
         const size_t piece = (left < (size_t)INT_MAX) ? left
                                                       : (size_t)INT_MAX;
 
-        if (PQputCopyData(_db, bytes, (int)piece) != 1)
+        if (PQputCopyData(_db,
+                          bytes,
+                          (int)piece) != 1)
         {
             return d_internal_postgres_trouble(_db);
         }
@@ -263,7 +281,8 @@ which counts its rows, and every result after it, to the last: a second
 COPY the SQL started is ended, and reported as D_DB_UNSUPPORTED, as the
 first failure of any statement after the COPY is.
 */
-int d_postgres_copy_in_end(
+int
+d_postgres_copy_in_end(
     struct pg_conn* _db,
     const char*     _error,
     int64_t*        _changes
@@ -280,7 +299,8 @@ int d_postgres_copy_in_end(
     }
 
     // no COPY in progress, or the connection lost
-    if (PQputCopyEnd(_db, _error) != 1)
+    if (PQputCopyEnd(_db,
+                     _error) != 1)
     {
         return d_internal_postgres_trouble(_db);
     }
@@ -293,13 +313,15 @@ int d_postgres_copy_in_end(
         if (d_internal_postgres_copying(status))
         {
             PQclear(next);
-            d_internal_postgres_end_copy(_db, status);
+            d_internal_postgres_end_copy(_db,
+                                         status);
             result = (result == 0) ? D_DB_UNSUPPORTED : result;
 
             break;
         }
 
-        const int code = d_internal_postgres_result(_db, next);
+        const int code = d_internal_postgres_result(_db,
+                                                    next);
 
         if ( (first) &&
              (code == 0) )
@@ -333,7 +355,8 @@ int d_postgres_copy_in_end(
 d_postgres_listen
   The channel quoted as a name, so that its case is kept.
 */
-int d_postgres_listen(
+int
+d_postgres_listen(
     struct pg_conn* _db,
     const char*     _channel
 )
@@ -345,14 +368,18 @@ int d_postgres_listen(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_run(_db, NULL, "LISTEN %I", _channel);
+    return d_internal_postgres_run(_db,
+                                   NULL,
+                                   "LISTEN %I",
+                                   _channel);
 }
 
 /*
 d_postgres_unlisten
   UNLISTEN *, for every channel, when none is named.
 */
-int d_postgres_unlisten(
+int
+d_postgres_unlisten(
     struct pg_conn* _db,
     const char*     _channel
 )
@@ -366,8 +393,13 @@ int d_postgres_unlisten(
     }
 
     return (_channel)
-               ? d_internal_postgres_run(_db, NULL, "UNLISTEN %I", _channel)
-               : d_internal_postgres_send(_db, "UNLISTEN *", NULL);
+               ? d_internal_postgres_run(_db,
+                                         NULL,
+                                         "UNLISTEN %I",
+                                         _channel)
+               : d_internal_postgres_send(_db,
+                                          "UNLISTEN *",
+                                          NULL);
 }
 
 /*
@@ -375,7 +407,8 @@ d_postgres_notify
   pg_notify, its channel and payload passed apart from the SQL; a NULL
 payload is "", since pg_notify ignores a call with a NULL argument.
 */
-int d_postgres_notify(
+int
+d_postgres_notify(
     struct pg_conn* _db,
     const char*     _channel,
     const char*     _payload
@@ -418,7 +451,8 @@ d_postgres_next_notification
   What the server has sent is read first, without waiting, so that a
 notification already on the socket is found.
 */
-int d_postgres_next_notification(
+int
+d_postgres_next_notification(
     struct pg_conn* _db,
     char**          _channel,
     char**          _payload,
@@ -492,7 +526,8 @@ d_postgres_send_query
 refuses while SQL sent before is unfinished. A pipeline takes only the
 extended protocol, which PQsendQueryParams speaks, with no parameters.
 */
-int d_postgres_send_query(
+int
+d_postgres_send_query(
     struct pg_conn* _db,
     const char*     _sql
 )
@@ -513,7 +548,8 @@ int d_postgres_send_query(
                                              NULL,
                                              NULL,
                                              0)
-                         : PQsendQuery(_db, _sql);
+                         : PQsendQuery(_db,
+                                       _sql);
 
     return (sent == 1) ? 0 : d_internal_postgres_trouble(_db);
 }
@@ -531,7 +567,8 @@ the next statement's rows can be asked for a few at a time. A result's count
 is read before its rows are built, which frees it.
 */
 static
-int d_internal_postgres_give(
+int
+d_internal_postgres_give(
     PGconn*            _db,
     PGresult*          _next,
     bool               _pipelined,
@@ -574,7 +611,9 @@ int d_internal_postgres_give(
     }
 #endif  // LIBPQ_HAS_PIPELINING
 
-    const int result = d_internal_postgres_take(_db, _next, &taken);
+    const int result = d_internal_postgres_take(_db,
+                                                _next,
+                                                &taken);
 
     // a failure, or a COPY ended
     if (result != 0)
@@ -593,7 +632,8 @@ int d_internal_postgres_give(
     }
 
     const int64_t count = d_internal_postgres_count(taken);
-    const int     built = d_internal_postgres_collect_rows(taken, _rows);
+    const int     built = d_internal_postgres_collect_rows(taken,
+                                                           _rows);
 
     // written only on success
     if ( (built == 0) &&
@@ -613,7 +653,8 @@ server's failure, the end of the failed statement's results is read only
 when the next result is asked for, since reading it clears the connection's
 message, which must describe the failure until then.
 */
-int d_postgres_next_result(
+int
+d_postgres_next_result(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     int64_t*           _changes
@@ -629,14 +670,18 @@ int d_postgres_next_result(
     }
 
     const bool pipelined = d_internal_postgres_pipelined(_db);
-    int        asked     = d_internal_postgres_await(_db, pipelined, &next);
+    int        asked     = d_internal_postgres_await(_db,
+                                                     pipelined,
+                                                     &next);
 
     // in a pipeline, the end of a failed statement's results, and the next
     if ( (asked == 0)  &&
          (!next)       &&
          (pipelined) )
     {
-        asked = d_internal_postgres_await(_db, pipelined, &next);
+        asked = d_internal_postgres_await(_db,
+                                          pipelined,
+                                          &next);
     }
 
     // the server not asked
@@ -645,14 +690,19 @@ int d_postgres_next_result(
         return asked;
     }
 
-    return d_internal_postgres_give(_db, next, pipelined, _rows, _changes);
+    return d_internal_postgres_give(_db,
+                                    next,
+                                    pipelined,
+                                    _rows,
+                                    _changes);
 }
 
 /*
 d_postgres_is_busy
   PQisBusy reads nothing from the socket; d_postgres_consume_input does.
 */
-bool d_postgres_is_busy(
+bool
+d_postgres_is_busy(
     struct pg_conn* _db
 )
 {
@@ -664,7 +714,8 @@ bool d_postgres_is_busy(
 d_postgres_consume_input
   PQconsumeInput answers 0 only for trouble on the connection.
 */
-int d_postgres_consume_input(
+int
+d_postgres_consume_input(
     struct pg_conn* _db
 )
 {
@@ -688,7 +739,8 @@ send, or after a statement's last result - in a pipeline, once the end of
 its results is read too, which d_postgres_next_result reads at once after a
 success.
 */
-int d_postgres_set_chunked_rows(
+int
+d_postgres_set_chunked_rows(
     struct pg_conn* _db,
     int             _rows
 )
@@ -715,7 +767,8 @@ int d_postgres_set_chunked_rows(
         }
 
 #if defined(LIBPQ_HAS_CHUNK_MODE)
-        set = PQsetChunkedRowsMode(_db, _rows);
+        set = PQsetChunkedRowsMode(_db,
+                                   _rows);
 #endif  // LIBPQ_HAS_CHUNK_MODE
     }
 
@@ -730,7 +783,8 @@ d_internal_postgres_sending
 that finishes, or fails, leaves nothing pending.
 */
 static
-int d_internal_postgres_sending(
+int
+d_internal_postgres_sending(
     PGconn*               _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -758,14 +812,16 @@ d_internal_postgres_next_arrived
 pipeline mode; until then, a wait for the socket to be readable.
 */
 static
-int d_internal_postgres_next_arrived(
+int
+d_internal_postgres_next_arrived(
     PGconn*               _db,
     struct dj_db_pending* _pending,
     struct dj_db_rows*    _rows,
     int64_t*              _changes
 )
 {
-    const int arrived = d_internal_postgres_arrived(_db, _pending);
+    const int arrived = d_internal_postgres_arrived(_db,
+                                                    _pending);
 
     // still to come, or trouble
     if (arrived != 0)
@@ -793,7 +849,8 @@ d_postgres_send_query_start
 once, and PQflush writes the rest as the socket takes it; the mode is turned
 on only where it is off, so that a program's own choice of it stands.
 */
-int d_postgres_send_query_start(
+int
+d_postgres_send_query_start(
     struct pg_conn*       _db,
     const char*           _sql,
     struct dj_db_pending* _pending
@@ -822,7 +879,8 @@ int d_postgres_send_query_start(
     }
 
     const bool turned = d_internal_postgres_nonblocking_on(_db);
-    const int  sent   = PQsendQuery(_db, _sql);
+    const int  sent   = PQsendQuery(_db,
+                                    _sql);
 
     // libpq has answered, by its return value and its message
     d_internal_postgres_heard(_db);
@@ -832,7 +890,8 @@ int d_postgres_send_query_start(
     {
         if (turned)
         {
-            (void)PQsetnonblocking(_db, 0);
+            (void)PQsetnonblocking(_db,
+                                   0);
         }
 
         return d_internal_postgres_trouble(_db);
@@ -840,14 +899,17 @@ int d_postgres_send_query_start(
 
     _pending->state = (turned) ? D_INTERNAL_POSTGRES_TURNED_ON : 0u;
 
-    return d_internal_postgres_sending(_db, 0u, _pending);
+    return d_internal_postgres_sending(_db,
+                                       0u,
+                                       _pending);
 }
 
 /*
 d_postgres_send_query_continue
   The rest of the send (d_internal_postgres_sending).
 */
-int d_postgres_send_query_continue(
+int
+d_postgres_send_query_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -860,14 +922,17 @@ int d_postgres_send_query_continue(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    return d_internal_postgres_sending(_db, _events, _pending);
+    return d_internal_postgres_sending(_db,
+                                       _events,
+                                       _pending);
 }
 
 /*
 d_postgres_next_result_start
   The next result, once it has arrived (d_internal_postgres_next_arrived).
 */
-int d_postgres_next_result_start(
+int
+d_postgres_next_result_start(
     struct pg_conn*       _db,
     struct dj_db_pending* _pending,
     struct dj_db_rows*    _rows,
@@ -896,7 +961,10 @@ int d_postgres_next_result_start(
                    D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
     }
 
-    return d_internal_postgres_next_arrived(_db, _pending, _rows, _changes);
+    return d_internal_postgres_next_arrived(_db,
+                                            _pending,
+                                            _rows,
+                                            _changes);
 }
 
 /*
@@ -904,7 +972,8 @@ d_postgres_next_result_continue
   What came is read whatever the program says came: PQconsumeInput never
 waits, and finds nothing when nothing came.
 */
-int d_postgres_next_result_continue(
+int
+d_postgres_next_result_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -932,7 +1001,10 @@ int d_postgres_next_result_continue(
                    D_POSTGRES_SQLSTATE_CONNECTION_EXCEPTION);
     }
 
-    return d_internal_postgres_next_arrived(_db, _pending, _rows, _changes);
+    return d_internal_postgres_next_arrived(_db,
+                                            _pending,
+                                            _rows,
+                                            _changes);
 }
 
 
@@ -981,7 +1053,8 @@ a NULL statement, whose refusal is the connection's message until the
 pipeline's first send clears it. A connection that is not idle is left to
 PQenterPipelineMode's refusal alone.
 */
-int d_postgres_enter_pipeline(
+int
+d_postgres_enter_pipeline(
     struct pg_conn* _db
 )
 {
@@ -1003,7 +1076,14 @@ int d_postgres_enter_pipeline(
          (PQstatus(_db) == CONNECTION_OK)       &&
          (PQtransactionStatus(_db) != PQTRANS_ACTIVE) )
     {
-        (void)PQsendQueryParams(_db, NULL, 0, NULL, NULL, NULL, NULL, 0);
+        (void)PQsendQueryParams(_db,
+                                NULL,
+                                0,
+                                NULL,
+                                NULL,
+                                NULL,
+                                NULL,
+                                0);
     }
 
     return (PQenterPipelineMode(_db) == 1)
@@ -1019,7 +1099,8 @@ d_postgres_exit_pipeline
   PQexitPipelineMode answers 0 only while results are still to be read, its
 message saying so; one not in pipeline mode leaves it again, harmlessly.
 */
-int d_postgres_exit_pipeline(
+int
+d_postgres_exit_pipeline(
     struct pg_conn* _db
 )
 {
@@ -1051,7 +1132,8 @@ d_postgres_pipeline_sync
   PQpipelineSync refuses outside pipeline mode, and fails when what is queued
 cannot be sent, which the connection's state tells apart.
 */
-int d_postgres_pipeline_sync(
+int
+d_postgres_pipeline_sync(
     struct pg_conn* _db
 )
 {
@@ -1080,7 +1162,8 @@ d_postgres_pipeline_flush
 whatever else is queued; outside pipeline mode the server sends every result
 unasked, and the request is refused, as PQpipelineSync is.
 */
-int d_postgres_pipeline_flush(
+int
+d_postgres_pipeline_flush(
     struct pg_conn* _db
 )
 {
@@ -1130,14 +1213,16 @@ int d_postgres_pipeline_flush(
  * @return D_DB_NOT_FOUND for ENOENT; 58030, as the layer's own, otherwise.
  */
 static
-int d_internal_postgres_file_failure(
+int
+d_internal_postgres_file_failure(
     const PGconn* _db,
     int           _error
 )
 {
     return (_error == ENOENT)
                ? D_DB_NOT_FOUND
-               : d_internal_postgres_answer(_db, D_POSTGRES_SQLSTATE_IO_ERROR);
+               : d_internal_postgres_answer(_db,
+                                            D_POSTGRES_SQLSTATE_IO_ERROR);
 }
 
 /**
@@ -1149,7 +1234,8 @@ int d_internal_postgres_file_failure(
  *         25P02 in a failed transaction; or BEGIN's failure.
  */
 static
-int d_internal_postgres_lo_begin(
+int
+d_internal_postgres_lo_begin(
     PGconn* _db,
     bool*   _own
 )
@@ -1188,7 +1274,9 @@ int d_internal_postgres_lo_begin(
         return 0;
     }
 
-    const int begun = d_internal_postgres_send(_db, "BEGIN", NULL);
+    const int begun = d_internal_postgres_send(_db,
+                                               "BEGIN",
+                                               NULL);
 
     *_own = (begun == 0);
 
@@ -1205,7 +1293,8 @@ int d_internal_postgres_lo_begin(
  * @return the copy's failure, or COMMIT's.
  */
 static
-int d_internal_postgres_lo_end(
+int
+d_internal_postgres_lo_end(
     PGconn* _db,
     bool    _own,
     int     _result
@@ -1220,13 +1309,17 @@ int d_internal_postgres_lo_end(
     // the copy whole
     if (_result == 0)
     {
-        return d_internal_postgres_send(_db, "COMMIT", NULL);
+        return d_internal_postgres_send(_db,
+                                        "COMMIT",
+                                        NULL);
     }
 
     // a lost connection takes the transaction with it
     if (PQstatus(_db) != CONNECTION_BAD)
     {
-        (void)d_internal_postgres_send(_db, "ROLLBACK", NULL);
+        (void)d_internal_postgres_send(_db,
+                                       "ROLLBACK",
+                                       NULL);
     }
 
     return _result;
@@ -1245,7 +1338,8 @@ int d_internal_postgres_lo_end(
  * @return 0, or as d_internal_postgres_take.
  */
 static
-int d_internal_postgres_lo_run(
+int
+d_internal_postgres_lo_run(
     PGconn*            _db,
     const char*        _sql,
     int                _count,
@@ -1256,8 +1350,13 @@ int d_internal_postgres_lo_run(
 )
 {
     return d_internal_postgres_take(_db,
-                                    PQexecParams(_db, _sql, _count, NULL,
-                                                 _values, _lengths, _formats,
+                                    PQexecParams(_db,
+                                                 _sql,
+                                                 _count,
+                                                 NULL,
+                                                 _values,
+                                                 _lengths,
+                                                 _formats,
                                                  1),
                                     _result);
 }
@@ -1272,7 +1371,8 @@ int d_internal_postgres_lo_run(
  * @return 0, or the first failure.
  */
 static
-int d_internal_postgres_lo_put_file(
+int
+d_internal_postgres_lo_put_file(
     PGconn*       _db,
     FILE*         _file,
     unsigned int* _oid
@@ -1281,14 +1381,19 @@ int d_internal_postgres_lo_put_file(
     PGresult* made = NULL;
     int       result = d_internal_postgres_lo_run(_db,
                                                   "SELECT lo_create(0)",
-                                                  0, NULL, NULL, NULL,
+                                                  0,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
                                                   &made);
 
     // the new object's OID, in network order
     if (result == 0)
     {
         const unsigned char* const bytes =
-            (const unsigned char*)PQgetvalue(made, 0, 0);
+            (const unsigned char*)PQgetvalue(made,
+                                             0,
+                                             0);
 
         *_oid = ( ((unsigned int)bytes[0] << 24) |
                   ((unsigned int)bytes[1] << 16) |
@@ -1312,18 +1417,24 @@ int d_internal_postgres_lo_put_file(
     char   offset_text[24] = "";
     size_t offset          = 0u;
 
-    (void)snprintf(oid_text, sizeof(oid_text), "%u", *_oid);
+    (void)snprintf(oid_text,
+                   sizeof(oid_text),
+                   "%u",
+                   *_oid);
 
     // a chunk a statement, to the file's end
     while (result == 0)
     {
-        const size_t read = fread(chunk, 1u, D_INTERNAL_POSTGRES_LO_CHUNK,
+        const size_t read = fread(chunk,
+                                  1u,
+                                  D_INTERNAL_POSTGRES_LO_CHUNK,
                                   _file);
 
         // the file could not be read
         if (ferror(_file))
         {
-            result = d_internal_postgres_file_failure(_db, errno);
+            result = d_internal_postgres_file_failure(_db,
+                                                      errno);
 
             break;
         }
@@ -1334,7 +1445,10 @@ int d_internal_postgres_lo_put_file(
             break;
         }
 
-        (void)snprintf(offset_text, sizeof(offset_text), "%zu", offset);
+        (void)snprintf(offset_text,
+                       sizeof(offset_text),
+                       "%zu",
+                       offset);
 
         const char* const values[3]  = { oid_text, offset_text, chunk };
         const int         lengths[3] = { 0, 0, (int)read };
@@ -1343,7 +1457,11 @@ int d_internal_postgres_lo_put_file(
         result  = d_internal_postgres_lo_run(
                       _db,
                       "SELECT lo_put($1::oid, $2::bigint, $3::bytea)",
-                      3, values, lengths, formats, NULL);
+                      3,
+                      values,
+                      lengths,
+                      formats,
+                      NULL);
         offset += read;
     }
 
@@ -1357,7 +1475,8 @@ d_postgres_lo_import
   The file is opened before anything reaches the server, so that a file that
 cannot be had leaves the session as it was.
 */
-int d_postgres_lo_import(
+int
+d_postgres_lo_import(
     PGconn*       _db,
     const char*   _path,
     unsigned int* _oid
@@ -1371,23 +1490,30 @@ int d_postgres_lo_import(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    FILE* const file = fopen(_path, "rb");
+    FILE* const file = fopen(_path,
+                             "rb");
 
     // a file the client cannot open
     if (!file)
     {
-        return d_internal_postgres_file_failure(_db, errno);
+        return d_internal_postgres_file_failure(_db,
+                                                errno);
     }
 
     bool         own    = false;
     unsigned int oid    = 0u;
-    int          result = d_internal_postgres_lo_begin(_db, &own);
+    int          result = d_internal_postgres_lo_begin(_db,
+                                                       &own);
 
     // the copy, in its transaction
     if (result == 0)
     {
-        result = d_internal_postgres_lo_put_file(_db, file, &oid);
-        result = d_internal_postgres_lo_end(_db, own, result);
+        result = d_internal_postgres_lo_put_file(_db,
+                                                 file,
+                                                 &oid);
+        result = d_internal_postgres_lo_end(_db,
+                                            own,
+                                            result);
     }
 
     (void)fclose(file);
@@ -1410,7 +1536,8 @@ int d_postgres_lo_import(
  * @return 0, or the first failure.
  */
 static
-int d_internal_postgres_lo_get_file(
+int
+d_internal_postgres_lo_get_file(
     PGconn*      _db,
     unsigned int _oid,
     FILE*        _file
@@ -1422,8 +1549,13 @@ int d_internal_postgres_lo_get_file(
     size_t offset          = 0u;
     int    result          = 0;
 
-    (void)snprintf(oid_text, sizeof(oid_text), "%u", _oid);
-    (void)snprintf(length_text, sizeof(length_text), "%d",
+    (void)snprintf(oid_text,
+                   sizeof(oid_text),
+                   "%u",
+                   _oid);
+    (void)snprintf(length_text,
+                   sizeof(length_text),
+                   "%d",
                    D_INTERNAL_POSTGRES_LO_CHUNK);
 
     // a chunk a statement, until one comes short
@@ -1432,7 +1564,10 @@ int d_internal_postgres_lo_get_file(
            (got == D_INTERNAL_POSTGRES_LO_CHUNK) );
          offset += got)
     {
-        (void)snprintf(offset_text, sizeof(offset_text), "%zu", offset);
+        (void)snprintf(offset_text,
+                       sizeof(offset_text),
+                       "%zu",
+                       offset);
 
         const char* const values[3] = { oid_text, offset_text, length_text };
         PGresult*         rows      = NULL;
@@ -1440,7 +1575,11 @@ int d_internal_postgres_lo_get_file(
         result = d_internal_postgres_lo_run(
                      _db,
                      "SELECT lo_get($1::oid, $2::bigint, $3::int)",
-                     3, values, NULL, NULL, &rows);
+                     3,
+                     values,
+                     NULL,
+                     NULL,
+                     &rows);
 
         // the statement failed: nothing read
         if (result != 0)
@@ -1448,13 +1587,21 @@ int d_internal_postgres_lo_get_file(
             break;
         }
 
-        got = (size_t)PQgetlength(rows, 0, 0);
+        got = (size_t)PQgetlength(rows,
+                                  0,
+                                  0);
 
         // the chunk, into the file
         if ( (got > 0u) &&
-             (fwrite(PQgetvalue(rows, 0, 0), 1u, got, _file) != got) )
+             (fwrite(PQgetvalue(rows,
+                                0,
+                                0),
+                     1u,
+                     got,
+                     _file) != got) )
         {
-            result = d_internal_postgres_file_failure(_db, errno);
+            result = d_internal_postgres_file_failure(_db,
+                                                      errno);
         }
 
         PQclear(rows);
@@ -1468,7 +1615,8 @@ d_postgres_lo_export
   The file is made before anything reaches the server, as lo_import opens its
 own first; the object's absence is the server's 42704.
 */
-int d_postgres_lo_export(
+int
+d_postgres_lo_export(
     PGconn*      _db,
     unsigned int _oid,
     const char*  _path
@@ -1481,29 +1629,37 @@ int d_postgres_lo_export(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    FILE* const file = fopen(_path, "wb");
+    FILE* const file = fopen(_path,
+                             "wb");
 
     // a file the client cannot make
     if (!file)
     {
-        return d_internal_postgres_file_failure(_db, errno);
+        return d_internal_postgres_file_failure(_db,
+                                                errno);
     }
 
     bool own    = false;
-    int  result = d_internal_postgres_lo_begin(_db, &own);
+    int  result = d_internal_postgres_lo_begin(_db,
+                                               &own);
 
     // the copy, in its transaction
     if (result == 0)
     {
-        result = d_internal_postgres_lo_get_file(_db, _oid, file);
-        result = d_internal_postgres_lo_end(_db, own, result);
+        result = d_internal_postgres_lo_get_file(_db,
+                                                 _oid,
+                                                 file);
+        result = d_internal_postgres_lo_end(_db,
+                                            own,
+                                            result);
     }
 
     // the file, whole or as far as it came
     if ( (fclose(file) != 0) &&
          (result == 0) )
     {
-        result = d_internal_postgres_file_failure(_db, errno);
+        result = d_internal_postgres_file_failure(_db,
+                                                  errno);
     }
 
     return result;
@@ -1522,7 +1678,8 @@ int d_postgres_lo_export(
 d_postgres_copy_in_start
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_copy_in_start(
+int
+d_postgres_copy_in_start(
     struct pg_conn* _db,
     const char*     _sql
 )
@@ -1537,7 +1694,8 @@ int d_postgres_copy_in_start(
 d_postgres_copy_in_data
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_copy_in_data(
+int
+d_postgres_copy_in_data(
     struct pg_conn* _db,
     const void*     _data,
     size_t          _size
@@ -1554,7 +1712,8 @@ int d_postgres_copy_in_data(
 d_postgres_copy_in_end
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_copy_in_end(
+int
+d_postgres_copy_in_end(
     struct pg_conn* _db,
     const char*     _error,
     int64_t*        _changes
@@ -1571,7 +1730,8 @@ int d_postgres_copy_in_end(
 d_postgres_listen
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_listen(
+int
+d_postgres_listen(
     struct pg_conn* _db,
     const char*     _channel
 )
@@ -1586,7 +1746,8 @@ int d_postgres_listen(
 d_postgres_unlisten
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_unlisten(
+int
+d_postgres_unlisten(
     struct pg_conn* _db,
     const char*     _channel
 )
@@ -1601,7 +1762,8 @@ int d_postgres_unlisten(
 d_postgres_notify
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_notify(
+int
+d_postgres_notify(
     struct pg_conn* _db,
     const char*     _channel,
     const char*     _payload
@@ -1618,7 +1780,8 @@ int d_postgres_notify(
 d_postgres_next_notification
   Without libpq, D_DB_UNSUPPORTED, and nothing written.
 */
-int d_postgres_next_notification(
+int
+d_postgres_next_notification(
     struct pg_conn* _db,
     char**          _channel,
     char**          _payload,
@@ -1637,7 +1800,8 @@ int d_postgres_next_notification(
 d_postgres_send_query
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_send_query(
+int
+d_postgres_send_query(
     struct pg_conn* _db,
     const char*     _sql
 )
@@ -1652,7 +1816,8 @@ int d_postgres_send_query(
 d_postgres_next_result
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_next_result(
+int
+d_postgres_next_result(
     struct pg_conn*    _db,
     struct dj_db_rows* _rows,
     int64_t*           _changes
@@ -1669,7 +1834,8 @@ int d_postgres_next_result(
 d_postgres_is_busy
   Without libpq, false.
 */
-bool d_postgres_is_busy(
+bool
+d_postgres_is_busy(
     struct pg_conn* _db
 )
 {
@@ -1682,7 +1848,8 @@ bool d_postgres_is_busy(
 d_postgres_consume_input
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_consume_input(
+int
+d_postgres_consume_input(
     struct pg_conn* _db
 )
 {
@@ -1695,7 +1862,8 @@ int d_postgres_consume_input(
 d_postgres_set_chunked_rows
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_set_chunked_rows(
+int
+d_postgres_set_chunked_rows(
     struct pg_conn* _db,
     int             _rows
 )
@@ -1712,7 +1880,8 @@ d_internal_postgres_nothing_pending
 D_DB_UNSUPPORTED.
 */
 static
-int d_internal_postgres_nothing_pending(
+int
+d_internal_postgres_nothing_pending(
     struct dj_db_pending* _pending
 )
 {
@@ -1732,7 +1901,8 @@ int d_internal_postgres_nothing_pending(
 d_postgres_send_query_start
   Without libpq, D_DB_UNSUPPORTED, nothing pending.
 */
-int d_postgres_send_query_start(
+int
+d_postgres_send_query_start(
     struct pg_conn*       _db,
     const char*           _sql,
     struct dj_db_pending* _pending
@@ -1748,7 +1918,8 @@ int d_postgres_send_query_start(
 d_postgres_send_query_continue
   Without libpq, D_DB_UNSUPPORTED, nothing pending.
 */
-int d_postgres_send_query_continue(
+int
+d_postgres_send_query_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending
@@ -1764,7 +1935,8 @@ int d_postgres_send_query_continue(
 d_postgres_next_result_start
   Without libpq, D_DB_UNSUPPORTED, nothing pending, and no rows.
 */
-int d_postgres_next_result_start(
+int
+d_postgres_next_result_start(
     struct pg_conn*       _db,
     struct dj_db_pending* _pending,
     struct dj_db_rows*    _rows,
@@ -1782,7 +1954,8 @@ int d_postgres_next_result_start(
 d_postgres_next_result_continue
   Without libpq, D_DB_UNSUPPORTED, nothing pending, and no rows.
 */
-int d_postgres_next_result_continue(
+int
+d_postgres_next_result_continue(
     struct pg_conn*       _db,
     unsigned              _events,
     struct dj_db_pending* _pending,
@@ -1816,7 +1989,8 @@ d_postgres_pipeline_status(
 d_postgres_enter_pipeline
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_enter_pipeline(
+int
+d_postgres_enter_pipeline(
     struct pg_conn* _db
 )
 {
@@ -1829,7 +2003,8 @@ int d_postgres_enter_pipeline(
 d_postgres_exit_pipeline
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_exit_pipeline(
+int
+d_postgres_exit_pipeline(
     struct pg_conn* _db
 )
 {
@@ -1842,7 +2017,8 @@ int d_postgres_exit_pipeline(
 d_postgres_pipeline_sync
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_pipeline_sync(
+int
+d_postgres_pipeline_sync(
     struct pg_conn* _db
 )
 {
@@ -1855,7 +2031,8 @@ int d_postgres_pipeline_sync(
 d_postgres_pipeline_flush
   Without libpq, D_DB_UNSUPPORTED.
 */
-int d_postgres_pipeline_flush(
+int
+d_postgres_pipeline_flush(
     struct pg_conn* _db
 )
 {
@@ -1868,7 +2045,8 @@ int d_postgres_pipeline_flush(
 d_postgres_lo_import
   Without libpq there is no server: D_DB_UNSUPPORTED, and nothing written.
 */
-int d_postgres_lo_import(
+int
+d_postgres_lo_import(
     struct pg_conn* _db,
     const char*     _path,
     unsigned int*   _oid
@@ -1885,7 +2063,8 @@ int d_postgres_lo_import(
 d_postgres_lo_export
   Without libpq there is no server: D_DB_UNSUPPORTED.
 */
-int d_postgres_lo_export(
+int
+d_postgres_lo_export(
     struct pg_conn* _db,
     unsigned int    _oid,
     const char*     _path

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/css/css_tests_sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -320,7 +320,7 @@ tests_css_sheet_end_of_input()
                    == 3u);
 
     dc::DCssDeclarationParser                   parser;
-    const std::vector<dc::ast::DCssDeclaration> url =
+    const std::vector<dc::ast::DCssDeclaration> url    =
         parser.parse(std::string("a: url(b.png")).value();
     const std::vector<dc::ast::DCssDeclaration> string =
         parser.parse(std::string("a: 'b c")).value();

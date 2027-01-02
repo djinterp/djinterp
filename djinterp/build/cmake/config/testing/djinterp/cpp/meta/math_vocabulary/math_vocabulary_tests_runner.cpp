@@ -8,7 +8,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/meta/math_vocabulary/math_vocabulary_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite's spec provider, not its fixtures
 
@@ -18,7 +18,8 @@
 #include "math_vocabulary_tests.hpp"  // the suite, through INCLUDES
 
 
-int main()
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
@@ -29,9 +30,9 @@ int main()
         std::string("math_vocabulary_tests.pdf"));
 
     return dt::run_module(
-        tt::math_vocabulary_spec(),
-        "math_vocabulary.hpp unit tests",
-        "The math vocabulary's values, its traits, and its old names in "
-        "djinterp::math.",
-        opts);
+               tt::math_vocabulary_spec(),
+               "math_vocabulary.hpp unit tests",
+               "The math vocabulary's values, its traits, and its old names in "
+               "djinterp::math.",
+               opts);
 }

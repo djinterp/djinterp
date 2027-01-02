@@ -69,7 +69,10 @@
 *   A run's tests can be listed without running them, picked by a filter of
 * patterns over their paths, and run in a shuffled order whose seed the run
 * names (3.15). A run can keep each test's last result and time in a state
-* file, then rerun only the tests that failed or run them first (3.16).
+* file, then rerun only the tests that failed or run them first (3.16). And
+* the developer loop (3.17): a mark as each test ends, the slowest tests, a
+* focus tag that leaves the rest out unless the run forbids it, and a watch
+* that runs the tests again after a change.
 * d_test_run_modules reads each from its command-line flag, and a report
 * builder's three more (output/test_report_runner.h); --help lists them.
 *   A run tells its listeners what happens in it, as the event alphabet's
@@ -89,7 +92,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -131,6 +134,8 @@ TABLE OF CONTENTS
          3.  D_TEST_SUITE_TIMEOUT_ISOLATE
          4.  D_TEST_SUITE_HAS_WATCHDOG
          5.  D_TEST_SUITE_HAS_ISOLATE
+         6.  D_TEST_SUITE_HAS_JOBS
+         7.  D_TEST_SUITE_HAS_JOB_THREADS
     8.  Hooks
          1.  D_TEST_SUITE_HOOK_SKIP
          2.  D_TEST_SUITE_HOOK_FAIL
@@ -163,6 +168,7 @@ TABLE OF CONTENTS
          1.  D_TEST_LEAK_NONE
          2.  D_TEST_LEAK_VALGRIND
          3.  D_TEST_LEAK_LSAN
+         4.  D_TEST_LEAK_CRT
     16. Streams
          1.  D_TEST_STREAM_TAP
          2.  D_TEST_STREAM_JSON
@@ -171,6 +177,21 @@ TABLE OF CONTENTS
          2.  D_TEST_STATE_PASSED
          3.  D_TEST_STATE_FAILED
          4.  D_TEST_STATE_SKIPPED
+         5.  D_TEST_STATE_FLAKY
+    18. The developer loop
+         1.  D_TEST_SUITE_PROGRESS_NONE
+         2.  D_TEST_SUITE_PROGRESS_DOTS
+         3.  D_TEST_SUITE_FOCUS_TAG
+         4.  D_TEST_SUITE_HAS_WATCH
+    19. Shards and lists
+         1.  D_TEST_SUITE_SHARD_BY_HASH
+         2.  D_TEST_SUITE_SHARD_BY_ORDER
+         3.  D_TEST_SUITE_SHARD_BY_TIME
+         4.  D_TEST_SUITE_SHARD_MOST
+         5.  D_TEST_SUITE_LIST_TEXT
+         6.  D_TEST_SUITE_LIST_JSON
+         7.  D_TEST_SUITE_LIST_JSON_HEAD
+         8.  D_TEST_SUITE_LIST_JSON_TAIL
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -196,6 +217,11 @@ TABLE OF CONTENTS
          5.  dj_test_watchdog
          6.  dj_test_stream
          7.  dj_test_state
+    7.  The developer loop
+         1.  dj_test_progress
+         2.  dj_test_watch
+    8.  Shards
+         1.  dj_test_shard
 3.  FUNCTIONS
     ---------
     1.  Lifetime and options
@@ -214,6 +240,8 @@ TABLE OF CONTENTS
     14. Leaks
     15. Selection and order
     16. Memory between runs
+    17. The developer loop
+    18. Shards and lists
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -257,10 +285,27 @@ TABLE OF CONTENTS
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../env/env.h"                       // D_ENV_OS_*, D_ENV_PP_*
 #include "../config/c/cfg_test_suite.h"            // the knobs
+#include "./test_child.h"                          // D_TEST_CHILD_EXEC
+#include "./test_clock.h"                          // d_test_clock_begin
+#include "./test_compare.h"                        // D_TEST_REQUIRE_EQ,
+                                                   // dj_test_check_values
+#include "./test_contract.h"                       // D_TEST_CONTRACT_RUN
+#include "./test_each.h"                           // D_TEST_CASE_EACH
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
+#include "./test_fake.h"                           // D_TEST_FAKE_VOID
+#include "./test_fault.h"                          // d_test_fault_every
+#include "./test_fixture.h"                        // D_TEST_FIXTURE
+#include "./test_jobs.h"                           // D_TEST_JOBS_POOL
+#include "./test_kit.h"                            // D_TEST_PLAN
+#include "./test_marks.h"                          // D_TEST_XFAIL
+#include "./test_match.h"                          // D_TEST_EXPECT_NEAR_DBL
+#include "./test_mock.h"                           // D_TEST_MOCK_EXPECT
+#include "./test_probe.h"                          // D_TEST_PROBE
 #include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
+#include "./test_snapshot.h"                       // D_TEST_REQUIRE_SNAPSHOT
+#include "./test_static.h"                         // D_TEST_STATIC_REQUIRE
 #include "./test_suite_options.h"                  // dj_test_suite_options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
@@ -441,7 +486,8 @@ struct dj_ostream;
 // D_TEST_SUITE_TIMEOUT_ISOLATE
 //   constant: each spec test runs in a child process; at its limit the child
 // is killed and the test fails as timed out, and a test that crashes fails,
-// while the run goes on. Built with D_CFG_TEST_ISOLATE, where fork exists.
+// while the run goes on. Built with D_CFG_TEST_ISOLATE; the child is a fork,
+// or the program run again for the test (test_child.h), as on Windows.
 #define D_TEST_SUITE_TIMEOUT_ISOLATE   2
 
 // 1.7.4
@@ -451,12 +497,61 @@ struct dj_ostream;
 
 // 1.7.5
 // D_TEST_SUITE_HAS_ISOLATE
-//   constant: 1 when isolation is built: asked for, and not on Windows.
-#if ( (D_INTERNAL_TEST_SUITE_ISOLATE != 0) &&                                 \
-      (!D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)) )
+//   constant: 1 when isolation is built, as asked (D_CFG_TEST_ISOLATE): each
+// test in a child process of its own, a fork or the program run again for it
+// (test_child.h), Windows' only way.
+#if (D_INTERNAL_TEST_SUITE_ISOLATE != 0)
     #define D_TEST_SUITE_HAS_ISOLATE  1
 #else
     #define D_TEST_SUITE_HAS_ISOLATE  0
+#endif
+
+// 1.7.6
+// D_INTERNAL_TEST_SUITE_SEES_POSIX
+//   constant: 1 when the system's headers show their POSIX calls: a level is
+// named (_POSIX_C_SOURCE, _XOPEN_SOURCE and their kin, which glibc's
+// <features.h> names itself outside a strict ISO level), or the system
+// shows them by default, as Apple's, the BSDs' and Android's do.
+#if ( defined(_POSIX_C_SOURCE) || defined(_XOPEN_SOURCE)  ||                  \
+      defined(_POSIX_SOURCE)   || defined(_GNU_SOURCE)    ||                  \
+      defined(_DEFAULT_SOURCE) || defined(_BSD_SOURCE)    ||                  \
+      defined(__APPLE__)       || defined(__FreeBSD__)    ||                  \
+      defined(__NetBSD__)      || defined(__OpenBSD__)    ||                  \
+      defined(__DragonFly__)   || defined(__ANDROID__) )
+    #define D_INTERNAL_TEST_SUITE_SEES_POSIX  1
+#else
+    #define D_INTERNAL_TEST_SUITE_SEES_POSIX  0
+#endif
+
+// D_TEST_SUITE_HAS_JOBS
+//   constant: 1 when worker processes are built for a run's jobs
+// (test_jobs.h): asked for (D_CFG_TEST_JOBS_PROCESSES, the default), on a
+// system that forks (the Unix, Apple and BSD systems, and Android), whose
+// headers show their POSIX calls, or on Windows, where a worker is the
+// program run again (test_child.h). A strict ISO build on Linux names its
+// level, as djinterp's own build does (_XOPEN_SOURCE=700). Elsewhere, and on
+// WebAssembly, a run takes one job and says why.
+#if ( (D_INTERNAL_TEST_SUITE_JOBS_PROCESSES != 0)           &&                \
+      ( ( (D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID)) &&                \
+          (D_INTERNAL_TEST_SUITE_SEES_POSIX) )              ||                \
+        defined(_WIN32) ) )
+    #define D_TEST_SUITE_HAS_JOBS  1
+#else
+    #define D_TEST_SUITE_HAS_JOBS  0
+#endif
+
+// 1.7.7
+// D_TEST_SUITE_HAS_JOB_THREADS
+//   constant: 1 when worker threads are built for a run's jobs (test_jobs.h):
+// asked for (D_CFG_TEST_JOBS_THREADS), where the compiler keeps a variable
+// each thread's own (D_THREAD_LOCAL), which keeps DTest's own state apart in
+// each. A build that sets the knob links c/sync's threads. Elsewhere a run
+// that asks for threads takes one job and says why.
+#if ( (D_INTERNAL_TEST_SUITE_JOBS_THREADS != 0) &&                            \
+      (D_THREAD_LOCAL_AVAILABLE) )
+    #define D_TEST_SUITE_HAS_JOB_THREADS  1
+#else
+    #define D_TEST_SUITE_HAS_JOB_THREADS  0
 #endif
 
 // 1.8    Hooks
@@ -610,6 +705,14 @@ struct dj_ostream;
 // says whether any memory is leaked now, not how much.
 #define D_TEST_LEAK_LSAN      2
 
+// 1.15.4
+// D_TEST_LEAK_CRT
+//   constant: the run has the C runtime's debug heap (MSVC's debug runtimes,
+// /MDd and /MTd), which counts the bytes each test's code holds past what it
+// held as the test started, DTest's own blocks passed by; a block kept for
+// later, as a cache keeps one, counts as leaked.
+#define D_TEST_LEAK_CRT       3
+
 // 1.16   Streams
 //------------------------------------------------------------------------------
 // 1.16.1
@@ -647,6 +750,96 @@ struct dj_ostream;
 //   constant: the test was skipped when it last ran.
 #define D_TEST_STATE_SKIPPED  3
 
+// 1.17.5
+// D_TEST_STATE_FLAKY
+//   constant: the test failed when it last ran, then passed when tried
+// again (D_TEST_OUTCOME_FLAKY).
+#define D_TEST_STATE_FLAKY    4
+
+// 1.18   The developer loop
+//------------------------------------------------------------------------------
+// 1.18.1
+// D_TEST_SUITE_PROGRESS_NONE
+//   constant: a run shows nothing until its report.
+#define D_TEST_SUITE_PROGRESS_NONE  0
+
+// 1.18.2
+// D_TEST_SUITE_PROGRESS_DOTS
+//   constant: a run shows a mark as each test ends, its report after: '.' a
+// pass, 'F' a failure, 's' a skip, 'x' an expected failure, 'X' an
+// unexpected pass, 'f' a flaky pass, 'q' a failure in quarantine, 'u' an
+// unresolved test (3.17).
+#define D_TEST_SUITE_PROGRESS_DOTS  1
+
+// 1.18.3
+// D_TEST_SUITE_FOCUS_TAG
+//   constant: the tag that focuses a spec run on the tests that carry it: a
+// test's own, or its block's or module's, which its tests inherit (3.17).
+#define D_TEST_SUITE_FOCUS_TAG  "focus"
+
+// 1.18.4
+// D_TEST_SUITE_HAS_WATCH
+//   constant: 1 when a watch can run the program again in its place
+// (--watch): on a system that does so (the Unix, Apple and BSD systems, and
+// Android), whose headers show their POSIX calls. Elsewhere, and on Windows
+// and WebAssembly, a watch says why, and the run goes on once; the watcher
+// script, scripts/dtest/dtest_watch.py, watches from outside the program.
+#if ( (D_ENV_IS_OS_POSIX_LIKE_OR_ANDROID(D_ENV_OS_ID)) &&                     \
+      (D_INTERNAL_TEST_SUITE_SEES_POSIX) )
+    #define D_TEST_SUITE_HAS_WATCH  1
+#else
+    #define D_TEST_SUITE_HAS_WATCH  0
+#endif
+
+// 1.19   Shards and lists
+//------------------------------------------------------------------------------
+// 1.19.1
+// D_TEST_SUITE_SHARD_BY_HASH
+//   constant: a shard takes the tests whose paths hash to it, so a test keeps
+// its shard as others come and go; the shards' counts are even on average.
+// The default (3.18).
+#define D_TEST_SUITE_SHARD_BY_HASH   0
+
+// 1.19.2
+// D_TEST_SUITE_SHARD_BY_ORDER
+//   constant: the tests a run picks are dealt to the shards in turn, in the
+// order they are written, so the shards' counts differ by one at most.
+#define D_TEST_SUITE_SHARD_BY_ORDER  1
+
+// 1.19.3
+// D_TEST_SUITE_SHARD_BY_TIME
+//   constant: the tests a run picks are shared out by the times the state
+// file holds, the longest first, each to the shard with the least time so
+// far, so the shards end together; with no times, by hash.
+#define D_TEST_SUITE_SHARD_BY_TIME   2
+
+// 1.19.4
+// D_TEST_SUITE_SHARD_MOST
+//   constant: the most shards a run is split into.
+#define D_TEST_SUITE_SHARD_MOST      100000u
+
+// 1.19.5
+// D_TEST_SUITE_LIST_TEXT
+//   constant: a list names each test's path, a line each. The default.
+#define D_TEST_SUITE_LIST_TEXT       0
+
+// 1.19.6
+// D_TEST_SUITE_LIST_JSON
+//   constant: a list is one JSON document, a test a line, with its place
+// (3.18).
+#define D_TEST_SUITE_LIST_JSON       1
+
+// 1.19.7
+// D_TEST_SUITE_LIST_JSON_HEAD
+//   constant: a JSON list's first line, before its tests.
+#define D_TEST_SUITE_LIST_JSON_HEAD                                            \
+    "{\"format\": \"djinterp-test-list\", \"version\": 1, \"tests\": ["
+
+// 1.19.8
+// D_TEST_SUITE_LIST_JSON_TAIL
+//   constant: a JSON list's last line, after its tests.
+#define D_TEST_SUITE_LIST_JSON_TAIL  "]}"
+
 
 //==============================================================================
 // 2.  TYPES
@@ -675,6 +868,15 @@ struct dj_test_summary
     size_t tests_not_run;   // tests reached after the run stopped
     size_t checks_updated;  // failed checks that rewrote their expected text
     double elapsed_ns;      // the tests' time when the run is timed, else 0
+    size_t tests_xfail;     // of the skipped, failures that were expected
+    size_t tests_xpass;     // tests expected to fail that passed
+    size_t tests_unsup;     // of the skipped, tests that did not apply
+    size_t tests_flaky;     // tests that failed, then passed when retried
+    size_t tests_quarantined;  // of the skipped, failures in quarantine
+    size_t tests_unresolved;   // tests a fixture could not be up for
+    size_t tests_unfocused;    // tests the filter picked that focus left out
+    size_t tests_focus_forbidden;  // tests tagged focus in a run forbidding it
+    size_t tests_other_shards;  // tests the filter picked for other shards
 };
 
 // 2.2    Options
@@ -703,12 +905,27 @@ typedef bool (*fn_test_case)(void);
 // on gives every member: D_TEST_CASE and D_TEST_CASE_TIMEOUT write a test's
 // row in full where its name is its function's; a row written by hand gives
 // 0u for the time limit, and a block's or module's row NULL for each hook.
+//   Each takes tags last (test_marks.h): D_TEST_CASE gives NULL, and
+// D_TEST_CASE_TAGS the words given; a row written by hand gives NULL, or
+// its tags.
+//   A test row then takes the table it runs for (test_each.h):
+// D_TEST_CASE gives NULL, a test run once, and D_TEST_CASE_EACH the
+// source's address; a row written by hand gives NULL, or the source's.
+//   Last, a row takes its place, the file and line it is written at, which
+// a JSON list names for a tool to show it by (3.18): every row macro gives
+// __FILE__ and __LINE__, and a registered test (test_register.h) its
+// function's; a row written by hand gives __FILE__ and __LINE__ too, or
+// NULL and 0 for none.
 struct dj_test_case_spec
 {
-    const char*   name;
-    const char*   descriptor;
-    fn_test_case  fn;
-    unsigned long timeout_ms;  // its own time limit; 0 is the run's
+    const char*                name;
+    const char*                descriptor;
+    fn_test_case               fn;
+    unsigned long              timeout_ms;  // its own time limit; 0 the run's
+    const char*                tags;        // its tags (test_marks.h)
+    const struct dj_test_each* each;        // its cases (test_each.h)
+    const char*                file;        // the file it is written in
+    unsigned long              line;        // its line there; 0 not known
 };
 
 // 2.3.3
@@ -724,6 +941,7 @@ struct dj_test_block_spec
     bool (*teardown)(void);     // after them; may be NULL
     bool (*before_each)(void);  // before each test; may be NULL
     bool (*after_each)(void);   // after each test; may be NULL
+    const char* tags;           // its tests' tags (test_marks.h); may be NULL
 };
 
 // 2.3.4
@@ -738,6 +956,7 @@ struct dj_test_module_spec
     size_t                           count;
     bool (*setup)(void);     // before the module's blocks; may be NULL
     bool (*teardown)(void);  // after them; may be NULL
+    const char* tags;        // its tests' tags (test_marks.h); may be NULL
 };
 
 // 2.3.5
@@ -787,6 +1006,17 @@ struct dj_test_text
 // may be NULL, and what it would have taken is then dropped. A note arrives
 // formatted, and a text check's note follows its check. Each is called on
 // the thread that made the check.
+//   check_values, after context so a sink of three functions leaves it NULL,
+// takes a check that kept its values (test_compare.h), cut to the default
+// value_width; with none, check takes it without them. plan, after it,
+// takes a test's plan (test_kit.h); with none, the plan is dropped. mark
+// takes a test's D_TEST_MARK_* (test_marks.h); with none, the mark is
+// dropped. snapshot, last, gives the test being run as listeners see it,
+// and the number of the snapshot about to be checked in it, from 1, which
+// a snapshot's path is made from (test_snapshot.h); with none, a snapshot
+// is named from its file alone.
+struct dj_test_suite_event_node;
+
 struct dj_test_check_sink
 {
     void  (*check)(void*       _context,
@@ -800,6 +1030,20 @@ struct dj_test_check_sink
     void  (*note)(void*       _context,
                   const char* _text);
     void* context;
+    void  (*check_values)(void*                              _context,
+                          bool                               _result,
+                          const char*                        _text,
+                          const struct dj_test_check_values* _values,
+                          const char*                        _file,
+                          int                                _line);
+    void  (*plan)(void*  _context,
+                  size_t _count);
+    void  (*mark)(void*       _context,
+                  int         _mark,
+                  const char* _reason);
+    const struct dj_test_suite_event_node*
+          (*snapshot)(void*   _context,
+                      size_t* _number);
 };
 
 // 2.6    Listeners
@@ -824,12 +1068,18 @@ struct dj_test_suite_event_node
     double      elapsed_ns;     // a timed test's time, at its end
     bool        not_run;        // a test reached after the run stopped,
                                 // told as skipped, "not run"
+    int         outcome;        // D_TEST_OUTCOME_* (test_marks.h), at its end
+    const char* tags;           // a test's tags, its block's and module's
+                                // with them; may be NULL
+    size_t      attempts;       // the runs a test took past its first
+                                // (--retries), at its end
 };
 
 // 2.6.2
 // dj_test_suite_event_check
 //   struct: what the check_failed event's context points at: the test, and
-// the check's text, message, file and line.
+// the check's text, message, file and line, and its values when it kept
+// them (test_compare.h), cut to the run's value_width.
 struct dj_test_suite_event_check
 {
     const struct dj_test_suite_event_node* node;
@@ -837,6 +1087,7 @@ struct dj_test_suite_event_check
     const char*                            message;  // may be NULL
     const char*                            file;     // may be NULL
     int                                    line;
+    const struct dj_test_check_values*     values;   // may be NULL
 };
 
 // 2.6.3
@@ -873,6 +1124,37 @@ struct dj_test_stream;
 //   struct: an opaque state, each test's last result and time as a state file
 // keeps them: made by d_test_state_load and freed by d_test_state_free.
 struct dj_test_state;
+
+// 2.7    The developer loop
+//------------------------------------------------------------------------------
+// 2.7.1
+// dj_test_progress
+//   struct: a run's line of marks (--progress=dots): where the marks go and
+// how far the line has come. d_test_progress_begin fills it in; its members
+// are the progress functions' own.
+struct dj_test_progress
+{
+    FILE*              file;     // where the marks go, unless the ostream
+    struct dj_ostream* ostream;  // wins when set; neither, nowhere
+    bool               color;    // marks in colour
+    size_t             tests;    // the tests marked so far
+    size_t             column;   // the marks on the line now
+};
+
+// 2.7.2
+// dj_test_watch
+//   struct: an opaque watch (--watch), kept from before a run to after it:
+// made by d_test_watch_begin, and ended by d_test_watch_end or
+// d_test_watch_free.
+struct dj_test_watch;
+
+// 2.8    Shards
+//------------------------------------------------------------------------------
+// 2.8.1
+// dj_test_shard
+//   struct: an opaque shard of a run (--shard=K/N): which of the run's tests
+// it takes. Made by d_test_shard_begin, and freed by d_test_shard_free.
+struct dj_test_shard;
 
 
 //==============================================================================
@@ -1434,10 +1716,46 @@ d_test_suite_check_updated(
  *
  * @param[in] _update  the mode; it starts as D_CFG_TEST_UPDATE.
  * @return the mode it replaced, for the caller to give back.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
  */
 bool
 d_test_suite_set_update_default(
     bool _update
+);
+
+/**
+ * @brief The shell a transcript checked against a suite runs in
+ *        (test_transcript.h): the suite's option transcript_shell, or, with
+ *        no suite, the default d_test_suite_set_transcript_shell_default
+ *        sets.
+ *
+ * @param[in] _suite  the suite; `NULL` is the suite a spec run is in, or the
+ *                    check sink installed.
+ * @return the shell; `NULL` or "" for sh where the system has one, else
+ *         cmd.
+ */
+const char*
+d_test_suite_transcript_shell(
+    const struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Sets the shell for transcripts checked with no suite, as the C++
+ *        face's runs check them through a check sink.
+ *
+ * @param[in] _shell  the shell, or `NULL` or "" for sh where the system has
+ *                    one, else cmd; it starts as D_CFG_TEST_TRANSCRIPT_SHELL,
+ *                    and must outlive its use.
+ * @return the shell it replaced, for the caller to give back.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
+ */
+const char*
+d_test_suite_set_transcript_shell_default(
+    const char* _shell
 );
 
 /**
@@ -1447,6 +1765,9 @@ d_test_suite_set_update_default(
  * @param[in] _count  the count, held to 1 to 64; it starts as
  *                    D_CFG_TEST_ARRAY_DIFFS.
  * @return the count it replaced, for the caller to give back.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
  */
 size_t
 d_test_suite_set_array_diffs_default(
@@ -1562,10 +1883,16 @@ d_test_suite_take_stop(void);
     // stop_on_failure, max_failures, repeat, repeat_until, update,
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
     // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
-    // report_junit, report_tap, report_json, state, rerun_failed and
-    // failed_first. A time limit's mode the build has not got is an unbuilt
-    // value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  30u
+    // report_junit, report_tap, report_json, state, rerun_failed,
+    // failed_first, value_width, xpass_fails, each, snapshot,
+    // snapshot_path, snapshot_redact, retries, flaky_fails, quarantine,
+    // assume, deny, unknown_probe_fails, list_probes, jobs, jobs_mode,
+    // jobs_report, jobs_order, progress, durations, focus_fails, watch,
+    // watch_paths, watch_run, watch_interval, shard, shard_by, shard_env,
+    // list_format, type_names, clock_step, clock_rate, clock_scope, child,
+    // mock_calls and transcript_shell. A time limit's mode the build has not
+    // got is an unbuilt value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  65u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -1631,7 +1958,6 @@ d_test_suite_take_stop(void);
 
 // 3.9    Listeners, hooks and pausing
 //------------------------------------------------------------------------------
-
 /**
  * @brief Binds a listener to one kind of event.
  *
@@ -1924,7 +2250,6 @@ d_test_suite_paused(
 
 // 3.10   Comparing arrays
 //------------------------------------------------------------------------------
-
 /**
  * @brief Records a check that two arrays are equal, element by element.
  *
@@ -1959,7 +2284,6 @@ d_test_suite_check_array_at(
 
 // 3.11   Breaking into a debugger
 //------------------------------------------------------------------------------
-
 /**
  * @brief Sets whether a failing check made with no suite stops in a
  *        debugger, as the C++ face's runs make them through a check sink.
@@ -1967,6 +2291,9 @@ d_test_suite_check_array_at(
  * @param[in] _when  D_TEST_SUITE_BREAK_*; it starts as D_CFG_TEST_BREAK, and
  *                   any other value is D_TEST_SUITE_BREAK_NEVER.
  * @return the setting it replaced, for the caller to give back.
+ *
+ * The default is the whole process's: a worker thread's test beside others
+ * is refused it, and fails, saying why (test_jobs.h).
  */
 int
 d_test_suite_set_break_default(
@@ -2219,13 +2546,17 @@ d_test_seed(
 // 3.16   Memory between runs
 //------------------------------------------------------------------------------
 // A state file keeps each test's last result and time by its path, as text: a
-// first line, "djinterp-test-state 1", then a line a test, its result
-// (passed, failed or skipped), its time in nanoseconds (0 for none) and its
-// path, a backslash written as two and a line break as \n. With a state file
-// (--state=PATH) a run reads it as it starts and writes it again when it
-// ends: each test the run ended takes its new result, and its new time when
-// it was timed; a test that failed in any run of a repeated run stays failed;
-// every other line stays as it was, a test the run stopped before too. With
+// first line, "djinterp-test-state 2", then a line a test, its result
+// (passed, failed, skipped, or flaky: failed, then passed when run again),
+// its time in nanoseconds (0 for none) and its path, a backslash written as
+// two and a line break as \n. A file whose first line is the first
+// version's, "djinterp-test-state 1", which had no flaky, reads the same.
+// With a state file (--state=PATH) a run reads it as it starts and writes it
+// again when it ends: each test the run ended takes its new result, and its
+// new time when it was timed; a test that failed in any run of a repeated
+// run stays failed, and one flaky in any stays flaky unless another failed;
+// every other line stays as it was, a test the run stopped before too. A
+// flaky test is no failure: rerun_failed leaves it out. With
 // rerun_failed on (--rerun-failed) the run takes only the tests the file
 // says failed, and every test when none did; with failed_first on
 // (--failed-first) it runs them first: at each level, the modules, blocks
@@ -2280,13 +2611,14 @@ d_test_state_free(
  *
  * @param[in,out] _state       the state.
  * @param[in]     _path        the test's path, module/block/test.
- * @param[in]     _result      D_TEST_STATE_PASSED, D_TEST_STATE_FAILED or
- *                             D_TEST_STATE_SKIPPED; anything else is
- *                             ignored.
+ * @param[in]     _result      D_TEST_STATE_PASSED, D_TEST_STATE_FAILED,
+ *                             D_TEST_STATE_SKIPPED or D_TEST_STATE_FLAKY;
+ *                             anything else is ignored.
  * @param[in]     _elapsed_ns  its time; 0 for untimed, which keeps the time
  *                             it had.
  *
- * A failure the state was given stays, whatever the same test does after.
+ * A failure the state was given stays, whatever the same test does after;
+ * flakiness stays, unless a failure follows.
  */
 void
 d_test_state_record(
@@ -2303,7 +2635,8 @@ d_test_state_record(
  * @param[in]  _path        the test's path.
  * @param[out] _elapsed_ns  receives its time, 0 for none; may be `NULL`.
  * @return D_TEST_STATE_PASSED, D_TEST_STATE_FAILED, D_TEST_STATE_SKIPPED,
- *         or D_TEST_STATE_NONE when the file had no line for it.
+ *         D_TEST_STATE_FLAKY, or D_TEST_STATE_NONE when the file had no
+ *         line for it.
  */
 int
 d_test_state_last(
@@ -2366,6 +2699,306 @@ bool
 d_test_suite_remember(
     struct dj_test_suite* _suite,
     struct dj_test_state* _state
+);
+
+// 3.17   The developer loop
+//------------------------------------------------------------------------------
+// Four things for a developer who runs the tests again and again. A progress
+// line (--progress=dots): a mark as each test ends, 64 a line, each line
+// ending with how many tests have ended, then the report. The marks go before
+// the report, where it goes, into a file d_test_run_modules opens as the run
+// starts too; a run with no report has none, and so has a suite that opens
+// its report's file only as it reports. A teardown that fails a test after
+// its mark gives it an 'F' of its own. The slowest tests (--durations=N):
+// the N slowest of a run, slowest first, listed before its summary; a run
+// that lists them times its tests. Focus: a spec run that picks a test
+// tagged focus (D_TEST_SUITE_FOCUS_TAG), or one in a block or module tagged
+// so, runs only such tests and says how many others it left out, and a list
+// names only them; where focus is forbidden (--no-focus, the environment, or
+// D_CFG_TEST_FOCUS_FAILS for a build) it runs every test, says how many are
+// tagged, and fails. An imperative suite, which opens its tests as its code
+// reaches them, is never focused, but fails as a spec run does where focus is
+// forbidden. And a watch (--watch): once a run is reported, it waits until
+// what it watches changes, then runs the program again in its place, last
+// time's failures first. It watches the program's own file, which a build
+// writes again (D_TEST_SUITE_HAS_WATCH), or the files and directories it is
+// given (--watch=PATHS), each directory with what is under it but its names
+// that begin with a dot, and passes over the files the run writes itself: its
+// report, its streams and its state file. A change counts once what changed
+// has stood still for one look (--watch-interval=MS); a command
+// (--watch-run=CMD, the build, say) runs first, and one that fails waits for
+// the next change. A run that names no state file keeps one in the temporary
+// directory, dtest-watch-PID.state. A run inside another run's test never
+// watches. Both faces' runners call the functions below.
+
+/**
+ * @brief Readies a run's line of marks, as its options say where it goes.
+ *
+ * @param[out] _progress  the line; nowhere when the options ask for none.
+ * @param[in]  _options   the run's options.
+ */
+void
+d_test_progress_begin(
+    struct dj_test_progress*            _progress,
+    const struct dj_test_suite_options* _options
+);
+
+/**
+ * @brief Writes a test's mark, beginning a line when the one before is full.
+ *
+ * @param[in,out] _progress  the line.
+ * @param[in]     _mark      the mark (D_TEST_SUITE_PROGRESS_DOTS lists
+ *                           them); '\0' writes none.
+ * @param[in]     _counted   `false` for a mark that is not a test's own end,
+ *                           as a teardown's 'F' after it: it takes a column,
+ *                           and is not counted.
+ */
+void
+d_test_progress_mark(
+    struct dj_test_progress* _progress,
+    char                     _mark,
+    bool                     _counted
+);
+
+/**
+ * @brief Ends the line of marks, if it has any, with how many tests have
+ *        ended: what the report then says starts on a line of its own.
+ *
+ * @param[in,out] _progress  the line; the next mark begins another.
+ */
+void
+d_test_progress_end(
+    struct dj_test_progress* _progress
+);
+
+/**
+ * @brief A test's mark as its end is told: what the report's verdict for it
+ *        is (D_TEST_SUITE_PROGRESS_DOTS lists the marks).
+ *
+ * @param[in] _node  the test, as its end is told.
+ * @return the mark; '\0' for a test the run did not reach, or `NULL`.
+ */
+char
+d_test_progress_mark_of(
+    const struct dj_test_suite_event_node* _node
+);
+
+/**
+ * @brief Readies a watch, before a run: what it watches as the run starts,
+ *        and, when the run names none, a state file the run keeps, with its
+ *        failures first.
+ *
+ * @warning Allocates: end it with d_test_watch_end, or free it with
+ *          d_test_watch_free.
+ *
+ * @param[in]     _argc     the program's argument count.
+ * @param[in]     _argv     its arguments, which the program is run again
+ *                          with; they must outlive the watch.
+ * @param[in,out] _options  the run's options; its state file and
+ *                          failed_first may be set, and the watch must
+ *                          outlive the run.
+ * @return the watch; `NULL` when the options ask for none, the run is a list,
+ *         the run is inside another run's test, or a watch cannot be had
+ *         here, which is said on the console stream: the run then goes on
+ *         once.
+ */
+struct dj_test_watch*
+d_test_watch_begin(
+    int                           _argc,
+    char**                        _argv,
+    struct dj_test_suite_options* _options
+);
+
+/**
+ * @brief After a run: waits for a change, runs the watch's command if it has
+ *        one, and runs the program again in this one's place.
+ *
+ * @param[in] _watch  the watch; `NULL` gives back `_code`.
+ * @param[in] _code   the run's exit code.
+ * @return `_code`, for `NULL`; with a watch it does not return: the process
+ *         runs again, until it is stopped (Ctrl-C).
+ */
+int
+d_test_watch_end(
+    struct dj_test_watch* _watch,
+    int                   _code
+);
+
+/**
+ * @brief Frees a watch that does not wait: a run that ended before its tests.
+ *
+ * @param[in] _watch  the watch; `NULL` is ignored.
+ */
+void
+d_test_watch_free(
+    struct dj_test_watch* _watch
+);
+
+// 3.18   Shards and lists
+//------------------------------------------------------------------------------
+// A run split across machines runs a shard of it on each (--shard=K/N, the
+// Kth of N, from 1). Each takes its share of the tests the run picks, by its
+// filter, a rerun and focus, so the N shards together run each such test
+// once, and the summary says how many were the other shards'. How they are
+// shared (--shard-by): by each path's hash (D_TEST_SUITE_SHARD_BY_HASH, the
+// default), dealt in turn in the order the tests are written (_ORDER), or by
+// the times the state file holds (_TIME). Every shard must pick the same
+// tests, and a shard by time must read the same state file, or a test may
+// run twice or not at all; scripts/dtest/dtest_state_merge.py folds the
+// shards' state files into one for the next run. An imperative suite, whose
+// code opens its tests, is shared by hash, or by order as they open; a shard
+// by time with no state, or no time in it, by hash, and the summary says so.
+// A run that names no shard, under Bazel, takes Bazel's (TEST_TOTAL_SHARDS,
+// and TEST_SHARD_INDEX, from 0) and touches the file Bazel names
+// (TEST_SHARD_STATUS_FILE), as Bazel asks a runner that shards to, unless
+// shard_env is off (--no-shard-env, D_CFG_TEST_SHARD_ENV).
+//   A list (--list) names the shard's tests only. As JSON (--list=json) it is
+// one document, D_TEST_SUITE_LIST_JSON_HEAD, then a line a test, each the
+// object d_test_list_json makes and all but the last ending with a comma,
+// then D_TEST_SUITE_LIST_JSON_TAIL; each test's object names its place, the
+// file and line its row gives (2.3.2), for an IDE or CTest to show it by. The
+// filter's pattern path:PATH picks the test whose path is PATH exactly, so a
+// tool can run one test it listed.
+// Both faces' runners call the functions below.
+
+/**
+ * @brief Reads a shard: K/N, the Kth of N shards, from 1.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _shard  receives K; may be `NULL`.
+ * @param[out] _count  receives N; may be `NULL`.
+ * @return `true` when the text is K/N, with 1 <= K <= N and N at most
+ *         D_TEST_SUITE_SHARD_MOST.
+ */
+bool
+d_test_shard_parse(
+    const char* _text,
+    size_t*     _shard,
+    size_t*     _count
+);
+
+/**
+ * @brief Readies a run's shard, as its options say: their shard, or, when
+ *        they name none and shard_env is on, Bazel's; with shard_env on, it
+ *        then touches the file Bazel names.
+ *
+ * @warning Allocates: free it with d_test_shard_free.
+ *
+ * @param[out] _shard    receives the shard, or `NULL` when the run is whole:
+ *                       no shard named, or one of one.
+ * @param[in]  _options  the run's options.
+ * @return 0, or -1 when the options' shard is not K/N, Bazel's variables do
+ *         not name a shard (each said on the console stream), or memory ran
+ *         out: the run should end with D_TEST_SUITE_EXIT_ERROR.
+ */
+int
+d_test_shard_begin(
+    struct dj_test_shard**              _shard,
+    const struct dj_test_suite_options* _options
+);
+
+/**
+ * @brief Adds a test the run picks, by its path, in the order the tests are
+ *        written: what a shard by order or by time is planned over, before
+ *        d_test_shard_plan. A shard by hash keeps none.
+ *
+ * @param[in,out] _shard  the shard.
+ * @param[in]     _path   the test's path, module/block/test.
+ * @return `false` when memory ran out.
+ */
+bool
+d_test_shard_add(
+    struct dj_test_shard* _shard,
+    const char*           _path
+);
+
+/**
+ * @brief Shares the tests added out among the shards: dealt in turn, or by
+ *        the state's times; a shard by hash has nothing to plan.
+ *
+ * @param[in,out] _shard  the shard.
+ * @param[in]     _state  the state file's results, for a shard by time; may
+ *                        be `NULL`, and with no time in it, by hash.
+ * @return `false` when memory ran out.
+ */
+bool
+d_test_shard_plan(
+    struct dj_test_shard*       _shard,
+    const struct dj_test_state* _state
+);
+
+/**
+ * @brief Whether a shard takes a test: one its plan gave it, or, with no
+ *        plan, one whose path hashes to it, or, by order, the next test an
+ *        imperative suite opens, dealt in turn.
+ *
+ * @param[in,out] _shard  the shard; `NULL` takes every test.
+ * @param[in]     _path   the test's path.
+ * @return `true` when it does.
+ */
+bool
+d_test_shard_takes(
+    struct dj_test_shard* _shard,
+    const char*           _path
+);
+
+/**
+ * @brief Says which shard it is and how it took its tests, as a report says
+ *        it: "2 of 4, by hash", and why a shard by time could not be.
+ *
+ * @param[in]  _shard   the shard; `NULL` says "whole".
+ * @param[out] _buffer  receives the text, cut to fit; may be `NULL` when
+ *                      `_size` is 0.
+ * @param[in]  _size    its size, the terminator included.
+ * @return the text's whole length, the terminator not counted.
+ */
+size_t
+d_test_shard_describe(
+    const struct dj_test_shard* _shard,
+    char*                       _buffer,
+    size_t                      _size
+);
+
+/**
+ * @brief Frees a shard.
+ *
+ * @param[in] _shard  the shard; `NULL` is ignored.
+ */
+void
+d_test_shard_free(
+    struct dj_test_shard* _shard
+);
+
+/**
+ * @brief One test's line of a JSON list: its object, with no comma and no
+ *        line break: its path, module, block, name, descriptor, tags (the
+ *        test's, its block's and its module's, as words), its own time limit
+ *        (0 for the run's), and the file and line it is written at, null
+ *        where they are not known.
+ *
+ * @warning Allocates: free the result.
+ *
+ * @param[in] _module      the module's name; `NULL` is "".
+ * @param[in] _block       the block's name; `NULL` is "".
+ * @param[in] _name        the test's name, name[case] for a case.
+ * @param[in] _descriptor  what it verifies; `NULL` is "".
+ * @param[in] _tags        its tags, words separated by spaces or commas;
+ *                         may be `NULL`.
+ * @param[in] _timeout_ms  its own time limit.
+ * @param[in] _file        the file it is written in; may be `NULL`.
+ * @param[in] _line        the line; 0 when it is not known.
+ * @return the object, or `NULL` when memory ran out.
+ */
+char*
+d_test_list_json(
+    const char*   _module,
+    const char*   _block,
+    const char*   _name,
+    const char*   _descriptor,
+    const char*   _tags,
+    unsigned long _timeout_ms,
+    const char*   _file,
+    unsigned long _line
 );
 
 
@@ -2623,19 +3256,22 @@ d_test_suite_remember(
 //------------------------------------------------------------------------------
 // 4.3.1
 // D_TEST_CASE
-//   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0 }, so a
-// row's name is always its function's and its time limit the run's. C's
-// dj_test_case_spec and C++'s DTestSpec (test_defaults.hpp) have the same
-// four fields in the same order, so it writes a row of either; a C++ table
-// reaches it by including this header.
+//   macro: one row of a spec table, { "_fn", _descriptor, &_fn, 0, NULL,
+// NULL, __FILE__, __LINE__ }, so a row's name is always its function's, its
+// time limit the run's, it has no tags and runs once, and its place is where
+// it is written. C's dj_test_case_spec and C++'s DTestSpec
+// (test_defaults.hpp) begin with the same eight fields in the same order, so
+// it writes a row of either; a C++ table reaches it by including this
+// header.
 #define D_TEST_CASE(_fn, _descriptor)                                         \
-    { #_fn, (_descriptor), &_fn, 0u }
+    { #_fn, (_descriptor), &_fn, 0u, NULL, NULL, __FILE__, __LINE__ }
 
 // 4.3.2
 // D_TEST_CASE_TIMEOUT
 //   macro: D_TEST_CASE with the test's own time limit, in milliseconds.
 #define D_TEST_CASE_TIMEOUT(_fn, _descriptor, _timeout_ms)                    \
-    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms) }
+    { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms), NULL, NULL,     \
+      __FILE__, __LINE__ }
 
 // 4.4    Endings
 //------------------------------------------------------------------------------
@@ -2762,6 +3398,11 @@ d_test_suite_remember(
 
     D_ENV_PP_VARIADIC_QUIET_END
 #else
+    // the same six, each expression one argument: the preprocessor has no
+    // variadic macros
+
+    // D_TEST_EXPECT_EXIT
+    //   macro: as above.
     #define D_TEST_EXPECT_EXIT(_code, _expr)                                  \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -2774,6 +3415,8 @@ d_test_suite_remember(
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_CHECK_EXIT
+    //   macro: as above.
     #define D_TEST_CHECK_EXIT(_suite, _code, _expr)                           \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -2786,6 +3429,8 @@ d_test_suite_remember(
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_EXPECT_SIGNAL
+    //   macro: as above.
     #define D_TEST_EXPECT_SIGNAL(_signal, _expr)                              \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -2798,6 +3443,8 @@ d_test_suite_remember(
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_CHECK_SIGNAL
+    //   macro: as above.
     #define D_TEST_CHECK_SIGNAL(_suite, _signal, _expr)                       \
         ( (d_test_ending_fork())                                              \
               ? ( (void)(_expr),                                              \
@@ -2810,6 +3457,8 @@ d_test_suite_remember(
                                     __FILE__,                                 \
                                     __LINE__) )
 
+    // D_TEST_REQUIRE_EXIT
+    //   macro: as above.
     #define D_TEST_REQUIRE_EXIT(_code, _expr)                                 \
         do                                                                    \
         {                                                                     \
@@ -2820,6 +3469,8 @@ d_test_suite_remember(
             }                                                                 \
         } while (0)
 
+    // D_TEST_REQUIRE_SIGNAL
+    //   macro: as above.
     #define D_TEST_REQUIRE_SIGNAL(_signal, _expr)                             \
         do                                                                    \
         {                                                                     \

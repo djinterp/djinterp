@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/bitwisedom/sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/sheet.hpp"  // corresponding header
 
@@ -1153,6 +1153,11 @@ automatic_colours(
     return;
 }
 
+/*
+make_sheet
+  A sheet of its title and its width, held to MAX_WIDTH, with an empty root and
+the default templates.
+*/
 DSheet
 make_sheet(
     const std::string& _title,

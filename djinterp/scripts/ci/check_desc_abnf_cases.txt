@@ -3,7 +3,7 @@ check_desc_abnf.py --selftest reads these cases. Each is a line
 and the lines after it, up to the next such line: a text that matches the
 spec's first rule whole (ok), or does not (no). SPEC is the spec's short
 name: term, gram, lex, dims, language, rules, lists, msg, pack, corpus,
-elicit.
+logic, elicit, concepts.
 Lines before the first case, these, are not read.
     A "no" that the reader takes even so is marked [reader takes it]: the
 spec is stricter there on purpose, and the spec's banner says so. An "ok"
@@ -171,6 +171,34 @@ CL x : {SUBJ} {verb.to=de.to=à@1} => (clause $2 (subj $1))
 CL x : {SUBJ} {noun.to=de} => (clause be (subj $1) (comp $2))
 === gram no: a to= on a lemma slot
 CL x : {SUBJ} {=want.to=de@1} {verb.inf} => (clause want (subj $1) (to $2))
+=== gram ok: a verb slot's se=, yes, intr or none, and the subject's own pronoun (DS170 A)
+CL x : {SUBJ} {pronoun.self@1} {verb.se=yes.to=de@1} {de|d'} {verb.base} => (clause $3 (subj $1) (to $4))
+CL y : {SUBJ} {pronoun.self@1} {verb.to=à.se=intr@1} à {verb.base} => (clause $3 (subj $1) (to $4))
+CL z : {SUBJ} {verb.se=@1} {NP} => (clause $2 (subj $1) (obj $3))
+CL w : {SUBJ} {pronoun.self@1} {verb.se@1} => (clause $3 (subj $1))
+=== gram no: a verb slot's se= twice
+CL x : {SUBJ} {verb.se=yes.se=intr@1} => (clause $2 (subj $1))
+=== gram no: a se= neither yes nor intr
+CL x : {SUBJ} {verb.se=no@1} => (clause $2 (subj $1))
+=== gram ok: a verb slot's obj=, to or none, with its to= and se= in any order (DS168 A)
+CL x : {SUBJ} {pronoun.acc} {verb.obj=to.to=de@1} {de|d'} {verb.base} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
+CL y : {SUBJ} {pronoun.acc} {verb.to=à.obj=@1} à {verb.base} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
+CL z : {SUBJ} {verb.se=.obj=.to=@1} {verb.base} => (clause $2 (subj $1) (to $3))
+=== gram no: a verb slot's obj= twice
+CL x : {SUBJ} {verb.obj=to.obj=@1} => (clause $2 (subj $1))
+=== gram no: an obj= that is not to
+CL x : {SUBJ} {verb.obj=from@1} => (clause $2 (subj $1))
+=== gram ok: a line's to=, a word or none, and a slot held to its verb's (DS196 A)
+CL x : {SUBJ} {verb.pres@1} {TO.to@2} => (clause $2 (subj $1) $3)
+TO y to= : {INF} => (to $1)
+TO z cost=1 to=de : {de|d'} {INF} => (to $1)
+TO w to=à : à {INF} => (to $1)
+=== gram no: a line's to= of two words
+TO y to=de la : {INF} => (to $1)
+=== gram no: a line's to= in capitals
+TO y to=DE : {INF} => (to $1)
+=== gram no: a line's to= twice [reader takes it]
+TO y to=de to=à : {INF} => (to $1)
 === gram ok: thirteen slots [a limit]
 S x : {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} => (x $1)
 === gram ok: a line of more than 1,023 octets [a limit]
@@ -291,6 +319,24 @@ verb drop refuses="at at"
 === lex ok: a verb's to=, bare and quoted: the word before its infinitive (DS164 A)
 verb try frame=to? to=de
 verb begin frame=to? to="à"
+=== lex ok: an object and an adjective, and a bare infinitive after an object (DS207 A)
+verb keep frame="obj comp"
+verb make frame="obj to" frame=comp? to=bare
+verb stop frame=obj? frame=ing
+=== lex no: comp in capitals
+verb keep frame="obj COMP"
+=== lex ok: a verb's se=, yes and intr, bare and quoted: said with its subject's own pronoun (DS170 A)
+verb remember se=yes
+verb prepare se="intr" to=à
+=== lex no: se= neither yes nor intr
+verb remember se=no
+=== lex no: se= empty
+verb remember se=
+=== lex ok: a verb's obj=to, bare and quoted: its object, with an infinitive, one given to (DS168 A)
+verb allow obj=to
+verb ask obj="to" to=de
+=== lex no: obj= not to
+verb allow obj=from
 === lex no: to= empty, unquoted
 verb try to=
 === lex no: to= empty, quoted
@@ -358,6 +404,22 @@ form thing 0 - sg
 hook inflection d_x
 === language no: a hook whose function is not a C name
 hook article 9x
+=== language ok: a link, a hyphen's before two words (DS189 A)
+link "-t-" il elle on
+=== language no: a link that is no hyphen's
+link "t" il
+=== language no: a link that joins no word
+link "-t-"
+=== language ok: an inversion: what stays before its verb, a form, and none's
+invert before ne n' y
+invert form "puis" "peux" je
+invert never pres.ind.1.sg
+=== language no: an inversion's words, with none
+invert before
+=== language no: an inversion's form with no pronoun
+invert form "puis" "peux"
+=== language no: an inversion of another kind
+invert after ne
 === language no: a key the generator does not know
 alphabet latin
 === language no: features with no values
@@ -384,6 +446,11 @@ verb participle     : listed=past                      => =past
 verb participle     :                                  => as=past
 lemma noun plural, verb s : size<3                     => none
 lemma noun plural   : in=oes !capital size>=4          => -2
+=== rules ok: a form's other spelling (DS173 A): "learnt", and "learned"
+verb past : ends=rn => +t
+other verb past, verb participle : ends=rn => +ed
+=== rules no: other with no space before its target
+otherverb past : ends=rn => +ed
 === rules ok: a rule with no space around : or =>
 verb s :=> keep
 === rules no: a rule with nothing to do
@@ -510,6 +577,23 @@ DUBBED dubbed : {name.new} => $1
 dub-what = Dub it what?
 == corpus
 dim the lamp
+=== pack ok: a part that says what its sentences mean (DS99 A)
+pack test.lamp
+version 1
+language en
+ir 0
+== messages
+tell-me = Say what to do.
+== logic
+kind lamp own : a lamp
+do dim : dim <lamp>
+refuse tell-me statement
+=== pack no: a part whose name is not quite one
+pack test.lamp
+version 1
+language en
+ir 0
+== logics
 === pack no: no pack line first
 version 1
 language en
@@ -560,6 +644,17 @@ describe the stack
 x stack the push on
 === corpus ok: a sentence that begins with x, but not x and a space
 xylophones are loud
+=== corpus ok: each way to say a thing, and what it means (DS99 A)
+is 8 on the stack? == does the stack hold 8?
+pop == pop one number
+=== corpus no: a "==" with no sentence after it
+pop ==
+=== corpus no: a "==" with no space before it
+pop== pop one number
+=== corpus no: a "===" for a "=="
+pop === pop one number
+=== corpus no: a "==" after a "=="
+pop == pop one number == pop
 === corpus no: a sentence with a tab in it
 push	5
 === corpus no: a sentence that begins with a space
@@ -568,6 +663,121 @@ push	5
 pop 2 numbers =>
 === corpus no: an "=" inside a sentence
 push 5 = 5
+
+=== logic ok: a kind, a fact, an action, a word a sentence defines, refusals
+# what a lamp's sentences mean (DS99 A)
+kind lamp own : a lamp
+
+kind level number : a level   # how bright
+fact shines : <lamp> shines at <level>
+do dim : dim <lamp>
+define <lamp> is on = <lamp> shines at <level>
+refuse tell-me : dim
+refuse can-say question
+=== logic ok: words that may be left out, one of several, and both, nested
+kind lamp own : a lamp
+do dim : dim [<lamp>]
+do dim : dim {<lamp>|{the|this} light [of <lamp>]}
+do dim : dim [<lamp>|the light]
+do dim : {dim|turn down} <lamp> [{a|one} bit | a little] now
+=== logic ok: a slot in a word, a second of a kind, and an action done once
+kind lamp thing : a lamp, a light
+do swap once : swap <lamp> and <lamp 2>
+fact near : <lamp>'s light is near <lamp 9>
+=== logic ok: a kind of every class
+kind lamp own : a lamp
+kind room thing : a room , a hall,a cellar
+kind level number : a level
+kind watts whole : 2
+kind name word : xyzzy
+kind label text : "x"
+kind any any : a file
+=== logic ok: a kind of a kind, which stands where that one does
+kind vehicle thing : a vehicle
+kind cart thing of vehicle : a cart
+kind	barrow	thing	of	cart	:	a	barrow
+fact full : <vehicle> is full
+=== logic ok: a comma in a template, as its sentence has it
+kind lamp own : a lamp
+do dim : dim <lamp>, please
+do dim : dim <lamp> now{,| and} please
+=== logic ok: a refusal of every shape
+refuse can-say question
+refuse tell-me statement
+refuse tell-me command
+refuse can-say time
+refuse can-say more
+refuse can-say not
+refuse can-say or
+refuse can-say rule
+refuse can-say none
+refuse can-say other
+=== logic ok: tabs between words, a comment after a line, and a line of spaces
+kind	lamp	own	:	a	lamp	# it
+  
+do	dim	once	:	dim	<lamp>
+define	<lamp>	is	off	=	<lamp>	is	not	on
+=== logic ok: a slot no line declares the kind of [a limit]
+do dim : dim <lamp>
+=== logic ok: a refusal whose message its pack does not have [a limit]
+refuse how command
+=== logic ok: a kind of a kind no line declares [a limit]
+kind cart thing of vehicle : a cart
+=== logic ok: a kind declared twice [a limit]
+kind lamp own : a lamp
+kind lamp own : a lamp
+=== logic no: a kind with no class
+kind lamp : a lamp
+=== logic no: a class there is not
+kind lamp light : a lamp
+=== logic no: a kind of no kind
+kind cart thing of : a cart
+=== logic no: a kind of two kinds
+kind cart thing of vehicle of lamp : a cart
+=== logic no: a kind with no phrase
+kind lamp own :
+=== logic no: a kind's phrase with a slot in it
+kind lamp own : a <lamp>
+=== logic no: a phrase left out between commas
+kind lamp own : a lamp,, a light
+=== logic no: a name with a capital
+kind Lamp own : a lamp
+=== logic no: a fact with no template
+fact shines
+=== logic no: no space after the colon
+fact shines :the light is on
+=== logic no: a fact done once
+fact shines once : the light is on
+=== logic no: one of several with one
+do dim : dim {the light}
+=== logic no: a choice with nothing in it
+do dim : dim [the light|]
+=== logic no: a bracket left open
+do dim : dim [the light
+=== logic no: a brace closed by a bracket
+do dim : dim {the light|it]
+=== logic no: a slot with no name
+do dim : dim <>
+=== logic no: a slot numbered 0
+kind lamp own : a lamp
+do dim : dim <lamp 0>
+=== logic no: a slot numbered 10
+kind lamp own : a lamp
+do dim : dim <lamp 10>
+=== logic no: a define line with no "="
+define the light is on
+=== logic no: a define line with nothing before its "="
+define = the light is on
+=== logic no: a refusal with neither a template nor a shape
+refuse tell-me
+=== logic no: a refusal of a shape there is not
+refuse tell-me sentence
+=== logic no: a line that begins with a space
+ refuse tell-me statement
+=== logic no: a comment with no space before it
+refuse tell-me statement# so
+=== logic no: another kind of line
+facts shines : the light is on
 
 === elicit ok: a word, a question and its choices, with comments
 # what the sentences use
@@ -621,6 +831,25 @@ choice to_de "vous {vous} d'arrêter"
 choice obj+to_a "vous me {vous} à arrêter"
 sets verb.takes to_de to=de
 sets verb.takes obj+to_a to=à
+=== elicit ok: the se= a takes choice's sets lines give (DS186 A)
+ask verb.takes pick "Lesquelles pouvez-vous dire ?"
+choice se "vous vous {vous}"
+choice se+to_de "vous vous {vous} d'arrêter"
+sets verb.takes se se=yes
+sets verb.takes se+to_de se=intr
+=== elicit ok: choices whose sentences the check has last (DS207 A)
+ask verb.takes pick "Which of these can you say?"
+choice obj+to_bare "you {base} it stop" last
+choice obj+comp "you {base} it full" at "(comp full)" last
+choice ing "you {base} stopping" last
+sets verb.takes obj+to_bare to=bare
+=== elicit no: a choice's "last" before its place
+ask verb.takes pick "Which of these can you say?"
+choice obj+comp "you {base} it full" last at "(comp full)"
+=== elicit no: a role's "last"
+role onto "where it ends up" last
+=== elicit no: a sets line's se= of neither yes nor intr
+sets verb.takes se se=no
 === elicit no: a sets line's to= with no word
 sets verb.takes to_de to=
 === elicit no: a sets line's key that is not to=
@@ -870,3 +1099,42 @@ word subject "you	me"
 === elicit no: a quoted text split over two lines [reader takes it]
 word subject "you
     and me"
+=== concepts ok: the core's lines: comments, a word, a quoted phrase (DS136 B)
+# desc's core concepts
+concept exist          # "there is": (clause exist ...)
+concept how-many
+
+concept "no one"
+concept >=
+=== concepts ok: a comment alone, a concept after white space, a # in a word
+   # a comment
+	concept C#
+=== concepts ok: a quoted name of six words
+concept "one two three four five six"
+=== concepts ok: a # inside quotes
+concept "the # mark"
+=== concepts ok: a name in letters past ASCII
+concept possédé
+=== concepts ok: a concept named twice, which the reader refuses [a limit]
+concept exist
+concept exist
+=== concepts no: a concept with no name
+concept
+=== concepts no: two names
+concept exist how-many
+=== concepts no: another kind of line
+dimension exist
+=== concepts no: the word in capitals
+Concept exist
+=== concepts no: a quote left open
+concept "no one
+=== concepts no: a quoted name of seven words
+concept "one two three four five six seven"
+=== concepts no: two spaces between a quoted name's words
+concept "no  one"
+=== concepts no: a quote inside a word
+concept no"one"
+=== concepts no: a name that starts a comment
+concept #exist
+=== concepts no: a comment with no space before it
+concept exist# a comment

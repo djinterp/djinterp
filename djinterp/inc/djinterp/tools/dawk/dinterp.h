@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/tools/dawk/dinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.25
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -72,9 +72,8 @@ TABLE OF CONTENTS
     1.  Interpreter
          1.  dj_awk_interp
          2.  D_AWK_CALL_DEPTH_DEFAULT
-         3.  D_AWK_STACK_BUDGET_DEFAULT
-         4.  D_AWK_POLL_EVERY
-         5.  dj_awk_fn_poll
+         3.  D_AWK_POLL_EVERY
+         4.  dj_awk_fn_poll
     2.  Output
          1.  dj_awk_fn_write
          2.  dj_awk_fn_flush
@@ -94,7 +93,7 @@ TABLE OF CONTENTS
 #include <stdbool.h>   // bool
 #include <stddef.h>    // size_t
 // djinterp
-#include "./dparse.h"  // dj_awk_program
+#include "./dparse.h"  // dj_awk_program, D_AWK_STACK_BUDGET_DEFAULT
 
 #ifdef __cplusplus
 extern "C"
@@ -124,27 +123,13 @@ struct dj_awk_interp;
 #define D_AWK_CALL_DEPTH_DEFAULT 512u
 
 // 1.1.3
-// D_AWK_STACK_BUDGET_DEFAULT
-//   constant: the default stack budget in bytes.  The call count cannot bound
-// the stack on its own - a call costs from under 1 KB to nearly 4 KB of C
-// stack depending on how deeply its body nests expressions - so the running
-// interpreter measures its own stack use against this.  The default leaves
-// headroom under the platform's default main-thread stack: 1 MB on Windows,
-// 8 MB on the others.  An embedder on a smaller thread must set it lower.
-#if defined(_WIN32)
-    #define D_AWK_STACK_BUDGET_DEFAULT 786432u
-#else
-    #define D_AWK_STACK_BUDGET_DEFAULT 6291456u
-#endif
-
-// 1.1.4
 // D_AWK_POLL_EVERY
 //   constant: how many statements a run executes between one question to its
 // host's poll and the next.  Often enough that a stop is felt at once, seldom
 // enough that asking costs nothing measurable.
 #define D_AWK_POLL_EVERY 4096u
 
-// 1.1.5
+// 1.1.4
 // dj_awk_fn_poll
 //   type: what a run asks, every D_AWK_POLL_EVERY statements, whether to go
 // on; it returns false to stop the run.
@@ -378,8 +363,11 @@ d_awk_interp_set_source(
  * @param[in,out] _interp        the interpreter.
  * @param[in]     _call_depth    how deep calls may nest; 0 keeps the current
  *                               depth.
- * @param[in]     _stack_budget  how many bytes of stack a run may use; 0 keeps
- *                               the current budget.
+ * @param[in]     _stack_budget  how many bytes of stack a run may use, by
+ *                               calls and by what statements and expressions
+ *                               nest; 0 keeps the current budget, which is
+ *                               D_AWK_STACK_BUDGET_DEFAULT at first. A run on a
+ *                               smaller thread must be given a lower one.
  * @return true when set; false for a missing interpreter.
  */
 bool

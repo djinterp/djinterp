@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/css/css_tests_names.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // djinterp
@@ -39,7 +39,7 @@ cs_value_text(
         cs_declarations(cs_sheet(_text));
 
     // one declaration, with a value
-    if ( (declarations.size() != 1u)          ||
+    if ( (declarations.size() != 1u) ||
          (declarations[0].m_value.empty()) )
     {
         return std::string();

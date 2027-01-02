@@ -8,10 +8,10 @@
 * `client` facade that pairs a connector with a default retry policy.
 *
 * CONTENTS (all in namespace djinterp::net):
-*   I.   connector concept (C++20)
-*   II.  connect() conveniences
-*   III. is_retryable + DRetryPolicy + connect_with_retry()
-*   IV.  client<Connector> facade
+*   1.  connector concept (C++20)
+*   2.  connect() conveniences
+*   3.  is_retryable + DRetryPolicy + connect_with_retry()
+*   4.  client<Connector> facade
 *
 *   A concrete backend (e.g. a POSIX TCP connector) supplies
 * connect(endpoint, DOpenResult&), which fills the result in place at every
@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/net/cpp/client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

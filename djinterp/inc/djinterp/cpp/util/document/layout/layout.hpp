@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/util/document/layout/layout.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -99,8 +99,7 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../../djinterp.hpp"                 // framework root
-#include "../../../../modules/parse/cpp/expression/expression.hpp"      // DExpression, DExprLayer,
-                                                                        // expr_leaf/apply, DAnnotatedExpression
+#include "../../../../modules/parse/cpp/expression/expression.hpp"  // DExpression, DExprLayer, expr_leaf/apply, DAnnotatedExpression
 #include "../../../../modules/parse/cpp/expression/expression_ops.hpp"  // evaluate (for annotate)
 #include "../../../functional/cofree.hpp"  // annotated_cata + env-pair wiring
 #include "../templates/document_attributes.hpp"  // DDocAttributes
@@ -167,11 +166,11 @@ struct DLayoutAtom
         std::string _key
     )
     {
-        DLayoutAtom _a;
-        _a.kind = kind_body_ref;
-        _a.key  = static_cast<std::string&&>(_key);
+        DLayoutAtom a;
+        a.kind = kind_body_ref;
+        a.key  = static_cast<std::string&&>(_key);
 
-        return _a;
+        return a;
     }
 
     /**
@@ -186,11 +185,11 @@ struct DLayoutAtom
         std::string _key
     )
     {
-        DLayoutAtom _a;
-        _a.kind = kind_meta_ref;
-        _a.key  = static_cast<std::string&&>(_key);
+        DLayoutAtom a;
+        a.kind = kind_meta_ref;
+        a.key  = static_cast<std::string&&>(_key);
 
-        return _a;
+        return a;
     }
 
     /**
@@ -204,11 +203,11 @@ struct DLayoutAtom
         std::string _value
     )
     {
-        DLayoutAtom _a;
-        _a.kind  = kind_literal;
-        _a.value = static_cast<std::string&&>(_value);
+        DLayoutAtom a;
+        a.kind  = kind_literal;
+        a.value = static_cast<std::string&&>(_value);
 
-        return _a;
+        return a;
     }
 };
 
@@ -269,20 +268,20 @@ apply_node(
     using node_type  = DLayoutDoc<OpId, Atom>;
     using layer_type = typename node_type::layer_type;
 
-    std::vector<std::shared_ptr<node_type> > _boxed;
-    _boxed.reserve(_children.size());
+    std::vector<std::shared_ptr<node_type> > boxed;
+    boxed.reserve(_children.size());
 
     // box each child subtree into a shared_ptr hole
-    for (std::size_t _i = 0; _i < _children.size(); ++_i)
+    for (std::size_t i = 0; i < _children.size(); ++i)
     {
-        _boxed.push_back(
+        boxed.push_back(
             std::make_shared<node_type>(
-                static_cast<node_type&&>(_children[_i])));
+                static_cast<node_type&&>(_children[i])));
     }
 
     return node_type::make(_bag,
                            layer_type::apply(_op,
-                                             _boxed));
+                                             boxed));
 }
 
 /**

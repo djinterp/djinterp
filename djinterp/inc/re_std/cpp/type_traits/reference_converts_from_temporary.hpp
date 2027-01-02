@@ -68,7 +68,7 @@
 *                                      reference_converts_from_temporary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_REFERENCE_CONVERTS_FROM_TEMPORARY_HPP
@@ -81,7 +81,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./type_traits.hpp"    // integral_constant
+#include "./integral_constant.hpp"  // integral_constant
 
 
 // =============================================================================

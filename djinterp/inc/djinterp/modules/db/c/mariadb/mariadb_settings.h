@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_settings.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -148,12 +148,14 @@ enum dj_mariadb_track
 // default; turning it off leaves a transaction open until commit or rollback.
 // The getter reads the status the server sent with its last reply, and asks
 // nothing
-int d_mariadb_set_autocommit(
+int
+d_mariadb_set_autocommit(
     struct dj_mariadb* _db,
     bool               _enabled
 ) D_NOTHROW;
 
-int d_mariadb_get_autocommit(
+int
+d_mariadb_get_autocommit(
     struct dj_mariadb* _db,
     bool*              _enabled
 ) D_NOTHROW;
@@ -164,17 +166,20 @@ int d_mariadb_get_autocommit(
 // _set_next for the next transaction alone, begun explicitly or by a
 // statement with autocommit off, after which the session's level holds
 // again. The server refuses _set_next inside a transaction (1568).
-int d_mariadb_set_isolation_level(
+int
+d_mariadb_set_isolation_level(
     struct dj_mariadb*        _db,
     enum dj_mariadb_isolation _level
 ) D_NOTHROW;
 
-int d_mariadb_get_isolation_level(
+int
+d_mariadb_get_isolation_level(
     struct dj_mariadb*         _db,
     enum dj_mariadb_isolation* _level
 ) D_NOTHROW;
 
-int d_mariadb_set_next_isolation_level(
+int
+d_mariadb_set_next_isolation_level(
     struct dj_mariadb*        _db,
     enum dj_mariadb_isolation _level
 ) D_NOTHROW;
@@ -184,12 +189,14 @@ int d_mariadb_set_next_isolation_level(
 // lock waits - how long, in seconds, a statement waits for a row lock before
 // failing with 1205 (innodb_lock_wait_timeout); 1 to 1073741824, MySQL's
 // ceiling, which MariaDB lowers to its own
-int d_mariadb_set_lock_wait_timeout(
+int
+d_mariadb_set_lock_wait_timeout(
     struct dj_mariadb* _db,
     unsigned           _seconds
 ) D_NOTHROW;
 
-int d_mariadb_get_lock_wait_timeout(
+int
+d_mariadb_get_lock_wait_timeout(
     struct dj_mariadb* _db,
     unsigned*          _seconds
 ) D_NOTHROW;
@@ -208,12 +215,14 @@ int d_mariadb_get_lock_wait_timeout(
 // character set - the connection's, through the client's own call, so that
 // the client quotes values for it too; the getter reads the client's record
 // of it, and asks nothing
-int d_mariadb_set_charset(
+int
+d_mariadb_set_charset(
     struct dj_mariadb* _db,
     const char*        _charset
 ) D_NOTHROW;
 
-int d_mariadb_get_charset(
+int
+d_mariadb_get_charset(
     struct dj_mariadb* _db,
     char**             _charset
 ) D_NOTHROW;
@@ -222,12 +231,14 @@ int d_mariadb_get_charset(
 //------------------------------------------------------------------------------
 // time zone - "+00:00", "SYSTEM", or a name such as "Europe/Paris" where the
 // server has its time zone tables loaded
-int d_mariadb_set_time_zone(
+int
+d_mariadb_set_time_zone(
     struct dj_mariadb* _db,
     const char*        _zone
 ) D_NOTHROW;
 
-int d_mariadb_get_time_zone(
+int
+d_mariadb_get_time_zone(
     struct dj_mariadb* _db,
     char**             _zone
 ) D_NOTHROW;
@@ -236,12 +247,14 @@ int d_mariadb_get_time_zone(
 //------------------------------------------------------------------------------
 // SQL mode - a comma-separated list, such as
 // "STRICT_TRANS_TABLES,NO_ZERO_DATE"; "" for none
-int d_mariadb_set_sql_mode(
+int
+d_mariadb_set_sql_mode(
     struct dj_mariadb* _db,
     const char*        _mode
 ) D_NOTHROW;
 
-int d_mariadb_get_sql_mode(
+int
+d_mariadb_get_sql_mode(
     struct dj_mariadb* _db,
     char**             _mode
 ) D_NOTHROW;
@@ -266,7 +279,8 @@ int d_mariadb_get_sql_mode(
  *         value it does not take), or D_DB_INVALID_ARGUMENT for a `NULL`
  *         argument or a name that is not one.
  */
-int d_mariadb_set_variable(
+int
+d_mariadb_set_variable(
     struct dj_mariadb* _db,
     const char*        _name,
     const char*        _value
@@ -283,7 +297,8 @@ int d_mariadb_set_variable(
  *         CR_OUT_OF_MEMORY (2008), or D_DB_INVALID_ARGUMENT.
  * @post On success the caller releases `*_value` with d_db_free.
  */
-int d_mariadb_get_variable(
+int
+d_mariadb_get_variable(
     struct dj_mariadb* _db,
     const char*        _name,
     char**             _value
@@ -327,7 +342,8 @@ int d_mariadb_get_variable(
  *         dj_mariadb_track.
  * @post On success the caller releases `_entries` with d_db_name_list_free.
  */
-int d_mariadb_session_track(
+int
+d_mariadb_session_track(
     struct dj_mariadb*      _db,
     enum dj_mariadb_track   _kind,
     struct dj_db_name_list* _entries

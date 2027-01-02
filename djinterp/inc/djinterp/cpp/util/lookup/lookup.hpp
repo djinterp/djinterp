@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/util/lookup/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -176,8 +176,7 @@ template<auto    Needle,
 struct value_pack_contains;
 
 template<auto Needle>
-struct value_pack_contains<Needle>
-    : std::false_type
+struct value_pack_contains<Needle> : std::false_type
 {};
 
 template<auto    Needle,
@@ -212,7 +211,7 @@ template<auto    First,
 struct value_pack_unique<First, Rest...>
     : std::integral_constant<bool,
                              ((!value_pack_contains<First, Rest...>::value) &&
-                                      value_pack_unique<Rest...>::value )>
+                              value_pack_unique<Rest...>::value )>
 {};
 
 // value_pack_unique_v
@@ -322,18 +321,19 @@ template<auto        Needle,
 struct find_by_key<Needle, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches = (Head::key == Needle);
+    static D_CONSTEXPR_VAR bool m_head_matches = (Head::key == Needle);
 
     using next_t = find_by_key<Needle, Tail...>;
 
 public:
-    using type = std::conditional_t<head_matches, Head, typename next_t::type>;
+    using type =
+        std::conditional_t<m_head_matches, Head, typename next_t::type>;
 
-    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+    static D_CONSTEXPR_VAR bool found = ( (m_head_matches) ||
                                           (next_t::found) );
 
     static D_CONSTEXPR_VAR std::size_t index =
-        head_matches
+        m_head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
                   ? lookup_npos
@@ -382,8 +382,7 @@ template<auto        Needle,
 struct key_index_of;
 
 template<auto Needle>
-struct key_index_of<Needle>
-    : std::integral_constant<std::size_t, lookup_npos>
+struct key_index_of<Needle> : std::integral_constant<std::size_t, lookup_npos>
 {};
 
 template<auto        Needle,
@@ -392,18 +391,18 @@ template<auto        Needle,
 struct key_index_of<Needle, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches = (Head::key == Needle);
+    static D_CONSTEXPR_VAR bool m_head_matches = (Head::key == Needle);
 
-    static D_CONSTEXPR_VAR std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t m_tail_index =
         key_index_of<Needle, Tail...>::value;
 
 public:
     static D_CONSTEXPR_VAR std::size_t value =
-        head_matches
+        m_head_matches
             ? 0
-            : ( (tail_index == lookup_npos)
+            : ( (m_tail_index == lookup_npos)
                   ? lookup_npos
-                  : (tail_index + 1) );
+                  : (m_tail_index + 1) );
 };
 
 // key_index_of_v
@@ -473,20 +472,20 @@ template<typename    Needle,
 struct find_by_type_key<Needle, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches =
+    static D_CONSTEXPR_VAR bool m_head_matches =
         std::is_same<typename Head::key_type, Needle>::value;
 
     using next_t = find_by_type_key<Needle, Tail...>;
 
 public:
     using type =
-        std::conditional_t<head_matches, Head, typename next_t::type>;
+        std::conditional_t<m_head_matches, Head, typename next_t::type>;
 
-    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+    static D_CONSTEXPR_VAR bool found = ( (m_head_matches) ||
                                           (next_t::found) );
 
     static D_CONSTEXPR_VAR std::size_t index =
-        head_matches
+        m_head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
                   ? lookup_npos
@@ -544,19 +543,19 @@ template<typename    Needle,
 struct type_key_index_of<Needle, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches =
+    static D_CONSTEXPR_VAR bool m_head_matches =
         std::is_same<typename Head::key_type, Needle>::value;
 
-    static D_CONSTEXPR_VAR std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t m_tail_index =
         type_key_index_of<Needle, Tail...>::value;
 
 public:
     static D_CONSTEXPR_VAR std::size_t value =
-        head_matches
+        m_head_matches
             ? 0
-            : ( (tail_index == lookup_npos)
+            : ( (m_tail_index == lookup_npos)
                   ? lookup_npos
-                  : (tail_index + 1) );
+                  : (m_tail_index + 1) );
 };
 
 // type_key_index_of_v
@@ -635,19 +634,19 @@ template<template<typename> typename Predicate,
 struct find_by_pred<Predicate, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches = Predicate<Head>::value;
+    static D_CONSTEXPR_VAR bool m_head_matches = Predicate<Head>::value;
 
     using next_t = find_by_pred<Predicate, Tail...>;
 
 public:
     using type =
-        std::conditional_t<head_matches, Head, typename next_t::type>;
+        std::conditional_t<m_head_matches, Head, typename next_t::type>;
 
-    static D_CONSTEXPR_VAR bool found = ( (head_matches) ||
+    static D_CONSTEXPR_VAR bool found = ( (m_head_matches) ||
                                           (next_t::found) );
 
     static D_CONSTEXPR_VAR std::size_t index =
-        head_matches
+        m_head_matches
             ? 0
             : ( (next_t::index == lookup_npos)
                   ? lookup_npos
@@ -706,18 +705,18 @@ template<template<typename> typename Predicate,
 struct pred_index_of<Predicate, Head, Tail...>
 {
 private:
-    static D_CONSTEXPR_VAR bool head_matches = Predicate<Head>::value;
+    static D_CONSTEXPR_VAR bool m_head_matches = Predicate<Head>::value;
 
-    static D_CONSTEXPR_VAR std::size_t tail_index =
+    static D_CONSTEXPR_VAR std::size_t m_tail_index =
         pred_index_of<Predicate, Tail...>::value;
 
 public:
     static D_CONSTEXPR_VAR std::size_t value =
-        head_matches
+        m_head_matches
             ? 0
-            : ( (tail_index == lookup_npos)
+            : ( (m_tail_index == lookup_npos)
                   ? lookup_npos
-                  : (tail_index + 1) );
+                  : (m_tail_index + 1) );
 };
 
 // pred_index_of_v
@@ -762,10 +761,9 @@ struct is_key_sorted<Only> : std::true_type
 template<typename    A,
          typename    B,
          typename... Rest>
-struct is_key_sorted<A, B, Rest...>
-    : std::integral_constant<bool,
-        ( (A::key <= B::key) &&
-          is_key_sorted<B, Rest...>::value )>
+struct is_key_sorted<A, B, Rest...> : std::integral_constant<bool,
+                                        ( (A::key <= B::key) &&
+                                          is_key_sorted<B, Rest...>::value )>
 {};
 
 // is_key_sorted_v
@@ -789,13 +787,11 @@ NS_INTERNAL
     struct DNttpKeyPreds
     {
         template<typename Entry>
-        struct below
-            : std::integral_constant<bool, (Entry::key < Needle)>
+        struct below : std::integral_constant<bool, (Entry::key < Needle)>
         {};
 
         template<typename Entry>
-        struct above
-            : std::integral_constant<bool, (Needle < Entry::key)>
+        struct above : std::integral_constant<bool, (Needle < Entry::key)>
         {};
     };
 
@@ -808,7 +804,7 @@ struct DFindByKeyBsearch
 #ifndef DJINTERP_NO_SORTED_ASSERT
     D_STATIC_ASSERT(is_key_sorted_v<Entries...>,
                     "find_by_key_bsearch requires Entries sorted by ::key.");
-#endif
+#endif  // DJINTERP_NO_SORTED_ASSERT
 
 private:
     using preds = internal::DNttpKeyPreds<Needle>;
@@ -854,15 +850,13 @@ NS_INTERNAL
     struct DTypeKeyPreds
     {
         template<typename Entry>
-        struct below
-            : std::integral_constant<bool,
-                Compare<typename Entry::key_type, Needle>::value>
+        struct below : std::integral_constant<bool,
+                         Compare<typename Entry::key_type, Needle>::value>
         {};
 
         template<typename Entry>
-        struct above
-            : std::integral_constant<bool,
-                Compare<Needle, typename Entry::key_type>::value>
+        struct above : std::integral_constant<bool,
+                         Compare<Needle, typename Entry::key_type>::value>
         {};
     };
 
@@ -904,7 +898,7 @@ struct DFindByTypeKeyBsearch
     D_STATIC_ASSERT((internal::type_keys_sorted<Compare, Entries...>::value),
                     "find_by_type_key_bsearch requires Entries sorted by "
                     "::key_type under Compare.");
-#endif
+#endif  // DJINTERP_NO_SORTED_ASSERT
 
 private:
     using preds = internal::DTypeKeyPreds<Needle, Compare>;

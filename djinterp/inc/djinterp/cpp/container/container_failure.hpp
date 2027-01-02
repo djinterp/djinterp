@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/cpp/container/container_failure.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -54,7 +54,6 @@ TABLE OF CONTENTS
 // std
 #include <cstdlib>    // std::abort
 #include <new>        // std::bad_alloc
-#include <stdexcept>  // std::out_of_range, std::length_error
 // djinterp
 #include "../djinterp.hpp"            // framework root
 #include "../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
@@ -79,8 +78,8 @@ NS_INTERNAL
     // ends the program where they are off.
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
     template<typename Exception>
-    D_NORETURN
-    inline void
+    D_NORETURN inline
+    void
     container_fail(
         const char* _what
     )
@@ -89,8 +88,8 @@ NS_INTERNAL
     }
 #else
     template<typename Exception>
-    D_NORETURN
-    inline void
+    D_NORETURN inline
+    void
     container_fail(
         const char* /*_what*/
     )
@@ -106,15 +105,15 @@ NS_INTERNAL
     //   function: throws std::bad_alloc where exceptions are on; ends the
     // program where they are off.
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
-    D_NORETURN
-    inline void
+    D_NORETURN inline
+    void
     container_fail_alloc()
     {
         throw std::bad_alloc();
     }
 #else
-    D_NORETURN
-    inline void
+    D_NORETURN inline
+    void
     container_fail_alloc()
     {
         std::abort();

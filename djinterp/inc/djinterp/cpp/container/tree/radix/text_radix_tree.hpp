@@ -59,16 +59,16 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
 1.  DRadixChildMap
-    ---------------
+    --------------
 2.  DTextRadixNode
-    ---------------
+    --------------
 3.  radix_storage_signals
     ---------------------
 4.  text_radix_tree
@@ -109,19 +109,19 @@ TABLE OF CONTENTS
 #include <functional>   // std::less
 #include <iterator>     // std::forward_iterator_tag
 #include <memory>       // std::allocator
-#include <new>          // std::bad_alloc
 #include <stdexcept>    // std::out_of_range
 #include <string>       // std::string
 #include <type_traits>  // std::enable_if, std::false_type
 #include <vector>       // std::vector
 // djinterp
+#include "../../../djinterp.hpp"           // framework root
 #include "../../../meta/hierarchical.hpp"  // the structure_category tag
 #include "./radix_tree_common.hpp"         // DContainerOption, DRadixTerminal
 #include "../../container_failure.hpp"     // internal::container_fail
 #include "../../../../c/dbit.h"            // d_bit_count_ones64
 // re_std
-#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
-                                                          // uint64_t
+#include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // fixed-width integers
+#include "../../../../../re_std/cpp/string_view/string_view_typedefs.hpp"  // re_std::string_view
 
 
 NS_DJINTERP
@@ -198,11 +198,11 @@ struct DRadixChildMap
     }
 
     DRadixChildMap(
-        const DRadixChildMap&
+        const DRadixChildMap& _other
     ) = delete;
 
     DRadixChildMap& operator=(
-        const DRadixChildMap&
+        const DRadixChildMap& _other
     ) = delete;
 
     // slots
@@ -411,12 +411,14 @@ private:
         std::size_t _n
     )
     {
-        if (_n <= k_inline && m_spill == nullptr)
+        if ( (_n <= k_inline) &&
+             (m_spill == nullptr) )
         {
             return;   // still fits in the object
         }
 
-        if (m_spill != nullptr && _n <= m_cap)
+        if ( (m_spill != nullptr) &&
+             (_n <= m_cap) )
         {
             return;
         }
@@ -497,10 +499,11 @@ struct DTextRadixNode
     explicit
     DTextRadixNode(
         re_std::string_view _edge_label,
-        bool               _is_terminal = false
+        bool                _is_terminal = false
     )
         : DRadixNodeBase<node_type>(),
-          m_edge(_edge_label.data(), _edge_label.size()),
+          m_edge(_edge_label.data(),
+                 _edge_label.size()),
           m_terminal(),
           children()
     {
@@ -510,11 +513,11 @@ struct DTextRadixNode
     // deep copy is a tree-level operation (m_copy_subtree); a node cannot copy
     // itself without copying everything below it.
     DTextRadixNode(
-        const DTextRadixNode&
+        const DTextRadixNode& _other
     ) = delete;
 
     DTextRadixNode& operator=(
-        const DTextRadixNode&
+        const DTextRadixNode& _other
     ) = delete;
 
     // These three were 256-iteration scans. The map answers all of them in
@@ -522,6 +525,7 @@ struct DTextRadixNode
     void clear_children() D_NOEXCEPT
     {
         children.clear();
+
         return;
     }
 
@@ -597,37 +601,44 @@ template<typename         Value,
          DContainerOption Flags    = DContainerOption::none>
 class DTextRadixTree
     : public radix_storage_signals<
-          container_option_has(
-              radix_tree_option_resolve(Flags, Capacity),
-              DContainerOption::fixed_size),
+          container_option_has(radix_tree_option_resolve(Flags,
+                                                         Capacity),
+                               DContainerOption::fixed_size),
           DTextRadixNode<Value>,
           Capacity>
 {
 private:
     // --- option resolution --------------------------------------------
     static D_CONSTEXPR DContainerOption k_resolved =
-        radix_tree_option_resolve(Flags, Capacity);
+        radix_tree_option_resolve(Flags,
+                                  Capacity);
 
-    static_assert(
-        container_option_axis_valid(Flags),
-        "container_option: at most one flag per axis.");
+    D_STATIC_ASSERT(container_option_axis_valid(Flags),
+                    "container_option: at most one flag per axis.");
 
-    static_assert(
-        !container_option_has(k_resolved, DContainerOption::compile_time),
-        "compile_time mutability is handled by text_radix_tree_ct.");
+    D_STATIC_ASSERT(!container_option_has(k_resolved,
+                                          DContainerOption::compile_time),
+                    "compile_time mutability is handled by "
+                    "text_radix_tree_ct.");
 
     static D_CONSTEXPR bool k_writable =
-        container_option_has(k_resolved, DContainerOption::writable);
+        container_option_has(k_resolved,
+                             DContainerOption::writable);
     static D_CONSTEXPR bool k_immutable =
-        container_option_has(k_resolved, DContainerOption::immutable);
+        container_option_has(k_resolved,
+                             DContainerOption::immutable);
     static D_CONSTEXPR bool k_ordered =
-        container_option_has(k_resolved, DContainerOption::ordered);
+        container_option_has(k_resolved,
+                             DContainerOption::ordered);
     static D_CONSTEXPR bool k_unordered =
-        container_option_has(k_resolved, DContainerOption::unordered);
+        container_option_has(k_resolved,
+                             DContainerOption::unordered);
     static D_CONSTEXPR bool k_fixed =
-        container_option_has(k_resolved, DContainerOption::fixed_size);
+        container_option_has(k_resolved,
+                             DContainerOption::fixed_size);
     static D_CONSTEXPR bool k_dynamic =
-        container_option_has(k_resolved, DContainerOption::dynamic_size);
+        container_option_has(k_resolved,
+                             DContainerOption::dynamic_size);
 
     using node_type = DTextRadixNode<Value>;
 
@@ -705,7 +716,8 @@ public:
         dst->m_terminal    = src->m_terminal;
         dst->m_is_terminal = src->m_is_terminal;
 
-        m_copy_children(src, dst);
+        m_copy_children(src,
+                        dst);
 
         m_count = _other.m_count;
     }
@@ -776,7 +788,7 @@ public:
     // "compile-time fixed capacity" - so a dynamic tree, whose capacity()
     // only ever returned 0, was reported BOUNDED. A dynamic radix tree has no
     // capacity; the honest thing is not to answer.
-    template<bool                                  F = k_fixed,
+    template<bool F                                = k_fixed,
              typename std::enable_if<F, int>::type = 0>
     size_type capacity() const D_NOEXCEPT
     {
@@ -796,7 +808,8 @@ public:
     {
         const node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->m_terminal.m_present)
+        if ( (n == nullptr) ||
+             (!n->m_terminal.m_present) )
         {
             return nullptr;
         }
@@ -804,7 +817,7 @@ public:
         return &n->m_terminal.m_value;
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     pointer find(
         key_type _key
@@ -812,7 +825,8 @@ public:
     {
         node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->m_terminal.m_present)
+        if ( (n == nullptr) ||
+             (!n->m_terminal.m_present) )
         {
             return nullptr;
         }
@@ -842,7 +856,7 @@ public:
         return *p;
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     reference at(
         key_type _key
@@ -863,37 +877,43 @@ public:
     //--------------------------------------------------------------------------
     // insert
     //   inserts or OVERWRITES. Returns true when the key was new.
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     bool insert(
         key_type          _key,
         const value_type& _value
     )
     {
-        return m_insert_impl(_key, _value, true);
+        return m_insert_impl(_key,
+                             _value,
+                             true);
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     bool insert(
         key_type     _key,
         value_type&& _value
     )
     {
-        return m_insert_impl(_key, static_cast<value_type&&>(_value), true);
+        return m_insert_impl(_key,
+                             static_cast<value_type&&>(_value),
+                             true);
     }
 
     // try_insert
     //   inserts only when the key is new. Returns false, and changes nothing,
     // when it is already there.
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     bool try_insert(
         key_type          _key,
         const value_type& _value
     )
     {
-        return m_insert_impl(_key, _value, false);
+        return m_insert_impl(_key,
+                             _value,
+                             false);
     }
 
     // 4.5    Erasure - MERGE BACK
@@ -904,7 +924,7 @@ public:
     // and no value is merged into it. The merge concatenates two edge labels
     // into one, which re-brackets the address without changing it - so no
     // surviving key moves. Returns true when a key was removed.
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     bool erase(
         key_type _key
@@ -912,7 +932,8 @@ public:
     {
         node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->m_terminal.m_present)
+        if ( (n == nullptr) ||
+             (!n->m_terminal.m_present) )
         {
             return false;
         }
@@ -927,7 +948,7 @@ public:
         return true;
     }
 
-    template<bool                                  W = k_writable,
+    template<bool W                                = k_writable,
              typename std::enable_if<W, int>::type = 0>
     void clear() D_NOEXCEPT
     {
@@ -992,8 +1013,7 @@ public:
                 break;
             }
 
-            unsigned char c =
-                static_cast<unsigned char>(_key[pos]);
+            unsigned char c = static_cast<unsigned char>(_key[pos]);
 
             const node_type* child = n->children.get(c);
 
@@ -1002,11 +1022,13 @@ public:
                 break;
             }
 
-            re_std::string_view rest(_key.data() + pos, _key.size() - pos);
+            re_std::string_view rest(_key.data() + pos,
+                                     _key.size() - pos);
             re_std::string_view edge(child->m_edge.data(),
                                      child->m_edge.size());
 
-            DTextPrefixMatchResult r = text_prefix_compare(rest, edge);
+            DTextPrefixMatchResult r = text_prefix_compare(rest,
+                                                           edge);
 
             if (!r.m_edge_consumed)
             {
@@ -1105,10 +1127,14 @@ public:
         {}
 
         reference operator*() const D_NOEXCEPT
-        { return m_cur->m_terminal.m_value; }
+        {
+            return m_cur->m_terminal.m_value;
+        }
 
-        pointer   operator->() const D_NOEXCEPT
-        { return &m_cur->m_terminal.m_value; }
+        pointer operator->() const D_NOEXCEPT
+        {
+            return &m_cur->m_terminal.m_value;
+        }
 
         // key
         //   the ADDRESS of the node we are sitting on, recovered by walking to
@@ -1119,9 +1145,11 @@ public:
             std::string      out;
             const node_type* n = m_cur;
 
-            while (n != nullptr && n != m_root)
+            while ( (n != nullptr) &&
+                    (n != m_root) )
             {
-                out.insert(0u, n->m_edge);
+                out.insert(0u,
+                           n->m_edge);
                 n = n->parent;
             }
 
@@ -1132,9 +1160,11 @@ public:
         {
             do
             {
-                m_cur = m_next_dfs(m_cur, m_root);
+                m_cur = m_next_dfs(m_cur,
+                                   m_root);
             }
-            while (m_cur != nullptr && !m_cur->m_terminal.m_present);
+            while ( (m_cur != nullptr) &&
+                    (!m_cur->m_terminal.m_present) );
 
             return *this;
         }
@@ -1153,12 +1183,16 @@ public:
         bool operator==(
             const const_iterator& _o
         ) const D_NOEXCEPT
-        { return (m_cur == _o.m_cur); }
+        {
+            return (m_cur == _o.m_cur);
+        }
 
         bool operator!=(
             const const_iterator& _o
         ) const D_NOEXCEPT
-        { return (m_cur != _o.m_cur); }
+        {
+            return (m_cur != _o.m_cur);
+        }
 
     private:
         const node_type* m_root;
@@ -1189,8 +1223,7 @@ public:
             {
                 const node_type* p = _n->parent;
 
-                unsigned char c =
-                    static_cast<unsigned char>(_n->m_edge[0]);
+                unsigned char c = static_cast<unsigned char>(_n->m_edge[0]);
 
                 std::size_t mine = p->children.rank(c);   // MY index
 
@@ -1214,10 +1247,12 @@ public:
 
         if (r->m_terminal.m_present)
         {
-            return const_iterator(r, r);   // the EMPTY key lives at the root
+            return const_iterator(r,
+                                  r);  // the EMPTY key lives at the root
         }
 
-        const_iterator i(r, r);
+        const_iterator i(r,
+                         r);
 
         ++i;
 
@@ -1225,7 +1260,10 @@ public:
     }
 
     const_iterator end() const D_NOEXCEPT
-    { return const_iterator(m_root_ptr(), nullptr); }
+    {
+        return const_iterator(m_root_ptr(),
+                              nullptr);
+    }
 
     const_iterator cbegin() const D_NOEXCEPT
     {
@@ -1297,7 +1335,9 @@ public:
         std::vector<std::string> out;
         std::string              acc;
 
-        m_collect_keys(m_root_ptr(), acc, out);
+        m_collect_keys(m_root_ptr(),
+                       acc,
+                       out);
 
         return out;
     }
@@ -1316,7 +1356,8 @@ public:
 
         for (std::size_t i = 0u; i < ks.size(); ++i)
         {
-            re_std::string_view k(ks[i].data(), ks[i].size());
+            re_std::string_view k(ks[i].data(),
+                                  ks[i].size());
 
             if (find(k) == nullptr)
             {
@@ -1333,7 +1374,8 @@ public:
     // child is a chain that should have been collapsed.
     bool is_compressed() const D_NOEXCEPT
     {
-        return m_check_compressed(m_root_ptr(), true);
+        return m_check_compressed(m_root_ptr(),
+                                  true);
     }
 
     // node_count
@@ -1353,18 +1395,18 @@ private:
     node_type* m_root_ptr() const D_NOEXCEPT
     {
         return m_root_ptr_impl(
-            typename std::integral_constant<bool, k_fixed>::type());
+                   typename std::integral_constant<bool, k_fixed>::type());
     }
 
     node_type* m_root_ptr_impl(
-        std::true_type /*fixed*/
+        std::true_type /*_fixed*/
     ) const D_NOEXCEPT
     {
         return const_cast<node_type*>(&m_store.m_nodes[0]);
     }
 
     node_type* m_root_ptr_impl(
-        std::false_type /*dynamic*/
+        std::false_type /*_fixed*/
     ) const D_NOEXCEPT
     {
         return m_store.m_root;
@@ -1374,11 +1416,12 @@ private:
     {
         m_init_root_impl(
             typename std::integral_constant<bool, k_fixed>::type());
+
         return;
     }
 
     void m_init_root_impl(
-        std::true_type /*fixed*/
+        std::true_type /*_fixed*/
     )
     {
         for (std::size_t i = 0u;
@@ -1400,7 +1443,7 @@ private:
     }
 
     void m_init_root_impl(
-        std::false_type /*dynamic*/
+        std::false_type /*_fixed*/
     )
     {
         m_store.m_root  = new node_type();
@@ -1417,14 +1460,15 @@ private:
     )
     {
         return m_allocate_node_impl(
-            _edge, _is_terminal,
-            typename std::integral_constant<bool, k_fixed>::type());
+                   _edge,
+                   _is_terminal,
+                   typename std::integral_constant<bool, k_fixed>::type());
     }
 
     node_type* m_allocate_node_impl(
         re_std::string_view _edge,
         bool                _is_terminal,
-        std::true_type      /*fixed*/
+        std::true_type      /*_fixed*/
     )
     {
         for (std::size_t i = 1u; i < Capacity; ++i)   // 0 is the root
@@ -1433,7 +1477,8 @@ private:
             {
                 node_type& n = m_store.m_nodes[i];
 
-                n.m_edge.assign(_edge.data(), _edge.size());
+                n.m_edge.assign(_edge.data(),
+                                _edge.size());
                 n.m_terminal    = DRadixTerminal<Value>();
                 n.m_is_terminal = _is_terminal;
                 n.parent        = nullptr;
@@ -1452,10 +1497,11 @@ private:
     node_type* m_allocate_node_impl(
         re_std::string_view _edge,
         bool                _is_terminal,
-        std::false_type     /*dynamic*/
+        std::false_type     /*_fixed*/
     )
     {
-        node_type* n = new node_type(_edge, _is_terminal);
+        node_type* n = new node_type(_edge,
+                                     _is_terminal);
 
         ++m_store.m_count;
 
@@ -1467,18 +1513,18 @@ private:
     ) D_NOEXCEPT
     {
         m_free_node_impl(
-            _node, typename std::integral_constant<bool, k_fixed>::type());
+            _node,
+            typename std::integral_constant<bool, k_fixed>::type());
 
         return;
     }
 
     void m_free_node_impl(
         node_type*     _node,
-        std::true_type /*fixed*/
+        std::true_type /*_fixed*/
     ) D_NOEXCEPT
     {
-        std::size_t i =
-            static_cast<std::size_t>(_node - &m_store.m_nodes[0]);
+        std::size_t i = static_cast<std::size_t>(_node - &m_store.m_nodes[0]);
 
         if (i == 0u)
         {
@@ -1499,7 +1545,7 @@ private:
 
     void m_free_node_impl(
         node_type*      _node,
-        std::false_type /*dynamic*/
+        std::false_type /*_fixed*/
     ) D_NOEXCEPT
     {
         delete _node;
@@ -1560,18 +1606,19 @@ private:
     }
 
     void m_destroy_root_impl(
-        std::true_type
+        std::true_type /*_tag*/
     ) D_NOEXCEPT
     {
         return;
     }
 
     void m_destroy_root_impl(
-        std::false_type
+        std::false_type /*_tag*/
     ) D_NOEXCEPT
     {
         delete m_store.m_root;
         m_store.m_root = nullptr;
+
         return;
     }
 
@@ -1589,10 +1636,11 @@ private:
         // lands at the end - an append, not an insertion.
         for (std::size_t i = 0u; i < n; ++i)
         {
-            unsigned char c =
-                static_cast<unsigned char>(kids[i]->m_edge[0]);
+            unsigned char c = static_cast<unsigned char>(kids[i]->m_edge[0]);
 
-            _dst->children.set(c, m_copy_subtree(kids[i], _dst));
+            _dst->children.set(c,
+                               m_copy_subtree(kids[i],
+                                              _dst));
         }
 
         return;
@@ -1603,14 +1651,17 @@ private:
         node_type*       _parent
     )
     {
-        re_std::string_view e(_src->m_edge.data(), _src->m_edge.size());
+        re_std::string_view e(_src->m_edge.data(),
+                              _src->m_edge.size());
 
-        node_type* n = m_allocate_node(e, _src->m_is_terminal);
+        node_type* n = m_allocate_node(e,
+                                       _src->m_is_terminal);
 
         n->m_terminal = _src->m_terminal;
         n->parent     = _parent;
 
-        m_copy_children(_src, n);
+        m_copy_children(_src,
+                        n);
 
         return n;
     }
@@ -1629,7 +1680,9 @@ private:
         dst->m_is_terminal = src->m_is_terminal;
 
         m_move_children_impl(
-            src, dst, _other,
+            src,
+            dst,
+            _other,
             typename std::integral_constant<bool, k_fixed>::type());
 
         m_count = _other.m_count;
@@ -1643,10 +1696,13 @@ private:
         node_type*      _src,
         node_type*      _dst,
         DTextRadixTree& /*_other*/,
-        std::true_type  /*fixed: in-object storage, cannot steal*/
+        std::true_type  /*_fixed*/
     )
     {
-        m_copy_children(_src, _dst);
+        // storage inside the node cannot be taken, only copied
+        m_copy_children(_src,
+                        _dst);
+
         return;
     }
 
@@ -1654,7 +1710,7 @@ private:
         node_type*      _src,
         node_type*      _dst,
         DTextRadixTree& _other,
-        std::false_type /*dynamic: steal the pointers*/
+        std::false_type /*_fixed*/
     )
     {
         _dst->children.adopt(_src->children);   // steal the whole map
@@ -1669,6 +1725,7 @@ private:
 
         m_store.m_count += (_other.m_store.m_count - 1u);
         _other.m_store.m_count = 1u;
+
         return;
     }
 
@@ -1698,7 +1755,8 @@ private:
         r->m_terminal    = _other.m_root_ptr()->m_terminal;
         r->m_is_terminal = _other.m_root_ptr()->m_is_terminal;
 
-        m_copy_children(_other.m_root_ptr(), r);
+        m_copy_children(_other.m_root_ptr(),
+                        r);
 
         m_count = _other.m_count;
 
@@ -1719,8 +1777,7 @@ private:
 
         while (pos < _key.size())
         {
-            unsigned char c =
-                static_cast<unsigned char>(_key[pos]);
+            unsigned char c = static_cast<unsigned char>(_key[pos]);
 
             node_type* child = n->children.get(c);
 
@@ -1729,11 +1786,13 @@ private:
                 return nullptr;
             }
 
-            re_std::string_view rest(_key.data() + pos, _key.size() - pos);
+            re_std::string_view rest(_key.data() + pos,
+                                     _key.size() - pos);
             re_std::string_view edge(child->m_edge.data(),
                                      child->m_edge.size());
 
-            DTextPrefixMatchResult r = text_prefix_compare(rest, edge);
+            DTextPrefixMatchResult r = text_prefix_compare(rest,
+                                                           edge);
 
             // The edge must be FULLY consumed to step past it. If it is not,
             // the key either diverges from it or ends inside it - and a key
@@ -1765,8 +1824,7 @@ private:
 
         while (pos < _prefix.size())
         {
-            unsigned char c =
-                static_cast<unsigned char>(_prefix[pos]);
+            unsigned char c = static_cast<unsigned char>(_prefix[pos]);
 
             node_type* child = n->children.get(c);
 
@@ -1775,12 +1833,13 @@ private:
                 return nullptr;
             }
 
-            re_std::string_view rest(
-                _prefix.data() + pos, _prefix.size() - pos);
-            re_std::string_view edge(
-                child->m_edge.data(), child->m_edge.size());
+            re_std::string_view rest(_prefix.data() + pos,
+                                     _prefix.size() - pos);
+            re_std::string_view edge(child->m_edge.data(),
+                                     child->m_edge.size());
 
-            DTextPrefixMatchResult r = text_prefix_compare(rest, edge);
+            DTextPrefixMatchResult r = text_prefix_compare(rest,
+                                                           edge);
 
             if (r.m_edge_consumed)
             {
@@ -1821,15 +1880,15 @@ private:
     )
     {
         // the lower half keeps everything that was below the split
-        re_std::string_view lower_edge(
-            _node->m_edge.data() + _split_pos,
-            _node->m_edge.size() - _split_pos);
+        re_std::string_view lower_edge(_node->m_edge.data() + _split_pos,
+                                       _node->m_edge.size() - _split_pos);
 
         //   Every node, and the lower half's copy of the terminal, comes
         // before the tree changes: a fixed tree that is full throws bad_alloc
         // from the second allocation, and the tree must still be the tree it
         // was, every node compressed and none of the slab lost.
-        node_type* lower  = m_allocate_node(lower_edge, _node->m_is_terminal);
+        node_type* lower  = m_allocate_node(lower_edge,
+                                            _node->m_is_terminal);
         node_type* branch = nullptr;
 
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
@@ -1837,7 +1896,8 @@ private:
         {
             if (!_remaining_key.empty())
             {
-                branch = m_allocate_node(_remaining_key, true);
+                branch = m_allocate_node(_remaining_key,
+                                         true);
             }
 
             lower->m_terminal = _node->m_terminal;
@@ -1856,7 +1916,8 @@ private:
 #else
         if (!_remaining_key.empty())
         {
-            branch = m_allocate_node(_remaining_key, true);
+            branch = m_allocate_node(_remaining_key,
+                                     true);
         }
 
         lower->m_terminal = _node->m_terminal;
@@ -1883,10 +1944,10 @@ private:
         _node->m_is_terminal = false;
         _node->children.clear();
 
-        unsigned char lc =
-            static_cast<unsigned char>(lower->m_edge[0]);
+        unsigned char lc = static_cast<unsigned char>(lower->m_edge[0]);
 
-        _node->children.set(lc, lower);
+        _node->children.set(lc,
+                            lower);
 
         // and the new key branches off here
         if (branch == nullptr)
@@ -1896,10 +1957,10 @@ private:
 
         branch->parent = _node;
 
-        unsigned char bc =
-            static_cast<unsigned char>(_remaining_key[0]);
+        unsigned char bc = static_cast<unsigned char>(_remaining_key[0]);
 
-        _node->children.set(bc, branch);
+        _node->children.set(bc,
+                            branch);
 
         return branch;
     }
@@ -1944,19 +2005,19 @@ private:
                 return true;
             }
 
-            unsigned char c =
-                static_cast<unsigned char>(_key[pos]);
+            unsigned char c = static_cast<unsigned char>(_key[pos]);
 
             node_type* child = n->children.get(c);
 
-            re_std::string_view rest(
-                _key.data() + pos, _key.size() - pos);
+            re_std::string_view rest(_key.data() + pos,
+                                     _key.size() - pos);
 
             if (child == nullptr)
             {
                 // nothing starts with this byte: the whole remainder becomes
                 // one compressed edge. This is compression, on the way in.
-                node_type* leaf = m_allocate_node(rest, true);
+                node_type* leaf = m_allocate_node(rest,
+                                                  true);
 
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
                 try
@@ -1976,17 +2037,19 @@ private:
                 leaf->m_terminal.m_present = true;
                 leaf->parent               = n;
 
-                n->children.set(c, leaf);
+                n->children.set(c,
+                                leaf);
 
                 ++m_count;
 
                 return true;
             }
 
-            re_std::string_view edge(
-                child->m_edge.data(), child->m_edge.size());
+            re_std::string_view edge(child->m_edge.data(),
+                                     child->m_edge.size());
 
-            DTextPrefixMatchResult r = text_prefix_compare(rest, edge);
+            DTextPrefixMatchResult r = text_prefix_compare(rest,
+                                                           edge);
 
             if (r.m_edge_consumed)
             {
@@ -2000,11 +2063,12 @@ private:
             // THE EDGE DIVERGES.  Split it at the meet, and terminate the new
             // key at (or below) the split point.  r.m_common_len is |lcp|, and
             // it is >= 1 because the first byte matched by construction.
-            re_std::string_view tail(
-                rest.data() + r.m_common_len,
-                rest.size() - r.m_common_len);
+            re_std::string_view tail(rest.data() + r.m_common_len,
+                                     rest.size() - r.m_common_len);
 
-            node_type* target = m_split_edge(child, r.m_common_len, tail);
+            node_type* target = m_split_edge(child,
+                                             r.m_common_len,
+                                             tail);
 
             if (target->m_terminal.m_present)
             {
@@ -2047,7 +2111,8 @@ private:
     {
         node_type* n = _node;
 
-        while (n != nullptr && n != m_root_ptr())
+        while ( (n != nullptr) &&
+                (n != m_root_ptr()) )
         {
             node_type* parent = n->parent;
 
@@ -2061,8 +2126,7 @@ private:
             if (kids == 0u)
             {
                 // a leaf with no value: it names nothing.  Drop it.
-                unsigned char c =
-                    static_cast<unsigned char>(n->m_edge[0]);
+                unsigned char c = static_cast<unsigned char>(n->m_edge[0]);
 
                 parent->children.erase(c);
 
@@ -2081,13 +2145,13 @@ private:
                 // the concatenation - this is the whole of the theorem
                 std::string merged = n->m_edge + kid->m_edge;
 
-                unsigned char c =
-                    static_cast<unsigned char>(n->m_edge[0]);
+                unsigned char c = static_cast<unsigned char>(n->m_edge[0]);
 
                 kid->m_edge = merged;
                 kid->parent = parent;
 
-                parent->children.set(c, kid);
+                parent->children.set(c,
+                                     kid);
 
                 n->clear_children();
 
@@ -2124,7 +2188,9 @@ private:
 
             _acc += kids[i]->m_edge;               // the CONCATENATION
 
-            m_collect_keys(kids[i], _acc, _out);
+            m_collect_keys(kids[i],
+                           _acc,
+                           _out);
 
             _acc.resize(before);
         }
@@ -2171,9 +2237,9 @@ private:
         bool             _is_root
     ) const D_NOEXCEPT
     {
-        if (!_is_root                     &&
-            !_node->m_terminal.m_present  &&
-            _node->child_count() < 2u)
+        if ( (!_is_root)                     &&
+             (!_node->m_terminal.m_present)  &&
+             (_node->child_count() < 2u) )
         {
             return false;   // a chain that should have been collapsed
         }
@@ -2183,7 +2249,8 @@ private:
 
         for (std::size_t i = 0u; i < n; ++i)
         {
-            if (!m_check_compressed(kids[i], false))
+            if (!m_check_compressed(kids[i],
+                                    false))
             {
                 return false;
             }

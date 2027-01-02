@@ -6,10 +6,21 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_reference, std::is_pointer
+#include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"         // framework root
 #include "read_only_container_tests.hpp"  // the suite's declarations
+#include "../../../../inc/djinterp/cpp/meta/read_only.hpp"   // DReadOnly
+#include "../../../../inc/djinterp/cpp/meta/read_write.hpp"  // DReadWrite
+#include "../../../../inc/djinterp/cpp/meta/write_only.hpp"  // DWriteOnly
 
 
 NS_DJINTERP
@@ -23,7 +34,8 @@ tests_read_only_exposes_container_type
   - it is not a reference or a pointer to it
   - it tracks whatever container the handle was parameterised on
 */
-bool tests_read_only_exposes_container_type()
+bool
+tests_read_only_exposes_container_type()
 {
     typedef dj::DReadOnlyContainer<std::vector<int> > vec_handle;
 
@@ -57,7 +69,8 @@ tests_read_only_exposes_value_type
   - it follows the element type across several containers
   - it is the plain element type, not a reference to it
 */
-bool tests_read_only_exposes_value_type()
+bool
+tests_read_only_exposes_value_type()
 {
     typedef dj::DReadOnlyContainer<std::vector<int> > vec_handle;
 
@@ -95,7 +108,8 @@ tests_read_only_capability_is_read_only
   - it is not either sibling tag, so a dispatcher can tell the three apart
   - the typedef is the same whatever container is wrapped
 */
-bool tests_read_only_capability_is_read_only()
+bool
+tests_read_only_capability_is_read_only()
 {
     typedef dj::DReadOnlyContainer<std::vector<int> > handle;
 
@@ -127,7 +141,8 @@ tests_read_only_capability_tag_semantics
   - it names itself for diagnostics
   - its answers are compile-time constants, usable in a static assertion
 */
-bool tests_read_only_capability_tag_semantics()
+bool
+tests_read_only_capability_tag_semantics()
 {
     typedef dj::DReadOnlyContainer<std::vector<int> >::capability cap;
 
@@ -135,8 +150,10 @@ bool tests_read_only_capability_tag_semantics()
     D_RO_CHECK(!cap::can_write);
 
     // the values really are constant expressions
-    static_assert(cap::can_read, "read_only must be readable");
-    static_assert(!cap::can_write, "read_only must not be writable");
+    D_STATIC_ASSERT(cap::can_read,
+                    "read_only must be readable");
+    D_STATIC_ASSERT(!cap::can_write,
+                    "read_only must not be writable");
 
     // it names itself
     D_RO_CHECK(std::string(cap::name()) == "read_only");
@@ -151,7 +168,8 @@ bool tests_read_only_capability_tag_semantics()
     D_RO_CHECK(std::string(dj::DWriteOnly::name()) == "write_only");
 
     // read_only is the only tag that reads but does not write
-    D_RO_CHECK(cap::can_read && !cap::can_write);
+    D_RO_CHECK( (cap::can_read) &&
+                (!cap::can_write) );
 
     return true;
 }
@@ -164,7 +182,8 @@ tests_read_only_typedefs_track_container
   - the capability stays fixed while the other two vary
   - the relationship holds across sequence, node and fixed-size containers
 */
-bool tests_read_only_typedefs_track_container()
+bool
+tests_read_only_typedefs_track_container()
 {
     typedef dj::DReadOnlyContainer<std::vector<int> >      h_vec;
     typedef dj::DReadOnlyContainer<std::list<char> >       h_list;

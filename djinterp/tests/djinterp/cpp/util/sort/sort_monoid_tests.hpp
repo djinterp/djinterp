@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/util/sort/sort_monoid_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -43,7 +43,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <functional>   // std::less
-#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
+#include <type_traits>  // std::is_same, std::is_convertible
 #include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
@@ -99,11 +99,10 @@ ints_of(
 )
 {
     std::vector<int> result;
-    std::size_t      i;
 
     result.reserve(_count);
 
-    for (i = 0; i < _count; ++i)
+    for (std::size_t i = 0; i < _count; ++i)
     {
         result.push_back(_values[i]);
     }
@@ -122,11 +121,10 @@ keyed_of(
 )
 {
     std::vector<DKeyedValue> result;
-    std::size_t              i;
 
     result.reserve(_count);
 
-    for (i = 0; i < _count; ++i)
+    for (std::size_t i = 0; i < _count; ++i)
     {
         result.push_back(make_keyed(_keys[i],
                                     _tags[i]));
@@ -214,7 +212,8 @@ tests_sort_monoid_to_singleton_runs();
 // sort_monoid_run_block
 //   provider: the "run" block of sort_monoid_spec.
 inline
-dt::DBlockSpec sort_monoid_run_block()
+dt::DBlockSpec
+sort_monoid_run_block()
 {
     return dt::DBlockSpec
     {
@@ -253,7 +252,8 @@ dt::DBlockSpec sort_monoid_run_block()
 // sort_monoid_merge_block
 //   provider: the "merge" block of sort_monoid_spec.
 inline
-dt::DBlockSpec sort_monoid_merge_block()
+dt::DBlockSpec
+sort_monoid_merge_block()
 {
     return dt::DBlockSpec
     {
@@ -287,7 +287,8 @@ dt::DBlockSpec sort_monoid_merge_block()
 // sort_monoid_algebra_block
 //   provider: the "algebra" block of sort_monoid_spec.
 inline
-dt::DBlockSpec sort_monoid_algebra_block()
+dt::DBlockSpec
+sort_monoid_algebra_block()
 {
     return dt::DBlockSpec
     {
@@ -336,7 +337,8 @@ dt::DBlockSpec sort_monoid_algebra_block()
 // sort_monoid_factories_block
 //   provider: the "factories" block of sort_monoid_spec.
 inline
-dt::DBlockSpec sort_monoid_factories_block()
+dt::DBlockSpec
+sort_monoid_factories_block()
 {
     return dt::DBlockSpec
     {
@@ -376,7 +378,8 @@ dt::DBlockSpec sort_monoid_factories_block()
 //   provider: the module spec for this suite, handed to run_module by
 // sort_monoid_tests_runner.cpp.
 inline
-dt::DModuleSpec sort_monoid_spec()
+dt::DModuleSpec
+sort_monoid_spec()
 {
     return dt::DModuleSpec
     {

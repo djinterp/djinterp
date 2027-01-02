@@ -51,19 +51,19 @@
 /*
 THE LAYOUT, for en (English), fr (French)
 
-en (English): 2 octets, fields 0xFFF, high 0xAAA, low 0x555
-    unused bits 1 (0x8000); others' bits seen 3 (0x7000)
-fr (French): 3 octets, fields 0x37FFF, high 0x252AA, low 0x12D55
-    unused bits 7 (0xFC8000); others' bits seen 0 (0x0)
+en (English): 2 octets, fields 0x1FFF, high 0x14AA, low 0xB55
+    unused bits 0 (0x0); others' bits seen 3 (0xE000)
+fr (French): 3 octets, fields 0x3FFFF, high 0x2A4AA, low 0x15B55
+    unused bits 6 (0xFC0000); others' bits seen 0 (0x0)
   number    bits  0-1   en fr
   person    bits  2-3   en fr
   tense     bits  4-5   en fr
   verbform  bits  6-7   en fr
-  mood      bits 10-12  fr
-  gender    bits 13-14  fr
-  case      bits  8-9   en fr
+  mood      bits 11-13  fr
+  gender    bits 14-15  fr
+  case      bits  8-10  en fr
   shape     bits 16-17  fr
-  degree    bits 10-11  en
+  degree    bits 11-12  en
 */
 
 
@@ -132,34 +132,39 @@ fr (French): 3 octets, fields 0x37FFF, high 0x252AA, low 0x12D55
 #define     D_DESC_FEATURE_GERUND            0x000000C0u
 
 // mood: fr
-#define D_DESC_FEATURE_MOOD                  0x00001C00u
-#define     D_DESC_FEATURE_INDICATIVE        0x00000400u
-#define     D_DESC_FEATURE_IMPERATIVE        0x00000800u
-#define     D_DESC_FEATURE_SUBJUNCTIVE       0x00000C00u
-#define     D_DESC_FEATURE_CONDITIONAL       0x00001000u
+#define D_DESC_FEATURE_MOOD                  0x00003800u
+#define     D_DESC_FEATURE_INDICATIVE        0x00000800u
+#define     D_DESC_FEATURE_IMPERATIVE        0x00001000u
+#define     D_DESC_FEATURE_SUBJUNCTIVE       0x00001800u
+#define     D_DESC_FEATURE_CONDITIONAL       0x00002000u
 
 // gender: fr
-#define D_DESC_FEATURE_GENDER                0x00006000u
-#define     D_DESC_FEATURE_MASC              0x00002000u
-#define     D_DESC_FEATURE_FEM               0x00004000u
-#define     D_DESC_FEATURE_NEUT              0x00006000u
+#define D_DESC_FEATURE_GENDER                0x0000C000u
+#define     D_DESC_FEATURE_MASC              0x00004000u
+#define     D_DESC_FEATURE_FEM               0x00008000u
+#define     D_DESC_FEATURE_NEUT              0x0000C000u
 
 // case: en, fr
-#define D_DESC_FEATURE_CASE                  0x00000300u
+#define D_DESC_FEATURE_CASE                  0x00000700u
 #define     D_DESC_FEATURE_NOM               0x00000100u
 #define     D_DESC_FEATURE_ACC               0x00000200u
 #define     D_DESC_FEATURE_GEN               0x00000300u
+#define     D_DESC_FEATURE_DAT               0x00000400u
+#define     D_DESC_FEATURE_ABL               0x00000500u
+#define     D_DESC_FEATURE_VOC               0x00000600u
+#define     D_DESC_FEATURE_LOC               0x00000700u
 
 // shape: fr
 #define D_DESC_FEATURE_SHAPE                 0x00030000u
 #define     D_DESC_FEATURE_ELIDED            0x00010000u
 #define     D_DESC_FEATURE_STRESSED          0x00020000u
+#define     D_DESC_FEATURE_REFLEXIVE         0x00030000u
 
 // degree: en
-#define D_DESC_FEATURE_DEGREE                0x00000C00u
-#define     D_DESC_FEATURE_POSITIVE          0x00000400u
-#define     D_DESC_FEATURE_COMPARATIVE       0x00000800u
-#define     D_DESC_FEATURE_SUPERLATIVE       0x00000C00u
+#define D_DESC_FEATURE_DEGREE                0x00001800u
+#define     D_DESC_FEATURE_POSITIVE          0x00000800u
+#define     D_DESC_FEATURE_COMPARATIVE       0x00001000u
+#define     D_DESC_FEATURE_SUPERLATIVE       0x00001800u
 
 
 //==============================================================================
@@ -172,17 +177,17 @@ fr (French): 3 octets, fields 0x37FFF, high 0x252AA, low 0x12D55
 // it.
 
 // English
-#define D_DESC_EN_FIELDS                     0x00000FFFu
-#define D_DESC_EN_HI                         0x00000AAAu
-#define D_DESC_EN_LO                         0x00000555u
+#define D_DESC_EN_FIELDS                     0x00001FFFu
+#define D_DESC_EN_HI                         0x000014AAu
+#define D_DESC_EN_LO                         0x00000B55u
 #define D_DESC_EN_OCTETS                     2u
-#define D_DESC_EN_BITS                       12u
+#define D_DESC_EN_BITS                       13u
 typedef uint16_t dj_desc_en_features;
 
 // French
-#define D_DESC_FR_FIELDS                     0x00037FFFu
-#define D_DESC_FR_HI                         0x000252AAu
-#define D_DESC_FR_LO                         0x00012D55u
+#define D_DESC_FR_FIELDS                     0x0003FFFFu
+#define D_DESC_FR_HI                         0x0002A4AAu
+#define D_DESC_FR_LO                         0x00015B55u
 #define D_DESC_FR_OCTETS                     3u
 #define D_DESC_FR_BITS                       18u
 typedef uint32_t dj_desc_fr_features;

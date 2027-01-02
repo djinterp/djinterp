@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/option/option_set_contracts_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./option_set_contracts_tests.h"  // corresponding header
 
@@ -447,7 +447,7 @@ d_tests_set_validity(
                                  D_TESTS_SET_KEY_TYPE);
     D_TEST_CHECK_MSG(_suite,
                      "built",
-                     ( (d_option_set_is_valid(&f.set))  &&
+                     ( (d_option_set_is_valid(&f.set)) &&
                        (!d_option_set_is_valid(NULL)) ),
                      "a set built through the header is valid; a null set "
                      "is not");
@@ -627,7 +627,7 @@ d_tests_set_add(
                          D_TESTS_SET_VALUE_TYPE, 4u, 4u);
     D_TEST_CHECK_MSG(_suite,
                      "cells run short",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (d_internal_set_status(
                             d_option_set_add(&f.set, 5u,
                                              D_TESTS_SET_KEY_TYPE,
@@ -834,7 +834,7 @@ d_tests_set_add_cell(
                      "null",
                      ( (d_internal_set_status(
                             d_option_set_add_cell(NULL, &valued, &seven)) ==
-                        (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT)  &&
+                        (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) &&
                        (d_internal_set_status(
                             d_option_set_add_cell(&f.set, NULL, &seven)) ==
                         (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) ),
@@ -912,7 +912,7 @@ d_tests_set_remove(
                      ( (d_internal_set_status(
                             d_option_set_remove(&f.set,
                                                 D_TESTS_SET_BAR)) ==
-                        (int32_t)D_OPTION_STATUS_KEY_ABSENT)            &&
+                        (int32_t)D_OPTION_STATUS_KEY_ABSENT) &&
                        (d_internal_set_status(
                             d_option_set_remove_at(&f.set, 1u)) ==
                         (int32_t)D_OPTION_STATUS_KEY_ABSENT) ),
@@ -923,7 +923,7 @@ d_tests_set_remove(
                      ( (d_internal_set_status(
                             d_option_set_remove(NULL,
                                                 D_TESTS_SET_FOO)) ==
-                        (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT)      &&
+                        (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) &&
                        (d_internal_set_status(
                             d_option_set_remove_at(NULL, 0u)) ==
                         (int32_t)D_OPTION_STATUS_INVALID_ARGUMENT) ),
@@ -1098,7 +1098,7 @@ d_tests_set_access(
                      ( (d_internal_set_status(
                             d_option_set_get(&f.set, D_TESTS_SET_BAZ, &value,
                                              sizeof(value))) ==
-                        (int32_t)D_OPTION_STATUS_KEY_ABSENT)          &&
+                        (int32_t)D_OPTION_STATUS_KEY_ABSENT) &&
                        (d_internal_set_status(
                             d_option_set_set(&f.set, D_TESTS_SET_BAZ, &nine,
                                              sizeof(nine))) ==
@@ -1109,7 +1109,7 @@ d_tests_set_access(
                      ( (d_internal_set_status(
                             d_option_set_get(&f.set, D_TESTS_SET_BAR, &value,
                                              sizeof(value))) ==
-                        (int32_t)D_OPTION_STATUS_NO_VALUE)            &&
+                        (int32_t)D_OPTION_STATUS_NO_VALUE) &&
                        (d_internal_set_status(
                             d_option_set_set(&f.set, D_TESTS_SET_BAR, &nine,
                                              sizeof(nine))) ==
@@ -1269,7 +1269,7 @@ d_tests_set_relations(
     D_TEST_CHECK_MSG(_suite,
                      "vacuous",
                      ( (d_option_set_agrees(&lhs.set, &other.set,
-                                            NULL, NULL, NULL))          &&
+                                            NULL, NULL, NULL)) &&
                        (!d_option_set_equal(&lhs.set, &other.set,
                                             NULL, NULL, NULL)) ),
                      "disjoint sets agree vacuously, and are not equal");
@@ -1348,7 +1348,7 @@ d_tests_set_intersections(
     r = d_option_set_key_intersection(&lhs.set, &rhs.set, NULL, 0u);
     D_TEST_CHECK_MSG(_suite,
                      "measure",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (r.payload.value == 2u) ),
                      "a null buffer measures: two shared keys");
 
@@ -1478,7 +1478,7 @@ d_tests_set_union(
     D_TEST_CHECK_MSG(_suite,
                      "conflicting",
                      ( (d_option_result_status(&r) ==
-                        (int32_t)D_OPTION_STATUS_CONFLICT)       &&
+                        (int32_t)D_OPTION_STATUS_CONFLICT) &&
                        (d_internal_set_holds(&out.set, keys, values,
                                              3u)) ),
                      "conflicting sets have no union: CONFLICT, and the "
@@ -1610,14 +1610,14 @@ d_tests_set_traversal(
                      "stopped",
                      ( (d_option_set_for_each(&f.set,
                                               &d_internal_set_visit,
-                                              &tally) == 2u)  &&
+                                              &tally) == 2u) &&
                        (tally.visits == 2u) ),
                      "a step that stops the walk at index 1 reports 2");
     D_TEST_CHECK_MSG(_suite,
                      "walk nothing",
                      ( (d_option_set_for_each(NULL,
                                               &d_internal_set_visit,
-                                              &tally) == 0u)  &&
+                                              &tally) == 0u) &&
                        (d_option_set_for_each(&f.set,
                                               NULL,
                                               &tally) == 0u) ),
@@ -1627,7 +1627,7 @@ d_tests_set_traversal(
                      "fold",
                      ( (d_option_set_fold(&f.set, &sum,
                                           &d_internal_set_sum_keys,
-                                          NULL))  &&
+                                          NULL)) &&
                        (sum == 6u) ),
                      "a fold over every cell is true");
 
@@ -1636,14 +1636,14 @@ d_tests_set_traversal(
                      "refused",
                      ( (!d_option_set_fold(&f.set, &sum,
                                            &d_internal_set_sum_keys,
-                                           &refused))  &&
+                                           &refused)) &&
                        (sum == 1u) ),
                      "a step that refuses stops the fold, false");
     D_TEST_CHECK_MSG(_suite,
                      "fold nothing",
                      ( (!d_option_set_fold(NULL, &sum,
                                            &d_internal_set_sum_keys,
-                                           NULL))  &&
+                                           NULL)) &&
                        (!d_option_set_fold(&f.set, &sum, NULL, NULL)) ),
                      "a null set or step is false");
 
@@ -1727,7 +1727,7 @@ d_tests_set_canon_and_size(
     r = d_option_set_canon(&f.set);
     D_TEST_CHECK_MSG(_suite,
                      "idempotent",
-                     ( (r.is_ok)  &&
+                     ( (r.is_ok) &&
                        (d_internal_set_holds(&f.set, keys, values, 3u)) ),
                      "canon of a canonical set changes nothing");
     D_TEST_CHECK_MSG(_suite,

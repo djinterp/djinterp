@@ -6,9 +6,12 @@
 * path:      /tests/djinterp/cpp/meta/carrier_tests_type.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "carrier_tests.hpp"  // the suite's declarations
 
 
@@ -23,18 +26,19 @@ tests_carrier_type_t_carries_type
   - cv-qualifiers and references on the carried type are preserved (type_t
     does not clean its own argument)
 */
-bool tests_carrier_type_t_carries_type()
+bool
+tests_carrier_type_t_carries_type()
 {
-    static_assert(std::is_same<type_t<int>::type, int>::value,
-                  "type_t<int> must carry int");
-    static_assert(std::is_same<type_t<sample>::type, sample>::value,
-                  "type_t<sample> must carry sample");
-    static_assert(std::is_same<type_t<void>::type, void>::value,
-                  "type_t<void> must carry void");
-    static_assert(std::is_same<type_t<int&>::type, int&>::value,
-                  "a carried reference is preserved verbatim");
-    static_assert(std::is_same<type_t<const int>::type, const int>::value,
-                  "a carried cv-qualifier is preserved verbatim");
+    D_STATIC_ASSERT((std::is_same<type_t<int>::type, int>::value),
+                    "type_t<int> must carry int");
+    D_STATIC_ASSERT((std::is_same<type_t<sample>::type, sample>::value),
+                    "type_t<sample> must carry sample");
+    D_STATIC_ASSERT((std::is_same<type_t<void>::type, void>::value),
+                    "type_t<void> must carry void");
+    D_STATIC_ASSERT((std::is_same<type_t<int&>::type, int&>::value),
+                    "a carried reference is preserved verbatim");
+    D_STATIC_ASSERT((std::is_same<type_t<const int>::type, const int>::value),
+                    "a carried cv-qualifier is preserved verbatim");
 
     return true;
 }
@@ -45,14 +49,16 @@ tests_carrier_type_t_recover
   Tests the following:
   - carrier_type_t<type_t<T>> yields T for a builtin, a user type, and void
 */
-bool tests_carrier_type_t_recover()
+bool
+tests_carrier_type_t_recover()
 {
-    static_assert(std::is_same<carrier_type_t<type_t<int>>, int>::value,
-                  "recover int from type_t<int>");
-    static_assert(std::is_same<carrier_type_t<type_t<sample>>, sample>::value,
-                  "recover sample from type_t<sample>");
-    static_assert(std::is_same<carrier_type_t<type_t<void>>, void>::value,
-                  "recover void from type_t<void>");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<type_t<int>>, int>::value),
+                    "recover int from type_t<int>");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<type_t<sample>>,
+                                  sample>::value),
+                    "recover sample from type_t<sample>");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<type_t<void>>, void>::value),
+                    "recover void from type_t<void>");
 
     return true;
 }
@@ -65,18 +71,22 @@ tests_carrier_type_t_recover_cvref
   - a const, reference, const-reference, volatile, or rvalue-reference carrier
     all recover the same carried type
 */
-bool tests_carrier_type_t_recover_cvref()
+bool
+tests_carrier_type_t_recover_cvref()
 {
-    static_assert(std::is_same<carrier_type_t<const type_t<int>>, int>::value,
-                  "const carrier");
-    static_assert(std::is_same<carrier_type_t<type_t<int>&>, int>::value,
-                  "lvalue-reference carrier");
-    static_assert(std::is_same<carrier_type_t<const type_t<int>&>, int>::value,
-                  "const lvalue-reference carrier");
-    static_assert(std::is_same<carrier_type_t<volatile type_t<int>>, int>::value,
-                  "volatile carrier");
-    static_assert(std::is_same<carrier_type_t<type_t<int>&&>, int>::value,
-                  "rvalue-reference carrier");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<const type_t<int>>,
+                                  int>::value),
+                    "const carrier");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<type_t<int>&>, int>::value),
+                    "lvalue-reference carrier");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<const type_t<int>&>,
+                                  int>::value),
+                    "const lvalue-reference carrier");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<volatile type_t<int>>,
+                                  int>::value),
+                    "volatile carrier");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<type_t<int>&&>, int>::value),
+                    "rvalue-reference carrier");
 
     return true;
 }
@@ -88,13 +98,14 @@ tests_carrier_type_t_nested
   - type_t<type_t<int>> is itself a type carrier
   - carrier_type_t recovers exactly one layer, yielding the inner type_t<int>
 */
-bool tests_carrier_type_t_nested()
+bool
+tests_carrier_type_t_nested()
 {
-    static_assert(is_type_carrier<type_t<type_t<int>>>::value,
-                  "a type_t carrying a type_t is still a type carrier");
-    static_assert(std::is_same<carrier_type_t<type_t<type_t<int>>>,
-                               type_t<int>>::value,
-                  "recovery peels exactly one carrier layer");
+    D_STATIC_ASSERT(is_type_carrier<type_t<type_t<int>>>::value,
+                    "a type_t carrying a type_t is still a type carrier");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<type_t<type_t<int>>>,
+                                  type_t<int>>::value),
+                    "recovery peels exactly one carrier layer");
 
     return true;
 }
@@ -107,18 +118,19 @@ tests_carrier_type_c_object
   - its carried type is recoverable through decltype, with the const cleaned
   - it is recognized by is_type_carrier_v
 */
-bool tests_carrier_type_c_object()
+bool
+tests_carrier_type_c_object()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-    static_assert(std::is_same<decltype(type_c<int>),
-                               const type_t<int>>::value,
-                  "type_c is a const carrier object");
-    static_assert(std::is_same<carrier_type_t<decltype(type_c<int>)>,
-                               int>::value,
-                  "recover int through the object (const cleaned)");
-    static_assert(is_type_carrier_v<decltype(type_c<int>)> == true,
-                  "the object is detected as a type carrier");
+    D_STATIC_ASSERT((std::is_same<decltype(type_c<int>),
+                                  const type_t<int>>::value),
+                    "type_c is a const carrier object");
+    D_STATIC_ASSERT((std::is_same<carrier_type_t<decltype(type_c<int>)>,
+                                  int>::value),
+                    "recover int through the object (const cleaned)");
+    D_STATIC_ASSERT(is_type_carrier_v<decltype(type_c<int>)> == true,
+                    "the object is detected as a type carrier");
 
 #endif
 

@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/container/registry/registry_tests_lookup.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "./registry_tests.h"  // d_tests_registry_get, dj_test_row
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t
 
 
 /*
@@ -118,12 +122,12 @@ d_tests_registry_get(
         (void)d_registry_get(reg,
                              "b",
                              (void**)&found);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "get_alias",
-                      ( (found != NULL) &&
-                        (found->value == 200) ),
-                      "Alias 'b' should resolve to beta (value 200)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "get_alias",
+                             ( (found != NULL) &&
+                               (found->value == 200) ),
+                             "Alias 'b' should resolve to beta (value 200)");
 
         // test 7: case-insensitive mode
         reg->flags |= (uint8_t)D_REGISTRY_FLAG_CASE_INSENSITIVE;
@@ -132,25 +136,24 @@ d_tests_registry_get(
         (void)d_registry_get(reg,
                              "GAMMA",
                              (void**)&found);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "get_nocase",
-                      ( (found != NULL) &&
-                        (found->value == 300) ),
-                      "Case-insensitive 'GAMMA' should find 'gamma'");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "get_nocase",
+                             ( (found != NULL) &&
+                               (found->value == 300) ),
+                             "Case-insensitive 'GAMMA' should find 'gamma'");
 
         // test 8: case-sensitive rejects wrong case
         reg->flags &= (uint8_t)~D_REGISTRY_FLAG_CASE_INSENSITIVE;
         d_registry_sort_lookup(reg);
 
         result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "get_case_sensitive",
-                      d_container_code(d_registry_get(
-                                           reg,
-                                           "GAMMA",
-                                           &got)) == D_CONTAINER_STATUS_NO,
-                      "Case-sensitive 'GAMMA' should not find 'gamma'");
+            _suite,
+            "get_case_sensitive",
+            d_container_code(d_registry_get(reg,
+                                            "GAMMA",
+                                            &got)) == D_CONTAINER_STATUS_NO,
+            "Case-sensitive 'GAMMA' should not find 'gamma'");
 
         // test 9: returned pointer is mutable
         (void)d_registry_get(reg,
@@ -164,12 +167,12 @@ d_tests_registry_get(
                                  "alpha",
                                  (void**)&found);
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "get_mutable",
-                          ( (found != NULL) &&
-                            (found->value == 999) ),
-                          "Returned pointer should allow mutation");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "get_mutable",
+                                 ( (found != NULL) &&
+                                   (found->value == 999) ),
+                                 "Returned pointer should allow mutation");
         }
 
         d_registry_free(reg);

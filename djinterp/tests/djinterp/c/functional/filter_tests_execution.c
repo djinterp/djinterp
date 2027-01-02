@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/functional/filter_tests_execution.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free, calloc
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_apply_operation
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -255,11 +257,11 @@ d_tests_filter_apply_operation(
                                res->status == D_FILTER_RESULT_SUCCESS,
                                "where(is_even) should return SUCCESS");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "apply_op_where_count",
-                  res->count == 5,
-                  "where(is_even) on {10,20,30,40,50} should produce 5");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "apply_op_where_count",
+                         res->count == 5,
+                         "where(is_even) on {10,20,30,40,50} should produce 5");
 
     if ( (res->elements) &&
          (res->count == 5) )
@@ -324,15 +326,15 @@ d_tests_filter_apply_operation(
          (res->count == 5) )
     {
         elems  = (int*)res->elements;
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "apply_op_reverse_values",
-                      ( (elems[0] == 50)  &&
-                        (elems[1] == 40)  &&
-                        (elems[2] == 30)  &&
-                        (elems[3] == 20)  &&
-                        (elems[4] == 10) ),
-                      "reverse should return {50, 40, 30, 20, 10}");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "apply_op_reverse_values",
+                             ( (elems[0] == 50)  &&
+                               (elems[1] == 40)  &&
+                               (elems[2] == 30)  &&
+                               (elems[3] == 20)  &&
+                               (elems[4] == 10) ),
+                             "reverse should return {50, 40, 30, 20, 10}");
     }
 
     d_filter_result_free(res);
@@ -344,12 +346,12 @@ d_tests_filter_apply_operation(
                                    5,
                                    sizeof(int));
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "apply_op_null_op",
-                  ( (res->status == D_FILTER_RESULT_ERROR) ||
-                    (res->status == D_FILTER_RESULT_INVALID) ),
-                  "NULL operation should return error/invalid status");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "apply_op_null_op",
+                         ( (res->status == D_FILTER_RESULT_ERROR) ||
+                           (res->status == D_FILTER_RESULT_INVALID) ),
+                         "NULL operation should return error/invalid status");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "apply_op_null_op_count",
@@ -459,7 +461,7 @@ d_tests_filter_apply_chain(
                                    "empty chain should return all 6 elements");
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_chain_free(chain);
     }
 
@@ -496,7 +498,7 @@ d_tests_filter_apply_chain(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_chain_free(chain);
     }
 
@@ -525,17 +527,17 @@ d_tests_filter_apply_chain(
              (res->count == 3) )
         {
             elems  = (int*)res->elements;
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "apply_chain_skip_take_values",
-                          ( (elems[0] == 2)  &&
-                            (elems[1] == 3)  &&
-                            (elems[2] == 4) ),
-                          "skip(1)->take(3) should return {2, 3, 4}");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "apply_chain_skip_take_values",
+                                 ( (elems[0] == 2)  &&
+                                   (elems[1] == 3)  &&
+                                   (elems[2] == 4) ),
+                                 "skip(1)->take(3) should return {2, 3, 4}");
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_chain_free(chain);
     }
 
@@ -562,17 +564,17 @@ d_tests_filter_apply_chain(
              (res->count == 3) )
         {
             elems  = (int*)res->elements;
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "apply_chain_where_values",
-                          ( (elems[0] == 2)  &&
-                            (elems[1] == 4)  &&
-                            (elems[2] == 6) ),
-                          "where(is_even) should return {2, 4, 6}");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "apply_chain_where_values",
+                                 ( (elems[0] == 2)  &&
+                                   (elems[1] == 4)  &&
+                                   (elems[2] == 6) ),
+                                 "where(is_even) should return {2, 4, 6}");
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_chain_free(chain);
     }
 
@@ -595,11 +597,11 @@ d_tests_filter_apply_chain(
                                    6,
                                    sizeof(int));
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "apply_chain_compound_count",
-                      res->count == 2,
-                      "skip(1)->where(even)->take(2) should produce 2");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "apply_chain_compound_count",
+                             res->count == 2,
+                             "skip(1)->where(even)->take(2) should produce 2");
 
         if ( (res->elements) &&
              (res->count == 2) )
@@ -613,7 +615,7 @@ d_tests_filter_apply_chain(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_chain_free(chain);
     }
 
@@ -645,15 +647,15 @@ d_tests_filter_apply_chain(
                                    6,
                                    sizeof(int));
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "apply_chain_null_input",
-                      ( (res->status == D_FILTER_RESULT_ERROR) ||
-                        (res->status == D_FILTER_RESULT_INVALID) ),
-                      "NULL input should return error/invalid status");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "apply_chain_null_input",
+                             ( (res->status == D_FILTER_RESULT_ERROR) ||
+                               (res->status == D_FILTER_RESULT_INVALID) ),
+                             "NULL input should return error/invalid status");
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_chain_free(chain);
     }
 
@@ -676,7 +678,7 @@ d_tests_filter_apply_chain(
                                    "zero count should produce 0 elements");
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_chain_free(chain);
     }
 
@@ -748,11 +750,11 @@ d_tests_filter_apply_combinators(
                                    res->status == D_FILTER_RESULT_SUCCESS,
                                    "union apply should return SUCCESS");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "apply_union_count",
-                      res->count == 5,
-                      "union(even, positive) should produce 5 elements");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "apply_union_count",
+                             res->count == 5,
+                             "union(even, positive) should produce 5 elements");
 
         if ( (res->elements) &&
              (res->count >= 1) )
@@ -769,16 +771,15 @@ d_tests_filter_apply_combinators(
                 }
             }
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "apply_union_excludes_neg1",
-                    found == false,
-                    "union should exclude -1 (neither even nor positive)");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "apply_union_excludes_neg1",
+                found == false,
+                "union should exclude -1 (neither even nor positive)");
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_union_free(u);
     }
 
@@ -803,11 +804,11 @@ d_tests_filter_apply_combinators(
                                    res->status == D_FILTER_RESULT_SUCCESS,
                                    "intersection apply should return SUCCESS");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "apply_intersection_count",
-                      res->count == 1,
-                      "intersection(even, positive) should produce 1");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "apply_intersection_count",
+                             res->count == 1,
+                             "intersection(even, positive) should produce 1");
 
         if ( (res->elements) &&
              (res->count == 1) )
@@ -820,7 +821,7 @@ d_tests_filter_apply_combinators(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_intersection_free(inter);
     }
 
@@ -841,11 +842,11 @@ d_tests_filter_apply_combinators(
                                    res->status == D_FILTER_RESULT_SUCCESS,
                                    "difference apply should return SUCCESS");
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "apply_difference_count",
-                      res->count == 2,
-                      "difference(even, positive) should produce 2");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "apply_difference_count",
+                             res->count == 2,
+                             "difference(even, positive) should produce 2");
 
         if ( (res->elements) &&
              (res->count == 2) )
@@ -859,7 +860,7 @@ d_tests_filter_apply_combinators(
         }
 
         d_filter_result_free(res);
-    free(res);
+        free(res);
         d_filter_difference_free(diff);
     }
 
@@ -974,14 +975,14 @@ d_tests_filter_counting(
                                "count_matches(is_even) on all odd should be 0");
 
     // test 3: count_matches when all match
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "count_matches_all",
-                  d_filter_count_matches(chain,
-                                         all_even,
-                                         4,
-                                         sizeof(int)) == 4,
-                  "count_matches(is_even) on all even should be 4");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "count_matches_all",
+                         d_filter_count_matches(chain,
+                                                all_even,
+                                                4,
+                                                sizeof(int)) == 4,
+                         "count_matches(is_even) on all even should be 4");
 
     // test 4: any_match on mixed (some match)
     result &= D_TEST_CHECK_MSG(_suite,
@@ -1136,13 +1137,13 @@ d_tests_filter_get_indices(
     if ( (indices) &&
          (out_count == 3) )
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "get_indices_values",
-                      ( (indices[0] == 1)  &&
-                        (indices[1] == 3)  &&
-                        (indices[2] == 5) ),
-                      "even indices in {1,2,3,4,5,6} are {1, 3, 5}");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "get_indices_values",
+                             ( (indices[0] == 1)  &&
+                               (indices[1] == 3)  &&
+                               (indices[2] == 5) ),
+                             "even indices in {1,2,3,4,5,6} are {1, 3, 5}");
     }
 
     free(indices);
@@ -1273,11 +1274,11 @@ d_tests_filter_in_place(
                                                6,
                                                sizeof(int));
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "in_place_even_count",
-                  new_count == 3,
-                  "in-place filter(is_even) on {1..6} should return 3");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "in_place_even_count",
+                         new_count == 3,
+                         "in-place filter(is_even) on {1..6} should return 3");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "in_place_even_values",
@@ -1522,22 +1523,22 @@ d_tests_filter_matches_element(
     d_filter_chain_add_where(chain,
                              pred_is_even);
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "matches_elem_where_even_pass",
-                               d_filter_chain_matches_element(
-                                   chain,
-                                   &even_val,
-                                   sizeof(int)) == true,
-                               "even value should match WHERE(is_even)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "matches_elem_where_even_pass",
+                         d_filter_chain_matches_element(chain,
+                                                        &even_val,
+                                                        sizeof(int)) == true,
+                         "even value should match WHERE(is_even)");
 
     // test 2: WHERE(is_even) on odd element -> false
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "matches_elem_where_even_fail",
-                               d_filter_chain_matches_element(
-                                   chain,
-                                   &odd_val,
-                                   sizeof(int)) == false,
-                               "odd value should not match WHERE(is_even)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "matches_elem_where_even_fail",
+                         d_filter_chain_matches_element(chain,
+                                                        &odd_val,
+                                                        sizeof(int)) == false,
+                         "odd value should not match WHERE(is_even)");
 
     d_filter_chain_free(chain);
 
@@ -1552,13 +1553,13 @@ d_tests_filter_matches_element(
                            op_wn);
         free(op_wn);  // the chain holds its contents
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "matches_elem_where_not_pass",
-                                   d_filter_chain_matches_element(
-                                       chain,
-                                       &odd_val,
-                                       sizeof(int)) == true,
-                                   "odd value should match WHERE_NOT(is_even)");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "matches_elem_where_not_pass",
+                      d_filter_chain_matches_element(chain,
+                                                     &odd_val,
+                                                     sizeof(int)) == true,
+                      "odd value should match WHERE_NOT(is_even)");
 
         result &= D_TEST_CHECK_MSG(
                       _suite,
@@ -1616,13 +1617,13 @@ d_tests_filter_matches_element(
 
     if (chain)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "matches_elem_empty_chain",
-                                   d_filter_chain_matches_element(
-                                       chain,
-                                       &odd_val,
-                                       sizeof(int)) == true,
-                                   "empty chain should match any element");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "matches_elem_empty_chain",
+                      d_filter_chain_matches_element(chain,
+                                                     &odd_val,
+                                                     sizeof(int)) == true,
+                      "empty chain should match any element");
 
         d_filter_chain_free(chain);
     }
@@ -1696,13 +1697,13 @@ d_tests_filter_matches_element(
     }
 
     // test 9: NULL chain returns false
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "matches_elem_null_chain",
-                               d_filter_chain_matches_element(
-                                   NULL,
-                                   &even_val,
-                                   sizeof(int)) == false,
-                               "NULL chain should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "matches_elem_null_chain",
+                         d_filter_chain_matches_element(NULL,
+                                                        &even_val,
+                                                        sizeof(int)) == false,
+                         "NULL chain should return false");
 
     // test 10: NULL element returns false
     chain = d_filter_chain_new();
@@ -1712,13 +1713,13 @@ d_tests_filter_matches_element(
         d_filter_chain_add_where(chain,
                                  pred_is_even);
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "matches_elem_null_element",
-                                   d_filter_chain_matches_element(
-                                       chain,
-                                       NULL,
-                                       sizeof(int)) == false,
-                                   "NULL element should return false");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "matches_elem_null_element",
+                      d_filter_chain_matches_element(chain,
+                                                     NULL,
+                                                     sizeof(int)) == false,
+                      "NULL element should return false");
 
         d_filter_chain_free(chain);
     }

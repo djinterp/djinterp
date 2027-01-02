@@ -13,14 +13,14 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_generators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.02
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <limits>  // std::numeric_limits
-#include <string>  // std::string
+#include <limits>   // std::numeric_limits
+#include <string>   // std::string
 #include <utility>  // std::pair, std::make_pair
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "./producer_tests.hpp"  // the suite's declarations
 
@@ -49,13 +49,16 @@ test_producer_generators
   - from_container drains a container in order, and an empty container
     yields nothing
 */
-bool test_producer_generators()
+bool
+test_producer_generators()
 {
     bool verdict = true;
 
     // ---- iterate: 1, 2, 3, 4, 5 (seed 1, step +1), bounded to 5 ----
     {
-        std::vector<int> got = take_n(iterate(1, add_one()), 5).collect();
+        std::vector<int> got = take_n(iterate(1,
+                                              add_one()),
+                                      5).collect();
         std::vector<int> want;
         want.push_back(1); want.push_back(2); want.push_back(3);
         want.push_back(4); want.push_back(5);
@@ -65,7 +68,8 @@ bool test_producer_generators()
 
     // ---- unfold: countdown 5,4,3,2,1 then exhaust ----
     {
-        auto p = unfold<int>(5, DUnfoldCountdown());
+        auto p = unfold<int>(5,
+                             DUnfoldCountdown());
         std::vector<int> got = p.collect();
         std::vector<int> want;
         want.push_back(5); want.push_back(4); want.push_back(3);
@@ -76,7 +80,8 @@ bool test_producer_generators()
 
     // ---- unfold with an initial state that exhausts immediately ----
     {
-        auto p = unfold<int>(0, DUnfoldCountdown());
+        auto p = unfold<int>(0,
+                             DUnfoldCountdown());
         std::vector<int> got = p.collect();
 
         D_PRODUCER_CHECK(got.empty());
@@ -84,7 +89,8 @@ bool test_producer_generators()
 
     // ---- range ascending [1, 5) ----
     {
-        std::vector<int> got = range(1, 5).collect();
+        std::vector<int> got = range(1,
+                                     5).collect();
         std::vector<int> want;
         want.push_back(1); want.push_back(2);
         want.push_back(3); want.push_back(4);
@@ -94,7 +100,9 @@ bool test_producer_generators()
 
     // ---- range with explicit step of 2: 0,2,4,6,8 ----
     {
-        std::vector<int> got = range(0, 10, 2).collect();
+        std::vector<int> got = range(0,
+                                     10,
+                                     2).collect();
         std::vector<int> want;
         want.push_back(0); want.push_back(2); want.push_back(4);
         want.push_back(6); want.push_back(8);
@@ -104,7 +112,9 @@ bool test_producer_generators()
 
     // ---- range descending with negative step: 5,4,3,2,1 ----
     {
-        std::vector<int> got = range(5, 0, -1).collect();
+        std::vector<int> got = range(5,
+                                     0,
+                                     -1).collect();
         std::vector<int> want;
         want.push_back(5); want.push_back(4); want.push_back(3);
         want.push_back(2); want.push_back(1);
@@ -114,21 +124,26 @@ bool test_producer_generators()
 
     // ---- empty range: start == end ----
     {
-        std::vector<int> got = range(3, 3).collect();
+        std::vector<int> got = range(3,
+                                     3).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
 
     // ---- zero step: immediate exhaustion (no infinite loop) ----
     {
-        std::vector<int> got = range(0, 10, 0).collect();
+        std::vector<int> got = range(0,
+                                     10,
+                                     0).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
 
     // ---- direction can never close the gap (positive step, start>end) ----
     {
-        std::vector<int> got = range(10, 0, 1).collect();
+        std::vector<int> got = range(10,
+                                     0,
+                                     1).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
@@ -136,9 +151,13 @@ bool test_producer_generators()
     // ---- a step past the type's own end ends the range ----
     {
         std::vector<unsigned char> bytes =
-            range<unsigned char>(0, 255, 2).collect();
+            range<unsigned char>(0,
+                                 255,
+                                 2).collect();
         std::vector<signed char>   down  =
-            range<signed char>(-100, -128, -9).collect();
+            range<signed char>(-100,
+                               -128,
+                               -9).collect();
         std::vector<int>           last  =
             range(std::numeric_limits<int>::max() - 4,
                   std::numeric_limits<int>::max(),
@@ -154,7 +173,9 @@ bool test_producer_generators()
 
     // ---- a range of numbers that are not whole: 0, 0.5, 1 ----
     {
-        std::vector<double> got = range(0.0, 1.25, 0.5).collect();
+        std::vector<double> got = range(0.0,
+                                        1.25,
+                                        0.5).collect();
 
         D_PRODUCER_CHECK(got.size() == 3);
         D_PRODUCER_CHECK(got[2] == 1.0);
@@ -162,28 +183,35 @@ bool test_producer_generators()
 
     // ---- iota matches range default step ----
     {
-        D_PRODUCER_CHECK(iota(2, 6).collect() == range(2, 6).collect());
+        D_PRODUCER_CHECK(iota(2,
+                              6).collect() == range(2,
+                                                    6).collect());
     }
 
     // ---- repeat (bounded): five 9s ----
     {
-        std::vector<int> got = take_n(repeat(9), 5).collect();
-        std::vector<int> want(5, 9);
+        std::vector<int> got = take_n(repeat(9),
+                                      5).collect();
+        std::vector<int> want(5,
+                              9);
 
         D_PRODUCER_CHECK(got == want);
     }
 
     // ---- repeat_n: exactly three 4s ----
     {
-        std::vector<int> got = repeat_n(4, 3).collect();
-        std::vector<int> want(3, 4);
+        std::vector<int> got = repeat_n(4,
+                                        3).collect();
+        std::vector<int> want(3,
+                              4);
 
         D_PRODUCER_CHECK(got == want);
     }
 
     // ---- repeat_n(v, 0): nothing ----
     {
-        std::vector<int> got = repeat_n(4, 0).collect();
+        std::vector<int> got = repeat_n(4,
+                                        0).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
@@ -193,7 +221,8 @@ bool test_producer_generators()
         std::vector<int> src;
         src.push_back(1); src.push_back(2); src.push_back(3);
 
-        std::vector<int> got = take_n(cycle(src), 7).collect();
+        std::vector<int> got = take_n(cycle(src),
+                                      7).collect();
         std::vector<int> want;
         want.push_back(1); want.push_back(2); want.push_back(3);
         want.push_back(1); want.push_back(2); want.push_back(3);
@@ -205,14 +234,16 @@ bool test_producer_generators()
     // ---- cycle of an empty container exhausts immediately ----
     {
         std::vector<int> empty_src;
-        std::vector<int> got = take_n(cycle(empty_src), 5).collect();
+        std::vector<int> got = take_n(cycle(empty_src),
+                                      5).collect();
 
         D_PRODUCER_CHECK(got.empty());
     }
 
     // ---- generate: counting source 0..4 (bounded) ----
     {
-        std::vector<int> got = take_n(generate(DCountingSource()), 5).collect();
+        std::vector<int> got = take_n(generate(DCountingSource()),
+                                      5).collect();
         std::vector<int> want;
         want.push_back(0); want.push_back(1); want.push_back(2);
         want.push_back(3); want.push_back(4);
@@ -223,8 +254,10 @@ bool test_producer_generators()
     // ---- generate: constant source ----
     {
         std::vector<int> got =
-            take_n(generate(DConstantSource(8)), 3).collect();
-        std::vector<int> want(3, 8);
+            take_n(generate(DConstantSource(8)),
+                   3).collect();
+        std::vector<int> want(3,
+                              8);
 
         D_PRODUCER_CHECK(got == want);
     }
@@ -241,7 +274,8 @@ bool test_producer_generators()
         std::vector<int> got = single(123).collect();
 
         D_PRODUCER_CHECK(got.size() == 1);
-        D_PRODUCER_CHECK((got.size() == 1 && got[0] == 123));
+        D_PRODUCER_CHECK(( (got.size() == 1) &&
+                           (got[0] == 123) ));
     }
 
     // ---- single with a string element type ----
@@ -249,7 +283,8 @@ bool test_producer_generators()
         std::vector<std::string> got = single(std::string("x")).collect();
 
         D_PRODUCER_CHECK(got.size() == 1);
-        D_PRODUCER_CHECK((got.size() == 1 && got[0] == "x"));
+        D_PRODUCER_CHECK(( (got.size() == 1) &&
+                           (got[0] == "x") ));
     }
 
     // ---- from_container drains in order ----
@@ -275,16 +310,23 @@ bool test_producer_generators()
         // seed (0,1); step (a,b) -> (b, a+b); take first members
         struct fib_step
         {
-            std::pair<int, int>
-            operator()(std::pair<int, int> _p) const
+            // operator()
+            //   method: the next pair of Fibonacci's numbers.
+            std::pair<int, int> operator()(
+                std::pair<int, int> _p
+            ) const
             {
-                return std::make_pair(_p.second, _p.first + _p.second);
+                return std::make_pair(_p.second,
+                                      _p.first + _p.second);
             }
         };
 
-        auto fibs = iterate(std::make_pair(0, 1), fib_step());
+        auto fibs = iterate(std::make_pair(0,
+                                           1),
+                            fib_step());
 
-        std::vector<std::pair<int, int> > pairs = take_n(fibs, 6).collect();
+        std::vector<std::pair<int, int> > pairs = take_n(fibs,
+                                                         6).collect();
 
         // firsts: 0,1,1,2,3,5
         D_PRODUCER_CHECK(pairs.size() == 6);

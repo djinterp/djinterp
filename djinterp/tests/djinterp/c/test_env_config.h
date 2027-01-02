@@ -18,8 +18,8 @@
 *            C++98 <--> C++26
 * path:      /tests/djinterp/c/test_env_config.h
 * link(s):   TBA
-* author(s): [Your Name]                                     created: 2024.12.24
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2024.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_ENV_CONFIG_

@@ -10,10 +10,12 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests_algo.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #include "./graph_tests.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
 
 
 /**
@@ -319,9 +321,8 @@ d_tests_graph_algo_components(void)
     size_t                     count      = 99u;
 
     D_TEST_REQUIRE(graph != NULL);
-    D_TEST_REQUIRE(d_tests_graph_is(d_graph_connected_components(
-                                        graph,
-                                        &partition),
+    D_TEST_REQUIRE(d_tests_graph_is(d_graph_connected_components(graph,
+                                                                 &partition),
                                     D_CONTAINER_STATUS_OK));
     D_TEST_REQUIRE(d_graph_partition_count(partition) == 2u);
     D_TEST_REQUIRE(d_container_ok(d_graph_partition_of(partition,

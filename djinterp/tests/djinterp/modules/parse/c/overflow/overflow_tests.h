@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/modules/parse/c/overflow/overflow_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_OVERFLOW_TESTS_H
@@ -45,14 +45,14 @@
     #include <stdlib.h>   // free
     #include <string.h>   // memset
     // djinterp
-    #include "../../../../../../inc/djinterp/modules/parse/c/diagnostic.h"           // the sink
-    #include "../../../../../../inc/djinterp/modules/parse/c/machine.h"              // the op set
-    #include "../../../../../../inc/djinterp/modules/parse/c/pool.h"                 // the pool
-    #include "../../../../../../inc/djinterp/modules/parse/c/program.h"              // the program
+    #include "../../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
+    #include "../../../../../../inc/djinterp/modules/parse/c/machine.h"  // the op set
+    #include "../../../../../../inc/djinterp/modules/parse/c/pool.h"  // the pool
+    #include "../../../../../../inc/djinterp/modules/parse/c/program.h"  // the program
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // d_syntax_group
-    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"   // d_syntax_items_build
-    #include "../../../../../../inc/djinterp/modules/parsegen/c/grammar.h"           // the grammar
-    #include "../../../../../../inc/djinterp/modules/parsegen/c/registry.h"          // the registry
+    #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // d_syntax_items_build
+    #include "../../../../../../inc/djinterp/modules/parsegen/c/grammar.h"  // the grammar
+    #include "../../../../../../inc/djinterp/modules/parsegen/c/registry.h"  // the registry
     #include "../../../../../../src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.h"  // d_arg_internal_grow
     // re_std
     #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
@@ -93,16 +93,16 @@ static const struct dj_test_case_spec d_tests_parse_overflow_sites_rows[] =
 {
     { "d_tests_overflow_syntax",
       "the syntax module refuses a count past size_t",
-      d_tests_overflow_syntax, 0 },
+      d_tests_overflow_syntax, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_overflow_arg_grow",
       "the argument parser's growth refuses a size past size_t",
-      d_tests_overflow_arg_grow, 0 },
+      d_tests_overflow_arg_grow, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_overflow_heap_refused",
       "each heap constructor refuses a 32-bit count past size_t",
-      d_tests_overflow_heap_refused, 0 },
+      d_tests_overflow_heap_refused, 0, NULL, NULL, __FILE__, __LINE__ },
     { "d_tests_overflow_heap_sound",
       "each heap constructor still allocates a sound count",
-      d_tests_overflow_heap_sound, 0 }
+      d_tests_overflow_heap_sound, 0, NULL, NULL, __FILE__, __LINE__ }
 };
 
 // d_tests_parse_overflow_blocks
@@ -114,6 +114,7 @@ static const struct dj_test_block_spec d_tests_parse_overflow_blocks[] =
       d_tests_parse_overflow_sites_rows,
       sizeof(d_tests_parse_overflow_sites_rows) /
           sizeof(d_tests_parse_overflow_sites_rows[0]),
+      NULL,
       NULL,
       NULL,
       NULL,
@@ -129,6 +130,7 @@ static const struct dj_test_module_spec d_tests_parse_overflow_module =
     d_tests_parse_overflow_blocks,
     sizeof(d_tests_parse_overflow_blocks) /
         sizeof(d_tests_parse_overflow_blocks[0]),
+    NULL,
     NULL,
     NULL
 };

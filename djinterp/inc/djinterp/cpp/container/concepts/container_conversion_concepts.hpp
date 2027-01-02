@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/concepts/container_conversion_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -68,7 +68,8 @@ NS_DJINTERP
 
 // container_convertible_to
 //   concept: there is any path at all from From to To.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept container_convertible_to =
     is_convertible_between<clean_t<From>, clean_t<To>>::value;
 
@@ -76,14 +77,16 @@ concept container_convertible_to =
 //   concept: the conversion loses NOTHING - no content, no topology, no
 // capacity. The distinction from lossy is not a warning label; it is the
 // difference between a rename and a projection.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept losslessly_convertible_to =
     is_lossless_conversion<clean_t<From>, clean_t<To>>::value;
 
 // lossily_convertible_to
 //   concept: the conversion is possible but DROPS something - content,
 // ordering, or elements over capacity.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept lossily_convertible_to =
     is_lossy_conversion<clean_t<From>, clean_t<To>>::value;
 
@@ -95,20 +98,23 @@ concept lossily_convertible_to =
 // range_constructible_from
 //   concept: To can be built from From's iterator range. Note the direction:
 // the CONSTRAINT is on To, the RANGE is From.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept range_constructible_from =
     is_range_constructible<clean_t<To>, clean_t<From>>::value;
 
 // range_insertable_from
 //   concept: From's range can be inserted into an existing To.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept range_insertable_from =
     is_range_insertable<clean_t<To>, clean_t<From>>::value;
 
 // view_convertible_to
 //   concept: the conversion is a VIEW - no copy, no ownership, and therefore
 // no cost and no independence.
-template<typename From, typename To>
+template<typename From,
+         typename To>
 concept view_convertible_to =
     is_view_conversion<clean_t<From>, clean_t<To>>::value;
 

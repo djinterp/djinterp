@@ -34,7 +34,7 @@
 * path:      /inc/re_std/cpp/concepts/totally_ordered_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_TOTALLY_ORDERED_WITH_HPP

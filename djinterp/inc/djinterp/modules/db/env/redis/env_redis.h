@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/db/env/redis/env_redis.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.06.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -341,7 +341,8 @@ TABLE OF CONTENTS
 // 3.2    Detected client
 //------------------------------------------------------------------------------
 // 3.2.1
-// D_ENV_REDIS_CLIENT_DETECTED / D_ENV_REDIS_CLIENT_*
+// D_ENV_REDIS_CLIENT_DETECTED
+// D_ENV_REDIS_CLIENT_*
 //   detection: D_ENV_REDIS_CLIENT_DETECTED is 1 when the hiredis version is
 // known, and D_ENV_REDIS_CLIENT_VERSION_ID, _MAJOR, _MINOR and _PATCH then
 // describe it, with D_ENV_REDIS_CLIENT_SONAME when hiredis defines
@@ -447,7 +448,8 @@ TABLE OF CONTENTS
 #endif  // D_ENV_REDIS_SERVER_VERSION_ID
 
 // 4.1.2
-// D_ENV_REDIS_SERVER_MAJOR / D_ENV_REDIS_SERVER_MINOR
+// D_ENV_REDIS_SERVER_MAJOR
+// D_ENV_REDIS_SERVER_MINOR
 //   macro: the major and minor parts of D_ENV_REDIS_SERVER_VERSION_ID.
 #define D_ENV_REDIS_SERVER_MAJOR                                               \
     D_ENV_REDIS_DECODE_MAJOR(D_ENV_REDIS_SERVER_VERSION_ID)

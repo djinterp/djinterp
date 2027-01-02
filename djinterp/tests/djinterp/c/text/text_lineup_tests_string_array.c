@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/c/text/text_lineup_tests_string_array.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+#include "./text_lineup_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "./text_lineup_tests.h"                                 // corresponding header
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
-#include "../../../../inc/djinterp/c/text/text_lineup.h"         // dj_string_array
-#include "../../../../inc/djinterp/c/string_fn.h"                // d_strequals
+#include "../../../../inc/djinterp/c/text/text_lineup.h"  // dj_string_array
+#include "../../../../inc/djinterp/c/string_fn.h"         // d_strequals
 
 
 /******************************************************************************
@@ -128,11 +128,10 @@ d_tests_text_lineup_string_array_reserve(
     bool                    test_sufficient_true      = false;
     bool                    test_sufficient_unchanged = false;
 
-    bool result = false;
     if (arr)
     {
-        result = d_string_array_reserve(arr,
-                                        8);
+        bool result = d_string_array_reserve(arr,
+                                             8);
         test_sufficient_true      = (result == true);
         test_sufficient_unchanged = (arr->capacity >= 16);
         d_string_array_free(arr);
@@ -157,8 +156,8 @@ d_tests_text_lineup_string_array_reserve(
                               "second");
         size_t old_cap = arr->capacity;
 
-        result = d_string_array_reserve(arr,
-                                        64);
+        bool result = d_string_array_reserve(arr,
+                                             64);
 
         // test 4: capacity grew
         test_grows = ( (result == true) &&

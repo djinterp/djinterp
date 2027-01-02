@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_rebase.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -31,20 +31,38 @@ bool tests_rebase_handle()
     g.m_rules.push_back(vp::DRule{ "S", { { vp::cls(D), vp::cls(D, true) } } });
 
     pr::DParser<std::string, char> p = vp::as_parser(vp::gen::compile(g));
-    if (!p.ok()) { return false; }
+
+    // a grammar that compiles
+    if (!p.ok())
+    {
+        return false;
+    }
 
     {   // whole-input match advances the offset and yields the text
         std::string           s = "12345";
         pr::DParseState<char> st(s.data(), s.size(), 0);
         pr::DParseResult<std::string> r = p(st);
-        if (!r.ok() || (r.value() != "12345") || (st.m_offset != 5)) { return false; }
+
+        // the text, and the offset past it
+        if ( (!r.ok())               ||
+             (r.value() != "12345")  ||
+             (st.m_offset != 5) )
+        {
+            return false;
+        }
     }
     {   // failure restores the offset and reports the status
         std::string           s = "12a";
         pr::DParseState<char> st(s.data(), s.size(), 0);
         pr::DParseResult<std::string> r = p(st);
-        if (r.ok() || (st.m_offset != 0) ||
-            (r.error().status() != pr::DParseStatusFailure))       { return false; }
+
+        // the status, and the offset left put
+        if ( (r.ok())            ||
+             (st.m_offset != 0)  ||
+             (r.error().status() != pr::DParseStatusFailure) )
+        {
+            return false;
+        }
     }
     return true;
 }
@@ -65,16 +83,36 @@ bool tests_rebase_compose()
         pr::DParseState<char> st(s.data(), s.size(), 0);
 
         pr::DParseResult<std::string> r1 = p_dig(st);
-        if (!r1.ok() || (r1.value() != "42") || (st.m_offset != 2)) { return false; }
+
+        // the digits
+        if ( (!r1.ok())            ||
+             (r1.value() != "42")  ||
+             (st.m_offset != 2) )
+        {
+            return false;
+        }
 
         pr::DParseResult<std::string> r2 = p_low(st);
-        if (!r2.ok() || (r2.value() != "abc") || (st.m_offset != 5)) { return false; }
+
+        // the letters, from where the digits stopped
+        if ( (!r2.ok())             ||
+             (r2.value() != "abc")  ||
+             (st.m_offset != 5) )
+        {
+            return false;
+        }
     }
     {   // letters-first fails at '4' and leaves the offset put
         std::string           s = "42abc";
         pr::DParseState<char> st(s.data(), s.size(), 0);
         pr::DParseResult<std::string> r = p_low(st);
-        if (r.ok() || (st.m_offset != 0)) { return false; }
+
+        // no letter there
+        if ( (r.ok()) ||
+             (st.m_offset != 0) )
+        {
+            return false;
+        }
     }
     return true;
 }

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_prose.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 // std
@@ -161,10 +161,9 @@ d_tests_man_prose_refused(void)
         { "refused/11_link_in_heading.txt",     "3:4:refused"               }
     };
     static struct dj_tests_man_run run;
-    size_t                         i  = 0u;
     bool                           ok = true;
 
-    for (i = 0u; i < 11u; ++i)
+    for (size_t i = 0u; i < 11u; ++i)
     {
         const struct dj_tests_man_datum* page = d_tests_man_datum(pages[i][0]);
 
@@ -273,7 +272,6 @@ d_tests_man_page_synopsis(void)
 {
     static struct dj_tests_man_run run;
     static struct dj_tests_man_out out;
-    const char*                    line = NULL;
 
     d_tests_man_djinterp(&run,
                          NULL,
@@ -282,8 +280,8 @@ d_tests_man_page_synopsis(void)
     D_TEST_REQUIRE(d_tests_man_write(&run.page,
                                      D_PARSE_MAN_FORMAT_WIKI,
                                      &out));
-    line = strstr(out.bytes,
-                  "## SYNOPSIS\n\n");
+    const char* line = strstr(out.bytes,
+                              "## SYNOPSIS\n\n");
     D_TEST_REQUIRE(line != NULL);
     line = strstr(line,
                   "**djinterp** \\[**-hqv**\\] \\[**--version**\\] "

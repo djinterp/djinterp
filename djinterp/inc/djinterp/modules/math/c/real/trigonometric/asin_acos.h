@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/asin_acos.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_ASIN_ACOS_H
@@ -39,9 +39,10 @@
 #include <float.h>           // LDBL_MANT_DIG, LDBL_MAX_EXP, LDBL_EPSILON
 #include <math.h>            // sqrtf ... cosl, HUGE_VAL, NAN
 // djinterp
-#include "../../core/float_order.h"  // d_math_next_up_*,
-                                     // d_internal_math_binade_of_*
-#include "../../core/math_common.h"  // D_CONSTEXPR_CPP14_INLINE
+#include "../../precision/big_functions.h"  // d_internal_math_settled_*
+#include "../../core/float_order.h"         // d_math_next_up_*,
+                                            // d_internal_math_binade_of_*
+#include "../../core/math_common.h"         // D_CONSTEXPR_CPP14_INLINE
 // the parts before this one whose names it uses
 #include "../../core/exact_arithmetic.h"
 #include "./trigonometric_kernels.h"
@@ -58,13 +59,13 @@
 // 2.3    Arc-sine and arc-cosine
 //------------------------------------------------------------------------------
 // asin_pure and acos_pure are pure arithmetic, constant expressions from C++14:
-// the kernels' pairs (section 1.6) rounded once to the family - the correctly
-// rounded value but where the exact one lies within the kernels' error of a
-// midpoint, and so within an ulp of asin and acos, which are the C library's. A
-// value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
-// zero's sign, and acos(1) is +0.
+// the kernels' pairs (section 1.6) rounded once to the family, or where that
+// leaves a doubt worked out in 256 bits (S816): the correctly rounded value,
+// and so within an ulp of asin and acos, which are the C library's. A value
+// outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a zero's
+// sign, and acos(1) is +0.
 
-D_CONSTEXPR_CPP14_INLINE float
+D_MATH_FN_KERNEL float
 d_internal_math_asin_pure_f(
     float _x
 )
@@ -84,10 +85,12 @@ d_internal_math_asin_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_asin_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) result =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_asin_of)((dj_internal_math_work)_x);
 
-        return d_internal_math_round_pair_f(result.high, result.low);
+        return d_internal_math_settled_f(result, D_INTERNAL_MATH_BIG_ASIN,
+                                         (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -125,7 +128,7 @@ d_math_asin_f(
 #endif  // D_MATH_OURS
 }
 
-D_CONSTEXPR_CPP14_INLINE float
+D_MATH_FN_KERNEL float
 d_internal_math_acos_pure_f(
     float _x
 )
@@ -138,10 +141,12 @@ d_internal_math_acos_pure_f(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_acos_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) result =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_acos_of)((dj_internal_math_work)_x);
 
-        return d_internal_math_round_pair_f(result.high, result.low);
+        return d_internal_math_settled_f(result, D_INTERNAL_MATH_BIG_ACOS,
+                                         (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -182,13 +187,13 @@ d_math_acos_f(
 // 3.3    Arc-sine and arc-cosine
 //------------------------------------------------------------------------------
 // asin_pure and acos_pure are pure arithmetic, constant expressions from C++14:
-// the kernels' pairs (section 1.6) rounded once to the family - the correctly
-// rounded value but where the exact one lies within the kernels' error of a
-// midpoint, and so within an ulp of asin and acos, which are the C library's. A
-// value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
-// zero's sign, and acos(1) is +0.
+// the kernels' pairs (section 1.6) rounded once to the family, or where that
+// leaves a doubt worked out in 256 bits (S816): the correctly rounded value,
+// and so within an ulp of asin and acos, which are the C library's. A value
+// outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a zero's
+// sign, and acos(1) is +0.
 
-D_CONSTEXPR_CPP14_INLINE double
+D_MATH_FN_KERNEL double
 d_internal_math_asin_pure_dbl(
     double _x
 )
@@ -208,10 +213,12 @@ d_internal_math_asin_pure_dbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_asin_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) result =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_asin_of)((dj_internal_math_work)_x);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        return d_internal_math_settled_dbl(result, D_INTERNAL_MATH_BIG_ASIN,
+                                           (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -249,7 +256,7 @@ d_math_asin_dbl(
 #endif  // D_MATH_OURS
 }
 
-D_CONSTEXPR_CPP14_INLINE double
+D_MATH_FN_KERNEL double
 d_internal_math_acos_pure_dbl(
     double _x
 )
@@ -262,10 +269,12 @@ d_internal_math_acos_pure_dbl(
     }
 
     {
-        const struct dj_internal_math_pair_ldbl result =
-            d_internal_math_acos_of_ldbl((long double)_x);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) result =
+            D_INTERNAL_MATH_WORK(
+                d_internal_math_acos_of)((dj_internal_math_work)_x);
 
-        return d_internal_math_round_pair_dbl(result.high, result.low);
+        return d_internal_math_settled_dbl(result, D_INTERNAL_MATH_BIG_ACOS,
+                                           (dj_internal_math_work)_x, 0.0);
     }
 }
 
@@ -306,13 +315,13 @@ d_math_acos_dbl(
 // 4.3    Arc-sine and arc-cosine
 //------------------------------------------------------------------------------
 // asin_pure and acos_pure are pure arithmetic, constant expressions from C++14:
-// the kernels' pairs (section 1.6) rounded once to the family - the correctly
-// rounded value but where the exact one lies within the kernels' error of a
-// midpoint, and so within an ulp of asin and acos, which are the C library's. A
-// value outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a
-// zero's sign, and acos(1) is +0.
+// the kernels' pairs (section 1.6) rounded once to the family, or where that
+// leaves a doubt worked out in 256 bits (S816): the correctly rounded value,
+// and so within an ulp of asin and acos, which are the C library's. A value
+// outside [-1, 1], or NaN, gives NaN, as the library's do; asin keeps a zero's
+// sign, and acos(1) is +0.
 
-D_CONSTEXPR_CPP14_INLINE long double
+D_MATH_FN_KERNEL long double
 d_internal_math_asin_pure_ldbl(
     long double _x
 )
@@ -335,7 +344,8 @@ d_internal_math_asin_pure_ldbl(
         const struct dj_internal_math_pair_ldbl result =
             d_internal_math_asin_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_ldbl(result.high, result.low);
+        return d_internal_math_settled_ldbl(result, D_INTERNAL_MATH_BIG_ASIN,
+                                            (long double)_x, 0.0L);
     }
 }
 
@@ -373,7 +383,7 @@ d_math_asin_ldbl(
 #endif  // D_MATH_OURS
 }
 
-D_CONSTEXPR_CPP14_INLINE long double
+D_MATH_FN_KERNEL long double
 d_internal_math_acos_pure_ldbl(
     long double _x
 )
@@ -389,7 +399,8 @@ d_internal_math_acos_pure_ldbl(
         const struct dj_internal_math_pair_ldbl result =
             d_internal_math_acos_of_ldbl((long double)_x);
 
-        return d_internal_math_round_pair_ldbl(result.high, result.low);
+        return d_internal_math_settled_ldbl(result, D_INTERNAL_MATH_BIG_ACOS,
+                                            (long double)_x, 0.0L);
     }
 }
 

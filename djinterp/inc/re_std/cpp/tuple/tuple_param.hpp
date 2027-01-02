@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_param.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -493,6 +493,50 @@ namespace internal
             !disjunction<is_same<Type, Other>,
                          is_convertible<Whole, Type>,
                          is_constructible<Type, Whole> >::value;
+    };
+
+    // tuple_from_lvalue
+    //   trait: tuple_from, of the elements of a Whole that is not const and is
+    // given as it is.
+    template<typename Types,
+             typename Others,
+             typename Whole>
+    struct tuple_from_lvalue;
+
+    // tuple_from_lvalue<Types, tuple_types<Others...>, Whole>
+    //   trait: asks. Below C++23, where std passes the elements on as const,
+    // only where they make nothing so: then no call means another thing than it
+    // did, and a tuple of references is made of what it refers to.
+    template<typename    Types,
+             typename... Others,
+             typename    Whole>
+    struct tuple_from_lvalue<Types, tuple_types<Others...>, Whole>
+    {
+    private:
+        // as they are given const
+        typedef tuple_from<
+            Types,
+            tuple_types<const Others&...>,
+            ( (!RE_STD_LANG_IS_CPP23_OR_HIGHER) &&
+              (tuple_is_apart<Types,
+                              tuple_types<Others...>,
+                              const Whole&>::value) )> as_const;
+
+        // as they are given
+        typedef tuple_from<
+            Types,
+            tuple_types<Others&...>,
+            ( (!as_const::implicitly)  &&
+              (!as_const::explicitly)  &&
+              (tuple_is_apart<Types,
+                              tuple_types<Others...>,
+                              Whole&>::value) )> as_it_is;
+
+    public:
+        // implicitly, explicitly
+        //   constant: as tuple_from's.
+        static const bool implicitly = as_it_is::implicitly;
+        static const bool explicitly = as_it_is::explicitly;
     };
 
 

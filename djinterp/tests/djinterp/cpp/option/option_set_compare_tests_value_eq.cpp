@@ -18,15 +18,16 @@
 *   Cases: identical sets are equal; a reordering is still equal (congruence is
 * order-insensitive and comparison is by key, not position); a single differing
 * value breaks it; a differing key set breaks it before any value is compared;
-* absent==absent at a key holds while present-vs-absent does not; and two empty
-* sets are (vacuously) equal.
+* absent==absent at a key holds while present-vs-absent does not; two empty sets
+* are (vacuously) equal; and an entry that expands to several options is compared
+* by them, whichever set holds it.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/option/option_set_compare_tests_value_eq.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 // djinterp
@@ -121,6 +122,26 @@ bool value_eq_empty()
     return ok;
 }
 
+// value_eq_expander
+//   the values of an expander's options are compared, whichever of the two sets
+// holds it, and a marker that adds nothing changes nothing.
+bool value_eq_expander()
+{
+    using expanded = DOptionSet<DCmpMarker, DCmpExpanderValues>;
+
+    constexpr bool ok =
+        option_set_value_eq_v<expanded, DSetAb, extract_cmp_val>   &&
+        option_set_value_eq_v<DSetAb, expanded, extract_cmp_val>   &&
+        option_set_value_eq_v<expanded, expanded, extract_cmp_val> &&
+        !option_set_value_eq_v<expanded, DSetAbX, extract_cmp_val> &&
+        !option_set_value_eq_v<expanded, DSetAc, extract_cmp_val>  &&
+        !option_set_value_eq_v<expanded, DSetBare, extract_cmp_val>;
+
+    static_assert(ok,
+                  "value_eq: an expander's values compared, on either side");
+    return ok;
+}
+
 // ---------------------------------------------------------------------------
 // block provider
 // ---------------------------------------------------------------------------
@@ -146,6 +167,9 @@ bool value_eq_empty()
         { "value_eq_empty",
           "two empty sets are (vacuously) equal",
           &value_eq_empty },
+        { "value_eq_expander",
+          "an expander's values are compared, on either side",
+          &value_eq_expander },
     };
     return b;
 }

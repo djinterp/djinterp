@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/functional/predicate.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_FUNCTIONAL_PREDICATE_H 1
 
 // std
-#include <stdlib.h>  // NULL
+#include <stddef.h>  // NULL
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // fn_predicate, bool

@@ -1,0 +1,23 @@
+/*******************************************************************************
+* djinterp [re_std]                                                    streambuf
+*
+* <streambuf>, whole but for what asks a locale:
+*   basic_streambuf, and streambuf and wstreambuf.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /inc/re_std/cpp/streambuf/streambuf
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.26
+*                                                            revised: 2026.12.26
+*******************************************************************************/
+
+#ifndef RE_STD_STREAMBUF_STREAMBUF_UMBRELLA
+#define RE_STD_STREAMBUF_STREAMBUF_UMBRELLA 1
+
+// re_std
+#include "../../config.hpp"       // RE_STD_* configuration
+#include "./basic_streambuf.hpp"  // basic_streambuf
+
+
+#endif  // RE_STD_STREAMBUF_STREAMBUF_UMBRELLA

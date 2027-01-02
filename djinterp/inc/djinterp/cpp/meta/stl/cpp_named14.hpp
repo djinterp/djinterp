@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named14.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -88,6 +88,9 @@ TABLE OF CONTENTS
 
 // C++14 additions are active for C++14 and all later standards
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
+
+// std
+#include <memory>  // std::allocator
 
 NS_DJINTERP
 D_NAMESPACE(stl)
@@ -276,7 +279,7 @@ D_INLINE_VAR constexpr bool is_function_object_v =
 
 // is_callable_v
 //   value: shorthand for is_callable<F, Args...>::value.
-template<typename F,
+template<typename    F,
          typename... Args>
 D_INLINE_VAR constexpr bool is_callable_v =
     is_callable<F, Args...>::value;
@@ -378,8 +381,8 @@ D_INLINE_VAR constexpr bool is_move_insertable_v =
 // is_emplace_constructible_v
 //   value: shorthand for
 // is_emplace_constructible<T, A, Args...>::value.
-template<typename T,
-         typename A,
+template<typename    T,
+         typename    A,
          typename... Args>
 D_INLINE_VAR constexpr bool is_emplace_constructible_v =
     is_emplace_constructible<T, A, Args...>::value;
@@ -501,7 +504,7 @@ D_INLINE_VAR constexpr bool is_random_number_distribution_v =
 
 
 //==============================================================================
-// 10.  CONCURRENCY _v HELPERS (C++14)
+// 10. CONCURRENCY _v HELPERS (C++14)
 //==============================================================================
 
 // is_basic_lockable_v
@@ -560,7 +563,7 @@ D_INLINE_VAR constexpr bool is_shared_timed_mutex_v =
 
 
 //==============================================================================
-// 11.  TYPE TRAIT META-TRAIT _v HELPERS (C++14)
+// 11. TYPE TRAIT META-TRAIT _v HELPERS (C++14)
 //==============================================================================
 
 // is_unary_type_trait_v
@@ -583,7 +586,7 @@ D_INLINE_VAR constexpr bool is_transformation_trait_v =
 
 
 //==============================================================================
-// 12.  CLOCK, CHARTRAITS, MISC _v HELPERS (C++14)
+// 12. CLOCK, CHARTRAITS, MISC _v HELPERS (C++14)
 //==============================================================================
 
 // is_clock_v

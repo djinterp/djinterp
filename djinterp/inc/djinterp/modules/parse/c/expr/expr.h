@@ -15,6 +15,8 @@
 * and seal a signature (signature.h); parse tokens into a term (parse.h), from
 * a source of one's own or the default scanner (scan.h); then fold or walk the
 * term (fold.h), or write it back as text (render.h).
+*   describe.h, which gives desc its descriptions of these types, is not
+* included here: it stands above desc, and the core does not.
 *
 * OPTIONS
 * -------
@@ -36,7 +38,7 @@
 * path:      /inc/djinterp/modules/parse/c/expr/expr.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_EXPR_H

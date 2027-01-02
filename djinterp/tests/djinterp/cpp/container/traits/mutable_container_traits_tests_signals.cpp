@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "mutable_container_traits_tests.hpp"  // the suite's declarations
@@ -15,9 +15,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// I.   SFINAE mutator detection
-// ===========================================================================
+
+//==============================================================================
+// 1.  SFINAE mutator detection
+//==============================================================================
 //   One test per signal, each run against the std battery (the realism check)
 // and against the mc_* probes (the precision check).  A probe carries exactly
 // one lit signal, so a regression names the detector at fault.
@@ -34,7 +35,8 @@ tests_has_push_back_signal
   - the member alone is insufficient: without a nested value_type the probe
     expression cannot be formed
 */
-bool tests_has_push_back_signal()
+bool
+tests_has_push_back_signal()
 {
     bool ok = true;
 
@@ -82,7 +84,8 @@ tests_has_push_front_signal
   - the isolated probe is detected and the push_back probe is not
   - the member alone is insufficient without a nested value_type
 */
-bool tests_has_push_front_signal()
+bool
+tests_has_push_front_signal()
 {
     bool ok = true;
 
@@ -125,7 +128,8 @@ tests_has_insert_signal
   - the isolated probe is detected; the two-argument probe is not
   - the member alone is insufficient without a nested value_type
 */
-bool tests_has_insert_signal()
+bool
+tests_has_insert_signal()
 {
     bool ok = true;
 
@@ -170,7 +174,8 @@ tests_has_erase_signal
     so the member's presence alone does not carry the signal
   - the probe never names value_type, so a type lacking one is still detected
 */
-bool tests_has_erase_signal()
+bool
+tests_has_erase_signal()
 {
     bool ok = true;
 
@@ -214,7 +219,8 @@ tests_has_clear_signal
   - the probe never names value_type: DMcClearOnly declares none and is still
     detected, as is mc_no_value_type
 */
-bool tests_has_clear_signal()
+bool
+tests_has_clear_signal()
 {
     bool ok = true;
 
@@ -256,7 +262,8 @@ tests_has_resize_signal
   - array is NOT detected
   - the isolated probe is detected, and needs no value_type
 */
-bool tests_has_resize_signal()
+bool
+tests_has_resize_signal()
 {
     bool ok = true;
 
@@ -305,7 +312,8 @@ tests_has_mutable_subscript_signal
   - a const-yielding subscript is NOT detected
   - a subscript whose lvalue does not accept value_type is NOT detected
 */
-bool tests_has_mutable_subscript_signal()
+bool
+tests_has_mutable_subscript_signal()
 {
     bool ok = true;
 
@@ -361,7 +369,8 @@ tests_has_mutable_data_signal
   - a const-yielding data() is NOT detected
   - a void* data() is NOT detected: the probe's dereference is ill-formed
 */
-bool tests_has_mutable_data_signal()
+bool
+tests_has_mutable_data_signal()
 {
     bool ok = true;
 
@@ -411,7 +420,8 @@ tests_signal_value_type_dependency
     push_front, insert, subscript, data
   - the three that never name it stay lit: erase, clear, resize
 */
-bool tests_signal_value_type_dependency()
+bool
+tests_signal_value_type_dependency()
 {
     bool ok = true;
 
@@ -451,36 +461,75 @@ tests_signal_cv_ref_invariance
   - the const spellings in particular, since a const container is exactly the
     case a naive probe would get wrong
 */
-bool tests_signal_cv_ref_invariance()
+bool
+tests_signal_cv_ref_invariance()
 {
     bool ok = true;
 
     // structural signals, positive carriers
-    D_MC_CV_REF_AGREE(has_push_back_signal,  DMcVectorInt, true);
-    D_MC_CV_REF_AGREE(has_push_front_signal, DMcDequeInt,  true);
-    D_MC_CV_REF_AGREE(has_insert_signal,     DMcSetInt,    true);
-    D_MC_CV_REF_AGREE(has_erase_signal,      DMcVectorInt, true);
-    D_MC_CV_REF_AGREE(has_clear_signal,      DMcVectorInt, true);
-    D_MC_CV_REF_AGREE(has_resize_signal,     DMcVectorInt, true);
+    D_MC_CV_REF_AGREE(has_push_back_signal,
+                      DMcVectorInt,
+                      true);
+    D_MC_CV_REF_AGREE(has_push_front_signal,
+                      DMcDequeInt,
+                      true);
+    D_MC_CV_REF_AGREE(has_insert_signal,
+                      DMcSetInt,
+                      true);
+    D_MC_CV_REF_AGREE(has_erase_signal,
+                      DMcVectorInt,
+                      true);
+    D_MC_CV_REF_AGREE(has_clear_signal,
+                      DMcVectorInt,
+                      true);
+    D_MC_CV_REF_AGREE(has_resize_signal,
+                      DMcVectorInt,
+                      true);
 
     // structural signals, negative carriers
-    D_MC_CV_REF_AGREE(has_push_back_signal,  DMcSetInt,    false);
-    D_MC_CV_REF_AGREE(has_push_front_signal, DMcVectorInt, false);
-    D_MC_CV_REF_AGREE(has_insert_signal,     DMcVectorInt, false);
-    D_MC_CV_REF_AGREE(has_erase_signal,      DMcArray4,    false);
-    D_MC_CV_REF_AGREE(has_clear_signal,      DMcArray4,    false);
-    D_MC_CV_REF_AGREE(has_resize_signal,     DMcSetInt,    false);
+    D_MC_CV_REF_AGREE(has_push_back_signal,
+                      DMcSetInt,
+                      false);
+    D_MC_CV_REF_AGREE(has_push_front_signal,
+                      DMcVectorInt,
+                      false);
+    D_MC_CV_REF_AGREE(has_insert_signal,
+                      DMcVectorInt,
+                      false);
+    D_MC_CV_REF_AGREE(has_erase_signal,
+                      DMcArray4,
+                      false);
+    D_MC_CV_REF_AGREE(has_clear_signal,
+                      DMcArray4,
+                      false);
+    D_MC_CV_REF_AGREE(has_resize_signal,
+                      DMcSetInt,
+                      false);
 
     // element signals
-    D_MC_CV_REF_AGREE(has_mutable_subscript_signal, DMcVectorInt, true);
-    D_MC_CV_REF_AGREE(has_mutable_data_signal,      DMcVectorInt, true);
-    D_MC_CV_REF_AGREE(has_mutable_subscript_signal, DMcListInt,   false);
-    D_MC_CV_REF_AGREE(has_mutable_data_signal,      DMcListInt,   false);
+    D_MC_CV_REF_AGREE(has_mutable_subscript_signal,
+                      DMcVectorInt,
+                      true);
+    D_MC_CV_REF_AGREE(has_mutable_data_signal,
+                      DMcVectorInt,
+                      true);
+    D_MC_CV_REF_AGREE(has_mutable_subscript_signal,
+                      DMcListInt,
+                      false);
+    D_MC_CV_REF_AGREE(has_mutable_data_signal,
+                      DMcListInt,
+                      false);
 
     // and on the probes
-    D_MC_CV_REF_AGREE(has_push_back_signal, DMcPushBackOnly, true);
-    D_MC_CV_REF_AGREE(has_clear_signal,     DMcClearOnly,     true);
-    D_MC_CV_REF_AGREE(has_push_back_signal, DMcBare,           false);
+    D_MC_CV_REF_AGREE(has_push_back_signal,
+                      DMcPushBackOnly,
+                      true);
+    D_MC_CV_REF_AGREE(has_clear_signal,
+                      DMcClearOnly,
+                      true);
+    D_MC_CV_REF_AGREE(has_push_back_signal,
+                      DMcBare,
+                      false);
 
     return ok;
 }
@@ -497,7 +546,8 @@ tests_signal_value_companions
     emits nothing below C++14 and the ::value member remains the portable
     spelling
 */
-bool tests_signal_value_companions()
+bool
+tests_signal_value_companions()
 {
     bool ok = true;
 

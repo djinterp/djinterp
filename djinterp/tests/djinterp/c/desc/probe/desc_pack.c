@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t
@@ -127,8 +127,8 @@ d_internal_add(
 
 /**
  * @brief A pack as a session loads it, from the pack kept in the tree: each
- *        line "lexicon|grammar|messages|corpus FILE" made "== what" and the
- *        file's lines.
+ *        line "lexicon|grammar|messages|corpus|logic FILE" made "== what" and
+ *        the file's lines.
  *
  * @param[in]  _path    the pack's path; its files are read from its folder.
  * @param[in]  _source  the pack's text.
@@ -144,7 +144,7 @@ d_internal_carried(
 {
     static const char* const parts[] =
     {
-        "lexicon ", "grammar ", "messages ", "corpus ", NULL
+        "lexicon ", "grammar ", "messages ", "corpus ", "logic ", NULL
     };
     const char*   at = _source;
     const char*   end = NULL;

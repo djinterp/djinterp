@@ -2,33 +2,33 @@
 * djinterp [functional]                                    traversable_tests.hpp
 *
 *   Unit-test declarations for core/functional/traversable.hpp - the capstone of
-* the functional layer: walk a structure left-to-right, run an applicative effect
-* at each element, and collect the results back into the same shape.  One
+* the functional layer: walk a structure left-to-right, run an applicative
+* effect at each element, and collect the results back into the same shape.  One
 * declaration group per section of the module under test:
 *
-*     traversable_tests_protocol.cpp    - I.  traversable_traits, is_traversable
+*     traversable_tests_protocol.cpp    - 1.  traversable_traits, is_traversable
 *     traversable_tests_structural.cpp  - 0.  traversable_value_type, the
 *                                                internal helpers, the concept
 *     traversable_tests_vector.cpp      -     the std::vector instance (the one
 *                                                concrete instance shipped here)
-*     traversable_tests_operations.cpp  - II. traverse and sequence
+*     traversable_tests_operations.cpp  - 2. traverse and sequence
 *
 *   FIXTURES.  Traversal needs two things that must not be confused: a STRUCTURE
 * T to walk, and an EFFECT F to thread.  The suite supplies both, and keeps them
 * separable so the machinery can be checked from either side.
 *
 *     tmaybe<T>   is BOTH.  As an EFFECT it is an applicative that can fail (via
-*                 the monad bridge), giving the all-or-nothing semantics that make
-*                 a failed traversal observable.  As a STRUCTURE it is a second
-*                 traversable instance - zero-or-one element - so the generic
-*                 traverse can be shown to dispatch through traversable_traits
-*                 rather than being wired to std::vector.
+*                 the monad bridge), giving the all-or-nothing semantics that
+*                 make a failed traversal observable.  As a STRUCTURE it is a
+*                 second traversable instance - zero-or-one element - so the
+*                 generic traverse can be shown to dispatch through
+*                 traversable_traits rather than being wired to std::vector.
 *
 *     tbox<T>     is an EFFECT ONLY: an identity monad that always succeeds.  It
 *                 is a Functor and an Applicative but deliberately NOT a
-*                 Traversable, which makes it the sharpest negative in the suite:
-*                 traversability is a SEPARATE obligation, not a consequence of
-*                 the other two.
+*                 Traversable, which makes it the sharpest negative in the
+*                 suite: traversability is a SEPARATE obligation, not a
+*                 consequence of the other two.
 *
 *   IMPORTANT.  tmaybe stores its payload in a std::optional rather than as a
 * bare member, and its empty state constructs no payload at all.  That is not
@@ -38,10 +38,10 @@
 * not compile against the vector traversable - a real constraint on effects, and
 * one worth knowing before writing maybe.hpp's instance.
 *
-*   logging_fn records every call it receives.  It proves two claims at once: that
-* the walk is LEFT-TO-RIGHT, and - traversing an EMPTY structure - that f is
-* never invoked at all, even though F is still recovered correctly from the TYPE
-* of f's result.
+*   logging_fn records every call it receives.  It proves two claims at once:
+* that the walk is LEFT-TO-RIGHT, and - traversing an EMPTY structure - that f
+* is never invoked at all, even though F is still recovered correctly from the
+* TYPE of f's result.
 *
 *   All tests are flat in djinterp::testing.
 *
@@ -50,35 +50,32 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.    FIXTURES  (two effects, two traversable structures, negatives, probes)
-      ----------------------------------------------------------------------
-
-I.    TRAVERSABLE PROTOCOL   (traversable_traits, is_traversable)
-      -----------------------------------------------------------
-
-      0'.   STRUCTURAL TRAITS      (traversable_value_type, helpers, the concept)
-
-      THE std::vector INSTANCE
-
-II.   GENERIC OPERATIONS     (traverse, sequence)
-      -------------------------------------------
+0.  FIXTURES  (two effects, two traversable structures, negatives, probes)
+    ----------------------------------------------------------------------
+1.  TRAVERSABLE PROTOCOL   (traversable_traits, is_traversable)
+    -----------------------------------------------------------
+    0'.   STRUCTURAL TRAITS      (traversable_value_type, helpers, the concept)
+    THE std::vector INSTANCE
+2.  GENERIC OPERATIONS     (traverse, sequence)
+    -------------------------------------------
 */
 
 #ifndef DJINTERP_TEST_TRAVERSABLE_TESTS_
 #define DJINTERP_TEST_TRAVERSABLE_TESTS_ 1
 
 // std
-#include <optional>  // std::optional
-#include <string>  // std::string
-#include <type_traits>  // std::false_type, std::true_type, std::declval
-#include <utility>  // std::declval
-#include <vector>  // std::vector
+#include <cstddef>      // std::size_t
+#include <optional>     // std::optional
+#include <string>       // std::string
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 // djinterp (module under test)
 #include "../../../../inc/djinterp/cpp/functional/traversable.hpp"  // the header under test
@@ -86,16 +83,17 @@ II.   GENERIC OPERATIONS     (traverse, sequence)
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///             0.    FIXTURES                                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 0.  FIXTURES
+//==============================================================================
 
 // - EFFECT #1 / STRUCTURE #2:  tmaybe<T> --------------------------------
 
 // tmaybe
 //   fixture: a maybe-shaped monad - hence an applicative and a functor, via the
-// bridges. It serves as the failing EFFECT (all-or-nothing) and, through its own
-// traversable_traits below, as a second traversable STRUCTURE.
+// bridges. It serves as the failing EFFECT (all-or-nothing) and, through its
+// own traversable_traits below, as a second traversable STRUCTURE.
 //
 //   The payload lives in a std::optional and the empty state constructs NO
 // payload. That is load-bearing: lift_a2 threads a non-default-constructible
@@ -108,13 +106,21 @@ struct DTmaybe
 
     std::optional<_Type> m_slot;
 
-    D_CONSTEXPR bool         has() const { return m_slot.has_value(); }
-    D_CONSTEXPR const _Type& get() const { return *m_slot; }
+    D_CONSTEXPR bool has() const
+    {
+        return m_slot.has_value();
+    }
+
+    D_CONSTEXPR const _Type& get() const
+    {
+        return *m_slot;
+    }
 };
 
 template<typename _Type>
 D_CONSTEXPR
-DTmaybe<_Type> just(
+DTmaybe<_Type>
+just(
     _Type _x
 )
 {
@@ -123,7 +129,8 @@ DTmaybe<_Type> just(
 
 template<typename _Type>
 D_CONSTEXPR
-DTmaybe<_Type> nothing()
+DTmaybe<_Type>
+nothing()
 {
     return DTmaybe<_Type>{ std::optional<_Type>() };
 }
@@ -133,8 +140,8 @@ DTmaybe<_Type> nothing()
 // tbox
 //   fixture: the identity monad - always holds a value, never fails. Used as a
 // second, non-failing EFFECT, and as the suite's sharpest negative: it is a
-// Functor and an Applicative, yet NOT a Traversable, because traversability is a
-// separate obligation that nothing else implies.
+// Functor and an Applicative, yet NOT a Traversable, because traversability is
+// a separate obligation that nothing else implies.
 template<typename _Type>
 struct DTbox
 {
@@ -145,7 +152,8 @@ struct DTbox
 
 template<typename _Type>
 D_CONSTEXPR
-DTbox<_Type> boxed(
+DTbox<_Type>
+boxed(
     _Type _x
 )
 {
@@ -169,7 +177,12 @@ struct pos_or_nothing
 // to_box : int -> tbox<int>             (never fails)
 struct to_box
 {
-    D_CONSTEXPR DTbox<int> operator()(int _x) const { return boxed(_x * 10); }
+    D_CONSTEXPR DTbox<int> operator()(
+        int _x
+    ) const
+    {
+        return boxed(_x * 10);
+    }
 };
 
 // to_box_str : int -> tbox<std::string>  (a type change, B != A)
@@ -179,7 +192,8 @@ struct to_box_str
         int _x
     ) const
     {
-        return boxed(std::string(static_cast<std::size_t>(_x), 'x'));
+        return boxed(std::string(static_cast<std::size_t>(_x),
+                                 'x'));
     }
 };
 
@@ -190,13 +204,15 @@ struct to_maybe_str
         int _x
     ) const
     {
-        return just(std::string(static_cast<std::size_t>(_x), 'y'));
+        return just(std::string(static_cast<std::size_t>(_x),
+                                'y'));
     }
 };
 
 // logging_fn
-//   fixture function: records every element it is called with, so the walk order
-// is observable - and so is the fact that an EMPTY structure never calls it.
+//   fixture function: records every element it is called with, so the walk
+// order is observable - and so is the fact that an EMPTY structure never calls
+// it.
 struct logging_fn
 {
     std::vector<int>* m_log;
@@ -206,6 +222,7 @@ struct logging_fn
     ) const
     {
         m_log->push_back(_x);
+
         return boxed(_x);
     }
 };
@@ -226,8 +243,8 @@ struct no_marker
 // - probes ---------------------------------------------------------------
 
 // is_complete
-//   probe: true when _Type is a COMPLETE type. The primary traversable_traits is
-// declared but left UNDEFINED, so this reads that contract SFINAE-safely.
+//   probe: true when _Type is a COMPLETE type. The primary traversable_traits
+// is declared but left UNDEFINED, so this reads that contract SFINAE-safely.
 template<typename _Type,
          typename = void>
 struct is_complete : std::false_type
@@ -257,87 +274,179 @@ struct has_type<_Type, void_t<typename _Type::type> > : std::true_type
 template<typename _Traversable>
 using vt_helper = internal::DTraversableValueTypeHelper<void, _Traversable>;
 
-///////////////////////////////////////////////////////////////////////////////
-///             CONCEPT-FACING HELPERS  (C++20)                             ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// CONCEPT-FACING HELPERS (C++20)
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// which_traversable: a constrained overload + an unconstrained fallback, proving
-// the concept GATES resolution rather than merely evaluating to a bool.
+// which_traversable: a constrained overload + an unconstrained fallback,
+// proving the concept GATES resolution rather than merely evaluating to a bool.
 template<typename _Type>
     requires Traversable<_Type>
-int which_traversable(const _Type&) { return 1; }
+int
+which_traversable(
+    const _Type&
+)
+{
+    return 1;
+}
 
 template<typename _Type>
-int which_traversable(const _Type&) { return 0; }
+int
+which_traversable(
+    const _Type&
+)
+{
+    return 0;
+}
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-///////////////////////////////////////////////////////////////////////////////
-///             I.    TRAVERSABLE PROTOCOL                                  ///
-///////////////////////////////////////////////////////////////////////////////
 
-bool tests_is_traversable_positive();
-bool tests_is_traversable_negative();
-bool tests_is_traversable_is_a_separate_obligation();
-bool tests_is_traversable_decay();
-bool tests_is_traversable_requires_marker();
-bool tests_traversable_traits_primary_is_undefined();
-bool tests_traversable_traits_surface();
-bool tests_is_traversable_v_agrees();
+//==============================================================================
+// 1.  TRAVERSABLE PROTOCOL
+//==============================================================================
 
-///////////////////////////////////////////////////////////////////////////////
-///             0'.   STRUCTURAL TRAITS & CONCEPTS                          ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_is_traversable_positive();
 
-bool tests_traversable_value_type();
-bool tests_traversable_value_type_t_alias();
-bool tests_traversable_value_type_helper_sfinae();
-bool tests_traversable_value_type_mirrors_siblings();
-bool tests_identity_helper();
-bool tests_append_helper();
-bool tests_append_helper_threads_by_value();
-bool tests_traversable_concept();
-bool tests_traversable_concept_gating();
+bool
+tests_is_traversable_negative();
 
-///////////////////////////////////////////////////////////////////////////////
-///             THE std::vector INSTANCE                                    ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_is_traversable_is_a_separate_obligation();
 
-bool tests_vector_traverse_all_succeed();
-bool tests_vector_traverse_one_failure_sinks_it();
-bool tests_vector_traverse_empty_uses_pure();
-bool tests_vector_traverse_is_left_to_right();
-bool tests_vector_traverse_single_element();
-bool tests_vector_traverse_changes_inner_type();
-bool tests_vector_traverse_result_type();
-bool tests_vector_traverse_second_effect();
-bool tests_vector_traverse_source_untouched();
-bool tests_vector_is_the_foldable_companion();
+bool
+tests_is_traversable_decay();
 
-///////////////////////////////////////////////////////////////////////////////
-///             II.   GENERIC OPERATIONS                                    ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_is_traversable_requires_marker();
 
-bool tests_traverse_delegates_to_the_instance();
-bool tests_traverse_over_the_maybe_structure();
-bool tests_traverse_empty_recovers_the_effect_from_the_type();
-bool tests_traverse_hoists_the_effect();
-bool tests_traverse_result_type_is_deduced();
-bool tests_traverse_forwarding();
-bool tests_traverse_constexpr();
-bool tests_sequence_is_traverse_with_identity();
-bool tests_sequence_inverts_the_nesting();
-bool tests_sequence_is_all_or_nothing();
-bool tests_sequence_empty();
-bool tests_law_traverse_is_sequence_after_map();
+bool
+tests_traversable_traits_primary_is_undefined();
+
+bool
+tests_traversable_traits_surface();
+
+bool
+tests_is_traversable_v_agrees();
+
+
+//==============================================================================
+// 0'. STRUCTURAL TRAITS & CONCEPTS
+//==============================================================================
+
+bool
+tests_traversable_value_type();
+
+bool
+tests_traversable_value_type_t_alias();
+
+bool
+tests_traversable_value_type_helper_sfinae();
+
+bool
+tests_traversable_value_type_mirrors_siblings();
+
+bool
+tests_identity_helper();
+
+bool
+tests_append_helper();
+
+bool
+tests_append_helper_threads_by_value();
+
+bool
+tests_traversable_concept();
+
+bool
+tests_traversable_concept_gating();
+
+
+//==============================================================================
+// THE std::vector INSTANCE
+//==============================================================================
+
+bool
+tests_vector_traverse_all_succeed();
+
+bool
+tests_vector_traverse_one_failure_sinks_it();
+
+bool
+tests_vector_traverse_empty_uses_pure();
+
+bool
+tests_vector_traverse_is_left_to_right();
+
+bool
+tests_vector_traverse_single_element();
+
+bool
+tests_vector_traverse_changes_inner_type();
+
+bool
+tests_vector_traverse_result_type();
+
+bool
+tests_vector_traverse_second_effect();
+
+bool
+tests_vector_traverse_source_untouched();
+
+bool
+tests_vector_is_the_foldable_companion();
+
+
+//==============================================================================
+// 2.  GENERIC OPERATIONS
+//==============================================================================
+
+bool
+tests_traverse_delegates_to_the_instance();
+
+bool
+tests_traverse_over_the_maybe_structure();
+
+bool
+tests_traverse_empty_recovers_the_effect_from_the_type();
+
+bool
+tests_traverse_hoists_the_effect();
+
+bool
+tests_traverse_result_type_is_deduced();
+
+bool
+tests_traverse_forwarding();
+
+bool
+tests_traverse_constexpr();
+
+bool
+tests_sequence_is_traverse_with_identity();
+
+bool
+tests_sequence_inverts_the_nesting();
+
+bool
+tests_sequence_is_all_or_nothing();
+
+bool
+tests_sequence_empty();
+
+bool
+tests_law_traverse_is_sequence_after_map();
 
 NS_END  // testing
 
-///////////////////////////////////////////////////////////////////////////////
-///             FIXTURE INSTANCES  (djinterp scope)                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// FIXTURE INSTANCES (djinterp scope)
+//==============================================================================
 
 // monad_traits<tmaybe<T>>  - makes tmaybe a monad, hence (via the bridges) an
 // applicative and a functor. Its empty state constructs NO payload.
@@ -418,10 +527,9 @@ struct traversable_traits<testing::DTmaybe<_Type>, void>
     typename monad_rebind<
         decltype(std::declval<_Function&>()(std::declval<const _Type&>())),
         testing::DTmaybe<applicative_value_type_t<decltype(
-            std::declval<_Function&>()(std::declval<const _Type&>()))> > >::type
-    traverse(
+            std::declval<_Function&>()(std::declval<const _Type&>()))> > >::type traverse(
         const testing::DTmaybe<_Type>& _ta,
-        _Function                     _function
+        _Function                      _function
     )
     {
         using effect_t = decltype(
@@ -436,9 +544,11 @@ struct traversable_traits<testing::DTmaybe<_Type>, void>
             return ::djinterp::pure<result_t>(testing::nothing<inner_t>());
         }
 
-        return ::djinterp::functor_map(
-            _function(_ta.get()),
-            [](inner_t _b){ return testing::just(_b); });
+        return ::djinterp::functor_map(_function(_ta.get()),
+                                       [](inner_t _b)
+                                       {
+                                           return testing::just(_b);
+                                       });
     }
 };
 
@@ -450,7 +560,13 @@ struct traversable_traits<testing::no_marker, void>
     using value_type = int;
 
     template<typename _Function>
-    static int traverse(const testing::no_marker&, _Function) { return 0; }
+    static int traverse(
+        const testing::no_marker&,
+        _Function
+    )
+    {
+        return 0;
+    }
 };
 
 NS_END  // djinterp

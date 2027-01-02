@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/text/markdown_tests_tables.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./markdown_tests.hpp"  // corresponding header
 // std
@@ -77,6 +77,7 @@ d_tests_markdown_table(
     {
         body->add_block(d_tests_markdown_row(_rows[i]));
     }
+
     table->add_block(std::move(header));
     table->add_block(std::move(body));
 
@@ -164,28 +165,26 @@ d_tests_markdown_tables_forms(void)
     doc.set_table_form(DMarkdownTableForm::html);
     D_TESTS_TEXT_CHECK(!doc.writes_pipe_tables());
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-                           d_tests_markdown_written(
-                               d_tests_markdown_abc(),
-                               DMarkdownFlavor::github,
-                               DMarkdownTableForm::by_flavor).c_str(),
-                           D_TESTS_MARKDOWN_ABC_PIPE));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-                           d_tests_markdown_written(
-                               d_tests_markdown_abc(),
-                               DMarkdownFlavor::commonmark,
-                               DMarkdownTableForm::by_flavor).c_str(),
-                           D_TESTS_MARKDOWN_ABC_HTML));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(d_tests_markdown_written(
-                                             d_tests_markdown_abc(),
-                                             DMarkdownFlavor::commonmark,
-                                             DMarkdownTableForm::pipe).c_str(),
-                                         D_TESTS_MARKDOWN_ABC_PIPE));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(d_tests_markdown_written(
-                                             d_tests_markdown_abc(),
-                                             DMarkdownFlavor::github,
-                                             DMarkdownTableForm::html).c_str(),
-                                         D_TESTS_MARKDOWN_ABC_HTML));
+    D_TESTS_TEXT_SAME(d_tests_markdown_written(
+                          d_tests_markdown_abc(),
+                          DMarkdownFlavor::github,
+                          DMarkdownTableForm::by_flavor).c_str(),
+                      D_TESTS_MARKDOWN_ABC_PIPE);
+    D_TESTS_TEXT_SAME(d_tests_markdown_written(
+                          d_tests_markdown_abc(),
+                          DMarkdownFlavor::commonmark,
+                          DMarkdownTableForm::by_flavor).c_str(),
+                      D_TESTS_MARKDOWN_ABC_HTML);
+    D_TESTS_TEXT_SAME(d_tests_markdown_written(
+                          d_tests_markdown_abc(),
+                          DMarkdownFlavor::commonmark,
+                          DMarkdownTableForm::pipe).c_str(),
+                      D_TESTS_MARKDOWN_ABC_PIPE);
+    D_TESTS_TEXT_SAME(d_tests_markdown_written(
+                          d_tests_markdown_abc(),
+                          DMarkdownFlavor::github,
+                          DMarkdownTableForm::html).c_str(),
+                      D_TESTS_MARKDOWN_ABC_HTML);
 
     return;
 }
@@ -222,13 +221,12 @@ d_tests_markdown_tables_escaped(void)
     row->add_block(std::move(cell));
     table->add_block(std::move(row));
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-        d_tests_markdown_written(
-            std::move(table),
-            DMarkdownFlavor::github,
-            DMarkdownTableForm::by_flavor).c_str(),
-        "| a\\|b | c\\\\ |\n| :--- | --- |\n| x\\\\\\|y |  |\n"
-        "| `p\\|q` | [t](/u\\|v) |\n\n"));
+    D_TESTS_TEXT_SAME(d_tests_markdown_written(
+                          std::move(table),
+                          DMarkdownFlavor::github,
+                          DMarkdownTableForm::by_flavor).c_str(),
+                      "| a\\|b | c\\\\ |\n| :--- | --- |\n| x\\\\\\|y |  |\n"
+                      "| `p\\|q` | [t](/u\\|v) |\n\n");
 
     return;
 }
@@ -255,12 +253,12 @@ d_tests_markdown_tables_refused(void)
 
     // rows only
     table->add_block(d_tests_markdown_row(one));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+    D_TESTS_TEXT_SAME(
         d_tests_markdown_written(
             std::move(table),
             DMarkdownFlavor::github,
             DMarkdownTableForm::pipe).c_str(),
-        "<table>\n<tbody>\n<tr>\n<td>a</td>\n</tr>\n</tbody>\n</table>\n\n"));
+        "<table>\n<tbody>\n<tr>\n<td>a</td>\n</tr>\n</tbody>\n</table>\n\n");
 
     // two header rows
     table = make_table<md_backend>();
@@ -297,13 +295,13 @@ d_tests_markdown_tables_refused(void)
     row->add_block(std::move(cell));
     head->add_block(std::move(row));
     table->add_block(std::move(head));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+    D_TESTS_TEXT_SAME(
         d_tests_markdown_written(
             std::move(table),
             DMarkdownFlavor::github,
             DMarkdownTableForm::pipe).c_str(),
         "<table>\n<thead>\n<tr>\n<th>x<br />\ny</th>\n</tr>\n</thead>\n"
-        "</table>\n\n"));
+        "</table>\n\n");
 
     return;
 }
@@ -334,23 +332,23 @@ d_tests_markdown_tables_nested(void)
     md_new_block rule = make_list<md_backend>(false);
     rule->add_block(std::move(item));
     doc.root_block().add_block(std::move(rule));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(doc.render_to_html().c_str(),
-                                         "<ul>\n<li>\n<hr />\n</li>\n</ul>\n"));
+    D_TESTS_TEXT_SAME(doc.render_to_html().c_str(),
+                      "<ul>\n<li>\n<hr />\n</li>\n</ul>\n");
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+    D_TESTS_TEXT_SAME(
         d_tests_markdown_written(
             std::move(list),
             DMarkdownFlavor::github,
             DMarkdownTableForm::by_flavor).c_str(),
         "- | A | B | C |\n  | :--- | --- | ---: |\n  | 1 | 2 | 3 |\n"
-        "  | 4 |  |  |\n\n"));
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
+        "  | 4 |  |  |\n\n");
+    D_TESTS_TEXT_SAME(
         d_tests_markdown_written(
             std::move(quote),
             DMarkdownFlavor::github,
             DMarkdownTableForm::by_flavor).c_str(),
         "> | A | B | C |\n> | :--- | --- | ---: |\n> | 1 | 2 | 3 |\n"
-        "> | 4 |  |  |\n\n"));
+        "> | 4 |  |  |\n\n");
 
     return;
 }

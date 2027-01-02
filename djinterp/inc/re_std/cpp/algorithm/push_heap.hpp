@@ -11,8 +11,9 @@
 *   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
 *   - Requires RandomAccessIterator.
 *   - Two overloads: default operator< and custom comparator.
-*   - Implementation uses iter_swap-based sift-up; see header comment in
-*     pop_heap.hpp for the swap-vs-hole-walking trade-off.
+*   - The element is taken out, and those above it that it comes after go
+*     down into the place that is free, so that each is moved once
+*     (heap_sift.hpp).
 *
 * HOW TO USE
 * ----------
@@ -32,18 +33,16 @@
 * path:      /inc/re_std/cpp/algorithm/push_heap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  COMPATIBILITY MACROS
-    --------------------
-1.  INTERNAL: SIFT-UP
-    -----------------
-2.  PUSH_HEAP
-    ---------
+1.  PUSH_HEAP (COMPARATOR FORM)
+    ---------------------------
+2.  PUSH_HEAP (DEFAULT FORM)
+    ------------------------
 */
 
 #ifndef RE_STD_ALGORITHM_PUSH_HEAP_HPP
@@ -52,76 +51,27 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"                  // iter_swap
+#include "./heap_sift.hpp"                  // _heap_sift_down_, _heap_sift_up_
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../functional/less.hpp"           // less
+#include "../utility/moved.hpp"             // moved
 
-
-//==============================================================================
-// 0.  COMPATIBILITY MACROS
-//==============================================================================
 
 namespace re_std
 {
 
 
 //==============================================================================
-// 1.  INTERNAL: SIFT-UP
+// 1.  PUSH_HEAP (COMPARATOR FORM)
 //==============================================================================
 
 /**
- * @brief Sifts the element at _start up the heap by _comp, while its parent is
- *        less.
- *
- * @note    The parent of index i is (i - 1) / 2.
- *
- * @param[in] _first  the heap's first element.
- * @param[in] _start  the index to sift.
- * @param[in] _comp   the ordering, a strict weak order.
- */
-template<typename RandomIt,
-         typename Distance,
-         typename Compare>
-RE_STD_CONSTEXPR_CPP14
-void
-_push_heap_sift_up_(
-    RandomIt _first,
-    Distance _start,
-    Compare  _comp
-)
-{
-    Distance hole = _start;
-    while (hole > 0)
-    {
-        Distance parent = static_cast<Distance>((hole - 1) / 2);
-        if (!_comp(*(_first + parent), *(_first + hole)))
-        {
-            break;
-        }
-
-        re_std::iter_swap(_first + parent,
-                          _first + hole);
-        hole = parent;
-    }
-
-    return;
-}
-
-
-//==============================================================================
-// 2.  PUSH_HEAP
-//==============================================================================
-
-/**
- * @brief Adds the range's last element to the max-heap before it, by _comp.
- *
- * @note    Fewer than two elements: nothing to do.
+ * @brief Takes the last element into the heap that the others are, by _comp;
+ *        O(log N).
  *
  * @param[in] _first  the first element.
  * @param[in] _last   one past the last element.
- * @param[in] _comp   the ordering, a strict weak order.
- * @pre    [_first, _last - 1) is a max-heap by _comp.
- * @post   The whole range is a max-heap.
+ * @param[in] _comp   whether one comes before another.
  */
 template<typename RandomIt,
          typename Compare>
@@ -134,6 +84,7 @@ push_heap(
 )
 {
     typedef typename iterator_traits<RandomIt>::difference_type difference_type;
+    typedef typename iterator_traits<RandomIt>::value_type      value_type;
 
     difference_type length = _last - _first;
     if (length < 2)
@@ -141,20 +92,27 @@ push_heap(
         return;
     }
 
-    _push_heap_sift_up_<RandomIt, difference_type, Compare>(_first,
-                                                            length - 1,
-                                                            _comp);
+    value_type value = internal::moved(*(_last - 1));
+    _heap_sift_up_(_first,
+                   static_cast<difference_type>(length - 1),
+                   static_cast<difference_type>(0),
+                   value,
+                   _comp);
 
     return;
 }
 
+
+//==============================================================================
+// 2.  PUSH_HEAP (DEFAULT FORM)
+//==============================================================================
+
 /**
- * @brief Adds the range's last element to the max-heap before it, by operator<;
- *        as above, with re_std::less<value_type>().
+ * @brief Takes the last element into the heap that the others are, by
+ *        operator<.
  *
  * @param[in] _first  the first element.
  * @param[in] _last   one past the last element.
- * @pre    [_first, _last - 1) is a max-heap.
  */
 template<typename RandomIt>
 RE_STD_CONSTEXPR_CPP14
@@ -165,6 +123,7 @@ push_heap(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type value_type;
+
     re_std::push_heap(_first,
                       _last,
                       re_std::less<value_type>());

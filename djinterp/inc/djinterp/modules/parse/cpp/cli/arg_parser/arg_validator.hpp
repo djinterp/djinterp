@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_validator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -156,8 +156,8 @@ TABLE OF CONTENTS
                                                               // to_text
 #include "../../../c/cli/arg_parser/arg_validator.h"  // dj_arg_validator,
                                                       // dj_arg_validation
-#include "../../../c/cli/arg_parser/arg_validator_extra.h"    // CLI11's extra validators
-#include "../../../c/cli/arg_parser/arg_validator_path.h"     // CLI11's path validators
+#include "../../../c/cli/arg_parser/arg_validator_extra.h"  // CLI11's extra validators
+#include "../../../c/cli/arg_parser/arg_validator_path.h"  // CLI11's path validators
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t,
                                                              // re_std::uint64_t
@@ -329,10 +329,12 @@ DValidator operator&(
     const DValidator& _first,
     const DValidator& _second
 );
+
 DValidator operator|(
     const DValidator& _first,
     const DValidator& _second
 );
+
 DValidator operator!(
     const DValidator& _operand
 );
@@ -341,26 +343,32 @@ DValidator operator&(
     DValidator&& _first,
     DValidator&& _second
 );
+
 DValidator operator&(
     DValidator&&      _first,
     const DValidator& _second
 );
+
 DValidator operator&(
     const DValidator& _first,
     DValidator&&      _second
 );
+
 DValidator operator|(
     DValidator&& _first,
     DValidator&& _second
 );
+
 DValidator operator|(
     DValidator&&      _first,
     const DValidator& _second
 );
+
 DValidator operator|(
     const DValidator& _first,
     DValidator&&      _second
 );
+
 DValidator operator!(
     DValidator&& _operand
 );
@@ -507,7 +515,9 @@ public:
 // declared noexcept, so that each is a `filter (*)()` - which filter's
 // constructor takes - at every language level, C++17's included.
 DFilter ignore_case();
+
 DFilter ignore_underscore();
+
 DFilter ignore_space();
 
 // 2.2.2
@@ -551,6 +561,7 @@ DValidator range(
     Number   _maximum,
     DCString _description = DCString()
 );
+
 template<typename Number>
 DValidator range(
     Number   _maximum,
@@ -561,6 +572,7 @@ DValidator range(
 // positive_number / non_negative_number
 //   functions: CLI11's PositiveNumber and NonNegativeNumber.
 DValidator positive_number();
+
 DValidator non_negative_number();
 
 // 3.1.3
@@ -580,6 +592,7 @@ DValidator escaped_string();
 // other converts into an object of its own, through type_traits.
 template<typename Type>
 DValidator type_validator();
+
 DValidator number();
 
 // 3.2.2
@@ -592,6 +605,7 @@ DValidator bound(
     Number _minimum,
     Number _maximum
 );
+
 template<typename Number>
 DValidator bound(
     Number _maximum
@@ -614,25 +628,26 @@ DValidator valid_ipv4();
 template<typename Container>
 DValidator is_member(
     const Container& _values,
-    const DFilter&    _first = DFilter(),
-    const DFilter&    _second = DFilter(),
-    const DFilter&    _third = DFilter()
+    const DFilter&   _first  = DFilter(),
+    const DFilter&   _second = DFilter(),
+    const DFilter&   _third  = DFilter()
 );
+
 template<typename Element,
          std::size_t Count>
 DValidator is_member(
     const Element (&_values)[Count],
-    const DFilter& _first = DFilter(),
+    const DFilter& _first  = DFilter(),
     const DFilter& _second = DFilter(),
-    const DFilter& _third = DFilter()
+    const DFilter& _third  = DFilter()
 );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 template<typename Element>
 DValidator is_member(
     std::initializer_list<Element> _values,
-    const DFilter&                  _first = DFilter(),
-    const DFilter&                  _second = DFilter(),
-    const DFilter&                  _third = DFilter()
+    const DFilter&                 _first  = DFilter(),
+    const DFilter&                 _second = DFilter(),
+    const DFilter&                 _third  = DFilter()
 );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -646,29 +661,39 @@ DValidator is_member(
 template<typename Mapping>
 DValidator transformer(
     const Mapping& _pairs,
-    const DFilter&  _first = DFilter(),
-    const DFilter&  _second = DFilter(),
-    const DFilter&  _third = DFilter()
+    const DFilter& _first  = DFilter(),
+    const DFilter& _second = DFilter(),
+    const DFilter& _third  = DFilter()
 );
+
 template<typename Mapping>
 DValidator checked_transformer(
     const Mapping& _pairs,
-    const DFilter&  _first = DFilter(),
-    const DFilter&  _second = DFilter(),
-    const DFilter&  _third = DFilter()
+    const DFilter& _first  = DFilter(),
+    const DFilter& _second = DFilter(),
+    const DFilter& _third  = DFilter()
 );
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 DValidator transformer(
-    std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const DFilter&                                               _first = DFilter(),
-    const DFilter&                                               _second = DFilter(),
-    const DFilter&                                               _third = DFilter()
+    std::initializer_list<std::pair<std::string, std::string> >
+        _pairs,
+    const DFilter&
+        _first  = DFilter(),
+    const DFilter&
+        _second = DFilter(),
+    const DFilter&
+        _third  = DFilter()
 );
+
 DValidator checked_transformer(
-    std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const DFilter&                                               _first = DFilter(),
-    const DFilter&                                               _second = DFilter(),
-    const DFilter&                                               _third = DFilter()
+    std::initializer_list<std::pair<std::string, std::string> >
+        _pairs,
+    const DFilter&
+        _first  = DFilter(),
+    const DFilter&
+        _second = DFilter(),
+    const DFilter&
+        _third  = DFilter()
 );
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -697,8 +722,9 @@ template<typename Number>
 DValidator as_number_with_unit(
     const std::map<std::string, Number>& _units,
     re_std::uint32_t                     _options = DUnitOptions::defaults,
-    DCString                             _name = DCString()
+    DCString                             _name    = DCString()
 );
+
 DValidator as_size_value(
     bool _kb_is_1000
 );
@@ -714,8 +740,11 @@ DValidator as_size_value(
 //   functions: CLI11's ExistingFile, ExistingDirectory, ExistingPath and
 // NonexistentPath.
 DValidator existing_file();
+
 DValidator existing_directory();
+
 DValidator existing_path();
+
 DValidator nonexistent_path();
 
 // 3.3.2
@@ -731,7 +760,9 @@ DValidator file_on_default_path(
 //   functions: CLI11's ReadPermissions, WritePermissions and
 // ExecPermissions.
 DValidator read_permissions();
+
 DValidator write_permissions();
+
 DValidator exec_permissions();
 
 // 3.3.4
@@ -768,6 +799,7 @@ NS_INTERNAL
     void* copy_context(
         const void* _context
     );
+
     template<typename Context>
     void release_context(
         void* _context
@@ -846,7 +878,7 @@ NS_INTERNAL
         int operator()() const;
 
     private:
-        Function*           m_function;
+        Function*            m_function;
         ::dj_arg_validation* m_validation;
     };
     template<typename Function>
@@ -903,7 +935,7 @@ NS_INTERNAL
     private:
         ::dj_pack_text   m_value;
         ::dj_arg_buffer* m_out;
-        Function*       m_function;
+        Function*        m_function;
     };
     template<typename Function>
     int filter_function(
@@ -1022,7 +1054,7 @@ NS_INTERNAL
     private:
         std::vector<std::string> m_texts;
         std::vector<const char*> m_items;
-        cli::DStatus              m_status;
+        cli::DStatus             m_status;
     };
     class DMappingTexts
     {
@@ -1041,7 +1073,7 @@ NS_INTERNAL
         cli::DStatus get_status() const D_NOEXCEPT;
 
     private:
-        std::vector<std::string>      m_texts;
+        std::vector<std::string>       m_texts;
         std::vector< ::dj_arg_mapping> m_items;
         cli::DStatus                   m_status;
     };
@@ -1054,7 +1086,7 @@ NS_INTERNAL
     template<typename Mapping>
     DValidator mapping_validator(
         const Mapping& _pairs,
-        const DFilter&  _filter,
+        const DFilter& _filter,
         bool           _checked
     );
 
@@ -1087,6 +1119,7 @@ NS_INTERNAL
     std::string describe_validator(
         const ::dj_arg_validator* _validator
     );
+
     std::string run_validator(
         const ::dj_arg_validator* _validator,
         std::string&              _value
@@ -1183,8 +1216,8 @@ DValidator::DValidator(
     DCString _name
 )
 {
-    Function* const      owned = new Function(_function);
-    ::dj_arg_validator    made  =
+    Function* const    owned = new Function(_function);
+    ::dj_arg_validator made  =
         d_arg_validator_custom(&internal::validate_function<Function>,
                                owned,
                                _description.get());
@@ -1431,7 +1464,7 @@ DValidator operator&(
     DValidator second(_second);
 
     return DValidator(d_arg_validator_and(first.detach(),
-                                         second.detach()));
+                                          second.detach()));
 }
 
 inline
@@ -1444,7 +1477,7 @@ DValidator operator|(
     DValidator second(_second);
 
     return DValidator(d_arg_validator_or(first.detach(),
-                                        second.detach()));
+                                         second.detach()));
 }
 
 inline
@@ -1466,7 +1499,7 @@ DValidator operator&(
 )
 {
     return DValidator(d_arg_validator_and(_first.detach(),
-                                         _second.detach()));
+                                          _second.detach()));
 }
 
 inline
@@ -1478,7 +1511,7 @@ DValidator operator&(
     DValidator second(_second);
 
     return DValidator(d_arg_validator_and(_first.detach(),
-                                         second.detach()));
+                                          second.detach()));
 }
 
 inline
@@ -1490,7 +1523,7 @@ DValidator operator&(
     DValidator first(_first);
 
     return DValidator(d_arg_validator_and(first.detach(),
-                                         _second.detach()));
+                                          _second.detach()));
 }
 
 inline
@@ -1500,7 +1533,7 @@ DValidator operator|(
 )
 {
     return DValidator(d_arg_validator_or(_first.detach(),
-                                        _second.detach()));
+                                         _second.detach()));
 }
 
 inline
@@ -1512,7 +1545,7 @@ DValidator operator|(
     DValidator second(_second);
 
     return DValidator(d_arg_validator_or(_first.detach(),
-                                        second.detach()));
+                                         second.detach()));
 }
 
 inline
@@ -1524,7 +1557,7 @@ DValidator operator|(
     DValidator first(_first);
 
     return DValidator(d_arg_validator_or(first.detach(),
-                                        _second.detach()));
+                                         _second.detach()));
 }
 
 inline
@@ -2005,7 +2038,7 @@ DValidator type_validator()
     return (internal::builtin_of<Type>::value >= 0)
            ? DValidator(d_arg_validator_type(type_traits<Type>::descriptor()))
            : DValidator(internal::DTypeCheck<Type>(),
-                       type_name<Type>());
+                        type_name<Type>());
 }
 
 inline
@@ -2068,9 +2101,9 @@ template<typename Container>
 inline
 DValidator is_member(
     const Container& _values,
-    const DFilter&    _first,
-    const DFilter&    _second,
-    const DFilter&    _third
+    const DFilter&   _first,
+    const DFilter&   _second,
+    const DFilter&   _third
 )
 {
     typedef typename Container::value_type                   element_type;
@@ -2125,9 +2158,9 @@ template<typename Element>
 inline
 DValidator is_member(
     std::initializer_list<Element> _values,
-    const DFilter&                  _first,
-    const DFilter&                  _second,
-    const DFilter&                  _third
+    const DFilter&                 _first,
+    const DFilter&                 _second,
+    const DFilter&                 _third
 )
 {
     return is_member(std::vector<Element>(_values),
@@ -2144,9 +2177,9 @@ template<typename Mapping>
 inline
 DValidator transformer(
     const Mapping& _pairs,
-    const DFilter&  _first,
-    const DFilter&  _second,
-    const DFilter&  _third
+    const DFilter& _first,
+    const DFilter& _second,
+    const DFilter& _third
 )
 {
     return internal::mapping_validator(_pairs,
@@ -2158,9 +2191,9 @@ template<typename Mapping>
 inline
 DValidator checked_transformer(
     const Mapping& _pairs,
-    const DFilter&  _first,
-    const DFilter&  _second,
-    const DFilter&  _third
+    const DFilter& _first,
+    const DFilter& _second,
+    const DFilter& _third
 )
 {
     return internal::mapping_validator(_pairs,
@@ -2173,9 +2206,9 @@ DValidator checked_transformer(
 inline
 DValidator transformer(
     std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const DFilter&                                               _first,
-    const DFilter&                                               _second,
-    const DFilter&                                               _third
+    const DFilter&                                              _first,
+    const DFilter&                                              _second,
+    const DFilter&                                              _third
 )
 {
     return transformer(
@@ -2188,9 +2221,9 @@ DValidator transformer(
 inline
 DValidator checked_transformer(
     std::initializer_list<std::pair<std::string, std::string> > _pairs,
-    const DFilter&                                               _first,
-    const DFilter&                                               _second,
-    const DFilter&                                               _third
+    const DFilter&                                              _first,
+    const DFilter&                                              _second,
+    const DFilter&                                              _third
 )
 {
     return checked_transformer(
@@ -2285,7 +2318,7 @@ DValidator file_on_default_path(
 )
 {
     return DValidator(d_arg_validator_file_on_default_path(_default_path.get(),
-                                                          _error_return));
+                                                           _error_return));
 }
 
 inline
@@ -2315,7 +2348,7 @@ DValidator file_size(
 )
 {
     return DValidator(d_arg_validator_file_size(_minimum,
-                                               _maximum));
+                                                _maximum));
 }
 
 #endif  // UINT64_MAX
@@ -2464,7 +2497,7 @@ inline
 internal::DRunFilter<Function>::DRunFilter(
     ::dj_pack_text   _value,
     ::dj_arg_buffer* _out,
-    void*           _context
+    void*            _context
 ) D_NOEXCEPT
     : m_value(_value),
       m_out(_out),
@@ -2570,8 +2603,8 @@ template<typename Type>
 inline
 const ::dj_arg_type* internal::compare_type<Type>::descriptor() D_NOEXCEPT
 {
-    const ::dj_arg_type* const own = type_traits<Type>::descriptor();
-    const bool                plain =
+    const ::dj_arg_type* const own   = type_traits<Type>::descriptor();
+    const bool                 plain =
         ( (internal::builtin_of<Type>::value >= 0) &&
           ((own->flags & D_ARG_TYPE_FLAG_STRING) == 0u) );
 
@@ -2622,9 +2655,9 @@ void internal::DMemberTexts::add(
     const Element& _element
 )
 {
-    std::string       member;
+    std::string        member;
     const cli::DStatus written = to_text(_element,
-                                        member);
+                                         member);
 
     // the first failure is kept
     if ( (m_status.ok()) &&
@@ -2686,9 +2719,9 @@ void internal::DMappingTexts::add(
     std::string to;
 
     const cli::DStatus written_from = to_text(_key,
-                                             from);
+                                              from);
     const cli::DStatus written_to   = to_text(_value,
-                                             to);
+                                              to);
 
     // the first failure is kept
     if ( (m_status.ok()) &&
@@ -2721,7 +2754,7 @@ const ::dj_arg_mapping* internal::DMappingTexts::items()
          index += 2u)
     {
         const ::dj_arg_mapping pair = { m_texts[index].c_str(),
-                                       m_texts[index + 1u].c_str() };
+                                        m_texts[index + 1u].c_str() };
 
         m_items.push_back(pair);
     }
@@ -2765,7 +2798,7 @@ template<typename Mapping>
 inline
 DValidator internal::mapping_validator(
     const Mapping& _pairs,
-    const DFilter&  _filter,
+    const DFilter& _filter,
     bool           _checked
 )
 {
@@ -2878,8 +2911,8 @@ std::string internal::run_validator(
 {
     internal::DValidationScope scope(_value);
 
-    const int  run    = d_arg_validator_run(_validator,
-                                            scope.get());
+    const int   run    = d_arg_validator_run(_validator,
+                                             scope.get());
     const DText value  = scope.get()->value;
     const DText reason = d_arg_buffer_text(&scope.get()->message);
 

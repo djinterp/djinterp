@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_static.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -36,9 +36,27 @@ namespace
     {
         std::vector<int> m_got;
 
-        void on_event(const ping& _e) { m_got.push_back(_e.m_n); }
+        // on_event
+        //   method: keeps the number it was sent.
+        void on_event(
+            const ping& _e
+        )
+        {
+            m_got.push_back(_e.m_n);
 
-        void press(int _n) { this->send(ping{ _n }); }
+            return;
+        }
+
+        // press
+        //   method: sends a ping through the mediator.
+        void press(
+            int _n
+        )
+        {
+            this->send(ping{ _n });
+
+            return;
+        }
     };
 
     // label : a second, structurally-identical static colleague.
@@ -46,9 +64,27 @@ namespace
     {
         std::vector<int> m_got;
 
-        void on_event(const ping& _e) { m_got.push_back(_e.m_n); }
+        // on_event
+        //   method: keeps the number it was sent.
+        void on_event(
+            const ping& _e
+        )
+        {
+            m_got.push_back(_e.m_n);
 
-        void nudge(int _n) { this->send(ping{ _n }); }
+            return;
+        }
+
+        // nudge
+        //   method: sends a ping through the mediator.
+        void nudge(
+            int _n
+        )
+        {
+            this->send(ping{ _n });
+
+            return;
+        }
     };
 
     // ui_mediator : the concrete mediator over the fixed {button, label} set.
@@ -57,6 +93,8 @@ namespace
     class ui_mediator : public DStaticMediator<ui_mediator, button, label>
     {
     public:
+        // route
+        //   method: sends the event to every colleague but its sender.
         template<typename _Sender,
                  typename _Event>
         void route(
@@ -64,7 +102,8 @@ namespace
             const _Event& _event
         )
         {
-            this->broadcast_except(_sender, _event);
+            this->broadcast_except(_sender,
+                                   _event);
 
             return;
         }
@@ -77,7 +116,8 @@ tests_static_colleague_defaults
   Tests the following:
   - mediator() is null before registration
 */
-bool tests_static_colleague_defaults()
+bool
+tests_static_colleague_defaults()
 {
     button b;
 
@@ -90,7 +130,8 @@ tests_static_mediator_register
   Tests the following:
   - after registration each colleague's mediator() points at the mediator
 */
-bool tests_static_mediator_register()
+bool
+tests_static_mediator_register()
 {
     ui_mediator med;
     button      b;
@@ -101,8 +142,10 @@ bool tests_static_mediator_register()
 
     bool ok = true;
 
-    ok = ok && (b.mediator() == &med);
-    ok = ok && (l.mediator() == &med);
+    ok = ( (ok) &&
+           (b.mediator() == &med) );
+    ok = ( (ok) &&
+           (l.mediator() == &med) );
 
     return ok;
 }
@@ -113,7 +156,8 @@ tests_static_mediator_get_colleague
   Tests the following:
   - get_colleague<0> / get_colleague<1> return the registered addresses
 */
-bool tests_static_mediator_get_colleague()
+bool
+tests_static_mediator_get_colleague()
 {
     ui_mediator med;
     button      b;
@@ -124,8 +168,10 @@ bool tests_static_mediator_get_colleague()
 
     bool ok = true;
 
-    ok = ok && (med.get_colleague<0>() == &b);
-    ok = ok && (med.get_colleague<1>() == &l);
+    ok = ( (ok) &&
+           (med.get_colleague<0>() == &b) );
+    ok = ( (ok) &&
+           (med.get_colleague<1>() == &l) );
 
     return ok;
 }
@@ -137,7 +183,8 @@ tests_static_mediator_broadcast
   - button.press routes a ping to the label
   - the originating button does not receive its own ping
 */
-bool tests_static_mediator_broadcast()
+bool
+tests_static_mediator_broadcast()
 {
     ui_mediator med;
     button      b;
@@ -150,8 +197,11 @@ bool tests_static_mediator_broadcast()
 
     bool ok = true;
 
-    ok = ok && (b.m_got.empty());
-    ok = ok && (l.m_got.size() == 1 && l.m_got[0] == 5);
+    ok = ( (ok) &&
+           (b.m_got.empty()) );
+    ok = ( (ok) &&
+           ( (l.m_got.size() == 1) &&
+             (l.m_got[0] == 5) ) );
 
     return ok;
 }
@@ -163,7 +213,8 @@ tests_static_mediator_broadcast_reverse
   - label.nudge routes a ping to the button
   - the originating label does not receive its own ping
 */
-bool tests_static_mediator_broadcast_reverse()
+bool
+tests_static_mediator_broadcast_reverse()
 {
     ui_mediator med;
     button      b;
@@ -176,8 +227,11 @@ bool tests_static_mediator_broadcast_reverse()
 
     bool ok = true;
 
-    ok = ok && (l.m_got.empty());
-    ok = ok && (b.m_got.size() == 1 && b.m_got[0] == 11);
+    ok = ( (ok) &&
+           (l.m_got.empty()) );
+    ok = ( (ok) &&
+           ( (b.m_got.size() == 1) &&
+             (b.m_got[0] == 11) ) );
 
     return ok;
 }
@@ -190,14 +244,16 @@ tests_static_colleague_send_no_mediator
   - press() routes nowhere and does not crash
   - no colleague receives anything
 */
-bool tests_static_colleague_send_no_mediator()
+bool
+tests_static_colleague_send_no_mediator()
 {
     button solo;        // never registered
 
     bool ok = (solo.mediator() == nullptr);
 
     solo.press(9);      // must be a no-op
-    ok = ok && (solo.m_got.empty());
+    ok = ( (ok) &&
+           (solo.m_got.empty()) );
 
     return ok;
 }

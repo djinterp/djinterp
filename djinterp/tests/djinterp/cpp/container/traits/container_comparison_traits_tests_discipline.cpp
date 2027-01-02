@@ -6,11 +6,8 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
-// std
-#include <set>
-#include <vector>
 // djinterp
 #include "container_comparison_traits_tests.hpp"  // the suite's declarations
 
@@ -24,12 +21,13 @@ tests_discipline_equivalent
   Tests the following:
   - a type against itself
   - two DIFFERENT types with the same overlay: DNestedSeq wears exactly
-    DRuntimeSeq's restrictions (nesting is structural and carries none), so their
-    disciplines are equal even though their content rungs are not
+    DRuntimeSeq's restrictions (nesting is structural and carries none), so
+    their disciplines are equal even though their content rungs are not
   - equivalence really is MUTUAL subsumption, checked against overlay_subsumes
     directly rather than assumed
 */
-bool tests_discipline_equivalent()
+bool
+tests_discipline_equivalent()
 {
     bool ok = true;
 
@@ -52,31 +50,33 @@ bool tests_discipline_equivalent()
     D_CCM_CHECK(overlay_subsumes(overlay_of<DRuntimeSeq>::value(),
                                  overlay_of<DNestedSeq>::value()));
 
-    // the two multiset kinds are NOT discipline-equal, though they share a content
-    // rung: DBoundedBag's multiplicity is strictly tighter
+    // the two multiset kinds are NOT discipline-equal, though they share a
+    // content rung: DBoundedBag's multiplicity is strictly tighter
     D_CCM_REL(DOrderRelation::greater,
               (discipline_relation<DBoundedBag, DUnboundedBag>::value));
 
-    // A SECOND FINDING.  An UNBOUNDED MULTISET and a SEQUENCE are DISCIPLINE-EQUAL.
+    // A SECOND FINDING.  An UNBOUNDED MULTISET and a SEQUENCE are
+    // DISCIPLINE-EQUAL.
     //
     //   multiplicity_kind_rank collapses them:
     //
     //       sequence            -> 2
     //       unbounded_multiset  -> 2
     //
-    // because both have m = inf.  But the two kinds are not the same restriction:
-    // a multiset has m = inf UNDER A GENUINE EQUIVALENCE, and a sequence has no
-    // equivalence at all (identity by default).  The rank measures the multiplicity
-    // BOUND and erases whether there is an equivalence to be bounded.
+    // because both have m = inf.  But the two kinds are not the same
+    // restriction: a multiset has m = inf UNDER A GENUINE EQUIVALENCE, and a
+    // sequence has no equivalence at all (identity by default).  The rank
+    // measures the multiplicity BOUND and erases whether there is an
+    // equivalence to be bounded.
     //
     //   So a multiset's equivalence relation - the whole thing that makes it a
-    // multiset rather than a list - contributes NOTHING to the discipline order,
-    // and std::multiset comes out discipline-equal to std::vector.  A caller
-    // dispatching on the discipline to decide whether a substitution preserves
-    // semantics would be told the two are interchangeable.
+    // multiset rather than a list - contributes NOTHING to the discipline
+    // order, and std::multiset comes out discipline-equal to std::vector.  A
+    // caller dispatching on the discipline to decide whether a substitution
+    // preserves semantics would be told the two are interchangeable.
     //
-    //   The rank is doing two jobs - ordering the bounds AND separating the kinds -
-    // and it can only do one.  A second component (has_equivalence) in
+    //   The rank is doing two jobs - ordering the bounds AND separating the
+    // kinds - and it can only do one.  A second component (has_equivalence) in
     // overlay_subsumes would separate them; a rank alone cannot.
     D_CCM_CHECK(multiplicity_kind_rank(DMultiplicityKind::sequence) ==
                 multiplicity_kind_rank(DMultiplicityKind::unbounded_multiset));
@@ -87,8 +87,8 @@ bool tests_discipline_equivalent()
     D_CCM_REL(DOrderRelation::equivalent,
               (discipline_relation<DRuntimeSeq, DUnboundedBag>::value));
 
-    // ...and their CONTENT rungs do differ, so the information is not lost - it is
-    // simply not on the discipline axis
+    // ...and their CONTENT rungs do differ, so the information is not lost - it
+    // is simply not on the discipline axis
     D_CCM_CHECK((native_content_level_of<DUnboundedBag>::value ==
                  DContentLevel::bag));
     D_CCM_CHECK((native_content_level_of<DRuntimeSeq>::value ==
@@ -107,30 +107,48 @@ tests_discipline_ordered
     subsumes sequence (rank 2).  A three-link chain, which is what makes
     transitivity checkable at all
   - a SUPERSET OF FLAGS at the same multiplicity: DSortedSeq, DCapacitySeq and
-    DKeyedSeq each wear one restriction DRuntimeSeq does not, and each is therefore
-    strictly greater than it
-  - `less` is the same relation read backwards - checked at every site, because a
-    ternary chain that got the direction wrong would still get every INDIVIDUAL
-    verdict "right" in isolation
+    DKeyedSeq each wear one restriction DRuntimeSeq does not, and each is
+    therefore strictly greater than it
+  - `less` is the same relation read backwards - checked at every site, because
+    a ternary chain that got the direction wrong would still get every
+    INDIVIDUAL verdict "right" in isolation
 */
-bool tests_discipline_ordered()
+bool
+tests_discipline_ordered()
 {
     bool ok = true;
 
+    // D_CCM_DISC
+    //   macro: LEFT's discipline stands to RIGHT's as EXPECTED, and RIGHT's to
+    // LEFT's as its dual.
     #define D_CCM_DISC(EXPECTED, LEFT, RIGHT)                                 \
         D_CCM_REL((EXPECTED), (discipline_relation<LEFT, RIGHT>::value));     \
         D_CCM_REL(ccm_dual(EXPECTED), (discipline_relation<RIGHT, LEFT>::value))
 
     // a tighter multiplicity: the chain unique < bag < sequence, by rank
-    D_CCM_DISC(DOrderRelation::greater, DUniqueSeq,   DBoundedBag);
-    D_CCM_DISC(DOrderRelation::greater, DBoundedBag,  DRuntimeSeq);
-    D_CCM_DISC(DOrderRelation::greater, DUniqueSeq,   DRuntimeSeq);
-    D_CCM_DISC(DOrderRelation::greater, DUniqueSeq,   DUnboundedBag);
+    D_CCM_DISC(DOrderRelation::greater,
+               DUniqueSeq,
+               DBoundedBag);
+    D_CCM_DISC(DOrderRelation::greater,
+               DBoundedBag,
+               DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DUniqueSeq,
+               DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DUniqueSeq,
+               DUnboundedBag);
 
     // a superset of flags, at the same multiplicity
-    D_CCM_DISC(DOrderRelation::greater, DSortedSeq,   DRuntimeSeq);
-    D_CCM_DISC(DOrderRelation::greater, DCapacitySeq, DRuntimeSeq);
-    D_CCM_DISC(DOrderRelation::greater, DKeyedSeq,    DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DSortedSeq,
+               DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DCapacitySeq,
+               DRuntimeSeq);
+    D_CCM_DISC(DOrderRelation::greater,
+               DKeyedSeq,
+               DRuntimeSeq);
 
     #undef D_CCM_DISC
 
@@ -164,15 +182,18 @@ tests_discipline_incomparable
   Tests the following:
   - two DIFFERENT FLAGS at the same multiplicity: DSortedSeq is sorted and not
     capacity-bounded; DCapacitySeq is the reverse.  Neither subsumes the other
-  - a TIGHTER MULTIPLICITY against a FLAG: DUniqueSeq is tighter on mu and bears no
-    sorted invariant; DSortedSeq is looser on mu and does.  Neither subsumes the
-    other, and this is the case a rank-only comparison would call `greater`
+  - a TIGHTER MULTIPLICITY against a FLAG: DUniqueSeq is tighter on mu and bears
+    no sorted invariant; DSortedSeq is looser on mu and does.  Neither subsumes
+    the other, and this is the case a rank-only comparison would call `greater`
   - three-way: keyed against sorted, keyed against capacity
 */
-bool tests_discipline_incomparable()
+bool
+tests_discipline_incomparable()
 {
     bool ok = true;
 
+    // D_CCM_DISC_IC
+    //   macro: LEFT's discipline and RIGHT's are incomparable, both ways.
     #define D_CCM_DISC_IC(LEFT, RIGHT)                                        \
         D_CCM_REL(DOrderRelation::incomparable,                               \
                   (discipline_relation<LEFT, RIGHT>::value));                 \
@@ -180,19 +201,27 @@ bool tests_discipline_incomparable()
                   (discipline_relation<RIGHT, LEFT>::value))
 
     // different flags, same multiplicity
-    D_CCM_DISC_IC(DSortedSeq,   DCapacitySeq);
-    D_CCM_DISC_IC(DSortedSeq,   DKeyedSeq);
-    D_CCM_DISC_IC(DCapacitySeq, DKeyedSeq);
+    D_CCM_DISC_IC(DSortedSeq,
+                  DCapacitySeq);
+    D_CCM_DISC_IC(DSortedSeq,
+                  DKeyedSeq);
+    D_CCM_DISC_IC(DCapacitySeq,
+                  DKeyedSeq);
 
     // a tighter multiplicity against a flag the other lacks
-    D_CCM_DISC_IC(DUniqueSeq, DSortedSeq);
-    D_CCM_DISC_IC(DUniqueSeq, DCapacitySeq);
-    D_CCM_DISC_IC(DUniqueSeq, DKeyedSeq);
-    D_CCM_DISC_IC(DBoundedBag, DSortedSeq);
+    D_CCM_DISC_IC(DUniqueSeq,
+                  DSortedSeq);
+    D_CCM_DISC_IC(DUniqueSeq,
+                  DCapacitySeq);
+    D_CCM_DISC_IC(DUniqueSeq,
+                  DKeyedSeq);
+    D_CCM_DISC_IC(DBoundedBag,
+                  DSortedSeq);
 
     #undef D_CCM_DISC_IC
 
-    // ...and it really is a two-sided failure of subsumption, not a one-sided one
+    // ...and it really is a two-sided failure of subsumption, not a one-sided
+    // one
     D_CCM_CHECK(!overlay_subsumes(overlay_of<DUniqueSeq>::value(),
                                   overlay_of<DSortedSeq>::value()));
     D_CCM_CHECK(!overlay_subsumes(overlay_of<DSortedSeq>::value(),
@@ -222,29 +251,31 @@ tests_discipline_non_container
       unbounded_multiset ->  2
 
   `unknown` is ranked BELOW `unique`, which is to say TIGHTER THAN THE TIGHTEST.
-  But `unknown` does not mean "m = 0" or "an even stronger equivalence" - it means
-  "not a container / indeterminate", and it is not on the multiplicity scale at
-  all.  Placing it at the bottom of a scale that reads low as tight makes every
-  non-container subsume every container on that component; and since a
-  non-container also bears none of the four flag-restrictions, and the flag clauses
-  are vacuous when the RIGHT operand bears none either, the whole subsumption goes
-  through.
+  But `unknown` does not mean "m = 0" or "an even stronger equivalence" - it
+  means "not a container / indeterminate", and it is not on the multiplicity
+  scale at all.  Placing it at the bottom of a scale that reads low as tight
+  makes every non-container subsume every container on that component; and since
+  a non-container also bears none of the four flag-restrictions, and the flag
+  clauses are vacuous when the RIGHT operand bears none either, the whole
+  subsumption goes through.
 
   THE FIX is one of three, and they are not equivalent:
-    (a) rank `unknown` ABOVE sequence, making it the loosest.  Cheapest, and wrong
-        in the other direction - it would make a container subsume a non-container
-    (b) have overlay_subsumes return false whenever either multiplicity is unknown
-        and the other is not.  `unknown` is then INCOMPARABLE with every real
-        multiplicity, which is what it means
+    (a) rank `unknown` ABOVE sequence, making it the loosest.  Cheapest, and
+        wrong in the other direction - it would make a container subsume a
+        non-container
+    (b) have overlay_subsumes return false whenever either multiplicity is
+        unknown and the other is not.  `unknown` is then INCOMPARABLE with every
+        real multiplicity, which is what it means
     (c) gate discipline_relation on containerhood before consulting the overlay
 
-  (b) is the honest one: the defect is in the RANK's pretence that `unknown` is a
+  (b) is the honest one: the defect is in the RANK's pretence that `unknown` is
+      a
   point on the scale, and subsumption is the only place it matters.
 
   Tests the following:
   - the relation, on the fixtures and on the standard library
-  - the mechanism, component by component, so the finding is attributable and not
-    merely observed
+  - the mechanism, component by component, so the finding is attributable and
+    not merely observed
   - the direction: the CONTAINER is `less` than the non-container, which is the
     same statement read backwards and no less wrong
   - what it does NOT break: the refinement usually rescues it, because a
@@ -252,7 +283,8 @@ tests_discipline_non_container
     meet(greater, less) is incomparable.  Usually.  See
     tests_refinement_non_container for the case where it does not
 */
-bool tests_discipline_non_container()
+bool
+tests_discipline_non_container()
 {
     bool ok = true;
 
@@ -291,8 +323,8 @@ bool tests_discipline_non_container()
     D_CCM_CHECK(!overlay_subsumes(overlay_of<DRuntimeSeq>::value(),
                                   overlay_of<DNotAContainer>::value()));
 
-    // TWO non-containers are of course discipline-equal, which is the one row of
-    // the finding that is not embarrassing
+    // TWO non-containers are of course discipline-equal, which is the one row
+    // of the finding that is not embarrassing
     D_CCM_REL(DOrderRelation::equivalent,
               (discipline_relation<int, void>::value));
     D_CCM_REL(DOrderRelation::equivalent,

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_kernel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./pop_tests.h"  // corresponding header
 // std
@@ -129,22 +129,22 @@ d_tests_pop_kernel_commands(
                0,
                sizeof(line));
         result = D_TESTS_NET_ASSERT(
-                     (d_pop_command_parse(d_tests_pop_span(GOOD[i].line),
-                                          &line) == D_POP_OK)       &&
-                         (line.command == GOOD[i].command)          &&
-                         (line.arg_count == GOOD[i].count)          &&
-                         (d_tests_pop_span_is(line.args[0],
-                                              GOOD[i].args[0]))     &&
-                         (d_tests_pop_span_is(line.args[1],
-                                              GOOD[i].args[1]))     &&
-                         (d_pop_command_format(&line,
-                                               out,
-                                               sizeof(out),
-                                               &size) == D_POP_OK)  &&
-                         (size == strlen(GOOD[i].back))             &&
-                         (memcmp(out,
-                                 GOOD[i].back,
-                                 size) == 0),
+                     ( (d_pop_command_parse(d_tests_pop_span(GOOD[i].line),
+                                            &line) == D_POP_OK)   &&
+                       (line.command == GOOD[i].command)          &&
+                       (line.arg_count == GOOD[i].count)          &&
+                       (d_tests_pop_span_is(line.args[0],
+                                            GOOD[i].args[0]))     &&
+                       (d_tests_pop_span_is(line.args[1],
+                                            GOOD[i].args[1]))     &&
+                       (d_pop_command_format(&line,
+                                             out,
+                                             sizeof(out),
+                                             &size) == D_POP_OK)  &&
+                       (size == strlen(GOOD[i].back))             &&
+                       (memcmp(out,
+                               GOOD[i].back,
+                               size) == 0) ),
                      "d_pop_command_parse",
                      GOOD[i].line,
                      _suite) && result;
@@ -182,8 +182,8 @@ d_tests_pop_kernel_commands(
                                               &size) ==
                              D_POP_ERROR_MALFORMED);
 
-    result = D_TESTS_NET_ASSERT((blank) &&
-                                    (broken),
+    result = D_TESTS_NET_ASSERT(( (blank) &&
+                                  (broken) ),
                                 "d_pop_command_format",
                                 "no blank in a name, no second line anywhere",
                                 _suite) && result;
@@ -240,13 +240,13 @@ d_tests_pop_kernel_states(
     for (size_t i = 0u; i < (sizeof(ROWS) / sizeof(ROWS[0])); ++i)
     {
         result = D_TESTS_NET_ASSERT(
-                     (d_pop_command_is_allowed(ROWS[i].command,
-                                               ROWS[i].state) ==
+                     ( (d_pop_command_is_allowed(ROWS[i].command,
+                                                 ROWS[i].state) ==
                           ROWS[i].allowed) &&
-                         (d_pop_state_next(ROWS[i].state,
-                                           ROWS[i].command,
-                                           ROWS[i].indicator) ==
-                              ROWS[i].next),
+                       (d_pop_state_next(ROWS[i].state,
+                                         ROWS[i].command,
+                                         ROWS[i].indicator) ==
+                            ROWS[i].next) ),
                      "d_pop_state_next",
                      ROWS[i].what,
                      _suite) && result;
@@ -333,25 +333,25 @@ d_tests_pop_kernel_replies(
         const size_t length = strlen(GOOD[i].line);
 
         result = D_TESTS_NET_ASSERT(
-                     (d_pop_response_parse(d_tests_pop_span(GOOD[i].line),
-                                           &reply) == D_POP_OK)      &&
-                         (reply.indicator == GOOD[i].indicator)      &&
-                         (reply.code == GOOD[i].code)                &&
-                         (d_tests_pop_span_is(reply.code_text,
-                                              GOOD[i].code_text))    &&
-                         (d_tests_pop_span_is(reply.text,
-                                              GOOD[i].text))         &&
-                         (d_pop_response_format(&reply,
-                                                out,
-                                                sizeof(out),
-                                                &size) == D_POP_OK)  &&
-                         (size == length + 2u)                       &&
-                         (memcmp(out,
-                                 GOOD[i].line,
-                                 length) == 0)                       &&
-                         (memcmp(out + length,
-                                 "\r\n",
-                                 2u) == 0),
+                     ( (d_pop_response_parse(d_tests_pop_span(GOOD[i].line),
+                                             &reply) == D_POP_OK)  &&
+                       (reply.indicator == GOOD[i].indicator)      &&
+                       (reply.code == GOOD[i].code)                &&
+                       (d_tests_pop_span_is(reply.code_text,
+                                            GOOD[i].code_text))    &&
+                       (d_tests_pop_span_is(reply.text,
+                                            GOOD[i].text))         &&
+                       (d_pop_response_format(&reply,
+                                              out,
+                                              sizeof(out),
+                                              &size) == D_POP_OK)  &&
+                       (size == length + 2u)                       &&
+                       (memcmp(out,
+                               GOOD[i].line,
+                               length) == 0)                       &&
+                       (memcmp(out + length,
+                               "\r\n",
+                               2u) == 0) ),
                      "d_pop_response_parse",
                      GOOD[i].line,
                      _suite) && result;
@@ -411,7 +411,7 @@ d_tests_pop_kernel_listings(
     struct dj_pop_maildrop      drop      = { 0u, 0u };
     struct dj_pop_scan_listing  scan      = { 0u, 0u };
     struct dj_pop_uid_listing   uid       = { .number = 0u };
-    struct dj_pop_capabilities  caps;
+    struct dj_pop_capabilities  caps;  // filled before it is read
     char                        far[80]   = { 0 };
     uint64_t                    value     = 0u;
     bool                        read      = true;
@@ -467,9 +467,8 @@ d_tests_pop_kernel_listings(
           (strlen(uid.uid) == D_POP_UID_MAX)                        &&
           (d_pop_uid_listing_parse(d_tests_pop_span(far),
                                    &uid) == D_POP_ERROR_MALFORMED)  &&
-          (d_pop_uid_listing_parse(
-               d_tests_pop_span("2 QhdPYR:00WBw1Ph7x7"),
-               &uid) == D_POP_OK)                                   &&
+          (d_pop_uid_listing_parse(d_tests_pop_span("2 QhdPYR:00WBw1Ph7x7"),
+                                   &uid) == D_POP_OK)               &&
           (uid.number == 2u)                                        &&
           (strcmp(uid.uid,
                   "QhdPYR:00WBw1Ph7x7") == 0)                       &&
@@ -566,7 +565,7 @@ d_tests_pop_kernel_stuffing(
     {
         struct dj_tests_pop_capture out     = { .length = 0u };
         const struct dj_pack_sink   sink    = { d_tests_pop_store, &out };
-        struct dj_pop_body_encoder  encoder;
+        struct dj_pop_body_encoder  encoder;  // filled before it is read
 
         d_pop_body_encoder_init(&encoder);
         stuffed = ( (stuffed)                                     &&
@@ -590,7 +589,7 @@ d_tests_pop_kernel_stuffing(
     {
         struct dj_tests_pop_capture out     = { .length = 0u };
         const struct dj_pack_sink   sink    = { d_tests_pop_store, &out };
-        struct dj_pop_body_decoder  decoder;
+        struct dj_pop_body_decoder  decoder;  // filled before it is read
         size_t                      first   = 0u;
         size_t                      second  = 0u;
 
@@ -620,10 +619,11 @@ d_tests_pop_kernel_stuffing(
                                            "stuffed, cut at every place",
                                            _suite);
 
-    return D_TESTS_NET_ASSERT(unstuffed,
-                              "d_pop_body_decode",
-                              "and back, up to the terminator",
-                              _suite) && result;
+    return ( (D_TESTS_NET_ASSERT(unstuffed,
+                                 "d_pop_body_decode",
+                                 "and back, up to the terminator",
+                                 _suite)) &&
+             (result) );
 }
 
 /*

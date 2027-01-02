@@ -10,15 +10,13 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_cow.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
 #include <atomic>       // std::atomic
-#include <cstddef>      // std::size_t
 #include <thread>       // std::thread
 #include <type_traits>  // std::is_same
-#include <utility>      // std::move
 // djinterp
 #include "array_tests.hpp"  // suite header (normal face)
 
@@ -52,21 +50,32 @@ tests_cow_construction
   - extent, lifetime and iterable follow the array
   - underlying_type is array<Options...>; no copy or move
 */
-bool tests_cow_construction()
+bool
+tests_cow_construction()
 {
     cow4 d;
-    D_AY_CHECK(d.at(0) == 0 && d.at(3) == 0);
+    D_AY_CHECK( (d.at(0) == 0) &&
+                (d.at(3) == 0) );
 
-    const cow4_array init(1, 2, 3, 4);
+    const cow4_array init(1,
+                          2,
+                          3,
+                          4);
     cow4             c(init);
-    D_AY_CHECK(c.at(0) == 1 && c.at(3) == 4);
+    D_AY_CHECK( (c.at(0) == 1) &&
+                (c.at(3) == 4) );
 
-    cow4 m(cow4_array(5, 6, 7, 8));
-    D_AY_CHECK(m.at(0) == 5 && m.at(3) == 8);
+    cow4 m(cow4_array(5,
+                      6,
+                      7,
+                      8));
+    D_AY_CHECK( (m.at(0) == 5) &&
+                (m.at(3) == 8) );
 
     D_AY_CHECK(cow4::extent == 4);
     D_AY_CHECK(cow4::lifetime == DArrayLifetime::mutable_lifetime);
-    D_AY_CHECK(cow4::iterable && !cow4_ni::iterable);
+    D_AY_CHECK( (cow4::iterable) &&
+                (!cow4_ni::iterable) );
 
     D_AY_CHECK((std::is_same<cow4_array,
                              DArray<DArrayOptType<int>,
@@ -85,16 +94,22 @@ tests_cow_read_access
   - at() returns by value
   - size() is the extent; empty() is false
 */
-bool tests_cow_read_access()
+bool
+tests_cow_read_access()
 {
-    cow4 c(cow4_array(1, 2, 3, 4));
+    cow4 c(cow4_array(1,
+                      2,
+                      3,
+                      4));
 
     const cow4_array& r = c.read();
-    D_AY_CHECK(r[2] == 3 && r.size() == 4);
+    D_AY_CHECK( (r[2] == 3) &&
+                (r.size() == 4) );
     D_AY_CHECK((std::is_same<decltype(c.read()), const cow4_array&>::value));
     D_AY_CHECK((std::is_same<decltype(c.at(0)), int>::value));
     D_AY_CHECK(c.at(1) == 2);
-    D_AY_CHECK(c.size() == 4 && !c.empty());
+    D_AY_CHECK( (c.size() == 4) &&
+                (!c.empty()) );
 
     return true;
 }
@@ -108,22 +123,36 @@ tests_cow_snapshot_isolation
   - get(), operator* and operator-> read the same array
   - the snapshot converts to true, and carries the version it was taken at
 */
-bool tests_cow_snapshot_isolation()
+bool
+tests_cow_snapshot_isolation()
 {
-    cow4 c(cow4_array(1, 2, 3, 4));
+    cow4 c(cow4_array(1,
+                      2,
+                      3,
+                      4));
 
     auto s = c.snapshot();
     D_AY_CHECK(static_cast<bool>(s));
     D_AY_CHECK(s.version() == c.version());
 
-    c.set(0, 9);
-    D_AY_CHECK(s.get()[0] == 1 && c.at(0) == 9);
+    c.set(0,
+          9);
+    D_AY_CHECK( (s.get()[0] == 1) &&
+                (c.at(0) == 9) );
 
-    c.modify([](cow4_array& _a) { _a[1] = 8; });
-    D_AY_CHECK((*s)[1] == 2 && c.at(1) == 8);
+    c.modify([](cow4_array& _a)
+             {
+                 _a[1] = 8;
+             });
+    D_AY_CHECK( ((*s)[1] == 2) &&
+                (c.at(1) == 8) );
 
-    c.replace(cow4_array(5, 5, 5, 5));
-    D_AY_CHECK(s->at(3) == 4 && c.at(3) == 5);
+    c.replace(cow4_array(5,
+                         5,
+                         5,
+                         5));
+    D_AY_CHECK( (s->at(3) == 4) &&
+                (c.at(3) == 5) );
     D_AY_CHECK(s->size() == 4);
 
     D_AY_CHECK(s.version() < c.version());
@@ -141,25 +170,33 @@ tests_cow_clones_only_when_shared
     and the snapshot is left alone with its block (use_count() 1)
   - a second set, now unshared, writes in place again
 */
-bool tests_cow_clones_only_when_shared()
+bool
+tests_cow_clones_only_when_shared()
 {
-    cow4 c(cow4_array(1, 2, 3, 4));
+    cow4 c(cow4_array(1,
+                      2,
+                      3,
+                      4));
 
     const int* p0 = c.read().data();
-    c.set(0, 10);
+    c.set(0,
+          10);
     D_AY_CHECK(c.read().data() == p0);
 
     auto s = c.snapshot();
     D_AY_CHECK(s.use_count() == 2);
     D_AY_CHECK(s->data() == p0);
 
-    c.set(0, 20);
+    c.set(0,
+          20);
     const int* p1 = c.read().data();
     D_AY_CHECK(p1 != p0);
-    D_AY_CHECK(s->data() == p0 && (*s)[0] == 10);
+    D_AY_CHECK( (s->data() == p0) &&
+                ((*s)[0] == 10) );
     D_AY_CHECK(s.use_count() == 1);
 
-    c.set(1, 30);
+    c.set(1,
+          30);
     D_AY_CHECK(c.read().data() == p1);
 
     return true;
@@ -173,30 +210,40 @@ tests_cow_modify_and_replace
   - set, modify, replace(const&) and replace(&&) each advance version()
     by one
 */
-bool tests_cow_modify_and_replace()
+bool
+tests_cow_modify_and_replace()
 {
     cow4 c;
     const auto v0 = c.version();
 
-    const int r = c.modify(
-        [](cow4_array& _a)
-        {
-            _a[0] = 5;
+    const int r = c.modify([](cow4_array& _a)
+                           {
+                               _a[0] = 5;
 
-            return 42;
-        });
-    D_AY_CHECK(r == 42 && c.at(0) == 5);
+                               return 42;
+                           });
+    D_AY_CHECK( (r == 42) &&
+                (c.at(0) == 5) );
     D_AY_CHECK(c.version() == v0 + 1);
 
-    c.set(1, 6);
+    c.set(1,
+          6);
     D_AY_CHECK(c.version() == v0 + 2);
 
-    const cow4_array next(7, 7, 7, 7);
+    const cow4_array next(7,
+                          7,
+                          7,
+                          7);
     c.replace(next);
-    D_AY_CHECK(c.version() == v0 + 3 && c.at(2) == 7);
+    D_AY_CHECK( (c.version() == v0 + 3) &&
+                (c.at(2) == 7) );
 
-    c.replace(cow4_array(8, 8, 8, 8));
-    D_AY_CHECK(c.version() == v0 + 4 && c.at(2) == 8);
+    c.replace(cow4_array(8,
+                         8,
+                         8,
+                         8));
+    D_AY_CHECK( (c.version() == v0 + 4) &&
+                (c.at(2) == 8) );
 
     return true;
 }
@@ -212,7 +259,8 @@ tests_cow_lock_policy
   - DContainerOptLockPolicy<DNullLockPolicy> selects no locking
   - each works the same on one thread
 */
-bool tests_cow_lock_policy()
+bool
+tests_cow_lock_policy()
 {
     D_AY_CHECK((std::is_same<cow4::lock_policy_type,
                              DDefaultLockPolicy>::value));
@@ -223,15 +271,25 @@ bool tests_cow_lock_policy()
     D_AY_CHECK((std::is_same<cow4_single::lock_policy_type,
                              DNullLockPolicy>::value));
 
-    cow4_exclusive e(cow4_exclusive::underlying_type(1, 2, 3, 4));
+    cow4_exclusive e(cow4_exclusive::underlying_type(1,
+                                                     2,
+                                                     3,
+                                                     4));
     auto           se = e.snapshot();
-    e.set(0, 9);
-    D_AY_CHECK((*se)[0] == 1 && e.at(0) == 9);
+    e.set(0,
+          9);
+    D_AY_CHECK( ((*se)[0] == 1) &&
+                (e.at(0) == 9) );
 
-    cow4_single s(cow4_single::underlying_type(1, 2, 3, 4));
+    cow4_single s(cow4_single::underlying_type(1,
+                                               2,
+                                               3,
+                                               4));
     auto        ss = s.snapshot();
-    s.set(0, 9);
-    D_AY_CHECK((*ss)[0] == 1 && s.at(0) == 9);
+    s.set(0,
+          9);
+    D_AY_CHECK( ((*ss)[0] == 1) &&
+                (s.at(0) == 9) );
 
     return true;
 }
@@ -245,27 +303,26 @@ tests_cow_concurrent_snapshots_are_whole
   - the main thread takes snapshots meanwhile; every one holds four equal
     elements, and the values never go backwards
 */
-bool tests_cow_concurrent_snapshots_are_whole()
+bool
+tests_cow_concurrent_snapshots_are_whole()
 {
     const int rounds = 2000;
 
     cow4              c;
     std::atomic<bool> done(false);
 
-    std::thread writer(
-        [&c, &done]()
-        {
-            for (int k = 1; k <= rounds; ++k)
-            {
-                c.modify(
-                    [k](cow4_array& _a)
-                    {
-                        _a.fill(k);
-                    });
-            }
+    std::thread writer([&c, &done]()
+                       {
+                           for (int k = 1; k <= rounds; ++k)
+                           {
+                               c.modify([k](cow4_array& _a)
+                                        {
+                                            _a.fill(k);
+                                        });
+                           }
 
-            done.store(true);
-        });
+                           done.store(true);
+                       });
 
     int  last  = 0;
     bool whole = true;
@@ -275,10 +332,12 @@ bool tests_cow_concurrent_snapshots_are_whole()
     {
         auto s = c.snapshot();
 
-        whole = whole && ( (*s)[0] == (*s)[1]  &&
-                           (*s)[1] == (*s)[2]  &&
-                           (*s)[2] == (*s)[3] );
-        order = order && ( (*s)[0] >= last );
+        whole = ( (whole) &&
+                  ( ((*s)[0] == (*s)[1])  &&
+                    ((*s)[1] == (*s)[2])  &&
+                    ((*s)[2] == (*s)[3]) ) );
+        order = ( (order) &&
+                  ( (*s)[0] >= last ) );
         last  = (*s)[0];
     }
 
@@ -286,7 +345,8 @@ bool tests_cow_concurrent_snapshots_are_whole()
 
     D_AY_CHECK(whole);
     D_AY_CHECK(order);
-    D_AY_CHECK(c.at(0) == rounds && c.at(3) == rounds);
+    D_AY_CHECK( (c.at(0) == rounds) &&
+                (c.at(3) == rounds) );
 
     return true;
 }

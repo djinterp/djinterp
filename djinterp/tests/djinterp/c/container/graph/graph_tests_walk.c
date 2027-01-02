@@ -10,10 +10,14 @@
 * path:      /tests/djinterp/c/container/graph/graph_tests_walk.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #include "./graph_tests.h"  // corresponding header
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+// std
+#include <stddef.h>  // size_t, NULL
 
 
 /**

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/functional/fn_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -52,6 +52,9 @@ TABLE OF CONTENTS
     -------------------
 2.  FN_BUILDER CLASS
     ----------------
+    1.  Builder creation
+    2.  Fluent operations
+    3.  Execution
 3.  CONVENIENCE FACTORY
     -------------------
 4.  TYPE ERASURE  (escape hatch)
@@ -129,7 +132,9 @@ NS_INTERNAL
             const Prev& _prev,
             const Fn&   _fn
         )
-            : m_prev(_prev), m_fn(_fn) {}
+            : m_prev(_prev),
+              m_fn(_fn)
+        {}
 
         template<typename InputType>
         std::vector<ResultType> operator()(
@@ -166,7 +171,9 @@ NS_INTERNAL
             const Prev& _prev,
             const Pred& _pred
         )
-            : m_prev(_prev), m_pred(_pred) {}
+            : m_prev(_prev),
+              m_pred(_pred)
+        {}
 
         template<typename InputType>
         std::vector<CurrentType> operator()(
@@ -178,7 +185,10 @@ NS_INTERNAL
 
             for (const auto& element : intermediate)
             {
-                if (m_pred(element)) { result.push_back(element); }
+                if (m_pred(element))
+                {
+                    result.push_back(element);
+                }
             }
 
             return result;
@@ -199,7 +209,9 @@ NS_INTERNAL
             const Prev& _prev,
             std::size_t _n
         )
-            : m_prev(_prev), m_n(_n) {}
+            : m_prev(_prev),
+              m_n(_n)
+        {}
 
         template<typename InputType>
         std::vector<CurrentType> operator()(
@@ -232,7 +244,9 @@ NS_INTERNAL
             const Prev& _prev,
             std::size_t _n
         )
-            : m_prev(_prev), m_n(_n) {}
+            : m_prev(_prev),
+              m_n(_n)
+        {}
 
         template<typename InputType>
         std::vector<CurrentType> operator()(
@@ -247,10 +261,10 @@ NS_INTERNAL
             }
 
             return std::vector<CurrentType>(
-                intermediate.begin() +
-                    static_cast<typename
-                        std::vector<CurrentType>::difference_type>(m_n),
-                intermediate.end());
+                       intermediate.begin() +
+                           static_cast<typename
+                               std::vector<CurrentType>::difference_type>(m_n),
+                       intermediate.end());
         }
 
     private:
@@ -285,10 +299,17 @@ NS_INTERNAL
 
                 for (const auto& existing : result)
                 {
-                    if (element == existing) { found = true; break; }
+                    if (element == existing)
+                    {
+                        found = true;
+                        break;
+                    }
                 }
 
-                if (!found) { result.push_back(element); }
+                if (!found)
+                {
+                    result.push_back(element);
+                }
             }
 
             return result;
@@ -318,7 +339,8 @@ NS_INTERNAL
         {
             auto intermediate = m_prev(_in);
 
-            std::reverse(intermediate.begin(), intermediate.end());
+            std::reverse(intermediate.begin(),
+                         intermediate.end());
 
             return intermediate;
         }
@@ -338,7 +360,9 @@ NS_INTERNAL
             const Prev&    _prev,
             const Compare& _cmp
         )
-            : m_prev(_prev), m_cmp(_cmp) {}
+            : m_prev(_prev),
+              m_cmp(_cmp)
+        {}
 
         template<typename InputType>
         std::vector<CurrentType> operator()(
@@ -347,7 +371,9 @@ NS_INTERNAL
         {
             auto intermediate = m_prev(_in);
 
-            std::sort(intermediate.begin(), intermediate.end(), m_cmp);
+            std::sort(intermediate.begin(),
+                      intermediate.end(),
+                      m_cmp);
 
             return intermediate;
         }
@@ -368,7 +394,9 @@ NS_INTERNAL
             const Prev& _prev,
             const Fn&   _fn
         )
-            : m_prev(_prev), m_fn(_fn) {}
+            : m_prev(_prev),
+              m_fn(_fn)
+        {}
 
         template<typename InputType>
         std::vector<ResultType> operator()(
@@ -423,10 +451,8 @@ public:
         : m_chain(std::move(_chain))
     {}
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         i.    BUILDER CREATION                                      ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 2.1    Builder creation
+    //--------------------------------------------------------------------------
     // create
     //   static: a new empty builder seeded with the identity chain.
     static
@@ -435,13 +461,11 @@ public:
     {
         return DFnBuilder<InputType, InputType,
                           internal::DIdentityChain<InputType> >(
-            internal::DIdentityChain<InputType>());
+                   internal::DIdentityChain<InputType>());
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         ii.   FLUENT OPERATIONS                                     ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 2.2    Fluent operations
+    //--------------------------------------------------------------------------
     // map
     template<typename Fn,
              typename ResultType = callable_result_t<Fn, const CurrentType&>,
@@ -455,8 +479,8 @@ public:
     {
         typedef internal::DMapChain<Chain, Fn, ResultType> new_chain;
 
-        return DFnBuilder<InputType, ResultType, new_chain>(
-            new_chain(m_chain, _fn));
+        return DFnBuilder<InputType, ResultType, new_chain>(new_chain(m_chain,
+                                                                      _fn));
     }
 
     // and_then (alias for map)
@@ -486,8 +510,8 @@ public:
         typedef internal::DFilterChainStep<Chain, Pred, CurrentType>
             new_chain;
 
-        return DFnBuilder<InputType, CurrentType, new_chain>(
-            new_chain(m_chain, _pred));
+        return DFnBuilder<InputType, CurrentType, new_chain>(new_chain(m_chain,
+                                                                       _pred));
     }
 
     // where (alias for filter)
@@ -512,8 +536,8 @@ public:
     {
         typedef internal::DTakeChain<Chain, CurrentType> new_chain;
 
-        return DFnBuilder<InputType, CurrentType, new_chain>(
-            new_chain(m_chain, _n));
+        return DFnBuilder<InputType, CurrentType, new_chain>(new_chain(m_chain,
+                                                                       _n));
     }
 
     // skip
@@ -525,8 +549,8 @@ public:
     {
         typedef internal::DSkipChain<Chain, CurrentType> new_chain;
 
-        return DFnBuilder<InputType, CurrentType, new_chain>(
-            new_chain(m_chain, _n));
+        return DFnBuilder<InputType, CurrentType, new_chain>(new_chain(m_chain,
+                                                                       _n));
     }
 
     // distinct
@@ -537,7 +561,7 @@ public:
         typedef internal::DDistinctChain<Chain, CurrentType> new_chain;
 
         return DFnBuilder<InputType, CurrentType, new_chain>(
-            new_chain(m_chain));
+                   new_chain(m_chain));
     }
 
     // reversed
@@ -548,7 +572,7 @@ public:
         typedef internal::DReversedChain<Chain, CurrentType> new_chain;
 
         return DFnBuilder<InputType, CurrentType, new_chain>(
-            new_chain(m_chain));
+                   new_chain(m_chain));
     }
 
     // sorted
@@ -565,8 +589,8 @@ public:
         typedef internal::DSortedChain<Chain, Compare, CurrentType>
             new_chain;
 
-        return DFnBuilder<InputType, CurrentType, new_chain>(
-            new_chain(m_chain, _cmp));
+        return DFnBuilder<InputType, CurrentType, new_chain>(new_chain(m_chain,
+                                                                       _cmp));
     }
 
     // flat_map
@@ -575,7 +599,7 @@ public:
                  Fn, const CurrentType&>,
              typename ResultType = typename std::decay<
                  decltype(*std::begin(
-                     std::declval<const InnerContainer&>()))>::type,
+                               std::declval<const InnerContainer&>()))>::type,
              typename = typename std::enable_if<
                  is_callable<Fn, const CurrentType&>::value>::type>
     D_NODISCARD
@@ -586,14 +610,12 @@ public:
     {
         typedef internal::DFlatMapChain<Chain, Fn, ResultType> new_chain;
 
-        return DFnBuilder<InputType, ResultType, new_chain>(
-            new_chain(m_chain, _fn));
+        return DFnBuilder<InputType, ResultType, new_chain>(new_chain(m_chain,
+                                                                      _fn));
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    ///         iii.  EXECUTION                                             ///
-    ///////////////////////////////////////////////////////////////////////////
-
+    // 2.3    Execution
+    //--------------------------------------------------------------------------
     // execute (vector)
     D_NODISCARD
     std::vector<CurrentType> execute(
@@ -615,7 +637,8 @@ public:
         const Container& _input
     ) const
     {
-        std::vector<InputType> vec(std::begin(_input), std::end(_input));
+        std::vector<InputType> vec(std::begin(_input),
+                                   std::end(_input));
 
         return m_chain(vec);
     }
@@ -627,7 +650,8 @@ public:
         std::size_t      _count
     ) const
     {
-        std::vector<InputType> vec(_data, _data + _count);
+        std::vector<InputType> vec(_data,
+                                   _data + _count);
 
         return m_chain(vec);
     }
@@ -635,8 +659,9 @@ public:
     // operator() (shorthand for execute)
     template<typename Container>
     D_NODISCARD
-    std::vector<CurrentType>
-    operator()(const Container& _input) const
+    std::vector<CurrentType> operator()(
+        const Container& _input
+    ) const
     {
         return execute(_input);
     }
@@ -693,7 +718,9 @@ public:
     }
 
     // Grant access to private members for type-changing operations.
-    template<typename I, typename C, typename Ch>
+    template<typename I,
+             typename C,
+             typename Ch>
     friend class DFnBuilder;
 
 private:
@@ -759,7 +786,8 @@ public:
         const Container& _input
     ) const
     {
-        std::vector<InputType> vec(std::begin(_input), std::end(_input));
+        std::vector<InputType> vec(std::begin(_input),
+                                   std::end(_input));
 
         return m_chain(vec);
     }

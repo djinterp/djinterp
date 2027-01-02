@@ -35,7 +35,7 @@
 * path:      /src/ui/bitwisedom/plugin.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 // std
 #include <cstddef>    // std::size_t
@@ -70,7 +70,7 @@
 #include "../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // window_sheet_of,
                                                            // window_sheet_opens,
                                                            // register_djin
-#include "../../../inc/djinterp/tools/bitwisedom/version.hpp"  // BITWISEDOM_PROGRAM,
+#include "../../../inc/djinterp/tools/bitwisedom/version.hpp"  // D_BITWISEDOM_PROGRAM,
                                                                // BITWISEDOM_VERSION
 #include "../../../inc/ui/bitwisedom/host.hpp"          // run_window,
                                                         // window_host
@@ -84,6 +84,7 @@ namespace
 namespace kit = ::djinterp::cli;
 
 using bitwisedom::gui::DWindowOptions;
+using uxoxo::option_value;
 
 // DESCRIPTION
 //   constant: what the module does, as its help begins.
@@ -132,19 +133,19 @@ struct DWindowRequest
  * @return `true` or `false` for those words; a whole number; a real one; else
  *         the text.
  */
-::djinterp::DOptionValue
+option_value
 value_of(
     const std::string& _text
 )
 {
     if (_text == "true")
     {
-        return ::djinterp::DOptionValue(true);
+        return option_value(true);
     }
 
     if (_text == "false")
     {
-        return ::djinterp::DOptionValue(false);
+        return option_value(false);
     }
 
     char*      end   = nullptr;
@@ -155,7 +156,7 @@ value_of(
     if ( (!_text.empty()) &&
          (*end == '\0') )
     {
-        return ::djinterp::DOptionValue(whole);
+        return option_value(whole);
     }
 
     const double real = std::strtod(_text.c_str(),
@@ -164,10 +165,10 @@ value_of(
     if ( (!_text.empty()) &&
          (*end == '\0') )
     {
-        return ::djinterp::DOptionValue(real);
+        return option_value(real);
     }
 
-    return ::djinterp::DOptionValue(_text);
+    return option_value(_text);
 }
 
 /**
@@ -509,9 +510,9 @@ post_sheets(
         made.kind = (sheet.example >= 0) ? "file.example" : "file.open";
         made.payload.set("value",
                          (sheet.example >= 0)
-                             ? ::djinterp::DOptionValue(
+                             ? option_value(
                                    static_cast<long>(sheet.example))
-                             : ::djinterp::DOptionValue(sheet.path));
+                             : option_value(sheet.path));
         _options.events.push_back(made);
     }
 
@@ -738,7 +739,7 @@ run_gui(
 
 }  // anonymous namespace
 
-D_CLI_PLUGIN(BITWISEDOM_PROGRAM,
+D_CLI_PLUGIN(D_BITWISEDOM_PROGRAM,
              BITWISEDOM_VERSION,
              "gui",
              "open the window",

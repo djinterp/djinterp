@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_deduction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -30,7 +30,8 @@ NS_TESTING
 //   tag_to_strategy specialization through the observable trait.
 //   Tests the following:
 //   - none / locked / cow / rcu / atomic / hazard / hybrid tags -> their value
-bool tests_deduction_tagged()
+bool
+tests_deduction_tagged()
 {
     D_CS_CHECK(concurrency_strategy_of_v<DTagNone>   ==
                DConcurrencyStrategy::none);
@@ -46,6 +47,7 @@ bool tests_deduction_tagged()
                DConcurrencyStrategy::hazard);
     D_CS_CHECK(concurrency_strategy_of_v<DTagHybrid> ==
                DConcurrencyStrategy::hybrid);
+
     return true;
 }
 
@@ -55,7 +57,8 @@ bool tests_deduction_tagged()
 //   Tests the following:
 //   - locked / cow / rcu / atomic / hazard structures -> their value
 //   - the empty type -> none
-bool tests_deduction_structural()
+bool
+tests_deduction_structural()
 {
     D_CS_CHECK(concurrency_strategy_of_v<DStLockedRw>    ==
                DConcurrencyStrategy::locked);
@@ -69,6 +72,7 @@ bool tests_deduction_structural()
                DConcurrencyStrategy::hazard);
     D_CS_CHECK(concurrency_strategy_of_v<DStPlain>        ==
                DConcurrencyStrategy::none);
+
     return true;
 }
 
@@ -77,7 +81,8 @@ bool tests_deduction_structural()
 //   deduce hybrid.
 //   Tests the following:
 //   - locked+cow, atomic+hazard, and locked+cow+rcu -> hybrid
-bool tests_deduction_hybrid()
+bool
+tests_deduction_hybrid()
 {
     D_CS_CHECK(concurrency_strategy_of_v<DHyLockedCow>   ==
                DConcurrencyStrategy::hybrid);
@@ -85,6 +90,7 @@ bool tests_deduction_hybrid()
                DConcurrencyStrategy::hybrid);
     D_CS_CHECK(concurrency_strategy_of_v<DHyTriple>       ==
                DConcurrencyStrategy::hybrid);
+
     return true;
 }
 
@@ -96,7 +102,8 @@ bool tests_deduction_hybrid()
 //   - locked tag over cow structure -> locked
 //   - none tag over cow structure -> none
 //   - an explicit hybrid tag -> hybrid
-bool tests_deduction_tag_over_structure()
+bool
+tests_deduction_tag_over_structure()
 {
     D_CS_CHECK(concurrency_strategy_of_v<DPrCowtagLockstruct> ==
                DConcurrencyStrategy::cow);
@@ -106,6 +113,7 @@ bool tests_deduction_tag_over_structure()
                DConcurrencyStrategy::none);
     D_CS_CHECK(concurrency_strategy_of_v<DTagHybrid> ==
                DConcurrencyStrategy::hybrid);
+
     return true;
 }
 
@@ -116,7 +124,8 @@ bool tests_deduction_tag_over_structure()
 //   - const / volatile / lvalue-ref / rvalue-ref of a tagged type deduce the
 //     same strategy as the bare type
 //   - a predicate agrees across a const reference
-bool tests_deduction_cvref()
+bool
+tests_deduction_cvref()
 {
     D_CS_CHECK(concurrency_strategy_of_v<const DTagCow> ==
                DConcurrencyStrategy::cow);
@@ -133,6 +142,7 @@ bool tests_deduction_cvref()
                is_cow_container_v<DStCowState>);
     D_CS_CHECK(concurrency_strategy_of_v<const DStLockedRw&> ==
                DConcurrencyStrategy::locked);
+
     return true;
 }
 

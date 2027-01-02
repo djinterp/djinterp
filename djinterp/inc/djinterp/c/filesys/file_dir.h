@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/filesys/file_dir.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -73,10 +73,13 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "./file_common.h"                        // foundation, dj_dir_t,
-                                                  // the dj_dirent types
-#include "./file_path.h"                          // the lexical path operations
-#include "../../config/c/filesys/cfg_file_dir.h"  // module configuration
+#include "../djinterp.h"                             // framework root
+#include "./file_common.h"                           // foundation, dj_dir_t,
+                                                     // the dj_dirent types
+#include "./file_path.h"  // the lexical path operations
+#include "../../config/c/filesys/cfg_file_dir.h"     // module configuration
+#include "../../config/c/filesys/cfg_file_common.h"  // D_FILE_64_IS_AVAILABLE,
+                                                     // D_FILE_WIDTH
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint32_t
 

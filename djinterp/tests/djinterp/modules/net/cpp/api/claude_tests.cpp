@@ -14,10 +14,11 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./claude_tests.hpp"  // corresponding header
 // std
+#include <climits>  // LONG_MAX
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::sprintf
 #include <cstdlib>  // std::strtoul
@@ -479,31 +480,32 @@ tests_claude_request()
 
     const net::DRequest built = client.build_request(request);
 
-    result = D_TESTS_NET_CHECK( (built.method == net::DHttpMethod::post)   &&
-                                (built.url ==
-                                 "http://example.invalid/v1/messages")     &&
-                                (built.header("x-api-key") == "test-key")  &&
-                                (built.header("anthropic-version") ==
-                                 claude::default_version)                  &&
-                                (built.header("content-type") ==
-                                 "application/json"),
-                                "a POST to /v1/messages with its headers") &&
+    result = D_TESTS_NET_CHECK(( (built.method == net::DHttpMethod::post)   &&
+                                 (built.url ==
+                                  "http://example.invalid/v1/messages")     &&
+                                 (built.header("x-api-key") == "test-key")  &&
+                                 (built.header("anthropic-version") ==
+                                  claude::default_version)                  &&
+                                 (built.header("content-type") ==
+                                  "application/json") ),
+                               "a POST to /v1/messages with its headers") &&
              result;
-    result = D_TESTS_NET_CHECK( (built.body.find("\"model\":\"claude-test\"") !=
-                                 std::string::npos)  &&
-                                (built.body.find("\"max_tokens\":64") !=
-                                 std::string::npos)  &&
-                                (built.body.find("\"temperature\":0.500000") !=
-                                 std::string::npos)  &&
-                                (built.body.find("\"top_k\":40") !=
-                                 std::string::npos)  &&
-                                (built.body.find("Hi \\\"there\\\"") !=
-                                 std::string::npos)  &&
-                                (built.body.find("\"role\":\"assistant\"") !=
-                                 std::string::npos)  &&
-                                (built.body.find("top_p") ==
-                                 std::string::npos),
-                                "the body carries what was set") && result;
+    result = D_TESTS_NET_CHECK(
+                 ( (built.body.find("\"model\":\"claude-test\"") !=
+                    std::string::npos)  &&
+                   (built.body.find("\"max_tokens\":64") !=
+                    std::string::npos)  &&
+                   (built.body.find("\"temperature\":0.500000") !=
+                    std::string::npos)  &&
+                   (built.body.find("\"top_k\":40") !=
+                    std::string::npos)  &&
+                   (built.body.find("Hi \\\"there\\\"") !=
+                    std::string::npos)  &&
+                   (built.body.find("\"role\":\"assistant\"") !=
+                    std::string::npos)  &&
+                   (built.body.find("top_p") ==
+                    std::string::npos) ),
+                 "the body carries what was set") && result;
 
     return result;
 }
@@ -537,26 +539,27 @@ tests_claude_send()
     const claude::DMessageResponse error = client.send(bad);
 
     internal::finish(api);
-    result = D_TESTS_NET_CHECK( (started)                         &&
-                                (hello.ok())                      &&
-                                (hello.status() == 200)           &&
-                                (hello.text() == "Hello world")   &&
-                                (hello.id() == "msg_1")           &&
-                                (hello.model() == "claude-test")  &&
-                                (hello.stop_reason() == "end_turn"),
-                                "a message comes back whole") && result;
-    result = D_TESTS_NET_CHECK( (sent.find("x-api-key: test-key") !=
-                                 std::string::npos) &&
-                                (sent.find("Say hello") != std::string::npos),
-                                "the stand-in got the key and the prompt") &&
+    result = D_TESTS_NET_CHECK(( (started)                         &&
+                                 (hello.ok())                      &&
+                                 (hello.status() == 200)           &&
+                                 (hello.text() == "Hello world")   &&
+                                 (hello.id() == "msg_1")           &&
+                                 (hello.model() == "claude-test")  &&
+                                 (hello.stop_reason() == "end_turn") ),
+                               "a message comes back whole") && result;
+    result = D_TESTS_NET_CHECK(
+                 ( (sent.find("x-api-key: test-key") !=
+                    std::string::npos) &&
+                   (sent.find("Say hello") != std::string::npos) ),
+                 "the stand-in got the key and the prompt") &&
              result;
-    result = D_TESTS_NET_CHECK( (!error.ok())              &&
-                                (error.is_error())         &&
-                                (error.status() == 400)    &&
-                                (error.error_type() ==
-                                 "invalid_request_error")  &&
-                                (error.error_message() == "no such model"),
-                                "a refusal carries the API's error") && result;
+    result = D_TESTS_NET_CHECK(( (!error.ok())              &&
+                                 (error.is_error())         &&
+                                 (error.status() == 400)    &&
+                                 (error.error_type() ==
+                                  "invalid_request_error")  &&
+                                 (error.error_message() == "no such model") ),
+                               "a refusal carries the API's error") && result;
 
     return result;
 }
@@ -591,14 +594,14 @@ tests_claude_stream()
                       meta);
 
     internal::finish(api);
-    result = D_TESTS_NET_CHECK( (started)                                 &&
-                                (streamed == net::DTransportError::none)  &&
-                                (names.size() == 4u)                      &&
-                                (names[0] == "message_start")             &&
-                                (names[3] == "message_stop")              &&
-                                (text == "Hello"),
-                                "every event, in order, and the deltas' "
-                                "text") && result;
+    result = D_TESTS_NET_CHECK(( (started)                                 &&
+                                 (streamed == net::DTransportError::none)  &&
+                                 (names.size() == 4u)                      &&
+                                 (names[0] == "message_start")             &&
+                                 (names[3] == "message_stop")              &&
+                                 (text == "Hello") ),
+                               "every event, in order, and the deltas' "
+                               "text") && result;
 
     return result;
 }
@@ -635,26 +638,58 @@ tests_claude_batches()
     items.push_back(batch::DItem("second",
                                  params));
 
-    const batch::DOutcome done = client.submit_and_wait(items,
-                                                        batch::DPollConfig(
-                                                            20,
-                                                            5000));
+    const batch::DOutcome done =
+        client.submit_and_wait(items,
+                               batch::DPollConfig(20,
+                                                  5000));
 
     internal::finish(api);
-    result = D_TESTS_NET_CHECK( (started)                                    &&
-                                (done.final_status.is_ended())               &&
-                                (done.final_status.counts().succeeded == 1)  &&
-                                (done.final_status.counts().errored == 1)    &&
-                                (api.retrieved == 2u),
-                                "the batch is polled until it ends") && result;
-    result = D_TESTS_NET_CHECK( (done.results.size() == 2u)                &&
-                                (done.results[0].custom_id == "first")     &&
-                                (done.results[0].ok())                     &&
-                                (done.results[0].text() == "done")         &&
-                                (done.results[0].message_id() == "msg_9")  &&
-                                (done.results[1].custom_id == "second")    &&
-                                (!done.results[1].ok()),
-                                "its results come back, one each") && result;
+    result = D_TESTS_NET_CHECK(( (started)                                    &&
+                                 (done.final_status.is_ended())               &&
+                                 (done.final_status.counts().succeeded == 1)  &&
+                                 (done.final_status.counts().errored == 1)    &&
+                                 (api.retrieved == 2u) ),
+                               "the batch is polled until it ends") && result;
+    result = D_TESTS_NET_CHECK(( (done.results.size() == 2u)                &&
+                                 (done.results[0].custom_id == "first")     &&
+                                 (done.results[0].ok())                     &&
+                                 (done.results[0].text() == "done")         &&
+                                 (done.results[0].message_id() == "msg_9")  &&
+                                 (done.results[1].custom_id == "second")    &&
+                                 (!done.results[1].ok()) ),
+                               "its results come back, one each") && result;
+
+    return result;
+}
+
+/*
+tests_claude_integers
+  Tests the following:
+  - a count is read with its sign, after its key alone
+  - one past what a long holds stops at LONG_MAX, either way
+  - a key with no integer gives the fallback
+*/
+bool
+tests_claude_integers()
+{
+    const std::string text   = "{\"a\":\"b\", \"b\" : -12, \"c\":true, "
+                               "\"d\":99999999999999999999999, "
+                               "\"e\":-99999999999999999999999}";
+    bool              result = true;
+
+    result = D_TESTS_NET_CHECK(( (claude::internal::json_int(text,
+                                                             "b") == -12) &&
+                                 (claude::internal::json_int(text,
+                                                             "c",
+                                                             7) == 7) ),
+                               "a count, and none") && result;
+    result = D_TESTS_NET_CHECK(( (claude::internal::json_int(text,
+                                                             "d")
+                                    == LONG_MAX) &&
+                                 (claude::internal::json_int(text,
+                                                             "e")
+                                      == -LONG_MAX) ),
+                               "a count past a long stops there") && result;
 
     return result;
 }
@@ -676,12 +711,15 @@ tests_claude_spec()
         D_TEST_CASE(tests_claude_stream,
                     "stream"),
         D_TEST_CASE(tests_claude_batches,
-                    "batches")
+                    "batches"),
+        D_TEST_CASE(tests_claude_integers,
+                    "integers")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {
         { "claude",
-          "requests, sends, streams and batches, against a local server",
+          "requests, sends, streams and batches, against a local server; and "
+          "the counts' reader",
           ROWS,
           sizeof(ROWS) / sizeof(ROWS[0]) }
     };

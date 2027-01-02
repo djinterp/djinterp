@@ -8,14 +8,14 @@
 * double in place of itself (the owner's ruling of 2026.10.02), so a unit never
 * holds both. It keeps an include guard of its own, from its path.
 *
-*   It gives exactly the surface test_pack.hpp uses (entry, entry_list, the
+*   It gives exactly the surface test_pack.hpp uses (entry, DEntryList, the
 * formats:: tags, try_archive<> and format_is_writable<>), but records an
 * archive rather than making one: try_archive<Tag> writes the line
 *
 *     A|<tag>|<count>|<first entry name>
 *
 * into _out and returns fmt_stat<Tag>(), a status slot for each format that
-* the tests steer. byte_blob and status come from the compress double beside
+* the tests steer. DByteBlob and status come from the compress double beside
 * it, as in the production tree, where archive.hpp includes compress.hpp. Its
 * names are production's, which it must mirror.
 *
@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/test/cpp/pack_facade/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 2.  FORMATS
     -------
     1.  The tags
-    2.  format_id
+    2.  DFormatId
     3.  Their labels
 3.  THE HOOKS
     ---------
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 // the compress double beside it is reached by its own name)
 #include <djinterp/cpp/djinterp.hpp>                       // framework root
 #include <djinterp/cpp/util/archive/archive_options.hpp>  // DArchiveOptions
-#include "compress.hpp"                                    // byte_blob,
+#include "compress.hpp"                                    // DByteBlob,
                                                            // DPackStatus
 
 NS_DJINTERP
@@ -109,15 +109,15 @@ struct DArchiveEntry
     {}
 
     std::string  name;          // its path in the archive
-    byte_blob    data;          // its contents; not read for a directory
+    DByteBlob    data;          // its contents; not read for a directory
     bool         is_directory;  // a directory, with no data
     unsigned int mode;          // its Unix permission bits; 0 for a default
     long         mtime;         // its time in Unix epoch seconds; 0 for now
 };
 
-// entry_list
+// DEntryList
 //   type: archive entries, in order.
-typedef std::vector<DArchiveEntry> entry_list;
+typedef std::vector<DArchiveEntry> DEntryList;
 
 
 //==============================================================================
@@ -162,9 +162,9 @@ namespace formats
 
 }  // namespace formats
 
-// 2.2    format_id
+// 2.2    DFormatId
 //------------------------------------------------------------------------------
-// format_id
+// DFormatId
 //   enum: the format chosen at run time, as production's dispatch leaves
 // (internal::archive_create, internal::archive_extract) take it. The
 // document_bundle and output_packaging layer chooses a container at run time
@@ -172,7 +172,7 @@ namespace formats
 // enum here, in production's order: gz before tar_gz, the very mismatch of
 // ordinals against DTestArchiveFormat that test_output_config guards against
 // with a switch by value. A plain enum, as in the real facade.
-enum format_id
+enum DFormatId
 {
     format_id_zip = 0,   // formats::zip
     format_id_tar,       // formats::tar
@@ -361,8 +361,8 @@ reset_format_hooks()
 template<typename Format>
 DPackStatus
 try_archive(
-    const entry_list&      _items,
-    byte_blob&             _out,
+    const DEntryList&      _items,
+    DByteBlob&             _out,
     const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
@@ -429,7 +429,7 @@ NS_INTERNAL
     D_INLINE
     const char*
     format_id_label(
-        format_id _format
+        DFormatId _format
     )
     {
         switch (_format)
@@ -482,7 +482,7 @@ NS_INTERNAL
     D_INLINE
     DPackStatus&
     format_id_stat(
-        format_id _format
+        DFormatId _format
     )
     {
         switch (_format)
@@ -540,11 +540,11 @@ NS_INTERNAL
     D_INLINE
     DPackStatus
     archive_create(
-        format_id              _format,
+        DFormatId              _format,
         const DArchiveEntry*           _items,
         std::size_t            _count,
         const DArchiveOptions& _opt,
-        byte_blob&             _out
+        DByteBlob&             _out
     )
     {
         DPackStatus s = status_ok;
@@ -607,10 +607,10 @@ NS_INTERNAL
     D_INLINE
     DPackStatus
     archive_extract(
-        format_id   _format,
+        DFormatId   _format,
         const char* _in,
         std::size_t _n,
-        entry_list& _out
+        DEntryList& _out
     )
     {
         DPackStatus s = status_ok;
@@ -638,9 +638,9 @@ NS_INTERNAL
             DArchiveEntry e = DArchiveEntry();
 
             e.name = format_id_label(_format);
-            e.data = ( _in ? byte_blob(_in,
+            e.data = ( _in ? DByteBlob(_in,
                                        _n)
-                           : byte_blob() );
+                           : DByteBlob() );
 
             _out.clear();
             _out.push_back(e);
@@ -660,7 +660,7 @@ NS_INTERNAL
     D_INLINE
     bool
     format_can_write(
-        format_id _format
+        DFormatId _format
     )
     {
         return (format_id_stat(_format) == status_ok);
@@ -677,7 +677,7 @@ NS_INTERNAL
     D_INLINE
     bool
     format_can_read(
-        format_id _format
+        DFormatId _format
     )
     {
         return (format_id_stat(_format) == status_ok);

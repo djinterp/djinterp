@@ -26,15 +26,6 @@
 *
 * added in std C++20.
 *
-* DEPENDENCY NOTE:
-*   uses std::is_signed and std::make_unsigned. re_std does NOT yet
-* provide make_unsigned (it's not in the type_traits.hpp foundation
-* that shipped). Documented as a localised, justified exception to
-* the no-std-traits rule, same treatment as iterator_traits's
-* tag-translation layer. To remove the std dependency, re_std would
-* need to ship make_signed/make_unsigned (intrinsic-free, just a
-* sequence of partial specs).
-*
 * HOW TO USE
 * ----------
 *   Include this header for re_std::intcmp, part of re_std's <utility>; it needs
@@ -54,7 +45,7 @@
 * path:      /inc/re_std/cpp/utility/intcmp.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_INTCMP_HPP
@@ -65,9 +56,10 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <limits>       // std::numeric_limits (for in_range)
-    #include <type_traits>  // std::is_signed, std::make_unsigned - documented localised exception
+    // re_std
+    #include "../limits/numeric_limits.hpp"      // numeric_limits, for in_range
+    #include "../type_traits/is_signed.hpp"      // is_signed
+    #include "../type_traits/make_unsigned.hpp"  // make_unsigned
 
 
 namespace re_std
@@ -80,8 +72,8 @@ namespace internal
     // comparison.
     template<typename T,
              typename U,
-             bool TSigned = std::is_signed<T>::value,
-             bool USigned = std::is_signed<U>::value>
+             bool TSigned = re_std::is_signed<T>::value,
+             bool USigned = re_std::is_signed<U>::value>
     struct intcmp_eq
     {
         /**
@@ -123,7 +115,7 @@ namespace internal
         ) RE_STD_NOEXCEPT
         {
             return _t >= 0
-                && static_cast<typename std::make_unsigned<T>::type>(_t) == _u;
+                && static_cast<typename re_std::make_unsigned<T>::type>(_t) == _u;
         }
     };
 
@@ -149,7 +141,7 @@ namespace internal
         ) RE_STD_NOEXCEPT
         {
             return _u >= 0
-                && _t == static_cast<typename std::make_unsigned<U>::type>(_u);
+                && _t == static_cast<typename re_std::make_unsigned<U>::type>(_u);
         }
     };
 
@@ -158,8 +150,8 @@ namespace internal
     // comparison.
     template<typename T,
              typename U,
-             bool TSigned = std::is_signed<T>::value,
-             bool USigned = std::is_signed<U>::value>
+             bool TSigned = re_std::is_signed<T>::value,
+             bool USigned = re_std::is_signed<U>::value>
     struct intcmp_lt
     {
         /**
@@ -202,7 +194,7 @@ namespace internal
         ) RE_STD_NOEXCEPT
         {
             return _t < 0
-                || static_cast<typename std::make_unsigned<T>::type>(_t) < _u;
+                || static_cast<typename re_std::make_unsigned<T>::type>(_t) < _u;
         }
     };
 
@@ -228,7 +220,7 @@ namespace internal
         ) RE_STD_NOEXCEPT
         {
             return _u >= 0
-                && _t < static_cast<typename std::make_unsigned<U>::type>(_u);
+                && _t < static_cast<typename re_std::make_unsigned<U>::type>(_u);
         }
     };
 
@@ -381,8 +373,8 @@ in_range(
     T _t
 ) RE_STD_NOEXCEPT
 {
-    return re_std::cmp_greater_equal(_t, (std::numeric_limits<R>::min)())
-        && re_std::cmp_less_equal(_t, (std::numeric_limits<R>::max)());
+    return re_std::cmp_greater_equal(_t, (numeric_limits<R>::min)())
+        && re_std::cmp_less_equal(_t, (numeric_limits<R>::max)());
 }
 
 }  // re_std

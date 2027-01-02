@@ -10,11 +10,14 @@
 #     consumer_whole  every object of every library in one program, which
 #                     links only where each name a library calls is in one
 #                     of them, and in no two
+#   and where the build made math's library (math.cmake):
+#     consumer_math   C++11: the expression language, compiled once
+#     consumer_math_c C99: its calls for C, and the djin math
 #
 # path:      /tests/djinterp/tools/install/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.25
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.21)
 project(djinterp_consumer LANGUAGES C CXX)
@@ -75,14 +78,46 @@ set_target_properties(consumer_restd PROPERTIES
     CXX_EXTENSIONS OFF)
 add_test(NAME consumer_restd COMMAND consumer_restd)
 
+# math's library, where there is one: its target, or the knob its flags carry
+set(_math "")
+if (TARGET djinterp::cpp_math)
+    set(_math djinterp::cpp_math)
+elseif ("-DD_CFG_MATH_EXPR_COMPILED=1" IN_LIST DJINTERP_CFLAGS_OTHER)
+    set(_math ${_libraries})
+endif()
+if (_math)
+    add_executable(consumer_math consumer_math.cpp)
+    target_link_libraries(consumer_math PRIVATE ${_math})
+    set_target_properties(consumer_math PROPERTIES
+        CXX_STANDARD 11
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS OFF)
+    add_test(NAME consumer_math COMMAND consumer_math)
+
+    add_executable(consumer_math_c consumer_math_c.c)
+    target_link_libraries(consumer_math_c PRIVATE ${_math})
+    set_target_properties(consumer_math_c PROPERTIES
+        C_STANDARD 99
+        C_STANDARD_REQUIRED ON)
+    # the library is C++: its target says so, and a .pc file has no word for it
+    if (DJINTERP_THROUGH_PKG_CONFIG)
+        set_target_properties(consumer_math_c PROPERTIES LINKER_LANGUAGE CXX)
+    endif()
+    add_test(NAME consumer_math_c COMMAND consumer_math_c)
+endif()
+
 # whole archives, each once, then the same libraries as any program links
 # them, for what they link outside
 if (NOT DJINTERP_THROUGH_PKG_CONFIG AND UNIX)
     set(_all   "")
     set(_whole "")
-    foreach (_name cpp c_core c_crypto c_desc c_desc_of c_document c_dynload
-                   c_filesys c_interp c_jit c_parse c_parsegen c_pdf c_runtime
-                   c_sync c_test c_test_output c_test_sync)
+    set(_names cpp c_core c_crypto c_desc c_desc_of c_document c_dynload
+               c_filesys c_interp c_jit c_parse c_parsegen c_pdf c_runtime
+               c_sync c_test c_test_output c_test_sync)
+    if (TARGET djinterp::cpp_math)
+        list(APPEND _names cpp_math)
+    endif()
+    foreach (_name IN LISTS _names)
         list(APPEND _all djinterp::${_name})
         if (APPLE)
             list(APPEND _whole

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/css/css_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PARSE_CSS_TESTS_HPP
@@ -115,7 +115,7 @@ cs_selectors(
     auto                   result = parser.parse(state);
 
     // a list that parses, with nothing left after it
-    if ( (!result.ok())       ||
+    if ( (!result.ok()) ||
          (!state.at_end()) )
     {
         return false;
@@ -201,7 +201,7 @@ cs_winner(
     const auto found = resolved.find(_property);
 
     // a property nothing sets
-    if ( (found == resolved.end())   ||
+    if ( (found == resolved.end()) ||
          (found->second.empty()) )
     {
         return std::string();

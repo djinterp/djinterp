@@ -12,6 +12,7 @@
 *   Whether d_file_write_all replaces a file atomically and whether it waits
 * for durable storage are build-time decisions - see cfg_file_io.h, and
 * D_FILE_WRITE_IS_ATOMIC / D_FILE_WRITE_IS_DURABLE to query them.
+* d_file_write_all_with makes either for one call.
 *   The positional calls come in both widths, d_file_pread_fd32 beside
 * d_file_pread_fd64; the unsuffixed names follow D_FILE_WIDTH (file_common.h
 * has the rules). The offset is the only thing that differs, and a 32-bit one
@@ -25,7 +26,10 @@
 *
 * OPTIONS
 * -------
-*   None: nothing in this header is chosen at run time.
+*   d_file_write_all_with's flags, for one call: D_FILE_WRITE_ATOMIC to replace
+* the file or D_FILE_WRITE_IN_PLACE to rewrite it, and D_FILE_WRITE_SYNC to wait
+* for the device or D_FILE_WRITE_NO_SYNC not to. What a call leaves out is the
+* build's choice.
 *
 * CONFIGURATION
 * -------------
@@ -40,7 +44,7 @@
 * path:      /inc/djinterp/c/filesys/file_io.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -64,11 +68,13 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <stdio.h>   // FILE
 // djinterp
-#include "./file_common.h"                       // foundation, ssize_t,
-                                                 // dj_off32_t, dj_off64_t
-#include "./file_open.h"                         // streams: the whole-file
-                                                 // helpers are built on them
-#include "../../config/c/filesys/cfg_file_io.h"  // module configuration
+#include "../djinterp.h"                             // framework root
+#include "./file_common.h"                           // foundation, dj_off32_t,
+                                                     // dj_off64_t
+#include "./file_open.h"                             // streams the helpers use
+#include "../../config/c/filesys/cfg_file_io.h"      // module configuration
+#include "../../config/c/filesys/cfg_file_common.h"  // D_FILE_64_IS_AVAILABLE,
+                                                     // D_FILE_WIDTH
 
 
 D_EXTERN_C_BEGIN
@@ -334,8 +340,10 @@ d_file_read_all_into(
  *       a partial file; off, the target is rewritten in place. With
  *       D_CFG_FILE_WRITE_SYNC on, success means the device has the data and,
  *       on POSIX, the directory entry that names it, not just the kernel; a
- *       directory that cannot be synced fails the call, although the file is
- *       written.
+ *       directory whose sync fails makes the call fail, although the file is
+ *       written. One the caller may write in and not read cannot be opened to
+ *       be synced: the call succeeds there, and a crash soon after may still
+ *       lose the entry.
  * @note A file this creates gets D_CFG_FILE_WRITE_CREATE_MODE, under the
  *       umask; one that exists keeps its permission bits, rewritten or
  *       replaced. A replacement is a new file all the same: a symbolic link
@@ -354,13 +362,59 @@ d_file_write_all(
     size_t      _size
 );
 
+// D_FILE_WRITE_ATOMIC
+//   constant: d_file_write_all_with's flag for a file that is replaced, as
+// D_CFG_FILE_WRITE_ATOMIC replaces one: no reader and no crash sees a part.
+#define D_FILE_WRITE_ATOMIC   0x1
+
+// D_FILE_WRITE_IN_PLACE
+//   constant: its flag for a file that is rewritten through its own name, which
+// keeps its links, its owner and its ACLs.
+#define D_FILE_WRITE_IN_PLACE 0x2
+
+// D_FILE_WRITE_SYNC
+//   constant: its flag for bytes that are on the device when it returns, as
+// D_CFG_FILE_WRITE_SYNC waits for them.
+#define D_FILE_WRITE_SYNC     0x4
+
+// D_FILE_WRITE_NO_SYNC
+//   constant: its flag for bytes that the kernel has when it returns.
+#define D_FILE_WRITE_NO_SYNC  0x8
+
+/**
+ * @brief Creates or replaces a file as d_file_write_all does, the call choosing
+ *        for itself what the build chooses there.
+ *
+ * @note A text that must be whole after a crash takes D_FILE_WRITE_ATOMIC and
+ *       D_FILE_WRITE_SYNC: replaced alone, a file can be there and empty.
+ * @note The ISO C backend can neither replace a file nor sync one, and a call
+ *       that asks for either fails with ENOSYS, nothing written.
+ *
+ * @param[in] _path  the file to write.
+ * @param[in] _data  the bytes to write; may be `NULL` only when `_size` is 0.
+ * @param[in] _size  the number of bytes to write.
+ * @param[in] _how   0 for the build's choices, or D_FILE_WRITE_ATOMIC or
+ *                   D_FILE_WRITE_IN_PLACE, D_FILE_WRITE_SYNC or
+ *                   D_FILE_WRITE_NO_SYNC, or one of each OR'd together.
+ * @return 0, or -1 on failure with errno set: EINVAL for both of a pair, or
+ *         for a flag that is none of these.
+ */
+int
+d_file_write_all_with(
+    const char* _path,
+    const void* _data,
+    size_t      _size,
+    int         _how
+);
+
 /**
  * @brief Appends a buffer to a file, creating it if it does not exist.
  *
- * @note On POSIX the move to the end and the write are one operation, so two
- *       processes appending to one file interleave records rather than
- *       overwrite each other. Atomic replacement does not apply. A file this
- *       creates gets D_CFG_FILE_WRITE_CREATE_MODE, under the umask, and
+ * @note The move to the end and the write are one operation, on Windows as on
+ *       POSIX (d_file_open), so two processes appending to one local file
+ *       interleave records rather than overwrite each other. Atomic
+ *       replacement does not apply. A file this creates gets
+ *       D_CFG_FILE_WRITE_CREATE_MODE, on POSIX under the umask, and
  *       D_CFG_FILE_WRITE_SYNC syncs as for d_file_write_all.
  *
  * @param[in] _path  the file to append to.

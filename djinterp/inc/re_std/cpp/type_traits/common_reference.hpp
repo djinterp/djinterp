@@ -16,14 +16,19 @@
 *
 *   THE 4-BULLET CHAIN (binary case):
 *     1. If both T1 and T2 are reference types and COMMON-REF(T1, T2) is
-*        well-formed, the result is COMMON-REF(T1, T2).
+*        well-formed, and pointers to what the two refer to convert to one to
+*        what it refers to, the result is COMMON-REF(T1, T2).
 *     2. Otherwise, if basic_common_reference<remove_cvref<T1>,
 *        remove_cvref<T2>, XREF<T1>, XREF<T2>>::type is well-formed, that
 *        is the result. (XREF<T> is a qualifier-reapplying alias template.)
-*     3. Otherwise, if common_type<T1, T2>::type is well-formed, that is
+*        From C++20 std's basic_common_reference is asked next, which a
+*        program may have specialized, and std has for its pair and tuple.
+*     3. Otherwise, if COND-RES(T1, T2) is well-formed, that is the result.
+*     4. Otherwise, if common_type<T1, T2>::type is well-formed, that is
 *        the result.
-*     4. Otherwise, if COND-RES(T1, T2) is well-formed, that is the result.
 *     5. Otherwise, no `type` member is defined.
+*   Until 2026-12-26 the third and the fourth stood the other way round, so
+* that two class types, one of them const, lost the const.
 *
 *   COMMON-REF(A, B) is itself a 4-case dispatcher on the value categories
 * of A and B (LL, RR, LR, RL), implemented as four partial specializations
@@ -68,7 +73,7 @@
 * path:      /inc/re_std/cpp/type_traits/common_reference.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_COMMON_REFERENCE_HPP
@@ -80,10 +85,15 @@
 #if    RE_STD_LANG_IS_CPP11_OR_HIGHER \
     && RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // std
+    #include <type_traits>  // basic_common_reference
+#endif
 // re_std
+#include "./add_pointer.hpp"             // add_pointer
 #include "./common_type.hpp"             // common_type
 #include "./basic_common_reference.hpp"  // basic_common_reference
-#include "./decay.hpp"                   // U
+#include "./remove_cvref.hpp"            // remove_cvref
 #include "./remove_reference.hpp"        // remove_reference
 #include "./remove_cv.hpp"               // remove_cv
 #include "./is_reference.hpp"            // is_reference
@@ -184,20 +194,6 @@ namespace re_std
                 false
                 ? re_std::declval<X(&)()>()()
                 : re_std::declval<Y(&)()>()() ) type;
-        };
-
-        // remove_cvref_local
-        //   trait: internal equivalent of C++20's remove_cvref. Used by
-        //          the basic_common_reference query at bullet 2. Inlined
-        //          here (rather than depending on a public remove_cvref)
-        //          because remove_cvref may not yet be ported.
-        template<typename T>
-        struct remove_cvref_local
-        {
-            // type
-            //   type: T without its reference and its cv-qualifiers.
-            typedef typename remove_cv<
-                typename remove_reference<T>::type >::type type;
         };
 
         // xref
@@ -413,12 +409,22 @@ namespace re_std
 
         // common_reference_sub1<T1, T2, void_t<...> >
         //   trait: step 1, where it applies: both are references with a
-        // COMMON-REF.
+        // COMMON-REF, to whose object what they refer to converts by its
+        // address too: not by a conversion that gives a reference of its own.
         template<typename T1,
                  typename T2>
         struct common_reference_sub1<
             T1, T2,
-            re_std::void_t<typename common_ref<T1, T2>::type> >
+            typename enable_if<
+                ( (is_convertible<
+                       typename add_pointer<T1>::type,
+                       typename add_pointer<
+                           typename common_ref<T1, T2>::type>::type>::value) &&
+                  (is_convertible<
+                       typename add_pointer<T2>::type,
+                       typename add_pointer<
+                           typename common_ref<T1, T2>::type>::type>::value) )
+                >::type>
         {
             // type
             //   type: COMMON-REF(T1, T2).
@@ -441,8 +447,8 @@ namespace re_std
         struct common_reference_sub2<
             T1, T2,
             re_std::void_t<typename basic_common_reference<
-                typename remove_cvref_local<T1>::type,
-                typename remove_cvref_local<T2>::type,
+                typename remove_cvref<T1>::type,
+                typename remove_cvref<T2>::type,
                 xref<T1>::template apply,
                 xref<T2>::template apply >::type> >
         {
@@ -450,14 +456,46 @@ namespace re_std
             //   type: basic_common_reference's type for the two, their
             // qualifiers passed as templates.
             typedef typename basic_common_reference<
-                typename remove_cvref_local<T1>::type,
-                typename remove_cvref_local<T2>::type,
+                typename remove_cvref<T1>::type,
+                typename remove_cvref<T2>::type,
                 xref<T1>::template apply,
                 xref<T2>::template apply >::type type;
         };
 
+        // common_reference_told_std
+        //   trait: bullet 2 - the same query of std's trait, which has no
+        // answer below C++20.
+        template<typename T1,
+                 typename T2,
+                 typename = void>
+        struct common_reference_told_std
+        {};
+
+        #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+            // common_reference_told_std<T1, T2, void_t<...> >
+            //   trait: what a program, or std itself, told std's trait.
+            template<typename T1,
+                     typename T2>
+            struct common_reference_told_std<
+                T1, T2,
+                re_std::void_t<typename std::basic_common_reference<
+                    typename remove_cvref<T1>::type,
+                    typename remove_cvref<T2>::type,
+                    xref<T1>::template apply,
+                    xref<T2>::template apply >::type> >
+            {
+                // type
+                //   type: std::basic_common_reference's type for the two.
+                typedef typename std::basic_common_reference<
+                    typename remove_cvref<T1>::type,
+                    typename remove_cvref<T2>::type,
+                    xref<T1>::template apply,
+                    xref<T2>::template apply >::type type;
+            };
+        #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
         // common_reference_sub3
-        //   trait: bullet 3 - common_type fallback.
+        //   trait: bullet 3 - COND-RES.
         template<typename T1,
                  typename T2,
                  typename = void>
@@ -465,20 +503,20 @@ namespace re_std
         {};
 
         // common_reference_sub3<T1, T2, void_t<...> >
-        //   trait: step 3, where it applies: the two have a common_type.
+        //   trait: step 3, where it applies: COND-RES(T1, T2) exists.
         template<typename T1,
                  typename T2>
         struct common_reference_sub3<
             T1, T2,
-            re_std::void_t<typename common_type<T1, T2>::type> >
+            re_std::void_t<typename cond_res<T1, T2>::type> >
         {
             // type
-            //   type: common_type<T1, T2>::type.
-            typedef typename common_type<T1, T2>::type type;
+            //   type: COND-RES(T1, T2).
+            typedef typename cond_res<T1, T2>::type type;
         };
 
         // common_reference_sub4
-        //   trait: bullet 4 - COND-RES.
+        //   trait: bullet 4 - common_type fallback.
         template<typename T1,
                  typename T2,
                  typename = void>
@@ -486,16 +524,16 @@ namespace re_std
         {};
 
         // common_reference_sub4<T1, T2, void_t<...> >
-        //   trait: step 4, where it applies: COND-RES(T1, T2) exists.
+        //   trait: step 4, where it applies: the two have a common_type.
         template<typename T1,
                  typename T2>
         struct common_reference_sub4<
             T1, T2,
-            re_std::void_t<typename cond_res<T1, T2>::type> >
+            re_std::void_t<typename common_type<T1, T2>::type> >
         {
             // type
-            //   type: COND-RES(T1, T2).
-            typedef typename cond_res<T1, T2>::type type;
+            //   type: common_type<T1, T2>::type.
+            typedef typename common_type<T1, T2>::type type;
         };
 
         // common_reference_2_4
@@ -517,13 +555,33 @@ namespace re_std
             : common_reference_sub3<T1, T2>
         {};
 
+        // common_reference_2_std
+        //   trait: chain link 3a: link 4, reached when std's trait says
+        // nothing.
+        template<typename T1,
+                 typename T2,
+                 typename = void>
+        struct common_reference_2_std
+            : common_reference_2_4<T1, T2>
+        {};
+
+        // common_reference_2_std<T1, T2, void_t<...> >
+        //   trait: chain link 3a where it says something: that.
+        template<typename T1,
+                 typename T2>
+        struct common_reference_2_std<
+            T1, T2,
+            re_std::void_t<typename common_reference_told_std<T1, T2>::type> >
+            : common_reference_told_std<T1, T2>
+        {};
+
         // common_reference_2_3
-        //   trait: chain link 3: link 4, reached when step 2 gives nothing.
+        //   trait: chain link 3: link 3a, reached when step 2 gives nothing.
         template<typename T1,
                  typename T2,
                  typename = void>
         struct common_reference_2_3
-            : common_reference_2_4<T1, T2>
+            : common_reference_2_std<T1, T2>
         {};
 
         // common_reference_2_3<T1, T2, void_t<...> >

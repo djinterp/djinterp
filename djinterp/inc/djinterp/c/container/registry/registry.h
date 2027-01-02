@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/c/container/registry/registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -204,16 +204,13 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_REGISTRY_H 1
 
 // std
-#include <ctype.h>   // tolower
-#include <stdarg.h>  // va_list, va_start
 #include <stddef.h>  // size_t, NULL
-#include <stdlib.h>  // size_t, NULL
-#include <string.h>  // strcmp, memset, memcpy (the source's)
 // djinterp
 #include "../../djinterp.h"        // framework root
 #include "../../memory/dmemory.h"  // d_memcpy_s, d_memdup
 #include "../container.h"          // dj_container_batch
 #include "../container_codes.h"    // dj_container_status_t
+#include "./registry_codes.h"      // its enum's values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t
 
@@ -257,16 +254,17 @@ D_EXTERN_C_BEGIN
 // 3.1
 // dj_registry_flag
 //   enum: flags for registry-wide configuration and behavior.
+// Values: registry_codes.h, 1.
 enum dj_registry_flag
 {
-    D_REGISTRY_FLAG_NONE             = 0x00,
-    D_REGISTRY_FLAG_CASE_INSENSITIVE = 0x01,  // key comparisons ignore case
-    D_REGISTRY_FLAG_OWNS_ROWS        = 0x02,  // registry frees row memory
-    D_REGISTRY_FLAG_STATIC_ROWS      = 0x04,  // rows are static, never free
-    D_REGISTRY_FLAG_SORTED           = 0x08,  // rows maintained in key order
-    D_REGISTRY_FLAG_FROZEN           = 0x10,  // no modifications allowed
-    D_REGISTRY_FLAG_BATCH_ATOMIC     = 0x20,  // a batch is all or nothing
-    D_REGISTRY_FLAG_BATCH_PARTIAL    = 0x40   // a batch keeps what it added
+    D_REGISTRY_FLAG_NONE             = D_REGISTRY_FLAG_NONE_V,
+    D_REGISTRY_FLAG_CASE_INSENSITIVE = D_REGISTRY_FLAG_CASE_INSENSITIVE_V,
+    D_REGISTRY_FLAG_OWNS_ROWS        = D_REGISTRY_FLAG_OWNS_ROWS_V,
+    D_REGISTRY_FLAG_STATIC_ROWS      = D_REGISTRY_FLAG_STATIC_ROWS_V,
+    D_REGISTRY_FLAG_SORTED           = D_REGISTRY_FLAG_SORTED_V,
+    D_REGISTRY_FLAG_FROZEN           = D_REGISTRY_FLAG_FROZEN_V,
+    D_REGISTRY_FLAG_BATCH_ATOMIC     = D_REGISTRY_FLAG_BATCH_ATOMIC_V,
+    D_REGISTRY_FLAG_BATCH_PARTIAL    = D_REGISTRY_FLAG_BATCH_PARTIAL_V
 };
 
 //   A batch call given D_CONTAINER_BATCH_DEFAULT reads the two batch flags:
@@ -711,7 +709,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
 
 //==============================================================================
-// 10.  COMPLETE REGISTRY DEFINITION MACROS
+// 10. COMPLETE REGISTRY DEFINITION MACROS
 //==============================================================================
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
@@ -769,7 +767,7 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 
 
 //==============================================================================
-// 11.  ALIAS DEFINITION MACROS
+// 11. ALIAS DEFINITION MACROS
 //==============================================================================
 
 // 11.1
@@ -790,7 +788,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 
 //==============================================================================
-// 12.  ROW ACCESS MACROS
+// 12. ROW ACCESS MACROS
 //==============================================================================
 
 // 12.1
@@ -852,7 +850,7 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 
 //==============================================================================
-// 13.  CONSTRUCTOR FUNCTIONS
+// 13. CONSTRUCTOR FUNCTIONS
 //==============================================================================
 
 // 13.1   Creation and initialization
@@ -944,7 +942,7 @@ d_registry_new_from_array(
 
 
 //==============================================================================
-// 14.  PRIMARY LOOKUP FUNCTION
+// 14. PRIMARY LOOKUP FUNCTION
 //==============================================================================
 
 // 14.1
@@ -968,7 +966,7 @@ d_registry_get(
 
 
 //==============================================================================
-// 15.  ROW MANIPULATION FUNCTIONS
+// 15. ROW MANIPULATION FUNCTIONS
 //==============================================================================
 
 // 15.1   Adding rows
@@ -1131,7 +1129,7 @@ d_registry_clear(
 
 
 //==============================================================================
-// 16.  ALIAS FUNCTIONS
+// 16. ALIAS FUNCTIONS
 //==============================================================================
 
 // 16.1   Insertion and removal
@@ -1269,7 +1267,7 @@ d_registry_alias_count(
 
 
 //==============================================================================
-// 17.  QUERY FUNCTIONS
+// 17. QUERY FUNCTIONS
 //==============================================================================
 
 // 17.1   Capacity and state queries
@@ -1364,7 +1362,7 @@ d_registry_is_empty(
 
 
 //==============================================================================
-// 18.  LOOKUP MAINTENANCE FUNCTIONS
+// 18. LOOKUP MAINTENANCE FUNCTIONS
 //==============================================================================
 
 // 18.1
@@ -1396,7 +1394,7 @@ d_registry_sort_lookup(
 
 
 //==============================================================================
-// 19.  ITERATOR FUNCTIONS
+// 19. ITERATOR FUNCTIONS
 //==============================================================================
 
 // 19.1   Creation and initialization
@@ -1521,7 +1519,7 @@ d_registry_foreach_if(
 
 
 //==============================================================================
-// 20.  UTILITY FUNCTIONS
+// 20. UTILITY FUNCTIONS
 //==============================================================================
 
 // 20.1   Operations
@@ -1628,7 +1626,7 @@ d_registry_get_all_keys(
 
 
 //==============================================================================
-// 21.  DESTRUCTOR FUNCTIONS
+// 21. DESTRUCTOR FUNCTIONS
 //==============================================================================
 
 // 21.1   Destruction
@@ -1649,7 +1647,7 @@ d_registry_free(
 
 
 //==============================================================================
-// 22.  INTERNAL COMPARISON FUNCTION
+// 22. INTERNAL COMPARISON FUNCTION
 //==============================================================================
 
 // 22.1

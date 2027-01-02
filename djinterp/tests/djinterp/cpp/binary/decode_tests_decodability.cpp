@@ -6,9 +6,14 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_decodability.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
+                                                           // re_std::int16_t,
+                                                           // re_std::uint32_t,
+                                                           // re_std::int64_t
 
 
 NS_DJINTERP
@@ -26,7 +31,8 @@ tests_decode_is_leaf_decodable
   - a wide floating type is decodable iff its width is 4 or 8 (the width gate)
   - the trait strips cv / reference qualifiers before deciding
 */
-bool tests_decode_is_leaf_decodable()
+bool
+tests_decode_is_leaf_decodable()
 {
     // member surface
     D_DE_CHECK(is_leaf_decodable<DRtLeaf>::value);
@@ -53,7 +59,8 @@ bool tests_decode_is_leaf_decodable()
 
     // wide float: leaf only at width 4 or 8
     D_DE_CHECK(is_leaf_decodable<long double>::value
-               == (sizeof(long double) == 4 || sizeof(long double) == 8));
+               == ( (sizeof(long double) == 4) ||
+                    (sizeof(long double) == 8) ));
 
     // cv / reference stripping
     D_DE_CHECK(is_leaf_decodable<const int>::value);
@@ -70,7 +77,8 @@ tests_decode_is_leaf_decodable_v
   - _v equals ::value on decodable leaves (bool, integral, float, enum, member)
   - _v equals ::value on non-decodable types (void, aggregate with no decode)
 */
-bool tests_decode_is_leaf_decodable_v()
+bool
+tests_decode_is_leaf_decodable_v()
 {
     D_DE_CHECK(is_leaf_decodable_v<bool> == is_leaf_decodable<bool>::value);
     D_DE_CHECK(is_leaf_decodable_v<re_std::uint32_t> == true);

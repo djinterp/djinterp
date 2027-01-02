@@ -15,7 +15,7 @@
 *
 * HOW TO USE
 * ----------
-*   The leaf's runner hands d_tests_interp_skeleton_module to
+*   The leaf's runner hands dj_tests_interp_skeleton_module to
 * d_test_run_modules; each section can be run alone, as a
 * dj_test_case_spec's function.
 *
@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_INTERP_SKELETON_TESTS_HPP
@@ -189,7 +189,7 @@ d_tests_interp_run_blocks();
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // the suite as a module of the C face's spec form: no blocks below C++11
-extern const struct dj_test_module_spec d_tests_interp_skeleton_module;
+extern const struct dj_test_module_spec dj_tests_interp_skeleton_module;
 
 
 #endif  // DJINTERP_INTERP_SKELETON_TESTS_HPP

@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_table_render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -97,9 +97,8 @@ TABLE OF CONTENTS
 #include <memory>       // std::addressof
 #include <string>       // std::string
 #include <type_traits>  // std::true_type, std::false_type,
-                        // std::remove_reference_t, std::remove_cv_t,
-                        // std::is_const_v, std::is_convertible_v,
-                        // std::enable_if_t
+                        // std::remove_reference_t, std::is_const_v,
+                        // std::is_convertible_v, std::enable_if_t
 #include <utility>      // std::declval
 #include <vector>       // std::vector
 // djinterp
@@ -126,18 +125,19 @@ NS_INTERNAL
     template<typename Connection,
              typename ValueType,
              typename Config>
-    std::true_type database_table_base_test(
-        const DDatabaseTable<Connection, ValueType, Config>*
+    std::true_type
+    database_table_base_test(
+        const DDatabaseTable<Connection, ValueType, Config>* _table
     );
 
-    std::false_type database_table_base_test(
+    std::false_type
+    database_table_base_test(
         ...
     );
 
     template<typename Type>
-    using is_database_table_impl =
-        decltype(database_table_base_test(
-            std::declval<std::remove_reference_t<Type>*>()));
+    using is_database_table_impl = decltype(database_table_base_test(
+        std::declval<std::remove_reference_t<Type>*>()));
 
 NS_END  // internal
 
@@ -196,10 +196,10 @@ inline constexpr bool is_database_table_v = is_database_table<Type>::value;
 template<typename Table>
 class DRelationalTableView
 {
-    static_assert(is_database_table_v<Table>,
-                  "DRelationalTableView views a DDatabaseTable, or a table "
-                  "deriving from one; a document, key-value or wide-column "
-                  "store is not a relational table");
+    D_STATIC_ASSERT(is_database_table_v<Table>,
+                    "DRelationalTableView views a DDatabaseTable, or a table "
+                    "deriving from one; a document, key-value or wide-column "
+                    "store is not a relational table");
 
 public:
     using table_type  = Table;
@@ -217,7 +217,8 @@ public:
         std::string m_target_column;
     };
 
-    explicit DRelationalTableView(
+    explicit
+    DRelationalTableView(
         const Table& _table
     ) noexcept
         : m_table(std::addressof(_table))
@@ -250,7 +251,8 @@ public:
         size_type _col
     ) const
     {
-        return m_table->cell(_row, _col);
+        return m_table->cell(_row,
+                             _col);
     }
 
     // column_name, column_field_type - a column's name, and its type as
@@ -385,7 +387,8 @@ private:
 //   function template: a DRelationalTableView of a table, its type
 // deduced.
 template<typename Table>
-DRelationalTableView<Table> make_relational_table_view(
+DRelationalTableView<Table>
+make_relational_table_view(
     const Table& _table
 ) noexcept
 {
@@ -409,7 +412,8 @@ NS_INTERNAL
     // a kind the table cannot bind to does not compile
     template<typename Connection,
              typename Table>
-    DResult<void> refuse_other_store(
+    DResult<void>
+    refuse_other_store(
         const Connection& _connection,
         const Table&      _table,
         const char*       _caller
@@ -417,9 +421,9 @@ NS_INTERNAL
     {
         using bound_type = typename Table::connection_type;
 
-        static_assert(std::is_convertible_v<const Connection*,
-                                            const bound_type*>,
-                      "the connection is not of the kind the table binds to");
+        D_STATIC_ASSERT((std::is_convertible_v<const Connection*,
+                                               const bound_type*>),
+                        "the connection is not of the kind the table binds to");
 
         const bound_type* store = std::addressof(_connection);
 
@@ -455,7 +459,8 @@ NS_END  // internal
 //     store_table(db, scores);                   // scores.commit()
 template<typename Connection,
          typename RenderableTable>
-DResult<void> store_table(
+DResult<void>
+store_table(
     Connection&       _connection,
     RenderableTable&& _table
 )
@@ -464,9 +469,9 @@ DResult<void> store_table(
 
     if constexpr (is_database_table_v<table_type>)
     {
-        static_assert(!std::is_const_v<table_type>,
-                      "store_table commits a DDatabaseTable, which changes it: "
-                      "pass it non-const");
+        D_STATIC_ASSERT(!std::is_const_v<table_type>,
+                        "store_table commits a DDatabaseTable, which changes "
+                        "it: pass it non-const");
 
         DResult<void> ours = internal::refuse_other_store(_connection,
                                                           _table,
@@ -482,12 +487,12 @@ DResult<void> store_table(
     }
     else
     {
-        static_assert(is_database_table_v<table_type>,
-                      "store_table renders a container other than a "
-                      "DDatabaseTable through the container serial layer's "
-                      "encoder, enc_T, which is not available; give "
-                      "store_table a DDatabaseTable bound to the "
-                      "connection");
+        D_STATIC_ASSERT(is_database_table_v<table_type>,
+                        "store_table renders a container other than a "
+                        "DDatabaseTable through the container serial layer's "
+                        "encoder, enc_T, which is not available; give "
+                        "store_table a DDatabaseTable bound to the "
+                        "connection");
 
         return DResult<void>();
     }
@@ -503,16 +508,17 @@ DResult<void> store_table(
 // serial layer, and is refused at compile time.
 template<typename Connection,
          typename RenderableTable>
-DResult<void> load_table(
+DResult<void>
+load_table(
     Connection&      _connection,
     RenderableTable& _table
 )
 {
     if constexpr (is_database_table_v<RenderableTable>)
     {
-        static_assert(!std::is_const_v<RenderableTable>,
-                      "load_table refreshes a DDatabaseTable, which changes "
-                      "it: pass it non-const");
+        D_STATIC_ASSERT(!std::is_const_v<RenderableTable>,
+                        "load_table refreshes a DDatabaseTable, which changes "
+                        "it: pass it non-const");
 
         DResult<void> ours = internal::refuse_other_store(_connection,
                                                           _table,
@@ -528,12 +534,12 @@ DResult<void> load_table(
     }
     else
     {
-        static_assert(is_database_table_v<RenderableTable>,
-                      "load_table fills a container other than a "
-                      "DDatabaseTable through the container serial layer's "
-                      "decoder, the adjoint of enc_T, which is not "
-                      "available; give load_table a DDatabaseTable bound to "
-                      "the connection");
+        D_STATIC_ASSERT(is_database_table_v<RenderableTable>,
+                        "load_table fills a container other than a "
+                        "DDatabaseTable through the container serial layer's "
+                        "decoder, the adjoint of enc_T, which is not "
+                        "available; give load_table a DDatabaseTable bound to "
+                        "the connection");
 
         return DResult<void>();
     }

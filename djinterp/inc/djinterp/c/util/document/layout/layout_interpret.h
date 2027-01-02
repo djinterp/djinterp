@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/util/document/layout/layout_interpret.h
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -247,7 +247,7 @@ d_layout_emit_children(
 // 3.1    dj_layout_lower_fn
 //------------------------------------------------------------------------------
 // dj_layout_lower_fn
-//   type: layout_lowering: renders a construct, its parameters in its bag,
+//   type: DLayoutLowering: renders a construct, its parameters in its bag,
 // through the renderer, emitting its children where it chooses; 1, or 0
 // when a call failed.
 typedef int32_t (*dj_layout_lower_fn)(

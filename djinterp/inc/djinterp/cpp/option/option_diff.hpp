@@ -1,12 +1,10 @@
 /*******************************************************************************
 * djinterp [option]                                              option_diff.hpp
 *
-*   Diff and merge utilities for DOptionSet<>, in both of the shapes
-* DOptionSet itself dispatches over (option_set.hpp): the type-level pack
-* form, DOptionSet<opt0, opt1, ...>, an immutable compile-time aggregate of
-* DOption<> types; and the run-time map form, DOptionSet<Key, Value>, a
-* container from keys to values with begin, end, contains, find and insert.
-* The header is two self-contained halves that never refer to each other.
+*   Diff and merge utilities for options in two shapes: a DOptionSet<opt0,
+* opt1, ...>, the compile-time set of DOption<> types (option_set.hpp); and a
+* run-time map from keys to values, a type of the program's own with the members
+* below. The header is two self-contained halves that never refer to each other.
 *
 *   The first, sections 1 to 5, is compile-time: traits that diff entirely
 * at the type level, yielding DKeyList<...> results and bool and size_t
@@ -18,14 +16,8 @@
 *   The second, sections 6 to 8, is run-time: functions that diff any value
 * type with the map surface - begin, end, it->key, it->value, contains,
 * find - and return a std::vector<key_type>. A diff of values needs the
-* mapped_type's operator==.
-*
-*   The version before the reconciliation of 2026.06.03 targeted a run-time
-* "option_layer" chain (parent_type, no_parent, is_overridden,
-* contains_locally) that never existed in this subframework; that layer
-* diffing is gone. The run-time key and value diff and merge that could be
-* kept are the second half, matched to the real option_set_map surface; the
-* compile-time half is the one it always lacked.
+* mapped_type's operator==. A std::map has not that surface: its entries'
+* members are first and second.
 *
 * HOW TO USE
 * ----------
@@ -46,7 +38,7 @@
 * path:      /inc/djinterp/cpp/option/option_diff.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -97,7 +89,6 @@ TABLE OF CONTENTS
          4.  merge_mode_policy<...>
          5.  merge_mode_policy<...>
          6.  diff_merge_t
-              1.  diff_merge_t
 6.  KEY-LEVEL DIFF AT RUN TIME
     --------------------------
     1.  Key-level diff at run time
@@ -134,7 +125,7 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"           // framework root
 #include "./option.hpp"              // DOption<>
 #include "./option_set.hpp"          // DOptionSet<>, its queries
-#include "./option_set_compare.hpp"  // DKeyList, keys, congruity, extractors
+#include "./option_set_compare.hpp"  // DKeyList, keys, congruity, carriers
 #include "./option_override.hpp"     // option_set_override_t + policies
 
 
@@ -413,11 +404,11 @@ struct option_set_changed_keys
         option_set_common_keys_t<Base, Derived>>::type;
 };
 
-template<typename                 Base,
-         typename                 Derived,
 // 3.1.5.1
 // option_set_changed_keys_t
 //   type: option_set_changed_keys's result.
+template<typename                 Base,
+         typename                 Derived,
          template<typename> typename Extract>
 using option_set_changed_keys_t =
     typename option_set_changed_keys<Base, Derived, Extract>::type;
@@ -436,11 +427,11 @@ struct option_set_unchanged_keys
         option_set_common_keys_t<Base, Derived>>::type;
 };
 
-template<typename                 Base,
-         typename                 Derived,
 // 3.1.6.1
 // option_set_unchanged_keys_t
 //   type: option_set_unchanged_keys's result.
+template<typename                 Base,
+         typename                 Derived,
          template<typename> typename Extract>
 using option_set_unchanged_keys_t =
     typename option_set_unchanged_keys<Base, Derived, Extract>::type;
@@ -469,11 +460,11 @@ struct option_set_diff_count
           option_set_removed_keys_t<Base, Derived>::size );
 };
 
-template<typename                 Base,
-         typename                 Derived,
 // 4.1.1.1
 // option_set_diff_count_v
 //   constant: option_set_diff_count's value.
+template<typename                 Base,
+         typename                 Derived,
          template<typename> typename Extract>
 D_CONSTEXPR std::size_t option_set_diff_count_v =
     option_set_diff_count<Base, Derived, Extract>::value;
@@ -492,11 +483,11 @@ struct option_set_value_equal :
         (option_set_diff_count<Base, Derived, Extract>::value == 0)>
 {};
 
-template<typename                 Base,
-         typename                 Derived,
 // 4.1.2.1
 // option_set_value_equal_v
 //   constant: option_set_value_equal's value.
+template<typename                 Base,
+         typename                 Derived,
          template<typename> typename Extract>
 D_CONSTEXPR bool option_set_value_equal_v =
     option_set_value_equal<Base, Derived, Extract>::value;
@@ -566,7 +557,7 @@ NS_INTERNAL
 
     // 5.1.5
     // merge_mode_policy<...>
-    //   trait: keep_existing: the base wins, the delta's new keys dropped.
+    //   trait: keep_existing: as add_new_only.
     template<>
     struct merge_mode_policy<DMergeMode::keep_existing>
     {
@@ -580,7 +571,7 @@ NS_END  // internal
 //   trait: merge Derived into Base at the type level under a runtime-
 // style DMergeMode, yielding a new option_set.  Sugar over
 // option_set_override_t with the mode mapped to a policy.  For full
-// control (value_only_delta, strict, DArgUnionDelta, ...) call
+// control (DOverrideStrict, DArgUnionDelta, ...) call
 // option_set_override_t directly.
 //
 // Usage:
@@ -589,9 +580,6 @@ NS_END  // internal
 template<typename   Base,
          typename   Derived,
          DMergeMode Mode = DMergeMode::overwrite>
-// 5.1.6.1
-// diff_merge_t
-//   type: diff_merge's result.
 using diff_merge_t = option_set_override_t<Base,
                                            Derived,
                            typename internal::merge_mode_policy<Mode>::type>;
@@ -600,8 +588,7 @@ using diff_merge_t = option_set_override_t<Base,
 // PART B - RUNTIME
 // ###########################################################################
 //
-//   Functions over any value exposing the runtime option_set_map surface
-// (the DOptionSet<Key, Value> form, or any type with the same shape):
+//   Functions over any value with the map surface, a type of the program's own:
 //     ::key_type, ::mapped_type,
 //     begin()/end() over entries with public .key / .value,
 //     contains(key), find(key), insert(k,v), insert_or_assign(k,v).
@@ -613,7 +600,7 @@ using diff_merge_t = option_set_override_t<Base,
 //==============================================================================
 // 6.  KEY-LEVEL DIFF AT RUN TIME
 //==============================================================================
-// Functions over the option_set_map surface.
+// Functions over the map surface.
 
 // 6.1    Key-level diff at run time
 //------------------------------------------------------------------------------
@@ -917,7 +904,8 @@ option_sets_equal(
  * @param[in]     _source  the set whose entries are merged in.
  * @param[in]     _mode    the conflict-resolution strategy; overwrite by
  *                          default.
- * @return the number of entries inserted or modified as a std::size_t.
+ * @return the number of entries inserted or assigned as a std::size_t; one
+ *         assigned the value it had is counted.
  */
 template<typename Target,
          typename Source>

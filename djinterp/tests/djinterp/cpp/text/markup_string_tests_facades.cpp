@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/text/markup_string_tests_facades.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./markup_string_tests.hpp"  // corresponding header
 // std
@@ -89,22 +89,27 @@ d_tests_markup_string_html(void)
     D_TESTS_TEXT_CHECK(sizeof(DHtmlStringTemplateContext) ==
                        sizeof(base_context));
 
-    D_TESTS_TEXT_CHECK(
-        ( (std::is_same<DHtmlStringTemplateSyntaxDefault,
-                        djinterp::DMarkupStringTemplateSyntaxDefault>::value) &&
-          (std::is_same<
-               DHtmlStringTemplateSyntaxHandlebars,
-               djinterp::DMarkupStringTemplateSyntaxHandlebars>::value) &&
-          (std::is_same<DHtmlStringTemplateSyntaxErb,
-                        djinterp::DMarkupStringTemplateSyntaxErb>::value) &&
-          (std::is_same<DHtmlStringTemplateSyntaxDollar,
-                        djinterp::DMarkupStringTemplateSyntaxDollar>::value) &&
-          (std::is_same<DHtmlStringTemplateSyntaxAngle,
-                        djinterp::DMarkupStringTemplateSyntaxAngle>::value) &&
-          (std::is_same<DHtmlStringTemplateSyntaxSquare,
-                        djinterp::DMarkupStringTemplateSyntaxSquare>::value) &&
-          (std::is_same<DHtmlStringTemplateSyntaxPhp,
-                        djinterp::DMarkupStringTemplateSyntaxPhp>::value) ));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        DHtmlStringTemplateSyntaxDefault,
+        djinterp::DMarkupStringTemplateSyntaxDefault>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        DHtmlStringTemplateSyntaxHandlebars,
+        djinterp::DMarkupStringTemplateSyntaxHandlebars>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        DHtmlStringTemplateSyntaxErb,
+        djinterp::DMarkupStringTemplateSyntaxErb>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        DHtmlStringTemplateSyntaxDollar,
+        djinterp::DMarkupStringTemplateSyntaxDollar>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        DHtmlStringTemplateSyntaxAngle,
+        djinterp::DMarkupStringTemplateSyntaxAngle>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        DHtmlStringTemplateSyntaxSquare,
+        djinterp::DMarkupStringTemplateSyntaxSquare>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        DHtmlStringTemplateSyntaxPhp,
+        djinterp::DMarkupStringTemplateSyntaxPhp>::value));
 
     D_TESTS_TEXT_CHECK(bars.render(ctx) == "it&#39;s");
     D_TESTS_TEXT_CHECK(angle.render(ctx) == "it&#39;s");
@@ -183,23 +188,27 @@ d_tests_markup_string_xml(void)
     D_TESTS_TEXT_CHECK(sizeof(DXmlStringTemplateContext) ==
                        sizeof(base_context));
 
-    D_TESTS_TEXT_CHECK(
-        ( (std::is_same<djinterp::DXmlStringTemplateSyntaxDefault,
-                        djinterp::DMarkupStringTemplateSyntaxDefault>::value) &&
-          (std::is_same<
-               djinterp::DXmlStringTemplateSyntaxHandlebars,
-               djinterp::DMarkupStringTemplateSyntaxHandlebars>::value) &&
-          (std::is_same<djinterp::DXmlStringTemplateSyntaxErb,
-                        djinterp::DMarkupStringTemplateSyntaxErb>::value) &&
-          (std::is_same<djinterp::DXmlStringTemplateSyntaxDollar,
-                        djinterp::DMarkupStringTemplateSyntaxDollar>::value) &&
-          (std::is_same<djinterp::DXmlStringTemplateSyntaxSquare,
-                        djinterp::DMarkupStringTemplateSyntaxSquare>::value) &&
-          (std::is_same<
-               djinterp::DXmlStringTemplateSyntaxCurlyDollar,
-               djinterp::DMarkupStringTemplateSyntaxCurlyDollar>::value) &&
-          (std::is_same<djinterp::DXmlStringTemplateSyntaxXmlPi,
-                        djinterp::DMarkupStringTemplateSyntaxXmlPi>::value) ));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        djinterp::DXmlStringTemplateSyntaxDefault,
+        djinterp::DMarkupStringTemplateSyntaxDefault>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        djinterp::DXmlStringTemplateSyntaxHandlebars,
+        djinterp::DMarkupStringTemplateSyntaxHandlebars>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        djinterp::DXmlStringTemplateSyntaxErb,
+        djinterp::DMarkupStringTemplateSyntaxErb>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        djinterp::DXmlStringTemplateSyntaxDollar,
+        djinterp::DMarkupStringTemplateSyntaxDollar>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        djinterp::DXmlStringTemplateSyntaxSquare,
+        djinterp::DMarkupStringTemplateSyntaxSquare>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        djinterp::DXmlStringTemplateSyntaxCurlyDollar,
+        djinterp::DMarkupStringTemplateSyntaxCurlyDollar>::value));
+    D_TESTS_TEXT_CHECK((std::is_same<
+        djinterp::DXmlStringTemplateSyntaxXmlPi,
+        djinterp::DMarkupStringTemplateSyntaxXmlPi>::value));
 
     D_TESTS_TEXT_CHECK(curly.render(ctx) == "it&apos;s");
     D_TESTS_TEXT_CHECK(square.render(ctx) == "it&apos;s");

@@ -9,6 +9,9 @@
 *     Every node, rule and function records where in the source it was read
 * from, as a line and column and as a range of bytes, so a front end can
 * point at a construct and say what it is (dexplain.h does).
+*     A chain of operators, `a + b + c`, may be as long as memory allows. What
+* a program nests costs stack, and one that would use up what
+* D_AWK_STACK_BUDGET_DEFAULT allows is a syntax error.
 *
 * HOW TO USE
 * ----------
@@ -32,7 +35,7 @@
 * path:      /inc/djinterp/tools/dawk/dparse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -48,6 +51,8 @@ TABLE OF CONTENTS
          2.  dj_awk_rule
          3.  dj_awk_function
          4.  dj_awk_program
+    3.  Limits
+         1.  D_AWK_STACK_BUDGET_DEFAULT
 2.  OPERATIONS
     ----------
     1.  Parsing
@@ -130,6 +135,8 @@ enum dj_awk_node_kind
 //   `start` to `end` are the bytes of the source the whole construct was read
 //   from, its keyword, parentheses and brackets among them and the terminator
 //   after it not, so a reader can point at exactly what a node is.
+//     `above` is the node whose `a` it is, or NULL: the way back up a chain of
+//   operators, whose first operands nest as deep as the chain is long.
 struct dj_awk_node
 {
     enum dj_awk_node_kind  kind;
@@ -149,6 +156,7 @@ struct dj_awk_node
     size_t                 column;
     size_t                 start;
     size_t                 end;
+    struct dj_awk_node*    above;
 };
 
 // 1.2    Program
@@ -213,6 +221,22 @@ struct dj_awk_program
     size_t                  function_capacity;
 };
 
+// 1.3    Limits
+//------------------------------------------------------------------------------
+// 1.3.1
+// D_AWK_STACK_BUDGET_DEFAULT
+//   constant: how many bytes of stack a parse and an explanation may use, and a
+// run where d_awk_interp_set_limits gives it no other number.  A count of
+// levels cannot bound the stack on its own - a level of nesting costs from
+// under 100 bytes of it to over 1 KB, and a call up to nearly 4 KB - so each
+// measures its own use against this.  It leaves headroom under the platform's
+// default main-thread stack: 1 MB on Windows, 8 MB on the others.
+#if defined(_WIN32)
+    #define D_AWK_STACK_BUDGET_DEFAULT 786432u
+#else
+    #define D_AWK_STACK_BUDGET_DEFAULT 6291456u
+#endif
+
 
 //==============================================================================
 // 2.  OPERATIONS
@@ -222,6 +246,10 @@ struct dj_awk_program
 //------------------------------------------------------------------------------
 /**
  * @brief Parses a complete awk program.
+ *
+ * @note A program that nests deeper than D_AWK_STACK_BUDGET_DEFAULT allows is
+ *       refused, "nested too deep"; a thread whose stack is smaller than that
+ *       is not seen.
  *
  * @param[in] _source  the program text.
  * @param[in] _length  its length in bytes.

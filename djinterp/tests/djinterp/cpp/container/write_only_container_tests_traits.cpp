@@ -6,10 +6,23 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
+// std
+#include <array>        // std::array
+#include <deque>        // std::deque
+#include <list>         // std::list
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::is_reference, std::is_pointer
+#include <vector>       // std::vector
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "write_only_container_tests.hpp"  // the suite's declarations
+#include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"  // DReadWriteContainer
+#include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"  // DReadOnlyContainer
+#include "../../../../inc/djinterp/cpp/meta/read_only.hpp"  // DReadOnly
+#include "../../../../inc/djinterp/cpp/meta/read_write.hpp"  // DReadWrite
+#include "../../../../inc/djinterp/cpp/meta/write_only.hpp"  // DWriteOnly
 
 
 NS_DJINTERP
@@ -23,7 +36,8 @@ tests_write_only_exposes_container_type
   - it is not a reference or a pointer to it
   - it tracks whatever container the sink was parameterised on
 */
-bool tests_write_only_exposes_container_type()
+bool
+tests_write_only_exposes_container_type()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > vec_sink;
 
@@ -59,7 +73,8 @@ tests_write_only_exposes_value_type
   - it follows the element type across several containers
   - it is the plain element type, not a reference to it
 */
-bool tests_write_only_exposes_value_type()
+bool
+tests_write_only_exposes_value_type()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > vec_sink;
 
@@ -99,7 +114,8 @@ tests_write_only_capability_is_write_only
   - it is not either sibling tag, so a dispatcher can tell the three apart
   - the typedef is the same whatever container is wrapped
 */
-bool tests_write_only_capability_is_write_only()
+bool
+tests_write_only_capability_is_write_only()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> > sink;
 
@@ -138,27 +154,36 @@ tests_write_only_capability_tag_semantics
   - it is the only one of the three that permits writing without reading
   - its answers are compile-time constants, usable in a static assertion
 */
-bool tests_write_only_capability_tag_semantics()
+bool
+tests_write_only_capability_tag_semantics()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> >::capability cap;
 
     D_WO_CHECK(!cap::can_read);
     D_WO_CHECK(cap::can_write);
 
-    static_assert(!cap::can_read, "write_only must not be readable");
-    static_assert(cap::can_write, "write_only must be writable");
+    D_STATIC_ASSERT(!cap::can_read,
+                    "write_only must not be readable");
+    D_STATIC_ASSERT(cap::can_write,
+                    "write_only must be writable");
 
     D_WO_CHECK(std::string(cap::name()) == "write_only");
 
     // it is the only tag that writes without reading
-    D_WO_CHECK(cap::can_write && !cap::can_read);
-    D_WO_CHECK(!(dj::DReadOnly::can_write && !dj::DReadOnly::can_read));
-    D_WO_CHECK(!(dj::DReadWrite::can_write && !dj::DReadWrite::can_read));
+    D_WO_CHECK( (cap::can_write) &&
+                (!cap::can_read) );
+    D_WO_CHECK(!( (dj::DReadOnly::can_write) &&
+                  (!dj::DReadOnly::can_read) ));
+    D_WO_CHECK(!( (dj::DReadWrite::can_write) &&
+                  (!dj::DReadWrite::can_read) ));
 
     // the three tags cover three distinct combinations
-    D_WO_CHECK(dj::DReadOnly::can_read && !dj::DReadOnly::can_write);
-    D_WO_CHECK(dj::DReadWrite::can_read && dj::DReadWrite::can_write);
-    D_WO_CHECK(!dj::DWriteOnly::can_read && dj::DWriteOnly::can_write);
+    D_WO_CHECK( (dj::DReadOnly::can_read) &&
+                (!dj::DReadOnly::can_write) );
+    D_WO_CHECK( dj::DReadWrite::can_read &&
+                dj::DReadWrite::can_write );
+    D_WO_CHECK( (!dj::DWriteOnly::can_read) &&
+                (dj::DWriteOnly::can_write) );
 
     // and the three names are distinct
     D_WO_CHECK(std::string(dj::DReadOnly::name()) != std::string(cap::name()));
@@ -176,7 +201,8 @@ tests_write_only_typedefs_track_container
   - the capability stays fixed while the other two vary
   - the relationship holds across sequence, node and character containers
 */
-bool tests_write_only_typedefs_track_container()
+bool
+tests_write_only_typedefs_track_container()
 {
     typedef dj::DWriteOnlyContainer<std::vector<int> >  s_vec;
     typedef dj::DWriteOnlyContainer<std::list<char> >   s_list;

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/cpp/mysql/mysql.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/db/cpp/mysql/mysql.hpp"  // corresponding header
 
@@ -51,7 +51,8 @@ namespace
  * @param[in] _why    why no client can.
  * @return nothing; a connection failure, D_DB_UNSUPPORTED, when `_set`.
  */
-DResult<void> refuse_if_set(
+DResult<void>
+refuse_if_set(
     bool        _set,
     const char* _field,
     const char* _why
@@ -111,6 +112,10 @@ layer_ssl_mode(
 template class DMysqlCommonConnection<DMysqlConnection,
                                        DDatabaseType::mysql>;
 
+/*
+DMysqlConnection::DMysqlConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMysqlConnection::DMysqlConnection()
     : base_type(),
       m_oracle_config()
@@ -118,6 +123,10 @@ DMysqlConnection::DMysqlConnection()
     m_oracle_config.m_common = this->m_mysql_config;
 }
 
+/*
+DMysqlConnection::DMysqlConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMysqlConnection::DMysqlConnection(
     const DConnectionConfig& _config
 )
@@ -127,6 +136,10 @@ DMysqlConnection::DMysqlConnection(
     m_oracle_config.m_common = this->m_mysql_config;
 }
 
+/*
+DMysqlConnection::DMysqlConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMysqlConnection::DMysqlConnection(
     const DMysqlConnectConfig& _config
 )
@@ -136,6 +149,10 @@ DMysqlConnection::DMysqlConnection(
     m_oracle_config.m_common = this->m_mysql_config;
 }
 
+/*
+DMysqlConnection::DMysqlConnection
+  The base's common part, once the base has it, is the copy's too.
+*/
 DMysqlConnection::DMysqlConnection(
     const DOracleMysqlConnectConfig& _config
 )
@@ -150,7 +167,8 @@ DMysqlConnection::get_oracle_config
   The family's settings, and the generic configuration in them, as they now
 are (get_mysql_config); the copy kept here is only what was set.
 */
-DOracleMysqlConnectConfig DMysqlConnection::get_oracle_config() const
+DOracleMysqlConnectConfig
+DMysqlConnection::get_oracle_config() const
 {
     DOracleMysqlConnectConfig config = m_oracle_config;
 
@@ -159,7 +177,13 @@ DOracleMysqlConnectConfig DMysqlConnection::get_oracle_config() const
     return config;
 }
 
-void DMysqlConnection::set_oracle_config(
+/*
+DMysqlConnection::set_oracle_config
+  The common part goes to the base first, which may change it, and is read
+back into the copy kept here.
+*/
+void
+DMysqlConnection::set_oracle_config(
     const DOracleMysqlConnectConfig& _config
 )
 {
@@ -177,7 +201,8 @@ DMysqlConnection::is_lts_release
 flavor's long-term-support series are env's (D_ENV_MYSQL_IS_LTS,
 D_ENV_MARIADB_IS_LTS).
 */
-bool DMysqlConnection::is_lts_release() const noexcept
+bool
+DMysqlConnection::is_lts_release() const noexcept
 {
     // a server, which says which it is
     if (!this->is_connected())
@@ -212,7 +237,8 @@ DMysqlConnection::set_query_attribute
   The layer keeps its own copies until the next query is sent, so the
 strings need not outlive the call; a NUL would end them early.
 */
-DResult<void> DMysqlConnection::set_query_attribute(
+DResult<void>
+DMysqlConnection::set_query_attribute(
     const std::string& _name,
     const std::string& _value
 )
@@ -221,7 +247,8 @@ DResult<void> DMysqlConnection::set_query_attribute(
         [this, &_name, &_value]() -> DResult<void>
         {
             DResult<void> clean =
-                db::internal::refuse_nul(_name, "set_query_attribute",
+                db::internal::refuse_nul(_name,
+                                         "set_query_attribute",
                                          "the name");
 
             // a name and a value the client reads whole
@@ -237,14 +264,20 @@ DResult<void> DMysqlConnection::set_query_attribute(
                 return clean;
             }
 
-            return this->m_check(
-                this->get_face().set_query_attribute(_name, _value),
-                DFailureKind::query,
-                "set_query_attribute");
+            return this->m_check(this->get_face().set_query_attribute(_name,
+                                                                      _value),
+                                 DFailureKind::query,
+                                 "set_query_attribute");
         });
 }
 
-DResult<void> DMysqlConnection::clear_query_attributes()
+/*
+DMysqlConnection::clear_query_attributes
+  The face's clear_query_attributes, under run_guarded; a failure of it is a
+query failure.
+*/
+DResult<void>
+DMysqlConnection::clear_query_attributes()
 {
     return this->run_guarded(
         [this]() -> DResult<void>
@@ -266,7 +299,8 @@ the client's own option, which the layer refuses, D_DB_UNSUPPORTED, where the
 client has none. Session tracking is the server's, asked of it by an init
 command, which a reset runs again.
 */
-DResult<void> DMysqlConnection::add_settings_impl(
+DResult<void>
+DMysqlConnection::add_settings_impl(
     internal::mariadb_settings& _settings
 ) const
 {
@@ -291,10 +325,9 @@ DResult<void> DMysqlConnection::add_settings_impl(
     // a TLS mode of MySQL's own, which replaces enable_ssl's
     if (m_oracle_config.m_ssl_mode != DMysqlSslMode::preferred)
     {
-        _settings.add_number(
-            D_MARIADB_SETTING_SSL_MODE,
-            static_cast<unsigned long>(
-                layer_ssl_mode(m_oracle_config.m_ssl_mode)));
+        _settings.add_number(D_MARIADB_SETTING_SSL_MODE,
+                             static_cast<unsigned long>(
+                                 layer_ssl_mode(m_oracle_config.m_ssl_mode)));
     }
 
     // the TLS versions and TLS 1.3's cipher suites allowed, the plugin to
@@ -319,7 +352,8 @@ DResult<void> DMysqlConnection::add_settings_impl(
 
     if (m_oracle_config.m_enable_cleartext_plugin)
     {
-        _settings.add_number(D_MARIADB_SETTING_CLEARTEXT_PLUGIN, 1ul);
+        _settings.add_number(D_MARIADB_SETTING_CLEARTEXT_PLUGIN,
+                             1ul);
     }
 
     // the server's RSA public key, from a file or asked of the server
@@ -331,7 +365,8 @@ DResult<void> DMysqlConnection::add_settings_impl(
 
     if (m_oracle_config.m_get_server_public_key)
     {
-        _settings.add_number(D_MARIADB_SETTING_GET_SERVER_PUBLIC_KEY, 1ul);
+        _settings.add_number(D_MARIADB_SETTING_GET_SERVER_PUBLIC_KEY,
+                             1ul);
     }
 
     // every kind of session state the server can report changes to
@@ -350,13 +385,19 @@ DResult<void> DMysqlConnection::add_settings_impl(
     for (const std::pair<const std::string, std::string>& attribute :
          m_oracle_config.m_connect_attributes)
     {
-        _settings.add_attribute(attribute.first, attribute.second);
+        _settings.add_attribute(attribute.first,
+                                attribute.second);
     }
 
     return DResult<void>();
 }
 
-DResult<void> DMysqlConnection::on_connected_impl(
+/*
+DMysqlConnection::on_connected_impl
+  MySQL's server wants nothing more of a connection just made.
+*/
+DResult<void>
+DMysqlConnection::on_connected_impl(
     face::DMariadb& _db
 )
 {

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_leaks.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -226,6 +226,8 @@ d_tests_test_suite_leaks_unchecked
   Tests the following:
   - each test runs as it would without the setting, and passes
   - the summary says, once, that the tests were not checked
+  - d_test_leak_found, asked directly, finds nothing and leaves its message
+    empty, with or without a message to fill
 */
 bool
 d_tests_test_suite_leaks_unchecked(void)
@@ -255,6 +257,17 @@ d_tests_test_suite_leaks_unchecked(void)
                    (strstr(first + 1,
                            "leaks:   not checked") == NULL) );
     free(report);
+
+    // with no checker there is nothing to find
+    char message[64] = "untouched";
+
+    D_TEST_EXPECT(!d_test_leak_found(d_test_leak_mark(),
+                                     message,
+                                     sizeof(message)));
+    D_TEST_EXPECT(message[0] == '\0');
+    D_TEST_EXPECT(!d_test_leak_found(0u,
+                                     NULL,
+                                     0u));
 
     return true;
 }

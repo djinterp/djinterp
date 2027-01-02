@@ -9,9 +9,9 @@
 * path:      /src/djinterp/c/text/numeric/number_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
-#include "../../../../../inc/djinterp/c/text/numeric/number_text.h"  // its header
+#include "../../../../../inc/djinterp/c/text/numeric/number_text.h"  // corresponding header
 // std
 #include <math.h>    // fabs, floor, fmax, isfinite, log10, pow
 #include <string.h>  // memchr, memcpy, strlen
@@ -230,7 +230,7 @@ d_number_text_write_integer(
     char                         _out[D_NUMBER_TEXT_MAX]
 )
 {
-    char     digits[24];  // filled from its end
+    char     digits[24];  // filled before it is read, from its end
     size_t   at   = sizeof(digits);
     uint64_t left = (_value < 0) ? (0u - (uint64_t)_value) : (uint64_t)_value;
     size_t   used = 0u;
@@ -403,7 +403,8 @@ d_number_text_write_short(
  *        1 for 0.5, and 2 for 0.25.
  *
  * @param[in] _step  the step, above 0.
- * @return them; below 0 for one whose last figures are zeros.
+ * @return them; below 0 for one whose last figures are zeros, and 0 for one
+ *         that no number holds.
  */
 static
 int
@@ -411,6 +412,13 @@ d_internal_number_text_decimals(
     double _step
 )
 {
+    // numbers may lie farther apart than the greatest there is
+    if ( (!(_step > 0.0)) ||
+         (!isfinite(_step)) )
+    {
+        return 0;
+    }
+
     int    places = -(int)floor(log10(_step) + 1e-9);
     double part   = _step * pow(10.0,
                                 places);
@@ -447,7 +455,8 @@ d_number_text_row(
     if (_how->scientific)
     {
         // each has a power of its own, and so as many decimals as it needs
-        places    += (int)floor(log10(fabs(_most)) + 1e-9);
+        places    += (isfinite(_most)) ? (int)floor(log10(fabs(_most)) + 1e-9)
+                                       : 0;
         _how->trim = true;
     }
     else

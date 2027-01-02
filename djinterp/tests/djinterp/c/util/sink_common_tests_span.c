@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/sink_common_tests_span.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./sink_common_tests.h"  // corresponding header
 
@@ -44,7 +44,7 @@ d_internal_span_is(
     size_t              _length
 )
 {
-    return ( (_span.length == _length)  &&
+    return ( (_span.length == _length) &&
              ( (_length == 0u) ||
                (memcmp(_span.data,
                        _expected,

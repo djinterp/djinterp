@@ -21,7 +21,7 @@
 * path:      /tests/unintegrated/c/option/t_option_env_host_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std
@@ -271,7 +271,7 @@ d_tests_host_reader(void)
     // no frame's reader: the build's, with no context
     result = d_option_env_import(&env,
                                  "DJHOST_");
-    D_TESTS_HOST_CHECK( (result.is_ok)                &&
+    D_TESTS_HOST_CHECK( (result.is_ok) &&
                         (result.payload.value == 2u) );
     D_TESTS_HOST_CHECK( (dj_internal_host.asked != 0u) &&
                         (dj_internal_host.with_context == 0u) );

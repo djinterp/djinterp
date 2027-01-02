@@ -13,7 +13,7 @@
 * path:      /src/ui/vparse/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/vparse/view.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -23,23 +23,25 @@
 #include <filesystem>  // std::filesystem::path
 #include <utility>     // std::forward, std::move
 // uxoxo
-#include "uxoxo/closing.hpp"             // closing_env, close, hole_at
-#include "uxoxo/element_button.hpp"      // button
-#include "uxoxo/element_column.hpp"      // column
-#include "uxoxo/element_label.hpp"       // label
-#include "uxoxo/element_panel.hpp"       // panel
-#include "uxoxo/element_row.hpp"         // row
-#include "uxoxo/element_selectable.hpp"  // selectable
-#include "uxoxo/element_separator.hpp"   // separator
-#include "uxoxo/element_tabs.hpp"        // tabs, tab
-#include "uxoxo/element_text_field.hpp"  // text_field
-#include "uxoxo/element_toggle.hpp"      // toggle
+#include "uxoxo/cpp/templates/closing.hpp"              // closing_env, close,
+                                                        // hole_at
+#include "uxoxo/cpp/templates/elements/button.hpp"      // button
+#include "uxoxo/cpp/templates/elements/column.hpp"      // column
+#include "uxoxo/cpp/templates/elements/label.hpp"       // label
+#include "uxoxo/cpp/templates/elements/panel.hpp"       // panel
+#include "uxoxo/cpp/templates/elements/row.hpp"         // row
+#include "uxoxo/cpp/templates/elements/selectable.hpp"  // selectable
+#include "uxoxo/cpp/templates/elements/separator.hpp"   // separator
+#include "uxoxo/cpp/templates/elements/tabs.hpp"        // tabs, tab
+#include "uxoxo/cpp/templates/elements/text_field.hpp"  // text_field
+#include "uxoxo/cpp/templates/elements/toggle.hpp"      // toggle
 // vparse
 #include "../../../inc/ui/vparse/elements.hpp"  // listing_view, tape_view
 #include "../../../inc/djinterp/tools/vparse/store.hpp"  // save_run,
-                                                               // list_saved,
-                                                               // load_request,
-                                                               // UTF-8 paths
+                                                         // list_saved,
+                                                         // load_request,
+                                                         // UTF-8 paths
+
 
 namespace vparse
 {
@@ -192,8 +194,8 @@ element_template runs_list(
     // newest first
     for (std::size_t n = _wb.runs.size(); n-- > 0; )
     {
-        const DRunRecord& run = _wb.runs[n];
-        const long        at  = static_cast<long>(n);
+        const DRunRecord& run  = _wb.runs[n];
+        const long        at   = static_cast<long>(n);
         const std::string line =
             "#" + std::to_string(run.m_id) + "  " +
             ((run.m_request.m_frontend == "ebnf") ? "EBNF    " : "notation") +
@@ -319,7 +321,7 @@ element_template heat_tab(
                          with("width", 48.0)),
               label(_wb.heat_arrivals
                         ? "arrivals: separate times the parser came to "
-                          "each place -- re-parsing"
+                          "each place - re-parsing"
                         : "steps: machine steps spent at each place",
                     with("tone", "muted")) }, 2),
         tabs("heat_parts",
@@ -348,12 +350,13 @@ element_template detail(
                   with("tone", "muted")("wrap", true)) });
     }
 
-    const DRunRecord& run   = _wb.runs[static_cast<std::size_t>(_wb.selected)];
+    const DRunRecord& run      =
+        _wb.runs[static_cast<std::size_t>(_wb.selected)];
     const bool        other_ok =
         ( (_wb.compare >= 0)                                         &&
           (static_cast<std::size_t>(_wb.compare) < _wb.runs.size())  &&
           (_wb.compare != _wb.selected) );
-    const int         other = other_ok
+    const int         other    = other_ok
         ? _wb.runs[static_cast<std::size_t>(_wb.compare)].m_id : -1;
 
     // the tape shows the grammar when the grammar is what went wrong
@@ -411,8 +414,10 @@ element_template detail(
     return column({
         row({ label("Run " + std::to_string(run.m_id),
                     with("tone", "heading")),
-              label(((run.m_request.m_frontend == "ebnf") ? "EBNF" : "notation") +
-                        std::string(", ") + run.m_when,
+              label(std::string((run.m_request.m_frontend == "ebnf")
+                                    ? "EBNF, "
+                                    : "notation, ") +
+                        run.m_when,
                     with("tone", "muted")) }),
         label(headline(run),
               with("tone", succeeded(run) ? "ok" : "error")("wrap", true)),
@@ -465,7 +470,7 @@ long telling_step(
     }
 
     return _pass.m_trace.empty() ? 0
-                               : static_cast<long>(_pass.m_trace.size()) - 1;
+                                 : static_cast<long>(_pass.m_trace.size()) - 1;
 }
 
 void select(
@@ -759,7 +764,7 @@ void update(
     {
         std::size_t saved = 0;
 
-        for (const run_record& run : wb.runs)
+        for (const DRunRecord& run : wb.runs)
         {
             saved += save_one(wb, run) ? 1 : 0;
         }
@@ -807,7 +812,7 @@ const DRunRecord* find_run(
     int          _id
 )
 {
-    for (const run_record& run : _model.runs)
+    for (const DRunRecord& run : _model.runs)
     {
         if (run.m_id == _id)
         {

@@ -16,36 +16,20 @@
 #        come), its requires: line above path: (ruled 2026.12.20), the two
 #        blank lines before the fields; its tag, the one its path derives
 #        (ruled 2026.11.17, its language dropped by decision 102 of
-#        2026.12.11): [<module>], the first folder under the c or cpp folder
-#        without modules/ or core/, util/ as utility, or, in a nested module's
-#        folder, the nested module (rulings 51 and 52: a folder below modules/
-#        declared by its manifest under build/cmake/djinterp/modules/,
-#        [net.http.http3]); env, tools/ (every tool, and inc/ui) and config/'s
-#        own files their own module; a file directly in a language folder, the
-#        framework's root among them, [core], and re_std [re_std]; tests and
-#        runners as their subject's path
-#     G  a header's include guard: missing, or not the one its path derives
-#        (djinterp's headers: DJINTERP_, then C_ for the C tree and nothing for
-#        the C++ tree, CONFIG_ and C_ or CPP_ for config/, the folders without
-#        modules/, the stem, _H or _HPP; the roots DJINTERP and DJINTERP_CPP;
-#        re_std's: RE_STD_, C_ for its C tree, its path with the extension;
-#        inc/ui's: DJINTERP_UI_ and its path (ruled 2026.11.17);
-#        then, by ruling #71, each repeated run of words merged, as
-#        DJINTERP_C_TEST_TEST_COMMON_H to DJINTERP_C_TEST_COMMON_H, unless
-#        that is another header's guard, merged or not, when all are kept);
-#        its #define carrying 1, and its #endif naming it
-#     A file in a module's folder (modules/<module>/c/, cpp/, env/ or
-#     config/, under each root, since the module move of 2026.12.03)
-#     derives its tag and its guard from the place it had before the
-#     move (c/modules/<module>/, env/<module>/, ...), so that neither
-#     changed: [net], DJINTERP_C_NET_HTTP_H
-#     R  an include of djinterp.h or djinterp.hpp whose comment is not
-#        "// framework root" (a source's own header says
-#        "// corresponding header")
-#     V  a header's (under inc/) variadic macro defined outside env's pair,
-#        D_ENV_PP_VARIADIC_QUIET_BEGIN to D_ENV_PP_VARIADIC_QUIET_END, so
-#        that a pedantic C++98 or C90 build warns about it (ruled
-#        2026.11.17: every header that defines one quiets its own)
+#        2026.12.11), as tree_rules.py has it
+#     G  a header's include guard: missing, or not the one its path derives,
+#        as tree_rules.py has it; then, by ruling #71, each repeated run of
+#        words merged, as DJINTERP_C_TEST_TEST_COMMON_H to
+#        DJINTERP_C_TEST_COMMON_H, unless that is another header's guard,
+#        merged or not, when all are kept; its #define carrying 1, and its
+#        #endif naming it
+#     R  an include of the framework's root, djinterp.h or djinterp.hpp,
+#        whose comment is not "// framework root" (a source's own header
+#        says "// corresponding header")
+#     V  a library header's variadic macro defined outside the tree's pair,
+#        D_ENV_PP_VARIADIC_QUIET_BEGIN to D_ENV_PP_VARIADIC_QUIET_END in
+#        djinterp's, so that a pedantic C++98 or C90 build warns about it
+#        (ruled 2026.11.17: every header that defines one quiets its own)
 #     O  a boolean expression broken over lines whose operators do not stand
 #        two spaces after their widest member, or an #if member that is
 #        defined() alone in parentheses of its own (ruled 2026.12.15);
@@ -59,7 +43,7 @@
 #        together but before the banner's path: line, after the includes
 #        and before a section's opening delimiter, or any at the file's
 #        start or end; blank_lines.py --fix mends them. Its folders only
-#        (inc, src, tests and the tests' runners); test data is left out
+#        (the library's and the tests'); test data is left out
 #     Q  a table of contents entry that names more than one symbol (ruled
 #        2026.12.20): one a line, the others beneath the first in its
 #        column; toc_symbols.py --fix splits them
@@ -78,17 +62,16 @@
 #     F  a function body over 100 lines (ruling cli a), unless the body is
 #        constant data (ruling E8): its first line is the comment
 #        "// constant data: exempt from the 100-line limit", and each of its
-#        statements is a static or const declaration or a return; a test
-#        (a file under tests/, or a runner under build/cmake/config/testing/)
-#        is exempt (ruled 2026.11.11)
+#        statements is a static or const declaration or a return; a test,
+#        or its runner, is exempt (ruled 2026.11.11)
 #     M  an include guard with every segment kept where ruling #71 merges
 #        them: still accepted, while the tree's headers move
-#     H  a header under inc/ whose banner lacks HOW TO USE, OPTIONS or
+#     H  a library header whose banner lacks HOW TO USE, OPTIONS or
 #        CONFIGURATION, each a heading over its own row of dashes, in that
 #        order (ruled 2026.11.17: every header carries them). The punch
 #        list tracks it: a count above its line is shown, and does not
 #        fail a run
-#     P  a header under inc/ that defines an options type (a name ending
+#     P  a library header that defines an options type (a name ending
 #        in _options, or in _options and a floating type, _flt, _dbl or
 #        _ldbl, or in Options) though its own name is not <stem>_options:
 #        a record named for one (dj_test_desc_options_record) is not; the
@@ -99,6 +82,18 @@
 #     L  a banner whose OPTIONS or CONFIGURATION names more than five knobs
 #        or options: past five, it names the family and where it lives under
 #        config/ (ruled 2026.12.20)
+#     I  an include's summary out of its group's one column, or, where that
+#        column would push it past 80, not two spaces after its own path;
+#        include_summaries.py --fix mends them. E's folders only
+#     D  an include's summary that goes on inside an item, not between two:
+#        include_summaries.py lists them, for a hand. E's folders only
+#     J  a condition that does not start in the column of its boolean
+#        group's first; bool_operators.py --conditions --fix mends them.
+#        E's folders only
+#     Z  the operator of a boolean group of one, not one space after its
+#        member (ruled 2026.12.15); mended with J. E's folders only
+#     I, D, J and Z are warnings until the tree holds none of them, and
+#     errors after: a letter then moves from WARNINGS to ERRORS
 #   Generated files (a banner or first lines that say so, Bison's "made by
 # GNU Bison" among them) are left out, as the guides exempt them.
 #   Most files met the rules when the guides were written, and some do not
@@ -106,6 +101,9 @@
 # code: an error count above its line fails the run, and a count below it is
 # reported so that the line can come down. --write-known records a run's
 # error counts as the list.
+#   The tree's own part, its folders, tags and guards, is tree_rules.py's,
+# beside this file, so that another tree is held to the same rules by a copy
+# of this one.
 #
 #   usage:   python3 scripts/ci/check_style.py [options] [path ...]
 #   options: --changed REV        only the files changed since REV (and the
@@ -124,9 +122,9 @@
 #                                 day anywhere, so that no zone's today is
 #                                 refused)
 #   paths:   files or folders under the tree's root; default every folder
-#            that holds C or C++: build/, inc/, res/, scripts/, src/ and
-#            tests/, so that a whole run reads every file --changed can
-#            (and the punch list holds every file a change can bring)
+#            that holds C or C++, so that a whole run reads every file
+#            --changed can (and the punch list holds every file a change can
+#            bring)
 #   exit:    0 when no error count rose (or, without --known, there is no
 #            error); 1 otherwise; 2 when the run could not start
 #
@@ -134,7 +132,7 @@
 # path:      /scripts/ci/check_style.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.26
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 import argparse
 import collections
@@ -143,16 +141,20 @@ import os
 import re
 import subprocess
 import sys
-import importlib.util
 import unicodedata
+
+# the scripts beside this one, whose folder python -I leaves out
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import blank_lines
+import bool_operators
+import include_summaries
+import toc_symbols
+import tree_rules
 
 TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
     __file__))))
-EXTENSIONS = ('.h', '.c', '.hpp', '.cpp')
-# the folders a whole run reads: every one of the tree's that holds C or C++
-ROOTS = ('build', 'inc', 'res', 'scripts', 'src', 'tests')
 ERRORS = 'TSUXBGRVENOQY'
-WARNINGS = 'WCFMHKPL'
+WARNINGS = 'WCFMHKPLIDJZ'
 # warnings the punch list tracks: one above its line is shown, not failed
 TRACKED = 'H'
 SECTIONS = ('HOW TO USE', 'OPTIONS', 'CONFIGURATION')
@@ -165,7 +167,8 @@ GENERATED = re.compile(r'(auto-?generated|generated (by|from|with)\b|'
                        r'do not (edit|modify)|made by GNU Bison)', re.I)
 RULE_OPEN = '/' + '*' * 79
 RULE_CLOSE = '*' * 79 + '/'
-TITLE = re.compile(r'^\* djinterp (\[[^\]]*\](?:\[[^\]]*\])?) +(\S+)$')
+TITLE = re.compile(r'^\* %s (\[[^\]]*\](?:\[[^\]]*\])?) +(\S+)$' %
+                   re.escape(tree_rules.NAME))
 # a one-bracket tag that isn't the derived one is accepted until the tree's
 # banners are converted by banner_tags.py (2026.11.20), then refused
 DATE = re.compile(r'^\d{4}\.\d{2}\.\d{2}$')
@@ -175,8 +178,7 @@ TODAY = (datetime.datetime.now(datetime.timezone.utc) +
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"](.*)$')
 GUARD = re.compile(r'^\s*#\s*ifndef\s+(\w+)\s*$')
 MACRO = re.compile(r'^\s*#\s*define\s+(\w+)\(([^)]*)\)')
-QUIET_BEGIN = 'D_ENV_PP_VARIADIC_QUIET_BEGIN'
-QUIET_END = 'D_ENV_PP_VARIADIC_QUIET_END'
+QUIET_BEGIN, QUIET_END = tree_rules.QUIET
 OPENER = re.compile(r'^\s*(namespace\b|extern\s+"C"|class\b|struct\b|'
                     r'union\b|enum\b)')
 
@@ -184,114 +186,6 @@ OPENER = re.compile(r'^\s*(namespace\b|extern\s+"C"|class\b|struct\b|'
 def rel(path):
     """A path as the tree names it: relative to its root, with slashes."""
     return os.path.relpath(path, TREE).replace(os.sep, '/')
-
-
-_NESTED = {}
-
-
-def declared_modules():
-    """The nested modules the tree declares (rulings 51 and 52): one
-    manifest each under build/cmake/djinterp/modules/, named by its path
-    (net/http/http3.cmake declares net.http.http3)."""
-    if TREE not in _NESTED:
-        names = set()
-        root = os.path.join(TREE, 'build', 'cmake', 'djinterp', 'modules')
-        for folder, _, files in os.walk(root):
-            for name in files:
-                if name.endswith('.cmake'):
-                    path = os.path.relpath(os.path.join(folder, name), root)
-                    names.add(path[:-len('.cmake')].replace(os.sep, '.'))
-        _NESTED[TREE] = names
-    return _NESTED[TREE]
-
-
-def nested_module(parts):
-    """The deepest declared module a folder below modules/ lies in, its
-    parts the folders from its top-level module down; the top-level
-    module where none is declared."""
-    name = parts[0]
-    declared = declared_modules()
-    for part in parts[1:4]:
-        if name + '.' + part not in declared:
-            break
-        name += '.' + part
-    return name
-
-
-# the module move (2026.12.03): a module's folder under each root, now and
-# before it, so that a moved file derives the tag and guard it had
-_MODULE_ROOTS = ('inc/djinterp', 'src/djinterp', 'tests/djinterp',
-                 'docs/djinterp', 'build/cmake/config/testing/djinterp')
-_MODULE_FORMS = (('modules/%s/c/', 'c/modules/%s/'),
-                 ('modules/%s/cpp/', 'cpp/modules/%s/'),
-                 ('modules/%s/config/c/', 'config/c/modules/%s/'),
-                 ('modules/%s/config/cpp/', 'config/cpp/modules/%s/'),
-                 ('modules/%s/config/env/', 'config/env/%s/'),
-                 ('modules/%s/env/', 'env/%s/'))
-_DEFAULTS = ('inc/djinterp/modules/test/config/cpp/defaults/',
-             'inc/djinterp/config/cpp/defaults/test/')
-
-
-def unmoved(path):
-    """A path in a module's folder as it was before the module move, and
-    any other path as it is."""
-    if path.startswith(_DEFAULTS[0]):
-        return _DEFAULTS[1] + path[len(_DEFAULTS[0]):]
-    for root in _MODULE_ROOTS:
-        head = root + '/modules/'
-        if not path.startswith(head):
-            continue
-        module = path[len(head):].split('/', 1)[0]
-        for now, then in _MODULE_FORMS:
-            now = root + '/' + now % module
-            if path.startswith(now):
-                return root + '/' + then % module + path[len(now):]
-    return path
-
-
-def path_guard(path):
-    """The include guard a header's path derives with every segment kept, or
-    None where the path is outside the trees the guides cover."""
-    parts = unmoved(path).split('/')
-    stem, extension = os.path.splitext(parts[-1])
-
-    if parts[:2] == ['inc', 're_std']:
-        folders = parts[2:-1]
-        out = ['RE_STD']
-        if folders and folders[0] in ('c', 'cpp'):
-            if folders[0] == 'c':
-                out.append('C')
-            folders = folders[1:]
-        guard = '_'.join(out + folders + [parts[-1]])
-        return re.sub(r'[^A-Za-z0-9]+', '_', guard).upper()
-    if parts[:2] == ['inc', 'ui']:
-        # the tools' interface tree (ruled 2026.11.17): DJINTERP_UI_, then
-        # its path, as a tool's own headers under inc/djinterp/tools/ are
-        guard = '_'.join(['DJINTERP'] + parts[1:-1] +
-                         [stem, extension[1:]])
-        return re.sub(r'[^A-Za-z0-9]+', '_', guard).upper()
-    if parts[:2] != ['inc', 'djinterp']:
-        return None
-    if parts[2:] == ['c', 'djinterp.h']:
-        return 'DJINTERP'
-    if parts[2:] == ['cpp', 'djinterp.hpp']:
-        return 'DJINTERP_CPP'
-
-    folders = parts[2:-1]
-    out = ['DJINTERP']
-    if folders and folders[0] == 'config':
-        out.append('CONFIG')
-        folders = folders[1:]
-    if folders and folders[0] in ('c', 'cpp'):
-        if folders[0] == 'c' or out[-1] == 'CONFIG':
-            out.append(folders[0].upper())
-        folders = folders[1:]
-        # the structural folder right under a language tree adds nothing
-        if folders and folders[0] in ('modules', 'core'):
-            folders = folders[1:]
-    suffix = extension[1:].upper()
-    guard = '_'.join(out + folders + [stem, suffix])
-    return re.sub(r'[^A-Za-z0-9]+', '_', guard).upper()
 
 
 def merge_repeats(guard):
@@ -321,17 +215,18 @@ GUARDS = None
 def guard_index():
     """Every header's guard in the tree, merged, with the headers that would
     take it, and every guard with its segments kept: what decides whether a
-    merge collides. Built once, from inc/."""
+    merge collides. Built once, from the library's headers."""
     global GUARDS
     if GUARDS is None:
         merged = collections.defaultdict(set)
         kept = set()
-        for directory, _, entries in os.walk(os.path.join(TREE, 'inc')):
+        for directory, _, entries in os.walk(os.path.join(TREE,
+                                                          tree_rules.HEADERS)):
             for entry in entries:
-                if not entry.endswith(('.h', '.hpp')):
-                    continue
                 path = rel(os.path.join(directory, entry))
-                full = path_guard(path)
+                if not tree_rules.is_header(path):
+                    continue
+                full = tree_rules.path_guard(path)
                 if full:
                     merged[merge_repeats(full)].add(path)
                     kept.add(full)
@@ -344,7 +239,7 @@ def derive_guard(path):
     its repeated segments merged, unless the merged guard is another header's,
     merged or not; then every segment is kept. None where path_guard has
     none."""
-    full = path_guard(path)
+    full = tree_rules.path_guard(path)
     if full is None:
         return None
     merged = merge_repeats(full)
@@ -357,60 +252,9 @@ def derive_guard(path):
 
 
 def derive_tag(path):
-    """The banner tag a file's path derives (ruled 2026.11.17; decision 102
-    of 2026.12.11 dropped its language), or None where the path is outside
-    the trees the rule covers."""
-    parts = unmoved(path).split('/')
-    extension = os.path.splitext(parts[-1])[1]
-    if extension not in EXTENSIONS:
-        return None
-    folders = parts[:-1]
-    if folders[:4] == ['build', 'cmake', 'config', 'testing']:
-        folders = folders[4:]
-    elif folders[:1] in (['inc'], ['src'], ['tests']):
-        folders = folders[1:]
-    else:
-        return None
-    # tests outside djinterp/ that mirror a subject's path
-    if folders[:1] in (['unintegrated'], ['bench']):
-        folders = folders[1:]
-    if not folders:
-        return None
-    top = folders[0]
-    if top == 're_std':
-        return '[re_std]'
-    if top in ('ui', 'dawk'):
-        return '[tools]'
-    if top == 'parse':
-        return '[parse]'
-    if top == 'util':
-        return '[utility]'
-    if top == 'djinterp':
-        folders = folders[1:]
-    elif top not in ('c', 'cpp'):
-        return None
-    if not folders:
-        return '[core]'
-    if folders[0] == 'config':
-        folders = folders[1:]
-        if not folders or folders[0] not in ('c', 'cpp', 'env', 'tools'):
-            return '[config]'
-    if folders[0] == 'tools':
-        return '[tools]'
-    if folders[0] == 'env':
-        return '[env]'
-    if folders[0] not in ('c', 'cpp'):
-        return None
-    rest = folders[1:]
-    below_modules = rest[:1] == ['modules']
-    while rest and rest[0] in ('modules', 'core'):
-        rest = rest[1:]
-    if not rest:
-        return '[core]'
-    module = 'utility' if rest[0] == 'util' else rest[0]
-    if below_modules:
-        module = nested_module(rest)
-    return '[%s]' % module
+    """The banner tag a file's path derives, or None where the path is
+    outside the folders the rule covers."""
+    return tree_rules.derive_tag(TREE, path)
 
 
 def check_banner(path, lines, report):
@@ -427,13 +271,14 @@ def check_banner(path, lines, report):
     banner = lines[:close + 1]
     title = TITLE.match(banner[1]) if len(banner) > 1 else None
     if not title:
-        report('B', 2, 'the title line is not "* djinterp [tag] <file>"')
+        report('B', 2, 'the title line is not "* %s [tag] <file>"' %
+               tree_rules.NAME)
     elif title.group(2) != os.path.basename(path):
         report('B', 2, 'the title names %s' % title.group(2))
     elif len(banner[1]) != 80 and not (
             len(banner[1]) > 80 and
-            banner[1] == '* djinterp %s %s' % (title.group(1),
-                                               title.group(2))):
+            banner[1] == '* %s %s %s' % (tree_rules.NAME, title.group(1),
+                                         title.group(2))):
         # past 80 only where the tag and the name can't both fit, with one
         # space between them
         report('B', 2, 'the file name ends on character %d, not 80' %
@@ -602,7 +447,7 @@ def check_guard(path, lines, report):
         report('G', 1, 'no include guard (want %s)' % want)
         return
     number, guard = found
-    full = path_guard(path)
+    full = tree_rules.path_guard(path)
     if guard == full and full != want:
         report('M', number, 'the guard is %s; ruling #71 merges it to %s' % (
             guard, want))
@@ -657,7 +502,7 @@ def check_includes(path, lines, report):
             report('C', number, 'no comment on #include %s' % target)
             continue
         name = os.path.basename(target)
-        if name in ('djinterp.h', 'djinterp.hpp'):
+        if name in tree_rules.ROOT_HEADERS:
             own = (os.path.splitext(name)[0] == stem and
                    path.endswith(('.c', '.cpp')))
             want = '// corresponding header' if own else '// framework root'
@@ -667,11 +512,14 @@ def check_includes(path, lines, report):
 
 
 def is_test(path):
-    """Whether a path is a test: a file under tests/, or a runner under
-    build/cmake/config/testing/. A test's functions have no length limit
-    (ruled 2026.11.11)."""
-    return (path.startswith('tests/') or
-            path.startswith('build/cmake/config/testing/'))
+    """Whether a path is a test, or a test's runner. A test's functions have
+    no length limit (ruled 2026.11.11)."""
+    return path.startswith(tree_rules.TESTS)
+
+
+def in_code(path):
+    """Whether a path is in the folders whose layout is checked."""
+    return path.startswith(tuple(top + '/' for top in tree_rules.CODE))
 
 
 def is_test_data(path):
@@ -771,21 +619,11 @@ def table_rows(lines):
     return rows
 
 
-def load_toc_symbols():
-    """scripts/ci/toc_symbols.py, loaded by path as blank_lines.py is."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location(
-        'toc_symbols', os.path.join(here, 'toc_symbols.py'))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def check_toc(lines, report):
     """Q: one symbol a line in a table of contents."""
     if not any(line.strip() == 'TABLE OF CONTENTS' for line in lines[:120]):
         return
-    _, count, found = TOC_SYMBOLS.fix('\n'.join(lines))
+    _, count, found = toc_symbols.fix('\n'.join(lines))
     for number, entry in found:
         report('Q', number, 'the entry names more than one symbol: %s' %
                entry[:60])
@@ -832,15 +670,15 @@ def check_xmacros(lines, report):
                    % (match.group(1), caller))
 
 
-OPTIONS_TYPE = re.compile(r'^(?:typedef\s+)?(?:struct|class)\s+'
-                          r'(dj_\w*_options(?:_(?:flt|dbl|ldbl))?|D\w*Options)'
-                          r'\s*(?:\{|$|:|final)')
+OPTIONS_TYPE = re.compile(r'^(?:typedef\s+)?(?:struct|class)\s+(' +
+                          tree_rules.OPTIONS_TYPE + r')\s*(?:\{|$|:|final)')
 
 
 def check_options_type(path, lines, report):
     """P: an options type defined in a header that is not its options
     file."""
-    if not path.startswith('inc/') or 'option' in os.path.basename(path):
+    if not path.startswith(tree_rules.HEADERS + '/') or \
+            'option' in os.path.basename(path):
         return
     for number, line in enumerate(lines, 1):
         match = OPTIONS_TYPE.match(line)
@@ -857,8 +695,7 @@ def check_banner_lists(lines, report):
     if not lines or lines[0] != RULE_OPEN or RULE_CLOSE not in lines:
         return
     banner = lines[:lines.index(RULE_CLOSE)]
-    for name, pattern in (('CONFIGURATION',
-                           r'\bD_CFG_\w+|\bRE_STD_CFG_\w+'),
+    for name, pattern in (('CONFIGURATION', tree_rules.KNOB),
                           ('OPTIONS', r'(?<![\w-])--[a-z][\w-]*')):
         if '* ' + name not in banner:
             continue
@@ -875,42 +712,13 @@ def check_banner_lists(lines, report):
                    'and where it lives' % (name, len(names)))
 
 
-def load_blank_lines():
-    """scripts/ci/blank_lines.py, loaded by path: under python -I a script's
-    own folder is not on the import path."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location(
-        'blank_lines', os.path.join(here, 'blank_lines.py'))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-BLANK_LINES = load_blank_lines()
-TOC_SYMBOLS = load_toc_symbols()
-
-
-def load_bool_operators():
-    """scripts/ci/bool_operators.py, loaded by path as blank_lines.py is."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    spec = importlib.util.spec_from_file_location(
-        'bool_operators', os.path.join(here, 'bool_operators.py'))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-BOOL_OPERATORS = load_bool_operators()
-
-
 def check_empty_lines(path, lines, report):
     """E: where blank_lines.py would change the file, the first line it
     would change."""
-    if BLANK_LINES.is_data(path) or not path.startswith(
-            ('inc/', 'src/', 'tests/', 'build/cmake/config/testing/')):
+    if blank_lines.is_data(path) or not in_code(path):
         return
     text = '\n'.join(lines) + '\n'
-    fixed, changed = BLANK_LINES.fix(text)
+    fixed, changed = blank_lines.fix(text)
     if not changed:
         return
     new = fixed.split('\n')
@@ -923,11 +731,10 @@ def check_empty_lines(path, lines, report):
 def check_operators(path, lines, report):
     """O: where bool_operators.py would change the file, the first line it
     would change; K: each group it would leave for a hand."""
-    if BOOL_OPERATORS.is_data(path) or not path.startswith(
-            ('inc/', 'src/', 'tests/', 'build/cmake/config/testing/')):
+    if bool_operators.is_data(path) or not in_code(path):
         return
     text = '\n'.join(lines)
-    fixed, changed, left = BOOL_OPERATORS.align(text)
+    fixed, changed, left = bool_operators.align(text)
     for number, why in left:
         report('K', number, 'a boolean group left for a hand: %s' % why)
     if fixed == text:
@@ -937,6 +744,34 @@ def check_operators(path, lines, report):
                    if a != b), min(len(lines), len(new)))
     report('O', number, '%d lines of boolean operators the guides do not '
            'allow' % changed)
+
+
+def check_conditions(path, lines, report):
+    """J: each condition that does not start in its group's column; Z: each
+    lone operator that does not follow its member after one space."""
+    if bool_operators.is_data(path) or not in_code(path):
+        return
+    text = '\n'.join(lines)
+    for number, column, want in bool_operators.starts(text):
+        report('J', number, 'a condition starts on character %d, its '
+               'group\'s first on %d' % (column, want))
+    for number in bool_operators.lone(text):
+        report('Z', number, 'a lone operator is not one space after its '
+               'member')
+
+
+def check_summaries(path, lines, report):
+    """I: each include's summary out of its group's column; D: each that
+    goes on inside an item."""
+    if blank_lines.is_data(path) or not in_code(path):
+        return
+    text = '\n'.join(lines)
+    for number in include_summaries.align(text)[1]:
+        report('I', number, 'an include\'s summary is out of its group\'s '
+               'column')
+    for number, summary in include_summaries.divided(text):
+        report('D', number, 'an include\'s summary is divided after "%s"' %
+               summary[-40:])
 
 
 def check_file(path):
@@ -982,17 +817,16 @@ def check_file(path):
     check_banner_lists(lines, report)
     check_toc(lines, report)
     check_xmacros(lines, report)
-    if path.endswith(('.h', '.hpp')):
+    check_empty_lines(path, lines, report)
+    check_operators(path, lines, report)
+    check_conditions(path, lines, report)
+    check_summaries(path, lines, report)
+    if tree_rules.is_header(path):
         check_options_type(path, lines, report)
-    if path.endswith(BLANK_LINES.EXTENSIONS):
-        check_empty_lines(path, lines, report)
-    if path.endswith(BOOL_OPERATORS.EXTENSIONS):
-        check_operators(path, lines, report)
-    if path.endswith(('.h', '.hpp')):
         check_guard(path, lines, report)
         # the library's headers: a test's header is built at C++11 and
         # later only, where a variadic macro is standard
-        if path.startswith('inc/'):
+        if path.startswith(tree_rules.HEADERS + '/'):
             check_variadic(lines, report)
             check_sections(lines, report)
     check_includes(path, lines, report)
@@ -1020,14 +854,14 @@ def collect(paths, changed):
                                 universal_newlines=True)
         names += result.stdout.splitlines()
         return sorted(set(name for name in names
-                          if name.endswith(EXTENSIONS) and
+                          if tree_rules.is_code(name) and
                           not is_test_data(name) and
                           os.path.isfile(os.path.join(TREE, name))))
     files = []
-    for item in paths or ROOTS:
+    for item in paths or tree_rules.ROOTS:
         full = os.path.join(TREE, item)
         if os.path.isfile(full):
-            if full.endswith(EXTENSIONS):
+            if tree_rules.is_code(rel(full)):
                 files.append(rel(full))
             continue
         for directory, names, entries in os.walk(full):
@@ -1035,8 +869,9 @@ def collect(paths, changed):
             if is_test_data(rel(directory) + '/'):
                 continue
             for entry in sorted(entries):
-                if entry.endswith(EXTENSIONS):
-                    files.append(rel(os.path.join(directory, entry)))
+                path = rel(os.path.join(directory, entry))
+                if tree_rules.is_code(path):
+                    files.append(path)
     return files
 
 
@@ -1085,8 +920,8 @@ def main():
     totals = collections.Counter()
     for (path, code), count in counts.items():
         totals[code] += count
-    print('djinterp style: %d files (%d generated, left out)' % (
-        len(files), generated))
+    print('%s style: %d files (%d generated, left out)' % (
+        tree_rules.NAME, len(files), generated))
     print('  ' + '   '.join('%s %d' % (code, totals[code])
                             for code in ERRORS + WARNINGS))
 
@@ -1124,9 +959,9 @@ def main():
     if options.write_known:
         with open(options.write_known, 'w', encoding='utf-8',
                   newline='\n') as handle:
-            handle.write('# djinterp style punch list: file<TAB>code<TAB>'
+            handle.write('# %s style punch list: file<TAB>code<TAB>'
                          'count, written by scripts/ci/check_style.py '
-                         '--write-known\n')
+                         '--write-known\n' % tree_rules.NAME)
             # errors, and the warnings the list tracks; another warning
             # fails nothing and is tracked by nothing, so it needs no line
             for (path, code), count in sorted(counts.items()):

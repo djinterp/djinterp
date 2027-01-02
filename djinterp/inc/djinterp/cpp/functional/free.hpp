@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/functional/free.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
@@ -58,7 +58,7 @@ TABLE OF CONTENTS
          3.  lift_free
 3.  TYPECLASS REGISTRATION
     ----------------------
-    1.  monad_traits<DFree<F, A>>
+    1.  The free monad's traits
          1.  monad_traits<DFree<F, A>>
 */
 
@@ -66,8 +66,8 @@ TABLE OF CONTENTS
 #define DJINTERP_FUNCTIONAL_FREE_HPP 1
 
 // djinterp
-#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER: this header's
-                            // floor
+#include "../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER:
+                            // this header's floor
 
 
 // the free monad is built on std::variant and std::in_place_index, both
@@ -123,7 +123,7 @@ public:
     )
     {
         return DFree(std::in_place_index<0>,
-                    _value);
+                     _value);
     }
 
     // roll
@@ -134,7 +134,7 @@ public:
     )
     {
         return DFree(std::in_place_index<1>,
-                    _layer);
+                     _layer);
     }
 
     // is_pure
@@ -204,8 +204,8 @@ typename std::decay<decltype(
     std::declval<const OnPure&>()(std::declval<const A&>()))>::type
 fold_free(
     const DFree<F, A>& _free,
-    const OnPure&     _on_pure,
-    const OnRoll&     _on_roll
+    const OnPure&      _on_pure,
+    const OnRoll&      _on_roll
 )
 {
     using child_t = std::shared_ptr<DFree<F, A> >;
@@ -216,14 +216,14 @@ fold_free(
         return _on_pure(_free.pure_value());
     }
 
-    return _on_roll(::djinterp::functor_map(
-        _free.layer(),
-        [&_on_pure, &_on_roll](const child_t& _child)
-        {
-            return fold_free(*_child,
-                             _on_pure,
-                             _on_roll);
-        }));
+    return _on_roll(
+        ::djinterp::functor_map(_free.layer(),
+                                [&_on_pure, &_on_roll](const child_t& _child)
+                                {
+                                    return fold_free(*_child,
+                                                     _on_pure,
+                                                     _on_roll);
+                                }));
 }
 
 // 2.2    Construction
@@ -241,7 +241,7 @@ typename std::decay<decltype(
     std::declval<const Continue&>()(std::declval<const A&>()))>::type
 free_bind(
     const DFree<F, A>& _free,
-    const Continue&   _continue
+    const Continue&    _continue
 )
 {
     using result_t = typename std::decay<decltype(
@@ -259,7 +259,7 @@ free_bind(
         [&_continue](const child_t& _child)
         {
             return std::make_shared<result_t>(free_bind(*_child,
-                                                         _continue));
+                                                        _continue));
         }));
 }
 
@@ -275,7 +275,7 @@ DFree<F, typename std::decay<decltype(
     std::declval<const Function&>()(std::declval<const A&>()))>::type>
 free_map(
     const DFree<F, A>& _free,
-    const Function&   _function
+    const Function&    _function
 )
 {
     using mapped_t = typename std::decay<decltype(
@@ -316,7 +316,7 @@ lift_free(
 // functor instance from it, exactly as for maybe and result; registering
 // functor_traits here as well would make the two specializations ambiguous.
 
-// 3.1    monad_traits<DFree<F, A>>
+// 3.1    The free monad's traits
 //------------------------------------------------------------------------------
 // 3.1.1
 // monad_traits<DFree<F, A>>
@@ -349,7 +349,8 @@ struct monad_traits<DFree<F, A> >
     auto bind(
         Free&&   _free,
         Continue _continue
-    ) -> decltype(free_bind(_free, _continue))
+    ) -> decltype(free_bind(_free,
+                            _continue))
     {
         return free_bind(_free,
                          _continue);

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/dsection.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dsection.h"  // corresponding header
 // std
@@ -95,7 +95,7 @@ d_section_build_marked(
         const size_t length = d_edit_trim_end(buffer,
                                               strlen(buffer));
 
-        if ( (length < opening)      ||
+        if ( (length < opening) ||
              (strncmp(buffer,
                       _comment,
                       opening) != 0) )
@@ -103,7 +103,7 @@ d_section_build_marked(
             continue;
         }
 
-        const bool   spaced = ( (length > opening)       &&
+        const bool   spaced = ( (length > opening) &&
                                 (buffer[opening] == ' ') );
         const size_t from   = spaced ? (opening + 1u) : opening;
 
@@ -123,14 +123,14 @@ d_section_build_marked(
 
         size_t at = from;
 
-        while ( (at < length)        &&
+        while ( (at < length) &&
                 (buffer[at] == fill) )
         {
             ++at;
         }
 
         // the whole rest of the line must be fill, and enough of it
-        if ( (at != length)                         ||
+        if ( (at != length) ||
              ((length - from) < D_SECTION_FILL_MIN) )
         {
             continue;

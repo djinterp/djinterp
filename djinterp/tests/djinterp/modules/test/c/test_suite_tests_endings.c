@@ -3,22 +3,25 @@
 *
 * test_suite.h's suite, section 10: a test's output and how an expression
 * ends. A test captures what it writes to the standard output and error, and
-* compares it; an ending check runs an expression in a child process, and
-* judges whether it exited, with which code, or ended by a signal.
+* compares it; an ending check runs an expression in a child process, a
+* fork or the program run again, and judges whether it exited, with which
+* code, or ended by a signal.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_endings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
 // std
 #include <signal.h>  // SIGABRT
-#include <stdio.h>   // printf, fprintf, fputs, fflush
+#include <stdio.h>   // printf, fprintf, fputs, fflush, snprintf, fopen,
+                     // fopen_s
 #include <stdlib.h>  // abort, exit, free
+#include <string.h>  // strcmp
 #if !defined(_WIN32)
     #include <unistd.h>  // close
 #endif  // !defined(_WIN32)
@@ -70,6 +73,93 @@ d_internal_tests_test_suite_end_untold(void)
     return 0;
 }
 #endif  // !defined(_WIN32)
+
+/**
+ * @brief Writes a small file in a directory, by the C library's own fopen;
+ *        Microsoft's runtime is given fopen_s, since it deprecates fopen
+ *        (C4996), which /sdl makes an error.
+ *
+ * @param[in] _dir   the directory.
+ * @param[in] _name  the file's name.
+ * @param[in] _text  what it holds.
+ * @return `true` when it was written.
+ */
+static bool
+d_internal_tests_test_suite_end_put(
+    const char* _dir,
+    const char* _name,
+    const char* _text
+)
+{
+    char  path[1300] = {0};
+    FILE* file       = NULL;
+
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/%s",
+                   _dir,
+                   _name);
+#if defined(_MSC_VER)
+    // fopen_s answers with the reason; the stream is NULL on failure
+    if (fopen_s(&file,
+                path,
+                "wb") != 0)
+    {
+        file = NULL;
+    }
+#else
+    file = fopen(path,
+                 "wb");
+#endif  // _MSC_VER
+
+    // no file
+    if (!file)
+    {
+        return false;
+    }
+
+    (void)fputs(_text,
+                file);
+
+    return (fclose(file) == 0);
+}
+
+/**
+ * @brief Reads a small file in a directory whole.
+ *
+ * @param[in] _dir   the directory.
+ * @param[in] _name  the file's name.
+ * @return its text, the caller's to free; or `NULL`.
+ */
+static char*
+d_internal_tests_test_suite_end_get(
+    const char* _dir,
+    const char* _name
+)
+{
+    char path[1300] = {0};
+
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/%s",
+                   _dir,
+                   _name);
+
+    return d_tests_test_suite_read_file(path);
+}
+
+// writes, in the test's directory as its child has it, that directory's
+// name, then exits
+static int
+d_internal_tests_test_suite_end_writes(void)
+{
+    const char* const dir = d_test_temp_dir();
+
+    exit( ( (dir) &&
+            (d_internal_tests_test_suite_end_put(dir,
+                                                 "seen",
+                                                 dir)) ) ? 0 : 5 );
+}
 
 // the inner tests
 //------------------------------------------------------------------------------
@@ -124,6 +214,30 @@ d_internal_tests_test_suite_end_holds(void)
 }
 
 static bool
+d_internal_tests_test_suite_end_dirs(void)
+{
+    const char* const dir  = d_test_temp_dir();
+    char*             seen = NULL;
+    bool              same = false;
+
+    D_TEST_REQUIRE(dir != NULL);
+    D_TEST_REQUIRE(d_internal_tests_test_suite_end_put(dir,
+                                                       "before",
+                                                       "here"));
+    D_TEST_REQUIRE_EXIT(0,
+                        d_internal_tests_test_suite_end_writes());
+    seen = d_internal_tests_test_suite_end_get(dir,
+                                               "seen");
+    same = ( (seen) &&
+             (strcmp(seen,
+                     dir) == 0) );
+    free(seen);
+    D_TEST_REQUIRE(same);
+
+    return true;
+}
+
+static bool
 d_internal_tests_test_suite_end_fails(void)
 {
     (void)D_TEST_EXPECT_EXIT(1,
@@ -150,6 +264,13 @@ dj_internal_tests_test_suite_end_hold_rows[] =
 {
     D_TEST_CASE(d_internal_tests_test_suite_end_holds,
                 "endings that are as asked")
+};
+
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_end_dir_rows[] =
+{
+    D_TEST_CASE(d_internal_tests_test_suite_end_dirs,
+                "a child's directory is its test's")
 };
 
 static const struct dj_test_case_spec
@@ -196,12 +317,15 @@ d_tests_test_suite_endings_hold
   - an abort, as SIGABRT asked for, and as any signal
   - what the child wrote to stderr and stdout is the ending's output
   - an expression that closes the pipe its child tells on is judged by its
-    end alone, and its child says so on stderr
+    end alone, and its child says so on stderr (not on Windows, whose
+    handles it cannot close so)
+  - a fork, or the program run again (--child=exec, and Windows): run
+    again, the checks before its own give their verdicts and outputs as the
+    parent had them
 */
 bool
 d_tests_test_suite_endings_hold(void)
 {
-#if !defined(_WIN32)
     struct dj_test_summary summary = {0};
     int                    code    = 0;
     char* const            report  = d_tests_test_suite_run_row(
@@ -212,11 +336,40 @@ d_tests_test_suite_endings_hold(void)
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(summary.tests_failed == 0);
-    D_TEST_EXPECT(summary.checks == 8);
-    free(report);
+#if defined(_WIN32)
+    D_TEST_EXPECT(summary.checks == 6);
 #else
-    D_TEST_SKIP("an ending check needs fork");
-#endif  // !defined(_WIN32)
+    D_TEST_EXPECT(summary.checks == 8);
+#endif  // _WIN32
+    free(report);
+
+    return true;
+}
+
+/*
+d_tests_test_suite_endings_dir
+  An ending's child and its test's directory.
+  Tests the following:
+  - the directory the child's test has is the parent's test's, fork or the
+    program run again: what the child writes there, the parent finds
+  - the files the test wrote before the check stay, the program run again
+    writing them again
+*/
+bool
+d_tests_test_suite_endings_dir(void)
+{
+    struct dj_test_summary summary = {0};
+    int                    code    = 0;
+    char* const            report  = d_tests_test_suite_run_row(
+                                         dj_internal_tests_test_suite_end_dir_rows,
+                                         NULL,
+                                         &summary,
+                                         &code);
+
+    D_TEST_REQUIRE(report != NULL);
+    D_TEST_EXPECT(summary.tests_failed == 0);
+    D_TEST_EXPECT(summary.checks == 4);
+    free(report);
 
     return true;
 }
@@ -228,12 +381,12 @@ d_tests_test_suite_endings_fail
   - an expression that returned: "it returned"
   - an exit with another code: "it exited with 2"
   - an exit where a signal was asked for: "it exited with 0"
-  - a signal where an exit was asked for: "it ended with signal 6"
+  - a signal where an exit was asked for: "it ended with signal 6"; on
+    Windows an abort reads so too, with SIGABRT's number there
 */
 bool
 d_tests_test_suite_endings_fail(void)
 {
-#if !defined(_WIN32)
     struct dj_test_summary summary = {0};
     int                    code    = 0;
     char                   text[48] = {0};
@@ -262,9 +415,6 @@ d_tests_test_suite_endings_fail(void)
                       report,
                       "d_internal_tests_test_suite_end_none() exits with 1"));
     free(report);
-#else
-    D_TEST_SKIP("an ending check needs fork");
-#endif  // !defined(_WIN32)
 
     return true;
 }

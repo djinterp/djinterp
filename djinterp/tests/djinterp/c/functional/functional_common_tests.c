@@ -6,9 +6,11 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./functional_common_tests.h"  // corresponding header
+// std
+#include <stdio.h>  // printf
 // djinterp
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
@@ -43,17 +45,17 @@ d_tests_functional_common_all(
 
     bool all_passed = true;
 
-    // i.    identity function tests
+    // 1.  identity function tests
     printf("\n  [identity functions]\n");
     all_passed &= d_tests_functional_identity_transformer(_suite);
     all_passed &= d_tests_functional_identity_predicate(_suite);
 
-    // ii.   constant function tests
+    // 2.  constant function tests
     printf("\n  [constant functions]\n");
     all_passed &= d_tests_functional_constant_true(_suite);
     all_passed &= d_tests_functional_constant_false(_suite);
 
-    // iii.  comparison utility tests
+    // 3.  comparison utility tests
     printf("\n  [comparison utilities]\n");
     all_passed &= d_tests_functional_compare_int(_suite);
     all_passed &= d_tests_functional_compare_size_t(_suite);
@@ -61,17 +63,17 @@ d_tests_functional_common_all(
     all_passed &= d_tests_functional_equal_int(_suite);
     all_passed &= d_tests_functional_equal_size_t(_suite);
 
-    // iv.   predicate utility tests
+    // 4.  predicate utility tests
     printf("\n  [predicate utilities]\n");
     all_passed &= d_tests_functional_is_null(_suite);
     all_passed &= d_tests_functional_is_not_null(_suite);
 
-    // v.    fold tests
+    // 5.  fold tests
     printf("\n  [fold operations]\n");
     all_passed &= d_tests_functional_fold_left(_suite);
     all_passed &= d_tests_functional_fold_right(_suite);
 
-    // vi.   iteration and query tests
+    // 6.  iteration and query tests
     printf("\n  [iteration and query]\n");
     all_passed &= d_tests_functional_for_each(_suite);
     all_passed &= d_tests_functional_for_each_const(_suite);
@@ -81,7 +83,7 @@ d_tests_functional_common_all(
     all_passed &= d_tests_functional_count_if(_suite);
     all_passed &= d_tests_functional_find_if(_suite);
 
-    // vii.  the fc groups
+    // 7.  the fc groups
     printf("\n  [fc: higher-order, quantifiers, utilities]\n");
     all_passed &= d_tests_fc_higher_order_all(_suite);
     all_passed &= d_tests_fc_quantifier_all(_suite);

@@ -11,7 +11,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/db/cpp/database/database_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf
@@ -26,14 +26,26 @@ namespace
     int g_passed = 0;
     int g_failed = 0;
 
-    void run(
+    void
+    run(
         const char* _name,
-        bool (*_test)()
+        bool        (*_test)()
     )
     {
         const bool ok = _test();
-        std::printf("  [%s] %s\n", ok ? "PASS" : "FAIL", _name);
-        if (ok) { ++g_passed; } else { ++g_failed; }
+        std::printf("  [%s] %s\n",
+                    ok ? "PASS" : "FAIL",
+                    _name);
+        if (ok)
+        {
+            ++g_passed;
+        }
+        else
+        {
+            ++g_failed;
+        }
+
+        return;
     }
 }
 
@@ -41,7 +53,8 @@ namespace
 // collide on the macro name.
 #define D_DB_RUN(_fn)   run(#_fn, &::djinterp::db::testing::_fn)
 
-int main()
+int
+main()
 {
     std::printf("database.hpp unit tests\n");
 
@@ -138,7 +151,10 @@ int main()
     D_DB_RUN(tests_pooled_connection_move);
     D_DB_RUN(tests_pooled_connection_release_idempotent);
 
-    std::printf("passed: %d   failed: %d\n", g_passed, g_failed);
+    std::printf("passed: %d   failed: %d\n",
+                g_passed,
+                g_failed);
+
     return (g_failed == 0) ? 0 : 1;
 }
 
@@ -147,9 +163,11 @@ int main()
 #else
 
 // below C++17, core/db's floor, core/db is absent, and so is the suite
-int main()
+int
+main()
 {
     std::printf("database.hpp unit tests: core/db is absent below C++17\n");
+
     return 0;
 }
 

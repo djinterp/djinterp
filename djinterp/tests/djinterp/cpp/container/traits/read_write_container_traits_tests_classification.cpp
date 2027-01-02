@@ -6,8 +6,11 @@
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
+// std
+#include <cstring>      // std::strcmp
+#include <type_traits>  // std::is_enum, std::is_convertible
 // djinterp
 #include "read_write_container_traits_tests.hpp"  // the suite's declarations
 
@@ -15,9 +18,10 @@
 NS_DJINTERP
 NS_TESTING
 
-// ===========================================================================
-// II.  Capability classification
-// ===========================================================================
+
+//==============================================================================
+// 2.  Capability classification
+//==============================================================================
 //   Four capabilities, and the pure function that maps a pair of bits onto
 // them.  Unlike the classifications in the neighbouring axis headers, this
 // enumeration's four states exactly fill the value range its enumerators
@@ -37,7 +41,8 @@ tests_access_capability_enum
     access_capability_of derive its `type` member and access_tag_dispatch key
     its specialisations on it
 */
-bool tests_access_capability_enum()
+bool
+tests_access_capability_enum()
 {
     bool ok = true;
 
@@ -87,15 +92,20 @@ tests_access_capability_name
     so a diagnostic printed from the classifier and one printed from a tag
     cannot disagree
 */
-bool tests_access_capability_name()
+bool
+tests_access_capability_name()
 {
     bool ok = true;
 
     // each capability's spelling
-    D_RW_CHECK(rw_name_is(DAccessCapability::none,       "none"));
-    D_RW_CHECK(rw_name_is(DAccessCapability::read_only,  "read_only"));
-    D_RW_CHECK(rw_name_is(DAccessCapability::write_only, "write_only"));
-    D_RW_CHECK(rw_name_is(DAccessCapability::read_write, "read_write"));
+    D_RW_CHECK(rw_name_is(DAccessCapability::none,
+                          "none"));
+    D_RW_CHECK(rw_name_is(DAccessCapability::read_only,
+                          "read_only"));
+    D_RW_CHECK(rw_name_is(DAccessCapability::write_only,
+                          "write_only"));
+    D_RW_CHECK(rw_name_is(DAccessCapability::read_write,
+                          "read_write"));
 
     // pairwise distinct spellings
     for (int i = 0; i < rw_capability_count; ++i)
@@ -116,15 +126,14 @@ bool tests_access_capability_name()
         access_capability_name(DAccessCapability::none)[0] == 'n');
 
     // the classifier and the tags agree on spelling
-    D_RW_CHECK(std::strcmp(
-                   access_capability_name(DAccessCapability::read_only),
-                   DReadOnly::name()) == 0);
-    D_RW_CHECK(std::strcmp(
-                   access_capability_name(DAccessCapability::write_only),
-                   DWriteOnly::name()) == 0);
-    D_RW_CHECK(std::strcmp(
-                   access_capability_name(DAccessCapability::read_write),
-                   DReadWrite::name()) == 0);
+    D_RW_CHECK(std::strcmp(access_capability_name(DAccessCapability::read_only),
+                           DReadOnly::name()) == 0);
+    D_RW_CHECK(
+        std::strcmp(access_capability_name(DAccessCapability::write_only),
+                    DWriteOnly::name()) == 0);
+    D_RW_CHECK(
+        std::strcmp(access_capability_name(DAccessCapability::read_write),
+                    DReadWrite::name()) == 0);
 
     return ok;
 }
@@ -154,15 +163,20 @@ tests_access_capability_name_total
     capability it names
   - the safe default is preserved: a value-initialised capability is none
 */
-bool tests_access_capability_name_total()
+bool
+tests_access_capability_name_total()
 {
     bool ok = true;
 
     // every value in range names a capability, and spells its own name
-    D_RW_CHECK(rw_name_is(static_cast<DAccessCapability>(0), "none"));
-    D_RW_CHECK(rw_name_is(static_cast<DAccessCapability>(1), "read_only"));
-    D_RW_CHECK(rw_name_is(static_cast<DAccessCapability>(2), "write_only"));
-    D_RW_CHECK(rw_name_is(static_cast<DAccessCapability>(3), "read_write"));
+    D_RW_CHECK(rw_name_is(static_cast<DAccessCapability>(0),
+                          "none"));
+    D_RW_CHECK(rw_name_is(static_cast<DAccessCapability>(1),
+                          "read_only"));
+    D_RW_CHECK(rw_name_is(static_cast<DAccessCapability>(2),
+                          "write_only"));
+    D_RW_CHECK(rw_name_is(static_cast<DAccessCapability>(3),
+                          "read_write"));
 
     // ... which is to say the range is exactly the enumerator set
     for (int v = 0; v < rw_capability_count; ++v)
@@ -176,13 +190,15 @@ bool tests_access_capability_name_total()
     }
 
     // the fall-through is reached only by the capability it names
-    D_RW_CHECK(rw_name_is(DAccessCapability::read_write, "read_write"));
+    D_RW_CHECK(rw_name_is(DAccessCapability::read_write,
+                          "read_write"));
     D_RW_CHECK(static_cast<int>(DAccessCapability::read_write)
                    == rw_capability_count - 1);
 
     // the safe default is preserved
     D_RW_CHECK(DAccessCapability{} == DAccessCapability::none);
-    D_RW_CHECK(rw_name_is(DAccessCapability{}, "none"));
+    D_RW_CHECK(rw_name_is(DAccessCapability{},
+                          "none"));
 
     return ok;
 }
@@ -198,24 +214,31 @@ tests_access_capability_from_bits
   - it is constexpr, and the classifier uses it rather than duplicating the
     cascade - shown by re-deriving the classifier's verdict from its own bits
 */
-bool tests_access_capability_from_bits()
+bool
+tests_access_capability_from_bits()
 {
     bool ok = true;
 
     // the whole function
-    D_RW_CHECK(access_capability_from_bits(false, false)
+    D_RW_CHECK(access_capability_from_bits(false,
+                                           false)
                    == DAccessCapability::none);
-    D_RW_CHECK(access_capability_from_bits(true, false)
+    D_RW_CHECK(access_capability_from_bits(true,
+                                           false)
                    == DAccessCapability::read_only);
-    D_RW_CHECK(access_capability_from_bits(false, true)
+    D_RW_CHECK(access_capability_from_bits(false,
+                                           true)
                    == DAccessCapability::write_only);
-    D_RW_CHECK(access_capability_from_bits(true, true)
+    D_RW_CHECK(access_capability_from_bits(true,
+                                           true)
                    == DAccessCapability::read_write);
 
     // constexpr
-    D_RW_STATIC_CHECK(access_capability_from_bits(true, true)
+    D_RW_STATIC_CHECK(access_capability_from_bits(true,
+                                                  true)
                           == DAccessCapability::read_write);
-    D_RW_STATIC_CHECK(access_capability_from_bits(false, false)
+    D_RW_STATIC_CHECK(access_capability_from_bits(false,
+                                                  false)
                           == DAccessCapability::none);
 
     // injective: four inputs, four distinct outputs
@@ -224,9 +247,11 @@ bool tests_access_capability_from_bits()
         for (int j = 0; j < 4; ++j)
         {
             const DAccessCapability a =
-                access_capability_from_bits((i & 1) != 0, (i & 2) != 0);
+                access_capability_from_bits((i & 1) != 0,
+                                            (i & 2) != 0);
             const DAccessCapability b =
-                access_capability_from_bits((j & 1) != 0, (j & 2) != 0);
+                access_capability_from_bits((j & 1) != 0,
+                                            (j & 2) != 0);
 
             D_RW_CHECK((a == b) == (i == j));
         }
@@ -263,7 +288,8 @@ tests_access_capability_of
   - the classification is total: every carrier the suite defines lands on
     exactly one of the four
 */
-bool tests_access_capability_of()
+bool
+tests_access_capability_of()
 {
     bool ok = true;
 
@@ -316,39 +342,39 @@ tests_access_capability_of_members
   - the verdict is exactly the two bits mapped through
     access_capability_from_bits, on every carrier
 */
-bool tests_access_capability_of_members()
+bool
+tests_access_capability_of_members()
 {
     bool ok = true;
 
     // the bits, structural path
-    D_RW_CHECK(   ( access_capability_of<DRwObserver>::can_read  == true )
-               && ( access_capability_of<DRwObserver>::can_write == false ));
-    D_RW_CHECK(   ( access_capability_of<DRwSink>::can_read      == false )
-               && ( access_capability_of<DRwSink>::can_write     == true ));
-    D_RW_CHECK(   ( access_capability_of<DRwInert>::can_read     == false )
-               && ( access_capability_of<DRwInert>::can_write    == false ));
+    D_RW_CHECK( ( access_capability_of<DRwObserver>::can_read  == true ) &&
+                ( access_capability_of<DRwObserver>::can_write == false ) );
+    D_RW_CHECK( ( access_capability_of<DRwSink>::can_read      == false ) &&
+                ( access_capability_of<DRwSink>::can_write     == true ) );
+    D_RW_CHECK( ( access_capability_of<DRwInert>::can_read     == false ) &&
+                ( access_capability_of<DRwInert>::can_write    == false ) );
 
     // the bits, tagged path
-    D_RW_CHECK(   ( access_capability_of<DRwTagWriteOnly>::can_read
-                        == false )
-               && ( access_capability_of<DRwTagWriteOnly>::can_write
-                        == true ));
+    D_RW_CHECK( ( access_capability_of<DRwTagWriteOnly>::can_read
+                      == false ) &&
+                ( access_capability_of<DRwTagWriteOnly>::can_write
+                      == true ) );
 
     // has_capability_tag reports the path, not the verdict
     D_RW_CHECK(access_capability_of<DRwVector>::has_capability_tag  == false);
     D_RW_CHECK(access_capability_of<DRwTagReadWrite>::has_capability_tag
                    == true);
-    D_RW_CHECK(   ( access_capability_of<DRwVector>::value
-                        == access_capability_of<DRwTagReadWrite>::value )
-               && ( access_capability_of<DRwVector>::has_capability_tag
-                        != access_capability_of<
-                               DRwTagReadWrite>::has_capability_tag ));
+    D_RW_CHECK( ( access_capability_of<DRwVector>::value
+                      == access_capability_of<DRwTagReadWrite>::value ) &&
+                ( access_capability_of<DRwVector>::has_capability_tag
+                      != access_capability_of<
+                               DRwTagReadWrite>::has_capability_tag ) );
 
     // constexpr
     D_RW_STATIC_CHECK(access_capability_of<DRwVector>::can_read);
     D_RW_STATIC_CHECK(access_capability_of<DRwVector>::can_write);
-    D_RW_STATIC_CHECK(
-        access_capability_of<DRwTagReadOnly>::has_capability_tag);
+    D_RW_STATIC_CHECK(access_capability_of<DRwTagReadOnly>::has_capability_tag);
 
     // the verdict is the bits mapped through
     D_RW_CHECK(access_capability_of<DRwTagOverrides>::value
@@ -372,21 +398,28 @@ tests_access_capability_cv_ref
   - the bits and the tag flag likewise
   - the volatile spellings in particular
 */
-bool tests_access_capability_cv_ref()
+bool
+tests_access_capability_cv_ref()
 {
     bool ok = true;
 
-    D_RW_CV_REF_AGREE(access_capability_of, DRwVector,
+    D_RW_CV_REF_AGREE(access_capability_of,
+                      DRwVector,
                       DAccessCapability::read_write);
-    D_RW_CV_REF_AGREE(access_capability_of, DRwSet,
+    D_RW_CV_REF_AGREE(access_capability_of,
+                      DRwSet,
                       DAccessCapability::read_write);
-    D_RW_CV_REF_AGREE(access_capability_of, DRwObserver,
+    D_RW_CV_REF_AGREE(access_capability_of,
+                      DRwObserver,
                       DAccessCapability::read_only);
-    D_RW_CV_REF_AGREE(access_capability_of, DRwSink,
+    D_RW_CV_REF_AGREE(access_capability_of,
+                      DRwSink,
                       DAccessCapability::write_only);
-    D_RW_CV_REF_AGREE(access_capability_of, DRwInert,
+    D_RW_CV_REF_AGREE(access_capability_of,
+                      DRwInert,
                       DAccessCapability::none);
-    D_RW_CV_REF_AGREE(access_capability_of, DRwTagReadOnly,
+    D_RW_CV_REF_AGREE(access_capability_of,
+                      DRwTagReadOnly,
                       DAccessCapability::read_only);
 
     // the members, spelled out
@@ -415,29 +448,26 @@ tests_access_capability_companions
   - the `_v` half is gated on variable-template support, since below C++14 the
     engine emits nothing and ::value remains the portable spelling
 */
-bool tests_access_capability_companions()
+bool
+tests_access_capability_companions()
 {
     bool ok = true;
 
     // the _t alias is the integral_constant, exactly
-    D_RW_STATIC_CHECK(
-        std::is_same<access_capability_of_t<DRwVector>,
-                     std::integral_constant<
+    D_RW_STATIC_CHECK(std::is_same<access_capability_of_t<DRwVector>,
+                                   std::integral_constant<
                          DAccessCapability,
                          DAccessCapability::read_write> >::value);
-    D_RW_STATIC_CHECK(
-        std::is_same<access_capability_of_t<DRwObserver>,
-                     std::integral_constant<
+    D_RW_STATIC_CHECK(std::is_same<access_capability_of_t<DRwObserver>,
+                                   std::integral_constant<
                          DAccessCapability,
                          DAccessCapability::read_only> >::value);
-    D_RW_STATIC_CHECK(
-        std::is_same<access_capability_of_t<DRwSink>,
-                     std::integral_constant<
+    D_RW_STATIC_CHECK(std::is_same<access_capability_of_t<DRwSink>,
+                                   std::integral_constant<
                          DAccessCapability,
                          DAccessCapability::write_only> >::value);
-    D_RW_STATIC_CHECK(
-        std::is_same<access_capability_of_t<DRwInert>,
-                     std::integral_constant<
+    D_RW_STATIC_CHECK(std::is_same<access_capability_of_t<DRwInert>,
+                                   std::integral_constant<
                          DAccessCapability,
                          DAccessCapability::none> >::value);
 

@@ -14,6 +14,9 @@
 *                                                            revised: 2026.12.11
 *******************************************************************************/
 
+// std
+#include <stddef.h>  // NULL
+// djinterp
 #include "../../../../inc/djinterp/c/desc/desc_fr.h"  // dj_desc_fr_elicit
 
 #if D_CFG_DESC_FRENCH
@@ -76,18 +79,36 @@ const char* const dj_desc_fr_elicit[] =
     "choice as \"vous {vous} comme le sommet\"",
     "choice obj+that \"vous le {vous} que la pile est vide\"",
     "choice obj+to \"vous le {vous} arr\xC3\xAAter\"",
-    "choice obj+to_de \"vous me {vous} d'arr\xC3\xAAter\"",
-    "choice obj+to_a \"vous me {vous} \xC3\xA0 arr\xC3\xAAter\"",
+    "choice obj+to_de \"vous le {vous} d'arr\xC3\xAAter\"",
+    "choice obj+to_a \"vous le {vous} \xC3\xA0 arr\xC3\xAAter\"",
+    "choice obj_to+to_de \"vous lui {vous} d'arr\xC3\xAAter\"",
+    "choice obj_to+to_a \"vous lui {vous} \xC3\xA0 arr\xC3\xAAter\"",
     "choice obj+as \"vous le {vous} comme le sommet\"",
+    "choice se \"vous vous {vous}\"",
+    "choice se+to_de \"vous vous {vous} d'arr\xC3\xAAter\"",
+    "choice se+to_a \"vous vous {vous} \xC3\xA0 arr\xC3\xAAter\"",
     "sets verb.takes to_de to=de",
     "sets verb.takes to_a to=\xC3\xA0",
     "sets verb.takes obj+to_de to=de",
     "sets verb.takes obj+to_a to=\xC3\xA0",
+    "sets verb.takes obj_to+to_de to=de",
+    "sets verb.takes obj_to+to_de obj=to",
+    "sets verb.takes obj_to+to_a to=\xC3\xA0",
+    "sets verb.takes obj_to+to_a obj=to",
+    "sets verb.takes se se=yes",
+    "sets verb.takes se+to_de se=yes",
+    "sets verb.takes se+to_de to=de",
+    "sets verb.takes se+to_a se=yes",
+    "sets verb.takes se+to_a to=\xC3\xA0",
     "ask verb.preps pick \"Lesquelles pouvez-vous dire ?\"",
     "pattern \"{subject} {object?} {vous} {prep} {phrase}\"",
     "ask verb.role one \"Dans \xC2\xAB {sentence} \xC2\xBB, que dit \xC2\xAB {prep} {phrase} \xC2\xBB ?\"",
     "ask verb.adjuncts pick \"Lesquelles pouvez-vous dire ?\"",
     "pattern \"{subject} {object?} {vous} {prep} {phrase}\"",
+    "group where chez dans en sur sous derri\xC3\xA8re devant pr\xC3\xA8s",
+    "group apart entre parmi autour",
+    "group when pendant apr\xC3\xA8s avant jusque depuis",
+    "group manner avec sans pour",
     "ask verb.stative judge \"Peut-on dire \xC2\xAB vous \xC3\xAAtes en train de {base} \xC2\xBB ?\"",
     "sets verb.stative no state",
     "ask verb.aux one \"Lequel se dit ?\"",

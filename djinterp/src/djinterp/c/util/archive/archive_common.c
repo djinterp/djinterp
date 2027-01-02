@@ -47,7 +47,7 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
@@ -58,7 +58,7 @@
 #include "../../../../../inc/djinterp/config/c/util/archive/cfg_archive.h"  // D_INTERNAL_ARCHIVE_USE_CLOCK
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_codec_id
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
-#include "../../../../../inc/djinterp/c/dbit.h"                           // little-endian loads and stores
+#include "../../../../../inc/djinterp/c/dbit.h"  // little-endian loads and stores
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, INT64_MAX
 
@@ -253,8 +253,7 @@ d_format_id_from_suffix(
     enum dj_format_id* _out_format
 )
 {
-    static const char* const compound[]  = { ".tar.gz", ".tgz" };
-    static const int         compound_n  = 2;
+    static const char* const compound[] = { ".tar.gz", ".tgz" };
 
     if ( (_path == NULL) ||
          (_out_format == NULL) )
@@ -264,7 +263,7 @@ d_format_id_from_suffix(
 
     size_t len = strlen(_path);
 
-    for (int i = 0; i < compound_n; ++i)
+    for (size_t i = 0; i < sizeof(compound) / sizeof(compound[0]); ++i)
     {
         size_t sl = strlen(compound[i]);
 

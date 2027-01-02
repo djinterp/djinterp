@@ -1,0 +1,18 @@
+# dawk's C sheet's pack in English, which dss_desc.c loads: what it is, and its
+# parts, each a file beside this one, which desc_gen puts in its place in the
+# pack the sheet loads. A name is a thing here, and whose a thing is: "djinterp
+# defines", "an include of djinterp". Its "checked" line is written by desc_pack
+# (tests/djinterp/c/desc/probe/desc_pack.c), which checks the pack with the core
+# and stamps the set it checked.
+pack dawk.c-style
+version 1
+language en
+ir 0
+checked 7eebb291c9036aa4
+receiver dawk.c-style
+extends ITEM POSS RSUBJ
+lexicon dawk.c-style.lex
+grammar dawk.c-style.gram
+messages dawk.c-style.msg
+corpus dawk.c-style.corpus
+logic dawk.c-style.logic

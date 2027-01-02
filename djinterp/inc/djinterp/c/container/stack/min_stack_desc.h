@@ -5,26 +5,29 @@
 * commands (push 3, 8 and 13; pop; pop two numbers; clear the stack; describe
 * the stack; push 1 to 5; push 5 three times; pop twice; undo, which puts the
 * stack back as the last command that changed it found it, DS118 A), answers
-* questions (what is on top? how many numbers are on the
-* stack? is the stack empty? is 4 on the stack? is the top at least 5?), and
-* describes the stack ("The stack holds three numbers: 13, 8 and 3; 13 is on
-* top."). Every reply is a term
-* in desc's intermediate form, written by desc's grammar in the session's
+* questions (what is on top? how many numbers are on the stack? is the stack
+* empty? is 4 on the stack? is the top at least 5?), and describes the stack
+* ("The stack holds three numbers: 13, 8 and 3; 13 is on top."). Every reply is
+* a term in desc's intermediate form, written by desc's grammar in the session's
 * style, so the same reply comes back in words or digits, with or without a
 * serial comma, or as the question was asked.
-*
+*   However a thing is said, it is one thing to the stack: "push 5", "add 5 to
+* it" and "could you push a 5?" are one action, and "is 4 on the stack?", "is
+* there a 4?" and "does it contain 4?" one question, answered alike: "Yes, the
+* stack holds 4." Its pack declares which sentences mean one thing
+* (desc_logic.h; DS99 A).
 *   It brings its own words - stack, number, top, push, pop, clear, describe,
 * hold, call, name, empty, undo - as a lexicon the session uses, its own
-* constructions, and its own sentences, in the session's language, all of them
-* data (res/desc/<tag>/container.stack.lex, .gram and .msg, made C by
-* desc_gen): another language's words mean what these do, so the
-* same command is the same term. And it can be named: "call the stack todo"
-* makes "todo" a word, a name of the stack's, for as long as the stack is called
-* so ("push 5 onto todo"); a word the session already knows is refused as a
-* name, and "call the stack list" makes "todo" unknown again. The name is a live
-* word: the stack's lexicon reads it from the stack as it stands
-* (dj_desc_source), not from a copy. The stack holds copies of the exact
-* numbers it was given (2.5 is 25 x 10^-1, not a double).
+* constructions, its own sentences, and what sentences mean to it, in the
+* session's language, all of them data (res/desc/<tag>/container.stack.lex,
+* .gram, .msg and .logic, made C by desc_gen): another language's words mean
+* what these do, so the same command is the same term. And it can be named:
+* "call the stack todo" makes "todo" a word, a name of the stack's, for as long
+* as the stack is called so ("push 5 onto todo"); a word the session already
+* knows is refused as a name, and "call the stack list" makes "todo" unknown
+* again. The name is a live word: the stack's lexicon reads it from the stack as
+* it stands (dj_desc_source), not from a copy. The stack holds copies of the
+* exact numbers it was given (2.5 is 25 x 10^-1, not a double).
 *
 * HOW TO USE
 * ----------
@@ -54,7 +57,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*

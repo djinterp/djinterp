@@ -19,15 +19,19 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_policy_selection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "buffer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
+
 /*
 tests_select_growth_policy
   Covers select_growth_policy and its alias select_growth_policy_t.
@@ -40,7 +44,8 @@ tests_select_growth_policy
     typename select_growth_policy<S>::type for every strategy
   - the selected policy carries the matching ::strategy constant
 */
-bool tests_select_growth_policy()
+bool
+tests_select_growth_policy()
 {
     bool ok = true;
 
@@ -50,21 +55,22 @@ bool tests_select_growth_policy()
             typename select_growth_policy<
                 DBufferGrowthStrategy::none>::type;
 
-        static_assert(
-            std::is_same<selected, DFixedGrowthPolicy>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<selected, DFixedGrowthPolicy>::value),
             "select_growth_policy<none>::type must be fixed_growth_policy");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (std::is_same<selected, DFixedGrowthPolicy>::value),
             "select_growth_policy<none>::type == fixed_growth_policy");
 
         record_assertion(ok,
-            selected::strategy == DBufferGrowthStrategy::none,
-            "select_growth_policy<none>::type::strategy == none");
+                         selected::strategy == DBufferGrowthStrategy::none,
+                         "select_growth_policy<none>::type::strategy == none");
 
         record_assertion(ok,
-            selected::can_grow == false,
-            "select_growth_policy<none>::type::can_grow == false");
+                         selected::can_grow == false,
+                         "select_growth_policy<none>::type::can_grow == false");
     }
 
     // --- linear -> DLinearGrowthPolicy<> ---
@@ -73,24 +79,28 @@ bool tests_select_growth_policy()
             typename select_growth_policy<
                 DBufferGrowthStrategy::linear>::type;
 
-        static_assert(
-            std::is_same<selected, DLinearGrowthPolicy<>>::value,
-            "select_growth_policy<linear>::type must be linear_growth_policy<>");
+        D_STATIC_ASSERT((std::is_same<selected, DLinearGrowthPolicy<>>::value),
+                        "select_growth_policy<linear>::type must be "
+                        "linear_growth_policy<>");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (std::is_same<selected, DLinearGrowthPolicy<>>::value),
             "select_growth_policy<linear>::type == linear_growth_policy<>");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::strategy == DBufferGrowthStrategy::linear,
             "select_growth_policy<linear>::type::strategy == linear");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::can_grow == true,
             "select_growth_policy<linear>::type::can_grow == true");
 
         // default increment of DLinearGrowthPolicy<> is 4096
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::increment == 4096,
             "select_growth_policy<linear>::type::increment == 4096");
     }
@@ -101,24 +111,28 @@ bool tests_select_growth_policy()
             typename select_growth_policy<
                 DBufferGrowthStrategy::exponential>::type;
 
-        static_assert(
-            std::is_same<selected, DExponentialGrowthPolicy>::value,
-            "select_growth_policy<exponential>::type must be "
-            "exponential_growth_policy");
+        D_STATIC_ASSERT((std::is_same<selected,
+                                      DExponentialGrowthPolicy>::value),
+                        "select_growth_policy<exponential>::type must be "
+                        "exponential_growth_policy");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (std::is_same<selected, DExponentialGrowthPolicy>::value),
             "select_growth_policy<exponential>::type == exponential_growth_policy");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::strategy == DBufferGrowthStrategy::exponential,
             "select_growth_policy<exponential>::type::strategy == exponential");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::can_grow == true,
             "select_growth_policy<exponential>::type::can_grow == true");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::min_capacity == 64,
             "select_growth_policy<exponential>::type::min_capacity == 64");
     }
@@ -129,25 +143,28 @@ bool tests_select_growth_policy()
             typename select_growth_policy<
                 DBufferGrowthStrategy::page_aligned>::type;
 
-        static_assert(
-            std::is_same<selected, DPageGrowthPolicy<>>::value,
-            "select_growth_policy<page_aligned>::type must be "
-            "page_growth_policy<>");
+        D_STATIC_ASSERT((std::is_same<selected, DPageGrowthPolicy<>>::value),
+                        "select_growth_policy<page_aligned>::type must be "
+                        "page_growth_policy<>");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (std::is_same<selected, DPageGrowthPolicy<>>::value),
             "select_growth_policy<page_aligned>::type == page_growth_policy<>");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::strategy == DBufferGrowthStrategy::page_aligned,
             "select_growth_policy<page_aligned>::type::strategy == page_aligned");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::can_grow == true,
             "select_growth_policy<page_aligned>::type::can_grow == true");
 
         // default page size is 4096
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::page_size == 4096,
             "select_growth_policy<page_aligned>::type::page_size == 4096");
     }
@@ -155,114 +172,119 @@ bool tests_select_growth_policy()
     // --- alias parity: select_growth_policy_t<S> == typename ::type ---
     {
         // none
-        static_assert(
-            std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::none>,
-                typename select_growth_policy<
-                    DBufferGrowthStrategy::none>::type>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<select_growth_policy_t<DBufferGrowthStrategy::none>,
+                          typename select_growth_policy<
+                              DBufferGrowthStrategy::none>::type>::value),
             "select_growth_policy_t<none> must alias ::type");
 
         record_assertion(ok,
-            (std::is_same<
+                         (std::is_same<
                 select_growth_policy_t<DBufferGrowthStrategy::none>,
                 typename select_growth_policy<
                     DBufferGrowthStrategy::none>::type>::value),
-            "select_growth_policy_t<none> aliases ::type");
+                         "select_growth_policy_t<none> aliases ::type");
 
         // linear
-        static_assert(
-            std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::linear>,
-                typename select_growth_policy<
-                    DBufferGrowthStrategy::linear>::type>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<select_growth_policy_t<DBufferGrowthStrategy::linear>,
+                          typename select_growth_policy<
+                              DBufferGrowthStrategy::linear>::type>::value),
             "select_growth_policy_t<linear> must alias ::type");
 
         record_assertion(ok,
-            (std::is_same<
+                         (std::is_same<
                 select_growth_policy_t<DBufferGrowthStrategy::linear>,
                 typename select_growth_policy<
                     DBufferGrowthStrategy::linear>::type>::value),
-            "select_growth_policy_t<linear> aliases ::type");
+                         "select_growth_policy_t<linear> aliases ::type");
 
         // exponential
-        static_assert(
-            std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::exponential>,
-                typename select_growth_policy<
-                    DBufferGrowthStrategy::exponential>::type>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<
+                 select_growth_policy_t<DBufferGrowthStrategy::exponential>,
+                 typename select_growth_policy<
+                     DBufferGrowthStrategy::exponential>::type>::value),
             "select_growth_policy_t<exponential> must alias ::type");
 
         record_assertion(ok,
-            (std::is_same<
+                         (std::is_same<
                 select_growth_policy_t<DBufferGrowthStrategy::exponential>,
                 typename select_growth_policy<
                     DBufferGrowthStrategy::exponential>::type>::value),
-            "select_growth_policy_t<exponential> aliases ::type");
+                         "select_growth_policy_t<exponential> aliases ::type");
 
         // page_aligned
-        static_assert(
-            std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>,
-                typename select_growth_policy<
-                    DBufferGrowthStrategy::page_aligned>::type>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<
+                 select_growth_policy_t<DBufferGrowthStrategy::page_aligned>,
+                 typename select_growth_policy<
+                     DBufferGrowthStrategy::page_aligned>::type>::value),
             "select_growth_policy_t<page_aligned> must alias ::type");
 
         record_assertion(ok,
-            (std::is_same<
+                         (std::is_same<
                 select_growth_policy_t<DBufferGrowthStrategy::page_aligned>,
                 typename select_growth_policy<
                     DBufferGrowthStrategy::page_aligned>::type>::value),
-            "select_growth_policy_t<page_aligned> aliases ::type");
+                         "select_growth_policy_t<page_aligned> aliases ::type");
     }
 
     // --- distinctness: no two enumerators map to the same policy ---
     {
-        static_assert(
-            !std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::none>,
-                select_growth_policy_t<DBufferGrowthStrategy::linear>>::value,
+        D_STATIC_ASSERT(
+            (!std::is_same<select_growth_policy_t<DBufferGrowthStrategy::none>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::linear>>::value),
             "none and linear must map to distinct policies");
 
-        static_assert(
-            !std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::linear>,
-                select_growth_policy_t<DBufferGrowthStrategy::exponential>>::value,
+        D_STATIC_ASSERT(
+            (!std::is_same<select_growth_policy_t<
+                               DBufferGrowthStrategy::linear>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::exponential>>::value),
             "linear and exponential must map to distinct policies");
 
-        static_assert(
-            !std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::exponential>,
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>>::value,
+        D_STATIC_ASSERT(
+            (!std::is_same<select_growth_policy_t<
+                               DBufferGrowthStrategy::exponential>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::page_aligned>>::value),
             "exponential and page_aligned must map to distinct policies");
 
-        static_assert(
-            !std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::none>,
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>>::value,
+        D_STATIC_ASSERT(
+            (!std::is_same<select_growth_policy_t<DBufferGrowthStrategy::none>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::page_aligned>>::value),
             "none and page_aligned must map to distinct policies");
 
         record_assertion(ok,
-            (!std::is_same<
+                         (!std::is_same<
                 select_growth_policy_t<DBufferGrowthStrategy::none>,
                 select_growth_policy_t<DBufferGrowthStrategy::linear>>::value),
-            "select_growth_policy: none vs linear are distinct");
+                         "select_growth_policy: none vs linear are distinct");
 
-        record_assertion(ok,
-            (!std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::linear>,
-                select_growth_policy_t<DBufferGrowthStrategy::exponential>>::value),
+        record_assertion(
+            ok,
+            (!std::is_same<select_growth_policy_t<
+                               DBufferGrowthStrategy::linear>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::exponential>>::value),
             "select_growth_policy: linear vs exponential are distinct");
 
-        record_assertion(ok,
-            (!std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::exponential>,
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>>::value),
+        record_assertion(
+            ok,
+            (!std::is_same<select_growth_policy_t<
+                               DBufferGrowthStrategy::exponential>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::page_aligned>>::value),
             "select_growth_policy: exponential vs page_aligned are distinct");
 
-        record_assertion(ok,
-            (!std::is_same<
-                select_growth_policy_t<DBufferGrowthStrategy::none>,
-                select_growth_policy_t<DBufferGrowthStrategy::page_aligned>>::value),
+        record_assertion(
+            ok,
+            (!std::is_same<select_growth_policy_t<DBufferGrowthStrategy::none>,
+                           select_growth_policy_t<
+                               DBufferGrowthStrategy::page_aligned>>::value),
             "select_growth_policy: none vs page_aligned are distinct");
     }
 
@@ -283,7 +305,8 @@ tests_select_cursor_policy
   - the two cursor models map to distinct, non-equivalent policy
     types
 */
-bool tests_select_cursor_policy()
+bool
+tests_select_cursor_policy()
 {
     bool ok = true;
 
@@ -293,20 +316,22 @@ bool tests_select_cursor_policy()
             typename select_cursor_policy<
                 DBufferCursorModel::write_only>::type;
 
-        static_assert(
-            std::is_same<selected, DWriteOnlyCursorPolicy>::value,
-            "select_cursor_policy<write_only>::type must be "
-            "write_only_cursor_policy");
+        D_STATIC_ASSERT((std::is_same<selected, DWriteOnlyCursorPolicy>::value),
+                        "select_cursor_policy<write_only>::type must be "
+                        "write_only_cursor_policy");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (std::is_same<selected, DWriteOnlyCursorPolicy>::value),
             "select_cursor_policy<write_only>::type == write_only_cursor_policy");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::model == DBufferCursorModel::write_only,
             "select_cursor_policy<write_only>::type::model == write_only");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::has_read_cursor == false,
             "select_cursor_policy<write_only>::type::has_read_cursor == false");
     }
@@ -317,19 +342,21 @@ bool tests_select_cursor_policy()
             typename select_cursor_policy<
                 DBufferCursorModel::dual>::type;
 
-        static_assert(
-            std::is_same<selected, DDualCursorPolicy>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<selected, DDualCursorPolicy>::value),
             "select_cursor_policy<dual>::type must be dual_cursor_policy");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (std::is_same<selected, DDualCursorPolicy>::value),
             "select_cursor_policy<dual>::type == dual_cursor_policy");
 
         record_assertion(ok,
-            selected::model == DBufferCursorModel::dual,
-            "select_cursor_policy<dual>::type::model == dual");
+                         selected::model == DBufferCursorModel::dual,
+                         "select_cursor_policy<dual>::type::model == dual");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             selected::has_read_cursor == true,
             "select_cursor_policy<dual>::type::has_read_cursor == true");
     }
@@ -337,45 +364,45 @@ bool tests_select_cursor_policy()
     // --- alias parity: select_cursor_policy_t<M> == typename ::type ---
     {
         // write_only
-        static_assert(
-            std::is_same<
-                select_cursor_policy_t<DBufferCursorModel::write_only>,
-                typename select_cursor_policy<
-                    DBufferCursorModel::write_only>::type>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<select_cursor_policy_t<
+                              DBufferCursorModel::write_only>,
+                          typename select_cursor_policy<
+                              DBufferCursorModel::write_only>::type>::value),
             "select_cursor_policy_t<write_only> must alias ::type");
 
         record_assertion(ok,
-            (std::is_same<
+                         (std::is_same<
                 select_cursor_policy_t<DBufferCursorModel::write_only>,
                 typename select_cursor_policy<
                     DBufferCursorModel::write_only>::type>::value),
-            "select_cursor_policy_t<write_only> aliases ::type");
+                         "select_cursor_policy_t<write_only> aliases ::type");
 
         // dual
-        static_assert(
-            std::is_same<
-                select_cursor_policy_t<DBufferCursorModel::dual>,
-                typename select_cursor_policy<
-                    DBufferCursorModel::dual>::type>::value,
+        D_STATIC_ASSERT(
+            (std::is_same<select_cursor_policy_t<DBufferCursorModel::dual>,
+                          typename select_cursor_policy<
+                              DBufferCursorModel::dual>::type>::value),
             "select_cursor_policy_t<dual> must alias ::type");
 
         record_assertion(ok,
-            (std::is_same<
+                         (std::is_same<
                 select_cursor_policy_t<DBufferCursorModel::dual>,
                 typename select_cursor_policy<
                     DBufferCursorModel::dual>::type>::value),
-            "select_cursor_policy_t<dual> aliases ::type");
+                         "select_cursor_policy_t<dual> aliases ::type");
     }
 
     // --- distinctness: the two models map to different policies ---
     {
-        static_assert(
-            !std::is_same<
-                select_cursor_policy_t<DBufferCursorModel::write_only>,
-                select_cursor_policy_t<DBufferCursorModel::dual>>::value,
-            "write_only and dual must map to distinct policies");
+        D_STATIC_ASSERT((!std::is_same<select_cursor_policy_t<
+                                           DBufferCursorModel::write_only>,
+                                       select_cursor_policy_t<
+                                           DBufferCursorModel::dual>>::value),
+                        "write_only and dual must map to distinct policies");
 
-        record_assertion(ok,
+        record_assertion(
+            ok,
             (!std::is_same<
                 select_cursor_policy_t<DBufferCursorModel::write_only>,
                 select_cursor_policy_t<DBufferCursorModel::dual>>::value),

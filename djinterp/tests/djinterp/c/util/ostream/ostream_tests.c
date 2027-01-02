@@ -17,15 +17,18 @@
 *
 *   The double checks under de_DE.UTF-8 and ps_AF.UTF-8 are left out, with a
 * note, where those locales are not installed (localedef -i de_DE -f UTF-8
-* de_DE.UTF-8). The console check redirects stdout, and the append check forks
-* two writers, so both run on POSIX only and are skipped elsewhere.
+* de_DE.UTF-8). The console check redirects stdout, so it runs on POSIX only.
+* The append check's two writers are processes on POSIX and threads on Windows,
+* each with a stream of its own; it is skipped elsewhere. Under Wine, whose
+* append is a look at the file's size and then a write, torn records are only
+* noted.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./ostream_tests.h"  // corresponding header
 // std
@@ -41,7 +44,7 @@
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // the kernel
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // dj_ostream
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // FILE*
-#include "../../../../../inc/djinterp/c/text/ostream_format.h"  // doubles
+#include "../../../../../inc/djinterp/c/text/ostream_format.h"        // doubles
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // spans, sinks
 #include "../../../../../inc/djinterp/c/dstring.h"  // dj_string
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_dup_fd
@@ -65,6 +68,25 @@
     // D_TESTS_OSTREAM_THREADS
     //   constant: 0 where it cannot.
     #define D_TESTS_OSTREAM_THREADS  0
+#endif
+
+// D_TESTS_OSTREAM_APPENDERS
+//   constant: how two writers append at once: 1, forked processes; 2, threads
+// of Windows'; 0, not at all.
+#if (D_TESTS_OSTREAM_THREADS == 1)
+    #define D_TESTS_OSTREAM_APPENDERS  1
+#elif ( (D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)) &&                                 \
+        (!D_FILE_BACKEND_IS_STDC) )
+    // djinterp
+    #include "../../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <process.h>  // _beginthreadex
+    #include <windows.h>  // CreateEventW, SetEvent, WaitForSingleObject,
+                          // CloseHandle, GetModuleHandleW, GetProcAddress
+
+    #define D_TESTS_OSTREAM_APPENDERS  2
+#else
+    #define D_TESTS_OSTREAM_APPENDERS  0
 #endif
 
 // D_TESTS_OSTREAM_CHECK
@@ -1475,7 +1497,28 @@ d_tests_ostream_file(void)
 //   constant: each appender's stream buffer, which every record fits.
 #define D_TESTS_OSTREAM_APPEND_BUFFER  65536u
 
-#if (D_TESTS_OSTREAM_THREADS == 1)
+// D_TESTS_OSTREAM_APPEND_WAIT
+//   constant: how long one appender waits for the other to open its file, in
+// milliseconds.
+#define D_TESTS_OSTREAM_APPEND_WAIT    10000u
+
+#if (D_TESTS_OSTREAM_APPENDERS != 0)
+
+// dj_internal_tests_ostream_appender
+//   struct: one of the append check's writers: the file, its records, and
+// whether every one of them went.
+struct dj_internal_tests_ostream_appender
+{
+    const char* path;
+    size_t      count;    // how many records
+    size_t      size;     // each one's length
+    char        tag;      // what its records are filled with
+    bool        written;  // set by the writer when it is done
+#if (D_TESTS_OSTREAM_APPENDERS == 2)
+    HANDLE      open;     // the event it sets once its file is open
+    HANDLE      other;    // the other's
+#endif  // D_TESTS_OSTREAM_APPENDERS == 2
+};
 
 /**
  * @brief Fills one record of a writer.
@@ -1511,34 +1554,35 @@ d_tests_ostream_append_record(
 }
 
 /**
- * @brief Runs one appending process.
+ * @brief Runs one appender: its records through a stream of its own.
  *
- * @param[in] _path   the file.
- * @param[in] _tag    its records' tag.
- * @param[in] _count  how many records.
- * @param[in] _size   each one's length.
+ * @param[in,out] _appender  the writer; receives whether every record went.
  *
- * It opens _path to append and writes _count records of _size bytes, each
- * written whole into the stream's buffer and then flushed. It never returns:
- * _exit(0) when every record went, _exit(1) otherwise.
+ * It opens the file to append and writes each record whole into the stream's
+ * buffer, then flushes it.
  */
 static
 void
-d_tests_ostream_append_writer(
-    const char* _path,
-    char        _tag,
-    size_t      _count,
-    size_t      _size
+d_tests_ostream_append_run(
+    struct dj_internal_tests_ostream_appender* _appender
 )
 {
-    char* const       record = (char*)malloc(_size);
+    char* const       record = (char*)malloc(_appender->size);
     void* const       buffer = malloc(D_TESTS_OSTREAM_APPEND_BUFFER);
     struct dj_ostream os;  // filled before it is read
-    int               ok     = ( (record != NULL)  &&
+    bool              ok     = ( (record != NULL)  &&
                                  (buffer != NULL)  &&
                                  (d_ostream_open_file(&os,
-                                                      _path,
+                                                      _appender->path,
                                                       1) == 1) );
+
+#if (D_TESTS_OSTREAM_APPENDERS == 2)
+    // both write from the same moment, or the first could be done before the
+    // second starts; a wait that times out only loses that
+    (void)SetEvent(_appender->open);
+    (void)WaitForSingleObject(_appender->other,
+                              D_TESTS_OSTREAM_APPEND_WAIT);
+#endif  // D_TESTS_OSTREAM_APPENDERS == 2
 
     if (ok)
     {
@@ -1548,16 +1592,16 @@ d_tests_ostream_append_writer(
 
         for (size_t i = 0u;
              ( (ok) &&
-               (i < _count) );
+               (i < _appender->count) );
              ++i)
         {
             d_tests_ostream_append_record(record,
-                                          _size,
-                                          _tag,
+                                          _appender->size,
+                                          _appender->tag,
                                           i);
             ok = ( (d_ostream_write(&os,
                                     record,
-                                    _size) == 1) &&
+                                    _appender->size) == 1) &&
                    (d_ostream_flush(&os) == 1) );
         }
 
@@ -1565,7 +1609,9 @@ d_tests_ostream_append_writer(
                (ok) );
     }
 
-    _exit(ok ? 0 : 1);
+    free(record);
+    free(buffer);
+    _appender->written = ok;
 
     return;
 }
@@ -1636,11 +1682,160 @@ d_tests_ostream_append_torn(
     return (2u * _count) - whole;
 }
 
-#endif  // D_TESTS_OSTREAM_THREADS
+#endif  // D_TESTS_OSTREAM_APPENDERS
+
+#if (D_TESTS_OSTREAM_APPENDERS == 1)
+
+/**
+ * @brief Runs two appenders at once, each in a process of its own.
+ *
+ * @param[in,out] _appenders  the two; each receives whether every record went.
+ */
+static
+void
+d_tests_ostream_append_both(
+    struct dj_internal_tests_ostream_appender* _appenders
+)
+{
+    pid_t writer[2] = { 0 };
+
+    for (int w = 0; w < 2; ++w)
+    {
+        writer[w] = fork();
+
+        // the child tells how it went by its status
+        if (writer[w] == 0)
+        {
+            d_tests_ostream_append_run(&_appenders[w]);
+            _exit(_appenders[w].written ? 0 : 1);
+        }
+    }
+
+    for (int w = 0; w < 2; ++w)
+    {
+        int status = 0;
+
+        _appenders[w].written = ( (writer[w] > 0)            &&
+                                  (waitpid(writer[w],
+                                           &status,
+                                           0) == writer[w])  &&
+                                  (WIFEXITED(status))        &&
+                                  (WEXITSTATUS(status) == 0) );
+    }
+
+    return;
+}
+
+#elif (D_TESTS_OSTREAM_APPENDERS == 2)
+
+/**
+ * @brief One appender's thread.
+ *
+ * @param[in,out] _context  a struct dj_internal_tests_ostream_appender.
+ * @return 0; the appender says how it went.
+ */
+static
+unsigned int
+__stdcall
+d_tests_ostream_append_thread(
+    void* _context
+)
+{
+    d_tests_ostream_append_run(
+        (struct dj_internal_tests_ostream_appender*)_context);
+
+    return 0u;
+}
+
+/**
+ * @brief Runs two appenders at once, each in a thread of its own.
+ *
+ * @param[in,out] _appenders  the two; each receives whether every record went.
+ *
+ * Each has a handle of its own to the file, which is all the system goes by:
+ * two processes would have no more between them.
+ */
+static
+void
+d_tests_ostream_append_both(
+    struct dj_internal_tests_ostream_appender* _appenders
+)
+{
+    HANDLE threads[2] = { NULL, NULL };
+    HANDLE opened[2]  = { NULL, NULL };
+
+    // each event stays set, so neither can miss the other's
+    for (int w = 0; w < 2; ++w)
+    {
+        opened[w] = CreateEventW(NULL,
+                                 TRUE,
+                                 FALSE,
+                                 NULL);
+    }
+
+    for (int w = 0; w < 2; ++w)
+    {
+        _appenders[w].open  = opened[w];
+        _appenders[w].other = opened[1 - w];
+        threads[w]          = (HANDLE)_beginthreadex(
+                                  NULL,
+                                  0,
+                                  &d_tests_ostream_append_thread,
+                                  &_appenders[w],
+                                  0,
+                                  NULL);
+    }
+
+    for (int w = 0; w < 2; ++w)
+    {
+        // one that did not start wrote nothing, and says so
+        if (threads[w])
+        {
+            (void)WaitForSingleObject(threads[w],
+                                      INFINITE);
+            (void)CloseHandle(threads[w]);
+        }
+    }
+
+    // an event that was not made is no handle to close
+    for (int w = 0; w < 2; ++w)
+    {
+        if (opened[w])
+        {
+            (void)CloseHandle(opened[w]);
+        }
+    }
+
+    return;
+}
+
+#endif  // D_TESTS_OSTREAM_APPENDERS
+
+/**
+ * @brief Whether the system appends a write in one step, so that no record can
+ *        be torn.
+ *
+ * @return true, but under Wine, which its ntdll names.
+ */
+static
+bool
+d_tests_ostream_append_is_whole(void)
+{
+#if (D_TESTS_OSTREAM_APPENDERS == 2)
+    const HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+
+    return ( (ntdll == NULL) ||
+             (GetProcAddress(ntdll,
+                             "wine_get_version") == NULL) );
+#else
+    return true;
+#endif  // D_TESTS_OSTREAM_APPENDERS == 2
+}
 
 /*
 d_tests_ostream_append
-  Two processes appending to one file through d_ostream_open_file.
+  Two writers appending to one file at once through d_ostream_open_file: two
+processes on POSIX, two threads on Windows.
   Tests the following:
   - with each record written whole into a 64 KiB stream buffer and flushed,
     no record is torn or mixed: neither 20,000-byte records, which stdio's
@@ -1651,50 +1846,34 @@ static
 bool
 d_tests_ostream_append(void)
 {
-#if (D_TESTS_OSTREAM_THREADS == 1)
+#if (D_TESTS_OSTREAM_APPENDERS != 0)
     static const size_t sizes[2]  = { 20000u, 60000u };
     static const size_t counts[2] = { 200u, 60u };
     const char* const   path      = "t_ostream_append.tmp";
 
     for (size_t k = 0u; k < 2u; ++k)
     {
-        int status = 0;
-        int exited = 0;
+        struct dj_internal_tests_ostream_appender appenders[2] = {0};
+
+        for (int w = 0; w < 2; ++w)
+        {
+            appenders[w].path  = path;
+            appenders[w].count = counts[k];
+            appenders[w].size  = sizes[k];
+            appenders[w].tag   = (char)('a' + w);
+        }
 
         (void)remove(path);
+        d_tests_ostream_append_both(appenders);
+        D_TESTS_OSTREAM_CHECK(appenders[0].written);
+        D_TESTS_OSTREAM_CHECK(appenders[1].written);
 
-        pid_t writer[2] = { 0 };
-        for (int w = 0; w < 2; ++w)
-        {
-            writer[w] = fork();
+        const size_t torn = d_tests_ostream_append_torn(path,
+                                                        counts[k],
+                                                        sizes[k]);
 
-            if (writer[w] == 0)
-            {
-                d_tests_ostream_append_writer(path,
-                                              (char)('a' + w),
-                                              counts[k],
-                                              sizes[k]);
-            }
-        }
-
-        for (int w = 0; w < 2; ++w)
-        {
-            if ( (writer[w] > 0)            &&
-                 (waitpid(writer[w],
-                          &status,
-                          0) == writer[w])  &&
-                 (WIFEXITED(status))        &&
-                 (WEXITSTATUS(status) == 0) )
-            {
-                ++exited;
-            }
-        }
-
-        D_TESTS_OSTREAM_CHECK(exited == 2);
-        size_t torn = d_tests_ostream_append_torn(path,
-                                                  counts[k],
-                                                  sizes[k]);
-        D_TESTS_OSTREAM_CHECK(torn == 0u);
+        D_TESTS_OSTREAM_CHECK( (torn == 0u) ||
+                               (!d_tests_ostream_append_is_whole()) );
 
         if (torn != 0u)
         {
@@ -1709,8 +1888,8 @@ d_tests_ostream_append(void)
     (void)remove(path);
 #else
     (void)d_test_suite_skip(dj_internal_tests_ostream_suite,
-                            "needs fork; run it on Windows once c/filesys "
-                            "opens O_APPEND with FILE_APPEND_DATA");
+                            "no descriptors to append through, or no way to "
+                            "run two writers at once");
 #endif
 
     return true;
@@ -2707,7 +2886,7 @@ d_tests_ostream_all(
           "the FILE* destinations",
           &d_tests_ostream_file },
         { "ostream_file.h", "append",
-          "two processes appending to one file, no record torn",
+          "two writers appending to one file at once, no record torn",
           &d_tests_ostream_append },
         { "ostream_console.h", "console",
           "the console, on POSIX, with stdout redirected to a file",

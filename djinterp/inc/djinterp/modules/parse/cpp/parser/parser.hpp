@@ -26,26 +26,12 @@
 * construction at the boundary); the handle is the canonical type
 * for storage, recursion, late binding, and protocol participation.
 *
-*   PROTOCOLS.  The four protocol specialisations live on parser<R, E>
-* (the handle), at djinterp:: scope.  Static CRTP expressions can use
-* the named free-function combinators in combinators.hpp directly;
-* protocol entry points (monad_bind, alternative_choice, the pipeline
+*   PROTOCOLS.  parser<R, E> (the handle) specialises the monad and the
+* alternative, at djinterp:: scope, and is a functor, an applicative and a
+* selective by the bridges those protocols have for every monad.  Static CRTP
+* expressions can use the named free-function combinators in combinators.hpp
+* directly; protocol entry points (monad_bind, alternative_choice, the pipeline
 * combinators) are reached through the handle.
-*
-* CONTENTS
-*   I.    DParserExpr<Derived>           CRTP base
-*   II.   is_parser  /  parser concept    structural and concept surface
-*   III.  parser_input_type /             SFINAE-safe member-type
-*         parser_result_type              extractors
-*   IV.   is_text_parser /                input-domain classification
-*         is_binary_parser
-*   V.    DParsersCompatible /            composability over a shared
-*         parser_state_type               alphabet
-*   VI.   parser<R, E>                    type-erasing handle
-*   VII.  monad_traits<parser<R, E>>      Monad instance
-*   VIII. applicative_traits<...>         Applicative
-*   IX.   alternative_traits<...>         Alternative — PEG ordered choice
-*   X.    operator|  /  pipe              syntactic sugar over the protocols
 *
 * HOW TO USE
 * ----------
@@ -65,8 +51,37 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  DParserExpr<Derived>
+    --------------------
+    1.  DParserExpr
+2.  is_parser  /  parser concept
+    ----------------------------
+    1.  is_parser
+3.  SFINAE-safe member-type extractors
+    ----------------------------------
+    1.  parser_input_type
+        parser_input_type_t
+    2.  parser_result_type
+        parser_result_type_t
+4.  is_text_parser  /  is_binary_parser
+    -----------------------------------
+    1.  is_text_parser
+    2.  is_binary_parser
+5.  DParsersCompatible
+    ------------------
+    1.  DParsersCompatible
+6.  parser<R, E> - the type-erasing handle
+    --------------------------------------
+    1.  DParser
+    2.  monad_traits<parser<R, E>>
+    3.  alternative_traits<parser<R, E>>
+*/
 
 #ifndef DJINTERP_PARSE_PARSER_HPP
 #define DJINTERP_PARSE_PARSER_HPP 1
@@ -98,9 +113,10 @@
 NS_DJINTERP
 NS_PARSE
 
-// ================================================================
-//  I.   DParserExpr<Derived>
-// ================================================================
+
+//==============================================================================
+// 1.  DParserExpr<Derived>
+//==============================================================================
 
 // DParserExpr
 //   class: CRTP base for every parser.  A conforming derived type
@@ -173,22 +189,23 @@ protected:
     DParserExpr() = default;
     ~DParserExpr() = default;
     DParserExpr(
-        const DParserExpr&
+        const DParserExpr& _other
     ) = default;
     DParserExpr(
-        DParserExpr&&
+        DParserExpr&& _other
     ) = default;
     DParserExpr& operator=(
-        const DParserExpr&
+        const DParserExpr& _other
     ) = default;
     DParserExpr& operator=(
-        DParserExpr&&
+        DParserExpr&& _other
     ) = default;
 };
 
-// ================================================================
-//  II.  is_parser  /  parser concept
-// ================================================================
+
+//==============================================================================
+// 2.  is_parser  /  parser concept
+//==============================================================================
 
 // is_parser
 //   trait: structural check.  A type T is a parser iff it derives
@@ -235,9 +252,10 @@ struct is_parser
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// ================================================================
-//  III. SFINAE-safe member-type extractors
-// ================================================================
+
+//==============================================================================
+// 3.  SFINAE-safe member-type extractors
+//==============================================================================
 
 // parser_input_type / parser_input_type_t
 //   trait/type: SFINAE-safe extraction of a parser's input_type;
@@ -248,9 +266,10 @@ D_DEFINE_MEMBER_TYPE_OR(parser_input_type, input_type, void)
 //   trait/type: SFINAE-safe extraction of a parser's result_type.
 D_DEFINE_MEMBER_TYPE_OR(parser_result_type, result_type, void)
 
-// ================================================================
-//  IV.  is_text_parser  /  is_binary_parser
-// ================================================================
+
+//==============================================================================
+// 4.  is_text_parser  /  is_binary_parser
+//==============================================================================
 
 NS_INTERNAL
 
@@ -319,9 +338,10 @@ struct is_binary_parser : internal::is_binary_parser_helper<T>
         is_binary_parser<T>::value;
 #endif
 
-// ================================================================
-//  V.   DParsersCompatible
-// ================================================================
+
+//==============================================================================
+// 5.  DParsersCompatible
+//==============================================================================
 
 NS_INTERNAL
 
@@ -330,7 +350,7 @@ NS_INTERNAL
     template<typename A,
              typename B,
              bool     BothParsers = ( is_parser<A>::value &&
-                                       is_parser<B>::value ),
+                                      is_parser<B>::value ),
              typename = void>
     struct parsers_compatible_helper : std::false_type
     {};
@@ -367,9 +387,10 @@ struct DParsersCompatible
         DParsersCompatible<A, B>::value;
 #endif
 
-// ================================================================
-//  VI.  parser<R, E>  —  the type-erasing handle
-// ================================================================
+
+//==============================================================================
+// 6.  parser<R, E>  —  the type-erasing handle
+//==============================================================================
 
 // DParser
 //   class: the value-semantic handle.  Holds any DParserExpr-derived
@@ -424,10 +445,18 @@ public:
         : m_fn(static_cast<Fn&&>(_fn))
     {}
 
-    DParser(const DParser&) = default;
-    DParser(DParser&&)      = default;
-    DParser& operator=(const DParser&) = default;
-    DParser& operator=(DParser&&)      = default;
+    DParser(
+        const DParser& _other
+    ) = default;
+    DParser(
+        DParser&& _other
+    ) = default;
+    DParser& operator=(
+        const DParser& _other
+    ) = default;
+    DParser& operator=(
+        DParser&& _other
+    ) = default;
     ~DParser() = default;
 
     // parse_impl
@@ -473,12 +502,11 @@ private:
 
 NS_END  // parse
 
-// ================================================================
-//  VII.  monad_traits<parser<R, E>>
-//  VIII. applicative_traits<parser<R, E>>
-//  IX.   alternative_traits<parser<R, E>>
-// ================================================================
-//   The four protocol specialisations live at djinterp:: scope —
+
+//==============================================================================
+// 7.  The functional protocols
+//==============================================================================
+//   The two protocol specialisations live at djinterp:: scope —
 // the same namespace as the primary templates — so the parse::
 // namespace closes above and reopens below.  These instances act on
 // the erased handle; CRTP expressions reach the protocols either by
@@ -526,7 +554,7 @@ struct monad_traits<parse::DParser<Result, Element>>
     static
     auto bind(
         const parse::DParser<Result, Element>& _p,
-        Function                              _f
+        Function                               _f
     ) -> typename std::decay<decltype( _f(std::declval<const Result&>()))>::type
     {
         using next_parser_t =
@@ -552,78 +580,11 @@ struct monad_traits<parse::DParser<Result, Element>>
     }
 };
 
-// applicative_traits<parser<R, E>>
-//   specialisation: parser is an Applicative.  pure is the monad's
-// unit; ap runs the function-producing parser, then the value-
-// producing parser, and applies the former to the latter — both run
-// in sequence, threading the residual via the state.
-template<typename Result,
-         typename Element>
-struct applicative_traits<parse::DParser<Result, Element>>
-{
-    using is_specialized = std::true_type;
-    using value_type     = Result;
-
-    template<typename U>
-    using rebind = parse::DParser<U, Element>;
-
-    // pure
-    //   lifts a value into the parser applicative.  Equivalent to
-    // monad_traits::unit.
-    static
-    parse::DParser<Result, Element> pure(
-        Result _value
-    )
-    {
-        return monad_traits<
-                   parse::DParser<Result, Element>
-               >::unit(static_cast<Result&&>(_value));
-    }
-
-    // ap
-    //   applicative apply.  Runs the function-parser, then the
-    // value-parser, and combines them.  Either failure short-
-    // circuits to the error.
-    template<typename Pf>
-    static
-    auto ap(
-        const Pf&                             _pf,
-        const parse::DParser<Result, Element>& _pa
-    ) -> parse::DParser<
-           typename std::decay<
-               decltype(std::declval<typename Pf::result_type>()(
-                            std::declval<Result>()))>::type,
-           Element>
-    {
-        using fn_type     = typename Pf::result_type;
-        using out_type    =
-            typename std::decay<decltype(
-                std::declval<fn_type>()(
-                    std::declval<Result>()))>::type;
-        using state_type  = parse::DParseState<Element>;
-        using output_type = parse::DParseResult<out_type>;
-
-        return parse::DParser<out_type, Element>(
-            [_pf, _pa](state_type& _state) -> output_type
-            {
-                parse::DParseResult<fn_type> rf = _pf.parse(_state);
-
-                if (!rf.ok())
-                {
-                    return output_type(rf.error());
-                }
-
-                parse::DParseResult<Result> ra = _pa.parse(_state);
-
-                if (!ra.ok())
-                {
-                    return output_type(ra.error());
-                }
-
-                return output_type(rf.value()(ra.value()));
-            });
-    }
-};
+// A parser has no applicative_traits of its own: the core's bridge makes every
+// monad an applicative (functional/applicative.hpp), with pure the monad's
+// unit and ap a bind of the function's parser, then a map of the value's, in
+// that order. One here as well would be a second match for the same type, and
+// every use of pure, ap or lift_a2 on a parser ambiguous.
 
 // alternative_traits<parser<R, E>>
 //   specialisation: parser is an Alternative.  empty() always fails;

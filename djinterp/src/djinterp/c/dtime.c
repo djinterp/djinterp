@@ -4,7 +4,9 @@
 * Definitions for the declarations in `dtime.h`.
 *   Each platform-dependent function is defined once per platform - Windows,
 * POSIX, and a portable fallback - with the implementation selected at the
-* function level rather than by conditionals inside one body.
+* function level rather than by conditionals inside one body. The clocks, the
+* calendar read and the sleep are each the platform's _platform form, behind
+* a public form that asks the time source first.
 *   Build it with -D_XOPEN_SOURCE=700 where the C library hides POSIX in a
 * strict ISO mode (the C guide's rule). timegm, where D_TIME_HAS_TIMEGM
 * selects it, needs _DEFAULT_SOURCE as well on glibc. d_strptime parses for
@@ -15,18 +17,20 @@
 * path:      /src/djinterp/c/dtime.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dtime.h"  // corresponding header
 // std
 #include <assert.h>  // assert
-#include <errno.h>   // errno, EINVAL
+#include <errno.h>   // errno
 #include <stddef.h>  // size_t, NULL
 #include <string.h>  // strlen
 #include <time.h>    // localtime_r, strftime, ...
 // djinterp
-#include "../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
-#include "../../../inc/djinterp/c/string_fn.h"       // d_strncasecmp
+#include "../../../inc/djinterp/env/c/env_errno.h"  // EINVAL, ENOSYS
+#include "../../../inc/djinterp/c/memory/dmemory.h"        // d_memcpy, d_memset
+#include "../../../inc/djinterp/c/string_fn.h"             // d_strncasecmp
+#include "../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_THREAD_LOCAL
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t
 // platform
@@ -62,15 +66,6 @@
     #include <threads.h>  // thrd_sleep
 #elif (D_INTERNAL_TIME_SLEEP_FALLBACK == 2)
     #include <unistd.h>   // sleep
-#endif
-
-// D_INTERNAL_TIME_ENOSYS
-//   constant: ENOSYS, POSIX's "not supported", where <errno.h> has it, and
-// EINVAL elsewhere; C itself names neither.
-#if defined(ENOSYS)
-    #define D_INTERNAL_TIME_ENOSYS ENOSYS
-#else
-    #define D_INTERNAL_TIME_ENOSYS EINVAL
 #endif
 
 // thread-safe time conversion
@@ -442,11 +437,11 @@ d_asctime(
       defined(D_TIME_PLATFORM_POSIX) )
 
 /*
-d_clock_gettime
+d_clock_gettime_platform
   POSIX: delegates to clock_gettime.
 */
 int
-d_clock_gettime(
+d_clock_gettime_platform(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -616,14 +611,14 @@ d_internal_time_cpu(
 }
 
 /*
-d_clock_gettime
+d_clock_gettime_platform
   Windows: each clock reads its own source, in a helper of its own:
 CLOCK_MONOTONIC the performance counter, CLOCK_REALTIME the system FILETIME,
 the CPU-time clocks GetProcessTimes or GetThreadTimes. Any other clock fails
 with EINVAL.
 */
 int
-d_clock_gettime(
+d_clock_gettime_platform(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -664,12 +659,12 @@ d_clock_gettime(
 #else
 
 /*
-d_clock_gettime
+d_clock_gettime_platform
   Fallback: only CLOCK_REALTIME, from time(), at one-second resolution; every
 other clock fails with EINVAL.
 */
 int
-d_clock_gettime(
+d_clock_gettime_platform(
     clockid_t        _clock_id,
     struct timespec* _tp
 )
@@ -824,11 +819,11 @@ d_clock_getres(
 #if D_TIME_HAS_TIMESPEC_GET
 
 /*
-d_timespec_get
+d_timespec_get_platform
   Delegates to C11 timespec_get.
 */
 int
-d_timespec_get(
+d_timespec_get_platform(
     struct timespec* _ts,
     int              _base
 )
@@ -847,11 +842,12 @@ d_timespec_get(
 #else
 
 /*
-d_timespec_get
-  Fallback: TIME_UTC only, read through d_clock_gettime(CLOCK_REALTIME).
+d_timespec_get_platform
+  Fallback: TIME_UTC only, read through d_clock_gettime_platform's
+CLOCK_REALTIME.
 */
 int
-d_timespec_get(
+d_timespec_get_platform(
     struct timespec* _ts,
     int              _base
 )
@@ -865,8 +861,8 @@ d_timespec_get(
     // fallback implementation
     if (_base == TIME_UTC)
     {
-        if (d_clock_gettime(CLOCK_REALTIME,
-                            _ts) == 0)
+        if (d_clock_gettime_platform(CLOCK_REALTIME,
+                                     _ts) == 0)
         {
             return _base;
         }
@@ -882,11 +878,11 @@ d_timespec_get(
       defined(D_TIME_PLATFORM_POSIX) )
 
 /*
-d_nanosleep
+d_nanosleep_platform
   POSIX: checks the nanoseconds itself, then delegates to nanosleep.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -916,7 +912,7 @@ d_nanosleep(
 #elif defined(D_TIME_PLATFORM_WINDOWS)
 
 /*
-d_nanosleep
+d_nanosleep_platform
   Windows: Sleep has millisecond resolution, and a request below the system
 clock's can return early, so the performance counter measures the sleep and
 what the request is still owed is slept again, rounded up to a millisecond: a
@@ -926,7 +922,7 @@ left, is never written (the owner's ruling of 2026-11-07). Without a counter
 it sleeps once.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1012,13 +1008,13 @@ d_nanosleep(
 #elif (D_INTERNAL_TIME_SLEEP_FALLBACK == 1)
 
 /*
-d_nanosleep
+d_nanosleep_platform
   Fallback with C11 threads: thrd_sleep, which takes and reports the same
 timespec. It returns 0, -1 when a signal cut the sleep short (the remainder is
 in _rem), or another negative value on an error.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1057,14 +1053,14 @@ d_nanosleep(
 #elif (D_INTERNAL_TIME_SLEEP_FALLBACK == 2)
 
 /*
-d_nanosleep
+d_nanosleep_platform
   Fallback on a POSIX platform without nanosleep: sleep(), with any
 fractional second rounded up to a whole one. sleep() returns the whole
 seconds a signal left unslept: that is EINTR, with the seconds in _rem, which
 a sleep that completes leaves untouched, as nanosleep does.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1122,12 +1118,12 @@ d_nanosleep(
 #else
 
 /*
-d_nanosleep
+d_nanosleep_platform
   Fallback with no way to sleep: the arguments are checked as everywhere,
-then it fails with ENOSYS (EINVAL where <errno.h> has no ENOSYS).
+then it fails with ENOSYS.
 */
 int
-d_nanosleep(
+d_nanosleep_platform(
     const struct timespec* _req,
     struct timespec*       _rem
 )
@@ -1150,7 +1146,7 @@ d_nanosleep(
     }
 
     (void)_rem;
-    errno = D_INTERNAL_TIME_ENOSYS;
+    errno = ENOSYS;
 
     return -1;
 }
@@ -1194,6 +1190,192 @@ d_sleep_ms(
 
     return d_nanosleep(&ts,
                        NULL);
+}
+
+// time sources
+#if D_TIME_HAS_SOURCE
+    // dj_internal_time_process_source
+    //   variable: the process's time source, which a thread without its own
+    // asks.
+    static const struct dj_time_source* dj_internal_time_process_source =
+        NULL;
+
+    #if D_THREAD_LOCAL_AVAILABLE
+        // dj_internal_time_thread_source
+        //   variable: the calling thread's own time source.
+        static D_THREAD_LOCAL const struct dj_time_source*
+            dj_internal_time_thread_source = NULL;
+    #endif  // D_THREAD_LOCAL_AVAILABLE
+#endif  // D_TIME_HAS_SOURCE
+
+/*
+d_time_source_set
+  The thread's own where the compiler has thread-local storage, else the
+process's.
+*/
+const struct dj_time_source*
+d_time_source_set(
+    const struct dj_time_source* _source
+)
+{
+#if ( (D_TIME_HAS_SOURCE) &&                                                   \
+      (D_THREAD_LOCAL_AVAILABLE) )
+    const struct dj_time_source* const was = dj_internal_time_thread_source;
+
+    dj_internal_time_thread_source = _source;
+
+    return was;
+#else
+    return d_time_source_set_process(_source);
+#endif
+}
+
+/*
+d_time_source_set_process
+  A plain variable: set it while no other thread reads it.
+*/
+const struct dj_time_source*
+d_time_source_set_process(
+    const struct dj_time_source* _source
+)
+{
+#if D_TIME_HAS_SOURCE
+    const struct dj_time_source* const was = dj_internal_time_process_source;
+
+    dj_internal_time_process_source = _source;
+
+    return was;
+#else
+    (void)_source;
+
+    return NULL;
+#endif  // D_TIME_HAS_SOURCE
+}
+
+/*
+d_time_source
+  The thread's own first, then the process's.
+*/
+const struct dj_time_source*
+d_time_source(void)
+{
+#if D_TIME_HAS_SOURCE
+    #if D_THREAD_LOCAL_AVAILABLE
+        if (dj_internal_time_thread_source)
+        {
+            return dj_internal_time_thread_source;
+        }
+    #endif  // D_THREAD_LOCAL_AVAILABLE
+
+    return dj_internal_time_process_source;
+#else
+    return NULL;
+#endif  // D_TIME_HAS_SOURCE
+}
+
+/*
+d_clock_gettime
+  The source's reading where it gives one, else the platform's.
+*/
+int
+d_clock_gettime(
+    clockid_t        _clock_id,
+    struct timespec* _tp
+)
+{
+#if D_TIME_HAS_SOURCE
+    const struct dj_time_source* const source = d_time_source();
+
+    // the source's reading, where it gives one
+    if ( (source)           &&
+         (source->gettime)  &&
+         (_tp) )
+    {
+        const int result = source->gettime(source->context,
+                                           _clock_id,
+                                           _tp);
+
+        if (result != D_TIME_SOURCE_PASS)
+        {
+            return result;
+        }
+    }
+#endif  // D_TIME_HAS_SOURCE
+
+    return d_clock_gettime_platform(_clock_id,
+                                    _tp);
+}
+
+/*
+d_timespec_get
+  The source's CLOCK_REALTIME for TIME_UTC where it gives one, else the
+platform's.
+*/
+int
+d_timespec_get(
+    struct timespec* _ts,
+    int              _base
+)
+{
+#if D_TIME_HAS_SOURCE
+    const struct dj_time_source* const source = d_time_source();
+
+    // the source's calendar time, where it gives one
+    if ( (source)           &&
+         (source->gettime)  &&
+         (_ts)              &&
+         (_base == TIME_UTC) )
+    {
+        const int result = source->gettime(source->context,
+                                           CLOCK_REALTIME,
+                                           _ts);
+
+        if (result != D_TIME_SOURCE_PASS)
+        {
+            return (result == 0) ? _base : 0;
+        }
+    }
+#endif  // D_TIME_HAS_SOURCE
+
+    return d_timespec_get_platform(_ts,
+                                   _base);
+}
+
+/*
+d_nanosleep
+  The source takes a sleep in range where it will, else the platform sleeps,
+and refuses one out of range.
+*/
+int
+d_nanosleep(
+    const struct timespec* _req,
+    struct timespec*       _rem
+)
+{
+#if D_TIME_HAS_SOURCE
+    const struct dj_time_source* const source = d_time_source();
+
+    // the source's sleep, for a request in range
+    if ( (source)              &&
+         (source->sleep)       &&
+         (_req)                &&
+         (_req->tv_sec >= 0)   &&
+         (_req->tv_nsec >= 0)  &&
+         (_req->tv_nsec < D_TIME_NSEC_PER_SEC) )
+    {
+        const int result = source->sleep(source->context,
+                                         _req,
+                                         _rem);
+
+        if (result != D_TIME_SOURCE_PASS)
+        {
+            return result;
+        }
+    }
+#endif  // D_TIME_HAS_SOURCE
+
+    return d_nanosleep_platform(_req,
+                                _rem);
 }
 
 // time zones
@@ -1243,13 +1425,13 @@ d_timegm(
 
 /*
 d_timegm
-  Portable fallback: counts whole days from the epoch - year by year, then
-month by month under the Gregorian leap rule - and adds the time of day.
+  Portable fallback: counts the days from the epoch to the year, under the
+Gregorian leap rule, then those before the month, and adds the time of day.
 Months outside 0..11 are folded into the year first; days, hours, minutes, and
-seconds are used as given, so out-of-range values carry naturally. Then, as
-timegm does, it writes the normalized time back into _tm, tm_wday and
-tm_yday included (decision 25 of the register; it used to leave _tm as
-given).
+seconds are used as given, so out-of-range values carry naturally, and 64 bits
+hold any of them. Then, as timegm does, it writes the normalized time back
+into _tm, tm_wday and tm_yday included (decision 25 of the register; it used
+to leave _tm as given).
 */
 time_t
 d_timegm(
@@ -1262,84 +1444,67 @@ d_timegm(
         return (time_t)-1;
     }
 
-    // portable fallback implementation
-    // this algorithm is based on the public domain implementation
-    // days in each month (non-leap year)
-    static const int days_in_month[] = {
-        31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+    // the days before each month (non-leap year)
+    static const int days_before[12] =
+    {
+        0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334
     };
 
-    int       year  = _tm->tm_year + 1900;
-    int       month = _tm->tm_mon;
-    const int day   = _tm->tm_mday;
-
     // normalize month
-    while (month < 0)
+    int64_t year  = (int64_t)_tm->tm_year + 1900 + (_tm->tm_mon / 12);
+    int     month = _tm->tm_mon % 12;
+
+    if (month < 0)
     {
         month += 12;
         year  -= 1;
     }
 
-    while (month >= 12)
+    // the calendar repeats every 400 years, in 146097 days
+    int64_t cycle = year / 400;
+    int64_t rest  = year % 400;
+
+    if (rest < 0)
     {
-        month -= 12;
-        year  += 1;
+        rest  += 400;
+        cycle -= 1;
     }
 
-    // calculate days since Unix epoch
-    time_t result = 0;
+    // the cycle's first year is a leap year, then every fourth that does not
+    // begin a century; 1970 begins 719528 days after year 0
+    int64_t days = (cycle * 146097)     +
+                   (rest * 365)         +
+                   ((rest + 3) / 4)     -
+                   ((rest + 99) / 100)  +
+                   ((rest > 0) ? 1 : 0) -
+                   719528;
 
-    // years since 1970
-    for (int i = 1970; i < year; i++)
+    days += days_before[month];
+
+    // the leap day, once February is over
+    if ( (month > 1) &&
+         ( (rest == 0) ||
+           ( (rest % 4 == 0) &&
+             (rest % 100 != 0) ) ) )
     {
-        result += 365;
-
-        // add leap day
-        if ( ( (i % 4 == 0) &&
-               (i % 100 != 0) ) ||
-             (i % 400 == 0) )
-        {
-            result += 1;
-        }
-    }
-
-    // handle years before 1970
-    for (int i = year; i < 1970; i++)
-    {
-        result -= 365;
-
-        // take away the leap day
-        if ( ( (i % 4 == 0) &&
-               (i % 100 != 0) ) ||
-             (i % 400 == 0) )
-        {
-            result -= 1;
-        }
-    }
-
-    // add days for each month
-    for (int i = 0; i < month; i++)
-    {
-        result += days_in_month[i];
-
-        // add leap day for February
-        if ( (i == 1)                   &&
-             ( ( (year % 4 == 0) &&
-                 (year % 100 != 0) ) ||
-               (year % 400 == 0) ) )
-        {
-            result += 1;
-        }
+        days += 1;
     }
 
     // add day of month
-    result += day - 1;
+    days += (int64_t)_tm->tm_mday - 1;
 
     // convert to seconds and add time
-    result *= 86400;
-    result += _tm->tm_hour * 3600;
-    result += _tm->tm_min * 60;
-    result += _tm->tm_sec;
+    const int64_t total = (days * 86400)                  +
+                          ((int64_t)_tm->tm_hour * 3600)  +
+                          ((int64_t)_tm->tm_min * 60)     +
+                          _tm->tm_sec;
+    const time_t  result = (time_t)total;
+
+    // a time_t of 32 bits ends in 2038
+    if ((int64_t)result != total)
+    {
+        return (time_t)-1;
+    }
 
     // normalize _tm as timegm does: the broken-down form of the result
     struct tm normalized = {0};
@@ -2452,10 +2617,48 @@ d_timespec_cmp(
     return 0;
 }
 
+/**
+ * @brief Converts a timespec to a unit coarser than a nanosecond, the total
+ *        truncated toward zero.
+ *
+ * @param[in] _ts             the value.
+ * @param[in] _per_second     how many of the unit make a second.
+ * @param[in] _nsec_per_unit  the unit in nanoseconds.
+ * @return the total in the unit.
+ */
+static
+int64_t
+d_internal_time_coarser(
+    const struct timespec* _ts,
+    long                   _per_second,
+    long                   _nsec_per_unit
+)
+{
+    // widened before scaling, so a 32-bit time_t cannot overflow the multiply
+    const int64_t total = ((int64_t)_ts->tv_sec * _per_second) +
+                          (_ts->tv_nsec / _nsec_per_unit);
+    const long    rest  = _ts->tv_nsec % _nsec_per_unit;
+
+    // a normalized value from before the epoch has its seconds below zero and
+    // its nanoseconds above, so what the division left lies nearer to zero
+    if ( (total < 0) &&
+         (rest > 0) )
+    {
+        return total + 1;
+    }
+
+    if ( (total > 0) &&
+         (rest < 0) )
+    {
+        return total - 1;
+    }
+
+    return total;
+}
+
 /*
 d_timespec_to_ms
-  Widens the seconds to int64_t before scaling, so a 32-bit time_t cannot
-overflow the multiply; the nanoseconds are truncated toward zero.
+  Delegates to d_internal_time_coarser.
 */
 int64_t
 d_timespec_to_ms(
@@ -2467,14 +2670,14 @@ d_timespec_to_ms(
         return 0;
     }
 
-    return ((int64_t)_ts->tv_sec * D_TIME_MSEC_PER_SEC) +
-           (_ts->tv_nsec / D_TIME_NSEC_PER_MSEC);
+    return d_internal_time_coarser(_ts,
+                                   D_TIME_MSEC_PER_SEC,
+                                   D_TIME_NSEC_PER_MSEC);
 }
 
 /*
 d_timespec_to_us
-  Widens the seconds to int64_t before scaling, so a 32-bit time_t cannot
-overflow the multiply; the nanoseconds are truncated toward zero.
+  Delegates to d_internal_time_coarser.
 */
 int64_t
 d_timespec_to_us(
@@ -2486,8 +2689,9 @@ d_timespec_to_us(
         return 0;
     }
 
-    return ((int64_t)_ts->tv_sec * D_TIME_USEC_PER_SEC) +
-           (_ts->tv_nsec / D_TIME_NSEC_PER_USEC);
+    return d_internal_time_coarser(_ts,
+                                   D_TIME_USEC_PER_SEC,
+                                   D_TIME_NSEC_PER_USEC);
 }
 
 /*

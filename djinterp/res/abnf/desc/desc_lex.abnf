@@ -14,15 +14,16 @@
 ; is the word's features, by the value names of res/desc/features.dims that
 ; the language uses (3.sg); a form's key (s, past, plural, acc, am, ...) is a
 ; name language.def's form lines give the entry's category, and none of
-; sense, gloss, domain, class, rank, frame, refuses and to. This spec takes
-; any lower-case name but those eight; the reader takes only the
+; sense, gloss, domain, class, rank, frame, refuses, to, se and obj. This
+; spec takes any lower-case name but those ten; the reader takes only the
 ; language's.
 ;   A verb's frames (DS26 A): frame= says what it takes besides its subject -
-; obj, that, to (and a verb) or as, each with a "?" where it may be left out -
-; and the phrases it takes, PREPOSITION>ROLE: frame="obj? onto>onto on>onto",
-; each with a "!" where the clause must have it: frame=like>like! (DS79 A),
-; and a "+" where what it marks may be said first, as an object, "give me
-; the box": frame="obj to>to+" (DS97 A); both in either order.
+; obj, that, to (and a verb), as, comp (an adjective after its object,
+; DS207 A) or ing (another verb's -ing form, DS206 A), each with a "?" where it may be left out - and the phrases it
+; takes, PREPOSITION>ROLE: frame="obj? onto>onto on>onto", each with a "!"
+; where the clause must have it: frame=like>like! (DS79 A), and a "+" where
+; what it marks may be said first, as an object, "give me the box":
+; frame="obj to>to+" (DS97 A); both in either order.
 ; A verb may have more than one; a frame may be empty, frame="". The reader
 ; also refuses a frame on another category, one that names a complement or a
 ; preposition twice, one of more phrases than its lexicon takes
@@ -34,12 +35,22 @@
 ; second refuses= on one line, a preposition twice and more than its
 ; lexicon's frames may list.
 ;   A verb's to= (DS164 A) is the word its language says before its
-; infinitive, one word, quoted or not: French's essayer to=de. The reader
-; also refuses it on another category and a second to= on one line.
+; infinitive, one word, quoted or not: French's essayer to=de; or a name its
+; grammar's lines give one said with none, English's make to=bare (DS207 A).
+; The reader also refuses it on another category and a second to= on one
+; line.
+;   A verb's se= (DS170 A) says it is said with its subject's own pronoun:
+; yes always, French's rappeler se=yes ("vous vous rappelez"), or intr
+; where it has no object. The reader also refuses it on another category
+; and a second se= on one line.
+;   A verb's obj=to (DS168 A) says its object, where it has an infinitive
+; too, is one given to: French's permettre obj=to ("vous lui permettez
+; d'empiler 5"). The reader also refuses it on another category and a
+; second obj= on one line.
 ;   Where the reader takes more. It also reads: a quote that opens or closes
 ; in the middle of a field; a @domain that is any word; and the same key
 ; twice, the last one kept, but for frame=, of which a line has any number,
-; and refuses= and to=, of which it has one.
+; and refuses=, to=, se= and obj=, of which it has one.
 ;   Limits: a quoted lemma holds at most six words (D_DESC_LEMMA_WORDS),
 ; which this spec counts; the reader refuses a line of more than 64 fields
 ; (D_DESC_LEX_FIELDS) and a class over 255, which it does not.
@@ -48,7 +59,7 @@
 ; path:      /res/abnf/desc/desc_lex.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.24
+;                                                            revised: 2027.01.01
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
@@ -75,28 +86,32 @@ lex-wfirst   = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF
 
 ; an entry's flags (bindings.html, L2 to L4) are fields: an, a,
 ; invariant, mass, the, double, function, spelled, aspirate, ungraded,
-; more, state, familiar, unaccusative, read and plural-only. All but
-; plural-only have a feature-set's shape, and the reader tells a flag from
-; a feature
+; more, state, familiar, unaccusative, read, say, clitic, person and plural-only. All
+; but plural-only have a feature-set's shape, and the reader tells a flag
+; from a feature
 lex-field    = %s"plural-only" / feature-set / lex-form / lex-key
 
 ; a form the rules do not give: past=held, acc=me
 lex-form     = lex-form-key "=" lex-value
 
 ; sense=, gloss=, domain=: a text; class=, rank=: a number; frame=: a frame;
-; refuses=: prepositions, one or more; to=: a word (DS164 A)
+; refuses=: prepositions, one or more; to=: a word (DS164 A); se=: yes or
+; intr (DS170 A); obj=: to (DS168 A)
 lex-key      = ( %s"sense" / %s"gloss" / %s"domain" ) "=" lex-value
              / ( %s"class" / %s"rank" ) "=" 1*DIGIT
              / %s"frame" "=" lex-frame
              / %s"refuses" "=" lex-refuses
              / %s"to" "=" lex-to
+             / %s"se" "=" lex-se
+             / %s"obj" "=" lex-obj
 
 ; a frame: one item bare, or none or more quoted, one space or more apart
 lex-frame    = lex-fitem / DQUOTE *SP [ lex-fitem *( 1*SP lex-fitem ) *SP ]
                DQUOTE
 lex-fitem    = lex-ftake [ "?" ]
              / lex-fword ">" lex-fword [ "!" [ "+" ] / "+" [ "!" ] ]
-lex-ftake    = %s"obj" / %s"that" / %s"to" / %s"as"
+lex-ftake    = %s"obj" / %s"that" / %s"to" / %s"as" / %s"comp"
+             / %s"ing"
 lex-fword    = 1*( LCALPHA / "-" / %x80-D7FF / %xE000-10FFFF )
 
 ; refuses: the phrases any verb may take that this verb does not (DS37 A),
@@ -105,6 +120,13 @@ lex-refuses  = lex-fword / DQUOTE *SP lex-fword *( 1*SP lex-fword ) *SP DQUOTE
 
 ; to: the word said before the verb's infinitive, bare or quoted
 lex-to       = lex-fword / DQUOTE lex-fword DQUOTE
+
+; se: yes, said with its subject's own pronoun always; intr, where it has no
+; object; bare or quoted
+lex-se       = %s"yes" / %s"intr" / DQUOTE ( %s"yes" / %s"intr" ) DQUOTE
+
+; obj: to, its object with an infinitive one given to; bare or quoted
+lex-obj      = %s"to" / DQUOTE %s"to" DQUOTE
 
 lex-value    = 1*lex-wchar / DQUOTE *lex-qchar DQUOTE
 lex-qchar    = HTAB / %x20-21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
@@ -116,9 +138,11 @@ lex-qchar    = HTAB / %x20-21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
 ; it stops short, or a letter differs, or it runs on).
 
 lex-form-key = lex-other *LCALPHA / "c" lex-not-lass / "d" lex-not-omain
-             / "f" lex-not-rame / "g" lex-not-loss / "r" lex-not-r
-             / "s" lex-not-ense / "t" lex-not-o
-lex-other    = %x61-62 / %x65 / %x68-71 / %x75-7A
+             / "f" lex-not-rame / "g" lex-not-loss / "o" lex-not-bj
+             / "r" lex-not-r / "s" lex-not-ense / "t" lex-not-o
+lex-other    = %x61-62 / %x65 / %x68-6E / %x70-71 / %x75-7A
+lex-not-bj   = [ lex-but-b *LCALPHA / "b" lex-not-j ]
+lex-not-j    = [ lex-but-j *LCALPHA / "j" 1*LCALPHA ]
 lex-not-lass = [ lex-but-l *LCALPHA / "l" lex-not-ass ]
 lex-not-ass  = [ lex-but-a *LCALPHA / "a" lex-not-ss ]
 lex-not-ss   = [ lex-but-s *LCALPHA / "s" lex-not-s ]
@@ -142,10 +166,12 @@ lex-not-ses  = [ lex-but-s *LCALPHA / "s" lex-not-es ]
 lex-not-es   = [ lex-but-e *LCALPHA / "e" lex-not-s ]
 lex-not-k    = [ lex-but-k *LCALPHA / "k" 1*LCALPHA ]
 lex-not-ense = [ lex-but-e *LCALPHA / "e" lex-not-nse ]
-lex-not-nse  = [ lex-but-n *LCALPHA / "n" lex-not-se ]
+lex-not-nse  = lex-but-n *LCALPHA / "n" lex-not-se
 lex-not-se   = [ lex-but-s *LCALPHA / "s" lex-not-e ]
 lex-not-e    = [ lex-but-e *LCALPHA / "e" 1*LCALPHA ]
 lex-but-a    = %x62-7A
+lex-but-b    = %x61 / %x63-7A
+lex-but-j    = %x61-69 / %x6B-7A
 lex-but-ae   = %x62-64 / %x66-7A
 lex-but-e    = %x61-64 / %x66-7A
 lex-but-f    = %x61-65 / %x67-7A

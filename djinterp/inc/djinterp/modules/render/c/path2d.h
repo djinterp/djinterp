@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/render/c/path2d.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -310,8 +310,8 @@ d_path2d_cubic_to(
 /**
  * @brief Draws an arc of an ellipse to a point, as SVG's A does: of the four
  *        arcs that join the two points, the one asked for. An ellipse too
- *        small to reach is made as large as does; one with no radius is a
- *        straight line.
+ *        small to reach is made as large as does; one with no radius, or so
+ *        large that no number says where it lies, is a straight line.
  *
  * @param[in,out] _path      the path.
  * @param[in]     _rx        the ellipse's radius along itself.

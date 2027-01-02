@@ -23,20 +23,18 @@
 * path:      /tests/djinterp/cpp/functional/view_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    SHARED HELPER CALLABLES
-      -----------------------
-
-II.   SECTION FUNCTION DECLARATIONS
-      -----------------------------
-
-III.  MODULE ENTRY POINTS
-      -------------------
+1.  SHARED HELPER CALLABLES
+    -----------------------
+2.  SECTION FUNCTION DECLARATIONS
+    -----------------------------
+3.  MODULE ENTRY POINTS
+    -------------------
 */
 
 #ifndef DJINTERP_TEST_VIEW_TESTS_
@@ -44,21 +42,23 @@ III.  MODULE ENTRY POINTS
 
 // std
 #include <cstdio>  // std::printf
-#include <cstddef>
-#include <string>
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/view.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -73,7 +73,8 @@ namespace dt = ::djinterp::test;
 // expected and clears the body's verdict.  (The bodies used DTest's retired
 // handler API, record_assertion(handler, condition, what).)
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what
@@ -81,7 +82,8 @@ void record_assertion(
 {
     if (!_condition)
     {
-        std::printf("    ! %s\n", _what);
+        std::printf("    ! %s\n",
+                    _what);
         _ok = false;
     }
 
@@ -92,7 +94,8 @@ void record_assertion(
 //   function: the five-argument form the bodies also used: the detail and
 // the extra text are printed with a failure.
 inline
-void record_assertion(
+void
+record_assertion(
     bool&       _ok,
     bool        _condition,
     const char* _what,
@@ -124,7 +127,8 @@ struct DUnitTestTally
 //   function: runs one named unit inside a converted body, and prints its
 // name when it was the unit that first failed.
 template<typename Fn>
-void run_unit_test(
+void
+run_unit_test(
     bool&           _ok,
     DUnitTestTally& _tally,
     const char*     _name,
@@ -139,7 +143,8 @@ void run_unit_test(
     if ( (before) &&
          (!_ok) )
     {
-        std::printf("    [FAIL] %s\n", _name);
+        std::printf("    [FAIL] %s\n",
+                    _name);
     }
 
     return;
@@ -150,9 +155,10 @@ void run_unit_test(
 #define D_VIEW_CHECK(...) \
     record_assertion(verdict, (__VA_ARGS__), #__VA_ARGS__)
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED HELPER CALLABLES                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  SHARED HELPER CALLABLES
+//==============================================================================
 //   Named function objects (rather than lambdas) so the same types can be used
 // in both runtime invocations and unevaluated trait/concept contexts at every
 // supported language standard.
@@ -277,7 +283,10 @@ struct accumulate_into
 {
     long* m_sink;
 
-    explicit accumulate_into(long* _sink)
+    explicit
+    accumulate_into(
+        long* _sink
+    )
         : m_sink(_sink)
     {
     }
@@ -287,55 +296,114 @@ struct accumulate_into
     ) const
     {
         *m_sink += _x;
+
+        return;
     }
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  SECTION FUNCTION DECLARATIONS                        ///
-///////////////////////////////////////////////////////////////////////////////
 
-bool test_core_traits();
-bool test_adapter_terminal_traits();
+//==============================================================================
+// 2.  SECTION FUNCTION DECLARATIONS
+//==============================================================================
 
-bool test_ref_view();
-bool test_owning_view();
-bool test_iterator_pair_view();
+bool
+test_core_traits();
 
-bool test_iota();
-bool test_repeat();
-bool test_generate();
-bool test_empty();
-bool test_single();
+bool
+test_adapter_terminal_traits();
 
-bool test_transform();
-bool test_filter();
-bool test_take();
-bool test_drop();
-bool test_take_while();
-bool test_drop_while();
+bool
+test_ref_view();
 
-bool test_enumerate();
-bool test_zip();
-bool test_concat();
-bool test_reverse();
-bool test_chunk();
-bool test_stride();
+bool
+test_owning_view();
 
-bool test_pipeline_view_adapter();
-bool test_pipeline_container_lift();
-bool test_pipeline_chain();
+bool
+test_iterator_pair_view();
 
-bool test_to_vector();
-bool test_to_container();
-bool test_count();
-bool test_fold();
-bool test_for_each();
-bool test_any_all_none();
+bool
+test_iota();
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. MODULE ENTRY POINTS                                  ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+test_repeat();
+
+bool
+test_generate();
+
+bool
+test_empty();
+
+bool
+test_single();
+
+bool
+test_transform();
+
+bool
+test_filter();
+
+bool
+test_take();
+
+bool
+test_drop();
+
+bool
+test_take_while();
+
+bool
+test_drop_while();
+
+bool
+test_enumerate();
+
+bool
+test_zip();
+
+bool
+test_concat();
+
+bool
+test_reverse();
+
+bool
+test_chunk();
+
+bool
+test_stride();
+
+bool
+test_pipeline_view_adapter();
+
+bool
+test_pipeline_container_lift();
+
+bool
+test_pipeline_chain();
+
+bool
+test_to_vector();
+
+bool
+test_to_container();
+
+bool
+test_count();
+
+bool
+test_fold();
+
+bool
+test_for_each();
+
+bool
+test_any_all_none();
+
+
+//==============================================================================
+// 3.  MODULE ENTRY POINTS
+//==============================================================================
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

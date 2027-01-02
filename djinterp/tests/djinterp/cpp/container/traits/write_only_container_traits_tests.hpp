@@ -38,60 +38,57 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/write_only_container_traits_tests.hpp
-*                                       write_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    Assertion plumbing
-      ------------------
-
-II.   Capability-corner fixtures
-      --------------------------
-
-III.  Metadata fixtures (the exclusion that makes the corner reachable)
-      -----------------------------------------------------------------
-
-IV.   Overlay fixtures (the orthogonality pair)
-      -----------------------------------------
-
-V.    Standard-library carriers (comma-free typedefs)
-      -----------------------------------------------
-
-VI.   Test declarations
-      -----------------
+1.  Assertion plumbing
+    ------------------
+2.  Capability-corner fixtures
+    --------------------------
+3.  Metadata fixtures (the exclusion that makes the corner reachable)
+    -----------------
+4.  Overlay fixtures (the orthogonality pair)
+    ----------------
+5.  Standard-library carriers (comma-free typedefs)
+    -------------------------
+6.  Test declarations
+    -----------------
 */
 
 #ifndef DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TRAITS_
 #define DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>  // std::array
+#include <array>    // std::array
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <map>  // std::map
-#include <set>  // std::set
-#include <string>  // std::string
-#include <type_traits>
+#include <cstdio>   // std::printf
+#include <map>      // std::map
+#include <set>      // std::set
+#include <string>   // std::string
 #include <utility>  // std::pair
-#include <vector>  // std::vector
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/write_only_container_traits.hpp"  // the header under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -102,20 +99,24 @@ namespace dt = ::djinterp::test;
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
 // ===========================================================================
-// I.   ASSERTION PLUMBING
+// 1.  ASSERTION PLUMBING
 // ===========================================================================
 
 // wo_check_failed
 //   function: reports one failed assertion and yields false, so a check reads
 // as `ok = wo_check_failed(...)` on the failing path only.
 inline
-bool wo_check_failed(
+bool
+wo_check_failed(
     const char* _expr,
     const char* _file,
     int         _line
 )
 {
-    std::printf("      ! %s:%d\n        %s\n", _file, _line, _expr);
+    std::printf("      ! %s:%d\n        %s\n",
+                _file,
+                _line,
+                _expr);
 
     return false;
 }
@@ -140,7 +141,7 @@ bool wo_check_failed(
 //   macro: compile-time assertion, for properties a run-time read cannot
 // witness - constant-expression usability and type identity.
 #define D_WO_STATIC_CHECK(...)                                                \
-    static_assert((__VA_ARGS__), #__VA_ARGS__)
+    D_STATIC_ASSERT((__VA_ARGS__), #__VA_ARGS__)
 
 // D_WO_CV_REF_AGREE
 //   macro: the predicate writes clean_t before asking its question, so all
@@ -160,7 +161,7 @@ bool wo_check_failed(
     } while (0)
 
 // ===========================================================================
-// II.  CAPABILITY-CORNER FIXTURES
+// 2.  CAPABILITY-CORNER FIXTURES
 // ===========================================================================
 //   One carrier per capability, so the predicate can be shown to select
 // exactly one of the four rather than merely to fire somewhere.  Each mutator
@@ -178,7 +179,9 @@ struct DWoSink
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -235,6 +238,7 @@ struct DWoNonconstObserver
     int& operator[](
         std::size_t _i
     );
+
     int& front();
 };
 
@@ -262,12 +266,15 @@ struct DWoTaggedOverride
     const int& operator[](
         std::size_t _i
     ) const;
+
     int& operator[](
         std::size_t _i
     );
+
     void push_back(
         int _value
     );
+
     void clear();
 };
 
@@ -294,7 +301,9 @@ struct DWoObserver
     const int& operator[](
         std::size_t _i
     ) const;
+
     const int* begin() const;
+
     std::size_t size() const;
 };
 
@@ -305,6 +314,7 @@ struct DWoBoth
     using value_type = int;
 
     const int* begin() const;
+
     void push_back(
         int _value
     );
@@ -318,7 +328,7 @@ struct DWoInert
 };
 
 // ===========================================================================
-// III. METADATA FIXTURES
+// 3.  METADATA FIXTURES
 // ===========================================================================
 //   The exclusion this corner depends on.  Value-free metadata reveals no
 // element value and so is not a read surface; these carriers isolate metadata
@@ -333,6 +343,7 @@ struct DWoMetadataOnly
     using value_type = int;
 
     std::size_t size() const;
+
     bool empty() const;
 };
 
@@ -348,9 +359,13 @@ struct DWoSinkRichMetadata
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     std::size_t capacity() const;
+
     std::size_t max_size() const;
+
     bool empty() const;
 };
 
@@ -364,12 +379,14 @@ struct DWoSinkWithObserver
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     const int& front() const;
 };
 
 // ===========================================================================
-// IV.  OVERLAY FIXTURES
+// 4.  OVERLAY FIXTURES
 // ===========================================================================
 //   The orthogonality pair.  Both wrap the SAME fully mutable container and
 // differ only in what they forward, so any difference in capability is a
@@ -386,7 +403,9 @@ struct DWoSinkView
     void push_back(
         int _value
     );
+
     std::size_t size() const;
+
     bool empty() const;
 
 private:
@@ -404,9 +423,11 @@ struct DWoFullView
     const int& operator[](
         std::size_t _i
     ) const;
+
     void push_back(
         int _value
     );
+
     std::size_t size() const;
 
 private:
@@ -414,7 +435,7 @@ private:
 };
 
 // ===========================================================================
-// V.   STANDARD-LIBRARY CARRIERS
+// 5.  STANDARD-LIBRARY CARRIERS
 // ===========================================================================
 //   None of these is write_only: every standard container exposes a const
 // observer alongside its mutators, so the whole standard set reads read_write.
@@ -430,25 +451,47 @@ using DWoPair   = std::pair<int, int>;
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // ===========================================================================
-// VI.  TEST DECLARATIONS
+// 6.  TEST DECLARATIONS
 // ===========================================================================
 
-// A. The predicate                (..._tests_predicate.cpp)
-bool tests_is_write_only_container();
-bool tests_is_write_only_structural();
-bool tests_is_write_only_tagged();
-bool tests_is_write_only_std_types();
-bool tests_is_write_only_cv_ref();
-bool tests_is_write_only_companions();
+// 1. The predicate                (..._tests_predicate.cpp)
+bool
+tests_is_write_only_container();
 
-// B. Delegation, metadata, lattice and orthogonality
+bool
+tests_is_write_only_structural();
+
+bool
+tests_is_write_only_tagged();
+
+bool
+tests_is_write_only_std_types();
+
+bool
+tests_is_write_only_cv_ref();
+
+bool
+tests_is_write_only_companions();
+
+// 2. Delegation, metadata, lattice and orthogonality
 //                                 (..._tests_lattice.cpp)
-bool tests_write_only_delegates();
-bool tests_write_only_metadata_exclusion();
-bool tests_write_only_lattice_exclusivity();
-bool tests_write_only_is_not_complement();
-bool tests_write_only_orthogonal_to_mutability();
-bool tests_write_only_tag_agreement();
+bool
+tests_write_only_delegates();
+
+bool
+tests_write_only_metadata_exclusion();
+
+bool
+tests_write_only_lattice_exclusivity();
+
+bool
+tests_write_only_is_not_complement();
+
+bool
+tests_write_only_orthogonal_to_mutability();
+
+bool
+tests_write_only_tag_agreement();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

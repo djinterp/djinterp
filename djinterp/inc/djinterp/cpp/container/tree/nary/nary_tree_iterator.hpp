@@ -88,7 +88,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -382,11 +382,10 @@ template<typename NodeType,
          typename Labeller = DNaryIdentityLabel>
 D_CONSTEXPR_CPP14
 NodeType*
-nary_find_child
-(
-    NodeType*   _parent,
+nary_find_child(
+    NodeType*    _parent,
     const Label& _label,
-    Labeller      _labeller = Labeller()
+    Labeller     _labeller = Labeller()
 )
 {
     NodeType* child;
@@ -429,10 +428,9 @@ template<typename NodeType,
          typename Labeller = DNaryIdentityLabel>
 D_CONSTEXPR_CPP14
 bool
-nary_children_separating
-(
+nary_children_separating(
     const NodeType* _parent,
-    Labeller         _labeller = Labeller()
+    Labeller        _labeller = Labeller()
 )
 {
     // a null parent trivially separates: it has no children to collide
@@ -511,7 +509,7 @@ public:
 
     // DNaryPreOrderIterator (begin)
     //   an iterator at the first node of the order: the anchor itself.
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DNaryPreOrderIterator(
         node_type* _root
     ) noexcept
@@ -618,7 +616,7 @@ public:
 
     // 4.4    Comparison
     //--------------------------------------------------------------------------
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator==(
         const DNaryPreOrderIterator& _a,
         const DNaryPreOrderIterator& _b
@@ -627,7 +625,7 @@ public:
         return (_a.m_current == _b.m_current);
     }
 
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator!=(
         const DNaryPreOrderIterator& _a,
         const DNaryPreOrderIterator& _b
@@ -804,7 +802,7 @@ public:
     // DNaryPostOrderIterator (begin)
     //   an iterator at the first node of the order: the anchor's
     // leftmost-deepest descendant.
-    D_CONSTEXPR_CPP14 explicit
+    explicit D_CONSTEXPR_CPP14
     DNaryPostOrderIterator(
         node_type* _root
     ) noexcept
@@ -910,7 +908,7 @@ public:
 
     // 5.4    Comparison
     //--------------------------------------------------------------------------
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator==(
         const DNaryPostOrderIterator& _a,
         const DNaryPostOrderIterator& _b
@@ -919,7 +917,7 @@ public:
         return (_a.m_current == _b.m_current);
     }
 
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator!=(
         const DNaryPostOrderIterator& _a,
         const DNaryPostOrderIterator& _b
@@ -1094,7 +1092,7 @@ public:
     // DNaryLeafIterator (begin)
     //   an iterator at the first leaf of the subtree: its leftmost-deepest
     // descendant.
-    D_CONSTEXPR_CPP14 explicit
+    explicit D_CONSTEXPR_CPP14
     DNaryLeafIterator(
         node_type* _root
     ) noexcept
@@ -1199,7 +1197,7 @@ public:
 
     // 6.4    Comparison
     //--------------------------------------------------------------------------
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator==(
         const DNaryLeafIterator& _a,
         const DNaryLeafIterator& _b
@@ -1208,7 +1206,7 @@ public:
         return (_a.m_current == _b.m_current);
     }
 
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator!=(
         const DNaryLeafIterator& _a,
         const DNaryLeafIterator& _b
@@ -1406,7 +1404,8 @@ public:
         // seed the frontier with the anchor, then take it
         if (_root != nullptr)
         {
-            m_frontier.push_back(entry_type(_root, 0));
+            m_frontier.push_back(entry_type(_root,
+                                            0));
 
             m_advance();
         }
@@ -1464,7 +1463,7 @@ public:
 
     // 7.4    Comparison
     //--------------------------------------------------------------------------
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator==(
         const DNaryLevelOrderIterator& _a,
         const DNaryLevelOrderIterator& _b
@@ -1473,7 +1472,7 @@ public:
         return (_a.m_current == _b.m_current);
     }
 
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator!=(
         const DNaryLevelOrderIterator& _a,
         const DNaryLevelOrderIterator& _b
@@ -1510,7 +1509,8 @@ private:
         // the children of this node belong to the next stratum
         while (child != nullptr)
         {
-            m_frontier.push_back(entry_type(child, m_level + 1));
+            m_frontier.push_back(entry_type(child,
+                                            m_level + 1));
 
             child = child->next_sibling();
         }
@@ -1620,15 +1620,15 @@ public:
     D_CONSTEXPR
     DNaryTreeCursor() noexcept
         : m_current(nullptr),
-            m_root(nullptr)
+          m_root(nullptr)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DNaryTreeCursor(
         node_type* _root
     ) noexcept
         : m_current(_root),
-            m_root(_root)
+          m_root(_root)
     {}
 
     // 9.2    State queries
@@ -1639,7 +1639,7 @@ public:
         return (m_current != nullptr);
     }
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     operator bool() const noexcept
     {
         return valid();
@@ -1654,46 +1654,46 @@ public:
     D_CONSTEXPR
     bool is_leaf() const noexcept
     {
-        return ( valid() &&
-                    (m_current->first_child() == nullptr) );
+        return ( (valid()) &&
+                 (m_current->first_child() == nullptr) );
     }
 
     D_CONSTEXPR
     bool has_parent() const noexcept
     {
-        return ( valid()                   &&
-                    (m_current != m_root)  &&
-                    (m_current->parent() != nullptr) );
+        return ( (valid())              &&
+                 (m_current != m_root)  &&
+                 (m_current->parent() != nullptr) );
     }
 
     D_CONSTEXPR
     bool has_first_child() const noexcept
     {
-        return ( valid() &&
-                    (m_current->first_child() != nullptr) );
+        return ( (valid()) &&
+                 (m_current->first_child() != nullptr) );
     }
 
     D_CONSTEXPR
     bool has_last_child() const noexcept
     {
-        return ( valid() &&
-                    (m_current->last_child() != nullptr) );
+        return ( (valid()) &&
+                 (m_current->last_child() != nullptr) );
     }
 
     D_CONSTEXPR
     bool has_next_sibling() const noexcept
     {
-        return ( valid()                   &&
-                    (m_current != m_root)  &&
-                    (m_current->next_sibling() != nullptr) );
+        return ( (valid())              &&
+                 (m_current != m_root)  &&
+                 (m_current->next_sibling() != nullptr) );
     }
 
     D_CONSTEXPR
     bool has_prev_sibling() const noexcept
     {
-        return ( valid()                   &&
-                    (m_current != m_root)  &&
-                    (m_current->prev_sibling() != nullptr) );
+        return ( (valid())              &&
+                 (m_current != m_root)  &&
+                 (m_current->prev_sibling() != nullptr) );
     }
 
     // 9.3    Measurements
@@ -1900,7 +1900,7 @@ public:
 
     // 9.6    Comparison
     //--------------------------------------------------------------------------
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator==(
         const DNaryTreeCursor& _a,
         const DNaryTreeCursor& _b
@@ -1909,7 +1909,7 @@ public:
         return (_a.m_current == _b.m_current);
     }
 
-    D_CONSTEXPR friend
+    friend D_CONSTEXPR
     bool operator!=(
         const DNaryTreeCursor& _a,
         const DNaryTreeCursor& _b

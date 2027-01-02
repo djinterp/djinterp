@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/memory/test/t_pool.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf
@@ -42,14 +42,16 @@
 static int dj_internal_tests_fails   = 0;
 static int dj_internal_tests_skipped = 0;
 
-#define CHECK(c)                                                              \
-    do                                                                        \
-    {                                                                         \
-        if (!(c))                                                             \
-        {                                                                     \
-            printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c);             \
-            ++dj_internal_tests_fails;                                        \
-        }                                                                     \
+// D_TESTS_CHECK
+//   macro: counts a condition that does not hold, says where, and goes on.
+#define D_TESTS_CHECK(_cond)                                                   \
+    do                                                                         \
+    {                                                                          \
+        if (!(_cond))                                                          \
+        {                                                                      \
+            printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #_cond);          \
+            ++dj_internal_tests_fails;                                         \
+        }                                                                      \
     } while (0)
 
 /* a payload with a strict alignment and a recognisable shape */
@@ -60,19 +62,21 @@ struct dj_internal_tests_node
     unsigned tag;
 };
 
-/* d_internal_tests_exercise_basic
- *   The behaviour every policy shares: slots are distinct, aligned, writable,
- * and do not overlap.
- */
+/*
+d_internal_tests_exercise_basic
+  The behaviour every policy shares: slots are distinct, aligned, writable,
+and do not overlap.
+*/
 static
-void d_internal_tests_exercise_basic(
+void
+d_internal_tests_exercise_basic(
     struct dj_pool* _p,
     int             _count
 )
 {
-    void* slots[128];
-    int   i;
-    int   j;
+    void* slots[128];  // filled before it is read
+    int   i = 0;
+    int   j = 0;
 
     if (_count > 128)
     {
@@ -82,11 +86,11 @@ void d_internal_tests_exercise_basic(
     for (i = 0; i < _count; ++i)
     {
         slots[i] = d_pool_acquire(_p);
-        CHECK(slots[i] != NULL);
+        D_TESTS_CHECK(slots[i] != NULL);
 
         if (slots[i])
         {
-            CHECK(d_mem_is_aligned(slots[i], d_pool_slot_align(_p)));
+            D_TESTS_CHECK(d_mem_is_aligned(slots[i], d_pool_slot_align(_p)));
             memset(
                 slots[i],
                 (unsigned char)(i + 1),
@@ -94,7 +98,7 @@ void d_internal_tests_exercise_basic(
         }
     }
 
-    CHECK(d_pool_size(_p) == (dj_pool_index)_count);
+    D_TESTS_CHECK(d_pool_size(_p) == (dj_pool_index)_count);
 
     /* every slot is distinct, and every write survived every other write */
     for (i = 0; i < _count; ++i)
@@ -104,14 +108,14 @@ void d_internal_tests_exercise_basic(
             continue;
         }
 
-        CHECK(((unsigned char*)slots[i])[0] == (unsigned char)(i + 1));
-        CHECK(((unsigned char*)slots[i])
-                  [sizeof(struct dj_internal_tests_node) - 1] ==
-              (unsigned char)(i + 1));
+        D_TESTS_CHECK(((unsigned char*)slots[i])[0] == (unsigned char)(i + 1));
+        D_TESTS_CHECK(((unsigned char*)slots[i])
+                          [sizeof(struct dj_internal_tests_node) - 1] ==
+                      (unsigned char)(i + 1));
 
         for (j = i + 1; j < _count; ++j)
         {
-            CHECK(slots[i] != slots[j]);
+            D_TESTS_CHECK(slots[i] != slots[j]);
         }
     }
 
@@ -120,19 +124,19 @@ void d_internal_tests_exercise_basic(
     {
         if (slots[i])
         {
-            CHECK(d_pool_owns(_p, slots[i]));
+            D_TESTS_CHECK(d_pool_owns(_p, slots[i]));
         }
     }
 
     {
-        char elsewhere[16];
+        char elsewhere[16];  // filled before it is read
 
-        CHECK(!d_pool_owns(_p, elsewhere));
+        D_TESTS_CHECK(!d_pool_owns(_p, elsewhere));
 
         /* a pointer partway into a slot names no slot */
         if ((slots[0]) && (d_pool_slot_size(_p) > 1))
         {
-            CHECK(!d_pool_owns(_p, (char*)slots[0] + 1));
+            D_TESTS_CHECK(!d_pool_owns(_p, (char*)slots[0] + 1));
         }
     }
 #endif
@@ -140,105 +144,117 @@ void d_internal_tests_exercise_basic(
     return;
 }
 
+/*
+d_internal_tests_monotonic
+  A monotonic pool: it grows block by block, says that it cannot take a slot
+back, and a reset gives every slot at once.
+*/
 static
-void d_internal_tests_monotonic(void)
+void
+d_internal_tests_monotonic(void)
 {
-    struct dj_pool        p;
-    struct dj_pool_config cfg;
-    void*                s;
+    struct dj_pool        p;    // filled before it is read
+    struct dj_pool_config cfg;  // filled before it is read
+    void*                s = NULL;
 
     cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
     cfg.policy         = D_POOL_POLICY_MONOTONIC;
     cfg.slots_per_block = 8;
 
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
-    CHECK(d_pool_capacity(&p) == 0);   /* nothing until asked */
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_capacity(&p) == 0);   /* nothing until asked */
 
     d_internal_tests_exercise_basic(&p, 40);
-    CHECK(d_pool_block_count(&p) >= 5);
+    D_TESTS_CHECK(d_pool_block_count(&p) >= 5);
 
     /* a monotonic pool says so rather than pretending to free */
     s = d_pool_at(&p, 0);
-    CHECK(s != NULL);
-    CHECK(d_pool_release_slot(&p, s) == D_MEM_ERR_UNSUPPORTED);
-    CHECK(d_pool_size(&p) == 40);
+    D_TESTS_CHECK(s != NULL);
+    D_TESTS_CHECK(d_pool_release_slot(&p, s) == D_MEM_ERR_UNSUPPORTED);
+    D_TESTS_CHECK(d_pool_size(&p) == 40);
 
     /* reset returns everything at once and reuses the same storage */
     d_pool_reset(&p);
-    CHECK(d_pool_size(&p) == 0);
-    CHECK(d_pool_acquire(&p) == s);
+    D_TESTS_CHECK(d_pool_size(&p) == 0);
+    D_TESTS_CHECK(d_pool_acquire(&p) == s);
 
     d_pool_release(&p);
-    CHECK(d_pool_capacity(&p) == 0);
+    D_TESTS_CHECK(d_pool_capacity(&p) == 0);
 
     return;
 }
 
+/*
+d_internal_tests_free_list
+  A pool with a free list: a slot given back is the next one out, and a
+foreign pointer or a second release is refused.
+*/
 static
-void d_internal_tests_free_list(void)
+void
+d_internal_tests_free_list(void)
 {
 #if (D_INTERNAL_POOL_FREE_LIST == 1)
-    struct dj_pool        p;
-    struct dj_pool_config cfg;
-    void*                a;
-    void*                b;
-    void*                c;
+    struct dj_pool        p;    // filled before it is read
+    struct dj_pool_config cfg;  // filled before it is read
+    void*                a = NULL;
+    void*                b = NULL;
+    void*                c = NULL;
     dj_pool_index         cap;
 
     cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
     cfg.policy         = D_POOL_POLICY_FREE_LIST;
     cfg.slots_per_block = 16;
 
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
     d_internal_tests_exercise_basic(&p, 32);
 
     cap = d_pool_capacity(&p);
 
     /* a released slot comes straight back, and the pool does not grow */
     a = d_pool_at(&p, 3);
-    CHECK(a != NULL);
-    CHECK(d_pool_release_slot(&p, a) == D_MEM_OK);
-    CHECK(d_pool_size(&p) == 31);
+    D_TESTS_CHECK(a != NULL);
+    D_TESTS_CHECK(d_pool_release_slot(&p, a) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_size(&p) == 31);
 
     b = d_pool_acquire(&p);
-    CHECK(b == a);
-    CHECK(d_pool_capacity(&p) == cap);
+    D_TESTS_CHECK(b == a);
+    D_TESTS_CHECK(d_pool_capacity(&p) == cap);
 
     /* release several, reacquire the same number, still no growth */
     {
-        void* held[8];
-        int   i;
+        void* held[8];  // filled before it is read
+        int   i = 0;
 
         for (i = 0; i < 8; ++i)
         {
             held[i] = d_pool_at(&p, (dj_pool_index)i);
-            CHECK(d_pool_release_slot(&p, held[i]) == D_MEM_OK);
+            D_TESTS_CHECK(d_pool_release_slot(&p, held[i]) == D_MEM_OK);
         }
 
-        CHECK(d_pool_size(&p) == 24);
+        D_TESTS_CHECK(d_pool_size(&p) == 24);
 
         for (i = 0; i < 8; ++i)
         {
             c = d_pool_acquire(&p);
-            CHECK(c != NULL);
+            D_TESTS_CHECK(c != NULL);
         }
 
-        CHECK(d_pool_capacity(&p) == cap);
-        CHECK(d_pool_size(&p) == 32);
+        D_TESTS_CHECK(d_pool_capacity(&p) == cap);
+        D_TESTS_CHECK(d_pool_size(&p) == 32);
     }
 
     /* a foreign pointer is refused */
     {
-        char elsewhere[64];
+        char elsewhere[64];  // filled before it is read
 
-        CHECK(d_pool_release_slot(&p, elsewhere) == D_MEM_ERR_FOREIGN);
+        D_TESTS_CHECK(d_pool_release_slot(&p, elsewhere) == D_MEM_ERR_FOREIGN);
     }
 
     /* a double free is caught where the check is compiled */
 #if (D_INTERNAL_POOL_DOUBLE_FREE_CHECK == 1)
     a = d_pool_at(&p, 5);
-    CHECK(d_pool_release_slot(&p, a) == D_MEM_OK);
-    CHECK(d_pool_release_slot(&p, a) == D_MEM_ERR_RELEASED);
+    D_TESTS_CHECK(d_pool_release_slot(&p, a) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_release_slot(&p, a) == D_MEM_ERR_RELEASED);
 #else
     ++dj_internal_tests_skipped;
 #endif
@@ -251,74 +267,80 @@ void d_internal_tests_free_list(void)
     return;
 }
 
+/*
+d_internal_tests_generational
+  A generational pool: a handle goes stale with its slot's release, whoever
+has the slot next.
+*/
 static
-void d_internal_tests_generational(void)
+void
+d_internal_tests_generational(void)
 {
 #if (D_INTERNAL_POOL_GENERATIONAL == 1)
-    struct dj_pool        p;
-    struct dj_pool_config cfg;
-    struct dj_pool_handle h1;
-    struct dj_pool_handle h2;
-    struct dj_pool_handle held[16];
-    void*                s;
-    int                  i;
+    struct dj_pool        p;         // filled before it is read
+    struct dj_pool_config cfg;       // filled before it is read
+    struct dj_pool_handle h1;        // filled before it is read
+    struct dj_pool_handle h2;        // filled before it is read
+    struct dj_pool_handle held[16];  // filled before it is read
+    void*                s = NULL;
+    int                  i = 0;
 
     cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
     cfg.policy         = D_POOL_POLICY_GENERATIONAL;
     cfg.slots_per_block = 8;
 
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
 
     /* a handle resolves to writable, correctly aligned storage */
-    CHECK(d_pool_acquire_handle(&p, &h1) == D_MEM_OK);
-    CHECK(!d_pool_handle_is_null(h1));
+    D_TESTS_CHECK(d_pool_acquire_handle(&p, &h1) == D_MEM_OK);
+    D_TESTS_CHECK(!d_pool_handle_is_null(h1));
 
     s = d_pool_resolve(&p, h1);
-    CHECK(s != NULL);
-    CHECK(d_mem_is_aligned(s, d_pool_slot_align(&p)));
+    D_TESTS_CHECK(s != NULL);
+    D_TESTS_CHECK(d_mem_is_aligned(s, d_pool_slot_align(&p)));
     memset(s, 0x7C, sizeof(struct dj_internal_tests_node));
 
     /* THE POINT OF THE POLICY: a handle held across a release goes stale
        rather than silently naming the next occupant */
-    CHECK(d_pool_release_handle(&p, h1) == D_MEM_OK);
-    CHECK(d_pool_resolve(&p, h1) == NULL);
-    CHECK(!d_pool_handle_is_live(&p, h1));
+    D_TESTS_CHECK(d_pool_release_handle(&p, h1) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_resolve(&p, h1) == NULL);
+    D_TESTS_CHECK(!d_pool_handle_is_live(&p, h1));
 
     {
         void* out = (void*)1;
 
-        CHECK(d_pool_resolve_ex(&p, h1, &out) == D_MEM_ERR_STALE);
-        CHECK(out == NULL);
+        D_TESTS_CHECK(d_pool_resolve_ex(&p, h1, &out) == D_MEM_ERR_STALE);
+        D_TESTS_CHECK(out == NULL);
     }
 
     /* the reused slot is a different handle, at the same address */
-    CHECK(d_pool_acquire_handle(&p, &h2) == D_MEM_OK);
-    CHECK(h2.index == h1.index);
-    CHECK(h2.generation != h1.generation);
-    CHECK(d_pool_resolve(&p, h2) == s);
-    CHECK(d_pool_resolve(&p, h1) == NULL);
+    D_TESTS_CHECK(d_pool_acquire_handle(&p, &h2) == D_MEM_OK);
+    D_TESTS_CHECK(h2.index == h1.index);
+    D_TESTS_CHECK(h2.generation != h1.generation);
+    D_TESTS_CHECK(d_pool_resolve(&p, h2) == s);
+    D_TESTS_CHECK(d_pool_resolve(&p, h1) == NULL);
 
     /* releasing a stale handle is detected, not double-freed */
-    CHECK(d_pool_release_handle(&p, h1) == D_MEM_ERR_STALE);
+    D_TESTS_CHECK(d_pool_release_handle(&p, h1) == D_MEM_ERR_STALE);
 
     /* the null handle never resolves */
-    CHECK(d_pool_resolve(&p, d_pool_handle_null()) == NULL);
+    D_TESTS_CHECK(d_pool_resolve(&p, d_pool_handle_null()) == NULL);
 
     /* a zeroed handle must not resolve to a never-used slot: this is why
        acquire advances the counter as well as release */
     {
-        struct dj_pool_handle zeroed;
+        struct dj_pool_handle zeroed;  // filled before it is read
 
         memset(&zeroed, 0, sizeof(zeroed));
-        CHECK(d_pool_resolve(&p, zeroed) == NULL);
+        D_TESTS_CHECK(d_pool_resolve(&p, zeroed) == NULL);
     }
 
     /* many handles at once, across several blocks, all distinct and live */
     for (i = 0; i < 16; ++i)
     {
-        CHECK(d_pool_acquire_handle(&p, &held[i]) == D_MEM_OK);
+        D_TESTS_CHECK(d_pool_acquire_handle(&p, &held[i]) == D_MEM_OK);
         s = d_pool_resolve(&p, held[i]);
-        CHECK(s != NULL);
+        D_TESTS_CHECK(s != NULL);
 
         if (s)
         {
@@ -329,11 +351,11 @@ void d_internal_tests_generational(void)
     for (i = 0; i < 16; ++i)
     {
         s = d_pool_resolve(&p, held[i]);
-        CHECK(s != NULL);
+        D_TESTS_CHECK(s != NULL);
 
         if (s)
         {
-            CHECK(((unsigned char*)s)[0] == (unsigned char)i);
+            D_TESTS_CHECK(((unsigned char*)s)[0] == (unsigned char)i);
         }
     }
 
@@ -342,10 +364,10 @@ void d_internal_tests_generational(void)
 
     for (i = 0; i < 16; ++i)
     {
-        CHECK(!d_pool_handle_is_live(&p, held[i]));
+        D_TESTS_CHECK(!d_pool_handle_is_live(&p, held[i]));
     }
 
-    CHECK(!d_pool_handle_is_live(&p, h2));
+    D_TESTS_CHECK(!d_pool_handle_is_live(&p, h2));
 
     d_pool_release(&p);
 #else
@@ -355,28 +377,35 @@ void d_internal_tests_generational(void)
     return;
 }
 
+/*
+d_internal_tests_ceiling_and_geometry
+  A slot ceiling is hard, a stride and an alignment are known before a pool
+is, and arguments no pool can have are refused.
+*/
 static
-void d_internal_tests_ceiling_and_geometry(void)
+void
+d_internal_tests_ceiling_and_geometry(void)
 {
-    struct dj_pool        p;
-    struct dj_pool_config cfg;
-    struct dj_mem_block   blk;
-    int                  i;
+    struct dj_pool        p;    // filled before it is read
+    struct dj_pool_config cfg;  // filled before it is read
+    struct dj_mem_block   blk;  // filled before it is read
+    int                  i = 0;
 
     /* a slot ceiling is hard */
     cfg = d_pool_config_default(32, 8);
     cfg.slots_per_block = 4;
     cfg.max_slots       = 10;
 
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
 
     for (i = 0; i < 10; ++i)
     {
-        CHECK(d_pool_acquire(&p) != NULL);
+        D_TESTS_CHECK(d_pool_acquire(&p) != NULL);
     }
 
-    CHECK(d_pool_acquire_ex(&p, &blk) == D_MEM_ERR_EXHAUSTED);
-    CHECK(d_pool_capacity(&p) == 10);   /* clamped, not rounded up to 12 */
+    D_TESTS_CHECK(d_pool_acquire_ex(&p, &blk) == D_MEM_ERR_EXHAUSTED);
+    /* clamped, not rounded up to 12 */
+    D_TESTS_CHECK(d_pool_capacity(&p) == 10);
     d_pool_release(&p);
 
     /* geometry is answerable before a pool exists, and agrees with one */
@@ -388,31 +417,31 @@ void d_internal_tests_ceiling_and_geometry(void)
                                    D_POOL_POLICY_MONOTONIC);
         align  = d_pool_align_for(16, D_POOL_POLICY_MONOTONIC);
 
-        CHECK(stride >= sizeof(struct dj_internal_tests_node));
-        CHECK((stride % align) == 0);
-        CHECK(align >= 16);
+        D_TESTS_CHECK(stride >= sizeof(struct dj_internal_tests_node));
+        D_TESTS_CHECK((stride % align) == 0);
+        D_TESTS_CHECK(align >= 16);
 
         cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
         cfg.policy = D_POOL_POLICY_MONOTONIC;
-        CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
-        CHECK(d_pool_slot_align(&p) == align);
+        D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
+        D_TESTS_CHECK(d_pool_slot_align(&p) == align);
         d_pool_release(&p);
     }
 
     /* a one-byte slot still works, and the free list still fits in it */
     cfg = d_pool_config_default(1, 0);
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
 
     {
         void* a = d_pool_acquire(&p);
         void* b = d_pool_acquire(&p);
 
-        CHECK(a && b);
-        CHECK(a != b);
+        D_TESTS_CHECK(a && b);
+        D_TESTS_CHECK(a != b);
 
 #if (D_INTERNAL_POOL_FREE_LIST == 1)
-        CHECK(d_pool_release_slot(&p, a) == D_MEM_OK);
-        CHECK(d_pool_acquire(&p) == a);
+        D_TESTS_CHECK(d_pool_release_slot(&p, a) == D_MEM_OK);
+        D_TESTS_CHECK(d_pool_acquire(&p) == a);
 #endif
     }
 
@@ -424,16 +453,16 @@ void d_internal_tests_ceiling_and_geometry(void)
 #if (D_INTERNAL_MEM_STRICT_ARGS == 0)
     /* a zero-sized slot is refused */
     cfg = d_pool_config_default(0, 0);
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_ERR_INVALID);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_ERR_INVALID);
 
     /* an alignment that is not a power of two is refused rather than raised
        to the configured floor, even when the floor would cover it */
     cfg = d_pool_config_default(16, 3);
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_ERR_INVALID);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_ERR_INVALID);
 
     /* an alignment above the ceiling is refused too */
     cfg = d_pool_config_default(16, (dj_mem_size)D_MEM_ALIGN_MAX * 2);
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_ERR_INVALID);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_ERR_INVALID);
 #else
     ++dj_internal_tests_skipped;
 #endif
@@ -441,33 +470,41 @@ void d_internal_tests_ceiling_and_geometry(void)
     return;
 }
 
+/*
+d_internal_tests_over_arena
+  A pool whose every byte is an arena's, itself over a static array.
+*/
 static
-void d_internal_tests_over_arena(void)
+void
+d_internal_tests_over_arena(void)
 {
 #if (D_INTERNAL_ARENA_AS_SOURCE == 1)
     static char           buffer[262144];
-    struct dj_arena        arena;
-    struct dj_pool         p;
-    struct dj_pool_config  cfg;
+    struct dj_arena        arena;  // filled before it is read
+    struct dj_pool         p;      // filled before it is read
+    struct dj_pool_config  cfg;    // filled before it is read
 
     /* an entire pool whose every byte came from a static array: no heap
        anywhere in this section, in any configuration */
-    CHECK(d_arena_init_buffer(&arena, buffer, (dj_mem_size)sizeof(buffer)) ==
-          D_MEM_OK);
+    D_TESTS_CHECK(d_arena_init_buffer(&arena,
+                                      buffer,
+                                      (dj_mem_size)sizeof(buffer)) ==
+                  D_MEM_OK);
 
     cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 16);
     cfg.source          = d_arena_as_source(&arena);
     cfg.slots_per_block = 32;
 
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
     d_internal_tests_exercise_basic(&p, 64);
 
 #if (D_INTERNAL_ARENA_OWNS == 1)
     {
         void* s = d_pool_at(&p, 0);
 
-        CHECK(s != NULL);
-        CHECK(d_arena_owns(&arena, s));   /* really from the static array */
+        D_TESTS_CHECK(s != NULL);
+        /* really from the static array */
+        D_TESTS_CHECK(d_arena_owns(&arena, s));
     }
 #endif
 
@@ -480,27 +517,32 @@ void d_internal_tests_over_arena(void)
     return;
 }
 
+/*
+d_internal_tests_iteration
+  A cursor visits every slot handed out once, in order, across blocks.
+*/
 static
-void d_internal_tests_iteration(void)
+void
+d_internal_tests_iteration(void)
 {
 #if (D_INTERNAL_POOL_ITERATE == 1)
-    struct dj_pool        p;
-    struct dj_pool_config cfg;
-    struct dj_pool_cursor cursor;
+    struct dj_pool        p;       // filled before it is read
+    struct dj_pool_config cfg;     // filled before it is read
+    struct dj_pool_cursor cursor;  // filled before it is read
     dj_pool_index         seen;
-    int                  i;
+    int                  i = 0;
 
     cfg = d_pool_config_default(sizeof(struct dj_internal_tests_node), 8);
     cfg.policy         = D_POOL_POLICY_MONOTONIC;
     cfg.slots_per_block = 5;   /* deliberately not a power of two */
 
-    CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
+    D_TESTS_CHECK(d_pool_init(&p, &cfg) == D_MEM_OK);
 
     for (i = 0; i < 23; ++i)
     {
         void* s = d_pool_acquire(&p);
 
-        CHECK(s != NULL);
+        D_TESTS_CHECK(s != NULL);
 
         if (s)
         {
@@ -517,19 +559,19 @@ void d_internal_tests_iteration(void)
     {
         void* s = d_pool_cursor_slot(&p, &cursor);
 
-        CHECK(s != NULL);
-        CHECK(s == d_pool_at(&p, seen));
+        D_TESTS_CHECK(s != NULL);
+        D_TESTS_CHECK(s == d_pool_at(&p, seen));
 
         if (s)
         {
-            CHECK(((unsigned char*)s)[0] == (unsigned char)seen);
+            D_TESTS_CHECK(((unsigned char*)s)[0] == (unsigned char)seen);
         }
 
         ++seen;
         d_pool_next(&p, &cursor);
     }
 
-    CHECK(seen == 23);
+    D_TESTS_CHECK(seen == 23);
 
     d_pool_release(&p);
 #else
@@ -539,11 +581,16 @@ void d_internal_tests_iteration(void)
     return;
 }
 
-int main(void)
+/*
+main
+  Every section this build and its heap can run; 1 when a check failed.
+*/
+int
+main(void)
 {
-    struct dj_mem_source probe;
-    void*               p;
-    int                 heap;
+    struct dj_mem_source probe;  // filled before it is read
+    void*               p = NULL;
+    int                 heap = 0;
 
     probe = d_mem_source_default();
     p     = d_mem_source_allocate(&probe, 64, 0);

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              comonad_tests_instances.cpp
 *
-*   Section III of the comonad.hpp suite: the two shipped Env (co-reader)
+*   Section 3 of the comonad.hpp suite: the two shipped Env (co-reader)
 * instances, std::pair and DKvPair, exercised specifically.  Covers each
 * instance's extract / extend called directly on its trait (in isolation from
 * the generic wrappers), the instance markers (is_specialized / value_type =
@@ -15,10 +15,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/comonad_tests_instances.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <string>       // std::string
+#include <type_traits>  // std::is_same
+#include <utility>      // std::pair, std::make_pair, std::declval
 // djinterp
 #include "comonad_tests.hpp"  // the suite's declarations
 
@@ -28,9 +32,10 @@ NS_TESTING
 
 namespace dt = ::djinterp::test;
 
-///////////////////////////////////////////////////////////////////////////////
-///                std::pair Env INSTANCE                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// std::pair Env INSTANCE
+//==============================================================================
 
 /*
 tests_pair_direct_extract
@@ -39,10 +44,12 @@ tests_pair_direct_extract
     second component.
 */
 static
-bool tests_pair_direct_extract()
+bool
+tests_pair_direct_extract()
 {
     return ( ::djinterp::comonad_traits< std::pair<std::string, int> >::extract(
-                 std::pair<std::string, int>("c", 10)) == 10 );
+                 std::pair<std::string, int>("c",
+                                             10)) == 10 );
 }
 
 /*
@@ -52,13 +59,17 @@ tests_pair_direct_extend
     keeps the environment.
 */
 static
-bool tests_pair_direct_extend()
+bool
+tests_pair_direct_extend()
 {
     const std::pair<std::string, int> r =
         ::djinterp::comonad_traits< std::pair<std::string, int> >::extend(
-            std::pair<std::string, int>("c", 10), DCoFocusX2());
+            std::pair<std::string, int>("c",
+                                        10),
+            DCoFocusX2());
 
-    return (r == std::make_pair(std::string("c"), 20));
+    return (r == std::make_pair(std::string("c"),
+                                20));
 }
 
 /*
@@ -68,17 +79,21 @@ tests_pair_markers
     == the FOCUS (the second component's type).
 */
 static
-bool tests_pair_markers()
+bool
+tests_pair_markers()
 {
     const bool specialized =
-        ::djinterp::comonad_traits< std::pair<std::string, int> >::is_specialized::value;
+        ::djinterp::comonad_traits< std::pair<std::string,
+                                              int> >::is_specialized::value;
 
     const bool focus_is_second =
         std::is_same<
-            ::djinterp::comonad_traits< std::pair<std::string, int> >::value_type,
+            ::djinterp::comonad_traits< std::pair<std::string,
+                                                  int> >::value_type,
             int >::value;
 
-    return (specialized && focus_is_second);
+    return ( (specialized) &&
+             (focus_is_second) );
 }
 
 /*
@@ -89,12 +104,17 @@ tests_pair_env_focus_positions
     and recomputes the second.
 */
 static
-bool tests_pair_env_focus_positions()
+bool
+tests_pair_env_focus_positions()
 {
-    const std::pair<std::string, int> w("env", 10);
+    const std::pair<std::string, int> w("env",
+                                        10);
 
-    const int                         focus = ::djinterp::extract(w);          // second
-    const std::pair<std::string, int> r     = ::djinterp::extend(w, DCoFocusX2());
+    // second
+    const int                         focus = ::djinterp::extract(w);
+    const std::pair<std::string,
+                    int> r     = ::djinterp::extend(w,
+                                                    DCoFocusX2());
 
     return ( (focus == 10)       &&   // focus is the second component
              (r.first == "env")  &&   // environment (first) preserved
@@ -107,7 +127,8 @@ tests_pair_direct_extend_result_type
   - the std::pair instance builds a std::pair<Env, mapped_focus>.
 */
 static
-bool tests_pair_direct_extend_result_type()
+bool
+tests_pair_direct_extend_result_type()
 {
     return std::is_same<
         decltype(::djinterp::comonad_traits< std::pair<std::string, int> >::extend(
@@ -116,9 +137,10 @@ bool tests_pair_direct_extend_result_type()
         std::pair<std::string, std::string> >::value;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                DKvPair Env INSTANCE                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// DKvPair Env INSTANCE
+//==============================================================================
 
 /*
 tests_kv_direct_extract
@@ -126,10 +148,12 @@ tests_kv_direct_extract
   - the DKvPair instance's extract, called directly, reads the value.
 */
 static
-bool tests_kv_direct_extract()
+bool
+tests_kv_direct_extract()
 {
     return ( ::djinterp::comonad_traits< ::djinterp::DKvPair<int, int> >::extract(
-                 ::djinterp::DKvPair<int, int>(3, 10)) == 10 );
+                 ::djinterp::DKvPair<int, int>(3,
+                                               10)) == 10 );
 }
 
 /*
@@ -139,11 +163,14 @@ tests_kv_direct_extend
     the value (field-level).
 */
 static
-bool tests_kv_direct_extend()
+bool
+tests_kv_direct_extend()
 {
     const ::djinterp::DKvPair<int, int> r =
         ::djinterp::comonad_traits< ::djinterp::DKvPair<int, int> >::extend(
-            ::djinterp::DKvPair<int, int>(3, 10), DCoFocusX2());
+            ::djinterp::DKvPair<int, int>(3,
+                                          10),
+            DCoFocusX2());
 
     return ( (r.key == 3) &&
              (r.value == 20) );
@@ -156,17 +183,21 @@ tests_kv_markers
     the value (the focus).
 */
 static
-bool tests_kv_markers()
+bool
+tests_kv_markers()
 {
     const bool specialized =
-        ::djinterp::comonad_traits< ::djinterp::DKvPair<int, double> >::is_specialized::value;
+        ::djinterp::comonad_traits<
+            ::djinterp::DKvPair<int, double> >::is_specialized::value;
 
     const bool focus_is_value =
         std::is_same<
-            ::djinterp::comonad_traits< ::djinterp::DKvPair<int, double> >::value_type,
+            ::djinterp::comonad_traits<
+                ::djinterp::DKvPair<int, double> >::value_type,
             double >::value;
 
-    return (specialized && focus_is_value);
+    return ( (specialized) &&
+             (focus_is_value) );
 }
 
 /*
@@ -177,13 +208,16 @@ tests_kv_env_focus_positions
     extend keeps the key.
 */
 static
-bool tests_kv_env_focus_positions()
+bool
+tests_kv_env_focus_positions()
 {
-    const ::djinterp::DKvPair<std::string, int> w(std::string("k"), 10);
+    const ::djinterp::DKvPair<std::string, int> w(std::string("k"),
+                                                  10);
 
     const int focus = ::djinterp::extract(w);                       // the value
     const ::djinterp::DKvPair<std::string, int> r =
-        ::djinterp::extend(w, DCoFocusX2());
+        ::djinterp::extend(w,
+                           DCoFocusX2());
 
     return ( (focus == 10)   &&   // focus is the value
              (r.key == "k")  &&   // environment (key) preserved
@@ -198,29 +232,38 @@ tests_kv_extend_keeps_key
     (focus) recomputed, not == to it (verified at the field level).
 */
 static
-bool tests_kv_extend_keeps_key()
+bool
+tests_kv_extend_keeps_key()
 {
-    const ::djinterp::DKvPair<int, int> base(5, 1);
+    const ::djinterp::DKvPair<int, int> base(5,
+                                             1);
 
     const ::djinterp::DKvPair<int, int> mapped =
-        ::djinterp::extend(base, DCoFocusX2());
+        ::djinterp::extend(base,
+                           DCoFocusX2());
 
-    return ( mapped.key_eq(base)  &&   // key unchanged
-             (mapped != base)     &&   // value changed: not equal
-             (base.value == 1)    &&
-             (mapped.value == 2)  &&
+    return ( (mapped.key_eq(base))  &&  // key unchanged
+             (mapped != base)       &&  // value changed: not equal
+             (base.value == 1)      &&
+             (mapped.value == 2)    &&
              (mapped.key == 5) );
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                BLOCK PROVIDER                                            ///
-///////////////////////////////////////////////////////////////////////////////
 
-dt::DBlockSpec comonad_instances_block()
+//==============================================================================
+// BLOCK PROVIDER
+//==============================================================================
+
+/*
+comonad_instances_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+comonad_instances_block()
 {
     dt::DBlockSpec block;
 
-    block.name       = "III. instances (Env comonad)";
+    block.name       = "3. instances (Env comonad)";
     block.descriptor =
         "std::pair / kv_pair: direct extract/extend, markers, env/focus, kv equality";
 

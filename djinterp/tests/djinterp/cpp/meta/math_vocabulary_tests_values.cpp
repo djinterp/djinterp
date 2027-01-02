@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [meta]                               math_vocabulary_tests_values.cpp
 *
-*   Section I of math_vocabulary_tests.hpp: each enum's unknown member and
+*   Section 1 of math_vocabulary_tests.hpp: each enum's unknown member and
 * underlying type, the order strength's ladder, the sentinels and the
 * compile-time pairs.
 *
@@ -10,10 +10,18 @@
 * path:      /tests/djinterp/cpp/meta/math_vocabulary_tests_values.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::underlying_type, std::is_same
 // djinterp
-#include "math_vocabulary_tests.hpp"  // the suite
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "math_vocabulary_tests.hpp"                  // the suite
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t,
+                                                           // re_std::uint16_t,
+                                                           // re_std::uint8_t
 
 
 NS_DJINTERP
@@ -25,7 +33,8 @@ namespace
     //   function (template): true when the enum's member is 0 and a
     // value-initialized enum equals it.
     template<typename Enum>
-    bool is_zero_default(
+    bool
+    is_zero_default(
         Enum _unknown
     )
     {
@@ -44,7 +53,8 @@ tests_values_unknown_is_zero_and_default
   - DRelationProperty's none is 0
   - a value-initialized enum equals that member
 */
-bool tests_values_unknown_is_zero_and_default()
+bool
+tests_values_unknown_is_zero_and_default()
 {
     D_MV_CHECK(is_zero_default(DParity::unknown));
     D_MV_CHECK(is_zero_default(DSign::unknown));
@@ -72,7 +82,8 @@ tests_values_underlying_types
   - the others are uint8_t
   - each is an enum class: no implicit conversion to its underlying type
 */
-bool tests_values_underlying_types()
+bool
+tests_values_underlying_types()
 {
     D_MV_CHECK(std::is_same<std::underlying_type<DSign>::type,
                             re_std::int8_t>::value);
@@ -105,7 +116,8 @@ tests_values_order_strength_is_a_ladder
   - unknown is below them all
   - the members are distinct
 */
-bool tests_values_order_strength_is_a_ladder()
+bool
+tests_values_order_strength_is_a_ladder()
 {
     using U = std::underlying_type<DOrderStrength>::type;
     const U ladder[] = {
@@ -134,7 +146,8 @@ tests_values_sentinels_and_sizes
   - kVariadicArity, kInvalidSize and kInvalidIndex are std::size_t(-1)
   - each is a constant expression
 */
-bool tests_values_sentinels_and_sizes()
+bool
+tests_values_sentinels_and_sizes()
 {
     D_MV_CHECK(std::is_same<arity_t, std::size_t>::value);
     D_MV_CHECK(std::is_same<degree_t, std::size_t>::value);
@@ -143,8 +156,8 @@ bool tests_values_sentinels_and_sizes()
     D_MV_CHECK(kInvalidSize == static_cast<std::size_t>(-1));
     D_MV_CHECK(kInvalidIndex == static_cast<std::size_t>(-1));
 
-    static_assert(kInvalidIndex == kInvalidSize,
-                  "the sentinels are constant expressions");
+    D_STATIC_ASSERT(kInvalidIndex == kInvalidSize,
+                    "the sentinels are constant expressions");
 
     return true;
 }
@@ -157,7 +170,8 @@ tests_values_compile_time_pairs
   - DValuePair carries two values and their type
   - DIndexedValue carries an index, a value and its type
 */
-bool tests_values_compile_time_pairs()
+bool
+tests_values_compile_time_pairs()
 {
     using P = DTypePair<int, char>;
     using T = DTypeTriple<int, char, double>;

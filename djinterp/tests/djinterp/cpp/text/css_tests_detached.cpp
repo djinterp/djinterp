@@ -14,13 +14,13 @@
 * path:      /tests/djinterp/cpp/text/css_tests_detached.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./css_tests.hpp"  // corresponding header
 // std
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     #include <type_traits>  // std::false_type, std::true_type
-    #include <utility>  // std::declval, std::move
+    #include <utility>      // std::declval, std::move
 #endif
 // djinterp
 #include "../../../../inc/djinterp/cpp/text/css/css_template.hpp"  // the tree
@@ -44,8 +44,7 @@ adoption refuses.
 template<typename Parent,
          typename Child,
          typename = void>
-struct d_tests_css_adopts
-:   public std::false_type
+struct d_tests_css_adopts : public std::false_type
 {};
 
 template<typename Parent,
@@ -143,7 +142,6 @@ d_tests_css_detached_adopt(void)
     css_new   media = make_media_rule<css_backend>("print");
     css_rule  held  = media.get();
     css_rule  inner = media->adopt(make_style_rule<css_backend>("h1"));
-    css_rule  placed;
 
     D_TESTS_TEXT_CHECK(
         ( (inner.valid())                                            &&
@@ -158,7 +156,7 @@ d_tests_css_detached_adopt(void)
                         (!inner.adopt(std::move(media)).valid())  &&
                         (media.valid()) );
 
-    placed = sheet.adopt(std::move(media));
+    css_rule placed = sheet.adopt(std::move(media));
     D_TESTS_TEXT_CHECK( (!media.valid())                                    &&
                         (placed.backend_handle() == held.backend_handle())  &&
                         (sheet.rule_count() == 1u)                          &&

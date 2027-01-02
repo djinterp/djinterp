@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -34,9 +34,10 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <string.h>  // strcmp, for D_TESTS_OF_SAYS
 // djinterp
-#include "./desc_tests.h"                                // the sections
-#include "../../../../inc/djinterp/c/desc/desc_units.h"  // the engine
-#include "../../../../inc/djinterp/c/desc/of/desc_of.h"  // the layout row
+#include "./desc_tests.h"                                   // the sections
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // JSON's
+#include "../../../../inc/djinterp/c/desc/desc_units.h"     // the engine
+#include "../../../../inc/djinterp/c/desc/of/desc_of.h"     // the layout row
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -53,6 +54,12 @@ TABLE OF CONTENTS
       (D_CFG_DESC_UNITS)          &&                                           \
       (D_CFG_DESC_RING_MAX == 3)  &&                                           \
       (D_CFG_DESC_LAYERS_BUILT == 0x1FF) )
+
+// D_TESTS_OF_JSON
+//   constant: 1 where the build writes an object's facts as JSON too.
+#define D_TESTS_OF_JSON                                                        \
+    ( (D_CFG_DESC_FACTS) &&                                                    \
+      (D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)) )
 
 // D_TESTS_OF_A
 //   constant: the article "a " where articles are on; else nothing.
@@ -143,6 +150,24 @@ d_tests_of_facts(
 );
 
 /**
+ * @brief As d_tests_of_facts, to a sink that lets a describer enter so many
+ *        levels and no more.
+ *
+ * @param[in]  _type    the type's description.
+ * @param[in]  _object  the object.
+ * @param[in]  _levels  the levels; 0 for the sink's default.
+ * @param[out] _keep    the keeper, emptied first.
+ * @return what d_desc_facts says.
+ */
+int
+d_tests_of_facts_within(
+    const struct dj_desc_type* _type,
+    const void*                _object,
+    uint32_t                   _levels,
+    struct dj_tests_of_keep*   _keep
+);
+
+/**
  * @brief The first kept fact of a key at a depth.
  *
  * @param[in] _keep   the keeper.
@@ -219,6 +244,23 @@ d_tests_of_say(
     const struct dj_desc_type* _type,
     const void*                _object,
     uint32_t                   _ring,
+    char*                      _text,
+    size_t                     _capacity
+);
+
+/**
+ * @brief An object's facts as JSON, every layer, into a buffer.
+ *
+ * @param[in]  _type      the type's description.
+ * @param[in]  _object    the object.
+ * @param[out] _text      the buffer.
+ * @param[in]  _capacity  the buffer's size.
+ * @return what d_desc_run_facts returns.
+ */
+int
+d_tests_of_json(
+    const struct dj_desc_type* _type,
+    const void*                _object,
     char*                      _text,
     size_t                     _capacity
 );

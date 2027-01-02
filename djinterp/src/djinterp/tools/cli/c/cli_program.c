@@ -30,7 +30,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // corresponding header
 // std
@@ -1898,13 +1898,11 @@ d_internal_cli_watch_write(
     return taken;
 }
 
-/**
- * @brief A program's output, watched.
- *
- * @param[in]  _program  the program.
- * @param[out] _watch    the watch, emptied.
- * @return the sink to write to.
- */
+/*
+d_cli_program_watched
+  The watch is emptied and given the program's output to pass writes to; the
+sink's own write is d_internal_cli_watch_write.
+*/
 struct dj_pack_sink
 d_cli_program_watched(
     const struct dj_cli_program* _program,

@@ -5,78 +5,25 @@
 * idiom).  parse.hpp carries the support types that face into a parser:
 * the parseable / parse_traits minor-major mapping, the DParseStatus code
 * space, the value-semantic parse_error, the parse_result<T> refinement of
-* functional::result<T, parse_error>, and the parse_state<E> surface stream.
+* result<T, parse_error>, and the parse_state<E> surface stream.
 *
 *   This header presents two faces, selected by DTEST_SPEC_MODE:
 *     - normal mode (the section TUs): pulls in parse.hpp and exposes the
 *       fixtures plus the D_PA_CHECK macro the bodies need.
-*     - spec  mode (the runner): pulls in djinterp/modules/test/cpp/test_defaults.hpp
-*       and exposes parse_spec(), the module -> block -> test tree.
+*     - spec  mode (the runner): pulls in DTest's test_defaults.hpp and
+*       exposes parse_spec(), the module -> block -> test tree.
 *
 *   The bool tests_*() declarations are visible in BOTH faces: the section
 * TUs define them, the spec provider references them by address.
 *
-*
-* BUILD PREREQUISITE
-* ==================
-*   As shipped, parse.hpp does not compile against result.hpp.  parse.hpp
-* spells the base of parse_result and the tagged-constructor helpers as
-*
-*       functional::result<_ValueType, parse_error>
-*       functional::internal::DOkTag  /  functional::internal::DErrTag
-*
-* but result.hpp opens NS_DJINTERP only - it declares result, DOkTag, and
-* DErrTag in ::djinterp and ::djinterp::internal.  There is no `functional`
-* namespace anywhere in the tree, and no NS_FUNCTIONAL macro is defined in
-* djinterp.hpp (the identifier appears in that header's table of contents
-* but is never #defined).  `functional` in result.hpp's preamble names the
-* DIRECTORY the header lives in (/inc/djinterp/cpp/functional/), not a
-* namespace.  The compiler reports:
-*
-*       parse.hpp:296: error: 'functional' has not been declared
-*
-*   Two one-line repairs are equivalent, and this suite is written against
-* either.  Preferred, because it touches parse.hpp only:
-*
-*       // in parse.hpp, immediately after NS_DJINTERP
-*       namespace functional = ::djinterp;
-*
-* or, equivalently, drop the `functional::` qualifier from the four sites
-* in parse.hpp (lines 296, 299, 309-310, 318-319, 327-328, 336-337).
-*
-*   Both leave result's free surface (ok, err, or_value_with, map_err_with,
-* unwrap_with, to_maybe, operator|) in ::djinterp.  This suite reaches that
-* surface through the single alias `pa_fn` below, so if result.hpp is ever
-* genuinely relocated into a djinterp::functional namespace, the suite is
-* repaired by editing that one line.
-*
-*
 * PINNED BEHAVIOUR
 * ================
-*   Three findings are asserted as they stand today.  Each is named in its
-* test descriptor, and each assertion is expected to INVERT if the module
-* is changed:
-*
-*   1. parse_result<T> does NOT inherit result's tagged constructors, so it
-*      is not constructible from (DOkTag, T) or (DErrTag, parse_error).
-*      Consequence: result::and_then and result::or_else build their
-*      short-circuit branch with exactly those constructors, so a callable
-*      returning parse_result<U> makes them ILL-FORMED.  Callables must
-*      return the base result<U, parse_error>.  This is a hard error in the
-*      function body, not a substitution failure, so it cannot be probed by
-*      SFINAE - the suite pins the root cause (the missing constructors)
-*      via is_constructible instead, and exercises the base-returning form.
-*
-*   2. is_result<parse_result<T>>::value is FALSE.  is_result matches the
-*      result<T, E> specialization exactly and does not see through a
-*      derived class, so parse_result does not answer to result.hpp's own
-*      detection vocabulary even though it IS-A result.
-*
-*   3. parse_state::advance adds before it clamps, so the addition can wrap.
-*      From offset 5 over a length-10 input, advance(SIZE_MAX) yields offset
-*      4 - the stream moves BACKWARDS.  A clamp written as
-*      `if (_count > (length - offset)) { offset = length; }` would not.
-*
+*   An assertion of what the module does today, rather than of what it must
+* do, says PINNED in its test's descriptor, and is expected to INVERT if the
+* module is changed.  The one to know of: is_result<parse_result<T>>::value is
+* FALSE, since is_result matches the result<T, E> specialization exactly and
+* does not see through a derived class, so parse_result does not answer to
+* result.hpp's own detection vocabulary even though it IS-A result.
 *
 * LANGUAGE FLOOR
 * ==============
@@ -89,7 +36,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PARSE_TESTS_
@@ -173,12 +120,9 @@ bool pa_check_report(
 namespace dp = ::djinterp::parse;
 
 // pa_fn
-//   namespace alias: where result.hpp's free surface actually lives - the
-// factories (ok / err), the pipeline combinator factories (or_value_with /
-// map_err_with / unwrap_with), operator|, and to_maybe.  See the BUILD
-// PREREQUISITE note above: today that is ::djinterp.  If result.hpp is ever
-// relocated into a real djinterp::functional namespace, this one line is
-// the whole of the repair.
+//   namespace alias: where result.hpp's free surface lives - the factories
+// (ok / err), the pipeline combinator factories (or_value_with /
+// map_err_with / unwrap_with), operator|, and to_maybe.
 namespace pa_fn = ::djinterp;
 
 // ---------------------------------------------------------------------------
@@ -604,7 +548,7 @@ bool tests_parse_result_inherited_or_else();
 bool tests_parse_result_inherited_match();
 bool tests_parse_result_operator_bool();
 bool tests_parse_result_pipeline_combinators();
-bool tests_parse_result_tagged_constructors_absent();
+bool tests_parse_result_tagged_constructors();
 bool tests_parse_result_non_trivial_payload();
 
 // V.   PARSE_STATE                     (parse_tests_state.cpp)
@@ -617,7 +561,7 @@ bool tests_parse_state_at_end();
 bool tests_parse_state_current();
 bool tests_parse_state_advance_default_and_zero();
 bool tests_parse_state_advance_clamps();
-bool tests_parse_state_advance_overflow_wraps();
+bool tests_parse_state_advance_any_count();
 bool tests_parse_state_empty_and_null_input();
 bool tests_parse_state_save_and_restore();
 bool tests_parse_state_copy_independence();
@@ -673,7 +617,7 @@ dt::DModuleSpec parse_spec()
                       "pointers, arrays, functions, and std::vector.",
                       &tests_parse_is_parseable_primary },
                     { "tests_parse_is_parseable_detection",
-                      "The SFINAE specialisation requires BOTH aliases -- "
+                      "The SFINAE specialisation requires BOTH aliases - "
                       "minor alone and major alone are each rejected, and "
                       "the pair is accepted.",
                       &tests_parse_is_parseable_detection },
@@ -716,7 +660,7 @@ dt::DModuleSpec parse_spec()
                 "the user-defined code range above DParseStatusUserBase.",
                 {
                     { "tests_parse_status_underlying_type",
-                      "parse_status is exactly std::int32_t -- signed, four "
+                      "parse_status is exactly std::int32_t - signed, four "
                       "bytes, and an integral type rather than an enum.",
                       &tests_parse_status_underlying_type },
                     { "tests_parse_status_constant_values",
@@ -875,9 +819,9 @@ dt::DModuleSpec parse_spec()
                       "success value untouched.",
                       &tests_parse_result_inherited_map_err },
                     { "tests_parse_result_inherited_and_then",
-                      "and_then chains a base-returning callable on the "
-                      "success branch and short-circuits on failure without "
-                      "invoking it.",
+                      "and_then chains a callable on the success branch, "
+                      "whether it returns a result or a parse_result, and "
+                      "short-circuits on failure without invoking it.",
                       &tests_parse_result_inherited_and_then },
                     { "tests_parse_result_inherited_or_else",
                       "or_else recovers from the failure branch and leaves "
@@ -897,11 +841,11 @@ dt::DModuleSpec parse_spec()
                       "base deduction for or_value_with, map_err_with, and "
                       "unwrap_with.",
                       &tests_parse_result_pipeline_combinators },
-                    { "tests_parse_result_tagged_constructors_absent",
-                      "PINNED: parse_result does not inherit the tagged "
-                      "constructors, which is why and_then and or_else "
-                      "require base-returning callables.",
-                      &tests_parse_result_tagged_constructors_absent },
+                    { "tests_parse_result_tagged_constructors",
+                      "parse_result has result's tagged constructors, which "
+                      "and_then and or_else build the outcome that passes "
+                      "through with.",
+                      &tests_parse_result_tagged_constructors },
                     { "tests_parse_result_non_trivial_payload",
                       "A std::string payload is constructed, copied, and "
                       "reassigned across branches without corrupting the "
@@ -956,11 +900,11 @@ dt::DModuleSpec parse_spec()
                       "Advancing past the end clamps the offset to exactly "
                       "the length, from inside the stream and from the end.",
                       &tests_parse_state_advance_clamps },
-                    { "tests_parse_state_advance_overflow_wraps",
-                      "PINNED: advance adds before it clamps, so a count "
-                      "near SIZE_MAX wraps and moves the offset BACKWARDS "
-                      "instead of clamping to the end.",
-                      &tests_parse_state_advance_overflow_wraps },
+                    { "tests_parse_state_advance_any_count",
+                      "A count of any size, SIZE_MAX among them, clamps the "
+                      "offset to the end and never moves it backwards; "
+                      "peek_at any distance ahead stays inside the text.",
+                      &tests_parse_state_advance_any_count },
                     { "tests_parse_state_empty_and_null_input",
                       "A zero-length stream over real storage and a fully "
                       "null stream are both immediately exhausted with a "

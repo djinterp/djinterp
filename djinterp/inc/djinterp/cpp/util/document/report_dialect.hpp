@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/util/document/report_dialect.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -149,35 +149,35 @@ section_lower(
     const DRenderCtx&                 /*_ctx*/
 )
 {
-    const std::string _title  = attr_or(_bag,
-                                        std::string("title"));
-    const std::string _number = attr_or(_bag,
-                                        std::string("number"));
-    const std::string _anchor = attr_or(_bag,
-                                        std::string("anchor"));
-    const std::size_t _level  =
+    const std::string title  = attr_or(_bag,
+                                       std::string("title"));
+    const std::string number = attr_or(_bag,
+                                       std::string("number"));
+    const std::string anchor = attr_or(_bag,
+                                       std::string("anchor"));
+    const std::size_t level  =
         internal::parse_level(attr_or(_bag,
                                       std::string("level")));
 
-    DDocAttributes _heading_attrs;
-    _heading_attrs.set(doc_attr_style,
-                       std::string("section.heading"));
+    DDocAttributes heading_attrs;
+    heading_attrs.set(doc_attr_style,
+                      std::string("section.heading"));
 
     // an anchor lets a linking dialect target this heading; text ignores it
-    if (!_anchor.empty())
+    if (!anchor.empty())
     {
-        _heading_attrs.set(doc_attr_locator,
-                           _anchor);
+        heading_attrs.set(doc_attr_locator,
+                          anchor);
     }
 
-    _renderer.heading(_level,
-                      _number.empty() ? _title : (_number + "  " + _title),
-                      _heading_attrs);
+    _renderer.heading(level,
+                      number.empty() ? title : (number + "  " + title),
+                      heading_attrs);
 
     // the children come after the heading, in order
-    for (std::size_t _i = 0; _i < _children.size(); ++_i)
+    for (std::size_t i = 0; i < _children.size(); ++i)
     {
-        _children[_i](_renderer);
+        _children[i](_renderer);
     }
 
     return;
@@ -222,39 +222,39 @@ toc_lower(
     const DRenderCtx&                 _ctx
 )
 {
-    DDocAttributes _title_attrs;
-    _title_attrs.set(doc_attr_style,
-                     std::string("toc.title"));
+    DDocAttributes title_attrs;
+    title_attrs.set(doc_attr_style,
+                    std::string("toc.title"));
     _renderer.heading(std::size_t(1),
                       std::string("Contents"),
-                      _title_attrs);
+                      title_attrs);
 
-    for (std::size_t _i = 0; _i < _ctx.outline_rows.size(); ++_i)
+    for (std::size_t i = 0; i < _ctx.outline_rows.size(); ++i)
     {
-        const DOutlineEntry& _entry = _ctx.outline_rows[_i];
+        const DOutlineEntry& entry = _ctx.outline_rows[i];
 
-        DDocAttributes _row_attrs;
+        DDocAttributes row_attrs;
 
         // the cross-reference target for a linking dialect
-        if (!_entry.anchor.empty())
+        if (!entry.anchor.empty())
         {
-            _row_attrs.set(doc_attr_locator,
-                           _entry.anchor);
+            row_attrs.set(doc_attr_locator,
+                          entry.anchor);
         }
 
         // indent by nesting depth (two spaces per level below the first)
-        const std::size_t _pad =
-            (_entry.level > 0) ? ((_entry.level - 1) * 2) : 0;
-        const std::string _indent(_pad,
-                                  ' ');
+        const std::size_t pad =
+            (entry.level > 0) ? ((entry.level - 1) * 2) : 0;
+        const std::string indent(pad,
+                                 ' ');
 
-        const std::string _line =
-            _entry.number.empty()
-                ? (_indent + _entry.title)
-                : (_indent + _entry.number + "  " + _entry.title);
+        const std::string line =
+            entry.number.empty()
+                ? (indent + entry.title)
+                : (indent + entry.number + "  " + entry.title);
 
-        _renderer.paragraph(_line,
-                            _row_attrs);
+        _renderer.paragraph(line,
+                            row_attrs);
     }
 
     return;
@@ -281,49 +281,49 @@ cover_lower(
     const DRenderCtx&                 _ctx
 )
 {
-    DTitlePage _page;
+    DTitlePage page;
 
-    const std::string _title = attr_or(_bag,
-                                       std::string("title"),
-                                       attr_or(_ctx.metadata,
-                                               std::string("title")));
-    const std::string _subtitle = attr_or(_bag,
-                                          std::string("subtitle"),
-                                          attr_or(_ctx.metadata,
-                                                  std::string("subtitle")));
-    const std::string _author = attr_or(_bag,
-                                        std::string("author"),
-                                        attr_or(_ctx.metadata,
-                                                std::string("author")));
-    const std::string _date = attr_or(_bag,
-                                      std::string("date"),
-                                      attr_or(_ctx.metadata,
-                                              std::string("date")));
+    const std::string title    = attr_or(_bag,
+                                         std::string("title"),
+                                         attr_or(_ctx.metadata,
+                                                 std::string("title")));
+    const std::string subtitle = attr_or(_bag,
+                                         std::string("subtitle"),
+                                         attr_or(_ctx.metadata,
+                                                 std::string("subtitle")));
+    const std::string author   = attr_or(_bag,
+                                         std::string("author"),
+                                         attr_or(_ctx.metadata,
+                                                 std::string("author")));
+    const std::string date     = attr_or(_bag,
+                                         std::string("date"),
+                                         attr_or(_ctx.metadata,
+                                                 std::string("date")));
 
-    if (!_title.empty())
+    if (!title.empty())
     {
-        _page.set_title(_title);
+        page.set_title(title);
     }
 
-    if (!_subtitle.empty())
+    if (!subtitle.empty())
     {
-        _page.set_subtitle(_subtitle);
+        page.set_subtitle(subtitle);
     }
 
-    if (!_author.empty())
+    if (!author.empty())
     {
-        _page.set_author(_author);
+        page.set_author(author);
     }
 
-    if (!_date.empty())
+    if (!date.empty())
     {
-        _page.set_date(_date);
+        page.set_date(date);
     }
 
     // the LAYOUT owns page breaks, not the embedded cover
-    _page.set_page_break(false);
+    page.set_page_break(false);
 
-    _page.render(_renderer);
+    page.render(_renderer);
 
     return;
 }
@@ -365,16 +365,16 @@ cover(
     std::initializer_list<std::pair<std::string, std::string> > _fields
 )
 {
-    DDocAttributes _bag;
+    DDocAttributes bag;
 
-    for (const std::pair<std::string, std::string>& _field : _fields)
+    for (const std::pair<std::string, std::string>& field : _fields)
     {
-        _bag.set(_field.first,
-                 _field.second);
+        bag.set(field.first,
+                field.second);
     }
 
     return apply_node<DReportOp, DLayoutAtom>(
-               _bag,
+               bag,
                DReportOp::cover,
                std::vector<DLayoutDoc<DReportOp> >());
 }
@@ -424,12 +424,12 @@ section(
     std::vector<DLayoutDoc<DReportOp> > _children
 )
 {
-    DDocAttributes _bag;
-    _bag.set(std::string("title"),
-             static_cast<std::string&&>(_title));
+    DDocAttributes bag;
+    bag.set(std::string("title"),
+            static_cast<std::string&&>(_title));
 
     return apply_node<DReportOp, DLayoutAtom>(
-               _bag,
+               bag,
                DReportOp::section,
                static_cast<std::vector<DLayoutDoc<DReportOp> >&&>(_children));
 }
@@ -489,46 +489,46 @@ D_NODISCARD inline
 DLayoutSignature<DReportOp>
 make_report_signature()
 {
-    DLayoutSignature<DReportOp> _sig;
+    DLayoutSignature<DReportOp> sig;
 
     // each definition: op; arity, page, toc and num; spelling; lowering
-    _sig.define(DReportOp::body,
-                DLayoutDescriptor(0,
-                                  false,
-                                  false,
-                                  false,
-                                  "body",
-                                  D_NULLPTR));
-    _sig.define(DReportOp::cover,
-                DLayoutDescriptor(0,
-                                  false,
-                                  false,
-                                  false,
-                                  "cover",
-                                  &cover_lower));
-    _sig.define(DReportOp::clearpage,
-                DLayoutDescriptor(0,
-                                  true,
-                                  false,
-                                  false,
-                                  "clearpage",
-                                  &clearpage_lower));
-    _sig.define(DReportOp::toc,
-                DLayoutDescriptor(0,
-                                  false,
-                                  false,
-                                  false,
-                                  "toc",
-                                  &toc_lower));
-    _sig.define(DReportOp::section,
-                DLayoutDescriptor(0,
-                                  false,
-                                  true,
-                                  true,
-                                  "section",
-                                  &section_lower));
+    sig.define(DReportOp::body,
+               DLayoutDescriptor(0,
+                                 false,
+                                 false,
+                                 false,
+                                 "body",
+                                 D_NULLPTR));
+    sig.define(DReportOp::cover,
+               DLayoutDescriptor(0,
+                                 false,
+                                 false,
+                                 false,
+                                 "cover",
+                                 &cover_lower));
+    sig.define(DReportOp::clearpage,
+               DLayoutDescriptor(0,
+                                 true,
+                                 false,
+                                 false,
+                                 "clearpage",
+                                 &clearpage_lower));
+    sig.define(DReportOp::toc,
+               DLayoutDescriptor(0,
+                                 false,
+                                 false,
+                                 false,
+                                 "toc",
+                                 &toc_lower));
+    sig.define(DReportOp::section,
+               DLayoutDescriptor(0,
+                                 false,
+                                 true,
+                                 true,
+                                 "section",
+                                 &section_lower));
 
-    return _sig;
+    return sig;
 }
 
 

@@ -3,20 +3,21 @@
 *
 * Common foundation for the djinterp color module, shared verbatim by the C
 * library and the C++ layer.
-*   Defines the language-portable qualifier macros that let every color-math
-* kernel be written exactly once, plus the scalar helper routines
-* (min/max/clamp/modulo) used across all color models.
+*   Defines the scalar helper routines (min/max/clamp/modulo) used across all
+* color models, and the macro that builds a color in either language.
 *   This header is pure POD/C-style code. Compiled as C or as C++ it is the
 * same API at global scope, with C linkage, from C99 and C++98: a C++ unit and
-* a C unit name the same functions and the same structs. In C++14 and later
-* its kernels are also `constexpr`. The matching .hpp sibling (color_common.hpp)
-* adds the C++-only ergonomic aliases and traits, in the `djinterp` namespace.
+* a C unit call it by the same names, on the same structs. In C every function
+* is static inline, so each unit has its own copy and no source file is
+* needed; in C++14 and later the kernels are also `constexpr`. The matching
+* .hpp sibling (color_common.hpp) adds the C++-only ergonomic aliases and
+* traits, in the `djinterp` namespace.
 *
 * HOW TO USE
 * ----------
 *   Not included directly: every color header includes it. A kernel is written
-* once with D_COLOR_FN, or D_COLOR_FN_RT where it calls <math.h>, between the
-* root's D_EXTERN_C_BEGIN and D_EXTERN_C_END.
+* once with the root's D_CONSTEXPR_CPP14_INLINE, or D_INLINE where it calls
+* <math.h>, between the root's D_EXTERN_C_BEGIN and D_EXTERN_C_END.
 *
 * OPTIONS
 * -------
@@ -25,10 +26,7 @@
 *
 * CONFIGURATION
 * -------------
-*   D_COLOR_HEADER_ONLY: defined, every function is static inline in each unit
-* that includes the module and the color_*.c files are not needed; undefined
-* (the default), the functions are inline and each .c emits the one external
-* definition C linking needs.
+*   None: no knob of its own changes it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -36,7 +34,7 @@
 * path:      /inc/djinterp/c/util/color/color_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 /*
@@ -63,45 +61,16 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  PORTABILITY LAYER
 //==============================================================================
-//   The macros below are the whole trick behind the shared kernel. Each
-// color-math routine is written once with them, and resolves to the right
-// qualifiers in each language: D_COLOR_FN is constexpr inline in C++14 and
-// inline in C and older C++; D_COLOR_FN_RT is inline in both, for math that
-// calls <math.h> transcendentals (powf, cbrtf, sqrtf, trig), which are not
-// constexpr before C++23.
-//   The C bodies live here in the headers, so C++ and inlining C callers use
-// them directly. For a compiled C library each module ships a .c that
-// declares its prototypes again; under C99's inline rules that emits exactly
-// one external definition of each function, so calls that are not inlined
-// and taken addresses resolve. D_COLOR_HEADER_ONLY makes them static inline
-// instead, and the .c files are not needed.
+//   Each color-math routine is written once, for both languages, with the
+// root's qualifiers: D_CONSTEXPR_CPP14_INLINE, constexpr inline from C++14,
+// where its statements allow a constant expression; D_INLINE where it calls
+// <math.h> transcendentals (powf, cbrtf, sqrtf, trig), which are not constexpr
+// before C++23. In C both are static inline, so each unit that includes a
+// color header has its own copy of what it calls, no .c file is needed, and
+// the C library exports no color function.
 //   Every color header holds its API between the root's D_EXTERN_C_BEGIN and
 // D_EXTERN_C_END: in C++ the structs and functions stay at global scope with C
-// linkage, so a C++ unit calls the functions a C unit calls, and from C++98.
-
-// D_COLOR_FN
-//   macro: a kernel valid in a constant expression: the root's
-// D_CONSTEXPR_CPP14_INLINE in C++, as C++14's relaxed constexpr allows the
-// kernels' statements; inline in C, or static inline with
-// D_COLOR_HEADER_ONLY.
-#if defined(__cplusplus)
-    #define D_COLOR_FN  D_CONSTEXPR_CPP14_INLINE
-#elif defined(D_COLOR_HEADER_ONLY)
-    #define D_COLOR_FN  static inline
-#else
-    #define D_COLOR_FN  inline
-#endif
-
-// D_COLOR_FN_RT
-//   macro: a kernel that calls <math.h>, and so runs only at run time: inline,
-// or static inline in C with D_COLOR_HEADER_ONLY.
-#if defined(__cplusplus)
-    #define D_COLOR_FN_RT  D_INLINE
-#elif defined(D_COLOR_HEADER_ONLY)
-    #define D_COLOR_FN_RT  static inline
-#else
-    #define D_COLOR_FN_RT  inline
-#endif
+// linkage, so a C++ unit names what a C unit names, and from C++98.
 
 // D_COLOR_LITERAL
 //   macro: a color of struct T from its channels: T{ ... } in C++, a C99
@@ -143,7 +112,7 @@ D_EXTERN_C_BEGIN
  * @param[in] _c  third value.
  * @return the maximum of _a, _b, and _c.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_color_max3(
     float _a,
@@ -174,7 +143,7 @@ d_color_max3(
  * @param[in] _c  third value.
  * @return the minimum of _a, _b, and _c.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_color_min3(
     float _a,
@@ -203,7 +172,7 @@ d_color_min3(
  * @param[in] _value  value to clamp.
  * @return _value constrained to [0, 1].
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_color_clamp_01(
     float _value
@@ -230,7 +199,7 @@ d_color_clamp_01(
  * @param[in] _max    upper bound.
  * @return _value constrained to [_min, _max].
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_color_clamp_range(
     float _value,
@@ -262,7 +231,7 @@ d_color_clamp_range(
  * Matches fmodf for the finite, in-range operands used by the color kernels.
  */
 D_LONG_LONG_DIAG_PUSH
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_color_fmodf(
     float _x,
@@ -285,7 +254,7 @@ D_LONG_LONG_DIAG_POP
  * @param[in] _x  input value.
  * @return |_x|.
  */
-D_COLOR_FN
+D_CONSTEXPR_CPP14_INLINE
 float
 d_color_fabsf(
     float _x

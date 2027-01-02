@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/container/table/table_layout.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -77,8 +77,12 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_CONTAINER_TABLE_LAYOUT_H
 #define DJINTERP_C_CONTAINER_TABLE_LAYOUT_H 1
 
+// std
+#include <stddef.h>  // offsetof
 // djinterp
 #include "./table_carrier.h"  // dj_table, D_STATIC_ASSERT
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN

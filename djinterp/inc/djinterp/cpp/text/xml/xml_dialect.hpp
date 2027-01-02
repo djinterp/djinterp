@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/text/xml/xml_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -76,7 +76,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::enable_if, std::is_same, std::is_same
+#include <type_traits>  // std::enable_if, std::is_same
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 #include "./xml.hpp"           // DXmlEncoding

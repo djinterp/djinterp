@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/vector/vector_common_tests_resize.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // malloc, free
 // djinterp
 #include "./vector_common_tests.h"  // d_tests_vector_common_resize
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // d_vector_common_resize
 
 
 /*
@@ -38,13 +41,12 @@ d_tests_vector_common_resize(
     size_t capacity = 10;
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_null_elements",
-                               d_container_code(
-                                   d_vector_common_resize(
-                                       NULL,
-                                       &count,
-                                       &capacity,
-                                       sizeof(int),
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_resize(
+                                   NULL,
+                                   &count,
+                                   &capacity,
+                                   sizeof(int),
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL elements pointer should return D_FAILURE");
 
     // test 2: NULL count pointer should fail
@@ -52,13 +54,12 @@ d_tests_vector_common_resize(
     capacity = 10;
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_null_count",
-                               d_container_code(
-                                   d_vector_common_resize(
-                                       &elements,
-                                       NULL,
-                                       &capacity,
-                                       sizeof(int),
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_resize(
+                                   &elements,
+                                   NULL,
+                                   &capacity,
+                                   sizeof(int),
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL count pointer should return D_FAILURE");
 
     free(elements);
@@ -68,13 +69,12 @@ d_tests_vector_common_resize(
     count    = 5;
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_null_capacity",
-                               d_container_code(
-                                   d_vector_common_resize(
-                                       &elements,
-                                       &count,
-                                       NULL,
-                                       sizeof(int),
-                                       3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
+                               d_container_code(d_vector_common_resize(
+                                   &elements,
+                                   &count,
+                                   NULL,
+                                   sizeof(int),
+                                   3)) == D_CONTAINER_STATUS_NULL_ARGUMENT,
                                "NULL capacity pointer should return D_FAILURE");
 
     free(elements);
@@ -83,16 +83,16 @@ d_tests_vector_common_resize(
     elements = malloc(10 * sizeof(int));
     count    = 5;
     capacity = 10;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_zero_element_size",
-                               d_container_code(d_vector_common_resize(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    0,
-                                                    3)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return D_FAILURE");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_zero_element_size",
+                         d_container_code(d_vector_common_resize(&elements,
+                                                                 &count,
+                                                                 &capacity,
+                                                                 0,
+                                                                 3)) ==
+                         D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                         "Zero element_size should return D_FAILURE");
 
     free(elements);
 
@@ -116,15 +116,15 @@ d_tests_vector_common_resize(
         count  = 5;
     }
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_shrink_success",
-                               d_container_ok(d_vector_common_resize(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  3)),
-                               "Shrinking should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_shrink_success",
+                         d_container_ok(d_vector_common_resize(&elements,
+                                                               &count,
+                                                               &capacity,
+                                                               sizeof(int),
+                                                               3)),
+                         "Shrinking should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_shrink_count",
@@ -145,15 +145,15 @@ d_tests_vector_common_resize(
     }
 
     // test 6: growing (zero-initializes new elements)
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_grow_success",
-                               d_container_ok(d_vector_common_resize(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  7)),
-                               "Growing should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_grow_success",
+                         d_container_ok(d_vector_common_resize(&elements,
+                                                               &count,
+                                                               &capacity,
+                                                               sizeof(int),
+                                                               7)),
+                         "Growing should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_grow_count",
@@ -183,15 +183,15 @@ d_tests_vector_common_resize(
     }
 
     // test 7: no change when new_count equals current count
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_same_success",
-                               d_container_ok(d_vector_common_resize(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  7)),
-                               "Same size resize should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_same_success",
+                         d_container_ok(d_vector_common_resize(&elements,
+                                                               &count,
+                                                               &capacity,
+                                                               sizeof(int),
+                                                               7)),
+                         "Same size resize should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_same_count",
@@ -199,15 +199,15 @@ d_tests_vector_common_resize(
                                "Count should remain 7");
 
     // test 8: resize to zero
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_zero_success",
-                               d_container_ok(d_vector_common_resize(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  0)),
-                               "Resize to zero should return D_SUCCESS");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_zero_success",
+                         d_container_ok(d_vector_common_resize(&elements,
+                                                               &count,
+                                                               &capacity,
+                                                               sizeof(int),
+                                                               0)),
+                         "Resize to zero should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_zero_count",
@@ -246,49 +246,49 @@ d_tests_vector_common_resize_fill(
     size_t count      = 5;
     size_t capacity   = 10;
     int    fill_value = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_null_elements",
-                               d_container_code(d_vector_common_resize_fill(
-                                                    NULL,
-                                                    &count,
-                                                    &capacity,
-                                                    sizeof(int),
-                                                    3,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL elements pointer should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "resize_fill_null_elements",
+                  d_container_code(d_vector_common_resize_fill(NULL,
+                                                               &count,
+                                                               &capacity,
+                                                               sizeof(int),
+                                                               3,
+                                                               &fill_value)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL elements pointer should return D_FAILURE");
 
     // test 2: NULL count pointer should fail
     void* elements = malloc(10 * sizeof(int));
     capacity = 10;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_null_count",
-                               d_container_code(d_vector_common_resize_fill(
-                                                    &elements,
-                                                    NULL,
-                                                    &capacity,
-                                                    sizeof(int),
-                                                    3,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL count pointer should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "resize_fill_null_count",
+                  d_container_code(d_vector_common_resize_fill(&elements,
+                                                               NULL,
+                                                               &capacity,
+                                                               sizeof(int),
+                                                               3,
+                                                               &fill_value)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL count pointer should return D_FAILURE");
 
     free(elements);
 
     // test 3: NULL capacity pointer should fail
     elements = malloc(10 * sizeof(int));
     count    = 5;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_null_capacity",
-                               d_container_code(d_vector_common_resize_fill(
-                                                    &elements,
-                                                    &count,
-                                                    NULL,
-                                                    sizeof(int),
-                                                    3,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL capacity pointer should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "resize_fill_null_capacity",
+                  d_container_code(d_vector_common_resize_fill(&elements,
+                                                               &count,
+                                                               NULL,
+                                                               sizeof(int),
+                                                               3,
+                                                               &fill_value)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL capacity pointer should return D_FAILURE");
 
     free(elements);
 
@@ -296,17 +296,17 @@ d_tests_vector_common_resize_fill(
     elements = malloc(10 * sizeof(int));
     count    = 5;
     capacity = 10;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_zero_element_size",
-                               d_container_code(d_vector_common_resize_fill(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    0,
-                                                    3,
-                                                    &fill_value)) ==
-                               D_CONTAINER_STATUS_INVALID_ARGUMENT,
-                               "Zero element_size should return D_FAILURE");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "resize_fill_zero_element_size",
+                  d_container_code(d_vector_common_resize_fill(&elements,
+                                                               &count,
+                                                               &capacity,
+                                                               0,
+                                                               3,
+                                                               &fill_value)) ==
+                  D_CONTAINER_STATUS_INVALID_ARGUMENT,
+                  "Zero element_size should return D_FAILURE");
 
     free(elements);
 
@@ -331,16 +331,16 @@ d_tests_vector_common_resize_fill(
     }
 
     fill_value = 99;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_shrink_success",
-                               d_container_ok(d_vector_common_resize_fill(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  3,
-                                                  &fill_value)),
-                               "Shrinking should return D_SUCCESS");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "resize_fill_shrink_success",
+                  d_container_ok(d_vector_common_resize_fill(&elements,
+                                                             &count,
+                                                             &capacity,
+                                                             sizeof(int),
+                                                             3,
+                                                             &fill_value)),
+                  "Shrinking should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_fill_shrink_count",
@@ -349,16 +349,16 @@ d_tests_vector_common_resize_fill(
 
     // test 6: growing with fill value
     fill_value = 777;
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_grow_success",
-                               d_container_ok(d_vector_common_resize_fill(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  6,
-                                                  &fill_value)),
-                               "Growing with fill should return D_SUCCESS");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "resize_fill_grow_success",
+                  d_container_ok(d_vector_common_resize_fill(&elements,
+                                                             &count,
+                                                             &capacity,
+                                                             sizeof(int),
+                                                             6,
+                                                             &fill_value)),
+                  "Growing with fill should return D_SUCCESS");
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "resize_fill_grow_count",
@@ -387,29 +387,29 @@ d_tests_vector_common_resize_fill(
     }
 
     // test 7: NULL fill value when growing should fail
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_null_grow_fail",
-                               d_container_code(d_vector_common_resize_fill(
-                                                    &elements,
-                                                    &count,
-                                                    &capacity,
-                                                    sizeof(int),
-                                                    10,
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL fill value when growing should fail");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "resize_fill_null_grow_fail",
+                  d_container_code(d_vector_common_resize_fill(&elements,
+                                                               &count,
+                                                               &capacity,
+                                                               sizeof(int),
+                                                               10,
+                                                               NULL)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "NULL fill value when growing should fail");
 
     // test 8: NULL fill value when shrinking should succeed (fill ignored)
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "resize_fill_null_shrink_success",
-                               d_container_ok(d_vector_common_resize_fill(
-                                                  &elements,
-                                                  &count,
-                                                  &capacity,
-                                                  sizeof(int),
-                                                  3,
-                                                  NULL)),
-                               "NULL fill value when shrinking should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "resize_fill_null_shrink_success",
+                         d_container_ok(d_vector_common_resize_fill(&elements,
+                                                                    &count,
+                                                                    &capacity,
+                                                                    sizeof(int),
+                                                                    3,
+                                                                    NULL)),
+                         "NULL fill value when shrinking should succeed");
 
     if (elements)
     {
@@ -437,14 +437,13 @@ d_tests_vector_common_resize_fill(
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "resize_fill_struct_success",
-                                   d_container_ok(
-                                       d_vector_common_resize_fill(
-                                           &elements,
-                                           &count,
-                                           &capacity,
-                                           sizeof(struct dj_test_struct),
-                                           3,
-                                           &fill)),
+                                   d_container_ok(d_vector_common_resize_fill(
+                                       &elements,
+                                       &count,
+                                       &capacity,
+                                       sizeof(struct dj_test_struct),
+                                       3,
+                                       &fill)),
                                    "Resize with struct fill should succeed");
 
         {
@@ -463,11 +462,11 @@ d_tests_vector_common_resize_fill(
                 }
             }
 
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "resize_fill_struct_values",
-                          all_correct,
-                          "All struct elements should have fill values");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "resize_fill_struct_values",
+                                 all_correct,
+                                 "All struct elements should have fill values");
         }
 
         if (elements)

@@ -90,7 +90,7 @@
 * path:      /inc/djinterp/cpp/meta/trait_detect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -124,7 +124,7 @@ TABLE OF CONTENTS
 #include "./type_utility.hpp"  // void_t, clean, clean_t
 // std
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    #include <type_traits>  // std::true_type, std::false_type, ...
+    #include <type_traits>  // std::true_type, std::false_type, std::is_enum
     #include <utility>      // std::declval
 #endif
 
@@ -174,7 +174,54 @@ NS_INTERNAL
         static const bool value = Value;
     };
 
+    // trait_detect_constant_sink
+    //   trait: the sink for a constant probed beside another probe: its type
+    // ranks below trait_detect_sink's, so an overload set may hold both.
+    template<int N>
+    struct trait_detect_constant_sink
+    {
+        typedef long type;
+    };
+
+    // trait_detect_static_address
+    //   function: takes the address of a static member, data or function;
+    // declared, never defined. A non-static member's address is a pointer to
+    // member, which it does not take.
+    template<typename Member>
+    trait_detect_yes&
+    trait_detect_static_address(
+        Member* _address
+    );
+
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    // trait_detect_static_member
+    //   trait: `::type` exists iff Address, the type of a member's address, is
+    // a static member's: a plain pointer, and not a pointer to member.
+    template<typename Address>
+    struct trait_detect_static_member
+    {};
+
+    template<typename Member>
+    struct trait_detect_static_member<Member*>
+    {
+        typedef void type;
+    };
+
+    // trait_detect_enumerator
+    //   trait: `::type` exists iff Named, the type and value category of a
+    // member's name (decltype of the name in parentheses), is an enumerator's:
+    // an enumeration, and not a reference to one, as it is for any object.
+    template<typename Named,
+             bool     IsEnumerator = std::is_enum<Named>::value>
+    struct trait_detect_enumerator
+    {};
+
+    template<typename Named>
+    struct trait_detect_enumerator<Named, true>
+    {
+        typedef void type;
+    };
+
     // trait_detect_pack_sink
     //   trait: the type sink for a pack: `::type` exists iff every type in
     // Types can be formed, the requires engine's spelling of void_t<Types...>
@@ -223,6 +270,30 @@ NS_END  // djinterp
               sizeof(::djinterp::internal::trait_detect_yes) );              \
     };
 
+// D_INTERNAL_TYPE_TRAIT_98_EITHER
+//   macro (internal): D_INTERNAL_TYPE_TRAIT_98 for two probes, either of which
+// is enough. PROBE's parameter type is int and OTHER's is long, so that where
+// both can be formed the call is PROBE's, and not ambiguous.
+#define D_INTERNAL_TYPE_TRAIT_98_EITHER(TRAIT_NAME, PROBE, OTHER)             \
+    template<typename Type>                                                   \
+    struct TRAIT_NAME                                                         \
+    {                                                                         \
+    private:                                                                  \
+        template<typename Probe>                                              \
+        static ::djinterp::internal::trait_detect_yes& m_probe(PROBE);        \
+        template<typename Probe>                                              \
+        static ::djinterp::internal::trait_detect_yes& m_probe(OTHER);        \
+        template<typename Probe>                                              \
+        static ::djinterp::internal::DTraitDetectNo&  m_probe(...);           \
+                                                                              \
+    public:                                                                   \
+        typedef bool value_type;                                              \
+                                                                              \
+        static const bool value =                                             \
+            ( sizeof(m_probe<Type>(0)) ==                                     \
+              sizeof(::djinterp::internal::trait_detect_yes) );               \
+    };
+
 // D_INTERNAL_TYPE_TRAIT_98_EXPR
 //   macro (internal): the parameter type that exists iff EXPR (which may
 // mention Probe) is well-formed.
@@ -251,10 +322,15 @@ NS_END  // djinterp
 
 // D_INTERNAL_TYPE_TRAIT_98_HAS_STATIC_MEMBER
 //   macro (internal): the C++98 engine's D_TYPE_TRAIT_HAS_STATIC_MEMBER: true
-// iff `Type::MEMBER_NAME` names a static member, data or function.
-#define D_INTERNAL_TYPE_TRAIT_98_HAS_STATIC_MEMBER(TRAIT_NAME, MEMBER_NAME)    \
-    D_INTERNAL_TYPE_TRAIT_98(TRAIT_NAME,                                     \
-        D_INTERNAL_TYPE_TRAIT_98_EXPR(Probe::MEMBER_NAME))
+// iff `Type::MEMBER_NAME` names a static member, data or function, by its
+// address, or an enumerator, by its value.
+#define D_INTERNAL_TYPE_TRAIT_98_HAS_STATIC_MEMBER(TRAIT_NAME, MEMBER_NAME)   \
+    D_INTERNAL_TYPE_TRAIT_98_EITHER(TRAIT_NAME,                               \
+        D_INTERNAL_TYPE_TRAIT_98_EXPR(                                        \
+            ::djinterp::internal::trait_detect_static_address(                \
+                &Probe::MEMBER_NAME)),                                        \
+        typename ::djinterp::internal::trait_detect_constant_sink<            \
+            static_cast<int>(Probe::MEMBER_NAME)>::type)
 
 // D_INTERNAL_TYPE_TRAIT_98_HAS_METHOD
 //   macro (internal): the C++98 engine's D_TYPE_TRAIT_HAS_METHOD: true iff an
@@ -456,45 +532,63 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // engine.  That baked content is the resolution difference that earns the
 // macro its place - none of these is a rename of the engine.
 
+// D_TYPE_TRAIT_DETECTED
+//   macro: the general detector, the trait and its _v companion, from a full
+// type or expression rather than a member's bare name, which is what
+// D_TYPE_TRAIT_HAS_TYPE takes. It is D_TYPE_TRAIT_TRUE by its old spelling.
+#define D_TYPE_TRAIT_DETECTED(TRAIT_NAME, ...)                                \
+    D_TYPE_TRAIT_TRUE(TRAIT_NAME, __VA_ARGS__)
+
 // D_TYPE_TRAIT_HAS_TYPE
 //   macro: trait true iff `Type` exposes a nested typedef `TYPE_NAME`.  The
 // probe strips cv-ref via `clean_t` first, so `has_X<const T&>` agrees with
 // `has_X<T>` - this is the behavior the old member_traits detector had, now
 // the single canonical one.  (Subsumes member_traits' D_DEFINE_HAS_MEMBER_TYPE
 // and the cv-naive D_TRAIT_HAS_TYPE.)
-// D_TYPE_TRAIT_DETECTED
-//   macro: the general detector - emits the trait AND its _v companion.
-//
-//   THIS MACRO WAS NEVER DEFINED.  Thirty-one call sites across four headers
-// use it (threadsafe_container_traits 13, concurrency_strategy_traits 9,
-// flat_iterator_traits 5, hierarchical_iterator_traits 4), and every one of
-// those headers therefore fails to compile:
-//
-//     error: expected constructor, destructor, or type conversion
-//     error: 'has_lock_policy_type_v' was not declared in this scope
-//
-// The callers pass a full type-or-expression, not a bare member name (which is
-// what D_TYPE_TRAIT_HAS_TYPE takes).  That is exactly D_TYPE_TRAIT_TRUE, which
-// already emits the _v companion the callers use.  DETECTED is its old
-// spelling.
-#define D_TYPE_TRAIT_DETECTED(TRAIT_NAME, ...)                                \
-    D_TYPE_TRAIT_TRUE(TRAIT_NAME, __VA_ARGS__)
-
+// D_INTERNAL_TYPE_TRAIT_11_HAS_TYPE
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_TYPE(TRAIT_NAME, TYPE_NAME)               \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME, typename clean_t<Type>::TYPE_NAME)
 
 // D_TYPE_TRAIT_HAS_STATIC_MEMBER
-//   macro: trait true iff `decltype(Type::MEMBER_NAME)` is well-formed (the
-// name exists at class scope).  Does NOT constrain the member's type; combine
-// with the multi-expression form of D_TYPE_TRAIT_TRUE for that.
+//   macro: trait true iff `Type::MEMBER_NAME` is a static member, data or
+// function, or an enumerator.  Does NOT constrain the member's type; combine
+// it with a trait over that type where the type matters.
 // (Was D_TRAIT_HAS_STATIC_MEMBER.)
-#define D_INTERNAL_TYPE_TRAIT_11_HAS_STATIC_MEMBER(TRAIT_NAME, MEMBER_NAME)    \
-    D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME, decltype(Type::MEMBER_NAME))
+//   A static member is named by its address, &Type::MEMBER_NAME: a non-static
+// one, field or function, gives a pointer to member there, and is refused.
+// decltype(Type::MEMBER_NAME) would take a field at every level, and a member
+// function too where a compiler has Microsoft's extensions on.  An enumerator
+// has no address, and is known by its name's being an enumeration's value.
+// D_INTERNAL_TYPE_TRAIT_11_HAS_STATIC_MEMBER
+//   macro (internal): the same, from decltype: a specialization for the
+// address and one for the enumerator, and no member has both.
+#define D_INTERNAL_TYPE_TRAIT_11_HAS_STATIC_MEMBER(TRAIT_NAME, MEMBER_NAME)   \
+    template<typename Type,                                                   \
+             typename = void>                                                 \
+    struct TRAIT_NAME : std::false_type                                       \
+    {};                                                                       \
+                                                                              \
+    template<typename Type>                                                   \
+    struct TRAIT_NAME<Type,                                                   \
+        typename ::djinterp::internal::trait_detect_static_member<            \
+            decltype(&Type::MEMBER_NAME)>::type> : std::true_type             \
+    {};                                                                       \
+                                                                              \
+    template<typename Type>                                                   \
+    struct TRAIT_NAME<Type,                                                   \
+        typename ::djinterp::internal::trait_detect_enumerator<               \
+            decltype((Type::MEMBER_NAME))>::type> : std::true_type            \
+    {};                                                                       \
+                                                                              \
+    D_TYPE_TRAIT_VALUE_BOOL(TRAIT_NAME)
 
 // D_TYPE_TRAIT_HAS_METHOD
 //   macro: trait true iff `Type` has `METHOD_NAME` callable with a single
 // `Type::value_type` argument.
 // (Was D_TRAIT_HAS_METHOD.)
+// D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD(TRAIT_NAME, METHOD_NAME)           \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME,                                \
         D_TYPE_TRAIT_EXPR_METHOD(METHOD_NAME))
@@ -542,12 +636,16 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   macro: trait true iff `Type` supports binary `OP` between two instances
 // of itself.
 // (Was D_TRAIT_HAS_BINARY_OP.)
+// D_INTERNAL_TYPE_TRAIT_11_HAS_BINARY_OP
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_BINARY_OP(TRAIT_NAME, OP)                 \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME, D_TYPE_TRAIT_EXPR_BINARY_OP(OP))
 
 // D_TYPE_TRAIT_HAS_UNARY_OP
 //   macro: trait true iff `Type` supports prefix unary `OP`.
 // (Was D_TRAIT_HAS_UNARY_OP.)
+// D_INTERNAL_TYPE_TRAIT_11_HAS_UNARY_OP
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_UNARY_OP(TRAIT_NAME, OP)                  \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME, D_TYPE_TRAIT_EXPR_UNARY_OP(OP))
 
@@ -560,6 +658,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // name are not. MEMBER_NAME may be qualified (`capability::can_read`). Every
 // failure is in substitution's immediate context, so none is a hard error.
 // C++11 and up (see Portability, in the banner).
+// D_INTERNAL_TYPE_TRAIT_11_HAS_BOOL_CONSTANT
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_BOOL_CONSTANT(TRAIT_NAME, MEMBER_NAME)  \
     D_INTERNAL_TYPE_TRAIT_11_TRUE(TRAIT_NAME,                                \
         std::integral_constant<bool,                                         \
@@ -575,6 +675,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 // true - it decays to a pointer that is never null - and a non-static data
 // member was a hard error.) A std::integral_constant, plus the _v companion.
 // C++11 and up (see Portability, in the banner).
+// D_INTERNAL_TYPE_TRAIT_11_OPT_IN
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_OPT_IN(TRAIT_NAME, MEMBER_NAME)             \
     template<typename Type,                                                  \
              typename = void>                                                \
@@ -605,6 +707,8 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
 //   Invoke inside the djinterp namespace: the void_t form keeps its detector
 // in `internal`, as TRAIT_NAME##_helper (see Invocation scope, in the banner).
 // C++11 and up.
+// D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD_WITH
+//   macro (internal): the same, from the void_t engine.
 #define D_INTERNAL_TYPE_TRAIT_11_HAS_METHOD_WITH(TRAIT_NAME, METHOD_NAME)    \
     NS_INTERNAL                                                              \
                                                                              \
@@ -752,16 +856,30 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
                                                                              \
         D_TYPE_TRAIT_VALUE_BOOL(TRAIT_NAME)
 
-    // D_INTERNAL_TYPE_TRAIT_20_HAS_*
-    //   macro (internal): the five named shapes, as requirements.
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_TYPE
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_STATIC_MEMBER
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_METHOD
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_BINARY_OP
+    // D_INTERNAL_TYPE_TRAIT_20_HAS_UNARY_OP
+    //   macros (internal): the five named shapes, as requirements.
     #define D_INTERNAL_TYPE_TRAIT_20_HAS_TYPE(TRAIT_NAME, TYPE_NAME)          \
         D_INTERNAL_TYPE_TRAIT_20(TRAIT_NAME,                                 \
             typename ::djinterp::clean_t<Type>::TYPE_NAME;)
     #define D_INTERNAL_TYPE_TRAIT_20_HAS_STATIC_MEMBER(TRAIT_NAME,            \
                                                        MEMBER_NAME)           \
-        D_INTERNAL_TYPE_TRAIT_20(TRAIT_NAME,                                 \
-            typename ::djinterp::internal::trait_detect_type_sink<           \
-                decltype(Type::MEMBER_NAME)>::type;)
+        D_INTERNAL_TYPE_TRAIT_20(TRAIT_NAME,                                  \
+            requires ( (requires                                              \
+                {                                                             \
+                    typename ::djinterp::internal::                           \
+                        trait_detect_static_member<                           \
+                            decltype(&Type::MEMBER_NAME)>::type;              \
+                }) ||                                                         \
+                       (requires                                              \
+                {                                                             \
+                    typename ::djinterp::internal::                           \
+                        trait_detect_enumerator<                              \
+                            decltype((Type::MEMBER_NAME))>::type;             \
+                }) );)
     #define D_INTERNAL_TYPE_TRAIT_20_HAS_METHOD(TRAIT_NAME, METHOD_NAME)      \
         D_INTERNAL_TYPE_TRAIT_20(TRAIT_NAME,                                 \
             std::declval<Type&>().METHOD_NAME(                              \
@@ -920,7 +1038,10 @@ D_ENV_PP_VARIADIC_QUIET_BEGIN
     #define D_TYPE_TRAIT_HAS_METHOD_WITH                                      \
         D_INTERNAL_TYPE_TRAIT_20_HAS_METHOD_WITH
 #else
-    // ... and from the void_t engine at C++11 to C++17
+    // D_TYPE_TRAIT_TRUE
+    // D_TYPE_TRAIT_TRUE_AS
+    //   macros: the engine, its core and the named shapes, from the void_t
+    // engine at C++11 to C++17.
     #define D_TYPE_TRAIT_TRUE                  D_INTERNAL_TYPE_TRAIT_11_TRUE
     #define D_TYPE_TRAIT_TRUE_AS               D_INTERNAL_TYPE_TRAIT_11_TRUE_AS
     #define D_TYPE_TRAIT_HAS_TYPE              D_INTERNAL_TYPE_TRAIT_11_HAS_TYPE
@@ -943,6 +1064,12 @@ D_ENV_PP_VARIADIC_QUIET_END
 
 #else  // below C++11: the named shapes from the sizeof engine
 
+    // D_TYPE_TRAIT_HAS_TYPE
+    // D_TYPE_TRAIT_HAS_STATIC_MEMBER
+    // D_TYPE_TRAIT_HAS_METHOD
+    // D_TYPE_TRAIT_HAS_BINARY_OP
+    // D_TYPE_TRAIT_HAS_UNARY_OP
+    //   macros: the named shapes, as documented above, from the sizeof engine.
     #define D_TYPE_TRAIT_HAS_TYPE              D_INTERNAL_TYPE_TRAIT_98_HAS_TYPE
     #define D_TYPE_TRAIT_HAS_STATIC_MEMBER                                    \
         D_INTERNAL_TYPE_TRAIT_98_HAS_STATIC_MEMBER

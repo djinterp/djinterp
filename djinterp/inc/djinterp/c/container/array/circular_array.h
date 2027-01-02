@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/container/array/circular_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -106,11 +106,9 @@ TABLE OF CONTENTS
 #define DJINTERP_C_CONTAINER_ARRAY_CIRCULAR_ARRAY_H 1
 
 // std
-#include <stdarg.h>  // va_list, va_start, va_arg (the source's)
-#include <stdlib.h>  // size_t
+#include <stddef.h>  // size_t
 // djinterp
 #include "../../djinterp.h"        // framework root
-#include "../../memory/dmemory.h"  // d_memset (the source's)
 #include "../container.h"          // dj_merge_conflict_flag, dj_container_batch
 #include "./array_common.h"        // d_array_common_init_sized
 #include "../container_codes.h"    // dj_container_status_t

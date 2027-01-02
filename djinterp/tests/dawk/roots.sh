@@ -12,6 +12,10 @@
 # For each sheet and each directory below, the findings of a run over the
 # directory alone must be the findings the run over its whole root gives for
 # the same files, line for line.
+#   A test is let be by the C sheet's naming and size rules (ruled
+# 2026-11-11). A run over a folder under tests/ reads each path from below
+# the folder's first two directories, so the rules know a test there by its
+# root: read alone, the folder below must give neither rule's finding.
 #
 #   sh tests/dawk/roots.sh [build/dcheck]
 DCHECK=${1:-build/dcheck}
@@ -19,6 +23,8 @@ SHEETS="banner guard include section text c_style cpp_style"
 DIRS="inc/djinterp/config/env
 inc/djinterp/c/util/macro
 src/djinterp/c/container"
+TESTS=tests/djinterp/c/container/array
+LET_BE='Each file-local C function must|No function may have more than 100 lines'
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 fail=0
@@ -49,6 +55,14 @@ for sheet in $SHEETS; do
     done
 done
 
+# the tests a run under tests/ reads are tests still
+judged=$(findings c_style "$TESTS" | grep -cE ": ($LET_BE)")
+if [ "$judged" -ne 0 ]; then
+    echo "FAIL roots: c_style judges $judged findings in $TESTS as code's"
+    fail=1
+fi
+
 [ $fail -eq 0 ] && echo "roots: seven sheets say the same of three" \
-    "directories read alone as under their roots, $compared findings"
+    "directories read alone as under their roots, $compared findings," \
+    "and a test read under tests/ is let be"
 exit $fail

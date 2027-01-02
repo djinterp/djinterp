@@ -26,7 +26,7 @@
 * path:      /inc/ui/bitwisedom/attrs.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_ATTRS_HPP
@@ -37,7 +37,7 @@
 #include <string>            // std::string
 #include <utility>           // std::pair
 // uxoxo
-#include <uxoxo/cpp/templates/element.hpp>  // option_set
+#include <uxoxo/cpp/templates/element.hpp>  // option_set, option_value
 
 
 namespace bitwisedom
@@ -49,7 +49,7 @@ namespace gui
 //   struct: one attribute's value, converted the way it was meant.
 struct DAttrValue
 {
-    ::djinterp::DOptionValue value;
+    uxoxo::option_value value;
 
     /**
      * @brief A flag's value.

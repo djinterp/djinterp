@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/meta/type_info.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_C_META_TYPE_INFO_H
@@ -33,8 +33,6 @@
 
 // djinterp
 #include "./type_info_common.h"  // the shared definitions
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h

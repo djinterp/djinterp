@@ -61,8 +61,17 @@
 * path:      /inc/djinterp/modules/db/cpp/arangodb/arango_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  ARANGODB COLLECTION KIND
+    ------------------------
+2.  ARANGO TABLE
+    ------------
+*/
 
 #ifndef DJINTERP_DB_ARANGODB_ARANGO_TABLE_HPP
 #define DJINTERP_DB_ARANGODB_ARANGO_TABLE_HPP 1
@@ -74,6 +83,9 @@
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
+// std
+#include <string>   // std::string
+#include <utility>  // std::move
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "./arangodb.hpp"                // DArangoConnection
@@ -85,9 +97,10 @@ NS_DJINTERP
 NS_DB
 NS_ARANGODB
 
-    // =========================================================================
-    // I.   ARANGODB COLLECTION KIND
-    // =========================================================================
+
+//==============================================================================
+// 1.  ARANGODB COLLECTION KIND
+//==============================================================================
 
     // DArangoCollectionKind
     //   enumeration: distinguishes document collections (vertices /
@@ -99,9 +112,10 @@ NS_ARANGODB
         edge
     };
 
-    // =========================================================================
-    // II.  ARANGO TABLE
-    // =========================================================================
+
+//==============================================================================
+// 2.  ARANGO TABLE
+//==============================================================================
 
     // DArangoConnection
     //   class: forward declaration of the ArangoDB connection
@@ -143,73 +157,86 @@ NS_ARANGODB
         // DArangoTable()
         //   constructor: default - empty, disconnected table.
         DArangoTable()
-            : base_type()
-            , m_collection_kind(DArangoCollectionKind::document)
-            , m_wait_for_sync(false)
-            , m_return_new(false)
-            , m_return_old(false)
+            : base_type(),
+              m_collection_kind(DArangoCollectionKind::document),
+              m_wait_for_sync(false),
+              m_return_new(false),
+              m_return_old(false)
         {}
 
         // DArangoTable(connection, name)
         //   constructor: binds to an ArangoDB connection and
         // collection name.
-        explicit DArangoTable(
-                DArangoConnection& _conn,
-                std::string        _collection_name,
-                DTableKind         _kind = DTableKind::base_table
-            )
-                : base_type(_conn,
-                            std::move(_collection_name),
-                            _kind)
-                , m_collection_kind(DArangoCollectionKind::document)
-                , m_wait_for_sync(false)
-                , m_return_new(false)
-                , m_return_old(false)
+        explicit
+        DArangoTable(
+            DArangoConnection& _conn,
+            std::string        _collection_name,
+            DTableKind         _kind = DTableKind::base_table
+        )
+            : base_type(_conn,
+                        std::move(_collection_name),
+                        _kind),
+              m_collection_kind(DArangoCollectionKind::document),
+              m_wait_for_sync(false),
+              m_return_new(false),
+              m_return_old(false)
         {}
 
         // DArangoTable(connection, schema)
         //   constructor: binds with an explicit projection schema.
-        explicit DArangoTable(
-                DArangoConnection& _conn,
-                DTableSchema       _schema,
-                DTableKind         _kind = DTableKind::base_table
-            )
-                : base_type(_conn,
-                            std::move(_schema),
-                            _kind)
-                , m_collection_kind(DArangoCollectionKind::document)
-                , m_wait_for_sync(false)
-                , m_return_new(false)
-                , m_return_old(false)
+        explicit
+        DArangoTable(
+            DArangoConnection& _conn,
+            DTableSchema       _schema,
+            DTableKind         _kind = DTableKind::base_table
+        )
+            : base_type(_conn,
+                        std::move(_schema),
+                        _kind),
+              m_collection_kind(DArangoCollectionKind::document),
+              m_wait_for_sync(false),
+              m_return_new(false),
+              m_return_old(false)
         {}
 
         // DArangoTable(connection, schema, sync)
         //   constructor: binds with schema and sync policy.
-        explicit DArangoTable(
-                DArangoConnection& _conn,
-                DTableSchema       _schema,
-                DTableKind         _kind,
-                const DSyncConfig& _sync
-            )
-                : base_type(_conn,
-                            std::move(_schema),
-                            _kind,
-                            _sync)
-                , m_collection_kind(DArangoCollectionKind::document)
-                , m_wait_for_sync(false)
-                , m_return_new(false)
-                , m_return_old(false)
+        explicit
+        DArangoTable(
+            DArangoConnection& _conn,
+            DTableSchema       _schema,
+            DTableKind         _kind,
+            const DSyncConfig& _sync
+        )
+            : base_type(_conn,
+                        std::move(_schema),
+                        _kind,
+                        _sync),
+              m_collection_kind(DArangoCollectionKind::document),
+              m_wait_for_sync(false),
+              m_return_new(false),
+              m_return_old(false)
         {}
 
         ~DArangoTable() = default;
 
         // disable copying
-        DArangoTable(const DArangoTable&)            = delete;
-        DArangoTable& operator=(const DArangoTable&) = delete;
+        DArangoTable(
+            const DArangoTable& _other
+        ) = delete;
+
+        DArangoTable& operator=(
+            const DArangoTable& _other
+        ) = delete;
 
         // enable moving
-        DArangoTable(DArangoTable&&) noexcept            = default;
-        DArangoTable& operator=(DArangoTable&&) noexcept = default;
+        DArangoTable(
+            DArangoTable&& _other
+        ) noexcept = default;
+
+        DArangoTable& operator=(
+            DArangoTable&& _other
+        ) noexcept = default;
 
         // =================================================================
         //  collection identity and kind
@@ -227,7 +254,9 @@ NS_ARANGODB
         //   function: marks this table as backing a document or edge
         // collection. Edge collections require _from and _to system
         // attributes on every document.
-        void set_collection_kind(DArangoCollectionKind _kind) noexcept
+        void set_collection_kind(
+            DArangoCollectionKind _kind
+        ) noexcept
         {
             m_collection_kind = _kind;
 
@@ -257,7 +286,9 @@ NS_ARANGODB
         //   function: sets a custom AQL query used in place of the
         // default "FOR doc IN <collection> RETURN doc" on refresh.
         // Empty clears and reverts to the default.
-        void set_aql_query(std::string _aql)
+        void set_aql_query(
+            std::string _aql
+        )
         {
             m_custom_aql = std::move(_aql);
 
@@ -290,7 +321,9 @@ NS_ARANGODB
         // set_bind_var_json
         //   function: sets bind variables (as a JSON object) for the
         // configured AQL query. e.g. '{"status": "active", "limit": 100}'.
-        void set_bind_var_json(std::string _bind_json)
+        void set_bind_var_json(
+            std::string _bind_json
+        )
         {
             m_bind_var_json = std::move(_bind_json);
 
@@ -313,7 +346,9 @@ NS_ARANGODB
         // Meaningful only for edge collections participating in a named
         // graph; enables the connection to use graph APIs in preference
         // to raw edge operations.
-        void set_graph_name(std::string _graph)
+        void set_graph_name(
+            std::string _graph
+        )
         {
             m_graph_name = std::move(_graph);
 
@@ -335,7 +370,9 @@ NS_ARANGODB
         //   function: configures whether commit operations block until
         // the write is synchronized to disk. Enabling this trades
         // throughput for durability.
-        void set_wait_for_sync(bool _enabled) noexcept
+        void set_wait_for_sync(
+            bool _enabled
+        ) noexcept
         {
             m_wait_for_sync = _enabled;
 
@@ -354,7 +391,9 @@ NS_ARANGODB
         //   function: configures commit writes to return the newly
         // written document content (useful when server-side computed
         // attributes are in play).
-        void set_return_new(bool _enabled) noexcept
+        void set_return_new(
+            bool _enabled
+        ) noexcept
         {
             m_return_new = _enabled;
 
@@ -364,7 +403,9 @@ NS_ARANGODB
         // set_return_old
         //   function: configures commit writes to return the previous
         // version of modified or removed documents.
-        void set_return_old(bool _enabled) noexcept
+        void set_return_old(
+            bool _enabled
+        ) noexcept
         {
             m_return_old = _enabled;
 
@@ -388,8 +429,7 @@ NS_ARANGODB
                 return internal::fail(std::move(ready.error()));
             }
 
-            return this->m_connection->collection_count(
-                collection_name());
+            return this->m_connection->collection_count(collection_name());
         }
 
         // truncate_collection
@@ -405,8 +445,7 @@ NS_ARANGODB
                 return ready;
             }
 
-            return this->m_connection->truncate_collection(
-                collection_name());
+            return this->m_connection->truncate_collection(collection_name());
         }
 
         // drop_collection
@@ -428,7 +467,9 @@ NS_ARANGODB
         //   function: creates an ArangoDB index on the backing
         // collection. _index_json is the full index definition
         // document (e.g. '{"type": "persistent", "fields": ["name"]}').
-        D_NODISCARD DResult<void> create_index(const std::string& _index_json)
+        D_NODISCARD DResult<void> create_index(
+            const std::string& _index_json
+        )
         {
             DResult<void> ready = this->validate_connected("create_index");
 
@@ -452,7 +493,9 @@ NS_ARANGODB
         // value here describes the VelocyPack / JSON type used for
         // schema-validator construction. Maps DFieldType to
         // ArangoDB schema-validator type names.
-        const char* field_type_to_sql(DFieldType _type) const
+        const char* field_type_to_sql(
+            DFieldType _type
+        ) const
         {
             switch (_type)
             {

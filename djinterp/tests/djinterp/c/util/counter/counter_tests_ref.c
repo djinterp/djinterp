@@ -9,19 +9,20 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_ref.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 // djinterp
-#include "../../../../../inc/djinterp/c/util/counter/counter.h"         // dj_counter_ref
-#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"      // D_TEST_REQUIRE
-#include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"   // dj_counter_mutex_ops
+#include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_ref
+#include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
+#include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"  // dj_counter_mutex_ops
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // dj_counter_atomic_ops
 // re_std
-#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, UINT64_MAX
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
+                                                          // UINT64_MAX
 
 
 // D_INTERNAL_TESTS_UMAX

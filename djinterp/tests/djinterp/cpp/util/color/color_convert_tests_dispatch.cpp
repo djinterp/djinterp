@@ -6,11 +6,11 @@
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./color_convert_tests.hpp"  // corresponding header
 // std
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 
 
 NS_DJINTERP

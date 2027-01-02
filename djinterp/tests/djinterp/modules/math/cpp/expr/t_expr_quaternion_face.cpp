@@ -41,24 +41,31 @@
 *     quaternion's nearest;
 *   - the renderer: a quaternion as a sum, in brackets, every kind of part,
 *     read back as the same number, on random exact ones too;
-*   - simplification keeping a quaternion's factors in their order, and a
-*     complex number's beside one (S277);
+*   - simplification keeping a quaternion's factors in their order, and
+*     beside one every factor not known real: a complex number's, a
+*     variable's not declared real, sqrt(-2)'s (S277, S274, S376);
 *   - parts of a boxed kind that is not exact, the test's own, kept as
 *     values, a part's error passing; storage refused, by the test's own
 *     nothrow operator new, a memory error; the entries asked what the
 *     protocol never asks them; and every path no other check reaches, so
 *     that each line of the header's a test runs.
-*   Build (from the repo root), at any level from C++98:
+*   Build (from the repo root), at any level from C++98, with expression core
+* v2's C units, which the language's parser calls, compiled first as C99, as
+* scripts/ci/check_math_tests.sh builds them:
+*     cc -std=c99 -D_XOPEN_SOURCE=700 -Iinc -c                                \
+*         src/djinterp/modules/parse/c/expr/[a-z]*.c                           \
+*         src/djinterp/modules/parse/c/diagnostic.c                            \
+*         src/djinterp/modules/parse/c/storage.c
 *     c++ -std=c++11 -Wall -Wextra -Werror -Wshadow -pedantic-errors -Iinc    \
-*         tests/djinterp/modules/math/cpp/expr/t_expr_quaternion_face.cpp      \
-*         -o t_quat_face
+*         tests/djinterp/modules/math/cpp/expr/t_expr_quaternion_face.cpp     \
+*         *.o -o t_quat_face
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_quaternion_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.06
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/quaternion_kind.hpp"
 // std
@@ -2664,8 +2671,10 @@ namespace
     }
 
     // d_tests_simplification
-    //   a quaternion's factors in their order, a complex number's beside
-    // one; real numbers, and variables, commuting (S251, S277).
+    //   a quaternion's factors in their order, and beside one every factor
+    // not known real: a complex number's, a variable's not declared, a
+    // complex number (S274), and sqrt(-2)'s; real numbers, and variables
+    // declared real, commuting (S251, S277, S376).
     void
     d_tests_simplification()
     {
@@ -2697,12 +2706,24 @@ namespace
                         (d_tests_simplified("im * x + x * im") ==
                              "2 * im * x")                              &&
                         (d_tests_simplified("x * jm + jm * x") ==
-                             "2 * x * jm"),
+                             "x * jm + jm * x")                         &&
+                        (m::expr_render(m::expr_simplify(
+                             d_tests_parsed("x * jm + jm * x"),
+                             m::declare("x", m::expr_domain::real))) ==
+                             "2 * x * jm")                              &&
+                        (d_tests_simplified("sqrt(-2) * jm + jm * "
+                                            "sqrt(-2)") ==
+                             "sqrt((-2)) * jm + jm * sqrt((-2))")       &&
+                        (d_tests_simplified("sqrt(2) * jm + jm * "
+                                            "sqrt(2)") ==
+                             "2 * sqrt(2) * jm"),
                         "jm km + km jm stays, and im jm - jm im, im beside "
                         "jm keeping its place; like terms in one order "
                         "collected; real numbers commute, and im where no "
-                        "quaternion stands; a variable taken for a real "
-                        "number (S251, S277)");
+                        "quaternion stands; a variable not declared, a "
+                        "complex number, and sqrt(-2) in their places "
+                        "beside jm, one declared real and sqrt(2) "
+                        "commuting (S251, S274, S277, S376)");
         D_TESTS_EXPECT( (m::expr_render(sum) == m::expr_render(both))         &&
                         (m::expr_render(both) ==
                              "(0 + 0 * im + 1 * jm + 0 * km) * x * (0 + 0 * "
@@ -2714,10 +2735,19 @@ namespace
                                              "2 * (1 + jm) * x * (1 - km)",
                                              m::value::ratio(1, 3)))          &&
                         (d_tests_keeps_value("im * x * jm + jm * x * im",
-                                             m::value(5))),
+                                             m::value(5)))                    &&
+                        (d_tests_keeps_value("x * jm + jm * x",
+                                             m::expr_evaluate(
+                                                 d_tests_parsed("im"),
+                                                 m::expr_bindings(),
+                                                 m::expr_context())
+                                                 .value()))                   &&
+                        (d_tests_keeps_value("sqrt(-2) * jm + jm * sqrt(-2) "
+                                             "+ x",
+                                             m::value(1))),
                         "quaternions a fold made keep their places too, "
-                        "never taken into a coefficient; at real bindings "
-                        "each value kept");
+                        "never taken into a coefficient; at real bindings, "
+                        "and x = im, each value kept");
 
         return;
     }

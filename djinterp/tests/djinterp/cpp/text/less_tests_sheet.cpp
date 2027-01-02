@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/text/less_tests_sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./less_tests.hpp"  // corresponding header
 // std
@@ -31,9 +31,9 @@
 typedef djinterp::less::DLessStylesheet<djinterp::less::DLessDefaultBackend>
     less_sheet;
 
-static_assert(( (djinterp::less::is_less_mixin_selector(".m()")) &&
-                (!djinterp::less::is_less_mixin_selector(".plain")) ),
-              "a mixin selector has a parameter list");
+D_STATIC_ASSERT(( (djinterp::less::is_less_mixin_selector(".m()")) &&
+                  (!djinterp::less::is_less_mixin_selector(".plain")) ),
+                "a mixin selector has a parameter list");
 
 /*
 d_tests_less_runtime
@@ -197,16 +197,15 @@ d_tests_less_sheet_render(void)
                             "base");
     outer.add_rule(DCssRuleKind::style_rule).set_selector("&:hover");
 
-    D_TESTS_TEXT_CHECK(d_tests_text_same(
-        sheet.render_to_less_source().c_str(),
-        "@w: 1px;\n"
-        ".m(@a) when (@a > 0) {\n  width: @a !important;\n}\n"
-        "@import (css) 'it\\'s.less';\n"
-        "@plugin 'a\\\\b';\n"
-        "/*x * / y*/\n"
-        "@keyframes k {\n  to {\n    opacity: 1;\n  }\n}\n"
-        ".a {\n  &:hover {\n  }\n}\n"
-        "@layer base;\n"));
+    D_TESTS_TEXT_SAME(sheet.render_to_less_source().c_str(),
+                      "@w: 1px;\n"
+                      ".m(@a) when (@a > 0) {\n  width: @a !important;\n}\n"
+                      "@import (css) 'it\\'s.less';\n"
+                      "@plugin 'a\\\\b';\n"
+                      "/*x * / y*/\n"
+                      "@keyframes k {\n  to {\n    opacity: 1;\n  }\n}\n"
+                      ".a {\n  &:hover {\n  }\n}\n"
+                      "@layer base;\n");
 
     return;
 }

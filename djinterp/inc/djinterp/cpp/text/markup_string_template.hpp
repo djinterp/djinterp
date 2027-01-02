@@ -31,7 +31,8 @@
 *     };
 *
 *   Three policies are provided here:
-*     - `DXmlEscapePolicy`   - canonical XML entity references
+*     - `DXmlEscapePolicy`   - canonical XML entity references, and U+FFFD
+*                              for what XML cannot hold
 *     - `DHtmlEscapePolicy`  - HTML-compatible entity references
 *     - `DNullEscapePolicy` - no escaping (raw substitution)
 *
@@ -80,7 +81,7 @@
 * path:      /inc/djinterp/cpp/text/markup_string_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -120,7 +121,8 @@ TABLE OF CONTENTS
 #include <utility>  // std::move
 #include <vector>   // std::vector
 // djinterp
-#include "../djinterp.hpp"  // framework root
+#include "../djinterp.hpp"       // framework root
+#include "./xml/xml_escape.hpp"  // xml_escape_append
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -150,8 +152,7 @@ struct DMarkupStringTemplateSyntaxTag
 //   Section open: {#section_name}
 //   Section end : {/section_name}
 //   Comment     : {!commented out}
-struct DMarkupStringTemplateSyntaxDefault
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxDefault : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "{";
     static D_CONSTEXPR_VAR const char*  close_tag            = "}";
@@ -164,8 +165,7 @@ struct DMarkupStringTemplateSyntaxDefault
 
 // DMarkupStringTemplateSyntaxHandlebars
 //   struct: handlebars-style double-curly delimiters.
-struct DMarkupStringTemplateSyntaxHandlebars
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxHandlebars : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "{{";
     static D_CONSTEXPR_VAR const char*  close_tag            = "}}";
@@ -178,8 +178,7 @@ struct DMarkupStringTemplateSyntaxHandlebars
 
 // DMarkupStringTemplateSyntaxErb
 //   struct: ERB-style angle-percent delimiters.
-struct DMarkupStringTemplateSyntaxErb
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxErb : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "<%=";
     static D_CONSTEXPR_VAR const char*  close_tag            = "%>";
@@ -192,8 +191,7 @@ struct DMarkupStringTemplateSyntaxErb
 
 // DMarkupStringTemplateSyntaxDollar
 //   struct: dollar-delimited (open and close are the same).
-struct DMarkupStringTemplateSyntaxDollar
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxDollar : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "$";
     static D_CONSTEXPR_VAR const char*  close_tag            = "$";
@@ -206,8 +204,7 @@ struct DMarkupStringTemplateSyntaxDollar
 
 // DMarkupStringTemplateSyntaxAngle
 //   struct: double-angle delimiters (avoids tag conflicts).
-struct DMarkupStringTemplateSyntaxAngle
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxAngle : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "<<";
     static D_CONSTEXPR_VAR const char*  close_tag            = ">>";
@@ -220,8 +217,7 @@ struct DMarkupStringTemplateSyntaxAngle
 
 // DMarkupStringTemplateSyntaxSquare
 //   struct: double-square delimiters.
-struct DMarkupStringTemplateSyntaxSquare
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxSquare : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "[[";
     static D_CONSTEXPR_VAR const char*  close_tag            = "]]";
@@ -234,8 +230,7 @@ struct DMarkupStringTemplateSyntaxSquare
 
 // DMarkupStringTemplateSyntaxPhp
 //   struct: PHP-style short-tag delimiters.
-struct DMarkupStringTemplateSyntaxPhp
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxPhp : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "<?=";
     static D_CONSTEXPR_VAR const char*  close_tag            = "?>";
@@ -249,8 +244,7 @@ struct DMarkupStringTemplateSyntaxPhp
 // DMarkupStringTemplateSyntaxCurlyDollar
 //   struct: shell-style `${name}` delimiters. Convenient when
 // the source contains literal `{` / `}` but `${...}` is rare.
-struct DMarkupStringTemplateSyntaxCurlyDollar
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxCurlyDollar : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "${";
     static D_CONSTEXPR_VAR const char*  close_tag            = "}";
@@ -266,8 +260,7 @@ struct DMarkupStringTemplateSyntaxCurlyDollar
 // `<?tpl name ?>`. The templated source remains valid XML even
 // before substitution (PIs are syntactically legal anywhere
 // text content is), so half-rendered templates still parse.
-struct DMarkupStringTemplateSyntaxXmlPi
-:   DMarkupStringTemplateSyntaxTag
+struct DMarkupStringTemplateSyntaxXmlPi : DMarkupStringTemplateSyntaxTag
 {
     static D_CONSTEXPR_VAR const char*  open_tag             = "<?tpl";
     static D_CONSTEXPR_VAR const char*  close_tag            = "?>";
@@ -293,12 +286,16 @@ struct DMarkupEscapePolicyTag
 //   struct: escape policy producing the five XML-canonical
 // entity references:
 //   &amp; &lt; &gt; &quot; &apos;
-struct DXmlEscapePolicy
-:   DMarkupEscapePolicyTag
+// and, for what XML cannot hold or a parser would change, what
+// xml/xml_escape.hpp says.
+struct DXmlEscapePolicy : DMarkupEscapePolicyTag
 {
     /**
-     * @brief Writes text with the five XML entity references in place: &amp;,
-     *        &lt;, &gt;, &quot; and &apos;.
+     * @brief Writes text that may stand anywhere in a document, in an element
+     *        or in an attribute's value between quotes of either kind: the five
+     *        entity references in place, a tab and a line's ends as &#9;,
+     *        &#10; and &#13;, and U+FFFD for what XML has no character for or
+     *        is not UTF-8.
      *
      * @param[in,out] _out  the stream.
      * @param[in]     _in   the text.
@@ -309,20 +306,11 @@ struct DXmlEscapePolicy
         const std::string& _in
     )
     {
-        const std::size_t   n = _in.size();
-        for (std::size_t i = 0; i < n; ++i)
-        {
-            const char c = _in[i];
-            switch (c)
-            {
-                case '&':   _out << "&amp;";   break;
-                case '<':   _out << "&lt;";    break;
-                case '>':   _out << "&gt;";    break;
-                case '"':   _out << "&quot;";  break;
-                case '\'':  _out << "&apos;";  break;
-                default:    _out << c;         break;
-            }
-        }
+        std::string text;
+        xml::internal::xml_escape_append(text,
+                                         _in,
+                                         xml::internal::xml_escape_anywhere);
+        _out << text;
 
         return;
     }
@@ -330,12 +318,11 @@ struct DXmlEscapePolicy
 
 // DHtmlEscapePolicy
 //   struct: escape policy producing HTML-compatible entity
-// references. Matches `DXmlEscapePolicy` exactly except that
+// references. The five are `DXmlEscapePolicy`'s except that
 // the apostrophe becomes `&#39;` (a numeric character
 // reference) rather than `&apos;`, since `&apos;` is undefined
 // in HTML4 / pre-HTML5 documents.
-struct DHtmlEscapePolicy
-:   DMarkupEscapePolicyTag
+struct DHtmlEscapePolicy : DMarkupEscapePolicyTag
 {
     /**
      * @brief Writes text with HTML's entity references in place: as XML's, but
@@ -375,8 +362,7 @@ struct DHtmlEscapePolicy
 // for non-markup content (config files, code generation, plain
 // text emails) where variable values should pass through
 // verbatim.
-struct DNullEscapePolicy
-:   DMarkupEscapePolicyTag
+struct DNullEscapePolicy : DMarkupEscapePolicyTag
 {
     /**
      * @brief Writes text verbatim, for content that is not markup:
@@ -449,6 +435,7 @@ NS_INTERNAL
         {
             ++a;
         }
+
         std::size_t         b = n;
         while ( (b > a) &&
                 ( (_in[b - 1] == ' ')   ||
@@ -612,7 +599,7 @@ public:
         typename value_map_t::const_iterator    it = m_values.find(_key);
         if (it == m_values.end())
         {
-            return s_empty();
+            return m_empty();
         }
 
         return it->second;
@@ -703,7 +690,7 @@ public:
         typename list_map_t::const_iterator     it = m_lists.find(_key);
         if (it == m_lists.end())
         {
-            return s_empty_list();
+            return m_empty_list();
         }
 
         return it->second;
@@ -741,7 +728,7 @@ public:
         typename partial_map_t::const_iterator  it = m_partials.find(_name);
         if (it == m_partials.end())
         {
-            return s_empty_partial();
+            return m_empty_partial();
         }
 
         return it->second;
@@ -754,7 +741,7 @@ private:
      * @return the empty string.
      */
     static
-    const std::string& s_empty()
+    const std::string& m_empty()
     {
         static const std::string e;
 
@@ -767,7 +754,7 @@ private:
      * @return the empty list.
      */
     static
-    const std::vector<DMarkupStringTemplateContext>& s_empty_list()
+    const std::vector<DMarkupStringTemplateContext>& m_empty_list()
     {
         static const std::vector<DMarkupStringTemplateContext> e;
 
@@ -781,7 +768,7 @@ private:
      * @return the empty pointer.
      */
     static
-    const partial_ptr_t& s_empty_partial()
+    const partial_ptr_t& m_empty_partial()
     {
         static const partial_ptr_t e;
 
@@ -852,20 +839,20 @@ public:
      *        "{" and "}".
      */
     DMarkupStringTemplate()
-    :   m_open_tag(DMarkupStringTemplateSyntaxDefault::open_tag),
-        m_close_tag(DMarkupStringTemplateSyntaxDefault::close_tag),
-        m_raw_marker(DMarkupStringTemplateSyntaxDefault::raw_marker),
-        m_partial_marker(
-            DMarkupStringTemplateSyntaxDefault::partial_marker),
-        m_section_open_marker(
-            DMarkupStringTemplateSyntaxDefault::section_open_marker),
-        m_section_close_marker(
-            DMarkupStringTemplateSyntaxDefault::section_close_marker),
-        m_comment_marker(
-            DMarkupStringTemplateSyntaxDefault::comment_marker),
-        m_source(),
-        m_partials(),
-        m_tokens()
+        : m_open_tag(DMarkupStringTemplateSyntaxDefault::open_tag),
+          m_close_tag(DMarkupStringTemplateSyntaxDefault::close_tag),
+          m_raw_marker(DMarkupStringTemplateSyntaxDefault::raw_marker),
+          m_partial_marker(
+              DMarkupStringTemplateSyntaxDefault::partial_marker),
+          m_section_open_marker(
+              DMarkupStringTemplateSyntaxDefault::section_open_marker),
+          m_section_close_marker(
+              DMarkupStringTemplateSyntaxDefault::section_close_marker),
+          m_comment_marker(
+              DMarkupStringTemplateSyntaxDefault::comment_marker),
+          m_source(),
+          m_partials(),
+          m_tokens()
     {}
 
     /**
@@ -878,10 +865,10 @@ public:
     DMarkupStringTemplate(
         const std::string& _source
     )
-    :   DMarkupStringTemplate()
+        : DMarkupStringTemplate()
     {
         m_source = _source;
-        this->parse_now();
+        this->m_parse_now();
     }
 
     /**
@@ -898,18 +885,18 @@ public:
         const std::string& _source,
         Syntax             /*syntax_tag*/
     )
-    :   m_open_tag(Syntax::open_tag),
-        m_close_tag(Syntax::close_tag),
-        m_raw_marker(Syntax::raw_marker),
-        m_partial_marker(Syntax::partial_marker),
-        m_section_open_marker(Syntax::section_open_marker),
-        m_section_close_marker(Syntax::section_close_marker),
-        m_comment_marker(Syntax::comment_marker),
-        m_source(_source),
-        m_partials(),
-        m_tokens()
+        : m_open_tag(Syntax::open_tag),
+          m_close_tag(Syntax::close_tag),
+          m_raw_marker(Syntax::raw_marker),
+          m_partial_marker(Syntax::partial_marker),
+          m_section_open_marker(Syntax::section_open_marker),
+          m_section_close_marker(Syntax::section_close_marker),
+          m_comment_marker(Syntax::comment_marker),
+          m_source(_source),
+          m_partials(),
+          m_tokens()
     {
-        this->parse_now();
+        this->m_parse_now();
 
         return;
     }
@@ -927,12 +914,12 @@ public:
         const std::string& _open_tag,
         const std::string& _close_tag
     )
-    :   DMarkupStringTemplate()
+        : DMarkupStringTemplate()
     {
         m_source    = _source;
         m_open_tag  = _open_tag;
         m_close_tag = _close_tag;
-        this->parse_now();
+        this->m_parse_now();
     }
 
     /// configuration
@@ -947,7 +934,7 @@ public:
     )
     {
         m_source = _source;
-        this->parse_now();
+        this->m_parse_now();
 
         return;
     }
@@ -976,7 +963,7 @@ public:
     {
         m_open_tag  = _open_tag;
         m_close_tag = _close_tag;
-        this->parse_now();
+        this->m_parse_now();
 
         return;
     }
@@ -1004,7 +991,7 @@ public:
         m_section_open_marker  = _section_open_marker;
         m_section_close_marker = _section_close_marker;
         m_comment_marker       = _comment_marker;
-        this->parse_now();
+        this->m_parse_now();
 
         return;
     }
@@ -1112,9 +1099,9 @@ public:
         const context_t& _ctx
     ) const
     {
-        this->render_token_list_to(_out,
-                                   m_tokens,
-                                   _ctx);
+        this->m_render_token_list_to(_out,
+                                     m_tokens,
+                                     _ctx);
 
         return;
     }
@@ -1130,15 +1117,15 @@ private:
      *       them, is truly const: one template may render on several threads at
      *       once.
      */
-    void parse_now()
+    void m_parse_now()
     {
         m_tokens.clear();
         if (!m_open_tag.empty())
         {
             std::size_t pos = 0;
-            m_tokens = this->parse_token_list(pos,
-                                              std::string(),
-                                              false);
+            m_tokens = this->m_parse_token_list(pos,
+                                                std::string(),
+                                                false);
         }
         else
         {
@@ -1166,7 +1153,7 @@ private:
      * @param[in]     _in_section          true inside a section.
      * @return the tokens.
      */
-    std::vector<internal::DMarkupStringTemplateToken> parse_token_list(
+    std::vector<internal::DMarkupStringTemplateToken> m_parse_token_list(
         std::size_t&       _pos,
         const std::string& _section_terminator,
         bool               _in_section
@@ -1182,8 +1169,8 @@ private:
             if (open_pos == std::string::npos)
             {
                 // remainder is literal text.
-                this->push_literal(out,
-                                   m_source.substr(_pos));
+                this->m_push_literal(out,
+                                     m_source.substr(_pos));
                 _pos = n;
                 break;
             }
@@ -1191,9 +1178,9 @@ private:
             // emit literal prefix (if any).
             if (open_pos > _pos)
             {
-                this->push_literal(out,
-                                   m_source.substr(_pos,
-                                                   open_pos - _pos));
+                this->m_push_literal(out,
+                                     m_source.substr(_pos,
+                                                     open_pos - _pos));
             }
 
             // find matching close delimiter.
@@ -1204,8 +1191,8 @@ private:
             {
                 // unterminated; treat the rest (including the
                 // open delimiter) as literal text and stop.
-                this->push_literal(out,
-                                   m_source.substr(open_pos));
+                this->m_push_literal(out,
+                                     m_source.substr(open_pos));
                 _pos = n;
                 break;
             }
@@ -1217,15 +1204,14 @@ private:
                                     close_pos - inner_start));
             const std::size_t   after_close = close_pos + m_close_tag.size();
 
+            std::string         name;
+
             // section close?
-            if ( (!m_section_close_marker.empty()) &&
-                 (internal::markup_string_template_starts_with_helper(
-                                directive,
-                                m_section_close_marker)) )
+            if (m_read_marker(directive,
+                              m_section_close_marker,
+                              name))
             {
-                std::string name =
-                    internal::markup_string_template_trim_helper(
-                        directive.substr(m_section_close_marker.size()));
+                // the close that matches ends the section
                 if ( (_in_section) &&
                      (name == _section_terminator) )
                 {
@@ -1235,35 +1221,32 @@ private:
                 }
 
                 // mismatched close - keep parsing as if literal.
-                this->push_literal(out,
-                                   m_source.substr(open_pos,
-                                                   after_close - open_pos));
+                this->m_push_literal(out,
+                                     m_source.substr(open_pos,
+                                                     after_close - open_pos));
                 _pos = after_close;
                 continue;
             }
 
             // section open?
-            if ( (!m_section_open_marker.empty()) &&
-                 (internal::markup_string_template_starts_with_helper(
-                                directive,
-                                m_section_open_marker)) )
+            if (m_read_marker(directive,
+                              m_section_open_marker,
+                              name))
             {
-                std::string name =
-                    internal::markup_string_template_trim_helper(
-                        directive.substr(m_section_open_marker.size()));
-                internal::DMarkupStringTemplateToken  t;
-                t.kind = internal::DMarkupStringTemplateTokenKind::section;
-                t.text = name;
-                _pos   = after_close;
-                t.children = this->parse_token_list(_pos,
-                                                    name,
-                                                    true);
+                internal::DMarkupStringTemplateToken t;
+
+                t.kind     = internal::DMarkupStringTemplateTokenKind::section;
+                t.text     = name;
+                _pos       = after_close;
+                t.children = this->m_parse_token_list(_pos,
+                                                      name,
+                                                      true);
                 out.push_back(std::move(t));
                 continue;
             }
 
             // a partial include, a comment, or a variable.
-            out.push_back(this->directive_token(directive));
+            out.push_back(this->m_directive_token(directive));
             _pos = after_close;
         }
 
@@ -1279,38 +1262,35 @@ private:
      * @param[in] _directive  the directive's text.
      * @return the token.
      */
-    internal::DMarkupStringTemplateToken directive_token(
+    internal::DMarkupStringTemplateToken m_directive_token(
         const std::string& _directive
     ) const
     {
-        internal::DMarkupStringTemplateToken  t;
+        internal::DMarkupStringTemplateToken t;
+        std::string                          name;
 
-        if ( (!m_partial_marker.empty()) &&
-             (internal::markup_string_template_starts_with_helper(
-                            _directive,
-                            m_partial_marker)) )
+        // the first of its markers that the directive begins with
+        if (m_read_marker(_directive,
+                          m_partial_marker,
+                          name))
         {
             t.kind =
                 internal::DMarkupStringTemplateTokenKind::partial_include;
-            t.text = internal::markup_string_template_trim_helper(
-                _directive.substr(m_partial_marker.size()));
+            t.text = name;
         }
-        else if ( (!m_comment_marker.empty()) &&
-                  (internal::markup_string_template_starts_with_helper(
-                                 _directive,
-                                 m_comment_marker)) )
+        else if (m_read_marker(_directive,
+                               m_comment_marker,
+                               name))
         {
             t.kind = internal::DMarkupStringTemplateTokenKind::comment;
         }
-        else if ( (!m_raw_marker.empty()) &&
-                  (internal::markup_string_template_starts_with_helper(
-                                 _directive,
-                                 m_raw_marker)) )
+        else if (m_read_marker(_directive,
+                               m_raw_marker,
+                               name))
         {
             t.kind =
                 internal::DMarkupStringTemplateTokenKind::variable_raw;
-            t.text = internal::markup_string_template_trim_helper(
-                _directive.substr(m_raw_marker.size()));
+            t.text = name;
         }
         else
         {
@@ -1323,13 +1303,45 @@ private:
     }
 
     /**
+     * @brief Tells whether a directive begins with a marker, and reads what
+     *        follows it.
+     *
+     * @param[in]  _directive  the directive's text.
+     * @param[in]  _marker     the marker; an empty one begins nothing.
+     * @param[out] _name       receives the text after the marker, trimmed,
+     *                         where the directive begins with it.
+     * @return true if it does.
+     */
+    static
+    bool m_read_marker(
+        const std::string& _directive,
+        const std::string& _marker,
+        std::string&       _name
+    )
+    {
+        // no marker, or another
+        if ( (_marker.empty()) ||
+             (!internal::markup_string_template_starts_with_helper(
+                              _directive,
+                              _marker)) )
+        {
+            return false;
+        }
+
+        _name = internal::markup_string_template_trim_helper(
+            _directive.substr(_marker.size()));
+
+        return true;
+    }
+
+    /**
      * @brief Appends a literal token, merged into the one before if that is a
      *        literal too, to keep the stream compact; empty text adds nothing.
      *
      * @param[in,out] _out   the tokens.
      * @param[in]     _text  the text.
      */
-    void push_literal(
+    void m_push_literal(
         std::vector<internal::DMarkupStringTemplateToken>& _out,
         const std::string&                                 _text
     ) const
@@ -1366,7 +1378,7 @@ private:
      * @param[in]     _tokens  the tokens.
      * @param[in]     _ctx     the context.
      */
-    void render_token_list_to(
+    void m_render_token_list_to(
         std::ostream&                                            _out,
         const std::vector<internal::DMarkupStringTemplateToken>& _tokens,
         const context_t&                                         _ctx
@@ -1374,9 +1386,9 @@ private:
     {
         for (std::size_t i = 0; i < _tokens.size(); ++i)
         {
-            this->render_token_to(_out,
-                                  _tokens[i],
-                                  _ctx);
+            this->m_render_token_to(_out,
+                                    _tokens[i],
+                                    _ctx);
         }
 
         return;
@@ -1390,7 +1402,7 @@ private:
      * @param[in]     _tok  the token.
      * @param[in]     _ctx  the context.
      */
-    void render_token_to(
+    void m_render_token_to(
         std::ostream&                               _out,
         const internal::DMarkupStringTemplateToken& _tok,
         const context_t&                            _ctx
@@ -1426,16 +1438,16 @@ private:
             }
             case kind_t::partial_include:
             {
-                this->render_partial_to(_out,
-                                        _tok.text,
-                                        _ctx);
+                this->m_render_partial_to(_out,
+                                          _tok.text,
+                                          _ctx);
                 break;
             }
             case kind_t::section:
             {
-                this->render_section_to(_out,
-                                        _tok,
-                                        _ctx);
+                this->m_render_section_to(_out,
+                                          _tok,
+                                          _ctx);
                 break;
             }
             case kind_t::comment:
@@ -1457,7 +1469,7 @@ private:
      * @param[in]     _name  the partial's name.
      * @param[in]     _ctx   the context.
      */
-    void render_partial_to(
+    void m_render_partial_to(
         std::ostream&      _out,
         const std::string& _name,
         const context_t&   _ctx
@@ -1493,7 +1505,7 @@ private:
      * @param[in]     _tok  the section's token.
      * @param[in]     _ctx  the context.
      */
-    void render_section_to(
+    void m_render_section_to(
         std::ostream&                               _out,
         const internal::DMarkupStringTemplateToken& _tok,
         const context_t&                            _ctx
@@ -1504,9 +1516,9 @@ private:
             const std::vector<context_t>&   items = _ctx.get_list(_tok.text);
             for (std::size_t i = 0; i < items.size(); ++i)
             {
-                this->render_token_list_to(_out,
-                                           _tok.children,
-                                           items[i]);
+                this->m_render_token_list_to(_out,
+                                             _tok.children,
+                                             items[i]);
             }
 
             return;
@@ -1514,9 +1526,9 @@ private:
 
         if (_ctx.is_truthy(_tok.text))
         {
-            this->render_token_list_to(_out,
-                                       _tok.children,
-                                       _ctx);
+            this->m_render_token_list_to(_out,
+                                         _tok.children,
+                                         _ctx);
         }
 
         return;
@@ -1549,7 +1561,7 @@ private:
     partial_map_t   m_partials;
 
     // m_tokens
-    //   field: the parsed token tree, rebuilt by parse_now on
+    //   field: the parsed token tree, rebuilt by m_parse_now on
     // every change to the source, the delimiters or the markers.
     std::vector<internal::DMarkupStringTemplateToken>     m_tokens;
 };

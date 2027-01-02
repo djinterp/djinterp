@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -174,7 +174,7 @@ public:
      */
     DOutputCursor() D_NOEXCEPT
         : m_stream(D_NULLPTR),
-          m_cursor(empty())
+          m_cursor(m_empty())
     {}
 
     /**
@@ -189,7 +189,7 @@ public:
     ) D_NOEXCEPT
         : m_stream(_stream),
           m_cursor((_stream != D_NULLPTR) ? d_ostream_cursor_take(_stream)
-                                          : empty())
+                                          : m_empty())
     {}
 
     /**
@@ -311,7 +311,7 @@ private:
      * @return the cursor.
      */
     static
-    struct dj_ostream_cursor empty() D_NOEXCEPT
+    struct dj_ostream_cursor m_empty() D_NOEXCEPT
     {
         struct dj_ostream_cursor cursor = { D_NULLPTR, D_NULLPTR };
 
@@ -346,7 +346,7 @@ public:
         : m_default_buffer(D_NULLPTR),
           m_default_capacity(0)
     {
-        reset();
+        m_reset();
     }
 
     /**
@@ -377,8 +377,8 @@ public:
         : m_default_buffer(D_NULLPTR),
           m_default_capacity(0)
     {
-        take(_other,
-             false);
+        m_take(_other,
+               false);
     }
 
     /**
@@ -398,8 +398,8 @@ public:
         if (this != &_other)
         {
             (void)d_ostream_close(&m_stream);
-            take(_other,
-                 false);
+            m_take(_other,
+                   false);
         }
 
         return *this;
@@ -427,12 +427,12 @@ public:
         int32_t                      _flags = 0
     ) D_NOEXCEPT
     {
-        release();
+        m_release();
 
-        return settle(d_ostream_init(&m_stream,
-                                     _sink,
-                                     _ops,
-                                     _flags));
+        return m_settle(d_ostream_init(&m_stream,
+                                       _sink,
+                                       _ops,
+                                       _flags));
     }
 
     /**
@@ -447,12 +447,12 @@ public:
         int32_t                _flags   = 0
     ) D_NOEXCEPT
     {
-        release();
+        m_release();
 
-        return settle(d_ostream_init_console(&m_stream,
-                                             &m_state.console,
-                                             static_cast<int32_t>(_channel),
-                                             _flags));
+        return m_settle(d_ostream_init_console(&m_stream,
+                                               &m_state.console,
+                                               static_cast<int32_t>(_channel),
+                                               _flags));
     }
 
     /**
@@ -467,11 +467,12 @@ public:
         bool       _owns = false
     ) D_NOEXCEPT
     {
-        release();
+        m_release();
 
-        return settle(d_ostream_init_file(&m_stream,
-                                          _file,
-                                          _owns ? D_OSTREAM_OWNS_CONTEXT : 0));
+        return m_settle(d_ostream_init_file(&m_stream,
+                                            _file,
+                                            _owns ? D_OSTREAM_OWNS_CONTEXT
+                                                  : 0));
     }
 
     /**
@@ -486,11 +487,11 @@ public:
         bool        _append = false
     ) D_NOEXCEPT
     {
-        release();
+        m_release();
 
-        return settle(d_ostream_open_file(&m_stream,
-                                          _path,
-                                          _append ? 1 : 0));
+        return m_settle(d_ostream_open_file(&m_stream,
+                                            _path,
+                                            _append ? 1 : 0));
     }
 
     /**
@@ -504,7 +505,7 @@ public:
         struct dj_string* _string
     ) D_NOEXCEPT
     {
-        release();
+        m_release();
 
         return d_ostream_init_string(&m_stream,
                                      _string) != 0;
@@ -525,7 +526,7 @@ public:
         bool        _terminate = true
     ) D_NOEXCEPT
     {
-        release();
+        m_release();
 
         return d_ostream_init_fixed(&m_stream,
                                     &m_state.fixed,
@@ -557,10 +558,10 @@ public:
         struct dj_ostream_fanout& _fanout
     ) D_NOEXCEPT
     {
-        release();
+        m_release();
 
-        return settle(d_ostream_init_fanout(&m_stream,
-                                            &_fanout));
+        return m_settle(d_ostream_init_fanout(&m_stream,
+                                              &_fanout));
     }
 
     /**
@@ -1182,8 +1183,8 @@ protected:
           m_default_capacity(0)
     {
         (void)_carry;
-        take(_other,
-             true);
+        m_take(_other,
+               true);
     }
 
     /**
@@ -1199,8 +1200,8 @@ protected:
         if (this != &_other)
         {
             (void)d_ostream_close(&m_stream);
-            take(_other,
-                 true);
+            m_take(_other,
+                   true);
         }
 
         return;
@@ -1242,38 +1243,38 @@ protected:
         std::size_t _size
     ) D_NOEXCEPT
     {
-        relocate_one(m_stream.cur,
-                     _from,
-                     _to,
-                     _size);
-        relocate_one(m_stream.end,
-                     _from,
-                     _to,
-                     _size);
-        relocate_one(m_stream.base,
-                     _from,
-                     _to,
-                     _size);
-        relocate_one(m_stream.limit,
-                     _from,
-                     _to,
-                     _size);
-        relocate_one(m_stream.buffer,
-                     _from,
-                     _to,
-                     _size);
-        relocate_one(m_default_buffer,
-                     _from,
-                     _to,
-                     _size);
+        m_relocate_one(m_stream.cur,
+                       _from,
+                       _to,
+                       _size);
+        m_relocate_one(m_stream.end,
+                       _from,
+                       _to,
+                       _size);
+        m_relocate_one(m_stream.base,
+                       _from,
+                       _to,
+                       _size);
+        m_relocate_one(m_stream.limit,
+                       _from,
+                       _to,
+                       _size);
+        m_relocate_one(m_stream.buffer,
+                       _from,
+                       _to,
+                       _size);
+        m_relocate_one(m_default_buffer,
+                       _from,
+                       _to,
+                       _size);
 
         unsigned char* context = static_cast<unsigned char*>(
             m_stream.sink.context);
 
-        relocate_one(context,
-                     _from,
-                     _to,
-                     _size);
+        m_relocate_one(context,
+                       _from,
+                       _to,
+                       _size);
         m_stream.sink.context = context;
 
         return;
@@ -1298,7 +1299,7 @@ private:
      * @param[in]     _size     the storage's size, in bytes.
      */
     static
-    void relocate_one(
+    void m_relocate_one(
         unsigned char*& _pointer,
         const void*     _from,
         void*           _to,
@@ -1323,7 +1324,7 @@ private:
     /**
      * @brief Leaves the stream with no destination.
      */
-    void reset() D_NOEXCEPT
+    void m_reset() D_NOEXCEPT
     {
         struct dj_pack_sink none = { D_NULLPTR, D_NULLPTR };
 
@@ -1338,7 +1339,7 @@ private:
     /**
      * @brief Closes the current destination, before another is attached.
      */
-    void release() D_NOEXCEPT
+    void m_release() D_NOEXCEPT
     {
         (void)d_ostream_close(&m_stream);
 
@@ -1352,7 +1353,7 @@ private:
      * @param[in] _attached  the attach's answer.
      * @return the attach's answer, passed through.
      */
-    bool settle(
+    bool m_settle(
         int32_t _attached
     ) D_NOEXCEPT
     {
@@ -1379,7 +1380,7 @@ private:
      * @param[in,out] _other  the stream taken from.
      * @param[in]     _carry  true if this object takes `_other`'s buffer too.
      */
-    void take(
+    void m_take(
         DOutputStream& _other,
         bool           _carry
     ) D_NOEXCEPT
@@ -1405,7 +1406,7 @@ private:
         relocate(&_other,
                  this,
                  sizeof(DOutputStream));
-        _other.reset();
+        _other.m_reset();
 
         if ( (!_carry) &&
              (m_default_buffer != D_NULLPTR) )
@@ -1475,7 +1476,7 @@ public:
     ) D_NOEXCEPT
         : DOutputStream(static_cast<DOutputStream&&>(_other), true)
     {
-        adopt_storage(_other);
+        m_adopt_storage(_other);
     }
 
     /**
@@ -1492,7 +1493,7 @@ public:
         if (this != &_other)
         {
             move_assign_carrying(_other);
-            adopt_storage(_other);
+            m_adopt_storage(_other);
         }
 
         return *this;
@@ -1512,7 +1513,7 @@ private:
      *
      * @param[in,out] _other  the stream moved from.
      */
-    void adopt_storage(
+    void m_adopt_storage(
         DBufferedOutputStream& _other
     ) D_NOEXCEPT
     {

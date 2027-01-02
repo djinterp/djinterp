@@ -11,8 +11,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include complex_number.h, which includes its eleven parts in order; or this
-* part alone, which includes the parts before it whose names it uses.
+*   Include complex_number.h, which includes its seventeen parts in order; or
+* this part alone, which includes the parts before it whose names it uses.
 *
 * OPTIONS
 * -------
@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_F_H
@@ -36,6 +36,7 @@
 #include <float.h>               // FLT_MAX ... LDBL_MAX, LDBL_MANT_DIG
 #include <string.h>              // memcpy, for _Complex's conversions
 // djinterp
+#include "../precision/big_functions.h"       // the functions in 256 bits
 #include "../real/trigonometric/circular.h"   // ours of double's sin and cos
 #include "../real/elementary.h"               // ours of sqrt, sin and asin; NaN
 #include "../real/exponential/exponential.h"  // ours of exp and log1p; the
@@ -47,10 +48,15 @@
 #include "../core/math_common.h"              // D_CONSTEXPR_CPP14_INLINE
 #include "../core/nearest_integer.h"          // ours of floor
 #include "../real/power.h"                    // ours of hypot and pow
+#include "../core/scalar.h"                   // ours of ldexp
 #include "../real/trigonometric/tangent.h"    // ours of atan2
 // the parts before this one whose names it uses
-#include "./complex_arith.h"
+#include "./complex_types.h"
+#include "./complex_arith_f.h"
+#include "./complex_arith_dbl.h"
+#include "./complex_arith_ldbl.h"
 #include "./complex_kernels_pure.h"
+#include "./complex_kernels_pure_powers.h"
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -181,32 +187,34 @@ d_internal_complex_log_modulus_f(
          (lesser < (float)1.0) )
     {
 #if D_MATH_FLT_EVAL_WIDE
-        // the squares and their sums as long double pairs, as the
+        // the squares and their sums as pairs of the working type, as the
         // arithmetic's are where float is evaluated wider (section 2)
-        const struct dj_internal_math_pair_ldbl bb =
-            d_internal_math_product_exact_ldbl((long double)big,
-                                               (long double)big);
-        const struct dj_internal_math_pair_ldbl ss =
-            d_internal_math_product_exact_ldbl((long double)lesser,
-                                               (long double)lesser);
-        const long double m2 = bb.high + (ss.high + ss.low);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) bb =
+            D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+                (dj_internal_math_work)big, (dj_internal_math_work)big);
+        const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) ss =
+            D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+                (dj_internal_math_work)lesser, (dj_internal_math_work)lesser);
+        const dj_internal_math_work m2 = bb.high + (ss.high + ss.low);
 
-        if ( (m2 >= 0.5L) &&
-             (m2 <= 2.0L) )
+        if ( (m2 >= 0.5) &&
+             (m2 <= 2.0) )
         {
             // each sum exact until the last, as below
-            const struct dj_internal_math_pair_ldbl t1 =
-                d_internal_math_two_sum_ldbl(bb.high, -1.0L);
-            const struct dj_internal_math_pair_ldbl head =
-                d_internal_math_two_sum_ldbl(t1.high, ss.high);
-            const struct dj_internal_math_pair_ldbl upper =
-                d_internal_math_two_sum_ldbl(head.high, t1.low);
-            const struct dj_internal_math_pair_ldbl lower =
-                d_internal_math_two_sum_ldbl(bb.low, ss.low);
-            const struct dj_internal_math_pair_ldbl both =
-                d_internal_math_two_sum_ldbl(upper.high, lower.high);
-            const struct dj_internal_math_pair_ldbl v =
-                d_internal_math_two_sum_ldbl(
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t1 =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(bb.high, -1.0);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) head =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(t1.high, ss.high);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) upper =
+                D_INTERNAL_MATH_WORK(
+                    d_internal_math_two_sum)(head.high, t1.low);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) lower =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(bb.low, ss.low);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) both =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(upper.high,
+                                                              lower.high);
+            const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) v =
+                D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(
                     both.high,
                     both.low + ((head.low + upper.low) + lower.low));
 
@@ -446,7 +454,15 @@ d_internal_complex_turn_f(
 )
 {
     const float half = _a / (float)2;
-    const float k    = d_internal_math_floor_pure_f(half + (float)0.5);
+    // t / 2 + 1/2 rounded down: 0 for the value just below 1/2, where the sum
+    // would round to 1, and t / 2 itself where that can only be whole
+    const float k    =
+        ( (half < (float)0.5) &&
+          (half >= (float)-0.5) )
+            ? (float)0
+            : ( (d_internal_complex_abs_f(half) >= ((float)1 / FLT_EPSILON))
+                    ? half
+                    : d_internal_math_floor_pure_f(half + (float)0.5) );
     const float r    = _a - ((float)2 * k);
 
     return d_internal_complex_cispi_f(r);
@@ -466,35 +482,44 @@ d_internal_complex_pow_general_f(
     struct dj_complex_f _w
 )
 {
-    const struct dj_complex_ldbl r = d_internal_complex_pow_general_pure_ldbl(
-        d_internal_complex_make_ldbl((long double)_z.part[0],
-                                     (long double)_z.part[1]),
-        d_internal_complex_make_ldbl((long double)_w.part[0],
-                                     (long double)_w.part[1]));
+    const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+        D_INTERNAL_MATH_WORK(d_internal_complex_make)(
+        (dj_internal_math_work)_z.part[0], (dj_internal_math_work)_z.part[1]);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) w =
+        D_INTERNAL_MATH_WORK(d_internal_complex_make)(
+        (dj_internal_math_work)_w.part[0], (dj_internal_math_work)_w.part[1]);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+        D_INTERNAL_MATH_WORK(d_internal_complex_pow_general_parts)(z, w);
 
-    return d_internal_complex_make_f((float)r.part[0],
-                                     (float)r.part[1]);
+    return d_internal_complex_parts_settled_f(
+        p, D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 0, z, w),
+        D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 1, z, w),
+        D_INTERNAL_COMPLEX_BIG_POW, z, w);
 }
 
 // d_internal_complex_pow_int_f
 //   _z^_n, _z finite and not 0, _n an int not 0: the pure kernel's (section
-// 3.1), its repeated squaring carried in pairs, rounded to long double once
-// and then to the family, as the pure body's is (S370): no faster in the
-// family's own type to the same precision, so the library body's whole power
-// is the pure body's, bit for bit.
+// 3.1), its repeated squaring carried in pairs, rounded once to the family, as
+// the pure body's is (S370): no faster in the family's own type to the same
+// precision, so the library body's whole power is the pure body's, bit for bit.
 D_INLINE struct dj_complex_f
 d_internal_complex_pow_int_f(
     struct dj_complex_f _z,
     int                 _n
 )
 {
-    const struct dj_complex_ldbl r = d_internal_complex_pow_int_pure_ldbl(
-        d_internal_complex_make_ldbl((long double)_z.part[0],
-                                     (long double)_z.part[1]),
-        _n);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) z =
+        D_INTERNAL_MATH_WORK(d_internal_complex_make)(
+        (dj_internal_math_work)_z.part[0], (dj_internal_math_work)_z.part[1]);
+    const struct D_INTERNAL_MATH_WORK(dj_complex) w = D_INTERNAL_MATH_WORK(
+        d_internal_complex_make)((dj_internal_math_work)_n, 0.0);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_complex_parts) p =
+        D_INTERNAL_MATH_WORK(d_internal_complex_pow_int_parts)(z, _n);
 
-    return d_internal_complex_make_f((float)r.part[0],
-                                     (float)r.part[1]);
+    return d_internal_complex_parts_settled_f(
+        p, D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 0, z, w),
+        D_INTERNAL_MATH_WORK(d_internal_complex_pow_spare)(p, 1, z, w),
+        D_INTERNAL_COMPLEX_BIG_POW, z, w);
 }
 
 // d_internal_complex_pow_f
@@ -566,14 +591,20 @@ d_internal_complex_pow_f(
             }
         }
 
-        // an imaginary z: |y|^w (cos + i sin)(+-w pi/2)
+        // an imaginary z: |y|^w (cos + i sin)(+-w pi/2); of a tiny w, whose
+        // half may lose its last bit, the cosine is 1 and the sine the angle
         if ( (x == (float)0)  &&
              (y != (float)0)  &&
              (!d_internal_complex_is_inf_f(y)) )
         {
             const float r = d_math_pow_f(d_internal_complex_abs_f(y), a);
-            const struct dj_complex_f c = d_internal_complex_turn_f(
-                (y < (float)0) ? (-a / (float)2) : (a / (float)2));
+            const float t = (y < (float)0) ? -a : a;
+            const struct dj_complex_f c =
+                (d_internal_complex_abs_f(a) < (FLT_MIN / FLT_EPSILON))
+                    ? d_internal_complex_make_f(
+                          (float)1,
+                          t * (float)1.570796326794896619231321691639751442L)
+                    : d_internal_complex_turn_f(t / (float)2);
 
             return d_internal_complex_stretched_f(c, r);
         }
@@ -1231,19 +1262,21 @@ d_internal_complex_one_less_squares_f(
 )
 {
 #if D_MATH_FLT_EVAL_WIDE
-    // as long double pairs where float is evaluated wider (section 2), the sum
-    // rounded once
-    const struct dj_internal_math_pair_ldbl aa =
-        d_internal_math_product_exact_ldbl((long double)_a, (long double)_a);
-    const struct dj_internal_math_pair_ldbl bb =
-        d_internal_math_product_exact_ldbl((long double)_b, (long double)_b);
-    const struct dj_internal_math_pair_ldbl t1 =
-        d_internal_math_two_sum_ldbl(1.0L, -aa.high);
-    const struct dj_internal_math_pair_ldbl t2 =
-        d_internal_math_two_sum_ldbl(t1.high, -bb.high);
-    const struct dj_internal_math_pair_ldbl v =
-        d_internal_math_two_sum_ldbl(t2.high,
-                                     (t1.low + t2.low) - (aa.low + bb.low));
+    // as pairs of the working type where float is evaluated wider (section 2),
+    // the sum rounded once
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) aa =
+        D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+            (dj_internal_math_work)_a, (dj_internal_math_work)_a);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) bb =
+        D_INTERNAL_MATH_WORK(d_internal_math_product_exact)(
+            (dj_internal_math_work)_b, (dj_internal_math_work)_b);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t1 =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(1.0, -aa.high);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) t2 =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(t1.high, -bb.high);
+    const struct D_INTERNAL_MATH_WORK(dj_internal_math_pair) v =
+        D_INTERNAL_MATH_WORK(d_internal_math_two_sum)(t2.high,
+                                   (t1.low + t2.low) - (aa.low + bb.low));
 
     return d_internal_math_round_pair_f(v.high, v.low);
 #else  // D_MATH_FLT_EVAL_WIDE

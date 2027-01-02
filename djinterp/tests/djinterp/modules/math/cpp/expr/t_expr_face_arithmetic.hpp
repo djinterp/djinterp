@@ -5,13 +5,15 @@
 * section 11's second third: arithmetic, powers, indexing, simplification and
 * random terms of matrices. The test includes the parts in order, one program;
 * each part includes the one before it.
+*   It tests the matrices' kind from inside, so it is empty in the compiled form
+* (D_CFG_MATH_EXPR_COMPILED 1), whose headers do not define it.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_ARITHMETIC_HPP
@@ -19,7 +21,7 @@
 
 #include "./t_expr_face_matrices.hpp"   // the part before
 
-#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+#if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (D_INTERNAL_MATH_EXPR_DEFINED) )
 
 
 namespace
@@ -1931,7 +1933,7 @@ namespace
     }
 }  // namespace
 
-#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+#endif  // C++11, where the language is defined
 
 
 #endif  // DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_ARITHMETIC_HPP

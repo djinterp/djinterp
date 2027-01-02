@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/functional/accumulator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -167,7 +167,8 @@ public:
         const Input& _value
     )
     {
-        m_step(m_state, _value);
+        m_step(m_state,
+               _value);
 
         return *this;
     }
@@ -191,7 +192,8 @@ public:
     {
         for (const auto& element : _container)
         {
-            m_step(m_state, element);
+            m_step(m_state,
+                   element);
         }
 
         return m_finalize(m_state);
@@ -207,7 +209,8 @@ public:
     {
         for (InputIt it = _first; it != _last; ++it)
         {
-            m_step(m_state, *it);
+            m_step(m_state,
+                   *it);
         }
 
         return m_finalize(m_state);
@@ -222,7 +225,8 @@ public:
     {
         for (std::size_t i = 0; i < _count; ++i)
         {
-            m_step(m_state, _data[i]);
+            m_step(m_state,
+                   _data[i]);
         }
 
         return m_finalize(m_state);
@@ -285,9 +289,9 @@ make_accumulator(
                        Output,
                        typename std::decay<Step>::type,
                        typename std::decay<Final>::type>(
-        std::forward<State>(_initial_state),
-        std::forward<Step>(_step),
-        std::forward<Final>(_finalize));
+               std::forward<State>(_initial_state),
+               std::forward<Step>(_step),
+               std::forward<Final>(_finalize));
 }
 
 
@@ -344,9 +348,8 @@ NS_INTERNAL
     // acc_step_method_expr
     //   trait: expression alias detecting .step(const input_type&).
     template<typename Type>
-    using acc_step_method_expr =
-        decltype(std::declval<Type&>().step(
-                     std::declval<const typename Type::input_type&>()));
+    using acc_step_method_expr = decltype(std::declval<Type&>().step(
+        std::declval<const typename Type::input_type&>()));
 
     // acc_finalize_method_expr
     //   trait: expression alias detecting .finalize() const.
@@ -358,9 +361,7 @@ NS_INTERNAL
     //   trait: expression alias detecting .run(container) over a
     // vector of input_type.
     template<typename Type>
-    using acc_run_method_expr =
-        decltype(std::declval<Type&>().run(
-                     std::declval<
+    using acc_run_method_expr = decltype(std::declval<Type&>().run(std::declval<
                          const std::vector<typename Type::input_type>&>()));
 
     // acc_state_method_expr
@@ -649,32 +650,62 @@ concept accumulator_like =
 // constexpr lambdas.
 
 NS_INTERNAL
+
     template<typename Type>
     struct DIdentityFinal
     {
         D_CONSTEXPR
-        const Type& operator()(const Type& _s) const { return _s; }
+        const Type& operator()(
+            const Type& _s
+        ) const
+        {
+            return _s;
+        }
     };
 
     template<typename Type>
     struct DSumStep
     {
         D_CONSTEXPR_CPP14
-        void operator()(Type& _s, const Type& _v) const { _s = _s + _v; }
+        void operator()(
+            Type&       _s,
+            const Type& _v
+        ) const
+        {
+            _s = _s + _v;
+
+            return;
+        }
     };
 
     template<typename Type>
     struct DProductStep
     {
         D_CONSTEXPR_CPP14
-        void operator()(Type& _s, const Type& _v) const { _s = _s * _v; }
+        void operator()(
+            Type&       _s,
+            const Type& _v
+        ) const
+        {
+            _s = _s * _v;
+
+            return;
+        }
     };
 
     template<typename Type>
     struct count_step
     {
         D_CONSTEXPR_CPP14
-        void operator()(std::size_t& _s, const Type&) const { ++_s; }
+        void operator()(
+            std::size_t& _s,
+            const Type&
+        ) const
+        {
+            ++_s;
+
+            return;
+        }
     };
 
     struct DSizeTFinal
@@ -693,7 +724,7 @@ NS_INTERNAL
     class DCountIfStep
     {
     public:
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DCountIfStep(
             const Predicate& _p
         )
@@ -706,7 +737,12 @@ NS_INTERNAL
             const Type&  _v
         ) const
         {
-            if (m_pred(_v)) { ++_s; }
+            if (m_pred(_v))
+            {
+                ++_s;
+            }
+
+            return;
         }
 
     private:
@@ -722,11 +758,14 @@ NS_INTERNAL
             const Type&            _v
         ) const
         {
-            if (!_s.second || (_v < _s.first))
+            if ( (!_s.second) ||
+                 (_v < _s.first) )
             {
                 _s.first  = _v;
                 _s.second = true;
             }
+
+            return;
         }
     };
 
@@ -739,11 +778,14 @@ NS_INTERNAL
             const Type&            _v
         ) const
         {
-            if (!_s.second || (_s.first < _v))
+            if ( (!_s.second) ||
+                 (_s.first < _v) )
             {
                 _s.first  = _v;
                 _s.second = true;
             }
+
+            return;
         }
     };
 
@@ -764,7 +806,7 @@ NS_INTERNAL
     class DMinByStep
     {
     public:
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DMinByStep(
             const Key& _k
         )
@@ -777,11 +819,14 @@ NS_INTERNAL
             const Type&            _v
         ) const
         {
-            if (!_s.second || (m_key(_v) < m_key(_s.first)))
+            if ( (!_s.second) ||
+                 (m_key(_v) < m_key(_s.first)) )
             {
                 _s.first  = _v;
                 _s.second = true;
             }
+
+            return;
         }
 
     private:
@@ -793,7 +838,7 @@ NS_INTERNAL
     class DMaxByStep
     {
     public:
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DMaxByStep(
             const Key& _k
         )
@@ -806,11 +851,14 @@ NS_INTERNAL
             const Type&            _v
         ) const
         {
-            if (!_s.second || (m_key(_s.first) < m_key(_v)))
+            if ( (!_s.second) ||
+                 (m_key(_s.first) < m_key(_v)) )
             {
                 _s.first  = _v;
                 _s.second = true;
             }
+
+            return;
         }
 
     private:
@@ -828,6 +876,8 @@ NS_INTERNAL
         {
             _s.first  += static_cast<double>(_v);
             _s.second += 1;
+
+            return;
         }
     };
 
@@ -838,7 +888,10 @@ NS_INTERNAL
             const std::pair<double, std::size_t>& _s
         ) const
         {
-            if (_s.second == 0) { return 0.0; }
+            if (_s.second == 0)
+            {
+                return 0.0;
+            }
 
             return _s.first / static_cast<double>(_s.second);
         }
@@ -863,6 +916,8 @@ NS_INTERNAL
             mean         += delta / static_cast<double>(n);
             double delta2 = static_cast<double>(_v) - mean;
             m2           += delta * delta2;
+
+            return;
         }
     };
 
@@ -875,7 +930,10 @@ NS_INTERNAL
         {
             std::size_t n = std::get<0>(_s);
 
-            if (n < 2) { return 0.0; }
+            if (n < 2)
+            {
+                return 0.0;
+            }
 
             return std::get<2>(_s) / static_cast<double>(n);
         }
@@ -890,11 +948,17 @@ NS_INTERNAL
         {
             std::size_t n = std::get<0>(_s);
 
-            if (n < 2) { return 0.0; }
+            if (n < 2)
+            {
+                return 0.0;
+            }
 
             double var = std::get<2>(_s) / static_cast<double>(n);
 
-            if (var <= 0.0) { return 0.0; }
+            if (var <= 0.0)
+            {
+                return 0.0;
+            }
 
             // Newton's method sqrt; constexpr-friendly, no <cmath>.
             double x = var;
@@ -921,6 +985,8 @@ NS_INTERNAL
                 _s.first  = _v;
                 _s.second = true;
             }
+
+            return;
         }
     };
 
@@ -934,6 +1000,8 @@ NS_INTERNAL
         ) const
         {
             _s = _v;
+
+            return;
         }
     };
 
@@ -947,14 +1015,19 @@ NS_INTERNAL
 
         D_CONSTEXPR
         DNthState()
-            : m_value(), m_seen(0), m_want(0)
+            : m_value(),
+              m_seen(0),
+              m_want(0)
         {}
 
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DNthState(
             std::size_t _want
         )
-            : m_value(), m_seen(0), m_want(_want) {}
+            : m_value(),
+              m_seen(0),
+              m_want(_want)
+        {}
     };
 
     template<typename Type>
@@ -966,8 +1039,14 @@ NS_INTERNAL
             const Type&      _v
         ) const
         {
-            if (_s.m_seen == _s.m_want) { _s.m_value = _v; }
+            if (_s.m_seen == _s.m_want)
+            {
+                _s.m_value = _v;
+            }
+
             ++_s.m_seen;
+
+            return;
         }
     };
 
@@ -1002,11 +1081,16 @@ NS_INTERNAL
         {
             std::ostringstream oss;
 
-            if (_s.second) { _s.first += m_sep; }
+            if (_s.second)
+            {
+                _s.first += m_sep;
+            }
 
             oss << _v;
             _s.first += oss.str();
             _s.second = true;
+
+            return;
         }
 
     private:
@@ -1034,6 +1118,8 @@ NS_INTERNAL
         ) const
         {
             _s.push_back(_v);
+
+            return;
         }
     };
 
@@ -1046,6 +1132,8 @@ NS_INTERNAL
         ) const
         {
             ++_s[_v];
+
+            return;
         }
     };
 
@@ -1068,6 +1156,8 @@ NS_INTERNAL
         ) const
         {
             _s[m_key(_v)] = _v;
+
+            return;
         }
 
     private:
@@ -1093,6 +1183,8 @@ NS_INTERNAL
         ) const
         {
             _s[m_key(_v)].push_back(_v);
+
+            return;
         }
 
     private:
@@ -1103,7 +1195,7 @@ NS_INTERNAL
     class DTopKStep
     {
     public:
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DTopKStep(
             std::size_t _k
         )
@@ -1116,15 +1208,29 @@ NS_INTERNAL
             const Type&        _v
         ) const
         {
-            if ((_s.size() >= m_k) && !(_s.back() < _v)) { return; }
+            if ( (_s.size() >= m_k) &&
+                 (!(_s.back() < _v)) )
+            {
+                return;
+            }
 
             typename std::vector<Type>::iterator it = _s.begin();
 
-            while ((it != _s.end()) && !(*it < _v)) { ++it; }
+            while ( (it != _s.end()) &&
+                    (!(*it < _v)) )
+            {
+                ++it;
+            }
 
-            _s.insert(it, _v);
+            _s.insert(it,
+                      _v);
 
-            if (_s.size() > m_k) { _s.resize(m_k); }
+            if (_s.size() > m_k)
+            {
+                _s.resize(m_k);
+            }
+
+            return;
         }
 
     private:
@@ -1136,7 +1242,7 @@ NS_INTERNAL
     class DAllMatchStep
     {
     public:
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DAllMatchStep(
             const Predicate& _p
         )
@@ -1149,7 +1255,10 @@ NS_INTERNAL
             const Type& _v
         ) const
         {
-            _s = _s && m_pred(_v);
+            _s = ( (_s) &&
+                   (m_pred(_v)) );
+
+            return;
         }
 
     private:
@@ -1161,7 +1270,7 @@ NS_INTERNAL
     class DAnyMatchStep
     {
     public:
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DAnyMatchStep(
             const Predicate& _p
         )
@@ -1174,7 +1283,10 @@ NS_INTERNAL
             const Type& _v
         ) const
         {
-            _s = _s || m_pred(_v);
+            _s = ( (_s) ||
+                   (m_pred(_v)) );
+
+            return;
         }
 
     private:
@@ -1186,7 +1298,7 @@ NS_INTERNAL
     class DNoneMatchStep
     {
     public:
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DNoneMatchStep(
             const Predicate& _p
         )
@@ -1199,7 +1311,12 @@ NS_INTERNAL
             const Type& _v
         ) const
         {
-            if (m_pred(_v)) { _s = false; }
+            if (m_pred(_v))
+            {
+                _s = false;
+            }
+
+            return;
         }
 
     private:
@@ -1209,7 +1326,12 @@ NS_INTERNAL
     struct bool_final
     {
         D_CONSTEXPR
-        bool operator()(const bool& _s) const { return _s; }
+        bool operator()(
+            const bool& _s
+        ) const
+        {
+            return _s;
+        }
     };
 
 NS_END  // internal
@@ -1229,9 +1351,9 @@ accumulate_sum()
     return DAccumulator<Type, Type, Type,
                        internal::DSumStep<Type>,
                        internal::DIdentityFinal<Type> >(
-        Type(),
-        internal::DSumStep<Type>(),
-        internal::DIdentityFinal<Type>());
+               Type(),
+               internal::DSumStep<Type>(),
+               internal::DIdentityFinal<Type>());
 }
 
 // accumulate_product
@@ -1244,9 +1366,9 @@ accumulate_product()
     return DAccumulator<Type, Type, Type,
                        internal::DProductStep<Type>,
                        internal::DIdentityFinal<Type> >(
-        Type(1),
-        internal::DProductStep<Type>(),
-        internal::DIdentityFinal<Type>());
+               Type(1),
+               internal::DProductStep<Type>(),
+               internal::DIdentityFinal<Type>());
 }
 
 // count
@@ -1258,17 +1380,15 @@ count()
 {
     return DAccumulator<std::size_t, Type, std::size_t,
                        internal::count_step<Type>,
-                       internal::DSizeTFinal>(
-        std::size_t(0),
-        internal::count_step<Type>(),
-        internal::DSizeTFinal());
+                       internal::DSizeTFinal>(std::size_t(0),
+                                              internal::count_step<Type>(),
+                                              internal::DSizeTFinal());
 }
 
 // count_if
 template<typename Type,
          typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<std::size_t, Type, std::size_t,
             internal::DCountIfStep<Type,
                 typename std::decay<Predicate>::type>,
@@ -1282,9 +1402,9 @@ count_if(
     return DAccumulator<std::size_t, Type, std::size_t,
                        internal::DCountIfStep<Type, pred_t>,
                        internal::DSizeTFinal>(
-        std::size_t(0),
-        internal::DCountIfStep<Type, pred_t>(_predicate),
-        internal::DSizeTFinal());
+               std::size_t(0),
+               internal::DCountIfStep<Type, pred_t>(_predicate),
+               internal::DSizeTFinal());
 }
 
 // accumulate_min
@@ -1297,9 +1417,10 @@ accumulate_min()
     return DAccumulator<std::pair<Type, bool>, Type, Type,
                        internal::DMinStep<Type>,
                        internal::DPairFirstFinal<Type> >(
-        std::pair<Type, bool>(Type(), false),
-        internal::DMinStep<Type>(),
-        internal::DPairFirstFinal<Type>());
+               std::pair<Type, bool>(Type(),
+                                     false),
+               internal::DMinStep<Type>(),
+               internal::DPairFirstFinal<Type>());
 }
 
 // accumulate_max
@@ -1312,16 +1433,16 @@ accumulate_max()
     return DAccumulator<std::pair<Type, bool>, Type, Type,
                        internal::DMaxStep<Type>,
                        internal::DPairFirstFinal<Type> >(
-        std::pair<Type, bool>(Type(), false),
-        internal::DMaxStep<Type>(),
-        internal::DPairFirstFinal<Type>());
+               std::pair<Type, bool>(Type(),
+                                     false),
+               internal::DMaxStep<Type>(),
+               internal::DPairFirstFinal<Type>());
 }
 
 // min_by
 template<typename Type,
          typename Key>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<std::pair<Type, bool>, Type, Type,
             internal::DMinByStep<Type, typename std::decay<Key>::type>,
             internal::DPairFirstFinal<Type> >
@@ -1334,16 +1455,16 @@ min_by(
     return DAccumulator<std::pair<Type, bool>, Type, Type,
                        internal::DMinByStep<Type, key_t>,
                        internal::DPairFirstFinal<Type> >(
-        std::pair<Type, bool>(Type(), false),
-        internal::DMinByStep<Type, key_t>(_key_fn),
-        internal::DPairFirstFinal<Type>());
+               std::pair<Type, bool>(Type(),
+                                     false),
+               internal::DMinByStep<Type, key_t>(_key_fn),
+               internal::DPairFirstFinal<Type>());
 }
 
 // max_by
 template<typename Type,
          typename Key>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<std::pair<Type, bool>, Type, Type,
             internal::DMaxByStep<Type, typename std::decay<Key>::type>,
             internal::DPairFirstFinal<Type> >
@@ -1356,9 +1477,10 @@ max_by(
     return DAccumulator<std::pair<Type, bool>, Type, Type,
                        internal::DMaxByStep<Type, key_t>,
                        internal::DPairFirstFinal<Type> >(
-        std::pair<Type, bool>(Type(), false),
-        internal::DMaxByStep<Type, key_t>(_key_fn),
-        internal::DPairFirstFinal<Type>());
+               std::pair<Type, bool>(Type(),
+                                     false),
+               internal::DMaxByStep<Type, key_t>(_key_fn),
+               internal::DPairFirstFinal<Type>());
 }
 
 // mean
@@ -1372,9 +1494,10 @@ mean()
     return DAccumulator<std::pair<double, std::size_t>, Type, double,
                        internal::DMeanStep<Type>,
                        internal::DMeanFinal>(
-        std::pair<double, std::size_t>(0.0, std::size_t(0)),
-        internal::DMeanStep<Type>(),
-        internal::DMeanFinal());
+               std::pair<double, std::size_t>(0.0,
+                                              std::size_t(0)),
+               internal::DMeanStep<Type>(),
+               internal::DMeanFinal());
 }
 
 // variance (population, Welford)
@@ -1388,10 +1511,11 @@ variance()
 {
     return DAccumulator<std::tuple<std::size_t, double, double>, Type, double,
                        internal::DWelfordStep<Type>,
-                       internal::DVarianceFinal>(
-        std::make_tuple(std::size_t(0), 0.0, 0.0),
-        internal::DWelfordStep<Type>(),
-        internal::DVarianceFinal());
+                       internal::DVarianceFinal>(std::make_tuple(std::size_t(0),
+                                                                 0.0,
+                                                                 0.0),
+                                                 internal::DWelfordStep<Type>(),
+                                                 internal::DVarianceFinal());
 }
 
 // stddev (population)
@@ -1405,10 +1529,11 @@ stddev()
 {
     return DAccumulator<std::tuple<std::size_t, double, double>, Type, double,
                        internal::DWelfordStep<Type>,
-                       internal::DStddevFinal>(
-        std::make_tuple(std::size_t(0), 0.0, 0.0),
-        internal::DWelfordStep<Type>(),
-        internal::DStddevFinal());
+                       internal::DStddevFinal>(std::make_tuple(std::size_t(0),
+                                                               0.0,
+                                                               0.0),
+                                               internal::DWelfordStep<Type>(),
+                                               internal::DStddevFinal());
 }
 
 // first
@@ -1421,9 +1546,10 @@ first()
     return DAccumulator<std::pair<Type, bool>, Type, Type,
                        internal::first_step<Type>,
                        internal::DPairFirstFinal<Type> >(
-        std::pair<Type, bool>(Type(), false),
-        internal::first_step<Type>(),
-        internal::DPairFirstFinal<Type>());
+               std::pair<Type, bool>(Type(),
+                                     false),
+               internal::first_step<Type>(),
+               internal::DPairFirstFinal<Type>());
 }
 
 // last
@@ -1436,15 +1562,14 @@ last()
     return DAccumulator<Type, Type, Type,
                        internal::DLastStep<Type>,
                        internal::DIdentityFinal<Type> >(
-        Type(),
-        internal::DLastStep<Type>(),
-        internal::DIdentityFinal<Type>());
+               Type(),
+               internal::DLastStep<Type>(),
+               internal::DIdentityFinal<Type>());
 }
 
 // nth
 template<typename Type>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<internal::DNthState<Type>, Type, Type,
             internal::DNthStep<Type>,
             internal::DNthFinal<Type> >
@@ -1455,9 +1580,9 @@ nth(
     return DAccumulator<internal::DNthState<Type>, Type, Type,
                        internal::DNthStep<Type>,
                        internal::DNthFinal<Type> >(
-        internal::DNthState<Type>(_n),
-        internal::DNthStep<Type>(),
-        internal::DNthFinal<Type>());
+               internal::DNthState<Type>(_n),
+               internal::DNthStep<Type>(),
+               internal::DNthFinal<Type>());
 }
 
 // joining (runtime only — ostringstream)
@@ -1473,9 +1598,10 @@ joining(
     return DAccumulator<std::pair<std::string, bool>, Type, std::string,
                        internal::DJoiningStep<Type>,
                        internal::DJoiningFinal>(
-        std::pair<std::string, bool>(std::string(), false),
-        internal::DJoiningStep<Type>(std::move(_separator)),
-        internal::DJoiningFinal());
+               std::pair<std::string, bool>(std::string(),
+                                            false),
+               internal::DJoiningStep<Type>(std::move(_separator)),
+               internal::DJoiningFinal());
 }
 
 // to_vector (constexpr from C++20)
@@ -1488,9 +1614,9 @@ to_vector()
     return DAccumulator<std::vector<Type>, Type, std::vector<Type>,
                        internal::DToVectorStep<Type>,
                        internal::DIdentityFinal<std::vector<Type> > >(
-        std::vector<Type>(),
-        internal::DToVectorStep<Type>(),
-        internal::DIdentityFinal<std::vector<Type> >());
+               std::vector<Type>(),
+               internal::DToVectorStep<Type>(),
+               internal::DIdentityFinal<std::vector<Type> >());
 }
 
 // histogram (runtime — std::map)
@@ -1507,9 +1633,9 @@ histogram()
     return DAccumulator<map_t, Type, map_t,
                        internal::DHistogramStep<Type>,
                        internal::DIdentityFinal<map_t> >(
-        map_t(),
-        internal::DHistogramStep<Type>(),
-        internal::DIdentityFinal<map_t>());
+               map_t(),
+               internal::DHistogramStep<Type>(),
+               internal::DIdentityFinal<map_t>());
 }
 
 // to_map_by (runtime — std::map)
@@ -1539,9 +1665,9 @@ to_map_by(
     return DAccumulator<map_t, Type, map_t,
                        internal::DToMapByStep<Type, key_fn_t>,
                        internal::DIdentityFinal<map_t> >(
-        map_t(),
-        internal::DToMapByStep<Type, key_fn_t>(_key_fn),
-        internal::DIdentityFinal<map_t>());
+               map_t(),
+               internal::DToMapByStep<Type, key_fn_t>(_key_fn),
+               internal::DIdentityFinal<map_t>());
 }
 
 // group_by (runtime — std::map)
@@ -1571,15 +1697,14 @@ group_by(
     return DAccumulator<map_t, Type, map_t,
                        internal::DGroupByStep<Type, key_fn_t>,
                        internal::DIdentityFinal<map_t> >(
-        map_t(),
-        internal::DGroupByStep<Type, key_fn_t>(_key_fn),
-        internal::DIdentityFinal<map_t>());
+               map_t(),
+               internal::DGroupByStep<Type, key_fn_t>(_key_fn),
+               internal::DIdentityFinal<map_t>());
 }
 
 // top_k
 template<typename Type>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<std::vector<Type>, Type, std::vector<Type>,
             internal::DTopKStep<Type>,
             internal::DIdentityFinal<std::vector<Type> > >
@@ -1590,16 +1715,15 @@ top_k(
     return DAccumulator<std::vector<Type>, Type, std::vector<Type>,
                        internal::DTopKStep<Type>,
                        internal::DIdentityFinal<std::vector<Type> > >(
-        std::vector<Type>(),
-        internal::DTopKStep<Type>(_k),
-        internal::DIdentityFinal<std::vector<Type> >());
+               std::vector<Type>(),
+               internal::DTopKStep<Type>(_k),
+               internal::DIdentityFinal<std::vector<Type> >());
 }
 
 // all_match
 template<typename Type,
          typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<bool, Type, bool,
             internal::DAllMatchStep<Type,
                 typename std::decay<Predicate>::type>,
@@ -1613,16 +1737,15 @@ all_match(
     return DAccumulator<bool, Type, bool,
                        internal::DAllMatchStep<Type, pred_t>,
                        internal::bool_final>(
-        true,
-        internal::DAllMatchStep<Type, pred_t>(_predicate),
-        internal::bool_final());
+               true,
+               internal::DAllMatchStep<Type, pred_t>(_predicate),
+               internal::bool_final());
 }
 
 // any_match
 template<typename Type,
          typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<bool, Type, bool,
             internal::DAnyMatchStep<Type,
                 typename std::decay<Predicate>::type>,
@@ -1636,16 +1759,15 @@ any_match(
     return DAccumulator<bool, Type, bool,
                        internal::DAnyMatchStep<Type, pred_t>,
                        internal::bool_final>(
-        false,
-        internal::DAnyMatchStep<Type, pred_t>(_predicate),
-        internal::bool_final());
+               false,
+               internal::DAnyMatchStep<Type, pred_t>(_predicate),
+               internal::bool_final());
 }
 
 // none_match
 template<typename Type,
          typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<bool, Type, bool,
             internal::DNoneMatchStep<Type,
                 typename std::decay<Predicate>::type>,
@@ -1659,9 +1781,9 @@ none_match(
     return DAccumulator<bool, Type, bool,
                        internal::DNoneMatchStep<Type, pred_t>,
                        internal::bool_final>(
-        true,
-        internal::DNoneMatchStep<Type, pred_t>(_predicate),
-        internal::bool_final());
+               true,
+               internal::DNoneMatchStep<Type, pred_t>(_predicate),
+               internal::bool_final());
 }
 
 
@@ -1684,7 +1806,9 @@ NS_INTERNAL
             const InnerStep& _s,
             const Function&  _f
         )
-            : m_step(_s), m_fn(_f) {}
+            : m_step(_s),
+              m_fn(_f)
+        {}
 
         template<typename State>
         D_CONSTEXPR_CPP14
@@ -1693,7 +1817,10 @@ NS_INTERNAL
             const NewInput& _v
         ) const
         {
-            m_step(_state, m_fn(_v));
+            m_step(_state,
+                   m_fn(_v));
+
+            return;
         }
 
     private:
@@ -1713,7 +1840,9 @@ NS_INTERNAL
             const InnerStep& _s,
             const Predicate& _p
         )
-            : m_step(_s), m_pred(_p) {}
+            : m_step(_s),
+              m_pred(_p)
+        {}
 
         template<typename State>
         D_CONSTEXPR_CPP14
@@ -1722,7 +1851,13 @@ NS_INTERNAL
             const Input& _v
         ) const
         {
-            if (m_pred(_v)) { m_step(_state, _v); }
+            if (m_pred(_v))
+            {
+                m_step(_state,
+                       _v);
+            }
+
+            return;
         }
 
     private:
@@ -1741,7 +1876,9 @@ NS_INTERNAL
             const InnerFinal& _f,
             const Function&   _fn
         )
-            : m_final(_f), m_fn(_fn) {}
+            : m_final(_f),
+              m_fn(_fn)
+        {}
 
         template<typename State>
         D_CONSTEXPR
@@ -1771,7 +1908,9 @@ NS_INTERNAL
             const InnerStep& _s,
             std::size_t      _n
         )
-            : m_step(_s), m_n(_n) {}
+            : m_step(_s),
+              m_n(_n)
+        {}
 
         template<typename State>
         D_CONSTEXPR_CPP14
@@ -1782,9 +1921,12 @@ NS_INTERNAL
         {
             if (_state.second < m_n)
             {
-                m_step(_state.first, _v);
+                m_step(_state.first,
+                       _v);
                 ++_state.second;
             }
+
+            return;
         }
 
     private:
@@ -1796,7 +1938,7 @@ NS_INTERNAL
     class DTakeFinal
     {
     public:
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DTakeFinal(
             const InnerFinal& _f
         )
@@ -1824,8 +1966,7 @@ NS_END  // internal
 template<typename NewInput,
          typename Acc,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<typename Acc::state_type,
             NewInput,
             typename Acc::output_type,
@@ -1846,18 +1987,17 @@ contramap(
                        NewInput,
                        typename Acc::output_type,
                        step_t,
-                       typename Acc::final_type>(
-        _inner.state(),
-        step_t(_inner.step_fn(), _function),
-        _inner.finalize_fn());
+                       typename Acc::final_type>(_inner.state(),
+                                                 step_t(_inner.step_fn(),
+                                                        _function),
+                                                 _inner.finalize_fn());
 }
 
 // map_output
 //   function: post-applies _function to the inner accumulator's output.
 template<typename Acc,
          typename Function>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<typename Acc::state_type,
             typename Acc::input_type,
             typename std::decay<decltype(std::declval<Function&>()(
@@ -1880,18 +2020,17 @@ map_output(
                        typename Acc::input_type,
                        new_out_t,
                        typename Acc::step_type,
-                       final_t>(
-        _inner.state(),
-        _inner.step_fn(),
-        final_t(_inner.finalize_fn(), _function));
+                       final_t>(_inner.state(),
+                                _inner.step_fn(),
+                                final_t(_inner.finalize_fn(),
+                                        _function));
 }
 
 // filtered
 //   function: gates the input of an inner accumulator with a predicate.
 template<typename Acc,
          typename Predicate>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<typename Acc::state_type,
             typename Acc::input_type,
             typename Acc::output_type,
@@ -1912,17 +2051,16 @@ filtered(
                        typename Acc::input_type,
                        typename Acc::output_type,
                        step_t,
-                       typename Acc::final_type>(
-        _inner.state(),
-        step_t(_inner.step_fn(), _predicate),
-        _inner.finalize_fn());
+                       typename Acc::final_type>(_inner.state(),
+                                                 step_t(_inner.step_fn(),
+                                                        _predicate),
+                                                 _inner.finalize_fn());
 }
 
 // take
 //   function: caps the number of inputs the inner accumulator sees.
 template<typename Acc>
-D_NODISCARD
-D_CONSTEXPR
+D_NODISCARD D_CONSTEXPR
 DAccumulator<std::pair<typename Acc::state_type,
                                                std::size_t>,
             typename Acc::input_type,
@@ -1944,10 +2082,11 @@ take(
                        typename Acc::input_type,
                        typename Acc::output_type,
                        step_t,
-                       final_t>(
-        wrapped_t(_inner.state(), std::size_t(0)),
-        step_t(_inner.step_fn(), _n),
-        final_t(_inner.finalize_fn()));
+                       final_t>(wrapped_t(_inner.state(),
+                                          std::size_t(0)),
+                                step_t(_inner.step_fn(),
+                                       _n),
+                                final_t(_inner.finalize_fn()));
 }
 
 
@@ -1968,7 +2107,7 @@ NS_INTERNAL
             0, std::tuple<typename Accs::input_type...> >::type;
 
         template<typename... AccsFwd>
-        D_CONSTEXPR explicit
+        explicit D_CONSTEXPR
         DCombineHelper(
             AccsFwd&&... _accs
         )
@@ -1982,14 +2121,15 @@ NS_INTERNAL
         {
             m_step_helper(_value,
                           std::integral_constant<std::size_t, 0>());
+
+            return;
         }
 
         D_NODISCARD D_CONSTEXPR_CPP14
         output_tuple finalize() const
         {
-            return m_finalize_helper(
-                std::integral_constant<std::size_t, 0>(),
-                std::tuple<>());
+            return m_finalize_helper(std::integral_constant<std::size_t, 0>(),
+                                     std::tuple<>());
         }
 
         template<typename Container>
@@ -2032,6 +2172,8 @@ NS_INTERNAL
             std::get<I>(m_accs).step(_value);
             m_step_helper(_value,
                           std::integral_constant<std::size_t, I + 1>());
+
+            return;
         }
 
         template<std::size_t I>
@@ -2040,7 +2182,9 @@ NS_INTERNAL
             const input_type&,
             std::integral_constant<std::size_t, I>
         )
-        {}
+        {
+            return;
+        }
 
         template<std::size_t I,
                  typename... SoFar>
@@ -2052,10 +2196,10 @@ NS_INTERNAL
         ) const
         {
             return m_finalize_helper(
-                std::integral_constant<std::size_t, I + 1>(),
-                std::tuple_cat(
-                    std::move(_so_far),
-                    std::make_tuple(std::get<I>(m_accs).finalize())));
+                       std::integral_constant<std::size_t, I + 1>(),
+                       std::tuple_cat(
+                           std::move(_so_far),
+                           std::make_tuple(std::get<I>(m_accs).finalize())));
         }
 
         template<std::size_t I,
@@ -2088,7 +2232,7 @@ combine(
 )
 {
     return internal::DCombineHelper<typename std::decay<Accs>::type...>(
-        std::forward<Accs>(_accs)...);
+               std::forward<Accs>(_accs)...);
 }
 
 
@@ -2121,8 +2265,14 @@ public:
         // std::function over an opaque shared state.
         auto state = std::make_shared<Acc>(std::move(_inner));
 
-        m_step = [state](const Input& _v) { state->step(_v); };
-        m_finalize = [state]() -> Output { return state->finalize(); };
+        m_step = [state](const Input& _v)
+        {
+            state->step(_v);
+        };
+        m_finalize = [state]() -> Output
+        {
+            return state->finalize();
+        };
         m_run_vec = [state](const std::vector<Input>& _c) -> Output
         {
             return state->run(_c);
@@ -2151,7 +2301,7 @@ public:
     )
     {
         std::vector<Input> vec(std::begin(_container),
-                                std::end(_container));
+                               std::end(_container));
 
         return m_run_vec(vec);
     }
@@ -2173,8 +2323,7 @@ box_accumulator(
 )
 {
     return DBoxedAccumulator<typename Acc::input_type,
-                             typename Acc::output_type>(
-        std::move(_inner));
+                             typename Acc::output_type>(std::move(_inner));
 }
 
 NS_END  // djinterp

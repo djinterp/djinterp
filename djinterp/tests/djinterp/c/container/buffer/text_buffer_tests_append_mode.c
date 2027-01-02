@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_append_mode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_append_string_chunked
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // d_text_buffer_append_string_chunked
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strcasecmp
 
 
 /*
@@ -50,32 +54,30 @@ d_tests_text_buffer_append_string_chunked(
     if (buffer)
     {
         // test 2: NULL string
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_str_chunked_null_str",
-                                   d_container_code(
-                                       d_text_buffer_append_string_chunked(
-                                           buffer,
-                                           NULL,
-                                           64)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL string should return false");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_str_chunked_null_str",
+            d_container_code(d_text_buffer_append_string_chunked(buffer,
+                                                                 NULL,
+                                                                 64)) ==
+            D_CONTAINER_STATUS_NULL_ARGUMENT,
+            "NULL string should return false");
 
         // test 3: successful chunked append
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_str_chunked_success",
-                                   d_container_ok(
-                                       d_text_buffer_append_string_chunked(
-                                           buffer,
-                                           ", World!",
-                                           64)),
-                                   "Chunked append should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_str_chunked_success",
+            d_container_ok(d_text_buffer_append_string_chunked(buffer,
+                                                               ", World!",
+                                                               64)),
+            "Chunked append should succeed");
 
         // test 4: has chunks
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "append_str_chunked_has_chunks",
-                      d_container_yes(d_text_buffer_has_chunks(buffer)),
-                      "Buffer should have chunks after chunked append");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "append_str_chunked_has_chunks",
+                             d_container_yes(d_text_buffer_has_chunks(buffer)),
+                             "Buffer should have chunks after chunked append");
 
         // test 5: total length includes chunks
         result &= D_TEST_CHECK_MSG(_suite,
@@ -128,32 +130,29 @@ d_tests_text_buffer_append_buffer_chunked(
     if (buffer)
     {
         // test 2: NULL data
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_buf_chunked_null_data",
-                                   d_container_code(
-                                       d_text_buffer_append_buffer_chunked(
-                                           buffer,
-                                           NULL,
-                                           4,
-                                           64)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL data should return false");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_buf_chunked_null_data",
+            d_container_code(d_text_buffer_append_buffer_chunked(buffer,
+                                                                 NULL,
+                                                                 4,
+                                                                 64)) ==
+            D_CONTAINER_STATUS_NULL_ARGUMENT,
+            "NULL data should return false");
 
         // a NULL source with no characters adds nothing
         {
             size_t before = d_text_buffer_length(buffer);
 
-            result &=
-                D_TEST_CHECK_MSG(
-                    _suite,
-                    "append_buf_chunked_null_zero",
-                    ( (d_container_yes(d_text_buffer_append_buffer_chunked(
-                                           buffer,
-                                           NULL,
-                                           0,
-                                           64))) &&
-                      (d_text_buffer_length(buffer) == before) ),
-                    "A NULL source with no characters should add nothing");
+            result &= D_TEST_CHECK_MSG(
+                _suite,
+                "append_buf_chunked_null_zero",
+                ( (d_container_yes(d_text_buffer_append_buffer_chunked(buffer,
+                                                                       NULL,
+                                                                       0,
+                                                                       64))) &&
+                  (d_text_buffer_length(buffer) == before) ),
+                "A NULL source with no characters should add nothing");
         }
 
         // test 3: successful chunked append
@@ -218,13 +217,13 @@ d_tests_text_buffer_append_char_chunked(
     if (buffer)
     {
         // test 2: single char chunked append
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_char_chunked_success",
-                                   d_container_ok(
-                                       d_text_buffer_append_char_chunked(buffer,
-                                                                         'C',
-                                                                         64)),
-                                   "Chunked char append should succeed");
+        result &= D_TEST_CHECK_MSG(
+                      _suite,
+                      "append_char_chunked_success",
+                      d_container_ok(d_text_buffer_append_char_chunked(buffer,
+                                                                       'C',
+                                                                       64)),
+                      "Chunked char append should succeed");
 
         // test 3: multiple chunked appends
         d_text_buffer_append_char_chunked(buffer,
@@ -266,15 +265,14 @@ d_tests_text_buffer_append_formatted_chunked(
     d_test_suite_test(_suite,
                       "text_buffer_append_formatted_chunked");
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "append_fmt_chunked_null",
-                               d_container_code(
-                                   d_text_buffer_append_formatted_chunked(
-                                       NULL,
-                                       64,
-                                       "test")) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "append_fmt_chunked_null",
+        d_container_code(d_text_buffer_append_formatted_chunked(NULL,
+                                                                64,
+                                                                "test")) ==
+        D_CONTAINER_STATUS_NULL_ARGUMENT,
+        "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -284,26 +282,24 @@ d_tests_text_buffer_append_formatted_chunked(
     if (buffer)
     {
         // test 2: NULL format
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_fmt_chunked_null_fmt",
-                                   d_container_code(
-                                       d_text_buffer_append_formatted_chunked(
-                                           buffer,
-                                           64,
-                                           NULL)) ==
-                                   D_CONTAINER_STATUS_NULL_ARGUMENT,
-                                   "NULL format should return false");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_fmt_chunked_null_fmt",
+            d_container_code(d_text_buffer_append_formatted_chunked(buffer,
+                                                                    64,
+                                                                    NULL)) ==
+            D_CONTAINER_STATUS_NULL_ARGUMENT,
+            "NULL format should return false");
 
         // test 3: formatted chunked append
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "append_fmt_chunked_success",
-                                   d_container_ok(
-                                       d_text_buffer_append_formatted_chunked(
-                                           buffer,
-                                           64,
-                                           "%d",
-                                           100)),
-                                   "Formatted chunked append should succeed");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "append_fmt_chunked_success",
+            d_container_ok(d_text_buffer_append_formatted_chunked(buffer,
+                                                                  64,
+                                                                  "%d",
+                                                                  100)),
+            "Formatted chunked append should succeed");
 
         result &= D_TEST_CHECK_MSG(_suite,
                                    "append_fmt_chunked_len",
@@ -337,12 +333,12 @@ d_tests_text_buffer_consolidate(
     d_test_suite_test(_suite,
                       "text_buffer_consolidate");
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "consolidate_null",
-                               d_container_code(d_text_buffer_consolidate(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "consolidate_null",
+                         d_container_code(d_text_buffer_consolidate(NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -354,20 +350,20 @@ d_tests_text_buffer_consolidate(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consolidate_no_chunks",
-                                   d_container_ok(d_text_buffer_consolidate(
-                                                      buffer)),
-                                   "Consolidate with no chunks should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consolidate_no_chunks",
+                             d_container_ok(d_text_buffer_consolidate(buffer)),
+                             "Consolidate with no chunks should succeed");
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consolidate_no_chunks_content",
-                                   ( (d_container_yes(d_text_buffer_get_string(
-                                                          buffer,
-                                                          &got_char))) &&
-                                     (d_strcasecmp(got_char,
-                                                   "Hello") == 0) ),
-                                   "Content should be unchanged");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "consolidate_no_chunks_content",
+            ( (d_container_yes(d_text_buffer_get_string(buffer,
+                                                        &got_char))) &&
+              (d_strcasecmp(got_char,
+                            "Hello") == 0) ),
+            "Content should be unchanged");
 
         d_text_buffer_free(buffer);
     }
@@ -390,17 +386,17 @@ d_tests_text_buffer_consolidate(
                                             "!",
                                             64);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "consolidate_pre_has_chunks",
-                      d_container_yes(d_text_buffer_has_chunks(buffer)),
-                      "Buffer should have chunks before consolidation");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consolidate_pre_has_chunks",
+                             d_container_yes(d_text_buffer_has_chunks(buffer)),
+                             "Buffer should have chunks before consolidation");
 
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "consolidate_success",
-                                   d_container_ok(d_text_buffer_consolidate(
-                                                      buffer)),
-                                   "Consolidation should succeed");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consolidate_success",
+                             d_container_ok(d_text_buffer_consolidate(buffer)),
+                             "Consolidation should succeed");
 
         // test 4: no more chunks
         result &= D_TEST_CHECK_MSG(
@@ -413,13 +409,13 @@ d_tests_text_buffer_consolidate(
         // test 5: content correct
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "consolidate_content",
-                      ( (d_text_buffer_length(buffer) == 13) &&
-                        (d_strcasecmp(str,
-                                      "Hello, World!") == 0) ),
-                      "Consolidated content should be 'Hello, World!'");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "consolidate_content",
+                             ( (d_text_buffer_length(buffer) == 13) &&
+                               (d_strcasecmp(str,
+                                             "Hello, World!") == 0) ),
+                             "Consolidated content should be 'Hello, World!'");
 
         d_text_buffer_free(buffer);
     }
@@ -500,12 +496,12 @@ d_tests_text_buffer_has_chunks(
     d_test_suite_test(_suite,
                       "text_buffer_has_chunks");
 
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "has_chunks_null",
-                               d_container_code(d_text_buffer_has_chunks(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "NULL buffer should return false");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "has_chunks_null",
+                         d_container_code(d_text_buffer_has_chunks(NULL)) ==
+                         D_CONTAINER_STATUS_NULL_ARGUMENT,
+                         "NULL buffer should return false");
 
     struct dj_text_buffer* buffer = NULL;
 
@@ -517,9 +513,8 @@ d_tests_text_buffer_has_chunks(
         // test 2: no chunks initially
         result &= D_TEST_CHECK_MSG(_suite,
                                    "has_chunks_initial",
-                                   d_container_code(
-                                       d_text_buffer_has_chunks(
-                                           buffer)) == D_CONTAINER_STATUS_NO,
+                                   d_container_code(d_text_buffer_has_chunks(
+                                       buffer)) == D_CONTAINER_STATUS_NO,
                                    "New buffer should have no chunks");
 
         // test 3: after chunked append
@@ -527,11 +522,11 @@ d_tests_text_buffer_has_chunks(
                                             "Data",
                                             64);
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "has_chunks_after_append",
-                      d_container_yes(d_text_buffer_has_chunks(buffer)),
-                      "Buffer should have chunks after chunked append");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "has_chunks_after_append",
+                             d_container_yes(d_text_buffer_has_chunks(buffer)),
+                             "Buffer should have chunks after chunked append");
 
         // test 4: after consolidation
         d_text_buffer_consolidate(buffer);
@@ -561,11 +556,11 @@ d_tests_text_buffer_append_mode_all(
     d_test_suite_block(_suite,
                        "text_buffer_append_mode_all");
 
-    return d_tests_text_buffer_append_string_chunked(_suite)     &&
-           d_tests_text_buffer_append_buffer_chunked(_suite)     &&
-           d_tests_text_buffer_append_char_chunked(_suite)       &&
-           d_tests_text_buffer_append_formatted_chunked(_suite)  &&
-           d_tests_text_buffer_consolidate(_suite)               &&
-           d_tests_text_buffer_total_length(_suite)              &&
-           d_tests_text_buffer_has_chunks(_suite);
+    return ( (d_tests_text_buffer_append_string_chunked(_suite))     &&
+             (d_tests_text_buffer_append_buffer_chunked(_suite))     &&
+             (d_tests_text_buffer_append_char_chunked(_suite))       &&
+             (d_tests_text_buffer_append_formatted_chunked(_suite))  &&
+             (d_tests_text_buffer_consolidate(_suite))               &&
+             (d_tests_text_buffer_total_length(_suite))              &&
+             (d_tests_text_buffer_has_chunks(_suite)) );
 }

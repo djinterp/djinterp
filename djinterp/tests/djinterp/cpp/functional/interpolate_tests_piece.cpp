@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                              interpolate_tests_piece.cpp
 *
-* Section I - scan-event vocabulary: DPieceKind and the `DPiece` token every
+* Section 1 - scan-event vocabulary: DPieceKind and the `DPiece` token every
 * scanner emits (its default state, the literal vs key faces, is_key(), and the
 * framework typedefs a piece exposes).
 *
@@ -10,10 +10,13 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_piece.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
+// std
+#include <type_traits>  // std::is_same
 // djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "interpolate_tests.hpp"  // the suite's declarations
 
 
@@ -22,8 +25,12 @@ NS_TESTING
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// a default-constructed piece is an empty literal
-bool test_piece_defaults()
+/*
+test_piece_defaults
+  A default-constructed piece is an empty literal.
+*/
+bool
+test_piece_defaults()
 {
     ::djinterp::DPiece<char> _p;
 
@@ -36,8 +43,12 @@ bool test_piece_defaults()
     return true;
 }
 
-// a literal piece reports not-a-key and carries its span
-bool test_piece_literal()
+/*
+test_piece_literal
+  A literal piece reports not-a-key and carries its span.
+*/
+bool
+test_piece_literal()
 {
     ::djinterp::DPiece<char> _p;
     _p.m_kind = ::djinterp::DPieceKind::literal;
@@ -49,8 +60,13 @@ bool test_piece_literal()
     return true;
 }
 
-// a key piece reports is_key and carries both the trimmed name and the raw slice
-bool test_piece_key()
+/*
+test_piece_key
+  A key piece reports is_key and carries both the trimmed name and the raw
+slice.
+*/
+bool
+test_piece_key()
 {
     ::djinterp::DPiece<char> _p;
     _p.m_kind = ::djinterp::DPieceKind::key;
@@ -64,20 +80,24 @@ bool test_piece_key()
     return true;
 }
 
-// the piece exposes the framework token typedefs
-bool test_piece_typedefs()
+/*
+test_piece_typedefs
+  The piece exposes the framework token typedefs.
+*/
+bool
+test_piece_typedefs()
 {
     using piece_t = ::djinterp::DPiece<char>;
 
-    static_assert(std::is_same<piece_t::char_type, char>::value,
-        "piece char_type is the element type");
-    static_assert(std::is_same<piece_t::value_type, sv>::value,
-        "piece value_type is the view");
-    static_assert(std::is_same<piece_t::kind_type,
-                               ::djinterp::DPieceKind>::value,
-        "piece kind_type is piece_kind");
-    static_assert(std::is_same<piece_t::view_type, sv>::value,
-        "piece view_type is the view");
+    D_STATIC_ASSERT((std::is_same<piece_t::char_type, char>::value),
+                    "piece char_type is the element type");
+    D_STATIC_ASSERT((std::is_same<piece_t::value_type, sv>::value),
+                    "piece value_type is the view");
+    D_STATIC_ASSERT((std::is_same<piece_t::kind_type,
+                                  ::djinterp::DPieceKind>::value),
+                    "piece kind_type is piece_kind");
+    D_STATIC_ASSERT((std::is_same<piece_t::view_type, sv>::value),
+                    "piece view_type is the view");
 
     // the two kinds are distinct
     D_INTERP_CHECK(::djinterp::DPieceKind::literal !=
@@ -86,18 +106,28 @@ bool test_piece_typedefs()
     return true;
 }
 
-// is_key() is a constant expression (the token is usable at compile time)
-bool test_piece_constexpr()
+/*
+test_piece_constexpr
+  is_key() is a constant expression (the token is usable at compile time).
+*/
+bool
+test_piece_constexpr()
 {
     constexpr ::djinterp::DPiece<char> _lit {};
-    static_assert(!_lit.is_key(), "a default piece is a literal at compile time");
+    D_STATIC_ASSERT(!_lit.is_key(),
+                    "a default piece is a literal at compile time");
 
     return true;
 }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-dt::DBlockSpec piece_block()
+/*
+piece_block
+  This file's block of the suite: its name, what it covers and its tests.
+*/
+dt::DBlockSpec
+piece_block()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     return dt::DBlockSpec{
@@ -112,7 +142,9 @@ dt::DBlockSpec piece_block()
         }
     };
 #else
-    return dt::DBlockSpec{ "piece", "scan-event vocabulary (requires C++17)", {} };
+    return dt::DBlockSpec{ "piece",
+                           "scan-event vocabulary (requires C++17)",
+                           {} };
 #endif
 }
 

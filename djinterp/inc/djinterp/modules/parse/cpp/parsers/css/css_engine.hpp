@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.24
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_ENGINE_HPP
@@ -137,9 +137,9 @@ private:
     // which its rule's selectors share.
     struct DRuleRecord
     {
-        std::size_t     m_rule_index;
-        std::size_t     m_selector_index;
-        re_std::uint32_t   m_source_order;
+        std::size_t      m_rule_index;
+        std::size_t      m_selector_index;
+        re_std::uint32_t m_source_order;
 
         DRuleRecord()
             : m_rule_index     (0u)
@@ -170,8 +170,8 @@ public:
     // target.  No cascade resolution is performed - the caller
     // sees raw matches.
     void matched_rules(
-        const DStyleTargetView&          _target,
-        const DStyleMatchOptions&        _opt,
+        const DStyleTargetView&           _target,
+        const DStyleMatchOptions&         _opt,
         std::vector<DMatchedDeclaration>& _out
     ) const;
 
@@ -210,8 +210,8 @@ private:
     // against the target and appends matches to _out.
     void m_collect_from_bucket(
         const record_vector&              _bucket,
-        const DStyleTargetView&          _target,
-        const DStyleMatchOptions&        _opt,
+        const DStyleTargetView&           _target,
+        const DStyleMatchOptions&         _opt,
         std::vector<DMatchedDeclaration>& _out
     ) const;
 
@@ -220,8 +220,8 @@ private:
     // a bucket lookup; defers to m_collect_from_bucket.
     void m_evaluate_records(
         const record_vector&              _records,
-        const DStyleTargetView&          _target,
-        const DStyleMatchOptions&        _opt,
+        const DStyleTargetView&           _target,
+        const DStyleMatchOptions&         _opt,
         std::vector<DMatchedDeclaration>& _out
     ) const;
 
@@ -270,15 +270,13 @@ void DCssEngine::m_classify_and_index(
 )
 {
     DRuleRecord                      rec;
-    const ast::DCssCompoundSelector* rightmost;
+    const ast::DCssCompoundSelector* rightmost =
+        (_cx.m_tail.empty()) ? &_cx.m_head
+                             : &_cx.m_tail.back().m_compound;
 
     rec.m_rule_index     = _rule_index;
     rec.m_selector_index = _sel_index;
     rec.m_source_order   = _order;
-
-    rightmost = (_cx.m_tail.empty())
-                    ? &_cx.m_head
-                    : &_cx.m_tail.back().m_compound;
 
     // priority: id > class > type > universal
     std::size_t i;
@@ -325,7 +323,7 @@ void DCssEngine::compile(
     const ast::DCssStylesheet& _sheet
 )
 {
-    std::size_t   r;
+    std::size_t      r;
     re_std::uint32_t order;
 
     m_sheet            = _sheet;
@@ -359,8 +357,8 @@ void DCssEngine::compile(
 inline
 void DCssEngine::m_evaluate_records(
     const record_vector&              _records,
-    const DStyleTargetView&          _target,
-    const DStyleMatchOptions&        _opt,
+    const DStyleTargetView&           _target,
+    const DStyleMatchOptions&         _opt,
     std::vector<DMatchedDeclaration>& _out
 ) const
 {
@@ -401,8 +399,8 @@ void DCssEngine::m_evaluate_records(
 
 inline
 void DCssEngine::matched_rules(
-    const DStyleTargetView&          _target,
-    const DStyleMatchOptions&        _opt,
+    const DStyleTargetView&           _target,
+    const DStyleMatchOptions&         _opt,
     std::vector<DMatchedDeclaration>& _out
 ) const
 {

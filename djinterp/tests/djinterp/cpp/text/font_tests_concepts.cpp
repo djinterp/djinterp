@@ -1,26 +1,25 @@
 /*******************************************************************************
 * djinterp [text]                                        font_tests_concepts.cpp
 *
+*   Section 11: the concept face.  Every concept in the header is a thin
+* wrapper over a section-10 trait (`concept X = has_font_Y<T>::value`), so
+* the job here is twofold: confirm each concept agrees with the trait it
+* wraps, and confirm the concepts actually CONSTRAIN - that a constrained
+* overload is chosen for a satisfying type and rejected for a failing one.
+*
+*   The whole section is gated on __cpp_concepts, exactly as the header is.
+* Under a pre-C++20 compiler the runner still links: the bodies collapse to
+* a single assertion recording that the concept face is correctly absent, so
+* the suite has the same shape on both faces and the C++17 build is not
+* silently missing a module.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
-// djinterp [test]  font_tests_concepts.cpp
-//   Section 11: the concept face.  Every concept in the header is a thin
-// wrapper over a section-10 trait (`concept X = has_font_Y<T>::value`), so
-// the job here is twofold: confirm each concept agrees with the trait it
-// wraps, and confirm the concepts actually CONSTRAIN - that a constrained
-// overload is chosen for a satisfying type and rejected for a failing one.
-//
-//   The whole section is gated on __cpp_concepts, exactly as the header is.
-// Under a pre-C++20 compiler the runner still links: the bodies collapse to
-// a single assertion recording that the concept face is correctly absent, so
-// the suite has the same shape on both faces and the C++17 build is not
-// silently missing a module.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <string>  // std::string
@@ -645,89 +644,216 @@ tests_concepts_reject_non_fonts()
 #else   // __cpp_concepts < 201907L  ------------------------------------------
 
 // On a pre-C++20 compiler the header omits its concept face entirely, so
-// there is nothing to exercise.  Each test records that correct absence with
-// a single passing assertion, keeping the suite's shape identical on both
-// faces (the runner registers the same functions either way).
+// there is nothing to exercise.  Each test records that correct absence by
+// holding, keeping the suite's shape identical on both faces (the runner
+// registers the same functions either way).
 
-bool tests_concept_gate_matches_the_compiler()
+/*
+tests_concept_gate_matches_the_compiler
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_gate_matches_the_compiler()
 {
     return true;
 }
-bool tests_concept_core_identity()
+
+/*
+tests_concept_core_identity
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_core_identity()
 {
     return true;
 }
-bool tests_concept_font_like_type()
+
+/*
+tests_concept_font_like_type
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_font_like_type()
 {
     return true;
 }
-bool tests_concept_decorations()
+
+/*
+tests_concept_decorations
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_decorations()
 {
     return true;
 }
-bool tests_concept_decorated_font_is_a_disjunction()
+
+/*
+tests_concept_decorated_font_is_a_disjunction
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_decorated_font_is_a_disjunction()
 {
     return true;
 }
-bool tests_concept_casing()
+
+/*
+tests_concept_casing
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_casing()
 {
     return true;
 }
-bool tests_concept_casing_font_is_a_disjunction()
+
+/*
+tests_concept_casing_font_is_a_disjunction
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_casing_font_is_a_disjunction()
 {
     return true;
 }
-bool tests_concept_metrics()
+
+/*
+tests_concept_metrics
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_metrics()
 {
     return true;
 }
-bool tests_concept_axes()
+
+/*
+tests_concept_axes
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_axes()
 {
     return true;
 }
-bool tests_concept_colors()
+
+/*
+tests_concept_colors
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_colors()
 {
     return true;
 }
-bool tests_concept_color_typed_font_is_independent_of_ff_color()
-                                                        { return true; }
-bool tests_concept_opentype_and_variable()
+
+/*
+tests_concept_color_typed_font_is_independent_of_ff_color
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_color_typed_font_is_independent_of_ff_color()
 {
     return true;
 }
-bool tests_concept_script_hint()
+
+/*
+tests_concept_opentype_and_variable
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_opentype_and_variable()
 {
     return true;
 }
-bool tests_concept_backend()
+
+/*
+tests_concept_script_hint
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_script_hint()
 {
     return true;
 }
-bool tests_concept_backend_resolvable_is_a_disjunction()
+
+/*
+tests_concept_backend
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_backend()
 {
     return true;
 }
-bool tests_concept_composite_profiles()
+
+/*
+tests_concept_backend_resolvable_is_a_disjunction
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_backend_resolvable_is_a_disjunction()
 {
     return true;
 }
-bool tests_concept_terminal_and_rich()
+
+/*
+tests_concept_composite_profiles
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_composite_profiles()
 {
     return true;
 }
-bool tests_concepts_agree_with_their_traits()
+
+/*
+tests_concept_terminal_and_rich
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_terminal_and_rich()
 {
     return true;
 }
-bool tests_concept_constrained_overload_is_preferred()
+
+/*
+tests_concepts_agree_with_their_traits
+  Holds: no concept face to test.
+*/
+bool
+tests_concepts_agree_with_their_traits()
 {
     return true;
 }
-bool tests_concept_conjunction_in_a_requires_clause()
+
+/*
+tests_concept_constrained_overload_is_preferred
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_constrained_overload_is_preferred()
 {
     return true;
 }
-bool tests_concepts_reject_non_fonts()
+
+/*
+tests_concept_conjunction_in_a_requires_clause
+  Holds: no concept face to test.
+*/
+bool
+tests_concept_conjunction_in_a_requires_clause()
+{
+    return true;
+}
+
+/*
+tests_concepts_reject_non_fonts
+  Holds: no concept face to test.
+*/
+bool
+tests_concepts_reject_non_fonts()
 {
     return true;
 }

@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h"  // corresponding header
 // std
@@ -1029,7 +1029,7 @@ d_internal_with_endings(
         // a lone line feed, in a CR LF file, gets its CR
         if ( (_doc->records.crlf)  &&
              (_text[at] == '\n')   &&
-             ( (at == 0u)               ||
+             ( (at == 0u) ||
                (_text[at - 1u] != '\r') ) )
         {
             (void)d_internal_add_char(_out,
@@ -1317,8 +1317,8 @@ d_ninja_doc_splice(
     struct dj_internal_candidate candidate = {0};
 
     // parameter validation first
-    if ( (!_doc)            ||
-         ( (!_text)       &&
+    if ( (!_doc) ||
+         ( (!_text) &&
            (_length > 0u) ) )
     {
         return false;
@@ -1721,9 +1721,9 @@ d_internal_bindings_back(
         }
 
         const bool changed = ( (_expect->binding != D_NINJA_NONE) &&
-                               ( ( (_expect->binding_added)        &&
+                               ( ( (_expect->binding_added) &&
                                    (k == (_b->binding_count - 1u)) ) ||
-                                 ( (!_expect->binding_added)  &&
+                                 ( (!_expect->binding_added) &&
                                    (from == _expect->binding) ) ) );
 
         // the one set holds its name and the text
@@ -1820,11 +1820,11 @@ d_internal_statement_change(
     const char* const                      name  =
         (_expect->name) ? _expect->name : NULL;
     bool                                   kept  =
-        ( (b != NULL)          &&
+        ( (b != NULL) &&
           (a->kind == b->kind) );
 
     // its name: the one given, or the one it had
-    kept = ( (kept)                                                         &&
+    kept = ( (kept) &&
              ( (name) ? d_internal_name_is(fresh,
                                            b->name_start,
                                            b->name_end,
@@ -1836,7 +1836,7 @@ d_internal_statement_change(
 
     // its value: the text given, or the one it had; an include's is its
     // file, which its paths answer for
-    kept = ( (kept)                                                    &&
+    kept = ( (kept) &&
              ( (_expect->value) ? d_internal_raw_is(_doc,
                                                     fresh,
                                                     b->value,
@@ -2014,7 +2014,7 @@ d_ninja_doc_set_value(
     const bool kept = ( (d_internal_after_equals(_doc,
                                                  start,
                                                  _text,
-                                                 &splice))         &&
+                                                 &splice)) &&
                         (d_internal_statement_change(_doc,
                                                      _statement,
                                                      &expect,
@@ -2290,7 +2290,7 @@ d_ninja_doc_set_binding(
                                       &splice);
     }
 
-    const bool kept = ( (made)                                     &&
+    const bool kept = ( (made) &&
                         (d_internal_statement_change(_doc,
                                                      _statement,
                                                      &expect,
@@ -2388,7 +2388,7 @@ d_ninja_doc_remove_binding(
     expect.removed_bindings.items = gone;
     expect.removed_bindings.count = count;
 
-    const bool kept = ( (!splice.failed)                                  &&
+    const bool kept = ( (!splice.failed) &&
                         (d_internal_statement_change(_doc,
                                                      _statement,
                                                      &expect,
@@ -2559,7 +2559,7 @@ d_internal_section_place(
     }
 
     const size_t follow = (last != D_NINJA_NONE) ? last : prior;
-    const bool   inputs = ( (_section >= D_NINJA_INPUT)      &&
+    const bool   inputs = ( (_section >= D_NINJA_INPUT) &&
                             (_section <= D_NINJA_VALIDATION) );
 
     *_out_lead  = (last != D_NINJA_NONE) ? " " : pipes[_section];
@@ -2620,7 +2620,7 @@ d_ninja_doc_insert_path(
         d_internal_statement_at(_doc,
                                 _statement);
     const bool                             fits      =
-        ( (statement)                          &&
+        ( (statement) &&
           ( ( (statement->kind == D_NINJA_BUILD) &&
               (_section <= D_NINJA_VALIDATION) ) ||
             ( (statement->kind == D_NINJA_DEFAULT) &&
@@ -2667,7 +2667,7 @@ d_ninja_doc_insert_path(
     expect.path_added = true;
     expect.section    = _section;
 
-    const bool kept = ( (!splice.failed)                           &&
+    const bool kept = ( (!splice.failed) &&
                         (d_internal_statement_change(_doc,
                                                      _statement,
                                                      &expect,
@@ -3004,7 +3004,7 @@ d_internal_statements_change(
 
     // each made reads as written
     for (size_t at = 0;
-         ( (kept)      &&
+         ( (kept) &&
            (at < made) );
          ++at)
     {
@@ -3286,7 +3286,7 @@ d_ninja_doc_save(
         return D_NINJA_SAVE_FAILED;
     }
 
-    const char* const path = ( (_path)            &&
+    const char* const path = ( (_path) &&
                                (_path[0] != '\0') ) ? _path
                                                                : _doc->path;
 
@@ -3303,7 +3303,7 @@ d_ninja_doc_save(
 
     char* const there = d_text_read(path,
                                     &length);
-    const bool  same  = ( (there)                              &&
+    const bool  same  = ( (there) &&
                           (d_internal_same_text(there,
                                                 length,
                                                 _doc->text,

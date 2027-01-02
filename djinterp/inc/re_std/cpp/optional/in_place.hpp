@@ -13,12 +13,9 @@
 *     optional<MyT> opt(in_place, ctor_arg_a, ctor_arg_b);
 *
 *   STANDARD STATUS:
-*   Introduced in C++17 in <utility>. Provided here on C++11+ because
-* optional and similar containers want it before the rest of <utility>
-* is ported. Once the full <utility> umbrella exists, this file should
-* be referenced from there; no migration of users is needed because the
-* file path under /re_std/cpp/utility/ is the same it would have if shipped
-* as part of the <utility> port from the start.
+*   Introduced in C++17 in <utility>. Provided here on C++11+, where optional
+* wanted it before the rest of <utility> was there; <utility>'s umbrella,
+* utility/utility.hpp, includes it from here.
 *
 *   PORTABILITY:
 *   Available on C++11 and later. C++98/03 omits the trait (the consumers
@@ -44,7 +41,7 @@
 * path:      /inc/re_std/cpp/optional/in_place.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_IN_PLACE_HPP

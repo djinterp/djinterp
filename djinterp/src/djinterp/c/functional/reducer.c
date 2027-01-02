@@ -8,9 +8,11 @@
 * path:      /src/djinterp/c/functional/reducer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/reducer.h"  // corresponding header
+// std
+#include <stddef.h>  // size_t, NULL
 
 
 /**
@@ -33,7 +35,7 @@ d_internal_reducer_fold_step(
 {
 
     // a NULL state or binding is a caller error, not a fold outcome
-    if ( (!_state)   ||
+    if ( (!_state) ||
          (!_context) )
     {
         return;
@@ -112,7 +114,7 @@ d_internal_reducer_quantifier_step(
 )
 {
     // a NULL state or quantifier is a caller error
-    if ( (!_state)   ||
+    if ( (!_state) ||
          (!_context) )
     {
         return;
@@ -195,7 +197,7 @@ d_internal_reducer_count_step(
 )
 {
     // a NULL state or quantifier is a caller error
-    if ( (!_state)   ||
+    if ( (!_state) ||
          (!_context) )
     {
         return;

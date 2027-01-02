@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_maintenance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -49,7 +49,8 @@ d_internal_mariadb_is_type
 "status" and "note" in lower case and "Error" capitalized.
 */
 static
-bool d_internal_mariadb_is_type(
+bool
+d_internal_mariadb_is_type(
     const char* _text,
     const char* _type
 )
@@ -60,7 +61,8 @@ bool d_internal_mariadb_is_type(
     while ( (_text[i] != '\0') &&
             (_type[i] != '\0') )
     {
-        const char letter = ( (_text[i] >= 'A') && (_text[i] <= 'Z') )
+        const char letter = ( (_text[i] >= 'A') &&
+                              (_text[i] <= 'Z') )
                                 ? (char)(_text[i] - 'A' + 'a')
                                 : _text[i];
 
@@ -86,7 +88,8 @@ bool d_internal_mariadb_is_type(
  *         number for a failure to ask, or D_DB_INVALID_ARGUMENT.
  */
 static
-int d_internal_mariadb_find_table(
+int
+d_internal_mariadb_find_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -125,7 +128,8 @@ int d_internal_mariadb_find_table(
  * is read where it lies; the caller frees the result after.
  */
 static
-int d_internal_mariadb_verdict(
+int
+d_internal_mariadb_verdict(
     MYSQL_RES* _rows,
     bool*      _sound
 )
@@ -143,12 +147,14 @@ int d_internal_mariadb_verdict(
     {
         if ( (row[2])  &&
              (row[3])  &&
-             (d_internal_mariadb_is_type(row[2], "status")) )
+             (d_internal_mariadb_is_type(row[2],
+                                         "status")) )
         {
             status = row[3];
         }
         else if ( (row[2]) &&
-                  (d_internal_mariadb_is_type(row[2], "note")) )
+                  (d_internal_mariadb_is_type(row[2],
+                                              "note")) )
         {
             noted = true;
         }
@@ -158,11 +164,14 @@ int d_internal_mariadb_verdict(
     if ( (_sound) &&
          (status) )
     {
-        *_sound = ( (strcmp(status, "OK") == 0) ||
-                    (strcmp(status, "Table is already up to date") == 0) );
+        *_sound = ( (strcmp(status,
+                            "OK") == 0) ||
+                    (strcmp(status,
+                            "Table is already up to date") == 0) );
     }
 
-    return (status) ? ( (strcmp(status, "Operation failed") == 0)
+    return (status) ? ( (strcmp(status,
+                                "Operation failed") == 0)
                             ? D_INTERNAL_MARIADB_UNKNOWN_ERROR
                             : 0 )
                     : (noted) ? D_DB_UNSUPPORTED
@@ -175,7 +184,8 @@ d_internal_mariadb_maintain
 by d_internal_mariadb_verdict.
 */
 static
-int d_internal_mariadb_maintain(
+int
+d_internal_mariadb_maintain(
     struct dj_mariadb* _db,
     const char*        _keyword,
     const char*        _schema,
@@ -197,7 +207,8 @@ int d_internal_mariadb_maintain(
         return result;
     }
 
-    const int verdict = d_internal_mariadb_verdict(rows, _sound);
+    const int verdict = d_internal_mariadb_verdict(rows,
+                                                   _sound);
 
     mysql_free_result(rows);
 
@@ -211,7 +222,8 @@ non-negative integer, or NULL for a table it cannot find - here, one gone
 since it was found.
 */
 static
-int d_internal_mariadb_read_checksum(
+int
+d_internal_mariadb_read_checksum(
     MYSQL_RES* _rows,
     uint64_t*  _checksum
 )
@@ -230,7 +242,8 @@ int d_internal_mariadb_read_checksum(
     }
 
     // a checksum, or something no server writes
-    if ( (!d_internal_db_parse_integer(row[1], &value)) ||
+    if ( (!d_internal_db_parse_integer(row[1],
+                                       &value)) ||
          (value < 0) )
     {
         return D_INTERNAL_MARIADB_UNKNOWN_ERROR;
@@ -246,7 +259,8 @@ d_internal_mariadb_maintenance
   The table is found first, then the statement run.
 */
 static
-int d_internal_mariadb_maintenance(
+int
+d_internal_mariadb_maintenance(
     struct dj_mariadb* _db,
     const char*        _keyword,
     const char*        _schema,
@@ -254,7 +268,9 @@ int d_internal_mariadb_maintenance(
     bool*              _sound
 )
 {
-    const int result = d_internal_mariadb_find_table(_db, _schema, _table);
+    const int result = d_internal_mariadb_find_table(_db,
+                                                     _schema,
+                                                     _table);
 
     // missing, or not to be asked after
     if (result != 0)
@@ -280,7 +296,8 @@ int d_internal_mariadb_maintenance(
 d_mariadb_analyze_table
   ANALYZE TABLE, read by its rows.
 */
-int d_mariadb_analyze_table(
+int
+d_mariadb_analyze_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -298,7 +315,8 @@ d_mariadb_optimize_table
   OPTIMIZE TABLE, read by its rows; InnoDB adds a note that it recreates the
 table instead, which the status after it outweighs.
 */
-int d_mariadb_optimize_table(
+int
+d_mariadb_optimize_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -318,7 +336,8 @@ d_mariadb_check_table
   CHECK TABLE, whose last status says whether the table is sound: "OK", or
 "Corrupt".
 */
-int d_mariadb_check_table(
+int
+d_mariadb_check_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -352,7 +371,8 @@ int d_mariadb_check_table(
 d_mariadb_checksum_table
   The table is found first, then CHECKSUM TABLE run and its row read.
 */
-int d_mariadb_checksum_table(
+int
+d_mariadb_checksum_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -367,7 +387,9 @@ int d_mariadb_checksum_table(
         return D_DB_INVALID_ARGUMENT;
     }
 
-    int result = d_internal_mariadb_find_table(_db, _schema, _table);
+    int result = d_internal_mariadb_find_table(_db,
+                                               _schema,
+                                               _table);
 
     // the table, then its checksum
     if (result == 0)
@@ -381,7 +403,8 @@ int d_mariadb_checksum_table(
 
     if (result == 0)
     {
-        result = d_internal_mariadb_read_checksum(rows, _checksum);
+        result = d_internal_mariadb_read_checksum(rows,
+                                                  _checksum);
         mysql_free_result(rows);
     }
 
@@ -402,7 +425,8 @@ int d_mariadb_checksum_table(
 d_mariadb_analyze_table
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_analyze_table(
+int
+d_mariadb_analyze_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -419,7 +443,8 @@ int d_mariadb_analyze_table(
 d_mariadb_optimize_table
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_optimize_table(
+int
+d_mariadb_optimize_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table
@@ -436,7 +461,8 @@ int d_mariadb_optimize_table(
 d_mariadb_check_table
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_check_table(
+int
+d_mariadb_check_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,
@@ -455,7 +481,8 @@ int d_mariadb_check_table(
 d_mariadb_checksum_table
   Without a client, D_DB_UNSUPPORTED.
 */
-int d_mariadb_checksum_table(
+int
+d_mariadb_checksum_table(
     struct dj_mariadb* _db,
     const char*        _schema,
     const char*        _table,

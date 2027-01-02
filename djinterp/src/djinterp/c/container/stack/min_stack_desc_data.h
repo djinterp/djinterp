@@ -17,11 +17,7 @@
 #ifndef DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_DATA_H
 #define DJINTERP_C_CONTAINER_STACK_MIN_STACK_DESC_DATA_H 1
 
-// std
-#include <stddef.h>  // size_t
-
-
-// D_INTERNAL_MIN_STACK_SAY_*
+// D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT
 //   constants: what the module says besides what desc writes from terms, in
 // container.stack's order: each the index of its key.
 #define D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT            0u
@@ -53,7 +49,8 @@
 #define D_INTERNAL_MIN_STACK_SAY_RANGE_WHOLE         26u
 #define D_INTERNAL_MIN_STACK_SAY_OR_WHICH            27u
 #define D_INTERNAL_MIN_STACK_SAY_NO_RULE             28u
-#define D_INTERNAL_MIN_STACK_SAYS                    29u
+#define D_INTERNAL_MIN_STACK_SAY_KEEP_NONE           29u
+#define D_INTERNAL_MIN_STACK_SAYS                    30u
 
 // dj_internal_min_stack_tongue
 //   struct: the module's pack in one language, found by its language's tag:

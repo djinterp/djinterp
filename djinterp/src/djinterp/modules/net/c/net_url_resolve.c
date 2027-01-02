@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_resolve.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -208,9 +208,9 @@ d_internal_url_drop_dots(
     if ( (_writer->buffer) &&
          (_writer->length < _writer->capacity) )
     {
-        _writer->length = _start + d_internal_url_remove_dots(
-                                       _writer->buffer + _start,
-                                       _writer->length - _start);
+        _writer->length =
+            _start + d_internal_url_remove_dots(_writer->buffer + _start,
+                                                _writer->length - _start);
     }
 
     return;

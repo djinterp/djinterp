@@ -46,36 +46,37 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests.hpp
 * link(s):   TBA
-* author(s): djinterp test generator                         created: 2026.10.15
-*                                                            revised: 2026.12.05
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_THREADSAFE_CONTAINER_TESTS_
 #define DJINTERP_TESTS_THREADSAFE_CONTAINER_TESTS_ 1
 
 // std
-#include <atomic>   // std::atomic
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::printf
-#include <thread>   // std::thread
 #include <vector>   // std::vector
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates), so both faces have it.
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
-#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uintN_t, intN_t
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"       // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/container/threadsafe_container.hpp>  // under test
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // ensure the ::djinterp::test namespace name exists for the unconditional dt
 // alias below, even in the normal face where test_defaults.hpp is not pulled
 // in (re-opening an existing namespace is a no-op in the spec face).
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING

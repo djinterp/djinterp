@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -26,6 +26,9 @@
 #include <time.h>    // clock_gettime, timespec_get, time
 // djinterp
 #include "../../../../inc/djinterp/c/event/event_common.h"         // keys
+#if D_CFG_LOG_OPTIONS
+    #include "../../../../inc/djinterp/c/event/event_options.h"    // key_check
+#endif
 #include "../../../../inc/djinterp/c/log/log_codes.h"              // below
 #include "../../../../inc/djinterp/c/log/log_options.h"            // the djin
 #include "../../../../inc/djinterp/c/log/codes/archive_codes.h"    // archive
@@ -35,7 +38,6 @@
 #include "../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // stderr
 #include "../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // files
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // UTF-8
-#include "../../../../inc/djinterp/c/util/dhash.h"                 // d_hash_fnv1a64_text
 #if D_CFG_LOG_THREADSAFE
     #include "../../../../inc/djinterp/c/sync/dmutex.h"            // the lock
 #endif
@@ -371,10 +373,10 @@ d_log_level_add(
 
 /*
 d_log_code_key
-  FNV-1a 64 over "module.name", or "module:number" where names are not built,
-fed a part at a time, as d_event_key_of_name over the whole text would be. A
-number is written backwards into a small buffer, its sign first, so no text is
-built.
+  The event core's hash of "module.name", or "module:number" where names are
+not built, fed a part at a time, as d_event_key_of_name over the whole text
+would be. A number is written backwards into a small buffer, its sign first,
+so no text is built.
 */
 uint64_t
 d_log_code_key(
@@ -384,7 +386,7 @@ d_log_code_key(
     char        digits[13] = { 0 };
     const char* parts[3] = { 0 };
     size_t      at = 0u;
-    uint64_t    hash = D_HASH_FNV1A64_BASIS;
+    uint64_t    hash = D_CFG_EVENT_KEY_BASIS;
     uint32_t    number = 0u;
 
     if ( (_code == NULL) ||
@@ -422,18 +424,17 @@ d_log_code_key(
         parts[2] = digits + at;
     }
 
-    // an FNV-1a hash of the module, the separator and the name or number
+    // the module, the separator and the name or number, in turn
     for (size_t part = 0u; part < 3u; ++part)
     {
-        hash = d_hash_fnv1a64_text(hash,
-                                   parts[part]);
+        hash = D_CFG_EVENT_KEY_HASH(hash,
+                                    parts[part]);
     }
 
     return (hash != 0u) ? hash : 1u;
 }
 
-#if (D_CFG_EVENT_KEY_CHECK == 2) ||                                            \
-    ( (D_CFG_EVENT_KEY_CHECK == 1) && !defined(NDEBUG) )
+#if D_INTERNAL_EVENT_KEY_CHECK_BUILT
 
 /**
  * @brief Whether a code of one module has the key a code of another has.
@@ -466,7 +467,8 @@ d_internal_log_keys_meet(
 }
 
 /**
- * @brief Whether the module's keys meet a key of a module registered.
+ * @brief Whether the module's keys meet a key of a module registered, where
+ *        this run compares them (event.key_check).
  *
  * @param[in] _module  the module being added.
  * @return 1 when two keys meet, 0 otherwise.
@@ -477,6 +479,14 @@ d_internal_log_keys_collide(
     const struct dj_msg_module* _module
 )
 {
+#if D_INTERNAL_LOG_OPTIONS
+    // a run may leave the comparison out
+    if (!d_event_key_check())
+    {
+        return 0;
+    }
+#endif
+
     // each registered module's keys against the new one's
     for (size_t m = 0u; m < dj_internal_log.module_count; ++m)
     {
@@ -511,7 +521,7 @@ d_internal_log_keys_collide(
     return 0;
 }
 
-#endif  // D_CFG_EVENT_KEY_CHECK
+#endif  // D_INTERNAL_EVENT_KEY_CHECK_BUILT
 
 /**
  * @brief Whether a module's codes collide: two numbers alike in it, or a key
@@ -520,8 +530,8 @@ d_internal_log_keys_collide(
  * @param[in] _module  the module.
  * @return 1 when they collide, 0 otherwise.
  *
- * The keys are compared only where D_CFG_EVENT_KEY_CHECK asks: 1 in debug
- * builds, 2 always.
+ * The keys are compared only where D_CFG_EVENT_KEY_CHECK asks, 1 in debug
+ * builds and 2 always, and the run's setting event.key_check lets them be.
  */
 static
 int
@@ -908,8 +918,7 @@ d_log_djin(void)
 d_log_register
   The log's own tables are added first where they are built in
 (D_CFG_LOG_CODES_BELOW), so their modules are scopes before the djin is; then
-the djin goes in the registry given, or the program's. Without the log's
-options there is nothing to register.
+the djin goes in the registry given, or the program's.
 */
 struct dj_option_result
 d_log_register(
@@ -1008,10 +1017,9 @@ d_log_djin(void)
 
 /*
 d_log_register
-  The log's own tables are added first where they are built in
-(D_CFG_LOG_CODES_BELOW), so their modules are scopes before the djin is; then
-the djin goes in the registry given, or the program's. Without the log's
-options there is nothing to register.
+  The log's own tables are added where they are built in
+(D_CFG_LOG_CODES_BELOW), so d_log_code_find has their codes. Without the log's
+options there is no djin to register.
 */
 struct dj_option_result
 d_log_register(
@@ -1019,6 +1027,10 @@ d_log_register(
 )
 {
     (void)_registry;
+
+#if D_CFG_LOG_CODES_BELOW
+    (void)d_log_codes_add();
+#endif
 
     return d_option_fail((int32_t)D_OPTION_STATUS_INVALID_ARGUMENT);
 }
@@ -2719,8 +2731,9 @@ d_internal_log_refused(
  *
  * Under log.json_utf8's own choice the stream takes it for the record and gets
  * its own back after. A record one of the log's own JSON writers would refuse
- * is not written at all, so the stream can take the next; a program's writer
- * meets the stream's rule (d_log_set_writer).
+ * is not written at all, so the stream can take the next; its text writer is
+ * never refused, since the stream would fail within a line and take no record
+ * after it; a program's writer meets the stream's rule (d_log_set_writer).
  */
 static
 int
@@ -2730,15 +2743,19 @@ d_internal_log_write(
     const struct dj_log_entry*  _entry
 )
 {
-    const int32_t policy = d_internal_log_utf8(_entry->settings,
-                                               _os);
+    const int     text   = ( (dj_internal_log.writer == NULL) &&
+                             (_entry->settings->format ==
+                              D_LOG_FORMAT_TEXT) ) ? 1 : 0;
+    const int32_t policy = (text != 0) ? D_OSTREAM_UTF8_REPLACE
+                                       : d_internal_log_utf8(_entry->settings,
+                                                             _os);
     const int32_t kept   = d_ostream_utf8(_os);
-    const int     own    = (_entry->settings->json_utf8 !=
-                            D_LOG_JSON_UTF8_STREAM) ? 1 : 0;
+    const int     own    = ( (text != 0) ||
+                             (_entry->settings->json_utf8 !=
+                              D_LOG_JSON_UTF8_STREAM) ) ? 1 : 0;
 
-    if ( (policy == D_OSTREAM_UTF8_REFUSE)                &&
-         (dj_internal_log.writer == NULL)                 &&
-         (_entry->settings->format != D_LOG_FORMAT_TEXT)  &&
+    if ( (policy == D_OSTREAM_UTF8_REFUSE)  &&
+         (dj_internal_log.writer == NULL)   &&
          (d_internal_log_refused(_writer,
                                  _entry) != 0) )
     {

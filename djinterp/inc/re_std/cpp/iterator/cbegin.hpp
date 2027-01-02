@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/iterator/cbegin.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CBEGIN_HPP
@@ -63,7 +63,8 @@ auto
 cbegin(
     const C& _c,
     More...
-) -> typename internal::gives_way<decltype(re_std::begin(_c)), More...>::type
+) noexcept(noexcept(re_std::begin(_c)))
+    -> typename internal::gives_way<decltype(re_std::begin(_c)), More...>::type
 {
     return re_std::begin(_c);
 }

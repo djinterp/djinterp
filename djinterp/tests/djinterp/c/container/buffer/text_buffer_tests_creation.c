@@ -6,11 +6,15 @@
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_creation.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
 #include "./text_buffer_tests.h"  // d_tests_text_buffer_new
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // dj_text_buffer
+#include "../../../../../inc/djinterp/c/string_fn.h"  // d_strncasecmp
 
 
 /*
@@ -76,13 +80,13 @@ d_tests_text_buffer_new(
                                    "New buffer should have zero length");
 
         // verify null-termination
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "new_small_cap_null_term",
-                                   ( (d_container_yes(d_text_buffer_get_string(
-                                                          buffer,
-                                                          &got_char))) &&
-                                     (got_char[0] == '\0') ),
-                                   "New buffer data should be null-terminated");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "new_small_cap_null_term",
+            ( (d_container_yes(d_text_buffer_get_string(buffer,
+                                                        &got_char))) &&
+              (got_char[0] == '\0') ),
+            "New buffer data should be null-terminated");
 
         d_text_buffer_free(buffer);
     }
@@ -143,11 +147,10 @@ d_tests_text_buffer_new_default_capacity(
     {
         // test 2: capacity
         result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "new_default_cap",
-                      d_text_buffer_capacity(
-                          buffer) >= D_BUFFER_DEFAULT_CAPACITY,
-                      "Capacity should be at least D_BUFFER_DEFAULT_CAPACITY");
+            _suite,
+            "new_default_cap",
+            d_text_buffer_capacity(buffer) >= D_BUFFER_DEFAULT_CAPACITY,
+            "Capacity should be at least D_BUFFER_DEFAULT_CAPACITY");
 
         // test 3: empty
         result &= D_TEST_CHECK_MSG(_suite,
@@ -156,13 +159,13 @@ d_tests_text_buffer_new_default_capacity(
                                    "Default buffer should have zero length");
 
         // test 4: null-terminated
-        result &= D_TEST_CHECK_MSG(_suite,
-                                   "new_default_null_term",
-                                   ( (d_container_yes(d_text_buffer_get_string(
-                                                          buffer,
-                                                          &got_char))) &&
-                                     (got_char[0] == '\0') ),
-                                   "Default buffer should be null-terminated");
+        result &= D_TEST_CHECK_MSG(
+            _suite,
+            "new_default_null_term",
+            ( (d_container_yes(d_text_buffer_get_string(buffer,
+                                                        &got_char))) &&
+              (got_char[0] == '\0') ),
+            "Default buffer should be null-terminated");
 
         d_text_buffer_free(buffer);
     }
@@ -202,11 +205,11 @@ d_tests_text_buffer_new_from_string(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "from_string_null_empty",
-                      d_text_buffer_length(buffer) == 0,
-                      "NULL string buffer should have zero length");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "from_string_null_empty",
+                             d_text_buffer_length(buffer) == 0,
+                             "NULL string buffer should have zero length");
 
         d_text_buffer_free(buffer);
     }
@@ -221,11 +224,11 @@ d_tests_text_buffer_new_from_string(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "from_string_empty_len",
-                      d_text_buffer_length(buffer) == 0,
-                      "Empty string buffer should have zero length");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "from_string_empty_len",
+                             d_text_buffer_length(buffer) == 0,
+                             "Empty string buffer should have zero length");
 
         d_text_buffer_free(buffer);
     }
@@ -303,16 +306,15 @@ d_tests_text_buffer_new_from_string_n(
 
     // a NULL source with no characters is an empty buffer
     buffer = NULL;
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "from_string_n_null_zero",
-            ( (d_container_yes(d_text_buffer_new_from_string_n(NULL,
-                                                               0,
-                                                               &buffer)))  &&
-              (buffer != NULL)                                             &&
-              (d_text_buffer_length(buffer) == 0) ),
-            "A NULL string with no characters should give an empty buffer");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "from_string_n_null_zero",
+        ( (d_container_yes(d_text_buffer_new_from_string_n(NULL,
+                                                           0,
+                                                           &buffer)))  &&
+          (buffer != NULL)                                             &&
+          (d_text_buffer_length(buffer) == 0) ),
+        "A NULL string with no characters should give an empty buffer");
 
     if (buffer)
     {
@@ -330,11 +332,11 @@ d_tests_text_buffer_new_from_string_n(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "from_string_n_zero_len",
-                      d_text_buffer_length(buffer) == 0,
-                      "Zero length buffer should have zero length");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "from_string_n_zero_len",
+                             d_text_buffer_length(buffer) == 0,
+                             "Zero length buffer should have zero length");
 
         d_text_buffer_free(buffer);
     }
@@ -359,15 +361,15 @@ d_tests_text_buffer_new_from_string_n(
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "from_string_n_partial_content",
-                      ( (str != NULL)            &&
-                        (d_strncasecmp(str,
-                                       "Hello",
-                                       5) == 0)  &&
-                        (str[5] == '\0') ),
-                      "Content should be 'Hello' and null-terminated");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "from_string_n_partial_content",
+                             ( (str != NULL)            &&
+                               (d_strncasecmp(str,
+                                              "Hello",
+                                              5) == 0)  &&
+                               (str[5] == '\0') ),
+                             "Content should be 'Hello' and null-terminated");
 
         d_text_buffer_free(buffer);
     }
@@ -421,11 +423,11 @@ d_tests_text_buffer_new_from_strings(
                                          "Hello",
                                          ", ",
                                          "World!");
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "from_strings_multi",
-                  buffer != NULL,
-                  "Multiple strings should return non-NULL buffer");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "from_strings_multi",
+                         buffer != NULL,
+                         "Multiple strings should return non-NULL buffer");
 
     const char* str = NULL;
 
@@ -488,16 +490,15 @@ d_tests_text_buffer_new_from_buffer(
 
     // a NULL source with no characters is an empty buffer
     buffer = NULL;
-    result &=
-        D_TEST_CHECK_MSG(
-            _suite,
-            "from_buffer_null_zero",
-            ( (d_container_yes(d_text_buffer_new_from_buffer(NULL,
-                                                             0,
-                                                             &buffer)))  &&
-              (buffer != NULL)                                           &&
-              (d_text_buffer_length(buffer) == 0) ),
-            "A NULL buffer data with no characters should give an empty buffer");
+    result &= D_TEST_CHECK_MSG(
+        _suite,
+        "from_buffer_null_zero",
+        ( (d_container_yes(d_text_buffer_new_from_buffer(NULL,
+                                                         0,
+                                                         &buffer)))  &&
+          (buffer != NULL)                                           &&
+          (d_text_buffer_length(buffer) == 0) ),
+        "A NULL buffer data with no characters should give an empty buffer");
 
     if (buffer)
     {
@@ -515,11 +516,11 @@ d_tests_text_buffer_new_from_buffer(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "from_buffer_zero_len_empty",
-                      d_text_buffer_length(buffer) == 0,
-                      "Zero length buffer should have zero length");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "from_buffer_zero_len_empty",
+                             d_text_buffer_length(buffer) == 0,
+                             "Zero length buffer should have zero length");
 
         d_text_buffer_free(buffer);
     }
@@ -546,11 +547,11 @@ d_tests_text_buffer_new_from_buffer(
 
     if (buffer)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "from_buffer_raw_len",
-                      d_text_buffer_length(buffer) == 5,
-                      "Length should be 5 (including embedded null)");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "from_buffer_raw_len",
+                             d_text_buffer_length(buffer) == 5,
+                             "Length should be 5 (including embedded null)");
 
         (void)d_text_buffer_get_string(buffer,
                                        (char**)&str);
@@ -644,12 +645,12 @@ d_tests_text_buffer_new_copy(
             d_text_buffer_set_char(copy,
                                    0,
                                    'X');
-            result &= D_TEST_CHECK_MSG(
-                          _suite,
-                          "new_copy_independent",
-                          d_text_buffer_get_char(original,
-                                                 0) == 'T',
-                          "Modifying copy should not affect original");
+            result &=
+                D_TEST_CHECK_MSG(_suite,
+                                 "new_copy_independent",
+                                 d_text_buffer_get_char(original,
+                                                        0) == 'T',
+                                 "Modifying copy should not affect original");
 
             d_text_buffer_free(copy);
         }
@@ -816,12 +817,12 @@ d_tests_text_buffer_new_fill(
             }
         }
 
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "fill_normal_content",
-                      ( (all_match) &&
-                        (str[10] == '\0') ),
-                      "All 10 chars should be 'A' and null-terminated");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "fill_normal_content",
+                             ( (all_match) &&
+                               (str[10] == '\0') ),
+                             "All 10 chars should be 'A' and null-terminated");
 
         d_text_buffer_free(buffer);
     }
@@ -912,11 +913,11 @@ d_tests_text_buffer_new_formatted(
                                       10,
                                       "y",
                                       20);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "formatted_multi",
-                  buffer != NULL,
-                  "Multi-arg format should return non-NULL buffer");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "formatted_multi",
+                         buffer != NULL,
+                         "Multi-arg format should return non-NULL buffer");
 
     if (buffer)
     {

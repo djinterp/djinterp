@@ -6,10 +6,12 @@
 * path:      /tests/djinterp/c/functional/functional_common_tests_identity.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stddef.h>  // size_t, NULL
 // djinterp
-#include "./functional_common_tests.h"                           // d_tests_functional_identity_transformer
+#include "./functional_common_tests.h"  // d_tests_functional_identity_transformer
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -63,11 +65,11 @@ d_tests_functional_identity_transformer(
                                             &triple_size);
     all_passed &= D_TEST_CHECK_MSG(_suite,
                                    "identity_transformer: whole element",
-                                   ran                 &&
-                                   (copy[0] == 1.5)    &&
-                                   (copy[1] == -2.25)  &&
-                                   (copy[2] == 3.0)    &&
-                                   (copy[3] == 9.0),
+                                   ( (ran)               &&
+                                     (copy[0] == 1.5)    &&
+                                     (copy[1] == -2.25)  &&
+                                     (copy[2] == 3.0)    &&
+                                     (copy[3] == 9.0) ),
                                    "expected 3 doubles, the 4th untouched");
 
     // --- test: no size ---
@@ -150,15 +152,16 @@ d_tests_functional_identity_predicate(
                                    !d_functional_identity_predicate(NULL,
                                                                     NULL),
                                    "expected false when element is NULL");
-    all_passed &= D_TEST_CHECK_MSG(_suite,
-                                   "identity_predicate: context ignored",
-                                   (d_functional_identity_predicate(&flags[0],
-                                                                    &ctx))   &&
-                                   (!d_functional_identity_predicate(&flags[1],
-                                                                     &ctx))  &&
-                                   (!d_functional_identity_predicate(NULL,
-                                                                     &ctx)),
-                                   "expected the same results with one");
+    all_passed &=
+        D_TEST_CHECK_MSG(_suite,
+                         "identity_predicate: context ignored",
+                         ( (d_functional_identity_predicate(&flags[0],
+                                                            &ctx))   &&
+                           (!d_functional_identity_predicate(&flags[1],
+                                                             &ctx))  &&
+                           (!d_functional_identity_predicate(NULL,
+                                                             &ctx)) ),
+                         "expected the same results with one");
 
     return all_passed;
 }

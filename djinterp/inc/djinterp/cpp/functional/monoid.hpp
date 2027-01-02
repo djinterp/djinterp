@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/functional/monoid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -118,7 +118,7 @@ struct DSum
         : m_value(Type())
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DSum(
         Type _value
     )
@@ -138,7 +138,7 @@ struct DProduct
         : m_value(Type(1))
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DProduct(
         Type _value
     )
@@ -157,7 +157,7 @@ struct DAll
         : m_value(true)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DAll(
         bool _value
     )
@@ -176,7 +176,7 @@ struct DAny
         : m_value(false)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DAny(
         bool _value
     )
@@ -193,7 +193,7 @@ struct DMin
 {
     Type m_value;
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DMin(
         Type _value
     )
@@ -210,7 +210,7 @@ struct DMax
 {
     Type m_value;
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DMax(
         Type _value
     )
@@ -251,7 +251,7 @@ NS_INTERNAL
         template<typename T>
         static
         auto m_test(
-            int
+            int _n
         )
             -> decltype(
                 typename monoid_traits<T>::is_specialized{},
@@ -354,8 +354,12 @@ struct semigroup_traits<std::vector<Type>, void>
         std::vector<Type> _result;
 
         _result.reserve(_a.size() + _b.size());
-        _result.insert(_result.end(), _a.begin(), _a.end());
-        _result.insert(_result.end(), _b.begin(), _b.end());
+        _result.insert(_result.end(),
+                       _a.begin(),
+                       _a.end());
+        _result.insert(_result.end(),
+                       _b.begin(),
+                       _b.end());
 
         return _result;
     }
@@ -446,7 +450,8 @@ struct semigroup_traits<DAll, void>
         const DAll& _b
     )
     {
-        return DAll(_a.m_value && _b.m_value);
+        return DAll( (_a.m_value) &&
+                     (_b.m_value) );
     }
 };
 
@@ -475,7 +480,8 @@ struct semigroup_traits<DAny, void>
         const DAny& _b
     )
     {
-        return DAny(_a.m_value || _b.m_value);
+        return DAny( (_a.m_value) ||
+                     (_b.m_value) );
     }
 };
 
@@ -589,7 +595,8 @@ NS_INTERNAL
             const Monoid& _value
         ) const
         {
-            return ::djinterp::mappend(_acc, _value);
+            return ::djinterp::mappend(_acc,
+                                       _value);
         }
     };
 
@@ -610,10 +617,9 @@ mconcat(
 {
     using monoid_t = foldable_value_type_t<Foldable>;
 
-    return ::djinterp::fold_left(
-        _fa,
-        ::djinterp::mempty<monoid_t>(),
-        internal::DMonoidMappendHelper<monoid_t>());
+    return ::djinterp::fold_left(_fa,
+                                 ::djinterp::mempty<monoid_t>(),
+                                 internal::DMonoidMappendHelper<monoid_t>());
 }
 
 // fold_monoid
@@ -629,10 +635,9 @@ template<typename Foldable,
 D_NODISCARD D_CONSTEXPR
 typename std::decay<decltype(std::declval<Function&>()(
     std::declval<const foldable_value_type_t<Foldable>&>()))>::type
-fold_monoid
-(
+fold_monoid(
     const Foldable& _fa,
-    Function         _function
+    Function        _function
 )
 {
     using value_t  = foldable_value_type_t<Foldable>;
@@ -640,12 +645,13 @@ fold_monoid
         std::declval<Function&>()(std::declval<const value_t&>()))>::type;
 
     return ::djinterp::fold_left(
-        _fa,
-        ::djinterp::mempty<monoid_t>(),
-        [_function](monoid_t _acc, const value_t& _element) -> monoid_t
-        {
-            return ::djinterp::mappend(_acc, _function(_element));
-        });
+               _fa,
+               ::djinterp::mempty<monoid_t>(),
+               [_function](monoid_t _acc, const value_t& _element) -> monoid_t
+               {
+                   return ::djinterp::mappend(_acc,
+                                              _function(_element));
+               });
 }
 
 NS_END  // djinterp

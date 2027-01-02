@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_TEXT_TEMPLATE_TESTS_H
@@ -330,6 +330,28 @@ d_tests_text_template_render_length(
  */
 bool
 d_tests_text_template_render_nested(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests the format a template has where another one holds it.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_template_render_format(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Tests texts longer than the template once measured them.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_template_render_long(
     struct dj_test_suite* _suite
 );
 

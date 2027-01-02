@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_base.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -28,7 +28,8 @@ NS_TESTING
 //   Tests the following:
 //   - lock_policy_type / mutex_type / read_guard / write_guard alias policy
 //   - concurrency_strategy_tag is DLockedStrategyTag
-bool tests_base_types_and_tag()
+bool
+tests_base_types_and_tag()
 {
     using base_e = DThreadsafeContainerBase<DTcVec<DTcExcl>, DTcExcl>;
     D_TC_CHECK((std::is_same<base_e::lock_policy_type, DTcExcl>::value));
@@ -40,6 +41,7 @@ bool tests_base_types_and_tag()
                              DTcExcl::write_lock_type>::value));
     D_TC_CHECK((std::is_same<base_e::concurrency_strategy_tag,
                              DLockedStrategyTag>::value));
+
     return true;
 }
 
@@ -50,20 +52,32 @@ bool tests_base_types_and_tag()
 //   Tests the following:
 //   - read_lock / write_lock acquire and release (sequential re-acquire)
 //   - mutex() returns a stable reference to the one underlying mutex
-bool tests_base_lock_acquisition()
+bool
+tests_base_lock_acquisition()
 {
     DTcVec<DTcExcl> c;
 
-    { c.read_lock(); }                  // acquire + release
-    { c.write_lock(); }
-    { c.write_lock(); }                 // would hang if the prior never freed
+    {
+        c.read_lock();
+    }                  // acquire + release
+    {
+        c.write_lock();
+    }
+    {
+        c.write_lock();
+    }                 // would hang if the prior never freed
 
     D_TC_CHECK(&c.mutex() == &c.mutex());
 
     // null policy: the no-op guards are equally valid
     DTcVec<DTcNull> cn;
-    { cn.read_lock(); }
-    { cn.write_lock(); }
+    {
+        cn.read_lock();
+    }
+    {
+        cn.write_lock();
+    }
+
     return true;
 }
 
@@ -72,16 +86,24 @@ bool tests_base_lock_acquisition()
 //   Tests the following:
 //   - try_write_lock owns the lock under the null policy
 //   - try_write_lock owns the lock under the exclusive policy (uncontended)
-bool tests_base_try_write_lock()
+bool
+tests_base_try_write_lock()
 {
     DTcVec<DTcNull> cn;
-    { D_TC_CHECK(cn.try_write_lock().owns_lock()); }
+    {
+        D_TC_CHECK(cn.try_write_lock().owns_lock());
+    }
 
     DTcVec<DTcExcl> ce;
-    { D_TC_CHECK(ce.try_write_lock().owns_lock()); }
+    {
+        D_TC_CHECK(ce.try_write_lock().owns_lock());
+    }
 
     // released on scope exit, so a blocking write lock still acquires
-    { ce.write_lock(); }
+    {
+        ce.write_lock();
+    }
+
     return true;
 }
 
@@ -90,13 +112,15 @@ bool tests_base_try_write_lock()
 //   Tests the following:
 //   - not threadsafe, not shared, not timed
 //   - safety level is none
-bool tests_base_policy_queries_null()
+bool
+tests_base_policy_queries_null()
 {
     D_TC_CHECK(DTcVec<DTcNull>::safety_level() ==
                DThreadSafetyLevel::none);
     D_TC_CHECK(!DTcVec<DTcNull>::is_threadsafe());
     D_TC_CHECK(!DTcVec<DTcNull>::supports_shared());
     D_TC_CHECK(!DTcVec<DTcNull>::supports_timed());
+
     return true;
 }
 
@@ -105,7 +129,8 @@ bool tests_base_policy_queries_null()
 //   Tests the following:
 //   - exclusive: threadsafe, not shared, not timed, level exclusive
 //   - shared (C++17): threadsafe, shared, level shared
-bool tests_base_policy_queries_locking()
+bool
+tests_base_policy_queries_locking()
 {
     D_TC_CHECK(DTcVec<DTcExcl>::is_threadsafe());
     D_TC_CHECK(!DTcVec<DTcExcl>::supports_shared());
@@ -119,6 +144,7 @@ bool tests_base_policy_queries_locking()
     D_TC_CHECK(DTcVec<DTcShared>::safety_level() ==
                DThreadSafetyLevel::shared);
 #endif
+
     return true;
 }
 
@@ -129,7 +155,8 @@ bool tests_base_policy_queries_locking()
 //   - is_blocking() == is_threadsafe(); false for null, true for exclusive
 //   - permits_concurrent_readers() == supports_shared(); true only for shared
 //   - offers_snapshot_iteration() and has_individual_reclamation() always true
-bool tests_base_monograph_queries()
+bool
+tests_base_monograph_queries()
 {
     D_TC_CHECK(DTcVec<DTcNull>::is_blocking() ==
                DTcVec<DTcNull>::is_threadsafe());
@@ -148,6 +175,7 @@ bool tests_base_monograph_queries()
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     D_TC_CHECK(DTcVec<DTcShared>::permits_concurrent_readers());
 #endif
+
     return true;
 }
 
@@ -160,7 +188,8 @@ bool tests_base_monograph_queries()
 //   - never copy-constructible or copy-assignable
 //   - move-constructible under the null policy
 //   - NOT move-constructible under the exclusive policy (pinned finding)
-bool tests_base_copy_move()
+bool
+tests_base_copy_move()
 {
     D_TC_CHECK(!std::is_copy_constructible<DTcVec<DTcNull>>::value);
     D_TC_CHECK(!std::is_copy_constructible<DTcVec<DTcExcl>>::value);
@@ -171,6 +200,7 @@ bool tests_base_copy_move()
     // pinned: real mutex => non-movable (expected to invert if the base gains
     // a user-defined move ctor that fresh-constructs the mutex)
     D_TC_CHECK(!std::is_move_constructible<DTcVec<DTcExcl>>::value);
+
     return true;
 }
 

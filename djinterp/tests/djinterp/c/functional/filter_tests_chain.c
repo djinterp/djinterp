@@ -6,8 +6,10 @@
 * path:      /tests/djinterp/c/functional/filter_tests_chain.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./filter_tests.h"  // d_tests_filter_chain_create
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
@@ -125,11 +127,11 @@ d_internal_tests_filter_chain_create_part1(
 
     // test 2: new_with_capacity pre-allocates
     chain  = d_filter_chain_new_with_capacity(8);
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "chain_capacity_success",
-                  chain != NULL,
-                  "d_filter_chain_new_with_capacity(8) should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "chain_capacity_success",
+                         chain != NULL,
+                         "d_filter_chain_new_with_capacity(8) should succeed");
 
     if (chain)
     {
@@ -472,13 +474,13 @@ d_tests_filter_chain_convenience(
                                "add_where should succeed");
 
     // test 7: add_where_context
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "chain_conv_where_context",
-                               d_filter_chain_add_where_context(
-                                   chain,
-                                   pred_is_positive,
-                                   &threshold) == true,
-                               "add_where_context should succeed");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "chain_conv_where_context",
+                         d_filter_chain_add_where_context(chain,
+                                                          pred_is_positive,
+                                                          &threshold) == true,
+                         "add_where_context should succeed");
 
     // verify total count
     result &= D_TEST_CHECK_MSG(_suite,
@@ -779,11 +781,11 @@ d_tests_filter_chain_manipulate(
                                                      0) == true,
                                "remove at index 0 should succeed");
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "chain_remove_begin_shifted",
-                  chain->operations[0].type == D_FILTER_OP_TAKE_FIRST,
-                  "after removing index 0, TAKE_FIRST should be at 0");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "chain_remove_begin_shifted",
+                         chain->operations[0].type == D_FILTER_OP_TAKE_FIRST,
+                         "after removing index 0, TAKE_FIRST should be at 0");
 
     // test 8: remove out of bounds
     result &= D_TEST_CHECK_MSG(_suite,

@@ -2,7 +2,7 @@
 * djinterp [utility]                                     archive_tests_entry.cpp
 *
 *   Tests for the archive entry model: the entry struct's field defaults,
-* entry_list basics, and the entry-construction helpers.
+* DEntryList basics, and the entry-construction helpers.
 *
 *   Part of the archive.hpp / archive.cpp unit-test suite; the declarations,
 * shared helpers, and per-suite check macros live in archive_tests.hpp.
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests_entry.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./archive_tests.hpp"  // corresponding header
@@ -49,18 +49,18 @@ tests_entry_defaults()
 
 /*
 tests_entry_list_basics
-  Verifies the entry_list container and binary-clean payloads.
+  Verifies the DEntryList container and binary-clean payloads.
   Tests the following:
-  - entry_list is an ordered, indexable, growable collection
+  - DEntryList is an ordered, indexable, growable collection
   - entries preserve arbitrary binary data, including embedded NULs and
-    high-bit bytes (byte_blob is not NUL-terminated)
+    high-bit bytes (DByteBlob is not NUL-terminated)
 
 */
 bool
 tests_entry_list_basics()
 {
     bool       _ok = true;
-    entry_list items;
+    DEntryList items;
 
     D_AR_CHECK(items.empty());
 
@@ -114,7 +114,7 @@ tests_entry_helpers()
     DArchiveEntry t = ::djinterp::test::make_text_entry("b.txt",
                                                         "hello");
     D_AR_CHECK(t.is_directory == false);
-    D_AR_CHECK(t.data == byte_blob("hello"));
+    D_AR_CHECK(t.data == DByteBlob("hello"));
 
     DArchiveEntry d = ::djinterp::test::make_dir_entry("dir");
     D_AR_CHECK(d.name == "dir");
@@ -122,7 +122,7 @@ tests_entry_helpers()
     D_AR_CHECK(d.data.empty());
 
     DArchiveEntry full = ::djinterp::test::make_entry("c.bin",
-                                                      byte_blob("xyz"),
+                                                      DByteBlob("xyz"),
                                                       false,
                                                       0640u,
                                                       123456789L);
@@ -130,7 +130,7 @@ tests_entry_helpers()
     D_AR_CHECK(full.mtime == 123456789L);
 
     // build a small list and inspect it
-    entry_list items;
+    DEntryList items;
     items.push_back(f);
     items.push_back(d);
     items.push_back(t);
@@ -157,7 +157,7 @@ tests_entry_helpers()
         const DArchiveEntry* got = ::djinterp::test::find_entry(items,
                                                                 "b.txt");
         D_AR_REQUIRE(got != (const DArchiveEntry*)0);
-        D_AR_CHECK(got->data == byte_blob("hello"));
+        D_AR_CHECK(got->data == DByteBlob("hello"));
     }
 
     return _ok;

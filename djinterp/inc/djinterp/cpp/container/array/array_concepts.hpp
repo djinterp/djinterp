@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <type_traits>  // std::is_void
+#include <type_traits>  // std::is_void_v
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 #include "./array_traits.hpp"  // DArrayOperationsStrategy, DCapacityModel
@@ -178,7 +178,7 @@ concept contiguous_array =
 //   concept: constrains array-like types without contiguous storage.
 template<typename Type>
 concept non_contiguous_array =
-    ( array_like<Type>                                                    &&
+    ( array_like<Type> &&
       !contiguous_array<Type> );
 
 
@@ -325,12 +325,12 @@ concept shrinkable_array =
 //   concept: constrains arrays exposing growth-factor metadata.
 template<typename Type>
 concept growth_factor_array =
-    ( has_growth_factor_field_v<clean_t<Type>>                    ||
+    ( has_growth_factor_field_v<clean_t<Type>> ||
       has_growth_factor_method_v<clean_t<Type>> );
 
 
 //==============================================================================
-// 10.  LIFETIME CONCEPTS
+// 10. LIFETIME CONCEPTS
 //==============================================================================
 
 // constexpr_array
@@ -355,7 +355,7 @@ concept mutable_array =
 
 
 //==============================================================================
-// 11.  ITERABILITY CONCEPTS
+// 11. ITERABILITY CONCEPTS
 //==============================================================================
 
 // iterable_array
@@ -372,7 +372,7 @@ concept non_iterable_array =
 
 
 //==============================================================================
-// 12.  STRATEGY CONCEPTS
+// 12. STRATEGY CONCEPTS
 //==============================================================================
 
 // bulk_memcpy_array

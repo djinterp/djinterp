@@ -13,10 +13,10 @@
 * result to false, which the runner reports and turns into a non-zero exit code
 * - the runtime contract the DTest runner is built around.
 *
-*   HELPER TYPES.  container_memory_discipline resolves a container's strategy by
-* a five-step precedence (explicit memory_strategy alias; else allocator_type -
-* its own declared discipline, or the plain-allocator INDIVIDUAL default; else an
-* inline aggregate -> NONE; else a bare out-of-line shape -> INDIVIDUAL; else
+*   HELPER TYPES.  container_memory_discipline resolves a container's strategy
+* by a five-step precedence (explicit memory_strategy alias; else allocator_type
+* - its own declared discipline, or the plain-allocator INDIVIDUAL default; else
+* an inline aggregate -> NONE; else a bare out-of-line shape -> INDIVIDUAL; else
 * UNKNOWN).  No standard container reaches the pool / arena / declared-strategy
 * branches, so two families of custom types are supplied:
 *
@@ -31,16 +31,20 @@
 *     - pooled_via_strategy            memory_strategy = pool_strategy   (step 1 -> pooled)
 *     - pooled_via_allocator           allocator_type  = pool_strategy   (step 2 declared -> pooled)
 *     - arena_via_strategy             memory_strategy = arena_strategy  (step 1 -> arena)
-*     - descriptive_via_strategy       memory_strategy = descriptive_strategy (step 1 -> none)
+*     - descriptive_via_strategy       memory_strategy = descriptive_strategy
+*                                      (step 1 -> none)
 *     - alias_unknown_container        memory_strategy = not_a_strategy, PLUS an
-*                                      allocator_type: the alias wins (step 1 -> unknown),
-*                                      proving alias precedence over the allocator
+*                                      allocator_type: the alias wins (step 1 ->
+*                                      unknown), proving alias precedence over
+*                                      the allocator
 *     - reserve_only                   a reserve() but NO allocator_type  (step 4 -> individual)
 *     - extent_aggregate               a static extent member             (step 3 -> none)
 *     - alloc_beats_static             allocator_type AND a static extent: the
-*                                      allocator wins (step 2 -> individual), and the
-*                                      siting is hybrid_storage (both signals)
-*     - inconsistent_individual_static memory_strategy = heap_strategy AND a static
+*                                      allocator wins (step 2 -> individual),
+*                                      and the siting is hybrid_storage (both
+*                                      signals)
+*     - inconsistent_individual_static memory_strategy = heap_strategy AND a
+*       static
 *                                      extent: discipline individual but siting
 *                                      static_storage - the ONE contradiction
 *                                      container_memory_consistent must flag
@@ -49,36 +53,26 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests.hpp
 * link(s):   TBA
-* author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CONTAINER_MEMORY_TRAITS_TESTS_
 #define DJINTERP_TESTING_CONTAINER_MEMORY_TRAITS_TESTS_ 1
 
 // std
-#include <array>
 #include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <deque>
-#include <forward_list>
-#include <list>
-#include <map>
-#include <memory>  // std::allocator
-#include <set>
-#include <string>
-#include <unordered_set>
-#include <vector>
+#include <cstdio>   // std::printf
+#include <memory>   // std::allocator
 // djinterp
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/container/buffer/byte_buffer.hpp>
-#include <djinterp/cpp/container/traits/container_memory_traits.hpp>
-#include <djinterp/modules/test/cpp/test_defaults.hpp>
-#endif
+#include <djinterp/cpp/container/traits/container_memory_traits.hpp>  // the header under test
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
-#endif
+#endif  // DTEST_SPEC_MODE
 
 #ifndef DTEST_SPEC_MODE  // fixtures - normal mode only
 
@@ -101,7 +95,11 @@
 #endif  // !DTEST_SPEC_MODE
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -119,20 +117,23 @@ namespace dt = ::djinterp::test;
 //   helper: constexpr C-string equality, so the *_name spellings can be checked
 // directly (std::strcmp is not constexpr before C++23).
 constexpr
-bool cm_cstr_eq(
+bool
+cm_cstr_eq(
     const char* _a,
     const char* _b
 ) noexcept
 {
-    return (*_a == *_b) && (*_a == '\0' ? true : cm_cstr_eq(_a + 1, _b + 1));
+    return ( (*_a == *_b) &&
+             (*_a == '\0' ? true : cm_cstr_eq(_a + 1,
+                                              _b + 1)) );
 }
 
 // ===========================================================================
 // Strategy helper types (fed to discipline_of through a container)
 // ===========================================================================
 //   Each advertises the strategy contract discipline_of reads: the
-// strategy_storage_kind marker, an optional allocate() surface, and the optional
-// pointer_stable / supports_individual_release constants.
+// strategy_storage_kind marker, an optional allocate() surface, and the
+// optional pointer_stable / supports_individual_release constants.
 
 // pool_strategy -> pooled (allocates, per-object release, pointer-stable)
 struct pool_strategy
@@ -140,23 +141,44 @@ struct pool_strategy
     static constexpr int  strategy_storage_kind        = 0;
     static constexpr bool supports_individual_release  = true;
     static constexpr bool pointer_stable               = true;
-    void* allocate(std::size_t) { return nullptr; }
+
+    void* allocate(
+        std::size_t /*_n*/
+    )
+    {
+        return nullptr;
+    }
 };
 
 // arena_strategy -> arena (allocates, but no individual release)
 struct arena_strategy
 {
     static constexpr int  strategy_storage_kind = 0;
-    void* allocate(std::size_t) { return nullptr; }
+
+    void* allocate(
+        std::size_t /*_n*/
+    )
+    {
+        return nullptr;
+    }
+
     // supports_individual_release absent -> false -> arena
 };
 
-// heap_strategy -> individual (allocates, per-object release, NOT pointer-stable)
+// heap_strategy -> individual (allocates, per-object release, NOT
+// pointer-stable)
 struct heap_strategy
 {
     static constexpr int  strategy_storage_kind       = 0;
     static constexpr bool supports_individual_release = true;
-    void* allocate(std::size_t) { return nullptr; }
+
+    void* allocate(
+        std::size_t /*_n*/
+    )
+    {
+        return nullptr;
+    }
+
     // pointer_stable absent -> false -> individual
 };
 
@@ -217,7 +239,13 @@ struct alias_unknown_container
 struct reserve_only
 {
     using value_type = int;
-    void reserve(std::size_t) {}
+
+    void reserve(
+        std::size_t /*_n*/
+    )
+    {
+        return;
+    }
 };
 
 // step 3 (inline aggregate via a static extent, no allocator) -> none
@@ -228,7 +256,8 @@ struct extent_aggregate
 };
 
 // step 2 precedence: an allocator_type present alongside a static extent; the
-// allocator wins (-> individual), and BOTH storage signals fire (-> hybrid siting).
+// allocator wins (-> individual), and BOTH storage signals fire (-> hybrid
+// siting).
 struct alloc_beats_static
 {
     using value_type     = int;
@@ -251,27 +280,46 @@ struct inconsistent_individual_static
 // Test-function declarations (defined in the section .cpp files)
 // ===========================================================================
 
-// - I.   Strategy-alias detection -
-bool tests_has_memory_strategy_alias();
+// - 1.   Strategy-alias detection -
+bool
+tests_has_memory_strategy_alias();
 
-// - II.  Discipline classifier -
-bool tests_container_memory_discipline();
-bool tests_container_memory_discipline_companions();
+// - 2.  Discipline classifier -
+bool
+tests_container_memory_discipline();
 
-// - III. Discipline predicates -
-bool tests_container_has_inline_storage();
-bool tests_container_uses_individual_heap();
-bool tests_container_uses_pool();
-bool tests_container_uses_arena();
-bool tests_container_allocates();
-bool tests_container_memory_resolved();
+bool
+tests_container_memory_discipline_companions();
 
-// - IV.  Cross-axis consistency -
-bool tests_container_memory_consistent();
+// - 3. Discipline predicates -
+bool
+tests_container_has_inline_storage();
 
-// - V.   Aggregate snapshot + variable-template companions -
-bool tests_container_memory_class();
-bool tests_memory_variable_templates();
+bool
+tests_container_uses_individual_heap();
+
+bool
+tests_container_uses_pool();
+
+bool
+tests_container_uses_arena();
+
+bool
+tests_container_allocates();
+
+bool
+tests_container_memory_resolved();
+
+// - 4.  Cross-axis consistency -
+bool
+tests_container_memory_consistent();
+
+// - 5.   Aggregate snapshot + variable-template companions -
+bool
+tests_container_memory_class();
+
+bool
+tests_memory_variable_templates();
 
 // - the spec provider: spec mode only ----------------------------------------
 #ifdef DTEST_SPEC_MODE

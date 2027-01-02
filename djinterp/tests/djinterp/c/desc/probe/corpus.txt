@@ -41,7 +41,7 @@ the stack is very big
 ## there is
 there is a number on the stack => the stack holds a number
 there are numbers on the stack => the stack holds numbers
-there were 3 numbers on the stack => there were three numbers on the stack
+there were 3 numbers on the stack => the stack held three numbers
 there was nothing on the stack
 there will be a file in the folder
 
@@ -95,6 +95,12 @@ the stack is empty, or the file is open
 if the stack is empty, the test fails
 the test fails if the stack is empty => if the stack is empty, the test fails
 when the program stops, the file is saved
+whenever the program stops, the file is saved
+the file is saved whenever the program stops => whenever the program stops, the file is saved
+every time the test runs, the file is saved => whenever the test runs, the file is saved
+whenever the file is open, read it
+read it whenever the file is open => whenever the file is open, read it
+each time the file is open, read it => whenever the file is open, read it
 although the stack is empty, the test passes
 the test fails because the stack is empty
 because the stack is empty, the test fails => the test fails because the stack is empty
@@ -174,7 +180,7 @@ was 5 on the stack?
 can the stack be empty?
 is there a number on the stack? => does the stack hold a number?
 are there numbers on the stack? => does the stack hold numbers?
-were there numbers on the stack?
+were there numbers on the stack? => did the stack hold numbers?
 does the stack hold 5?
 does the stack contain 5?
 do you read files?
@@ -617,6 +623,7 @@ x you seem the box
 x can you pop it to stop?
 x can you push 5 as the top?
 x you can pop that it is empty
+x I pushed you the stack is empty
 
 ## an adjective's degree (DS62 A): its comparative with "than", its
 ## superlative after "the", and "as ... as"; -er where the word has the form,
@@ -801,7 +808,7 @@ push the numbers 5 and 6
 I will push 5
 the stack will be empty
 the stack will not be empty
-there will be two numbers on the stack
+there will be two numbers on the stack => the stack will hold two numbers
 what will be on top?
 how many numbers will be on the stack?
 will the stack be empty?
@@ -932,3 +939,437 @@ the stack now holds 5 => the stack holds 5 now
 now the stack is empty => the stack is empty now
 now push 5 => push 5 now
 quickly, push 5 => push 5 quickly
+
+## did not's past, a modal and cannot negated, and did ... not asked, each
+## before an infinitive, an "as" and a that-clause (DS184 A)
+you did not try to push 5
+you didn't tell it to stop => you did not tell it to stop
+you did not allow it to push 5
+you did not say that it is empty => you did not say it is empty
+you did not tell it that the stack is empty
+you did not accept it as the top
+you will not try to push 5
+you must not try to push 5
+you cannot try to push 5
+you can't try to push 5 => you cannot try to push 5
+you could not allow it to push 5
+you cannot help it to push 5 => you cannot help it push 5
+you will not tell it to stop
+you cannot say that it is empty => you cannot say it is empty
+you will not tell it that the stack is empty
+you could not accept it as the top
+did you not try to push 5?
+did you not tell it to stop?
+did you not say that it is empty? => did you not say it is empty?
+didn't you try to push 5? => did you not try to push 5?
+didn't you accept it as the top? => did you not accept it as the top?
+
+## the past perfect negated and asked, and the perfect asked negated
+## (DS200 A)
+you had not pushed 5
+you hadn't pushed 5 => you had not pushed 5
+it has not stopped
+it had not stopped
+had you pushed 5?
+had it stopped?
+have you not pushed 5?
+had you not pushed 5?
+haven't you pushed 5? => have you not pushed 5?
+hadn't you pushed 5? => had you not pushed 5?
+hasn't it stopped? => has it not stopped?
+
+## be's perfect, and the passive's perfect and progressive, negated
+## and asked, and the passive asked after a modal (DS199 A)
+the stack has been empty
+the stack had been empty
+the stack has not been empty
+the stack hasn't been empty => the stack has not been empty
+has the stack been empty?
+had the stack been empty?
+has the stack not been empty?
+hasn't the stack been empty? => has the stack not been empty?
+5 has been on the stack
+has 5 been on the stack?
+5 has been pushed
+5 had not been pushed
+5 is being pushed
+5 was not being pushed
+has 5 been pushed?
+is 5 being pushed?
+isn't 5 being pushed? => is 5 not being pushed?
+can 5 be pushed?
+could the stack be popped?
+
+## the perfect and the progressive after a modal or will, negated and
+## asked, and be's after them (DS201 A)
+you would have pushed 5
+you will have pushed 5
+you must have pushed 5
+you will be pushing 5
+you would not have pushed 5
+you will not be pushing 5
+you cannot have pushed 5
+you can't have pushed 5 => you cannot have pushed 5
+it would have stopped
+could you have pushed 5?
+would you not have pushed 5?
+will you be pushing 5?
+the stack would have been empty
+the stack cannot have been empty
+5 would have been on the stack
+would the stack have been empty?
+5 could have been pushed
+could 5 have been pushed?
+if the stack had been empty, I would have pushed 5
+
+## the perfect progressive, two aspects, the perfect's first
+## (DS202 A)
+you have been pushing 5
+you had been pushing 5
+it has been stopping
+you have not been pushing 5
+you hadn't been pushing 5 => you had not been pushing 5
+have you been pushing 5?
+had you been pushing 5?
+have you not been pushing 5?
+haven't you been pushing 5? => have you not been pushing 5?
+
+## questions negated after a modal, be and do, with not after the
+## subject, or before it as a contraction puts it (DS203 A)
+can you not push 5?
+will you not push 5?
+can't you push 5? => can you not push 5?
+won't you push 5? => will you not push 5?
+wouldn't you push 5? => would you not push 5?
+couldn't you tell it to stop? => could you not tell it to stop?
+won't the stack be empty? => will the stack not be empty?
+will the stack not be empty?
+will 5 be on the stack?
+aren't you pushing 5? => are you not pushing 5?
+are you not pushing 5?
+do you not want to push 5?
+don't you want to push 5? => do you not want to push 5?
+do you not tell it to stop?
+can you not say that it is empty? => can you not say it is empty?
+couldn't you accept it as the top? => could you not accept it as the top?
+wouldn't you have pushed 5? => would you not have pushed 5?
+
+## how often after a modal or will, have, had and be's progressive,
+## and asked (DS205 A)
+you will never push 5
+you can never push 5
+you have always pushed 5
+you had never pushed 5
+you are always pushing 5
+it has never stopped
+the stack will always be empty
+the stack has never been empty
+will you ever push 5?
+have you ever pushed 5?
+are you always pushing 5?
+has the stack ever been empty?
+will the stack ever be empty?
+
+## there negated, read as the clause with not, and written as the
+## stack's fact with it, its other parts folded with it (DS212 A)
+there is not a number on the stack => the stack does not hold a number
+there isn't a number on the stack => the stack does not hold a number
+there are not any numbers on the stack => the stack does not hold any numbers
+there was not a number on the stack => the stack did not hold a number
+there cannot be a number on the stack => the stack cannot hold a number
+there will not be a number on the stack => the stack will not hold a number
+is there not a number on the stack? => does the stack not hold a number?
+isn't there a number on the stack? => does the stack not hold a number?
+there was a number on the stack => the stack held a number
+there isn't anything on the stack => there is not anything on the stack
+
+## questions asking for a thing in the perfect, the progressive and
+## negated, as subject or object; whose; how big in the past (DS210 A)
+who has pushed 5?
+who is pushing 5?
+who did not push 5?
+who cannot push 5?
+what has been pushed?
+what is being pushed?
+what was not pushed?
+what have you pushed?
+what had you pushed?
+what have you not pushed?
+what are you pushing?
+what did you not push?
+what will you not push?
+which numbers have been pushed?
+how many numbers have you pushed?
+which number did you not push?
+whose stack is empty?
+whose stack did you pop?
+how big was the stack?
+how big were the stacks?
+
+## none of, most of, not every, few, most and nobody; a few apart
+## from few (DS213 A)
+few numbers are on the stack
+a few numbers are on the stack
+most numbers are 5
+pop most numbers
+none of the numbers is 5
+most of the numbers are 5
+not every number is 5
+nobody pushed 5
+nobody is on the stack
+few tests failed
+
+## first, last and next as adverbs, after a command's object and
+## before its verb (DS208 A)
+push 5 first
+push 5 last
+push 5 next
+first push 5 => push 5 first
+first, push 5 => push 5 first
+you pushed 5 first
+push 5 first and pop
+
+## the near future and the habitual past, their own meanings
+## (DS204 A)
+you are going to push 5
+you were going to push 5
+you are not going to push 5
+you aren't going to push 5 => you are not going to push 5
+are you going to push 5?
+aren't you going to push 5? => are you not going to push 5?
+is it going to stop?
+the stack is going to be empty
+is the stack going to be empty?
+you used to push 5
+you did not use to push 5
+did you use to push 5?
+the stack used to be empty
+I am going to pop
+
+## an object and a bare infinitive, or an adjective (DS207 A)
+make it stop
+let it push 5
+help me push 5
+help me to push 5 => help me push 5
+watch it stop
+you made it stop
+I saw it push 5
+I heard it stop
+I watched it push 5
+did you see it push 5?
+could you make it stop?
+you cannot make it stop
+you did not let it push 5
+do not let it pop
+keep the stack empty
+you kept the stack empty
+I found the stack empty
+you leave the stack empty
+can you keep the stack empty?
+you do not keep the stack empty
+keep it nonempty => keep it non-empty
+you find it very empty
+~ make the stack empty
+~ I let it stop
+
+## words the word form wrote (DS127 A)
+I enjoy it
+did you enjoy the test?
+the test was enjoyed by many people
+I wonder whether the file is open
+we wondered what the stack holds
+I wonder about the test
+I am sorry
+we were very sorry
+
+## an object and a clause, "that" left out (DS211 A)
+I told you the stack is empty => I told you that the stack is empty
+I told you the stack was empty => I told you that the stack was empty
+tell me it is empty => tell me that it is empty
+I told the user the file is open => I told the user that the file is open
+did you tell me the test failed? => did you tell me that the test failed?
+you can tell me it is empty => you can tell me that it is empty
+I did not tell you the test failed => I did not tell you that the test failed
+you will not tell me it is empty => you will not tell me that it is empty
+I told you now the stack is empty => I told you that the stack is empty now
+# a receiver said first, as before
+you gave me the file
+I gave you the file you saved => I gave you the file that you saved
+# and a noun's, after 's, as before: no stack is numbers
+tell me the stack's numbers
+show me the stack's size
+tell me the stack's empty => tell me that the stack is empty
+
+## a verb's -ing form after another (DS206 A)
+stop pushing 5
+start pushing 5
+keep pushing 5 onto the stack
+do not stop popping
+I like pushing 5
+I love popping
+I hate it
+I prefer pushing 5
+I enjoy working
+I began pushing 5
+I have finished pushing 5
+have you stopped popping?
+had you finished pushing 5?
+does it keep popping?
+can you stop pushing 5?
+it will stop working
+stop trying to push 5
+start giving me numbers
+stop being empty
+finish pushing 5 and pop
+hasn't it finished loading? => has it not finished loading?
+# and what one stops to do, as before
+stop to push 5
+# a verb that takes none
+x push pushing 5
+
+## the one whose thing it is, of any determiner and of more than one (DS217 A)
+a program's name is empty
+every parameter's name is empty
+no function's body is empty
+my program's name
+the users' files are empty
+the people's names
+the box is on its own line
+his own file
+each of the users' files
+
+## a clause about a thing, with a not, a modal or the perfect (DS217 A)
+a box that does not hold 9 numbers is full => a box that does not hold nine numbers is full
+a box that can hold 9 numbers => a box that can hold nine numbers
+a box that has held 9 numbers => a box that has held nine numbers
+a file that was not saved is open
+a file that was open is empty
+the files that must be saved
+the boxes that do not hold 5
+the boxes that have not been opened
+the file that cannot be opened
+the file that will stop it
+the file that the user must save is open
+the numbers that I have not pushed
+the numbers that you did not push
+# its doer said with no "that", a thing with its determiner
+the file the user saved is open => the file that the user saved is open
+every function the program defines => every function that the program defines
+is the stack the user pushed empty? => is the stack that the user pushed empty?
+the numbers I have not pushed => the numbers that I have not pushed
+the numbers the stack does not hold => the numbers that the stack does not hold
+give the user the file => give the file to the user
+
+## what is left out, said with but, and the one a word of order says (DS217 A)
+every box but the last is full => every box except the last one is full
+every box, but the last, is full => every box except the last one is full
+every box, except the last, is full => every box except the last one is full
+every box except the first is full => every box except the first one is full
+push the first => push the first one
+the other is full => the other one is full
+the first number is 5
+it holds 5, but it is full
+
+## how many, said with a bound; some one, only and not all (DS217 A)
+the box holds at least one number
+the box holds more than one number
+the box holds no more than one number => the box holds at most one number
+the box holds exactly one number
+the box holds 5 or more numbers => the box holds at least 5 numbers
+the box holds 5 numbers or more => the box holds at least 5 numbers
+the box holds 5 numbers or fewer => the box holds at most 5 numbers
+the box holds no more than 5 numbers => the box holds at most 5 numbers
+the box holds no fewer than 5 numbers => the box holds at least 5 numbers
+the box holds between 3 and 5 numbers
+the box holds over 100 numbers => the box holds more than 100 numbers
+the box holds exactly 5 numbers
+the box holds more than 5
+the box holds only numbers
+push only 5
+only a user may open the file
+some user opens the file
+not all files are open
+not all the files are open => not all files are open
+only users open the file
+push 5 or 6
+
+## two clauses or complements joined, neither, and what one may not be in (DS217 A)
+if the file is open and the box is full, stop
+stop unless it is full or it holds 9 numbers => stop unless it is full or it holds nine numbers
+when the stack is empty or it holds 5, pop
+the file is open and the box is full => the file is open; the box is full
+the box is full but not saved
+the file is saved and open
+the file is open or saved
+the file is neither open nor saved
+the file was neither open nor empty
+the box must be open or hold 9 numbers => the box must be open or hold nine numbers
+it can push and pop
+a file may not be in the box
+it cannot be on the stack
+5 will not be on the stack
+
+## what a thing is saved or read as, and what it is called (DS217 A)
+the error is saved as a file
+it must be read as text
+the file was not saved as text
+is the file saved as text?
+it is called "todo"
+it is named "todo" => it is called "todo"
+it was called the top
+
+## a question under a verb, in each form (DS217 A)
+the user must say what the box holds
+I do not know whether it is empty
+did you know whether it is empty?
+tell me who opened the file
+tell me who opens the file
+tell me what you pushed
+tell me what is empty
+tell me what was pushed
+tell me where it is
+tell me why it failed
+tell me how it works
+tell me which number you pushed
+I know what I can push
+tell me if the stack is empty => tell me whether the stack is empty
+can you tell me if the stack is empty? => can you tell me whether the stack is empty?
+
+## a receiver said first, and what one has tried or is going to do (DS217 A)
+do you show me the stack?
+did you show me the stack?
+you did not send us the file
+you will give them 5
+you have given me 5
+I am going to give you 5
+remember that it is empty
+I have tried to push 5
+I am trying to push 5
+have you tried to push 5?
+I have told you that it is empty
+I am going to try to push 5
+I am going to push 5
+it is going to be on the stack
+it is going to be pushed
+
+## still, allowed, now said otherwise, and what is to be done (DS217 A)
+is 8 still on the stack?
+the file must still be saved
+the file must also be open
+it is already saved
+I have already pushed 5
+it has already been pushed
+users are not allowed to stop => users may not stop
+users are forbidden to stop => users may not stop
+the file is allowed to be open => the file may be open
+am I allowed to push 5? => may I push 5?
+the file has to be saved
+it has to be on the stack
+you are told to stop
+I was told that it is empty
+is the stack empty right now? => is the stack empty now?
+is the stack empty at the moment? => is the stack empty now?
+does it hold 8 at the moment? => does it hold 8 now?
+push the top plus 1
+push 6 and what is on top?
+push 6; what is on top? => push 6 and what is on top?

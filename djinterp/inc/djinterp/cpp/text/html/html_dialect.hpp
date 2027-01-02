@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/text/html/html_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <type_traits>  // std::enable_if, std::is_same, std::is_same
+#include <type_traits>  // std::enable_if, std::is_same
 // djinterp
 #include "../../djinterp.hpp"      // framework root
 #include "./html.hpp"              // DHtmlVersion, is_xhtml_version,
@@ -164,7 +164,7 @@ NS_INTERNAL
 
     /**
      * @brief Tells whether a version is a strict variant, which forbids the
-     *        legacy presentational elements, <font>, <center> and the like.
+     *        legacy presentational elements, font, center and the like.
      *
      * @note The element kinds do not model those elements; the predicate serves
      *       adapter layers that do.

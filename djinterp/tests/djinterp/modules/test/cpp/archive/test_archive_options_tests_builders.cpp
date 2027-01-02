@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_options_tests_builders.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
 #include "./test_archive_options_tests.hpp"  // corresponding header
@@ -176,13 +176,13 @@ tests_archive_options_zip_method_builder
     ZIP block
   - the diff names zip.method alone
   - putting the fresh method back leaves the set pristine
-  A fresh set leaves the method unset, which no zip_method names, so the test
+  A fresh set leaves the method unset, which no DZipMethod names, so the test
   requests a real method rather than the next one up.
 */
 bool tests_archive_options_zip_method_builder()
 {
     const dj::DArchiveOptions fresh;
-    const dj::zip_method      alt = dj::zip_method_bzip2;
+    const dj::DZipMethod      alt = dj::zip_method_bzip2;
     const dj::DArchiveOptions o   = dt::zip_method_options(alt);
 
     D_AO_CHECK(o.zip.method == alt);
@@ -226,7 +226,7 @@ tests_archive_options_zip_encrypted
 bool tests_archive_options_zip_encrypted()
 {
     const dj::DArchiveOptions fresh;
-    const dj::zip_encryption  scheme = dj::zip_encryption_aes_256;
+    const dj::DZipEncryption  scheme = dj::zip_encryption_aes_256;
     const dj::DArchiveOptions o =
         dt::zip_encrypted_options(scheme, "s3cr3t!");
 
@@ -270,13 +270,13 @@ tests_archive_options_zip_encrypted_empty_pw
   - since the empty string IS the default, only the scheme is reported moved
   - with the fresh scheme put back, nothing at all has moved
   - with a passphrase and the fresh scheme put back, only the passphrase has
-  A fresh set leaves the scheme unset, which no zip_encryption names, so the
+  A fresh set leaves the scheme unset, which no DZipEncryption names, so the
   fresh scheme is put back on the field rather than requested.
 */
 bool tests_archive_options_zip_encrypted_empty_pw()
 {
     const dj::DArchiveOptions fresh;
-    const dj::zip_encryption  scheme = dj::zip_encryption_aes_256;
+    const dj::DZipEncryption  scheme = dj::zip_encryption_aes_256;
 
     const dj::DArchiveOptions o =
         dt::zip_encrypted_options(scheme, std::string());

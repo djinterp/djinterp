@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/dawk/dcheck.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // corresponding header
 // std
@@ -115,7 +115,7 @@ d_internal_swap_holder(
                                                  _node);
 
     // a missing node, or the root, has no twin to swap with
-    if ( (!node)                          ||
+    if ( (!node) ||
          (node->parent == D_DSS_NO_INDEX) )
     {
         return D_DSS_NO_INDEX;
@@ -265,7 +265,7 @@ d_internal_redundant(
             d_node_attribute_at(_tree,
                                 node->first_attribute + at);
 
-        if ( (attribute)                  &&
+        if ( (attribute) &&
              (attribute->name == name_id) )
         {
             my_name = attribute->value;
@@ -607,7 +607,7 @@ d_internal_severity(
 
         // another rule's severity, declared beside its own claims, is that
         // rule's and not this claim's
-        if ( (at != _rule)             &&
+        if ( (at != _rule) &&
              (d_internal_claims(_sheet,
                                 rule)) )
         {
@@ -664,8 +664,8 @@ d_internal_severity(
             }
 
             // the best-ranked covering declaration wins, as for any property
-            if ( (covers)                   &&
-                 ( (best == SIZE_MAX)     ||
+            if ( (covers) &&
+                 ( (best == SIZE_MAX) ||
                    (d_dss_outranks(_sheet,
                                    at,
                                    best)) ) )
@@ -723,7 +723,7 @@ d_internal_insertion(
     *_out_whole_line = false;
 
     // only a node that is missing can be inserted
-    if ( (!node)         ||
+    if ( (!node) ||
          (node->present) )
     {
         return false;
@@ -740,7 +740,7 @@ d_internal_insertion(
             d_node_attribute_at(_tree,
                                 node->first_attribute + at);
 
-        if ( (attribute)                    &&
+        if ( (attribute) &&
              (attribute->name == insert_id) )
         {
             *_out_whole_line = true;
@@ -748,7 +748,7 @@ d_internal_insertion(
     }
 
     // else a piece of a line, never at its start
-    if ( (!*_out_whole_line)       &&
+    if ( (!*_out_whole_line) &&
          (node->start_column == 0) )
     {
         return false;
@@ -766,7 +766,7 @@ d_internal_insertion(
             d_node_attribute_at(_tree,
                                 node->first_attribute + at);
 
-        if ( (attribute)                    &&
+        if ( (attribute) &&
              (attribute->name == syntax_id) )
         {
             syntax = d_node_text(_tree,
@@ -797,7 +797,7 @@ d_internal_insertion(
     for (size_t at = 0; at < d_dss_rule_count(_sheet); ++at)
     {
         if ( (!_hit[(at * _node_count) + subject]) ||
-             ( (content)                &&
+             ( (content) &&
                (!d_dss_outranks(_sheet,
                                 at,
                                 owner)) ) )
@@ -848,11 +848,12 @@ d_internal_insertion(
             return false;
         }
 
-        (void)snprintf(_out,
-                       _out_size,
-                       "%s%s",
-                       syntax,
-                       derived);
+        (void)memcpy(_out,
+                     syntax,
+                     strlen(syntax));
+        (void)memcpy(_out + strlen(syntax),
+                     derived,
+                     strlen(derived) + 1u);
 
         return true;
     }
@@ -880,7 +881,7 @@ d_internal_insertion(
             d_node_attribute_at(_tree,
                                 node->first_attribute + at);
 
-        if ( (attribute)                      &&
+        if ( (attribute) &&
              (attribute->name == replaces_id) )
         {
             replaces = true;
@@ -889,11 +890,11 @@ d_internal_insertion(
 
     // else nothing but blanks may follow where it goes
     for (size_t at = head;
-         ( (!replaces)         &&
+         ( (!replaces) &&
            (_line[at] != '\0') );
          ++at)
     {
-        if ( (_line[at] != ' ')  &&
+        if ( (_line[at] != ' ') &&
              (_line[at] != '\t') )
         {
             return false;
@@ -1419,7 +1420,7 @@ d_internal_expand(
                                "rb");
 
     // a sheet that cannot be opened
-    if ( (!file)   ||
+    if ( (!file) ||
          (!handle) )
     {
         if (handle)
@@ -1496,13 +1497,13 @@ d_internal_expand(
     const char*  at   = source;
 
     // line by line, imports expanded in place
-    while ( (ok)  &&
+    while ( (ok) &&
             (*at) )
     {
         const char* end = at;
 
         // to the line's end
-        while ( (*end)         &&
+        while ( (*end) &&
                 (*end != '\n') )
         {
             ++end;
@@ -1511,7 +1512,7 @@ d_internal_expand(
         size_t length = (size_t)(end - at);
 
         // a CR before it is no part of the line
-        if ( (length > 0)              &&
+        if ( (length > 0) &&
              (at[length - 1u] == '\r') )
         {
             --length;
@@ -1616,7 +1617,7 @@ d_internal_expand(
                                            layer);
 
                     // name the import site once, at the innermost failure
-                    if ( (!ok)                       &&
+                    if ( (!ok) &&
                          (!strstr(_x->error,
                                   " (imported at ")) )
                     {
@@ -1839,7 +1840,7 @@ d_internal_toc_command(
     char** _argv
 )
 {
-    const bool fix   = ( (_argc >= 3)               &&
+    const bool fix   = ( (_argc >= 3) &&
                          (strcmp(_argv[2],
                                  "--fix") == 0) );
     const int  first = (fix) ? 3 : 2;
@@ -2095,7 +2096,7 @@ main(
         }
     }
 
-    if ( (listing)               &&
+    if ( (listing) &&
          (positional_count == 0) )
     {
         d_settings_describe(settings,
@@ -2183,9 +2184,9 @@ main(
 
         // only @set and @resolve, with something after them
         if ( ( (strcmp(kind,
-                       "set") != 0)     &&
+                       "set") != 0) &&
                (strcmp(kind,
-                       "resolve") != 0) )         ||
+                       "resolve") != 0) ) ||
              (at_rule->prelude == D_DSS_NO_INDEX) )
         {
             continue;
@@ -2511,7 +2512,7 @@ main(
         if ( (cmake_files)
              ? (!cmake)
              : ( (!header) &&
-                 ( (!every_file)                   ||
+                 ( (!every_file) ||
                    (!d_ext_source_accepts(record)) ) ) )
         {
             continue;
@@ -2862,7 +2863,7 @@ main(
                         // structural edits run only in a pass that has made
                         // no line edits to this file, so neither can see the
                         // other's half-applied state
-                        if ( (structural)        &&
+                        if ( (structural) &&
                              (touched_count > 0) )
                         {
                             continue;
@@ -2941,7 +2942,7 @@ main(
                                                                  node);
 
                         // a node with no line has nowhere to be repaired
-                        if ( (!target)           ||
+                        if ( (!target) ||
                              (target->line == 0) )
                         {
                             continue;
@@ -2954,7 +2955,7 @@ main(
                                                  / sizeof(touched[0])));
 
                         for (size_t which_line = 0;
-                             ( (!line_touched)              &&
+                             ( (!line_touched) &&
                                (which_line < touched_count) );
                              ++which_line)
                         {
@@ -3073,14 +3074,14 @@ main(
                                                         gone->first_attribute
                                                         + which_attribute);
 
-                                if ( (attr)                      &&
+                                if ( (attr) &&
                                      (attr->name == replaces_id) )
                                 {
                                     audit.replaces = true;
                                 }
                             }
 
-                            if ( (D_AUDIT_ENABLED)           &&
+                            if ( (D_AUDIT_ENABLED) &&
                                  (!d_audit_verify(line_text,
                                                   repaired,
                                                   &audit,
@@ -3200,7 +3201,7 @@ main(
                                     continue;
                                 }
 
-                                if ( (D_AUDIT_ENABLED)           &&
+                                if ( (D_AUDIT_ENABLED) &&
                                      (!d_audit_verify(line_text,
                                                       repaired,
                                                       &audit,
@@ -3251,7 +3252,7 @@ main(
                                              derived_or_null,
                                              &audit);
 
-                        if ( (D_AUDIT_ENABLED)           &&
+                        if ( (D_AUDIT_ENABLED) &&
                              (!d_audit_verify(line_text,
                                               repaired,
                                               &audit,
@@ -3294,7 +3295,7 @@ main(
         // the repairs rules stated for their own findings, last line
         // first; a structural edit above has moved the lines they were
         // noted against, and they wait for the next pass
-        if ( (fixing)              &&
+        if ( (fixing) &&
              (!repaired_this_file) )
         {
             repairs += d_repair_plan_apply(&plan,

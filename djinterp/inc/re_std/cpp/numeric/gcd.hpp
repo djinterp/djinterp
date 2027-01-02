@@ -40,7 +40,7 @@
 * path:      /inc/re_std/cpp/numeric/gcd.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_GCD_HPP
@@ -51,8 +51,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // std
-    #include <type_traits>  // is_same
+    // re_std
+    #include "../type_traits/common_type.hpp"    // common_type
+    #include "../type_traits/is_integral.hpp"    // is_integral
+    #include "../type_traits/is_same.hpp"        // is_same
+    #include "../type_traits/make_unsigned.hpp"  // make_unsigned
+    #include "../type_traits/remove_cv.hpp"      // remove_cv
 
 
 namespace re_std
@@ -69,15 +73,15 @@ namespace internal
      */
     template<typename T>
     constexpr
-    typename std::make_unsigned<T>::type
+    typename re_std::make_unsigned<T>::type
     gcd_abs_signed(
         T _v
     ) RE_STD_NOEXCEPT
     {
         return _v < 0
-            ? static_cast<typename std::make_unsigned<T>::type>(0)
-              - static_cast<typename std::make_unsigned<T>::type>(_v)
-            : static_cast<typename std::make_unsigned<T>::type>(_v);
+            ? static_cast<typename re_std::make_unsigned<T>::type>(0)
+              - static_cast<typename re_std::make_unsigned<T>::type>(_v)
+            : static_cast<typename re_std::make_unsigned<T>::type>(_v);
     }
 
     /**
@@ -118,21 +122,24 @@ namespace internal
 template<typename M,
          typename N>
 RE_STD_CONSTEXPR_CPP14
-typename std::common_type<M, N>::type
+typename re_std::common_type<M, N>::type
 gcd(
     M _a,
     N _b
 ) RE_STD_NOEXCEPT
 {
-    static_assert(std::is_integral<M>::value && std::is_integral<N>::value,
+    static_assert( ( (re_std::is_integral<M>::value) &&
+                     (re_std::is_integral<N>::value) ),
                   "re_std::gcd requires integer arguments");
-    static_assert(!std::is_same<typename std::remove_cv<M>::type, bool>::value,
+    static_assert(!re_std::is_same<
+                      typename re_std::remove_cv<M>::type, bool>::value,
                   "re_std::gcd does not accept bool");
-    static_assert(!std::is_same<typename std::remove_cv<N>::type, bool>::value,
+    static_assert(!re_std::is_same<
+                      typename re_std::remove_cv<N>::type, bool>::value,
                   "re_std::gcd does not accept bool");
 
-    typedef typename std::common_type<M, N>::type          result_type;
-    typedef typename std::make_unsigned<result_type>::type unsigned_result;
+    typedef typename re_std::common_type<M, N>::type          result_type;
+    typedef typename re_std::make_unsigned<result_type>::type unsigned_result;
 
     const unsigned_result au =
         static_cast<unsigned_result>(internal::gcd_abs_signed(_a));

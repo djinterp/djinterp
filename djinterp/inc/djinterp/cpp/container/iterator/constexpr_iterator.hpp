@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/constexpr_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -88,6 +88,9 @@ TABLE OF CONTENTS
 // On C++11 we still expose a constexpr-constructible iterator,
 // but mutators are not constexpr.
 
+// D_INTERNAL_CXIT_CONSTEXPR
+//   macro (internal): the qualifier of a mutator: D_CONSTEXPR from C++14, empty
+// at C++11.
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     #define D_INTERNAL_CXIT_CONSTEXPR D_CONSTEXPR
 #else
@@ -130,7 +133,7 @@ public:
         : m_ptr(nullptr)
     {}
 
-    D_CONSTEXPR explicit
+    explicit D_CONSTEXPR
     DConstexprIterator(
         const Type* _ptr
     ) D_NOEXCEPT
@@ -358,7 +361,7 @@ public:
     D_CONSTEXPR
     DConstexprRange(
         const Type* _data,
-        size_type    _count
+        size_type   _count
     ) D_NOEXCEPT
         : m_data(_data),
           m_size(_count)
@@ -464,7 +467,8 @@ make_constexpr_range(
     std::size_t _count
 ) D_NOEXCEPT
 {
-    return DConstexprRange<Type>(_data, _count);
+    return DConstexprRange<Type>(_data,
+                                 _count);
 }
 
 // make_constexpr_range (container)
@@ -477,9 +481,8 @@ make_constexpr_range(
     const Container& _c
 ) D_NOEXCEPT
 {
-    return DConstexprRange<typename Container::value_type>(
-        _c.data(),
-        _c.size());
+    return DConstexprRange<typename Container::value_type>(_c.data(),
+                                                           _c.size());
 }
 
 // make_constexpr_range (C array)
@@ -492,7 +495,8 @@ make_constexpr_range(
     const Type (&_arr)[N]
 ) D_NOEXCEPT
 {
-    return DConstexprRange<Type>(_arr, N);
+    return DConstexprRange<Type>(_arr,
+                                 N);
 }
 
 
@@ -664,7 +668,9 @@ constexpr_none_of(
     Predicate _predicate
 )
 {
-    return !constexpr_any_of(_begin, _end, _predicate);
+    return !constexpr_any_of(_begin,
+                             _end,
+                             _predicate);
 }
 
 // constexpr_fold
@@ -683,7 +689,8 @@ constexpr_fold(
 {
     for (; _begin != _end; ++_begin)
     {
-        _init = _fn(_init, *_begin);
+        _init = _fn(_init,
+                    *_begin);
     }
 
     return _init;

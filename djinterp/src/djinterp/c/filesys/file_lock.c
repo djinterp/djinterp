@@ -14,7 +14,7 @@
 * path:      /src/djinterp/c/filesys/file_lock.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_lock.h"  // corresponding header
 // std
@@ -22,8 +22,26 @@
 #include <stdio.h>  // FILE, and the whence SEEK_SET
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // D_INTERNAL_FILE_*
-#include "../../../../inc/djinterp/c/filesys/file_desc.h"    // d_file_descriptor_stream
+#include "../../../../inc/djinterp/c/dio.h"  // D_INTERNAL_IO_FAULTED
+#include "../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_descriptor_stream
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_lock.h"  // D_INTERNAL_FILE_LOCK_BACKEND
+#include "../../../../inc/djinterp/config/cfg_common.h"      // D_CFG_IS_ON
+#include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_HAS_*
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_POSIX)
+    // posix
+    #include <fcntl.h>  // fcntl, F_SETLK, F_SETLKW, struct flock
+    #if D_CFG_IS_ON(D_CFG_FILE_HAS_FLOCK)
+        // posix
+        #include <sys/file.h>  // flock, LOCK_SH, LOCK_EX, LOCK_NB, LOCK_UN
+    #endif  // D_CFG_FILE_HAS_FLOCK
+#endif  // D_CFG_FILE_HAS_POSIX
+#if D_CFG_IS_ON(D_CFG_FILE_HAS_WIN32)
+    // djinterp
+    #include "../../../../inc/djinterp/c/filesys/file_windows.h"  // <windows.h> lean
+    // windows
+    #include <io.h>       // _get_osfhandle
+    #include <windows.h>  // LockFileEx, UnlockFileEx, OVERLAPPED
+#endif  // D_CFG_FILE_HAS_WIN32
 
 
 //==============================================================================
@@ -492,6 +510,17 @@ d_file_lock_fd(
                             NULL,
                             "operation must be exactly one of SH / EX / UN",
                             -1);
+
+    D_INTERNAL_IO_FAULT_SCOPE;
+
+    // a test's fault point (file_common.h, 6.2.7)
+    D_INTERNAL_FILE_FAULT(D_IO_OP_LOCK,
+                          NULL,
+                          NULL,
+                          _fd,
+                          NULL,
+                          "d_file_lock_fd",
+                          -1);
 
     // done, or reported at the severity the failure deserves
     if (d_internal_lock_raw(_fd,

@@ -7,7 +7,7 @@
 * type and whose whole value is a static constant: the cells are determined at c
 * (compile time), so the object is denotable as a constexpr value and every cell
 * read is a constant expression.
-*   Its place on the first few axes (Part I, in order):
+*   Its place on the first few axes (Part 1, in order):
 *     - Lifetime  : constexpr_storage - the value is fixed at compile time.
 *     - Storage   : static_storage    - an inline std::array, no allocation.
 *     - Mutability: immutable         - only const observation; no cell may be
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/table/static_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -77,13 +77,13 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                      // framework root
-#include "./table_base.hpp"                        // DTableBase, row/column
-                                                   // views
+#include "./table_base.hpp"                        // DTableBase,
+                                                   // row/column views
 #include "../container_options.hpp"                // axis enums, options base
 #include "../traits/mutable_container_traits.hpp"  // DMutability grade
 #include "../../binary/encode_options.hpp"         // enc_tau<E>,
-                                                   // put_length<L,E>, serial
-                                                   // enums
+                                                   // put_length<L,E>,
+                                                   // serial enums
 #include "../../binary/decode_options.hpp"         // dec_tau<E>,
                                                    // get_length<L,E>
 // re_std
@@ -273,20 +273,20 @@ public:
 
     constexpr
     DStaticTable(
-        const DStaticTable&
+        const DStaticTable& _other
     ) = default;
 
     constexpr
     DStaticTable(
-        DStaticTable&&
+        DStaticTable&& _other
     ) = default;
 
     DStaticTable& operator=(
-        const DStaticTable&
+        const DStaticTable& _other
     ) = default;
 
     DStaticTable& operator=(
-        DStaticTable&&
+        DStaticTable&& _other
     ) = default;
 
     ~DStaticTable() = default;
@@ -370,8 +370,7 @@ public:
     DStaticTable<
         clean_t<decltype(std::declval<Fn&>()(std::declval<const Type&>()))>,
         Rows,
-        Cols>
-    map(
+        Cols> map(
         Fn _fn
     ) const
     {
@@ -416,7 +415,8 @@ public:
         // cells, row-major, each a leaf in the chosen byte order
         for (const_pointer p = data(); p != (data() + this->size()); ++p)
         {
-            encode_leaf_into<E>(_sink, *p);
+            encode_leaf_into<E>(_sink,
+                                *p);
         }
 
         return;
@@ -436,11 +436,14 @@ public:
         re_std::uint64_t _r = 0;
         re_std::uint64_t _c = 0;
 
-        if (!internal::get_length<L, E>(_reader, _r))
+        if (!internal::get_length<L, E>(_reader,
+                                        _r))
         {
             return decode_failure<DStaticTable>();
         }
-        if (!internal::get_length<L, E>(_reader, _c))
+
+        if (!internal::get_length<L, E>(_reader,
+                                        _c))
         {
             return decode_failure<DStaticTable>();
         }
@@ -457,7 +460,10 @@ public:
         for (std::size_t i = 0; i < (Rows * Cols); ++i)
         {
             DDecodeResult<Type> _cell = decode_leaf<E, Type>(_reader);
-            if (!_cell.m_ok) { return decode_failure<DStaticTable>(); }
+            if (!_cell.m_ok)
+            {
+                return decode_failure<DStaticTable>();
+            }
 
             _cells[i] = static_cast<Type&&>(_cell.m_value);
         }
@@ -508,41 +514,42 @@ namespace table_axis_conformance
     using DStaticTableProbe = DStaticTable<int, 2, 3>;
 
     // Iterability: iterable, and const-only (immutable -> no settable cursor).
-    static_assert(is_iterable_container_v<DStaticTableProbe>,
-                  "static_table must classify as iterable.");
-    static_assert(iteration_mode_of<DStaticTableProbe>::value
-                      == DIterationMode::const_only,
-                  "static_table iteration must be const-only (immutable).");
+    D_STATIC_ASSERT(is_iterable_container_v<DStaticTableProbe>,
+                    "static_table must classify as iterable.");
+    D_STATIC_ASSERT(iteration_mode_of<DStaticTableProbe>::value
+                        == DIterationMode::const_only,
+                    "static_table iteration must be const-only (immutable).");
 
     // Boundedness: fixed capacity kappa = R*C < infinity.
-    static_assert(is_bounded_container_v<DStaticTableProbe>,
-                  "static_table must classify as bounded.");
-    static_assert(!is_unbounded_container_v<DStaticTableProbe>,
-                  "static_table must not classify as unbounded.");
+    D_STATIC_ASSERT(is_bounded_container_v<DStaticTableProbe>,
+                    "static_table must classify as bounded.");
+    D_STATIC_ASSERT(!is_unbounded_container_v<DStaticTableProbe>,
+                    "static_table must not classify as unbounded.");
 
     // Multiplicity: comparator-less, position-keyed -> sequence (m = infinity).
-    static_assert(multiplicity_kind_of<DStaticTableProbe>::value
-                      == DMultiplicityKind::sequence,
-                  "static_table must classify as a sequence (m = infinity).");
+    D_STATIC_ASSERT(multiplicity_kind_of<DStaticTableProbe>::value
+                        == DMultiplicityKind::sequence,
+                    "static_table must classify as a sequence (m = infinity).");
 
     // Sortedness / Ordering: ordered, and order-dependent (not sorted in
     // itself).
-    static_assert(is_ordered_container_v<DStaticTableProbe>,
-                  "static_table must classify as ordered.");
-    static_assert(sortedness_of<DStaticTableProbe>::value
-                      == DSortedness::order_dependent,
-                  "static_table must classify as order-dependent (unsorted).");
+    D_STATIC_ASSERT(is_ordered_container_v<DStaticTableProbe>,
+                    "static_table must classify as ordered.");
+    D_STATIC_ASSERT(sortedness_of<DStaticTableProbe>::value
+                        == DSortedness::order_dependent,
+                    "static_table must classify as order-dependent "
+                    "(unsorted).");
 
     // Structure: uniformly nested (rank-2), so hierarchical - the opt-in tag
     // overrides the flat-storage depth heuristic.
-    static_assert(is_hierarchical_container_v<DStaticTableProbe>,
-                  "static_table must classify as hierarchical (uniformly "
-                  "nested).");
-    static_assert(!is_flat_container_v<DStaticTableProbe>,
-                  "static_table must not classify as flat.");
-    static_assert(structure_kind_of<DStaticTableProbe>::value
-                      == DStructureKind::hierarchical,
-                  "static_table structure_kind must be hierarchical.");
+    D_STATIC_ASSERT(is_hierarchical_container_v<DStaticTableProbe>,
+                    "static_table must classify as hierarchical (uniformly "
+                    "nested).");
+    D_STATIC_ASSERT(!is_flat_container_v<DStaticTableProbe>,
+                    "static_table must not classify as flat.");
+    D_STATIC_ASSERT(structure_kind_of<DStaticTableProbe>::value
+                        == DStructureKind::hierarchical,
+                    "static_table structure_kind must be hierarchical.");
 
     // Filterability and Transformability (composite, detection-only): a
     // filter/transform SOURCE. Readable and mappable/testable, but its fixed
@@ -572,13 +579,13 @@ make_static_table(
     Rest&&... _rest
 )
 {
-    static_assert(((1 + sizeof...(Rest)) == (Rows * Cols)),
-                  "make_static_table: the number of cell values must equal "
-                  "Rows * Cols.");
+    D_STATIC_ASSERT(((1 + sizeof...(Rest)) == (Rows * Cols)),
+                    "make_static_table: the number of cell values must equal "
+                    "Rows * Cols.");
 
     return DStaticTable<clean_t<First>, Rows, Cols>(
-        static_cast<First&&>(_first),
-        static_cast<Rest&&>(_rest)...);
+               static_cast<First&&>(_first),
+               static_cast<Rest&&>(_rest)...);
 }
 
 // operator== / operator!=

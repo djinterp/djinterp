@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/functional/functor.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -98,8 +98,6 @@ TABLE OF CONTENTS
 #include "./reducer.h"            // bool, fn_zipper, fn_kleisli
 #include "./maybe.h"              // D_STATIC_ASSERT
 #include "./result.h"             // D_STATIC_ASSERT
-// re_std
-#include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
 
 D_EXTERN_C_BEGIN

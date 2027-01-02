@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./cli_tests_support.h"  // corresponding header
 // std
@@ -521,134 +521,13 @@ d_tests_cli_cases_run(
 // 4.  CHECKS
 //==============================================================================
 
-/**
- * @brief Whether two texts are the same once each CR just before an LF is
- *        passed over, on either side, as DTest's text check passes over it.
- *
- * @param[in] _a         one text.
- * @param[in] _a_length  its length.
- * @param[in] _b         the other.
- * @param[in] _b_length  its length.
- * @return whether they are the same but for such CRs.
- */
-static
-bool
-d_internal_cli_same_but_cr(
-    const char* _a,
-    size_t      _a_length,
-    const char* _b,
-    size_t      _b_length
-)
-{
-    size_t a = 0u;
-    size_t b = 0u;
-
-    // each byte of the two, a CR before a LF passed over
-    for (;;)
-    {
-        // a CR before a LF in the one
-        if ( (a + 1u < _a_length)  &&
-             (_a[a] == '\r')       &&
-             (_a[a + 1u] == '\n') )
-        {
-            ++a;
-        }
-
-        // and in the other
-        if ( (b + 1u < _b_length)  &&
-             (_b[b] == '\r')       &&
-             (_b[b + 1u] == '\n') )
-        {
-            ++b;
-        }
-
-        // one at its end: the same only if both are
-        if ( (a == _a_length) ||
-             (b == _b_length) )
-        {
-            return ( (a == _a_length) &&
-                     (b == _b_length) );
-        }
-
-        // a byte that differs
-        if (_a[a] != _b[b])
-        {
-            return false;
-        }
-
-        ++a;
-        ++b;
-    }
-}
-
-/**
- * @brief Writes a byte as a C literal writes it, into room for at most
- *        five bytes and a NUL; `the end` past the text's end.
- *
- * @param[out] _room    the room.
- * @param[in]  _size    its size, 8 or more.
- * @param[in]  _text    the text.
- * @param[in]  _length  its length.
- * @param[in]  _at      the byte's offset.
- */
-static
-void
-d_internal_cli_byte(
-    char*       _room,
-    size_t      _size,
-    const char* _text,
-    size_t      _length,
-    size_t      _at
-)
-{
-    const unsigned char each = (_at < _length) ? (unsigned char)_text[_at]
-                                               : 0u;
-
-    // the end; a line break or CR escaped; another in octal; else as is
-    if (_at >= _length)
-    {
-        (void)snprintf(_room,
-                       _size,
-                       "the end");
-    }
-    else if (each == '\n')
-    {
-        (void)snprintf(_room,
-                       _size,
-                       "\"\\n\"");
-    }
-    else if (each == '\r')
-    {
-        (void)snprintf(_room,
-                       _size,
-                       "\"\\r\"");
-    }
-    else if ( (each < 0x20u) ||
-              (each >= 0x7fu) )
-    {
-        (void)snprintf(_room,
-                       _size,
-                       "\"\\%03o\"",
-                       (unsigned int)each);
-    }
-    else
-    {
-        (void)snprintf(_room,
-                       _size,
-                       "\"%c\"",
-                       (char)each);
-    }
-
-    return;
-}
-
 /*
 d_tests_cli_same
   One check named `[tag] what`: DTest's text check, which notes the line and
-column where the texts differ; or, where they differ only in a CR just
-before an LF, which that check passes over, a failed check of the kit's own,
-noting the byte. With D_TESTS_CLI_DUMP set, a difference prints the whole
-text too.
+column where the texts differ. That check passes over a CR just before an LF;
+where the texts differ in such CRs alone, DTest's exact check of two strings
+fails too, and shows both about the first of them. With D_TESTS_CLI_DUMP set,
+a difference prints the whole text too.
 */
 bool
 d_tests_cli_same(
@@ -663,7 +542,7 @@ d_tests_cli_same(
     const size_t      length = (_actual != NULL) ? _length : 0u;
     const size_t      wanted = strlen(_expected);
     char              name[D_TESTS_CLI_NAME_MAX] = {0};
-    bool              held = ( (wanted == length) &&
+    const bool        held = ( (wanted == length) &&
                                (memcmp(_expected,
                                        actual,
                                        length) == 0) );
@@ -674,57 +553,20 @@ d_tests_cli_same(
                    _tag,
                    _what);
 
-    // every byte counts: a CR the text check would pass over fails here
-    if ( (!held) &&
-         (d_internal_cli_same_but_cr(_expected,
-                                     wanted,
-                                     actual,
-                                     length)) )
+    // every byte counts: a CR the text check passes over fails the exact one
+    if ( (D_TEST_CHECK_TEXT(NULL,
+                            name,
+                            d_test_text_buffer(actual,
+                                               length),
+                            d_test_text_buffer(_expected,
+                                               wanted))) &&
+         (!held) )
     {
-        size_t at = 0u;
-
-        // the bytes the two share at the start
-        while ( (at < wanted)  &&
-                (at < length)  &&
-                (_expected[at] == actual[at]) )
-        {
-            ++at;
-        }
-
-        char got[8] = {0};
-
-        d_internal_cli_byte(got,
-                            sizeof(got),
-                            actual,
-                            length,
-                            at);
-
-        char want[8] = {0};
-
-        d_internal_cli_byte(want,
-                            sizeof(want),
-                            _expected,
-                            wanted,
-                            at);
-        (void)d_test_suite_require(false,
-                                   name,
-                                   __FILE__,
-                                   __LINE__);
-        (void)D_TEST_NOTE("%s: byte %lu is %s, not %s: a CR before an LF "
-                          "counts here",
-                          name,
-                          (unsigned long)at,
-                          got,
-                          want);
-    }
-    else
-    {
-        held = D_TEST_CHECK_TEXT(NULL,
-                                 name,
-                                 d_test_text_buffer(actual,
-                                                    length),
-                                 d_test_text_buffer(_expected,
-                                                    wanted));
+        (void)D_TEST_CHECK_EQ_STR(NULL,
+                                  actual,
+                                  _expected);
+        (void)D_TEST_NOTE("%s: a CR before an LF counts here",
+                          name);
     }
 
     // the whole of it, to be checked and put where it is expected

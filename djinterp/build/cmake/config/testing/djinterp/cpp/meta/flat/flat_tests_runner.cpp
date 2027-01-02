@@ -10,7 +10,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/meta/flat/flat_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
@@ -35,8 +35,8 @@ main()
     opts.set<dt::DTestOption::output_file>(std::string("flat_tests.pdf"));
 
     return dt::run_module(
-        tt::flat_spec(),
-        "flat.hpp unit tests",
-        "The FLAT structural-kind tag: nests, min_depth, and name().",
-        opts);
+               tt::flat_spec(),
+               "flat.hpp unit tests",
+               "The FLAT structural-kind tag: nests, min_depth, and name().",
+               opts);
 }

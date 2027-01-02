@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_trivially_destructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 /*
@@ -53,6 +53,7 @@ TABLE OF CONTENTS
 // re_std
 #include "./integral_constant.hpp"  // integral_constant
 #include "./false_type.hpp"         // false_type
+#include "./is_destructible.hpp"    // is_destructible
 
 #ifndef RE_STD_HAS_IS_TRIVIALLY_DESTRUCTIBLE
     #if defined(__has_builtin)
@@ -61,7 +62,9 @@ TABLE OF CONTENTS
             #define RE_STD_TRIVIALLY_DESTR_(T) __is_trivially_destructible(T)
         #elif __has_builtin(__has_trivial_destructor)
             #define RE_STD_HAS_IS_TRIVIALLY_DESTRUCTIBLE   1
-            #define RE_STD_TRIVIALLY_DESTR_(T) __has_trivial_destructor(T)
+            #define RE_STD_TRIVIALLY_DESTR_(T)                                 \
+                ( (is_destructible<T>::value) &&                               \
+                  (__has_trivial_destructor(T)) )
         #else
             #define RE_STD_HAS_IS_TRIVIALLY_DESTRUCTIBLE   0
         #endif
@@ -69,7 +72,9 @@ TABLE OF CONTENTS
             defined(RE_STD_COMPILER_MSVC)  ||                                  \
             defined(RE_STD_COMPILER_INTEL) )
         #define RE_STD_HAS_IS_TRIVIALLY_DESTRUCTIBLE       1
-        #define RE_STD_TRIVIALLY_DESTR_(T)     __has_trivial_destructor(T)
+        #define RE_STD_TRIVIALLY_DESTR_(T)                                     \
+            ( (is_destructible<T>::value) &&                                   \
+              (__has_trivial_destructor(T)) )
     #else
         #define RE_STD_HAS_IS_TRIVIALLY_DESTRUCTIBLE       0
     #endif
@@ -87,7 +92,8 @@ namespace re_std
 
     // is_trivially_destructible
     //   trait: whether destroying a Type is trivial; the compiler's builtin
-    // answers.
+    // answers. __has_trivial_destructor, the older of the two, says yes to a
+    // destructor that is deleted too, so is_destructible is asked with it.
     template<typename Type>
     struct is_trivially_destructible
         : integral_constant<bool, RE_STD_TRIVIALLY_DESTR_(Type)>

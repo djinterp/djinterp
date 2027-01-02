@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/cpp/paradigm/path/path_span.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_PARADIGM_PATH_SPAN_HPP
@@ -79,7 +79,8 @@ public:
          * @param[in] _span  the path to step through; it must outlive the
          *                   iterator.
          */
-        explicit const_iterator(
+        explicit
+        const_iterator(
             const dj_path_span* _span
         )
             : m_span(_span),
@@ -227,7 +228,7 @@ public:
      * @param[in] _grammar  how to read it; it must outlive the span.
      */
     DPathSpan(
-        const char*           _text,
+        const char*            _text,
         const dj_path_grammar& _grammar
     )
         : m_span(d_path_span_of(_text,
@@ -244,8 +245,8 @@ public:
      * @param[in] _grammar  how to read it; it must outlive the span.
      */
     DPathSpan(
-        const char*           _text,
-        std::size_t           _length,
+        const char*            _text,
+        std::size_t            _length,
         const dj_path_grammar& _grammar
     )
         : m_span(d_path_span_of(_text,
@@ -259,7 +260,8 @@ public:
      *
      * @param[in] _span  the span; its text must outlive this.
      */
-    explicit DPathSpan(
+    explicit
+    DPathSpan(
         const dj_path_span& _span
     )
         : m_span(_span)

@@ -19,7 +19,7 @@
 * path:      /src/ui/vparse/elements_imgui.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.23
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "../../../inc/ui/vparse/elements.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -38,12 +38,14 @@
 // re_std
 #include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 // uxoxo
-#include "uxoxo/platform/imgui_platform.hpp"  // imgui_platform, imgui_frame
-#include "uxoxo/realize.hpp"                  // set_renderer
+#include "uxoxo/modules/imgui/cpp/imgui_platform.hpp"  // imgui_platform,
+                                                       // imgui_frame
+#include "uxoxo/cpp/templates/realize.hpp"             // set_renderer
 // vparse
 #include "../../../inc/djinterp/tools/vparse/heat.hpp"  // DHeatSpace,
-                                                              // heat_scene,
-                                                              // heat_overlay
+                                                        // heat_scene,
+                                                        // heat_overlay
+
 
 namespace vparse
 {
@@ -54,6 +56,7 @@ namespace
 {
 
 using uxoxo::option_set;
+using uxoxo::option_value;
 using uxoxo::platform::imgui_blueprint;
 using uxoxo::platform::imgui_frame;
 using uxoxo::platform::imgui_platform;
@@ -253,12 +256,12 @@ void draw_table(
     ImVec2                   _size
 )
 {
-    const bool     trace = is_trace(_part);
-    const auto     hit   = _run.m_parts.find(_part);
+    const bool      trace = is_trace(_part);
+    const auto      hit   = _run.m_parts.find(_part);
     const DListing  none;
     const DListing& shown = ( (trace) ||
-                             (hit == _run.m_parts.end()) ) ? none
-                                                         : hit->second;
+                              (hit == _run.m_parts.end()) ) ? none
+                                                            : hit->second;
 
     static const std::vector<std::string> trace_columns = {
         "step", "ip", "instruction", "at", "next", "calls", "back", "caps" };
@@ -426,8 +429,8 @@ imgui_blueprint keyed(
     return imgui_blueprint{
         [_attrs, _draw](imgui_frame& _frame)
         {
-            const std::size_t               before = _frame.events.size();
-            const ::djinterp::option_value* target = _attrs.find("target");
+            const std::size_t   before = _frame.events.size();
+            const option_value* target = _attrs.find("target");
 
             _draw(_frame);
 
@@ -605,14 +608,14 @@ void glyph(
 //   step controls over a trace: back, a slider, forward, and what the step
 // is. Returns the step drawn (clamped), or -1 when there is no trace.
 long scrubber(
-    const DRunRecord&       _run,
-    const DParsePass&       _pass,
+    const DRunRecord&        _run,
+    const DParsePass&        _pass,
     const vp::peg::DProgram& _program,
-    const std::string&      _text,
-    long                    _step,
-    const std::string&      _action,
-    bool                    _grammar,
-    imgui_frame&            _frame
+    const std::string&       _text,
+    long                     _step,
+    const std::string&       _action,
+    bool                     _grammar,
+    imgui_frame&             _frame
 )
 {
     const long count = static_cast<long>(_pass.m_trace.size());
@@ -703,11 +706,12 @@ void draw_tape(
     static const char* const tags[] = { "", "NAME", "SETBODY", "REF", "STAR",
                                         "PLUS", "LITCH", "BAR" };
 
-    const std::string&      text    = _grammar ? _run.m_request.m_grammar
-                                               : _run.m_request.m_input;
-    const DParsePass&       pass    = _grammar ? _run.m_reading
-                                               : _run.m_recognition;
-    const vp::peg::DProgram& program = _grammar ? _run.m_reader : _run.m_program;
+    const std::string&       text    = _grammar ? _run.m_request.m_grammar
+                                                : _run.m_request.m_input;
+    const DParsePass&        pass    = _grammar ? _run.m_reading
+                                                : _run.m_recognition;
+    const vp::peg::DProgram& program = _grammar ? _run.m_reader
+                                                : _run.m_program;
 
     ImGui::PushID(_grammar ? "grammar_tape" : "input_tape");
 
@@ -717,7 +721,7 @@ void draw_tape(
     // the grammar shows what each piece was read as, coloured by kind; the
     // input shows the rules, coloured by depth
     std::vector<DSpan> spans;
-    std::vector<int>  hues;
+    std::vector<int>   hues;
 
     if (_grammar)
     {
@@ -725,7 +729,7 @@ void draw_tape(
         {
             spans.push_back(DSpan{ ( (c.m_tag >= 1) && (c.m_tag <= 7) )
                                       ? tags[c.m_tag] : "#",
-                                  c.m_start, c.m_end, 0 });
+                                   c.m_start, c.m_end, 0 });
             hues.push_back(c.m_tag);
         }
     }
@@ -742,7 +746,7 @@ void draw_tape(
         for (const vp::peg::DCapture& c : pass.m_captures)
         {
             spans.push_back(DSpan{ "#" + std::to_string(c.m_tag),
-                                  c.m_start, c.m_end, deepest + 1 });
+                                   c.m_start, c.m_end, deepest + 1 });
         }
     }
 
@@ -831,8 +835,9 @@ void draw_tape(
     const bool hovered = ImGui::IsItemHovered();
     const bool clicked = ImGui::IsItemClicked();
 
-    const int far    = ( (pass.m_ran) && (!pass.m_matched) ) ? pass.m_far.m_offset
-                                                         : -1;
+    const int far    = ( (pass.m_ran) && (!pass.m_matched) )
+                           ? pass.m_far.m_offset
+                           : -1;
     const int cursor = (step >= 0)
                            ? pass.m_trace[static_cast<std::size_t>(step)].m_off
                            : -1;
@@ -1102,8 +1107,9 @@ heat_click draw_heat(
 
     const ui::DFieldCell           cell = hit.hovered.value();
     const std::vector<std::size_t> at   = { cell.col, cell.row };
-    const std::size_t from = static_cast<std::size_t>(cell.col) * space.m_bucket;
-    std::string       place;
+    const std::size_t              from =
+        static_cast<std::size_t>(cell.col) * space.m_bucket;
+    std::string                    place;
 
     // one character per column: where it is; otherwise the range
     if (space.m_bucket == 1)
@@ -1157,9 +1163,9 @@ imgui_blueprint render_heat(
 
     const auto draw = [attrs](imgui_frame& _frame)
     {
-        const DRunRecord* run   = finder()(
+        const DRunRecord* run      = finder()(
             static_cast<int>(attrs.as_long("run", -1)));
-        const DRunRecord* other = finder()(
+        const DRunRecord* other    = finder()(
             static_cast<int>(attrs.as_long("other", -1)));
         const bool        arrivals = attrs.as_bool("arrivals", true);
         const long        step     = attrs.as_long("step", 0);
@@ -1177,7 +1183,7 @@ imgui_blueprint render_heat(
         {
             ImGui::PushStyleColor(ImGuiCol_Text, vec(PENCIL));
             ImGui::TextWrapped("%s",
-                               part_listing(*run, "heat").note.c_str());
+                               part_listing(*run, "heat").m_note.c_str());
             ImGui::PopStyleColor();
 
             return;
@@ -1191,8 +1197,8 @@ imgui_blueprint render_heat(
         const auto high = [arrivals](const DRunRecord& _r)
         {
             return !_r.m_heat ? 1.0
-                 : static_cast<double>(arrivals ? _r.m_heat->max_entries
-                                                : _r.m_heat->max_steps);
+                 : static_cast<double>(arrivals ? _r.m_heat->m_max_entries
+                                                : _r.m_heat->m_max_steps);
         };
 
         // a click on a cell that something reached moves the step there

@@ -11,8 +11,17 @@
 * path:      /tests/djinterp/c/functional/compose_tests_helpers.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  TRANSFORMER HELPERS
+    -------------------
+2.  CONSUMER HELPERS
+    ----------------
+*/
 
 #ifndef DJINTERP_TESTS_COMPOSE_HELPERS_
 #define DJINTERP_TESTS_COMPOSE_HELPERS_ 1

@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/text/detached.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -100,13 +100,11 @@ NS_END  // internal
 //   trait: true for a DDetached<Facade>, false for anything else, a facade
 // included.
 template<typename Type>
-struct is_detached_handle
-:   public std::false_type
+struct is_detached_handle : public std::false_type
 {};
 
 template<typename Facade>
-struct is_detached_handle<DDetached<Facade>>
-:   public std::true_type
+struct is_detached_handle<DDetached<Facade>> : public std::true_type
 {};
 
 // is_detached_convertible
@@ -150,7 +148,7 @@ public:
      * @brief Constructs an empty handle, owning nothing.
      */
     DDetached() D_NOEXCEPT
-    :   m_node()
+        : m_node()
     {}
 
     /**
@@ -162,7 +160,7 @@ public:
     DDetached(
         DDetached&& _other
     ) D_NOEXCEPT
-    :   m_node(std::move(_other.m_node))
+        : m_node(std::move(_other.m_node))
     {}
 
     /**
@@ -180,7 +178,7 @@ public:
     DDetached(
         DDetached<Other>&& _other
     ) D_NOEXCEPT
-    :   m_node(std::move(_other.m_node))
+        : m_node(std::move(_other.m_node))
     {
         return;
     }
@@ -286,7 +284,7 @@ public:
         arrow(
             const Facade& _facade
         )
-        :   m_facade(_facade)
+            : m_facade(_facade)
         {}
 
         /**

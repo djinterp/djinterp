@@ -84,15 +84,18 @@ d_internal_math_@S@_veltkamp(void)
 
 // d_internal_math_@S@_binade_of
 //   the binade of _x, which must be normal and positive: @MIN@ <= _x <=
-// @MAX@. A binary search over the squares 2^(2^k) - below 1, scaling _x
-// itself up toward 1 and dividing once at the end; no value it forms leaves
-// the normal range, so every step is exact and, from C++14, a constant
-// expression.
+// @MAX@. A binary search over the squares 2^(2^k), six of them from 2^-64 to
+// 2^64 - below 1, scaling _x itself up toward 1 and dividing once at the
+// end; no value it forms leaves the normal range, so every step is exact and,
+// from C++14, a constant expression.
 D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_@S@_binade
 d_internal_math_@S@_binade_of(
     @T@ _x
 )
 {
+    const @T@ far_up = (@T@)18446744073709551616.0L;  // 2^64
+    const int most   = ( (_x < far_up) &&
+                         (_x >= ((@T@)1 / far_up)) ) ? 6 : 16;
     struct dj_internal_math_@S@_binade result = { 0, (@T@)1 };
     @T@ squares[16] = { 0 };
     int count       = 1;
@@ -101,7 +104,7 @@ d_internal_math_@S@_binade_of(
     squares[0] = (@T@)2;
 
     // 2^(2^k) for every k with 2^k at most the largest exponent
-    while ( (count < 16) &&
+    while ( (count < most) &&
             ((1 << count) <= (@EMAX@ - 1)) )
     {
         squares[count] = squares[count - 1] * squares[count - 1];
@@ -654,7 +657,7 @@ def float_order():
         "neighbour. Subnormals are assumed (IEEE 754): a build that flushes them",
         "to zero sees gaps the order does not know about.",
     ]
-    text = banner("float_order.h", lines, DATE, "2026.12.17")
+    text = banner("float_order.h", lines, DATE, "2026.12.25")
     text += "\n" + FLOAT_ORDER_HEAD
     for i, (suffix, ctype, prefix, prose) in enumerate(FAMILIES):
         upper = prose.upper()

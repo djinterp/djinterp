@@ -14,9 +14,9 @@
 * dispatchers, priority delivery, filtered or wildcard routing, retained-value
 * channels, and so on. The shared machinery is factored into three reusable
 * pieces:
-*  1. subscription        RAII handle for a single registration.
+*  1. DSubscription       handle to a single registration.
 *  2. DSubscriberRegistry topic -> subscribers storage + dispatch.
-*  3. broker              CRTP base wiring subscribe/publish around
+*  3. DBroker             CRTP base wiring subscribe/publish around
 *                         the registry, with the delivery step left
 *                         as a customization point for derived types.
 *   A derived module customizes only how each message is delivered by
@@ -40,13 +40,13 @@
 *   Contents:
 *   - DPubSubStatus            delivery outcome codes
 *   - DSubscriptionToken       opaque per-broker registration id
-*   - subscription             RAII handle (lazy revoke)
+*   - DSubscription            handle to one registration (lazy revoke)
 *   - DScopedSubscription      single-handle RAII guard (move-only)
 *   - DScopedSubscriptions     multi-handle RAII guard
 *   - DPubsubMessage           topic + payload envelope
 *   - DSubscriberRegistry      shared topic -> subscribers store
-*   - broker                   CRTP base for all broker variants
-*   - bus                      synchronous in-process broker
+*   - DBroker                  CRTP base for all broker variants
+*   - DBus                     synchronous in-process broker
 *   - pubsub_has_*, is_broker  conformance traits
 *   - broker_type, publisher_handler_for C++20 concepts
 *   - make_bus                 factory
@@ -58,8 +58,8 @@
 *   // a string-keyed bus carrying integer payloads
 *   DBus<std::string, int> b;
 *
-*   // subscribe; keep the returned handle alive to stay subscribed
-*   subscription s = b.subscribe("temperature",
+*   // subscribe; the handle says whether it is live, and revokes it
+*   DSubscription s = b.subscribe("temperature",
 *       [](const std::string& _topic, const int& _value)
 *       {
 *           // react to the value
@@ -68,8 +68,12 @@
 *   // publish to all current subscribers of the topic
 *   b.publish("temperature", 21);
 *
-*   // revoke explicitly, or let the handle's destructor do it
+*   // revoke; a handle dropped leaves its handler subscribed
 *   s.unsubscribe();
+*
+*   // or have a scope do it: a DScopedSubscription revokes when it goes,
+*   // which a handler that captures an object of the scope needs
+*   DScopedSubscription guard(b.subscribe("temperature", handler));
 *
 * OPTIONS
 * -------
@@ -84,7 +88,7 @@
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -100,15 +104,15 @@ TABLE OF CONTENTS
     ----------------
 5.  SUBSCRIBER REGISTRY
     -------------------
-    1.  registration
-    2.  dispatch
-    3.  bookkeeping
+    1.  Registration
+    2.  Dispatch
+    3.  Bookkeeping
 6.  BROKER (CRTP BASE)
     ------------------
-    1.  subscription surface
-    2.  publication surface
-    3.  customization points (default implementations)
-    4.  bookkeeping
+    1.  Subscription surface
+    2.  Publication surface
+    3.  Customization points (default implementations)
+    4.  Bookkeeping
 7.  BUS (DEFAULT CONCRETE BROKER)
     -----------------------------
 8.  CONFORMANCE TRAITS
@@ -193,7 +197,8 @@ struct DSubscriptionToken
      *
      * @param[in] _id  the id; 0 means no registration.
      */
-    explicit DSubscriptionToken(
+    explicit
+    DSubscriptionToken(
         id_type _id
     ) D_NOEXCEPT
         : m_id(_id)
@@ -423,8 +428,7 @@ public:
      * @param[in] _other  the guard to move from; left guarding nothing.
      * @return `*this`.
      */
-    DScopedSubscription&
-    operator=(
+    DScopedSubscription& operator=(
         DScopedSubscription&& _other
     ) D_NOEXCEPT
     {
@@ -441,10 +445,11 @@ public:
 
     // no copying - a registration may be revoked by exactly one guard.
     DScopedSubscription(
-        const DScopedSubscription&
+        const DScopedSubscription& _other
     ) = delete;
+
     DScopedSubscription& operator=(
-        const DScopedSubscription&
+        const DScopedSubscription& _other
     ) = delete;
 
     // active
@@ -723,7 +728,8 @@ private:
          *
          * @param[in] _topic  the topic.
          */
-        explicit bucket(
+        explicit
+        bucket(
             const topic_type& _topic
         )
             : m_topic  (_topic),
@@ -740,7 +746,7 @@ public:
         : m_buckets()
     {}
 
-    // 5.1    registration
+    // 5.1    Registration
     //--------------------------------------------------------------------------
     // add
     /**
@@ -903,15 +909,14 @@ public:
             const size_type before = es.size();
 
             // erase entries whose flag is dead.
-            es.erase(
-                std::remove_if(
-                    es.begin(),
-                    es.end(),
-                    [](const entry& _e)
-                    {
-                        return !(_e.m_alive && *_e.m_alive);
-                    }),
-                es.end());
+            es.erase(std::remove_if(es.begin(),
+                                    es.end(),
+                                    [](const entry& _e)
+                                    {
+                                        return !( (_e.m_alive) &&
+                                                  (*_e.m_alive) );
+                                    }),
+                     es.end());
 
             reclaimed += (before - es.size());
 
@@ -925,7 +930,7 @@ public:
         return reclaimed;
     }
 
-    // 5.2    dispatch
+    // 5.2    Dispatch
     //--------------------------------------------------------------------------
     // dispatch
     /**
@@ -985,7 +990,7 @@ public:
         return delivered;
     }
 
-    // 5.3    bookkeeping
+    // 5.3    Bookkeeping
     //--------------------------------------------------------------------------
     // subscriber_count
     /**
@@ -1234,7 +1239,7 @@ public:
     using status_type       = DPubSubStatus;
     using size_type         = std::size_t;
 
-    // 6.1    subscription surface
+    // 6.1    Subscription surface
     //--------------------------------------------------------------------------
     // subscribe
     /**
@@ -1250,8 +1255,7 @@ public:
      * on the broker.
      */
     D_NODISCARD
-    DSubscription
-    subscribe(
+    DSubscription subscribe(
         const topic_type& _topic,
         handler_type      _handler
     )
@@ -1277,8 +1281,7 @@ public:
      * @param[in] _token  the registration's token.
      * @return `true` if the registration was found.
      */
-    bool
-    unsubscribe(
+    bool unsubscribe(
         const token_type& _token
     )
     {
@@ -1292,8 +1295,7 @@ public:
      * @param[in] _topic  the topic.
      * @return the number of registrations removed.
      */
-    size_type
-    unsubscribe_topic(
+    size_type unsubscribe_topic(
         const topic_type& _topic
     )
     {
@@ -1304,15 +1306,14 @@ public:
     /**
      * @brief Eagerly revokes every registration across all topics.
      */
-    void
-    unsubscribe_all()
+    void unsubscribe_all()
     {
         m_registry.clear();
 
         return;
     }
 
-    // 6.2    publication surface
+    // 6.2    Publication surface
     //--------------------------------------------------------------------------
     // publish
     /**
@@ -1323,8 +1324,7 @@ public:
      * @param[in] _payload  the payload.
      * @return the delivery status.
      */
-    status_type
-    publish(
+    status_type publish(
         const topic_type&   _topic,
         const payload_type& _payload
     )
@@ -1340,8 +1340,7 @@ public:
      * @param[in] _message  the message, its topic and payload.
      * @return the delivery status.
      */
-    status_type
-    publish(
+    status_type publish(
         const message_type& _message
     )
     {
@@ -1358,8 +1357,7 @@ public:
      * @param[in] _payload  the payload.
      * @return the delivery status.
      */
-    status_type
-    operator()(
+    status_type operator()(
         const topic_type&   _topic,
         const payload_type& _payload
     )
@@ -1368,7 +1366,7 @@ public:
                                    _payload);
     }
 
-    // 6.3    customization points (default implementations)
+    // 6.3    Customization points (default implementations)
     //--------------------------------------------------------------------------
     // should_publish
     /**
@@ -1379,8 +1377,7 @@ public:
      * Override to gate publication on topic, payload, or broker state.
      */
     D_NODISCARD
-    bool
-    should_publish(
+    bool should_publish(
         const topic_type&   /*_topic*/,
         const payload_type& /*_payload*/
     )
@@ -1399,8 +1396,7 @@ public:
      * The default invokes the handler synchronously. Override to queue, isolate
      * exceptions, transform, or otherwise reshape per-handler delivery.
      */
-    void
-    do_deliver(
+    void do_deliver(
         handler_type&       _handler,
         const topic_type&   _topic,
         const payload_type& _payload
@@ -1426,8 +1422,7 @@ public:
      * message; the subscribers are those live when it began. Override to
      * change routing wholesale.
      */
-    status_type
-    do_publish(
+    status_type do_publish(
         const topic_type&   _topic,
         const payload_type& _payload
     )
@@ -1454,7 +1449,7 @@ public:
                : DPubSubStatusNoSubscribers;
     }
 
-    // 6.4    bookkeeping
+    // 6.4    Bookkeeping
     //--------------------------------------------------------------------------
     // subscriber_count
     /**
@@ -1463,8 +1458,7 @@ public:
      * @return the number of live subscribers across all topics.
      */
     D_NODISCARD
-    size_type
-    subscriber_count() const D_NOEXCEPT
+    size_type subscriber_count() const D_NOEXCEPT
     {
         return m_registry.subscriber_count();
     }
@@ -1477,8 +1471,7 @@ public:
      * @return the number of live subscribers for _topic.
      */
     D_NODISCARD
-    size_type
-    subscriber_count(
+    size_type subscriber_count(
         const topic_type& _topic
     ) const
     {
@@ -1493,8 +1486,7 @@ public:
      * @return `true` if _topic has at least one live subscriber.
      */
     D_NODISCARD
-    bool
-    has_subscribers(
+    bool has_subscribers(
         const topic_type& _topic
     ) const
     {
@@ -1508,8 +1500,7 @@ public:
      * @return the number of distinct topics with live subscribers.
      */
     D_NODISCARD
-    size_type
-    topic_count() const D_NOEXCEPT
+    size_type topic_count() const D_NOEXCEPT
     {
         return m_registry.topic_count();
     }
@@ -1521,8 +1512,7 @@ public:
      * @return `true` if the broker has no live subscribers.
      */
     D_NODISCARD
-    bool
-    empty() const D_NOEXCEPT
+    bool empty() const D_NOEXCEPT
     {
         return m_registry.empty();
     }
@@ -1533,8 +1523,7 @@ public:
      *
      * @return the number of dead registrations reclaimed.
      */
-    size_type
-    compact()
+    size_type compact()
     {
         return m_registry.compact();
     }
@@ -1545,8 +1534,7 @@ public:
      *
      * @param[in] _count  how many topics to make room for.
      */
-    void
-    reserve_topics(
+    void reserve_topics(
         size_type _count
     )
     {
@@ -1581,8 +1569,7 @@ protected:
      * @return a reference to it.
      */
     D_NODISCARD
-    registry_type&
-    registry() D_NOEXCEPT
+    registry_type& registry() D_NOEXCEPT
     {
         return m_registry;
     }
@@ -1594,8 +1581,7 @@ protected:
      * @return a const reference to it.
      */
     D_NODISCARD
-    const registry_type&
-    registry() const D_NOEXCEPT
+    const registry_type& registry() const D_NOEXCEPT
     {
         return m_registry;
     }
@@ -1608,8 +1594,7 @@ private:
      * @return a reference to it.
      */
     D_NODISCARD
-    derived_type&
-    m_self() D_NOEXCEPT
+    derived_type& m_self() D_NOEXCEPT
     {
         return *static_cast<derived_type*>(this);
     }
@@ -1621,8 +1606,7 @@ private:
      * @return a const reference to it.
      */
     D_NODISCARD
-    const derived_type&
-    m_self() const D_NOEXCEPT
+    const derived_type& m_self() const D_NOEXCEPT
     {
         return *static_cast<const derived_type*>(this);
     }
@@ -1743,8 +1727,8 @@ template<typename Type>
 struct is_broker
 {
     static constexpr bool value =
-        ( pubsub_has_subscribe  <Type>::value  &&
-          pubsub_has_publish    <Type>::value  &&
+        ( (pubsub_has_subscribe  <Type>::value)  &&
+          (pubsub_has_publish    <Type>::value)  &&
           pubsub_has_unsubscribe<Type>::value );
 };
 
@@ -1811,7 +1795,7 @@ concept publisher_handler_for = requires(Handler       _h,
 
 
 //==============================================================================
-// 10.  FACTORIES
+// 10. FACTORIES
 //==============================================================================
 
 // make_bus
@@ -1848,7 +1832,8 @@ make_message(
     const Payload& _payload
 )
 {
-    return DPubsubMessage<Topic, Payload>(_topic, _payload);
+    return DPubsubMessage<Topic, Payload>(_topic,
+                                          _payload);
 }
 
 NS_END  // djinterp

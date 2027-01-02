@@ -1,15 +1,13 @@
 /*******************************************************************************
 * djinterp [re_std]                                       const_pointer_cast.hpp
 *
-* const_pointer_cast function header:
-* shared_ptr cast that uses const_cast on the underlying pointer.
-* Used to drop or add cv-qualification on the element type while
-* sharing ownership with the source shared_ptr.
+* const_pointer_cast:
+*   const_cast for shared_ptr: owns the same object, and counts with the
+* others.
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <memory> at once: it
-* includes each header of its folder, memory/.
+*   shared_ptr<int> p = const_pointer_cast<int>(q);
 *
 * OPTIONS
 * -------
@@ -24,8 +22,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/memory/const_pointer_cast.hpp
 * link(s):   TBA
-* author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.03
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_CONST_POINTER_CAST_HPP
@@ -36,59 +34,57 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "./shared_ptr.hpp"     // shared_ptr
-    #include "../utility/move.hpp"  // move
+// re_std
+#include "../utility/move.hpp"  // move
+#include "./shared_ptr.hpp"     // shared_ptr
 
 
 namespace re_std
 {
 
 /**
- * @brief Makes a shared_ptr<T> sharing _r's ownership, its pointer const_cast
- *        from _r's.
+ * @brief Owns the same as a pointer to a type that differs in const, by a
+ *        const_cast of where it points.
  *
- * @param[in] _r  the shared_ptr to cast.
- * @return the new shared_ptr.
+ * @param[in] _other  the other one.
+ * @return one that owns the same.
  */
-template<typename T,
-         typename U>
-shared_ptr<T>
+template<typename Type,
+         typename Given>
+shared_ptr<Type>
 const_pointer_cast(
-    const shared_ptr<U>& _r
+    const shared_ptr<Given>& _other
 ) RE_STD_NOEXCEPT
 {
-    typedef typename shared_ptr<T>::element_type element_type;
+    typedef typename shared_ptr<Type>::element_type element_type;
 
-    return shared_ptr<T>(_r,
-                         const_cast<element_type*>(_r.get()));
+    element_type* const pointer = const_cast<element_type*>(_other.get());
+
+    return shared_ptr<Type>(_other, pointer);
 }
 
-#if RE_STD_LANG_HAS_RVALUE_REFERENCES
+/**
+ * @brief The same, and takes the place of the other.
+ *
+ * @param[in,out] _other  the other one, which has nothing after that.
+ * @return one that owns what that did.
+ */
+template<typename Type,
+         typename Given>
+shared_ptr<Type>
+const_pointer_cast(
+    shared_ptr<Given>&& _other
+) RE_STD_NOEXCEPT
+{
+    typedef typename shared_ptr<Type>::element_type element_type;
 
-    /**
-     * @brief Makes a shared_ptr<T> taking _r's ownership, its pointer
-     *        const_cast from _r's (C++20's rvalue form, from C++11 here).
-     *
-     * @param[in] _r  the shared_ptr to cast, moved from.
-     * @return the new shared_ptr.
-     */
-    template<typename T,
-             typename U>
-    shared_ptr<T>
-    const_pointer_cast(
-        shared_ptr<U>&& _r
-    ) RE_STD_NOEXCEPT
-    {
-        typedef typename shared_ptr<T>::element_type element_type;
-        element_type* p = const_cast<element_type*>(_r.get());
+    element_type* const pointer = const_cast<element_type*>(_other.get());
 
-        return shared_ptr<T>(re_std::move(_r),
-                             p);
-    }
-
-#endif
+    return shared_ptr<Type>(re_std::move(_other), pointer);
+}
 
 }  // re_std
+
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

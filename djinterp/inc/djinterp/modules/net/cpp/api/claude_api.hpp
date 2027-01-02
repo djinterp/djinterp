@@ -10,17 +10,17 @@
 *
 * CONTENTS:
 *   0.  batches endpoint constant
-*   I.   json_int (added to claude::internal; reuses the readers in claude.hpp)
+*   1.  json_int (added to claude::internal; reuses the readers in claude.hpp)
 *   namespace djinterp::net::vendor::claude::batch
-*     II.  DProcessingState, DRequestCounts, result_type (+ string helpers)
-*     III. status  (a batch object view over its JSON)
-*     IV.  result  (one line of the JSONL results file) + parsing/indexing
-*     V.   item (custom_id + params) + create-body serialization + helpers
-*     VI.  DPollConfig, outcome
-*     VII. client - create / retrieve / cancel / delete / list / results /
+*     2.  DProcessingState, DRequestCounts, result_type (+ string helpers)
+*     3.  status  (a batch object view over its JSON)
+*     4.  result  (one line of the JSONL results file) + parsing/indexing
+*     5.  item (custom_id + params) + create-body serialization + helpers
+*     6.  DPollConfig, outcome
+*     7.  client - create / retrieve / cancel / delete / list / results /
 *          poll / submit_and_wait
 *   namespace djinterp::net::vendor::claude::queue
-*     VIII. run_conversation - linear dependent-turn runner over claude::DClient
+*     8.  run_conversation - linear dependent-turn runner over claude::DClient
 *
 *   WHY BATCHES: a batch request is exactly {custom_id, params} where params is
 * the same object claude::DMessageRequest::to_json() already emits, so this
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/modules/net/cpp/api/claude_api.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -86,6 +86,7 @@ TABLE OF CONTENTS
 #define DJINTERP_NET_API_CLAUDE_API_HPP 1
 
 // std
+#include <climits>  // LONG_MAX
 #include <cstddef>  // std::size_t
 #include <cstdio>   // std::sprintf
 #include <ctime>    // timespec
@@ -132,9 +133,10 @@ NS_INTERNAL
      * @param[out] _out   receives the integer.
      * @return true when a key and its integer were found; false otherwise.
      *
-     * An optional leading '+'/'-' is honored. A targeted reader matching the
-     * string helpers in claude.hpp - adequate for the small, uniquely-named
-     * numeric fields (request counts) this layer reads.
+     * An optional leading '+'/'-' is honored, and a number past LONG_MAX either
+     * way stops at it. A targeted reader matching the string helpers in
+     * claude.hpp - adequate for the small, uniquely-named numeric fields
+     * (request counts) this layer reads.
      */
     inline
     bool
@@ -177,7 +179,7 @@ NS_INTERNAL
                 bool negative = false;
 
                 // optional sign
-                if ( (i < _s.size())    &&
+                if ( (i < _s.size()) &&
                      ( (_s[i] == '-') ||
                        (_s[i] == '+') ) )
                 {
@@ -191,10 +193,15 @@ NS_INTERNAL
                 {
                     long value = 0;
 
+                    // each digit, checked for overflow before it is added
                     while ( (i < _s.size()) &&
                             (::d_net_ascii_is_digit(_s[i])) )
                     {
-                        value = (value * 10) + (_s[i] - '0');
+                        const int digit = _s[i] - '0';
+
+                        value = (value > ((LONG_MAX - digit) / 10))
+                                    ? LONG_MAX
+                                    : ((value * 10) + digit);
                         ++i;
                     }
 
@@ -902,7 +909,7 @@ is_valid_custom_id(
 )
 {
     // enforce the length bounds
-    if ( (_id.empty())     ||
+    if ( (_id.empty()) ||
          (_id.size() > 64) )
     {
         return false;
@@ -942,7 +949,7 @@ DItem
 user_item(
     const std::string& _custom_id,
     const std::string& _prompt,
-    const std::string& _model = default_model,
+    const std::string& _model      = default_model,
     int                _max_tokens = 1024
 )
 {

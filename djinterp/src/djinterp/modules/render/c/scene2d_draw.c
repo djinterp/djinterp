@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/render/c/scene2d_draw.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
-*                                                            revised: 2026.12.25
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/render/c/scene2d_draw.h"  // its header
 // std
@@ -863,6 +863,28 @@ d_internal_draw_shape(
     return;
 }
 
+// SHADOW_FARTHEST
+//   constant: how many pixels off a shadow may be before it is taken to be that
+// far, where a long still holds it.
+static const double SHADOW_FARTHEST = 1e9;
+
+/**
+ * @brief How many whole pixels off a shadow is.
+ *
+ * @param[in] _off  how far off it is, in pixels.
+ * @return it, to the nearest, held to SHADOW_FARTHEST either way.
+ */
+static
+long
+d_internal_draw_off(
+    double _off
+)
+{
+    return (long)floor(fmax(-SHADOW_FARTHEST,
+                            fmin(SHADOW_FARTHEST,
+                                 _off)) + 0.5);
+}
+
 /**
  * @brief Casts the shadow of what is on a surface.
  *
@@ -925,8 +947,8 @@ d_internal_draw_cast(
     {
         d_raster2d_paint_mask(_painter->top->raster,
                               &mask,
-                              (long)floor(dx + 0.5) - _painter->top->x,
-                              (long)floor(dy + 0.5) - _painter->top->y,
+                              d_internal_draw_off(dx) - _painter->top->x,
+                              d_internal_draw_off(dy) - _painter->top->y,
                               &paint,
                               1.0);
     }
@@ -1178,6 +1200,7 @@ d_scene2d_draw(
     const struct dj_affine2d              by      =
         (_by) ? *_by : d_affine2d_make_translate(-_scene->x,
                                                  -_scene->y);
+    bool                                  paper   = true;
 
     if ( (options->background) &&
          (_scene->background.kind == D_SCENE2D_PAINT_SOLID) )
@@ -1201,18 +1224,23 @@ d_scene2d_draw(
                         D_PATH2D_NONZERO,
                         &paint,
                         1.0);
+        paper = d_raster2d_is_whole(&raster);
         d_path2d_release(&page);
         d_raster2d_release(&raster);
     }
 
     // a scene that is not finished has no boxes to draw by
-    return ( (_scene->item_count == 0u) ||
-             ( (_scene->boxes != NULL) &&
-               (d_internal_draw_run(_scene,
-                                    NULL,
-                                    by,
-                                    options,
-                                    _out)) ) );
+    const bool drawn =
+        ( (_scene->item_count == 0u) ||
+          ( (_scene->boxes != NULL) &&
+            (d_internal_draw_run(_scene,
+                                 NULL,
+                                 by,
+                                 options,
+                                 _out)) ) );
+
+    return ( (paper) &&
+             (drawn) );
 }
 
 /*

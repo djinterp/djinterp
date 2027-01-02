@@ -24,8 +24,10 @@ made() { rm -rf "t$1" && mkdir "t$1" || exit 1
          done
          more=$(seq 8 "$1" | sed 's/.*/&=k&/' | tr '\n' ' ')
          sed -i "s|^$CASE\$|$CASE $more|" "t$1/res/desc/features.dims"
-         sed -i "s|case=nom,acc shape|case=nom,acc,k$1 shape|" \
+         sed -i "s|\(case=[a-z,]*\)|\1,k$1|" \
              "t$1/res/desc/fr/language.def"
+         grep -q "case=[a-z,]*,k$1" "t$1/res/desc/fr/language.def" ||
+             { echo "wide: French's case was not given k$1"; exit 1; }
          "$G" --root "t$1" --update > "made$1.txt" 2>&1; }
 # the test: French's answers for acc, the code below the top, and the top
 ask() { cat > "ask$1.cpp" <<EOF

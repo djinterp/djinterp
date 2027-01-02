@@ -59,6 +59,10 @@
 * value's own choice, "!json!refuse" or "!json!replace", where it makes one;
 * else its stream's (d_ostream_set_utf8); else the build's,
 * D_CFG_OSTREAM_TEMPLATE_UTF8. Raw text, CSV and Markdown pass every byte.
+*   XML has no character for most controls, nor for U+FFFE and U+FFFF, and one
+* of them ends the reading of the document. U+FFFD stands for each, whichever of
+* the two is chosen. A tab, a newline and a carriage return are written &#9;,
+* &#10; and &#13;, so that they are read back as they are in an attribute too.
 *
 *   Digits are grouped for people, never for machines. "," and "_" group a
 * number's integer digits by threes, "_" a binary, octal or hexadecimal one by
@@ -104,7 +108,7 @@
 * path:      /inc/djinterp/c/text/ostream_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.14
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

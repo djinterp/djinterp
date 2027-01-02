@@ -39,7 +39,7 @@
 # path:      /scripts/re_std/measure_re_std.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.27
 #*******************************************************************************
 import argparse
 import concurrent.futures
@@ -63,7 +63,8 @@ MARKER = re.compile(r'^# \d+ "([^"]+)"', re.M)
 UMBRELLAS = {'array': 'array_umbrella', 'expected': 'expected_umbrella',
              'new': 'new_umbrella', 'variant': 'variant_umbrella',
              'functional': 'functional.hpp', 'memory': 'memory.hpp',
-             'numeric': 'numeric.hpp', 'type_traits': 'type_traits.hpp',
+             'numeric': 'numeric.hpp', 'stdexception': 'stdexcept',
+             'type_traits': 'type_traits.hpp',
              'utility': 'utility.hpp'}
 
 # what every probe may use: a check, and a few types and function objects
@@ -77,6 +78,10 @@ PRELUDE = r'''
 #include <string>
 #include <typeinfo>
 #include <vector>
+#if __cplusplus >= 202002L
+#include <algorithm>
+#include <ranges>
+#endif
 #define OK(...) do { if (!(__VA_ARGS__)) { std::printf("%s\n", #__VA_ARGS__); \
     std::exit(3); } } while (0)
 struct pos { bool operator()(int i) const { return i > 0; } };

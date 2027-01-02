@@ -50,59 +50,51 @@
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/write_only_container_tests.hpp
-*                write_only_container_tests.hpp
 * link(s):   TBA
-* author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.26
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
+*                                                            revised: 2026.12.31
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-I.    CONSTRUCTION  (write_only_container_tests_construction.cpp)
-      -----------------------------------------------------------
-
-II.   TRAITS        (write_only_container_tests_traits.cpp)
-      -----------------------------------------------------
-
-III.  METADATA      (write_only_container_tests_metadata.cpp)
-      -------------------------------------------------------
-
-IV.   APPEND        (write_only_container_tests_append.cpp)
-      -----------------------------------------------------
-
-V.    SEAL          (write_only_container_tests_seal.cpp)
-      ---------------------------------------------------
+1.  CONSTRUCTION  (write_only_container_tests_construction.cpp)
+    -----------------------------------------------------------
+2.  TRAITS        (write_only_container_tests_traits.cpp)
+    -----------------------------------------------------
+3.  METADATA      (write_only_container_tests_metadata.cpp)
+    -------------------------------------------------------
+4.  APPEND        (write_only_container_tests_append.cpp)
+    -----------------------------------------------------
+5.  SEAL          (write_only_container_tests_seal.cpp)
+    ---------------------------------------------------
 */
 
 #ifndef DJINTERP_CORE_CONTAINER_WRITE_ONLY_CONTAINER_TESTS_
 #define DJINTERP_CORE_CONTAINER_WRITE_ONLY_CONTAINER_TESTS_ 1
 
 // std
-#include <cstddef>  // std::size_t
-#include <cstdio>  // std::printf
-#include <type_traits>  // std::false_type, std::true_type, std::declval
+#include <cstddef>      // std::size_t
+#include <cstdio>       // std::printf
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
 #include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <array>
-#include <deque>
-#include <list>
-#include <string>
-#include <vector>
 #include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // the header under test
-// the sibling overlays, for the contrast tests that show what this one seals
-#include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"
-#include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"
-#endif
+#endif  // DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
-#endif
+#include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
+#endif  // DTEST_SPEC_MODE
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
@@ -113,7 +105,7 @@ NS_TESTING
 // djinterp::test is not in scope.
 #ifdef DTEST_SPEC_MODE
 namespace dt = ::djinterp::test;
-#endif
+#endif  // DTEST_SPEC_MODE
 
 // write_only_check
 //   function: reports a failed assertion and returns the condition, so the
@@ -127,7 +119,8 @@ namespace dt = ::djinterp::test;
 // Return:
 //   _cond, unchanged.
 inline
-bool write_only_check(
+bool
+write_only_check(
     bool        _cond,
     const char* _expr,
     const char* _file,
@@ -136,7 +129,10 @@ bool write_only_check(
 {
     if (!_cond)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expr);
     }
 
     return _cond;
@@ -179,6 +175,9 @@ struct wo_void_help
     typedef typename wo_void_impl<_T...>::type type;
 };
 
+// D_WO_VOID
+//   macro: wo_void_help's void for a list of types, dependent as a detector
+// needs it.
 #define D_WO_VOID(...)                                                    \
     typename ::djinterp::testing::wo_void_help<__VA_ARGS__>::type
 
@@ -192,38 +191,57 @@ struct wo_void_help
     struct _name<_T, D_WO_VOID(decltype(_expr))> : std::true_type {}
 
 // - value-free metadata, which must be PRESENT ----------------------------
-D_WO_DETECT(wo_has_size,   std::declval<const _T&>().size());
-D_WO_DETECT(wo_has_empty,  std::declval<const _T&>().empty());
+D_WO_DETECT(wo_has_size,
+            std::declval<const _T&>().size());
+D_WO_DETECT(wo_has_empty,
+            std::declval<const _T&>().empty());
 
 // - the reading surface, which must be ABSENT -----------------------------
-D_WO_DETECT(wo_has_sub,    std::declval<_T&>()[0]);
-D_WO_DETECT(wo_has_front,  std::declval<_T&>().front());
-D_WO_DETECT(wo_has_back,   std::declval<_T&>().back());
-D_WO_DETECT(wo_has_data,   std::declval<_T&>().data());
-D_WO_DETECT(wo_has_begin,  std::declval<_T&>().begin());
-D_WO_DETECT(wo_has_end,    std::declval<_T&>().end());
-D_WO_DETECT(wo_has_cbegin, std::declval<const _T&>().cbegin());
-D_WO_DETECT(wo_has_cend,   std::declval<const _T&>().cend());
+D_WO_DETECT(wo_has_sub,
+            std::declval<_T&>()[0]);
+D_WO_DETECT(wo_has_front,
+            std::declval<_T&>().front());
+D_WO_DETECT(wo_has_back,
+            std::declval<_T&>().back());
+D_WO_DETECT(wo_has_data,
+            std::declval<_T&>().data());
+D_WO_DETECT(wo_has_begin,
+            std::declval<_T&>().begin());
+D_WO_DETECT(wo_has_end,
+            std::declval<_T&>().end());
+D_WO_DETECT(wo_has_cbegin,
+            std::declval<const _T&>().cbegin());
+D_WO_DETECT(wo_has_cend,
+            std::declval<const _T&>().cend());
 
 // - the append surface, which must be PRESENT where the container has it -
-D_WO_DETECT(wo_has_push_back,
+D_WO_DETECT(
+    wo_has_push_back,
     std::declval<_T&>().push_back(std::declval<typename _T::value_type>()));
-D_WO_DETECT(wo_has_emplace_back,
+D_WO_DETECT(
+    wo_has_emplace_back,
     std::declval<_T&>().emplace_back(std::declval<typename _T::value_type>()));
-D_WO_DETECT(wo_has_clear,     std::declval<_T&>().clear());
+D_WO_DETECT(wo_has_clear,
+            std::declval<_T&>().clear());
 
 // - position-dependent edits, which must be ABSENT ------------------------
-D_WO_DETECT(wo_has_push_front,
+D_WO_DETECT(
+    wo_has_push_front,
     std::declval<_T&>().push_front(std::declval<typename _T::value_type>()));
-D_WO_DETECT(wo_has_pop_back,  std::declval<_T&>().pop_back());
-D_WO_DETECT(wo_has_pop_front, std::declval<_T&>().pop_front());
-D_WO_DETECT(wo_has_resize,    std::declval<_T&>().resize(std::size_t(1)));
-D_WO_DETECT(wo_has_reserve,   std::declval<_T&>().reserve(std::size_t(1)));
-D_WO_DETECT(wo_has_insert,
+D_WO_DETECT(wo_has_pop_back,
+            std::declval<_T&>().pop_back());
+D_WO_DETECT(wo_has_pop_front,
+            std::declval<_T&>().pop_front());
+D_WO_DETECT(wo_has_resize,
+            std::declval<_T&>().resize(std::size_t(1)));
+D_WO_DETECT(wo_has_reserve,
+            std::declval<_T&>().reserve(std::size_t(1)));
+D_WO_DETECT(
+    wo_has_insert,
     std::declval<_T&>().insert(std::declval<_T&>().cbegin(),
                                std::declval<typename _T::value_type>()));
 D_WO_DETECT(wo_has_erase,
-    std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
+            std::declval<_T&>().erase(std::declval<_T&>().cbegin()));
 
 // wo_caps
 //   struct: one row of the detection matrix - every member the suite probes,
@@ -259,7 +277,8 @@ struct wo_caps
 //   function: the detection row for _T.
 template<typename _T>
 inline
-wo_caps wo_probe()
+wo_caps
+wo_probe()
 {
     wo_caps c;
 
@@ -296,12 +315,19 @@ wo_caps wo_probe()
 // false; size and empty are excluded because they reveal a count, not a
 // value.
 inline
-bool wo_any_reader(
+bool
+wo_any_reader(
     const wo_caps& _c
 )
 {
-    return ( _c.m_subscript || _c.m_front  || _c.m_back   || _c.m_data ||
-             _c.m_begin     || _c.m_end    || _c.m_cbegin || _c.m_cend );
+    return ( (_c.m_subscript)  ||
+             (_c.m_front)      ||
+             (_c.m_back)       ||
+             (_c.m_data)       ||
+             (_c.m_begin)      ||
+             (_c.m_end)        ||
+             (_c.m_cbegin)     ||
+             (_c.m_cend) );
 }
 
 // wo_any_positional_edit
@@ -309,13 +335,18 @@ bool wo_any_reader(
 // the container.  Each of these would require observing the contents first,
 // so the append-only sink forwards none of them.
 inline
-bool wo_any_positional_edit(
+bool
+wo_any_positional_edit(
     const wo_caps& _c
 )
 {
-    return ( _c.m_push_front || _c.m_pop_back || _c.m_pop_front  ||
-             _c.m_resize     || _c.m_reserve  || _c.m_insert     ||
-             _c.m_erase );
+    return ( (_c.m_push_front)  ||
+             (_c.m_pop_back)    ||
+             (_c.m_pop_front)   ||
+             (_c.m_resize)      ||
+             (_c.m_reserve)     ||
+             (_c.m_insert)      ||
+             (_c.m_erase) );
 }
 
 // wo_probe_type
@@ -360,8 +391,7 @@ struct wo_probe_type
         ++s_constructed;
     }
 
-    wo_probe_type&
-    operator=(
+    wo_probe_type& operator=(
         const wo_probe_type& _other
     )
     {
@@ -381,46 +411,103 @@ struct wo_probe_type
 
 // - (part 2) declarations - visible in BOTH modes -------------------------
 
-// I.   CONSTRUCTION   (write_only_container_tests_construction.cpp)
-bool tests_write_only_default_construction();
-bool tests_write_only_wraps_a_container_value();
-bool tests_write_only_emplaces_from_arguments();
-bool tests_write_only_copy_and_move_construction();
-bool tests_write_only_variadic_ctor_excludes_self();
-bool tests_write_only_factory_deduces_container();
-bool tests_write_only_holds_an_independent_copy();
+// 1.  CONSTRUCTION   (write_only_container_tests_construction.cpp)
+bool
+tests_write_only_default_construction();
 
-// II.  TRAITS   (write_only_container_tests_traits.cpp)
-bool tests_write_only_exposes_container_type();
-bool tests_write_only_exposes_value_type();
-bool tests_write_only_capability_is_write_only();
-bool tests_write_only_capability_tag_semantics();
-bool tests_write_only_typedefs_track_container();
+bool
+tests_write_only_wraps_a_container_value();
 
-// III. METADATA   (write_only_container_tests_metadata.cpp)
-bool tests_write_only_size_reports_the_count();
-bool tests_write_only_empty_agrees_with_size();
-bool tests_write_only_metadata_tracks_appends();
-bool tests_write_only_metadata_is_value_free();
-bool tests_write_only_metadata_is_constexpr();
+bool
+tests_write_only_emplaces_from_arguments();
 
-// IV.  APPEND   (write_only_container_tests_append.cpp)
-bool tests_write_only_push_back_appends();
-bool tests_write_only_emplace_back_forwards_args();
-bool tests_write_only_clear_empties_the_sink();
-bool tests_write_only_append_and_reset_cycle();
-bool tests_write_only_append_stores_the_element();
-bool tests_write_only_append_surface_tracks_container();
+bool
+tests_write_only_copy_and_move_construction();
 
-// V.   SEAL   (write_only_container_tests_seal.cpp)
-bool tests_write_only_exposes_no_reader();
-bool tests_write_only_seal_holds_for_every_container();
-bool tests_write_only_omits_positional_edits();
-bool tests_write_only_never_yields_the_container();
-bool tests_write_only_no_member_returns_an_element();
-bool tests_write_only_is_stricter_than_read_write();
-bool tests_write_only_is_disjoint_from_read_only();
-bool tests_write_only_detection_battery_is_sound();
+bool
+tests_write_only_variadic_ctor_excludes_self();
+
+bool
+tests_write_only_factory_deduces_container();
+
+bool
+tests_write_only_holds_an_independent_copy();
+
+// 2.  TRAITS   (write_only_container_tests_traits.cpp)
+bool
+tests_write_only_exposes_container_type();
+
+bool
+tests_write_only_exposes_value_type();
+
+bool
+tests_write_only_capability_is_write_only();
+
+bool
+tests_write_only_capability_tag_semantics();
+
+bool
+tests_write_only_typedefs_track_container();
+
+// 3.  METADATA   (write_only_container_tests_metadata.cpp)
+bool
+tests_write_only_size_reports_the_count();
+
+bool
+tests_write_only_empty_agrees_with_size();
+
+bool
+tests_write_only_metadata_tracks_appends();
+
+bool
+tests_write_only_metadata_is_value_free();
+
+bool
+tests_write_only_metadata_is_constexpr();
+
+// 4.  APPEND   (write_only_container_tests_append.cpp)
+bool
+tests_write_only_push_back_appends();
+
+bool
+tests_write_only_emplace_back_forwards_args();
+
+bool
+tests_write_only_clear_empties_the_sink();
+
+bool
+tests_write_only_append_and_reset_cycle();
+
+bool
+tests_write_only_append_stores_the_element();
+
+bool
+tests_write_only_append_surface_tracks_container();
+
+// 5.  SEAL   (write_only_container_tests_seal.cpp)
+bool
+tests_write_only_exposes_no_reader();
+
+bool
+tests_write_only_seal_holds_for_every_container();
+
+bool
+tests_write_only_omits_positional_edits();
+
+bool
+tests_write_only_never_yields_the_container();
+
+bool
+tests_write_only_no_member_returns_an_element();
+
+bool
+tests_write_only_is_stricter_than_read_write();
+
+bool
+tests_write_only_is_disjoint_from_read_only();
+
+bool
+tests_write_only_detection_battery_is_sound();
 
 // - (part 3) the spec provider - spec mode only ---------------------------
 #ifdef DTEST_SPEC_MODE
@@ -429,7 +516,8 @@ bool tests_write_only_detection_battery_is_sound();
 //   function: the suite's authoritative description - one block per section
 // TU, one row per test body, each carrying the descriptor the report renders.
 inline
-dt::DModuleSpec write_only_container_spec()
+dt::DModuleSpec
+write_only_container_spec()
 {
     return dt::DModuleSpec{
         "write_only_container",

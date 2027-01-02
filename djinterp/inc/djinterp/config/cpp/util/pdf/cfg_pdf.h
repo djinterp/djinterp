@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/config/cpp/util/pdf/cfg_pdf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 /*
@@ -69,8 +69,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONFIG_CPP_UTIL_PDF_CFG_PDF_H 1
 
 // djinterp
-#include "../../../c/util/pdf/cfg_pdf.h"  // D_CFG_PDF_COMPRESS, _LEVEL and
-                                          // D_INTERNAL_PDF_COMPRESS, _LEVEL
+#include "../../../c/util/pdf/cfg_pdf.h"  // the knobs, and what they resolve to
 
 
 //==============================================================================

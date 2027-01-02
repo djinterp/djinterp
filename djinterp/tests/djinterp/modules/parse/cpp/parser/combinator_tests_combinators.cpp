@@ -1,15 +1,15 @@
 /*******************************************************************************
 * djinterp [parse]                              combinator_tests_combinators.cpp
 *
-*   Each combinator over parsers of one character: what it gives, where it leaves
-* the text, and where it says a failure was.
+*   Each combinator over parsers of one character: what it gives, where it
+* leaves the text, and where it says a failure was.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/parser/combinator_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 
 // std

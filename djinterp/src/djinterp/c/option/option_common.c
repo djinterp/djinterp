@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/option/option_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_common.h"  // corresponding header
 // std
@@ -88,19 +88,19 @@ d_option_status_name(
 {
     switch (_status)
     {
-    case D_OPTION_STATUS_OK:                  return "OK";
-    case D_OPTION_STATUS_KEY_ABSENT:          return "KEY_ABSENT";
-    case D_OPTION_STATUS_KEY_DUPLICATE:       return "KEY_DUPLICATE";
-    case D_OPTION_STATUS_VALUE_TYPE_MISMATCH: return "VALUE_TYPE_MISMATCH";
-    case D_OPTION_STATUS_KEY_TYPE_MISMATCH:   return "KEY_TYPE_MISMATCH";
-    case D_OPTION_STATUS_NO_VALUE:            return "NO_VALUE";
-    case D_OPTION_STATUS_POLICY_REJECTED:     return "POLICY_REJECTED";
-    case D_OPTION_STATUS_CONFLICT:            return "CONFLICT";
-    case D_OPTION_STATUS_INVALID_ARGUMENT:    return "INVALID_ARGUMENT";
-    case D_OPTION_STATUS_BUFFER_TOO_SMALL:    return "BUFFER_TOO_SMALL";
-    case D_OPTION_STATUS_CAPACITY:            return "CAPACITY";
-    case D_OPTION_STATUS_VALUE_CAPACITY:      return "VALUE_CAPACITY";
-    case D_OPTION_STATUS_NO_MEMORY:           return "NO_MEMORY";
+        case D_OPTION_STATUS_OK:                  return "OK";
+        case D_OPTION_STATUS_KEY_ABSENT:          return "KEY_ABSENT";
+        case D_OPTION_STATUS_KEY_DUPLICATE:       return "KEY_DUPLICATE";
+        case D_OPTION_STATUS_VALUE_TYPE_MISMATCH: return "VALUE_TYPE_MISMATCH";
+        case D_OPTION_STATUS_KEY_TYPE_MISMATCH:   return "KEY_TYPE_MISMATCH";
+        case D_OPTION_STATUS_NO_VALUE:            return "NO_VALUE";
+        case D_OPTION_STATUS_POLICY_REJECTED:     return "POLICY_REJECTED";
+        case D_OPTION_STATUS_CONFLICT:            return "CONFLICT";
+        case D_OPTION_STATUS_INVALID_ARGUMENT:    return "INVALID_ARGUMENT";
+        case D_OPTION_STATUS_BUFFER_TOO_SMALL:    return "BUFFER_TOO_SMALL";
+        case D_OPTION_STATUS_CAPACITY:            return "CAPACITY";
+        case D_OPTION_STATUS_VALUE_CAPACITY:      return "VALUE_CAPACITY";
+        case D_OPTION_STATUS_NO_MEMORY:           return "NO_MEMORY";
     }
 
     return "UNKNOWN";
@@ -119,32 +119,33 @@ d_option_status_message(
 {
     switch (_status)
     {
-    case D_OPTION_STATUS_OK:
-        return "the operation completed";
-    case D_OPTION_STATUS_KEY_ABSENT:
-        return "no option in the set carries that key";
-    case D_OPTION_STATUS_KEY_DUPLICATE:
-        return "the key is already present; a set's keys are unique";
-    case D_OPTION_STATUS_VALUE_TYPE_MISMATCH:
-        return "the value's width does not match the slot's";
-    case D_OPTION_STATUS_KEY_TYPE_MISMATCH:
-        return "the key's declared type does not match the set's";
-    case D_OPTION_STATUS_NO_VALUE:
-        return "the option is unary and carries no value";
-    case D_OPTION_STATUS_POLICY_REJECTED:
-        return "the merge policy refused this position";
-    case D_OPTION_STATUS_CONFLICT:
-        return "the sets conflict; their plain union is not defined";
-    case D_OPTION_STATUS_INVALID_ARGUMENT:
-        return "an argument was null, aliased, or out of range";
-    case D_OPTION_STATUS_BUFFER_TOO_SMALL:
-        return "the destination is too small; the required size is reported";
-    case D_OPTION_STATUS_CAPACITY:
-        return "the schema array is full";
-    case D_OPTION_STATUS_VALUE_CAPACITY:
-        return "the value block is full";
-    case D_OPTION_STATUS_NO_MEMORY:
-        return "an allocation failed";
+        case D_OPTION_STATUS_OK:
+            return "the operation completed";
+        case D_OPTION_STATUS_KEY_ABSENT:
+            return "no option in the set carries that key";
+        case D_OPTION_STATUS_KEY_DUPLICATE:
+            return "the key is already present; a set's keys are unique";
+        case D_OPTION_STATUS_VALUE_TYPE_MISMATCH:
+            return "the value's width does not match the slot's";
+        case D_OPTION_STATUS_KEY_TYPE_MISMATCH:
+            return "the key's declared type does not match the set's";
+        case D_OPTION_STATUS_NO_VALUE:
+            return "the option is unary and carries no value";
+        case D_OPTION_STATUS_POLICY_REJECTED:
+            return "the merge policy refused this position";
+        case D_OPTION_STATUS_CONFLICT:
+            return "the sets conflict; their plain union is not defined";
+        case D_OPTION_STATUS_INVALID_ARGUMENT:
+            return "an argument was null, aliased, or out of range";
+        case D_OPTION_STATUS_BUFFER_TOO_SMALL:
+            return "the destination is too small; the required size is "
+                   "reported";
+        case D_OPTION_STATUS_CAPACITY:
+            return "the schema array is full";
+        case D_OPTION_STATUS_VALUE_CAPACITY:
+            return "the value block is full";
+        case D_OPTION_STATUS_NO_MEMORY:
+            return "an allocation failed";
     }
 
     return "unknown status";
@@ -444,7 +445,7 @@ d_option_carrier_eq(
 
 /*
 d_option_value_eq
-  Each side is projected, null selecting pi = id as option_common.h's section V
+  Each side is projected, null selecting pi = id as option_common.h's section 5
 documents, and the carriers compared.
 */
 bool
@@ -459,7 +460,7 @@ d_option_value_eq(
 )
 {
     //   NULL selects pi = id, which is a documented default rather than a
-    // silent one - see option_common.h section V.
+    // silent one - see option_common.h section 5.
     const fn_option_project project = (_project != NULL)
                                           ? _project
                                           : &d_option_project_value;

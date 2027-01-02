@@ -17,7 +17,7 @@
 * HOW TO USE
 * ----------
 *   Include it from a graph source, after the public header it serves:
-* d_graph_internal_vertex and d_graph_internal_edge reach a slot by index, and
+* d_internal_graph_vertex and d_internal_graph_edge reach a slot by index, and
 * a dj_graph_cursor walks a vertex's edges one way, the other, or both.
 *
 * OPTIONS
@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/container/graph/graph_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -68,19 +68,19 @@ TABLE OF CONTENTS
 3.  ACCESS
     ------
     1.  Slots and handles
-         1.  d_graph_internal_slot
-         2.  d_graph_internal_vertex
-         3.  d_graph_internal_edge
-         4.  d_graph_internal_live
-         5.  d_graph_internal_vertex_id
-         6.  d_graph_internal_edge_id
-         7.  d_graph_internal_payload
+         1.  d_internal_graph_slot
+         2.  d_internal_graph_vertex
+         3.  d_internal_graph_edge
+         4.  d_internal_graph_live
+         5.  d_internal_graph_vertex_id
+         6.  d_internal_graph_edge_id
+         7.  d_internal_graph_payload
     2.  Walking a vertex's edges
-         1.  d_graph_internal_walk_of
-         2.  d_graph_internal_skip_loops
-         3.  d_graph_internal_cursor_begin
-         4.  d_graph_internal_cursor_next
-         5.  d_graph_internal_other
+         1.  d_internal_graph_walk_of
+         2.  d_internal_graph_skip_loops
+         3.  d_internal_graph_cursor_begin
+         4.  d_internal_graph_cursor_next
+         5.  d_internal_graph_other
 */
 
 #ifndef DJINTERP_C_CONTAINER_GRAPH_INTERNAL_H
@@ -277,7 +277,7 @@ struct dj_graph_cursor
  */
 D_STATIC_INLINE
 struct dj_graph_slot*
-d_graph_internal_slot(
+d_internal_graph_slot(
     const struct dj_graph_pool* _pool,
     uint32_t                    _index
 )
@@ -296,14 +296,14 @@ d_graph_internal_slot(
  */
 D_STATIC_INLINE
 struct dj_graph_vertex_slot*
-d_graph_internal_vertex(
+d_internal_graph_vertex(
     const struct dj_graph* _graph,
     uint32_t               _index
 )
 {
-    return (struct dj_graph_vertex_slot*)(void*)d_graph_internal_slot(
-               &_graph->vertices,
-               _index);
+    return (struct dj_graph_vertex_slot*)(void*)d_internal_graph_slot(
+                                                    &_graph->vertices,
+                                                    _index);
 }
 
 // 3.1.3
@@ -316,14 +316,14 @@ d_graph_internal_vertex(
  */
 D_STATIC_INLINE
 struct dj_graph_edge_slot*
-d_graph_internal_edge(
+d_internal_graph_edge(
     const struct dj_graph* _graph,
     uint32_t               _index
 )
 {
-    return (struct dj_graph_edge_slot*)(void*)d_graph_internal_slot(
-               &_graph->edges,
-               _index);
+    return (struct dj_graph_edge_slot*)(void*)d_internal_graph_slot(
+                                                  &_graph->edges,
+                                                  _index);
 }
 
 // 3.1.4
@@ -337,7 +337,7 @@ d_graph_internal_edge(
  */
 D_STATIC_INLINE
 bool
-d_graph_internal_live(
+d_internal_graph_live(
     const struct dj_graph_pool* _pool,
     uint32_t                    _index,
     uint32_t                    _generation
@@ -349,7 +349,7 @@ d_graph_internal_live(
         return false;
     }
 
-    const struct dj_graph_slot* slot = d_graph_internal_slot(_pool,
+    const struct dj_graph_slot* slot = d_internal_graph_slot(_pool,
                                                              _index);
 
     return ( (slot->state == D_INTERNAL_GRAPH_SLOT_LIVE) &&
@@ -366,14 +366,14 @@ d_graph_internal_live(
  */
 D_STATIC_INLINE
 struct dj_graph_vertex_id
-d_graph_internal_vertex_id(
+d_internal_graph_vertex_id(
     const struct dj_graph* _graph,
     uint32_t               _index
 )
 {
     struct dj_graph_vertex_id id = { _index, 0u };
 
-    id.generation = d_graph_internal_slot(&_graph->vertices,
+    id.generation = d_internal_graph_slot(&_graph->vertices,
                                           _index)->generation;
 
     return id;
@@ -389,14 +389,14 @@ d_graph_internal_vertex_id(
  */
 D_STATIC_INLINE
 struct dj_graph_edge_id
-d_graph_internal_edge_id(
+d_internal_graph_edge_id(
     const struct dj_graph* _graph,
     uint32_t               _index
 )
 {
     struct dj_graph_edge_id id = { _index, 0u };
 
-    id.generation = d_graph_internal_slot(&_graph->edges,
+    id.generation = d_internal_graph_slot(&_graph->edges,
                                           _index)->generation;
 
     return id;
@@ -412,7 +412,7 @@ d_graph_internal_edge_id(
  */
 D_STATIC_INLINE
 void*
-d_graph_internal_payload(
+d_internal_graph_payload(
     const struct dj_graph_pool* _pool,
     uint32_t                    _index
 )
@@ -437,7 +437,7 @@ d_graph_internal_payload(
  */
 D_STATIC_INLINE
 uint32_t
-d_graph_internal_walk_of(
+d_internal_graph_walk_of(
     const struct dj_graph* _graph,
     uint32_t               _walk
 )
@@ -462,7 +462,7 @@ d_graph_internal_walk_of(
  */
 D_STATIC_INLINE
 uint32_t
-d_graph_internal_skip_loops(
+d_internal_graph_skip_loops(
     const struct dj_graph* _graph,
     uint32_t               _edge
 )
@@ -472,7 +472,7 @@ d_graph_internal_skip_loops(
     // a self-loop is in the out-list too, which gave it already
     while (edge != D_INTERNAL_GRAPH_NIL)
     {
-        const struct dj_graph_edge_slot* slot = d_graph_internal_edge(_graph,
+        const struct dj_graph_edge_slot* slot = d_internal_graph_edge(_graph,
                                                                       edge);
 
         if (slot->source != slot->target)
@@ -492,18 +492,18 @@ d_graph_internal_skip_loops(
  *
  * @param[in] _graph   the graph.
  * @param[in] _vertex  the vertex's slot, which a vertex holds.
- * @param[in] _walk    the walk, as d_graph_internal_walk_of gives it.
+ * @param[in] _walk    the walk, as d_internal_graph_walk_of gives it.
  * @return a cursor at the walk's first edge, or at its end.
  */
 D_STATIC_INLINE
 struct dj_graph_cursor
-d_graph_internal_cursor_begin(
+d_internal_graph_cursor_begin(
     const struct dj_graph* _graph,
     uint32_t               _vertex,
     uint32_t               _walk
 )
 {
-    const struct dj_graph_vertex_slot* slot = d_graph_internal_vertex(_graph,
+    const struct dj_graph_vertex_slot* slot = d_internal_graph_vertex(_graph,
                                                                       _vertex);
     struct dj_graph_cursor cursor = { D_INTERNAL_GRAPH_NIL,
                                       D_INTERNAL_GRAPH_WALK_OUT };
@@ -523,7 +523,7 @@ d_graph_internal_cursor_begin(
     if ( (cursor.edge == D_INTERNAL_GRAPH_NIL) &&
          (_walk == D_INTERNAL_GRAPH_WALK_BOTH) )
     {
-        cursor.edge = d_graph_internal_skip_loops(_graph,
+        cursor.edge = d_internal_graph_skip_loops(_graph,
                                                   slot->in_first);
         cursor.list = D_INTERNAL_GRAPH_WALK_IN;
     }
@@ -542,7 +542,7 @@ d_graph_internal_cursor_begin(
  */
 D_STATIC_INLINE
 void
-d_graph_internal_cursor_next(
+d_internal_graph_cursor_next(
     const struct dj_graph*  _graph,
     uint32_t                _vertex,
     uint32_t                _walk,
@@ -550,14 +550,14 @@ d_graph_internal_cursor_next(
 )
 {
     const struct dj_graph_edge_slot* slot =
-        d_graph_internal_edge(_graph,
+        d_internal_graph_edge(_graph,
                               _cursor->edge);
 
     // in the in-list, the next edge there (skipping loops in a walk of both)
     if (_cursor->list == D_INTERNAL_GRAPH_WALK_IN)
     {
         _cursor->edge = (_walk == D_INTERNAL_GRAPH_WALK_BOTH)
-                            ? d_graph_internal_skip_loops(_graph,
+                            ? d_internal_graph_skip_loops(_graph,
                                                           slot->in_next)
                             : slot->in_next;
 
@@ -570,9 +570,9 @@ d_graph_internal_cursor_next(
     if ( (_cursor->edge == D_INTERNAL_GRAPH_NIL) &&
          (_walk == D_INTERNAL_GRAPH_WALK_BOTH) )
     {
-        _cursor->edge = d_graph_internal_skip_loops(
+        _cursor->edge = d_internal_graph_skip_loops(
                             _graph,
-                            d_graph_internal_vertex(_graph,
+                            d_internal_graph_vertex(_graph,
                                                     _vertex)->in_first);
         _cursor->list = D_INTERNAL_GRAPH_WALK_IN;
     }
@@ -592,13 +592,13 @@ d_graph_internal_cursor_next(
  */
 D_STATIC_INLINE
 uint32_t
-d_graph_internal_other(
+d_internal_graph_other(
     const struct dj_graph* _graph,
     uint32_t               _edge,
     uint32_t               _vertex
 )
 {
-    const struct dj_graph_edge_slot* slot = d_graph_internal_edge(_graph,
+    const struct dj_graph_edge_slot* slot = d_internal_graph_edge(_graph,
                                                                   _edge);
 
     return (slot->source == _vertex) ? slot->target : slot->source;

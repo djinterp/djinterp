@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                         mediator_tests.hpp
 *
-*   Unit-test suite header for inc/djinterp/patterns/mediator/mediator.hpp.
+*   Unit-test suite header for inc/djinterp/cpp/paradigm/mediator/mediator.hpp.
 * Two faces, selected by DTEST_SPEC_MODE:
 *
 *     - default face: the flat declarations of every tests_* predicate (each a
@@ -15,89 +15,39 @@
 *       run_module.  Only the runner defines DTEST_SPEC_MODE, so mediator_spec()
 *       is compiled exactly once and the section TUs contribute only bodies.
 *
-*   BUILD PREREQUISITE (read BUG NOTES below):
-*   mediator.hpp as-shipped does not compile on a conforming toolchain
-* (GCC/Clang) for two reasons - a Windows-only include path and a trailing
-* return type that names a member before it is declared.  Both are accepted by
-* MSVC in its permissive mode but rejected by conforming compilers, and both
-* block the ENTIRE header from parsing.  There is therefore no partial-coverage
-* gate to hide behind: the two one-line fixes must be applied for this suite
-* (or anything else) to build on GCC/Clang.  The fixes are in the accompanying
-* patch; the suite targets the corrected header.
-*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.26
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEDIATOR_TESTS_
 #define DJINTERP_TEST_MEDIATOR_TESTS_ 1
 
 // std
-#include <cstddef>  // size_t
-#include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/paradigm/mediator/mediator.hpp"  // the header under test (bare form)
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module (full-from-inc)
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
 
-
-///////////////////////////////////////////////////////////////////////////////
-///                BUG NOTES (mediator.hpp, as shipped)                     ///
-///////////////////////////////////////////////////////////////////////////////
-//
-//   Both defects below are accepted by MSVC's permissive front-end but are
-//   hard errors on GCC/Clang, and each one stops the whole header from
-//   compiling - so the suite is validated against the corrected header.
-//
-//   BUG 1 - non-portable include path.  Line 113 reads
-//
-//       #include ".\compat\std\any.hpp"
-//
-//   with backslash separators.  On POSIX toolchains the backslashes are literal
-//   filename characters, so the file never resolves ("No such file or
-//   directory") - even though the module advertises C++11-through-C++20
-//   portability, and the sibling includes on lines 111-112 use forward slashes.
-//   Fix: "compat/std/any.hpp".
-//
-//   BUG 2 - trailing return type names a member declared later.  In
-//   DStaticMediator::get_colleague():
-//
-//       template<std::size_t _Index>
-//       auto get_colleague() const
-//           -> decltype(std::get<_Index>(m_colleagues))   // <- m_colleagues
-//       { return std::get<_Index>(m_colleagues); }        //    declared below
-//
-//   m_colleagues is declared at the bottom of the class.  A trailing return
-//   type is NOT a complete-class context, so the name is not yet visible and
-//   GCC/Clang reject it ("'m_colleagues' was not declared in this scope").  The
-//   function body is fine (a complete-class context).  Minimal fix that keeps
-//   C++11 and the exact semantics: compute the element type without naming the
-//   member -
-//
-//       -> typename std::tuple_element<_Index,
-//       std::tuple<_Colleagues*...>>::type
-//
-//   (or declare m_colleagues before the method, or use a plain auto return).
-//
-//   PORTABILITY NOTE (not a bug): mediator.hpp routes all type erasure through
-//   djinterp::re_std::any, which is external to this module.  The suite depends
-//   only on its documented surface (construct-from-value, type(), get<T>(),
-//   holds<T>(), any_type_id, any_type_id_of<T>::value).
 
 // the name ::djinterp::test exists in both faces for the dt alias below
 // (test_defaults.hpp declares it in the spec face; this reopens it)
-namespace djinterp { namespace test {} }
+NS_DJINTERP
+NS_TEST
+
+NS_END  // test
+NS_END  // djinterp
 
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                SHARED EVENT PAYLOAD TYPES                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// SHARED EVENT PAYLOAD TYPES
+//==============================================================================
 //   Trivial value types used as events across several sections.  Section-local
 // colleague / mediator / handler fixtures are defined (in anonymous namespaces)
 // in the owning TU.
@@ -121,103 +71,247 @@ struct tick
     int m_t;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                TEST DECLARATIONS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// TEST DECLARATIONS
+//==============================================================================
 
 // - section: configuration & mediator traits (mediator_tests_traits.cpp)
-bool tests_feature_gates();
-bool tests_has_notify_method();
-bool tests_has_subscribe_method();
-bool tests_has_set_mediator_method();
-bool tests_has_on_event_method();
-bool tests_is_mediator_like();
-bool tests_is_colleague_like();
-bool tests_mediator_capability();
+bool
+tests_feature_gates();
+
+bool
+tests_has_notify_method();
+
+bool
+tests_has_subscribe_method();
+
+bool
+tests_has_set_mediator_method();
+
+bool
+tests_has_on_event_method();
+
+bool
+tests_is_mediator_like();
+
+bool
+tests_is_colleague_like();
+
+bool
+tests_mediator_capability();
 
 // - section: classic mediator (mediator_tests_classic.cpp)
-bool tests_colleague_id_type();
-bool tests_colleague_base_defaults();
-bool tests_concrete_mediator_add();
-bool tests_concrete_mediator_broadcast();
-bool tests_concrete_mediator_remove();
-bool tests_colleague_send_no_mediator();
+bool
+tests_colleague_id_type();
+
+bool
+tests_colleague_base_defaults();
+
+bool
+tests_concrete_mediator_add();
+
+bool
+tests_concrete_mediator_broadcast();
+
+bool
+tests_concrete_mediator_remove();
+
+bool
+tests_colleague_send_no_mediator();
 
 // - section: event bus (mediator_tests_event_bus.cpp)
-bool tests_subscription_token_type();
-bool tests_event_bus_subscribe_publish();
-bool tests_event_bus_type_filtering();
-bool tests_event_bus_multiple_handlers();
-bool tests_event_bus_unsubscribe();
-bool tests_event_bus_publish_move();
-bool tests_event_bus_publish_lvalue();
-bool tests_event_bus_notify();
-bool tests_event_bus_notify_type_gated();
-bool tests_event_bus_handler_counts();
-bool tests_event_bus_clear();
+bool
+tests_subscription_token_type();
+
+bool
+tests_event_bus_subscribe_publish();
+
+bool
+tests_event_bus_type_filtering();
+
+bool
+tests_event_bus_multiple_handlers();
+
+bool
+tests_event_bus_unsubscribe();
+
+bool
+tests_event_bus_publish_move();
+
+bool
+tests_event_bus_publish_lvalue();
+
+bool
+tests_event_bus_publish_const();
+
+bool
+tests_event_bus_notify();
+
+bool
+tests_event_bus_notify_type_gated();
+
+bool
+tests_event_bus_handler_counts();
+
+bool
+tests_event_bus_clear();
 
 // - section: variant event bus (mediator_tests_variant_bus.cpp)
-bool tests_variant_bus_subscribe_publish();
-bool tests_variant_bus_multiple_types();
-bool tests_variant_bus_subscribe_all();
-bool tests_variant_bus_unsubscribe();
-bool tests_variant_bus_handler_count();
-bool tests_variant_bus_clear();
+bool
+tests_variant_bus_subscribe_publish();
+
+bool
+tests_variant_bus_multiple_types();
+
+bool
+tests_variant_bus_subscribe_all();
+
+bool
+tests_variant_bus_unsubscribe();
+
+bool
+tests_variant_bus_handler_count();
+
+bool
+tests_variant_bus_clear();
+
+bool
+tests_variant_bus_own_state();
 
 // - section: signal hub (mediator_tests_signal_hub.cpp)
-bool tests_signal_id_type();
-bool tests_signal_hub_connect_emit();
-bool tests_signal_hub_connect_literal();
-bool tests_signal_hub_multicast();
-bool tests_signal_hub_channels();
-bool tests_signal_hub_disconnect();
-bool tests_signal_hub_disconnect_all();
-bool tests_signal_hub_connect_typed();
-bool tests_signal_hub_emit_typed();
-bool tests_signal_hub_string_view_connect();
-bool tests_signal_hub_has_channel();
-bool tests_signal_hub_clear();
+bool
+tests_signal_id_type();
+
+bool
+tests_signal_hub_connect_emit();
+
+bool
+tests_signal_hub_connect_literal();
+
+bool
+tests_signal_hub_multicast();
+
+bool
+tests_signal_hub_channels();
+
+bool
+tests_signal_hub_disconnect();
+
+bool
+tests_signal_hub_disconnect_all();
+
+bool
+tests_signal_hub_connect_typed();
+
+bool
+tests_signal_hub_emit_typed();
+
+bool
+tests_signal_hub_string_view_connect();
+
+bool
+tests_signal_hub_has_channel();
+
+bool
+tests_signal_hub_clear();
+
+bool
+tests_signal_hub_own_state();
 
 // - section: static mediator - CRTP (mediator_tests_static.cpp)
-bool tests_static_colleague_defaults();
-bool tests_static_mediator_register();
-bool tests_static_mediator_get_colleague();
-bool tests_static_mediator_broadcast();
-bool tests_static_mediator_broadcast_reverse();
-bool tests_static_colleague_send_no_mediator();
+bool
+tests_static_colleague_defaults();
+
+bool
+tests_static_mediator_register();
+
+bool
+tests_static_mediator_get_colleague();
+
+bool
+tests_static_mediator_broadcast();
+
+bool
+tests_static_mediator_broadcast_reverse();
+
+bool
+tests_static_colleague_send_no_mediator();
 
 // - section: dispatch policies (mediator_tests_dispatch.cpp)
-bool tests_broadcast_policy();
-bool tests_targeted_policy();
-bool tests_filtered_policy();
+bool
+tests_broadcast_policy();
+
+bool
+tests_targeted_policy();
+
+bool
+tests_filtered_policy();
 
 // - section: edits during a dispatch (mediator_tests_reentrant.cpp)
-bool tests_reentrant_mediator_remove_later_skipped();
-bool tests_reentrant_mediator_destroy_later_not_touched();
-bool tests_reentrant_mediator_add_waits();
-bool tests_reentrant_event_bus_unsubscribe_self();
-bool tests_reentrant_event_bus_subscribe_waits();
-bool tests_reentrant_event_bus_unsubscribe_later_skipped();
-bool tests_reentrant_variant_bus_unsubscribe_self();
-bool tests_reentrant_variant_bus_subscribe_waits();
-bool tests_reentrant_signal_hub_disconnect_self();
-bool tests_reentrant_signal_hub_connect_waits();
+bool
+tests_reentrant_mediator_remove_later_skipped();
+
+bool
+tests_reentrant_mediator_destroy_later_not_touched();
+
+bool
+tests_reentrant_mediator_add_waits();
+
+bool
+tests_reentrant_event_bus_unsubscribe_self();
+
+bool
+tests_reentrant_event_bus_subscribe_waits();
+
+bool
+tests_reentrant_event_bus_unsubscribe_later_skipped();
+
+bool
+tests_reentrant_variant_bus_unsubscribe_self();
+
+bool
+tests_reentrant_variant_bus_subscribe_waits();
+
+bool
+tests_reentrant_signal_hub_disconnect_self();
+
+bool
+tests_reentrant_signal_hub_connect_waits();
 
 // - section: factories + concept-constrained interfaces
 //   (mediator_tests_factory_concepts.cpp)
-bool tests_make_event_bus();
-bool tests_make_signal_hub();
-bool tests_subscribe_many();
-bool tests_unsubscribe_all();
-bool tests_mediator_for();
-bool tests_colleague_of();
-bool tests_handler_for();
-bool tests_constrained_subscribe();
-bool tests_constrained_connect();
+bool
+tests_make_event_bus();
 
-///////////////////////////////////////////////////////////////////////////////
-///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
-///////////////////////////////////////////////////////////////////////////////
+bool
+tests_make_signal_hub();
+
+bool
+tests_subscribe_many();
+
+bool
+tests_unsubscribe_all();
+
+bool
+tests_mediator_for();
+
+bool
+tests_colleague_of();
+
+bool
+tests_handler_for();
+
+bool
+tests_constrained_subscribe();
+
+bool
+tests_constrained_connect();
+
+
+//==============================================================================
+// SPEC-PROVIDER FACE (DTEST_SPEC_MODE)
+//==============================================================================
 
 #ifdef DTEST_SPEC_MODE
 
@@ -227,7 +321,8 @@ bool tests_constrained_connect();
 // only in the runner TU (the sole definer of DTEST_SPEC_MODE); the section TUs
 // supply the predicate bodies these entries point at.
 inline
-::djinterp::test::DModuleSpec mediator_spec()
+::djinterp::test::DModuleSpec
+mediator_spec()
 {
     namespace dt = ::djinterp::test;
 
@@ -315,6 +410,9 @@ inline
                             { "publish (lvalue)",
                               "lvalue publish overload.",
                               &tests_event_bus_publish_lvalue },
+                            { "publish (const)",
+                              "a const temporary and a moved const.",
+                              &tests_event_bus_publish_const },
                             { "notify",
                               "pre-wrapped any dispatch by type id.",
                               &tests_event_bus_notify },
@@ -348,7 +446,10 @@ inline
                   &tests_variant_bus_handler_count },
                 { "clear",
                   "clear removes every handler.",
-                  &tests_variant_bus_clear } } },
+                  &tests_variant_bus_clear },
+                { "own state",
+                  "a handler's own state lasts between publishes.",
+                  &tests_variant_bus_own_state } } },
         dt::DBlockSpec{ "signal hub",
                         "named-channel multicast over re_std::any.",
                         std::vector<dt::DTestSpec>{
@@ -387,7 +488,10 @@ inline
                               &tests_signal_hub_has_channel },
                             { "clear",
                               "clear removes every slot.",
-                              &tests_signal_hub_clear } } },
+                              &tests_signal_hub_clear },
+                            { "own state",
+                              "a slot's own state lasts between emits.",
+                              &tests_signal_hub_own_state } } },
         dt::DBlockSpec{ "static mediator (CRTP)",
                         "compile-time colleague set; zero virtual dispatch.",
                         std::vector<dt::DTestSpec>{

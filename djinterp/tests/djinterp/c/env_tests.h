@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/env_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_ENV_TESTS_H
@@ -599,7 +599,25 @@ bool d_tests_env_build_all(
 );
 
 // =============================================================================
-// XI.   MASTER TEST SUITE
+// XI.   ERRNO'S NAMES
+// =============================================================================
+
+// the names as this system has them, and as a small C library would
+bool d_tests_env_errno_here(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_env_errno_bare(
+    struct dj_test_suite* _suite
+);
+
+// errno module aggregator
+bool d_tests_env_errno_all(
+    struct dj_test_suite* _suite
+);
+
+// =============================================================================
+// XII.  MASTER TEST SUITE
 // =============================================================================
 
 bool d_tests_env_all(

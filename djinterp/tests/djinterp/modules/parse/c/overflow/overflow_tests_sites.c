@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/overflow/overflow_tests_sites.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 #include "./overflow_tests.h"  // corresponding header
 
@@ -30,7 +30,7 @@ recognizer is compiled only there.
 bool
 d_tests_overflow_syntax(void)
 {
-    struct dj_token         token = {0};
+    struct dj_token         token  = {0};
     struct dj_syntax_groups groups = {0};
 
     memset(&token,
@@ -247,7 +247,7 @@ d_tests_overflow_heap_sound(void)
 #endif
 #if (D_INTERNAL_PARSE_OP_SET_HEAP == 1)
     {
-        struct dj_parse_op_set set = {0};
+        struct dj_parse_op_set set  = {0};
         const bool             made = (d_parse_op_set_init_heap(&set,
                                                                 1u,
                                                                 8u) == 0);
@@ -270,9 +270,9 @@ d_tests_overflow_heap_sound(void)
 #if (D_INTERNAL_PARSE_PROGRAM_HEAP == 1)
     {
         struct dj_parse_program program = {0};
-        const bool              made = (d_parse_program_init_heap(&program,
-                                                                  1u,
-                                                                  8u) == 0);
+        const bool              made    = (d_parse_program_init_heap(&program,
+                                                                     1u,
+                                                                     8u) == 0);
 
         d_parse_program_release(&program);
         D_TEST_REQUIRE(made);
@@ -281,7 +281,7 @@ d_tests_overflow_heap_sound(void)
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
     {
         struct dj_parsegen_grammar grammar = {0};
-        const bool                 made = (d_parsegen_grammar_init_heap(
+        const bool                 made    = (d_parsegen_grammar_init_heap(
                                                &grammar,
                                                8u,
                                                4u) == 0);

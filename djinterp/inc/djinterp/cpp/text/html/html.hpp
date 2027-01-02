@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/text/html/html.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -123,6 +123,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 #include "../xml/xml.hpp"      // is_xml_node, is_xml_element
+#include "./html_codes.hpp"    // its enums' values
 
 
 //==============================================================================
@@ -138,13 +139,13 @@ NS_HTML
 // when serialising HTML.
 #ifndef D_HTML_DEFAULT_INDENT
     #define D_HTML_DEFAULT_INDENT       "  "
-#endif
+#endif  // D_HTML_DEFAULT_INDENT
 
 // D_HTML_DEFAULT_DOCTYPE
 //   constant: default DOCTYPE string for new documents - HTML5.
 #ifndef D_HTML_DEFAULT_DOCTYPE
     #define D_HTML_DEFAULT_DOCTYPE      "<!DOCTYPE html>"
-#endif
+#endif  // D_HTML_DEFAULT_DOCTYPE
 
 
 //==============================================================================
@@ -329,28 +330,28 @@ enum class DHtmlAttributeKind : re_std::uint8_t
 //==============================================================================
 
 // DHtmlElementCategory
-//   enum: bitmask describing the categorical properties of an
-// element. An element may belong to several categories (e.g. `a`
-// is both `flow` and `phrasing`). Backed by `unsigned`.
+//   enum: bitmask describing the categorical properties of an element. An
+// element may belong to several categories (e.g. `a` is both `flow` and
+// `phrasing`). Backed by `unsigned`. Values: html_codes.hpp, 1.
 enum DHtmlElementCategory : unsigned
 {
-    hec_none           = 0u,
-    hec_void           = 1u <<  0,  // self-closing, no end tag
-    hec_block          = 1u <<  1,  // block-level box by default
-    hec_inline_        = 1u <<  2,  // inline-level box by default
-    hec_metadata       = 1u <<  3,  // belongs in <head>
-    hec_flow           = 1u <<  4,  // flow content
-    hec_phrasing       = 1u <<  5,  // phrasing content
-    hec_sectioning     = 1u <<  6,  // sectioning root
-    hec_heading        = 1u <<  7,
-    hec_form           = 1u <<  8,
-    hec_form_assoc     = 1u <<  9,  // form-associated
-    hec_interactive    = 1u << 10,
-    hec_embedded       = 1u << 11,  // images, video, etc.
-    hec_raw_text       = 1u << 12,  // <script>, <style>
-    hec_escapable_raw  = 1u << 13,  // <textarea>, <title>
-    hec_table          = 1u << 14,
-    hec_palpable       = 1u << 15
+    hec_none          = D_HTML_ELEMENT_CATEGORY_HEC_NONE_V,
+    hec_void          = D_HTML_ELEMENT_CATEGORY_HEC_VOID_V,
+    hec_block         = D_HTML_ELEMENT_CATEGORY_HEC_BLOCK_V,
+    hec_inline_       = D_HTML_ELEMENT_CATEGORY_HEC_INLINE_V,
+    hec_metadata      = D_HTML_ELEMENT_CATEGORY_HEC_METADATA_V,
+    hec_flow          = D_HTML_ELEMENT_CATEGORY_HEC_FLOW_V,
+    hec_phrasing      = D_HTML_ELEMENT_CATEGORY_HEC_PHRASING_V,
+    hec_sectioning    = D_HTML_ELEMENT_CATEGORY_HEC_SECTIONING_V,
+    hec_heading       = D_HTML_ELEMENT_CATEGORY_HEC_HEADING_V,
+    hec_form          = D_HTML_ELEMENT_CATEGORY_HEC_FORM_V,
+    hec_form_assoc    = D_HTML_ELEMENT_CATEGORY_HEC_FORM_ASSOC_V,
+    hec_interactive   = D_HTML_ELEMENT_CATEGORY_HEC_INTERACTIVE_V,
+    hec_embedded      = D_HTML_ELEMENT_CATEGORY_HEC_EMBEDDED_V,
+    hec_raw_text      = D_HTML_ELEMENT_CATEGORY_HEC_RAW_TEXT_V,
+    hec_escapable_raw = D_HTML_ELEMENT_CATEGORY_HEC_ESCAPABLE_RAW_V,
+    hec_table         = D_HTML_ELEMENT_CATEGORY_HEC_TABLE_V,
+    hec_palpable      = D_HTML_ELEMENT_CATEGORY_HEC_PALPABLE_V
 };
 
 /**

@@ -17,21 +17,20 @@
 * arguments whose long double result lands on a double's rounding midpoint,
 * where converting it would round the wrong way; each with x negated too.
 * For long double, a million arguments, within three ulps of sinhl and tanhl
-* and two of coshl (glibc's are up to 2.47 ulps off; the kernel's within
-* 0.6). NaN, the zeros, the infinities, the subnormals and the overflow, for
-* every family.
+* and two of coshl (glibc's are up to 2.47 ulps off). NaN, the zeros, the
+* infinities, the subnormals and the overflow, for every family.
 *
 *   asinh_pure, acosh_pure and atanh_pure, which complex numbers need: within an
 * ulp of the correctly rounded value at every point of math_tests_real_refs.h,
 * in each family, and the plain names, the C library's, within three; the long
-* double pure bodies within 0.53 of an ulp of the exact value at its points of
-* long double's full width, the kernels' bound; within an ulp of the long double
-* library's value rounded to double at 300,000 random doubles each - near the
-* functions' edges down to 2^-50, across their middles, far out - and rounded to
-* float at one float pattern in 4099; within four ulps of asinhl, acoshl and
-* atanhl at 100,000 random long doubles each (glibc's own are more than two
-* off); Annex F's values; the plain names the C library's, bit for bit, and
-* before C++11 the pure bodies.
+* double pure bodies within 0.5001 of an ulp of the exact value at its points
+* of long double's full width; within an ulp of the long double library's
+* value rounded to double at 300,000 random doubles each - near the
+* functions' edges down to 2^-50, across their middles, far out - and rounded
+* to float at one float pattern in 4099; within four ulps of asinhl, acoshl
+* and atanhl at 100,000 random long doubles each (glibc's own are more than
+* two off); Annex F's values; the plain names the C library's, bit for bit,
+* and before C++11 the pure bodies.
 *
 *   With the argument "exhaustive" it checks every float, all 2^32 patterns
 * (its count wants a 64-bit long). Compiled as C++, it checks the overloads;
@@ -50,7 +49,7 @@
 * path:      /tests/djinterp/modules/math/c/real/t_hyperbolic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -152,9 +151,9 @@ d_tests_same_f(float _a, float _b)
 }
 
 // D_TESTS_NARROW
-//   constant: whether long double is no wider than double, as with MSVC. The
-// kernels of double's pure bodies, which are long double's, are then rounded
-// to nothing narrower, and their own error, below an ulp, is the result's.
+//   constant: whether long double is no wider than double, as with MSVC: the
+// long double library's error is then double's own, more than an ulp at
+// times.
 #define D_TESTS_NARROW  (LDBL_MANT_DIG < (DBL_MANT_DIG + 8))
 
 static bool
@@ -341,34 +340,13 @@ d_tests_double(void)
     return;
 }
 
-// d_tests_at_edge
-//   whether _got is _want, or, where long double is no wider than double, a
-// neighbour of it: below the overflow's edge the kernel's error is within an
-// ulp.
-static bool
-d_tests_at_edge(
-    double _got,
-    double _want
-)
-{
-    if (d_tests_same_dbl(_got, _want))
-    {
-        return true;
-    }
-
-    return ( (D_TESTS_NARROW) &&
-             ( (d_tests_same_dbl(_got, nextafter(_want, DBL_MAX))) ||
-               (d_tests_same_dbl(_got, nextafter(_want, -DBL_MAX))) ) );
-}
-
 // d_tests_double_edges
 //   the correctly rounded values, from a 400-bit computation (the slice's
 // tools/edge_values6.py): about 1/2, where the kernel passes from its series
 // to the exponential; the overflow's edge, the largest double whose sinh and
 // cosh are finite; where tanh first rounds to 1; and the arguments whose
 // result, rounded to long double, lies on a double's midpoint. Each with x
-// negated too: sinh and tanh are odd, cosh even. Where long double is no wider
-// than double, each within an ulp.
+// negated too: sinh and tanh are odd, cosh even.
 static void
 d_tests_double_edges(void)
 {
@@ -459,20 +437,20 @@ d_tests_double_edges(void)
     for (i = 0; i < (sizeof(sines) / sizeof(sines[0])); ++i)
     {
         D_TESTS_EXPECT(
-            (d_tests_at_edge(d_internal_math_sinh_pure_dbl(sines[i][0]),
-                             sines[i][1])) &&
-            (d_tests_at_edge(d_internal_math_sinh_pure_dbl(-sines[i][0]),
-                             -sines[i][1])),
+            (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(sines[i][0]),
+                              sines[i][1])) &&
+            (d_tests_same_dbl(d_internal_math_sinh_pure_dbl(-sines[i][0]),
+                              -sines[i][1])),
             "d sinh_pure correctly rounded at an edge", sines[i][0]);
     }
 
     for (i = 0; i < (sizeof(cosines) / sizeof(cosines[0])); ++i)
     {
         D_TESTS_EXPECT(
-            (d_tests_at_edge(d_internal_math_cosh_pure_dbl(cosines[i][0]),
-                             cosines[i][1])) &&
-            (d_tests_at_edge(d_internal_math_cosh_pure_dbl(-cosines[i][0]),
-                             cosines[i][1])),
+            (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(cosines[i][0]),
+                              cosines[i][1])) &&
+            (d_tests_same_dbl(d_internal_math_cosh_pure_dbl(-cosines[i][0]),
+                              cosines[i][1])),
             "d cosh_pure correctly rounded at an edge",
             cosines[i][0]);
     }
@@ -480,10 +458,10 @@ d_tests_double_edges(void)
     for (i = 0; i < (sizeof(tangents) / sizeof(tangents[0])); ++i)
     {
         D_TESTS_EXPECT(
-            (d_tests_at_edge(d_internal_math_tanh_pure_dbl(tangents[i][0]),
-                             tangents[i][1])) &&
-            (d_tests_at_edge(d_internal_math_tanh_pure_dbl(-tangents[i][0]),
-                             -tangents[i][1])),
+            (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(tangents[i][0]),
+                              tangents[i][1])) &&
+            (d_tests_same_dbl(d_internal_math_tanh_pure_dbl(-tangents[i][0]),
+                              -tangents[i][1])),
             "d tanh_pure correctly rounded at an edge",
             tangents[i][0]);
     }
@@ -818,8 +796,9 @@ d_tests_inverse_refs(void)
     return;
 }
 
-// the long double kernels' bound, in fractions of an ulp of the exact value
-#define D_TESTS_KERNEL_BOUND  0.53
+// the long double pure bodies' bound, in ulps of the exact value: pairs of
+// long doubles, some 30 bits past long double's own, rounded once
+#define D_TESTS_KERNEL_BOUND  0.5001
 
 // d_tests_wide_point
 //   a full-width point, (_m[0] 2^48 + _m[1] 2^24 + _m[2]) 2^_e, exactly: each
@@ -947,13 +926,13 @@ d_tests_inverse_argument(
 // d_tests_inverse_random
 //   double: 300,000 arguments each, d_tests_inverse_argument's, each _c
 // result within an ulp of the long double library's rounded to double - within
-// two where long double is no wider, whose library's error is then double's -
+// two where long double is no wider, its library's error then double's -
 // and the plain the C library's, bit for bit (before C++11, _c's). Float: one
 // pattern in 4099, within an ulp of the long double library's rounded to
 // float, and the plain the C library's, bit for bit, as double's. Long
-// double: 100,000 each, within 4 ulps of the library's: the kernel's own
-// error lies below 0.52 of an ulp, the library's above 2. The library is
-// reached through the volatile pointers, as everywhere here.
+// double: 100,000 each, within 4 ulps of the library's, whose own error is
+// above 2. The library is reached through the volatile pointers, as
+// everywhere here.
 static void
 d_tests_inverse_random(void)
 {

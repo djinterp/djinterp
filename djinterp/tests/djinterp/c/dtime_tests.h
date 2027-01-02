@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/dtime_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_DTIME_TESTS_H
@@ -50,9 +50,13 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 bool d_tests_dtime_timespec_to_ns(void);
 
+bool d_tests_dtime_timespec_coarser(void);
+
 bool d_tests_dtime_nanosleep(void);
 
 bool d_tests_dtime_timegm_normalizes(void);
+
+bool d_tests_dtime_timegm_wide(void);
 
 bool d_tests_dtime_clocks(void);
 
@@ -78,12 +82,18 @@ static const struct dj_test_case_spec d_tests_dtime_register_rows[] =
     { "d_tests_dtime_timespec_to_ns",
       "#14: whole and negative values convert within the precondition",
       d_tests_dtime_timespec_to_ns },
+    { "d_tests_dtime_timespec_coarser",
+      "milliseconds and microseconds truncate toward zero before the epoch",
+      d_tests_dtime_timespec_coarser },
     { "d_tests_dtime_nanosleep",
       "#15: a short sleep succeeds; a NULL or out-of-range request is EINVAL",
       d_tests_dtime_nanosleep },
     { "d_tests_dtime_timegm_normalizes",
       "#25: timegm, or its fallback, normalizes the broken-down time",
       d_tests_dtime_timegm_normalizes },
+    { "d_tests_dtime_timegm_wide",
+      "timegm, or its fallback, carries fields far outside their ranges",
+      d_tests_dtime_timegm_wide },
     { "d_tests_dtime_clocks",
       "#26: the monotonic clock never goes back; CPU time advances",
       d_tests_dtime_clocks },

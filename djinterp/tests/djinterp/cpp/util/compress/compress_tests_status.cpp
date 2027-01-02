@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_status.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.27
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -46,11 +46,9 @@ tests_compress_status_messages()
         status_unsupported
     };
     const std::size_t n = (sizeof(codes) / sizeof(codes[0]));
-    std::size_t       i;
-    std::size_t       j;
 
     // every code has a non-null, non-empty message
-    for (i = 0; i < n; ++i)
+    for (std::size_t i = 0; i < n; ++i)
     {
         const char* msg = status_message(codes[i]);
 
@@ -59,9 +57,9 @@ tests_compress_status_messages()
     }
 
     // and the messages are pairwise distinct
-    for (i = 0; i < n; ++i)
+    for (std::size_t i = 0; i < n; ++i)
     {
-        for (j = (i + 1); j < n; ++j)
+        for (std::size_t j = (i + 1); j < n; ++j)
         {
             D_CP_CHECK(std::strcmp(status_message(codes[i]),
                                    status_message(codes[j])) != 0);

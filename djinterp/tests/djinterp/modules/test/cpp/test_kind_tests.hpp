@@ -37,7 +37,7 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/test/cpp/test_kind_tests.hpp
 * link(s):   TBA
-* author(s): DTest contributors                              created: 2026.06.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 

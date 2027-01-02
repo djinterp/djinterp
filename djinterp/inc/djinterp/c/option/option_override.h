@@ -5,12 +5,12 @@
 * pattern and for the note on the provisional dispatch spelling.
 *
 * No C face, and that is not an omission.
-*   There is no `option_override_c.h`. A C face exists to add C ergonomics on
+*   There is no C face of the engine. One would exist to add C ergonomics on
 * top of the core - macros, _Generic dispatch, a literal-friendly spelling -
 * and the merge engine has none to add: `d_option_set_override` takes three
 * sets and a policy, and there is no sugar that makes that shorter without
-* making it less clear. Shipping an empty `_c.h` for symmetry would be a file
-* the boundary criterion says should not exist.
+* making it less clear. An empty header, there for symmetry, would say
+* nothing.
 *   The C++ face is a different matter: it carries the type-level policies and
 * the translation-time walk, which are real notation over the same core.
 *
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/option/option_override.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 #ifndef DJINTERP_C_OPTION_OVERRIDE_H

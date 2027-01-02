@@ -11,7 +11,7 @@
 *     compress_common.h / .c   this kernel, compiled by both languages.
 *     compress_options.h       its options, part of the kernel.
 *     compress.h               the C face      - macros, _Generic, builders.
-*     compress.hpp / .cpp      the C++ face    - byte_blob, tags, try_*.
+*     compress.hpp / .cpp      the C++ face    - DByteBlob, tags, try_*.
 *   A header that must compile in both languages includes this file. Only
 * language-specific code reaches for a face, and a face never computes anything
 * the other language cannot: if a change to a face would move an output byte,
@@ -24,7 +24,7 @@
 *   What lives here. The boundary criterion applied to compression puts the
 * codec set, the knob set, the status set, and the four transforms (bound,
 * compress, decompress, signature) in the core. Tag types, fluent builders,
-* `byte_blob`, and the try_* templates are C++ notation and live in the C++
+* `DByteBlob`, and the try_* templates are C++ notation and live in the C++
 * face; _Generic dispatch and the option macros are C notation and live in the C
 * face.
 *
@@ -48,7 +48,7 @@
 * status in this header that a caller is expected to recover from in place.
 *
 *   The sink form. A measure pass costs a full encode for most codecs. A
-* consumer that can grow (the C++ face appending to a byte_blob, a FILE*, a
+* consumer that can grow (the C++ face appending to a DByteBlob, a FILE*, a
 * socket) therefore drives the sink form instead and pays one pass. The buffer
 * form is defined as the sink form against a bounded-array sink, so there is one
 * algorithm per codec and not two.
@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/c/util/compress/compress_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -143,10 +143,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"  // framework root
+#include "../../djinterp.h"           // framework root
 #include "../../../config/c/util/compress/cfg_compress.h"  // D_INTERNAL_COMPRESS_*
 #include "../sink_common.h"  // dj_pack_sink, dj_pack_text/bytes
 #include "./compress_options.h"  // dj_compress_options, dj_compress_knob
+#include "./compress_common_codes.h"  // its enums' values
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
@@ -180,26 +181,27 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // 1.1.1
 // dj_pack_status
-//   enum: the result of any compress or archive operation.  Shared with
-// archive_common.h, which builds on this header.
+//   enum: the result of any compress or archive operation. Shared with
+// archive_common.h, which builds on this header. Values:
+// compress_common_codes.h, 1.
 enum dj_pack_status
 {
     // - success ------------------------------------------------------------
-    D_PACK_STATUS_OK                = 0,
+    D_PACK_STATUS_OK               = D_PACK_STATUS_OK_V,
 
     // - formal: the operation is not defined -------------------------------
-    D_PACK_STATUS_UNAVAILABLE       = 0x001,
-    D_PACK_STATUS_UNSUPPORTED       = 0x002,
-    D_PACK_STATUS_INVALID_ARGUMENT  = 0x003,
-    D_PACK_STATUS_CORRUPT_INPUT     = 0x004,
-    D_PACK_STATUS_TRUNCATED_INPUT   = 0x005,
-    D_PACK_STATUS_WRONG_PASSWORD    = 0x006,
+    D_PACK_STATUS_UNAVAILABLE      = D_PACK_STATUS_UNAVAILABLE_V,
+    D_PACK_STATUS_UNSUPPORTED      = D_PACK_STATUS_UNSUPPORTED_V,
+    D_PACK_STATUS_INVALID_ARGUMENT = D_PACK_STATUS_INVALID_ARGUMENT_V,
+    D_PACK_STATUS_CORRUPT_INPUT    = D_PACK_STATUS_CORRUPT_INPUT_V,
+    D_PACK_STATUS_TRUNCATED_INPUT  = D_PACK_STATUS_TRUNCATED_INPUT_V,
+    D_PACK_STATUS_WRONG_PASSWORD   = D_PACK_STATUS_WRONG_PASSWORD_V,
 
     // - mechanical: the operation is defined, the machinery ran short ------
-    D_PACK_STATUS_BUFFER_TOO_SMALL  = 0x100,
-    D_PACK_STATUS_NO_MEMORY         = 0x101,
-    D_PACK_STATUS_SINK_ERROR        = 0x102,
-    D_PACK_STATUS_BACKEND_ERROR     = 0x103
+    D_PACK_STATUS_BUFFER_TOO_SMALL = D_PACK_STATUS_BUFFER_TOO_SMALL_V,
+    D_PACK_STATUS_NO_MEMORY        = D_PACK_STATUS_NO_MEMORY_V,
+    D_PACK_STATUS_SINK_ERROR       = D_PACK_STATUS_SINK_ERROR_V,
+    D_PACK_STATUS_BACKEND_ERROR    = D_PACK_STATUS_BACKEND_ERROR_V
 };
 
 // 1.1.2

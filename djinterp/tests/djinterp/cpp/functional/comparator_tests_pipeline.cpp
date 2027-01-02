@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 // djinterp
 #include "comparator_tests.hpp"  // the suite's declarations
@@ -25,7 +25,8 @@ test_pipeline_then_adapter
   The pipeline operators and single-argument then adapter exist only on the
   C++11+ path; under C++98 the body is a no-op that still reports success.
 */
-bool test_pipeline_then_adapter()
+bool
+test_pipeline_then_adapter()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     record a = { 5, 1 };
@@ -34,7 +35,7 @@ bool test_pipeline_then_adapter()
     bool piped = ( djinterp::by_key(get_rank())
                    | djinterp::then(djinterp::by_key(get_id())) )(a, b);
     bool direct = djinterp::then(djinterp::by_key(get_rank()),
-                                    djinterp::by_key(get_id()))(a, b);
+                                 djinterp::by_key(get_id()))(a, b);
 
     D_INTERNAL_CMP_CHECK(piped == true);
     D_INTERNAL_CMP_CHECK(piped == direct);
@@ -51,7 +52,8 @@ test_pipeline_reversed_adapter
   - the adapter form inverts the natural ordering
   C++11+ only; C++98 body is a no-op reporting success.
 */
-bool test_pipeline_reversed_adapter()
+bool
+test_pipeline_reversed_adapter()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     D_INTERNAL_CMP_CHECK(
@@ -72,7 +74,8 @@ test_pipeline_reversed_adapter_equiv
   - the adapter form and the function form agree across operand orders
   C++11+ only; C++98 body is a no-op reporting success.
 */
-bool test_pipeline_reversed_adapter_equiv()
+bool
+test_pipeline_reversed_adapter_equiv()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     bool piped  = ( djinterp::natural<int>() | djinterp::reversed() )(3, 7);
@@ -94,7 +97,8 @@ test_pipeline_combined_adapters
   - chaining | then(by_key(id)) breaks ties on equal rank by ascending id
   C++11+ only; C++98 body is a no-op reporting success.
 */
-bool test_pipeline_combined_adapters()
+bool
+test_pipeline_combined_adapters()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     record a = { 5, 1 };
@@ -123,7 +127,8 @@ test_pipeline_raw_callable_lhs
   - asc_int | reversed() yields descending order
   C++11+ only; C++98 body is a no-op reporting success.
 */
-bool test_pipeline_raw_callable_lhs()
+bool
+test_pipeline_raw_callable_lhs()
 {
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     D_INTERNAL_CMP_CHECK(( asc_int() | djinterp::reversed() )(2, 1) == true);
@@ -140,13 +145,14 @@ run_pipeline_tests
   - all operator| / adapter tests pass (C++11+); all are trivial passes on
     the C++98 path where the pipeline forms do not exist
 */
-bool run_pipeline_tests()
+bool
+run_pipeline_tests()
 {
-    return ( test_pipeline_then_adapter()            &&
-             test_pipeline_reversed_adapter()        &&
-             test_pipeline_reversed_adapter_equiv()  &&
-             test_pipeline_combined_adapters()       &&
-             test_pipeline_raw_callable_lhs() );
+    return ( (test_pipeline_then_adapter())            &&
+             (test_pipeline_reversed_adapter())        &&
+             (test_pipeline_reversed_adapter_equiv())  &&
+             (test_pipeline_combined_adapters())       &&
+             (test_pipeline_raw_callable_lhs()) );
 }
 
 NS_END  // testing

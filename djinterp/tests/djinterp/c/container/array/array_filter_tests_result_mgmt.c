@@ -6,11 +6,14 @@
 * path:      /tests/djinterp/c/container/array/array_filter_tests_result_mgmt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
+// std
+#include <stdlib.h>  // free
 // djinterp
 #include "./array_filter_tests.h"  // d_tests_array_filter_result_data
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
+#include "../../../../../inc/djinterp/c/container/array/array_filter.h"  // dj_contiguous_filter_result
 
 
 //==============================================================================
@@ -51,12 +54,12 @@ d_tests_array_filter_result_data(
     (void)d_contiguous_filter_result_data(&res,
                                           &ptr);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "result_data_valid",
-                  ( (ptr != NULL) &&
-                    (ptr == res.data) ),
-                  "result_data should return the internal data pointer");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "result_data_valid",
+                         ( (ptr != NULL) &&
+                           (ptr == res.data) ),
+                         "result_data should return the internal data pointer");
 
     d_contiguous_filter_result_free(&res);
 
@@ -68,11 +71,11 @@ d_tests_array_filter_result_data(
     (void)d_contiguous_filter_result_data(&res,
                                           &ptr);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "result_data_empty",
-                  ptr == NULL,
-                  "result_data on empty result should return NULL");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "result_data_empty",
+                         ptr == NULL,
+                         "result_data on empty result should return NULL");
 
     d_contiguous_filter_result_free(&res);
 
@@ -180,11 +183,11 @@ d_tests_array_filter_result_ok(
                                        sizeof(int),
                                        3);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "result_ok_success",
-                  d_container_yes(d_contiguous_filter_result_ok(&res)),
-                  "result_ok should be true for successful operation");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "result_ok_success",
+                         d_container_yes(d_contiguous_filter_result_ok(&res)),
+                         "result_ok should be true for successful operation");
 
     d_contiguous_filter_result_free(&res);
 
@@ -211,20 +214,19 @@ d_tests_array_filter_result_ok(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "result_ok_error",
-                               d_container_code(
-                                   d_contiguous_filter_result_ok(
-                                       &res)) == D_CONTAINER_STATUS_NO,
+                               d_container_code(d_contiguous_filter_result_ok(
+                                   &res)) == D_CONTAINER_STATUS_NO,
                                "result_ok should be false for error result");
 
     d_contiguous_filter_result_free(&res);
 
     // test 4: NULL pointer -> false
-    result &= D_TEST_CHECK_MSG(_suite,
-                               "result_ok_null",
-                               d_container_code(d_contiguous_filter_result_ok(
-                                                    NULL)) ==
-                               D_CONTAINER_STATUS_NULL_ARGUMENT,
-                               "result_ok(NULL) should be false");
+    result &= D_TEST_CHECK_MSG(
+                  _suite,
+                  "result_ok_null",
+                  d_container_code(d_contiguous_filter_result_ok(NULL)) ==
+                  D_CONTAINER_STATUS_NULL_ARGUMENT,
+                  "result_ok(NULL) should be false");
 
     return result;
 }
@@ -289,12 +291,12 @@ d_tests_array_filter_result_release(
 
     if (out)
     {
-        result &= D_TEST_CHECK_MSG(
-                      _suite,
-                      "release_data_intact",
-                      ( (out[0] == 0) &&
-                        (out[3] == 3) ),
-                      "Released data should contain original values");
+        result &=
+            D_TEST_CHECK_MSG(_suite,
+                             "release_data_intact",
+                             ( (out[0] == 0) &&
+                               (out[3] == 3) ),
+                             "Released data should contain original values");
 
         // caller must free the released data
         free(released);
@@ -386,11 +388,11 @@ d_tests_array_filter_result_free(
     // test 4: double-free safety
     d_contiguous_filter_result_free(&res);
 
-    result &= D_TEST_CHECK_MSG(
-                  _suite,
-                  "free_double_safe",
-                  true,
-                  "Double-free should be safe (data already NULL)");
+    result &=
+        D_TEST_CHECK_MSG(_suite,
+                         "free_double_safe",
+                         true,
+                         "Double-free should be safe (data already NULL)");
 
     return result;
 }

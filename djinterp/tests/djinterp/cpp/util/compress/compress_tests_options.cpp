@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -43,10 +43,9 @@ namespace
             return true;
         }
 
-        byte_blob in = test::make_text(3000);
-        std::size_t i;
+        DByteBlob in = test::make_text(3000);
 
-        for (i = 0; i < _n; ++i)
+        for (std::size_t i = 0; i < _n; ++i)
         {
             DCompressOptions opt;
 
@@ -78,13 +77,12 @@ namespace
             return true;
         }
 
-        byte_blob in = test::make_text(300);
-        std::size_t i;
+        DByteBlob in = test::make_text(300);
 
-        for (i = 0; i < _n; ++i)
+        for (std::size_t i = 0; i < _n; ++i)
         {
             DCompressOptions opt;
-            byte_blob        out;
+            DByteBlob        out;
 
             opt.level = _levels[i];
 
@@ -122,7 +120,7 @@ tests_compress_options_defaults()
 
     D_CP_CHECK(opt.level == D_COMPRESS_KNOB_UNSET);
 
-    byte_blob in = test::make_text(300);
+    DByteBlob in = test::make_text(300);
     D_CP_CHECK(test::roundtrips<codecs::store>(in,
                                                opt));
 
@@ -268,20 +266,19 @@ tests_compress_options_store_ignores_level
 bool
 tests_compress_options_store_ignores_level()
 {
-    byte_blob in = test::make_pattern(500);
-    byte_blob ref;
+    DByteBlob in = test::make_pattern(500);
+    DByteBlob ref;
 
     D_CP_CHECK(try_compress<codecs::store>(in,
                                            ref) == status_ok);
 
-    const int levels[] = { D_COMPRESS_KNOB_UNSET, 0, 5, 9 };
-    const std::size_t n = (sizeof(levels) / sizeof(levels[0]));
-    std::size_t       i;
+    const int         levels[] = { D_COMPRESS_KNOB_UNSET, 0, 5, 9 };
+    const std::size_t n        = (sizeof(levels) / sizeof(levels[0]));
 
-    for (i = 0; i < n; ++i)
+    for (std::size_t i = 0; i < n; ++i)
     {
         DCompressOptions opt;
-        byte_blob      out;
+        DByteBlob      out;
 
         opt.level = levels[i];
 
@@ -294,7 +291,7 @@ tests_compress_options_store_ignores_level()
 
     {
         DCompressOptions opt;
-        byte_blob        out;
+        DByteBlob        out;
 
         opt.level = 999;
 

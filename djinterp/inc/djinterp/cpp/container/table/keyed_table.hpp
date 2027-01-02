@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/table/keyed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.26
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -231,8 +231,8 @@ public:
     // input order yields the keyed, sorted invariant.
     DKeyedTable(
         std::initializer_list<RowType> _records,
-        KeyProj                         _proj = KeyProj(),
-        KeyCompare                      _cmp  = KeyCompare()
+        KeyProj                        _proj = KeyProj(),
+        KeyCompare                     _cmp  = KeyCompare()
     )
         : m_rows(),
           m_proj(_proj),
@@ -246,19 +246,19 @@ public:
     }
 
     DKeyedTable(
-        const DKeyedTable&
+        const DKeyedTable& _other
     ) = default;
 
     DKeyedTable(
-        DKeyedTable&&
+        DKeyedTable&& _other
     ) = default;
 
     DKeyedTable& operator=(
-        const DKeyedTable&
+        const DKeyedTable& _other
     ) = default;
 
     DKeyedTable& operator=(
-        DKeyedTable&&
+        DKeyedTable&& _other
     ) = default;
 
     ~DKeyedTable() = default;
@@ -300,7 +300,8 @@ public:
         const RowType& _rec
     ) const
     {
-        return std::invoke(m_proj, _rec);
+        return std::invoke(m_proj,
+                           _rec);
     }
 
     // record iteration, in key order.
@@ -344,7 +345,8 @@ public:
         {
             const size_type mid = lo + ((hi - lo) / 2);
 
-            if (m_cmp(key_of(m_rows[mid]), _k))
+            if (m_cmp(key_of(m_rows[mid]),
+                      _k))
             {
                 lo = mid + 1;
             }
@@ -370,7 +372,8 @@ public:
         {
             const size_type mid = lo + ((hi - lo) / 2);
 
-            if (m_cmp(_k, key_of(m_rows[mid])))
+            if (m_cmp(_k,
+                      key_of(m_rows[mid])))
             {
                 hi = mid;
             }
@@ -393,7 +396,8 @@ public:
 
         // equivalent under the comparator: neither key is less than the other
         if ( (pos < size()) &&
-             (!m_cmp(_k, key_of(m_rows[pos]))) )
+             (!m_cmp(_k,
+                     key_of(m_rows[pos]))) )
         {
             return &m_rows[static_cast<std::size_t>(pos)];
         }
@@ -410,7 +414,8 @@ public:
         const size_type pos = lower_bound(_k);
 
         if ( (pos < size()) &&
-             (!m_cmp(_k, key_of(m_rows[pos]))) )
+             (!m_cmp(_k,
+                     key_of(m_rows[pos]))) )
         {
             return pos;
         }
@@ -454,7 +459,8 @@ public:
             const size_type pos = lower_bound(k);
 
             if ( (pos < size()) &&
-                 (!m_cmp(k, key_of(m_rows[pos]))) )
+                 (!m_cmp(k,
+                         key_of(m_rows[pos]))) )
             {
                 m_rows[static_cast<std::size_t>(pos)] =
                     static_cast<RowType&&>(_rec);
@@ -536,7 +542,8 @@ make_keyed_table(
     KeyProj                        _proj
 )
 {
-    return DKeyedTable<RowType, KeyProj>(_records, _proj);
+    return DKeyedTable<RowType, KeyProj>(_records,
+                                         _proj);
 }
 
 // make_multikeyed_table
@@ -550,7 +557,8 @@ make_multikeyed_table(
     KeyProj                        _proj
 )
 {
-    return DKeyedTable<RowType, KeyProj, std::less<>, false>(_records, _proj);
+    return DKeyedTable<RowType, KeyProj, std::less<>, false>(_records,
+                                                             _proj);
 }
 
 NS_END  // djinterp

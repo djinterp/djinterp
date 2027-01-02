@@ -17,31 +17,38 @@
 *
 * CONFIGURATION
 * -------------
-*   None: no knob of its own changes it. It compiles from C++11, as the language
-* is (S237).
+*   None: no knob of its own changes it. With D_CFG_MATH_EXPR_COMPILED 1
+* (cfg_expr.h) sections 2 and 3 are the language's own source's alone. It
+* compiles from C++11, as the language is (S237).
 *
 *
 * requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  SHAPES
-    ------
+1.  SHAPES AND VALUES
+    -----------------
     1.  The shape
          1.  expr_shape
+    2.  Making and reading a value
+         1.  expr_matrix_rank
+         2.  expr_matrix
+         3.  expr_vector
+         4.  expr_is_matrix
+         5.  expr_shape_of
+         6.  expr_element
 2.  THE KIND
     --------
     1.  Its storage
-         1.  expr_matrix_rank
-         2.  expr_matrix_storage
-         3.  expr_matrix_box
-         4.  Reading a box
+         1.  expr_matrix_storage
+         2.  expr_matrix_box
+         3.  Reading a box
     2.  Its entries
          1.  expr_matrix_retain
              expr_matrix_release
@@ -55,7 +62,7 @@ TABLE OF CONTENTS
          2.  expr_matrix_adopt
 3.  MATRIX VALUES
     -------------
-    1.  Making and reading
+    1.  Making and reading, defined
          1.  expr_matrix
          2.  expr_vector
          3.  expr_is_matrix
@@ -73,34 +80,21 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // std::size_t
-#include <iomanip>  // std::setprecision
-#include <limits>   // std::numeric_limits
-#include <locale>   // std::locale
-#include <memory>   // std::unique_ptr
-#include <new>      // std::bad_alloc
-#include <sstream>  // std::ostringstream
-#include <string>   // std::string, std::to_string
 #include <vector>   // std::vector
 // djinterp
-// d_complex_matrix_determinant,
-#include "../../c/linear_algebra/complex_matrix/complex_matrix.h"
-                                                // _inverse, _solve
-#include "../../c/number/value.h"               // dj_math_boxed_kind,
-                                                // d_math_value_cmp
-#include "../linear_algebra/linalg_common.hpp"  // linalg_kernel
-#include "../math_common.hpp"                   // NS_MATH
-#include "../value.hpp"                         // value
-#include "./complex_kind.hpp"                   // expr_is_complex, expr_conj
-#include "./expr_common.hpp"                    // expr_result
-#include "./quaternion_kind.hpp"                // the quaternion kind, its
-                                                // operands
+#include "../../config/cpp/expr/cfg_expr.h"  // D_MATH_EXPR_FN,
+                                             // D_INTERNAL_MATH_EXPR_DEFINED
+#include "../math_common.hpp"                // NS_MATH
+#include "../value.hpp"                      // value
+#include "./expr_common.hpp"                 // expr_result
+
 
 NS_DJINTERP
 NS_MATH
 
 
 //==============================================================================
-// 1.  SHAPES
+// 1.  SHAPES AND VALUES
 //==============================================================================
 
 // 1.1    The shape
@@ -150,14 +144,9 @@ operator!=(
     return !(_a == _b);
 }
 
-
-//==============================================================================
-// 2.  THE KIND
-//==============================================================================
-
-// 2.1    Its storage
+// 1.2    Making and reading a value
 //------------------------------------------------------------------------------
-// 2.1.1
+// 1.2.1
 // expr_matrix_rank
 //   constant: the kind's rank, its place in the tower and its own: past
 // every number's, the long double's 500 and the wide integer's 210, so that
@@ -166,9 +155,125 @@ operator!=(
 // leave the numbers to come, bignum's and the complex numbers, their places.
 D_CONSTEXPR_VAR int expr_matrix_rank = 1000;
 
+// 1.2.2
+// expr_matrix
+/**
+ * @brief A matrix value of the shape given, from its elements.
+ *
+ * @param[in] _rows      its number of rows, 1 at least, or 0 with 0
+ *                       columns, the empty matrix (S260).
+ * @param[in] _columns   its number of columns, 1 at least, or 0 with 0
+ *                       rows.
+ * @param[in] _elements  its elements, row by row, each a number.
+ * @return the matrix, a value of its own, each element kept as it is given
+ *         (S239), dense, real, complex or of quaternions, where every element
+ *         is a float, a double, a long double or a complex number or a
+ *         quaternion of such parts (S348, S386), carrying every flag they
+ *         do, of values where it has none; the first element that is an
+ *         error, where one is; a domain error, where an element is no number
+ *         (S241); or bad_shape, where the shape has no row or no column but
+ *         not neither, or _elements holds other than _rows * _columns.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_matrix(
+    std::size_t               _rows,
+    std::size_t               _columns,
+    const std::vector<value>& _elements
+);
+
+// 1.2.3
+// expr_vector
+/**
+ * @brief A vector value, from its elements: a matrix of one row, the shape
+ *        a vector literal [1, 2, 3] is (S240).
+ *
+ * @param[in] _elements  its elements, in order, each a number.
+ * @return the vector, a matrix of 1 by the elements' number, as expr_matrix
+ *         gives it; of no element, the empty matrix, 0 by 0 (S260).
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_vector(
+    const std::vector<value>& _elements
+);
+
+// 1.2.4
+// expr_is_matrix
+//   function: whether a value is a vector or a matrix: a value of the kind,
+// by its rank.
+D_NODISCARD D_MATH_EXPR_FN bool
+expr_is_matrix(
+    const value& _value
+);
+
+// 1.2.5
+// expr_shape_of
+/**
+ * @brief A matrix value's shape.
+ *
+ * @param[in] _value  the value.
+ * @return its shape; or bad_shape, where it is no matrix.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_shape>
+expr_shape_of(
+    const value& _value
+);
+
+// 1.2.6
+// expr_element
+/**
+ * @brief An element of a matrix value, by its row and column from 0.
+ *
+ * @param[in] _value   the matrix.
+ * @param[in] _row     the row.
+ * @param[in] _column  the column.
+ * @return the element, a number: one of the matrix's values, or a float, a
+ *         double or a long double of its dense array; or bad_shape, where
+ *         the value is no matrix or has no such place.
+ */
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
+expr_element(
+    const value& _value,
+    std::size_t  _row,
+    std::size_t  _column
+);
+
+NS_END  // math
+NS_END  // djinterp
+
+#if D_INTERNAL_MATH_EXPR_DEFINED
+
+// std
+#include <iomanip>  // std::setprecision
+#include <limits>   // std::numeric_limits
+#include <locale>   // std::locale
+#include <memory>   // std::unique_ptr
+#include <new>      // std::bad_alloc
+#include <sstream>  // std::ostringstream
+#include <string>   // std::string, std::to_string
+// djinterp
+// d_complex_matrix_determinant,
+#include "../../c/linear_algebra/complex_matrix/complex_matrix.h"
+                                                // _inverse, _solve
+#include "../../c/number/value.h"               // dj_math_boxed_kind,
+                                                // d_math_value_cmp
+#include "../linear_algebra/linalg_common.hpp"  // linalg_kernel
+#include "./complex_kind.hpp"                   // expr_is_complex, expr_conj
+#include "./quaternion_kind.hpp"                // the quaternion kind, its
+                                                // operands
+
+NS_DJINTERP
+NS_MATH
+
+
+//==============================================================================
+// 2.  THE KIND
+//==============================================================================
+
+// 2.1    Its storage
+//------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 2.1.2
+    // 2.1.1
     // expr_matrix_storage
     //   enum: how a matrix holds its elements: as values, each of its own
     // kind; or dense, as floats, doubles or long doubles (S239), as complex
@@ -259,7 +364,7 @@ NS_INTERNAL
                            6) );
     }
 
-    // 2.1.3
+    // 2.1.2
     // expr_matrix_box
     //   struct: a matrix's storage: its holders, its shape, how it holds its
     // elements, and the elements, row by row, in the one array its storage
@@ -300,7 +405,7 @@ NS_INTERNAL
         {}
     };
 
-    // 2.1.4
+    // 2.1.3
     // Reading a box
     //   functions: whether a C value is a matrix, by its kind's rank, as
     // value.h's kinds know their values; a matrix's box; its element at
@@ -1019,28 +1124,12 @@ NS_END  // internal
 // 3.  MATRIX VALUES
 //==============================================================================
 
-// 3.1    Making and reading
+// 3.1    Making and reading, defined
 //------------------------------------------------------------------------------
 // 3.1.1
 // expr_matrix
-/**
- * @brief A matrix value of the shape given, from its elements.
- *
- * @param[in] _rows      its number of rows, 1 at least, or 0 with 0
- *                       columns, the empty matrix (S260).
- * @param[in] _columns   its number of columns, 1 at least, or 0 with 0
- *                       rows.
- * @param[in] _elements  its elements, row by row, each a number.
- * @return the matrix, a value of its own, each element kept as it is given
- *         (S239), dense, real, complex or of quaternions, where every element
- *         is a float, a double, a long double or a complex number or a
- *         quaternion of such parts (S348, S386), carrying every flag they
- *         do, of values where it has none; the first element that is an
- *         error, where one is; a domain error, where an element is no number
- *         (S241); or bad_shape, where the shape has no row or no column but
- *         not neither, or _elements holds other than _rows * _columns.
- */
-D_NODISCARD inline expr_result<value>
+//   function: 1.2.2's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_matrix(
     std::size_t               _rows,
     std::size_t               _columns,
@@ -1116,15 +1205,8 @@ expr_matrix(
 
 // 3.1.2
 // expr_vector
-/**
- * @brief A vector value, from its elements: a matrix of one row, the shape
- *        a vector literal [1, 2, 3] is (S240).
- *
- * @param[in] _elements  its elements, in order, each a number.
- * @return the vector, a matrix of 1 by the elements' number, as expr_matrix
- *         gives it; of no element, the empty matrix, 0 by 0 (S260).
- */
-D_NODISCARD inline expr_result<value>
+//   function: 1.2.3's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_vector(
     const std::vector<value>& _elements
 )
@@ -1136,9 +1218,8 @@ expr_vector(
 
 // 3.1.3
 // expr_is_matrix
-//   function: whether a value is a vector or a matrix: a value of the kind,
-// by its rank.
-D_NODISCARD inline bool
+//   function: 1.2.4's, defined.
+D_NODISCARD D_MATH_EXPR_FN bool
 expr_is_matrix(
     const value& _value
 )
@@ -1148,13 +1229,8 @@ expr_is_matrix(
 
 // 3.1.4
 // expr_shape_of
-/**
- * @brief A matrix value's shape.
- *
- * @param[in] _value  the value.
- * @return its shape; or bad_shape, where it is no matrix.
- */
-D_NODISCARD inline expr_result<expr_shape>
+//   function: 1.2.5's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<expr_shape>
 expr_shape_of(
     const value& _value
 )
@@ -1174,17 +1250,8 @@ expr_shape_of(
 
 // 3.1.5
 // expr_element
-/**
- * @brief An element of a matrix value, by its row and column from 0.
- *
- * @param[in] _value   the matrix.
- * @param[in] _row     the row.
- * @param[in] _column  the column.
- * @return the element, a number: one of the matrix's values, or a float, a
- *         double or a long double of its dense array; or bad_shape, where
- *         the value is no matrix or has no such place.
- */
-D_NODISCARD inline expr_result<value>
+//   function: 1.2.6's, defined.
+D_NODISCARD D_MATH_EXPR_FN expr_result<value>
 expr_element(
     const value& _value,
     std::size_t  _row,
@@ -1225,6 +1292,8 @@ expr_element(
 
 NS_END  // math
 NS_END  // djinterp
+
+#endif  // D_INTERNAL_MATH_EXPR_DEFINED
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 

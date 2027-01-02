@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/text/writer_stream_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./writer_stream_tests.hpp"  // corresponding header
 // std
@@ -41,8 +41,10 @@
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/env/env.h"         // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    #include "../../../../inc/djinterp/cpp/text/printer.hpp"  // DFilePrinter, node_to_string
-    #include "../../../../inc/djinterp/cpp/text/writer.hpp"  // the sinks, the writers
+    #include "../../../../inc/djinterp/cpp/text/printer.hpp"  // DFilePrinter,
+                                                              // node_to_string
+    #include "../../../../inc/djinterp/cpp/text/writer.hpp"   // the sinks,
+                                                              // the writers
     #include "../../../../inc/djinterp/cpp/util/output/output_stream.hpp"  // DOutputStream
     #include "../../../../inc/djinterp/cpp/util/document/document.hpp"  // DXmlDocument
     #include "../../../../inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp"  // DMarkdownDocumentRenderer
@@ -62,27 +64,36 @@ static dj_test_suite* g_suite = NULL;
 #define D_TESTS_WRITER_CHECK(expr)                                             \
     d_tests_writer_check(((expr) ? true : false), #expr, __LINE__)
 
-// a node of the printer's protocol: a name and its children
+// DTestsNode
+//   struct: a node of the printer's protocol, a name and its children.
 struct DTestsNode
 {
     std::string             m_name;
     std::vector<DTestsNode> m_children;
 
+    // name
+    //   the element's name.
     std::string name() const
     {
         return m_name;
     }
 
+    // children
+    //   the elements inside it.
     const std::vector<DTestsNode>& children() const
     {
         return m_children;
     }
 };
 
-// a std::streambuf that refuses every byte, so its std::ostream goes bad
+// DTestsRefusingBuf
+//   class: a std::streambuf that refuses every byte, so its std::ostream goes
+// bad.
 class DTestsRefusingBuf : public std::streambuf
 {
 protected:
+    // overflow
+    //   refuses a byte.
     int_type overflow(
         int_type _c
     ) override
@@ -92,6 +103,8 @@ protected:
         return traits_type::eof();
     }
 
+    // xsputn
+    //   refuses a run of bytes: none written.
     std::streamsize xsputn(
         const char*     _data,
         std::streamsize _size
@@ -219,7 +232,7 @@ d_tests_writer_sinks()
     D_TESTS_WRITER_CHECK(!to_throwing.ok());
 
     // a caller's stream, over a fixed array
-    char                    buffer[16];
+    char                    buffer[16];  // filled before it is read
     djinterp::DOutputStream stream;
 
     D_TESTS_WRITER_CHECK(stream.attach_fixed(buffer,
@@ -325,7 +338,7 @@ d_tests_writer_file_printer()
 
     if (in != NULL)
     {
-        char        chunk[256];
+        char        chunk[256];  // filled before it is read
         std::size_t n = 0;
 
         while ((n = std::fread(chunk,
@@ -406,7 +419,7 @@ d_tests_writer_document()
 
     if (in != NULL)
     {
-        char        chunk[256];
+        char        chunk[256];  // filled before it is read
         std::size_t n = 0;
 
         while ((n = std::fread(chunk,

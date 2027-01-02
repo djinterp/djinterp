@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests_lex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./syntax_tests.h"  // corresponding header
 
@@ -93,7 +93,7 @@ d_internal_raw_literal(
     bool            found = false;
 
     // each token, to the first raw string
-    while ( (!found)  &&
+    while ( (!found) &&
             (d_lex_next(lexer,
                         &token)) )
     {
@@ -226,7 +226,7 @@ d_tests_syntax_lex_raw(void)
                                           &lf));
     D_TEST_REQUIRE(d_internal_raw_literal("b = R\"x(a\\\r\nb)x\";\r\n",
                                           &crlf));
-    D_TEST_REQUIRE( (lf.characters == 4u)  &&
+    D_TEST_REQUIRE( (lf.characters == 4u) &&
                     (crlf.characters == 4u) );
 
     return true;

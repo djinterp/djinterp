@@ -10,14 +10,14 @@
 * path:      /tests/djinterp/c/text/text_distance_tests_distance.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./text_distance_tests.h"  // corresponding header
 
 // std
 #include <string.h>  // memset, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/text/text_distance.h"       // d_text_distance
+#include "../../../../inc/djinterp/c/text/text_distance.h"  // d_text_distance
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
 
 

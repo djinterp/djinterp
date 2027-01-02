@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/sort/merge_sort_tests_buffered.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./merge_sort_tests.hpp"  // corresponding header
 // std
@@ -15,8 +15,6 @@
 #include <functional>  // std::less
 #include <vector>      // std::vector
 
-
-// djinterp [test]
 
 NS_DJINTERP
 NS_TESTING
@@ -90,32 +88,28 @@ bool
 tests_merge_sort_buffered_parity_with_merge_sort()
 {
     verdict          result;
-    std::vector<int> owned;
-    std::vector<int> lent;
     std::vector<int> scratch;
-    std::size_t      owned_comparisons;
-    std::size_t      lent_comparisons;
-    std::size_t      size_index;
-    std::size_t      shape_index;
 
     //   merge_sort and merge_sort_buffered are one algorithm with two answers
     // to "who owns the scratch".  Parity is asserted on the output AND on the
     // comparison count: equal results with different counts would mean the
     // two had drifted apart even while they still agree on this corpus.
-    for (size_index = 0; size_index < battery_size_count; ++size_index)
+    for (std::size_t size_index = 0;
+         size_index < BATTERY_SIZE_COUNT;
+         ++size_index)
     {
-        for (shape_index = 0;
-             shape_index < battery_shape_count;
+        for (std::size_t shape_index = 0;
+             shape_index < BATTERY_SHAPE_COUNT;
              ++shape_index)
         {
-            owned = make_shape(shape_index,
-                               battery_size_at(size_index));
-            lent  = owned;
+            std::vector<int> owned = make_shape(shape_index,
+                                                battery_size_at(size_index));
+            std::vector<int> lent  = owned;
             scratch.assign(lent.size(),
                            0);
 
-            owned_comparisons = 0;
-            lent_comparisons  = 0;
+            std::size_t owned_comparisons = 0;
+            std::size_t lent_comparisons  = 0;
 
             merge_sort(owned.begin(),
                        owned.end(),
@@ -157,9 +151,6 @@ tests_merge_sort_buffered_reuses_scratch()
 {
     verdict          result;
     std::vector<int> scratch;
-    std::vector<int> data;
-    std::vector<int> expected;
-    std::size_t      length;
 
     //   The reason the entry point exists: one scratch, sized for the
     // largest range, serves a loop of sorts of every smaller size, whatever
@@ -167,10 +158,10 @@ tests_merge_sort_buffered_reuses_scratch()
     scratch.assign(257,
                    0);
 
-    for (length = 0; length <= 257; length += 17)
+    for (std::size_t length = 0; length <= 257; length += 17)
     {
-        data     = shape_random(length);
-        expected = data;
+        std::vector<int> data     = shape_random(length);
+        std::vector<int> expected = data;
         std::stable_sort(expected.begin(),
                          expected.end());
 

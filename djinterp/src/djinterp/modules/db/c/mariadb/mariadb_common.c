@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/db/c/mariadb/mariadb_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // D_INTERNAL_MARIADB_SOURCE
 //   macro: this file is one of the MariaDB layer's own sources, for which
@@ -27,6 +27,8 @@
 #include "../../../../../../inc/djinterp/modules/db/c/db_common.h"  // d_db_status_message
 #include "../../../../../../inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h"  // D_INTERNAL_MARIADB
 #include "./mariadb_internal.h"  // mysql.h, the floor, the plumbing
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 #if (D_INTERNAL_MARIADB == 1)
 
@@ -117,7 +119,8 @@ d_mariadb_client_version
   The loaded library's own string: Connector/C's version (3.3.17, say),
 or libmysqlclient's, which is its server release (8.0.46).
 */
-const char* d_mariadb_client_version(void)
+const char*
+d_mariadb_client_version(void)
 {
     return mysql_get_client_info();
 }
@@ -126,7 +129,8 @@ const char* d_mariadb_client_version(void)
 d_mariadb_client_version_number
   The loaded library's own number, as its string reads.
 */
-unsigned long d_mariadb_client_version_number(void)
+unsigned long
+d_mariadb_client_version_number(void)
 {
     return mysql_get_client_version();
 }
@@ -136,7 +140,8 @@ d_mariadb_client_is_mariadb
   Decided when the layer was compiled, by the header env found: the two
 clients' libraries are not interchangeable at run time.
 */
-bool d_mariadb_client_is_mariadb(void)
+bool
+d_mariadb_client_is_mariadb(void)
 {
     return (D_ENV_MYSQL_COMMON_IS_MARIADB != 0);
 }
@@ -150,7 +155,8 @@ layer was compiled against: its number, then its TLS library's name, which
 Schannel's build gives as "Schannel" (schannel.c's tls_library_version) and
 a build without TLS as "Off", which has no TLS to pass by.
 */
-bool d_mariadb_client_nonblocking_tls(void)
+bool
+d_mariadb_client_nonblocking_tls(void)
 {
     const unsigned long version = mysql_get_client_version();
     const char*         library = NULL;
@@ -162,15 +168,20 @@ bool d_mariadb_client_nonblocking_tls(void)
     }
 
     // a library the client cannot name: as one without Schannel
-    if ( (mariadb_get_infov(NULL, MARIADB_TLS_LIBRARY, &library) != 0) ||
+    if ( (mariadb_get_infov(NULL,
+                            MARIADB_TLS_LIBRARY,
+                            &library) != 0) ||
          (!library) )
     {
         return (version >= D_INTERNAL_MARIADB_ASYNC_ANY_TLS_SINCE);
     }
 
     // Schannel before 3.4.10, any TLS before 3.0.4
-    return ( (strcmp(library, "Off") == 0) ||
-             ( (strncmp(library, "Schannel", 8u) != 0) &&
+    return ( (strcmp(library,
+                     "Off") == 0) ||
+             ( (strncmp(library,
+                        "Schannel",
+                        8u) != 0) &&
                (version >= D_INTERNAL_MARIADB_ASYNC_ANY_TLS_SINCE) ) );
 }
 
@@ -181,7 +192,8 @@ d_mariadb_client_nonblocking_tls
   A client without Schannel carries TLS as it carries anything else, where
 it has calls that do not block at all.
 */
-bool d_mariadb_client_nonblocking_tls(void)
+bool
+d_mariadb_client_nonblocking_tls(void)
 {
     return (D_INTERNAL_MARIADB_ASYNC != 0);
 }
@@ -196,7 +208,8 @@ d_mariadb_result_message
 only d_mariadb_error_message can give it; this says so, save for the four
 numbers the layer returns itself, which have no text there.
 */
-const char* d_mariadb_result_message(
+const char*
+d_mariadb_result_message(
     int _result
 )
 {
@@ -255,7 +268,8 @@ d_mariadb_server_version
   The client's copy of what the server sent; Connector/C strips MariaDB's
 "5.5.5-" from it, and libmysqlclient does not.
 */
-const char* d_mariadb_server_version(
+const char*
+d_mariadb_server_version(
     const struct dj_mariadb* _db
 )
 {
@@ -267,7 +281,8 @@ d_mariadb_server_version_number
   Read when the handle was made, past MariaDB's disguise, where
 mysql_get_server_version under libmysqlclient answers 50505.
 */
-unsigned long d_mariadb_server_version_number(
+unsigned long
+d_mariadb_server_version_number(
     const struct dj_mariadb* _db
 )
 {
@@ -283,9 +298,9 @@ bool
 d_mariadb_server_at_least(
     const struct dj_mariadb* _db,
     enum dj_mariadb_flavor   _flavor,
-    unsigned                _major,
-    unsigned                _minor,
-    unsigned                _patch
+    unsigned                 _major,
+    unsigned                 _minor,
+    unsigned                 _patch
 )
 {
     // a server of that flavor, known
@@ -370,7 +385,8 @@ d_mariadb_supports(
 d_mariadb_native
   The MYSQL* inside, as void* because no public header can name it.
 */
-void* d_mariadb_native(
+void*
+d_mariadb_native(
     struct dj_mariadb* _db
 )
 {
@@ -383,7 +399,8 @@ void* d_mariadb_native(
 d_mariadb_error_code
   The client's record of the last call on the connection.
 */
-unsigned d_mariadb_error_code(
+unsigned
+d_mariadb_error_code(
     const struct dj_mariadb* _db
 )
 {
@@ -395,7 +412,8 @@ d_mariadb_error_message
   As d_mariadb_error_code, in words; the client's buffer, valid until the
 next call on the connection.
 */
-const char* d_mariadb_error_message(
+const char*
+d_mariadb_error_message(
     const struct dj_mariadb* _db
 )
 {
@@ -406,7 +424,8 @@ const char* d_mariadb_error_message(
 d_mariadb_sqlstate
   As d_mariadb_error_code, as an SQLSTATE.
 */
-const char* d_mariadb_sqlstate(
+const char*
+d_mariadb_sqlstate(
     const struct dj_mariadb* _db
 )
 {
@@ -427,7 +446,8 @@ const char* d_mariadb_sqlstate(
 d_mariadb_client_version
   Without a client there is no version: the empty string, never NULL.
 */
-const char* d_mariadb_client_version(void)
+const char*
+d_mariadb_client_version(void)
 {
     return "";
 }
@@ -436,7 +456,8 @@ const char* d_mariadb_client_version(void)
 d_mariadb_client_version_number
   Without a client the version is 0, below every release.
 */
-unsigned long d_mariadb_client_version_number(void)
+unsigned long
+d_mariadb_client_version_number(void)
 {
     return 0ul;
 }
@@ -445,7 +466,8 @@ unsigned long d_mariadb_client_version_number(void)
 d_mariadb_client_is_mariadb
   Without a client, false.
 */
-bool d_mariadb_client_is_mariadb(void)
+bool
+d_mariadb_client_is_mariadb(void)
 {
     return false;
 }
@@ -454,7 +476,8 @@ bool d_mariadb_client_is_mariadb(void)
 d_mariadb_client_nonblocking_tls
   Without a client, false.
 */
-bool d_mariadb_client_nonblocking_tls(void)
+bool
+d_mariadb_client_nonblocking_tls(void)
 {
     return false;
 }
@@ -464,7 +487,8 @@ d_mariadb_result_message
   Without a client only the layer's own results occur; this build's
 D_DB_UNSUPPORTED says why, and any other value is unknown.
 */
-const char* d_mariadb_result_message(
+const char*
+d_mariadb_result_message(
     int _result
 )
 {
@@ -497,7 +521,8 @@ d_mariadb_server_flavor(
 d_mariadb_server_version
   Without a client, NULL.
 */
-const char* d_mariadb_server_version(
+const char*
+d_mariadb_server_version(
     const struct dj_mariadb* _db
 )
 {
@@ -510,7 +535,8 @@ const char* d_mariadb_server_version(
 d_mariadb_server_version_number
   Without a client the version is 0, below every release.
 */
-unsigned long d_mariadb_server_version_number(
+unsigned long
+d_mariadb_server_version_number(
     const struct dj_mariadb* _db
 )
 {
@@ -527,9 +553,9 @@ bool
 d_mariadb_server_at_least(
     const struct dj_mariadb* _db,
     enum dj_mariadb_flavor   _flavor,
-    unsigned                _major,
-    unsigned                _minor,
-    unsigned                _patch
+    unsigned                 _major,
+    unsigned                 _minor,
+    unsigned                 _patch
 )
 {
     (void)_db;
@@ -561,7 +587,8 @@ d_mariadb_supports(
 d_mariadb_native
   Without a client, NULL.
 */
-void* d_mariadb_native(
+void*
+d_mariadb_native(
     struct dj_mariadb* _db
 )
 {
@@ -574,7 +601,8 @@ void* d_mariadb_native(
 d_mariadb_error_code
   Without a client there is nothing to count: 0.
 */
-unsigned d_mariadb_error_code(
+unsigned
+d_mariadb_error_code(
     const struct dj_mariadb* _db
 )
 {
@@ -587,7 +615,8 @@ unsigned d_mariadb_error_code(
 d_mariadb_error_message
   Without a client there is no error to describe: the empty string.
 */
-const char* d_mariadb_error_message(
+const char*
+d_mariadb_error_message(
     const struct dj_mariadb* _db
 )
 {
@@ -600,7 +629,8 @@ const char* d_mariadb_error_message(
 d_mariadb_sqlstate
   Without a client there is no error to describe: the empty string.
 */
-const char* d_mariadb_sqlstate(
+const char*
+d_mariadb_sqlstate(
     const struct dj_mariadb* _db
 )
 {
@@ -620,12 +650,12 @@ const char* d_mariadb_sqlstate(
 
 // 4.3    Kinds
 //------------------------------------------------------------------------------
-// g_mariadb_kind, g_mariadb_kind_user
+// dj_internal_mariadb_kind, dj_internal_mariadb_kind_user
 //   state: the function the program set to sort MariaDB's and MySQL's
 // results, and what it gave with it; none, to use the default. The
 // process's: set before the first connection, and read on any thread.
-static dj_db_kind_fn g_mariadb_kind      = NULL;
-static void*         g_mariadb_kind_user = NULL;
+static dj_db_kind_fn dj_internal_mariadb_kind      = NULL;
+static void*         dj_internal_mariadb_kind_user = NULL;
 
 /*
 d_mariadb_kind_set
@@ -637,8 +667,8 @@ d_mariadb_kind_set(
     void*         _user
 )
 {
-    g_mariadb_kind      = _fn;
-    g_mariadb_kind_user = (_fn) ? _user : NULL;
+    dj_internal_mariadb_kind      = _fn;
+    dj_internal_mariadb_kind_user = (_fn) ? _user : NULL;
 
     return;
 }
@@ -669,15 +699,20 @@ d_mariadb_kind(
 
         if ( (!sqlstate)            ||
              (sqlstate[0] == '\0')  ||
-             (strcmp(sqlstate, "00000") == 0) )
+             (strcmp(sqlstate,
+                     "00000") == 0) )
         {
             sqlstate = NULL;
         }
     }
 
-    return (g_mariadb_kind)
-               ? g_mariadb_kind(_result, sqlstate, g_mariadb_kind_user)
-               : d_mariadb_kind_default(_result, sqlstate, NULL);
+    return (dj_internal_mariadb_kind)
+               ? dj_internal_mariadb_kind(_result,
+                                          sqlstate,
+                                          dj_internal_mariadb_kind_user)
+               : d_mariadb_kind_default(_result,
+                                        sqlstate,
+                                        NULL);
 }
 
 // dj_internal_mariadb_kind_number
@@ -839,7 +874,8 @@ d_mariadb_kind_default(
 
     // the SQLSTATE's class, but for the catch-all, which says nothing
     if ( (_sqlstate) &&
-         (strcmp(_sqlstate, "HY000") != 0) )
+         (strcmp(_sqlstate,
+                 "HY000") != 0) )
     {
         return d_internal_db_kind_of_sqlstate(_sqlstate);
     }

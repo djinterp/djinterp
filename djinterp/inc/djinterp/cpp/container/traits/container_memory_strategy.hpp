@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_memory_strategy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2027.01.01
 *******************************************************************************/
 
 /*
@@ -79,6 +79,7 @@ TABLE OF CONTENTS
 #include <utility>      // std::declval
 // djinterp
 #include "../../djinterp.hpp"                       // framework root
+#include "../../meta/trait_detect.hpp"              // D_TYPE_TRAIT_*
 #include "../../meta/type_traits.hpp"               // detected_or_t
 #include "../../memory/memory_strategy_common.hpp"  // DStorageKind,
                                                     // has_storage_kind,
@@ -96,60 +97,76 @@ NS_DJINTERP
 
 NS_INTERNAL
 
-    template<typename Type,
-             typename = void>
-    struct cms_has_extent : std::false_type {};
-    template<typename Type>
-    struct cms_has_extent<Type, void_t<decltype(Type::extent)>>
-        : std::true_type {};
+    // cms_has_extent
+    //   helper: detects a static `extent` member.
+    D_TYPE_TRAIT_HAS_STATIC_MEMBER(cms_has_extent,
+                                   extent)
 
     template<typename Type,
              typename = void>
-    struct cms_has_tuple_size : std::false_type {};
+    struct cms_has_tuple_size : std::false_type
+    {};
+
     template<typename Type>
     struct cms_has_tuple_size<Type, void_t<
         decltype(std::tuple_size<Type>::value)>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
     template<typename Type,
              typename = void>
-    struct cms_has_capacity : std::false_type {};
+    struct cms_has_capacity : std::false_type
+    {};
+
     template<typename Type>
     struct cms_has_capacity<Type, void_t<
         decltype(std::declval<const Type&>().capacity())>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
     template<typename Type,
              typename = void>
-    struct cms_has_reserve : std::false_type {};
+    struct cms_has_reserve : std::false_type
+    {};
+
     template<typename Type>
     struct cms_has_reserve<Type, void_t<
         decltype(std::declval<Type&>().reserve(std::size_t{}))>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
     template<typename Type,
              typename = void>
-    struct cms_has_allocator : std::false_type {};
+    struct cms_has_allocator : std::false_type
+    {};
+
     template<typename Type>
     struct cms_has_allocator<Type, void_t<
         typename Type::allocator_type>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
     template<typename Type,
              typename = void>
-    struct cms_has_value_type : std::false_type {};
+    struct cms_has_value_type : std::false_type
+    {};
+
     template<typename Type>
     struct cms_has_value_type<Type, void_t<
         typename Type::value_type>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
     template<typename Type,
              typename = void>
-    struct cms_has_strategy_alias : std::false_type {};
+    struct cms_has_strategy_alias : std::false_type
+    {};
+
     template<typename Type>
     struct cms_has_strategy_alias<Type, void_t<
         typename Type::memory_strategy>>
-        : std::true_type {};
+        : std::true_type
+    {};
 
     // DCmsInferKind
     //   helper: container-shape inference into core DStorageKind.
@@ -158,11 +175,14 @@ NS_INTERNAL
     {
         using c = clean_t<Type>;
         static constexpr DStorageKind value =
-            ( cms_has_extent<c>::value || cms_has_tuple_size<c>::value )
+            ( cms_has_extent<c>::value ||
+              cms_has_tuple_size<c>::value )
                 ? DStorageKind::static_storage
-          : ( cms_has_capacity<c>::value && cms_has_reserve<c>::value )
+          : ( cms_has_capacity<c>::value &&
+              cms_has_reserve<c>::value )
                 ? DStorageKind::dynamic_storage
-          : ( cms_has_capacity<c>::value && !cms_has_reserve<c>::value )
+          : ( cms_has_capacity<c>::value &&
+              !cms_has_reserve<c>::value )
                 ? DStorageKind::fixed_storage
           : DStorageKind::unknown;
     };
@@ -197,15 +217,15 @@ struct DStaticExtentStrategy
 // The resolver's step 3 relies on the strategy layer's traits reading this
 // tag as pointer-stable static storage, in its tag form (Count 0) too; the
 // assumption is stated here, where the tag is defined.
-static_assert(has_storage_kind<DStaticExtentStrategy<int, 0> >::value,
-              "static_extent_strategy must declare strategy_storage_kind, "
-              "the member the strategy layer's traits read");
-static_assert( (strategy_storage_kind_of<
-                    DStaticExtentStrategy<int, 0> >::value ==
-                DStorageKind::static_storage),
-              "static_extent_strategy must describe static storage");
-static_assert(is_stable_strategy<DStaticExtentStrategy<int, 0> >::value,
-              "static_extent_strategy must describe pointer-stable storage");
+D_STATIC_ASSERT((has_storage_kind<DStaticExtentStrategy<int, 0> >::value),
+                "static_extent_strategy must declare strategy_storage_kind, "
+                "the member the strategy layer's traits read");
+D_STATIC_ASSERT(
+    (strategy_storage_kind_of<DStaticExtentStrategy<int, 0> >::value ==
+     DStorageKind::static_storage),
+    "static_extent_strategy must describe static storage");
+D_STATIC_ASSERT((is_stable_strategy<DStaticExtentStrategy<int, 0> >::value),
+                "static_extent_strategy must describe pointer-stable storage");
 
 
 //==============================================================================
@@ -221,7 +241,8 @@ NS_INTERNAL
         // step 3 / 4: static extent -> descriptive static strategy; else void.
         using c = clean_t<Container>;
         using type = typename std::conditional<
-            ( cms_has_extent<c>::value || cms_has_tuple_size<c>::value ),
+            ( cms_has_extent<c>::value ||
+              cms_has_tuple_size<c>::value ),
             DStaticExtentStrategy<
                 detected_or_t<unsigned char, cms_value_type_alias, c>,
                 0>,    // extent tag only; true N not structurally recoverable
@@ -243,8 +264,8 @@ NS_INTERNAL
     template<typename Container>
     struct DStrategyResolver<Container,
         typename std::enable_if<
-                !cms_has_strategy_alias<clean_t<Container>>::value
-             &&  cms_has_allocator<clean_t<Container>>::value
+                ( !cms_has_strategy_alias<clean_t<Container>>::value &&
+                  cms_has_allocator<clean_t<Container>>::value )
         >::type>
     {
         using type = DAllocatorMemoryStrategy<
@@ -270,8 +291,8 @@ public:
 
     // declared strategy kind wins; else local shape inference.
     static constexpr DStorageKind kind =
-        ( !std::is_void<type>::value
-          && has_storage_kind<clean_t<type>>::value )
+        ( !std::is_void<type>::value &&
+          has_storage_kind<clean_t<type>>::value )
             ? strategy_storage_kind_of<clean_t<type>>::value
             : internal::DCmsInferKind<clean_type>::value;
 
@@ -281,8 +302,8 @@ public:
         ( kind == DStorageKind::dynamic_storage );
 
     static constexpr bool pointer_stable =
-        ( !std::is_void<type>::value
-          && is_stable_strategy<clean_t<type>>::value );
+        ( !std::is_void<type>::value &&
+          is_stable_strategy<clean_t<type>>::value );
 
     static constexpr bool resolved =
         !std::is_void<type>::value;

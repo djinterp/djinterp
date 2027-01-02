@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/c/meta/lookup.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -895,12 +895,11 @@ D_INTERNAL_LOOKUP_DEFINE_FIND(
  * @return the result: the record, or NULL, and its index or insertion
  *         point.
  */
-D_INTERNAL_LOOKUP_DEFINE_FIND(
-    signed,
-    int64_t _key,
-    d_lookup_compare_signed(d_lookup_key_signed(_view,
-                                                mid),
-                            _key))
+D_INTERNAL_LOOKUP_DEFINE_FIND(signed,
+                              int64_t _key,
+                              d_lookup_compare_signed(d_lookup_key_signed(_view,
+                                                                          mid),
+                                                      _key))
 
 // 1.6.4
 /**
@@ -931,13 +930,12 @@ D_INTERNAL_LOOKUP_DEFINE_FIND(
  * @return the result: the record, or NULL, and its index or insertion
  *         point.
  */
-D_INTERNAL_LOOKUP_DEFINE_FIND(
-    bytes,
-    const void* _key,
-    d_lookup_compare_bytes(d_lookup_key_bytes(_view,
-                                              mid),
-                           _key,
-                           (size_t)_view->key_size))
+D_INTERNAL_LOOKUP_DEFINE_FIND(bytes,
+                              const void* _key,
+                              d_lookup_compare_bytes(d_lookup_key_bytes(_view,
+                                                                        mid),
+                                                     _key,
+                                                     (size_t)_view->key_size))
 
 // 1.6.6
 /**
@@ -1046,7 +1044,7 @@ D_STATIC_ASSERT(( (sizeof(struct dj_lookup_view) >=
                        ( sizeof(const void*) + sizeof(size_t) +
                          sizeof(size_t) + sizeof(uint32_t) +
                          sizeof(uint32_t) + sizeof(uint16_t) +
-                         sizeof(uint16_t) ))                              &&
+                         sizeof(uint16_t) )) &&
                   ((sizeof(struct dj_lookup_view) -
                         ( sizeof(const void*) + sizeof(size_t) +
                           sizeof(size_t) + sizeof(uint32_t) +

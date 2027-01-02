@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/spine_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -334,23 +334,43 @@ const struct dj_test_case_spec SECTIONS[] =
     { "reader_line",
       "reader: a line read into tokens",
       section<reader_line>,
-      0 },
+      0,
+      NULL,
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "reader_argv",
       "reader: an argv read as the shell split it",
       section<reader_argv>,
-      0 },
+      0,
+      NULL,
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "grammar_pipeline",
       "grammar: tokens parsed into a pipeline",
       section<grammar_pipeline>,
-      0 },
+      0,
+      NULL,
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "fold_threads",
       "fold: a value threaded through a pipeline",
       section<fold_threads>,
-      0 },
+      0,
+      NULL,
+      NULL,
+      __FILE__,
+      __LINE__ },
     { "traits_hold",
       "traits: the structural traits",
       section<traits_hold>,
-      0 }
+      0,
+      NULL,
+      NULL,
+      __FILE__,
+      __LINE__ }
 };
 
 // BLOCKS
@@ -364,46 +384,47 @@ const struct dj_test_block_spec BLOCKS[] =
       NULL,
       NULL,
       NULL,
+      NULL,
       NULL }
 };
 
 }  // namespace
 
-// d_tests_interp_spine_module
+// dj_tests_interp_spine_module
 //   constant: the suite, as a module of DTest's C face.
-const struct dj_test_module_spec d_tests_interp_spine_module =
+const struct dj_test_module_spec dj_tests_interp_spine_module =
 {
     "interp",
     "the interpreter's spine (spine.hpp)",
     BLOCKS,
     1u,
     NULL,
+    NULL,
     NULL
 };
 
 #else  // below C++11
 
-// d_tests_interp_spine_module
+// dj_tests_interp_spine_module
 //   constant: below the spine's floor, a module with no blocks.
-const struct dj_test_module_spec d_tests_interp_spine_module =
+const struct dj_test_module_spec dj_tests_interp_spine_module =
 {
     "interp",
     "the interpreter's spine: none below C++11",
     NULL,
     0u,
     NULL,
+    NULL,
     NULL
 };
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
-/**
- * @brief Runs the suite's one module, as the command line asks.
- *
- * @param[in]     _argc  the argument count.
- * @param[in,out] _argv  the arguments.
- * @return the suite's status: DTest's exit status.
- */
+/*
+main
+  The suite's one module, run as the command line asks; its status is DTest's
+exit status.
+*/
 int
 main(
     int    _argc,
@@ -412,7 +433,7 @@ main(
 {
     static const struct dj_test_module_spec* const modules[] =
     {
-        &d_tests_interp_spine_module
+        &dj_tests_interp_spine_module
     };
 
     return d_test_run_modules(_argc,

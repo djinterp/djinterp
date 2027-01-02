@@ -1,25 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                            optional_hash.hpp
 *
-* optional_hash support header:
-*   hash<optional<T>> specialisation.
-*
-*   ENABLED ONLY WHEN hash<remove_const_t<T>> IS.
-*   std requires that hash<optional<T>> be a DISABLED specialisation whenever
-* hash<T> is disabled, rather than a hard error.  That is what lets generic
-* code ask `is_default_constructible<hash<optional<T>>>` and get a useful
-* answer instead of a compile failure, so the enable_if on the call operator is
-* load-bearing rather than decorative.
-*
-*   A DISENGAGED OPTIONAL HASHES TO A FIXED VALUE, and deliberately not to
-* hash<T>() of anything: there is no value to hash, and reusing hash<T>{}(T())
-* would collide every disengaged optional with the one holding a default-
-* constructed T.
+* hash<optional<T>>:
+*   The value's hash, and a number of its own for an empty optional. There where
+* hash<T> is; a const T is hashed as T.
 *
 * HOW TO USE
 * ----------
-*   Include this header for re_std::hash, part of re_std's <optional>; it needs
-* C++11 or later.
+*   Include this header for re_std::hash of an optional, part of re_std's
+* <optional>; it needs C++11 or later.
 *
 * OPTIONS
 * -------
@@ -34,8 +23,8 @@
 * requires:  C++11 <--> C++26
 * path:      /inc/re_std/cpp/optional/optional_hash.hpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_HASH_HPP
@@ -46,50 +35,72 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+// std
+#include <cstddef>  // size_t
+// re_std
+#include "../functional/hash.hpp"          // hash, is_hashed
 #include "../type_traits/type_traits.hpp"  // remove_const
-#include "../functional/hash.hpp"          // hash
 #include "./optional.hpp"                  // optional
 
 
 namespace re_std
 {
 
+namespace internal
+{
+
+    // optional_hash
+    //   class: the hash of an optional<Type>, where a Type has none: disabled,
+    // as std's are.
+    template<typename Type,
+             bool     IsHashed = is_hashed<
+                 typename remove_const<Type>::type>::value>
+    class optional_hash
+        : public hash_disabled
+    {};
+
+    // optional_hash<Type, true>
+    //   class: that of a Type that has one.
+    template<typename Type>
+    class optional_hash<Type, true>
+    {
+    public:
+        // argument_type
+        //   type: optional<Type>. std has dropped the name in C++20.
+        typedef optional<Type> argument_type;
+
+        // result_type
+        //   type: size_t, as argument_type.
+        typedef std::size_t result_type;
+
+        /**
+         * @brief Hashes an optional.
+         *
+         * @param[in] _optional  the optional.
+         * @return its value's hash, or for an empty one a number that a small
+         *         integer's hash is not.
+         */
+        std::size_t
+        operator()(
+            const optional<Type>& _optional
+        ) const
+        {
+            return ( _optional.has_value()
+                     ? hash<typename remove_const<Type>::type>()(*_optional)
+                     : static_cast<std::size_t>(0x9e3779b9u) );
+        }
+    };
+
+}  // internal
+
 // hash<optional<Type>>
-//   struct: hash support, enabled iff hash<Type> is.
+//   struct: the hash of an optional.
 template<typename Type>
 struct hash<optional<Type> >
-{
-    // argument_type
-    //   type: optional<Type>.
-    typedef optional<Type> argument_type;
+    : internal::optional_hash<Type>
+{};
 
-    // result_type
-    //   type: size_t.
-    typedef size_t result_type;
-
-    //   the disengaged sentinel. Any fixed value works; this one is simply
-    // unlikely to be produced by hashing a small integer.
-    static const size_t k_disengaged_hash = static_cast<size_t>(0x9E3779B9u);
-
-    /**
-     * @brief Hashes an optional: its value's hash when engaged, else a fixed
-     *        value.
-     *
-     * @param[in] _value  the optional.
-     * @return hash<remove_const_t<Type>>()(*_value), or k_disengaged_hash when
-     *         disengaged.
-     */
-    size_t operator()(
-        const optional<Type>& _value
-    ) const
-    {
-        return _value.has_value()
-                   ? hash<typename remove_const<Type>::type>()(*_value)
-                   : k_disengaged_hash;
-    }
-};
-
-}
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

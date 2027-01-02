@@ -1,35 +1,34 @@
 /*******************************************************************************
 * djinterp [text]                                    font_tests_convert_size.cpp
 *
+*   Section 9d: fn_convert_size - the only function in the header with real
+* branching, and therefore the only one where "100% coverage" means
+* something arithmetic rather than structural.
+*
+*   The shape of the function is: an identity short-circuit, a switch that
+* normalises the source unit to POINTS, and a switch that projects points
+* onto the target unit.  Every arm of both switches is walked below, both
+* guard arms of the `_em_pts != 0` test are walked, and the two
+* device_units arms - which are EARLY RETURNS that bypass the arithmetic
+* entirely - get tests of their own, because they are the two places the
+* function deliberately does not convert at all.
+*
+*   The trailing `return _value` after the second switch is unreachable:
+* both switches enumerate every DFontSizeUnit and the second one returns
+* from each arm.  Reaching it would require passing a value outside the
+* enum, which is undefined behaviour, so it is not exercised.
+*
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/font_tests_convert_size.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
-// djinterp [test]  font_tests_convert_size.cpp
-//   Section 9d: fn_convert_size - the only function in the header with real
-// branching, and therefore the only one where "100% coverage" means
-// something arithmetic rather than structural.
-//
-//   The shape of the function is: an identity short-circuit, a switch that
-// normalises the source unit to POINTS, and a switch that projects points
-// onto the target unit.  Every arm of both switches is walked below, both
-// guard arms of the `_em_pts != 0` test are walked, and the two
-// device_units arms - which are EARLY RETURNS that bypass the arithmetic
-// entirely - get tests of their own, because they are the two places the
-// function deliberately does not convert at all.
-//
-//   The trailing `return _value` after the second switch is unreachable:
-// both switches enumerate every DFontSizeUnit and the second one returns
-// from each arm.  Reaching it would require passing a value outside the
-// enum, which is undefined behaviour, so it is not exercised.
-
 #include "./font_tests.hpp"  // corresponding header
 // std
 #include <cstddef>      // std::size_t
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_same
 
 
 NS_DJINTERP
@@ -1148,32 +1147,32 @@ bool
 tests_convert_is_constexpr_and_noexcept()
 {
     // exact, so exact equality is the right assertion here
-    static_assert((fn_convert_size(12.0f,
-                                   DFontSizeUnit::points,
-                                   DFontSizeUnit::pixels) == 16.0f),
-                  "12pt at 96dpi must fold to exactly 16px");
-    static_assert((fn_convert_size(16.0f,
-                                   DFontSizeUnit::pixels,
-                                   DFontSizeUnit::points) == 12.0f),
-                  "16px at 96dpi must fold to exactly 12pt");
-    static_assert((fn_convert_size(7.0f,
-                                   DFontSizeUnit::em,
-                                   DFontSizeUnit::em) == 7.0f),
-                  "the identity must fold");
-    static_assert((fn_convert_size(42.0f,
-                                   DFontSizeUnit::device_units,
-                                   DFontSizeUnit::points) == 42.0f),
-                  "device_units must fold to a no-op");
-    static_assert((fn_convert_size(24.0f,
-                                   DFontSizeUnit::points,
-                                   DFontSizeUnit::em,
-                                   96.0f,
-                                   0.0f) == 24.0f),
-                  "the zero-em guard must fold");
-    static_assert(noexcept(fn_convert_size(12.0f,
-                                           DFontSizeUnit::points,
-                                           DFontSizeUnit::pixels)),
-                  "fn_convert_size must be noexcept");
+    D_STATIC_ASSERT((fn_convert_size(12.0f,
+                                     DFontSizeUnit::points,
+                                     DFontSizeUnit::pixels) == 16.0f),
+                    "12pt at 96dpi must fold to exactly 16px");
+    D_STATIC_ASSERT((fn_convert_size(16.0f,
+                                     DFontSizeUnit::pixels,
+                                     DFontSizeUnit::points) == 12.0f),
+                    "16px at 96dpi must fold to exactly 12pt");
+    D_STATIC_ASSERT((fn_convert_size(7.0f,
+                                     DFontSizeUnit::em,
+                                     DFontSizeUnit::em) == 7.0f),
+                    "the identity must fold");
+    D_STATIC_ASSERT((fn_convert_size(42.0f,
+                                     DFontSizeUnit::device_units,
+                                     DFontSizeUnit::points) == 42.0f),
+                    "device_units must fold to a no-op");
+    D_STATIC_ASSERT((fn_convert_size(24.0f,
+                                     DFontSizeUnit::points,
+                                     DFontSizeUnit::em,
+                                     96.0f,
+                                     0.0f) == 24.0f),
+                    "the zero-em guard must fold");
+    D_STATIC_ASSERT(noexcept(fn_convert_size(12.0f,
+                                             DFontSizeUnit::points,
+                                             DFontSizeUnit::pixels)),
+                    "fn_convert_size must be noexcept");
 
     constexpr float px = fn_convert_size(9.0f,
                                          DFontSizeUnit::points,

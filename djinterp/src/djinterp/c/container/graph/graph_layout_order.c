@@ -16,18 +16,18 @@
 * path:      /src/djinterp/c/container/graph/graph_layout_order.c
 * link(s):   https://www.graphviz.org/documentation/TSE93.pdf
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.30
 *******************************************************************************/
 #include "./graph_layout_layered.h"  // corresponding header
 // std
 #include <math.h>     // fabs
 #include <stdbool.h>  // bool
-#include <stddef.h>   // size_t, NULL
+#include <stddef.h>   // size_t
 #include <string.h>   // memcpy
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../inc/djinterp/c/djinterp.h"      // framework root
 #include "../../../../../inc/djinterp/c/memory/arena.h"  // dj_arena
-#include "./graph_layout_internal.h"  // the part, the sort
+#include "./graph_layout_internal.h"                     // the part, the sort
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -392,8 +392,10 @@ d_internal_layout_turn_pairs(
 {
     bool turned = true;
 
-    for (uint32_t pass = 0u; ( (turned) &&
-                               (pass < TURN_PASSES) ); ++pass)
+    for (uint32_t pass = 0u;
+         ( (turned) &&
+           (pass < TURN_PASSES) );
+         ++pass)
     {
         turned = false;
 
@@ -527,10 +529,11 @@ d_graph_internal_layout_order(
            _flow->order,
            bytes);
 
-    for (uint32_t sweep = 0u; ( (fewest > 0u)       &&
-                                (stale < PATIENCE)  &&
-                                (sweep <
-                                 _flow->part->options->sweeps) ); ++sweep)
+    for (uint32_t sweep = 0u;
+         ( (fewest > 0u)       &&
+           (stale < PATIENCE)  &&
+           (sweep < _flow->part->options->sweeps) );
+         ++sweep)
     {
         const bool down  = ((sweep % 2u) == 0u);
         const bool later = ((sweep % 4u) >= 2u);
